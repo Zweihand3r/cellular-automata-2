@@ -1,0 +1,116 @@
+import { useEffect, useRef } from 'react';
+import { AutomataEngine, type GridMetrics } from './AutomataEngine';
+
+export type AutomataControls = {
+  isPlaying: boolean;
+  speed: number;
+  resetToken: number;
+  cellSize: number;
+  wrapGrid: boolean;
+  onGridMetricsChange?: (metrics: GridMetrics) => void;
+};
+
+const maxFrameDelta = 250;
+const maxStepsPerFrame = 4;
+
+export function useAutomataEngine({
+  isPlaying,
+  speed,
+  resetToken,
+  cellSize,
+  wrapGrid,
+  onGridMetricsChange,
+}: AutomataControls) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const engineRef = useRef<AutomataEngine | null>(null);
+  const frameRef = useRef<number | null>(null);
+  const controlsRef = useRef({ isPlaying, speed });
+  const wrapGridRef = useRef(wrapGrid);
+
+  useEffect(() => {
+    controlsRef.current = { isPlaying, speed };
+  }, [isPlaying, speed]);
+
+  useEffect(() => {
+    wrapGridRef.current = wrapGrid;
+  }, [wrapGrid]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+
+    if (!canvas) {
+      return;
+    }
+
+    const engine = new AutomataEngine({
+      canvas,
+      cellSize,
+      wrapGrid: wrapGridRef.current,
+      onGridMetricsChange,
+    });
+    engineRef.current = engine;
+
+    const resizeObserver = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      engine.resize(width, height);
+    });
+    resizeObserver.observe(canvas);
+
+    let lastTime = performance.now();
+    let elapsed = 0;
+    const tick = (time: number) => {
+      const { isPlaying: playing, speed: stepsPerSecond } = controlsRef.current;
+      const stepDuration = 1000 / stepsPerSecond;
+      const delta = time - lastTime;
+      lastTime = time;
+
+      if (playing) {
+        elapsed = delta > maxFrameDelta ? 0 : elapsed + delta;
+        let steps = 0;
+
+        while (elapsed >= stepDuration && steps < maxStepsPerFrame) {
+          engine.step();
+          elapsed -= stepDuration;
+          steps += 1;
+        }
+      } else {
+        elapsed = 0;
+      }
+
+      frameRef.current = requestAnimationFrame(tick);
+    };
+
+    const resetTiming = () => {
+      lastTime = performance.now();
+      elapsed = 0;
+    };
+
+    document.addEventListener('visibilitychange', resetTiming);
+    window.addEventListener('focus', resetTiming);
+    frameRef.current = requestAnimationFrame(tick);
+
+    return () => {
+      if (frameRef.current !== null) {
+        cancelAnimationFrame(frameRef.current);
+      }
+
+      document.removeEventListener('visibilitychange', resetTiming);
+      window.removeEventListener('focus', resetTiming);
+      resizeObserver.disconnect();
+      engine.dispose();
+      engineRef.current = null;
+    };
+  }, [cellSize, onGridMetricsChange]);
+
+  useEffect(() => {
+    engineRef.current?.setWrapGrid(wrapGrid);
+  }, [wrapGrid]);
+
+  useEffect(() => {
+    if (resetToken > 0) {
+      engineRef.current?.randomize();
+    }
+  }, [resetToken]);
+
+  return canvasRef;
+}

@@ -47,6 +47,7 @@ This structure can evolve, but new code should keep clear boundaries between UI,
 - Use TypeScript types for shared concepts such as rules, palettes, simulation settings, and visual modes.
 - Keep shader source isolated in dedicated modules.
 - Keep React components focused on UI composition and event handling.
+- Keep grouped UI controls in `src/controls` as the control surface grows.
 - Keep simulation, rendering, business logic, and engine-like behavior outside React components where practical.
 - Prefer clear functions, small modules, and direct data flow.
 - Prefer lightweight state management and direct control flow. Zustand-style state is a better fit than Redux-style ceremony if shared state becomes useful.
@@ -58,6 +59,9 @@ This structure can evolve, but new code should keep clear boundaries between UI,
 ## UI Direction
 
 - This is a visual instrument, so the canvas/main experience should stay in focus.
+- Let the grid/canvas fill the available viewport unless a feature explicitly needs reserved space.
+- Keep controls dismissible or visually secondary so the canvas remains the center stage.
+- Organize controls by intent, such as transport, grid, rules, palette, and visual settings.
 - Prefer minimal, functional controls over dashboard-like UI.
 - Avoid heavy panels, decorative surfaces, and clutter unless specifically requested.
 
