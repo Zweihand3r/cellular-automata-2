@@ -87,7 +87,6 @@ export class AutomataEngine {
       fragmentShader: displayFragmentShader,
       uniforms: {
         stateTexture: { value: this.readTarget.texture },
-        gridSize: { value: new Vector2(this.gridWidth, this.gridHeight) },
       },
     });
 
@@ -187,7 +186,6 @@ export class AutomataEngine {
     this.readTargetIndex = 0;
     this.targets = [this.createTarget(width, height), this.createTarget(width, height)];
     this.stepMaterial.uniforms.gridSize.value.set(width, height);
-    this.displayMaterial.uniforms.gridSize.value.set(width, height);
     this.emitGridMetrics();
     this.randomize();
   }
