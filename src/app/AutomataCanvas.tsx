@@ -1,25 +1,35 @@
+import { useMemo } from 'react';
 import { useAutomataEngine } from '../simulation/engine/useAutomataEngine';
-import type { GridMetrics } from '../simulation/engine/AutomataEngine';
-import type { RuleMasks } from '../simulation/rules/lifeLikeRule';
+import { createRuleMasks } from '../simulation/rules/lifeLikeRule';
+import { useInstrumentStore } from '../state/useInstrumentStore';
 
-export type AutomataCanvasProps = {
-  isPlaying: boolean;
-  speed: number;
-  resetToken: number;
-  cellSize: number;
-  wrapGrid: boolean;
-  ruleMasks: RuleMasks;
-  onGridMetricsChange: (metrics: GridMetrics) => void;
-};
+export function AutomataCanvas() {
+  const isPlaying = useInstrumentStore((state) => state.isPlaying);
+  const speed = useInstrumentStore((state) => state.speed);
+  const resetToken = useInstrumentStore((state) => state.resetToken);
+  const cellSize = useInstrumentStore((state) => state.cellSize);
+  const wrapGrid = useInstrumentStore((state) => state.wrapGrid);
+  const rule = useInstrumentStore((state) => state.rule);
+  const setGridMetrics = useInstrumentStore((state) => state.setGridMetrics);
+  const ruleMasks = useMemo(() => createRuleMasks(rule), [rule]);
 
-export function AutomataCanvas(props: AutomataCanvasProps) {
-  const canvasRef = useAutomataEngine(props);
+  const canvasRef = useAutomataEngine({
+    cellSize,
+    isPlaying,
+    onGridMetricsChange: setGridMetrics,
+    resetToken,
+    ruleMasks,
+    speed,
+    wrapGrid,
+  });
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="automata-canvas"
-      aria-label="Shader-rendered cellular automata grid"
-    />
+    <section className="canvas-stage" aria-label="Living cellular automata canvas">
+      <canvas
+        ref={canvasRef}
+        className="automata-canvas"
+        aria-label="Shader-rendered cellular automata grid"
+      />
+    </section>
   );
 }

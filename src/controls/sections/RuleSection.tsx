@@ -1,0 +1,75 @@
+import {
+  neighborCounts,
+  type LifeLikeRule,
+  type NeighborCount,
+} from '../../simulation/rules/lifeLikeRule';
+
+export type RuleSectionProps = {
+  rule: LifeLikeRule;
+  ruleLabel: string;
+  onRulePresetsOpen: () => void;
+  onToggleBirthCount: (count: NeighborCount) => void;
+  onToggleSurvivalCount: (count: NeighborCount) => void;
+};
+
+export function RuleSection({
+  rule,
+  ruleLabel,
+  onRulePresetsOpen,
+  onToggleBirthCount,
+  onToggleSurvivalCount,
+}: RuleSectionProps) {
+  return (
+    <div className="control-group">
+      <h2>Rule</h2>
+      <div className="rule-summary">
+        <span>{ruleLabel}</span>
+        <button type="button" className="secondary-action" onClick={onRulePresetsOpen}>
+          Presets
+        </button>
+      </div>
+
+      <RuleCountRow
+        activeCounts={rule.birth}
+        label="Birth"
+        onToggleCount={onToggleBirthCount}
+      />
+      <RuleCountRow
+        activeCounts={rule.survival}
+        label="Survival"
+        onToggleCount={onToggleSurvivalCount}
+      />
+    </div>
+  );
+}
+
+type RuleCountRowProps = {
+  label: string;
+  activeCounts: NeighborCount[];
+  onToggleCount: (count: NeighborCount) => void;
+};
+
+function RuleCountRow({ label, activeCounts, onToggleCount }: RuleCountRowProps) {
+  return (
+    <div className="rule-count-row">
+      <span>{label}</span>
+      <div className="rule-count-grid">
+        {neighborCounts.map((count) => {
+          const isActive = activeCounts.includes(count);
+
+          return (
+            <button
+              key={count}
+              type="button"
+              className={`count-toggle ${isActive ? 'is-active' : ''}`}
+              aria-pressed={isActive}
+              onClick={() => onToggleCount(count)}
+            >
+              {count}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

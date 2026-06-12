@@ -1,0 +1,49 @@
+.preset-title {
+  gap: 14px;
+}
+
+.panel-back {
+  width: fit-content;
+  min-width: 76px;
+  background: var(--control-secondary);
+  color: var(--text-primary);
+}
+
+.preset-list {
+  display: grid;
+  gap: 8px;
+}
+
+.preset-item {
+  width: 100%;
+  min-height: 54px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 10px;
+  background: var(--control-secondary);
+  color: var(--text-primary);
+  text-align: left;
+}
+
+.preset-item span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preset-item span:last-child {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.preset-item.is-active {
+  background: var(--control-primary);
+  color: #10150f;
+}
+
+.preset-item.is-active span:last-child {
+  color: #2c3a2a;
+}

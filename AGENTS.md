@@ -49,7 +49,10 @@ This structure can evolve, but new code should keep clear boundaries between UI,
 - Keep shader source isolated in dedicated modules.
 - Keep React components focused on UI composition and event handling.
 - Keep grouped UI controls in `src/controls` as the control surface grows.
+- Split multi-screen controls into screen components and smaller section components before a panel becomes hard to scan.
+- Keep component-specific styles near the component, using `App.css` only for app-shell and genuinely shared styles.
 - Prefer named action handlers for user operations so panel controls and future keyboard shortcuts can share behavior.
+- Keep shared instrument state and cross-component actions in `src/state`; keep `App.tsx` as a thin shell when possible.
 - Keep simulation, rendering, business logic, and engine-like behavior outside React components where practical.
 - Prefer clear functions, small modules, and direct data flow.
 - Prefer lightweight state management and direct control flow. Zustand-style state is a better fit than Redux-style ceremony if shared state becomes useful.
