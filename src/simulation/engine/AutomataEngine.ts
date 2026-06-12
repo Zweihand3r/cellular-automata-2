@@ -14,6 +14,7 @@ import {
   WebGLRenderTarget,
 } from 'three';
 import { DEFAULT_SEED_DENSITY, MINIMUM_GRID_CELLS } from '../../constants/defaults';
+import type { RuleMasks } from '../rules/lifeLikeRule';
 import { conwayFragmentShader } from '../shaders/conwayFragment';
 import { copyFragmentShader } from '../shaders/copyFragment';
 import { displayFragmentShader } from '../shaders/displayFragment';
@@ -23,6 +24,7 @@ export type AutomataEngineOptions = {
   canvas: HTMLCanvasElement;
   cellSize: number;
   wrapGrid: boolean;
+  ruleMasks: RuleMasks;
   onGridMetricsChange?: (metrics: GridMetrics) => void;
 };
 
@@ -42,15 +44,23 @@ export class AutomataEngine {
   private readonly displayMaterial: ShaderMaterial;
   private readonly onGridMetricsChange?: (metrics: GridMetrics) => void;
   private wrapGrid: boolean;
+  private ruleMasks: RuleMasks;
   private targets: [WebGLRenderTarget, WebGLRenderTarget];
   private readTargetIndex = 0;
   private readonly cellSize: number;
   private gridWidth = MINIMUM_GRID_CELLS;
   private gridHeight = MINIMUM_GRID_CELLS;
 
-  constructor({ canvas, cellSize, wrapGrid, onGridMetricsChange }: AutomataEngineOptions) {
+  constructor({
+    canvas,
+    cellSize,
+    wrapGrid,
+    ruleMasks,
+    onGridMetricsChange,
+  }: AutomataEngineOptions) {
     this.cellSize = cellSize;
     this.wrapGrid = wrapGrid;
+    this.ruleMasks = ruleMasks;
     this.onGridMetricsChange = onGridMetricsChange;
     this.renderer = new WebGLRenderer({
       canvas,
@@ -78,6 +88,8 @@ export class AutomataEngine {
         stateTexture: { value: this.readTarget.texture },
         gridSize: { value: new Vector2(this.gridWidth, this.gridHeight) },
         wrapGrid: { value: this.wrapGrid },
+        birthMask: { value: this.ruleMasks.birth },
+        survivalMask: { value: this.ruleMasks.survival },
       },
     });
     this.displayMaterial = new ShaderMaterial({
@@ -115,6 +127,12 @@ export class AutomataEngine {
   setWrapGrid(wrapGrid: boolean) {
     this.wrapGrid = wrapGrid;
     this.stepMaterial.uniforms.wrapGrid.value = wrapGrid;
+  }
+
+  setRuleMasks(ruleMasks: RuleMasks) {
+    this.ruleMasks = ruleMasks;
+    this.stepMaterial.uniforms.birthMask.value = ruleMasks.birth;
+    this.stepMaterial.uniforms.survivalMask.value = ruleMasks.survival;
   }
 
   randomize() {

@@ -2,6 +2,8 @@ export const conwayFragmentShader = /* glsl */ `
 uniform sampler2D stateTexture;
 uniform vec2 gridSize;
 uniform bool wrapGrid;
+uniform float birthMask[9];
+uniform float survivalMask[9];
 varying vec2 vUv;
 
 float cellAt(vec2 offset) {
@@ -21,6 +23,19 @@ float cellAt(vec2 offset) {
   return step(0.5, texture2D(stateTexture, sampleUv).r);
 }
 
+float enabledFor(float neighbors, float mask[9]) {
+  return
+    (1.0 - step(0.5, abs(neighbors - 0.0))) * mask[0] +
+    (1.0 - step(0.5, abs(neighbors - 1.0))) * mask[1] +
+    (1.0 - step(0.5, abs(neighbors - 2.0))) * mask[2] +
+    (1.0 - step(0.5, abs(neighbors - 3.0))) * mask[3] +
+    (1.0 - step(0.5, abs(neighbors - 4.0))) * mask[4] +
+    (1.0 - step(0.5, abs(neighbors - 5.0))) * mask[5] +
+    (1.0 - step(0.5, abs(neighbors - 6.0))) * mask[6] +
+    (1.0 - step(0.5, abs(neighbors - 7.0))) * mask[7] +
+    (1.0 - step(0.5, abs(neighbors - 8.0))) * mask[8];
+}
+
 void main() {
   float neighbors =
     cellAt(vec2(-1.0, -1.0)) +
@@ -33,8 +48,8 @@ void main() {
     cellAt(vec2( 1.0,  1.0));
 
   float alive = cellAt(vec2(0.0));
-  float survives = alive * step(1.5, neighbors) * step(neighbors, 3.5);
-  float born = (1.0 - alive) * step(2.5, neighbors) * step(neighbors, 3.5);
+  float survives = alive * enabledFor(neighbors, survivalMask);
+  float born = (1.0 - alive) * enabledFor(neighbors, birthMask);
   float nextState = max(survives, born);
 
   gl_FragColor = vec4(nextState, 0.0, 0.0, 1.0);

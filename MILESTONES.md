@@ -2,24 +2,22 @@
 
 This file is a lightweight project map. Keep detailed implementation history in Git commits, not here.
 
-## Current Milestone: Rule Instrument
+## Current Milestone: Visual Instrument
 
-Goal: make the automata rules configurable without turning the code into a generalized framework.
+Goal: make the shader-rendered canvas more expressive without losing the fast, playable feel.
 
 ### Target
 
-- Represent rules as simple data instead of Conway-specific assumptions.
-- Add a small set of rule presets.
-- Pass rule choices into the shader through compact uniforms.
-- Add a minimal rule-selection control that keeps the canvas dominant.
-- Preserve the existing Living Canvas behavior as the default.
+- Add age-based shading or another lightweight memory channel.
+- Add palette presets.
+- Add trails, decay, or recent-death visualization.
+- Add compact visual mode controls.
 
 ### Next
 
-- Define a small rule type and preset list.
-- Convert birth/survival counts into shader-friendly masks.
-- Update the simulation shader to use rule masks.
-- Add a compact rule selector to the control panel.
+- Decide the first visual memory representation in the render targets.
+- Add a small palette data model and preset list.
+- Keep controls grouped and secondary to the canvas.
 
 ## Completed Milestones
 
@@ -38,14 +36,14 @@ Goal: make the automata rules configurable without turning the code into a gener
 - Replaced the default Vite UI with a canvas-focused visual instrument layout.
 - Verified the milestone with build/lint checks.
 
+### Rule Instrument
+
+- Added data-driven Life-like rules and presets.
+- Added live birth/survival rule editing without resetting the grid state.
+- Added shader rule masks for configurable birth and survival counts.
+- Added an in-panel preset selection screen.
+
 ## Later
-
-### Visual Instrument
-
-- Add age-based shading.
-- Add palette presets.
-- Add trails, decay, or recent-death visualization.
-- Add compact visual mode controls.
 
 ### Interaction
 
@@ -65,4 +63,3 @@ Goal: make the automata rules configurable without turning the code into a gener
 - Agents should use `npm run build` as the baseline verification command.
 - Agents should use `npm run lint` after meaningful TypeScript/React edits when practical.
 - Do not use this file as a changelog.
-

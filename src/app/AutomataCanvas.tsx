@@ -1,5 +1,6 @@
 import { useAutomataEngine } from '../simulation/engine/useAutomataEngine';
 import type { GridMetrics } from '../simulation/engine/AutomataEngine';
+import type { RuleMasks } from '../simulation/rules/lifeLikeRule';
 
 export type AutomataCanvasProps = {
   isPlaying: boolean;
@@ -7,6 +8,7 @@ export type AutomataCanvasProps = {
   resetToken: number;
   cellSize: number;
   wrapGrid: boolean;
+  ruleMasks: RuleMasks;
   onGridMetricsChange: (metrics: GridMetrics) => void;
 };
 

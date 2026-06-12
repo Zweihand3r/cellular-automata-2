@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { MAX_FRAME_DELTA_MS, MAX_STEPS_PER_FRAME } from '../../constants/defaults';
 import { AutomataEngine, type GridMetrics } from './AutomataEngine';
+import type { RuleMasks } from '../rules/lifeLikeRule';
 
 export type AutomataControls = {
   isPlaying: boolean;
@@ -8,6 +9,7 @@ export type AutomataControls = {
   resetToken: number;
   cellSize: number;
   wrapGrid: boolean;
+  ruleMasks: RuleMasks;
   onGridMetricsChange?: (metrics: GridMetrics) => void;
 };
 
@@ -17,6 +19,7 @@ export function useAutomataEngine({
   resetToken,
   cellSize,
   wrapGrid,
+  ruleMasks,
   onGridMetricsChange,
 }: AutomataControls) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -24,6 +27,7 @@ export function useAutomataEngine({
   const frameRef = useRef<number | null>(null);
   const controlsRef = useRef({ isPlaying, speed });
   const wrapGridRef = useRef(wrapGrid);
+  const ruleMasksRef = useRef(ruleMasks);
 
   useEffect(() => {
     controlsRef.current = { isPlaying, speed };
@@ -32,6 +36,10 @@ export function useAutomataEngine({
   useEffect(() => {
     wrapGridRef.current = wrapGrid;
   }, [wrapGrid]);
+
+  useEffect(() => {
+    ruleMasksRef.current = ruleMasks;
+  }, [ruleMasks]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -44,6 +52,7 @@ export function useAutomataEngine({
       canvas,
       cellSize,
       wrapGrid: wrapGridRef.current,
+      ruleMasks: ruleMasksRef.current,
       onGridMetricsChange,
     });
     engineRef.current = engine;
@@ -103,6 +112,10 @@ export function useAutomataEngine({
   useEffect(() => {
     engineRef.current?.setWrapGrid(wrapGrid);
   }, [wrapGrid]);
+
+  useEffect(() => {
+    engineRef.current?.setRuleMasks(ruleMasks);
+  }, [ruleMasks]);
 
   useEffect(() => {
     if (resetToken > 0) {
