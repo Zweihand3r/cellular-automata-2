@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { MAX_FRAME_DELTA_MS, MAX_STEPS_PER_FRAME } from '../../constants/defaults';
 import { AutomataEngine, type GridMetrics } from './AutomataEngine';
 
 export type AutomataControls = {
@@ -9,9 +10,6 @@ export type AutomataControls = {
   wrapGrid: boolean;
   onGridMetricsChange?: (metrics: GridMetrics) => void;
 };
-
-const maxFrameDelta = 250;
-const maxStepsPerFrame = 4;
 
 export function useAutomataEngine({
   isPlaying,
@@ -65,10 +63,10 @@ export function useAutomataEngine({
       lastTime = time;
 
       if (playing) {
-        elapsed = delta > maxFrameDelta ? 0 : elapsed + delta;
+        elapsed = delta > MAX_FRAME_DELTA_MS ? 0 : elapsed + delta;
         let steps = 0;
 
-        while (elapsed >= stepDuration && steps < maxStepsPerFrame) {
+        while (elapsed >= stepDuration && steps < MAX_STEPS_PER_FRAME) {
           engine.step();
           elapsed -= stepDuration;
           steps += 1;

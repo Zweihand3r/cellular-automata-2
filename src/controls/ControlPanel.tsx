@@ -1,3 +1,4 @@
+import { CELL_SIZE_OPTIONS } from '../constants/options';
 import type { GridMetrics } from '../simulation/engine/AutomataEngine';
 
 export type ControlPanelProps = {
@@ -13,8 +14,6 @@ export type ControlPanelProps = {
   onCellSizeChange: (cellSize: number) => void;
   onWrapGridChange: (wrapGrid: boolean) => void;
 };
-
-const cellSizeOptions = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24];
 
 export function ControlPanel({
   isPlaying,
@@ -69,11 +68,11 @@ export function ControlPanel({
           <input
             type="range"
             min="0"
-            max={cellSizeOptions.length - 1}
+            max={CELL_SIZE_OPTIONS.length - 1}
             step="1"
-            value={cellSizeOptions.indexOf(cellSize)}
+            value={CELL_SIZE_OPTIONS.indexOf(cellSize)}
             onChange={(event) => {
-              onCellSizeChange(cellSizeOptions[Number(event.currentTarget.value)]);
+              onCellSizeChange(CELL_SIZE_OPTIONS[Number(event.currentTarget.value)]);
             }}
           />
           <output>{cellSize}px</output>

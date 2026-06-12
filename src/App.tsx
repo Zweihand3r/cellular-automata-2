@@ -1,23 +1,28 @@
 import { useCallback, useState } from 'react';
 import { AutomataCanvas } from './app/AutomataCanvas';
+import {
+  DEFAULT_CELL_SIZE,
+  DEFAULT_IS_PLAYING,
+  DEFAULT_SPEED_STEPS_PER_SECOND,
+  DEFAULT_WRAP_GRID,
+} from './constants/defaults';
 import { ControlPanel } from './controls/ControlPanel';
 import type { GridMetrics } from './simulation/engine/AutomataEngine';
 import './App.css';
 
-const initialCellSize = 8;
 const initialGridMetrics: GridMetrics = {
   columns: 0,
   rows: 0,
-  cellSize: initialCellSize,
+  cellSize: DEFAULT_CELL_SIZE,
 };
 
 function App() {
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(DEFAULT_IS_PLAYING);
   const [isControlsOpen, setIsControlsOpen] = useState(false);
-  const [speed, setSpeed] = useState(14);
+  const [speed, setSpeed] = useState(DEFAULT_SPEED_STEPS_PER_SECOND);
   const [resetToken, setResetToken] = useState(0);
-  const [cellSize, setCellSize] = useState(initialCellSize);
-  const [wrapGrid, setWrapGrid] = useState(true);
+  const [cellSize, setCellSize] = useState(DEFAULT_CELL_SIZE);
+  const [wrapGrid, setWrapGrid] = useState(DEFAULT_WRAP_GRID);
   const [gridMetrics, setGridMetrics] = useState(initialGridMetrics);
   const handleGridMetricsChange = useCallback((nextMetrics: GridMetrics) => {
     setGridMetrics((currentMetrics) => {

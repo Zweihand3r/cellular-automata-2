@@ -45,6 +45,7 @@ This structure can evolve, but new code should keep clear boundaries between UI,
 ## Code Guidelines
 
 - Use TypeScript types for shared concepts such as rules, palettes, simulation settings, and visual modes.
+- Put shared defaults, options, presets, and similar configuration data under `src/constants`.
 - Keep shader source isolated in dedicated modules.
 - Keep React components focused on UI composition and event handling.
 - Keep grouped UI controls in `src/controls` as the control surface grows.

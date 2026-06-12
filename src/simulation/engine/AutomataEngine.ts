@@ -13,6 +13,7 @@ import {
   WebGLRenderer,
   WebGLRenderTarget,
 } from 'three';
+import { DEFAULT_SEED_DENSITY, MINIMUM_GRID_CELLS } from '../../constants/defaults';
 import { conwayFragmentShader } from '../shaders/conwayFragment';
 import { copyFragmentShader } from '../shaders/copyFragment';
 import { displayFragmentShader } from '../shaders/displayFragment';
@@ -31,9 +32,6 @@ export type GridMetrics = {
   cellSize: number;
 };
 
-const seedDensity = 0.34;
-const minimumGridCells = 24;
-
 export class AutomataEngine {
   private readonly renderer: WebGLRenderer;
   private readonly camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -47,8 +45,8 @@ export class AutomataEngine {
   private targets: [WebGLRenderTarget, WebGLRenderTarget];
   private readTargetIndex = 0;
   private readonly cellSize: number;
-  private gridWidth = minimumGridCells;
-  private gridHeight = minimumGridCells;
+  private gridWidth = MINIMUM_GRID_CELLS;
+  private gridHeight = MINIMUM_GRID_CELLS;
 
   constructor({ canvas, cellSize, wrapGrid, onGridMetricsChange }: AutomataEngineOptions) {
     this.cellSize = cellSize;
@@ -103,8 +101,8 @@ export class AutomataEngine {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(width, height, false);
 
-    const nextWidth = Math.max(minimumGridCells, Math.ceil(width / this.cellSize));
-    const nextHeight = Math.max(minimumGridCells, Math.ceil(height / this.cellSize));
+    const nextWidth = Math.max(MINIMUM_GRID_CELLS, Math.ceil(width / this.cellSize));
+    const nextHeight = Math.max(MINIMUM_GRID_CELLS, Math.ceil(height / this.cellSize));
 
     if (nextWidth !== this.gridWidth || nextHeight !== this.gridHeight) {
       this.resizeGrid(nextWidth, nextHeight);
@@ -123,7 +121,7 @@ export class AutomataEngine {
     const seed = new Uint8Array(this.gridWidth * this.gridHeight * 4);
 
     for (let index = 0; index < seed.length; index += 4) {
-      seed[index] = Math.random() < seedDensity ? 255 : 0;
+      seed[index] = Math.random() < DEFAULT_SEED_DENSITY ? 255 : 0;
       seed[index + 3] = 255;
     }
 
