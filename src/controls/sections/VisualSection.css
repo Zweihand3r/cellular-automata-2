@@ -8,7 +8,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  color: #bac8c9;
+  color: var(--text-control);
   font-size: 14px;
 }
 
@@ -17,9 +17,9 @@
   min-width: 44px;
   height: 32px;
   padding: 0;
-  border: 1px solid rgba(188, 214, 211, 0.28);
+  border: 1px solid var(--border-control);
   border-radius: 6px;
-  background: transparent;
+  background: var(--transparent);
 }
 
 .color-row input::-webkit-color-swatch-wrapper {
@@ -40,7 +40,7 @@
   min-width: 132px;
   min-height: 36px;
   padding: 0 8px;
-  border: 1px solid rgba(188, 214, 211, 0.28);
+  border: 1px solid var(--border-control);
   border-radius: 6px;
   background: var(--control-secondary);
   color: var(--text-primary);
@@ -49,18 +49,18 @@
 }
 
 .visual-select option {
-  background: #101219;
+  background: var(--surface-select-option);
   color: var(--text-primary);
 }
 
 .visual-select option:hover {
   background: var(--control-primary);
-  color: #10150f;
+  color: var(--text-on-primary);
 }
 
 .visual-number-input {
   min-height: 32px;
-  border: 1px solid rgba(188, 214, 211, 0.28);
+  border: 1px solid var(--border-control);
   border-radius: 6px;
   background: var(--control-secondary);
   color: var(--text-primary);
@@ -84,7 +84,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
   align-items: center;
-  color: #bac8c9;
+  color: var(--text-control);
   font-size: 14px;
 }
 
@@ -101,9 +101,9 @@
   min-width: 42px;
   height: 32px;
   padding: 0;
-  border: 1px solid rgba(188, 214, 211, 0.28);
+  border: 1px solid var(--border-control);
   border-radius: 6px;
-  background: transparent;
+  background: var(--transparent);
 }
 
 .gradient-stop-row label {
@@ -127,5 +127,5 @@ button:disabled,
 button:disabled:hover {
   cursor: not-allowed;
   opacity: 0.42;
-  border-color: rgba(188, 214, 211, 0.18);
+  border-color: var(--border-control-muted);
 }

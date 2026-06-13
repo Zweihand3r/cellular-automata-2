@@ -2,6 +2,10 @@
   gap: 2px;
 }
 
+.rule-presets-header {
+  display: contents;
+}
+
 .rule-presets-screen {
   display: flex;
   flex: 1 1 auto;
@@ -25,26 +29,7 @@
   min-height: 0;
   overflow-y: auto;
   padding-right: 6px;
-  scrollbar-color: rgba(233, 238, 240, 0.28) transparent;
-  scrollbar-width: thin;
   align-content: start;
-}
-
-.preset-list::-webkit-scrollbar {
-  width: 6px;
-}
-
-.preset-list::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.preset-list::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: rgba(233, 238, 240, 0.22);
-}
-
-.preset-list::-webkit-scrollbar-thumb:hover {
-  background: rgba(233, 238, 240, 0.36);
 }
 
 .preset-item {
@@ -74,9 +59,9 @@
 
 .preset-item.is-active {
   background: var(--control-primary);
-  color: #10150f;
+  color: var(--text-on-primary);
 }
 
 .preset-item.is-active span:last-child {
-  color: #2c3a2a;
+  color: var(--text-on-primary-muted);
 }

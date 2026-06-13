@@ -6,9 +6,22 @@ export function ThemeVariables() {
 
   useEffect(() => {
     const root = document.documentElement;
+    const primaryRgb = hexToRgb(primaryColor);
+    const onPrimary = getReadableTextColor(primaryRgb);
 
     root.style.setProperty('--control-primary', primaryColor);
     root.style.setProperty('--control-primary-hover', mixHexColors(primaryColor, '#ffffff', 0.24));
+    root.style.setProperty('--control-primary-subtle', toRgba(primaryRgb, 0.08));
+    root.style.setProperty('--control-primary-subtle-hover', toRgba(primaryRgb, 0.14));
+    root.style.setProperty('--border-primary-muted', toRgba(primaryRgb, 0.18));
+    root.style.setProperty('--border-primary-hover', toRgba(primaryRgb, 0.58));
+    root.style.setProperty('--border-primary-strong', toRgba(primaryRgb, 0.78));
+    root.style.setProperty('--focus-primary-soft', toRgba(primaryRgb, 0.32));
+    root.style.setProperty('--text-on-primary', onPrimary);
+    root.style.setProperty(
+      '--text-on-primary-muted',
+      mixHexColors(primaryColor, onPrimary, 0.58),
+    );
   }, [primaryColor]);
 
   return null;
@@ -34,6 +47,19 @@ function hexToRgb(hex: string) {
     green: (value >> 8) & 255,
     blue: value & 255,
   };
+}
+
+function toRgba(
+  { red, green, blue }: ReturnType<typeof hexToRgb>,
+  alpha: number,
+) {
+  return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+}
+
+function getReadableTextColor({ red, green, blue }: ReturnType<typeof hexToRgb>) {
+  const luminance = (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255;
+
+  return luminance > 0.56 ? '#10150f' : '#e9eef0';
 }
 
 function rgbToHex(red: number, green: number, blue: number) {

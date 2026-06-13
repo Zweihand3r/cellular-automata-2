@@ -1,7 +1,7 @@
 .rule-count-row {
   display: grid;
   gap: 8px;
-  color: #bac8c9;
+  color: var(--text-control);
   font-size: 14px;
 }
 
@@ -22,5 +22,5 @@
 
 .count-toggle.is-active {
   background: var(--control-primary);
-  color: #10150f;
+  color: var(--text-on-primary);
 }

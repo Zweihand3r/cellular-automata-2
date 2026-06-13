@@ -1,3 +1,9 @@
+.home-panel-screen,
+.home-panel-screen > .panel-screen-header,
+.home-panel-screen > .panel-screen-content {
+  display: contents;
+}
+
 .transport-actions {
   display: flex;
   gap: 8px;

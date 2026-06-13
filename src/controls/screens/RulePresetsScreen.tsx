@@ -16,16 +16,18 @@ export function RulePresetsScreen() {
   };
 
   return (
-    <div className="rule-presets-screen">
-      <div className="control-panel-title preset-title">
-        <span>Rule Presets</span>
+    <div className="panel-screen rule-presets-screen">
+      <div className="panel-screen-header rule-presets-header">
+        <div className="panel-screen-title preset-title">
+          <span>Rule Presets</span>
+        </div>
+
+        <div className="preset-rule-editor" aria-label="Custom rule editor">
+          <RuleCountControls />
+        </div>
       </div>
 
-      <div className="preset-rule-editor" aria-label="Custom rule editor">
-        <RuleCountControls />
-      </div>
-
-      <div className="preset-list">
+      <div className="panel-screen-content preset-list">
         {RULE_PRESETS.map((preset) => (
           <button
             key={preset.id}

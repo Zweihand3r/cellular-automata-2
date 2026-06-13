@@ -1,7 +1,36 @@
 :root {
+  --canvas-bg: #06070a;
+  --panel-bg: rgba(10, 12, 16, 0.92);
+  --panel-border: rgba(188, 214, 211, 0.18);
+  --text-primary: #e9eef0;
+  --text-muted: #93a1a3;
+  --text-control: #bac8c9;
+  --text-on-primary: #10150f;
+  --text-on-primary-muted: #2c3a2a;
+  --control-primary: #d6f6ba;
+  --control-primary-hover: #e6ffd1;
+  --control-secondary: rgba(233, 238, 240, 0.08);
+  --control-primary-subtle: rgba(214, 246, 186, 0.08);
+  --control-primary-subtle-hover: rgba(214, 246, 186, 0.14);
+  --surface-tooltip: #111716;
+  --surface-select-option: #101219;
+  --border-control: rgba(188, 214, 211, 0.28);
+  --border-control-muted: rgba(188, 214, 211, 0.18);
+  --border-primary-muted: rgba(214, 246, 186, 0.18);
+  --border-primary-hover: rgba(214, 246, 186, 0.58);
+  --border-primary-strong: rgba(214, 246, 186, 0.78);
+  --focus-primary-soft: rgba(214, 246, 186, 0.32);
+  --shadow-overlay: rgba(0, 0, 0, 0.36);
+  --scrollbar-thumb: rgba(233, 238, 240, 0.22);
+  --scrollbar-thumb-hover: rgba(233, 238, 240, 0.36);
+  --scrollbar-color: rgba(233, 238, 240, 0.28);
+  --swatch-active-border: rgba(233, 238, 240, 0.86);
+  --swatch-active-shadow: rgba(233, 238, 240, 0.14);
+  --transparent: transparent;
+  
   font: 16px/1.4 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #e9eef0;
-  background: #06070a;
+  color: var(--text-primary);
+  background: var(--canvas-bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -10,6 +39,26 @@
 
 * {
   box-sizing: border-box;
+  scrollbar-color: var(--scrollbar-color) var(--transparent);
+  scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--transparent);
+}
+
+*::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--scrollbar-thumb);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
 }
 
 body {

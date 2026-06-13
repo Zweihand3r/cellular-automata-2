@@ -19,24 +19,28 @@ export function HomeScreen({ onRulePresetsOpen }: HomeScreenProps) {
   const ruleLabel = `${ruleName} ${formatRule(rule)}`;
 
   return (
-    <>
-      <div className="control-panel-title">
-        <span>Living Canvas</span>
-        <span className="control-panel-meta">{ruleLabel}</span>
+    <div className="panel-screen home-panel-screen">
+      <div className="panel-screen-header">
+        <div className="panel-screen-title">
+          <span>Living Canvas</span>
+          <span className="panel-screen-meta">{ruleLabel}</span>
+        </div>
       </div>
 
-      <TransportSection />
+      <div className="panel-screen-content">
+        <TransportSection />
 
-      <GridSection />
+        <GridSection />
 
-      <VisualSection />
+        <VisualSection />
 
-      <RuleSection
-        onRulePresetsOpen={onRulePresetsOpen}
-        ruleLabel={ruleLabel}
-      />
+        <RuleSection
+          onRulePresetsOpen={onRulePresetsOpen}
+          ruleLabel={ruleLabel}
+        />
 
-      <SettingsSection />
-    </>
+        <SettingsSection />
+      </div>
+    </div>
   );
 }

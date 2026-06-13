@@ -10,7 +10,7 @@
   padding: 0;
   border-radius: 50%;
   border: 0;
-  background: transparent;
+  background: var(--transparent);
   color: var(--control-primary);
   cursor: pointer;
 }
@@ -21,8 +21,8 @@
   inset: 12px;
   border-radius: 50%;
   border: 2px solid currentColor;
-  background: rgba(214, 246, 186, 0.08);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+  background: var(--control-primary-subtle);
+  box-shadow: 0 8px 24px var(--shadow-overlay);
   transition:
     background 160ms ease,
     transform 160ms ease;
@@ -33,7 +33,7 @@
 }
 
 .controls-toggle:hover::after {
-  background: rgba(214, 246, 186, 0.14);
+  background: var(--control-primary-subtle-hover);
   transform: scale(1.22);
 }
 
@@ -51,7 +51,7 @@
   border: 1px solid var(--panel-border);
   border-radius: 14px;
   background: var(--panel-bg);
-  box-shadow: -18px 22px 54px rgba(0, 0, 0, 0.36);
+  box-shadow: -18px 22px 54px var(--shadow-overlay);
   transform: translateX(calc(100% + 32px));
   transition:
     transform 220ms ease,
@@ -91,7 +91,7 @@
   display: inline-grid;
   place-items: center;
   padding: 0;
-  border: 1px solid rgba(214, 246, 186, 0.18);
+  border: 1px solid var(--border-primary-muted);
   border-radius: 50%;
   background: var(--control-secondary);
   color: var(--text-primary);
@@ -105,9 +105,9 @@
 
 .icon-button:hover,
 .icon-button:focus-visible {
-  border-color: rgba(214, 246, 186, 0.58);
+  border-color: var(--border-primary-hover);
   background: var(--control-primary);
-  color: #10150f;
+  color: var(--text-on-primary);
   transform: translateY(-1px);
 }
 
@@ -122,7 +122,7 @@
   padding: 5px 7px;
   border: 1px solid var(--panel-border);
   border-radius: 6px;
-  background: #111716;
+  background: var(--surface-tooltip);
   color: var(--text-primary);
   font-size: 11px;
   font-weight: 650;
@@ -152,27 +152,7 @@
   overflow-y: auto;
   overflow-x: hidden;
   padding: 8px 6px 2px;
-  scrollbar-color: rgba(233, 238, 240, 0.28) transparent;
-  scrollbar-gutter: stable;
-  scrollbar-width: thin;
   animation: screen-slide-forward 180ms ease both;
-}
-
-.control-panel-content::-webkit-scrollbar {
-  width: 6px;
-}
-
-.control-panel-content::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.control-panel-content::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: rgba(233, 238, 240, 0.22);
-}
-
-.control-panel-content::-webkit-scrollbar-thumb:hover {
-  background: rgba(233, 238, 240, 0.36);
 }
 
 .control-panel-content.is-back {
@@ -183,7 +163,7 @@
   overflow-y: hidden;
 }
 
-.control-panel-title {
+.panel-screen-title {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -191,7 +171,7 @@
   font-weight: 650;
 }
 
-.control-panel-meta {
+.panel-screen-meta {
   color: var(--text-muted);
   font-size: 12px;
   font-weight: 500;
@@ -228,7 +208,7 @@
   grid-template-columns: auto minmax(120px, 1fr) 86px;
   gap: 12px;
   align-items: center;
-  color: #bac8c9;
+  color: var(--text-control);
   font-size: 14px;
 }
 
@@ -248,7 +228,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  color: #bac8c9;
+  color: var(--text-control);
   font-size: 14px;
 }
 
