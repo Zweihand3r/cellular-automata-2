@@ -6,6 +6,17 @@ import {
   DEFAULT_WRAP_GRID,
 } from '../constants/defaults';
 import { DEFAULT_RULE } from '../constants/rulePresets';
+import {
+  DEFAULT_AGE_GRADIENT_STOPS,
+  DEFAULT_AGE_LENGTH,
+  DEFAULT_AGE_LOOP,
+  DEFAULT_BACKGROUND_COLOR,
+  DEFAULT_MONO_COLOR,
+  DEFAULT_SHADING_MODE,
+  MAX_AGE_GRADIENT_STOPS,
+  type AgeGradientStop,
+  type ShadingMode,
+} from '../constants/visualPresets';
 import type { GridMetrics } from '../simulation/engine/AutomataEngine';
 import {
   createCustomRule,
@@ -28,6 +39,12 @@ export type InstrumentState = {
   wrapGrid: boolean;
   rule: LifeLikeRule;
   gridMetrics: GridMetrics;
+  backgroundColor: string;
+  monoColor: string;
+  shadingMode: ShadingMode;
+  ageGradientStops: AgeGradientStop[];
+  ageLength: number;
+  ageLoop: boolean;
 };
 
 export type InstrumentActions = {
@@ -40,6 +57,14 @@ export type InstrumentActions = {
   toggleBirthCount: (count: NeighborCount) => void;
   toggleSurvivalCount: (count: NeighborCount) => void;
   selectRulePreset: (rule: LifeLikeRule) => void;
+  setBackgroundColor: (backgroundColor: string) => void;
+  setMonoColor: (monoColor: string) => void;
+  setShadingMode: (shadingMode: ShadingMode) => void;
+  setAgeLoop: (ageLoop: boolean) => void;
+  setAgeLength: (ageLength: number) => void;
+  updateAgeGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
+  addAgeGradientStop: () => void;
+  removeAgeGradientStop: (index: number) => void;
 };
 
 export type InstrumentStore = InstrumentState & InstrumentActions;
@@ -52,6 +77,12 @@ export const useInstrumentStore = create<InstrumentStore>((set) => ({
   wrapGrid: DEFAULT_WRAP_GRID,
   rule: DEFAULT_RULE,
   gridMetrics: initialGridMetrics,
+  backgroundColor: DEFAULT_BACKGROUND_COLOR,
+  monoColor: DEFAULT_MONO_COLOR,
+  shadingMode: DEFAULT_SHADING_MODE,
+  ageGradientStops: DEFAULT_AGE_GRADIENT_STOPS,
+  ageLength: DEFAULT_AGE_LENGTH,
+  ageLoop: DEFAULT_AGE_LOOP,
   togglePlaying: () => {
     set((state) => ({ isPlaying: !state.isPlaying }));
   },
@@ -94,5 +125,66 @@ export const useInstrumentStore = create<InstrumentStore>((set) => ({
   },
   selectRulePreset: (rule) => {
     set({ rule });
+  },
+  setBackgroundColor: (backgroundColor) => {
+    set({ backgroundColor });
+  },
+  setMonoColor: (monoColor) => {
+    set({ monoColor });
+  },
+  setShadingMode: (shadingMode) => {
+    set({ shadingMode });
+  },
+  setAgeLoop: (ageLoop) => {
+    set({ ageLoop });
+  },
+  setAgeLength: (ageLength) => {
+    set({ ageLength: Math.max(1, Math.floor(ageLength)) });
+  },
+  updateAgeGradientStop: (index, nextStop) => {
+    set((state) => ({
+      ageGradientStops: state.ageGradientStops.map((stop, stopIndex) =>
+        stopIndex === index
+          ? {
+              ...stop,
+              ...nextStop,
+              position:
+                nextStop.position === undefined
+                  ? stop.position
+                  : Math.min(100, Math.max(0, Math.round(nextStop.position))),
+            }
+          : stop,
+      ),
+    }));
+  },
+  addAgeGradientStop: () => {
+    set((state) => {
+      if (state.ageGradientStops.length >= MAX_AGE_GRADIENT_STOPS) {
+        return state;
+      }
+
+      const lastStop = state.ageGradientStops[state.ageGradientStops.length - 1];
+
+      return {
+        ageGradientStops: [
+          ...state.ageGradientStops,
+          {
+            color: lastStop?.color ?? DEFAULT_MONO_COLOR,
+            position: 100,
+          },
+        ],
+      };
+    });
+  },
+  removeAgeGradientStop: (index) => {
+    set((state) => {
+      if (state.ageGradientStops.length <= 2) {
+        return state;
+      }
+
+      return {
+        ageGradientStops: state.ageGradientStops.filter((_, stopIndex) => stopIndex !== index),
+      };
+    });
   },
 }));

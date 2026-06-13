@@ -1,0 +1,100 @@
+.visual-section {
+  gap: 14px;
+}
+
+.color-row,
+.select-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #bac8c9;
+  font-size: 14px;
+}
+
+.color-row input {
+  width: 44px;
+  min-width: 44px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid rgba(188, 214, 211, 0.28);
+  border-radius: 6px;
+  background: transparent;
+}
+
+.select-row select {
+  min-width: 132px;
+  min-height: 36px;
+  padding: 0 8px;
+  border: 1px solid rgba(188, 214, 211, 0.28);
+  border-radius: 6px;
+  background: var(--control-secondary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 14px;
+}
+
+.gradient-editor {
+  display: grid;
+  gap: 8px;
+}
+
+.gradient-editor-header,
+.gradient-stop-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  color: #bac8c9;
+  font-size: 14px;
+}
+
+.gradient-editor-header button {
+  min-width: 70px;
+}
+
+.gradient-stop-row {
+  grid-template-columns: 42px minmax(0, 1fr) 78px;
+}
+
+.gradient-stop-row > input {
+  width: 42px;
+  min-width: 42px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid rgba(188, 214, 211, 0.28);
+  border-radius: 6px;
+  background: transparent;
+}
+
+.gradient-stop-row label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.gradient-stop-row input[type='number'] {
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  border: 1px solid rgba(188, 214, 211, 0.28);
+  border-radius: 6px;
+  background: var(--control-secondary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 14px;
+  text-align: right;
+}
+
+.remove-stop {
+  min-width: 78px;
+  min-height: 32px;
+}
+
+button:disabled,
+button:disabled:hover {
+  cursor: not-allowed;
+  opacity: 0.42;
+  border-color: rgba(188, 214, 211, 0.18);
+}

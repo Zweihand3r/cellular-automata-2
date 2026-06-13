@@ -13,10 +13,18 @@ Goal: make the shader-rendered canvas more expressive without losing the fast, p
 - Add trails, decay, or recent-death visualization.
 - Add compact visual mode controls.
 
+### Completed
+
+- Added an alive-age channel to the simulation texture.
+- Added age-based live-cell shading with uniform color stops.
+- Added mono and age-based shading modes.
+- Added visual controls for background color, mono color, age loop, age length, and editable age-gradient stop positions.
+
 ### Next
 
-- Decide the first visual memory representation in the render targets.
-- Add a small palette data model and preset list.
+- Add palette presets for the current alive-age gradient.
+- Explore 1D palette textures for advanced/high-stop-count gradients.
+- Explore trail/history rendering as a separate visual memory layer.
 - Keep controls grouped and secondary to the canvas.
 
 ## Completed Milestones

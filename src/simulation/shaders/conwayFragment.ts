@@ -4,6 +4,8 @@ uniform vec2 gridSize;
 uniform bool wrapGrid;
 uniform float birthMask[9];
 uniform float survivalMask[9];
+uniform float ageStep;
+uniform bool ageLoop;
 varying vec2 vUv;
 
 float cellAt(vec2 offset) {
@@ -48,10 +50,13 @@ void main() {
     cellAt(vec2( 1.0,  1.0));
 
   float alive = cellAt(vec2(0.0));
+  float previousAge = texture2D(stateTexture, vUv).g;
   float survives = alive * enabledFor(neighbors, survivalMask);
   float born = (1.0 - alive) * enabledFor(neighbors, birthMask);
   float nextState = max(survives, born);
+  float aged = previousAge + ageStep;
+  float nextAge = nextState * (ageLoop ? fract(aged) : min(aged, 1.0));
 
-  gl_FragColor = vec4(nextState, 0.0, 0.0, 1.0);
+  gl_FragColor = vec4(nextState, nextAge, 0.0, 1.0);
 }
 `;

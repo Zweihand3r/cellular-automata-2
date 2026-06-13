@@ -10,10 +10,12 @@ import {
   Texture,
   UnsignedByteType,
   Vector2,
+  Vector3,
   WebGLRenderer,
   WebGLRenderTarget,
 } from 'three';
 import { DEFAULT_SEED_DENSITY, MINIMUM_GRID_CELLS } from '../../constants/defaults';
+import { MAX_AGE_GRADIENT_STOPS, type CompiledAgeGradient } from '../../constants/visualPresets';
 import type { RuleMasks } from '../rules/lifeLikeRule';
 import { conwayFragmentShader } from '../shaders/conwayFragment';
 import { copyFragmentShader } from '../shaders/copyFragment';
@@ -25,7 +27,16 @@ export type AutomataEngineOptions = {
   cellSize: number;
   wrapGrid: boolean;
   ruleMasks: RuleMasks;
+  visualSettings: EngineVisualSettings;
   onGridMetricsChange?: (metrics: GridMetrics) => void;
+};
+
+export type EngineVisualSettings = {
+  visualMode: number;
+  backgroundColor: [number, number, number];
+  monoColor: [number, number, number];
+  ageGradient: CompiledAgeGradient;
+  ageLoop: boolean;
 };
 
 export type GridMetrics = {
@@ -45,6 +56,7 @@ export class AutomataEngine {
   private readonly onGridMetricsChange?: (metrics: GridMetrics) => void;
   private wrapGrid: boolean;
   private ruleMasks: RuleMasks;
+  private visualSettings: EngineVisualSettings;
   private targets: [WebGLRenderTarget, WebGLRenderTarget];
   private readTargetIndex = 0;
   private readonly cellSize: number;
@@ -56,11 +68,13 @@ export class AutomataEngine {
     cellSize,
     wrapGrid,
     ruleMasks,
+    visualSettings,
     onGridMetricsChange,
   }: AutomataEngineOptions) {
     this.cellSize = cellSize;
     this.wrapGrid = wrapGrid;
     this.ruleMasks = ruleMasks;
+    this.visualSettings = visualSettings;
     this.onGridMetricsChange = onGridMetricsChange;
     this.renderer = new WebGLRenderer({
       canvas,
@@ -90,6 +104,8 @@ export class AutomataEngine {
         wrapGrid: { value: this.wrapGrid },
         birthMask: { value: this.ruleMasks.birth },
         survivalMask: { value: this.ruleMasks.survival },
+        ageStep: { value: this.visualSettings.ageGradient.ageStep },
+        ageLoop: { value: this.visualSettings.ageLoop },
       },
     });
     this.displayMaterial = new ShaderMaterial({
@@ -97,6 +113,12 @@ export class AutomataEngine {
       fragmentShader: displayFragmentShader,
       uniforms: {
         stateTexture: { value: this.readTarget.texture },
+        visualMode: { value: this.visualSettings.visualMode },
+        backgroundColor: { value: createVector(this.visualSettings.backgroundColor) },
+        monoColor: { value: createVector(this.visualSettings.monoColor) },
+        ageColors: { value: createAgeColorUniforms(this.visualSettings.ageGradient) },
+        agePositions: { value: createAgePositionUniforms(this.visualSettings.ageGradient) },
+        ageStopCount: { value: this.visualSettings.ageGradient.colors.length },
       },
     });
 
@@ -135,11 +157,32 @@ export class AutomataEngine {
     this.stepMaterial.uniforms.survivalMask.value = ruleMasks.survival;
   }
 
+  setVisualSettings(visualSettings: EngineVisualSettings) {
+    this.visualSettings = visualSettings;
+    this.stepMaterial.uniforms.ageStep.value = visualSettings.ageGradient.ageStep;
+    this.stepMaterial.uniforms.ageLoop.value = visualSettings.ageLoop;
+    this.displayMaterial.uniforms.visualMode.value = visualSettings.visualMode;
+    this.displayMaterial.uniforms.backgroundColor.value.copy(
+      createVector(visualSettings.backgroundColor),
+    );
+    this.displayMaterial.uniforms.monoColor.value.copy(createVector(visualSettings.monoColor));
+    this.displayMaterial.uniforms.ageColors.value = createAgeColorUniforms(
+      visualSettings.ageGradient,
+    );
+    this.displayMaterial.uniforms.agePositions.value = createAgePositionUniforms(
+      visualSettings.ageGradient,
+    );
+    this.displayMaterial.uniforms.ageStopCount.value = visualSettings.ageGradient.colors.length;
+    this.render();
+  }
+
   randomize() {
     const seed = new Uint8Array(this.gridWidth * this.gridHeight * 4);
 
     for (let index = 0; index < seed.length; index += 4) {
-      seed[index] = Math.random() < DEFAULT_SEED_DENSITY ? 255 : 0;
+      const alive = Math.random() < DEFAULT_SEED_DENSITY;
+      seed[index] = alive ? 255 : 0;
+      seed[index + 1] = alive ? Math.round(this.visualSettings.ageGradient.ageStep * 255) : 0;
       seed[index + 3] = 255;
     }
 
@@ -232,4 +275,25 @@ export class AutomataEngine {
   private get writeTarget() {
     return this.targets[1 - this.readTargetIndex];
   }
+}
+
+function createVector(color: [number, number, number]) {
+  return new Vector3(color[0], color[1], color[2]);
+}
+
+function createAgeColorUniforms(gradient: CompiledAgeGradient) {
+  return padUniformArray(
+    gradient.colors.map((color) => createVector(color)),
+    () => new Vector3(1, 1, 1),
+  );
+}
+
+function createAgePositionUniforms(gradient: CompiledAgeGradient) {
+  return padUniformArray(gradient.positions, () => 1);
+}
+
+function padUniformArray<T>(values: T[], createFallback: () => T) {
+  return Array.from({ length: MAX_AGE_GRADIENT_STOPS }, (_, index) =>
+    values[index] ?? createFallback(),
+  );
 }

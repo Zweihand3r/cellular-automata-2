@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { compileAgeGradient, hexToRgb } from '../constants/visualPresets';
 import { useAutomataEngine } from '../simulation/engine/useAutomataEngine';
 import { createRuleMasks } from '../simulation/rules/lifeLikeRule';
 import { useInstrumentStore } from '../state/useInstrumentStore';
@@ -10,8 +11,24 @@ export function AutomataCanvas() {
   const cellSize = useInstrumentStore((state) => state.cellSize);
   const wrapGrid = useInstrumentStore((state) => state.wrapGrid);
   const rule = useInstrumentStore((state) => state.rule);
+  const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
+  const monoColor = useInstrumentStore((state) => state.monoColor);
+  const shadingMode = useInstrumentStore((state) => state.shadingMode);
+  const ageGradientStops = useInstrumentStore((state) => state.ageGradientStops);
+  const ageLength = useInstrumentStore((state) => state.ageLength);
+  const ageLoop = useInstrumentStore((state) => state.ageLoop);
   const setGridMetrics = useInstrumentStore((state) => state.setGridMetrics);
   const ruleMasks = useMemo(() => createRuleMasks(rule), [rule]);
+  const visualSettings = useMemo(
+    () => ({
+      ageGradient: compileAgeGradient(ageGradientStops, ageLength),
+      ageLoop,
+      backgroundColor: hexToRgb(backgroundColor),
+      monoColor: hexToRgb(monoColor),
+      visualMode: shadingMode === 'mono' ? 0 : 1,
+    }),
+    [ageGradientStops, ageLength, ageLoop, backgroundColor, monoColor, shadingMode],
+  );
 
   const canvasRef = useAutomataEngine({
     cellSize,
@@ -20,6 +37,7 @@ export function AutomataCanvas() {
     resetToken,
     ruleMasks,
     speed,
+    visualSettings,
     wrapGrid,
   });
 

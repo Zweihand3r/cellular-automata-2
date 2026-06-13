@@ -2,10 +2,12 @@ import { formatRule, matchesRule } from '../../simulation/rules/lifeLikeRule';
 import { RULE_PRESETS } from '../../constants/rulePresets';
 import type { GridMetrics } from '../../simulation/engine/AutomataEngine';
 import type { LifeLikeRule } from '../../simulation/rules/lifeLikeRule';
+import type { AgeGradientStop, ShadingMode } from '../../constants/visualPresets';
 import type { ControlPanelActions } from '../ControlPanel';
 import { GridSection } from '../sections/GridSection';
 import { RuleSection } from '../sections/RuleSection';
 import { TransportSection } from '../sections/TransportSection';
+import { VisualSection } from '../sections/VisualSection';
 import './HomeScreen.css';
 
 export type HomeScreenProps = {
@@ -16,6 +18,12 @@ export type HomeScreenProps = {
     wrapGrid: boolean;
     rule: LifeLikeRule;
     gridMetrics: GridMetrics;
+    backgroundColor: string;
+    monoColor: string;
+    shadingMode: ShadingMode;
+    ageGradientStops: AgeGradientStop[];
+    ageLength: number;
+    ageLoop: boolean;
   };
   actions: ControlPanelActions;
   onClose: () => void;
@@ -50,6 +58,23 @@ export function HomeScreen({ state, actions, onClose, onRulePresetsOpen }: HomeS
         onCellSizeChange={actions.setCellSize}
         onWrapGridChange={actions.setWrapGrid}
         wrapGrid={state.wrapGrid}
+      />
+
+      <VisualSection
+        ageGradientStops={state.ageGradientStops}
+        ageLength={state.ageLength}
+        ageLoop={state.ageLoop}
+        backgroundColor={state.backgroundColor}
+        monoColor={state.monoColor}
+        onAddAgeGradientStop={actions.addAgeGradientStop}
+        onAgeLoopChange={actions.setAgeLoop}
+        onAgeLengthChange={actions.setAgeLength}
+        onBackgroundColorChange={actions.setBackgroundColor}
+        onMonoColorChange={actions.setMonoColor}
+        onRemoveAgeGradientStop={actions.removeAgeGradientStop}
+        onShadingModeChange={actions.setShadingMode}
+        onUpdateAgeGradientStop={actions.updateAgeGradientStop}
+        shadingMode={state.shadingMode}
       />
 
       <RuleSection
