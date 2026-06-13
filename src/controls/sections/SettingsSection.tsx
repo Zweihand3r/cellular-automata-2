@@ -1,0 +1,44 @@
+import { SlidersHorizontal } from 'lucide-react';
+import { PRIMARY_COLOR_PRESETS } from '../../constants/themePresets';
+import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { SectionHeading } from '../components/SectionHeading';
+import './SettingsSection.css';
+
+export function SettingsSection() {
+  const primaryColor = useInstrumentStore((state) => state.primaryColor);
+  const setPrimaryColor = useInstrumentStore((state) => state.setPrimaryColor);
+
+  return (
+    <div className="control-group settings-section">
+      <SectionHeading icon={SlidersHorizontal}>Settings</SectionHeading>
+
+      <label className="settings-color-row">
+        <span>Primary color</span>
+        <input
+          type="color"
+          value={primaryColor}
+          onChange={(event) => setPrimaryColor(event.currentTarget.value)}
+        />
+      </label>
+
+      <div className="primary-color-presets" aria-label="Primary color presets">
+        {PRIMARY_COLOR_PRESETS.map((preset) => {
+          const isActive = primaryColor.toLowerCase() === preset.color.toLowerCase();
+
+          return (
+            <button
+              key={preset.color}
+              type="button"
+              className={`theme-swatch ${isActive ? 'is-active' : ''}`}
+              aria-label={`Use ${preset.label} primary color`}
+              aria-pressed={isActive}
+              style={{ backgroundColor: preset.color }}
+              title={preset.label}
+              onClick={() => setPrimaryColor(preset.color)}
+            />
+          );
+        })}
+      </div>
+    </div>
+  );
+}

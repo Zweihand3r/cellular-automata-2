@@ -1,5 +1,6 @@
 import { MAX_AGE_GRADIENT_STOPS } from '../../../constants/visualPresets';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
+import { IconCheckbox } from '../../components/IconCheckbox';
 
 export function AgeVisualControls() {
   const ageGradientStops = useInstrumentStore((state) => state.ageGradientStops);
@@ -15,14 +16,11 @@ export function AgeVisualControls() {
 
   return (
     <>
-      <label className="toggle-row">
-        <span>Loop age</span>
-        <input
-          type="checkbox"
-          checked={ageLoop}
-          onChange={(event) => setAgeLoop(event.currentTarget.checked)}
-        />
-      </label>
+      <IconCheckbox
+        checked={ageLoop}
+        label="Loop age"
+        onChange={setAgeLoop}
+      />
 
       <label className="control-row">
         <span>Age length</span>

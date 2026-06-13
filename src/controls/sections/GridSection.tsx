@@ -1,5 +1,8 @@
+import { Grid3x3 } from 'lucide-react';
 import { CELL_SIZE_OPTIONS } from '../../constants/options';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { IconCheckbox } from '../components/IconCheckbox';
+import { SectionHeading } from '../components/SectionHeading';
 
 export function GridSection() {
   const cellSize = useInstrumentStore((state) => state.cellSize);
@@ -10,7 +13,7 @@ export function GridSection() {
 
   return (
     <div className="control-group">
-      <h2>Grid</h2>
+      <SectionHeading icon={Grid3x3}>Grid</SectionHeading>
       <label className="control-row">
         <span>Cell size</span>
         <input
@@ -28,14 +31,11 @@ export function GridSection() {
       <div className="grid-readout" aria-label="Current grid dimensions">
         {gridMetrics.columns} x {gridMetrics.rows} cells
       </div>
-      <label className="toggle-row">
-        <span>Wrap grid</span>
-        <input
-          type="checkbox"
-          checked={wrapGrid}
-          onChange={(event) => setWrapGrid(event.currentTarget.checked)}
-        />
-      </label>
+      <IconCheckbox
+        checked={wrapGrid}
+        label="Wrap grid"
+        onChange={setWrapGrid}
+      />
     </div>
   );
 }

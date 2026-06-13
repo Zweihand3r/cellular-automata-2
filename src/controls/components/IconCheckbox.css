@@ -1,0 +1,50 @@
+.icon-checkbox {
+  cursor: pointer;
+}
+
+.icon-checkbox-control {
+  position: relative;
+  display: inline-grid;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  place-items: center;
+  color: var(--text-muted);
+}
+
+.icon-checkbox-control input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.icon-checkbox-control svg {
+  pointer-events: none;
+  transition:
+    color 140ms ease,
+    transform 140ms ease;
+}
+
+.icon-checkbox:has(input:checked) .icon-checkbox-control {
+  color: var(--control-primary);
+}
+
+.icon-checkbox:hover .icon-checkbox-control,
+.icon-checkbox:focus-within .icon-checkbox-control {
+  color: var(--control-primary-hover);
+}
+
+.icon-checkbox:focus-within .icon-checkbox-control {
+  outline: 2px solid rgba(214, 246, 186, 0.32);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.icon-checkbox:active .icon-checkbox-control svg {
+  transform: scale(0.92);
+}

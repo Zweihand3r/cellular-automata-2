@@ -17,6 +17,7 @@ import {
   type AgeGradientStop,
   type ShadingMode,
 } from '../constants/visualPresets';
+import { DEFAULT_PRIMARY_COLOR } from '../constants/themePresets';
 import type { GridMetrics } from '../simulation/engine/AutomataEngine';
 import {
   createCustomRule,
@@ -35,6 +36,7 @@ export type InstrumentState = {
   isPlaying: boolean;
   speed: number;
   resetToken: number;
+  clearToken: number;
   cellSize: number;
   wrapGrid: boolean;
   rule: LifeLikeRule;
@@ -45,11 +47,13 @@ export type InstrumentState = {
   ageGradientStops: AgeGradientStop[];
   ageLength: number;
   ageLoop: boolean;
+  primaryColor: string;
 };
 
 export type InstrumentActions = {
   togglePlaying: () => void;
   randomize: () => void;
+  clearCanvas: () => void;
   setSpeed: (speed: number) => void;
   setCellSize: (cellSize: number) => void;
   setWrapGrid: (wrapGrid: boolean) => void;
@@ -65,6 +69,7 @@ export type InstrumentActions = {
   updateAgeGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
   addAgeGradientStop: () => void;
   removeAgeGradientStop: (index: number) => void;
+  setPrimaryColor: (primaryColor: string) => void;
 };
 
 export type InstrumentStore = InstrumentState & InstrumentActions;
@@ -73,6 +78,7 @@ export const useInstrumentStore = create<InstrumentStore>((set) => ({
   isPlaying: DEFAULT_IS_PLAYING,
   speed: DEFAULT_SPEED_STEPS_PER_SECOND,
   resetToken: 0,
+  clearToken: 0,
   cellSize: DEFAULT_CELL_SIZE,
   wrapGrid: DEFAULT_WRAP_GRID,
   rule: DEFAULT_RULE,
@@ -83,11 +89,15 @@ export const useInstrumentStore = create<InstrumentStore>((set) => ({
   ageGradientStops: DEFAULT_AGE_GRADIENT_STOPS,
   ageLength: DEFAULT_AGE_LENGTH,
   ageLoop: DEFAULT_AGE_LOOP,
+  primaryColor: DEFAULT_PRIMARY_COLOR,
   togglePlaying: () => {
     set((state) => ({ isPlaying: !state.isPlaying }));
   },
   randomize: () => {
     set((state) => ({ resetToken: state.resetToken + 1 }));
+  },
+  clearCanvas: () => {
+    set((state) => ({ clearToken: state.clearToken + 1 }));
   },
   setSpeed: (speed) => {
     set({ speed });
@@ -186,5 +196,8 @@ export const useInstrumentStore = create<InstrumentStore>((set) => ({
         ageGradientStops: state.ageGradientStops.filter((_, stopIndex) => stopIndex !== index),
       };
     });
+  },
+  setPrimaryColor: (primaryColor) => {
+    set({ primaryColor });
   },
 }));

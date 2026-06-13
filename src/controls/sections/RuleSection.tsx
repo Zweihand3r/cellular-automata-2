@@ -1,8 +1,10 @@
+import { Binary } from 'lucide-react';
 import {
   neighborCounts,
   type NeighborCount,
 } from '../../simulation/rules/lifeLikeRule';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { SectionHeading } from '../components/SectionHeading';
 
 export type RuleSectionProps = {
   ruleLabel: string;
@@ -19,7 +21,7 @@ export function RuleSection({
 
   return (
     <div className="control-group">
-      <h2>Rule</h2>
+      <SectionHeading icon={Binary}>Rule</SectionHeading>
       <div className="rule-summary">
         <span>{ruleLabel}</span>
         <button type="button" className="secondary-action" onClick={onRulePresetsOpen}>

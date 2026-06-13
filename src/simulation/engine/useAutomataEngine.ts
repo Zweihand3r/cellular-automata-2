@@ -7,6 +7,7 @@ export type AutomataControls = {
   isPlaying: boolean;
   speed: number;
   resetToken: number;
+  clearToken: number;
   cellSize: number;
   wrapGrid: boolean;
   ruleMasks: RuleMasks;
@@ -18,6 +19,7 @@ export function useAutomataEngine({
   isPlaying,
   speed,
   resetToken,
+  clearToken,
   cellSize,
   wrapGrid,
   ruleMasks,
@@ -134,6 +136,12 @@ export function useAutomataEngine({
       engineRef.current?.randomize();
     }
   }, [resetToken]);
+
+  useEffect(() => {
+    if (clearToken > 0) {
+      engineRef.current?.clear();
+    }
+  }, [clearToken]);
 
   return canvasRef;
 }

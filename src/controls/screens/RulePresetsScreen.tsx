@@ -8,12 +8,10 @@ import './RulePresetsScreen.css';
 
 export type RulePresetsScreenProps = {
   onBack: () => void;
-  onClose: () => void;
 };
 
 export function RulePresetsScreen({
   onBack,
-  onClose,
 }: RulePresetsScreenProps) {
   const currentRule = useInstrumentStore((state) => state.rule);
   const selectRulePreset = useInstrumentStore((state) => state.selectRulePreset);
@@ -26,13 +24,8 @@ export function RulePresetsScreen({
   return (
     <>
       <div className="control-panel-title preset-title">
-        <button type="button" className="panel-back" onClick={onBack}>
-          Back
-        </button>
         <span>Rule Presets</span>
       </div>
-
-      <button type="button" className="panel-close" aria-label="Close controls" onClick={onClose} />
 
       <div className="preset-list">
         {RULE_PRESETS.map((preset) => (

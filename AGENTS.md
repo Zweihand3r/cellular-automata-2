@@ -50,6 +50,7 @@ This structure can evolve, but new code should keep clear boundaries between UI,
 - Keep React components focused on UI composition and event handling.
 - Keep grouped UI controls in `src/controls` as the control surface grows.
 - Split multi-screen controls into screen components and smaller section components before a panel becomes hard to scan.
+- Keep persistent control-panel chrome, such as toolbar navigation and close controls, in the panel shell rather than individual screens.
 - Let control sections and screens subscribe to shared Zustand state directly instead of passing broad state/action bags through panel components.
 - Split visual-mode-specific controls into separate mode components as the visual system grows.
 - Keep component-specific styles near the component, using `App.css` only for app-shell and genuinely shared styles.
@@ -69,6 +70,8 @@ This structure can evolve, but new code should keep clear boundaries between UI,
 - Let the grid/canvas fill the available viewport unless a feature explicitly needs reserved space.
 - Keep controls dismissible or visually secondary so the canvas remains the center stage.
 - Organize controls by intent, such as transport, grid, rules, palette, and visual settings.
+- Prefer lucide-react icons for control affordances, toggle states, and compact visual labels when icons improve scanability.
+- Use icons sparingly and consistently; avoid icon overload or decorative icons that compete with the canvas.
 - Prefer minimal, functional controls over dashboard-like UI.
 - Avoid heavy panels, decorative surfaces, and clutter unless specifically requested.
 

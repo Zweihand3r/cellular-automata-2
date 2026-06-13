@@ -3,16 +3,16 @@ import { RULE_PRESETS } from '../../constants/rulePresets';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { GridSection } from '../sections/GridSection';
 import { RuleSection } from '../sections/RuleSection';
+import { SettingsSection } from '../sections/SettingsSection';
 import { TransportSection } from '../sections/TransportSection';
 import { VisualSection } from '../sections/VisualSection';
 import './HomeScreen.css';
 
 export type HomeScreenProps = {
-  onClose: () => void;
   onRulePresetsOpen: () => void;
 };
 
-export function HomeScreen({ onClose, onRulePresetsOpen }: HomeScreenProps) {
+export function HomeScreen({ onRulePresetsOpen }: HomeScreenProps) {
   const rule = useInstrumentStore((state) => state.rule);
   const matchingPreset = RULE_PRESETS.find((preset) => matchesRule(rule, preset));
   const ruleName = matchingPreset?.name ?? rule.name;
@@ -25,8 +25,6 @@ export function HomeScreen({ onClose, onRulePresetsOpen }: HomeScreenProps) {
         <span className="control-panel-meta">{ruleLabel}</span>
       </div>
 
-      <button type="button" className="panel-close" aria-label="Close controls" onClick={onClose} />
-
       <TransportSection />
 
       <GridSection />
@@ -37,6 +35,8 @@ export function HomeScreen({ onClose, onRulePresetsOpen }: HomeScreenProps) {
         onRulePresetsOpen={onRulePresetsOpen}
         ruleLabel={ruleLabel}
       />
+
+      <SettingsSection />
     </>
   );
 }

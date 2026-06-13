@@ -1,12 +1,5 @@
 .preset-title {
-  gap: 14px;
-}
-
-.panel-back {
-  width: fit-content;
-  min-width: 76px;
-  background: var(--control-secondary);
-  color: var(--text-primary);
+  gap: 2px;
 }
 
 .preset-list {

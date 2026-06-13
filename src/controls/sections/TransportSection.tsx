@@ -1,4 +1,6 @@
+import { Gauge } from 'lucide-react';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { SectionHeading } from '../components/SectionHeading';
 
 export function TransportSection() {
   const isPlaying = useInstrumentStore((state) => state.isPlaying);
@@ -9,7 +11,7 @@ export function TransportSection() {
 
   return (
     <div className="control-group">
-      <h2>Transport</h2>
+      <SectionHeading icon={Gauge}>Transport</SectionHeading>
       <div className="transport-actions">
         <button type="button" className="primary-action" onClick={togglePlaying}>
           {isPlaying ? 'Pause' : 'Play'}

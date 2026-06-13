@@ -8,6 +8,7 @@ export function AutomataCanvas() {
   const isPlaying = useInstrumentStore((state) => state.isPlaying);
   const speed = useInstrumentStore((state) => state.speed);
   const resetToken = useInstrumentStore((state) => state.resetToken);
+  const clearToken = useInstrumentStore((state) => state.clearToken);
   const cellSize = useInstrumentStore((state) => state.cellSize);
   const wrapGrid = useInstrumentStore((state) => state.wrapGrid);
   const rule = useInstrumentStore((state) => state.rule);
@@ -32,6 +33,7 @@ export function AutomataCanvas() {
 
   const canvasRef = useAutomataEngine({
     cellSize,
+    clearToken,
     isPlaying,
     onGridMetricsChange: setGridMetrics,
     resetToken,

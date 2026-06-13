@@ -1,5 +1,7 @@
+import { Palette } from 'lucide-react';
 import { type ShadingMode } from '../../constants/visualPresets';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { SectionHeading } from '../components/SectionHeading';
 import { AgeVisualControls } from './visual/AgeVisualControls';
 import { MonoVisualControls } from './visual/MonoVisualControls';
 import './VisualSection.css';
@@ -12,7 +14,7 @@ export function VisualSection() {
 
   return (
     <div className="control-group visual-section">
-      <h2>Visual</h2>
+      <SectionHeading icon={Palette}>Visual</SectionHeading>
 
       <label className="color-row">
         <span>Background</span>
