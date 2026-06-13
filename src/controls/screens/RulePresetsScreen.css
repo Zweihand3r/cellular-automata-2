@@ -2,9 +2,49 @@
   gap: 2px;
 }
 
+.rule-presets-screen {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.preset-rule-editor {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 14px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--panel-border);
+}
+
 .preset-list {
   display: grid;
+  flex: 1 1 auto;
   gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 6px;
+  scrollbar-color: rgba(233, 238, 240, 0.28) transparent;
+  scrollbar-width: thin;
+  align-content: start;
+}
+
+.preset-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.preset-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.preset-list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(233, 238, 240, 0.22);
+}
+
+.preset-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(233, 238, 240, 0.36);
 }
 
 .preset-item {

@@ -100,12 +100,12 @@ export function ControlPanel() {
 
           <div
             key={screen}
-            className={`control-panel-content is-${screenDirection}`}
+            className={`control-panel-content screen-${screen} is-${screenDirection}`}
           >
             {screen === 'home' ? (
               <HomeScreen onRulePresetsOpen={openRulePresets} />
             ) : (
-              <RulePresetsScreen onBack={goBack} />
+              <RulePresetsScreen />
             )}
           </div>
         </section>

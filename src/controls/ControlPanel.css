@@ -179,6 +179,10 @@
   animation-name: screen-slide-back;
 }
 
+.control-panel-content.screen-rule-presets {
+  overflow-y: hidden;
+}
+
 .control-panel-title {
   display: flex;
   flex-direction: column;

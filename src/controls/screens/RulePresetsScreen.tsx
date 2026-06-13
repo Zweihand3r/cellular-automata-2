@@ -4,27 +4,25 @@ import {
   matchesRule,
 } from '../../simulation/rules/lifeLikeRule';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { RuleCountControls } from '../components/RuleCountControls';
 import './RulePresetsScreen.css';
 
-export type RulePresetsScreenProps = {
-  onBack: () => void;
-};
-
-export function RulePresetsScreen({
-  onBack,
-}: RulePresetsScreenProps) {
+export function RulePresetsScreen() {
   const currentRule = useInstrumentStore((state) => state.rule);
   const selectRulePreset = useInstrumentStore((state) => state.selectRulePreset);
 
   const selectPreset = (rule: typeof RULE_PRESETS[number]) => {
     selectRulePreset(rule);
-    onBack();
   };
 
   return (
-    <>
+    <div className="rule-presets-screen">
       <div className="control-panel-title preset-title">
         <span>Rule Presets</span>
+      </div>
+
+      <div className="preset-rule-editor" aria-label="Custom rule editor">
+        <RuleCountControls />
       </div>
 
       <div className="preset-list">
@@ -40,6 +38,6 @@ export function RulePresetsScreen({
           </button>
         ))}
       </div>
-    </>
+    </div>
   );
 }
