@@ -2,23 +2,27 @@ import { RULE_PRESETS } from '../../constants/rulePresets';
 import {
   formatRule,
   matchesRule,
-  type LifeLikeRule,
 } from '../../simulation/rules/lifeLikeRule';
+import { useInstrumentStore } from '../../state/useInstrumentStore';
 import './RulePresetsScreen.css';
 
 export type RulePresetsScreenProps = {
-  currentRule: LifeLikeRule;
   onBack: () => void;
   onClose: () => void;
-  onPresetSelect: (rule: LifeLikeRule) => void;
 };
 
 export function RulePresetsScreen({
-  currentRule,
   onBack,
   onClose,
-  onPresetSelect,
 }: RulePresetsScreenProps) {
+  const currentRule = useInstrumentStore((state) => state.rule);
+  const selectRulePreset = useInstrumentStore((state) => state.selectRulePreset);
+
+  const selectPreset = (rule: typeof RULE_PRESETS[number]) => {
+    selectRulePreset(rule);
+    onBack();
+  };
+
   return (
     <>
       <div className="control-panel-title preset-title">
@@ -36,7 +40,7 @@ export function RulePresetsScreen({
             key={preset.id}
             type="button"
             className={`preset-item ${matchesRule(currentRule, preset) ? 'is-active' : ''}`}
-            onClick={() => onPresetSelect(preset)}
+            onClick={() => selectPreset(preset)}
           >
             <span>{preset.name}</span>
             <span>{formatRule(preset)}</span>

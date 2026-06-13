@@ -22,7 +22,7 @@
   background: transparent;
 }
 
-.select-row select {
+.visual-select {
   min-width: 132px;
   min-height: 36px;
   padding: 0 8px;
@@ -32,6 +32,31 @@
   color: var(--text-primary);
   font: inherit;
   font-size: 14px;
+}
+
+.visual-select option {
+  background: #101219;
+  color: var(--text-primary);
+}
+
+.visual-select option:hover {
+  background: var(--control-primary);
+  color: #10150f;
+}
+
+.visual-number-input {
+  min-height: 32px;
+  border: 1px solid rgba(188, 214, 211, 0.28);
+  border-radius: 6px;
+  background: var(--control-secondary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 14px;
+  text-align: right;
+}
+
+.control-row .visual-number-input {
+  width: 100%;
 }
 
 .gradient-editor {
@@ -74,17 +99,9 @@
   align-items: center;
 }
 
-.gradient-stop-row input[type='number'] {
+.gradient-stop-row .visual-number-input {
   width: 100%;
   min-width: 0;
-  min-height: 32px;
-  border: 1px solid rgba(188, 214, 211, 0.28);
-  border-radius: 6px;
-  background: var(--control-secondary);
-  color: var(--text-primary);
-  font: inherit;
-  font-size: 14px;
-  text-align: right;
 }
 
 .remove-stop {

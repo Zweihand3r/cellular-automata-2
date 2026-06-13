@@ -1,24 +1,22 @@
 import {
   neighborCounts,
-  type LifeLikeRule,
   type NeighborCount,
 } from '../../simulation/rules/lifeLikeRule';
+import { useInstrumentStore } from '../../state/useInstrumentStore';
 
 export type RuleSectionProps = {
-  rule: LifeLikeRule;
   ruleLabel: string;
   onRulePresetsOpen: () => void;
-  onToggleBirthCount: (count: NeighborCount) => void;
-  onToggleSurvivalCount: (count: NeighborCount) => void;
 };
 
 export function RuleSection({
-  rule,
   ruleLabel,
   onRulePresetsOpen,
-  onToggleBirthCount,
-  onToggleSurvivalCount,
 }: RuleSectionProps) {
+  const rule = useInstrumentStore((state) => state.rule);
+  const toggleBirthCount = useInstrumentStore((state) => state.toggleBirthCount);
+  const toggleSurvivalCount = useInstrumentStore((state) => state.toggleSurvivalCount);
+
   return (
     <div className="control-group">
       <h2>Rule</h2>
@@ -32,12 +30,12 @@ export function RuleSection({
       <RuleCountRow
         activeCounts={rule.birth}
         label="Birth"
-        onToggleCount={onToggleBirthCount}
+        onToggleCount={toggleBirthCount}
       />
       <RuleCountRow
         activeCounts={rule.survival}
         label="Survival"
-        onToggleCount={onToggleSurvivalCount}
+        onToggleCount={toggleSurvivalCount}
       />
     </div>
   );

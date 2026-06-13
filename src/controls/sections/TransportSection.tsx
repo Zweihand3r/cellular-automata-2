@@ -1,26 +1,20 @@
-export type TransportSectionProps = {
-  isPlaying: boolean;
-  speed: number;
-  onPlayToggle: () => void;
-  onRandomize: () => void;
-  onSpeedChange: (speed: number) => void;
-};
+import { useInstrumentStore } from '../../state/useInstrumentStore';
 
-export function TransportSection({
-  isPlaying,
-  speed,
-  onPlayToggle,
-  onRandomize,
-  onSpeedChange,
-}: TransportSectionProps) {
+export function TransportSection() {
+  const isPlaying = useInstrumentStore((state) => state.isPlaying);
+  const speed = useInstrumentStore((state) => state.speed);
+  const togglePlaying = useInstrumentStore((state) => state.togglePlaying);
+  const randomize = useInstrumentStore((state) => state.randomize);
+  const setSpeed = useInstrumentStore((state) => state.setSpeed);
+
   return (
     <div className="control-group">
       <h2>Transport</h2>
       <div className="transport-actions">
-        <button type="button" className="primary-action" onClick={onPlayToggle}>
+        <button type="button" className="primary-action" onClick={togglePlaying}>
           {isPlaying ? 'Pause' : 'Play'}
         </button>
-        <button type="button" className="secondary-action" onClick={onRandomize}>
+        <button type="button" className="secondary-action" onClick={randomize}>
           Randomize
         </button>
       </div>
@@ -32,7 +26,7 @@ export function TransportSection({
           min="1"
           max="60"
           value={speed}
-          onChange={(event) => onSpeedChange(Number(event.currentTarget.value))}
+          onChange={(event) => setSpeed(Number(event.currentTarget.value))}
         />
         <output>{speed} steps/s</output>
       </label>

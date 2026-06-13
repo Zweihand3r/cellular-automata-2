@@ -1,21 +1,13 @@
 import { CELL_SIZE_OPTIONS } from '../../constants/options';
-import type { GridMetrics } from '../../simulation/engine/AutomataEngine';
+import { useInstrumentStore } from '../../state/useInstrumentStore';
 
-export type GridSectionProps = {
-  cellSize: number;
-  wrapGrid: boolean;
-  gridMetrics: GridMetrics;
-  onCellSizeChange: (cellSize: number) => void;
-  onWrapGridChange: (wrapGrid: boolean) => void;
-};
+export function GridSection() {
+  const cellSize = useInstrumentStore((state) => state.cellSize);
+  const wrapGrid = useInstrumentStore((state) => state.wrapGrid);
+  const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
+  const setCellSize = useInstrumentStore((state) => state.setCellSize);
+  const setWrapGrid = useInstrumentStore((state) => state.setWrapGrid);
 
-export function GridSection({
-  cellSize,
-  wrapGrid,
-  gridMetrics,
-  onCellSizeChange,
-  onWrapGridChange,
-}: GridSectionProps) {
   return (
     <div className="control-group">
       <h2>Grid</h2>
@@ -28,7 +20,7 @@ export function GridSection({
           step="1"
           value={CELL_SIZE_OPTIONS.indexOf(cellSize)}
           onChange={(event) => {
-            onCellSizeChange(CELL_SIZE_OPTIONS[Number(event.currentTarget.value)]);
+            setCellSize(CELL_SIZE_OPTIONS[Number(event.currentTarget.value)]);
           }}
         />
         <output>{cellSize}px</output>
@@ -41,7 +33,7 @@ export function GridSection({
         <input
           type="checkbox"
           checked={wrapGrid}
-          onChange={(event) => onWrapGridChange(event.currentTarget.checked)}
+          onChange={(event) => setWrapGrid(event.currentTarget.checked)}
         />
       </label>
     </div>
