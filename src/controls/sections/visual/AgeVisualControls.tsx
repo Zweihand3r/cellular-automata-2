@@ -1,3 +1,4 @@
+import { Shuffle } from 'lucide-react';
 import { MAX_AGE_GRADIENT_STOPS } from '../../../constants/visualPresets';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { IconCheckbox } from '../../components/IconCheckbox';
@@ -84,10 +85,12 @@ export function AgeVisualControls({
           <div className="gradient-editor-actions">
             <button
               type="button"
-              className="secondary-action"
+              className="secondary-action icon-label-action"
+              aria-label="Randomize age stop colors"
               onClick={randomizeAgeGradientStopColors}
             >
-              Randomize
+              <Shuffle size={16} strokeWidth={2.25} />
+              Colors
             </button>
             <button
               type="button"

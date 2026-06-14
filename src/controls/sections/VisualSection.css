@@ -89,7 +89,7 @@
 
 .age-preset-entry > div {
   display: grid;
-  gap: 2px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -131,6 +131,17 @@
 
 .gradient-editor-actions button {
   min-width: 70px;
+}
+
+.icon-label-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.icon-label-action svg {
+  flex: 0 0 auto;
 }
 
 .gradient-stop-row {
