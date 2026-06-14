@@ -124,7 +124,12 @@
   font-size: 14px;
 }
 
-.gradient-editor-header button {
+.gradient-editor-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.gradient-editor-actions button {
   min-width: 70px;
 }
 

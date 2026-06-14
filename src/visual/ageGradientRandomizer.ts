@@ -15,6 +15,11 @@ export type RandomAgeGradientOptions = {
   backgroundColor: string;
 };
 
+export type RandomAgeGradientStopColorsOptions = {
+  backgroundColor: string;
+  stops: AgeGradientStop[];
+};
+
 type WeightedArchetype = {
   id: AgeGradientArchetypeId;
   weight: number;
@@ -76,6 +81,27 @@ export function createRandomBackgroundColor() {
   const lightness = choose([randomInteger(2, 12), randomInteger(88, 96)]);
 
   return hslToHex(hue, saturation, lightness);
+}
+
+export function createRandomAgeGradientStopColors({
+  backgroundColor,
+  stops,
+}: RandomAgeGradientStopColorsOptions) {
+  const background = createColorContext(backgroundColor);
+  const edgeStopsMatchBackground = stops.length > 2 && Math.random() > 0.45;
+
+  return stops.map((stop, index) => {
+    const isEdgeStop = index === 0 || index === stops.length - 1;
+    const color =
+      isEdgeStop && edgeStopsMatchBackground
+        ? createNearBackgroundColor(background)
+        : createAccentColor(background, index, index % 2 === 0 ? 'high' : 'medium');
+
+    return {
+      ...stop,
+      color,
+    };
+  });
 }
 
 function createPulseGradient(background: ColorContext): RandomAgeGradient {

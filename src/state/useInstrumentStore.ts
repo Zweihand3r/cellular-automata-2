@@ -26,6 +26,7 @@ import {
 } from '../simulation/rules/lifeLikeRule';
 import {
   createRandomAgeGradient,
+  createRandomAgeGradientStopColors,
   createRandomBackgroundColor,
 } from '../visual/ageGradientRandomizer';
 
@@ -79,6 +80,7 @@ export type InstrumentActions = {
   removeAgeGradientStop: (index: number) => void;
   selectAgeGradientPreset: (preset: AgeGradientPreset) => void;
   randomizeAgeGradient: (archetype?: AgeGradientArchetypeId) => void;
+  randomizeAgeGradientStopColors: () => void;
   setPrimaryColor: (primaryColor: string) => void;
 };
 
@@ -243,6 +245,15 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
       ageLoop: visual.ageLoop,
       shadingMode: 'age',
     });
+  },
+  randomizeAgeGradientStopColors: () => {
+    set((state) => ({
+      ageGradientStops: createRandomAgeGradientStopColors({
+        backgroundColor: state.backgroundColor,
+        stops: state.ageGradientStops,
+      }),
+      shadingMode: 'age',
+    }));
   },
   setPrimaryColor: (primaryColor) => {
     set({ primaryColor });

@@ -17,6 +17,9 @@ export function AgeVisualControls({
   const addAgeGradientStop = useInstrumentStore((state) => state.addAgeGradientStop);
   const removeAgeGradientStop = useInstrumentStore((state) => state.removeAgeGradientStop);
   const randomizeAgeGradient = useInstrumentStore((state) => state.randomizeAgeGradient);
+  const randomizeAgeGradientStopColors = useInstrumentStore(
+    (state) => state.randomizeAgeGradientStopColors,
+  );
   const setAgeLength = useInstrumentStore((state) => state.setAgeLength);
   const setAgeLoop = useInstrumentStore((state) => state.setAgeLoop);
   const updateAgeGradientStop = useInstrumentStore((state) => state.updateAgeGradientStop);
@@ -78,14 +81,23 @@ export function AgeVisualControls({
       <div className="gradient-editor">
         <div className="gradient-editor-header">
           <span>Age stops</span>
-          <button
-            type="button"
-            className="secondary-action"
-            disabled={!canAddStop}
-            onClick={addAgeGradientStop}
-          >
-            Add
-          </button>
+          <div className="gradient-editor-actions">
+            <button
+              type="button"
+              className="secondary-action"
+              onClick={randomizeAgeGradientStopColors}
+            >
+              Randomize
+            </button>
+            <button
+              type="button"
+              className="secondary-action"
+              disabled={!canAddStop}
+              onClick={addAgeGradientStop}
+            >
+              Add
+            </button>
+          </div>
         </div>
 
         {ageGradientStops.map((stop, index) => (

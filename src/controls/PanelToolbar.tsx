@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ArrowLeft, Eraser, Pause, Play, Shuffle, X } from 'lucide-react';
+import { ArrowLeft, Eraser, Pause, Play, Shuffle, Sprout, X } from 'lucide-react';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { useInstrumentStore } from '../state/useInstrumentStore';
 
@@ -12,6 +12,7 @@ type PanelToolbarProps = {
 export function PanelToolbar({ canGoBack, onBack, onClose }: PanelToolbarProps) {
   const isPlaying = useInstrumentStore((state) => state.isPlaying);
   const togglePlaying = useInstrumentStore((state) => state.togglePlaying);
+  const randomize = useInstrumentStore((state) => state.randomize);
   const randomizeInstrument = useInstrumentStore((state) => state.randomizeInstrument);
   const clearCanvas = useInstrumentStore((state) => state.clearCanvas);
   const prefersReducedMotion = useReducedMotion();
@@ -70,6 +71,15 @@ export function PanelToolbar({ canGoBack, onBack, onClose }: PanelToolbarProps) 
               onClick={randomizeInstrument}
             >
               <Shuffle size={18} strokeWidth={2.25} />
+            </IconButton>
+          </motion.div>
+
+          <motion.div layout className="toolbar-button-slot" transition={layoutTransition}>
+            <IconButton
+              label="Re-seed canvas"
+              onClick={randomize}
+            >
+              <Sprout size={18} strokeWidth={2.25} />
             </IconButton>
           </motion.div>
 

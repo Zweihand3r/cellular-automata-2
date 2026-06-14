@@ -17,7 +17,7 @@ export function TransportSection() {
           {isPlaying ? 'Pause' : 'Play'}
         </button>
         <button type="button" className="secondary-action" onClick={randomize}>
-          Randomize
+          Re-seed
         </button>
       </div>
 
