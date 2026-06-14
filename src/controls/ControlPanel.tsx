@@ -132,7 +132,7 @@ type PanelToolbarProps = {
 function PanelToolbar({ canGoBack, onBack, onClose }: PanelToolbarProps) {
   const isPlaying = useInstrumentStore((state) => state.isPlaying);
   const togglePlaying = useInstrumentStore((state) => state.togglePlaying);
-  const randomize = useInstrumentStore((state) => state.randomize);
+  const randomizeInstrument = useInstrumentStore((state) => state.randomizeInstrument);
   const clearCanvas = useInstrumentStore((state) => state.clearCanvas);
   const PlayStateIcon = isPlaying ? Pause : Play;
 
@@ -156,8 +156,8 @@ function PanelToolbar({ canGoBack, onBack, onClose }: PanelToolbarProps) {
         </IconButton>
 
         <IconButton
-          label="Randomize canvas"
-          onClick={randomize}
+          label="Randomize instrument"
+          onClick={randomizeInstrument}
         >
           <Shuffle size={18} strokeWidth={2.25} />
         </IconButton>

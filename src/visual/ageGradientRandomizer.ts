@@ -64,6 +64,20 @@ export function createRandomAgeGradient({
   }
 }
 
+export function createRandomBackgroundColor() {
+  const hue = choose([
+    randomInteger(0, 34),
+    randomInteger(35, 58),
+    randomInteger(170, 220),
+    randomInteger(221, 268),
+    randomInteger(285, 334),
+  ]);
+  const saturation = randomInteger(42, 88);
+  const lightness = choose([randomInteger(2, 12), randomInteger(88, 96)]);
+
+  return hslToHex(hue, saturation, lightness);
+}
+
 function createPulseGradient(background: ColorContext): RandomAgeGradient {
   const template = choose(PULSE_TEMPLATES);
   const anchors = createPulseTemplateStops(template, background);

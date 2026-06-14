@@ -5,7 +5,7 @@ import {
   DEFAULT_SPEED_STEPS_PER_SECOND,
   DEFAULT_WRAP_GRID,
 } from '../constants/defaults';
-import { DEFAULT_RULE } from '../constants/rulePresets';
+import { DEFAULT_RULE, RULE_PRESETS } from '../constants/rulePresets';
 import {
   DEFAULT_BACKGROUND_COLOR,
   DEFAULT_MONO_COLOR,
@@ -24,7 +24,10 @@ import {
   type NeighborCount,
   toggleRuleCount,
 } from '../simulation/rules/lifeLikeRule';
-import { createRandomAgeGradient } from '../visual/ageGradientRandomizer';
+import {
+  createRandomAgeGradient,
+  createRandomBackgroundColor,
+} from '../visual/ageGradientRandomizer';
 
 const initialGridMetrics: GridMetrics = {
   columns: 0,
@@ -57,6 +60,7 @@ export type InstrumentState = {
 export type InstrumentActions = {
   togglePlaying: () => void;
   randomize: () => void;
+  randomizeInstrument: () => void;
   clearCanvas: () => void;
   setSpeed: (speed: number) => void;
   setCellSize: (cellSize: number) => void;
@@ -101,6 +105,21 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   },
   randomize: () => {
     set((state) => ({ resetToken: state.resetToken + 1 }));
+  },
+  randomizeInstrument: () => {
+    const backgroundColor = createRandomBackgroundColor();
+    const visual = createRandomAgeGradient({ backgroundColor });
+    const rule = pickRandomRulePreset();
+
+    set((state) => ({
+      resetToken: state.resetToken + 1,
+      rule,
+      backgroundColor,
+      ageGradientStops: visual.ageGradientStops,
+      ageLength: visual.ageLength,
+      ageLoop: visual.ageLoop,
+      shadingMode: 'age',
+    }));
   },
   clearCanvas: () => {
     set((state) => ({ clearToken: state.clearToken + 1 }));
@@ -229,3 +248,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
     set({ primaryColor });
   },
 }));
+
+function pickRandomRulePreset() {
+  return RULE_PRESETS[Math.floor(Math.random() * RULE_PRESETS.length)] ?? DEFAULT_RULE;
+}
