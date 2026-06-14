@@ -1,0 +1,144 @@
+.age-presets-screen {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.age-presets-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.age-randomizer-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.age-archetype-select {
+  min-width: 92px;
+}
+
+.age-presets-content {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 18px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 6px;
+  align-content: start;
+}
+
+.age-presets-editor {
+  display: grid;
+  gap: 14px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.age-background-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-control);
+  font-size: 14px;
+}
+
+.age-background-row input {
+  width: 44px;
+  min-width: 44px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--border-control);
+  border-radius: 6px;
+  background: var(--transparent);
+}
+
+.age-background-row input::-webkit-color-swatch-wrapper {
+  padding: 3px;
+}
+
+.age-background-row input::-webkit-color-swatch {
+  border: 0;
+  border-radius: 4px;
+}
+
+.age-background-row input::-moz-color-swatch {
+  border: 0;
+  border-radius: 4px;
+}
+
+.age-preset-list {
+  display: grid;
+  gap: 8px;
+}
+
+.age-preset-item {
+  width: 100%;
+  min-height: 68px;
+  display: grid;
+  gap: 9px;
+  align-items: center;
+  padding: 9px 10px;
+  background: var(--control-secondary);
+  color: var(--text-primary);
+  text-align: left;
+}
+
+.age-preset-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.age-preset-main span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.age-preset-main span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.age-preset-background-swatch {
+  width: 12px;
+  min-width: 12px;
+  height: 12px;
+  border: 1px solid var(--border-control-muted);
+  border-radius: 999px;
+}
+
+.age-preset-strip {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border-control-muted);
+}
+
+.age-preset-item.is-active {
+  background: var(--control-primary);
+  color: var(--text-on-primary);
+}
+
+.age-preset-item.is-active .age-preset-main span:last-child {
+  color: var(--text-on-primary-muted);
+}
+
+.icon-button.age-scroll-top {
+  position: absolute;
+  right: 10px;
+  bottom: 6px;
+}

@@ -7,13 +7,12 @@ import {
 } from '../constants/defaults';
 import { DEFAULT_RULE } from '../constants/rulePresets';
 import {
-  DEFAULT_AGE_GRADIENT_STOPS,
-  DEFAULT_AGE_LENGTH,
-  DEFAULT_AGE_LOOP,
   DEFAULT_BACKGROUND_COLOR,
   DEFAULT_MONO_COLOR,
   DEFAULT_SHADING_MODE,
   MAX_AGE_GRADIENT_STOPS,
+  type AgeGradientArchetypeId,
+  type AgeGradientPreset,
   type AgeGradientStop,
   type ShadingMode,
 } from '../constants/visualPresets';
@@ -25,12 +24,17 @@ import {
   type NeighborCount,
   toggleRuleCount,
 } from '../simulation/rules/lifeLikeRule';
+import { createRandomAgeGradient } from '../visual/ageGradientRandomizer';
 
 const initialGridMetrics: GridMetrics = {
   columns: 0,
   rows: 0,
   cellSize: DEFAULT_CELL_SIZE,
 };
+
+const initialAgeVisual = createRandomAgeGradient({
+  backgroundColor: DEFAULT_BACKGROUND_COLOR,
+});
 
 export type InstrumentState = {
   isPlaying: boolean;
@@ -69,12 +73,14 @@ export type InstrumentActions = {
   updateAgeGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
   addAgeGradientStop: () => void;
   removeAgeGradientStop: (index: number) => void;
+  selectAgeGradientPreset: (preset: AgeGradientPreset) => void;
+  randomizeAgeGradient: (archetype?: AgeGradientArchetypeId) => void;
   setPrimaryColor: (primaryColor: string) => void;
 };
 
 export type InstrumentStore = InstrumentState & InstrumentActions;
 
-export const useInstrumentStore = create<InstrumentStore>((set) => ({
+export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   isPlaying: DEFAULT_IS_PLAYING,
   speed: DEFAULT_SPEED_STEPS_PER_SECOND,
   resetToken: 0,
@@ -86,9 +92,9 @@ export const useInstrumentStore = create<InstrumentStore>((set) => ({
   backgroundColor: DEFAULT_BACKGROUND_COLOR,
   monoColor: DEFAULT_MONO_COLOR,
   shadingMode: DEFAULT_SHADING_MODE,
-  ageGradientStops: DEFAULT_AGE_GRADIENT_STOPS,
-  ageLength: DEFAULT_AGE_LENGTH,
-  ageLoop: DEFAULT_AGE_LOOP,
+  ageGradientStops: initialAgeVisual.ageGradientStops,
+  ageLength: initialAgeVisual.ageLength,
+  ageLoop: initialAgeVisual.ageLoop,
   primaryColor: DEFAULT_PRIMARY_COLOR,
   togglePlaying: () => {
     set((state) => ({ isPlaying: !state.isPlaying }));
@@ -195,6 +201,28 @@ export const useInstrumentStore = create<InstrumentStore>((set) => ({
       return {
         ageGradientStops: state.ageGradientStops.filter((_, stopIndex) => stopIndex !== index),
       };
+    });
+  },
+  selectAgeGradientPreset: (preset) => {
+    set({
+      backgroundColor: preset.backgroundColor,
+      ageGradientStops: preset.stops.map((stop) => ({ ...stop })),
+      ageLength: preset.ageLength,
+      ageLoop: preset.ageLoop,
+      shadingMode: 'age',
+    });
+  },
+  randomizeAgeGradient: (archetype) => {
+    const visual = createRandomAgeGradient({
+      archetype,
+      backgroundColor: get().backgroundColor,
+    });
+
+    set({
+      ageGradientStops: visual.ageGradientStops,
+      ageLength: visual.ageLength,
+      ageLoop: visual.ageLoop,
+      shadingMode: 'age',
     });
   },
   setPrimaryColor: (primaryColor) => {

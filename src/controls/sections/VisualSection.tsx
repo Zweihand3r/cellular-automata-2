@@ -6,7 +6,11 @@ import { AgeVisualControls } from './visual/AgeVisualControls';
 import { MonoVisualControls } from './visual/MonoVisualControls';
 import './VisualSection.css';
 
-export function VisualSection() {
+export type VisualSectionProps = {
+  onAgePresetsOpen: () => void;
+};
+
+export function VisualSection({ onAgePresetsOpen }: VisualSectionProps) {
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
   const setBackgroundColor = useInstrumentStore((state) => state.setBackgroundColor);
@@ -37,7 +41,14 @@ export function VisualSection() {
         </select>
       </label>
 
-      {shadingMode === 'mono' ? <MonoVisualControls /> : <AgeVisualControls />}
+      {shadingMode === 'mono' ? (
+        <MonoVisualControls />
+      ) : (
+        <AgeVisualControls
+          onAgePresetsOpen={onAgePresetsOpen}
+          variant="compact"
+        />
+      )}
     </div>
   );
 }

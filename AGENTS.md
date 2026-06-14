@@ -4,7 +4,7 @@
 
 This project is a generative art instrument built around cellular automata. React owns the interface and application state, while the simulation and rendering should move toward a shader/GPU-driven architecture.
 
-The first working milestone is a simple shader-rendered cellular automata grid with basic transport controls. Future work should make it easy to add rule presets, custom rules, age-based shading, palettes, trails, brush interaction, and saved visual presets.
+The first working milestone is a simple shader-rendered cellular automata grid with basic transport controls. Future work should make it easy to add rule presets, custom rules, age-based shading, palettes, trails, brush interaction, saved visual presets, and combined instrument presets that can capture grid state, rules, and visual configuration together.
 
 ## Collaboration Style
 
@@ -22,6 +22,7 @@ The first working milestone is a simple shader-rendered cellular automata grid w
 - Prefer direct Three.js for shader/render-target work unless the project later benefits from a scene-oriented abstraction.
 - Keep simulation code separate from React controls.
 - Treat cellular automata rules, palettes, and visual modes as data/configuration where possible.
+- Keep section-level configuration and preset actions composable so future combined presets can reuse the same rule, grid, and visual state paths instead of creating a parallel preset system.
 - Avoid hardcoding Conway-specific assumptions into shared infrastructure.
 - Avoid architecture theater. Do not introduce broad managers, registries, factories, plugin systems, complex inheritance, or generalized abstractions unless repeated real use cases already exist.
 - Prefer boundaries that help experimentation rather than boundaries that create bureaucracy.

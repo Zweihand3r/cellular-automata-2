@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState, type ReactNode, type TransitionEvent } from 'react';
 import { ArrowLeft, Eraser, Pause, Play, Shuffle, X } from 'lucide-react';
+import { AgePresetsScreen } from './screens/AgePresetsScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { RulePresetsScreen } from './screens/RulePresetsScreen';
 import { useInstrumentStore } from '../state/useInstrumentStore';
 import './ControlPanel.css';
 
-export type ControlPanelScreen = 'home' | 'rule-presets';
+export type ControlPanelScreen = 'home' | 'rule-presets' | 'age-presets';
 type ScreenDirection = 'forward' | 'back';
 
 export function ControlPanel() {
@@ -61,6 +62,11 @@ export function ControlPanel() {
     setScreen('rule-presets');
   };
 
+  const openAgePresets = () => {
+    setScreenDirection('forward');
+    setScreen('age-presets');
+  };
+
   const goBack = () => {
     setScreenDirection('back');
     setScreen('home');
@@ -102,11 +108,14 @@ export function ControlPanel() {
             key={screen}
             className={`control-panel-content screen-${screen} is-${screenDirection}`}
           >
-            {screen === 'home' ? (
-              <HomeScreen onRulePresetsOpen={openRulePresets} />
-            ) : (
-              <RulePresetsScreen />
+            {screen === 'home' && (
+              <HomeScreen
+                onAgePresetsOpen={openAgePresets}
+                onRulePresetsOpen={openRulePresets}
+              />
             )}
+            {screen === 'rule-presets' && <RulePresetsScreen />}
+            {screen === 'age-presets' && <AgePresetsScreen />}
           </div>
         </section>
       )}
