@@ -82,6 +82,16 @@
   gap: 6px;
 }
 
+.toolbar-button-slot {
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
+  min-height: 34px;
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+}
+
 .icon-button {
   position: relative;
   width: 34px;
@@ -143,20 +153,23 @@
   transform: translate(-50%, 0);
 }
 
-.control-panel-content {
-  display: flex;
+.control-panel-screen-stage {
+  position: relative;
   flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.control-panel-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
   min-height: 0;
   flex-direction: column;
   gap: 22px;
   overflow-y: auto;
   overflow-x: hidden;
   padding: 8px 6px 2px;
-  animation: screen-slide-forward 180ms ease both;
-}
-
-.control-panel-content.is-back {
-  animation-name: screen-slide-back;
 }
 
 .control-panel-content.screen-age-presets,
@@ -239,36 +252,10 @@
   accent-color: var(--control-primary);
 }
 
-@keyframes screen-slide-forward {
-  from {
-    opacity: 0;
-    transform: translateX(16px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes screen-slide-back {
-  from {
-    opacity: 0;
-    transform: translateX(-16px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .controls-toggle::after,
   .control-panel,
-  .control-panel-content,
   .icon-button {
-    animation: none;
     transition: none;
   }
 }

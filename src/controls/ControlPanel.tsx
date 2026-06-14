@@ -1,13 +1,29 @@
-import { useCallback, useEffect, useState, type ReactNode, type TransitionEvent } from 'react';
-import { ArrowLeft, Eraser, Pause, Play, Shuffle, X } from 'lucide-react';
+import { useCallback, useEffect, useState, type TransitionEvent } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { PanelToolbar } from './PanelToolbar';
 import { AgePresetsScreen } from './screens/AgePresetsScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { RulePresetsScreen } from './screens/RulePresetsScreen';
-import { useInstrumentStore } from '../state/useInstrumentStore';
 import './ControlPanel.css';
 
 export type ControlPanelScreen = 'home' | 'rule-presets' | 'age-presets';
 type ScreenDirection = 'forward' | 'back';
+
+const screenTransition = { duration: 0.2, ease: 'easeOut' as const };
+const screenVariants = {
+  initial: (direction: ScreenDirection) => ({
+    opacity: 0,
+    x: direction === 'back' ? -18 : 18,
+  }),
+  animate: {
+    opacity: 1,
+    x: 0,
+  },
+  exit: (direction: ScreenDirection) => ({
+    opacity: 0,
+    x: direction === 'back' ? 18 : -18,
+  }),
+};
 
 export function ControlPanel() {
   const [isOpen, setIsOpen] = useState(false);
@@ -15,6 +31,8 @@ export function ControlPanel() {
   const [isClosing, setIsClosing] = useState(false);
   const [screen, setScreen] = useState<ControlPanelScreen>('home');
   const [screenDirection, setScreenDirection] = useState<ScreenDirection>('forward');
+  const prefersReducedMotion = useReducedMotion();
+  const activeScreenTransition = prefersReducedMotion ? { duration: 0 } : screenTransition;
 
   const finishClose = useCallback(() => {
     setIsClosing(false);
@@ -104,99 +122,31 @@ export function ControlPanel() {
             onClose={closePanel}
           />
 
-          <div
-            key={screen}
-            className={`control-panel-content screen-${screen} is-${screenDirection}`}
-          >
-            {screen === 'home' && (
-              <HomeScreen
-                onAgePresetsOpen={openAgePresets}
-                onRulePresetsOpen={openRulePresets}
-              />
-            )}
-            {screen === 'rule-presets' && <RulePresetsScreen />}
-            {screen === 'age-presets' && <AgePresetsScreen />}
+          <div className="control-panel-screen-stage">
+            <AnimatePresence initial={false} custom={screenDirection}>
+              <motion.div
+                key={screen}
+                className={`control-panel-content screen-${screen}`}
+                custom={screenDirection}
+                variants={screenVariants}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                transition={activeScreenTransition}
+              >
+                {screen === 'home' && (
+                  <HomeScreen
+                    onAgePresetsOpen={openAgePresets}
+                    onRulePresetsOpen={openRulePresets}
+                  />
+                )}
+                {screen === 'rule-presets' && <RulePresetsScreen />}
+                {screen === 'age-presets' && <AgePresetsScreen />}
+              </motion.div>
+            </AnimatePresence>
           </div>
         </section>
       )}
     </>
-  );
-}
-
-type PanelToolbarProps = {
-  canGoBack: boolean;
-  onBack: () => void;
-  onClose: () => void;
-};
-
-function PanelToolbar({ canGoBack, onBack, onClose }: PanelToolbarProps) {
-  const isPlaying = useInstrumentStore((state) => state.isPlaying);
-  const togglePlaying = useInstrumentStore((state) => state.togglePlaying);
-  const randomizeInstrument = useInstrumentStore((state) => state.randomizeInstrument);
-  const clearCanvas = useInstrumentStore((state) => state.clearCanvas);
-  const PlayStateIcon = isPlaying ? Pause : Play;
-
-  return (
-    <div className="panel-toolbar" aria-label="Panel actions">
-      <div className="panel-toolbar-cluster">
-        {canGoBack && (
-          <IconButton
-            label="Back"
-            onClick={onBack}
-          >
-            <ArrowLeft size={18} strokeWidth={2.25} />
-          </IconButton>
-        )}
-
-        <IconButton
-          label={isPlaying ? 'Pause simulation' : 'Play simulation'}
-          onClick={togglePlaying}
-        >
-          <PlayStateIcon size={18} strokeWidth={2.25} />
-        </IconButton>
-
-        <IconButton
-          label="Randomize instrument"
-          onClick={randomizeInstrument}
-        >
-          <Shuffle size={18} strokeWidth={2.25} />
-        </IconButton>
-
-        <IconButton
-          label="Clear canvas"
-          onClick={clearCanvas}
-        >
-          <Eraser size={18} strokeWidth={2.25} />
-        </IconButton>
-      </div>
-
-      <IconButton
-        label="Close controls"
-        onClick={onClose}
-      >
-        <X size={18} strokeWidth={2.25} />
-      </IconButton>
-    </div>
-  );
-}
-
-type IconButtonProps = {
-  children: ReactNode;
-  label: string;
-  onClick: () => void;
-};
-
-function IconButton({ children, label, onClick }: IconButtonProps) {
-  return (
-    <button
-      type="button"
-      className="icon-button"
-      aria-label={label}
-      data-tooltip={label}
-      title={label}
-      onClick={onClick}
-    >
-      {children}
-    </button>
   );
 }
