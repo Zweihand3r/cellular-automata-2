@@ -36,7 +36,7 @@ export type AgeGradientArchetypeOption = {
   label: string;
 };
 
-export type DecayGradientArchetypeId = 'ember' | 'ash' | 'ghost' | 'stain';
+export type DecayGradientArchetypeId = 'echo' | 'fade' | 'stain';
 
 export type DecayGradientArchetypeOption = {
   id: DecayGradientArchetypeId;
@@ -62,9 +62,8 @@ export const AGE_GRADIENT_ARCHETYPES: AgeGradientArchetypeOption[] = [
 ];
 
 export const DECAY_GRADIENT_ARCHETYPES: DecayGradientArchetypeOption[] = [
-  { id: 'ember', label: 'Ember' },
-  { id: 'ash', label: 'Ash' },
-  { id: 'ghost', label: 'Ghost' },
+  { id: 'echo', label: 'Echo' },
+  { id: 'fade', label: 'Fade' },
   { id: 'stain', label: 'Stain' },
 ];
 
@@ -286,6 +285,20 @@ export const DECAY_GRADIENT_PRESETS: DecayGradientPreset[] = [
     ],
   },
   {
+    id: 'paper-ash',
+    name: 'Paper Ash',
+    backgroundColor: '#f3eadb',
+    aliveColor: '#211915',
+    decayLength: 230,
+    decayLoop: false,
+    stops: [
+      { color: '#211915', position: 0 },
+      { color: '#7d6d60', position: 28 },
+      { color: '#b8aa9a', position: 62 },
+      { color: '#f3eadb', position: 100 },
+    ],
+  },
+  {
     id: 'ghost-residue',
     name: 'Ghost Residue',
     backgroundColor: '#00050a',
@@ -300,8 +313,84 @@ export const DECAY_GRADIENT_PRESETS: DecayGradientPreset[] = [
     ],
   },
   {
-    id: 'violet-stain',
-    name: 'Violet Stain',
+    id: 'electric-fade',
+    name: 'Electric Fade',
+    backgroundColor: '#010313',
+    aliveColor: '#f7fbff',
+    decayLength: 118,
+    decayLoop: false,
+    stops: [
+      { color: '#f7fbff', position: 0 },
+      { color: '#00e5ff', position: 18 },
+      { color: '#7a3cff', position: 48 },
+      { color: '#060522', position: 78 },
+      { color: '#010313', position: 100 },
+    ],
+  },
+  {
+    id: 'acid-echo',
+    name: 'Acid Echo',
+    backgroundColor: '#020700',
+    aliveColor: '#020700',
+    decayLength: 96,
+    decayLoop: false,
+    stops: [
+      { color: '#020700', position: 0 },
+      { color: '#c6ff2e', position: 18 },
+      { color: '#00f5a0', position: 42 },
+      { color: '#301157', position: 70 },
+      { color: '#020700', position: 100 },
+    ],
+  },
+  {
+    id: 'neon-echo-bands',
+    name: 'Neon Echo Bands',
+    backgroundColor: '#030408',
+    aliveColor: '#030408',
+    decayLength: 84,
+    decayLoop: true,
+    stops: [
+      { color: '#030408', position: 0 },
+      { color: '#00f5ff', position: 14 },
+      { color: '#030408', position: 30 },
+      { color: '#ff2bd6', position: 50 },
+      { color: '#030408', position: 66 },
+      { color: '#b6ff2e', position: 86 },
+      { color: '#030408', position: 100 },
+    ],
+  },
+  {
+    id: 'candy-echo',
+    name: 'Candy Echo',
+    backgroundColor: '#fff2f7',
+    aliveColor: '#fff2f7',
+    decayLength: 112,
+    decayLoop: false,
+    stops: [
+      { color: '#fff2f7', position: 0 },
+      { color: '#f51b72', position: 18 },
+      { color: '#ff8a00', position: 38 },
+      { color: '#7a3cff', position: 64 },
+      { color: '#fff2f7', position: 100 },
+    ],
+  },
+  {
+    id: 'blue-signal-echo',
+    name: 'Blue Signal Echo',
+    backgroundColor: '#021026',
+    aliveColor: '#021026',
+    decayLength: 150,
+    decayLoop: false,
+    stops: [
+      { color: '#021026', position: 0 },
+      { color: '#178cff', position: 22 },
+      { color: '#8ff6ff', position: 52 },
+      { color: '#021026', position: 100 },
+    ],
+  },
+  {
+    id: 'violet-bruise',
+    name: 'Violet Bruise',
     backgroundColor: '#110018',
     aliveColor: '#ffd6ff',
     decayLength: 255,
@@ -310,8 +399,48 @@ export const DECAY_GRADIENT_PRESETS: DecayGradientPreset[] = [
       { color: '#ffd6ff', position: 0 },
       { color: '#ff2bd6', position: 22 },
       { color: '#6f2dff', position: 52 },
-      { color: '#2c0642', position: 78 },
-      { color: '#110018', position: 100 },
+      { color: '#2c0642', position: 100 },
+    ],
+  },
+  {
+    id: 'ink-stain',
+    name: 'Ink Stain',
+    backgroundColor: '#f4efe3',
+    aliveColor: '#f4efe3',
+    decayLength: 255,
+    decayLoop: false,
+    stops: [
+      { color: '#f4efe3', position: 0 },
+      { color: '#7d3f2a', position: 32 },
+      { color: '#172231', position: 100 },
+    ],
+  },
+  {
+    id: 'copper-patina',
+    name: 'Copper Patina',
+    backgroundColor: '#1a0c06',
+    aliveColor: '#ffb066',
+    decayLength: 255,
+    decayLoop: false,
+    stops: [
+      { color: '#ffb066', position: 0 },
+      { color: '#a94a20', position: 26 },
+      { color: '#1cc7a8', position: 72 },
+      { color: '#0a5b51', position: 100 },
+    ],
+  },
+  {
+    id: 'blueprint-scar',
+    name: 'Blueprint Scar',
+    backgroundColor: '#071a33',
+    aliveColor: '#071a33',
+    decayLength: 255,
+    decayLoop: false,
+    stops: [
+      { color: '#071a33', position: 0 },
+      { color: '#2ee6ff', position: 34 },
+      { color: '#d9fff6', position: 58 },
+      { color: '#17486b', position: 100 },
     ],
   },
   {
@@ -326,21 +455,6 @@ export const DECAY_GRADIENT_PRESETS: DecayGradientPreset[] = [
       { color: '#9e3f12', position: 30 },
       { color: '#ca7a3c', position: 62 },
       { color: '#f3eadb', position: 100 },
-    ],
-  },
-  {
-    id: 'acid-trace',
-    name: 'Acid Trace',
-    backgroundColor: '#020700',
-    aliveColor: '#eaff6b',
-    decayLength: 96,
-    decayLoop: true,
-    stops: [
-      { color: '#020700', position: 0 },
-      { color: '#c6ff2e', position: 18 },
-      { color: '#00f5a0', position: 42 },
-      { color: '#301157', position: 70 },
-      { color: '#020700', position: 100 },
     ],
   },
 ];
