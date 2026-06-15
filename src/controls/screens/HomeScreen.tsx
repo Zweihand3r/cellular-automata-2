@@ -9,15 +9,13 @@ import { VisualSection } from '../sections/VisualSection';
 import './HomeScreen.css';
 
 export type HomeScreenProps = {
-  onAgePresetsOpen: () => void;
-  onDecayPresetsOpen: () => void;
   onRulePresetsOpen: () => void;
+  onVisualCustomizationOpen: () => void;
 };
 
 export function HomeScreen({
-  onAgePresetsOpen,
-  onDecayPresetsOpen,
   onRulePresetsOpen,
+  onVisualCustomizationOpen,
 }: HomeScreenProps) {
   const rule = useInstrumentStore((state) => state.rule);
   const matchingPreset = RULE_PRESETS.find((preset) => matchesRule(rule, preset));
@@ -39,8 +37,7 @@ export function HomeScreen({
         <GridSection />
 
         <VisualSection
-          onAgePresetsOpen={onAgePresetsOpen}
-          onDecayPresetsOpen={onDecayPresetsOpen}
+          onVisualCustomizationOpen={onVisualCustomizationOpen}
         />
 
         <RuleSection

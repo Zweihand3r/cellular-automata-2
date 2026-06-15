@@ -4,12 +4,12 @@ import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { IconCheckbox } from '../../components/IconCheckbox';
 
 export type AgeVisualControlsProps = {
-  onAgePresetsOpen?: () => void;
+  onCustomizeOpen?: () => void;
   variant?: 'compact' | 'editor';
 };
 
 export function AgeVisualControls({
-  onAgePresetsOpen,
+  onCustomizeOpen,
   variant = 'editor',
 }: AgeVisualControlsProps) {
   const ageGradientStops = useInstrumentStore((state) => state.ageGradientStops);
@@ -17,7 +17,6 @@ export function AgeVisualControls({
   const ageLoop = useInstrumentStore((state) => state.ageLoop);
   const addAgeGradientStop = useInstrumentStore((state) => state.addAgeGradientStop);
   const removeAgeGradientStop = useInstrumentStore((state) => state.removeAgeGradientStop);
-  const randomizeAgeGradient = useInstrumentStore((state) => state.randomizeAgeGradient);
   const randomizeAgeGradientStopColors = useInstrumentStore(
     (state) => state.randomizeAgeGradientStopColors,
   );
@@ -31,26 +30,20 @@ export function AgeVisualControls({
     return (
       <div className="age-preset-compact">
         <div className="age-preset-entry">
-          <div>
-            <span>Age gradient</span>
-            <span>
-              {ageLength} steps / {ageLoop ? 'loop' : 'hold'} / {ageGradientStops.length} stops
-            </span>
-          </div>
-          <div className="age-preset-actions">
+          <div className="age-preset-summary">
+            <div>
+              <span>Age gradient</span>
+              <span>
+                {ageLength} steps / {ageLoop ? 'loop' : 'hold'} / {ageGradientStops.length}{' '}
+                stops
+              </span>
+            </div>
             <button
               type="button"
               className="secondary-action"
-              onClick={onAgePresetsOpen}
+              onClick={onCustomizeOpen}
             >
               Customize
-            </button>
-            <button
-              type="button"
-              className="secondary-action"
-              onClick={() => randomizeAgeGradient()}
-            >
-              Randomize
             </button>
           </div>
         </div>

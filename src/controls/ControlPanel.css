@@ -172,8 +172,7 @@
   padding: 8px 6px 2px;
 }
 
-.control-panel-content.screen-age-presets,
-.control-panel-content.screen-decay-presets,
+.control-panel-content.screen-visual-customization,
 .control-panel-content.screen-rule-presets {
   overflow-y: hidden;
 }

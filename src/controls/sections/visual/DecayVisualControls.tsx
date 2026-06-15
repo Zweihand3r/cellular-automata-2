@@ -4,12 +4,12 @@ import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { IconCheckbox } from '../../components/IconCheckbox';
 
 export type DecayVisualControlsProps = {
-  onDecayPresetsOpen?: () => void;
+  onCustomizeOpen?: () => void;
   variant?: 'compact' | 'editor';
 };
 
 export function DecayVisualControls({
-  onDecayPresetsOpen,
+  onCustomizeOpen,
   variant = 'editor',
 }: DecayVisualControlsProps) {
   const decayGradientStops = useInstrumentStore((state) => state.decayGradientStops);
@@ -17,7 +17,6 @@ export function DecayVisualControls({
   const decayLoop = useInstrumentStore((state) => state.decayLoop);
   const addDecayGradientStop = useInstrumentStore((state) => state.addDecayGradientStop);
   const removeDecayGradientStop = useInstrumentStore((state) => state.removeDecayGradientStop);
-  const randomizeDecayGradient = useInstrumentStore((state) => state.randomizeDecayGradient);
   const randomizeDecayGradientStopColors = useInstrumentStore(
     (state) => state.randomizeDecayGradientStopColors,
   );
@@ -31,27 +30,20 @@ export function DecayVisualControls({
     return (
       <div className="age-preset-compact">
         <div className="age-preset-entry">
-          <div>
-            <span>Decay gradient</span>
-            <span>
-              {decayLength} steps / {decayLoop ? 'loop' : 'hold'} / {decayGradientStops.length}{' '}
-              stops
-            </span>
-          </div>
-          <div className="age-preset-actions">
+          <div className="age-preset-summary">
+            <div>
+              <span>Decay gradient</span>
+              <span>
+                {decayLength} steps / {decayLoop ? 'loop' : 'hold'} /{' '}
+                {decayGradientStops.length} stops
+              </span>
+            </div>
             <button
               type="button"
               className="secondary-action"
-              onClick={onDecayPresetsOpen}
+              onClick={onCustomizeOpen}
             >
               Customize
-            </button>
-            <button
-              type="button"
-              className="secondary-action"
-              onClick={() => randomizeDecayGradient()}
-            >
-              Randomize
             </button>
           </div>
         </div>

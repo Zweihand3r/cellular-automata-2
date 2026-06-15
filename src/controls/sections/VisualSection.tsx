@@ -1,23 +1,47 @@
+import { useState } from 'react';
 import { Palette } from 'lucide-react';
-import { type ShadingMode } from '../../constants/visualPresets';
+import {
+  AGE_GRADIENT_ARCHETYPES,
+  DECAY_GRADIENT_ARCHETYPES,
+  type AgeGradientArchetypeId,
+  type DecayGradientArchetypeId,
+} from '../../constants/visualPresets';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { SectionHeading } from '../components/SectionHeading';
 import { AgeVisualControls } from './visual/AgeVisualControls';
 import { DecayVisualControls } from './visual/DecayVisualControls';
 import { MonoVisualControls } from './visual/MonoVisualControls';
+import { ShadingModeSelect } from './visual/ShadingModeSelect';
 import { TrailVisualControls } from './visual/TrailVisualControls';
+import { VisualRandomizerControls } from './visual/VisualRandomizerControls';
 import './VisualSection.css';
 
 export type VisualSectionProps = {
-  onAgePresetsOpen: () => void;
-  onDecayPresetsOpen: () => void;
+  onVisualCustomizationOpen: () => void;
 };
 
-export function VisualSection({ onAgePresetsOpen, onDecayPresetsOpen }: VisualSectionProps) {
+export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps) {
+  const [selectedAgeArchetype, setSelectedAgeArchetype] =
+    useState<AgeGradientArchetypeSelection>('any');
+  const [selectedDecayArchetype, setSelectedDecayArchetype] =
+    useState<DecayGradientArchetypeSelection>('any');
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
+  const randomizeAgeGradient = useInstrumentStore((state) => state.randomizeAgeGradient);
+  const randomizeDecayGradient = useInstrumentStore((state) => state.randomizeDecayGradient);
   const setBackgroundColor = useInstrumentStore((state) => state.setBackgroundColor);
-  const setShadingMode = useInstrumentStore((state) => state.setShadingMode);
+
+  const handleAgeRandomize = () => {
+    randomizeAgeGradient(
+      selectedAgeArchetype === 'any' ? undefined : selectedAgeArchetype,
+    );
+  };
+
+  const handleDecayRandomize = () => {
+    randomizeDecayGradient(
+      selectedDecayArchetype === 'any' ? undefined : selectedDecayArchetype,
+    );
+  };
 
   return (
     <div className={`control-group visual-section is-${shadingMode}`}>
@@ -32,29 +56,39 @@ export function VisualSection({ onAgePresetsOpen, onDecayPresetsOpen }: VisualSe
         />
       </label>
 
-      <label className="select-row">
-        <span>Shading</span>
-        <select
-          className="visual-select"
-          value={shadingMode}
-          onChange={(event) => setShadingMode(event.currentTarget.value as ShadingMode)}
-        >
-          <option value="mono">Mono</option>
-          <option value="age">Age Based</option>
-          <option value="decay">Decay</option>
-        </select>
-      </label>
+      <ShadingModeSelect />
+
+      {shadingMode === 'age' && (
+        <VisualRandomizerControls
+          ariaLabel="Age randomizer archetype"
+          buttonLabel="Randomize age gradient"
+          options={AGE_GRADIENT_ARCHETYPES}
+          value={selectedAgeArchetype}
+          onChange={(value) => setSelectedAgeArchetype(value)}
+          onRandomize={handleAgeRandomize}
+        />
+      )}
+      {shadingMode === 'decay' && (
+        <VisualRandomizerControls
+          ariaLabel="Decay randomizer archetype"
+          buttonLabel="Randomize decay gradient"
+          options={DECAY_GRADIENT_ARCHETYPES}
+          value={selectedDecayArchetype}
+          onChange={(value) => setSelectedDecayArchetype(value)}
+          onRandomize={handleDecayRandomize}
+        />
+      )}
 
       {shadingMode === 'mono' && <MonoVisualControls />}
       {shadingMode === 'age' && (
         <AgeVisualControls
-          onAgePresetsOpen={onAgePresetsOpen}
+          onCustomizeOpen={onVisualCustomizationOpen}
           variant="compact"
         />
       )}
       {shadingMode === 'decay' && (
         <DecayVisualControls
-          onDecayPresetsOpen={onDecayPresetsOpen}
+          onCustomizeOpen={onVisualCustomizationOpen}
           variant="compact"
         />
       )}
@@ -63,3 +97,6 @@ export function VisualSection({ onAgePresetsOpen, onDecayPresetsOpen }: VisualSe
     </div>
   );
 }
+
+type AgeGradientArchetypeSelection = 'any' | AgeGradientArchetypeId;
+type DecayGradientArchetypeSelection = 'any' | DecayGradientArchetypeId;
