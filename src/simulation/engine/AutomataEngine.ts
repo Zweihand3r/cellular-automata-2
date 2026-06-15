@@ -1,4 +1,5 @@
 import {
+  Color,
   DataTexture,
   Mesh,
   NearestFilter,
@@ -21,6 +22,8 @@ import { conwayFragmentShader } from '../shaders/conwayFragment';
 import { copyFragmentShader } from '../shaders/copyFragment';
 import { displayFragmentShader } from '../shaders/displayFragment';
 import { fullscreenVertexShader } from '../shaders/fullscreenVertex';
+import { textureFragmentShader } from '../shaders/textureFragment';
+import { trailFragmentShader } from '../shaders/trailFragment';
 
 export type AutomataEngineOptions = {
   canvas: HTMLCanvasElement;
@@ -37,6 +40,7 @@ export type EngineVisualSettings = {
   monoColor: [number, number, number];
   ageGradient: CompiledAgeGradient;
   ageLoop: boolean;
+  trailAmount: number;
 };
 
 export type GridMetrics = {
@@ -53,12 +57,17 @@ export class AutomataEngine {
   private readonly copyMaterial: ShaderMaterial;
   private readonly stepMaterial: ShaderMaterial;
   private readonly displayMaterial: ShaderMaterial;
+  private readonly trailMaterial: ShaderMaterial;
+  private readonly textureMaterial: ShaderMaterial;
   private readonly onGridMetricsChange?: (metrics: GridMetrics) => void;
   private wrapGrid: boolean;
   private ruleMasks: RuleMasks;
   private visualSettings: EngineVisualSettings;
   private targets: [WebGLRenderTarget, WebGLRenderTarget];
+  private trailTargets: [WebGLRenderTarget, WebGLRenderTarget];
+  private displayTarget: WebGLRenderTarget;
   private readTargetIndex = 0;
+  private trailReadTargetIndex = 0;
   private readonly cellSize: number;
   private gridWidth = MINIMUM_GRID_CELLS;
   private gridHeight = MINIMUM_GRID_CELLS;
@@ -88,6 +97,11 @@ export class AutomataEngine {
       this.createTarget(this.gridWidth, this.gridHeight),
       this.createTarget(this.gridWidth, this.gridHeight),
     ];
+    this.trailTargets = [
+      this.createTarget(this.gridWidth, this.gridHeight),
+      this.createTarget(this.gridWidth, this.gridHeight),
+    ];
+    this.displayTarget = this.createTarget(this.gridWidth, this.gridHeight);
     this.copyMaterial = new ShaderMaterial({
       vertexShader: fullscreenVertexShader,
       fragmentShader: copyFragmentShader,
@@ -119,6 +133,24 @@ export class AutomataEngine {
         ageColors: { value: createAgeColorUniforms(this.visualSettings.ageGradient) },
         agePositions: { value: createAgePositionUniforms(this.visualSettings.ageGradient) },
         ageStopCount: { value: this.visualSettings.ageGradient.colors.length },
+      },
+    });
+    this.trailMaterial = new ShaderMaterial({
+      vertexShader: fullscreenVertexShader,
+      fragmentShader: trailFragmentShader,
+      uniforms: {
+        currentTexture: { value: this.displayTarget.texture },
+        previousTrailTexture: { value: this.trailReadTarget.texture },
+        stateTexture: { value: this.readTarget.texture },
+        backgroundColor: { value: createVector(this.visualSettings.backgroundColor) },
+        trailAmount: { value: this.visualSettings.trailAmount },
+      },
+    });
+    this.textureMaterial = new ShaderMaterial({
+      vertexShader: fullscreenVertexShader,
+      fragmentShader: textureFragmentShader,
+      uniforms: {
+        sourceTexture: { value: this.trailReadTarget.texture },
       },
     });
 
@@ -173,6 +205,20 @@ export class AutomataEngine {
       visualSettings.ageGradient,
     );
     this.displayMaterial.uniforms.ageStopCount.value = visualSettings.ageGradient.colors.length;
+    this.trailMaterial.uniforms.trailAmount.value = visualSettings.trailAmount;
+
+    if (
+      !areColorsEqual(
+        this.trailMaterial.uniforms.backgroundColor.value,
+        visualSettings.backgroundColor,
+      )
+    ) {
+      this.clearTrailTargets();
+    }
+
+    this.trailMaterial.uniforms.backgroundColor.value.copy(
+      createVector(visualSettings.backgroundColor),
+    );
     this.render();
   }
 
@@ -203,13 +249,13 @@ export class AutomataEngine {
     this.renderer.render(this.scene, this.camera);
     this.renderer.setRenderTarget(null);
     seedTexture.dispose();
+    this.clearTrailTargets();
     this.render();
   }
 
   clear() {
-    this.renderer.setRenderTarget(this.readTarget);
-    this.renderer.clear();
-    this.renderer.setRenderTarget(null);
+    this.clearStateTarget(this.readTarget);
+    this.clearTrailTargets();
     this.render();
   }
 
@@ -226,24 +272,47 @@ export class AutomataEngine {
   render() {
     this.displayMaterial.uniforms.stateTexture.value = this.readTarget.texture;
     this.mesh.material = this.displayMaterial;
+    this.renderer.setRenderTarget(this.displayTarget);
+    this.renderer.render(this.scene, this.camera);
+
+    this.trailMaterial.uniforms.currentTexture.value = this.displayTarget.texture;
+    this.trailMaterial.uniforms.previousTrailTexture.value = this.trailReadTarget.texture;
+    this.trailMaterial.uniforms.stateTexture.value = this.readTarget.texture;
+    this.mesh.material = this.trailMaterial;
+    this.renderer.setRenderTarget(this.trailWriteTarget);
+    this.renderer.render(this.scene, this.camera);
+    this.renderer.setRenderTarget(null);
+    this.trailReadTargetIndex = 1 - this.trailReadTargetIndex;
+
+    this.textureMaterial.uniforms.sourceTexture.value = this.trailReadTarget.texture;
+    this.mesh.material = this.textureMaterial;
     this.renderer.render(this.scene, this.camera);
   }
 
   dispose() {
     this.targets.forEach((target) => target.dispose());
+    this.trailTargets.forEach((target) => target.dispose());
+    this.displayTarget.dispose();
     this.copyMaterial.dispose();
     this.stepMaterial.dispose();
     this.displayMaterial.dispose();
+    this.trailMaterial.dispose();
+    this.textureMaterial.dispose();
     this.mesh.geometry.dispose();
     this.renderer.dispose();
   }
 
   private resizeGrid(width: number, height: number) {
     this.targets.forEach((target) => target.dispose());
+    this.trailTargets.forEach((target) => target.dispose());
+    this.displayTarget.dispose();
     this.gridWidth = width;
     this.gridHeight = height;
     this.readTargetIndex = 0;
+    this.trailReadTargetIndex = 0;
     this.targets = [this.createTarget(width, height), this.createTarget(width, height)];
+    this.trailTargets = [this.createTarget(width, height), this.createTarget(width, height)];
+    this.displayTarget = this.createTarget(width, height);
     this.stepMaterial.uniforms.gridSize.value.set(width, height);
     this.emitGridMetrics();
     this.randomize();
@@ -275,10 +344,48 @@ export class AutomataEngine {
   private get writeTarget() {
     return this.targets[1 - this.readTargetIndex];
   }
+
+  private get trailReadTarget() {
+    return this.trailTargets[this.trailReadTargetIndex];
+  }
+
+  private get trailWriteTarget() {
+    return this.trailTargets[1 - this.trailReadTargetIndex];
+  }
+
+  private clearTrailTargets() {
+    const previousClearColor = this.renderer.getClearColor(new Color());
+    const previousClearAlpha = this.renderer.getClearAlpha();
+    const [red, green, blue] = this.visualSettings.backgroundColor;
+
+    this.renderer.setClearColor(new Color(red, green, blue), 1);
+    this.trailTargets.forEach((target) => {
+      this.renderer.setRenderTarget(target);
+      this.renderer.clear();
+    });
+    this.renderer.setRenderTarget(null);
+    this.renderer.setClearColor(previousClearColor, previousClearAlpha);
+    this.trailReadTargetIndex = 0;
+  }
+
+  private clearStateTarget(target: WebGLRenderTarget) {
+    const previousClearColor = this.renderer.getClearColor(new Color());
+    const previousClearAlpha = this.renderer.getClearAlpha();
+
+    this.renderer.setClearColor(0x000000, 1);
+    this.renderer.setRenderTarget(target);
+    this.renderer.clear();
+    this.renderer.setRenderTarget(null);
+    this.renderer.setClearColor(previousClearColor, previousClearAlpha);
+  }
 }
 
 function createVector(color: [number, number, number]) {
   return new Vector3(color[0], color[1], color[2]);
+}
+
+function areColorsEqual(vector: Vector3, color: [number, number, number]) {
+  return vector.x === color[0] && vector.y === color[1] && vector.z === color[2];
 }
 
 function createAgeColorUniforms(gradient: CompiledAgeGradient) {

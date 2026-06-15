@@ -2,6 +2,10 @@
   gap: 14px;
 }
 
+.visual-section.is-age .trail-controls {
+  margin-top: 8px;
+}
+
 .color-row,
 .select-row {
   display: flex;

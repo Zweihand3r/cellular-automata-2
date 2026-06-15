@@ -4,6 +4,7 @@ import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { SectionHeading } from '../components/SectionHeading';
 import { AgeVisualControls } from './visual/AgeVisualControls';
 import { MonoVisualControls } from './visual/MonoVisualControls';
+import { TrailVisualControls } from './visual/TrailVisualControls';
 import './VisualSection.css';
 
 export type VisualSectionProps = {
@@ -17,7 +18,7 @@ export function VisualSection({ onAgePresetsOpen }: VisualSectionProps) {
   const setShadingMode = useInstrumentStore((state) => state.setShadingMode);
 
   return (
-    <div className="control-group visual-section">
+    <div className={`control-group visual-section is-${shadingMode}`}>
       <SectionHeading icon={Palette}>Visual</SectionHeading>
 
       <label className="color-row">
@@ -49,6 +50,8 @@ export function VisualSection({ onAgePresetsOpen }: VisualSectionProps) {
           variant="compact"
         />
       )}
+
+      <TrailVisualControls />
     </div>
   );
 }

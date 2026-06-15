@@ -18,6 +18,7 @@ export function AutomataCanvas() {
   const ageGradientStops = useInstrumentStore((state) => state.ageGradientStops);
   const ageLength = useInstrumentStore((state) => state.ageLength);
   const ageLoop = useInstrumentStore((state) => state.ageLoop);
+  const trailAmount = useInstrumentStore((state) => state.trailAmount);
   const setGridMetrics = useInstrumentStore((state) => state.setGridMetrics);
   const ruleMasks = useMemo(() => createRuleMasks(rule), [rule]);
   const visualSettings = useMemo(
@@ -26,9 +27,10 @@ export function AutomataCanvas() {
       ageLoop,
       backgroundColor: hexToRgb(backgroundColor),
       monoColor: hexToRgb(monoColor),
+      trailAmount,
       visualMode: shadingMode === 'mono' ? 0 : 1,
     }),
-    [ageGradientStops, ageLength, ageLoop, backgroundColor, monoColor, shadingMode],
+    [ageGradientStops, ageLength, ageLoop, backgroundColor, monoColor, shadingMode, trailAmount],
   );
 
   const canvasRef = useAutomataEngine({

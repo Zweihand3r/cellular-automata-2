@@ -55,6 +55,7 @@ export type InstrumentState = {
   ageGradientStops: AgeGradientStop[];
   ageLength: number;
   ageLoop: boolean;
+  trailAmount: number;
   primaryColor: string;
 };
 
@@ -75,6 +76,7 @@ export type InstrumentActions = {
   setShadingMode: (shadingMode: ShadingMode) => void;
   setAgeLoop: (ageLoop: boolean) => void;
   setAgeLength: (ageLength: number) => void;
+  setTrailAmount: (trailAmount: number) => void;
   updateAgeGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
   addAgeGradientStop: () => void;
   removeAgeGradientStop: (index: number) => void;
@@ -101,6 +103,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   ageGradientStops: initialAgeVisual.ageGradientStops,
   ageLength: initialAgeVisual.ageLength,
   ageLoop: initialAgeVisual.ageLoop,
+  trailAmount: 0,
   primaryColor: DEFAULT_PRIMARY_COLOR,
   togglePlaying: () => {
     set((state) => ({ isPlaying: !state.isPlaying }));
@@ -177,6 +180,9 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   },
   setAgeLength: (ageLength) => {
     set({ ageLength: Math.max(1, Math.floor(ageLength)) });
+  },
+  setTrailAmount: (trailAmount) => {
+    set({ trailAmount: Math.min(1, Math.max(0, trailAmount)) });
   },
   updateAgeGradientStop: (index, nextStop) => {
     set((state) => ({
