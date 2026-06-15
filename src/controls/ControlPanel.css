@@ -173,6 +173,7 @@
 }
 
 .control-panel-content.screen-age-presets,
+.control-panel-content.screen-decay-presets,
 .control-panel-content.screen-rule-presets {
   overflow-y: hidden;
 }

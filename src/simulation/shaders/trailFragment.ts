@@ -11,7 +11,8 @@ void main() {
   vec3 previousColor = texture2D(previousTrailTexture, vUv).rgb;
   float alive = texture2D(stateTexture, vUv).r;
   vec3 fadedPrevious = mix(backgroundColor, previousColor, trailAmount);
-  vec3 color = mix(fadedPrevious, currentColor, alive);
+  float deadTrailWeight = (1.0 - alive) * trailAmount;
+  vec3 color = mix(currentColor, fadedPrevious, deadTrailWeight);
 
   gl_FragColor = vec4(color, 1.0);
 }

@@ -6,6 +6,8 @@ uniform float birthMask[9];
 uniform float survivalMask[9];
 uniform float ageStep;
 uniform bool ageLoop;
+uniform float decayStep;
+uniform bool decayLoop;
 varying vec2 vUv;
 
 float cellAt(vec2 offset) {
@@ -50,13 +52,19 @@ void main() {
     cellAt(vec2( 1.0,  1.0));
 
   float alive = cellAt(vec2(0.0));
-  float previousAge = texture2D(stateTexture, vUv).g;
+  vec4 previousCell = texture2D(stateTexture, vUv);
+  float previousAge = previousCell.g;
+  float previousDecay = previousCell.b;
   float survives = alive * enabledFor(neighbors, survivalMask);
   float born = (1.0 - alive) * enabledFor(neighbors, birthMask);
   float nextState = max(survives, born);
   float aged = previousAge + ageStep;
   float nextAge = nextState * (ageLoop ? fract(aged) : min(aged, 1.0));
+  float justDied = alive * (1.0 - nextState);
+  float alreadyDecaying = (1.0 - alive) * step(0.0001, previousDecay);
+  float decayed = max(justDied * decayStep, alreadyDecaying * (previousDecay + decayStep));
+  float nextDecay = (1.0 - nextState) * (decayLoop ? fract(decayed) : min(decayed, 1.0));
 
-  gl_FragColor = vec4(nextState, nextAge, 0.0, 1.0);
+  gl_FragColor = vec4(nextState, nextAge, nextDecay, 1.0);
 }
 `;

@@ -2,11 +2,12 @@ import { useCallback, useEffect, useState, type TransitionEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { PanelToolbar } from './PanelToolbar';
 import { AgePresetsScreen } from './screens/AgePresetsScreen';
+import { DecayPresetsScreen } from './screens/DecayPresetsScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { RulePresetsScreen } from './screens/RulePresetsScreen';
 import './ControlPanel.css';
 
-export type ControlPanelScreen = 'home' | 'rule-presets' | 'age-presets';
+export type ControlPanelScreen = 'home' | 'rule-presets' | 'age-presets' | 'decay-presets';
 type ScreenDirection = 'forward' | 'back';
 
 const screenTransition = { duration: 0.2, ease: 'easeOut' as const };
@@ -85,6 +86,11 @@ export function ControlPanel() {
     setScreen('age-presets');
   };
 
+  const openDecayPresets = () => {
+    setScreenDirection('forward');
+    setScreen('decay-presets');
+  };
+
   const goBack = () => {
     setScreenDirection('back');
     setScreen('home');
@@ -137,11 +143,13 @@ export function ControlPanel() {
                 {screen === 'home' && (
                   <HomeScreen
                     onAgePresetsOpen={openAgePresets}
+                    onDecayPresetsOpen={openDecayPresets}
                     onRulePresetsOpen={openRulePresets}
                   />
                 )}
                 {screen === 'rule-presets' && <RulePresetsScreen />}
                 {screen === 'age-presets' && <AgePresetsScreen />}
+                {screen === 'decay-presets' && <DecayPresetsScreen />}
               </motion.div>
             </AnimatePresence>
           </div>

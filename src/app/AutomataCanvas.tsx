@@ -13,11 +13,15 @@ export function AutomataCanvas() {
   const wrapGrid = useInstrumentStore((state) => state.wrapGrid);
   const rule = useInstrumentStore((state) => state.rule);
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
+  const decayAliveColor = useInstrumentStore((state) => state.decayAliveColor);
   const monoColor = useInstrumentStore((state) => state.monoColor);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
   const ageGradientStops = useInstrumentStore((state) => state.ageGradientStops);
   const ageLength = useInstrumentStore((state) => state.ageLength);
   const ageLoop = useInstrumentStore((state) => state.ageLoop);
+  const decayGradientStops = useInstrumentStore((state) => state.decayGradientStops);
+  const decayLength = useInstrumentStore((state) => state.decayLength);
+  const decayLoop = useInstrumentStore((state) => state.decayLoop);
   const trailAmount = useInstrumentStore((state) => state.trailAmount);
   const setGridMetrics = useInstrumentStore((state) => state.setGridMetrics);
   const ruleMasks = useMemo(() => createRuleMasks(rule), [rule]);
@@ -26,11 +30,26 @@ export function AutomataCanvas() {
       ageGradient: compileAgeGradient(ageGradientStops, ageLength),
       ageLoop,
       backgroundColor: hexToRgb(backgroundColor),
+      decayGradient: compileAgeGradient(decayGradientStops, decayLength),
+      decayLoop,
+      decayAliveColor: hexToRgb(decayAliveColor),
       monoColor: hexToRgb(monoColor),
-      trailAmount,
-      visualMode: shadingMode === 'mono' ? 0 : 1,
+      trailAmount: shadingMode === 'decay' ? 0 : trailAmount,
+      visualMode: shadingMode === 'mono' ? 0 : shadingMode === 'age' ? 1 : 2,
     }),
-    [ageGradientStops, ageLength, ageLoop, backgroundColor, monoColor, shadingMode, trailAmount],
+    [
+      ageGradientStops,
+      ageLength,
+      ageLoop,
+      backgroundColor,
+      decayAliveColor,
+      decayGradientStops,
+      decayLength,
+      decayLoop,
+      monoColor,
+      shadingMode,
+      trailAmount,
+    ],
   );
 
   const canvasRef = useAutomataEngine({

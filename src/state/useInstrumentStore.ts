@@ -14,6 +14,8 @@ import {
   type AgeGradientArchetypeId,
   type AgeGradientPreset,
   type AgeGradientStop,
+  type DecayGradientArchetypeId,
+  type DecayGradientPreset,
   type ShadingMode,
 } from '../constants/visualPresets';
 import { DEFAULT_PRIMARY_COLOR } from '../constants/themePresets';
@@ -29,6 +31,10 @@ import {
   createRandomAgeGradientStopColors,
   createRandomBackgroundColor,
 } from '../visual/ageGradientRandomizer';
+import {
+  createRandomDecayGradient,
+  createRandomDecayGradientStopColors,
+} from '../visual/decayGradientRandomizer';
 
 const initialGridMetrics: GridMetrics = {
   columns: 0,
@@ -37,6 +43,9 @@ const initialGridMetrics: GridMetrics = {
 };
 
 const initialAgeVisual = createRandomAgeGradient({
+  backgroundColor: DEFAULT_BACKGROUND_COLOR,
+});
+const initialDecayVisual = createRandomDecayGradient({
   backgroundColor: DEFAULT_BACKGROUND_COLOR,
 });
 
@@ -51,10 +60,14 @@ export type InstrumentState = {
   gridMetrics: GridMetrics;
   backgroundColor: string;
   monoColor: string;
+  decayAliveColor: string;
   shadingMode: ShadingMode;
   ageGradientStops: AgeGradientStop[];
   ageLength: number;
   ageLoop: boolean;
+  decayGradientStops: AgeGradientStop[];
+  decayLength: number;
+  decayLoop: boolean;
   trailAmount: number;
   primaryColor: string;
 };
@@ -73,9 +86,12 @@ export type InstrumentActions = {
   selectRulePreset: (rule: LifeLikeRule) => void;
   setBackgroundColor: (backgroundColor: string) => void;
   setMonoColor: (monoColor: string) => void;
+  setDecayAliveColor: (decayAliveColor: string) => void;
   setShadingMode: (shadingMode: ShadingMode) => void;
   setAgeLoop: (ageLoop: boolean) => void;
   setAgeLength: (ageLength: number) => void;
+  setDecayLoop: (decayLoop: boolean) => void;
+  setDecayLength: (decayLength: number) => void;
   setTrailAmount: (trailAmount: number) => void;
   updateAgeGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
   addAgeGradientStop: () => void;
@@ -83,6 +99,12 @@ export type InstrumentActions = {
   selectAgeGradientPreset: (preset: AgeGradientPreset) => void;
   randomizeAgeGradient: (archetype?: AgeGradientArchetypeId) => void;
   randomizeAgeGradientStopColors: () => void;
+  updateDecayGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
+  addDecayGradientStop: () => void;
+  removeDecayGradientStop: (index: number) => void;
+  selectDecayGradientPreset: (preset: DecayGradientPreset) => void;
+  randomizeDecayGradient: (archetype?: DecayGradientArchetypeId) => void;
+  randomizeDecayGradientStopColors: () => void;
   setPrimaryColor: (primaryColor: string) => void;
 };
 
@@ -99,10 +121,14 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   gridMetrics: initialGridMetrics,
   backgroundColor: DEFAULT_BACKGROUND_COLOR,
   monoColor: DEFAULT_MONO_COLOR,
+  decayAliveColor: initialDecayVisual.decayAliveColor,
   shadingMode: DEFAULT_SHADING_MODE,
   ageGradientStops: initialAgeVisual.ageGradientStops,
   ageLength: initialAgeVisual.ageLength,
   ageLoop: initialAgeVisual.ageLoop,
+  decayGradientStops: initialDecayVisual.decayGradientStops,
+  decayLength: initialDecayVisual.decayLength,
+  decayLoop: initialDecayVisual.decayLoop,
   trailAmount: 0,
   primaryColor: DEFAULT_PRIMARY_COLOR,
   togglePlaying: () => {
@@ -113,8 +139,25 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   },
   randomizeInstrument: () => {
     const backgroundColor = createRandomBackgroundColor();
-    const visual = createRandomAgeGradient({ backgroundColor });
     const rule = pickRandomRulePreset();
+
+    if (Math.random() < 0.5) {
+      const visual = createRandomDecayGradient({ backgroundColor });
+
+      set((state) => ({
+        resetToken: state.resetToken + 1,
+        rule,
+        backgroundColor,
+        decayAliveColor: visual.decayAliveColor,
+        decayGradientStops: visual.decayGradientStops,
+        decayLength: visual.decayLength,
+        decayLoop: visual.decayLoop,
+        shadingMode: 'decay',
+      }));
+      return;
+    }
+
+    const visual = createRandomAgeGradient({ backgroundColor });
 
     set((state) => ({
       resetToken: state.resetToken + 1,
@@ -172,6 +215,9 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   setMonoColor: (monoColor) => {
     set({ monoColor });
   },
+  setDecayAliveColor: (decayAliveColor) => {
+    set({ decayAliveColor });
+  },
   setShadingMode: (shadingMode) => {
     set({ shadingMode });
   },
@@ -180,6 +226,12 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   },
   setAgeLength: (ageLength) => {
     set({ ageLength: Math.max(1, Math.floor(ageLength)) });
+  },
+  setDecayLoop: (decayLoop) => {
+    set({ decayLoop });
+  },
+  setDecayLength: (decayLength) => {
+    set({ decayLength: Math.max(1, Math.floor(decayLength)) });
   },
   setTrailAmount: (trailAmount) => {
     set({ trailAmount: Math.min(1, Math.max(0, trailAmount)) });
@@ -259,6 +311,85 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
         stops: state.ageGradientStops,
       }),
       shadingMode: 'age',
+    }));
+  },
+  updateDecayGradientStop: (index, nextStop) => {
+    set((state) => ({
+      decayGradientStops: state.decayGradientStops.map((stop, stopIndex) =>
+        stopIndex === index
+          ? {
+              ...stop,
+              ...nextStop,
+              position:
+                nextStop.position === undefined
+                  ? stop.position
+                  : Math.min(100, Math.max(0, Math.round(nextStop.position))),
+            }
+          : stop,
+      ),
+    }));
+  },
+  addDecayGradientStop: () => {
+    set((state) => {
+      if (state.decayGradientStops.length >= MAX_AGE_GRADIENT_STOPS) {
+        return state;
+      }
+
+      const lastStop = state.decayGradientStops[state.decayGradientStops.length - 1];
+
+      return {
+        decayGradientStops: [
+          ...state.decayGradientStops,
+          {
+            color: lastStop?.color ?? DEFAULT_MONO_COLOR,
+            position: 100,
+          },
+        ],
+      };
+    });
+  },
+  removeDecayGradientStop: (index) => {
+    set((state) => {
+      if (state.decayGradientStops.length <= 2) {
+        return state;
+      }
+
+      return {
+        decayGradientStops: state.decayGradientStops.filter((_, stopIndex) => stopIndex !== index),
+      };
+    });
+  },
+  selectDecayGradientPreset: (preset) => {
+    set({
+      backgroundColor: preset.backgroundColor,
+      decayAliveColor: preset.aliveColor,
+      decayGradientStops: preset.stops.map((stop) => ({ ...stop })),
+      decayLength: preset.decayLength,
+      decayLoop: preset.decayLoop,
+      shadingMode: 'decay',
+    });
+  },
+  randomizeDecayGradient: (archetype) => {
+    const visual = createRandomDecayGradient({
+      archetype,
+      backgroundColor: get().backgroundColor,
+    });
+
+    set({
+      decayAliveColor: visual.decayAliveColor,
+      decayGradientStops: visual.decayGradientStops,
+      decayLength: visual.decayLength,
+      decayLoop: visual.decayLoop,
+      shadingMode: 'decay',
+    });
+  },
+  randomizeDecayGradientStopColors: () => {
+    set((state) => ({
+      decayGradientStops: createRandomDecayGradientStopColors({
+        backgroundColor: state.backgroundColor,
+        stops: state.decayGradientStops,
+      }),
+      shadingMode: 'decay',
     }));
   },
   setPrimaryColor: (primaryColor) => {

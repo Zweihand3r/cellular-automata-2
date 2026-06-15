@@ -10,10 +10,15 @@ import './HomeScreen.css';
 
 export type HomeScreenProps = {
   onAgePresetsOpen: () => void;
+  onDecayPresetsOpen: () => void;
   onRulePresetsOpen: () => void;
 };
 
-export function HomeScreen({ onAgePresetsOpen, onRulePresetsOpen }: HomeScreenProps) {
+export function HomeScreen({
+  onAgePresetsOpen,
+  onDecayPresetsOpen,
+  onRulePresetsOpen,
+}: HomeScreenProps) {
   const rule = useInstrumentStore((state) => state.rule);
   const matchingPreset = RULE_PRESETS.find((preset) => matchesRule(rule, preset));
   const ruleName = matchingPreset?.name ?? rule.name;
@@ -33,7 +38,10 @@ export function HomeScreen({ onAgePresetsOpen, onRulePresetsOpen }: HomeScreenPr
 
         <GridSection />
 
-        <VisualSection onAgePresetsOpen={onAgePresetsOpen} />
+        <VisualSection
+          onAgePresetsOpen={onAgePresetsOpen}
+          onDecayPresetsOpen={onDecayPresetsOpen}
+        />
 
         <RuleSection
           onRulePresetsOpen={onRulePresetsOpen}

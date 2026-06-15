@@ -3,7 +3,7 @@ export type ColorStop = {
   color: [number, number, number];
 };
 
-export type ShadingMode = 'mono' | 'age';
+export type ShadingMode = 'mono' | 'age' | 'decay';
 
 export type AgeGradientStop = {
   color: string;
@@ -19,10 +19,27 @@ export type AgeGradientPreset = {
   stops: AgeGradientStop[];
 };
 
+export type DecayGradientPreset = {
+  id: string;
+  name: string;
+  backgroundColor: string;
+  aliveColor: string;
+  decayLength: number;
+  decayLoop: boolean;
+  stops: AgeGradientStop[];
+};
+
 export type AgeGradientArchetypeId = 'pulse' | 'flow' | 'rise' | 'fade';
 
 export type AgeGradientArchetypeOption = {
   id: AgeGradientArchetypeId;
+  label: string;
+};
+
+export type DecayGradientArchetypeId = 'ember' | 'ash' | 'ghost' | 'stain';
+
+export type DecayGradientArchetypeOption = {
+  id: DecayGradientArchetypeId;
   label: string;
 };
 
@@ -42,6 +59,13 @@ export const AGE_GRADIENT_ARCHETYPES: AgeGradientArchetypeOption[] = [
   { id: 'flow', label: 'Flow' },
   { id: 'rise', label: 'Rise' },
   { id: 'fade', label: 'Fade' },
+];
+
+export const DECAY_GRADIENT_ARCHETYPES: DecayGradientArchetypeOption[] = [
+  { id: 'ember', label: 'Ember' },
+  { id: 'ash', label: 'Ash' },
+  { id: 'ghost', label: 'Ghost' },
+  { id: 'stain', label: 'Stain' },
 ];
 
 export const AGE_GRADIENT_PRESETS: AgeGradientPreset[] = [
@@ -231,6 +255,96 @@ export const AGE_GRADIENT_PRESETS: AgeGradientPreset[] = [
   },
 ];
 
+export const DECAY_GRADIENT_PRESETS: DecayGradientPreset[] = [
+  {
+    id: 'ember-afterglow',
+    name: 'Ember Afterglow',
+    backgroundColor: '#080201',
+    aliveColor: '#fff6d8',
+    decayLength: 180,
+    decayLoop: false,
+    stops: [
+      { color: '#fff0b8', position: 0 },
+      { color: '#ff7a00', position: 18 },
+      { color: '#9d1300', position: 46 },
+      { color: '#2b0803', position: 76 },
+      { color: '#080201', position: 100 },
+    ],
+  },
+  {
+    id: 'cold-ash',
+    name: 'Cold Ash',
+    backgroundColor: '#050607',
+    aliveColor: '#f8fbff',
+    decayLength: 220,
+    decayLoop: false,
+    stops: [
+      { color: '#f8fbff', position: 0 },
+      { color: '#9aa7ad', position: 28 },
+      { color: '#4d565c', position: 62 },
+      { color: '#050607', position: 100 },
+    ],
+  },
+  {
+    id: 'ghost-residue',
+    name: 'Ghost Residue',
+    backgroundColor: '#00050a',
+    aliveColor: '#eaffff',
+    decayLength: 150,
+    decayLoop: false,
+    stops: [
+      { color: '#eaffff', position: 0 },
+      { color: '#69f0ff', position: 24 },
+      { color: '#335d90', position: 56 },
+      { color: '#00050a', position: 100 },
+    ],
+  },
+  {
+    id: 'violet-stain',
+    name: 'Violet Stain',
+    backgroundColor: '#110018',
+    aliveColor: '#ffd6ff',
+    decayLength: 255,
+    decayLoop: false,
+    stops: [
+      { color: '#ffd6ff', position: 0 },
+      { color: '#ff2bd6', position: 22 },
+      { color: '#6f2dff', position: 52 },
+      { color: '#2c0642', position: 78 },
+      { color: '#110018', position: 100 },
+    ],
+  },
+  {
+    id: 'rust-wash',
+    name: 'Rust Wash',
+    backgroundColor: '#f3eadb',
+    aliveColor: '#2b1408',
+    decayLength: 210,
+    decayLoop: false,
+    stops: [
+      { color: '#2b1408', position: 0 },
+      { color: '#9e3f12', position: 30 },
+      { color: '#ca7a3c', position: 62 },
+      { color: '#f3eadb', position: 100 },
+    ],
+  },
+  {
+    id: 'acid-trace',
+    name: 'Acid Trace',
+    backgroundColor: '#020700',
+    aliveColor: '#eaff6b',
+    decayLength: 96,
+    decayLoop: true,
+    stops: [
+      { color: '#020700', position: 0 },
+      { color: '#c6ff2e', position: 18 },
+      { color: '#00f5a0', position: 42 },
+      { color: '#301157', position: 70 },
+      { color: '#020700', position: 100 },
+    ],
+  },
+];
+
 export function compileAgeGradient(
   stops: AgeGradientStop[],
   ageLength: number,
@@ -265,6 +379,32 @@ export function matchesAgeGradientPreset(
     ageLength === preset.ageLength &&
     ageLoop === preset.ageLoop &&
     backgroundColor.toLowerCase() === preset.backgroundColor.toLowerCase() &&
+    stops.length === preset.stops.length &&
+    stops.every((stop, index) => {
+      const presetStop = preset.stops[index];
+
+      return (
+        presetStop !== undefined &&
+        stop.position === presetStop.position &&
+        stop.color.toLowerCase() === presetStop.color.toLowerCase()
+      );
+    })
+  );
+}
+
+export function matchesDecayGradientPreset(
+  stops: AgeGradientStop[],
+  decayLength: number,
+  decayLoop: boolean,
+  backgroundColor: string,
+  aliveColor: string,
+  preset: DecayGradientPreset,
+) {
+  return (
+    decayLength === preset.decayLength &&
+    decayLoop === preset.decayLoop &&
+    backgroundColor.toLowerCase() === preset.backgroundColor.toLowerCase() &&
+    aliveColor.toLowerCase() === preset.aliveColor.toLowerCase() &&
     stops.length === preset.stops.length &&
     stops.every((stop, index) => {
       const presetStop = preset.stops[index];

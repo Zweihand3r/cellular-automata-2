@@ -2,7 +2,8 @@
   gap: 14px;
 }
 
-.visual-section.is-age .trail-controls {
+.visual-section.is-age .trail-controls,
+.visual-section.is-decay .trail-controls {
   margin-top: 8px;
 }
 

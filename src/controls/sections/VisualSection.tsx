@@ -3,15 +3,17 @@ import { type ShadingMode } from '../../constants/visualPresets';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { SectionHeading } from '../components/SectionHeading';
 import { AgeVisualControls } from './visual/AgeVisualControls';
+import { DecayVisualControls } from './visual/DecayVisualControls';
 import { MonoVisualControls } from './visual/MonoVisualControls';
 import { TrailVisualControls } from './visual/TrailVisualControls';
 import './VisualSection.css';
 
 export type VisualSectionProps = {
   onAgePresetsOpen: () => void;
+  onDecayPresetsOpen: () => void;
 };
 
-export function VisualSection({ onAgePresetsOpen }: VisualSectionProps) {
+export function VisualSection({ onAgePresetsOpen, onDecayPresetsOpen }: VisualSectionProps) {
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
   const setBackgroundColor = useInstrumentStore((state) => state.setBackgroundColor);
@@ -39,19 +41,25 @@ export function VisualSection({ onAgePresetsOpen }: VisualSectionProps) {
         >
           <option value="mono">Mono</option>
           <option value="age">Age Based</option>
+          <option value="decay">Decay</option>
         </select>
       </label>
 
-      {shadingMode === 'mono' ? (
-        <MonoVisualControls />
-      ) : (
+      {shadingMode === 'mono' && <MonoVisualControls />}
+      {shadingMode === 'age' && (
         <AgeVisualControls
           onAgePresetsOpen={onAgePresetsOpen}
           variant="compact"
         />
       )}
+      {shadingMode === 'decay' && (
+        <DecayVisualControls
+          onDecayPresetsOpen={onDecayPresetsOpen}
+          variant="compact"
+        />
+      )}
 
-      <TrailVisualControls />
+      {shadingMode !== 'decay' && <TrailVisualControls />}
     </div>
   );
 }

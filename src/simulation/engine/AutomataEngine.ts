@@ -37,9 +37,12 @@ export type AutomataEngineOptions = {
 export type EngineVisualSettings = {
   visualMode: number;
   backgroundColor: [number, number, number];
+  decayAliveColor: [number, number, number];
   monoColor: [number, number, number];
   ageGradient: CompiledAgeGradient;
   ageLoop: boolean;
+  decayGradient: CompiledAgeGradient;
+  decayLoop: boolean;
   trailAmount: number;
 };
 
@@ -120,6 +123,8 @@ export class AutomataEngine {
         survivalMask: { value: this.ruleMasks.survival },
         ageStep: { value: this.visualSettings.ageGradient.ageStep },
         ageLoop: { value: this.visualSettings.ageLoop },
+        decayStep: { value: this.visualSettings.decayGradient.ageStep },
+        decayLoop: { value: this.visualSettings.decayLoop },
       },
     });
     this.displayMaterial = new ShaderMaterial({
@@ -129,10 +134,14 @@ export class AutomataEngine {
         stateTexture: { value: this.readTarget.texture },
         visualMode: { value: this.visualSettings.visualMode },
         backgroundColor: { value: createVector(this.visualSettings.backgroundColor) },
+        decayAliveColor: { value: createVector(this.visualSettings.decayAliveColor) },
         monoColor: { value: createVector(this.visualSettings.monoColor) },
         ageColors: { value: createAgeColorUniforms(this.visualSettings.ageGradient) },
         agePositions: { value: createAgePositionUniforms(this.visualSettings.ageGradient) },
         ageStopCount: { value: this.visualSettings.ageGradient.colors.length },
+        decayColors: { value: createAgeColorUniforms(this.visualSettings.decayGradient) },
+        decayPositions: { value: createAgePositionUniforms(this.visualSettings.decayGradient) },
+        decayStopCount: { value: this.visualSettings.decayGradient.colors.length },
       },
     });
     this.trailMaterial = new ShaderMaterial({
@@ -193,9 +202,14 @@ export class AutomataEngine {
     this.visualSettings = visualSettings;
     this.stepMaterial.uniforms.ageStep.value = visualSettings.ageGradient.ageStep;
     this.stepMaterial.uniforms.ageLoop.value = visualSettings.ageLoop;
+    this.stepMaterial.uniforms.decayStep.value = visualSettings.decayGradient.ageStep;
+    this.stepMaterial.uniforms.decayLoop.value = visualSettings.decayLoop;
     this.displayMaterial.uniforms.visualMode.value = visualSettings.visualMode;
     this.displayMaterial.uniforms.backgroundColor.value.copy(
       createVector(visualSettings.backgroundColor),
+    );
+    this.displayMaterial.uniforms.decayAliveColor.value.copy(
+      createVector(visualSettings.decayAliveColor),
     );
     this.displayMaterial.uniforms.monoColor.value.copy(createVector(visualSettings.monoColor));
     this.displayMaterial.uniforms.ageColors.value = createAgeColorUniforms(
@@ -205,6 +219,14 @@ export class AutomataEngine {
       visualSettings.ageGradient,
     );
     this.displayMaterial.uniforms.ageStopCount.value = visualSettings.ageGradient.colors.length;
+    this.displayMaterial.uniforms.decayColors.value = createAgeColorUniforms(
+      visualSettings.decayGradient,
+    );
+    this.displayMaterial.uniforms.decayPositions.value = createAgePositionUniforms(
+      visualSettings.decayGradient,
+    );
+    this.displayMaterial.uniforms.decayStopCount.value =
+      visualSettings.decayGradient.colors.length;
     this.trailMaterial.uniforms.trailAmount.value = visualSettings.trailAmount;
 
     if (
