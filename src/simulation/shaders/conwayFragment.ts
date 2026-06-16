@@ -10,6 +10,23 @@ uniform float decayStep;
 uniform bool decayLoop;
 varying vec2 vUv;
 
+const float PHASE_SCALE = 65535.0;
+const float BYTE_SCALE = 255.0;
+
+float unpackPhase(vec2 packed) {
+  vec2 bytes = floor(packed * BYTE_SCALE + 0.5);
+
+  return (bytes.x * 256.0 + bytes.y) / PHASE_SCALE;
+}
+
+vec2 packPhase(float phase) {
+  float encoded = floor(clamp(phase, 0.0, 1.0) * PHASE_SCALE + 0.5);
+  float high = floor(encoded / 256.0);
+  float low = encoded - high * 256.0;
+
+  return vec2(high, low) / BYTE_SCALE;
+}
+
 float cellAt(vec2 offset) {
   vec2 sampleUv = vUv + offset / gridSize;
 
@@ -53,18 +70,19 @@ void main() {
 
   float alive = cellAt(vec2(0.0));
   vec4 previousCell = texture2D(stateTexture, vUv);
-  float previousAge = previousCell.g;
-  float previousDecay = previousCell.b;
+  float previousPhase = unpackPhase(previousCell.gb);
   float survives = alive * enabledFor(neighbors, survivalMask);
   float born = (1.0 - alive) * enabledFor(neighbors, birthMask);
   float nextState = max(survives, born);
-  float aged = previousAge + ageStep;
-  float nextAge = nextState * (ageLoop ? fract(aged) : min(aged, 1.0));
+  float aged = survives * (previousPhase + ageStep) + born * ageStep;
+  float nextAge = ageLoop ? fract(aged) : min(aged, 1.0);
   float justDied = alive * (1.0 - nextState);
-  float alreadyDecaying = (1.0 - alive) * step(0.0001, previousDecay);
-  float decayed = max(justDied * decayStep, alreadyDecaying * (previousDecay + decayStep));
-  float nextDecay = (1.0 - nextState) * (decayLoop ? fract(decayed) : min(decayed, 1.0));
+  float alreadyDecaying = (1.0 - alive) * step(0.0001, previousPhase);
+  float decayed = justDied * decayStep + alreadyDecaying * (previousPhase + decayStep);
+  float nextDecay = decayLoop ? fract(decayed) : min(decayed, 1.0);
+  float nextPhase = nextState * nextAge + (1.0 - nextState) * nextDecay;
+  vec2 packedPhase = packPhase(nextPhase);
 
-  gl_FragColor = vec4(nextState, nextAge, nextDecay, 1.0);
+  gl_FragColor = vec4(nextState, packedPhase, 1.0);
 }
 `;

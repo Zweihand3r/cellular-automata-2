@@ -1,5 +1,11 @@
 import { Shuffle } from 'lucide-react';
-import { MAX_AGE_GRADIENT_STOPS } from '../../../constants/visualPresets';
+import {
+  GRADIENT_TIMING_PRESETS,
+  MAX_AGE_GRADIENT_STOPS,
+  MAX_PHASE_LENGTH_STEPS,
+  matchGradientTimingPreset,
+  type GradientTimingPresetId,
+} from '../../../constants/visualPresets';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { IconCheckbox } from '../../components/IconCheckbox';
 
@@ -15,6 +21,9 @@ export function DecayVisualControls({
   const decayGradientStops = useInstrumentStore((state) => state.decayGradientStops);
   const decayLength = useInstrumentStore((state) => state.decayLength);
   const decayLoop = useInstrumentStore((state) => state.decayLoop);
+  const applyDecayGradientTimingPreset = useInstrumentStore(
+    (state) => state.applyDecayGradientTimingPreset,
+  );
   const addDecayGradientStop = useInstrumentStore((state) => state.addDecayGradientStop);
   const removeDecayGradientStop = useInstrumentStore((state) => state.removeDecayGradientStop);
   const randomizeDecayGradientStopColors = useInstrumentStore(
@@ -25,6 +34,7 @@ export function DecayVisualControls({
   const updateDecayGradientStop = useInstrumentStore((state) => state.updateDecayGradientStop);
   const canAddStop = decayGradientStops.length < MAX_AGE_GRADIENT_STOPS;
   const canRemoveStop = decayGradientStops.length > 2;
+  const activeTimingPreset = matchGradientTimingPreset(decayGradientStops) ?? 'custom';
 
   if (variant === 'compact') {
     return (
@@ -64,6 +74,7 @@ export function DecayVisualControls({
         <span>Decay length</span>
         <input
           className="visual-number-input"
+          max={MAX_PHASE_LENGTH_STEPS}
           min="1"
           type="number"
           value={decayLength}
@@ -131,6 +142,28 @@ export function DecayVisualControls({
             </button>
           </div>
         ))}
+
+        <label className="select-row">
+          <span>Timing</span>
+          <select
+            className="visual-select"
+            value={activeTimingPreset}
+            onChange={(event) => {
+              if (event.currentTarget.value !== 'custom') {
+                applyDecayGradientTimingPreset(
+                  event.currentTarget.value as GradientTimingPresetId,
+                );
+              }
+            }}
+          >
+            <option value="custom">Custom</option>
+            {GRADIENT_TIMING_PRESETS.map((preset) => (
+              <option key={preset.id} value={preset.id}>
+                {preset.label}
+              </option>
+            ))}
+          </select>
+        </label>
 
         <GradientPreview stops={decayGradientStops} />
       </div>

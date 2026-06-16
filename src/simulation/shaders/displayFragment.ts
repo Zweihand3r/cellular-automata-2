@@ -12,6 +12,15 @@ uniform float decayPositions[8];
 uniform int decayStopCount;
 varying vec2 vUv;
 
+const float PHASE_SCALE = 65535.0;
+const float BYTE_SCALE = 255.0;
+
+float unpackPhase(vec2 packed) {
+  vec2 bytes = floor(packed * BYTE_SCALE + 0.5);
+
+  return (bytes.x * 256.0 + bytes.y) / PHASE_SCALE;
+}
+
 float transitionWeight(float fromPosition, float toPosition, float age) {
   if (toPosition <= fromPosition) {
     return step(toPosition, age);
@@ -79,10 +88,9 @@ vec3 colorForDecay(float decay) {
 void main() {
   vec4 cell = texture2D(stateTexture, vUv);
   float alive = cell.r;
-  float age = cell.g;
-  float decay = cell.b;
-  vec3 liveColor = visualMode == 1 ? colorForAge(age) : visualMode == 2 ? decayAliveColor : monoColor;
-  vec3 deadColor = visualMode == 2 && decay > 0.0 ? colorForDecay(decay) : backgroundColor;
+  float phase = unpackPhase(cell.gb);
+  vec3 liveColor = visualMode == 1 ? colorForAge(phase) : visualMode == 2 ? decayAliveColor : monoColor;
+  vec3 deadColor = visualMode == 2 && phase > 0.0 ? colorForDecay(phase) : backgroundColor;
   vec3 glowColor = liveColor * 0.18;
   vec3 color = mix(deadColor, liveColor, alive);
   color += alive * glowColor;

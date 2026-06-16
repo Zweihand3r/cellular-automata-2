@@ -22,7 +22,7 @@ export function createSeedData({
   const startY = clamp(bounds.y, 0, gridMetrics.rows);
   const endX = clamp(bounds.x + bounds.width, 0, gridMetrics.columns);
   const endY = clamp(bounds.y + bounds.height, 0, gridMetrics.rows);
-  const ageValue = Math.round(ageStep * 255);
+  const [ageHighByte, ageLowByte] = packPhase(ageStep);
 
   for (let y = startY; y < endY; y += 1) {
     for (let x = startX; x < endX; x += 1) {
@@ -42,7 +42,8 @@ export function createSeedData({
       const index = (y * gridMetrics.columns + x) * 4;
 
       seedData[index] = alive ? 255 : 0;
-      seedData[index + 1] = alive ? ageValue : 0;
+      seedData[index + 1] = alive ? ageHighByte : 0;
+      seedData[index + 2] = alive ? ageLowByte : 0;
       seedData[index + 3] = 255;
     }
   }
@@ -52,4 +53,12 @@ export function createSeedData({
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, Math.floor(value)));
+}
+
+function packPhase(phase: number): [number, number] {
+  const encoded = Math.round(Math.min(1, Math.max(0, phase)) * 65535);
+  const highByte = Math.floor(encoded / 256);
+  const lowByte = encoded - highByte * 256;
+
+  return [highByte, lowByte];
 }

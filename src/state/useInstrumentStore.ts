@@ -11,11 +11,14 @@ import {
   DEFAULT_MONO_COLOR,
   DEFAULT_SHADING_MODE,
   MAX_AGE_GRADIENT_STOPS,
+  MAX_PHASE_LENGTH_STEPS,
+  applyGradientTimingPreset,
   type AgeGradientArchetypeId,
   type AgeGradientPreset,
   type AgeGradientStop,
   type DecayGradientArchetypeId,
   type DecayGradientPreset,
+  type GradientTimingPresetId,
   type ShadingMode,
 } from '../constants/visualPresets';
 import { DEFAULT_PRIMARY_COLOR } from '../constants/themePresets';
@@ -124,12 +127,14 @@ export type InstrumentActions = {
   updateAgeGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
   addAgeGradientStop: () => void;
   removeAgeGradientStop: (index: number) => void;
+  applyAgeGradientTimingPreset: (timingPresetId: GradientTimingPresetId) => void;
   selectAgeGradientPreset: (preset: AgeGradientPreset) => void;
   randomizeAgeGradient: (archetype?: AgeGradientArchetypeId) => void;
   randomizeAgeGradientStopColors: () => void;
   updateDecayGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
   addDecayGradientStop: () => void;
   removeDecayGradientStop: (index: number) => void;
+  applyDecayGradientTimingPreset: (timingPresetId: GradientTimingPresetId) => void;
   selectDecayGradientPreset: (preset: DecayGradientPreset) => void;
   randomizeDecayGradient: (archetype?: DecayGradientArchetypeId) => void;
   randomizeDecayGradientStopColors: () => void;
@@ -336,13 +341,13 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
     set({ ageLoop });
   },
   setAgeLength: (ageLength) => {
-    set({ ageLength: Math.max(1, Math.floor(ageLength)) });
+    set({ ageLength: clampPhaseLength(ageLength) });
   },
   setDecayLoop: (decayLoop) => {
     set({ decayLoop });
   },
   setDecayLength: (decayLength) => {
-    set({ decayLength: Math.max(1, Math.floor(decayLength)) });
+    set({ decayLength: clampPhaseLength(decayLength) });
   },
   setTrailAmount: (trailAmount) => {
     set({ trailAmount: Math.min(1, Math.max(0, trailAmount)) });
@@ -392,6 +397,15 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
         ageGradientStops: state.ageGradientStops.filter((_, stopIndex) => stopIndex !== index),
       };
     });
+  },
+  applyAgeGradientTimingPreset: (timingPresetId) => {
+    set((state) => ({
+      ageGradientStops: applyGradientTimingPreset(
+        state.ageGradientStops,
+        timingPresetId,
+      ),
+      shadingMode: 'age',
+    }));
   },
   selectAgeGradientPreset: (preset) => {
     set({
@@ -470,6 +484,15 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
       };
     });
   },
+  applyDecayGradientTimingPreset: (timingPresetId) => {
+    set((state) => ({
+      decayGradientStops: applyGradientTimingPreset(
+        state.decayGradientStops,
+        timingPresetId,
+      ),
+      shadingMode: 'decay',
+    }));
+  },
   selectDecayGradientPreset: (preset) => {
     set({
       backgroundColor: preset.backgroundColor,
@@ -530,4 +553,8 @@ function createSeedStatePatch(settings: SeedSettings) {
     seedParameters: settings.parameters,
     seedValue: settings.seedValue,
   };
+}
+
+function clampPhaseLength(length: number) {
+  return Math.min(MAX_PHASE_LENGTH_STEPS, Math.max(1, Math.floor(length)));
 }

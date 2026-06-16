@@ -10,6 +10,21 @@ export type AgeGradientStop = {
   position: number;
 };
 
+export type GradientTimingPresetId =
+  | 'even'
+  | 'bloom'
+  | 'flash'
+  | 'pulse'
+  | 'comet'
+  | 'hold-start'
+  | 'hold-end'
+  | 'snap';
+
+export type GradientTimingPresetOption = {
+  id: GradientTimingPresetId;
+  label: string;
+};
+
 export type AgeGradientPreset = {
   id: string;
   name: string;
@@ -50,6 +65,7 @@ export type CompiledAgeGradient = {
 };
 
 export const MAX_AGE_GRADIENT_STOPS = 8;
+export const MAX_PHASE_LENGTH_STEPS = 4096;
 export const DEFAULT_BACKGROUND_COLOR = '#000000';
 export const DEFAULT_MONO_COLOR = '#ffffff';
 export const DEFAULT_SHADING_MODE: ShadingMode = 'mono';
@@ -65,6 +81,17 @@ export const DECAY_GRADIENT_ARCHETYPES: DecayGradientArchetypeOption[] = [
   { id: 'echo', label: 'Echo' },
   { id: 'fade', label: 'Fade' },
   { id: 'stain', label: 'Stain' },
+];
+
+export const GRADIENT_TIMING_PRESETS: GradientTimingPresetOption[] = [
+  { id: 'even', label: 'Even' },
+  { id: 'bloom', label: 'Bloom' },
+  { id: 'flash', label: 'Flash' },
+  { id: 'pulse', label: 'Pulse' },
+  { id: 'comet', label: 'Comet' },
+  { id: 'hold-start', label: 'Hold Start' },
+  { id: 'hold-end', label: 'Hold End' },
+  { id: 'snap', label: 'Snap' },
 ];
 
 export const AGE_GRADIENT_PRESETS: AgeGradientPreset[] = [
@@ -482,6 +509,28 @@ export function clampPosition(position: number) {
   return Math.min(100, Math.max(0, Math.round(position)));
 }
 
+export function applyGradientTimingPreset(
+  stops: AgeGradientStop[],
+  timingPresetId: GradientTimingPresetId,
+) {
+  const positions = createGradientTimingPositions(stops.length, timingPresetId);
+
+  return stops.map((stop, index) => ({
+    ...stop,
+    position: positions[index] ?? stop.position,
+  }));
+}
+
+export function matchGradientTimingPreset(stops: AgeGradientStop[]) {
+  const positions = stops.map((stop) => clampPosition(stop.position));
+
+  return GRADIENT_TIMING_PRESETS.find((preset) => {
+    const presetPositions = createGradientTimingPositions(stops.length, preset.id);
+
+    return positions.every((position, index) => position === presetPositions[index]);
+  })?.id;
+}
+
 export function matchesAgeGradientPreset(
   stops: AgeGradientStop[],
   ageLength: number,
@@ -541,4 +590,54 @@ export function hexToRgb(hexColor: string): [number, number, number] {
     ((value >> 8) & 255) / 255,
     (value & 255) / 255,
   ];
+}
+
+function createGradientTimingPositions(
+  count: number,
+  timingPresetId: GradientTimingPresetId,
+) {
+  if (count <= 1) {
+    return [0];
+  }
+
+  return Array.from({ length: count }, (_, index) => {
+    if (index === 0) {
+      return 0;
+    }
+
+    if (index === count - 1) {
+      return 100;
+    }
+
+    const progress = index / (count - 1);
+    const shapedProgress = shapeTimingProgress(progress, timingPresetId);
+
+    return clampTimingPosition(Math.round(shapedProgress * 100), index, count);
+  });
+}
+
+function shapeTimingProgress(progress: number, timingPresetId: GradientTimingPresetId) {
+  switch (timingPresetId) {
+    case 'bloom':
+      return 1 - (1 - progress) ** 1.85;
+    case 'flash':
+      return progress ** 1.85;
+    case 'pulse':
+      return 0.5 + Math.sin((progress - 0.5) * Math.PI) * 0.5;
+    case 'comet':
+      return progress < 0.5 ? progress * 0.5 : 0.25 + (progress - 0.5) * 1.5;
+    case 'hold-start':
+      return 0.58 + progress * 0.42;
+    case 'hold-end':
+      return progress * 0.42;
+    case 'snap':
+      return progress < 0.5 ? progress * 0.22 : 0.78 + (progress - 0.5) * 0.44;
+    case 'even':
+    default:
+      return progress;
+  }
+}
+
+function clampTimingPosition(position: number, index: number, count: number) {
+  return Math.min(100 - (count - 1 - index), Math.max(index, position));
 }

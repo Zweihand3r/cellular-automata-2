@@ -1,6 +1,8 @@
 import {
+  applyGradientTimingPreset,
   type AgeGradientStop,
   type DecayGradientArchetypeId,
+  type GradientTimingPresetId,
 } from '../constants/visualPresets';
 
 export type RandomDecayGradient = {
@@ -31,6 +33,11 @@ type ColorContext = {
   hsl: HslColor;
   isLight: boolean;
   paletteHue: number;
+};
+
+type WeightedTimingPreset = {
+  id: GradientTimingPresetId;
+  weight: number;
 };
 
 const WEIGHTED_DECAY_ARCHETYPES: Array<{ id: DecayGradientArchetypeId; weight: number }> = [
@@ -90,7 +97,10 @@ function createEchoDecay(background: ColorContext): RandomDecayGradient {
 
   return {
     decayAliveColor: background.hex,
-    decayGradientStops: createEchoTemplateStops(template, background),
+    decayGradientStops: applyRandomTimingPreset(
+      createEchoTemplateStops(template, background),
+      'echo',
+    ),
     decayLength: randomInteger(80, 190),
     decayLoop: Math.random() < 0.12,
   };
@@ -164,12 +174,15 @@ function createFadeDecay(background: ColorContext): RandomDecayGradient {
 
   return {
     decayAliveColor: aliveColor,
-    decayGradientStops: [
-      { color: aliveColor, position: 0 },
-      { color: midColor, position: randomInteger(18, 38) },
-      { color: lowColor, position: randomInteger(58, 82) },
-      { color: background.hex, position: 100 },
-    ],
+    decayGradientStops: applyRandomTimingPreset(
+      [
+        { color: aliveColor, position: 0 },
+        { color: midColor, position: randomInteger(18, 38) },
+        { color: lowColor, position: randomInteger(58, 82) },
+        { color: background.hex, position: 100 },
+      ],
+      'fade',
+    ),
     decayLength: randomInteger(110, 255),
     decayLoop: false,
   };
@@ -183,17 +196,20 @@ function createStainDecay(background: ColorContext): RandomDecayGradient {
 
   return {
     decayAliveColor: startsFromBackground ? background.hex : aliveColor,
-    decayGradientStops: startsFromBackground
-      ? [
-          { color: background.hex, position: 0 },
-          { color: createAccentColor(background, stainHue, 'mid'), position: randomInteger(30, 52) },
-          { color: terminalColor, position: 100 },
-        ]
-      : [
-          { color: aliveColor, position: 0 },
-          { color: createAccentColor(background, stainHue + randomInteger(-24, 24), 'mid'), position: randomInteger(24, 42) },
-          { color: terminalColor, position: 100 },
-        ],
+    decayGradientStops: applyRandomTimingPreset(
+      startsFromBackground
+        ? [
+            { color: background.hex, position: 0 },
+            { color: createAccentColor(background, stainHue, 'mid'), position: randomInteger(30, 52) },
+            { color: terminalColor, position: 100 },
+          ]
+        : [
+            { color: aliveColor, position: 0 },
+            { color: createAccentColor(background, stainHue + randomInteger(-24, 24), 'mid'), position: randomInteger(24, 42) },
+            { color: terminalColor, position: 100 },
+          ],
+      'stain',
+    ),
     decayLength: randomInteger(160, 255),
     decayLoop: false,
   };
@@ -263,6 +279,53 @@ function pickWeightedDecayArchetype() {
   }
 
   return WEIGHTED_DECAY_ARCHETYPES[WEIGHTED_DECAY_ARCHETYPES.length - 1].id;
+}
+
+function applyRandomTimingPreset(
+  stops: AgeGradientStop[],
+  archetype: DecayGradientArchetypeId,
+) {
+  return applyGradientTimingPreset(stops, pickTimingPreset(archetype));
+}
+
+function pickTimingPreset(archetype: DecayGradientArchetypeId) {
+  const timingsByArchetype: Record<DecayGradientArchetypeId, WeightedTimingPreset[]> = {
+    echo: [
+      { id: 'pulse', weight: 0.32 },
+      { id: 'snap', weight: 0.26 },
+      { id: 'comet', weight: 0.22 },
+      { id: 'even', weight: 0.2 },
+    ],
+    fade: [
+      { id: 'flash', weight: 0.34 },
+      { id: 'hold-end', weight: 0.3 },
+      { id: 'even', weight: 0.22 },
+      { id: 'comet', weight: 0.14 },
+    ],
+    stain: [
+      { id: 'bloom', weight: 0.36 },
+      { id: 'hold-start', weight: 0.3 },
+      { id: 'even', weight: 0.2 },
+      { id: 'comet', weight: 0.14 },
+    ],
+  };
+
+  return pickWeightedTimingPreset(timingsByArchetype[archetype]);
+}
+
+function pickWeightedTimingPreset(presets: WeightedTimingPreset[]) {
+  const roll = Math.random();
+  let cursor = 0;
+
+  for (const preset of presets) {
+    cursor += preset.weight;
+
+    if (roll <= cursor) {
+      return preset.id;
+    }
+  }
+
+  return presets[presets.length - 1].id;
 }
 
 function createColorContext(hexColor: string): ColorContext {

@@ -1,5 +1,11 @@
 import { Shuffle } from 'lucide-react';
-import { MAX_AGE_GRADIENT_STOPS } from '../../../constants/visualPresets';
+import {
+  GRADIENT_TIMING_PRESETS,
+  MAX_AGE_GRADIENT_STOPS,
+  MAX_PHASE_LENGTH_STEPS,
+  matchGradientTimingPreset,
+  type GradientTimingPresetId,
+} from '../../../constants/visualPresets';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { IconCheckbox } from '../../components/IconCheckbox';
 
@@ -16,6 +22,9 @@ export function AgeVisualControls({
   const ageLength = useInstrumentStore((state) => state.ageLength);
   const ageLoop = useInstrumentStore((state) => state.ageLoop);
   const addAgeGradientStop = useInstrumentStore((state) => state.addAgeGradientStop);
+  const applyAgeGradientTimingPreset = useInstrumentStore(
+    (state) => state.applyAgeGradientTimingPreset,
+  );
   const removeAgeGradientStop = useInstrumentStore((state) => state.removeAgeGradientStop);
   const randomizeAgeGradientStopColors = useInstrumentStore(
     (state) => state.randomizeAgeGradientStopColors,
@@ -25,6 +34,7 @@ export function AgeVisualControls({
   const updateAgeGradientStop = useInstrumentStore((state) => state.updateAgeGradientStop);
   const canAddStop = ageGradientStops.length < MAX_AGE_GRADIENT_STOPS;
   const canRemoveStop = ageGradientStops.length > 2;
+  const activeTimingPreset = matchGradientTimingPreset(ageGradientStops) ?? 'custom';
 
   if (variant === 'compact') {
     return (
@@ -64,6 +74,7 @@ export function AgeVisualControls({
         <span>Age length</span>
         <input
           className="visual-number-input"
+          max={MAX_PHASE_LENGTH_STEPS}
           min="1"
           type="number"
           value={ageLength}
@@ -131,6 +142,28 @@ export function AgeVisualControls({
             </button>
           </div>
         ))}
+
+        <label className="select-row">
+          <span>Timing</span>
+          <select
+            className="visual-select"
+            value={activeTimingPreset}
+            onChange={(event) => {
+              if (event.currentTarget.value !== 'custom') {
+                applyAgeGradientTimingPreset(
+                  event.currentTarget.value as GradientTimingPresetId,
+                );
+              }
+            }}
+          >
+            <option value="custom">Custom</option>
+            {GRADIENT_TIMING_PRESETS.map((preset) => (
+              <option key={preset.id} value={preset.id}>
+                {preset.label}
+              </option>
+            ))}
+          </select>
+        </label>
 
         <GradientPreview stops={ageGradientStops} />
       </div>

@@ -1,7 +1,9 @@
 import {
   MAX_AGE_GRADIENT_STOPS,
+  applyGradientTimingPreset,
   type AgeGradientArchetypeId,
   type AgeGradientStop,
+  type GradientTimingPresetId,
 } from '../constants/visualPresets';
 
 export type RandomAgeGradient = {
@@ -22,6 +24,11 @@ export type RandomAgeGradientStopColorsOptions = {
 
 type WeightedArchetype = {
   id: AgeGradientArchetypeId;
+  weight: number;
+};
+
+type WeightedTimingPreset = {
+  id: GradientTimingPresetId;
   weight: number;
 };
 
@@ -109,7 +116,7 @@ function createPulseGradient(background: ColorContext): RandomAgeGradient {
   const anchors = createPulseTemplateStops(template, background);
 
   return {
-    ageGradientStops: normalizeStops(anchors),
+    ageGradientStops: applyRandomTimingPreset(normalizeStops(anchors), 'pulse'),
     ageLength: randomInteger(48, 140),
     ageLoop: true,
   };
@@ -172,7 +179,7 @@ function createFlowGradient(background: ColorContext): RandomAgeGradient {
   });
 
   return {
-    ageGradientStops: normalizeStops(stops),
+    ageGradientStops: applyRandomTimingPreset(normalizeStops(stops), 'flow'),
     ageLength: randomInteger(120, 240),
     ageLoop: true,
   };
@@ -206,7 +213,7 @@ function createRiseGradient(background: ColorContext): RandomAgeGradient {
   });
 
   return {
-    ageGradientStops: normalizeStops(stops),
+    ageGradientStops: applyRandomTimingPreset(normalizeStops(stops), 'rise'),
     ageLength: randomInteger(160, 255),
     ageLoop: false,
   };
@@ -235,7 +242,7 @@ function createFadeGradient(background: ColorContext): RandomAgeGradient {
   });
 
   return {
-    ageGradientStops: normalizeStops(stops),
+    ageGradientStops: applyRandomTimingPreset(normalizeStops(stops), 'fade'),
     ageLength: randomInteger(100, 255),
     ageLoop: false,
   };
@@ -316,6 +323,59 @@ function pickWeightedArchetype() {
   }
 
   return WEIGHTED_ARCHETYPES[WEIGHTED_ARCHETYPES.length - 1].id;
+}
+
+function applyRandomTimingPreset(
+  stops: AgeGradientStop[],
+  archetype: AgeGradientArchetypeId,
+) {
+  return applyGradientTimingPreset(stops, pickTimingPreset(archetype));
+}
+
+function pickTimingPreset(archetype: AgeGradientArchetypeId) {
+  const timingsByArchetype: Record<AgeGradientArchetypeId, WeightedTimingPreset[]> = {
+    pulse: [
+      { id: 'pulse', weight: 0.34 },
+      { id: 'snap', weight: 0.26 },
+      { id: 'flash', weight: 0.22 },
+      { id: 'even', weight: 0.18 },
+    ],
+    flow: [
+      { id: 'even', weight: 0.28 },
+      { id: 'bloom', weight: 0.26 },
+      { id: 'comet', weight: 0.24 },
+      { id: 'pulse', weight: 0.22 },
+    ],
+    rise: [
+      { id: 'bloom', weight: 0.42 },
+      { id: 'hold-start', weight: 0.28 },
+      { id: 'even', weight: 0.18 },
+      { id: 'comet', weight: 0.12 },
+    ],
+    fade: [
+      { id: 'flash', weight: 0.34 },
+      { id: 'hold-end', weight: 0.28 },
+      { id: 'even', weight: 0.22 },
+      { id: 'comet', weight: 0.16 },
+    ],
+  };
+
+  return pickWeightedTimingPreset(timingsByArchetype[archetype]);
+}
+
+function pickWeightedTimingPreset(presets: WeightedTimingPreset[]) {
+  const roll = Math.random();
+  let cursor = 0;
+
+  for (const preset of presets) {
+    cursor += preset.weight;
+
+    if (roll <= cursor) {
+      return preset.id;
+    }
+  }
+
+  return presets[presets.length - 1].id;
 }
 
 function createJitteredPositions(count: number, jitter: number) {

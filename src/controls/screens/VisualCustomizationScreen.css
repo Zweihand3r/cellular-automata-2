@@ -35,6 +35,10 @@
   border-bottom: 1px solid var(--panel-border);
 }
 
+.visual-customization-editor .trail-controls {
+  margin-top: 10px;
+}
+
 .age-background-row {
   display: flex;
   align-items: center;
