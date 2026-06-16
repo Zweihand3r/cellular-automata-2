@@ -2,28 +2,31 @@ import { useEffect, useRef } from 'react';
 import { MAX_FRAME_DELTA_MS, MAX_STEPS_PER_FRAME } from '../../constants/defaults';
 import { AutomataEngine, type EngineVisualSettings, type GridMetrics } from './AutomataEngine';
 import type { RuleMasks } from '../rules/lifeLikeRule';
+import type { SeedSettings } from '../seeding/seedTypes';
 
 export type AutomataControls = {
   isPlaying: boolean;
   speed: number;
-  resetToken: number;
+  seedApplyToken: number;
   clearToken: number;
   cellSize: number;
   wrapGrid: boolean;
   ruleMasks: RuleMasks;
   visualSettings: EngineVisualSettings;
+  seedSettings: SeedSettings;
   onGridMetricsChange?: (metrics: GridMetrics) => void;
 };
 
 export function useAutomataEngine({
   isPlaying,
   speed,
-  resetToken,
+  seedApplyToken,
   clearToken,
   cellSize,
   wrapGrid,
   ruleMasks,
   visualSettings,
+  seedSettings,
   onGridMetricsChange,
 }: AutomataControls) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -33,6 +36,7 @@ export function useAutomataEngine({
   const wrapGridRef = useRef(wrapGrid);
   const ruleMasksRef = useRef(ruleMasks);
   const visualSettingsRef = useRef(visualSettings);
+  const seedSettingsRef = useRef(seedSettings);
 
   useEffect(() => {
     controlsRef.current = { isPlaying, speed };
@@ -51,6 +55,10 @@ export function useAutomataEngine({
   }, [visualSettings]);
 
   useEffect(() => {
+    seedSettingsRef.current = seedSettings;
+  }, [seedSettings]);
+
+  useEffect(() => {
     const canvas = canvasRef.current;
 
     if (!canvas) {
@@ -62,6 +70,7 @@ export function useAutomataEngine({
       cellSize,
       wrapGrid: wrapGridRef.current,
       ruleMasks: ruleMasksRef.current,
+      seedSettings: seedSettingsRef.current,
       visualSettings: visualSettingsRef.current,
       onGridMetricsChange,
     });
@@ -132,10 +141,10 @@ export function useAutomataEngine({
   }, [visualSettings]);
 
   useEffect(() => {
-    if (resetToken > 0) {
-      engineRef.current?.randomize();
+    if (seedApplyToken > 0) {
+      engineRef.current?.applySeed(seedSettingsRef.current);
     }
-  }, [resetToken]);
+  }, [seedApplyToken]);
 
   useEffect(() => {
     if (clearToken > 0) {

@@ -3,10 +3,11 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { PanelToolbar } from './PanelToolbar';
 import { HomeScreen } from './screens/HomeScreen';
 import { RulePresetsScreen } from './screens/RulePresetsScreen';
+import { SeedDesignerScreen } from './screens/SeedDesignerScreen';
 import { VisualCustomizationScreen } from './screens/VisualCustomizationScreen';
 import './ControlPanel.css';
 
-export type ControlPanelScreen = 'home' | 'rule-presets' | 'visual-customization';
+export type ControlPanelScreen = 'home' | 'rule-presets' | 'seed-designer' | 'visual-customization';
 type ScreenDirection = 'forward' | 'back';
 
 const screenTransition = { duration: 0.2, ease: 'easeOut' as const };
@@ -80,6 +81,11 @@ export function ControlPanel() {
     setScreen('rule-presets');
   };
 
+  const openSeedDesigner = () => {
+    setScreenDirection('forward');
+    setScreen('seed-designer');
+  };
+
   const openVisualCustomization = () => {
     setScreenDirection('forward');
     setScreen('visual-customization');
@@ -136,11 +142,13 @@ export function ControlPanel() {
               >
                 {screen === 'home' && (
                   <HomeScreen
+                    onSeedDesignerOpen={openSeedDesigner}
                     onVisualCustomizationOpen={openVisualCustomization}
                     onRulePresetsOpen={openRulePresets}
                   />
                 )}
                 {screen === 'rule-presets' && <RulePresetsScreen />}
+                {screen === 'seed-designer' && <SeedDesignerScreen />}
                 {screen === 'visual-customization' && <VisualCustomizationScreen />}
               </motion.div>
             </AnimatePresence>

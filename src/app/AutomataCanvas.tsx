@@ -7,11 +7,14 @@ import { useInstrumentStore } from '../state/useInstrumentStore';
 export function AutomataCanvas() {
   const isPlaying = useInstrumentStore((state) => state.isPlaying);
   const speed = useInstrumentStore((state) => state.speed);
-  const resetToken = useInstrumentStore((state) => state.resetToken);
+  const seedApplyToken = useInstrumentStore((state) => state.seedApplyToken);
   const clearToken = useInstrumentStore((state) => state.clearToken);
   const cellSize = useInstrumentStore((state) => state.cellSize);
   const wrapGrid = useInstrumentStore((state) => state.wrapGrid);
   const rule = useInstrumentStore((state) => state.rule);
+  const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
+  const seedParameters = useInstrumentStore((state) => state.seedParameters);
+  const seedValue = useInstrumentStore((state) => state.seedValue);
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const decayAliveColor = useInstrumentStore((state) => state.decayAliveColor);
   const monoColor = useInstrumentStore((state) => state.monoColor);
@@ -25,6 +28,14 @@ export function AutomataCanvas() {
   const trailAmount = useInstrumentStore((state) => state.trailAmount);
   const setGridMetrics = useInstrumentStore((state) => state.setGridMetrics);
   const ruleMasks = useMemo(() => createRuleMasks(rule), [rule]);
+  const seedSettings = useMemo(
+    () => ({
+      patternId: seedPatternId,
+      parameters: seedParameters,
+      seedValue,
+    }),
+    [seedParameters, seedPatternId, seedValue],
+  );
   const visualSettings = useMemo(
     () => ({
       ageGradient: compileAgeGradient(ageGradientStops, ageLength),
@@ -57,7 +68,8 @@ export function AutomataCanvas() {
     clearToken,
     isPlaying,
     onGridMetricsChange: setGridMetrics,
-    resetToken,
+    seedApplyToken,
+    seedSettings,
     ruleMasks,
     speed,
     visualSettings,

@@ -20,6 +20,21 @@ import {
 } from '../constants/visualPresets';
 import { DEFAULT_PRIMARY_COLOR } from '../constants/themePresets';
 import type { GridMetrics } from '../simulation/engine/AutomataEngine';
+import { createSeedValue } from '../simulation/seeding/seedRandom';
+import {
+  clampSeedParameters,
+  DEFAULT_SEED_SETTINGS,
+  getDefaultSeedParameters,
+  getSeedPattern,
+} from '../simulation/seeding/seedPatterns';
+import { SEED_PRESETS } from '../simulation/seeding/seedPresets';
+import type {
+  SeedParameterValue,
+  SeedParameterValues,
+  SeedPatternId,
+  SeedPreset,
+  SeedSettings,
+} from '../simulation/seeding/seedTypes';
 import {
   createCustomRule,
   type LifeLikeRule,
@@ -41,6 +56,7 @@ const initialGridMetrics: GridMetrics = {
   rows: 0,
   cellSize: DEFAULT_CELL_SIZE,
 };
+const initialSeedValue = createSeedValue();
 
 const initialAgeVisual = createRandomAgeGradient({
   backgroundColor: DEFAULT_BACKGROUND_COLOR,
@@ -52,12 +68,16 @@ const initialDecayVisual = createRandomDecayGradient({
 export type InstrumentState = {
   isPlaying: boolean;
   speed: number;
-  resetToken: number;
+  seedApplyToken: number;
   clearToken: number;
   cellSize: number;
   wrapGrid: boolean;
   rule: LifeLikeRule;
   gridMetrics: GridMetrics;
+  seedPatternId: SeedPatternId;
+  seedParameters: SeedParameterValues;
+  seedValue: string;
+  seedPreviewWasPlaying: boolean | null;
   backgroundColor: string;
   monoColor: string;
   decayAliveColor: string;
@@ -76,6 +96,14 @@ export type InstrumentActions = {
   togglePlaying: () => void;
   randomize: () => void;
   randomizeInstrument: () => void;
+  applyCurrentSeed: () => void;
+  rerollSeed: () => void;
+  selectSeedPattern: (patternId: SeedPatternId) => void;
+  selectSeedPreset: (preset: SeedPreset) => void;
+  setSeedParameter: (id: string, value: SeedParameterValue) => void;
+  setSeedValue: (seedValue: string) => void;
+  beginSeedParameterPreview: () => void;
+  endSeedParameterPreview: () => void;
   clearCanvas: () => void;
   setSpeed: (speed: number) => void;
   setCellSize: (cellSize: number) => void;
@@ -113,12 +141,16 @@ export type InstrumentStore = InstrumentState & InstrumentActions;
 export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   isPlaying: DEFAULT_IS_PLAYING,
   speed: DEFAULT_SPEED_STEPS_PER_SECOND,
-  resetToken: 0,
+  seedApplyToken: 0,
   clearToken: 0,
   cellSize: DEFAULT_CELL_SIZE,
   wrapGrid: DEFAULT_WRAP_GRID,
   rule: DEFAULT_RULE,
   gridMetrics: initialGridMetrics,
+  seedPatternId: DEFAULT_SEED_SETTINGS.patternId,
+  seedParameters: DEFAULT_SEED_SETTINGS.parameters,
+  seedValue: initialSeedValue,
+  seedPreviewWasPlaying: null,
   backgroundColor: DEFAULT_BACKGROUND_COLOR,
   monoColor: DEFAULT_MONO_COLOR,
   decayAliveColor: initialDecayVisual.decayAliveColor,
@@ -135,18 +167,22 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
     set((state) => ({ isPlaying: !state.isPlaying }));
   },
   randomize: () => {
-    set((state) => ({ resetToken: state.resetToken + 1 }));
+    get().rerollSeed();
   },
   randomizeInstrument: () => {
     const backgroundColor = createRandomBackgroundColor();
     const rule = pickRandomRulePreset();
+    const seedPreset = pickRandomSeedPreset();
+    const seedSettings = createSeedSettingsFromPreset(seedPreset, get().gridMetrics);
+    const seedPatch = createSeedStatePatch(seedSettings);
 
     if (Math.random() < 0.5) {
       const visual = createRandomDecayGradient({ backgroundColor });
 
       set((state) => ({
-        resetToken: state.resetToken + 1,
+        seedApplyToken: state.seedApplyToken + 1,
         rule,
+        ...seedPatch,
         backgroundColor,
         decayAliveColor: visual.decayAliveColor,
         decayGradientStops: visual.decayGradientStops,
@@ -160,14 +196,81 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
     const visual = createRandomAgeGradient({ backgroundColor });
 
     set((state) => ({
-      resetToken: state.resetToken + 1,
+      seedApplyToken: state.seedApplyToken + 1,
       rule,
+      ...seedPatch,
       backgroundColor,
       ageGradientStops: visual.ageGradientStops,
       ageLength: visual.ageLength,
       ageLoop: visual.ageLoop,
       shadingMode: 'age',
     }));
+  },
+  applyCurrentSeed: () => {
+    set((state) => ({ seedApplyToken: state.seedApplyToken + 1 }));
+  },
+  rerollSeed: () => {
+    set((state) => ({
+      seedApplyToken: state.seedApplyToken + 1,
+      seedValue: getSeedPattern(state.seedPatternId).stochastic
+        ? createSeedValue()
+        : state.seedValue,
+    }));
+  },
+  selectSeedPattern: (patternId) => {
+    set((state) => ({
+      seedPatternId: patternId,
+      seedParameters: getDefaultSeedParameters(patternId, state.gridMetrics),
+      seedValue: getSeedPattern(patternId).stochastic ? createSeedValue() : state.seedValue,
+    }));
+  },
+  selectSeedPreset: (preset) => {
+    const settings = createSeedSettingsFromPreset(preset, get().gridMetrics);
+
+    set((state) => ({
+      seedApplyToken: state.seedApplyToken + 1,
+      ...createSeedStatePatch(settings),
+    }));
+  },
+  setSeedParameter: (id, value) => {
+    set((state) => ({
+      seedApplyToken: state.seedApplyToken + 1,
+      seedParameters: clampSeedParameters(
+        state.seedPatternId,
+        {
+          ...state.seedParameters,
+          [id]: value,
+        },
+        state.gridMetrics,
+      ),
+    }));
+  },
+  setSeedValue: (seedValue) => {
+    set({ seedValue });
+  },
+  beginSeedParameterPreview: () => {
+    set((state) => {
+      if (state.seedPreviewWasPlaying !== null) {
+        return state;
+      }
+
+      return {
+        isPlaying: false,
+        seedPreviewWasPlaying: state.isPlaying,
+      };
+    });
+  },
+  endSeedParameterPreview: () => {
+    set((state) => {
+      if (state.seedPreviewWasPlaying === null) {
+        return state;
+      }
+
+      return {
+        isPlaying: state.seedPreviewWasPlaying,
+        seedPreviewWasPlaying: null,
+      };
+    });
   },
   clearCanvas: () => {
     set((state) => ({ clearToken: state.clearToken + 1 }));
@@ -193,7 +296,15 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
         return state;
       }
 
-      return { gridMetrics: nextGridMetrics };
+      return {
+        gridMetrics: nextGridMetrics,
+        seedApplyToken: state.seedApplyToken + 1,
+        seedParameters: clampSeedParameters(
+          state.seedPatternId,
+          state.seedParameters,
+          nextGridMetrics,
+        ),
+      };
     });
   },
   toggleBirthCount: (count) => {
@@ -399,4 +510,24 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
 
 function pickRandomRulePreset() {
   return RULE_PRESETS[Math.floor(Math.random() * RULE_PRESETS.length)] ?? DEFAULT_RULE;
+}
+
+function pickRandomSeedPreset() {
+  return SEED_PRESETS[Math.floor(Math.random() * SEED_PRESETS.length)] ?? SEED_PRESETS[0];
+}
+
+function createSeedSettingsFromPreset(preset: SeedPreset, gridMetrics: GridMetrics): SeedSettings {
+  return {
+    patternId: preset.patternId,
+    seedValue: preset.seedValue ?? createSeedValue(),
+    parameters: clampSeedParameters(preset.patternId, preset.parameters, gridMetrics),
+  };
+}
+
+function createSeedStatePatch(settings: SeedSettings) {
+  return {
+    seedPatternId: settings.patternId,
+    seedParameters: settings.parameters,
+    seedValue: settings.seedValue,
+  };
 }

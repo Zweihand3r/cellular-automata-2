@@ -1,0 +1,117 @@
+.seed-designer-screen {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.seed-designer-header {
+  display: grid;
+  gap: 12px;
+}
+
+.seed-designer-content {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 18px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 6px;
+  align-content: start;
+}
+
+.seed-designer-editor {
+  display: grid;
+  gap: 14px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.seed-value-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.seed-value-row label {
+  display: grid;
+  gap: 6px;
+  color: var(--text-control);
+  font-size: 14px;
+}
+
+.seed-value-row input {
+  width: 100%;
+  min-height: 34px;
+  min-width: 0;
+  padding: 0 9px;
+  border: 1px solid var(--border-control);
+  border-radius: 6px;
+  background: var(--control-secondary);
+  color: var(--text-primary);
+}
+
+.seed-designer-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.seed-designer-actions button {
+  width: 100%;
+  min-width: 0;
+}
+
+.seed-preset-list {
+  display: grid;
+  gap: 16px;
+}
+
+.seed-preset-group {
+  display: grid;
+  gap: 8px;
+}
+
+.seed-preset-group h2 {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.seed-preset-item {
+  width: 100%;
+  min-height: 54px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 10px;
+  background: var(--control-secondary);
+  color: var(--text-primary);
+  text-align: left;
+}
+
+.seed-preset-item span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seed-preset-item span:last-child {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.seed-preset-item.is-active {
+  background: var(--control-primary);
+  color: var(--text-on-primary);
+}
+
+.seed-preset-item.is-active span:last-child {
+  color: var(--text-on-primary-muted);
+}

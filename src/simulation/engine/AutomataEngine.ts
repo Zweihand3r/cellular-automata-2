@@ -15,8 +15,10 @@ import {
   WebGLRenderer,
   WebGLRenderTarget,
 } from 'three';
-import { DEFAULT_SEED_DENSITY, MINIMUM_GRID_CELLS } from '../../constants/defaults';
+import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
 import { MAX_AGE_GRADIENT_STOPS, type CompiledAgeGradient } from '../../constants/visualPresets';
+import { createSeedData } from '../seeding/seedData';
+import type { SeedSettings } from '../seeding/seedTypes';
 import type { RuleMasks } from '../rules/lifeLikeRule';
 import { conwayFragmentShader } from '../shaders/conwayFragment';
 import { copyFragmentShader } from '../shaders/copyFragment';
@@ -31,6 +33,7 @@ export type AutomataEngineOptions = {
   wrapGrid: boolean;
   ruleMasks: RuleMasks;
   visualSettings: EngineVisualSettings;
+  seedSettings: SeedSettings;
   onGridMetricsChange?: (metrics: GridMetrics) => void;
 };
 
@@ -66,6 +69,7 @@ export class AutomataEngine {
   private wrapGrid: boolean;
   private ruleMasks: RuleMasks;
   private visualSettings: EngineVisualSettings;
+  private seedSettings: SeedSettings;
   private targets: [WebGLRenderTarget, WebGLRenderTarget];
   private trailTargets: [WebGLRenderTarget, WebGLRenderTarget];
   private displayTarget: WebGLRenderTarget;
@@ -81,12 +85,14 @@ export class AutomataEngine {
     wrapGrid,
     ruleMasks,
     visualSettings,
+    seedSettings,
     onGridMetricsChange,
   }: AutomataEngineOptions) {
     this.cellSize = cellSize;
     this.wrapGrid = wrapGrid;
     this.ruleMasks = ruleMasks;
     this.visualSettings = visualSettings;
+    this.seedSettings = seedSettings;
     this.onGridMetricsChange = onGridMetricsChange;
     this.renderer = new WebGLRenderer({
       canvas,
@@ -165,7 +171,7 @@ export class AutomataEngine {
 
     this.mesh = new Mesh(new PlaneGeometry(2, 2), this.displayMaterial);
     this.scene.add(this.mesh);
-    this.randomize();
+    this.applySeed(this.seedSettings);
   }
 
   resize(width: number, height: number) {
@@ -244,16 +250,23 @@ export class AutomataEngine {
     this.render();
   }
 
-  randomize() {
-    const seed = new Uint8Array(this.gridWidth * this.gridHeight * 4);
-
-    for (let index = 0; index < seed.length; index += 4) {
-      const alive = Math.random() < DEFAULT_SEED_DENSITY;
-      seed[index] = alive ? 255 : 0;
-      seed[index + 1] = alive ? Math.round(this.visualSettings.ageGradient.ageStep * 255) : 0;
-      seed[index + 3] = 255;
-    }
-
+  applySeed(seedSettings = this.seedSettings) {
+    this.seedSettings = seedSettings;
+    const seed = createSeedData({
+      ageStep: this.visualSettings.ageGradient.ageStep,
+      bounds: {
+        x: 0,
+        y: 0,
+        width: this.gridWidth,
+        height: this.gridHeight,
+      },
+      gridMetrics: {
+        columns: this.gridWidth,
+        rows: this.gridHeight,
+        cellSize: this.cellSize,
+      },
+      settings: this.seedSettings,
+    });
     const seedTexture = new DataTexture(
       seed,
       this.gridWidth,
@@ -337,7 +350,7 @@ export class AutomataEngine {
     this.displayTarget = this.createTarget(width, height);
     this.stepMaterial.uniforms.gridSize.value.set(width, height);
     this.emitGridMetrics();
-    this.randomize();
+    this.applySeed(this.seedSettings);
   }
 
   private emitGridMetrics() {

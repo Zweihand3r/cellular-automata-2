@@ -1,0 +1,161 @@
+import { Sprout } from 'lucide-react';
+import type { GridMetrics } from '../../simulation/engine/AutomataEngine';
+import { getSeedPattern, SEED_PATTERNS } from '../../simulation/seeding/seedPatterns';
+import type { SeedParameter, SeedParameterValues, SeedPatternId } from '../../simulation/seeding/seedTypes';
+import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { SectionHeading } from '../components/SectionHeading';
+import './SeedSection.css';
+
+export type SeedSectionProps = {
+  onSeedDesignerOpen: () => void;
+};
+
+export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
+  const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
+  const seedParameters = useInstrumentStore((state) => state.seedParameters);
+  const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
+  const applyCurrentSeed = useInstrumentStore((state) => state.applyCurrentSeed);
+  const rerollSeed = useInstrumentStore((state) => state.rerollSeed);
+  const selectSeedPattern = useInstrumentStore((state) => state.selectSeedPattern);
+  const pattern = getSeedPattern(seedPatternId);
+
+  return (
+    <div className="control-group seed-section">
+      <SectionHeading icon={Sprout}>Seed</SectionHeading>
+
+      <div className="seed-summary">
+        <div>
+          <span>{pattern.name}</span>
+          <span>{pattern.family}</span>
+        </div>
+        <button type="button" className="secondary-action" onClick={onSeedDesignerOpen}>
+          Designer
+        </button>
+      </div>
+
+      <label className="select-row">
+        <span>Mode</span>
+        <select
+          className="visual-select"
+          value={seedPatternId}
+          onChange={(event) => selectSeedPattern(event.currentTarget.value as typeof seedPatternId)}
+        >
+          {SEED_PATTERNS.map((seedPattern) => (
+            <option key={seedPattern.id} value={seedPattern.id}>
+              {seedPattern.name}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <SeedParameterControls
+        gridMetrics={gridMetrics}
+        parameters={seedParameters}
+        patternId={seedPatternId}
+        variant="compact"
+      />
+
+      <div className="seed-actions">
+        <button type="button" className="secondary-action" onClick={applyCurrentSeed}>
+          Apply
+        </button>
+        <button type="button" className="secondary-action" onClick={rerollSeed}>
+          Reroll
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export type SeedParameterControlsProps = {
+  gridMetrics: GridMetrics;
+  parameters: SeedParameterValues;
+  patternId: SeedPatternId;
+  variant?: 'compact' | 'full';
+};
+
+export function SeedParameterControls({
+  gridMetrics,
+  parameters,
+  patternId,
+  variant = 'full',
+}: SeedParameterControlsProps) {
+  const setSeedParameter = useInstrumentStore((state) => state.setSeedParameter);
+  const beginSeedParameterPreview = useInstrumentStore((state) => state.beginSeedParameterPreview);
+  const endSeedParameterPreview = useInstrumentStore((state) => state.endSeedParameterPreview);
+  const controls = getVisibleSeedParameters(
+    patternId,
+    parameters,
+    getSeedPattern(patternId).getParameters(gridMetrics),
+  );
+
+  return (
+    <div className={`seed-parameter-controls is-${variant}`}>
+      {controls.map((control) => {
+        const value = parameters[control.id] ?? control.defaultValue;
+
+        if (control.type === 'select') {
+          return (
+            <label key={control.id} className="select-row">
+              <span>{control.label}</span>
+              <select
+                className="visual-select"
+                value={String(value)}
+                onChange={(event) => setSeedParameter(control.id, event.currentTarget.value)}
+              >
+                {control.options.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          );
+        }
+
+        return (
+          <label key={control.id} className="control-row">
+            <span>{control.label}</span>
+            <input
+              type="range"
+              min={control.min}
+              max={control.max}
+              step={control.step ?? 1}
+              value={Number(value)}
+              onBlur={endSeedParameterPreview}
+              onChange={(event) => setSeedParameter(control.id, Number(event.currentTarget.value))}
+              onPointerCancel={endSeedParameterPreview}
+              onPointerDown={(event) => {
+                event.currentTarget.setPointerCapture(event.pointerId);
+                beginSeedParameterPreview();
+              }}
+              onPointerUp={endSeedParameterPreview}
+            />
+            <output>
+              {value}
+              {control.unit ?? ''}
+            </output>
+          </label>
+        );
+      })}
+    </div>
+  );
+}
+
+function getVisibleSeedParameters(
+  patternId: SeedPatternId,
+  parameters: SeedParameterValues,
+  controls: SeedParameter[],
+) {
+  if (patternId !== 'lines') {
+    return controls;
+  }
+
+  const direction = String(parameters.direction ?? 'vertical');
+  const visibleIds =
+    direction === 'wrapped'
+      ? new Set(['direction', 'lineLength', 'gap', 'thickness'])
+      : new Set(['direction', 'spacing', 'thickness', 'offset']);
+
+  return controls.filter((control) => visibleIds.has(control.id));
+}

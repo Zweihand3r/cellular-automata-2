@@ -3,6 +3,7 @@ import { RULE_PRESETS } from '../../constants/rulePresets';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { GridSection } from '../sections/GridSection';
 import { RuleSection } from '../sections/RuleSection';
+import { SeedSection } from '../sections/SeedSection';
 import { SettingsSection } from '../sections/SettingsSection';
 import { TransportSection } from '../sections/TransportSection';
 import { VisualSection } from '../sections/VisualSection';
@@ -10,11 +11,13 @@ import './HomeScreen.css';
 
 export type HomeScreenProps = {
   onRulePresetsOpen: () => void;
+  onSeedDesignerOpen: () => void;
   onVisualCustomizationOpen: () => void;
 };
 
 export function HomeScreen({
   onRulePresetsOpen,
+  onSeedDesignerOpen,
   onVisualCustomizationOpen,
 }: HomeScreenProps) {
   const rule = useInstrumentStore((state) => state.rule);
@@ -35,6 +38,10 @@ export function HomeScreen({
         <TransportSection />
 
         <GridSection />
+
+        <SeedSection
+          onSeedDesignerOpen={onSeedDesignerOpen}
+        />
 
         <VisualSection
           onVisualCustomizationOpen={onVisualCustomizationOpen}
