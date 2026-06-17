@@ -14,14 +14,30 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
   const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
+  const isRandomizerLocked = useInstrumentStore((state) => state.randomizerLocks.seed);
   const applyCurrentSeed = useInstrumentStore((state) => state.applyCurrentSeed);
+  const randomizeSeedSection = useInstrumentStore((state) => state.randomizeSeedSection);
   const rerollSeed = useInstrumentStore((state) => state.rerollSeed);
   const selectSeedPattern = useInstrumentStore((state) => state.selectSeedPattern);
+  const toggleRandomizerLock = useInstrumentStore((state) => state.toggleRandomizerLock);
   const pattern = getSeedPattern(seedPatternId);
 
   return (
     <div className="control-group seed-section">
-      <SectionHeading icon={Sprout}>Seed</SectionHeading>
+      <SectionHeading
+        icon={Sprout}
+        randomize={{
+          label: 'Randomize seed',
+          onClick: randomizeSeedSection,
+        }}
+        lock={{
+          isLocked: isRandomizerLocked,
+          label: 'Seed randomizer',
+          onToggle: () => toggleRandomizerLock('seed'),
+        }}
+      >
+        Seed
+      </SectionHeading>
 
       <div className="seed-summary">
         <div>

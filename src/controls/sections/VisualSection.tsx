@@ -32,12 +32,15 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
     useState<NeighborGradientArchetypeSelection>('any');
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
+  const isRandomizerLocked = useInstrumentStore((state) => state.randomizerLocks.visual);
   const randomizeAgeGradient = useInstrumentStore((state) => state.randomizeAgeGradient);
   const randomizeNeighborGradient = useInstrumentStore(
     (state) => state.randomizeNeighborGradient,
   );
   const randomizeDecayGradient = useInstrumentStore((state) => state.randomizeDecayGradient);
+  const randomizeVisualSection = useInstrumentStore((state) => state.randomizeVisualSection);
   const setBackgroundColor = useInstrumentStore((state) => state.setBackgroundColor);
+  const toggleRandomizerLock = useInstrumentStore((state) => state.toggleRandomizerLock);
 
   const handleAgeRandomize = () => {
     randomizeAgeGradient(
@@ -59,7 +62,20 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
 
   return (
     <div className={`control-group visual-section is-${shadingMode}`}>
-      <SectionHeading icon={Palette}>Visual</SectionHeading>
+      <SectionHeading
+        icon={Palette}
+        randomize={{
+          label: 'Randomize visual',
+          onClick: randomizeVisualSection,
+        }}
+        lock={{
+          isLocked: isRandomizerLocked,
+          label: 'Visual randomizer',
+          onToggle: () => toggleRandomizerLock('visual'),
+        }}
+      >
+        Visual
+      </SectionHeading>
 
       <label className="color-row">
         <span>Background</span>

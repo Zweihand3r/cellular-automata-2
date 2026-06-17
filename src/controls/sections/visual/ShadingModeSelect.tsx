@@ -7,7 +7,7 @@ export function ShadingModeSelect() {
 
   return (
     <label className="select-row">
-      <span>Shading</span>
+      <span className='visual-select-title'>Shading</span>
       <select
         className="visual-select"
         value={shadingMode}

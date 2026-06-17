@@ -239,20 +239,83 @@
 
 .control-group h2 {
   margin: 0;
-  color: var(--text-muted);
-  font-size: 12px;
-  font-weight: 700;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 750;
   text-transform: uppercase;
 }
 
 .section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.section-heading-title {
   display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+}
+
+.section-heading svg {
+  color: var(--control-primary);
+}
+
+.section-heading-actions {
+  display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 6px;
 }
 
-.section-heading svg {
+.section-heading-button {
+  position: relative;
+  width: 26px;
+  min-width: 26px;
+  height: 26px;
+  min-height: 26px;
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--border-control);
+  border-radius: 999px;
+  background: var(--control-secondary);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.section-heading-button svg {
   color: currentColor;
+}
+
+.section-heading-button:hover,
+.section-heading-button:focus-visible {
+  border-color: var(--border-primary-muted);
+  background: var(--control-primary-subtle);
+  color: var(--control-primary-hover);
+  transform: translateY(-1px);
+}
+
+.section-lock-button.is-locked {
+  border-color: var(--border-primary-hover);
+  background: var(--control-primary);
+  color: var(--text-on-primary);
+}
+
+.section-lock-button.is-locked:hover,
+.section-lock-button.is-locked:focus-visible {
+  border-color: var(--border-primary-hover);
+  background: var(--control-primary);
+  color: var(--text-on-primary);
+  transform: translateY(-1px);
 }
 
 .control-row {

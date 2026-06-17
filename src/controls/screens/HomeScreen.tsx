@@ -24,6 +24,7 @@ export function HomeScreen({
   const matchingPreset = RULE_PRESETS.find((preset) => matchesRule(rule, preset));
   const ruleName = matchingPreset?.name ?? rule.name;
   const ruleLabel = `${ruleName} ${formatRule(rule)}`;
+  const ruleSummary = formatRule(rule)
 
   return (
     <div className="panel-screen home-panel-screen">
@@ -49,7 +50,8 @@ export function HomeScreen({
 
         <RuleSection
           onRulePresetsOpen={onRulePresetsOpen}
-          ruleLabel={ruleLabel}
+          ruleName={ruleName}
+          ruleSummary={ruleSummary}
         />
 
         <SettingsSection />

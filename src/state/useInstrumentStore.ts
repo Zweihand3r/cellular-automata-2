@@ -73,6 +73,10 @@ const initialDecayVisual = createRandomDecayGradient({
   backgroundColor: DEFAULT_BACKGROUND_COLOR,
 });
 
+export type RandomizerLockSection = 'seed' | 'visual' | 'rule';
+
+export type RandomizerLocks = Record<RandomizerLockSection, boolean>;
+
 export type InstrumentState = {
   isPlaying: boolean;
   speed: number;
@@ -101,6 +105,7 @@ export type InstrumentState = {
   decayLoop: boolean;
   trailAmount: number;
   primaryColor: string;
+  randomizerLocks: RandomizerLocks;
 };
 
 export type InstrumentActions = {
@@ -110,6 +115,10 @@ export type InstrumentActions = {
   setBurstSteps: (burstSteps: number) => void;
   randomize: () => void;
   randomizeInstrument: () => void;
+  randomizeSeedSection: () => void;
+  randomizeVisualSection: () => void;
+  randomizeRuleSection: () => void;
+  toggleRandomizerLock: (section: RandomizerLockSection) => void;
   applyCurrentSeed: () => void;
   rerollSeed: () => void;
   selectSeedPattern: (patternId: SeedPatternId) => void;
@@ -185,6 +194,11 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   decayLoop: initialDecayVisual.decayLoop,
   trailAmount: 0,
   primaryColor: DEFAULT_PRIMARY_COLOR,
+  randomizerLocks: {
+    seed: false,
+    visual: false,
+    rule: false,
+  },
   togglePlaying: () => {
     set((state) => ({ isPlaying: !state.isPlaying }));
   },
@@ -213,40 +227,25 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
     get().rerollSeed();
   },
   randomizeInstrument: () => {
-    const backgroundColor = createRandomBackgroundColor();
-    const rule = pickRandomRulePreset();
-    const seedPreset = pickRandomSeedPreset();
-    const seedSettings = createSeedSettingsFromPreset(seedPreset, get().gridMetrics);
-    const seedPatch = createSeedStatePatch(seedSettings);
-
-    if (Math.random() < 0.5) {
-      const visual = createRandomDecayGradient({ backgroundColor });
-
-      set((state) => ({
-        seedApplyToken: state.seedApplyToken + 1,
-        rule,
-        ...seedPatch,
-        backgroundColor,
-        decayAliveColor: visual.decayAliveColor,
-        decayGradientStops: visual.decayGradientStops,
-        decayLength: visual.decayLength,
-        decayLoop: visual.decayLoop,
-        shadingMode: 'decay',
-      }));
-      return;
-    }
-
-    const visual = createRandomAgeGradient({ backgroundColor });
-
     set((state) => ({
-      seedApplyToken: state.seedApplyToken + 1,
-      rule,
-      ...seedPatch,
-      backgroundColor,
-      ageGradientStops: visual.ageGradientStops,
-      ageLength: visual.ageLength,
-      ageLoop: visual.ageLoop,
-      shadingMode: 'age',
+      ...createRandomInstrumentPatch(state),
+    }));
+  },
+  randomizeSeedSection: () => {
+    set((state) => createRandomSeedPatch(state));
+  },
+  randomizeVisualSection: () => {
+    set(() => createRandomVisualPatch());
+  },
+  randomizeRuleSection: () => {
+    set(() => createRandomRulePatch());
+  },
+  toggleRandomizerLock: (section) => {
+    set((state) => ({
+      randomizerLocks: {
+        ...state.randomizerLocks,
+        [section]: !state.randomizerLocks[section],
+      },
     }));
   },
   applyCurrentSeed: () => {
@@ -597,6 +596,68 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
     set({ primaryColor });
   },
 }));
+
+function createRandomInstrumentPatch(state: InstrumentState): Partial<InstrumentState> {
+  const patch: Partial<InstrumentState> = {};
+  const { randomizerLocks } = state;
+
+  if (!randomizerLocks.rule) {
+    Object.assign(patch, createRandomRulePatch());
+  }
+
+  if (!randomizerLocks.seed) {
+    Object.assign(patch, createRandomSeedPatch(state));
+  }
+
+  if (!randomizerLocks.visual) {
+    Object.assign(patch, createRandomVisualPatch());
+  }
+
+  return patch;
+}
+
+function createRandomRulePatch(): Partial<InstrumentState> {
+  return {
+    rule: pickRandomRulePreset(),
+  };
+}
+
+function createRandomSeedPatch(state: InstrumentState): Partial<InstrumentState> {
+  const seedPreset = pickRandomSeedPreset();
+  const seedSettings = createSeedSettingsFromPreset(seedPreset, state.gridMetrics);
+
+  return {
+    seedApplyToken: state.seedApplyToken + 1,
+    ...createSeedStatePatch(seedSettings),
+  };
+}
+
+function createRandomVisualPatch(): Partial<InstrumentState> {
+  const backgroundColor = createRandomBackgroundColor();
+
+  if (Math.random() < 0.5) {
+    const visual = createRandomDecayGradient({ backgroundColor });
+
+    return {
+      backgroundColor,
+      decayAliveColor: visual.decayAliveColor,
+      decayGradientStops: visual.decayGradientStops,
+      decayLength: visual.decayLength,
+      decayLoop: visual.decayLoop,
+      shadingMode: 'decay',
+    };
+  }
+
+  const visual = createRandomAgeGradient({ backgroundColor });
+
+  return {
+    backgroundColor,
+    ageGradientStops: visual.ageGradientStops,
+    ageLength: visual.ageLength,
+    ageLoop: visual.ageLoop,
+    shadingMode: 'age',
+  };
+}
 
 function pickRandomRulePreset() {
   return RULE_PRESETS[Math.floor(Math.random() * RULE_PRESETS.length)] ?? DEFAULT_RULE;

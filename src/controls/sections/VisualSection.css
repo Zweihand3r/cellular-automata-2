@@ -41,6 +41,15 @@
   border-radius: 4px;
 }
 
+.visual-select-title {
+  overflow: hidden;
+  color: var(--text-control);
+  font-size: 14px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .visual-select {
   min-width: 132px;
   min-height: 36px;

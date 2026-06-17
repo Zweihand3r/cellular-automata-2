@@ -11,13 +11,13 @@
 
 .seed-summary > div {
   display: grid;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
 }
 
 .seed-summary span:first-child {
   overflow: hidden;
-  color: var(--text-primary);
+  color: var(--text-control);
   font-size: 14px;
   font-weight: 650;
   text-overflow: ellipsis;
