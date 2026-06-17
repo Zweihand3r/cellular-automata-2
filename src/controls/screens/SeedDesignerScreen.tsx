@@ -8,12 +8,17 @@ import {
 } from '../../simulation/seeding/seedPatterns';
 import type { SeedParameterValues, SeedPatternId, SeedPreset } from '../../simulation/seeding/seedTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { ScreenBackButton } from '../components/ScreenBackButton';
 import { SeedParameterControls } from '../sections/SeedSection';
 import './SeedDesignerScreen.css';
 
 const PRESET_FAMILIES = ['Random', 'Lines', 'Lattice', 'Geometry'] as const;
 
-export function SeedDesignerScreen() {
+type SeedDesignerScreenProps = {
+  onBack: () => void;
+};
+
+export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
   const seedValue = useInstrumentStore((state) => state.seedValue);
@@ -28,9 +33,12 @@ export function SeedDesignerScreen() {
   return (
     <div className="seed-designer-screen">
       <div className="seed-designer-header">
-        <div className="panel-screen-title">
-          <span>Seed Designer</span>
-          <span className="panel-screen-meta">{pattern.family}</span>
+        <div className="panel-screen-heading">
+          <ScreenBackButton onBack={onBack} />
+          <div className="panel-screen-title">
+            <span>Seed Designer</span>
+            <span className="panel-screen-meta">{pattern.family}</span>
+          </div>
         </div>
       </div>
 

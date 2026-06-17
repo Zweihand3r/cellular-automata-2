@@ -5,9 +5,14 @@ import {
 } from '../../simulation/rules/lifeLikeRule';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { RuleCountControls } from '../components/RuleCountControls';
+import { ScreenBackButton } from '../components/ScreenBackButton';
 import './RulePresetsScreen.css';
 
-export function RulePresetsScreen() {
+type RulePresetsScreenProps = {
+  onBack: () => void;
+};
+
+export function RulePresetsScreen({ onBack }: RulePresetsScreenProps) {
   const currentRule = useInstrumentStore((state) => state.rule);
   const selectRulePreset = useInstrumentStore((state) => state.selectRulePreset);
 
@@ -18,8 +23,11 @@ export function RulePresetsScreen() {
   return (
     <div className="panel-screen rule-presets-screen">
       <div className="panel-screen-header rule-presets-header">
-        <div className="panel-screen-title preset-title">
-          <span>Rule Presets</span>
+        <div className="panel-screen-heading">
+          <ScreenBackButton onBack={onBack} />
+          <div className="panel-screen-title preset-title">
+            <span>Rule Presets</span>
+          </div>
         </div>
 
         <div className="preset-rule-editor" aria-label="Custom rule editor">

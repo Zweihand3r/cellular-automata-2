@@ -123,8 +123,6 @@ export function ControlPanel() {
           onTransitionEnd={handlePanelTransitionEnd}
         >
           <PanelToolbar
-            canGoBack={screen !== 'home'}
-            onBack={goBack}
             onClose={closePanel}
           />
 
@@ -147,9 +145,11 @@ export function ControlPanel() {
                     onRulePresetsOpen={openRulePresets}
                   />
                 )}
-                {screen === 'rule-presets' && <RulePresetsScreen />}
-                {screen === 'seed-designer' && <SeedDesignerScreen />}
-                {screen === 'visual-customization' && <VisualCustomizationScreen />}
+                {screen === 'rule-presets' && <RulePresetsScreen onBack={goBack} />}
+                {screen === 'seed-designer' && <SeedDesignerScreen onBack={goBack} />}
+                {screen === 'visual-customization' && (
+                  <VisualCustomizationScreen onBack={goBack} />
+                )}
               </motion.div>
             </AnimatePresence>
           </div>

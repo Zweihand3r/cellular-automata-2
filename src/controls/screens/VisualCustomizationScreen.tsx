@@ -14,6 +14,7 @@ import {
   type DecayGradientPreset,
 } from '../../constants/visualPresets';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { ScreenBackButton } from '../components/ScreenBackButton';
 import { AgeVisualControls } from '../sections/visual/AgeVisualControls';
 import { DecayVisualControls } from '../sections/visual/DecayVisualControls';
 import { MonoVisualControls } from '../sections/visual/MonoVisualControls';
@@ -22,7 +23,11 @@ import { TrailVisualControls } from '../sections/visual/TrailVisualControls';
 import { VisualRandomizerControls } from '../sections/visual/VisualRandomizerControls';
 import './VisualCustomizationScreen.css';
 
-export function VisualCustomizationScreen() {
+type VisualCustomizationScreenProps = {
+  onBack: () => void;
+};
+
+export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenProps) {
   const contentRef = useRef<HTMLDivElement | null>(null);
   const [selectedAgeArchetype, setSelectedAgeArchetype] =
     useState<AgeGradientArchetypeSelection>('any');
@@ -68,8 +73,11 @@ export function VisualCustomizationScreen() {
   return (
     <div className="visual-customization-screen">
       <div className="visual-customization-header">
-        <div className="panel-screen-title">
-          <span>Visual customization</span>
+        <div className="panel-screen-heading">
+          <ScreenBackButton onBack={onBack} />
+          <div className="panel-screen-title">
+            <span>Visual customization</span>
+          </div>
         </div>
       </div>
 

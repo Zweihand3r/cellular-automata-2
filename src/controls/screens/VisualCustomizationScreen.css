@@ -22,7 +22,9 @@
   display: grid;
   flex: 1 1 auto;
   gap: 18px;
+  min-width: 0;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   padding-right: 6px;
   align-content: start;
@@ -31,6 +33,7 @@
 .visual-customization-editor {
   display: grid;
   gap: 14px;
+  min-width: 0;
   padding-bottom: 18px;
   border-bottom: 1px solid var(--panel-border);
 }
@@ -75,6 +78,7 @@
 .age-preset-list {
   display: grid;
   gap: 8px;
+  min-width: 0;
 }
 
 .age-preset-item {
@@ -94,6 +98,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 12px;
   align-items: center;
+  min-width: 0;
 }
 
 .age-preset-main span:first-child {
