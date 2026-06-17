@@ -40,6 +40,7 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
     useState<NeighborGradientArchetypeSelection>('any');
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
+  const neighborCountTarget = useInstrumentStore((state) => state.neighborCountTarget);
   const ageGradientStops = useInstrumentStore((state) => state.ageGradientStops);
   const ageLength = useInstrumentStore((state) => state.ageLength);
   const ageLoop = useInstrumentStore((state) => state.ageLoop);
@@ -83,6 +84,9 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
       selectedNeighborArchetype === 'any' ? undefined : selectedNeighborArchetype,
     );
   };
+  const showsTrailControls =
+    shadingMode !== 'decay' &&
+    !(shadingMode === 'neighbor-count' && neighborCountTarget === 'dead');
 
   return (
     <div className="visual-customization-screen">
@@ -157,7 +161,7 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
           {shadingMode === 'neighbor-count' && (
             <>
               <NeighborCountVisualControls />
-              <TrailVisualControls />
+              {showsTrailControls && <TrailVisualControls />}
             </>
           )}
           {shadingMode === 'decay' && (

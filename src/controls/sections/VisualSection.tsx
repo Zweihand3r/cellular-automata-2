@@ -31,6 +31,7 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
   const [selectedNeighborArchetype, setSelectedNeighborArchetype] =
     useState<NeighborGradientArchetypeSelection>('any');
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
+  const neighborCountTarget = useInstrumentStore((state) => state.neighborCountTarget);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
   const isRandomizerLocked = useInstrumentStore((state) => state.randomizerLocks.visual);
   const randomizeAgeGradient = useInstrumentStore((state) => state.randomizeAgeGradient);
@@ -59,6 +60,9 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
       selectedNeighborArchetype === 'any' ? undefined : selectedNeighborArchetype,
     );
   };
+  const showsTrailControls =
+    shadingMode !== 'decay' &&
+    !(shadingMode === 'neighbor-count' && neighborCountTarget === 'dead');
 
   return (
     <div className={`control-group visual-section is-${shadingMode}`}>
@@ -139,7 +143,7 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
         />
       )}
 
-      {shadingMode !== 'decay' && <TrailVisualControls />}
+      {showsTrailControls && <TrailVisualControls />}
     </div>
   );
 }

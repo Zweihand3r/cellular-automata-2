@@ -21,6 +21,8 @@ export function AutomataCanvas() {
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const decayAliveColor = useInstrumentStore((state) => state.decayAliveColor);
   const monoColor = useInstrumentStore((state) => state.monoColor);
+  const neighborAliveColor = useInstrumentStore((state) => state.neighborAliveColor);
+  const neighborCountTarget = useInstrumentStore((state) => state.neighborCountTarget);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
   const ageGradientStops = useInstrumentStore((state) => state.ageGradientStops);
   const ageLength = useInstrumentStore((state) => state.ageLength);
@@ -40,24 +42,32 @@ export function AutomataCanvas() {
     [seedParameters, seedPatternId, seedValue],
   );
   const visualSettings = useMemo(
-    () => ({
-      ageGradient: compileAgeGradient(ageGradientStops, ageLength),
-      ageLoop,
-      backgroundColor: hexToRgb(backgroundColor),
-      decayGradient: compileAgeGradient(decayGradientStops, decayLength),
-      decayLoop,
-      decayAliveColor: hexToRgb(decayAliveColor),
-      monoColor: hexToRgb(monoColor),
-      trailAmount: shadingMode === 'decay' ? 0 : trailAmount,
-      visualMode:
-        shadingMode === 'mono'
-          ? 0
-          : shadingMode === 'age'
-            ? 1
-            : shadingMode === 'decay'
-              ? 2
-              : 3,
-    }),
+    () => {
+      const disablesTrails =
+        shadingMode === 'decay' ||
+        (shadingMode === 'neighbor-count' && neighborCountTarget === 'dead');
+
+      return {
+        ageGradient: compileAgeGradient(ageGradientStops, ageLength),
+        ageLoop,
+        backgroundColor: hexToRgb(backgroundColor),
+        decayGradient: compileAgeGradient(decayGradientStops, decayLength),
+        decayLoop,
+        decayAliveColor: hexToRgb(decayAliveColor),
+        monoColor: hexToRgb(monoColor),
+        neighborAliveColor: hexToRgb(neighborAliveColor),
+        neighborCountTarget: neighborCountTarget === 'alive' ? 0 : 1,
+        trailAmount: disablesTrails ? 0 : trailAmount,
+        visualMode:
+          shadingMode === 'mono'
+            ? 0
+            : shadingMode === 'age'
+              ? 1
+              : shadingMode === 'decay'
+                ? 2
+                : 3,
+      };
+    },
     [
       ageGradientStops,
       ageLength,
@@ -68,6 +78,8 @@ export function AutomataCanvas() {
       decayLength,
       decayLoop,
       monoColor,
+      neighborAliveColor,
+      neighborCountTarget,
       shadingMode,
       trailAmount,
     ],

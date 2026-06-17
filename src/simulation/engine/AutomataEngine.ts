@@ -42,6 +42,8 @@ export type EngineVisualSettings = {
   backgroundColor: [number, number, number];
   decayAliveColor: [number, number, number];
   monoColor: [number, number, number];
+  neighborAliveColor: [number, number, number];
+  neighborCountTarget: number;
   ageGradient: CompiledAgeGradient;
   ageLoop: boolean;
   decayGradient: CompiledAgeGradient;
@@ -144,6 +146,8 @@ export class AutomataEngine {
         backgroundColor: { value: createVector(this.visualSettings.backgroundColor) },
         decayAliveColor: { value: createVector(this.visualSettings.decayAliveColor) },
         monoColor: { value: createVector(this.visualSettings.monoColor) },
+        neighborAliveColor: { value: createVector(this.visualSettings.neighborAliveColor) },
+        neighborCountTarget: { value: this.visualSettings.neighborCountTarget },
         ageColors: { value: createAgeColorUniforms(this.visualSettings.ageGradient) },
         agePositions: { value: createAgePositionUniforms(this.visualSettings.ageGradient) },
         ageStopCount: { value: this.visualSettings.ageGradient.colors.length },
@@ -222,6 +226,10 @@ export class AutomataEngine {
       createVector(visualSettings.decayAliveColor),
     );
     this.displayMaterial.uniforms.monoColor.value.copy(createVector(visualSettings.monoColor));
+    this.displayMaterial.uniforms.neighborAliveColor.value.copy(
+      createVector(visualSettings.neighborAliveColor),
+    );
+    this.displayMaterial.uniforms.neighborCountTarget.value = visualSettings.neighborCountTarget;
     this.displayMaterial.uniforms.ageColors.value = createAgeColorUniforms(
       visualSettings.ageGradient,
     );

@@ -1,3 +1,4 @@
+import { type NeighborCountTarget } from '../../../constants/visualPresets';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { GradientPreview, GradientStopEditor } from './GradientStopEditor';
 
@@ -12,6 +13,8 @@ export function NeighborCountVisualControls({
 }: NeighborCountVisualControlsProps) {
   const ageGradientStops = useInstrumentStore((state) => state.ageGradientStops);
   const addAgeGradientStop = useInstrumentStore((state) => state.addAgeGradientStop);
+  const neighborAliveColor = useInstrumentStore((state) => state.neighborAliveColor);
+  const neighborCountTarget = useInstrumentStore((state) => state.neighborCountTarget);
   const applyNeighborGradientTimingPreset = useInstrumentStore(
     (state) => state.applyNeighborGradientTimingPreset,
   );
@@ -19,7 +22,10 @@ export function NeighborCountVisualControls({
     (state) => state.randomizeNeighborGradientStopColors,
   );
   const removeAgeGradientStop = useInstrumentStore((state) => state.removeAgeGradientStop);
+  const setNeighborAliveColor = useInstrumentStore((state) => state.setNeighborAliveColor);
+  const setNeighborCountTarget = useInstrumentStore((state) => state.setNeighborCountTarget);
   const updateAgeGradientStop = useInstrumentStore((state) => state.updateAgeGradientStop);
+  const targetLabel = neighborCountTarget === 'alive' ? 'live cells' : 'dead cells';
 
   if (variant === 'compact') {
     return (
@@ -28,7 +34,9 @@ export function NeighborCountVisualControls({
           <div className="age-preset-summary">
             <div>
               <span>Neighbor gradient</span>
-              <span>{ageGradientStops.length} stops / live cells only</span>
+              <span>
+                {ageGradientStops.length} stops / {targetLabel}
+              </span>
             </div>
             <button
               type="button"
@@ -45,15 +53,42 @@ export function NeighborCountVisualControls({
   }
 
   return (
-    <GradientStopEditor
-      addStop={addAgeGradientStop}
-      applyTimingPreset={applyNeighborGradientTimingPreset}
-      colorRandomizeLabel="Randomize neighbor stop colors"
-      randomizeStopColors={randomizeNeighborGradientStopColors}
-      removeStop={removeAgeGradientStop}
-      stops={ageGradientStops}
-      title="Neighbor stops"
-      updateStop={updateAgeGradientStop}
-    />
+    <>
+      <label className="select-row">
+        <span>Shade cells</span>
+        <select
+          className="visual-select"
+          value={neighborCountTarget}
+          onChange={(event) =>
+            setNeighborCountTarget(event.currentTarget.value as NeighborCountTarget)
+          }
+        >
+          <option value="alive">Live cells</option>
+          <option value="dead">Dead cells</option>
+        </select>
+      </label>
+
+      {neighborCountTarget === 'dead' && (
+        <label className="color-row">
+          <span>Alive color</span>
+          <input
+            type="color"
+            value={neighborAliveColor}
+            onChange={(event) => setNeighborAliveColor(event.currentTarget.value)}
+          />
+        </label>
+      )}
+
+      <GradientStopEditor
+        addStop={addAgeGradientStop}
+        applyTimingPreset={applyNeighborGradientTimingPreset}
+        colorRandomizeLabel="Randomize neighbor stop colors"
+        randomizeStopColors={randomizeNeighborGradientStopColors}
+        removeStop={removeAgeGradientStop}
+        stops={ageGradientStops}
+        title="Neighbor stops"
+        updateStop={updateAgeGradientStop}
+      />
+    </>
   );
 }

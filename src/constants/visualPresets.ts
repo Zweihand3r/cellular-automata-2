@@ -5,6 +5,8 @@ export type ColorStop = {
 
 export type ShadingMode = 'mono' | 'age' | 'decay' | 'neighbor-count';
 
+export type NeighborCountTarget = 'alive' | 'dead';
+
 export type AgeGradientStop = {
   color: string;
   position: number;

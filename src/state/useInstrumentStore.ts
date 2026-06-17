@@ -19,6 +19,7 @@ import {
   type DecayGradientArchetypeId,
   type DecayGradientPreset,
   type GradientTimingPresetId,
+  type NeighborCountTarget,
   type NeighborGradientArchetypeId,
   type ShadingMode,
 } from '../constants/visualPresets';
@@ -96,6 +97,8 @@ export type InstrumentState = {
   backgroundColor: string;
   monoColor: string;
   decayAliveColor: string;
+  neighborAliveColor: string;
+  neighborCountTarget: NeighborCountTarget;
   shadingMode: ShadingMode;
   ageGradientStops: AgeGradientStop[];
   ageLength: number;
@@ -138,6 +141,8 @@ export type InstrumentActions = {
   setBackgroundColor: (backgroundColor: string) => void;
   setMonoColor: (monoColor: string) => void;
   setDecayAliveColor: (decayAliveColor: string) => void;
+  setNeighborAliveColor: (neighborAliveColor: string) => void;
+  setNeighborCountTarget: (neighborCountTarget: NeighborCountTarget) => void;
   setShadingMode: (shadingMode: ShadingMode) => void;
   setAgeLoop: (ageLoop: boolean) => void;
   setAgeLength: (ageLength: number) => void;
@@ -185,6 +190,8 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   backgroundColor: DEFAULT_BACKGROUND_COLOR,
   monoColor: DEFAULT_MONO_COLOR,
   decayAliveColor: initialDecayVisual.decayAliveColor,
+  neighborAliveColor: DEFAULT_MONO_COLOR,
+  neighborCountTarget: 'alive',
   shadingMode: DEFAULT_SHADING_MODE,
   ageGradientStops: initialAgeVisual.ageGradientStops,
   ageLength: initialAgeVisual.ageLength,
@@ -370,6 +377,12 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   },
   setDecayAliveColor: (decayAliveColor) => {
     set({ decayAliveColor });
+  },
+  setNeighborAliveColor: (neighborAliveColor) => {
+    set({ neighborAliveColor });
+  },
+  setNeighborCountTarget: (neighborCountTarget) => {
+    set({ neighborCountTarget });
   },
   setShadingMode: (shadingMode) => {
     set({ shadingMode });

@@ -6,6 +6,8 @@ uniform int visualMode;
 uniform vec3 backgroundColor;
 uniform vec3 decayAliveColor;
 uniform vec3 monoColor;
+uniform vec3 neighborAliveColor;
+uniform float neighborCountTarget;
 uniform vec3 ageColors[12];
 uniform float agePositions[12];
 uniform int ageStopCount;
@@ -150,11 +152,21 @@ void main() {
     liveColor = colorForAge(phase);
   } else if (visualMode == 2) {
     liveColor = decayAliveColor;
-  } else if (visualMode == 3) {
-    liveColor = colorForAge(neighborCount() / 8.0);
   }
 
   vec3 deadColor = visualMode == 2 && phase > 0.0 ? colorForDecay(phase) : backgroundColor;
+
+  if (visualMode == 3) {
+    vec3 neighborColor = colorForAge(neighborCount() / 8.0);
+
+    if (neighborCountTarget < 0.5) {
+      liveColor = neighborColor;
+    } else {
+      liveColor = neighborAliveColor;
+      deadColor = neighborColor;
+    }
+  }
+
   vec3 glowColor = liveColor * 0.18;
   vec3 color = mix(deadColor, liveColor, alive);
   color += alive * glowColor;
