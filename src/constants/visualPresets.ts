@@ -3,7 +3,7 @@ export type ColorStop = {
   color: [number, number, number];
 };
 
-export type ShadingMode = 'mono' | 'age' | 'decay';
+export type ShadingMode = 'mono' | 'age' | 'decay' | 'neighbor-count';
 
 export type AgeGradientStop = {
   color: string;
@@ -58,13 +58,26 @@ export type DecayGradientArchetypeOption = {
   label: string;
 };
 
+export type NeighborGradientArchetypeId =
+  | 'density'
+  | 'inverse-density'
+  | 'survival'
+  | 'threshold'
+  | 'static-counts'
+  | 'rise';
+
+export type NeighborGradientArchetypeOption = {
+  id: NeighborGradientArchetypeId;
+  label: string;
+};
+
 export type CompiledAgeGradient = {
   colors: [number, number, number][];
   positions: number[];
   ageStep: number;
 };
 
-export const MAX_AGE_GRADIENT_STOPS = 8;
+export const MAX_AGE_GRADIENT_STOPS = 12;
 export const MAX_PHASE_LENGTH_STEPS = 4096;
 export const DEFAULT_BACKGROUND_COLOR = '#000000';
 export const DEFAULT_MONO_COLOR = '#ffffff';
@@ -81,6 +94,15 @@ export const DECAY_GRADIENT_ARCHETYPES: DecayGradientArchetypeOption[] = [
   { id: 'echo', label: 'Echo' },
   { id: 'fade', label: 'Fade' },
   { id: 'stain', label: 'Stain' },
+];
+
+export const NEIGHBOR_GRADIENT_ARCHETYPES: NeighborGradientArchetypeOption[] = [
+  { id: 'density', label: 'Density' },
+  { id: 'inverse-density', label: 'Inverse Density' },
+  { id: 'survival', label: 'Survival' },
+  { id: 'threshold', label: 'Threshold' },
+  { id: 'static-counts', label: 'Static Counts' },
+  { id: 'rise', label: 'Rise' },
 ];
 
 export const GRADIENT_TIMING_PRESETS: GradientTimingPresetOption[] = [

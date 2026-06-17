@@ -15,6 +15,7 @@ export function ShadingModeSelect() {
       >
         <option value="mono">Mono</option>
         <option value="age">Age Based</option>
+        <option value="neighbor-count">Neighbor Count</option>
         <option value="decay">Decay</option>
       </select>
     </label>

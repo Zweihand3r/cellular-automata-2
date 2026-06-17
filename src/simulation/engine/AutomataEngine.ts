@@ -138,6 +138,8 @@ export class AutomataEngine {
       fragmentShader: displayFragmentShader,
       uniforms: {
         stateTexture: { value: this.readTarget.texture },
+        gridSize: { value: new Vector2(this.gridWidth, this.gridHeight) },
+        wrapGrid: { value: this.wrapGrid },
         visualMode: { value: this.visualSettings.visualMode },
         backgroundColor: { value: createVector(this.visualSettings.backgroundColor) },
         decayAliveColor: { value: createVector(this.visualSettings.decayAliveColor) },
@@ -196,6 +198,8 @@ export class AutomataEngine {
   setWrapGrid(wrapGrid: boolean) {
     this.wrapGrid = wrapGrid;
     this.stepMaterial.uniforms.wrapGrid.value = wrapGrid;
+    this.displayMaterial.uniforms.wrapGrid.value = wrapGrid;
+    this.render();
   }
 
   setRuleMasks(ruleMasks: RuleMasks) {
@@ -349,6 +353,7 @@ export class AutomataEngine {
     this.trailTargets = [this.createTarget(width, height), this.createTarget(width, height)];
     this.displayTarget = this.createTarget(width, height);
     this.stepMaterial.uniforms.gridSize.value.set(width, height);
+    this.displayMaterial.uniforms.gridSize.value.set(width, height);
     this.emitGridMetrics();
     this.applySeed(this.seedSettings);
   }

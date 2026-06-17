@@ -5,6 +5,7 @@ import {
   AGE_GRADIENT_PRESETS,
   DECAY_GRADIENT_ARCHETYPES,
   DECAY_GRADIENT_PRESETS,
+  NEIGHBOR_GRADIENT_ARCHETYPES,
   matchesAgeGradientPreset,
   matchesDecayGradientPreset,
   type AgeGradientArchetypeId,
@@ -12,12 +13,14 @@ import {
   type AgeGradientStop,
   type DecayGradientArchetypeId,
   type DecayGradientPreset,
+  type NeighborGradientArchetypeId,
 } from '../../constants/visualPresets';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { ScreenBackButton } from '../components/ScreenBackButton';
 import { AgeVisualControls } from '../sections/visual/AgeVisualControls';
 import { DecayVisualControls } from '../sections/visual/DecayVisualControls';
 import { MonoVisualControls } from '../sections/visual/MonoVisualControls';
+import { NeighborCountVisualControls } from '../sections/visual/NeighborCountVisualControls';
 import { ShadingModeSelect } from '../sections/visual/ShadingModeSelect';
 import { TrailVisualControls } from '../sections/visual/TrailVisualControls';
 import { VisualRandomizerControls } from '../sections/visual/VisualRandomizerControls';
@@ -33,6 +36,8 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
     useState<AgeGradientArchetypeSelection>('any');
   const [selectedDecayArchetype, setSelectedDecayArchetype] =
     useState<DecayGradientArchetypeSelection>('any');
+  const [selectedNeighborArchetype, setSelectedNeighborArchetype] =
+    useState<NeighborGradientArchetypeSelection>('any');
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
   const ageGradientStops = useInstrumentStore((state) => state.ageGradientStops);
@@ -43,6 +48,9 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
   const decayLength = useInstrumentStore((state) => state.decayLength);
   const decayLoop = useInstrumentStore((state) => state.decayLoop);
   const randomizeAgeGradient = useInstrumentStore((state) => state.randomizeAgeGradient);
+  const randomizeNeighborGradient = useInstrumentStore(
+    (state) => state.randomizeNeighborGradient,
+  );
   const randomizeDecayGradient = useInstrumentStore((state) => state.randomizeDecayGradient);
   const selectAgeGradientPreset = useInstrumentStore((state) => state.selectAgeGradientPreset);
   const selectDecayGradientPreset = useInstrumentStore(
@@ -67,6 +75,12 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
   const handleDecayRandomize = () => {
     randomizeDecayGradient(
       selectedDecayArchetype === 'any' ? undefined : selectedDecayArchetype,
+    );
+  };
+
+  const handleNeighborRandomize = () => {
+    randomizeNeighborGradient(
+      selectedNeighborArchetype === 'any' ? undefined : selectedNeighborArchetype,
     );
   };
 
@@ -107,6 +121,16 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
               onRandomize={handleAgeRandomize}
             />
           )}
+          {shadingMode === 'neighbor-count' && (
+            <VisualRandomizerControls
+              ariaLabel="Neighbor randomizer archetype"
+              buttonLabel="Randomize neighbor gradient"
+              options={NEIGHBOR_GRADIENT_ARCHETYPES}
+              value={selectedNeighborArchetype}
+              onChange={(value) => setSelectedNeighborArchetype(value)}
+              onRandomize={handleNeighborRandomize}
+            />
+          )}
           {shadingMode === 'decay' && (
             <VisualRandomizerControls
               ariaLabel="Decay randomizer archetype"
@@ -127,6 +151,12 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
           {shadingMode === 'age' && (
             <>
               <AgeVisualControls />
+              <TrailVisualControls />
+            </>
+          )}
+          {shadingMode === 'neighbor-count' && (
+            <>
+              <NeighborCountVisualControls />
               <TrailVisualControls />
             </>
           )}
@@ -183,6 +213,7 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
 
 type AgeGradientArchetypeSelection = 'any' | AgeGradientArchetypeId;
 type DecayGradientArchetypeSelection = 'any' | DecayGradientArchetypeId;
+type NeighborGradientArchetypeSelection = 'any' | NeighborGradientArchetypeId;
 type AgePresetListProps = {
   ageGradientStops: AgeGradientStop[];
   ageLength: number;

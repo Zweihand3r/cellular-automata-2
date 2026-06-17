@@ -19,6 +19,7 @@ import {
   type DecayGradientArchetypeId,
   type DecayGradientPreset,
   type GradientTimingPresetId,
+  type NeighborGradientArchetypeId,
   type ShadingMode,
 } from '../constants/visualPresets';
 import { DEFAULT_PRIMARY_COLOR } from '../constants/themePresets';
@@ -53,6 +54,10 @@ import {
   createRandomDecayGradient,
   createRandomDecayGradientStopColors,
 } from '../visual/decayGradientRandomizer';
+import {
+  createRandomNeighborGradient,
+  createRandomNeighborGradientStopColors,
+} from '../visual/neighborGradientRandomizer';
 
 const initialGridMetrics: GridMetrics = {
   columns: 0,
@@ -136,7 +141,10 @@ export type InstrumentActions = {
   applyAgeGradientTimingPreset: (timingPresetId: GradientTimingPresetId) => void;
   selectAgeGradientPreset: (preset: AgeGradientPreset) => void;
   randomizeAgeGradient: (archetype?: AgeGradientArchetypeId) => void;
+  randomizeNeighborGradient: (archetype?: NeighborGradientArchetypeId) => void;
   randomizeAgeGradientStopColors: () => void;
+  randomizeNeighborGradientStopColors: () => void;
+  applyNeighborGradientTimingPreset: (timingPresetId: GradientTimingPresetId) => void;
   updateDecayGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
   addDecayGradientStop: () => void;
   removeDecayGradientStop: (index: number) => void;
@@ -459,6 +467,17 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
       shadingMode: 'age',
     });
   },
+  randomizeNeighborGradient: (archetype) => {
+    const visual = createRandomNeighborGradient({
+      archetype,
+      backgroundColor: get().backgroundColor,
+    });
+
+    set({
+      ageGradientStops: visual.neighborGradientStops,
+      shadingMode: 'neighbor-count',
+    });
+  },
   randomizeAgeGradientStopColors: () => {
     set((state) => ({
       ageGradientStops: createRandomAgeGradientStopColors({
@@ -466,6 +485,24 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
         stops: state.ageGradientStops,
       }),
       shadingMode: 'age',
+    }));
+  },
+  randomizeNeighborGradientStopColors: () => {
+    set((state) => ({
+      ageGradientStops: createRandomNeighborGradientStopColors({
+        backgroundColor: state.backgroundColor,
+        stops: state.ageGradientStops,
+      }),
+      shadingMode: 'neighbor-count',
+    }));
+  },
+  applyNeighborGradientTimingPreset: (timingPresetId) => {
+    set((state) => ({
+      ageGradientStops: applyGradientTimingPreset(
+        state.ageGradientStops,
+        timingPresetId,
+      ),
+      shadingMode: 'neighbor-count',
     }));
   },
   updateDecayGradientStop: (index, nextStop) => {

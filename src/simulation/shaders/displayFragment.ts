@@ -1,14 +1,16 @@
 export const displayFragmentShader = /* glsl */ `
 uniform sampler2D stateTexture;
+uniform vec2 gridSize;
+uniform bool wrapGrid;
 uniform int visualMode;
 uniform vec3 backgroundColor;
 uniform vec3 decayAliveColor;
 uniform vec3 monoColor;
-uniform vec3 ageColors[8];
-uniform float agePositions[8];
+uniform vec3 ageColors[12];
+uniform float agePositions[12];
 uniform int ageStopCount;
-uniform vec3 decayColors[8];
-uniform float decayPositions[8];
+uniform vec3 decayColors[12];
+uniform float decayPositions[12];
 uniform int decayStopCount;
 varying vec2 vUv;
 
@@ -19,6 +21,35 @@ float unpackPhase(vec2 packed) {
   vec2 bytes = floor(packed * BYTE_SCALE + 0.5);
 
   return (bytes.x * 256.0 + bytes.y) / PHASE_SCALE;
+}
+
+float cellAt(vec2 offset) {
+  vec2 sampleUv = vUv + offset / gridSize;
+
+  if (wrapGrid) {
+    sampleUv = fract(sampleUv);
+  } else if (
+    sampleUv.x < 0.0 ||
+    sampleUv.y < 0.0 ||
+    sampleUv.x >= 1.0 ||
+    sampleUv.y >= 1.0
+  ) {
+    return 0.0;
+  }
+
+  return step(0.5, texture2D(stateTexture, sampleUv).r);
+}
+
+float neighborCount() {
+  return
+    cellAt(vec2(-1.0, -1.0)) +
+    cellAt(vec2( 0.0, -1.0)) +
+    cellAt(vec2( 1.0, -1.0)) +
+    cellAt(vec2(-1.0,  0.0)) +
+    cellAt(vec2( 1.0,  0.0)) +
+    cellAt(vec2(-1.0,  1.0)) +
+    cellAt(vec2( 0.0,  1.0)) +
+    cellAt(vec2( 1.0,  1.0));
 }
 
 float transitionWeight(float fromPosition, float toPosition, float age) {
@@ -53,6 +84,18 @@ vec3 colorForAge(float age) {
   if (ageStopCount > 7) {
     color = mix(color, ageColors[7], transitionWeight(agePositions[6], agePositions[7], age));
   }
+  if (ageStopCount > 8) {
+    color = mix(color, ageColors[8], transitionWeight(agePositions[7], agePositions[8], age));
+  }
+  if (ageStopCount > 9) {
+    color = mix(color, ageColors[9], transitionWeight(agePositions[8], agePositions[9], age));
+  }
+  if (ageStopCount > 10) {
+    color = mix(color, ageColors[10], transitionWeight(agePositions[9], agePositions[10], age));
+  }
+  if (ageStopCount > 11) {
+    color = mix(color, ageColors[11], transitionWeight(agePositions[10], agePositions[11], age));
+  }
 
   return color;
 }
@@ -81,6 +124,18 @@ vec3 colorForDecay(float decay) {
   if (decayStopCount > 7) {
     color = mix(color, decayColors[7], transitionWeight(decayPositions[6], decayPositions[7], decay));
   }
+  if (decayStopCount > 8) {
+    color = mix(color, decayColors[8], transitionWeight(decayPositions[7], decayPositions[8], decay));
+  }
+  if (decayStopCount > 9) {
+    color = mix(color, decayColors[9], transitionWeight(decayPositions[8], decayPositions[9], decay));
+  }
+  if (decayStopCount > 10) {
+    color = mix(color, decayColors[10], transitionWeight(decayPositions[9], decayPositions[10], decay));
+  }
+  if (decayStopCount > 11) {
+    color = mix(color, decayColors[11], transitionWeight(decayPositions[10], decayPositions[11], decay));
+  }
 
   return color;
 }
@@ -89,7 +144,16 @@ void main() {
   vec4 cell = texture2D(stateTexture, vUv);
   float alive = cell.r;
   float phase = unpackPhase(cell.gb);
-  vec3 liveColor = visualMode == 1 ? colorForAge(phase) : visualMode == 2 ? decayAliveColor : monoColor;
+  vec3 liveColor = monoColor;
+
+  if (visualMode == 1) {
+    liveColor = colorForAge(phase);
+  } else if (visualMode == 2) {
+    liveColor = decayAliveColor;
+  } else if (visualMode == 3) {
+    liveColor = colorForAge(neighborCount() / 8.0);
+  }
+
   vec3 deadColor = visualMode == 2 && phase > 0.0 ? colorForDecay(phase) : backgroundColor;
   vec3 glowColor = liveColor * 0.18;
   vec3 color = mix(deadColor, liveColor, alive);

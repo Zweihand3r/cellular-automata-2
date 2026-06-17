@@ -49,7 +49,14 @@ export function AutomataCanvas() {
       decayAliveColor: hexToRgb(decayAliveColor),
       monoColor: hexToRgb(monoColor),
       trailAmount: shadingMode === 'decay' ? 0 : trailAmount,
-      visualMode: shadingMode === 'mono' ? 0 : shadingMode === 'age' ? 1 : 2,
+      visualMode:
+        shadingMode === 'mono'
+          ? 0
+          : shadingMode === 'age'
+            ? 1
+            : shadingMode === 'decay'
+              ? 2
+              : 3,
     }),
     [
       ageGradientStops,
