@@ -3,7 +3,7 @@ export type ColorStop = {
   color: [number, number, number];
 };
 
-export type ShadingMode = 'mono' | 'age' | 'decay' | 'neighbor-count';
+export type ShadingMode = 'mono' | 'event' | 'age' | 'decay' | 'neighbor-count';
 
 export type NeighborCountTarget = 'alive' | 'dead';
 
@@ -84,6 +84,13 @@ export const MAX_PHASE_LENGTH_STEPS = 4096;
 export const DEFAULT_BACKGROUND_COLOR = '#000000';
 export const DEFAULT_MONO_COLOR = '#ffffff';
 export const DEFAULT_SHADING_MODE: ShadingMode = 'mono';
+export const EVENT_GRADIENT_POSITIONS = [0, 33, 67, 100] as const;
+export const DEFAULT_EVENT_GRADIENT_STOPS: AgeGradientStop[] = [
+  { color: '#ffffff', position: EVENT_GRADIENT_POSITIONS[0] },
+  { color: '#00e5ff', position: EVENT_GRADIENT_POSITIONS[1] },
+  { color: '#ff2d55', position: EVENT_GRADIENT_POSITIONS[2] },
+  { color: DEFAULT_BACKGROUND_COLOR, position: EVENT_GRADIENT_POSITIONS[3] },
+];
 
 export const AGE_GRADIENT_ARCHETYPES: AgeGradientArchetypeOption[] = [
   { id: 'pulse', label: 'Pulse' },

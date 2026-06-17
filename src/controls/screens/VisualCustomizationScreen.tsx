@@ -19,6 +19,7 @@ import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { ScreenBackButton } from '../components/ScreenBackButton';
 import { AgeVisualControls } from '../sections/visual/AgeVisualControls';
 import { DecayVisualControls } from '../sections/visual/DecayVisualControls';
+import { EventVisualControls } from '../sections/visual/EventVisualControls';
 import { MonoVisualControls } from '../sections/visual/MonoVisualControls';
 import { NeighborCountVisualControls } from '../sections/visual/NeighborCountVisualControls';
 import { ShadingModeSelect } from '../sections/visual/ShadingModeSelect';
@@ -85,6 +86,7 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
     );
   };
   const showsTrailControls =
+    shadingMode !== 'event' &&
     shadingMode !== 'decay' &&
     !(shadingMode === 'neighbor-count' && neighborCountTarget === 'dead');
 
@@ -152,6 +154,7 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
               <TrailVisualControls />
             </>
           )}
+          {shadingMode === 'event' && <EventVisualControls />}
           {shadingMode === 'age' && (
             <>
               <AgeVisualControls />

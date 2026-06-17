@@ -41,6 +41,7 @@ export type EngineVisualSettings = {
   visualMode: number;
   backgroundColor: [number, number, number];
   decayAliveColor: [number, number, number];
+  eventGradient: CompiledAgeGradient;
   monoColor: [number, number, number];
   neighborAliveColor: [number, number, number];
   neighborCountTarget: number;
@@ -145,9 +146,12 @@ export class AutomataEngine {
         visualMode: { value: this.visualSettings.visualMode },
         backgroundColor: { value: createVector(this.visualSettings.backgroundColor) },
         decayAliveColor: { value: createVector(this.visualSettings.decayAliveColor) },
+        eventColors: { value: createEventColorUniforms(this.visualSettings.eventGradient) },
         monoColor: { value: createVector(this.visualSettings.monoColor) },
         neighborAliveColor: { value: createVector(this.visualSettings.neighborAliveColor) },
         neighborCountTarget: { value: this.visualSettings.neighborCountTarget },
+        displayAgeStep: { value: this.visualSettings.ageGradient.ageStep },
+        displayDecayStep: { value: this.visualSettings.decayGradient.ageStep },
         ageColors: { value: createAgeColorUniforms(this.visualSettings.ageGradient) },
         agePositions: { value: createAgePositionUniforms(this.visualSettings.ageGradient) },
         ageStopCount: { value: this.visualSettings.ageGradient.colors.length },
@@ -225,11 +229,16 @@ export class AutomataEngine {
     this.displayMaterial.uniforms.decayAliveColor.value.copy(
       createVector(visualSettings.decayAliveColor),
     );
+    this.displayMaterial.uniforms.eventColors.value = createEventColorUniforms(
+      visualSettings.eventGradient,
+    );
     this.displayMaterial.uniforms.monoColor.value.copy(createVector(visualSettings.monoColor));
     this.displayMaterial.uniforms.neighborAliveColor.value.copy(
       createVector(visualSettings.neighborAliveColor),
     );
     this.displayMaterial.uniforms.neighborCountTarget.value = visualSettings.neighborCountTarget;
+    this.displayMaterial.uniforms.displayAgeStep.value = visualSettings.ageGradient.ageStep;
+    this.displayMaterial.uniforms.displayDecayStep.value = visualSettings.decayGradient.ageStep;
     this.displayMaterial.uniforms.ageColors.value = createAgeColorUniforms(
       visualSettings.ageGradient,
     );
@@ -445,6 +454,12 @@ function createAgeColorUniforms(gradient: CompiledAgeGradient) {
 
 function createAgePositionUniforms(gradient: CompiledAgeGradient) {
   return padUniformArray(gradient.positions, () => 1);
+}
+
+function createEventColorUniforms(gradient: CompiledAgeGradient) {
+  return Array.from({ length: 4 }, (_, index) =>
+    createVector(gradient.colors[index] ?? [1, 1, 1]),
+  );
 }
 
 function padUniformArray<T>(values: T[], createFallback: () => T) {

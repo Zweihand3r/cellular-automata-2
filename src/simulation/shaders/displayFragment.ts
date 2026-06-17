@@ -5,9 +5,12 @@ uniform bool wrapGrid;
 uniform int visualMode;
 uniform vec3 backgroundColor;
 uniform vec3 decayAliveColor;
+uniform vec3 eventColors[4];
 uniform vec3 monoColor;
 uniform vec3 neighborAliveColor;
 uniform float neighborCountTarget;
+uniform float displayAgeStep;
+uniform float displayDecayStep;
 uniform vec3 ageColors[12];
 uniform float agePositions[12];
 uniform int ageStopCount;
@@ -18,6 +21,7 @@ varying vec2 vUv;
 
 const float PHASE_SCALE = 65535.0;
 const float BYTE_SCALE = 255.0;
+const float PHASE_TOLERANCE = 0.000024;
 
 float unpackPhase(vec2 packed) {
   vec2 bytes = floor(packed * BYTE_SCALE + 0.5);
@@ -149,14 +153,25 @@ void main() {
   vec3 liveColor = monoColor;
 
   if (visualMode == 1) {
-    liveColor = colorForAge(phase);
+    if (alive > 0.5) {
+      liveColor = phase <= displayAgeStep + PHASE_TOLERANCE ? eventColors[0] : eventColors[1];
+    }
   } else if (visualMode == 2) {
+    liveColor = colorForAge(phase);
+  } else if (visualMode == 3) {
     liveColor = decayAliveColor;
   }
 
-  vec3 deadColor = visualMode == 2 && phase > 0.0 ? colorForDecay(phase) : backgroundColor;
+  vec3 deadColor = visualMode == 3 && phase > 0.0 ? colorForDecay(phase) : backgroundColor;
 
-  if (visualMode == 3) {
+  if (visualMode == 1 && alive <= 0.5) {
+    deadColor =
+      phase > PHASE_TOLERANCE && phase <= displayDecayStep + PHASE_TOLERANCE
+        ? eventColors[2]
+        : eventColors[3];
+  }
+
+  if (visualMode == 4) {
     vec3 neighborColor = colorForAge(neighborCount() / 8.0);
 
     if (neighborCountTarget < 0.5) {

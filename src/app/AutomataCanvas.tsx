@@ -24,6 +24,7 @@ export function AutomataCanvas() {
   const neighborAliveColor = useInstrumentStore((state) => state.neighborAliveColor);
   const neighborCountTarget = useInstrumentStore((state) => state.neighborCountTarget);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
+  const eventGradientStops = useInstrumentStore((state) => state.eventGradientStops);
   const ageGradientStops = useInstrumentStore((state) => state.ageGradientStops);
   const ageLength = useInstrumentStore((state) => state.ageLength);
   const ageLoop = useInstrumentStore((state) => state.ageLoop);
@@ -44,16 +45,18 @@ export function AutomataCanvas() {
   const visualSettings = useMemo(
     () => {
       const disablesTrails =
+        shadingMode === 'event' ||
         shadingMode === 'decay' ||
         (shadingMode === 'neighbor-count' && neighborCountTarget === 'dead');
 
       return {
         ageGradient: compileAgeGradient(ageGradientStops, ageLength),
-        ageLoop,
+        ageLoop: shadingMode === 'event' ? false : ageLoop,
         backgroundColor: hexToRgb(backgroundColor),
         decayGradient: compileAgeGradient(decayGradientStops, decayLength),
-        decayLoop,
+        decayLoop: shadingMode === 'event' ? false : decayLoop,
         decayAliveColor: hexToRgb(decayAliveColor),
+        eventGradient: compileAgeGradient(eventGradientStops, 1),
         monoColor: hexToRgb(monoColor),
         neighborAliveColor: hexToRgb(neighborAliveColor),
         neighborCountTarget: neighborCountTarget === 'alive' ? 0 : 1,
@@ -61,11 +64,13 @@ export function AutomataCanvas() {
         visualMode:
           shadingMode === 'mono'
             ? 0
-            : shadingMode === 'age'
+            : shadingMode === 'event'
               ? 1
-              : shadingMode === 'decay'
+              : shadingMode === 'age'
                 ? 2
-                : 3,
+                : shadingMode === 'decay'
+                  ? 3
+                  : 4,
       };
     },
     [
@@ -77,6 +82,7 @@ export function AutomataCanvas() {
       decayGradientStops,
       decayLength,
       decayLoop,
+      eventGradientStops,
       monoColor,
       neighborAliveColor,
       neighborCountTarget,

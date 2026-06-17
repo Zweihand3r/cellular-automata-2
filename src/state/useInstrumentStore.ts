@@ -8,8 +8,10 @@ import {
 import { DEFAULT_RULE, RULE_PRESETS } from '../constants/rulePresets';
 import {
   DEFAULT_BACKGROUND_COLOR,
+  DEFAULT_EVENT_GRADIENT_STOPS,
   DEFAULT_MONO_COLOR,
   DEFAULT_SHADING_MODE,
+  EVENT_GRADIENT_POSITIONS,
   MAX_AGE_GRADIENT_STOPS,
   MAX_PHASE_LENGTH_STEPS,
   applyGradientTimingPreset,
@@ -55,6 +57,7 @@ import {
   createRandomDecayGradient,
   createRandomDecayGradientStopColors,
 } from '../visual/decayGradientRandomizer';
+import { createRandomEventGradientStopColors } from '../visual/eventGradientRandomizer';
 import {
   createRandomNeighborGradient,
   createRandomNeighborGradientStopColors,
@@ -100,6 +103,7 @@ export type InstrumentState = {
   neighborAliveColor: string;
   neighborCountTarget: NeighborCountTarget;
   shadingMode: ShadingMode;
+  eventGradientStops: AgeGradientStop[];
   ageGradientStops: AgeGradientStop[];
   ageLength: number;
   ageLoop: boolean;
@@ -144,6 +148,8 @@ export type InstrumentActions = {
   setNeighborAliveColor: (neighborAliveColor: string) => void;
   setNeighborCountTarget: (neighborCountTarget: NeighborCountTarget) => void;
   setShadingMode: (shadingMode: ShadingMode) => void;
+  updateEventGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
+  randomizeEventGradientStopColors: () => void;
   setAgeLoop: (ageLoop: boolean) => void;
   setAgeLength: (ageLength: number) => void;
   setDecayLoop: (decayLoop: boolean) => void;
@@ -193,6 +199,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   neighborAliveColor: DEFAULT_MONO_COLOR,
   neighborCountTarget: 'alive',
   shadingMode: DEFAULT_SHADING_MODE,
+  eventGradientStops: DEFAULT_EVENT_GRADIENT_STOPS.map((stop) => ({ ...stop })),
   ageGradientStops: initialAgeVisual.ageGradientStops,
   ageLength: initialAgeVisual.ageLength,
   ageLoop: initialAgeVisual.ageLoop,
@@ -386,6 +393,27 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   },
   setShadingMode: (shadingMode) => {
     set({ shadingMode });
+  },
+  updateEventGradientStop: (index, nextStop) => {
+    set((state) => ({
+      eventGradientStops: state.eventGradientStops.map((stop, stopIndex) =>
+        stopIndex === index
+          ? {
+              ...stop,
+              color: nextStop.color ?? stop.color,
+              position: EVENT_GRADIENT_POSITIONS[stopIndex] ?? stop.position,
+            }
+          : stop,
+      ),
+    }));
+  },
+  randomizeEventGradientStopColors: () => {
+    set((state) => ({
+      eventGradientStops: createRandomEventGradientStopColors({
+        backgroundColor: state.backgroundColor,
+      }),
+      shadingMode: 'event',
+    }));
   },
   setAgeLoop: (ageLoop) => {
     set({ ageLoop });

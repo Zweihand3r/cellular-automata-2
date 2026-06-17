@@ -12,6 +12,7 @@ import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { SectionHeading } from '../components/SectionHeading';
 import { AgeVisualControls } from './visual/AgeVisualControls';
 import { DecayVisualControls } from './visual/DecayVisualControls';
+import { EventVisualControls } from './visual/EventVisualControls';
 import { MonoVisualControls } from './visual/MonoVisualControls';
 import { NeighborCountVisualControls } from './visual/NeighborCountVisualControls';
 import { ShadingModeSelect } from './visual/ShadingModeSelect';
@@ -61,6 +62,7 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
     );
   };
   const showsTrailControls =
+    shadingMode !== 'event' &&
     shadingMode !== 'decay' &&
     !(shadingMode === 'neighbor-count' && neighborCountTarget === 'dead');
 
@@ -124,6 +126,7 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
       )}
 
       {shadingMode === 'mono' && <MonoVisualControls />}
+      {shadingMode === 'event' && <EventVisualControls />}
       {shadingMode === 'age' && (
         <AgeVisualControls
           onCustomizeOpen={onVisualCustomizationOpen}
