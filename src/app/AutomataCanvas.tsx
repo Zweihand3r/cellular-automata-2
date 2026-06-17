@@ -7,6 +7,9 @@ import { useInstrumentStore } from '../state/useInstrumentStore';
 export function AutomataCanvas() {
   const isPlaying = useInstrumentStore((state) => state.isPlaying);
   const speed = useInstrumentStore((state) => state.speed);
+  const stepToken = useInstrumentStore((state) => state.stepToken);
+  const burstToken = useInstrumentStore((state) => state.burstToken);
+  const burstSteps = useInstrumentStore((state) => state.burstSteps);
   const seedApplyToken = useInstrumentStore((state) => state.seedApplyToken);
   const clearToken = useInstrumentStore((state) => state.clearToken);
   const cellSize = useInstrumentStore((state) => state.cellSize);
@@ -65,6 +68,8 @@ export function AutomataCanvas() {
 
   const canvasRef = useAutomataEngine({
     cellSize,
+    burstSteps,
+    burstToken,
     clearToken,
     isPlaying,
     onGridMetricsChange: setGridMetrics,
@@ -72,6 +77,7 @@ export function AutomataCanvas() {
     seedSettings,
     ruleMasks,
     speed,
+    stepToken,
     visualSettings,
     wrapGrid,
   });

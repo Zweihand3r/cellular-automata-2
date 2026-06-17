@@ -9,6 +9,20 @@
   gap: 8px;
 }
 
+.burst-row {
+  display: grid;
+  grid-template-columns: auto minmax(72px, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  color: var(--text-control);
+  font-size: 14px;
+}
+
+.burst-row .visual-number-input {
+  width: 100%;
+  min-width: 0;
+}
+
 .grid-readout {
   color: var(--text-muted);
   font-size: 13px;
@@ -42,5 +56,9 @@
 
   .transport-actions button {
     flex: 1;
+  }
+
+  .burst-row {
+    grid-template-columns: auto minmax(64px, 1fr) auto;
   }
 }

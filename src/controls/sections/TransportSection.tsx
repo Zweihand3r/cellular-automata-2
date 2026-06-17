@@ -5,8 +5,11 @@ import { SectionHeading } from '../components/SectionHeading';
 export function TransportSection() {
   const isPlaying = useInstrumentStore((state) => state.isPlaying);
   const speed = useInstrumentStore((state) => state.speed);
+  const burstSteps = useInstrumentStore((state) => state.burstSteps);
   const togglePlaying = useInstrumentStore((state) => state.togglePlaying);
-  const randomize = useInstrumentStore((state) => state.randomize);
+  const stepOnce = useInstrumentStore((state) => state.stepOnce);
+  const burst = useInstrumentStore((state) => state.burst);
+  const setBurstSteps = useInstrumentStore((state) => state.setBurstSteps);
   const setSpeed = useInstrumentStore((state) => state.setSpeed);
 
   return (
@@ -16,10 +19,30 @@ export function TransportSection() {
         <button type="button" className="primary-action" onClick={togglePlaying}>
           {isPlaying ? 'Pause' : 'Play'}
         </button>
-        <button type="button" className="secondary-action" onClick={randomize}>
-          Re-seed
-        </button>
+        {!isPlaying && (
+          <button type="button" className="secondary-action" onClick={stepOnce}>
+            Next step
+          </button>
+        )}
       </div>
+
+      {!isPlaying && (
+        <label className="burst-row">
+          <span>Burst</span>
+          <input
+            className="visual-number-input"
+            type="number"
+            min="1"
+            max="500"
+            step="1"
+            value={burstSteps}
+            onChange={(event) => setBurstSteps(Number(event.currentTarget.value))}
+          />
+          <button type="button" className="secondary-action" onClick={burst}>
+            Run
+          </button>
+        </label>
+      )}
 
       <label className="control-row">
         <span>Speed</span>

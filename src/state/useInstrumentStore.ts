@@ -71,6 +71,9 @@ const initialDecayVisual = createRandomDecayGradient({
 export type InstrumentState = {
   isPlaying: boolean;
   speed: number;
+  stepToken: number;
+  burstToken: number;
+  burstSteps: number;
   seedApplyToken: number;
   clearToken: number;
   cellSize: number;
@@ -97,6 +100,9 @@ export type InstrumentState = {
 
 export type InstrumentActions = {
   togglePlaying: () => void;
+  stepOnce: () => void;
+  burst: () => void;
+  setBurstSteps: (burstSteps: number) => void;
   randomize: () => void;
   randomizeInstrument: () => void;
   applyCurrentSeed: () => void;
@@ -146,6 +152,9 @@ export type InstrumentStore = InstrumentState & InstrumentActions;
 export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   isPlaying: DEFAULT_IS_PLAYING,
   speed: DEFAULT_SPEED_STEPS_PER_SECOND,
+  stepToken: 0,
+  burstToken: 0,
+  burstSteps: 25,
   seedApplyToken: 0,
   clearToken: 0,
   cellSize: DEFAULT_CELL_SIZE,
@@ -170,6 +179,27 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   primaryColor: DEFAULT_PRIMARY_COLOR,
   togglePlaying: () => {
     set((state) => ({ isPlaying: !state.isPlaying }));
+  },
+  stepOnce: () => {
+    set((state) => {
+      if (state.isPlaying) {
+        return state;
+      }
+
+      return { stepToken: state.stepToken + 1 };
+    });
+  },
+  burst: () => {
+    set((state) => {
+      if (state.isPlaying) {
+        return state;
+      }
+
+      return { burstToken: state.burstToken + 1 };
+    });
+  },
+  setBurstSteps: (burstSteps) => {
+    set({ burstSteps: clampBurstSteps(burstSteps) });
   },
   randomize: () => {
     get().rerollSeed();
@@ -557,4 +587,8 @@ function createSeedStatePatch(settings: SeedSettings) {
 
 function clampPhaseLength(length: number) {
   return Math.min(MAX_PHASE_LENGTH_STEPS, Math.max(1, Math.floor(length)));
+}
+
+function clampBurstSteps(steps: number) {
+  return Math.min(500, Math.max(1, Math.floor(steps)));
 }

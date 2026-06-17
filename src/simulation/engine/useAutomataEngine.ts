@@ -4,9 +4,14 @@ import { AutomataEngine, type EngineVisualSettings, type GridMetrics } from './A
 import type { RuleMasks } from '../rules/lifeLikeRule';
 import type { SeedSettings } from '../seeding/seedTypes';
 
+const BURST_STEPS_PER_FRAME = 20;
+
 export type AutomataControls = {
   isPlaying: boolean;
   speed: number;
+  stepToken: number;
+  burstToken: number;
+  burstSteps: number;
   seedApplyToken: number;
   clearToken: number;
   cellSize: number;
@@ -20,6 +25,9 @@ export type AutomataControls = {
 export function useAutomataEngine({
   isPlaying,
   speed,
+  stepToken,
+  burstToken,
+  burstSteps,
   seedApplyToken,
   clearToken,
   cellSize,
@@ -32,7 +40,9 @@ export function useAutomataEngine({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<AutomataEngine | null>(null);
   const frameRef = useRef<number | null>(null);
+  const burstFrameRef = useRef<number | null>(null);
   const controlsRef = useRef({ isPlaying, speed });
+  const burstStepsRef = useRef(burstSteps);
   const wrapGridRef = useRef(wrapGrid);
   const ruleMasksRef = useRef(ruleMasks);
   const visualSettingsRef = useRef(visualSettings);
@@ -41,6 +51,10 @@ export function useAutomataEngine({
   useEffect(() => {
     controlsRef.current = { isPlaying, speed };
   }, [isPlaying, speed]);
+
+  useEffect(() => {
+    burstStepsRef.current = burstSteps;
+  }, [burstSteps]);
 
   useEffect(() => {
     wrapGridRef.current = wrapGrid;
@@ -119,6 +133,9 @@ export function useAutomataEngine({
       if (frameRef.current !== null) {
         cancelAnimationFrame(frameRef.current);
       }
+      if (burstFrameRef.current !== null) {
+        cancelAnimationFrame(burstFrameRef.current);
+      }
 
       document.removeEventListener('visibilitychange', resetTiming);
       window.removeEventListener('focus', resetTiming);
@@ -139,6 +156,57 @@ export function useAutomataEngine({
   useEffect(() => {
     engineRef.current?.setVisualSettings(visualSettings);
   }, [visualSettings]);
+
+  useEffect(() => {
+    if (stepToken > 0 && !controlsRef.current.isPlaying) {
+      engineRef.current?.step();
+    }
+  }, [stepToken]);
+
+  useEffect(() => {
+    if (burstToken <= 0 || controlsRef.current.isPlaying) {
+      return undefined;
+    }
+
+    if (burstFrameRef.current !== null) {
+      cancelAnimationFrame(burstFrameRef.current);
+    }
+
+    let remainingSteps = burstStepsRef.current;
+
+    const runBurstChunk = () => {
+      const engine = engineRef.current;
+
+      if (!engine || controlsRef.current.isPlaying) {
+        burstFrameRef.current = null;
+        return;
+      }
+
+      const stepsThisFrame = Math.min(BURST_STEPS_PER_FRAME, remainingSteps);
+
+      for (let step = 0; step < stepsThisFrame; step += 1) {
+        engine.step();
+      }
+
+      remainingSteps -= stepsThisFrame;
+
+      if (remainingSteps > 0) {
+        burstFrameRef.current = requestAnimationFrame(runBurstChunk);
+        return;
+      }
+
+      burstFrameRef.current = null;
+    };
+
+    runBurstChunk();
+
+    return () => {
+      if (burstFrameRef.current !== null) {
+        cancelAnimationFrame(burstFrameRef.current);
+        burstFrameRef.current = null;
+      }
+    };
+  }, [burstToken]);
 
   useEffect(() => {
     if (seedApplyToken > 0) {
