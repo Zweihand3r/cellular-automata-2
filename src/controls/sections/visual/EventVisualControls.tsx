@@ -1,5 +1,6 @@
 import { Shuffle } from 'lucide-react';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
+import { IconButton } from '../../components/IconButton';
 
 const EVENT_COLOR_LABELS = ['Birth', 'Alive', 'Death', 'Dead'];
 
@@ -27,16 +28,14 @@ export function EventVisualControls() {
         ))}
       </div>
 
-      <button
-        type="button"
-        className="icon-button event-randomize"
-        aria-label="Randomize event colors"
-        data-tooltip="Randomize event colors"
-        title="Randomize event colors"
+      <IconButton
+        className="event-randomize"
+        label="Randomize event colors"
+        size={36}
         onClick={randomizeEventGradientStopColors}
       >
         <Shuffle size={17} strokeWidth={2.25} />
-      </button>
+      </IconButton>
     </div>
   );
 }

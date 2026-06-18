@@ -1,7 +1,7 @@
 import { Grid3x3 } from 'lucide-react';
 import { CELL_SIZE_OPTIONS } from '../../constants/options';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
-import { IconCheckbox } from '../components/IconCheckbox';
+import { Checkbox } from '../components/Checkbox';
 import { SectionHeading } from '../components/SectionHeading';
 
 export function GridSection() {
@@ -31,7 +31,7 @@ export function GridSection() {
       <div className="grid-readout" aria-label="Current grid dimensions">
         {gridMetrics.columns} x {gridMetrics.rows} cells
       </div>
-      <IconCheckbox
+      <Checkbox
         checked={wrapGrid}
         label="Wrap grid"
         onChange={setWrapGrid}

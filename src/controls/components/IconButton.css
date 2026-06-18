@@ -1,0 +1,106 @@
+.icon-button {
+  position: relative;
+  width: var(--icon-button-size, 34px);
+  min-width: var(--icon-button-size, 34px);
+  height: var(--icon-button-size, 34px);
+  min-height: var(--icon-button-size, 34px);
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--border-control);
+  border-radius: 50%;
+  background: var(--control-secondary);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.icon-button svg {
+  color: currentColor;
+}
+
+.icon-button:hover,
+.icon-button:focus-visible {
+  border-color: var(--border-primary-muted);
+  background: var(--control-secondary);
+  color: var(--control-primary);
+  transform: translateY(-1px);
+}
+
+.icon-button:active {
+  border-color: var(--border-primary-hover);
+  background: var(--control-primary);
+  color: var(--text-on-primary);
+  transform: translateY(0) scale(0.96);
+}
+
+.icon-button::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: 5;
+  width: max-content;
+  max-width: 160px;
+  padding: 5px 7px;
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  background: var(--surface-tooltip);
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.2;
+  opacity: 0;
+  pointer-events: none;
+  text-align: center;
+  transform: translate(-50%, -2px);
+  transition:
+    opacity 120ms ease,
+    transform 120ms ease;
+  white-space: normal;
+}
+
+.icon-button:hover::after,
+.icon-button:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.icon-button:disabled,
+.icon-button:disabled:hover,
+.icon-button:disabled:active {
+  cursor: not-allowed;
+  opacity: 0.42;
+  border-color: var(--border-control-muted);
+  background: var(--control-secondary);
+  color: var(--text-muted);
+  transform: none;
+}
+
+.toggle-icon-button.is-pressed {
+  border-color: var(--border-primary-hover);
+  background: var(--control-primary);
+  color: var(--text-on-primary);
+}
+
+.toggle-icon-button.is-pressed:hover,
+.toggle-icon-button.is-pressed:focus-visible {
+  border-color: var(--border-primary-hover);
+  background: var(--control-primary);
+  color: var(--text-on-primary);
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icon-button {
+    transition: none;
+  }
+
+  .icon-button::after {
+    transition: none;
+  }
+}

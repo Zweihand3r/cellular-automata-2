@@ -16,6 +16,7 @@ import {
   type NeighborGradientArchetypeId,
 } from '../../constants/visualPresets';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { IconButton } from '../components/IconButton';
 import { ScreenBackButton } from '../components/ScreenBackButton';
 import { AgeVisualControls } from '../sections/visual/AgeVisualControls';
 import { DecayVisualControls } from '../sections/visual/DecayVisualControls';
@@ -204,16 +205,13 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
         )}
       </div>
 
-      <button
-        type="button"
-        className="icon-button age-scroll-top"
-        aria-label="Scroll customization to top"
-        data-tooltip="Scroll to top"
-        title="Scroll to top"
+      <IconButton
+        className="age-scroll-top"
+        label="Scroll to top"
         onClick={scrollToTop}
       >
         <ArrowUp size={18} strokeWidth={2.25} />
-      </button>
+      </IconButton>
     </div>
   );
 }

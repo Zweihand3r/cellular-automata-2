@@ -277,11 +277,6 @@
   border-radius: 4px;
 }
 
-.event-randomize {
-  width: 36px;
-  height: 36px;
-}
-
 button:disabled,
 button:disabled:hover {
   cursor: not-allowed;

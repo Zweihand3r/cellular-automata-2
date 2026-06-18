@@ -1,6 +1,6 @@
 import { MAX_PHASE_LENGTH_STEPS } from '../../../constants/visualPresets';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
-import { IconCheckbox } from '../../components/IconCheckbox';
+import { Checkbox } from '../../components/Checkbox';
 import { GradientPreview, GradientStopEditor } from './GradientStopEditor';
 
 export type AgeVisualControlsProps = {
@@ -55,7 +55,7 @@ export function AgeVisualControls({
 
   return (
     <>
-      <IconCheckbox
+      <Checkbox
         checked={ageLoop}
         label="Loop age"
         onChange={setAgeLoop}

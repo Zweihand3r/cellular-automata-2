@@ -1,4 +1,6 @@
 import { Lock, Shuffle, Unlock, type LucideIcon } from 'lucide-react';
+import { IconButton } from './IconButton';
+import { ToggleIconButton } from './ToggleIconButton';
 
 export type SectionHeadingProps = {
   icon: LucideIcon;
@@ -22,7 +24,10 @@ export function SectionHeading({
 }: SectionHeadingProps) {
   const LockIcon = lock?.isLocked ? Lock : Unlock;
   const lockLabel = lock
-    ? `${lock.isLocked ? 'Unlock' : 'Lock'} ${lock.label}`
+    ? `Lock ${lock.label}`
+    : '';
+  const unlockLabel = lock
+    ? `Unlock ${lock.label}`
     : '';
 
   return (
@@ -38,29 +43,25 @@ export function SectionHeading({
       {(randomize || lock) && (
         <span className="section-heading-actions">
           {randomize && (
-            <button
-              type="button"
-              className="section-heading-button section-randomize-button"
-              aria-label={randomize.label}
-              data-tooltip={randomize.label}
-              title={randomize.label}
+            <IconButton
+              label={randomize.label}
+              size={26}
               onClick={randomize.onClick}
             >
               <Shuffle size={14} strokeWidth={2.4} />
-            </button>
+            </IconButton>
           )}
           {lock && (
-            <button
-              type="button"
-              className={`section-heading-button section-lock-button ${lock.isLocked ? 'is-locked' : ''}`}
-              aria-label={lockLabel}
-              aria-pressed={lock.isLocked}
-              data-tooltip={lockLabel}
-              title={lockLabel}
-              onClick={lock.onToggle}
+            <ToggleIconButton
+              label={lockLabel}
+              pressed={lock.isLocked}
+              pressedLabel={unlockLabel}
+              pressedChildren={<Lock size={14} strokeWidth={2.4} />}
+              size={26}
+              onToggle={lock.onToggle}
             >
               <LockIcon size={14} strokeWidth={2.4} />
-            </button>
+            </ToggleIconButton>
           )}
         </span>
       )}

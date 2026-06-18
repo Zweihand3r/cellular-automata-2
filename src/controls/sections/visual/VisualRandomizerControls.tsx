@@ -1,4 +1,5 @@
 import { Shuffle } from 'lucide-react';
+import { IconButton } from '../../components/IconButton';
 
 export type VisualRandomizerOption = {
   id: string;
@@ -41,16 +42,12 @@ export function VisualRandomizerControls<TValue extends string>({
           ))}
         </select>
 
-        <button
-          type="button"
-          className="icon-button"
-          aria-label={buttonLabel}
-          data-tooltip={buttonLabel}
-          title={buttonLabel}
+        <IconButton
+          label={buttonLabel}
           onClick={onRandomize}
         >
           <Shuffle size={18} strokeWidth={2.25} />
-        </button>
+        </IconButton>
       </div>
     </div>
   );

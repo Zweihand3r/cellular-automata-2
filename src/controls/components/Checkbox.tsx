@@ -1,19 +1,19 @@
 import { Square, SquareCheckBig } from 'lucide-react';
-import './IconCheckbox.css';
+import './Checkbox.css';
 
-export type IconCheckboxProps = {
+export type CheckboxProps = {
   checked: boolean;
   label: string;
   onChange: (checked: boolean) => void;
 };
 
-export function IconCheckbox({ checked, label, onChange }: IconCheckboxProps) {
+export function Checkbox({ checked, label, onChange }: CheckboxProps) {
   const CheckboxIcon = checked ? SquareCheckBig : Square;
 
   return (
-    <label className="toggle-row icon-checkbox">
+    <label className="toggle-row checkbox">
       <span>{label}</span>
-      <span className="icon-checkbox-control">
+      <span className="checkbox-control">
         <input
           type="checkbox"
           checked={checked}

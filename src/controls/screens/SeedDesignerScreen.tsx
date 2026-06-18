@@ -8,6 +8,7 @@ import {
 } from '../../simulation/seeding/seedPatterns';
 import type { SeedParameterValues, SeedPatternId, SeedPreset } from '../../simulation/seeding/seedTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { IconButton } from '../components/IconButton';
 import { ScreenBackButton } from '../components/ScreenBackButton';
 import { SeedParameterControls } from '../sections/SeedSection';
 import './SeedDesignerScreen.css';
@@ -71,16 +72,12 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
                   onChange={(event) => setSeedValue(event.currentTarget.value)}
                 />
               </label>
-              <button
-                type="button"
-                className="icon-button"
-                aria-label="Reroll seed value"
-                data-tooltip="Reroll seed"
-                title="Reroll seed"
+              <IconButton
+                label="Reroll seed"
                 onClick={rerollSeed}
               >
                 <RefreshCcw size={18} strokeWidth={2.25} />
-              </button>
+              </IconButton>
             </div>
           )}
 

@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
 import { Eraser, Pause, Play, Shuffle, Sprout, X } from 'lucide-react';
 import { useInstrumentStore } from '../state/useInstrumentStore';
+import { IconButton } from './components/IconButton';
 
 type PanelToolbarProps = {
   onClose: () => void;
@@ -63,26 +63,5 @@ export function PanelToolbar({ onClose }: PanelToolbarProps) {
         </IconButton>
       </div>
     </div>
-  );
-}
-
-type IconButtonProps = {
-  children: ReactNode;
-  label: string;
-  onClick: () => void;
-};
-
-function IconButton({ children, label, onClick }: IconButtonProps) {
-  return (
-    <button
-      type="button"
-      className="icon-button"
-      aria-label={label}
-      data-tooltip={label}
-      title={label}
-      onClick={onClick}
-    >
-      {children}
-    </button>
   );
 }
