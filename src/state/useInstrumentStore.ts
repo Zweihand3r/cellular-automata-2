@@ -27,6 +27,7 @@ import {
 } from '../constants/visualPresets';
 import { DEFAULT_PRIMARY_COLOR } from '../constants/themePresets';
 import type { GridMetrics } from '../simulation/engine/AutomataEngine';
+import type { BrushShape } from '../simulation/engine/AutomataEngine';
 import { createSeedValue } from '../simulation/seeding/seedRandom';
 import {
   clampSeedParameters,
@@ -80,6 +81,7 @@ const initialDecayVisual = createRandomDecayGradient({
 export type RandomizerLockSection = 'seed' | 'visual' | 'rule';
 
 export type RandomizerLocks = Record<RandomizerLockSection, boolean>;
+export type BrushApplicationMode = 'stroke' | 'continuous';
 
 export type InstrumentState = {
   isPlaying: boolean;
@@ -89,6 +91,11 @@ export type InstrumentState = {
   burstSteps: number;
   seedApplyToken: number;
   clearToken: number;
+  brushEnabled: boolean;
+  previewVisible: boolean;
+  brushApplicationMode: BrushApplicationMode;
+  brushShape: BrushShape;
+  brushSize: number;
   cellSize: number;
   wrapGrid: boolean;
   rule: LifeLikeRule;
@@ -134,6 +141,11 @@ export type InstrumentActions = {
   setSeedValue: (seedValue: string) => void;
   beginSeedParameterPreview: () => void;
   endSeedParameterPreview: () => void;
+  toggleBrush: () => void;
+  setBrushApplicationMode: (brushApplicationMode: BrushApplicationMode) => void;
+  setBrushShape: (brushShape: BrushShape) => void;
+  setPreviewVisible: (previewVisible: boolean) => void;
+  setBrushSize: (brushSize: number) => void;
   clearCanvas: () => void;
   setSpeed: (speed: number) => void;
   setCellSize: (cellSize: number) => void;
@@ -185,6 +197,11 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   burstSteps: 25,
   seedApplyToken: 0,
   clearToken: 0,
+  brushEnabled: false,
+  previewVisible: true,
+  brushApplicationMode: 'stroke',
+  brushShape: 'square',
+  brushSize: 3,
   cellSize: DEFAULT_CELL_SIZE,
   wrapGrid: DEFAULT_WRAP_GRID,
   rule: DEFAULT_RULE,
@@ -327,6 +344,21 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
         seedPreviewWasPlaying: null,
       };
     });
+  },
+  toggleBrush: () => {
+    set((state) => ({ brushEnabled: !state.brushEnabled }));
+  },
+  setBrushApplicationMode: (brushApplicationMode) => {
+    set({ brushApplicationMode });
+  },
+  setBrushShape: (brushShape) => {
+    set({ brushShape });
+  },
+  setPreviewVisible: (previewVisible) => {
+    set({ previewVisible });
+  },
+  setBrushSize: (brushSize) => {
+    set({ brushSize: clampBrushSize(brushSize) });
   },
   clearCanvas: () => {
     set((state) => ({ clearToken: state.clearToken + 1 }));
@@ -730,4 +762,8 @@ function clampPhaseLength(length: number) {
 
 function clampBurstSteps(steps: number) {
   return Math.min(500, Math.max(1, Math.floor(steps)));
+}
+
+function clampBrushSize(size: number) {
+  return Math.min(41, Math.max(1, Math.floor(size)));
 }

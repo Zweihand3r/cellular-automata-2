@@ -1,4 +1,4 @@
-import { Eraser, Pause, Play, Shuffle, Sprout, X } from 'lucide-react';
+import { Brush, Eraser, Pause, Play, Shuffle, Sprout, X } from 'lucide-react';
 import { useInstrumentStore } from '../state/useInstrumentStore';
 import { IconButton } from './components/IconButton';
 
@@ -11,6 +11,8 @@ export function PanelToolbar({ onClose }: PanelToolbarProps) {
   const togglePlaying = useInstrumentStore((state) => state.togglePlaying);
   const randomize = useInstrumentStore((state) => state.randomize);
   const randomizeInstrument = useInstrumentStore((state) => state.randomizeInstrument);
+  const brushEnabled = useInstrumentStore((state) => state.brushEnabled);
+  const toggleBrush = useInstrumentStore((state) => state.toggleBrush);
   const clearCanvas = useInstrumentStore((state) => state.clearCanvas);
   const PlayStateIcon = isPlaying ? Pause : Play;
 
@@ -41,6 +43,17 @@ export function PanelToolbar({ onClose }: PanelToolbarProps) {
             onClick={randomize}
           >
             <Sprout size={18} strokeWidth={2.25} />
+          </IconButton>
+        </div>
+
+        <div className="toolbar-button-slot">
+          <IconButton
+            ariaPressed={brushEnabled}
+            className={`toggle-icon-button ${brushEnabled ? 'is-pressed' : ''}`}
+            label={brushEnabled ? 'Disable brush' : 'Enable brush'}
+            onClick={toggleBrush}
+          >
+            <Brush size={18} strokeWidth={2.25} />
           </IconButton>
         </div>
 

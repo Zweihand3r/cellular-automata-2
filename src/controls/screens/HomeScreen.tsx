@@ -2,6 +2,7 @@ import { formatRule, matchesRule } from '../../simulation/rules/lifeLikeRule';
 import { RULE_PRESETS } from '../../constants/rulePresets';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { GridSection } from '../sections/GridSection';
+import { DrawSection } from '../sections/DrawSection';
 import { RuleSection } from '../sections/RuleSection';
 import { SeedSection } from '../sections/SeedSection';
 import { SettingsSection } from '../sections/SettingsSection';
@@ -39,6 +40,8 @@ export function HomeScreen({
         <TransportSection />
 
         <GridSection />
+
+        <DrawSection />
 
         <SeedSection
           onSeedDesignerOpen={onSeedDesignerOpen}

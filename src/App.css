@@ -18,6 +18,11 @@
   background: var(--canvas-bg);
 }
 
+.automata-canvas.is-brush-enabled {
+  cursor: crosshair;
+  touch-action: none;
+}
+
 button {
   min-width: 96px;
   min-height: 40px;

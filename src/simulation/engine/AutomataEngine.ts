@@ -20,10 +20,12 @@ import { MAX_AGE_GRADIENT_STOPS, type CompiledAgeGradient } from '../../constant
 import { createSeedData } from '../seeding/seedData';
 import type { SeedSettings } from '../seeding/seedTypes';
 import type { RuleMasks } from '../rules/lifeLikeRule';
+import { brushFragmentShader } from '../shaders/brushFragment';
 import { conwayFragmentShader } from '../shaders/conwayFragment';
 import { copyFragmentShader } from '../shaders/copyFragment';
 import { displayFragmentShader } from '../shaders/displayFragment';
 import { fullscreenVertexShader } from '../shaders/fullscreenVertex';
+import { previewOverlayFragmentShader } from '../shaders/previewOverlayFragment';
 import { textureFragmentShader } from '../shaders/textureFragment';
 import { trailFragmentShader } from '../shaders/trailFragment';
 
@@ -58,6 +60,25 @@ export type GridMetrics = {
   cellSize: number;
 };
 
+export type BrushStamp = {
+  shape: BrushShape;
+  mode: BrushMode;
+  x: number;
+  y: number;
+  size: number;
+};
+
+export type BrushShape = 'square' | 'diamond' | 'circle';
+export type BrushMode = 'add' | 'erase';
+
+export type PreviewOverlay = {
+  visible: boolean;
+  shape: BrushShape;
+  x: number;
+  y: number;
+  size: number;
+};
+
 export class AutomataEngine {
   private readonly renderer: WebGLRenderer;
   private readonly camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -66,6 +87,8 @@ export class AutomataEngine {
   private readonly copyMaterial: ShaderMaterial;
   private readonly stepMaterial: ShaderMaterial;
   private readonly displayMaterial: ShaderMaterial;
+  private readonly brushMaterial: ShaderMaterial;
+  private readonly previewOverlayMaterial: ShaderMaterial;
   private readonly trailMaterial: ShaderMaterial;
   private readonly textureMaterial: ShaderMaterial;
   private readonly onGridMetricsChange?: (metrics: GridMetrics) => void;
@@ -81,6 +104,13 @@ export class AutomataEngine {
   private readonly cellSize: number;
   private gridWidth = MINIMUM_GRID_CELLS;
   private gridHeight = MINIMUM_GRID_CELLS;
+  private previewOverlay: PreviewOverlay = {
+    visible: false,
+    shape: 'square',
+    x: 0,
+    y: 0,
+    size: 1,
+  };
 
   constructor({
     canvas,
@@ -158,6 +188,30 @@ export class AutomataEngine {
         decayColors: { value: createAgeColorUniforms(this.visualSettings.decayGradient) },
         decayPositions: { value: createAgePositionUniforms(this.visualSettings.decayGradient) },
         decayStopCount: { value: this.visualSettings.decayGradient.colors.length },
+      },
+    });
+    this.brushMaterial = new ShaderMaterial({
+      vertexShader: fullscreenVertexShader,
+      fragmentShader: brushFragmentShader,
+      uniforms: {
+        stateTexture: { value: this.readTarget.texture },
+        gridSize: { value: new Vector2(this.gridWidth, this.gridHeight) },
+        brushCenter: { value: new Vector2(0, 0) },
+        brushSize: { value: 1 },
+        agePhase: { value: this.visualSettings.ageGradient.ageStep },
+        brushMode: { value: 1 },
+        brushShape: { value: 0 },
+      },
+    });
+    this.previewOverlayMaterial = new ShaderMaterial({
+      vertexShader: fullscreenVertexShader,
+      fragmentShader: previewOverlayFragmentShader,
+      uniforms: {
+        sourceTexture: { value: this.trailReadTarget.texture },
+        gridSize: { value: new Vector2(this.gridWidth, this.gridHeight) },
+        previewCenter: { value: new Vector2(0, 0) },
+        previewSize: { value: 1 },
+        previewShape: { value: 0 },
       },
     });
     this.trailMaterial = new ShaderMaterial({
@@ -309,6 +363,40 @@ export class AutomataEngine {
     this.render();
   }
 
+  paintBrush({ shape, mode, x, y, size }: BrushStamp) {
+    if (size <= 0) {
+      return;
+    }
+
+    const brushX = Math.min(this.gridWidth - 1, Math.max(0, Math.floor(x)));
+    const brushY = Math.min(this.gridHeight - 1, Math.max(0, Math.floor(y)));
+
+    this.brushMaterial.uniforms.stateTexture.value = this.readTarget.texture;
+    this.brushMaterial.uniforms.gridSize.value.set(this.gridWidth, this.gridHeight);
+    this.brushMaterial.uniforms.brushCenter.value.set(brushX, brushY);
+    this.brushMaterial.uniforms.brushSize.value = Math.max(1, Math.floor(size));
+    this.brushMaterial.uniforms.agePhase.value = this.visualSettings.ageGradient.ageStep;
+    this.brushMaterial.uniforms.brushMode.value = mode === 'erase' ? 0 : 1;
+    this.brushMaterial.uniforms.brushShape.value = brushShapeToUniform(shape);
+    this.mesh.material = this.brushMaterial;
+    this.renderer.setRenderTarget(this.writeTarget);
+    this.renderer.render(this.scene, this.camera);
+    this.renderer.setRenderTarget(null);
+    this.readTargetIndex = 1 - this.readTargetIndex;
+    this.render();
+  }
+
+  setPreviewOverlay(previewOverlay: PreviewOverlay) {
+    this.previewOverlay = {
+      visible: previewOverlay.visible,
+      shape: previewOverlay.shape,
+      x: Math.min(this.gridWidth - 1, Math.max(0, Math.floor(previewOverlay.x))),
+      y: Math.min(this.gridHeight - 1, Math.max(0, Math.floor(previewOverlay.y))),
+      size: Math.max(1, Math.floor(previewOverlay.size)),
+    };
+    this.render();
+  }
+
   clear() {
     this.clearStateTarget(this.readTarget);
     this.clearTrailTargets();
@@ -343,6 +431,21 @@ export class AutomataEngine {
     this.textureMaterial.uniforms.sourceTexture.value = this.trailReadTarget.texture;
     this.mesh.material = this.textureMaterial;
     this.renderer.render(this.scene, this.camera);
+
+    if (this.previewOverlay.visible) {
+      this.previewOverlayMaterial.uniforms.sourceTexture.value = this.trailReadTarget.texture;
+      this.previewOverlayMaterial.uniforms.gridSize.value.set(this.gridWidth, this.gridHeight);
+      this.previewOverlayMaterial.uniforms.previewCenter.value.set(
+        this.previewOverlay.x,
+        this.previewOverlay.y,
+      );
+      this.previewOverlayMaterial.uniforms.previewSize.value = this.previewOverlay.size;
+      this.previewOverlayMaterial.uniforms.previewShape.value = brushShapeToUniform(
+        this.previewOverlay.shape,
+      );
+      this.mesh.material = this.previewOverlayMaterial;
+      this.renderer.render(this.scene, this.camera);
+    }
   }
 
   dispose() {
@@ -352,6 +455,8 @@ export class AutomataEngine {
     this.copyMaterial.dispose();
     this.stepMaterial.dispose();
     this.displayMaterial.dispose();
+    this.brushMaterial.dispose();
+    this.previewOverlayMaterial.dispose();
     this.trailMaterial.dispose();
     this.textureMaterial.dispose();
     this.mesh.geometry.dispose();
@@ -371,8 +476,18 @@ export class AutomataEngine {
     this.displayTarget = this.createTarget(width, height);
     this.stepMaterial.uniforms.gridSize.value.set(width, height);
     this.displayMaterial.uniforms.gridSize.value.set(width, height);
+    this.brushMaterial.uniforms.gridSize.value.set(width, height);
+    this.previewOverlayMaterial.uniforms.gridSize.value.set(width, height);
     this.emitGridMetrics();
     this.applySeed(this.seedSettings);
+  }
+
+  getGridMetrics() {
+    return {
+      columns: this.gridWidth,
+      rows: this.gridHeight,
+      cellSize: this.cellSize,
+    };
   }
 
   private emitGridMetrics() {
@@ -460,6 +575,18 @@ function createEventColorUniforms(gradient: CompiledAgeGradient) {
   return Array.from({ length: 4 }, (_, index) =>
     createVector(gradient.colors[index] ?? [1, 1, 1]),
   );
+}
+
+function brushShapeToUniform(shape: BrushShape) {
+  switch (shape) {
+    case 'diamond':
+      return 1;
+    case 'circle':
+      return 2;
+    case 'square':
+    default:
+      return 0;
+  }
 }
 
 function padUniformArray<T>(values: T[], createFallback: () => T) {

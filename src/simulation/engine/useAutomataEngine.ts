@@ -1,10 +1,21 @@
 import { useEffect, useRef } from 'react';
 import { MAX_FRAME_DELTA_MS, MAX_STEPS_PER_FRAME } from '../../constants/defaults';
-import { AutomataEngine, type EngineVisualSettings, type GridMetrics } from './AutomataEngine';
+import {
+  AutomataEngine,
+  type BrushMode,
+  type BrushShape,
+  type EngineVisualSettings,
+  type GridMetrics,
+} from './AutomataEngine';
 import type { RuleMasks } from '../rules/lifeLikeRule';
 import type { SeedSettings } from '../seeding/seedTypes';
 
 const BURST_STEPS_PER_FRAME = 20;
+type BrushApplicationMode = 'stroke' | 'continuous';
+type BrushCell = {
+  x: number;
+  y: number;
+};
 
 export type AutomataControls = {
   isPlaying: boolean;
@@ -16,6 +27,11 @@ export type AutomataControls = {
   clearToken: number;
   cellSize: number;
   wrapGrid: boolean;
+  brushEnabled: boolean;
+  brushApplicationMode: BrushApplicationMode;
+  brushShape: BrushShape;
+  previewVisible: boolean;
+  brushSize: number;
   ruleMasks: RuleMasks;
   visualSettings: EngineVisualSettings;
   seedSettings: SeedSettings;
@@ -32,6 +48,11 @@ export function useAutomataEngine({
   clearToken,
   cellSize,
   wrapGrid,
+  brushEnabled,
+  brushApplicationMode,
+  brushShape,
+  previewVisible,
+  brushSize,
   ruleMasks,
   visualSettings,
   seedSettings,
@@ -43,6 +64,12 @@ export function useAutomataEngine({
   const burstFrameRef = useRef<number | null>(null);
   const controlsRef = useRef({ isPlaying, speed });
   const burstStepsRef = useRef(burstSteps);
+  const brushEnabledRef = useRef(brushEnabled);
+  const brushApplicationModeRef = useRef(brushApplicationMode);
+  const brushShapeRef = useRef(brushShape);
+  const previewVisibleRef = useRef(previewVisible);
+  const brushSizeRef = useRef(brushSize);
+  const hoveredBrushCellRef = useRef<BrushCell | null>(null);
   const wrapGridRef = useRef(wrapGrid);
   const ruleMasksRef = useRef(ruleMasks);
   const visualSettingsRef = useRef(visualSettings);
@@ -55,6 +82,58 @@ export function useAutomataEngine({
   useEffect(() => {
     burstStepsRef.current = burstSteps;
   }, [burstSteps]);
+
+  useEffect(() => {
+    brushEnabledRef.current = brushEnabled;
+    updatePreviewOverlay(
+      engineRef.current,
+      brushEnabled,
+      previewVisibleRef.current,
+      hoveredBrushCellRef.current,
+      brushSizeRef.current,
+      brushShapeRef.current,
+    );
+  }, [brushEnabled]);
+
+  useEffect(() => {
+    brushApplicationModeRef.current = brushApplicationMode;
+  }, [brushApplicationMode]);
+
+  useEffect(() => {
+    brushShapeRef.current = brushShape;
+    updatePreviewOverlay(
+      engineRef.current,
+      brushEnabledRef.current,
+      previewVisibleRef.current,
+      hoveredBrushCellRef.current,
+      brushSizeRef.current,
+      brushShape,
+    );
+  }, [brushShape]);
+
+  useEffect(() => {
+    previewVisibleRef.current = previewVisible;
+    updatePreviewOverlay(
+      engineRef.current,
+      brushEnabledRef.current,
+      previewVisible,
+      hoveredBrushCellRef.current,
+      brushSizeRef.current,
+      brushShapeRef.current,
+    );
+  }, [previewVisible]);
+
+  useEffect(() => {
+    brushSizeRef.current = brushSize;
+    updatePreviewOverlay(
+      engineRef.current,
+      brushEnabledRef.current,
+      previewVisibleRef.current,
+      hoveredBrushCellRef.current,
+      brushSize,
+      brushShapeRef.current,
+    );
+  }, [brushSize]);
 
   useEffect(() => {
     wrapGridRef.current = wrapGrid;
@@ -95,6 +174,160 @@ export function useAutomataEngine({
       engine.resize(width, height);
     });
     resizeObserver.observe(canvas);
+    let lastPaintedCellKey: string | null = null;
+    let activeBrushMode: BrushMode = 'add';
+    let activeContinuousBrush: (BrushCell & { mode: BrushMode }) | null = null;
+
+    const getBrushCellFromPointer = (event: PointerEvent): BrushCell | null => {
+      const engine = engineRef.current;
+
+      if (!engine) {
+        return null;
+      }
+
+      const rect = canvas.getBoundingClientRect();
+
+      if (rect.width <= 0 || rect.height <= 0) {
+        return null;
+      }
+
+      const metrics = engine.getGridMetrics();
+      const pointerX = (event.clientX - rect.left) / rect.width;
+      const pointerY = (event.clientY - rect.top) / rect.height;
+
+      if (pointerX < 0 || pointerX > 1 || pointerY < 0 || pointerY > 1) {
+        return null;
+      }
+
+      const x = Math.min(metrics.columns - 1, Math.max(0, Math.floor(pointerX * metrics.columns)));
+      const y = Math.min(
+        metrics.rows - 1,
+        Math.max(0, Math.floor((1 - pointerY) * metrics.rows)),
+      );
+
+      return { x, y };
+    };
+
+    const setHoveredBrushCell = (cell: BrushCell | null) => {
+      hoveredBrushCellRef.current = cell;
+      updatePreviewOverlay(
+        engineRef.current,
+        brushEnabledRef.current,
+        previewVisibleRef.current,
+        cell,
+        brushSizeRef.current,
+        brushShapeRef.current,
+      );
+    };
+
+    const paintBrushCell = (cell: BrushCell, mode: BrushMode, force = false) => {
+      const engine = engineRef.current;
+
+      if (!engine || !brushEnabledRef.current) {
+        return;
+      }
+
+      const cellKey = `${cell.x}:${cell.y}:${brushSizeRef.current}:${brushShapeRef.current}:${mode}`;
+
+      if (!force && cellKey === lastPaintedCellKey) {
+        return;
+      }
+
+      lastPaintedCellKey = cellKey;
+      engine.paintBrush({
+        mode,
+        shape: brushShapeRef.current,
+        x: cell.x,
+        y: cell.y,
+        size: brushSizeRef.current,
+      });
+    };
+
+    const applyContinuousBrush = () => {
+      if (brushApplicationModeRef.current !== 'continuous' || !activeContinuousBrush) {
+        return;
+      }
+
+      paintBrushCell(activeContinuousBrush, activeContinuousBrush.mode, true);
+    };
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!brushEnabledRef.current || (event.button !== 0 && event.button !== 2)) {
+        return;
+      }
+
+      event.preventDefault();
+      activeBrushMode = event.button === 2 ? 'erase' : 'add';
+      lastPaintedCellKey = null;
+      canvas.setPointerCapture(event.pointerId);
+      const cell = getBrushCellFromPointer(event);
+
+      setHoveredBrushCell(cell);
+
+      if (!cell) {
+        return;
+      }
+
+      activeContinuousBrush = {
+        ...cell,
+        mode: activeBrushMode,
+      };
+      paintBrushCell(cell, activeBrushMode, brushApplicationModeRef.current === 'continuous');
+    };
+
+    const handlePointerMove = (event: PointerEvent) => {
+      if (!brushEnabledRef.current) {
+        return;
+      }
+
+      const cell = getBrushCellFromPointer(event);
+
+      setHoveredBrushCell(cell);
+
+      if ((event.buttons & 3) === 0) {
+        return;
+      }
+
+      event.preventDefault();
+
+      if (!cell) {
+        return;
+      }
+
+      activeContinuousBrush = {
+        ...cell,
+        mode: activeBrushMode,
+      };
+      paintBrushCell(cell, activeBrushMode, brushApplicationModeRef.current === 'continuous');
+    };
+
+    const handlePointerEnd = (event: PointerEvent) => {
+      if (canvas.hasPointerCapture(event.pointerId)) {
+        canvas.releasePointerCapture(event.pointerId);
+      }
+
+      lastPaintedCellKey = null;
+      activeContinuousBrush = null;
+    };
+
+    const handlePointerLeave = () => {
+      setHoveredBrushCell(null);
+    };
+
+    const handleContextMenu = (event: MouseEvent) => {
+      if (!brushEnabledRef.current) {
+        return;
+      }
+
+      event.preventDefault();
+    };
+
+    canvas.addEventListener('pointerdown', handlePointerDown);
+    canvas.addEventListener('pointermove', handlePointerMove);
+    canvas.addEventListener('pointerup', handlePointerEnd);
+    canvas.addEventListener('pointercancel', handlePointerEnd);
+    canvas.addEventListener('pointerleave', handlePointerLeave);
+    canvas.addEventListener('contextmenu', handleContextMenu);
 
     let lastTime = performance.now();
     let elapsed = 0;
@@ -117,6 +350,7 @@ export function useAutomataEngine({
         elapsed = 0;
       }
 
+      applyContinuousBrush();
       frameRef.current = requestAnimationFrame(tick);
     };
 
@@ -139,6 +373,12 @@ export function useAutomataEngine({
 
       document.removeEventListener('visibilitychange', resetTiming);
       window.removeEventListener('focus', resetTiming);
+      canvas.removeEventListener('pointerdown', handlePointerDown);
+      canvas.removeEventListener('pointermove', handlePointerMove);
+      canvas.removeEventListener('pointerup', handlePointerEnd);
+      canvas.removeEventListener('pointercancel', handlePointerEnd);
+      canvas.removeEventListener('pointerleave', handlePointerLeave);
+      canvas.removeEventListener('contextmenu', handleContextMenu);
       resizeObserver.disconnect();
       engine.dispose();
       engineRef.current = null;
@@ -221,4 +461,25 @@ export function useAutomataEngine({
   }, [clearToken]);
 
   return canvasRef;
+}
+
+function updatePreviewOverlay(
+  engine: AutomataEngine | null,
+  brushEnabled: boolean,
+  previewVisible: boolean,
+  cell: BrushCell | null,
+  brushSize: number,
+  brushShape: BrushShape,
+) {
+  if (!engine) {
+    return;
+  }
+
+  engine.setPreviewOverlay({
+    visible: brushEnabled && previewVisible && cell !== null,
+    x: cell?.x ?? 0,
+    y: cell?.y ?? 0,
+    size: brushSize,
+    shape: brushShape,
+  });
 }

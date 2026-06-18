@@ -12,6 +12,11 @@ export function AutomataCanvas() {
   const burstSteps = useInstrumentStore((state) => state.burstSteps);
   const seedApplyToken = useInstrumentStore((state) => state.seedApplyToken);
   const clearToken = useInstrumentStore((state) => state.clearToken);
+  const brushEnabled = useInstrumentStore((state) => state.brushEnabled);
+  const brushApplicationMode = useInstrumentStore((state) => state.brushApplicationMode);
+  const brushShape = useInstrumentStore((state) => state.brushShape);
+  const previewVisible = useInstrumentStore((state) => state.previewVisible);
+  const brushSize = useInstrumentStore((state) => state.brushSize);
   const cellSize = useInstrumentStore((state) => state.cellSize);
   const wrapGrid = useInstrumentStore((state) => state.wrapGrid);
   const rule = useInstrumentStore((state) => state.rule);
@@ -93,6 +98,11 @@ export function AutomataCanvas() {
 
   const canvasRef = useAutomataEngine({
     cellSize,
+    brushEnabled,
+    brushApplicationMode,
+    brushShape,
+    previewVisible,
+    brushSize,
     burstSteps,
     burstToken,
     clearToken,
@@ -111,7 +121,7 @@ export function AutomataCanvas() {
     <section className="canvas-stage" aria-label="Living cellular automata canvas">
       <canvas
         ref={canvasRef}
-        className="automata-canvas"
+        className={`automata-canvas ${brushEnabled ? 'is-brush-enabled' : ''}`}
         aria-label="Shader-rendered cellular automata grid"
       />
     </section>
