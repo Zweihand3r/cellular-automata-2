@@ -19,8 +19,15 @@
 }
 
 .automata-canvas.is-brush-enabled {
-  cursor: crosshair;
   touch-action: none;
+}
+
+.automata-canvas.is-brush-crosshair-visible {
+  cursor: crosshair;
+}
+
+.automata-canvas.is-brush-preview-visible {
+  cursor: none;
 }
 
 button {

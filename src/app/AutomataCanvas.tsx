@@ -142,12 +142,20 @@ export function AutomataCanvas() {
     visualSettings,
     wrapGrid,
   });
+  const canvasClassName = [
+    'automata-canvas',
+    brushEnabled ? 'is-brush-enabled' : '',
+    brushEnabled && !previewVisible ? 'is-brush-crosshair-visible' : '',
+    brushEnabled && previewVisible ? 'is-brush-preview-visible' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <section className="canvas-stage" aria-label="Living cellular automata canvas">
       <canvas
         ref={canvasRef}
-        className={`automata-canvas ${brushEnabled ? 'is-brush-enabled' : ''}`}
+        className={canvasClassName}
         aria-label="Shader-rendered cellular automata grid"
       />
     </section>
