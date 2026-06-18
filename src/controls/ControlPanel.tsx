@@ -1,13 +1,19 @@
 import { useCallback, useEffect, useState, type TransitionEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { PanelToolbar } from './PanelToolbar';
+import { BrushDesignerScreen } from './screens/BrushDesignerScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { RulePresetsScreen } from './screens/RulePresetsScreen';
 import { SeedDesignerScreen } from './screens/SeedDesignerScreen';
 import { VisualCustomizationScreen } from './screens/VisualCustomizationScreen';
 import './ControlPanel.css';
 
-export type ControlPanelScreen = 'home' | 'rule-presets' | 'seed-designer' | 'visual-customization';
+export type ControlPanelScreen =
+  | 'home'
+  | 'rule-presets'
+  | 'seed-designer'
+  | 'brush-designer'
+  | 'visual-customization';
 type ScreenDirection = 'forward' | 'back';
 
 const screenTransition = { duration: 0.2, ease: 'easeOut' as const };
@@ -86,6 +92,11 @@ export function ControlPanel() {
     setScreen('seed-designer');
   };
 
+  const openBrushDesigner = () => {
+    setScreenDirection('forward');
+    setScreen('brush-designer');
+  };
+
   const openVisualCustomization = () => {
     setScreenDirection('forward');
     setScreen('visual-customization');
@@ -140,6 +151,7 @@ export function ControlPanel() {
               >
                 {screen === 'home' && (
                   <HomeScreen
+                    onBrushDesignerOpen={openBrushDesigner}
                     onSeedDesignerOpen={openSeedDesigner}
                     onVisualCustomizationOpen={openVisualCustomization}
                     onRulePresetsOpen={openRulePresets}
@@ -147,6 +159,7 @@ export function ControlPanel() {
                 )}
                 {screen === 'rule-presets' && <RulePresetsScreen onBack={goBack} />}
                 {screen === 'seed-designer' && <SeedDesignerScreen onBack={goBack} />}
+                {screen === 'brush-designer' && <BrushDesignerScreen onBack={goBack} />}
                 {screen === 'visual-customization' && (
                   <VisualCustomizationScreen onBack={goBack} />
                 )}

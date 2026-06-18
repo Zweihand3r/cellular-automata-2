@@ -11,12 +11,14 @@ import { VisualSection } from '../sections/VisualSection';
 import './HomeScreen.css';
 
 export type HomeScreenProps = {
+  onBrushDesignerOpen: () => void;
   onRulePresetsOpen: () => void;
   onSeedDesignerOpen: () => void;
   onVisualCustomizationOpen: () => void;
 };
 
 export function HomeScreen({
+  onBrushDesignerOpen,
   onRulePresetsOpen,
   onSeedDesignerOpen,
   onVisualCustomizationOpen,
@@ -41,7 +43,9 @@ export function HomeScreen({
 
         <GridSection />
 
-        <DrawSection />
+        <DrawSection
+          onBrushDesignerOpen={onBrushDesignerOpen}
+        />
 
         <SeedSection
           onSeedDesignerOpen={onSeedDesignerOpen}

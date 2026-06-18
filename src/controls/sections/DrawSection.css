@@ -1,0 +1,13 @@
+.draw-shape-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.draw-shape-row .select-row {
+  min-width: 0;
+}
+
+.draw-shape-row button {
+  min-width: 92px;
+}

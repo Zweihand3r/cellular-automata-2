@@ -1,9 +1,15 @@
 import { Brush } from 'lucide-react';
+import { MAX_BRUSH_SIZE_CELLS } from '../../constants/defaults';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Checkbox } from '../components/Checkbox';
 import { SectionHeading } from '../components/SectionHeading';
+import './DrawSection.css';
 
-export function DrawSection() {
+export type DrawSectionProps = {
+  onBrushDesignerOpen: () => void;
+};
+
+export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
   const brushEnabled = useInstrumentStore((state) => state.brushEnabled);
   const brushApplicationMode = useInstrumentStore((state) => state.brushApplicationMode);
   const brushShape = useInstrumentStore((state) => state.brushShape);
@@ -14,6 +20,17 @@ export function DrawSection() {
   const setPreviewVisible = useInstrumentStore((state) => state.setPreviewVisible);
   const toggleBrush = useInstrumentStore((state) => state.toggleBrush);
   const setBrushSize = useInstrumentStore((state) => state.setBrushSize);
+  const activateCustomBrush = useInstrumentStore((state) => state.useCustomBrush);
+
+  const handleShapeChange = (nextShape: typeof brushShape) => {
+    if (nextShape === 'custom') {
+      activateCustomBrush();
+      onBrushDesignerOpen();
+      return;
+    }
+
+    setBrushShape(nextShape);
+  };
 
   return (
     <div className="control-group">
@@ -31,18 +48,27 @@ export function DrawSection() {
         onChange={setPreviewVisible}
       />
 
-      <label className="select-row">
-        <span>Shape</span>
-        <select
-          className="visual-select"
-          value={brushShape}
-          onChange={(event) => setBrushShape(event.currentTarget.value as typeof brushShape)}
-        >
-          <option value="square">Square</option>
-          <option value="diamond">Diamond</option>
-          <option value="circle">Circle</option>
-        </select>
-      </label>
+      <div className="draw-shape-row">
+        <label className="select-row">
+          <span>Shape</span>
+          <select
+            className="visual-select"
+            value={brushShape}
+            onChange={(event) => handleShapeChange(event.currentTarget.value as typeof brushShape)}
+          >
+            <option value="square">Square</option>
+            <option value="diamond">Diamond</option>
+            <option value="circle">Circle</option>
+            <option value="custom">Custom</option>
+          </select>
+        </label>
+
+        {brushShape === 'custom' && (
+          <button type="button" className="secondary-action" onClick={onBrushDesignerOpen}>
+            Customize
+          </button>
+        )}
+      </div>
 
       <label className="select-row">
         <span>Application</span>
@@ -63,13 +89,14 @@ export function DrawSection() {
         <input
           type="range"
           min="1"
-          max="41"
+          max={MAX_BRUSH_SIZE_CELLS}
           step="1"
           value={brushSize}
           onChange={(event) => setBrushSize(Number(event.currentTarget.value))}
         />
         <output>{brushSize} cells</output>
       </label>
+
     </div>
   );
 }

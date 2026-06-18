@@ -113,6 +113,7 @@
 
 .control-panel-content.screen-visual-customization,
 .control-panel-content.screen-seed-designer,
+.control-panel-content.screen-brush-designer,
 .control-panel-content.screen-rule-presets {
   overflow-y: hidden;
 }

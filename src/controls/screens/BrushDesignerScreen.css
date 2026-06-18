@@ -1,0 +1,46 @@
+.brush-designer-screen {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.brush-designer-header {
+  display: grid;
+  gap: 12px;
+}
+
+.brush-designer-content {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 18px;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 6px;
+  align-content: start;
+}
+
+.brush-mask-preview {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 1;
+  display: block;
+  justify-self: stretch;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  background: #050608;
+  image-rendering: pixelated;
+}
+
+.brush-designer-divider {
+  height: 1px;
+  margin: 2px 0;
+  background: var(--panel-border);
+}
+
+.brush-designer-editor {
+  display: grid;
+  gap: 14px;
+}

@@ -1,9 +1,12 @@
 export const previewOverlayFragmentShader = /* glsl */ `
 uniform sampler2D sourceTexture;
+uniform sampler2D previewMaskTexture;
 uniform vec2 gridSize;
 uniform vec2 previewCenter;
+uniform vec2 previewMaskSize;
 uniform float previewSize;
 uniform float previewShape;
+uniform float previewUseMask;
 varying vec2 vUv;
 
 float squareMask(vec2 cell, vec2 previewMin, vec2 previewMax) {
@@ -41,18 +44,37 @@ float previewMask(vec2 cell, vec2 previewMin, vec2 previewMax, float safeSize) {
   return circleMask(cell, shapeCenter, safeSize);
 }
 
+float customPreviewMask(vec2 cell, vec2 previewMin) {
+  vec2 local = cell - previewMin;
+  float insideMask =
+    step(0.0, local.x) *
+    step(local.x, previewMaskSize.x - 1.0) *
+    step(0.0, local.y) *
+    step(local.y, previewMaskSize.y - 1.0);
+
+  if (insideMask < 0.5) {
+    return 0.0;
+  }
+
+  vec2 maskUv = (local + 0.5) / previewMaskSize;
+
+  return texture2D(previewMaskTexture, maskUv).r;
+}
+
 void main() {
   vec4 baseColor = texture2D(sourceTexture, vUv);
   vec2 cell = floor(vUv * gridSize);
   float safeSize = max(1.0, floor(previewSize));
   vec2 previewMin = previewCenter - floor((safeSize - 1.0) * 0.5);
   vec2 previewMax = previewMin + safeSize - 1.0;
-  float mask = previewMask(cell, previewMin, previewMax, safeSize);
+  float mask = previewUseMask > 0.5
+    ? customPreviewMask(cell, previewMin)
+    : previewMask(cell, previewMin, previewMax, safeSize);
   float innerSize = safeSize - 2.0;
   vec2 innerMin = previewCenter - floor((innerSize - 1.0) * 0.5);
   vec2 innerMax = innerMin + innerSize - 1.0;
   float innerMask = innerSize > 0.0 ? previewMask(cell, innerMin, innerMax, innerSize) : 0.0;
-  float perimeter = mask * (1.0 - innerMask);
+  float perimeter = previewUseMask > 0.5 ? mask : mask * (1.0 - innerMask);
 
   if (perimeter > 0.5) {
     gl_FragColor = vec4(1.0 - baseColor.rgb, 1.0);

@@ -4,6 +4,7 @@ import {
   DEFAULT_IS_PLAYING,
   DEFAULT_SPEED_STEPS_PER_SECOND,
   DEFAULT_WRAP_GRID,
+  MAX_BRUSH_SIZE_CELLS,
 } from '../constants/defaults';
 import { DEFAULT_RULE, RULE_PRESETS } from '../constants/rulePresets';
 import {
@@ -27,7 +28,12 @@ import {
 } from '../constants/visualPresets';
 import { DEFAULT_PRIMARY_COLOR } from '../constants/themePresets';
 import type { GridMetrics } from '../simulation/engine/AutomataEngine';
-import type { BrushShape } from '../simulation/engine/AutomataEngine';
+import {
+  clampBrushParameters,
+  DEFAULT_CUSTOM_BRUSH_SETTINGS,
+  getDefaultBrushParameters,
+} from '../simulation/brush/brushMasks';
+import type { BrushShape } from '../simulation/brush/brushTypes';
 import { createSeedValue } from '../simulation/seeding/seedRandom';
 import {
   clampSeedParameters,
@@ -96,6 +102,10 @@ export type InstrumentState = {
   brushApplicationMode: BrushApplicationMode;
   brushShape: BrushShape;
   brushSize: number;
+  customBrushAvailable: boolean;
+  customBrushPatternId: SeedPatternId;
+  customBrushParameters: SeedParameterValues;
+  customBrushSeedValue: string;
   cellSize: number;
   wrapGrid: boolean;
   rule: LifeLikeRule;
@@ -146,6 +156,11 @@ export type InstrumentActions = {
   setBrushShape: (brushShape: BrushShape) => void;
   setPreviewVisible: (previewVisible: boolean) => void;
   setBrushSize: (brushSize: number) => void;
+  selectCustomBrushPattern: (patternId: SeedPatternId) => void;
+  setCustomBrushParameter: (id: string, value: SeedParameterValue) => void;
+  setCustomBrushSeedValue: (seedValue: string) => void;
+  rerollCustomBrush: () => void;
+  useCustomBrush: () => void;
   clearCanvas: () => void;
   setSpeed: (speed: number) => void;
   setCellSize: (cellSize: number) => void;
@@ -202,6 +217,10 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   brushApplicationMode: 'stroke',
   brushShape: 'square',
   brushSize: 3,
+  customBrushAvailable: false,
+  customBrushPatternId: DEFAULT_CUSTOM_BRUSH_SETTINGS.patternId,
+  customBrushParameters: DEFAULT_CUSTOM_BRUSH_SETTINGS.parameters,
+  customBrushSeedValue: DEFAULT_CUSTOM_BRUSH_SETTINGS.seedValue,
   cellSize: DEFAULT_CELL_SIZE,
   wrapGrid: DEFAULT_WRAP_GRID,
   rule: DEFAULT_RULE,
@@ -358,7 +377,52 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
     set({ previewVisible });
   },
   setBrushSize: (brushSize) => {
-    set({ brushSize: clampBrushSize(brushSize) });
+    set((state) => {
+      const nextBrushSize = clampBrushSize(brushSize);
+
+      return {
+        brushSize: nextBrushSize,
+        customBrushParameters: clampBrushParameters(
+          state.customBrushPatternId,
+          state.customBrushParameters,
+          nextBrushSize,
+        ),
+      };
+    });
+  },
+  selectCustomBrushPattern: (patternId) => {
+    set((state) => ({
+      customBrushPatternId: patternId,
+      customBrushParameters: getDefaultBrushParameters(patternId, state.brushSize),
+      customBrushSeedValue: getSeedPattern(patternId).stochastic
+        ? createSeedValue()
+        : state.customBrushSeedValue,
+    }));
+  },
+  setCustomBrushParameter: (id, value) => {
+    set((state) => ({
+      customBrushParameters: clampBrushParameters(
+        state.customBrushPatternId,
+        {
+          ...state.customBrushParameters,
+          [id]: value,
+        },
+        state.brushSize,
+      ),
+    }));
+  },
+  setCustomBrushSeedValue: (customBrushSeedValue) => {
+    set({ customBrushSeedValue });
+  },
+  rerollCustomBrush: () => {
+    set((state) => ({
+      customBrushSeedValue: getSeedPattern(state.customBrushPatternId).stochastic
+        ? createSeedValue()
+        : state.customBrushSeedValue,
+    }));
+  },
+  useCustomBrush: () => {
+    set({ brushShape: 'custom', customBrushAvailable: true });
   },
   clearCanvas: () => {
     set((state) => ({ clearToken: state.clearToken + 1 }));
@@ -765,5 +829,5 @@ function clampBurstSteps(steps: number) {
 }
 
 function clampBrushSize(size: number) {
-  return Math.min(41, Math.max(1, Math.floor(size)));
+  return Math.min(MAX_BRUSH_SIZE_CELLS, Math.max(1, Math.floor(size)));
 }

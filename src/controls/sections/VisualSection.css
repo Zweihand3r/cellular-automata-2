@@ -51,7 +51,6 @@
 }
 
 .visual-select {
-  min-width: 132px;
   min-height: 36px;
   padding: 0 8px;
   border: 1px solid var(--border-control);

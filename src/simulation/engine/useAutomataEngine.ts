@@ -3,10 +3,10 @@ import { MAX_FRAME_DELTA_MS, MAX_STEPS_PER_FRAME } from '../../constants/default
 import {
   AutomataEngine,
   type BrushMode,
-  type BrushShape,
   type EngineVisualSettings,
   type GridMetrics,
 } from './AutomataEngine';
+import type { BrushMaskData, BrushShape } from '../brush/brushTypes';
 import type { RuleMasks } from '../rules/lifeLikeRule';
 import type { SeedSettings } from '../seeding/seedTypes';
 
@@ -30,6 +30,7 @@ export type AutomataControls = {
   brushEnabled: boolean;
   brushApplicationMode: BrushApplicationMode;
   brushShape: BrushShape;
+  customBrushMask: BrushMaskData | null;
   previewVisible: boolean;
   brushSize: number;
   ruleMasks: RuleMasks;
@@ -51,6 +52,7 @@ export function useAutomataEngine({
   brushEnabled,
   brushApplicationMode,
   brushShape,
+  customBrushMask,
   previewVisible,
   brushSize,
   ruleMasks,
@@ -67,6 +69,7 @@ export function useAutomataEngine({
   const brushEnabledRef = useRef(brushEnabled);
   const brushApplicationModeRef = useRef(brushApplicationMode);
   const brushShapeRef = useRef(brushShape);
+  const customBrushMaskRef = useRef(customBrushMask);
   const previewVisibleRef = useRef(previewVisible);
   const brushSizeRef = useRef(brushSize);
   const hoveredBrushCellRef = useRef<BrushCell | null>(null);
@@ -92,6 +95,7 @@ export function useAutomataEngine({
       hoveredBrushCellRef.current,
       brushSizeRef.current,
       brushShapeRef.current,
+      customBrushMaskRef.current,
     );
   }, [brushEnabled]);
 
@@ -108,8 +112,22 @@ export function useAutomataEngine({
       hoveredBrushCellRef.current,
       brushSizeRef.current,
       brushShape,
+      customBrushMaskRef.current,
     );
   }, [brushShape]);
+
+  useEffect(() => {
+    customBrushMaskRef.current = customBrushMask;
+    updatePreviewOverlay(
+      engineRef.current,
+      brushEnabledRef.current,
+      previewVisibleRef.current,
+      hoveredBrushCellRef.current,
+      brushSizeRef.current,
+      brushShapeRef.current,
+      customBrushMask,
+    );
+  }, [customBrushMask]);
 
   useEffect(() => {
     previewVisibleRef.current = previewVisible;
@@ -120,6 +138,7 @@ export function useAutomataEngine({
       hoveredBrushCellRef.current,
       brushSizeRef.current,
       brushShapeRef.current,
+      customBrushMaskRef.current,
     );
   }, [previewVisible]);
 
@@ -132,6 +151,7 @@ export function useAutomataEngine({
       hoveredBrushCellRef.current,
       brushSize,
       brushShapeRef.current,
+      customBrushMaskRef.current,
     );
   }, [brushSize]);
 
@@ -217,6 +237,7 @@ export function useAutomataEngine({
         cell,
         brushSizeRef.current,
         brushShapeRef.current,
+        customBrushMaskRef.current,
       );
     };
 
@@ -227,7 +248,10 @@ export function useAutomataEngine({
         return;
       }
 
-      const cellKey = `${cell.x}:${cell.y}:${brushSizeRef.current}:${brushShapeRef.current}:${mode}`;
+      const maskKey = brushShapeRef.current === 'custom'
+        ? customBrushMaskRef.current?.key ?? 'none'
+        : 'primitive';
+      const cellKey = `${cell.x}:${cell.y}:${brushSizeRef.current}:${brushShapeRef.current}:${maskKey}:${mode}`;
 
       if (!force && cellKey === lastPaintedCellKey) {
         return;
@@ -237,6 +261,7 @@ export function useAutomataEngine({
       engine.paintBrush({
         mode,
         shape: brushShapeRef.current,
+        mask: brushShapeRef.current === 'custom' ? customBrushMaskRef.current : null,
         x: cell.x,
         y: cell.y,
         size: brushSizeRef.current,
@@ -470,6 +495,7 @@ function updatePreviewOverlay(
   cell: BrushCell | null,
   brushSize: number,
   brushShape: BrushShape,
+  customBrushMask: BrushMaskData | null,
 ) {
   if (!engine) {
     return;
@@ -481,5 +507,6 @@ function updatePreviewOverlay(
     y: cell?.y ?? 0,
     size: brushSize,
     shape: brushShape,
+    mask: brushShape === 'custom' ? customBrushMask : null,
   });
 }

@@ -1,11 +1,14 @@
 export const brushFragmentShader = /* glsl */ `
 uniform sampler2D stateTexture;
+uniform sampler2D brushMaskTexture;
 uniform vec2 gridSize;
 uniform vec2 brushCenter;
+uniform vec2 brushMaskSize;
 uniform float brushSize;
 uniform float agePhase;
 uniform float brushMode;
 uniform float brushShape;
+uniform float brushUseMask;
 varying vec2 vUv;
 
 const float PHASE_SCALE = 65535.0;
@@ -54,13 +57,32 @@ float brushMask(vec2 cell, vec2 brushMin, vec2 brushMax, float safeSize) {
   return circleMask(cell, shapeCenter, safeSize);
 }
 
+float customMask(vec2 cell, vec2 brushMin) {
+  vec2 local = cell - brushMin;
+  float insideMask =
+    step(0.0, local.x) *
+    step(local.x, brushMaskSize.x - 1.0) *
+    step(0.0, local.y) *
+    step(local.y, brushMaskSize.y - 1.0);
+
+  if (insideMask < 0.5) {
+    return 0.0;
+  }
+
+  vec2 maskUv = (local + 0.5) / brushMaskSize;
+
+  return texture2D(brushMaskTexture, maskUv).r;
+}
+
 void main() {
   vec4 previousCell = texture2D(stateTexture, vUv);
   vec2 cell = floor(vUv * gridSize);
   float safeSize = max(1.0, floor(brushSize));
   vec2 brushMin = brushCenter - floor((safeSize - 1.0) * 0.5);
   vec2 brushMax = brushMin + safeSize - 1.0;
-  float mask = brushMask(cell, brushMin, brushMax, safeSize);
+  float mask = brushUseMask > 0.5
+    ? customMask(cell, brushMin)
+    : brushMask(cell, brushMin, brushMax, safeSize);
 
   if (mask > 0.5) {
     if (brushMode < 0.5) {

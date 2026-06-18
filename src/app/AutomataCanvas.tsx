@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { compileAgeGradient, hexToRgb } from '../constants/visualPresets';
+import { createBrushMask } from '../simulation/brush/brushMasks';
 import { useAutomataEngine } from '../simulation/engine/useAutomataEngine';
 import { createRuleMasks } from '../simulation/rules/lifeLikeRule';
 import { useInstrumentStore } from '../state/useInstrumentStore';
@@ -15,6 +16,10 @@ export function AutomataCanvas() {
   const brushEnabled = useInstrumentStore((state) => state.brushEnabled);
   const brushApplicationMode = useInstrumentStore((state) => state.brushApplicationMode);
   const brushShape = useInstrumentStore((state) => state.brushShape);
+  const customBrushAvailable = useInstrumentStore((state) => state.customBrushAvailable);
+  const customBrushPatternId = useInstrumentStore((state) => state.customBrushPatternId);
+  const customBrushParameters = useInstrumentStore((state) => state.customBrushParameters);
+  const customBrushSeedValue = useInstrumentStore((state) => state.customBrushSeedValue);
   const previewVisible = useInstrumentStore((state) => state.previewVisible);
   const brushSize = useInstrumentStore((state) => state.brushSize);
   const cellSize = useInstrumentStore((state) => state.cellSize);
@@ -46,6 +51,26 @@ export function AutomataCanvas() {
       seedValue,
     }),
     [seedParameters, seedPatternId, seedValue],
+  );
+  const customBrushMask = useMemo(
+    () =>
+      customBrushAvailable
+        ? createBrushMask(
+            {
+              patternId: customBrushPatternId,
+              parameters: customBrushParameters,
+              seedValue: customBrushSeedValue,
+            },
+            brushSize,
+          )
+        : null,
+    [
+      brushSize,
+      customBrushAvailable,
+      customBrushParameters,
+      customBrushPatternId,
+      customBrushSeedValue,
+    ],
   );
   const visualSettings = useMemo(
     () => {
@@ -101,6 +126,7 @@ export function AutomataCanvas() {
     brushEnabled,
     brushApplicationMode,
     brushShape,
+    customBrushMask,
     previewVisible,
     brushSize,
     burstSteps,

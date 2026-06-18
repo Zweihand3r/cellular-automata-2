@@ -17,6 +17,7 @@ import {
 } from 'three';
 import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
 import { MAX_AGE_GRADIENT_STOPS, type CompiledAgeGradient } from '../../constants/visualPresets';
+import type { BrushMaskData, BrushShape } from '../brush/brushTypes';
 import { createSeedData } from '../seeding/seedData';
 import type { SeedSettings } from '../seeding/seedTypes';
 import type { RuleMasks } from '../rules/lifeLikeRule';
@@ -62,18 +63,19 @@ export type GridMetrics = {
 
 export type BrushStamp = {
   shape: BrushShape;
+  mask?: BrushMaskData | null;
   mode: BrushMode;
   x: number;
   y: number;
   size: number;
 };
 
-export type BrushShape = 'square' | 'diamond' | 'circle';
 export type BrushMode = 'add' | 'erase';
 
 export type PreviewOverlay = {
   visible: boolean;
   shape: BrushShape;
+  mask?: BrushMaskData | null;
   x: number;
   y: number;
   size: number;
@@ -91,6 +93,7 @@ export class AutomataEngine {
   private readonly previewOverlayMaterial: ShaderMaterial;
   private readonly trailMaterial: ShaderMaterial;
   private readonly textureMaterial: ShaderMaterial;
+  private readonly emptyMaskTexture: DataTexture;
   private readonly onGridMetricsChange?: (metrics: GridMetrics) => void;
   private wrapGrid: boolean;
   private ruleMasks: RuleMasks;
@@ -104,6 +107,8 @@ export class AutomataEngine {
   private readonly cellSize: number;
   private gridWidth = MINIMUM_GRID_CELLS;
   private gridHeight = MINIMUM_GRID_CELLS;
+  private previewMaskTexture: DataTexture | null = null;
+  private previewMaskTextureKey: string | null = null;
   private previewOverlay: PreviewOverlay = {
     visible: false,
     shape: 'square',
@@ -134,6 +139,12 @@ export class AutomataEngine {
       powerPreference: 'high-performance',
     });
     this.renderer.setClearColor(0x06070a, 1);
+    this.emptyMaskTexture = createMaskTexture({
+      width: 1,
+      height: 1,
+      data: new Uint8Array([0]),
+      key: 'empty',
+    });
 
     this.targets = [
       this.createTarget(this.gridWidth, this.gridHeight),
@@ -195,12 +206,15 @@ export class AutomataEngine {
       fragmentShader: brushFragmentShader,
       uniforms: {
         stateTexture: { value: this.readTarget.texture },
+        brushMaskTexture: { value: this.emptyMaskTexture },
         gridSize: { value: new Vector2(this.gridWidth, this.gridHeight) },
         brushCenter: { value: new Vector2(0, 0) },
+        brushMaskSize: { value: new Vector2(1, 1) },
         brushSize: { value: 1 },
         agePhase: { value: this.visualSettings.ageGradient.ageStep },
         brushMode: { value: 1 },
         brushShape: { value: 0 },
+        brushUseMask: { value: 0 },
       },
     });
     this.previewOverlayMaterial = new ShaderMaterial({
@@ -208,10 +222,13 @@ export class AutomataEngine {
       fragmentShader: previewOverlayFragmentShader,
       uniforms: {
         sourceTexture: { value: this.trailReadTarget.texture },
+        previewMaskTexture: { value: this.emptyMaskTexture },
         gridSize: { value: new Vector2(this.gridWidth, this.gridHeight) },
         previewCenter: { value: new Vector2(0, 0) },
+        previewMaskSize: { value: new Vector2(1, 1) },
         previewSize: { value: 1 },
         previewShape: { value: 0 },
+        previewUseMask: { value: 0 },
       },
     });
     this.trailMaterial = new ShaderMaterial({
@@ -363,25 +380,34 @@ export class AutomataEngine {
     this.render();
   }
 
-  paintBrush({ shape, mode, x, y, size }: BrushStamp) {
+  paintBrush({ shape, mask, mode, x, y, size }: BrushStamp) {
     if (size <= 0) {
+      return;
+    }
+
+    if (shape === 'custom' && !mask) {
       return;
     }
 
     const brushX = Math.min(this.gridWidth - 1, Math.max(0, Math.floor(x)));
     const brushY = Math.min(this.gridHeight - 1, Math.max(0, Math.floor(y)));
+    const maskTexture = mask ? createMaskTexture(mask) : null;
 
     this.brushMaterial.uniforms.stateTexture.value = this.readTarget.texture;
+    this.brushMaterial.uniforms.brushMaskTexture.value = maskTexture ?? this.emptyMaskTexture;
     this.brushMaterial.uniforms.gridSize.value.set(this.gridWidth, this.gridHeight);
     this.brushMaterial.uniforms.brushCenter.value.set(brushX, brushY);
+    this.brushMaterial.uniforms.brushMaskSize.value.set(mask?.width ?? 1, mask?.height ?? 1);
     this.brushMaterial.uniforms.brushSize.value = Math.max(1, Math.floor(size));
     this.brushMaterial.uniforms.agePhase.value = this.visualSettings.ageGradient.ageStep;
     this.brushMaterial.uniforms.brushMode.value = mode === 'erase' ? 0 : 1;
     this.brushMaterial.uniforms.brushShape.value = brushShapeToUniform(shape);
+    this.brushMaterial.uniforms.brushUseMask.value = mask ? 1 : 0;
     this.mesh.material = this.brushMaterial;
     this.renderer.setRenderTarget(this.writeTarget);
     this.renderer.render(this.scene, this.camera);
     this.renderer.setRenderTarget(null);
+    maskTexture?.dispose();
     this.readTargetIndex = 1 - this.readTargetIndex;
     this.render();
   }
@@ -390,10 +416,12 @@ export class AutomataEngine {
     this.previewOverlay = {
       visible: previewOverlay.visible,
       shape: previewOverlay.shape,
+      mask: previewOverlay.mask,
       x: Math.min(this.gridWidth - 1, Math.max(0, Math.floor(previewOverlay.x))),
       y: Math.min(this.gridHeight - 1, Math.max(0, Math.floor(previewOverlay.y))),
       size: Math.max(1, Math.floor(previewOverlay.size)),
     };
+    this.setPreviewMaskTexture(previewOverlay.mask ?? null);
     this.render();
   }
 
@@ -439,10 +467,17 @@ export class AutomataEngine {
         this.previewOverlay.x,
         this.previewOverlay.y,
       );
+      this.previewOverlayMaterial.uniforms.previewMaskTexture.value =
+        this.previewMaskTexture ?? this.emptyMaskTexture;
+      this.previewOverlayMaterial.uniforms.previewMaskSize.value.set(
+        this.previewOverlay.mask?.width ?? 1,
+        this.previewOverlay.mask?.height ?? 1,
+      );
       this.previewOverlayMaterial.uniforms.previewSize.value = this.previewOverlay.size;
       this.previewOverlayMaterial.uniforms.previewShape.value = brushShapeToUniform(
         this.previewOverlay.shape,
       );
+      this.previewOverlayMaterial.uniforms.previewUseMask.value = this.previewOverlay.mask ? 1 : 0;
       this.mesh.material = this.previewOverlayMaterial;
       this.renderer.render(this.scene, this.camera);
     }
@@ -457,6 +492,8 @@ export class AutomataEngine {
     this.displayMaterial.dispose();
     this.brushMaterial.dispose();
     this.previewOverlayMaterial.dispose();
+    this.emptyMaskTexture.dispose();
+    this.previewMaskTexture?.dispose();
     this.trailMaterial.dispose();
     this.textureMaterial.dispose();
     this.mesh.geometry.dispose();
@@ -550,6 +587,23 @@ export class AutomataEngine {
     this.renderer.setRenderTarget(null);
     this.renderer.setClearColor(previousClearColor, previousClearAlpha);
   }
+
+  private setPreviewMaskTexture(mask: BrushMaskData | null) {
+    if (!mask) {
+      this.previewMaskTexture?.dispose();
+      this.previewMaskTexture = null;
+      this.previewMaskTextureKey = null;
+      return;
+    }
+
+    if (this.previewMaskTextureKey === mask.key) {
+      return;
+    }
+
+    this.previewMaskTexture?.dispose();
+    this.previewMaskTexture = createMaskTexture(mask);
+    this.previewMaskTextureKey = mask.key;
+  }
 }
 
 function createVector(color: [number, number, number]) {
@@ -583,10 +637,39 @@ function brushShapeToUniform(shape: BrushShape) {
       return 1;
     case 'circle':
       return 2;
+    case 'custom':
+      return 0;
     case 'square':
     default:
       return 0;
   }
+}
+
+function createMaskTexture(mask: BrushMaskData) {
+  const textureData = new Uint8Array(mask.width * mask.height * 4);
+
+  for (let index = 0; index < mask.data.length; index += 1) {
+    const textureIndex = index * 4;
+    const value = mask.data[index];
+
+    textureData[textureIndex] = value;
+    textureData[textureIndex + 1] = value;
+    textureData[textureIndex + 2] = value;
+    textureData[textureIndex + 3] = 255;
+  }
+
+  const texture = new DataTexture(
+    textureData,
+    mask.width,
+    mask.height,
+    RGBAFormat,
+    UnsignedByteType,
+  );
+  texture.magFilter = NearestFilter;
+  texture.minFilter = NearestFilter;
+  texture.needsUpdate = true;
+
+  return texture;
 }
 
 function padUniformArray<T>(values: T[], createFallback: () => T) {
