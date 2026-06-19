@@ -1,5 +1,6 @@
 export const displayFragmentShader = /* glsl */ `
 uniform sampler2D stateTexture;
+uniform sampler2D previousStateTexture;
 uniform vec2 gridSize;
 uniform bool wrapGrid;
 uniform int visualMode;
@@ -9,8 +10,6 @@ uniform vec3 eventColors[4];
 uniform vec3 monoColor;
 uniform vec3 neighborAliveColor;
 uniform float neighborCountTarget;
-uniform float displayAgeStep;
-uniform float displayDecayStep;
 uniform vec3 ageColors[12];
 uniform float agePositions[12];
 uniform int ageStopCount;
@@ -21,7 +20,6 @@ varying vec2 vUv;
 
 const float PHASE_SCALE = 65535.0;
 const float BYTE_SCALE = 255.0;
-const float PHASE_TOLERANCE = 0.000024;
 
 float unpackPhase(vec2 packed) {
   vec2 bytes = floor(packed * BYTE_SCALE + 0.5);
@@ -148,14 +146,13 @@ vec3 colorForDecay(float decay) {
 
 void main() {
   vec4 cell = texture2D(stateTexture, vUv);
-  float alive = cell.r;
+  float alive = step(0.5, cell.r);
+  float wasAlive = step(0.5, texture2D(previousStateTexture, vUv).r);
   float phase = unpackPhase(cell.gb);
   vec3 liveColor = monoColor;
 
   if (visualMode == 1) {
-    if (alive > 0.5) {
-      liveColor = phase <= displayAgeStep + PHASE_TOLERANCE ? eventColors[0] : eventColors[1];
-    }
+    liveColor = wasAlive > 0.5 ? eventColors[1] : eventColors[0];
   } else if (visualMode == 2) {
     liveColor = colorForAge(phase);
   } else if (visualMode == 3) {
@@ -165,10 +162,7 @@ void main() {
   vec3 deadColor = visualMode == 3 && phase > 0.0 ? colorForDecay(phase) : backgroundColor;
 
   if (visualMode == 1 && alive <= 0.5) {
-    deadColor =
-      phase > PHASE_TOLERANCE && phase <= displayDecayStep + PHASE_TOLERANCE
-        ? eventColors[2]
-        : eventColors[3];
+    deadColor = wasAlive > 0.5 ? eventColors[2] : eventColors[3];
   }
 
   if (visualMode == 4) {

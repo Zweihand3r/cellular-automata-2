@@ -182,6 +182,7 @@ export class AutomataEngine {
       fragmentShader: displayFragmentShader,
       uniforms: {
         stateTexture: { value: this.readTarget.texture },
+        previousStateTexture: { value: this.writeTarget.texture },
         gridSize: { value: new Vector2(this.gridWidth, this.gridHeight) },
         wrapGrid: { value: this.wrapGrid },
         visualMode: { value: this.visualSettings.visualMode },
@@ -191,8 +192,6 @@ export class AutomataEngine {
         monoColor: { value: createVector(this.visualSettings.monoColor) },
         neighborAliveColor: { value: createVector(this.visualSettings.neighborAliveColor) },
         neighborCountTarget: { value: this.visualSettings.neighborCountTarget },
-        displayAgeStep: { value: this.visualSettings.ageGradient.ageStep },
-        displayDecayStep: { value: this.visualSettings.decayGradient.ageStep },
         ageColors: { value: createAgeColorUniforms(this.visualSettings.ageGradient) },
         agePositions: { value: createAgePositionUniforms(this.visualSettings.ageGradient) },
         ageStopCount: { value: this.visualSettings.ageGradient.colors.length },
@@ -308,8 +307,6 @@ export class AutomataEngine {
       createVector(visualSettings.neighborAliveColor),
     );
     this.displayMaterial.uniforms.neighborCountTarget.value = visualSettings.neighborCountTarget;
-    this.displayMaterial.uniforms.displayAgeStep.value = visualSettings.ageGradient.ageStep;
-    this.displayMaterial.uniforms.displayDecayStep.value = visualSettings.decayGradient.ageStep;
     this.displayMaterial.uniforms.ageColors.value = createAgeColorUniforms(
       visualSettings.ageGradient,
     );
@@ -344,6 +341,7 @@ export class AutomataEngine {
 
   applySeed(seedSettings = this.seedSettings) {
     this.seedSettings = seedSettings;
+    this.clearStateTarget(this.writeTarget);
     const seed = createSeedData({
       ageStep: this.visualSettings.ageGradient.ageStep,
       bounds: {
@@ -427,6 +425,7 @@ export class AutomataEngine {
 
   clear() {
     this.clearStateTarget(this.readTarget);
+    this.clearStateTarget(this.writeTarget);
     this.clearTrailTargets();
     this.render();
   }
@@ -443,6 +442,7 @@ export class AutomataEngine {
 
   render() {
     this.displayMaterial.uniforms.stateTexture.value = this.readTarget.texture;
+    this.displayMaterial.uniforms.previousStateTexture.value = this.writeTarget.texture;
     this.mesh.material = this.displayMaterial;
     this.renderer.setRenderTarget(this.displayTarget);
     this.renderer.render(this.scene, this.camera);

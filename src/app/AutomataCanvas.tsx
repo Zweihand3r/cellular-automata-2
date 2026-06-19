@@ -81,10 +81,10 @@ export function AutomataCanvas() {
 
       return {
         ageGradient: compileAgeGradient(ageGradientStops, ageLength),
-        ageLoop: shadingMode === 'event' ? false : ageLoop,
+        ageLoop,
         backgroundColor: hexToRgb(backgroundColor),
         decayGradient: compileAgeGradient(decayGradientStops, decayLength),
-        decayLoop: shadingMode === 'event' ? false : decayLoop,
+        decayLoop,
         decayAliveColor: hexToRgb(decayAliveColor),
         eventGradient: compileAgeGradient(eventGradientStops, 1),
         monoColor: hexToRgb(monoColor),
