@@ -1,0 +1,176 @@
+import { useEffect } from 'react';
+import { MAX_BRUSH_SIZE_CELLS } from '../constants/defaults';
+import type { ShadingMode } from '../constants/visualPresets';
+import type { BrushShape } from '../simulation/brush/brushTypes';
+import { useInstrumentStore } from '../state/useInstrumentStore';
+
+const SHADING_MODE_SHORTCUTS: Record<string, ShadingMode> = {
+  '1': 'mono',
+  '2': 'age',
+  '3': 'decay',
+  '4': 'event',
+  '5': 'neighbor-count',
+};
+const ACTION_SHORTCUTS: Record<string, () => void> = {
+  b: () => useInstrumentStore.getState().toggleBrush(),
+  c: () => useInstrumentStore.getState().clearCanvas(),
+  r: () => useInstrumentStore.getState().randomizeInstrument(),
+  t: () => useInstrumentStore.getState().rerollSeed(),
+};
+const BRUSH_SHAPE_SHORTCUTS: Record<string, BrushShape> = {
+  '1': 'square',
+  '2': 'diamond',
+  '3': 'circle',
+  '4': 'custom',
+};
+
+export function useInstrumentShortcuts() {
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.repeat || isTextEntryTarget(event.target)) {
+        return;
+      }
+
+      if (event.code === 'Space' && !event.altKey && !event.ctrlKey && !event.metaKey) {
+        event.preventDefault();
+        useInstrumentStore.getState().togglePlaying();
+        return;
+      }
+
+      if (event.metaKey || event.ctrlKey) {
+        return;
+      }
+
+      if (event.shiftKey) {
+        const digit = getDigitShortcut(event);
+
+        if (digit === null) {
+          return;
+        }
+
+        const state = useInstrumentStore.getState();
+
+        if (state.brushEnabled) {
+          const brushShape = BRUSH_SHAPE_SHORTCUTS[digit];
+
+          if (!brushShape || event.altKey) {
+            return;
+          }
+
+          event.preventDefault();
+
+          if (brushShape === 'custom') {
+            state.useCustomBrush();
+            return;
+          }
+
+          state.setBrushShape(brushShape);
+        }
+        return;
+      }
+
+      if (event.altKey) {
+        return;
+      }
+
+      const shortcutAction = ACTION_SHORTCUTS[event.key.toLowerCase()];
+
+      if (shortcutAction) {
+        event.preventDefault();
+        shortcutAction();
+        return;
+      }
+
+      const shadingMode = SHADING_MODE_SHORTCUTS[event.key];
+
+      if (shadingMode) {
+        event.preventDefault();
+        useInstrumentStore.getState().setShadingMode(shadingMode);
+      }
+    };
+
+    const handleWheel = (event: WheelEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.ctrlKey ||
+        !(event.target instanceof Element) ||
+        !event.target.closest('.automata-canvas')
+      ) {
+        return;
+      }
+
+      const direction = event.deltaY < 0 ? 1 : -1;
+      const state = useInstrumentStore.getState();
+
+      if (state.brushEnabled) {
+        event.preventDefault();
+        state.setBrushSize(clamp(state.brushSize + direction, 1, MAX_BRUSH_SIZE_CELLS));
+        return;
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown, true);
+    window.addEventListener('wheel', handleWheel, { passive: false });
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown, true);
+      window.removeEventListener('wheel', handleWheel);
+    };
+  }, []);
+}
+
+function clamp(value: number, minimum: number, maximum: number) {
+  return Math.min(maximum, Math.max(minimum, value));
+}
+
+function getDigitShortcut(event: KeyboardEvent) {
+  if (event.code.startsWith('Digit')) {
+    return parseDigit(event.code.slice('Digit'.length));
+  }
+
+  if (event.code.startsWith('Numpad')) {
+    return parseDigit(event.code.slice('Numpad'.length));
+  }
+
+  return null;
+}
+
+function parseDigit(value: string) {
+  return /^[0-9]$/.test(value) ? Number(value) : null;
+}
+
+function isTextEntryTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+
+  const textEntryTarget = target.closest('input, textarea, [contenteditable="true"]');
+
+  if (textEntryTarget instanceof HTMLTextAreaElement) {
+    return true;
+  }
+
+  if (textEntryTarget instanceof HTMLInputElement) {
+    return isTextInputType(textEntryTarget.type);
+  }
+
+  return textEntryTarget !== null;
+}
+
+function isTextInputType(type: string) {
+  return [
+    '',
+    'date',
+    'datetime-local',
+    'email',
+    'month',
+    'number',
+    'password',
+    'search',
+    'tel',
+    'text',
+    'time',
+    'url',
+    'week',
+  ].includes(type);
+}

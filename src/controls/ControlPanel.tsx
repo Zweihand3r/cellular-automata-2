@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type TransitionEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { PanelToolbar } from './PanelToolbar';
 import { BrushDesignerScreen } from './screens/BrushDesignerScreen';
+import { ControlsScreen } from './screens/ControlsScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { RulePresetsScreen } from './screens/RulePresetsScreen';
 import { SeedDesignerScreen } from './screens/SeedDesignerScreen';
@@ -13,7 +14,8 @@ export type ControlPanelScreen =
   | 'rule-presets'
   | 'seed-designer'
   | 'brush-designer'
-  | 'visual-customization';
+  | 'visual-customization'
+  | 'controls';
 type ScreenDirection = 'forward' | 'back';
 
 const screenTransition = { duration: 0.2, ease: 'easeOut' as const };
@@ -73,14 +75,61 @@ export function ControlPanel() {
     return () => window.clearTimeout(fallback);
   }, [finishClose, isClosing]);
 
-  const openPanel = () => {
+  const openPanel = useCallback(() => {
+    setIsClosing(false);
     setIsRendered(true);
-  };
+    setIsOpen((currentIsOpen) => (isRendered ? true : currentIsOpen));
+  }, [isRendered]);
 
-  const closePanel = () => {
+  const closePanel = useCallback(() => {
     setIsClosing(true);
     setIsOpen(false);
-  };
+  }, []);
+
+  const togglePanel = useCallback(() => {
+    if (isRendered && isOpen && !isClosing) {
+      closePanel();
+      return;
+    }
+
+    openPanel();
+  }, [closePanel, isClosing, isOpen, isRendered, openPanel]);
+
+  useEffect(() => {
+    let controlOnly = false;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Control') {
+        controlOnly = !event.repeat && !isTextEntryTarget(event.target);
+        return;
+      }
+
+      if (event.ctrlKey) {
+        controlOnly = false;
+      }
+    };
+
+    const handleKeyUp = (event: KeyboardEvent) => {
+      if (event.key !== 'Control') {
+        return;
+      }
+
+      if (controlOnly) {
+        event.preventDefault();
+        togglePanel();
+      }
+
+      controlOnly = false;
+    };
+
+    window.addEventListener('keydown', handleKeyDown, true);
+    window.addEventListener('keyup', handleKeyUp, true);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown, true);
+      window.removeEventListener('keyup', handleKeyUp, true);
+    };
+  }, [togglePanel]);
 
   const openRulePresets = () => {
     setScreenDirection('forward');
@@ -100,6 +149,11 @@ export function ControlPanel() {
   const openVisualCustomization = () => {
     setScreenDirection('forward');
     setScreen('visual-customization');
+  };
+
+  const openControls = () => {
+    setScreenDirection('forward');
+    setScreen('controls');
   };
 
   const goBack = () => {
@@ -155,6 +209,7 @@ export function ControlPanel() {
                     onSeedDesignerOpen={openSeedDesigner}
                     onVisualCustomizationOpen={openVisualCustomization}
                     onRulePresetsOpen={openRulePresets}
+                    onControlsOpen={openControls}
                   />
                 )}
                 {screen === 'rule-presets' && <RulePresetsScreen onBack={goBack} />}
@@ -163,6 +218,7 @@ export function ControlPanel() {
                 {screen === 'visual-customization' && (
                   <VisualCustomizationScreen onBack={goBack} />
                 )}
+                {screen === 'controls' && <ControlsScreen onBack={goBack} />}
               </motion.div>
             </AnimatePresence>
           </div>
@@ -170,4 +226,40 @@ export function ControlPanel() {
       )}
     </>
   );
+}
+
+function isTextEntryTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+
+  const textEntryTarget = target.closest('input, textarea, [contenteditable="true"]');
+
+  if (textEntryTarget instanceof HTMLTextAreaElement) {
+    return true;
+  }
+
+  if (textEntryTarget instanceof HTMLInputElement) {
+    return isTextInputType(textEntryTarget.type);
+  }
+
+  return textEntryTarget !== null;
+}
+
+function isTextInputType(type: string) {
+  return [
+    '',
+    'date',
+    'datetime-local',
+    'email',
+    'month',
+    'number',
+    'password',
+    'search',
+    'tel',
+    'text',
+    'time',
+    'url',
+    'week',
+  ].includes(type);
 }

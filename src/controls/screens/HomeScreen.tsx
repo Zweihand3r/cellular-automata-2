@@ -12,6 +12,7 @@ import './HomeScreen.css';
 
 export type HomeScreenProps = {
   onBrushDesignerOpen: () => void;
+  onControlsOpen: () => void;
   onRulePresetsOpen: () => void;
   onSeedDesignerOpen: () => void;
   onVisualCustomizationOpen: () => void;
@@ -19,6 +20,7 @@ export type HomeScreenProps = {
 
 export function HomeScreen({
   onBrushDesignerOpen,
+  onControlsOpen,
   onRulePresetsOpen,
   onSeedDesignerOpen,
   onVisualCustomizationOpen,
@@ -61,7 +63,9 @@ export function HomeScreen({
           ruleSummary={ruleSummary}
         />
 
-        <SettingsSection />
+        <SettingsSection
+          onControlsOpen={onControlsOpen}
+        />
       </div>
     </div>
   );

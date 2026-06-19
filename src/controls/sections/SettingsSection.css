@@ -11,6 +11,18 @@
   font-size: 14px;
 }
 
+.settings-controls-button {
+  display: inline-flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.settings-controls-button svg {
+  color: var(--control-primary);
+}
+
 .settings-color-row input {
   width: 44px;
   min-width: 44px;

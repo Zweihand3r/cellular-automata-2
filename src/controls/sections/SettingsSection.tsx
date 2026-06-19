@@ -1,16 +1,29 @@
-import { SlidersHorizontal } from 'lucide-react';
+import { Keyboard, SlidersHorizontal } from 'lucide-react';
 import { PRIMARY_COLOR_PRESETS } from '../../constants/themePresets';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { SectionHeading } from '../components/SectionHeading';
 import './SettingsSection.css';
 
-export function SettingsSection() {
+export type SettingsSectionProps = {
+  onControlsOpen: () => void;
+};
+
+export function SettingsSection({ onControlsOpen }: SettingsSectionProps) {
   const primaryColor = useInstrumentStore((state) => state.primaryColor);
   const setPrimaryColor = useInstrumentStore((state) => state.setPrimaryColor);
 
   return (
     <div className="control-group settings-section">
       <SectionHeading icon={SlidersHorizontal}>Settings</SectionHeading>
+
+      <button
+        type="button"
+        className="secondary-action settings-controls-button"
+        onClick={onControlsOpen}
+      >
+        <Keyboard size={16} strokeWidth={2.25} />
+        Controls
+      </button>
 
       <label className="settings-color-row">
         <span>Primary color</span>
