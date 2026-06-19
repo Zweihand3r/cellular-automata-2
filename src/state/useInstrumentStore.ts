@@ -108,6 +108,7 @@ export type InstrumentState = {
   customBrushSeedValue: string;
   cellSize: number;
   wrapGrid: boolean;
+  viewportZoom: number;
   rule: LifeLikeRule;
   gridMetrics: GridMetrics;
   seedPatternId: SeedPatternId;
@@ -165,6 +166,7 @@ export type InstrumentActions = {
   setSpeed: (speed: number) => void;
   setCellSize: (cellSize: number) => void;
   setWrapGrid: (wrapGrid: boolean) => void;
+  setViewportZoom: (viewportZoom: number) => void;
   setGridMetrics: (gridMetrics: GridMetrics) => void;
   toggleBirthCount: (count: NeighborCount) => void;
   toggleSurvivalCount: (count: NeighborCount) => void;
@@ -223,6 +225,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   customBrushSeedValue: DEFAULT_CUSTOM_BRUSH_SETTINGS.seedValue,
   cellSize: DEFAULT_CELL_SIZE,
   wrapGrid: DEFAULT_WRAP_GRID,
+  viewportZoom: 1,
   rule: DEFAULT_RULE,
   gridMetrics: initialGridMetrics,
   seedPatternId: DEFAULT_SEED_SETTINGS.patternId,
@@ -435,6 +438,9 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   },
   setWrapGrid: (wrapGrid) => {
     set({ wrapGrid });
+  },
+  setViewportZoom: (viewportZoom) => {
+    set({ viewportZoom: clampViewportZoom(viewportZoom) });
   },
   setGridMetrics: (nextGridMetrics) => {
     set((state) => {
@@ -830,4 +836,8 @@ function clampBurstSteps(steps: number) {
 
 function clampBrushSize(size: number) {
   return Math.min(MAX_BRUSH_SIZE_CELLS, Math.max(1, Math.floor(size)));
+}
+
+function clampViewportZoom(zoom: number) {
+  return Number.isFinite(zoom) ? Math.min(24, Math.max(1, zoom)) : 1;
 }

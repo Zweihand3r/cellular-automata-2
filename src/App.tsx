@@ -1,4 +1,5 @@
 import { AutomataCanvas } from './app/AutomataCanvas';
+import { CaConsole } from './app/CaConsole';
 import { ThemeVariables } from './app/ThemeVariables';
 import { useInstrumentShortcuts } from './app/useInstrumentShortcuts';
 import { ControlPanel } from './controls/ControlPanel';
@@ -12,6 +13,7 @@ function App() {
       <ThemeVariables />
       <AutomataCanvas />
       <ControlPanel />
+      <CaConsole />
     </main>
   );
 }

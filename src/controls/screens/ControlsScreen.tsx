@@ -12,7 +12,7 @@ type ControlReferenceItem = {
 
 type ControlDisplay =
   | { type: 'key'; label: string }
-  | { type: 'mouse-button'; button: 'left' | 'right'; label: string }
+  | { type: 'mouse-button'; button: 'left' | 'middle' | 'right'; label: string }
   | { type: 'mouse-wheel'; label: string }
   | { type: 'combo'; parts: ControlDisplay[] };
 
@@ -33,6 +33,10 @@ const generalControls: ControlReferenceItem[] = [
   { control: { type: 'key', label: 'R' }, action: 'Randomize instrument' },
   { control: { type: 'key', label: 'C' }, action: 'Clear canvas' },
   { control: { type: 'key', label: 'T' }, action: 'Re-seed canvas' },
+  { control: { type: 'key', label: '~' }, action: 'Toggle CA console' },
+  { control: { type: 'mouse-wheel', label: 'Mouse wheel' }, action: 'Zoom in/out' },
+  { control: { type: 'mouse-button', button: 'left', label: 'LMB' }, action: 'Pan zoomed view' },
+  { control: { type: 'mouse-button', button: 'middle', label: 'MMB' }, action: 'Pan zoomed view' },
   { control: { type: 'key', label: '1' }, action: 'Mono shading' },
   { control: { type: 'key', label: '2' }, action: 'Age shading' },
   { control: { type: 'key', label: '3' }, action: 'Decay shading' },

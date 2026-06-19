@@ -38,6 +38,7 @@ export type AutomataEngineOptions = {
   visualSettings: EngineVisualSettings;
   seedSettings: SeedSettings;
   onGridMetricsChange?: (metrics: GridMetrics) => void;
+  onViewportZoomChange?: (viewportZoom: number) => void;
 };
 
 export type EngineVisualSettings = {
@@ -61,6 +62,11 @@ export type GridMetrics = {
   cellSize: number;
 };
 
+export type ViewportPoint = {
+  x: number;
+  y: number;
+};
+
 export type BrushStamp = {
   shape: BrushShape;
   mask?: BrushMaskData | null;
@@ -82,6 +88,9 @@ export type PreviewOverlay = {
 };
 
 export class AutomataEngine {
+  private static readonly MIN_VIEWPORT_ZOOM = 1;
+  private static readonly MAX_VIEWPORT_ZOOM = 24;
+  private static readonly VIEWPORT_ZOOM_STEP = 1.14;
   private readonly renderer: WebGLRenderer;
   private readonly camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private readonly scene = new Scene();
@@ -95,6 +104,7 @@ export class AutomataEngine {
   private readonly textureMaterial: ShaderMaterial;
   private readonly emptyMaskTexture: DataTexture;
   private readonly onGridMetricsChange?: (metrics: GridMetrics) => void;
+  private readonly onViewportZoomChange?: (viewportZoom: number) => void;
   private wrapGrid: boolean;
   private ruleMasks: RuleMasks;
   private visualSettings: EngineVisualSettings;
@@ -107,6 +117,8 @@ export class AutomataEngine {
   private readonly cellSize: number;
   private gridWidth = MINIMUM_GRID_CELLS;
   private gridHeight = MINIMUM_GRID_CELLS;
+  private viewportZoom = AutomataEngine.MIN_VIEWPORT_ZOOM;
+  private readonly viewportOrigin = new Vector2(0, 0);
   private previewMaskTexture: DataTexture | null = null;
   private previewMaskTextureKey: string | null = null;
   private previewOverlay: PreviewOverlay = {
@@ -125,6 +137,7 @@ export class AutomataEngine {
     visualSettings,
     seedSettings,
     onGridMetricsChange,
+    onViewportZoomChange,
   }: AutomataEngineOptions) {
     this.cellSize = cellSize;
     this.wrapGrid = wrapGrid;
@@ -132,6 +145,7 @@ export class AutomataEngine {
     this.visualSettings = visualSettings;
     this.seedSettings = seedSettings;
     this.onGridMetricsChange = onGridMetricsChange;
+    this.onViewportZoomChange = onViewportZoomChange;
     this.renderer = new WebGLRenderer({
       canvas,
       antialias: false,
@@ -228,6 +242,8 @@ export class AutomataEngine {
         previewSize: { value: 1 },
         previewShape: { value: 0 },
         previewUseMask: { value: 0 },
+        viewportOrigin: { value: this.viewportOrigin.clone() },
+        viewportZoom: { value: this.viewportZoom },
       },
     });
     this.trailMaterial = new ShaderMaterial({
@@ -246,6 +262,8 @@ export class AutomataEngine {
       fragmentShader: textureFragmentShader,
       uniforms: {
         sourceTexture: { value: this.trailReadTarget.texture },
+        viewportOrigin: { value: this.viewportOrigin.clone() },
+        viewportZoom: { value: this.viewportZoom },
       },
     });
 
@@ -423,6 +441,74 @@ export class AutomataEngine {
     this.render();
   }
 
+  zoomViewportAt(point: ViewportPoint, direction: number) {
+    if (direction === 0) {
+      return;
+    }
+
+    const zoomFactor = direction > 0
+      ? AutomataEngine.VIEWPORT_ZOOM_STEP
+      : 1 / AutomataEngine.VIEWPORT_ZOOM_STEP;
+    const nextZoom = clamp(
+      this.viewportZoom * zoomFactor,
+      AutomataEngine.MIN_VIEWPORT_ZOOM,
+      AutomataEngine.MAX_VIEWPORT_ZOOM,
+    );
+
+    this.setViewportZoom(nextZoom, point);
+  }
+
+  setViewportZoom(viewportZoom: number, anchor: ViewportPoint = { x: 0.5, y: 0.5 }) {
+    const nextZoom = clamp(
+      viewportZoom,
+      AutomataEngine.MIN_VIEWPORT_ZOOM,
+      AutomataEngine.MAX_VIEWPORT_ZOOM,
+    );
+
+    if (nextZoom === this.viewportZoom) {
+      return;
+    }
+
+    const screenUv = normalizeViewportPoint(anchor);
+    const previousWorldUv = this.screenToWorldUv(screenUv);
+
+    this.viewportZoom = nextZoom;
+    this.viewportOrigin.copy(
+      previousWorldUv.sub(screenUv.clone().multiplyScalar(this.visibleViewportSize)),
+    );
+    this.clampViewportOrigin();
+    this.syncViewportUniforms();
+    this.onViewportZoomChange?.(this.viewportZoom);
+    this.render();
+  }
+
+  panViewportBy(delta: ViewportPoint) {
+    if (this.viewportZoom <= AutomataEngine.MIN_VIEWPORT_ZOOM) {
+      return;
+    }
+
+    const visibleSize = this.visibleViewportSize;
+
+    this.viewportOrigin.x -= delta.x * visibleSize;
+    this.viewportOrigin.y -= delta.y * visibleSize;
+    this.clampViewportOrigin();
+    this.syncViewportUniforms();
+    this.render();
+  }
+
+  getCellFromViewportPoint(point: ViewportPoint) {
+    const worldUv = this.screenToWorldUv(normalizeViewportPoint(point));
+
+    if (worldUv.x < 0 || worldUv.x > 1 || worldUv.y < 0 || worldUv.y > 1) {
+      return null;
+    }
+
+    return {
+      x: Math.min(this.gridWidth - 1, Math.max(0, Math.floor(worldUv.x * this.gridWidth))),
+      y: Math.min(this.gridHeight - 1, Math.max(0, Math.floor(worldUv.y * this.gridHeight))),
+    };
+  }
+
   clear() {
     this.clearStateTarget(this.readTarget);
     this.clearStateTarget(this.writeTarget);
@@ -457,6 +543,7 @@ export class AutomataEngine {
     this.trailReadTargetIndex = 1 - this.trailReadTargetIndex;
 
     this.textureMaterial.uniforms.sourceTexture.value = this.trailReadTarget.texture;
+    this.syncViewportUniforms();
     this.mesh.material = this.textureMaterial;
     this.renderer.render(this.scene, this.camera);
 
@@ -478,6 +565,7 @@ export class AutomataEngine {
         this.previewOverlay.shape,
       );
       this.previewOverlayMaterial.uniforms.previewUseMask.value = this.previewOverlay.mask ? 1 : 0;
+      this.syncViewportUniforms();
       this.mesh.material = this.previewOverlayMaterial;
       this.renderer.render(this.scene, this.camera);
     }
@@ -515,6 +603,8 @@ export class AutomataEngine {
     this.displayMaterial.uniforms.gridSize.value.set(width, height);
     this.brushMaterial.uniforms.gridSize.value.set(width, height);
     this.previewOverlayMaterial.uniforms.gridSize.value.set(width, height);
+    this.clampViewportOrigin();
+    this.syncViewportUniforms();
     this.emitGridMetrics();
     this.applySeed(this.seedSettings);
   }
@@ -604,6 +694,32 @@ export class AutomataEngine {
     this.previewMaskTexture = createMaskTexture(mask);
     this.previewMaskTextureKey = mask.key;
   }
+
+  private screenToWorldUv(screenUv: Vector2) {
+    return this.viewportOrigin.clone().add(
+      screenUv.clone().multiplyScalar(this.visibleViewportSize),
+    );
+  }
+
+  private clampViewportOrigin() {
+    const maxOrigin = 1 - this.visibleViewportSize;
+
+    this.viewportOrigin.set(
+      clamp(this.viewportOrigin.x, 0, maxOrigin),
+      clamp(this.viewportOrigin.y, 0, maxOrigin),
+    );
+  }
+
+  private syncViewportUniforms() {
+    this.textureMaterial.uniforms.viewportOrigin.value.copy(this.viewportOrigin);
+    this.textureMaterial.uniforms.viewportZoom.value = this.viewportZoom;
+    this.previewOverlayMaterial.uniforms.viewportOrigin.value.copy(this.viewportOrigin);
+    this.previewOverlayMaterial.uniforms.viewportZoom.value = this.viewportZoom;
+  }
+
+  private get visibleViewportSize() {
+    return 1 / this.viewportZoom;
+  }
 }
 
 function createVector(color: [number, number, number]) {
@@ -670,6 +786,14 @@ function createMaskTexture(mask: BrushMaskData) {
   texture.needsUpdate = true;
 
   return texture;
+}
+
+function normalizeViewportPoint(point: ViewportPoint) {
+  return new Vector2(clamp(point.x, 0, 1), clamp(point.y, 0, 1));
+}
+
+function clamp(value: number, minimum: number, maximum: number) {
+  return Math.min(maximum, Math.max(minimum, value));
 }
 
 function padUniformArray<T>(values: T[], createFallback: () => T) {

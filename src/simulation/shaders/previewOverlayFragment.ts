@@ -7,6 +7,8 @@ uniform vec2 previewMaskSize;
 uniform float previewSize;
 uniform float previewShape;
 uniform float previewUseMask;
+uniform vec2 viewportOrigin;
+uniform float viewportZoom;
 varying vec2 vUv;
 
 float squareMask(vec2 cell, vec2 previewMin, vec2 previewMax) {
@@ -62,8 +64,9 @@ float customPreviewMask(vec2 cell, vec2 previewMin) {
 }
 
 void main() {
-  vec4 baseColor = texture2D(sourceTexture, vUv);
-  vec2 cell = floor(vUv * gridSize);
+  vec2 worldUv = viewportOrigin + vUv / viewportZoom;
+  vec4 baseColor = texture2D(sourceTexture, worldUv);
+  vec2 cell = floor(worldUv * gridSize);
   float safeSize = max(1.0, floor(previewSize));
   vec2 previewMin = previewCenter - floor((safeSize - 1.0) * 0.5);
   vec2 previewMax = previewMin + safeSize - 1.0;

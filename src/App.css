@@ -30,6 +30,16 @@
   cursor: none;
 }
 
+.automata-canvas.is-view-pannable {
+  cursor: grab;
+}
+
+.automata-canvas.is-view-panning,
+.automata-canvas.is-view-pannable.is-view-panning,
+.automata-canvas.is-brush-enabled.is-view-panning {
+  cursor: grabbing;
+}
+
 button {
   min-width: 96px;
   min-height: 40px;

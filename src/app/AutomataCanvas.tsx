@@ -24,6 +24,7 @@ export function AutomataCanvas() {
   const brushSize = useInstrumentStore((state) => state.brushSize);
   const cellSize = useInstrumentStore((state) => state.cellSize);
   const wrapGrid = useInstrumentStore((state) => state.wrapGrid);
+  const viewportZoom = useInstrumentStore((state) => state.viewportZoom);
   const rule = useInstrumentStore((state) => state.rule);
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
@@ -43,6 +44,7 @@ export function AutomataCanvas() {
   const decayLoop = useInstrumentStore((state) => state.decayLoop);
   const trailAmount = useInstrumentStore((state) => state.trailAmount);
   const setGridMetrics = useInstrumentStore((state) => state.setGridMetrics);
+  const setViewportZoom = useInstrumentStore((state) => state.setViewportZoom);
   const ruleMasks = useMemo(() => createRuleMasks(rule), [rule]);
   const seedSettings = useMemo(
     () => ({
@@ -139,12 +141,15 @@ export function AutomataCanvas() {
     ruleMasks,
     speed,
     stepToken,
+    viewportZoom,
     visualSettings,
     wrapGrid,
+    onViewportZoomChange: setViewportZoom,
   });
   const canvasClassName = [
     'automata-canvas',
     brushEnabled ? 'is-brush-enabled' : '',
+    !brushEnabled && viewportZoom > 1 ? 'is-view-pannable' : '',
     brushEnabled && !previewVisible ? 'is-brush-crosshair-visible' : '',
     brushEnabled && previewVisible ? 'is-brush-preview-visible' : '',
   ]

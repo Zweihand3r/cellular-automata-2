@@ -137,12 +137,30 @@
   background: var(--panel-bg);
 }
 
+.mouse-button-glyph.is-middle::before,
+.mouse-button-glyph.is-middle::after {
+  background: var(--panel-bg);
+}
+
 .mouse-button-glyph.is-left::after {
   border-left: 1px solid var(--border-control);
 }
 
 .mouse-button-glyph.is-right::before {
   border-right: 1px solid var(--border-control);
+}
+
+.mouse-button-glyph.is-middle::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: auto;
+  left: 50%;
+  width: 4px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--control-primary);
+  transform: translateX(-50%);
 }
 
 .mouse-wheel-glyph::before {

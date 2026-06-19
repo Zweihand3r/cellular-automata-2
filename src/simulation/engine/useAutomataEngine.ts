@@ -33,10 +33,12 @@ export type AutomataControls = {
   customBrushMask: BrushMaskData | null;
   previewVisible: boolean;
   brushSize: number;
+  viewportZoom: number;
   ruleMasks: RuleMasks;
   visualSettings: EngineVisualSettings;
   seedSettings: SeedSettings;
   onGridMetricsChange?: (metrics: GridMetrics) => void;
+  onViewportZoomChange?: (viewportZoom: number) => void;
 };
 
 export function useAutomataEngine({
@@ -55,10 +57,12 @@ export function useAutomataEngine({
   customBrushMask,
   previewVisible,
   brushSize,
+  viewportZoom,
   ruleMasks,
   visualSettings,
   seedSettings,
   onGridMetricsChange,
+  onViewportZoomChange,
 }: AutomataControls) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<AutomataEngine | null>(null);
@@ -72,6 +76,7 @@ export function useAutomataEngine({
   const customBrushMaskRef = useRef(customBrushMask);
   const previewVisibleRef = useRef(previewVisible);
   const brushSizeRef = useRef(brushSize);
+  const viewportZoomRef = useRef(viewportZoom);
   const hoveredBrushCellRef = useRef<BrushCell | null>(null);
   const wrapGridRef = useRef(wrapGrid);
   const ruleMasksRef = useRef(ruleMasks);
@@ -156,6 +161,11 @@ export function useAutomataEngine({
   }, [brushSize]);
 
   useEffect(() => {
+    viewportZoomRef.current = viewportZoom;
+    engineRef.current?.setViewportZoom(viewportZoom);
+  }, [viewportZoom]);
+
+  useEffect(() => {
     wrapGridRef.current = wrapGrid;
   }, [wrapGrid]);
 
@@ -186,6 +196,10 @@ export function useAutomataEngine({
       seedSettings: seedSettingsRef.current,
       visualSettings: visualSettingsRef.current,
       onGridMetricsChange,
+      onViewportZoomChange: (nextViewportZoom) => {
+        viewportZoomRef.current = nextViewportZoom;
+        onViewportZoomChange?.(nextViewportZoom);
+      },
     });
     engineRef.current = engine;
 
@@ -197,21 +211,16 @@ export function useAutomataEngine({
     let lastPaintedCellKey: string | null = null;
     let activeBrushMode: BrushMode = 'add';
     let activeContinuousBrush: (BrushCell & { mode: BrushMode }) | null = null;
+    let activePanPointerId: number | null = null;
+    let lastPanPoint: { x: number; y: number } | null = null;
 
-    const getBrushCellFromPointer = (event: PointerEvent): BrushCell | null => {
-      const engine = engineRef.current;
-
-      if (!engine) {
-        return null;
-      }
-
+    const getViewportPointFromPointer = (event: Pick<PointerEvent, 'clientX' | 'clientY'>) => {
       const rect = canvas.getBoundingClientRect();
 
       if (rect.width <= 0 || rect.height <= 0) {
         return null;
       }
 
-      const metrics = engine.getGridMetrics();
       const pointerX = (event.clientX - rect.left) / rect.width;
       const pointerY = (event.clientY - rect.top) / rect.height;
 
@@ -219,13 +228,21 @@ export function useAutomataEngine({
         return null;
       }
 
-      const x = Math.min(metrics.columns - 1, Math.max(0, Math.floor(pointerX * metrics.columns)));
-      const y = Math.min(
-        metrics.rows - 1,
-        Math.max(0, Math.floor((1 - pointerY) * metrics.rows)),
-      );
+      return {
+        x: pointerX,
+        y: 1 - pointerY,
+      };
+    };
 
-      return { x, y };
+    const getBrushCellFromPointer = (event: PointerEvent): BrushCell | null => {
+      const engine = engineRef.current;
+      const viewportPoint = getViewportPointFromPointer(event);
+
+      if (!engine || !viewportPoint) {
+        return null;
+      }
+
+      return engine.getCellFromViewportPoint(viewportPoint);
     };
 
     const setHoveredBrushCell = (cell: BrushCell | null) => {
@@ -276,7 +293,27 @@ export function useAutomataEngine({
       paintBrushCell(activeContinuousBrush, activeContinuousBrush.mode, true);
     };
 
+    const startPan = (event: PointerEvent) => {
+      event.preventDefault();
+      activePanPointerId = event.pointerId;
+      lastPanPoint = {
+        x: event.clientX,
+        y: event.clientY,
+      };
+      setHoveredBrushCell(null);
+      canvas.classList.add('is-view-panning');
+      canvas.setPointerCapture(event.pointerId);
+    };
+
     const handlePointerDown = (event: PointerEvent) => {
+      if (
+        event.button === 1 ||
+        (event.button === 0 && !brushEnabledRef.current && viewportZoomRef.current > 1)
+      ) {
+        startPan(event);
+        return;
+      }
+
       if (!brushEnabledRef.current || (event.button !== 0 && event.button !== 2)) {
         return;
       }
@@ -301,6 +338,26 @@ export function useAutomataEngine({
     };
 
     const handlePointerMove = (event: PointerEvent) => {
+      if (activePanPointerId === event.pointerId && lastPanPoint) {
+        const engine = engineRef.current;
+        const rect = canvas.getBoundingClientRect();
+
+        event.preventDefault();
+
+        if (engine && rect.width > 0 && rect.height > 0) {
+          engine.panViewportBy({
+            x: (event.clientX - lastPanPoint.x) / rect.width,
+            y: -(event.clientY - lastPanPoint.y) / rect.height,
+          });
+        }
+
+        lastPanPoint = {
+          x: event.clientX,
+          y: event.clientY,
+        };
+        return;
+      }
+
       if (!brushEnabledRef.current) {
         return;
       }
@@ -333,6 +390,12 @@ export function useAutomataEngine({
 
       lastPaintedCellKey = null;
       activeContinuousBrush = null;
+
+      if (activePanPointerId === event.pointerId) {
+        activePanPointerId = null;
+        lastPanPoint = null;
+        canvas.classList.remove('is-view-panning');
+      }
     };
 
     const handlePointerLeave = () => {
@@ -347,12 +410,35 @@ export function useAutomataEngine({
       event.preventDefault();
     };
 
+    const handleAuxClick = (event: MouseEvent) => {
+      if (event.button === 1) {
+        event.preventDefault();
+      }
+    };
+
+    const handleWheel = (event: WheelEvent) => {
+      if (brushEnabledRef.current) {
+        return;
+      }
+
+      const viewportPoint = getViewportPointFromPointer(event);
+
+      if (!viewportPoint) {
+        return;
+      }
+
+      event.preventDefault();
+      engineRef.current?.zoomViewportAt(viewportPoint, event.deltaY < 0 ? 1 : -1);
+    };
+
     canvas.addEventListener('pointerdown', handlePointerDown);
     canvas.addEventListener('pointermove', handlePointerMove);
     canvas.addEventListener('pointerup', handlePointerEnd);
     canvas.addEventListener('pointercancel', handlePointerEnd);
     canvas.addEventListener('pointerleave', handlePointerLeave);
     canvas.addEventListener('contextmenu', handleContextMenu);
+    canvas.addEventListener('auxclick', handleAuxClick);
+    canvas.addEventListener('wheel', handleWheel, { passive: false });
 
     let lastTime = performance.now();
     let elapsed = 0;
@@ -404,11 +490,14 @@ export function useAutomataEngine({
       canvas.removeEventListener('pointercancel', handlePointerEnd);
       canvas.removeEventListener('pointerleave', handlePointerLeave);
       canvas.removeEventListener('contextmenu', handleContextMenu);
+      canvas.removeEventListener('auxclick', handleAuxClick);
+      canvas.removeEventListener('wheel', handleWheel);
+      canvas.classList.remove('is-view-panning');
       resizeObserver.disconnect();
       engine.dispose();
       engineRef.current = null;
     };
-  }, [cellSize, onGridMetricsChange]);
+  }, [cellSize, onGridMetricsChange, onViewportZoomChange]);
 
   useEffect(() => {
     engineRef.current?.setWrapGrid(wrapGrid);
