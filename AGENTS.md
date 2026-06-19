@@ -2,36 +2,70 @@
 
 ## Project Intent
 
-This project is a generative art instrument built around cellular automata. React owns the interface and application state, while the simulation and rendering should move toward a shader/GPU-driven architecture.
+This project is a generative art instrument built around cellular automata. React owns the interface and shared instrument state; Three.js and shader passes own simulation and rendering.
 
-The first working milestone is a simple shader-rendered cellular automata grid with basic transport controls. Future work should make it easy to add rule presets, custom rules, age-based shading, palettes, trails, brush interaction, saved visual presets, and combined instrument presets that can capture grid state, rules, and visual configuration together.
+The app has moved past the initial living-canvas milestone. It now includes a shader-backed automata engine, configurable Life-like rules, visual modes, seeding systems, brush tools, previews, and shared state infrastructure. Future work should extend these existing systems before creating new ones.
 
-## Collaboration Style
+## Working Style
 
-- Work in small, visible increments.
-- Build something visible and usable first, then improve structure based on real needs that emerge from the code.
+- Work in small, working increments that keep the app runnable.
+- Lean on the existing structure whenever possible. New additions should fit the current shape of the app before introducing new patterns.
 - Prefer readable, modular code over clever compact code.
+- Prefer clear functions, small modules, and direct data flow.
 - Explain important architecture choices briefly as the project evolves.
-- Keep the user in the loop before broad refactors or dependency additions.
-- Run verification commands after meaningful edits when practical.
-- When uncertain, prefer the smallest useful change that keeps the project runnable and understandable.
+- Keep the user in the loop before broad refactors, state-model changes, render-state format changes, or dependency additions.
+- When uncertain, prefer the smallest useful change that keeps the project understandable.
+
+## Reuse Existing Internals First
+
+- Before adding a randomizer, seed pathway, brush primitive, preview system, preset shape, state pathway, or shader-side data channel, inspect the existing internals and reuse or extend them where practical.
+- Shared randomizers, seeding utilities, mask generators, preview overlays, palette/rule config, and store actions should be treated as the default extension points.
+- Avoid parallel systems for similar concepts. If a new feature seems to need a separate path, first check whether the existing rule, grid, visual, seed, brush, or preset path can support it cleanly.
+- Keep section-level configuration and preset actions composable so future combined presets can reuse the same rule, grid, seed, brush, and visual state paths.
 
 ## Architecture Preferences
 
-- Use React + TypeScript for UI and state.
-- Prefer direct Three.js for shader/render-target work unless the project later benefits from a scene-oriented abstraction.
-- Keep simulation code separate from React controls.
-- Treat cellular automata rules, palettes, and visual modes as data/configuration where possible.
-- Keep section-level configuration and preset actions composable so future combined presets can reuse the same rule, grid, and visual state paths instead of creating a parallel preset system.
+- Use React + TypeScript for UI and application state.
+- Use direct Three.js for shader/render-target work unless the project clearly benefits from a scene-oriented abstraction.
+- Keep simulation, rendering, business logic, and engine-like behavior outside React components where practical.
+- Treat cellular automata rules, palettes, visual modes, seeds, brush shapes, and presets as data/configuration where possible.
 - Avoid hardcoding Conway-specific assumptions into shared infrastructure.
 - Avoid architecture theater. Do not introduce broad managers, registries, factories, plugin systems, complex inheritance, or generalized abstractions unless repeated real use cases already exist.
 - Prefer boundaries that help experimentation rather than boundaries that create bureaucracy.
+
+## Current Architecture Context
+
+- The simulation uses unsigned-byte RGBA render targets and ping-pong state textures.
+- `R` stores alive/dead state.
+- `G+B` pack one shared 16-bit normalized phase value: age while alive, decay while dead.
+- `A` is intentionally spare for future use. Do not spend it casually for visual-only modes when the result can be derived from existing textures or transient render-target history.
+- Preserve age/decay phase continuity across visual-mode switches unless deliberately changing the state format.
+- Event shading compares current `R` against the previous ping-pong target's `R` for exact born/alive/died/dead classification.
+- Neighbor-count shading is display-time visualization. Avoid storing neighbor counts in simulation state unless a broader feature needs them.
+- The spare ping-pong target may be used as previous-state memory between passes, but do not read from and write to the same render target in a single pass.
+- Brush-added live cells should start with one age step packed into `G+B`; erased cells should clear to dead/zero phase.
+- Keep seed, brush, and direct grid mutation behavior aligned with phase packing.
+
+## Seeding, Brush, And Preview Context
+
+- Seeding is modular and mask-oriented. Whole-grid seeding, local brush stamps, fixed patterns, and future emitters should share pattern-generation code where practical.
+- Stochastic modes need editable/rerollable seed values. Deterministic modes should not expose seed fields when the seed has no effect.
+- Changing a seed mode in custom controls should not mutate the grid by itself. Explicit apply/reroll actions and preset clicks may apply immediately.
+- Toolbar Sprout means reroll/reapply the current seed pattern. Shuffle means broader full-instrument randomization.
+- Brush primitives are quick draw tools. More complex procedural/local seed brushes belong in Brush Designer.
+- Brush Designer reuses seed pattern logic over brush-sized local bounds. Editing custom brush settings should not silently switch away from the user's selected primitive.
+- Canvas preview overlay is reusable preview infrastructure, not brush-specific UI.
+- Primitive brushes may use bordered adaptive previews; procedural/custom/fixed patterns should preview actual affected mask cells.
+- Current brush behavior supports left-add and right-erase. Stroke applies on press/move, Continuous overrides while held, and Burst overrides for a fixed number of automata steps while the pointer remains down.
+- Future emitters are likely persistent tools rather than brushes, but should share mask/preview/pattern internals where practical.
 
 ## Suggested Structure
 
 ```txt
 src/
   app/
+  components/
+  constants/
   controls/
   simulation/
     engine/
@@ -41,14 +75,14 @@ src/
   visual/
 ```
 
-This structure can evolve, but new code should keep clear boundaries between UI, simulation, rules, and visual styling.
+This structure can evolve, but new code should keep clear boundaries between UI, state, simulation, rules, shaders, and visual styling.
 
 ## Code Guidelines
 
-- Use TypeScript types for shared concepts such as rules, palettes, simulation settings, and visual modes.
+- Use TypeScript types for shared concepts such as rules, palettes, simulation settings, seeds, brushes, presets, and visual modes.
 - Put shared defaults, options, presets, and similar configuration data under `src/constants`.
 - Keep shader source isolated in dedicated modules.
-- Keep React components focused on UI composition and event handling.
+- Keep React components focused on UI composition, event handling, and passing user-facing state.
 - Keep grouped UI controls in `src/controls` as the control surface grows.
 - Split multi-screen controls into screen components and smaller section components before a panel becomes hard to scan.
 - Keep persistent control-panel chrome, such as toolbar navigation and close controls, in the panel shell rather than individual screens.
@@ -57,20 +91,20 @@ This structure can evolve, but new code should keep clear boundaries between UI,
 - Keep component-specific styles near the component, using `App.css` only for app-shell and genuinely shared styles.
 - Prefer named action handlers for user operations so panel controls and future keyboard shortcuts can share behavior.
 - Keep shared instrument state and cross-component actions in `src/state`; keep `App.tsx` as a thin shell when possible.
-- Keep simulation, rendering, business logic, and engine-like behavior outside React components where practical.
-- Prefer clear functions, small modules, and direct data flow.
-- Prefer lightweight state management and direct control flow. Zustand-style state is a better fit than Redux-style ceremony if shared state becomes useful.
-- Add comments only where shader/GPU behavior or non-obvious math needs orientation.
-- Do not introduce large dependencies without a clear reason.
-- Do not add libraries just for convenience or future possibilities. If a dependency seems useful, explain what problem it solves, why simple code is not enough, and what tradeoff it introduces.
-- Temporary prototype code is acceptable when it helps validate an idea quickly, but keep it isolated so it can be replaced cleanly later.
+- Add comments only where shader/GPU behavior, non-obvious math, or state-format assumptions need orientation.
+
+## Dependency Policy
+
+- Do not add libraries just for convenience or future possibilities.
+- Only suggest a new package when it provides a clear performance, rendering, platform, or maintainability benefit that simple local code cannot reasonably provide.
+- Explain what problem the dependency solves, why local code is not enough, and what tradeoff it introduces.
 
 ## UI Direction
 
 - This is a visual instrument, so the canvas/main experience should stay in focus.
 - Let the grid/canvas fill the available viewport unless a feature explicitly needs reserved space.
 - Keep controls dismissible or visually secondary so the canvas remains the center stage.
-- Organize controls by intent, such as transport, grid, rules, palette, and visual settings.
+- Organize controls by intent, such as transport, grid, rules, palette, visual settings, seeds, and brushes.
 - Prefer lucide-react icons for control affordances, toggle states, and compact visual labels when icons improve scanability.
 - Use icons sparingly and consistently; avoid icon overload or decorative icons that compete with the canvas.
 - Prefer minimal, functional controls over dashboard-like UI.
@@ -78,8 +112,10 @@ This structure can evolve, but new code should keep clear boundaries between UI,
 
 ## Development Workflow
 
-- The user may run the Vite dev server in their own terminal with `npm run dev`.
-- Use `npm run build` as the baseline verification command.
+- The user owns the visible Vite dev server and normally runs it at `http://localhost:5173`.
+- Do not start, stop, or restart the dev server unless explicitly asked.
 - Use `npm run lint` when touching TypeScript/React code significantly.
+- Use `npm run build` when changes affect app wiring, shader modules, render state, package configuration, or other areas where bundling/type integration matters.
+- Avoid ritual verification after tiny documentation-only edits.
 - Do not commit changes unless the user explicitly asks.
 
