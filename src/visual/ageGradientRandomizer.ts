@@ -49,7 +49,7 @@ const WEIGHTED_ARCHETYPES: WeightedArchetype[] = [
   { id: 'pulse', weight: 0.35 },
   { id: 'flow', weight: 0.25 },
   { id: 'rise', weight: 0.2 },
-  { id: 'fade', weight: 0.2 },
+  { id: 'flare', weight: 0.2 },
 ];
 
 const PULSE_TEMPLATES: Array<'banded' | 'sweep' | 'hybrid'> = [
@@ -71,8 +71,8 @@ export function createRandomAgeGradient({
       return createFlowGradient(background);
     case 'rise':
       return createRiseGradient(background);
-    case 'fade':
-      return createFadeGradient(background);
+    case 'flare':
+      return createFlareGradient(background);
   }
 }
 
@@ -219,7 +219,7 @@ function createRiseGradient(background: ColorContext): RandomAgeGradient {
   };
 }
 
-function createFadeGradient(background: ColorContext): RandomAgeGradient {
+function createFlareGradient(background: ColorContext): RandomAgeGradient {
   const stopCount = randomInteger(3, 5);
   const positions = createJitteredPositions(stopCount, 8);
   const startHue = pickPaletteHue(background, 0);
@@ -242,7 +242,7 @@ function createFadeGradient(background: ColorContext): RandomAgeGradient {
   });
 
   return {
-    ageGradientStops: applyRandomTimingPreset(normalizeStops(stops), 'fade'),
+    ageGradientStops: applyRandomTimingPreset(normalizeStops(stops), 'flare'),
     ageLength: randomInteger(100, 255),
     ageLoop: false,
   };
@@ -352,7 +352,7 @@ function pickTimingPreset(archetype: AgeGradientArchetypeId) {
       { id: 'even', weight: 0.18 },
       { id: 'comet', weight: 0.12 },
     ],
-    fade: [
+    flare: [
       { id: 'flash', weight: 0.34 },
       { id: 'hold-end', weight: 0.28 },
       { id: 'even', weight: 0.22 },

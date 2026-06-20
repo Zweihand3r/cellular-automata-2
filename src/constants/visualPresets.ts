@@ -46,7 +46,7 @@ export type DecayGradientPreset = {
   stops: AgeGradientStop[];
 };
 
-export type AgeGradientArchetypeId = 'pulse' | 'flow' | 'rise' | 'fade';
+export type AgeGradientArchetypeId = 'pulse' | 'flow' | 'rise' | 'flare';
 
 export type AgeGradientArchetypeOption = {
   id: AgeGradientArchetypeId;
@@ -66,7 +66,8 @@ export type NeighborGradientArchetypeId =
   | 'survival'
   | 'threshold'
   | 'static-counts'
-  | 'rise';
+  | 'rise'
+  | 'rim';
 
 export type NeighborGradientArchetypeOption = {
   id: NeighborGradientArchetypeId;
@@ -96,7 +97,7 @@ export const AGE_GRADIENT_ARCHETYPES: AgeGradientArchetypeOption[] = [
   { id: 'pulse', label: 'Pulse' },
   { id: 'flow', label: 'Flow' },
   { id: 'rise', label: 'Rise' },
-  { id: 'fade', label: 'Fade' },
+  { id: 'flare', label: 'Flare' },
 ];
 
 export const DECAY_GRADIENT_ARCHETYPES: DecayGradientArchetypeOption[] = [
@@ -112,6 +113,7 @@ export const NEIGHBOR_GRADIENT_ARCHETYPES: NeighborGradientArchetypeOption[] = [
   { id: 'threshold', label: 'Threshold' },
   { id: 'static-counts', label: 'Static Counts' },
   { id: 'rise', label: 'Rise' },
+  { id: 'rim', label: 'Rim' },
 ];
 
 export const GRADIENT_TIMING_PRESETS: GradientTimingPresetOption[] = [

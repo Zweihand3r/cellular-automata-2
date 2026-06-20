@@ -39,7 +39,8 @@ const WEIGHTED_NEIGHBOR_ARCHETYPES: Array<{
   { id: 'survival', weight: 0.22 },
   { id: 'threshold', weight: 0.16 },
   { id: 'static-counts', weight: 0.09 },
-  { id: 'rise', weight: 0.1 },
+  { id: 'rise', weight: 0.08 },
+  { id: 'rim', weight: 0.12 },
 ];
 
 const COUNT_POSITIONS = [0, 13, 25, 38, 50, 63, 75, 88, 100];
@@ -63,6 +64,8 @@ export function createRandomNeighborGradient({
       return { neighborGradientStops: createStaticCountStops(background) };
     case 'rise':
       return { neighborGradientStops: createRiseStops(background) };
+    case 'rim':
+      return { neighborGradientStops: createRimStops(background) };
   }
 }
 
@@ -159,6 +162,24 @@ function createRiseStops(background: ColorContext): AgeGradientStop[] {
     { color: hslToHex(hue + 112, 80, background.isLight ? 34 : 56), position: 50 },
     { color: hslToHex(hue + 44, 92, background.isLight ? 30 : 72), position: 75 },
     { color: hslToHex(hue, 100, background.isLight ? 22 : 90), position: 100 },
+  ];
+}
+
+function createRimStops(background: ColorContext): AgeGradientStop[] {
+  const rimHue = background.paletteHue + choose([-32, 0, 38, 96, 180]);
+  const hotHue = rimHue + choose([24, 48, 72, 136]);
+  const interiorHue = rimHue + choose([-48, 54, 120, 190]);
+  const edgeLightness = background.isLight ? randomInteger(18, 38) : randomInteger(74, 96);
+  const interiorLightness = background.isLight ? randomInteger(38, 58) : randomInteger(18, 34);
+
+  return [
+    { color: createNearBackgroundColor(background), position: 0 },
+    { color: hslToHex(rimHue, randomInteger(78, 100), edgeLightness), position: 13 },
+    { color: hslToHex(hotHue, randomInteger(82, 100), background.isLight ? randomInteger(14, 32) : randomInteger(82, 98)), position: 25 },
+    { color: hslToHex(rimHue + randomInteger(-18, 18), randomInteger(64, 88), edgeLightness), position: 38 },
+    { color: hslToHex(interiorHue, randomInteger(28, 58), interiorLightness), position: 50 },
+    { color: createNearBackgroundColor(background), position: 75 },
+    { color: background.hex, position: 100 },
   ];
 }
 
