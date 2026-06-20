@@ -1,20 +1,31 @@
 .instrument-shell {
   position: relative;
+  --control-panel-width: min(380px, calc(100vw - 32px));
+  --canvas-dock-offset: 0px;
   min-height: 100svh;
   overflow: hidden;
   background: var(--canvas-bg);
   color: var(--text-primary);
 }
 
+.instrument-shell.is-panel-docked {
+  --control-panel-width: 380px;
+  --canvas-dock-offset: var(--control-panel-width);
+}
+
 .canvas-stage {
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: var(--canvas-dock-offset);
+  bottom: 0;
+  left: 0;
+  transition: right 220ms ease;
 }
 
 .automata-canvas {
   display: block;
-  width: 100vw;
-  height: 100svh;
+  width: 100%;
+  height: 100%;
   background: var(--canvas-bg);
 }
 
@@ -73,4 +84,17 @@ button:focus-visible,
 input:focus-visible {
   outline: 2px solid var(--control-primary);
   outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .instrument-shell.is-panel-docked {
+    --control-panel-width: 100vw;
+    --canvas-dock-offset: 0px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas-stage {
+    transition: none;
+  }
 }

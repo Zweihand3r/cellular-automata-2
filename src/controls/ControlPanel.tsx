@@ -34,9 +34,11 @@ export function ControlPanel() {
   const [isClosing, setIsClosing] = useState(false);
   const [screenDirection, setScreenDirection] = useState<ScreenDirection>('forward');
   const screen = useUiStore((state) => state.activePanelScreen);
+  const isDocked = useUiStore((state) => state.isControlPanelDocked);
   const setActivePanelScreen = useUiStore((state) => state.setActivePanelScreen);
   const prefersReducedMotion = useReducedMotion();
   const activeScreenTransition = prefersReducedMotion ? { duration: 0 } : screenTransition;
+  const isPanelVisible = isOpen || isDocked;
 
   const navigateToScreen = useCallback((nextScreen: ControlPanelScreen, direction: ScreenDirection) => {
     setScreenDirection(direction);
@@ -50,7 +52,7 @@ export function ControlPanel() {
   }, []);
 
   useEffect(() => {
-    if (!isRendered) {
+    if (!isRendered || isDocked) {
       return;
     }
 
@@ -60,7 +62,7 @@ export function ControlPanel() {
     });
 
     return () => cancelAnimationFrame(frame);
-  }, [isRendered]);
+  }, [isDocked, isRendered]);
 
   useEffect(() => {
     if (!isClosing) {
@@ -81,9 +83,13 @@ export function ControlPanel() {
   }, [isRendered]);
 
   const closePanel = useCallback(() => {
+    if (isDocked) {
+      return;
+    }
+
     setIsClosing(true);
     setIsOpen(false);
-  }, []);
+  }, [isDocked]);
 
   const togglePanel = useCallback(() => {
     if (isRendered && isOpen && !isClosing) {
@@ -167,20 +173,24 @@ export function ControlPanel() {
       <button
         type="button"
         className="controls-toggle"
-        aria-expanded={isOpen}
+        aria-expanded={isPanelVisible}
         aria-controls="transport-panel"
         aria-label="Open controls"
+        hidden={isDocked}
         onClick={openPanel}
       />
 
-      {isRendered && (
+      {(isRendered || isDocked) && (
         <section
           id="transport-panel"
-          className={`control-panel ${isOpen ? 'is-open' : ''}`}
+          className={`control-panel ${isPanelVisible ? 'is-open' : ''} ${
+            isDocked ? 'is-docked' : ''
+          }`}
           aria-label="Instrument controls"
           onTransitionEnd={handlePanelTransitionEnd}
         >
           <PanelToolbar
+            isDocked={isDocked}
             onClose={closePanel}
           />
 

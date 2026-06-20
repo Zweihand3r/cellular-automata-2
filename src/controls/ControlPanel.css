@@ -43,7 +43,7 @@
   top: 16px;
   right: 16px;
   bottom: 16px;
-  width: min(380px, calc(100vw - 32px));
+  width: var(--control-panel-width, min(380px, calc(100vw - 32px)));
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -60,6 +60,19 @@
 }
 
 .control-panel.is-open {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.control-panel.is-docked {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--control-panel-width, 380px);
+  padding-top: 10px;
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+  box-shadow: none;
   transform: translateX(0);
   opacity: 1;
 }

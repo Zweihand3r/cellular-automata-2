@@ -1,12 +1,15 @@
-import { Brush, Eraser, Pause, Play, Shuffle, Sprout, X } from 'lucide-react';
+import { Brush, Eraser, PanelRight, Pause, Play, Shuffle, Sprout, X } from 'lucide-react';
 import { useInstrumentStore } from '../state/useInstrumentStore';
+import { useUiStore } from '../state/useUiStore';
 import { IconButton } from './components/IconButton';
+import { ToggleIconButton } from './components/ToggleIconButton';
 
 type PanelToolbarProps = {
+  isDocked: boolean;
   onClose: () => void;
 };
 
-export function PanelToolbar({ onClose }: PanelToolbarProps) {
+export function PanelToolbar({ isDocked, onClose }: PanelToolbarProps) {
   const isPlaying = useInstrumentStore((state) => state.isPlaying);
   const togglePlaying = useInstrumentStore((state) => state.togglePlaying);
   const randomize = useInstrumentStore((state) => state.randomize);
@@ -14,6 +17,7 @@ export function PanelToolbar({ onClose }: PanelToolbarProps) {
   const brushEnabled = useInstrumentStore((state) => state.brushEnabled);
   const toggleBrush = useInstrumentStore((state) => state.toggleBrush);
   const clearCanvas = useInstrumentStore((state) => state.clearCanvas);
+  const toggleControlPanelDocked = useUiStore((state) => state.toggleControlPanelDocked);
   const PlayStateIcon = isPlaying ? Pause : Play;
 
   return (
@@ -67,13 +71,28 @@ export function PanelToolbar({ onClose }: PanelToolbarProps) {
         </div>
       </div>
 
-      <div className="toolbar-button-slot">
-        <IconButton
-          label="Close controls"
-          onClick={onClose}
-        >
-          <X size={18} strokeWidth={2.25} />
-        </IconButton>
+      <div className="panel-toolbar-cluster">
+        <div className="toolbar-button-slot">
+          <ToggleIconButton
+            label="Dock controls"
+            pressed={isDocked}
+            pressedLabel="Undock controls"
+            size={34}
+            onToggle={toggleControlPanelDocked}
+          >
+            <PanelRight size={18} strokeWidth={2.25} />
+          </ToggleIconButton>
+        </div>
+
+        <div className="toolbar-button-slot">
+          <IconButton
+            disabled={isDocked}
+            label={isDocked ? 'Undock controls before closing' : 'Close controls'}
+            onClick={onClose}
+          >
+            <X size={18} strokeWidth={2.25} />
+          </IconButton>
+        </div>
       </div>
     </div>
   );
