@@ -4,12 +4,12 @@ import {
   RGBAFormat,
   UnsignedByteType,
 } from 'three';
-import { createSeedData } from '../seeding/seedData';
-import type { SeedSettings } from '../seeding/seedTypes';
+import { createSeedData } from '../../seeding/seedData';
+import type { SeedSettings } from '../../seeding/seedTypes';
 import type { EngineMaterials } from './EngineMaterials';
 import type { EngineResources } from './EngineResources';
 import type { EngineTargets } from './EngineTargets';
-import type { EngineVisualSettings } from './engineTypes';
+import type { EngineVisualSettings } from '../engineTypes';
 
 export class SeedPass {
   private readonly resources: EngineResources;

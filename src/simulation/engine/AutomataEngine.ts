@@ -2,15 +2,15 @@ import { DataTexture } from 'three';
 import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
 import type { RuleMasks } from '../rules/lifeLikeRule';
 import type { SeedSettings } from '../seeding/seedTypes';
-import { BrushPass } from './BrushPass';
-import { EngineMaterials } from './EngineMaterials';
-import { EngineResources } from './EngineResources';
-import { EngineTargets } from './EngineTargets';
-import { PreviewPass } from './PreviewPass';
-import { SeedPass } from './SeedPass';
-import { SimulationPass } from './SimulationPass';
-import { ViewportController } from './ViewportController';
-import { createMaskTexture } from './engineTextures';
+import { BrushPass } from './core/BrushPass';
+import { EngineMaterials } from './core/EngineMaterials';
+import { EngineResources } from './core/EngineResources';
+import { EngineTargets } from './core/EngineTargets';
+import { PreviewPass } from './core/PreviewPass';
+import { SeedPass } from './core/SeedPass';
+import { SimulationPass } from './core/SimulationPass';
+import { ViewportController } from './core/ViewportController';
+import { createMaskTexture } from './core/engineTextures';
 import type {
   AutomataEngineOptions,
   BrushStamp,
@@ -25,7 +25,7 @@ import {
   createAgePositionUniforms,
   createEventColorUniforms,
   createVector,
-} from './engineUniforms';
+} from './core/engineUniforms';
 
 export class AutomataEngine {
   private readonly resources: EngineResources;

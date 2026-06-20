@@ -3,7 +3,7 @@ import { brushShapeToUniform, createMaskTexture } from './engineTextures';
 import type { EngineMaterials } from './EngineMaterials';
 import type { EngineResources } from './EngineResources';
 import type { EngineTargets } from './EngineTargets';
-import type { BrushStamp, EngineVisualSettings } from './engineTypes';
+import type { BrushStamp, EngineVisualSettings } from '../engineTypes';
 
 export class BrushPass {
   private readonly resources: EngineResources;

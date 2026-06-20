@@ -4,7 +4,7 @@ import {
   RGBAFormat,
   UnsignedByteType,
 } from 'three';
-import type { BrushMaskData, BrushShape } from '../brush/brushTypes';
+import type { BrushMaskData, BrushShape } from '../../brush/brushTypes';
 
 export function brushShapeToUniform(shape: BrushShape) {
   switch (shape) {

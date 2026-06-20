@@ -1,8 +1,8 @@
-import type { RuleMasks } from '../rules/lifeLikeRule';
+import type { RuleMasks } from '../../rules/lifeLikeRule';
 import type { EngineMaterials } from './EngineMaterials';
 import type { EngineResources } from './EngineResources';
 import type { EngineTargets } from './EngineTargets';
-import type { EngineVisualSettings } from './engineTypes';
+import type { EngineVisualSettings } from '../engineTypes';
 
 export class SimulationPass {
   private readonly resources: EngineResources;

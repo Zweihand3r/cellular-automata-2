@@ -1,6 +1,6 @@
 import { Vector2 } from 'three';
 import type { EngineMaterials } from './EngineMaterials';
-import type { ViewportPoint } from './engineTypes';
+import type { ViewportPoint } from '../engineTypes';
 
 export class ViewportController {
   private static readonly MIN_VIEWPORT_ZOOM = 1;

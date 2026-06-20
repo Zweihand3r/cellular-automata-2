@@ -1,10 +1,10 @@
 import type { DataTexture } from 'three';
-import type { BrushMaskData } from '../brush/brushTypes';
+import type { BrushMaskData } from '../../brush/brushTypes';
 import { brushShapeToUniform, createMaskTexture } from './engineTextures';
 import type { EngineMaterials } from './EngineMaterials';
 import type { EngineResources } from './EngineResources';
 import type { EngineTargets } from './EngineTargets';
-import type { PreviewOverlay } from './engineTypes';
+import type { PreviewOverlay } from '../engineTypes';
 
 export class PreviewPass {
   private readonly resources: EngineResources;

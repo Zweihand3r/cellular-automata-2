@@ -1,5 +1,5 @@
 import { Vector3 } from 'three';
-import { MAX_AGE_GRADIENT_STOPS, type CompiledAgeGradient } from '../../constants/visualPresets';
+import { MAX_AGE_GRADIENT_STOPS, type CompiledAgeGradient } from '../../../constants/visualPresets';
 
 export function createVector(color: [number, number, number]) {
   return new Vector3(color[0], color[1], color[2]);

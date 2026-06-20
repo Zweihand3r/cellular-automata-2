@@ -1,15 +1,15 @@
 import { DataTexture, ShaderMaterial, Texture, Vector2 } from 'three';
-import type { RuleMasks } from '../rules/lifeLikeRule';
-import { brushFragmentShader } from '../shaders/brushFragment';
-import { conwayFragmentShader } from '../shaders/conwayFragment';
-import { copyFragmentShader } from '../shaders/copyFragment';
-import { displayFragmentShader } from '../shaders/displayFragment';
-import { fullscreenVertexShader } from '../shaders/fullscreenVertex';
-import { previewOverlayFragmentShader } from '../shaders/previewOverlayFragment';
-import { textureFragmentShader } from '../shaders/textureFragment';
-import { trailFragmentShader } from '../shaders/trailFragment';
+import type { RuleMasks } from '../../rules/lifeLikeRule';
+import { brushFragmentShader } from '../../shaders/brushFragment';
+import { conwayFragmentShader } from '../../shaders/conwayFragment';
+import { copyFragmentShader } from '../../shaders/copyFragment';
+import { displayFragmentShader } from '../../shaders/displayFragment';
+import { fullscreenVertexShader } from '../../shaders/fullscreenVertex';
+import { previewOverlayFragmentShader } from '../../shaders/previewOverlayFragment';
+import { textureFragmentShader } from '../../shaders/textureFragment';
+import { trailFragmentShader } from '../../shaders/trailFragment';
 import type { EngineTargets } from './EngineTargets';
-import type { EngineVisualSettings } from './engineTypes';
+import type { EngineVisualSettings } from '../engineTypes';
 import {
   createAgeColorUniforms,
   createAgePositionUniforms,
