@@ -1,7 +1,7 @@
 import { Binary } from 'lucide-react';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { CollapsibleSection } from '../components/CollapsibleSection';
 import { RuleCountControls } from '../components/RuleCountControls';
-import { SectionHeading } from '../components/SectionHeading';
 
 export type RuleSectionProps = {
   ruleName: string;
@@ -19,21 +19,23 @@ export function RuleSection({
   const toggleRandomizerLock = useInstrumentStore((state) => state.toggleRandomizerLock);
 
   return (
-    <div className="control-group">
-      <SectionHeading
-        icon={Binary}
-        randomize={{
-          label: 'Randomize rule',
-          onClick: randomizeRuleSection,
-        }}
-        lock={{
-          isLocked: isRandomizerLocked,
-          label: 'Rule randomizer',
-          onToggle: () => toggleRandomizerLock('rule'),
-        }}
-      >
-        Rule
-      </SectionHeading>
+    <CollapsibleSection
+      icon={Binary}
+      randomize={{
+        label: 'Randomize rule',
+        onClick: randomizeRuleSection,
+      }}
+      lock={{
+        isLocked: isRandomizerLocked,
+        label: 'Rule randomizer',
+        onToggle: () => toggleRandomizerLock('rule'),
+      }}
+      title="Rule"
+      titleAction={{
+        label: 'Open rule presets',
+        onClick: onRulePresetsOpen,
+      }}
+    >
       <div className="rule-summary">
         <div>
           <span>{ruleName}</span>
@@ -45,6 +47,6 @@ export function RuleSection({
       </div>
 
       <RuleCountControls />
-    </div>
+    </CollapsibleSection>
   );
 }

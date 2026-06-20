@@ -1,6 +1,6 @@
 import { Gauge } from 'lucide-react';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
-import { SectionHeading } from '../components/SectionHeading';
+import { CollapsibleSection } from '../components/CollapsibleSection';
 
 export function TransportSection() {
   const isPlaying = useInstrumentStore((state) => state.isPlaying);
@@ -13,8 +13,7 @@ export function TransportSection() {
   const setSpeed = useInstrumentStore((state) => state.setSpeed);
 
   return (
-    <div className="control-group">
-      <SectionHeading icon={Gauge}>Transport</SectionHeading>
+    <CollapsibleSection icon={Gauge} title="Transport">
       <div className="transport-actions">
         <button type="button" className="primary-action" onClick={togglePlaying}>
           {isPlaying ? 'Pause' : 'Play'}
@@ -55,6 +54,6 @@ export function TransportSection() {
         />
         <output>{speed} steps/s</output>
       </label>
-    </div>
+    </CollapsibleSection>
   );
 }

@@ -5,6 +5,8 @@ export type IconButtonProps = {
   children: ReactNode;
   label: string;
   onClick: () => void;
+  ariaControls?: string;
+  ariaExpanded?: boolean;
   ariaPressed?: boolean;
   className?: string;
   disabled?: boolean;
@@ -13,6 +15,8 @@ export type IconButtonProps = {
 };
 
 export function IconButton({
+  ariaControls,
+  ariaExpanded,
   ariaPressed,
   children,
   className,
@@ -29,6 +33,8 @@ export function IconButton({
     <button
       type="button"
       className={className ? `icon-button ${className}` : 'icon-button'}
+      aria-controls={ariaControls}
+      aria-expanded={ariaExpanded}
       aria-label={label}
       aria-pressed={ariaPressed}
       data-tooltip={title}

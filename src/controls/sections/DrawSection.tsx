@@ -2,7 +2,7 @@ import { Brush } from 'lucide-react';
 import { MAX_BRUSH_SIZE_CELLS } from '../../constants/defaults';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Checkbox } from '../components/Checkbox';
-import { SectionHeading } from '../components/SectionHeading';
+import { CollapsibleSection } from '../components/CollapsibleSection';
 import './DrawSection.css';
 
 export type DrawSectionProps = {
@@ -33,8 +33,14 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
   };
 
   return (
-    <div className="control-group">
-      <SectionHeading icon={Brush}>Draw</SectionHeading>
+    <CollapsibleSection
+      icon={Brush}
+      title="Draw"
+      titleAction={{
+        label: 'Open brush designer',
+        onClick: onBrushDesignerOpen,
+      }}
+    >
 
       <Checkbox
         checked={brushEnabled}
@@ -97,6 +103,6 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
         <output>{brushSize} cells</output>
       </label>
 
-    </div>
+    </CollapsibleSection>
   );
 }

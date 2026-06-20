@@ -3,7 +3,7 @@ import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import { getSeedPattern, SEED_PATTERNS } from '../../simulation/seeding/seedPatterns';
 import type { SeedParameter, SeedParameterValues, SeedPatternId } from '../../simulation/seeding/seedTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
-import { SectionHeading } from '../components/SectionHeading';
+import { CollapsibleSection } from '../components/CollapsibleSection';
 import './SeedSection.css';
 
 export type SeedSectionProps = {
@@ -23,22 +23,24 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
   const pattern = getSeedPattern(seedPatternId);
 
   return (
-    <div className="control-group seed-section">
-      <SectionHeading
-        icon={Sprout}
-        randomize={{
-          label: 'Randomize seed',
-          onClick: randomizeSeedSection,
-        }}
-        lock={{
-          isLocked: isRandomizerLocked,
-          label: 'Seed randomizer',
-          onToggle: () => toggleRandomizerLock('seed'),
-        }}
-      >
-        Seed
-      </SectionHeading>
-
+    <CollapsibleSection
+      className="seed-section"
+      icon={Sprout}
+      randomize={{
+        label: 'Randomize seed',
+        onClick: randomizeSeedSection,
+      }}
+      lock={{
+        isLocked: isRandomizerLocked,
+        label: 'Seed randomizer',
+        onToggle: () => toggleRandomizerLock('seed'),
+      }}
+      title="Seed"
+      titleAction={{
+        label: 'Open seed designer',
+        onClick: onSeedDesignerOpen,
+      }}
+    >
       <div className="seed-summary">
         <div>
           <span>{pattern.name}</span>
@@ -79,7 +81,7 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
           Reroll
         </button>
       </div>
-    </div>
+    </CollapsibleSection>
   );
 }
 

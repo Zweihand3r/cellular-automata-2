@@ -13,6 +13,10 @@
   color: var(--text-muted);
   cursor: pointer;
   transition:
+    width 180ms ease,
+    min-width 180ms ease,
+    height 180ms ease,
+    min-height 180ms ease,
     border-color 160ms ease,
     background 160ms ease,
     color 160ms ease,
@@ -21,6 +25,9 @@
 
 .icon-button svg {
   color: currentColor;
+  transition:
+    width 180ms ease,
+    height 180ms ease;
 }
 
 .icon-button:hover,
@@ -101,6 +108,10 @@
   }
 
   .icon-button::after {
+    transition: none;
+  }
+
+  .icon-button svg {
     transition: none;
   }
 }

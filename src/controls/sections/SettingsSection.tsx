@@ -1,7 +1,7 @@
 import { Keyboard, SlidersHorizontal } from 'lucide-react';
 import { PRIMARY_COLOR_PRESETS } from '../../constants/themePresets';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
-import { SectionHeading } from '../components/SectionHeading';
+import { CollapsibleSection } from '../components/CollapsibleSection';
 import './SettingsSection.css';
 
 export type SettingsSectionProps = {
@@ -13,9 +13,11 @@ export function SettingsSection({ onControlsOpen }: SettingsSectionProps) {
   const setPrimaryColor = useInstrumentStore((state) => state.setPrimaryColor);
 
   return (
-    <div className="control-group settings-section">
-      <SectionHeading icon={SlidersHorizontal}>Settings</SectionHeading>
-
+    <CollapsibleSection
+      className="settings-section"
+      icon={SlidersHorizontal}
+      title="Settings"
+    >
       <button
         type="button"
         className="secondary-action settings-controls-button"
@@ -52,6 +54,6 @@ export function SettingsSection({ onControlsOpen }: SettingsSectionProps) {
           );
         })}
       </div>
-    </div>
+    </CollapsibleSection>
   );
 }

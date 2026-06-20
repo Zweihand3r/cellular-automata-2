@@ -2,7 +2,7 @@ import { Grid3x3 } from 'lucide-react';
 import { CELL_SIZE_OPTIONS } from '../../constants/options';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Checkbox } from '../components/Checkbox';
-import { SectionHeading } from '../components/SectionHeading';
+import { CollapsibleSection } from '../components/CollapsibleSection';
 
 export function GridSection() {
   const cellSize = useInstrumentStore((state) => state.cellSize);
@@ -14,8 +14,7 @@ export function GridSection() {
   const setWrapGrid = useInstrumentStore((state) => state.setWrapGrid);
 
   return (
-    <div className="control-group">
-      <SectionHeading icon={Grid3x3}>Grid</SectionHeading>
+    <CollapsibleSection icon={Grid3x3} title="Grid">
       <label className="control-row">
         <span>Cell size</span>
         <input
@@ -50,6 +49,6 @@ export function GridSection() {
         label="Wrap grid"
         onChange={setWrapGrid}
       />
-    </div>
+    </CollapsibleSection>
   );
 }

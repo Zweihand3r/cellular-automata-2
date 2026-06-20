@@ -177,6 +177,15 @@
   border-top: 1px solid var(--panel-border);
 }
 
+.control-group-content {
+  display: grid;
+  gap: 14px;
+}
+
+.control-group-content[hidden] {
+  display: none;
+}
+
 .control-group h2 {
   margin: 0;
   color: var(--text-primary);
@@ -196,11 +205,51 @@
   display: inline-flex;
   min-width: 0;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: var(--transparent);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  overflow: hidden;
+  text-align: left;
+  text-transform: inherit;
+  transition: color 140ms ease;
+}
+
+.section-heading-title:hover,
+.section-heading-title:focus-visible {
+  color: var(--control-primary);
+}
+
+.section-heading-title:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--control-primary) 58%, transparent);
+  outline-offset: 3px;
 }
 
 .section-heading-title svg {
-  color: var(--control-primary);
+  flex: 0 0 auto;
+  color: currentColor;
+}
+
+.section-heading-title span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.section-heading-title .section-heading-chevron {
+  margin-right: 2px;
+  color: color-mix(in srgb, var(--text-control) 64%, transparent);
+}
+
+.section-heading-title:hover .section-heading-chevron,
+.section-heading-title:focus-visible .section-heading-chevron {
+  color: color-mix(in srgb, var(--control-primary) 72%, transparent);
 }
 
 .section-heading-actions {

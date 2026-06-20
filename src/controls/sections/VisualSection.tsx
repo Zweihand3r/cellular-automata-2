@@ -9,7 +9,7 @@ import {
   type NeighborGradientArchetypeId,
 } from '../../constants/visualPresets';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
-import { SectionHeading } from '../components/SectionHeading';
+import { CollapsibleSection } from '../components/CollapsibleSection';
 import { AgeVisualControls } from './visual/AgeVisualControls';
 import { DecayVisualControls } from './visual/DecayVisualControls';
 import { EventVisualControls } from './visual/EventVisualControls';
@@ -67,22 +67,24 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
     !(shadingMode === 'neighbor-count' && neighborCountTarget === 'dead');
 
   return (
-    <div className={`control-group visual-section is-${shadingMode}`}>
-      <SectionHeading
-        icon={Palette}
-        randomize={{
-          label: 'Randomize visual',
-          onClick: randomizeVisualSection,
-        }}
-        lock={{
-          isLocked: isRandomizerLocked,
-          label: 'Visual randomizer',
-          onToggle: () => toggleRandomizerLock('visual'),
-        }}
-      >
-        Visual
-      </SectionHeading>
-
+    <CollapsibleSection
+      className={`visual-section is-${shadingMode}`}
+      icon={Palette}
+      randomize={{
+        label: 'Randomize visual',
+        onClick: randomizeVisualSection,
+      }}
+      lock={{
+        isLocked: isRandomizerLocked,
+        label: 'Visual randomizer',
+        onToggle: () => toggleRandomizerLock('visual'),
+      }}
+      title="Visual"
+      titleAction={{
+        label: 'Open visual customization',
+        onClick: onVisualCustomizationOpen,
+      }}
+    >
       <label className="color-row">
         <span>Background</span>
         <input
@@ -147,7 +149,7 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
       )}
 
       {showsTrailControls && <TrailVisualControls />}
-    </div>
+    </CollapsibleSection>
   );
 }
 
