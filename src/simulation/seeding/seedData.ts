@@ -1,4 +1,4 @@
-import type { GridMetrics } from '../engine/AutomataEngine';
+import type { GridMetrics } from '../engine/engineTypes';
 import { createSeededRandom } from './seedRandom';
 import { evaluateSeedCell } from './seedPatterns';
 import type { SeedBounds, SeedSettings } from './seedTypes';

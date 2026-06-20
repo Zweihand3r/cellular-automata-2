@@ -1,14 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { MAX_FRAME_DELTA_MS, MAX_STEPS_PER_FRAME } from '../../constants/defaults';
-import {
-  AutomataEngine,
-  type BrushMode,
-  type EngineVisualSettings,
-  type GridMetrics,
-} from './AutomataEngine';
+import { AutomataEngine } from './AutomataEngine';
 import type { BrushMaskData, BrushShape } from '../brush/brushTypes';
 import type { RuleMasks } from '../rules/lifeLikeRule';
 import type { SeedSettings } from '../seeding/seedTypes';
+import type { BrushMode, EngineVisualSettings, GridMetrics } from './engineTypes';
 
 const BURST_STEPS_PER_FRAME = 20;
 type BrushApplicationMode = 'stroke' | 'continuous';

@@ -27,7 +27,7 @@ import {
   type ShadingMode,
 } from '../constants/visualPresets';
 import { DEFAULT_PRIMARY_COLOR } from '../constants/themePresets';
-import type { GridMetrics } from '../simulation/engine/AutomataEngine';
+import type { GridMetrics } from '../simulation/engine/engineTypes';
 import {
   clampBrushParameters,
   DEFAULT_CUSTOM_BRUSH_SETTINGS,

@@ -1,5 +1,5 @@
 import { Sprout } from 'lucide-react';
-import type { GridMetrics } from '../../simulation/engine/AutomataEngine';
+import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import { getSeedPattern, SEED_PATTERNS } from '../../simulation/seeding/seedPatterns';
 import type { SeedParameter, SeedParameterValues, SeedPatternId } from '../../simulation/seeding/seedTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';

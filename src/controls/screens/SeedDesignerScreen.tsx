@@ -1,5 +1,5 @@
 import { RefreshCcw } from 'lucide-react';
-import type { GridMetrics } from '../../simulation/engine/AutomataEngine';
+import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import { SEED_PRESETS } from '../../simulation/seeding/seedPresets';
 import {
   clampSeedParameters,

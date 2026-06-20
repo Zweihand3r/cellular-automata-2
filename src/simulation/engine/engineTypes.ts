@@ -1,0 +1,61 @@
+import type { CompiledAgeGradient } from '../../constants/visualPresets';
+import type { BrushMaskData, BrushShape } from '../brush/brushTypes';
+import type { RuleMasks } from '../rules/lifeLikeRule';
+import type { SeedSettings } from '../seeding/seedTypes';
+
+export type AutomataEngineOptions = {
+  canvas: HTMLCanvasElement;
+  cellSize: number;
+  wrapGrid: boolean;
+  ruleMasks: RuleMasks;
+  visualSettings: EngineVisualSettings;
+  seedSettings: SeedSettings;
+  onGridMetricsChange?: (metrics: GridMetrics) => void;
+  onViewportZoomChange?: (viewportZoom: number) => void;
+};
+
+export type EngineVisualSettings = {
+  visualMode: number;
+  backgroundColor: [number, number, number];
+  decayAliveColor: [number, number, number];
+  eventGradient: CompiledAgeGradient;
+  monoColor: [number, number, number];
+  neighborAliveColor: [number, number, number];
+  neighborCountTarget: number;
+  ageGradient: CompiledAgeGradient;
+  ageLoop: boolean;
+  decayGradient: CompiledAgeGradient;
+  decayLoop: boolean;
+  trailAmount: number;
+};
+
+export type GridMetrics = {
+  columns: number;
+  rows: number;
+  cellSize: number;
+};
+
+export type ViewportPoint = {
+  x: number;
+  y: number;
+};
+
+export type BrushStamp = {
+  shape: BrushShape;
+  mask?: BrushMaskData | null;
+  mode: BrushMode;
+  x: number;
+  y: number;
+  size: number;
+};
+
+export type BrushMode = 'add' | 'erase';
+
+export type PreviewOverlay = {
+  visible: boolean;
+  shape: BrushShape;
+  mask?: BrushMaskData | null;
+  x: number;
+  y: number;
+  size: number;
+};
