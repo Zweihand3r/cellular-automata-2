@@ -21,6 +21,7 @@ export function RuleSection({
   return (
     <CollapsibleSection
       icon={Binary}
+      sectionId="rule"
       randomize={{
         label: 'Randomize rule',
         onClick: randomizeRuleSection,

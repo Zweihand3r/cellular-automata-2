@@ -14,7 +14,7 @@ export function GridSection() {
   const setWrapGrid = useInstrumentStore((state) => state.setWrapGrid);
 
   return (
-    <CollapsibleSection icon={Grid3x3} title="Grid">
+    <CollapsibleSection icon={Grid3x3} sectionId="grid" title="Grid">
       <label className="control-row">
         <span>Cell size</span>
         <input

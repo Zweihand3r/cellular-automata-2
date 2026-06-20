@@ -1,14 +1,15 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { LucideIcon } from 'lucide-react';
+import { useUiStore, type ControlSectionId } from '../../state/useUiStore';
 import { SectionHeading, type SectionHeadingProps } from './SectionHeading';
 
 export type CollapsibleSectionProps = {
   children: ReactNode;
   icon: LucideIcon;
+  sectionId: ControlSectionId;
   title: string;
   className?: string;
-  defaultCollapsed?: boolean;
   lock?: SectionHeadingProps['lock'];
   randomize?: SectionHeadingProps['randomize'];
   titleAction?: SectionHeadingProps['titleAction'];
@@ -17,15 +18,16 @@ export type CollapsibleSectionProps = {
 export function CollapsibleSection({
   children,
   className,
-  defaultCollapsed = false,
   icon,
   lock,
   randomize,
+  sectionId,
   title,
   titleAction,
 }: CollapsibleSectionProps) {
   const contentId = useId();
-  const [isCollapsed, setIsCollapsed] = useState(defaultCollapsed);
+  const isCollapsed = useUiStore((state) => state.collapsedSections[sectionId]);
+  const toggleSectionCollapsed = useUiStore((state) => state.toggleSectionCollapsed);
   const prefersReducedMotion = useReducedMotion();
   const layoutTransition = prefersReducedMotion
     ? { duration: 0 }
@@ -50,7 +52,7 @@ export function CollapsibleSection({
         lock={lock}
         randomize={randomize}
         titleAction={titleAction}
-        onToggleCollapse={() => setIsCollapsed((collapsed) => !collapsed)}
+        onToggleCollapse={() => toggleSectionCollapsed(sectionId)}
       >
         {title}
       </SectionHeading>

@@ -26,6 +26,7 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
     <CollapsibleSection
       className="seed-section"
       icon={Sprout}
+      sectionId="seed"
       randomize={{
         label: 'Randomize seed',
         onClick: randomizeSeedSection,

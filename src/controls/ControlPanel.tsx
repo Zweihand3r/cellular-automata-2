@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type TransitionEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useUiStore, type ControlPanelScreen } from '../state/useUiStore';
 import { PanelToolbar } from './PanelToolbar';
 import { BrushDesignerScreen } from './screens/BrushDesignerScreen';
 import { ControlsScreen } from './screens/ControlsScreen';
@@ -9,13 +10,6 @@ import { SeedDesignerScreen } from './screens/SeedDesignerScreen';
 import { VisualCustomizationScreen } from './screens/VisualCustomizationScreen';
 import './ControlPanel.css';
 
-export type ControlPanelScreen =
-  | 'home'
-  | 'rule-presets'
-  | 'seed-designer'
-  | 'brush-designer'
-  | 'visual-customization'
-  | 'controls';
 type ScreenDirection = 'forward' | 'back';
 
 const screenTransition = { duration: 0.2, ease: 'easeOut' as const };
@@ -38,15 +32,20 @@ export function ControlPanel() {
   const [isOpen, setIsOpen] = useState(false);
   const [isRendered, setIsRendered] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
-  const [screen, setScreen] = useState<ControlPanelScreen>('home');
   const [screenDirection, setScreenDirection] = useState<ScreenDirection>('forward');
+  const screen = useUiStore((state) => state.activePanelScreen);
+  const setActivePanelScreen = useUiStore((state) => state.setActivePanelScreen);
   const prefersReducedMotion = useReducedMotion();
   const activeScreenTransition = prefersReducedMotion ? { duration: 0 } : screenTransition;
+
+  const navigateToScreen = useCallback((nextScreen: ControlPanelScreen, direction: ScreenDirection) => {
+    setScreenDirection(direction);
+    setActivePanelScreen(nextScreen);
+  }, [setActivePanelScreen]);
 
   const finishClose = useCallback(() => {
     setIsClosing(false);
     setIsRendered(false);
-    setScreen('home');
     setScreenDirection('forward');
   }, []);
 
@@ -132,33 +131,27 @@ export function ControlPanel() {
   }, [togglePanel]);
 
   const openRulePresets = () => {
-    setScreenDirection('forward');
-    setScreen('rule-presets');
+    navigateToScreen('rule-presets', 'forward');
   };
 
   const openSeedDesigner = () => {
-    setScreenDirection('forward');
-    setScreen('seed-designer');
+    navigateToScreen('seed-designer', 'forward');
   };
 
   const openBrushDesigner = () => {
-    setScreenDirection('forward');
-    setScreen('brush-designer');
+    navigateToScreen('brush-designer', 'forward');
   };
 
   const openVisualCustomization = () => {
-    setScreenDirection('forward');
-    setScreen('visual-customization');
+    navigateToScreen('visual-customization', 'forward');
   };
 
   const openControls = () => {
-    setScreenDirection('forward');
-    setScreen('controls');
+    navigateToScreen('controls', 'forward');
   };
 
   const goBack = () => {
-    setScreenDirection('back');
-    setScreen('home');
+    navigateToScreen('home', 'back');
   };
 
   const handlePanelTransitionEnd = (event: TransitionEvent<HTMLElement>) => {

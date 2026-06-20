@@ -13,7 +13,7 @@ export function TransportSection() {
   const setSpeed = useInstrumentStore((state) => state.setSpeed);
 
   return (
-    <CollapsibleSection icon={Gauge} title="Transport">
+    <CollapsibleSection icon={Gauge} sectionId="transport" title="Transport">
       <div className="transport-actions">
         <button type="button" className="primary-action" onClick={togglePlaying}>
           {isPlaying ? 'Pause' : 'Play'}

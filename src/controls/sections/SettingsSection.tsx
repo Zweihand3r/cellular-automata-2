@@ -16,6 +16,7 @@ export function SettingsSection({ onControlsOpen }: SettingsSectionProps) {
     <CollapsibleSection
       className="settings-section"
       icon={SlidersHorizontal}
+      sectionId="settings"
       title="Settings"
     >
       <button

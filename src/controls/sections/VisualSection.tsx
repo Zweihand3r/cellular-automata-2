@@ -70,6 +70,7 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
     <CollapsibleSection
       className={`visual-section is-${shadingMode}`}
       icon={Palette}
+      sectionId="visual"
       randomize={{
         label: 'Randomize visual',
         onClick: randomizeVisualSection,

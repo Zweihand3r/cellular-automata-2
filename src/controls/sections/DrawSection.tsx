@@ -35,6 +35,7 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
   return (
     <CollapsibleSection
       icon={Brush}
+      sectionId="draw"
       title="Draw"
       titleAction={{
         label: 'Open brush designer',
