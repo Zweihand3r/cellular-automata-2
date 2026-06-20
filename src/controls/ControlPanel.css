@@ -180,10 +180,7 @@
 .control-group-content {
   display: grid;
   gap: 14px;
-}
-
-.control-group-content[hidden] {
-  display: none;
+  overflow: hidden;
 }
 
 .control-group h2 {
