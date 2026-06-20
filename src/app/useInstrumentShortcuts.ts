@@ -4,6 +4,8 @@ import type { ShadingMode } from '../constants/visualPresets';
 import type { BrushShape } from '../simulation/brush/brushTypes';
 import { useInstrumentStore } from '../state/useInstrumentStore';
 
+const MIN_SPEED_STEPS_PER_SECOND = 1;
+const MAX_SPEED_STEPS_PER_SECOND = 60;
 const SHADING_MODE_SHORTCUTS: Record<string, ShadingMode> = {
   '1': 'mono',
   '2': 'age',
@@ -101,6 +103,16 @@ export function useInstrumentShortcuts() {
 
       const direction = event.deltaY < 0 ? 1 : -1;
       const state = useInstrumentStore.getState();
+
+      if (event.shiftKey) {
+        event.preventDefault();
+        state.setSpeed(clamp(
+          state.speed + direction,
+          MIN_SPEED_STEPS_PER_SECOND,
+          MAX_SPEED_STEPS_PER_SECOND,
+        ));
+        return;
+      }
 
       if (state.brushEnabled) {
         event.preventDefault();

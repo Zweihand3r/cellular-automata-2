@@ -417,6 +417,10 @@ export function useAutomataEngine({
     };
 
     const handleWheel = (event: WheelEvent) => {
+      if (event.shiftKey) {
+        return;
+      }
+
       if (brushEnabledRef.current) {
         return;
       }

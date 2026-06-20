@@ -35,6 +35,13 @@ const generalControls: ControlReferenceItem[] = [
   { control: { type: 'key', label: 'T' }, action: 'Re-seed canvas' },
   { control: { type: 'key', label: '~' }, action: 'Toggle CA console' },
   { control: { type: 'mouse-wheel', label: 'Mouse wheel' }, action: 'Zoom in/out' },
+  {
+    control: createControlCombo(
+      { type: 'key', label: 'Shift' },
+      { type: 'mouse-wheel', label: 'Mouse wheel' },
+    ),
+    action: 'Speed up/down',
+  },
   { control: { type: 'mouse-button', button: 'left', label: 'LMB' }, action: 'Pan zoomed view' },
   { control: { type: 'mouse-button', button: 'middle', label: 'MMB' }, action: 'Pan zoomed view' },
   { control: { type: 'key', label: '1' }, action: 'Mono shading' },
@@ -51,7 +58,7 @@ export function ControlsScreen({ onBack }: ControlsScreenProps) {
         <div className="panel-screen-heading">
           <ScreenBackButton onBack={onBack} />
           <div className="panel-screen-title">
-            <span>Controls</span>
+            <span>Shortcuts</span>
           </div>
         </div>
       </div>
@@ -150,8 +157,12 @@ function getControlLabel(control: ControlDisplay): string {
 }
 
 function createKeyCombo(...labels: string[]): ControlDisplay {
+  return createControlCombo(...labels.map((label) => ({ type: 'key', label } as const)));
+}
+
+function createControlCombo(...parts: ControlDisplay[]): ControlDisplay {
   return {
     type: 'combo',
-    parts: labels.map((label) => ({ type: 'key', label })),
+    parts,
   };
 }

@@ -22,7 +22,7 @@ export function SettingsSection({ onControlsOpen }: SettingsSectionProps) {
         onClick={onControlsOpen}
       >
         <Keyboard size={16} strokeWidth={2.25} />
-        Controls
+        View Shortcuts
       </button>
 
       <label className="settings-color-row">
