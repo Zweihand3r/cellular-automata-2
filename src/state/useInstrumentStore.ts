@@ -27,6 +27,13 @@ import {
   type ShadingMode,
 } from '../constants/visualPresets';
 import { DEFAULT_PRIMARY_COLOR } from '../constants/themePresets';
+import {
+  createLineageLabel,
+  DEFAULT_LINEAGES,
+  getLineageColor,
+  MAX_LINEAGES,
+  type Lineage,
+} from '../constants/lineages';
 import type { GridMetrics } from '../simulation/engine/engineTypes';
 import {
   clampBrushParameters,
@@ -97,6 +104,8 @@ export type InstrumentState = {
   burstSteps: number;
   seedApplyToken: number;
   clearToken: number;
+  lineageCleanupToken: number;
+  lineageCleanupLineageId: number | null;
   brushEnabled: boolean;
   previewVisible: boolean;
   brushApplicationMode: BrushApplicationMode;
@@ -106,6 +115,8 @@ export type InstrumentState = {
   customBrushPatternId: SeedPatternId;
   customBrushParameters: SeedParameterValues;
   customBrushSeedValue: string;
+  lineages: Lineage[];
+  selectedLineageId: number;
   cellSize: number;
   wrapGrid: boolean;
   viewportZoom: number;
@@ -120,6 +131,7 @@ export type InstrumentState = {
   decayAliveColor: string;
   neighborAliveColor: string;
   neighborCountTarget: NeighborCountTarget;
+  lineageColorEnabled: boolean;
   shadingMode: ShadingMode;
   eventGradientStops: AgeGradientStop[];
   ageGradientStops: AgeGradientStop[];
@@ -162,6 +174,9 @@ export type InstrumentActions = {
   setCustomBrushSeedValue: (seedValue: string) => void;
   rerollCustomBrush: () => void;
   useCustomBrush: () => void;
+  createLineage: () => void;
+  deleteLineage: (lineageId: number) => void;
+  selectLineage: (lineageId: number) => void;
   clearCanvas: () => void;
   setSpeed: (speed: number) => void;
   setCellSize: (cellSize: number) => void;
@@ -176,6 +191,8 @@ export type InstrumentActions = {
   setDecayAliveColor: (decayAliveColor: string) => void;
   setNeighborAliveColor: (neighborAliveColor: string) => void;
   setNeighborCountTarget: (neighborCountTarget: NeighborCountTarget) => void;
+  setLineageColorEnabled: (lineageColorEnabled: boolean) => void;
+  toggleLineageColor: () => void;
   setShadingMode: (shadingMode: ShadingMode) => void;
   updateEventGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
   randomizeEventGradientStopColors: () => void;
@@ -214,6 +231,8 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   burstSteps: 25,
   seedApplyToken: 0,
   clearToken: 0,
+  lineageCleanupToken: 0,
+  lineageCleanupLineageId: null,
   brushEnabled: false,
   previewVisible: true,
   brushApplicationMode: 'stroke',
@@ -223,6 +242,8 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   customBrushPatternId: DEFAULT_CUSTOM_BRUSH_SETTINGS.patternId,
   customBrushParameters: DEFAULT_CUSTOM_BRUSH_SETTINGS.parameters,
   customBrushSeedValue: DEFAULT_CUSTOM_BRUSH_SETTINGS.seedValue,
+  lineages: DEFAULT_LINEAGES.map((lineage) => ({ ...lineage })),
+  selectedLineageId: 0,
   cellSize: DEFAULT_CELL_SIZE,
   wrapGrid: DEFAULT_WRAP_GRID,
   viewportZoom: 1,
@@ -237,6 +258,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   decayAliveColor: initialDecayVisual.decayAliveColor,
   neighborAliveColor: DEFAULT_MONO_COLOR,
   neighborCountTarget: 'alive',
+  lineageColorEnabled: false,
   shadingMode: DEFAULT_SHADING_MODE,
   eventGradientStops: DEFAULT_EVENT_GRADIENT_STOPS.map((stop) => ({ ...stop })),
   ageGradientStops: initialAgeVisual.ageGradientStops,
@@ -427,6 +449,64 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   useCustomBrush: () => {
     set({ brushShape: 'custom', customBrushAvailable: true });
   },
+  createLineage: () => {
+    set((state) => {
+      const usedIds = new Set(state.lineages.map((lineage) => lineage.id));
+      const nextId = Array.from({ length: MAX_LINEAGES }, (_, id) => id)
+        .find((id) => !usedIds.has(id));
+
+      if (nextId === undefined) {
+        return state;
+      }
+
+      const nextLineage: Lineage = {
+        id: nextId,
+        label: createLineageLabel(nextId),
+        color: getLineageColor(nextId),
+        retired: false,
+      };
+
+      return {
+        lineages: [...state.lineages, nextLineage],
+        lineageColorEnabled: true,
+        selectedLineageId: nextId,
+      };
+    });
+  },
+  deleteLineage: (lineageId) => {
+    if (lineageId === 0) {
+      return;
+    }
+
+    set((state) => {
+      const lineage = state.lineages.find((candidate) => candidate.id === lineageId);
+
+      if (!lineage || lineage.retired) {
+        return state;
+      }
+
+      const nextLineages = state.lineages.filter((candidate) => candidate.id !== lineageId);
+
+      return {
+        lineages: nextLineages,
+        lineageColorEnabled: nextLineages.length > 1 ? state.lineageColorEnabled : false,
+        lineageCleanupLineageId: lineageId,
+        lineageCleanupToken: state.lineageCleanupToken + 1,
+        selectedLineageId: state.selectedLineageId === lineageId ? 0 : state.selectedLineageId,
+      };
+    });
+  },
+  selectLineage: (lineageId) => {
+    set((state) => {
+      const lineage = state.lineages.find((candidate) => candidate.id === lineageId);
+
+      if (!lineage || lineage.retired) {
+        return state;
+      }
+
+      return { selectedLineageId: lineageId };
+    });
+  },
   clearCanvas: () => {
     set((state) => ({ clearToken: state.clearToken + 1 }));
   },
@@ -492,6 +572,12 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   },
   setNeighborCountTarget: (neighborCountTarget) => {
     set({ neighborCountTarget });
+  },
+  setLineageColorEnabled: (lineageColorEnabled) => {
+    set({ lineageColorEnabled });
+  },
+  toggleLineageColor: () => {
+    set((state) => ({ lineageColorEnabled: !state.lineageColorEnabled }));
   },
   setShadingMode: (shadingMode) => {
     set({ shadingMode });

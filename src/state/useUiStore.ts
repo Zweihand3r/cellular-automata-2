@@ -12,6 +12,7 @@ export type ControlSectionId =
   | 'transport'
   | 'grid'
   | 'draw'
+  | 'lineages'
   | 'seed'
   | 'visual'
   | 'rule'
@@ -32,6 +33,7 @@ const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   transport: true,
   grid: true,
   draw: true,
+  lineages: false,
   seed: true,
   visual: false,
   rule: false,

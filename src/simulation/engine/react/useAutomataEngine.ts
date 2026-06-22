@@ -18,6 +18,8 @@ export type AutomataControls = {
   burstSteps: number;
   seedApplyToken: number;
   clearToken: number;
+  lineageCleanupToken: number;
+  lineageCleanupLineageId: number | null;
   cellSize: number;
   wrapGrid: boolean;
   brushEnabled: boolean;
@@ -26,6 +28,7 @@ export type AutomataControls = {
   customBrushMask: BrushMaskData | null;
   previewVisible: boolean;
   brushSize: number;
+  selectedLineageId: number;
   viewportZoom: number;
   ruleMasks: RuleMasks;
   visualSettings: EngineVisualSettings;
@@ -42,6 +45,8 @@ export function useAutomataEngine({
   burstSteps,
   seedApplyToken,
   clearToken,
+  lineageCleanupToken,
+  lineageCleanupLineageId,
   cellSize,
   wrapGrid,
   brushEnabled,
@@ -50,6 +55,7 @@ export function useAutomataEngine({
   customBrushMask,
   previewVisible,
   brushSize,
+  selectedLineageId,
   viewportZoom,
   ruleMasks,
   visualSettings,
@@ -69,6 +75,7 @@ export function useAutomataEngine({
   const customBrushMaskRef = useRef(customBrushMask);
   const previewVisibleRef = useRef(previewVisible);
   const brushSizeRef = useRef(brushSize);
+  const selectedLineageIdRef = useRef(selectedLineageId);
   const viewportZoomRef = useRef(viewportZoom);
   const hoveredBrushCellRef = useRef<BrushCell | null>(null);
   const wrapGridRef = useRef(wrapGrid);
@@ -154,6 +161,10 @@ export function useAutomataEngine({
   }, [brushSize]);
 
   useEffect(() => {
+    selectedLineageIdRef.current = selectedLineageId;
+  }, [selectedLineageId]);
+
+  useEffect(() => {
     viewportZoomRef.current = viewportZoom;
     engineRef.current?.setViewportZoom(viewportZoom);
   }, [viewportZoom]);
@@ -212,6 +223,7 @@ export function useAutomataEngine({
       customBrushMaskRef,
       previewVisibleRef,
       brushSizeRef,
+      selectedLineageIdRef,
       hoveredBrushCellRef,
     });
     const stopPlaybackLoop = startEnginePlaybackLoop({
@@ -278,6 +290,12 @@ export function useAutomataEngine({
       engineRef.current?.clear();
     }
   }, [clearToken]);
+
+  useEffect(() => {
+    if (lineageCleanupToken > 0 && lineageCleanupLineageId !== null) {
+      engineRef.current?.removeLineage(lineageCleanupLineageId);
+    }
+  }, [lineageCleanupLineageId, lineageCleanupToken]);
 
   return canvasRef;
 }

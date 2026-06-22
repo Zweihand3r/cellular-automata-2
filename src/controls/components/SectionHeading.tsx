@@ -10,9 +10,36 @@ import {
 import { IconButton } from './IconButton';
 import { ToggleIconButton } from './ToggleIconButton';
 
+type SectionHeadingBaseButton = {
+  icon: LucideIcon;
+  label: string;
+  className?: string;
+  disabled?: boolean;
+};
+
+type SectionHeadingClickButton = SectionHeadingBaseButton & {
+  onClick: () => void;
+  pressed?: never;
+  pressedIcon?: never;
+  pressedLabel?: never;
+};
+
+type SectionHeadingToggleButton = SectionHeadingBaseButton & {
+  onToggle: () => void;
+  pressed: boolean;
+  pressedLabel: string;
+  pressedIcon?: LucideIcon;
+  onClick?: never;
+};
+
+export type SectionHeadingButton =
+  | SectionHeadingClickButton
+  | SectionHeadingToggleButton;
+
 export type SectionHeadingProps = {
   icon: LucideIcon;
   children: string;
+  buttons?: SectionHeadingButton[];
   collapseControlsId?: string;
   isCollapsed?: boolean;
   titleAction?: {
@@ -34,6 +61,7 @@ export type SectionHeadingProps = {
 export function SectionHeading({
   icon: Icon,
   children,
+  buttons,
   collapseControlsId,
   isCollapsed = false,
   titleAction,
@@ -87,8 +115,16 @@ export function SectionHeading({
           <span>{children}</span>
         </span>
       )}
-      {(titleAction || randomize || lock) && (
+      {(buttons?.length || titleAction || randomize || lock) && (
         <span className="section-heading-actions">
+          {buttons?.map((button) => (
+            <SectionHeadingButtonControl
+              key={button.label}
+              button={button}
+              iconSize={actionIconSize}
+              size={actionButtonSize}
+            />
+          ))}
           {titleAction && (
             <IconButton
               label={titleAction.label}
@@ -123,4 +159,55 @@ export function SectionHeading({
       )}
     </h2>
   );
+}
+
+type SectionHeadingButtonControlProps = {
+  button: SectionHeadingButton;
+  iconSize: number;
+  size: number;
+};
+
+function SectionHeadingButtonControl({
+  button,
+  iconSize,
+  size,
+}: SectionHeadingButtonControlProps) {
+  const Icon = button.icon;
+
+  if (isToggleButton(button)) {
+    const PressedIcon = button.pressedIcon ?? button.icon;
+
+    return (
+      <ToggleIconButton
+        className={button.className}
+        disabled={button.disabled}
+        label={button.label}
+        pressed={button.pressed}
+        pressedChildren={<PressedIcon size={iconSize} strokeWidth={2.4} />}
+        pressedLabel={button.pressedLabel}
+        size={size}
+        onToggle={button.onToggle}
+      >
+        <Icon size={iconSize} strokeWidth={2.4} />
+      </ToggleIconButton>
+    );
+  }
+
+  return (
+    <IconButton
+      className={button.className}
+      disabled={button.disabled}
+      label={button.label}
+      size={size}
+      onClick={button.onClick}
+    >
+      <Icon size={iconSize} strokeWidth={2.4} />
+    </IconButton>
+  );
+}
+
+function isToggleButton(
+  button: SectionHeadingButton,
+): button is SectionHeadingToggleButton {
+  return typeof button.pressed === 'boolean';
 }

@@ -5,6 +5,7 @@ import { conwayFragmentShader } from '../../shaders/conwayFragment';
 import { copyFragmentShader } from '../../shaders/copyFragment';
 import { displayFragmentShader } from '../../shaders/displayFragment';
 import { fullscreenVertexShader } from '../../shaders/fullscreenVertex';
+import { lineageCleanupFragmentShader } from '../../shaders/lineageCleanupFragment';
 import { previewOverlayFragmentShader } from '../../shaders/previewOverlayFragment';
 import { textureFragmentShader } from '../../shaders/textureFragment';
 import { trailFragmentShader } from '../../shaders/trailFragment';
@@ -14,6 +15,7 @@ import {
   createAgeColorUniforms,
   createAgePositionUniforms,
   createEventColorUniforms,
+  createLineageColorUniforms,
   createVector,
 } from './engineUniforms';
 
@@ -32,6 +34,7 @@ export class EngineMaterials {
   readonly step: ShaderMaterial;
   readonly display: ShaderMaterial;
   readonly brush: ShaderMaterial;
+  readonly lineageCleanup: ShaderMaterial;
   readonly previewOverlay: ShaderMaterial;
   readonly trail: ShaderMaterial;
   readonly texture: ShaderMaterial;
@@ -78,7 +81,9 @@ export class EngineMaterials {
         gridSize: { value: gridSize.clone() },
         wrapGrid: { value: wrapGrid },
         visualMode: { value: visualSettings.visualMode },
+        lineageColorEnabled: { value: visualSettings.lineageColorEnabled },
         backgroundColor: { value: createVector(visualSettings.backgroundColor) },
+        lineageColors: { value: createLineageColorUniforms(visualSettings.lineageColors) },
         decayAliveColor: { value: createVector(visualSettings.decayAliveColor) },
         eventColors: { value: createEventColorUniforms(visualSettings.eventGradient) },
         monoColor: { value: createVector(visualSettings.monoColor) },
@@ -103,9 +108,18 @@ export class EngineMaterials {
         brushMaskSize: { value: new Vector2(1, 1) },
         brushSize: { value: 1 },
         agePhase: { value: visualSettings.ageGradient.ageStep },
+        lineageId: { value: 0 },
         brushMode: { value: 1 },
         brushShape: { value: 0 },
         brushUseMask: { value: 0 },
+      },
+    });
+    this.lineageCleanup = new ShaderMaterial({
+      vertexShader: fullscreenVertexShader,
+      fragmentShader: lineageCleanupFragmentShader,
+      uniforms: {
+        stateTexture: { value: targets.readTarget.texture },
+        lineageId: { value: 0 },
       },
     });
     this.previewOverlay = new ShaderMaterial({
@@ -158,6 +172,7 @@ export class EngineMaterials {
     this.step.dispose();
     this.display.dispose();
     this.brush.dispose();
+    this.lineageCleanup.dispose();
     this.previewOverlay.dispose();
     this.trail.dispose();
     this.texture.dispose();

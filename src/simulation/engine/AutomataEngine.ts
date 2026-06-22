@@ -6,6 +6,7 @@ import { BrushPass } from './core/BrushPass';
 import { EngineMaterials } from './core/EngineMaterials';
 import { EngineResources } from './core/EngineResources';
 import { EngineTargets } from './core/EngineTargets';
+import { LineageCleanupPass } from './core/LineageCleanupPass';
 import { PreviewPass } from './core/PreviewPass';
 import { SeedPass } from './core/SeedPass';
 import { SimulationPass } from './core/SimulationPass';
@@ -24,6 +25,7 @@ import {
   createAgeColorUniforms,
   createAgePositionUniforms,
   createEventColorUniforms,
+  createLineageColorUniforms,
   createVector,
 } from './core/engineUniforms';
 
@@ -34,6 +36,7 @@ export class AutomataEngine {
   private readonly simulationPass: SimulationPass;
   private readonly seedPass: SeedPass;
   private readonly brushPass: BrushPass;
+  private readonly lineageCleanupPass: LineageCleanupPass;
   private readonly previewPass: PreviewPass;
   private readonly viewport: ViewportController;
   private readonly emptyMaskTexture: DataTexture;
@@ -83,6 +86,11 @@ export class AutomataEngine {
       this.materials,
       this.emptyMaskTexture,
     );
+    this.lineageCleanupPass = new LineageCleanupPass(
+      this.resources,
+      this.targets,
+      this.materials,
+    );
     this.previewPass = new PreviewPass(
       this.resources,
       this.targets,
@@ -124,8 +132,13 @@ export class AutomataEngine {
     this.visualSettings = visualSettings;
     this.simulationPass.setVisualSettings(visualSettings);
     this.materials.display.uniforms.visualMode.value = visualSettings.visualMode;
+    this.materials.display.uniforms.lineageColorEnabled.value =
+      visualSettings.lineageColorEnabled;
     this.materials.display.uniforms.backgroundColor.value.copy(
       createVector(visualSettings.backgroundColor),
+    );
+    this.materials.display.uniforms.lineageColors.value = createLineageColorUniforms(
+      visualSettings.lineageColors,
     );
     this.materials.display.uniforms.decayAliveColor.value.copy(
       createVector(visualSettings.decayAliveColor),
@@ -183,6 +196,12 @@ export class AutomataEngine {
     if (this.brushPass.paintBrush(brushStamp, this.visualSettings)) {
       this.render();
     }
+  }
+
+  removeLineage(lineageId: number) {
+    this.lineageCleanupPass.removeLineage(lineageId);
+    this.targets.clearTrailTargets(this.resources, this.visualSettings.backgroundColor);
+    this.render();
   }
 
   setPreviewOverlay(previewOverlay: PreviewOverlay) {

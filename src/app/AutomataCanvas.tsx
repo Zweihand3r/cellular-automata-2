@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { MAX_LINEAGES } from '../constants/lineages';
 import { compileAgeGradient, hexToRgb } from '../constants/visualPresets';
 import { createBrushMask } from '../simulation/brush/brushMasks';
 import { useAutomataEngine } from '../simulation/engine/useAutomataEngine';
@@ -13,6 +14,8 @@ export function AutomataCanvas() {
   const burstSteps = useInstrumentStore((state) => state.burstSteps);
   const seedApplyToken = useInstrumentStore((state) => state.seedApplyToken);
   const clearToken = useInstrumentStore((state) => state.clearToken);
+  const lineageCleanupToken = useInstrumentStore((state) => state.lineageCleanupToken);
+  const lineageCleanupLineageId = useInstrumentStore((state) => state.lineageCleanupLineageId);
   const brushEnabled = useInstrumentStore((state) => state.brushEnabled);
   const brushApplicationMode = useInstrumentStore((state) => state.brushApplicationMode);
   const brushShape = useInstrumentStore((state) => state.brushShape);
@@ -22,6 +25,8 @@ export function AutomataCanvas() {
   const customBrushSeedValue = useInstrumentStore((state) => state.customBrushSeedValue);
   const previewVisible = useInstrumentStore((state) => state.previewVisible);
   const brushSize = useInstrumentStore((state) => state.brushSize);
+  const selectedLineageId = useInstrumentStore((state) => state.selectedLineageId);
+  const lineages = useInstrumentStore((state) => state.lineages);
   const cellSize = useInstrumentStore((state) => state.cellSize);
   const wrapGrid = useInstrumentStore((state) => state.wrapGrid);
   const viewportZoom = useInstrumentStore((state) => state.viewportZoom);
@@ -34,6 +39,7 @@ export function AutomataCanvas() {
   const monoColor = useInstrumentStore((state) => state.monoColor);
   const neighborAliveColor = useInstrumentStore((state) => state.neighborAliveColor);
   const neighborCountTarget = useInstrumentStore((state) => state.neighborCountTarget);
+  const lineageColorEnabled = useInstrumentStore((state) => state.lineageColorEnabled);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
   const eventGradientStops = useInstrumentStore((state) => state.eventGradientStops);
   const ageGradientStops = useInstrumentStore((state) => state.ageGradientStops);
@@ -84,7 +90,13 @@ export function AutomataCanvas() {
       return {
         ageGradient: compileAgeGradient(ageGradientStops, ageLength),
         ageLoop,
+        lineageColorEnabled,
         backgroundColor: hexToRgb(backgroundColor),
+        lineageColors: Array.from({ length: MAX_LINEAGES }, (_, id) => {
+          const lineage = lineages.find((candidate) => candidate.id === id);
+
+          return hexToRgb(lineage?.color ?? lineages[0]?.color ?? '#ffffff');
+        }),
         decayGradient: compileAgeGradient(decayGradientStops, decayLength),
         decayLoop,
         decayAliveColor: hexToRgb(decayAliveColor),
@@ -98,11 +110,11 @@ export function AutomataCanvas() {
             ? 0
             : shadingMode === 'event'
               ? 1
-              : shadingMode === 'age'
-                ? 2
-                : shadingMode === 'decay'
-                  ? 3
-                  : 4,
+            : shadingMode === 'age'
+              ? 2
+              : shadingMode === 'decay'
+                ? 3
+                : 4,
       };
     },
     [
@@ -115,6 +127,8 @@ export function AutomataCanvas() {
       decayLength,
       decayLoop,
       eventGradientStops,
+      lineages,
+      lineageColorEnabled,
       monoColor,
       neighborAliveColor,
       neighborCountTarget,
@@ -131,9 +145,12 @@ export function AutomataCanvas() {
     customBrushMask,
     previewVisible,
     brushSize,
+    selectedLineageId,
     burstSteps,
     burstToken,
     clearToken,
+    lineageCleanupLineageId,
+    lineageCleanupToken,
     isPlaying,
     onGridMetricsChange: setGridMetrics,
     seedApplyToken,

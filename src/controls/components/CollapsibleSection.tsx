@@ -9,6 +9,7 @@ export type CollapsibleSectionProps = {
   icon: LucideIcon;
   sectionId: ControlSectionId;
   title: string;
+  buttons?: SectionHeadingProps['buttons'];
   className?: string;
   lock?: SectionHeadingProps['lock'];
   randomize?: SectionHeadingProps['randomize'];
@@ -17,6 +18,7 @@ export type CollapsibleSectionProps = {
 
 export function CollapsibleSection({
   children,
+  buttons,
   className,
   icon,
   lock,
@@ -46,6 +48,7 @@ export function CollapsibleSection({
       transition={layoutTransition}
     >
       <SectionHeading
+        buttons={buttons}
         collapseControlsId={contentId}
         icon={icon}
         isCollapsed={isCollapsed}

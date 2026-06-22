@@ -4,7 +4,9 @@ uniform sampler2D previousStateTexture;
 uniform vec2 gridSize;
 uniform bool wrapGrid;
 uniform int visualMode;
+uniform bool lineageColorEnabled;
 uniform vec3 backgroundColor;
+uniform vec3 lineageColors[8];
 uniform vec3 decayAliveColor;
 uniform vec3 eventColors[4];
 uniform vec3 monoColor;
@@ -20,6 +22,7 @@ varying vec2 vUv;
 
 const float PHASE_SCALE = 65535.0;
 const float BYTE_SCALE = 255.0;
+const float MAX_LINEAGE_ID = 7.0;
 
 float unpackPhase(vec2 packed) {
   vec2 bytes = floor(packed * BYTE_SCALE + 0.5);
@@ -144,6 +147,42 @@ vec3 colorForDecay(float decay) {
   return color;
 }
 
+float lineageIdFor(float lineage) {
+  float lineageId = floor(lineage * BYTE_SCALE + 0.5);
+  float isValid = step(0.0, lineageId) * step(lineageId, MAX_LINEAGE_ID);
+
+  return isValid > 0.5 ? lineageId : 0.0;
+}
+
+vec3 colorForLineage(float lineage) {
+  float lineageId = lineageIdFor(lineage);
+  vec3 color = lineageColors[0];
+
+  if (abs(lineageId - 1.0) < 0.5) {
+    color = lineageColors[1];
+  }
+  if (abs(lineageId - 2.0) < 0.5) {
+    color = lineageColors[2];
+  }
+  if (abs(lineageId - 3.0) < 0.5) {
+    color = lineageColors[3];
+  }
+  if (abs(lineageId - 4.0) < 0.5) {
+    color = lineageColors[4];
+  }
+  if (abs(lineageId - 5.0) < 0.5) {
+    color = lineageColors[5];
+  }
+  if (abs(lineageId - 6.0) < 0.5) {
+    color = lineageColors[6];
+  }
+  if (abs(lineageId - 7.0) < 0.5) {
+    color = lineageColors[7];
+  }
+
+  return color;
+}
+
 void main() {
   vec4 cell = texture2D(stateTexture, vUv);
   float alive = step(0.5, cell.r);
@@ -157,6 +196,8 @@ void main() {
     liveColor = colorForAge(phase);
   } else if (visualMode == 3) {
     liveColor = decayAliveColor;
+  } else if (lineageColorEnabled) {
+    liveColor = colorForLineage(cell.a);
   }
 
   vec3 deadColor = visualMode == 3 && phase > 0.0 ? colorForDecay(phase) : backgroundColor;

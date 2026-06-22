@@ -16,7 +16,9 @@ export type AutomataEngineOptions = {
 
 export type EngineVisualSettings = {
   visualMode: number;
+  lineageColorEnabled: boolean;
   backgroundColor: [number, number, number];
+  lineageColors: [number, number, number][];
   decayAliveColor: [number, number, number];
   eventGradient: CompiledAgeGradient;
   monoColor: [number, number, number];
@@ -44,6 +46,7 @@ export type BrushStamp = {
   shape: BrushShape;
   mask?: BrushMaskData | null;
   mode: BrushMode;
+  lineageId: number;
   x: number;
   y: number;
   size: number;

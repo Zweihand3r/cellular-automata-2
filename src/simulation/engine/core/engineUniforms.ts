@@ -1,4 +1,5 @@
 import { Vector3 } from 'three';
+import { MAX_LINEAGES } from '../../../constants/lineages';
 import { MAX_AGE_GRADIENT_STOPS, type CompiledAgeGradient } from '../../../constants/visualPresets';
 
 export function createVector(color: [number, number, number]) {
@@ -23,6 +24,12 @@ export function createAgePositionUniforms(gradient: CompiledAgeGradient) {
 export function createEventColorUniforms(gradient: CompiledAgeGradient) {
   return Array.from({ length: 4 }, (_, index) =>
     createVector(gradient.colors[index] ?? [1, 1, 1]),
+  );
+}
+
+export function createLineageColorUniforms(colors: [number, number, number][]) {
+  return Array.from({ length: MAX_LINEAGES }, (_, index) =>
+    createVector(colors[index] ?? colors[0] ?? [1, 1, 1]),
   );
 }
 

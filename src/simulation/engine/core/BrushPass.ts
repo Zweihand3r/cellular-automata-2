@@ -24,7 +24,7 @@ export class BrushPass {
   }
 
   paintBrush(
-    { shape, mask, mode, x, y, size }: BrushStamp,
+    { shape, mask, mode, lineageId, x, y, size }: BrushStamp,
     visualSettings: EngineVisualSettings,
   ) {
     if (size <= 0) {
@@ -47,6 +47,7 @@ export class BrushPass {
     this.materials.brush.uniforms.brushMaskSize.value.set(mask?.width ?? 1, mask?.height ?? 1);
     this.materials.brush.uniforms.brushSize.value = Math.max(1, Math.floor(size));
     this.materials.brush.uniforms.agePhase.value = visualSettings.ageGradient.ageStep;
+    this.materials.brush.uniforms.lineageId.value = lineageId;
     this.materials.brush.uniforms.brushMode.value = mode === 'erase' ? 0 : 1;
     this.materials.brush.uniforms.brushShape.value = brushShapeToUniform(shape);
     this.materials.brush.uniforms.brushUseMask.value = mask ? 1 : 0;

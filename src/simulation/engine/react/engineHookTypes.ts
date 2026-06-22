@@ -31,5 +31,6 @@ export type BrushStateRefs = {
   customBrushMaskRef: MutableValueRef<BrushMaskData | null>;
   previewVisibleRef: MutableValueRef<boolean>;
   brushSizeRef: MutableValueRef<number>;
+  selectedLineageIdRef: MutableValueRef<number>;
   hoveredBrushCellRef: MutableValueRef<BrushCell | null>;
 };

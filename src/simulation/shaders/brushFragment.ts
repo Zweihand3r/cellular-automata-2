@@ -6,6 +6,7 @@ uniform vec2 brushCenter;
 uniform vec2 brushMaskSize;
 uniform float brushSize;
 uniform float agePhase;
+uniform float lineageId;
 uniform float brushMode;
 uniform float brushShape;
 uniform float brushUseMask;
@@ -13,6 +14,7 @@ varying vec2 vUv;
 
 const float PHASE_SCALE = 65535.0;
 const float BYTE_SCALE = 255.0;
+const float MAX_LINEAGE_ID = 7.0;
 
 vec2 packPhase(float phase) {
   float encoded = floor(clamp(phase, 0.0, 1.0) * PHASE_SCALE + 0.5);
@@ -86,11 +88,13 @@ void main() {
 
   if (mask > 0.5) {
     if (brushMode < 0.5) {
-      gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
+      gl_FragColor = vec4(0.0, 0.0, 0.0, 0.0);
       return;
     }
 
-    gl_FragColor = vec4(1.0, packPhase(agePhase), 1.0);
+    float safeLineageId = clamp(floor(lineageId + 0.5), 0.0, MAX_LINEAGE_ID);
+
+    gl_FragColor = vec4(1.0, packPhase(agePhase), safeLineageId / BYTE_SCALE);
     return;
   }
 

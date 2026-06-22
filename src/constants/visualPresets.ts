@@ -3,7 +3,12 @@ export type ColorStop = {
   color: [number, number, number];
 };
 
-export type ShadingMode = 'mono' | 'event' | 'age' | 'decay' | 'neighbor-count';
+export type ShadingMode =
+  | 'mono'
+  | 'event'
+  | 'age'
+  | 'decay'
+  | 'neighbor-count';
 
 export type NeighborCountTarget = 'alive' | 'dead';
 

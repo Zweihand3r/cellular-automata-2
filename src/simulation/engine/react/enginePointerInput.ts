@@ -29,6 +29,7 @@ export function attachEnginePointerInput({
   customBrushMaskRef,
   previewVisibleRef,
   brushSizeRef,
+  selectedLineageIdRef,
   hoveredBrushCellRef,
 }: AttachEnginePointerInputOptions): EnginePointerInputBinding {
   let lastPaintedCellKey: string | null = null;
@@ -93,7 +94,8 @@ export function attachEnginePointerInput({
     const maskKey = brushShapeRef.current === 'custom'
       ? customBrushMaskRef.current?.key ?? 'none'
       : 'primitive';
-    const cellKey = `${cell.x}:${cell.y}:${brushSizeRef.current}:${brushShapeRef.current}:${maskKey}:${mode}`;
+    const lineageId = mode === 'add' ? selectedLineageIdRef.current : 0;
+    const cellKey = `${cell.x}:${cell.y}:${brushSizeRef.current}:${brushShapeRef.current}:${maskKey}:${mode}:${lineageId}`;
 
     if (!force && cellKey === lastPaintedCellKey) {
       return;
@@ -102,6 +104,7 @@ export function attachEnginePointerInput({
     lastPaintedCellKey = cellKey;
     engine.paintBrush({
       mode,
+      lineageId,
       shape: brushShapeRef.current,
       mask: brushShapeRef.current === 'custom' ? customBrushMaskRef.current : null,
       x: cell.x,
