@@ -1,4 +1,4 @@
-import type { DataTexture } from 'three';
+import type { DataTexture, Texture } from 'three';
 import type { BrushMaskData } from '../../brush/brushTypes';
 import { brushShapeToUniform, createMaskTexture } from './engineTextures';
 import type { EngineMaterials } from './EngineMaterials';
@@ -45,13 +45,12 @@ export class PreviewPass {
     this.setPreviewMaskTexture(previewOverlay.mask ?? null);
   }
 
-  render() {
+  render(sourceTexture: Texture) {
     if (!this.previewOverlay.visible) {
       return;
     }
 
-    this.materials.previewOverlay.uniforms.sourceTexture.value =
-      this.targets.trailReadTarget.texture;
+    this.materials.previewOverlay.uniforms.sourceTexture.value = sourceTexture;
     this.materials.previewOverlay.uniforms.gridSize.value.set(
       this.targets.width,
       this.targets.height,

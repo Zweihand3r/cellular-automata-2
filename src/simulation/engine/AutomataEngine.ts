@@ -1,4 +1,4 @@
-import { DataTexture } from 'three';
+import { DataTexture, type Texture } from 'three';
 import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
 import type { RuleMasks } from '../rules/lifeLikeRule';
 import type { SeedSettings } from '../seeding/seedTypes';
@@ -235,9 +235,10 @@ export class AutomataEngine {
 
   render() {
     this.renderDisplayTarget();
-    this.renderTrailTarget();
-    this.renderViewportTexture();
-    this.previewPass.render();
+    const outputTexture = this.renderOutputTexture();
+
+    this.renderViewportTexture(outputTexture);
+    this.previewPass.render(outputTexture);
   }
 
   dispose() {
@@ -273,8 +274,17 @@ export class AutomataEngine {
     this.targets.swapTrailTargets();
   }
 
-  private renderViewportTexture() {
-    this.materials.texture.uniforms.sourceTexture.value = this.targets.trailReadTarget.texture;
+  private renderOutputTexture(): Texture {
+    if (this.visualSettings.trailAmount <= 0) {
+      return this.targets.displayTarget.texture;
+    }
+
+    this.renderTrailTarget();
+    return this.targets.trailReadTarget.texture;
+  }
+
+  private renderViewportTexture(sourceTexture: Texture) {
+    this.materials.texture.uniforms.sourceTexture.value = sourceTexture;
     this.viewport.syncUniforms(this.materials);
     this.resources.renderMaterial(this.materials.texture);
   }
