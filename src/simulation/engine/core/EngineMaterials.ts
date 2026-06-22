@@ -82,6 +82,7 @@ export class EngineMaterials {
         wrapGrid: { value: wrapGrid },
         visualMode: { value: visualSettings.visualMode },
         lineageColorEnabled: { value: visualSettings.lineageColorEnabled },
+        lineageMixAmount: { value: visualSettings.lineageMixAmount },
         backgroundColor: { value: createVector(visualSettings.backgroundColor) },
         lineageColors: { value: createLineageColorUniforms(visualSettings.lineageColors) },
         decayAliveColor: { value: createVector(visualSettings.decayAliveColor) },

@@ -40,6 +40,7 @@ export function AutomataCanvas() {
   const neighborAliveColor = useInstrumentStore((state) => state.neighborAliveColor);
   const neighborCountTarget = useInstrumentStore((state) => state.neighborCountTarget);
   const lineageColorEnabled = useInstrumentStore((state) => state.lineageColorEnabled);
+  const lineageMixAmount = useInstrumentStore((state) => state.lineageMixAmount);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
   const eventGradientStops = useInstrumentStore((state) => state.eventGradientStops);
   const ageGradientStops = useInstrumentStore((state) => state.ageGradientStops);
@@ -91,6 +92,7 @@ export function AutomataCanvas() {
         ageGradient: compileAgeGradient(ageGradientStops, ageLength),
         ageLoop,
         lineageColorEnabled,
+        lineageMixAmount,
         backgroundColor: hexToRgb(backgroundColor),
         lineageColors: Array.from({ length: MAX_LINEAGES }, (_, id) => {
           const lineage = lineages.find((candidate) => candidate.id === id);
@@ -129,6 +131,7 @@ export function AutomataCanvas() {
       eventGradientStops,
       lineages,
       lineageColorEnabled,
+      lineageMixAmount,
       monoColor,
       neighborAliveColor,
       neighborCountTarget,

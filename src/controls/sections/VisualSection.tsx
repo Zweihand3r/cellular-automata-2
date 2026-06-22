@@ -13,6 +13,7 @@ import { CollapsibleSection } from '../components/CollapsibleSection';
 import { AgeVisualControls } from './visual/AgeVisualControls';
 import { DecayVisualControls } from './visual/DecayVisualControls';
 import { EventVisualControls } from './visual/EventVisualControls';
+import { LineageStrengthControl } from './visual/LineageStrengthControl';
 import { MonoVisualControls } from './visual/MonoVisualControls';
 import { NeighborCountVisualControls } from './visual/NeighborCountVisualControls';
 import { ShadingModeSelect } from './visual/ShadingModeSelect';
@@ -33,6 +34,7 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
     useState<NeighborGradientArchetypeSelection>('any');
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const neighborCountTarget = useInstrumentStore((state) => state.neighborCountTarget);
+  const lineageColorEnabled = useInstrumentStore((state) => state.lineageColorEnabled);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
   const isRandomizerLocked = useInstrumentStore((state) => state.randomizerLocks.visual);
   const randomizeAgeGradient = useInstrumentStore((state) => state.randomizeAgeGradient);
@@ -65,6 +67,9 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
     shadingMode !== 'event' &&
     shadingMode !== 'decay' &&
     !(shadingMode === 'neighbor-count' && neighborCountTarget === 'dead');
+  const showsLineageStrength =
+    lineageColorEnabled &&
+    (shadingMode === 'age' || shadingMode === 'neighbor-count');
 
   return (
     <CollapsibleSection
@@ -149,6 +154,7 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
         />
       )}
 
+      {showsLineageStrength && <LineageStrengthControl />}
       {showsTrailControls && <TrailVisualControls />}
     </CollapsibleSection>
   );

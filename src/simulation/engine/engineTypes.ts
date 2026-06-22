@@ -17,6 +17,7 @@ export type AutomataEngineOptions = {
 export type EngineVisualSettings = {
   visualMode: number;
   lineageColorEnabled: boolean;
+  lineageMixAmount: number;
   backgroundColor: [number, number, number];
   lineageColors: [number, number, number][];
   decayAliveColor: [number, number, number];

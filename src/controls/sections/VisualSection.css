@@ -86,6 +86,10 @@
   width: 100%;
 }
 
+.lineage-strength-control > span {
+  width: min-content;
+}
+
 .age-preset-compact {
   display: grid;
   gap: 12px;

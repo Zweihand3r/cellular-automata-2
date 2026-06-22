@@ -132,6 +132,7 @@ export type InstrumentState = {
   neighborAliveColor: string;
   neighborCountTarget: NeighborCountTarget;
   lineageColorEnabled: boolean;
+  lineageMixAmount: number;
   shadingMode: ShadingMode;
   eventGradientStops: AgeGradientStop[];
   ageGradientStops: AgeGradientStop[];
@@ -192,6 +193,7 @@ export type InstrumentActions = {
   setNeighborAliveColor: (neighborAliveColor: string) => void;
   setNeighborCountTarget: (neighborCountTarget: NeighborCountTarget) => void;
   setLineageColorEnabled: (lineageColorEnabled: boolean) => void;
+  setLineageMixAmount: (lineageMixAmount: number) => void;
   toggleLineageColor: () => void;
   setShadingMode: (shadingMode: ShadingMode) => void;
   updateEventGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
@@ -259,6 +261,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   neighborAliveColor: DEFAULT_MONO_COLOR,
   neighborCountTarget: 'alive',
   lineageColorEnabled: false,
+  lineageMixAmount: 0.7,
   shadingMode: DEFAULT_SHADING_MODE,
   eventGradientStops: DEFAULT_EVENT_GRADIENT_STOPS.map((stop) => ({ ...stop })),
   ageGradientStops: initialAgeVisual.ageGradientStops,
@@ -575,6 +578,9 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   },
   setLineageColorEnabled: (lineageColorEnabled) => {
     set({ lineageColorEnabled });
+  },
+  setLineageMixAmount: (lineageMixAmount) => {
+    set({ lineageMixAmount: Math.min(1, Math.max(0, lineageMixAmount)) });
   },
   toggleLineageColor: () => {
     set((state) => ({ lineageColorEnabled: !state.lineageColorEnabled }));

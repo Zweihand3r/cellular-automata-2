@@ -21,6 +21,7 @@ import { ScreenBackButton } from '../components/ScreenBackButton';
 import { AgeVisualControls } from '../sections/visual/AgeVisualControls';
 import { DecayVisualControls } from '../sections/visual/DecayVisualControls';
 import { EventVisualControls } from '../sections/visual/EventVisualControls';
+import { LineageStrengthControl } from '../sections/visual/LineageStrengthControl';
 import { MonoVisualControls } from '../sections/visual/MonoVisualControls';
 import { NeighborCountVisualControls } from '../sections/visual/NeighborCountVisualControls';
 import { ShadingModeSelect } from '../sections/visual/ShadingModeSelect';
@@ -42,6 +43,7 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
     useState<NeighborGradientArchetypeSelection>('any');
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
+  const lineageColorEnabled = useInstrumentStore((state) => state.lineageColorEnabled);
   const neighborCountTarget = useInstrumentStore((state) => state.neighborCountTarget);
   const ageGradientStops = useInstrumentStore((state) => state.ageGradientStops);
   const ageLength = useInstrumentStore((state) => state.ageLength);
@@ -90,6 +92,13 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
     shadingMode !== 'event' &&
     shadingMode !== 'decay' &&
     !(shadingMode === 'neighbor-count' && neighborCountTarget === 'dead');
+  const showsLineageStrength =
+    lineageColorEnabled &&
+    (
+      shadingMode === 'mono' ||
+      shadingMode === 'age' ||
+      shadingMode === 'neighbor-count'
+    );
 
   return (
     <div className="visual-customization-screen">
@@ -152,6 +161,7 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
           {shadingMode === 'mono' && (
             <>
               <MonoVisualControls />
+              {showsLineageStrength && <LineageStrengthControl />}
               <TrailVisualControls />
             </>
           )}
@@ -159,12 +169,14 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
           {shadingMode === 'age' && (
             <>
               <AgeVisualControls />
+              {showsLineageStrength && <LineageStrengthControl />}
               <TrailVisualControls />
             </>
           )}
           {shadingMode === 'neighbor-count' && (
             <>
               <NeighborCountVisualControls />
+              {showsLineageStrength && <LineageStrengthControl />}
               {showsTrailControls && <TrailVisualControls />}
             </>
           )}

@@ -5,6 +5,7 @@ uniform vec2 gridSize;
 uniform bool wrapGrid;
 uniform int visualMode;
 uniform bool lineageColorEnabled;
+uniform float lineageMixAmount;
 uniform vec3 backgroundColor;
 uniform vec3 lineageColors[8];
 uniform vec3 decayAliveColor;
@@ -183,6 +184,17 @@ vec3 colorForLineage(float lineage) {
   return color;
 }
 
+float luminanceFor(vec3 color) {
+  return dot(color, vec3(0.299, 0.587, 0.114));
+}
+
+vec3 mixLineageHue(vec3 baseColor, float lineage) {
+  vec3 lineageColor = colorForLineage(lineage);
+  vec3 lineageValueColor = lineageColor * luminanceFor(baseColor);
+
+  return mix(baseColor, lineageValueColor, lineageMixAmount);
+}
+
 void main() {
   vec4 cell = texture2D(stateTexture, vUv);
   float alive = step(0.5, cell.r);
@@ -194,10 +206,14 @@ void main() {
     liveColor = wasAlive > 0.5 ? eventColors[1] : eventColors[0];
   } else if (visualMode == 2) {
     liveColor = colorForAge(phase);
+
+    if (lineageColorEnabled) {
+      liveColor = mixLineageHue(liveColor, cell.a);
+    }
   } else if (visualMode == 3) {
     liveColor = decayAliveColor;
   } else if (lineageColorEnabled) {
-    liveColor = colorForLineage(cell.a);
+    liveColor = mix(liveColor, colorForLineage(cell.a), lineageMixAmount);
   }
 
   vec3 deadColor = visualMode == 3 && phase > 0.0 ? colorForDecay(phase) : backgroundColor;
@@ -210,9 +226,13 @@ void main() {
     vec3 neighborColor = colorForAge(neighborCount() / 8.0);
 
     if (neighborCountTarget < 0.5) {
-      liveColor = neighborColor;
+      liveColor = lineageColorEnabled
+        ? mixLineageHue(neighborColor, cell.a)
+        : neighborColor;
     } else {
-      liveColor = neighborAliveColor;
+      liveColor = lineageColorEnabled
+        ? colorForLineage(cell.a)
+        : neighborAliveColor;
       deadColor = neighborColor;
     }
   }
