@@ -11,8 +11,8 @@ export function NeighborCountVisualControls({
   onCustomizeOpen,
   variant = 'editor',
 }: NeighborCountVisualControlsProps) {
-  const ageGradientStops = useInstrumentStore((state) => state.ageGradientStops);
-  const addAgeGradientStop = useInstrumentStore((state) => state.addAgeGradientStop);
+  const neighborGradientStops = useInstrumentStore((state) => state.neighborGradientStops);
+  const addNeighborGradientStop = useInstrumentStore((state) => state.addNeighborGradientStop);
   const neighborAliveColor = useInstrumentStore((state) => state.neighborAliveColor);
   const neighborCountTarget = useInstrumentStore((state) => state.neighborCountTarget);
   const applyNeighborGradientTimingPreset = useInstrumentStore(
@@ -21,10 +21,14 @@ export function NeighborCountVisualControls({
   const randomizeNeighborGradientStopColors = useInstrumentStore(
     (state) => state.randomizeNeighborGradientStopColors,
   );
-  const removeAgeGradientStop = useInstrumentStore((state) => state.removeAgeGradientStop);
+  const removeNeighborGradientStop = useInstrumentStore(
+    (state) => state.removeNeighborGradientStop,
+  );
   const setNeighborAliveColor = useInstrumentStore((state) => state.setNeighborAliveColor);
   const setNeighborCountTarget = useInstrumentStore((state) => state.setNeighborCountTarget);
-  const updateAgeGradientStop = useInstrumentStore((state) => state.updateAgeGradientStop);
+  const updateNeighborGradientStop = useInstrumentStore(
+    (state) => state.updateNeighborGradientStop,
+  );
   const targetLabel = neighborCountTarget === 'alive' ? 'live cells' : 'dead cells';
 
   if (variant === 'compact') {
@@ -35,7 +39,7 @@ export function NeighborCountVisualControls({
             <div>
               <span>Neighbor gradient</span>
               <span>
-                {ageGradientStops.length} stops / {targetLabel}
+                {neighborGradientStops.length} stops / {targetLabel}
               </span>
             </div>
             <button
@@ -47,7 +51,7 @@ export function NeighborCountVisualControls({
             </button>
           </div>
         </div>
-        <GradientPreview stops={ageGradientStops} />
+        <GradientPreview stops={neighborGradientStops} />
       </div>
     );
   }
@@ -80,14 +84,14 @@ export function NeighborCountVisualControls({
       )}
 
       <GradientStopEditor
-        addStop={addAgeGradientStop}
+        addStop={addNeighborGradientStop}
         applyTimingPreset={applyNeighborGradientTimingPreset}
         colorRandomizeLabel="Randomize neighbor stop colors"
         randomizeStopColors={randomizeNeighborGradientStopColors}
-        removeStop={removeAgeGradientStop}
-        stops={ageGradientStops}
+        removeStop={removeNeighborGradientStop}
+        stops={neighborGradientStops}
         title="Neighbor stops"
-        updateStop={updateAgeGradientStop}
+        updateStop={updateNeighborGradientStop}
       />
     </>
   );

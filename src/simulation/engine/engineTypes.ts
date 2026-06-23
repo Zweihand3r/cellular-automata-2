@@ -25,6 +25,7 @@ export type EngineVisualSettings = {
   monoColor: [number, number, number];
   neighborAliveColor: [number, number, number];
   neighborCountTarget: number;
+  neighborGradient: CompiledAgeGradient;
   ageGradient: CompiledAgeGradient;
   ageLoop: boolean;
   decayGradient: CompiledAgeGradient;

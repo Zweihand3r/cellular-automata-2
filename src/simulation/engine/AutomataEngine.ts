@@ -161,6 +161,14 @@ export class AutomataEngine {
     );
     this.materials.display.uniforms.ageStopCount.value =
       visualSettings.ageGradient.colors.length;
+    this.materials.display.uniforms.neighborColors.value = createAgeColorUniforms(
+      visualSettings.neighborGradient,
+    );
+    this.materials.display.uniforms.neighborPositions.value = createAgePositionUniforms(
+      visualSettings.neighborGradient,
+    );
+    this.materials.display.uniforms.neighborStopCount.value =
+      visualSettings.neighborGradient.colors.length;
     this.materials.display.uniforms.decayColors.value = createAgeColorUniforms(
       visualSettings.decayGradient,
     );

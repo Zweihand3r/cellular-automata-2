@@ -16,6 +16,9 @@ uniform float neighborCountTarget;
 uniform vec3 ageColors[12];
 uniform float agePositions[12];
 uniform int ageStopCount;
+uniform vec3 neighborColors[12];
+uniform float neighborPositions[12];
+uniform int neighborStopCount;
 uniform vec3 decayColors[12];
 uniform float decayPositions[12];
 uniform int decayStopCount;
@@ -68,44 +71,52 @@ float transitionWeight(float fromPosition, float toPosition, float age) {
   return smoothstep(fromPosition, toPosition, age);
 }
 
-vec3 colorForAge(float age) {
-  vec3 color = ageColors[0];
+vec3 colorForGradient(float value, vec3 colors[12], float positions[12], int stopCount) {
+  vec3 color = colors[0];
 
-  if (ageStopCount > 1) {
-    color = mix(color, ageColors[1], transitionWeight(agePositions[0], agePositions[1], age));
+  if (stopCount > 1) {
+    color = mix(color, colors[1], transitionWeight(positions[0], positions[1], value));
   }
-  if (ageStopCount > 2) {
-    color = mix(color, ageColors[2], transitionWeight(agePositions[1], agePositions[2], age));
+  if (stopCount > 2) {
+    color = mix(color, colors[2], transitionWeight(positions[1], positions[2], value));
   }
-  if (ageStopCount > 3) {
-    color = mix(color, ageColors[3], transitionWeight(agePositions[2], agePositions[3], age));
+  if (stopCount > 3) {
+    color = mix(color, colors[3], transitionWeight(positions[2], positions[3], value));
   }
-  if (ageStopCount > 4) {
-    color = mix(color, ageColors[4], transitionWeight(agePositions[3], agePositions[4], age));
+  if (stopCount > 4) {
+    color = mix(color, colors[4], transitionWeight(positions[3], positions[4], value));
   }
-  if (ageStopCount > 5) {
-    color = mix(color, ageColors[5], transitionWeight(agePositions[4], agePositions[5], age));
+  if (stopCount > 5) {
+    color = mix(color, colors[5], transitionWeight(positions[4], positions[5], value));
   }
-  if (ageStopCount > 6) {
-    color = mix(color, ageColors[6], transitionWeight(agePositions[5], agePositions[6], age));
+  if (stopCount > 6) {
+    color = mix(color, colors[6], transitionWeight(positions[5], positions[6], value));
   }
-  if (ageStopCount > 7) {
-    color = mix(color, ageColors[7], transitionWeight(agePositions[6], agePositions[7], age));
+  if (stopCount > 7) {
+    color = mix(color, colors[7], transitionWeight(positions[6], positions[7], value));
   }
-  if (ageStopCount > 8) {
-    color = mix(color, ageColors[8], transitionWeight(agePositions[7], agePositions[8], age));
+  if (stopCount > 8) {
+    color = mix(color, colors[8], transitionWeight(positions[7], positions[8], value));
   }
-  if (ageStopCount > 9) {
-    color = mix(color, ageColors[9], transitionWeight(agePositions[8], agePositions[9], age));
+  if (stopCount > 9) {
+    color = mix(color, colors[9], transitionWeight(positions[8], positions[9], value));
   }
-  if (ageStopCount > 10) {
-    color = mix(color, ageColors[10], transitionWeight(agePositions[9], agePositions[10], age));
+  if (stopCount > 10) {
+    color = mix(color, colors[10], transitionWeight(positions[9], positions[10], value));
   }
-  if (ageStopCount > 11) {
-    color = mix(color, ageColors[11], transitionWeight(agePositions[10], agePositions[11], age));
+  if (stopCount > 11) {
+    color = mix(color, colors[11], transitionWeight(positions[10], positions[11], value));
   }
 
   return color;
+}
+
+vec3 colorForAge(float age) {
+  return colorForGradient(age, ageColors, agePositions, ageStopCount);
+}
+
+vec3 colorForNeighbor(float neighborAmount) {
+  return colorForGradient(neighborAmount, neighborColors, neighborPositions, neighborStopCount);
 }
 
 vec3 colorForDecay(float decay) {
@@ -223,7 +234,7 @@ void main() {
   }
 
   if (visualMode == 4) {
-    vec3 neighborColor = colorForAge(neighborCount() / 8.0);
+    vec3 neighborColor = colorForNeighbor(neighborCount() / 8.0);
 
     if (neighborCountTarget < 0.5) {
       liveColor = lineageColorEnabled

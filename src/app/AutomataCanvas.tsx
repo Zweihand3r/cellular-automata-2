@@ -46,6 +46,7 @@ export function AutomataCanvas() {
   const ageGradientStops = useInstrumentStore((state) => state.ageGradientStops);
   const ageLength = useInstrumentStore((state) => state.ageLength);
   const ageLoop = useInstrumentStore((state) => state.ageLoop);
+  const neighborGradientStops = useInstrumentStore((state) => state.neighborGradientStops);
   const decayGradientStops = useInstrumentStore((state) => state.decayGradientStops);
   const decayLength = useInstrumentStore((state) => state.decayLength);
   const decayLoop = useInstrumentStore((state) => state.decayLoop);
@@ -99,6 +100,7 @@ export function AutomataCanvas() {
 
           return hexToRgb(lineage?.color ?? lineages[0]?.color ?? '#ffffff');
         }),
+        neighborGradient: compileAgeGradient(neighborGradientStops, 8),
         decayGradient: compileAgeGradient(decayGradientStops, decayLength),
         decayLoop,
         decayAliveColor: hexToRgb(decayAliveColor),
@@ -135,6 +137,7 @@ export function AutomataCanvas() {
       monoColor,
       neighborAliveColor,
       neighborCountTarget,
+      neighborGradientStops,
       shadingMode,
       trailAmount,
     ],
