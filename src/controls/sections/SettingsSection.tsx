@@ -1,6 +1,7 @@
 import { Keyboard, SlidersHorizontal } from 'lucide-react';
 import { PRIMARY_COLOR_PRESETS } from '../../constants/themePresets';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { Checkbox } from '../components/Checkbox';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import './SettingsSection.css';
 
@@ -9,7 +10,9 @@ export type SettingsSectionProps = {
 };
 
 export function SettingsSection({ onControlsOpen }: SettingsSectionProps) {
+  const isFpsCounterVisible = useInstrumentStore((state) => state.isFpsCounterVisible);
   const primaryColor = useInstrumentStore((state) => state.primaryColor);
+  const setFpsCounterVisible = useInstrumentStore((state) => state.setFpsCounterVisible);
   const setPrimaryColor = useInstrumentStore((state) => state.setPrimaryColor);
 
   return (
@@ -27,6 +30,12 @@ export function SettingsSection({ onControlsOpen }: SettingsSectionProps) {
         <Keyboard size={16} strokeWidth={2.25} />
         View Shortcuts
       </button>
+
+      <Checkbox
+        checked={isFpsCounterVisible}
+        label="Show FPS"
+        onChange={setFpsCounterVisible}
+      />
 
       <label className="settings-color-row">
         <span>Primary color</span>

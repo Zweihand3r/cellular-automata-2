@@ -51,6 +51,25 @@
   cursor: grabbing;
 }
 
+.fps-counter {
+  position: fixed;
+  z-index: 2;
+  top: 12px;
+  left: 12px;
+  min-width: 58px;
+  padding: 5px 8px;
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  background: var(--panel-bg);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  pointer-events: none;
+  text-align: right;
+}
+
 button {
   min-width: 96px;
   min-height: 40px;

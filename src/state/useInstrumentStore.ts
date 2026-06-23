@@ -147,6 +147,7 @@ export type InstrumentState = {
   decayLoop: boolean;
   trailAmount: number;
   primaryColor: string;
+  isFpsCounterVisible: boolean;
   randomizerLocks: RandomizerLocks;
 };
 
@@ -228,6 +229,7 @@ export type InstrumentActions = {
   randomizeDecayGradient: (archetype?: DecayGradientArchetypeId) => void;
   randomizeDecayGradientStopColors: () => void;
   setPrimaryColor: (primaryColor: string) => void;
+  setFpsCounterVisible: (isFpsCounterVisible: boolean) => void;
 };
 
 export type InstrumentStore = InstrumentState & InstrumentActions;
@@ -280,6 +282,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   decayLoop: initialDecayVisual.decayLoop,
   trailAmount: 0,
   primaryColor: DEFAULT_PRIMARY_COLOR,
+  isFpsCounterVisible: false,
   randomizerLocks: {
     seed: false,
     visual: false,
@@ -885,6 +888,9 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   },
   setPrimaryColor: (primaryColor) => {
     set({ primaryColor });
+  },
+  setFpsCounterVisible: (isFpsCounterVisible) => {
+    set({ isFpsCounterVisible });
   },
 }));
 
