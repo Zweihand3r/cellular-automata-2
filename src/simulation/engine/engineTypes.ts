@@ -31,6 +31,8 @@ export type EngineVisualSettings = {
   ageLoop: boolean;
   decayGradient: CompiledAgeGradient;
   decayLoop: boolean;
+  experimentalGlowEnabled: boolean;
+  experimentalGlowRadius: number;
   trailAmount: number;
 };
 

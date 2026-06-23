@@ -51,6 +51,8 @@ export function AutomataCanvas() {
   const decayGradientStops = useInstrumentStore((state) => state.decayGradientStops);
   const decayLength = useInstrumentStore((state) => state.decayLength);
   const decayLoop = useInstrumentStore((state) => state.decayLoop);
+  const experimentalGlowEnabled = useInstrumentStore((state) => state.experimentalGlowEnabled);
+  const experimentalGlowRadius = useInstrumentStore((state) => state.experimentalGlowRadius);
   const trailAmount = useInstrumentStore((state) => state.trailAmount);
   const setGridMetrics = useInstrumentStore((state) => state.setGridMetrics);
   const setViewportZoom = useInstrumentStore((state) => state.setViewportZoom);
@@ -106,6 +108,8 @@ export function AutomataCanvas() {
         decayGradient: compileAgeGradient(decayGradientStops, decayLength),
         decayLoop,
         decayAliveColor: hexToRgb(decayAliveColor),
+        experimentalGlowEnabled: experimentalGlowEnabled && shadingMode !== 'decay',
+        experimentalGlowRadius,
         eventGradient: compileAgeGradient(eventGradientStops, 1),
         monoColor: hexToRgb(monoColor),
         neighborAliveColor: hexToRgb(neighborAliveColor),
@@ -132,6 +136,8 @@ export function AutomataCanvas() {
       decayGradientStops,
       decayLength,
       decayLoop,
+      experimentalGlowEnabled,
+      experimentalGlowRadius,
       eventGradientStops,
       lineages,
       lineageColorEnabled,

@@ -115,7 +115,95 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
           : [];
       },
     },
+    {
+      id: 'visual.glow',
+      category: 'visual',
+      description: 'Enable, disable, or inspect the hidden experimental glow pass.',
+      usage: 'visual.glow [on|off|toggle]',
+      execute: (context, args) => {
+        const [rawMode] = args;
+        const state = useInstrumentStore.getState();
+
+        if (rawMode === undefined) {
+          logGlowStatus(context);
+          return;
+        }
+
+        const normalizedMode = rawMode.toLowerCase();
+
+        if (normalizedMode === 'on') {
+          state.setExperimentalGlowEnabled(true);
+          context.log('Experimental glow enabled', createGlowStatusPayload());
+          return;
+        }
+
+        if (normalizedMode === 'off') {
+          state.setExperimentalGlowEnabled(false);
+          context.log('Experimental glow disabled', createGlowStatusPayload());
+          return;
+        }
+
+        if (normalizedMode === 'toggle') {
+          state.setExperimentalGlowEnabled(!state.experimentalGlowEnabled);
+          context.log('Experimental glow toggled', createGlowStatusPayload());
+          return;
+        }
+
+        throw new Error('Glow mode must be on, off, or toggle.');
+      },
+      complete: (_context, args) => {
+        const partial = args[args.length - 1]?.toLowerCase() ?? '';
+
+        return ['on', 'off', 'toggle']
+          .filter((value) => value.startsWith(partial))
+          .map((value) => ({ value, detail: `set experimental glow ${value}` }));
+      },
+    },
+    {
+      id: 'visual.glow.radius',
+      category: 'visual',
+      description: 'Set or inspect the hidden experimental glow radius.',
+      usage: 'visual.glow.radius [cells]',
+      execute: (context, args) => {
+        const [rawRadius] = args;
+        const state = useInstrumentStore.getState();
+
+        if (rawRadius === undefined) {
+          context.log('Current experimental glow radius', createGlowStatusPayload());
+          return;
+        }
+
+        const radius = parsePositiveInteger(rawRadius);
+
+        if (radius === null) {
+          throw new Error('Glow radius must be a positive whole number.');
+        }
+
+        state.setExperimentalGlowRadius(radius);
+        context.log('Experimental glow radius updated', createGlowStatusPayload());
+      },
+    },
   ];
+}
+
+function logGlowStatus(context: Parameters<CaConsoleCommand['execute']>[0]) {
+  context.log('Experimental glow status', createGlowStatusPayload());
+}
+
+function createGlowStatusPayload() {
+  const state = useInstrumentStore.getState();
+  const inactiveReason = state.experimentalGlowEnabled && state.shadingMode === 'decay'
+    ? 'Glow is inactive for decay shading.'
+    : null;
+
+  return {
+    enabled: state.experimentalGlowEnabled,
+    effective: state.experimentalGlowEnabled && inactiveReason === null,
+    radius: state.experimentalGlowRadius,
+    overridesTrails: state.experimentalGlowEnabled && inactiveReason === null,
+    inactiveReason,
+    shadingMode: state.shadingMode,
+  };
 }
 
 function parsePositiveInteger(value: string) {

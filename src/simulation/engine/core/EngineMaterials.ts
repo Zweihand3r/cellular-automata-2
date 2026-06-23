@@ -5,6 +5,7 @@ import { conwayFragmentShader } from '../../shaders/conwayFragment';
 import { copyFragmentShader } from '../../shaders/copyFragment';
 import { displayFragmentShader } from '../../shaders/displayFragment';
 import { fullscreenVertexShader } from '../../shaders/fullscreenVertex';
+import { glowFragmentShader } from '../../shaders/glowFragment';
 import { lineageCleanupFragmentShader } from '../../shaders/lineageCleanupFragment';
 import { previewOverlayFragmentShader } from '../../shaders/previewOverlayFragment';
 import { textureFragmentShader } from '../../shaders/textureFragment';
@@ -36,6 +37,7 @@ export class EngineMaterials {
   readonly brush: ShaderMaterial;
   readonly lineageCleanup: ShaderMaterial;
   readonly previewOverlay: ShaderMaterial;
+  readonly glow: ShaderMaterial;
   readonly trail: ShaderMaterial;
   readonly texture: ShaderMaterial;
 
@@ -142,6 +144,18 @@ export class EngineMaterials {
         viewportZoom: { value: viewportZoom },
       },
     });
+    this.glow = new ShaderMaterial({
+      vertexShader: fullscreenVertexShader,
+      fragmentShader: glowFragmentShader,
+      uniforms: {
+        baseTexture: { value: targets.displayTarget.texture },
+        stateTexture: { value: targets.readTarget.texture },
+        gridSize: { value: gridSize.clone() },
+        wrapGrid: { value: wrapGrid },
+        backgroundColor: { value: createVector(visualSettings.backgroundColor) },
+        glowRadius: { value: visualSettings.experimentalGlowRadius },
+      },
+    });
     this.trail = new ShaderMaterial({
       vertexShader: fullscreenVertexShader,
       fragmentShader: trailFragmentShader,
@@ -169,6 +183,7 @@ export class EngineMaterials {
     this.display.uniforms.gridSize.value.set(width, height);
     this.brush.uniforms.gridSize.value.set(width, height);
     this.previewOverlay.uniforms.gridSize.value.set(width, height);
+    this.glow.uniforms.gridSize.value.set(width, height);
   }
 
   dispose() {
@@ -178,6 +193,7 @@ export class EngineMaterials {
     this.brush.dispose();
     this.lineageCleanup.dispose();
     this.previewOverlay.dispose();
+    this.glow.dispose();
     this.trail.dispose();
     this.texture.dispose();
   }

@@ -90,6 +90,8 @@ export const MAX_PHASE_LENGTH_STEPS = 4096;
 export const DEFAULT_BACKGROUND_COLOR = '#000000';
 export const DEFAULT_MONO_COLOR = '#ffffff';
 export const DEFAULT_SHADING_MODE: ShadingMode = 'mono';
+export const DEFAULT_EXPERIMENTAL_GLOW_RADIUS = 16;
+export const MAX_EXPERIMENTAL_GLOW_RADIUS = 32;
 export const EVENT_GRADIENT_POSITIONS = [0, 33, 67, 100] as const;
 export const DEFAULT_EVENT_GRADIENT_STOPS: AgeGradientStop[] = [
   { color: '#ffffff', position: EVENT_GRADIENT_POSITIONS[0] },

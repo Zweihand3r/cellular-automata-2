@@ -13,6 +13,7 @@ export class EngineTargets {
   private readTargetIndex = 0;
   private trailReadTargetIndex = 0;
   displayTarget: WebGLRenderTarget;
+  effectTarget: WebGLRenderTarget;
   private widthValue: number;
   private heightValue: number;
 
@@ -28,6 +29,7 @@ export class EngineTargets {
       createTarget(this.widthValue, this.heightValue),
     ];
     this.displayTarget = createTarget(this.widthValue, this.heightValue);
+    this.effectTarget = createTarget(this.widthValue, this.heightValue);
   }
 
   get width() {
@@ -71,6 +73,7 @@ export class EngineTargets {
     this.targets = [createTarget(width, height), createTarget(width, height)];
     this.trailTargets = [createTarget(width, height), createTarget(width, height)];
     this.displayTarget = createTarget(width, height);
+    this.effectTarget = createTarget(width, height);
   }
 
   clearStateTarget(resources: EngineResources, target: WebGLRenderTarget) {
@@ -94,6 +97,7 @@ export class EngineTargets {
     this.targets.forEach((target) => target.dispose());
     this.trailTargets.forEach((target) => target.dispose());
     this.displayTarget.dispose();
+    this.effectTarget.dispose();
   }
 }
 

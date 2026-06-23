@@ -9,11 +9,13 @@ import {
 import { DEFAULT_RULE, RULE_PRESETS } from '../constants/rulePresets';
 import {
   DEFAULT_BACKGROUND_COLOR,
+  DEFAULT_EXPERIMENTAL_GLOW_RADIUS,
   DEFAULT_EVENT_GRADIENT_STOPS,
   DEFAULT_MONO_COLOR,
   DEFAULT_SHADING_MODE,
   EVENT_GRADIENT_POSITIONS,
   MAX_AGE_GRADIENT_STOPS,
+  MAX_EXPERIMENTAL_GLOW_RADIUS,
   MAX_PHASE_LENGTH_STEPS,
   applyGradientTimingPreset,
   type AgeGradientArchetypeId,
@@ -146,6 +148,8 @@ export type InstrumentState = {
   decayGradientStops: AgeGradientStop[];
   decayLength: number;
   decayLoop: boolean;
+  experimentalGlowEnabled: boolean;
+  experimentalGlowRadius: number;
   trailAmount: number;
   primaryColor: string;
   isFpsCounterVisible: boolean;
@@ -209,6 +213,8 @@ export type InstrumentActions = {
   setAgeLength: (ageLength: number) => void;
   setDecayLoop: (decayLoop: boolean) => void;
   setDecayLength: (decayLength: number) => void;
+  setExperimentalGlowEnabled: (experimentalGlowEnabled: boolean) => void;
+  setExperimentalGlowRadius: (experimentalGlowRadius: number) => void;
   setTrailAmount: (trailAmount: number) => void;
   updateAgeGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
   addAgeGradientStop: () => void;
@@ -283,6 +289,8 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   decayGradientStops: initialDecayVisual.decayGradientStops,
   decayLength: initialDecayVisual.decayLength,
   decayLoop: initialDecayVisual.decayLoop,
+  experimentalGlowEnabled: false,
+  experimentalGlowRadius: DEFAULT_EXPERIMENTAL_GLOW_RADIUS,
   trailAmount: 0,
   primaryColor: DEFAULT_PRIMARY_COLOR,
   isFpsCounterVisible: false,
@@ -643,6 +651,12 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   setDecayLength: (decayLength) => {
     set({ decayLength: clampPhaseLength(decayLength) });
   },
+  setExperimentalGlowEnabled: (experimentalGlowEnabled) => {
+    set({ experimentalGlowEnabled });
+  },
+  setExperimentalGlowRadius: (experimentalGlowRadius) => {
+    set({ experimentalGlowRadius: clampExperimentalGlowRadius(experimentalGlowRadius) });
+  },
   setTrailAmount: (trailAmount) => {
     set({ trailAmount: Math.min(1, Math.max(0, trailAmount)) });
   },
@@ -996,6 +1010,10 @@ function createSeedStatePatch(settings: SeedSettings) {
 
 function clampPhaseLength(length: number) {
   return Math.min(MAX_PHASE_LENGTH_STEPS, Math.max(1, Math.floor(length)));
+}
+
+function clampExperimentalGlowRadius(radius: number) {
+  return Math.min(MAX_EXPERIMENTAL_GLOW_RADIUS, Math.max(1, Math.floor(radius)));
 }
 
 function clampBurstSteps(steps: number) {

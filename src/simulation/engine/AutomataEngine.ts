@@ -124,6 +124,7 @@ export class AutomataEngine {
   setWrapGrid(wrapGrid: boolean) {
     this.simulationPass.setWrapGrid(wrapGrid);
     this.materials.display.uniforms.wrapGrid.value = wrapGrid;
+    this.materials.glow.uniforms.wrapGrid.value = wrapGrid;
     this.render();
   }
 
@@ -180,6 +181,10 @@ export class AutomataEngine {
     );
     this.materials.display.uniforms.decayStopCount.value =
       visualSettings.decayGradient.colors.length;
+    this.materials.glow.uniforms.backgroundColor.value.copy(
+      createVector(visualSettings.backgroundColor),
+    );
+    this.materials.glow.uniforms.glowRadius.value = visualSettings.experimentalGlowRadius;
     this.materials.trail.uniforms.trailAmount.value = visualSettings.trailAmount;
 
     if (
@@ -318,12 +323,23 @@ export class AutomataEngine {
   }
 
   private renderOutputTexture(): Texture {
+    if (this.visualSettings.experimentalGlowEnabled) {
+      this.renderGlowTarget();
+      return this.targets.effectTarget.texture;
+    }
+
     if (this.visualSettings.trailAmount <= 0) {
       return this.targets.displayTarget.texture;
     }
 
     this.renderTrailTarget();
     return this.targets.trailReadTarget.texture;
+  }
+
+  private renderGlowTarget() {
+    this.materials.glow.uniforms.baseTexture.value = this.targets.displayTarget.texture;
+    this.materials.glow.uniforms.stateTexture.value = this.targets.readTarget.texture;
+    this.resources.renderMaterial(this.materials.glow, this.targets.effectTarget);
   }
 
   private renderViewportTexture(sourceTexture: Texture) {
