@@ -45,6 +45,7 @@ export class AutomataEngine {
   private readonly cellSize: number;
   private visualSettings: EngineVisualSettings;
   private seedSettings: SeedSettings;
+  private selectedLineageId: number;
 
   constructor({
     canvas,
@@ -53,12 +54,14 @@ export class AutomataEngine {
     ruleMasks,
     visualSettings,
     seedSettings,
+    selectedLineageId,
     onGridMetricsChange,
     onViewportZoomChange,
   }: AutomataEngineOptions) {
     this.cellSize = cellSize;
     this.visualSettings = visualSettings;
     this.seedSettings = seedSettings;
+    this.selectedLineageId = selectedLineageId;
     this.onGridMetricsChange = onGridMetricsChange;
     this.onViewportZoomChange = onViewportZoomChange;
     this.viewport = new ViewportController();
@@ -194,9 +197,21 @@ export class AutomataEngine {
     this.render();
   }
 
-  applySeed(seedSettings = this.seedSettings) {
+  setSelectedLineageId(selectedLineageId: number) {
+    this.selectedLineageId = selectedLineageId;
+  }
+
+  applySeed(
+    seedSettings = this.seedSettings,
+    selectedLineageId = this.selectedLineageId,
+  ) {
     this.seedSettings = seedSettings;
-    this.seedPass.applySeed(this.seedSettings, this.visualSettings);
+    this.selectedLineageId = selectedLineageId;
+    this.seedPass.applySeed(
+      this.seedSettings,
+      this.visualSettings,
+      this.selectedLineageId,
+    );
     this.targets.clearTrailTargets(this.resources, this.visualSettings.backgroundColor);
     this.render();
   }

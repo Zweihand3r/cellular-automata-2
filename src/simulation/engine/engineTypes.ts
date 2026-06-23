@@ -10,6 +10,7 @@ export type AutomataEngineOptions = {
   ruleMasks: RuleMasks;
   visualSettings: EngineVisualSettings;
   seedSettings: SeedSettings;
+  selectedLineageId: number;
   onGridMetricsChange?: (metrics: GridMetrics) => void;
   onViewportZoomChange?: (viewportZoom: number) => void;
 };

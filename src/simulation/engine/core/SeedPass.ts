@@ -29,7 +29,11 @@ export class SeedPass {
     this.cellSize = cellSize;
   }
 
-  applySeed(seedSettings: SeedSettings, visualSettings: EngineVisualSettings) {
+  applySeed(
+    seedSettings: SeedSettings,
+    visualSettings: EngineVisualSettings,
+    lineageId: number,
+  ) {
     this.targets.clearStateTarget(this.resources, this.targets.writeTarget);
     const seed = createSeedData({
       ageStep: visualSettings.ageGradient.ageStep,
@@ -44,6 +48,7 @@ export class SeedPass {
         rows: this.targets.height,
         cellSize: this.cellSize,
       },
+      lineageId,
       settings: seedSettings,
     });
     const seedTexture = new DataTexture(

@@ -7,6 +7,7 @@ export type SeedDataOptions = {
   ageStep: number;
   bounds: SeedBounds;
   gridMetrics: GridMetrics;
+  lineageId: number;
   settings: SeedSettings;
 };
 
@@ -14,6 +15,7 @@ export function createSeedData({
   ageStep,
   bounds,
   gridMetrics,
+  lineageId,
   settings,
 }: SeedDataOptions) {
   const seedData = new Uint8Array(gridMetrics.columns * gridMetrics.rows * 4);
@@ -23,6 +25,7 @@ export function createSeedData({
   const endX = clamp(bounds.x + bounds.width, 0, gridMetrics.columns);
   const endY = clamp(bounds.y + bounds.height, 0, gridMetrics.rows);
   const [ageHighByte, ageLowByte] = packPhase(ageStep);
+  const safeLineageId = clamp(lineageId, 0, 7);
 
   for (let y = startY; y < endY; y += 1) {
     for (let x = startX; x < endX; x += 1) {
@@ -44,7 +47,7 @@ export function createSeedData({
       seedData[index] = alive ? 255 : 0;
       seedData[index + 1] = alive ? ageHighByte : 0;
       seedData[index + 2] = alive ? ageLowByte : 0;
-      seedData[index + 3] = 255;
+      seedData[index + 3] = alive ? safeLineageId : 0;
     }
   }
 

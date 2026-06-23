@@ -162,6 +162,7 @@ export function useAutomataEngine({
 
   useEffect(() => {
     selectedLineageIdRef.current = selectedLineageId;
+    engineRef.current?.setSelectedLineageId(selectedLineageId);
   }, [selectedLineageId]);
 
   useEffect(() => {
@@ -198,6 +199,7 @@ export function useAutomataEngine({
       wrapGrid: wrapGridRef.current,
       ruleMasks: ruleMasksRef.current,
       seedSettings: seedSettingsRef.current,
+      selectedLineageId: selectedLineageIdRef.current,
       visualSettings: visualSettingsRef.current,
       onGridMetricsChange,
       onViewportZoomChange: (nextViewportZoom) => {
@@ -281,7 +283,7 @@ export function useAutomataEngine({
 
   useEffect(() => {
     if (seedApplyToken > 0) {
-      engineRef.current?.applySeed(seedSettingsRef.current);
+      engineRef.current?.applySeed(seedSettingsRef.current, selectedLineageIdRef.current);
     }
   }, [seedApplyToken]);
 
