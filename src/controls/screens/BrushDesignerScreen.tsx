@@ -34,6 +34,7 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
   const brushApplicationMode = useInstrumentStore((state) => state.brushApplicationMode);
   const brushShape = useInstrumentStore((state) => state.brushShape);
   const brushSize = useInstrumentStore((state) => state.brushSize);
+  const brushSizeOverride = useInstrumentStore((state) => state.brushSizeOverride);
   const customBrushPatternId = useInstrumentStore((state) => state.customBrushPatternId);
   const customBrushParameters = useInstrumentStore((state) => state.customBrushParameters);
   const customBrushSeedValue = useInstrumentStore((state) => state.customBrushSeedValue);
@@ -142,7 +143,10 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
               value={brushSize}
               onChange={(event) => setBrushSize(Number(event.currentTarget.value))}
             />
-            <output>{brushSize} cells</output>
+            <output>
+              {brushSize} cells
+              {brushSizeOverride !== null ? ` (${brushSizeOverride} override)` : ''}
+            </output>
           </label>
 
           <div className="brush-designer-divider" />

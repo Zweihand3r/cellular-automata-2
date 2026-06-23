@@ -114,6 +114,7 @@ export type InstrumentState = {
   brushApplicationMode: BrushApplicationMode;
   brushShape: BrushShape;
   brushSize: number;
+  brushSizeOverride: number | null;
   customBrushAvailable: boolean;
   customBrushPatternId: SeedPatternId;
   customBrushParameters: SeedParameterValues;
@@ -175,6 +176,7 @@ export type InstrumentActions = {
   setBrushShape: (brushShape: BrushShape) => void;
   setPreviewVisible: (previewVisible: boolean) => void;
   setBrushSize: (brushSize: number) => void;
+  setBrushSizeOverride: (brushSizeOverride: number | null) => void;
   selectCustomBrushPattern: (patternId: SeedPatternId) => void;
   setCustomBrushParameter: (id: string, value: SeedParameterValue) => void;
   setCustomBrushSeedValue: (seedValue: string) => void;
@@ -249,6 +251,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   brushApplicationMode: 'stroke',
   brushShape: 'square',
   brushSize: 3,
+  brushSizeOverride: null,
   customBrushAvailable: false,
   customBrushPatternId: DEFAULT_CUSTOM_BRUSH_SETTINGS.patternId,
   customBrushParameters: DEFAULT_CUSTOM_BRUSH_SETTINGS.parameters,
@@ -421,12 +424,20 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
 
       return {
         brushSize: nextBrushSize,
+        brushSizeOverride: null,
         customBrushParameters: clampBrushParameters(
           state.customBrushPatternId,
           state.customBrushParameters,
           nextBrushSize,
         ),
       };
+    });
+  },
+  setBrushSizeOverride: (brushSizeOverride) => {
+    set({
+      brushSizeOverride: brushSizeOverride === null
+        ? null
+        : Math.max(1, Math.floor(brushSizeOverride)),
     });
   },
   selectCustomBrushPattern: (patternId) => {

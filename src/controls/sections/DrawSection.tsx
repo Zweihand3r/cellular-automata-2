@@ -15,6 +15,7 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
   const brushShape = useInstrumentStore((state) => state.brushShape);
   const previewVisible = useInstrumentStore((state) => state.previewVisible);
   const brushSize = useInstrumentStore((state) => state.brushSize);
+  const brushSizeOverride = useInstrumentStore((state) => state.brushSizeOverride);
   const setBrushApplicationMode = useInstrumentStore((state) => state.setBrushApplicationMode);
   const setBrushShape = useInstrumentStore((state) => state.setBrushShape);
   const setPreviewVisible = useInstrumentStore((state) => state.setPreviewVisible);
@@ -101,7 +102,10 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
           value={brushSize}
           onChange={(event) => setBrushSize(Number(event.currentTarget.value))}
         />
-        <output>{brushSize} cells</output>
+        <output>
+          {brushSize} cells
+          {brushSizeOverride !== null ? ` (${brushSizeOverride} override)` : ''}
+        </output>
       </label>
 
     </CollapsibleSection>

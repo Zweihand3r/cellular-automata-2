@@ -25,6 +25,7 @@ export function AutomataCanvas() {
   const customBrushSeedValue = useInstrumentStore((state) => state.customBrushSeedValue);
   const previewVisible = useInstrumentStore((state) => state.previewVisible);
   const brushSize = useInstrumentStore((state) => state.brushSize);
+  const brushSizeOverride = useInstrumentStore((state) => state.brushSizeOverride);
   const selectedLineageId = useInstrumentStore((state) => state.selectedLineageId);
   const lineages = useInstrumentStore((state) => state.lineages);
   const cellSize = useInstrumentStore((state) => state.cellSize);
@@ -53,6 +54,7 @@ export function AutomataCanvas() {
   const trailAmount = useInstrumentStore((state) => state.trailAmount);
   const setGridMetrics = useInstrumentStore((state) => state.setGridMetrics);
   const setViewportZoom = useInstrumentStore((state) => state.setViewportZoom);
+  const effectiveBrushSize = brushSizeOverride ?? brushSize;
   const ruleMasks = useMemo(() => createRuleMasks(rule), [rule]);
   const seedSettings = useMemo(
     () => ({
@@ -71,11 +73,11 @@ export function AutomataCanvas() {
               parameters: customBrushParameters,
               seedValue: customBrushSeedValue,
             },
-            brushSize,
+            effectiveBrushSize,
           )
         : null,
     [
-      brushSize,
+      effectiveBrushSize,
       customBrushAvailable,
       customBrushParameters,
       customBrushPatternId,
@@ -150,7 +152,7 @@ export function AutomataCanvas() {
     brushShape,
     customBrushMask,
     previewVisible,
-    brushSize,
+    brushSize: effectiveBrushSize,
     selectedLineageId,
     burstSteps,
     burstToken,

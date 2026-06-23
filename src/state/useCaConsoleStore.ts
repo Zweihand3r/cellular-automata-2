@@ -28,13 +28,13 @@ export const useCaConsoleStore = create<CaConsoleState & CaConsoleActions>((set)
   addLog: (entry) => {
     set((state) => ({
       logs: [
+        ...state.logs,
         {
           ...entry,
           id: Date.now() + Math.random(),
           timestamp: Date.now(),
         },
-        ...state.logs,
-      ].slice(0, MAX_LOG_ENTRIES),
+      ].slice(-MAX_LOG_ENTRIES),
     }));
   },
   clearLogs: () => {
@@ -60,6 +60,9 @@ export function logCaDebug(
   });
 }
 
-export function formatCaConsoleEntry(entry: CaConsoleLogEntry) {
-  return `${new Date(entry.timestamp).toISOString()} [${entry.channel}] ${entry.label} ${JSON.stringify(entry.payload)}`;
+export function formatCaConsoleEntry(
+  entry: CaConsoleLogEntry,
+  jsonSpacing?: number,
+) {
+  return `${new Date(entry.timestamp).toISOString()} [${entry.channel}] ${entry.label} ${JSON.stringify(entry.payload, null, jsonSpacing)}`;
 }
