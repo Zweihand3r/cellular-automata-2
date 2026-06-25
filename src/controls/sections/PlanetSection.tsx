@@ -3,15 +3,18 @@ import {
   MAX_PLANET_SPIN_RPM,
   MIN_PLANET_SPIN_RPM,
 } from '../../constants/defaults';
-import { PLANET_DETAIL_OPTIONS } from '../../constants/options';
+import { PLANET_ATMOSPHERE_OPTIONS, PLANET_DETAIL_OPTIONS } from '../../constants/options';
+import type { PlanetAtmosphereMode } from '../../simulation/engine/engineTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { IconButton } from '../components/IconButton';
 
 export function PlanetSection() {
+  const planetAtmosphereMode = useInstrumentStore((state) => state.planetAtmosphereMode);
   const planetMapWidth = useInstrumentStore((state) => state.planetMapWidth);
   const planetProjection = useInstrumentStore((state) => state.planetProjection);
   const planetSpinRpm = useInstrumentStore((state) => state.planetSpinRpm);
+  const setPlanetAtmosphereMode = useInstrumentStore((state) => state.setPlanetAtmosphereMode);
   const setPlanetMapWidth = useInstrumentStore((state) => state.setPlanetMapWidth);
   const setPlanetProjection = useInstrumentStore((state) => state.setPlanetProjection);
   const setPlanetSpinRpm = useInstrumentStore((state) => state.setPlanetSpinRpm);
@@ -39,6 +42,23 @@ export function PlanetSection() {
           </IconButton>
         </div>
       </div>
+
+      <label className="planet-detail-row">
+        <span>Atmosphere</span>
+        <select
+          className="visual-select"
+          value={planetAtmosphereMode}
+          onChange={(event) =>
+            setPlanetAtmosphereMode(event.currentTarget.value as PlanetAtmosphereMode)
+          }
+        >
+          {PLANET_ATMOSPHERE_OPTIONS.map((mode) => (
+            <option key={mode} value={mode}>
+              {formatAtmosphereMode(mode)}
+            </option>
+          ))}
+        </select>
+      </label>
 
       <label className="planet-detail-row">
         <span>Detail</span>
@@ -69,4 +89,8 @@ export function PlanetSection() {
       </label>
     </CollapsibleSection>
   );
+}
+
+function formatAtmosphereMode(mode: PlanetAtmosphereMode) {
+  return mode.charAt(0).toUpperCase() + mode.slice(1);
 }

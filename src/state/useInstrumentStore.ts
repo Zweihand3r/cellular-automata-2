@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import {
   DEFAULT_CELL_SIZE,
   DEFAULT_IS_PLAYING,
+  DEFAULT_PLANET_ATMOSPHERE_MODE,
   DEFAULT_PLANET_MAP_WIDTH,
   DEFAULT_PLANET_PROJECTION,
   DEFAULT_PLANET_SPIN_RPM,
@@ -12,7 +13,7 @@ import {
   MIN_PLANET_SPIN_RPM,
 } from '../constants/defaults';
 import { DEFAULT_DISPLAY_MODE, type DisplayMode } from '../constants/displayModes';
-import { PLANET_DETAIL_OPTIONS } from '../constants/options';
+import { PLANET_ATMOSPHERE_OPTIONS, PLANET_DETAIL_OPTIONS } from '../constants/options';
 import { DEFAULT_RULE, RULE_PRESETS } from '../constants/rulePresets';
 import {
   DEFAULT_BACKGROUND_COLOR,
@@ -43,7 +44,11 @@ import {
   MAX_LINEAGES,
   type Lineage,
 } from '../constants/lineages';
-import type { GridMetrics, PlanetProjectionMode } from '../simulation/engine/engineTypes';
+import type {
+  GridMetrics,
+  PlanetAtmosphereMode,
+  PlanetProjectionMode,
+} from '../simulation/engine/engineTypes';
 import {
   clampBrushParameters,
   DEFAULT_CUSTOM_BRUSH_SETTINGS,
@@ -134,6 +139,7 @@ export type InstrumentState = {
   displayMode: DisplayMode;
   wrapGrid: boolean;
   viewportZoom: number;
+  planetAtmosphereMode: PlanetAtmosphereMode;
   planetMapWidth: number;
   planetProjection: PlanetProjectionMode;
   planetSpinRpm: number;
@@ -206,6 +212,7 @@ export type InstrumentActions = {
   setDisplayMode: (displayMode: DisplayMode) => void;
   setWrapGrid: (wrapGrid: boolean) => void;
   setViewportZoom: (viewportZoom: number) => void;
+  setPlanetAtmosphereMode: (planetAtmosphereMode: PlanetAtmosphereMode) => void;
   setPlanetMapWidth: (planetMapWidth: number) => void;
   setPlanetProjection: (planetProjection: PlanetProjectionMode) => void;
   setPlanetSpinRpm: (planetSpinRpm: number) => void;
@@ -283,6 +290,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   displayMode: DEFAULT_DISPLAY_MODE,
   wrapGrid: DEFAULT_WRAP_GRID,
   viewportZoom: 1,
+  planetAtmosphereMode: DEFAULT_PLANET_ATMOSPHERE_MODE,
   planetMapWidth: DEFAULT_PLANET_MAP_WIDTH,
   planetProjection: DEFAULT_PLANET_PROJECTION,
   planetSpinRpm: DEFAULT_PLANET_SPIN_RPM,
@@ -576,6 +584,9 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   },
   setViewportZoom: (viewportZoom) => {
     set({ viewportZoom: clampViewportZoom(viewportZoom) });
+  },
+  setPlanetAtmosphereMode: (planetAtmosphereMode) => {
+    set({ planetAtmosphereMode: clampPlanetAtmosphereMode(planetAtmosphereMode) });
   },
   setPlanetMapWidth: (planetMapWidth) => {
     set({ planetMapWidth: clampPlanetMapWidth(planetMapWidth) });
@@ -1069,6 +1080,10 @@ function clampPlanetMapWidth(mapWidth: number) {
       ? option
       : closestOption,
   );
+}
+
+function clampPlanetAtmosphereMode(mode: PlanetAtmosphereMode) {
+  return PLANET_ATMOSPHERE_OPTIONS.includes(mode) ? mode : DEFAULT_PLANET_ATMOSPHERE_MODE;
 }
 
 function clampPlanetSpinRpm(spinRpm: number) {

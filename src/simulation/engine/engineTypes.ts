@@ -40,6 +40,7 @@ export type EngineVisualSettings = {
 };
 
 export type PlanetViewSettings = {
+  atmosphereMode: PlanetAtmosphereMode;
   distance: number;
   mapWidth: number;
   projection: PlanetProjectionMode;
@@ -47,6 +48,7 @@ export type PlanetViewSettings = {
   tilt: number;
 };
 
+export type PlanetAtmosphereMode = 'none' | 'rim' | 'haze' | 'bulb';
 export type PlanetProjectionMode = 'sphere' | 'plane';
 
 export type GridMetrics = {
