@@ -1,4 +1,5 @@
 import { ScreenBackButton } from '../components/ScreenBackButton';
+import { useInstrumentStore } from '../../state/useInstrumentStore';
 import './ControlsScreen.css';
 
 type ControlsScreenProps = {
@@ -29,12 +30,10 @@ const brushControls: ControlReferenceItem[] = [
 const generalControls: ControlReferenceItem[] = [
   { control: { type: 'key', label: 'Space' }, action: 'Play/pause simulation' },
   { control: { type: 'key', label: 'Ctrl' }, action: 'Open/close panel' },
-  { control: { type: 'key', label: 'B' }, action: 'Activate/deactivate brush' },
   { control: { type: 'key', label: 'R' }, action: 'Randomize instrument' },
   { control: { type: 'key', label: 'C' }, action: 'Clear canvas' },
   { control: { type: 'key', label: 'T' }, action: 'Re-seed canvas' },
   { control: { type: 'key', label: '~' }, action: 'Toggle CA console' },
-  { control: { type: 'mouse-wheel', label: 'Mouse wheel' }, action: 'Zoom in/out' },
   {
     control: createControlCombo(
       { type: 'key', label: 'Shift' },
@@ -42,8 +41,6 @@ const generalControls: ControlReferenceItem[] = [
     ),
     action: 'Speed up/down',
   },
-  { control: { type: 'mouse-button', button: 'left', label: 'LMB' }, action: 'Pan zoomed view' },
-  { control: { type: 'mouse-button', button: 'middle', label: 'MMB' }, action: 'Pan zoomed view' },
   { control: { type: 'key', label: '1' }, action: 'Mono shading' },
   { control: { type: 'key', label: '2' }, action: 'Age shading' },
   { control: { type: 'key', label: '3' }, action: 'Decay shading' },
@@ -51,7 +48,25 @@ const generalControls: ControlReferenceItem[] = [
   { control: { type: 'key', label: '5' }, action: 'Neighbor shading' },
 ];
 
+const flatGeneralControls: ControlReferenceItem[] = [
+  { control: { type: 'key', label: 'B' }, action: 'Activate/deactivate brush' },
+  ...generalControls,
+];
+
+const flatViewControls: ControlReferenceItem[] = [
+  { control: { type: 'mouse-wheel', label: 'Mouse wheel' }, action: 'Zoom in/out' },
+  { control: { type: 'mouse-button', button: 'left', label: 'LMB' }, action: 'Pan zoomed view' },
+  { control: { type: 'mouse-button', button: 'middle', label: 'MMB' }, action: 'Pan zoomed view' },
+];
+
+const planetViewControls: ControlReferenceItem[] = [
+  { control: { type: 'mouse-wheel', label: 'Mouse wheel' }, action: 'Zoom camera' },
+  { control: { type: 'mouse-button', button: 'left', label: 'LMB' }, action: 'Orbit camera' },
+];
+
 export function ControlsScreen({ onBack }: ControlsScreenProps) {
+  const displayMode = useInstrumentStore((state) => state.displayMode);
+
   return (
     <div className="controls-screen">
       <div className="controls-screen-header">
@@ -64,13 +79,19 @@ export function ControlsScreen({ onBack }: ControlsScreenProps) {
       </div>
 
       <div className="controls-screen-content">
+        {displayMode === 'flat' && (
+          <ControlReferenceGroup
+            title="When brush is active"
+            items={brushControls}
+          />
+        )}
         <ControlReferenceGroup
-          title="When brush is active"
-          items={brushControls}
+          title={displayMode === 'planet' ? 'Planet view' : 'Flat view'}
+          items={displayMode === 'planet' ? planetViewControls : flatViewControls}
         />
         <ControlReferenceGroup
           title="General"
-          items={generalControls}
+          items={displayMode === 'planet' ? generalControls : flatGeneralControls}
         />
       </div>
     </div>

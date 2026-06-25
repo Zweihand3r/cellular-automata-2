@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
 import type { BrushMaskData, BrushShape } from '../../brush/brushTypes';
+import type { DisplayMode } from '../../../constants/displayModes';
 import type { RuleMasks } from '../../rules/lifeLikeRule';
 import type { SeedSettings } from '../../seeding/seedTypes';
 import { AutomataEngine } from '../AutomataEngine';
-import type { EngineVisualSettings, GridMetrics } from '../engineTypes';
+import type { EngineVisualSettings, GridMetrics, PlanetViewSettings } from '../engineTypes';
 import { runBurstCommand } from './engineCommands';
 import type { BrushApplicationMode, BrushCell } from './engineHookTypes';
 import { startEnginePlaybackLoop } from './enginePlayback';
@@ -21,6 +22,7 @@ export type AutomataControls = {
   lineageCleanupToken: number;
   lineageCleanupLineageId: number | null;
   cellSize: number;
+  displayMode: DisplayMode;
   wrapGrid: boolean;
   brushEnabled: boolean;
   brushApplicationMode: BrushApplicationMode;
@@ -30,6 +32,7 @@ export type AutomataControls = {
   brushSize: number;
   selectedLineageId: number;
   viewportZoom: number;
+  planetViewSettings: PlanetViewSettings;
   ruleMasks: RuleMasks;
   visualSettings: EngineVisualSettings;
   seedSettings: SeedSettings;
@@ -57,6 +60,8 @@ export function useAutomataEngine({
   brushSize,
   selectedLineageId,
   viewportZoom,
+  displayMode,
+  planetViewSettings,
   ruleMasks,
   visualSettings,
   seedSettings,
@@ -77,7 +82,9 @@ export function useAutomataEngine({
   const brushSizeRef = useRef(brushSize);
   const selectedLineageIdRef = useRef(selectedLineageId);
   const viewportZoomRef = useRef(viewportZoom);
+  const planetViewSettingsRef = useRef(planetViewSettings);
   const hoveredBrushCellRef = useRef<BrushCell | null>(null);
+  const displayModeRef = useRef(displayMode);
   const wrapGridRef = useRef(wrapGrid);
   const ruleMasksRef = useRef(ruleMasks);
   const visualSettingsRef = useRef(visualSettings);
@@ -171,6 +178,16 @@ export function useAutomataEngine({
   }, [viewportZoom]);
 
   useEffect(() => {
+    displayModeRef.current = displayMode;
+    engineRef.current?.setDisplayMode(displayMode);
+  }, [displayMode]);
+
+  useEffect(() => {
+    planetViewSettingsRef.current = planetViewSettings;
+    engineRef.current?.setPlanetViewSettings(planetViewSettings);
+  }, [planetViewSettings]);
+
+  useEffect(() => {
     wrapGridRef.current = wrapGrid;
   }, [wrapGrid]);
 
@@ -196,6 +213,8 @@ export function useAutomataEngine({
     const engine = new AutomataEngine({
       canvas,
       cellSize,
+      displayMode: displayModeRef.current,
+      planetViewSettings: planetViewSettingsRef.current,
       wrapGrid: wrapGridRef.current,
       ruleMasks: ruleMasksRef.current,
       seedSettings: seedSettingsRef.current,
@@ -218,6 +237,7 @@ export function useAutomataEngine({
     const pointerInput = attachEnginePointerInput({
       canvas,
       engineRef,
+      displayModeRef,
       viewportZoomRef,
       brushEnabledRef,
       brushApplicationModeRef,

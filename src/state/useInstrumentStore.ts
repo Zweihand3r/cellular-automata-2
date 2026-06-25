@@ -2,10 +2,16 @@ import { create } from 'zustand';
 import {
   DEFAULT_CELL_SIZE,
   DEFAULT_IS_PLAYING,
+  DEFAULT_PLANET_MAP_WIDTH,
+  DEFAULT_PLANET_SPIN_RPM,
   DEFAULT_SPEED_STEPS_PER_SECOND,
   DEFAULT_WRAP_GRID,
   MAX_BRUSH_SIZE_CELLS,
+  MAX_PLANET_SPIN_RPM,
+  MIN_PLANET_SPIN_RPM,
 } from '../constants/defaults';
+import { DEFAULT_DISPLAY_MODE, type DisplayMode } from '../constants/displayModes';
+import { PLANET_DETAIL_OPTIONS } from '../constants/options';
 import { DEFAULT_RULE, RULE_PRESETS } from '../constants/rulePresets';
 import {
   DEFAULT_BACKGROUND_COLOR,
@@ -124,8 +130,11 @@ export type InstrumentState = {
   lineages: Lineage[];
   selectedLineageId: number;
   cellSize: number;
+  displayMode: DisplayMode;
   wrapGrid: boolean;
   viewportZoom: number;
+  planetMapWidth: number;
+  planetSpinRpm: number;
   rule: LifeLikeRule;
   gridMetrics: GridMetrics;
   seedPatternId: SeedPatternId;
@@ -192,8 +201,11 @@ export type InstrumentActions = {
   clearCanvas: () => void;
   setSpeed: (speed: number) => void;
   setCellSize: (cellSize: number) => void;
+  setDisplayMode: (displayMode: DisplayMode) => void;
   setWrapGrid: (wrapGrid: boolean) => void;
   setViewportZoom: (viewportZoom: number) => void;
+  setPlanetMapWidth: (planetMapWidth: number) => void;
+  setPlanetSpinRpm: (planetSpinRpm: number) => void;
   setGridMetrics: (gridMetrics: GridMetrics) => void;
   toggleBirthCount: (count: NeighborCount) => void;
   toggleSurvivalCount: (count: NeighborCount) => void;
@@ -265,8 +277,11 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   lineages: DEFAULT_LINEAGES.map((lineage) => ({ ...lineage })),
   selectedLineageId: 0,
   cellSize: DEFAULT_CELL_SIZE,
+  displayMode: DEFAULT_DISPLAY_MODE,
   wrapGrid: DEFAULT_WRAP_GRID,
   viewportZoom: 1,
+  planetMapWidth: DEFAULT_PLANET_MAP_WIDTH,
+  planetSpinRpm: DEFAULT_PLANET_SPIN_RPM,
   rule: DEFAULT_RULE,
   gridMetrics: initialGridMetrics,
   seedPatternId: DEFAULT_SEED_SETTINGS.patternId,
@@ -549,11 +564,20 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   setCellSize: (cellSize) => {
     set({ cellSize });
   },
+  setDisplayMode: (displayMode) => {
+    set({ displayMode });
+  },
   setWrapGrid: (wrapGrid) => {
     set({ wrapGrid });
   },
   setViewportZoom: (viewportZoom) => {
     set({ viewportZoom: clampViewportZoom(viewportZoom) });
+  },
+  setPlanetMapWidth: (planetMapWidth) => {
+    set({ planetMapWidth: clampPlanetMapWidth(planetMapWidth) });
+  },
+  setPlanetSpinRpm: (planetSpinRpm) => {
+    set({ planetSpinRpm: clampPlanetSpinRpm(planetSpinRpm) });
   },
   setGridMetrics: (nextGridMetrics) => {
     set((state) => {
@@ -1026,4 +1050,22 @@ function clampBrushSize(size: number) {
 
 function clampViewportZoom(zoom: number) {
   return Number.isFinite(zoom) ? Math.min(24, Math.max(1, zoom)) : 1;
+}
+
+function clampPlanetMapWidth(mapWidth: number) {
+  if (!Number.isFinite(mapWidth)) {
+    return DEFAULT_PLANET_MAP_WIDTH;
+  }
+
+  return PLANET_DETAIL_OPTIONS.reduce((closestOption, option) =>
+    Math.abs(option - mapWidth) < Math.abs(closestOption - mapWidth)
+      ? option
+      : closestOption,
+  );
+}
+
+function clampPlanetSpinRpm(spinRpm: number) {
+  return Number.isFinite(spinRpm)
+    ? Math.min(MAX_PLANET_SPIN_RPM, Math.max(MIN_PLANET_SPIN_RPM, spinRpm))
+    : DEFAULT_PLANET_SPIN_RPM;
 }

@@ -1,3 +1,4 @@
+import type { DisplayMode } from '../../constants/displayModes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import {
   getCaConsoleCommands,
@@ -116,6 +117,37 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
       },
     },
     {
+      id: 'view.mode',
+      category: 'view',
+      description: 'Set or inspect the display mode.',
+      usage: 'view.mode [flat|planet|toggle]',
+      execute: (context, args) => {
+        const [rawMode] = args;
+        const state = useInstrumentStore.getState();
+
+        if (rawMode === undefined) {
+          context.log('Current display mode', createDisplayModePayload());
+          return;
+        }
+
+        const nextDisplayMode = getNextDisplayMode(rawMode, state.displayMode);
+
+        if (nextDisplayMode === null) {
+          throw new Error('Display mode must be flat, planet, or toggle.');
+        }
+
+        state.setDisplayMode(nextDisplayMode);
+        context.log('Display mode updated', createDisplayModePayload());
+      },
+      complete: (_context, args) => {
+        const partial = args[args.length - 1]?.toLowerCase() ?? '';
+
+        return ['flat', 'planet', 'toggle']
+          .filter((value) => value.startsWith(partial))
+          .map((value) => ({ value, detail: `set display mode ${value}` }));
+      },
+    },
+    {
       id: 'visual.glow',
       category: 'visual',
       description: 'Enable, disable, or inspect the hidden experimental glow pass.',
@@ -184,6 +216,26 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
       },
     },
   ];
+}
+
+function getNextDisplayMode(rawMode: string, currentDisplayMode: DisplayMode) {
+  const normalizedMode = rawMode.toLowerCase();
+
+  if (normalizedMode === 'flat' || normalizedMode === 'planet') {
+    return normalizedMode;
+  }
+
+  if (normalizedMode === 'toggle') {
+    return currentDisplayMode === 'planet' ? 'flat' : 'planet';
+  }
+
+  return null;
+}
+
+function createDisplayModePayload() {
+  return {
+    displayMode: useInstrumentStore.getState().displayMode,
+  };
 }
 
 function logGlowStatus(context: Parameters<CaConsoleCommand['execute']>[0]) {

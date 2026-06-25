@@ -6,7 +6,7 @@ export type StartEnginePlaybackLoopOptions = {
   engine: AutomataEngine;
   frameRef: MutableValueRef<number | null>;
   controlsRef: MutableValueRef<EngineControlsSnapshot>;
-  applyContinuousBrush: () => void;
+  applyContinuousBrush: () => boolean;
 };
 
 export function startEnginePlaybackLoop({
@@ -22,6 +22,7 @@ export function startEnginePlaybackLoop({
     const { isPlaying: playing, speed: stepsPerSecond } = controlsRef.current;
     const stepDuration = 1000 / stepsPerSecond;
     const delta = time - lastTime;
+    let automataFrameRendered = false;
     lastTime = time;
 
     if (playing) {
@@ -30,6 +31,7 @@ export function startEnginePlaybackLoop({
 
       while (elapsed >= stepDuration && steps < MAX_STEPS_PER_FRAME) {
         engine.step();
+        automataFrameRendered = true;
         elapsed -= stepDuration;
         steps += 1;
       }
@@ -37,7 +39,8 @@ export function startEnginePlaybackLoop({
       elapsed = 0;
     }
 
-    applyContinuousBrush();
+    automataFrameRendered = applyContinuousBrush() || automataFrameRendered;
+    engine.renderPlanetAnimationFrame(automataFrameRendered);
     frameRef.current = requestAnimationFrame(tick);
   };
 

@@ -11,6 +11,7 @@ export type ControlPanelScreen =
 export type ControlSectionId =
   | 'transport'
   | 'grid'
+  | 'planet'
   | 'draw'
   | 'lineages'
   | 'seed'
@@ -32,6 +33,7 @@ export type UiState = {
 const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   transport: true,
   grid: true,
+  planet: false,
   draw: true,
   lineages: false,
   seed: true,

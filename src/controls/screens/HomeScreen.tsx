@@ -4,6 +4,7 @@ import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { GridSection } from '../sections/GridSection';
 import { DrawSection } from '../sections/DrawSection';
 import { LineagesSection } from '../sections/LineagesSection';
+import { PlanetSection } from '../sections/PlanetSection';
 import { RuleSection } from '../sections/RuleSection';
 import { SeedSection } from '../sections/SeedSection';
 import { SettingsSection } from '../sections/SettingsSection';
@@ -27,6 +28,7 @@ export function HomeScreen({
   onVisualCustomizationOpen,
 }: HomeScreenProps) {
   const rule = useInstrumentStore((state) => state.rule);
+  const displayMode = useInstrumentStore((state) => state.displayMode);
   const matchingPreset = RULE_PRESETS.find((preset) => matchesRule(rule, preset));
   const ruleName = matchingPreset?.name ?? rule.name;
   const ruleLabel = `${ruleName} ${formatRule(rule)}`;
@@ -44,13 +46,15 @@ export function HomeScreen({
       <div className="panel-screen-content">
         <TransportSection />
 
-        <GridSection />
+        {displayMode === 'planet' ? <PlanetSection /> : <GridSection />}
 
-        <DrawSection
-          onBrushDesignerOpen={onBrushDesignerOpen}
-        />
+        {displayMode === 'flat' && (
+          <DrawSection
+            onBrushDesignerOpen={onBrushDesignerOpen}
+          />
+        )}
 
-        <LineagesSection />
+        {displayMode === 'flat' && <LineagesSection />}
 
         <SeedSection
           onSeedDesignerOpen={onSeedDesignerOpen}

@@ -44,13 +44,17 @@ export function useInstrumentShortcuts() {
       }
 
       if (event.shiftKey) {
+        const state = useInstrumentStore.getState();
+
+        if (state.displayMode === 'planet') {
+          return;
+        }
+
         const digit = getDigitShortcut(event);
 
         if (digit === null) {
           return;
         }
-
-        const state = useInstrumentStore.getState();
 
         if (state.brushEnabled) {
           const brushShape = BRUSH_SHAPE_SHORTCUTS[digit];
@@ -76,8 +80,13 @@ export function useInstrumentShortcuts() {
       }
 
       const shortcutAction = ACTION_SHORTCUTS[event.key.toLowerCase()];
+      const state = useInstrumentStore.getState();
 
       if (shortcutAction) {
+        if (state.displayMode === 'planet' && event.key.toLowerCase() === 'b') {
+          return;
+        }
+
         event.preventDefault();
         shortcutAction();
         return;
@@ -87,7 +96,7 @@ export function useInstrumentShortcuts() {
 
       if (shadingMode) {
         event.preventDefault();
-        useInstrumentStore.getState().setShadingMode(shadingMode);
+        state.setShadingMode(shadingMode);
       }
     };
 
@@ -103,6 +112,10 @@ export function useInstrumentShortcuts() {
 
       const direction = event.deltaY < 0 ? 1 : -1;
       const state = useInstrumentStore.getState();
+
+      if (state.displayMode === 'planet') {
+        return;
+      }
 
       if (event.shiftKey) {
         event.preventDefault();

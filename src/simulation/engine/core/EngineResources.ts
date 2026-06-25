@@ -6,17 +6,27 @@ import {
   PlaneGeometry,
   Scene,
   ShaderMaterial,
+  type Texture,
   WebGLRenderer,
   type WebGLRenderTarget,
 } from 'three';
+import type { DisplayMode } from '../../../constants/displayModes';
+import type { PlanetViewSettings } from '../engineTypes';
+import { PlanetPresenter } from './PlanetPresenter';
 
 export class EngineResources {
   readonly renderer: WebGLRenderer;
   private readonly camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private readonly scene = new Scene();
   private readonly mesh: Mesh<PlaneGeometry, ShaderMaterial>;
+  private readonly planetPresenter: PlanetPresenter;
 
-  constructor(canvas: HTMLCanvasElement, initialMaterial: ShaderMaterial) {
+  constructor(
+    canvas: HTMLCanvasElement,
+    initialMaterial: ShaderMaterial,
+    planetViewSettings: PlanetViewSettings,
+    displayMode: DisplayMode,
+  ) {
     this.renderer = new WebGLRenderer({
       canvas,
       antialias: false,
@@ -27,17 +37,31 @@ export class EngineResources {
 
     this.mesh = new Mesh(new PlaneGeometry(2, 2), initialMaterial);
     this.scene.add(this.mesh);
+    this.planetPresenter = new PlanetPresenter(canvas, planetViewSettings, displayMode);
   }
 
   setSize(width: number, height: number) {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(width, height, false);
+    this.planetPresenter.setSize(width, height);
   }
 
   renderMaterial(material: ShaderMaterial, target: WebGLRenderTarget | null = null) {
     this.mesh.material = material;
     this.renderer.setRenderTarget(target);
     this.renderer.render(this.scene, this.camera);
+  }
+
+  renderPlanetTexture(texture: Texture) {
+    this.planetPresenter.render(this.renderer, texture);
+  }
+
+  setPlanetViewSettings(planetViewSettings: PlanetViewSettings) {
+    this.planetPresenter.setPlanetViewSettings(planetViewSettings);
+  }
+
+  setDisplayMode(displayMode: DisplayMode) {
+    this.planetPresenter.setDisplayMode(displayMode);
   }
 
   clearTarget(target: WebGLRenderTarget, color: ColorRepresentation) {
@@ -53,6 +77,7 @@ export class EngineResources {
 
   dispose() {
     this.mesh.geometry.dispose();
+    this.planetPresenter.dispose();
     this.renderer.dispose();
   }
 }

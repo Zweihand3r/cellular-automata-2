@@ -29,6 +29,20 @@
   font-variant-numeric: tabular-nums;
 }
 
+.planet-detail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-control);
+  font-size: 14px;
+}
+
+.planet-detail-row .visual-select {
+  width: auto;
+  max-width: 170px;
+}
+
 .rule-summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

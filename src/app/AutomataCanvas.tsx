@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { DEFAULT_PLANET_DISTANCE, DEFAULT_PLANET_TILT } from '../constants/defaults';
 import { MAX_LINEAGES } from '../constants/lineages';
 import { compileAgeGradient, hexToRgb } from '../constants/visualPresets';
 import { createBrushMask } from '../simulation/brush/brushMasks';
@@ -29,8 +30,11 @@ export function AutomataCanvas() {
   const selectedLineageId = useInstrumentStore((state) => state.selectedLineageId);
   const lineages = useInstrumentStore((state) => state.lineages);
   const cellSize = useInstrumentStore((state) => state.cellSize);
+  const displayMode = useInstrumentStore((state) => state.displayMode);
   const wrapGrid = useInstrumentStore((state) => state.wrapGrid);
   const viewportZoom = useInstrumentStore((state) => state.viewportZoom);
+  const planetMapWidth = useInstrumentStore((state) => state.planetMapWidth);
+  const planetSpinRpm = useInstrumentStore((state) => state.planetSpinRpm);
   const rule = useInstrumentStore((state) => state.rule);
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
@@ -57,6 +61,7 @@ export function AutomataCanvas() {
   const setGridMetrics = useInstrumentStore((state) => state.setGridMetrics);
   const setViewportZoom = useInstrumentStore((state) => state.setViewportZoom);
   const effectiveBrushSize = brushSizeOverride ?? brushSize;
+  const effectiveBrushEnabled = displayMode === 'flat' && brushEnabled;
   const ruleMasks = useMemo(() => createRuleMasks(rule), [rule]);
   const seedSettings = useMemo(
     () => ({
@@ -65,6 +70,15 @@ export function AutomataCanvas() {
       seedValue,
     }),
     [seedParameters, seedPatternId, seedValue],
+  );
+  const planetViewSettings = useMemo(
+    () => ({
+      distance: DEFAULT_PLANET_DISTANCE,
+      mapWidth: planetMapWidth,
+      spinRpm: planetSpinRpm,
+      tilt: DEFAULT_PLANET_TILT,
+    }),
+    [planetMapWidth, planetSpinRpm],
   );
   const customBrushMask = useMemo(
     () =>
@@ -153,13 +167,15 @@ export function AutomataCanvas() {
 
   const canvasRef = useAutomataEngine({
     cellSize,
-    brushEnabled,
+    brushEnabled: effectiveBrushEnabled,
     brushApplicationMode,
     brushShape,
     customBrushMask,
     previewVisible,
     brushSize: effectiveBrushSize,
     selectedLineageId,
+    displayMode,
+    planetViewSettings,
     burstSteps,
     burstToken,
     clearToken,
@@ -179,10 +195,10 @@ export function AutomataCanvas() {
   });
   const canvasClassName = [
     'automata-canvas',
-    brushEnabled ? 'is-brush-enabled' : '',
-    !brushEnabled && viewportZoom > 1 ? 'is-view-pannable' : '',
-    brushEnabled && !previewVisible ? 'is-brush-crosshair-visible' : '',
-    brushEnabled && previewVisible ? 'is-brush-preview-visible' : '',
+    effectiveBrushEnabled ? 'is-brush-enabled' : '',
+    displayMode === 'flat' && !effectiveBrushEnabled && viewportZoom > 1 ? 'is-view-pannable' : '',
+    effectiveBrushEnabled && !previewVisible ? 'is-brush-crosshair-visible' : '',
+    effectiveBrushEnabled && previewVisible ? 'is-brush-preview-visible' : '',
   ]
     .filter(Boolean)
     .join(' ');

@@ -1,4 +1,5 @@
 import { DataTexture, type Texture } from 'three';
+import type { DisplayMode } from '../../constants/displayModes';
 import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
 import type { RuleMasks } from '../rules/lifeLikeRule';
 import type { SeedSettings } from '../seeding/seedTypes';
@@ -17,6 +18,7 @@ import type {
   BrushStamp,
   EngineVisualSettings,
   GridMetrics,
+  PlanetViewSettings,
   PreviewOverlay,
   ViewportPoint,
 } from './engineTypes';
@@ -43,13 +45,20 @@ export class AutomataEngine {
   private readonly onGridMetricsChange?: (metrics: GridMetrics) => void;
   private readonly onViewportZoomChange?: (viewportZoom: number) => void;
   private readonly cellSize: number;
+  private displayMode: DisplayMode;
+  private canvasWidth = 0;
+  private canvasHeight = 0;
+  private planetViewSettings: PlanetViewSettings;
   private visualSettings: EngineVisualSettings;
   private seedSettings: SeedSettings;
   private selectedLineageId: number;
+  private latestOutputTexture: Texture | null = null;
 
   constructor({
     canvas,
     cellSize,
+    displayMode,
+    planetViewSettings,
     wrapGrid,
     ruleMasks,
     visualSettings,
@@ -59,6 +68,8 @@ export class AutomataEngine {
     onViewportZoomChange,
   }: AutomataEngineOptions) {
     this.cellSize = cellSize;
+    this.displayMode = displayMode;
+    this.planetViewSettings = planetViewSettings;
     this.visualSettings = visualSettings;
     this.seedSettings = seedSettings;
     this.selectedLineageId = selectedLineageId;
@@ -80,7 +91,12 @@ export class AutomataEngine {
       viewportOrigin: this.viewport.origin,
       viewportZoom: this.viewport.viewportZoom,
     });
-    this.resources = new EngineResources(canvas, this.materials.display);
+    this.resources = new EngineResources(
+      canvas,
+      this.materials.display,
+      planetViewSettings,
+      displayMode,
+    );
     this.simulationPass = new SimulationPass(this.resources, this.targets, this.materials);
     this.seedPass = new SeedPass(this.resources, this.targets, this.materials, this.cellSize);
     this.brushPass = new BrushPass(
@@ -108,10 +124,11 @@ export class AutomataEngine {
       return;
     }
 
+    this.canvasWidth = width;
+    this.canvasHeight = height;
     this.resources.setSize(width, height);
 
-    const nextWidth = Math.max(MINIMUM_GRID_CELLS, Math.ceil(width / this.cellSize));
-    const nextHeight = Math.max(MINIMUM_GRID_CELLS, Math.ceil(height / this.cellSize));
+    const { width: nextWidth, height: nextHeight } = this.getTargetGridSize();
 
     if (nextWidth !== this.targets.width || nextHeight !== this.targets.height) {
       this.resizeGrid(nextWidth, nextHeight);
@@ -224,7 +241,10 @@ export class AutomataEngine {
   paintBrush(brushStamp: BrushStamp) {
     if (this.brushPass.paintBrush(brushStamp, this.visualSettings)) {
       this.render();
+      return true;
     }
+
+    return false;
   }
 
   removeLineage(lineageId: number) {
@@ -254,6 +274,30 @@ export class AutomataEngine {
     }
   }
 
+  setDisplayMode(displayMode: DisplayMode) {
+    if (displayMode === this.displayMode) {
+      return;
+    }
+
+    this.displayMode = displayMode;
+    this.resources.setDisplayMode(displayMode);
+    this.resizeToCurrentMode();
+  }
+
+  setPlanetViewSettings(planetViewSettings: PlanetViewSettings) {
+    const previousMapWidth = this.planetViewSettings.mapWidth;
+
+    this.planetViewSettings = planetViewSettings;
+    this.resources.setPlanetViewSettings(planetViewSettings);
+
+    if (this.displayMode === 'planet' && planetViewSettings.mapWidth !== previousMapWidth) {
+      this.resizeToCurrentMode();
+      return;
+    }
+
+    this.render();
+  }
+
   panViewportBy(delta: ViewportPoint) {
     if (this.viewport.panBy(delta)) {
       this.viewport.syncUniforms(this.materials);
@@ -281,9 +325,28 @@ export class AutomataEngine {
     this.render();
   }
 
+  renderPlanetAnimationFrame(automataFrameRendered = false) {
+    if (this.displayMode !== 'planet' || automataFrameRendered) {
+      return;
+    }
+
+    if (!this.latestOutputTexture) {
+      this.render();
+      return;
+    }
+
+    this.resources.renderPlanetTexture(this.latestOutputTexture);
+  }
+
   render() {
     this.renderDisplayTarget();
     const outputTexture = this.renderOutputTexture();
+    this.latestOutputTexture = outputTexture;
+
+    if (this.displayMode === 'planet') {
+      this.resources.renderPlanetTexture(outputTexture);
+      return;
+    }
 
     this.renderViewportTexture(outputTexture);
     this.previewPass.render(outputTexture);
@@ -359,5 +422,36 @@ export class AutomataEngine {
 
   private emitGridMetrics() {
     this.onGridMetricsChange?.(this.getGridMetrics());
+  }
+
+  private resizeToCurrentMode() {
+    if (this.canvasWidth <= 0 || this.canvasHeight <= 0) {
+      return;
+    }
+
+    const { width, height } = this.getTargetGridSize();
+
+    if (width !== this.targets.width || height !== this.targets.height) {
+      this.resizeGrid(width, height);
+      return;
+    }
+
+    this.render();
+  }
+
+  private getTargetGridSize() {
+    if (this.displayMode === 'planet') {
+      const mapWidth = Math.max(MINIMUM_GRID_CELLS * 2, this.planetViewSettings.mapWidth);
+
+      return {
+        width: mapWidth,
+        height: Math.max(MINIMUM_GRID_CELLS, Math.floor(mapWidth / 2)),
+      };
+    }
+
+    return {
+      width: Math.max(MINIMUM_GRID_CELLS, Math.ceil(this.canvasWidth / this.cellSize)),
+      height: Math.max(MINIMUM_GRID_CELLS, Math.ceil(this.canvasHeight / this.cellSize)),
+    };
   }
 }

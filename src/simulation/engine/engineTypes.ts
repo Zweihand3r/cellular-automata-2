@@ -1,4 +1,5 @@
 import type { CompiledAgeGradient } from '../../constants/visualPresets';
+import type { DisplayMode } from '../../constants/displayModes';
 import type { BrushMaskData, BrushShape } from '../brush/brushTypes';
 import type { RuleMasks } from '../rules/lifeLikeRule';
 import type { SeedSettings } from '../seeding/seedTypes';
@@ -6,6 +7,8 @@ import type { SeedSettings } from '../seeding/seedTypes';
 export type AutomataEngineOptions = {
   canvas: HTMLCanvasElement;
   cellSize: number;
+  displayMode: DisplayMode;
+  planetViewSettings: PlanetViewSettings;
   wrapGrid: boolean;
   ruleMasks: RuleMasks;
   visualSettings: EngineVisualSettings;
@@ -34,6 +37,13 @@ export type EngineVisualSettings = {
   experimentalGlowEnabled: boolean;
   experimentalGlowRadius: number;
   trailAmount: number;
+};
+
+export type PlanetViewSettings = {
+  distance: number;
+  mapWidth: number;
+  spinRpm: number;
+  tilt: number;
 };
 
 export type GridMetrics = {

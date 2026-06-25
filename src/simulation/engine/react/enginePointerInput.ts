@@ -1,3 +1,4 @@
+import type { DisplayMode } from '../../../constants/displayModes';
 import type { BrushMode, ViewportPoint } from '../engineTypes';
 import type {
   BrushCell,
@@ -10,17 +11,19 @@ import { updatePreviewOverlay } from './enginePreview';
 
 export type AttachEnginePointerInputOptions = BrushStateRefs & {
   canvas: HTMLCanvasElement;
+  displayModeRef: MutableValueRef<DisplayMode>;
   engineRef: EngineRef;
   viewportZoomRef: MutableValueRef<number>;
 };
 
 export type EnginePointerInputBinding = {
-  applyContinuousBrush: () => void;
+  applyContinuousBrush: () => boolean;
   detach: () => void;
 };
 
 export function attachEnginePointerInput({
   canvas,
+  displayModeRef,
   engineRef,
   viewportZoomRef,
   brushEnabledRef,
@@ -88,7 +91,7 @@ export function attachEnginePointerInput({
     const engine = engineRef.current;
 
     if (!engine || !brushEnabledRef.current) {
-      return;
+      return false;
     }
 
     const maskKey = brushShapeRef.current === 'custom'
@@ -98,11 +101,11 @@ export function attachEnginePointerInput({
     const cellKey = `${cell.x}:${cell.y}:${brushSizeRef.current}:${brushShapeRef.current}:${maskKey}:${mode}:${lineageId}`;
 
     if (!force && cellKey === lastPaintedCellKey) {
-      return;
+      return false;
     }
 
     lastPaintedCellKey = cellKey;
-    engine.paintBrush({
+    return engine.paintBrush({
       mode,
       lineageId,
       shape: brushShapeRef.current,
@@ -115,10 +118,10 @@ export function attachEnginePointerInput({
 
   const applyContinuousBrush = () => {
     if (brushApplicationModeRef.current !== 'continuous' || !activeContinuousBrush) {
-      return;
+      return false;
     }
 
-    paintBrushCell(activeContinuousBrush, activeContinuousBrush.mode, true);
+    return paintBrushCell(activeContinuousBrush, activeContinuousBrush.mode, true);
   };
 
   const startPan = (event: PointerEvent) => {
@@ -134,6 +137,10 @@ export function attachEnginePointerInput({
   };
 
   const handlePointerDown = (event: PointerEvent) => {
+    if (displayModeRef.current === 'planet') {
+      return;
+    }
+
     if (
       event.button === 1 ||
       (event.button === 0 && !brushEnabledRef.current && viewportZoomRef.current > 1)
@@ -231,6 +238,11 @@ export function attachEnginePointerInput({
   };
 
   const handleContextMenu = (event: MouseEvent) => {
+    if (displayModeRef.current === 'planet') {
+      event.preventDefault();
+      return;
+    }
+
     if (!brushEnabledRef.current) {
       return;
     }
@@ -245,6 +257,10 @@ export function attachEnginePointerInput({
   };
 
   const handleWheel = (event: WheelEvent) => {
+    if (displayModeRef.current === 'planet') {
+      return;
+    }
+
     if (event.shiftKey) {
       return;
     }
