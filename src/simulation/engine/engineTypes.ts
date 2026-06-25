@@ -42,9 +42,12 @@ export type EngineVisualSettings = {
 export type PlanetViewSettings = {
   distance: number;
   mapWidth: number;
+  projection: PlanetProjectionMode;
   spinRpm: number;
   tilt: number;
 };
+
+export type PlanetProjectionMode = 'sphere' | 'plane';
 
 export type GridMetrics = {
   columns: number;

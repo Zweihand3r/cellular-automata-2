@@ -326,7 +326,11 @@ export class AutomataEngine {
   }
 
   renderPlanetAnimationFrame(automataFrameRendered = false) {
-    if (this.displayMode !== 'planet' || automataFrameRendered) {
+    if (
+      this.displayMode !== 'planet' ||
+      this.planetViewSettings.projection !== 'sphere' ||
+      automataFrameRendered
+    ) {
       return;
     }
 
@@ -343,8 +347,13 @@ export class AutomataEngine {
     const outputTexture = this.renderOutputTexture();
     this.latestOutputTexture = outputTexture;
 
-    if (this.displayMode === 'planet') {
+    if (this.displayMode === 'planet' && this.planetViewSettings.projection === 'sphere') {
       this.resources.renderPlanetTexture(outputTexture);
+      return;
+    }
+
+    if (this.displayMode === 'planet') {
+      this.renderFittedTexture(outputTexture);
       return;
     }
 
@@ -409,6 +418,22 @@ export class AutomataEngine {
     this.materials.texture.uniforms.sourceTexture.value = sourceTexture;
     this.viewport.syncUniforms(this.materials);
     this.resources.renderMaterial(this.materials.texture);
+  }
+
+  private renderFittedTexture(sourceTexture: Texture) {
+    const canvasAspect = this.canvasHeight > 0 ? this.canvasWidth / this.canvasHeight : 1;
+    const textureAspect = this.targets.width / this.targets.height;
+    const fittedScale =
+      canvasAspect > textureAspect
+        ? { x: textureAspect / canvasAspect, y: 1 }
+        : { x: 1, y: canvasAspect / textureAspect };
+
+    this.materials.fittedTexture.uniforms.sourceTexture.value = sourceTexture;
+    this.materials.fittedTexture.uniforms.fittedScale.value.set(
+      fittedScale.x,
+      fittedScale.y,
+    );
+    this.resources.renderMaterial(this.materials.fittedTexture);
   }
 
   private resizeGrid(width: number, height: number) {

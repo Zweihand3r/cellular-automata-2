@@ -34,6 +34,7 @@ export function AutomataCanvas() {
   const wrapGrid = useInstrumentStore((state) => state.wrapGrid);
   const viewportZoom = useInstrumentStore((state) => state.viewportZoom);
   const planetMapWidth = useInstrumentStore((state) => state.planetMapWidth);
+  const planetProjection = useInstrumentStore((state) => state.planetProjection);
   const planetSpinRpm = useInstrumentStore((state) => state.planetSpinRpm);
   const rule = useInstrumentStore((state) => state.rule);
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
@@ -75,10 +76,11 @@ export function AutomataCanvas() {
     () => ({
       distance: DEFAULT_PLANET_DISTANCE,
       mapWidth: planetMapWidth,
+      projection: planetProjection,
       spinRpm: planetSpinRpm,
       tilt: DEFAULT_PLANET_TILT,
     }),
-    [planetMapWidth, planetSpinRpm],
+    [planetMapWidth, planetProjection, planetSpinRpm],
   );
   const customBrushMask = useMemo(
     () =>

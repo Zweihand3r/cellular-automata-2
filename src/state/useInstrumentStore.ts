@@ -3,6 +3,7 @@ import {
   DEFAULT_CELL_SIZE,
   DEFAULT_IS_PLAYING,
   DEFAULT_PLANET_MAP_WIDTH,
+  DEFAULT_PLANET_PROJECTION,
   DEFAULT_PLANET_SPIN_RPM,
   DEFAULT_SPEED_STEPS_PER_SECOND,
   DEFAULT_WRAP_GRID,
@@ -42,7 +43,7 @@ import {
   MAX_LINEAGES,
   type Lineage,
 } from '../constants/lineages';
-import type { GridMetrics } from '../simulation/engine/engineTypes';
+import type { GridMetrics, PlanetProjectionMode } from '../simulation/engine/engineTypes';
 import {
   clampBrushParameters,
   DEFAULT_CUSTOM_BRUSH_SETTINGS,
@@ -134,6 +135,7 @@ export type InstrumentState = {
   wrapGrid: boolean;
   viewportZoom: number;
   planetMapWidth: number;
+  planetProjection: PlanetProjectionMode;
   planetSpinRpm: number;
   rule: LifeLikeRule;
   gridMetrics: GridMetrics;
@@ -205,6 +207,7 @@ export type InstrumentActions = {
   setWrapGrid: (wrapGrid: boolean) => void;
   setViewportZoom: (viewportZoom: number) => void;
   setPlanetMapWidth: (planetMapWidth: number) => void;
+  setPlanetProjection: (planetProjection: PlanetProjectionMode) => void;
   setPlanetSpinRpm: (planetSpinRpm: number) => void;
   setGridMetrics: (gridMetrics: GridMetrics) => void;
   toggleBirthCount: (count: NeighborCount) => void;
@@ -281,6 +284,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   wrapGrid: DEFAULT_WRAP_GRID,
   viewportZoom: 1,
   planetMapWidth: DEFAULT_PLANET_MAP_WIDTH,
+  planetProjection: DEFAULT_PLANET_PROJECTION,
   planetSpinRpm: DEFAULT_PLANET_SPIN_RPM,
   rule: DEFAULT_RULE,
   gridMetrics: initialGridMetrics,
@@ -575,6 +579,9 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   },
   setPlanetMapWidth: (planetMapWidth) => {
     set({ planetMapWidth: clampPlanetMapWidth(planetMapWidth) });
+  },
+  setPlanetProjection: (planetProjection) => {
+    set({ planetProjection });
   },
   setPlanetSpinRpm: (planetSpinRpm) => {
     set({ planetSpinRpm: clampPlanetSpinRpm(planetSpinRpm) });

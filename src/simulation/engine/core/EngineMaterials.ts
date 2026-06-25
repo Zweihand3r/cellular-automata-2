@@ -4,6 +4,7 @@ import { brushFragmentShader } from '../../shaders/brushFragment';
 import { conwayFragmentShader } from '../../shaders/conwayFragment';
 import { copyFragmentShader } from '../../shaders/copyFragment';
 import { displayFragmentShader } from '../../shaders/displayFragment';
+import { fitTextureFragmentShader } from '../../shaders/fitTextureFragment';
 import { fullscreenVertexShader } from '../../shaders/fullscreenVertex';
 import { glowFragmentShader } from '../../shaders/glowFragment';
 import { lineageCleanupFragmentShader } from '../../shaders/lineageCleanupFragment';
@@ -19,6 +20,8 @@ import {
   createLineageColorUniforms,
   createVector,
 } from './engineUniforms';
+
+const CANVAS_BACKGROUND_COLOR: [number, number, number] = [6 / 255, 7 / 255, 10 / 255];
 
 export type EngineMaterialsOptions = {
   targets: EngineTargets;
@@ -40,6 +43,7 @@ export class EngineMaterials {
   readonly glow: ShaderMaterial;
   readonly trail: ShaderMaterial;
   readonly texture: ShaderMaterial;
+  readonly fittedTexture: ShaderMaterial;
 
   constructor({
     targets,
@@ -176,6 +180,15 @@ export class EngineMaterials {
         viewportZoom: { value: viewportZoom },
       },
     });
+    this.fittedTexture = new ShaderMaterial({
+      vertexShader: fullscreenVertexShader,
+      fragmentShader: fitTextureFragmentShader,
+      uniforms: {
+        sourceTexture: { value: targets.trailReadTarget.texture },
+        fittedScale: { value: new Vector2(1, 1) },
+        backgroundColor: { value: createVector(CANVAS_BACKGROUND_COLOR) },
+      },
+    });
   }
 
   setGridSize(width: number, height: number) {
@@ -196,5 +209,6 @@ export class EngineMaterials {
     this.glow.dispose();
     this.trail.dispose();
     this.texture.dispose();
+    this.fittedTexture.dispose();
   }
 }

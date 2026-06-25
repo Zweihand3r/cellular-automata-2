@@ -43,6 +43,20 @@
   max-width: 170px;
 }
 
+.planet-projection-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-control);
+  font-size: 14px;
+}
+
+.planet-projection-controls {
+  display: flex;
+  gap: 8px;
+}
+
 .rule-summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

@@ -23,6 +23,7 @@ export class PlanetPresenter {
   private readonly material = new MeshBasicMaterial();
   private readonly mesh: Mesh<SphereGeometry, MeshBasicMaterial>;
   private planetViewSettings: PlanetViewSettings;
+  private displayMode: DisplayMode;
   private lastRenderTime = performance.now();
   private rotationY = -0.35;
 
@@ -32,6 +33,7 @@ export class PlanetPresenter {
     displayMode: DisplayMode,
   ) {
     this.planetViewSettings = planetViewSettings;
+    this.displayMode = displayMode;
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enableDamping = true;
     this.controls.enablePan = false;
@@ -39,7 +41,7 @@ export class PlanetPresenter {
     this.controls.maxDistance = MAX_PLANET_DISTANCE;
     this.controls.rotateSpeed = 0.55;
     this.controls.zoomSpeed = 0.75;
-    this.controls.enabled = displayMode === 'planet';
+    this.syncControlsEnabled();
 
     this.camera.position.set(0, 0, planetViewSettings.distance);
     this.mesh = new Mesh(new SphereGeometry(1, 96, 48), this.material);
@@ -68,7 +70,8 @@ export class PlanetPresenter {
   }
 
   setDisplayMode(displayMode: DisplayMode) {
-    this.controls.enabled = displayMode === 'planet';
+    this.displayMode = displayMode;
+    this.syncControlsEnabled();
   }
 
   setPlanetViewSettings(planetViewSettings: PlanetViewSettings) {
@@ -81,6 +84,7 @@ export class PlanetPresenter {
     }
 
     this.applyRotation();
+    this.syncControlsEnabled();
   }
 
   dispose() {
@@ -92,5 +96,10 @@ export class PlanetPresenter {
   private applyRotation() {
     this.mesh.rotation.x = MathUtils.degToRad(this.planetViewSettings.tilt);
     this.mesh.rotation.y = this.rotationY;
+  }
+
+  private syncControlsEnabled() {
+    this.controls.enabled =
+      this.displayMode === 'planet' && this.planetViewSettings.projection === 'sphere';
   }
 }
