@@ -1,6 +1,6 @@
 import { Keyboard, SlidersHorizontal } from 'lucide-react';
 import { PRIMARY_COLOR_PRESETS } from '../../constants/themePresets';
-import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { useUiStore } from '../../state/useUiStore';
 import { Checkbox } from '../components/Checkbox';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import './SettingsSection.css';
@@ -10,10 +10,10 @@ export type SettingsSectionProps = {
 };
 
 export function SettingsSection({ onControlsOpen }: SettingsSectionProps) {
-  const isFpsCounterVisible = useInstrumentStore((state) => state.isFpsCounterVisible);
-  const primaryColor = useInstrumentStore((state) => state.primaryColor);
-  const setFpsCounterVisible = useInstrumentStore((state) => state.setFpsCounterVisible);
-  const setPrimaryColor = useInstrumentStore((state) => state.setPrimaryColor);
+  const isFpsCounterVisible = useUiStore((state) => state.isFpsCounterVisible);
+  const primaryColor = useUiStore((state) => state.primaryColor);
+  const setFpsCounterVisible = useUiStore((state) => state.setFpsCounterVisible);
+  const setPrimaryColor = useUiStore((state) => state.setPrimaryColor);
 
   return (
     <CollapsibleSection

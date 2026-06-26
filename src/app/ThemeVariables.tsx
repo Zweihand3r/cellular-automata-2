@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
-import { useInstrumentStore } from '../state/useInstrumentStore';
+import { useUiStore } from '../state/useUiStore';
 
 export function ThemeVariables() {
-  const primaryColor = useInstrumentStore((state) => state.primaryColor);
+  const primaryColor = useUiStore((state) => state.primaryColor);
 
   useEffect(() => {
     const root = document.documentElement;

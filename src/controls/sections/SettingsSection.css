@@ -49,13 +49,13 @@
 
 .primary-color-presets {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(8, minmax(28px, 1fr));
+  gap: 6px;
 }
 
 .theme-swatch {
   min-width: 0;
-  min-height: 32px;
+  min-height: 30px;
   padding: 0;
   border: 1px solid var(--border-control);
   border-radius: 6px;

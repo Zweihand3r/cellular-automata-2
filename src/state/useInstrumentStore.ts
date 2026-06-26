@@ -36,7 +36,6 @@ import {
   type NeighborGradientArchetypeId,
   type ShadingMode,
 } from '../constants/visualPresets';
-import { DEFAULT_PRIMARY_COLOR } from '../constants/themePresets';
 import {
   createLineageLabel,
   DEFAULT_LINEAGES,
@@ -168,8 +167,6 @@ export type InstrumentState = {
   experimentalGlowEnabled: boolean;
   experimentalGlowRadius: number;
   trailAmount: number;
-  primaryColor: string;
-  isFpsCounterVisible: boolean;
   randomizerLocks: RandomizerLocks;
 };
 
@@ -258,8 +255,6 @@ export type InstrumentActions = {
   selectDecayGradientPreset: (preset: DecayGradientPreset) => void;
   randomizeDecayGradient: (archetype?: DecayGradientArchetypeId) => void;
   randomizeDecayGradientStopColors: () => void;
-  setPrimaryColor: (primaryColor: string) => void;
-  setFpsCounterVisible: (isFpsCounterVisible: boolean) => void;
 };
 
 export type InstrumentStore = InstrumentState & InstrumentActions;
@@ -319,8 +314,6 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   experimentalGlowEnabled: false,
   experimentalGlowRadius: DEFAULT_EXPERIMENTAL_GLOW_RADIUS,
   trailAmount: 0,
-  primaryColor: DEFAULT_PRIMARY_COLOR,
-  isFpsCounterVisible: false,
   randomizerLocks: {
     seed: false,
     visual: false,
@@ -952,12 +945,6 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
       }),
       shadingMode: 'decay',
     }));
-  },
-  setPrimaryColor: (primaryColor) => {
-    set({ primaryColor });
-  },
-  setFpsCounterVisible: (isFpsCounterVisible) => {
-    set({ isFpsCounterVisible });
   },
 }));
 

@@ -46,7 +46,17 @@ export function HomeScreen({
       <div className="panel-screen-content">
         <TransportSection />
 
-        {displayMode === 'planet' ? <PlanetSection /> : <GridSection />}
+        <RuleSection
+          onRulePresetsOpen={onRulePresetsOpen}
+          ruleName={ruleName}
+          ruleSummary={ruleSummary}
+        />
+
+        {displayMode === 'flat' && <LineagesSection />}
+
+        <VisualSection
+          onVisualCustomizationOpen={onVisualCustomizationOpen}
+        />
 
         {displayMode === 'flat' && (
           <DrawSection
@@ -54,21 +64,11 @@ export function HomeScreen({
           />
         )}
 
-        {displayMode === 'flat' && <LineagesSection />}
-
         <SeedSection
           onSeedDesignerOpen={onSeedDesignerOpen}
         />
 
-        <VisualSection
-          onVisualCustomizationOpen={onVisualCustomizationOpen}
-        />
-
-        <RuleSection
-          onRulePresetsOpen={onRulePresetsOpen}
-          ruleName={ruleName}
-          ruleSummary={ruleSummary}
-        />
+        {displayMode === 'planet' ? <PlanetSection /> : <GridSection />}
 
         <SettingsSection
           onControlsOpen={onControlsOpen}

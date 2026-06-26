@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { useInstrumentStore } from "../state/useInstrumentStore";
+import { useUiStore } from "../state/useUiStore";
 
 const SAMPLE_INTERVAL_MS = 500;
 
 export function FpsCounter() {
-  const isVisible = useInstrumentStore((state) => state.isFpsCounterVisible);
+  const isVisible = useUiStore((state) => state.isFpsCounterVisible);
   const [fps, setFps] = useState(0);
 
   useEffect(() => {

@@ -29,13 +29,18 @@ const screenVariants = {
 };
 
 export function ControlPanel() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [isRendered, setIsRendered] = useState(false);
+  const [isRendered, setIsRendered] = useState(
+    () =>
+      useUiStore.getState().isControlPanelOpen ||
+      useUiStore.getState().isControlPanelDocked,
+  );
   const [isClosing, setIsClosing] = useState(false);
   const [screenDirection, setScreenDirection] = useState<ScreenDirection>('forward');
   const screen = useUiStore((state) => state.activePanelScreen);
   const isDocked = useUiStore((state) => state.isControlPanelDocked);
+  const isOpen = useUiStore((state) => state.isControlPanelOpen);
   const setActivePanelScreen = useUiStore((state) => state.setActivePanelScreen);
+  const setControlPanelOpen = useUiStore((state) => state.setControlPanelOpen);
   const prefersReducedMotion = useReducedMotion();
   const activeScreenTransition = prefersReducedMotion ? { duration: 0 } : screenTransition;
   const isPanelVisible = isOpen || isDocked;
@@ -58,11 +63,11 @@ export function ControlPanel() {
 
     const frame = requestAnimationFrame(() => {
       setIsClosing(false);
-      setIsOpen(true);
+      setControlPanelOpen(true);
     });
 
     return () => cancelAnimationFrame(frame);
-  }, [isDocked, isRendered]);
+  }, [isDocked, isRendered, setControlPanelOpen]);
 
   useEffect(() => {
     if (!isClosing) {
@@ -79,8 +84,11 @@ export function ControlPanel() {
   const openPanel = useCallback(() => {
     setIsClosing(false);
     setIsRendered(true);
-    setIsOpen((currentIsOpen) => (isRendered ? true : currentIsOpen));
-  }, [isRendered]);
+
+    if (isRendered) {
+      setControlPanelOpen(true);
+    }
+  }, [isRendered, setControlPanelOpen]);
 
   const closePanel = useCallback(() => {
     if (isDocked) {
@@ -88,8 +96,8 @@ export function ControlPanel() {
     }
 
     setIsClosing(true);
-    setIsOpen(false);
-  }, [isDocked]);
+    setControlPanelOpen(false);
+  }, [isDocked, setControlPanelOpen]);
 
   const togglePanel = useCallback(() => {
     if (isRendered && isOpen && !isClosing) {
