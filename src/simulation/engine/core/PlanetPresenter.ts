@@ -4,7 +4,6 @@ import {
   LinearFilter,
   MathUtils,
   Mesh,
-  MeshBasicMaterial,
   OrthographicCamera,
   PerspectiveCamera,
   PlaneGeometry,
@@ -23,11 +22,28 @@ import {
 } from '../../../constants/defaults';
 import type { PlanetViewSettings } from '../engineTypes';
 
-const ATMOSPHERE_FALLBACK_COLOR = new Color(0x7fb8ff);
 const VISIBLE_TEXTURE_SIZE = 128;
 const MOOD_GRID_SIZE = 12;
 const MOOD_TILE_SAMPLE_COUNT = 6;
 const MOOD_CAMERA_DISTANCE = 4.8;
+const planetTextureVertexShader = /* glsl */ `
+varying vec2 vUv;
+
+void main() {
+  vUv = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}
+`;
+
+const planetTextureFragmentShader = /* glsl */ `
+uniform sampler2D planetTexture;
+varying vec2 vUv;
+
+void main() {
+  gl_FragColor = texture2D(planetTexture, vUv);
+}
+`;
+
 const atmosphereVertexShader = /* glsl */ `
 varying vec2 vUv;
 
@@ -39,7 +55,6 @@ void main() {
 
 const atmosphereFragmentShader = /* glsl */ `
 uniform sampler2D moodTexture;
-uniform vec3 fallbackColor;
 uniform int atmosphereMode;
 varying vec2 vUv;
 
@@ -51,7 +66,7 @@ void main() {
 
   float radius = distance(vUv, vec2(0.5));
   vec2 moodUv = mix(vec2(0.5), vUv, 0.68);
-  vec3 atmosphereColor = max(texture2D(moodTexture, moodUv).rgb, fallbackColor * 0.12);
+  vec3 atmosphereColor = texture2D(moodTexture, moodUv).rgb;
   float outerFade = 1.0 - smoothstep(0.31, 0.59, radius);
   float glow = 0.0;
 
@@ -110,8 +125,8 @@ export class PlanetPresenter {
   private readonly moodCamera = new PerspectiveCamera(38, 1, 0.1, 10);
   private readonly camera = new PerspectiveCamera(38, 1, 0.1, 10);
   private readonly controls: OrbitControls;
-  private readonly material = new MeshBasicMaterial();
-  private readonly moodMaterial = new MeshBasicMaterial();
+  private readonly material = createPlanetTextureMaterial();
+  private readonly moodMaterial = createPlanetTextureMaterial();
   private readonly visibleTarget = createLinearRenderTarget(
     VISIBLE_TEXTURE_SIZE,
     VISIBLE_TEXTURE_SIZE,
@@ -131,15 +146,14 @@ export class PlanetPresenter {
     uniforms: {
       atmosphereMode: { value: 1 },
       moodTexture: { value: this.moodTarget.texture },
-      fallbackColor: { value: ATMOSPHERE_FALLBACK_COLOR },
     },
     blending: AdditiveBlending,
     depthTest: false,
     depthWrite: false,
     transparent: true,
   });
-  private readonly mesh: Mesh<SphereGeometry, MeshBasicMaterial>;
-  private readonly moodMesh: Mesh<SphereGeometry, MeshBasicMaterial>;
+  private readonly mesh: Mesh<SphereGeometry, ShaderMaterial>;
+  private readonly moodMesh: Mesh<SphereGeometry, ShaderMaterial>;
   private readonly atmosphereMesh: Mesh<PlaneGeometry, ShaderMaterial>;
   private planetViewSettings: PlanetViewSettings;
   private displayMode: DisplayMode;
@@ -187,10 +201,8 @@ export class PlanetPresenter {
     const deltaSeconds = Math.min(0.25, (now - this.lastRenderTime) / 1000);
     this.lastRenderTime = now;
 
-    this.material.map = texture;
-    this.material.needsUpdate = true;
-    this.moodMaterial.map = texture;
-    this.moodMaterial.needsUpdate = true;
+    this.material.uniforms.planetTexture.value = texture;
+    this.moodMaterial.uniforms.planetTexture.value = texture;
     this.rotationY += (this.planetViewSettings.spinRpm * Math.PI * 2 * deltaSeconds) / 60;
     this.applyRotation();
     this.controls.update();
@@ -283,6 +295,16 @@ function getAtmosphereModeUniform(mode: PlanetViewSettings['atmosphereMode']) {
   }
 
   return mode === 'bulb' ? 3 : 1;
+}
+
+function createPlanetTextureMaterial() {
+  return new ShaderMaterial({
+    vertexShader: planetTextureVertexShader,
+    fragmentShader: planetTextureFragmentShader,
+    uniforms: {
+      planetTexture: { value: null as Texture | null },
+    },
+  });
 }
 
 function createLinearRenderTarget(width: number, height: number) {
