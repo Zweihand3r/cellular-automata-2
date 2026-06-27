@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Palette } from 'lucide-react';
+import { ExternalLink, Palette } from 'lucide-react';
 import {
   AGE_GRADIENT_ARCHETYPES,
   DECAY_GRADIENT_ARCHETYPES,
@@ -73,6 +73,13 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
 
   return (
     <CollapsibleSection
+      buttons={[
+        {
+          icon: ExternalLink,
+          label: 'Open visual customization',
+          onClick: onVisualCustomizationOpen,
+        },
+      ]}
       className={`visual-section is-${shadingMode}`}
       icon={Palette}
       sectionId="visual"
@@ -86,10 +93,6 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
         onToggle: () => toggleRandomizerLock('visual'),
       }}
       title="Visual"
-      titleAction={{
-        label: 'Open visual customization',
-        onClick: onVisualCustomizationOpen,
-      }}
     >
       <label className="color-row">
         <span>Background</span>

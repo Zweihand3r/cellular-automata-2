@@ -1,4 +1,4 @@
-import { Binary } from 'lucide-react';
+import { Binary, ExternalLink } from 'lucide-react';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { RuleCountControls } from '../components/RuleCountControls';
@@ -20,6 +20,13 @@ export function RuleSection({
 
   return (
     <CollapsibleSection
+      buttons={[
+        {
+          icon: ExternalLink,
+          label: 'Open rule presets',
+          onClick: onRulePresetsOpen,
+        },
+      ]}
       icon={Binary}
       sectionId="rule"
       randomize={{
@@ -32,10 +39,6 @@ export function RuleSection({
         onToggle: () => toggleRandomizerLock('rule'),
       }}
       title="Rule"
-      titleAction={{
-        label: 'Open rule presets',
-        onClick: onRulePresetsOpen,
-      }}
     >
       <div className="rule-summary">
         <div>

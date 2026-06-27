@@ -1,4 +1,4 @@
-import { Brush } from 'lucide-react';
+import { Brush, ExternalLink } from 'lucide-react';
 import { MAX_BRUSH_SIZE_CELLS } from '../../constants/defaults';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Checkbox } from '../components/Checkbox';
@@ -35,13 +35,16 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
 
   return (
     <CollapsibleSection
+      buttons={[
+        {
+          icon: ExternalLink,
+          label: 'Open brush designer',
+          onClick: onBrushDesignerOpen,
+        },
+      ]}
       icon={Brush}
       sectionId="draw"
       title="Draw"
-      titleAction={{
-        label: 'Open brush designer',
-        onClick: onBrushDesignerOpen,
-      }}
     >
 
       <Checkbox

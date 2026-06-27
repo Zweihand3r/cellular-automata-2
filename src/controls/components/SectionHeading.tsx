@@ -1,7 +1,6 @@
 import {
   ChevronDown,
   ChevronRight,
-  ExternalLink,
   Lock,
   Shuffle,
   Unlock,
@@ -79,16 +78,20 @@ export function SectionHeading({
   const unlockLabel = lock
     ? `Unlock ${lock.label}`
     : '';
+  const handleTitleClick = titleAction?.onClick ?? onToggleCollapse;
+  const titleLabel = titleAction?.label ?? `${isCollapsed ? 'Expand' : 'Collapse'} ${children}`;
 
   return (
     <h2 className="section-heading">
-      {onToggleCollapse ? (
+      {handleTitleClick ? (
         <button
           type="button"
           className="section-heading-title"
-          aria-controls={collapseControlsId}
-          aria-expanded={!isCollapsed}
-          onClick={onToggleCollapse}
+          aria-controls={titleAction ? undefined : collapseControlsId}
+          aria-expanded={titleAction ? undefined : !isCollapsed}
+          aria-label={titleLabel}
+          title={titleLabel}
+          onClick={handleTitleClick}
         >
           <CollapseIcon
             className="section-heading-chevron"
@@ -115,7 +118,7 @@ export function SectionHeading({
           <span>{children}</span>
         </span>
       )}
-      {(buttons?.length || titleAction || randomize || lock) && (
+      {(buttons?.length || randomize || lock) && (
         <span className="section-heading-actions">
           {buttons?.map((button) => (
             <SectionHeadingButtonControl
@@ -125,15 +128,6 @@ export function SectionHeading({
               size={actionButtonSize}
             />
           ))}
-          {titleAction && (
-            <IconButton
-              label={titleAction.label}
-              size={actionButtonSize}
-              onClick={titleAction.onClick}
-            >
-              <ExternalLink size={actionIconSize} strokeWidth={2.4} />
-            </IconButton>
-          )}
           {randomize && (
             <IconButton
               label={randomize.label}

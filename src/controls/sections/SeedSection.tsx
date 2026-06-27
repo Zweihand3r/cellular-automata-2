@@ -1,4 +1,4 @@
-import { Sprout } from 'lucide-react';
+import { ExternalLink, Sprout } from 'lucide-react';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import { getSeedPattern, SEED_PATTERNS } from '../../simulation/seeding/seedPatterns';
 import type { SeedParameter, SeedParameterValues, SeedPatternId } from '../../simulation/seeding/seedTypes';
@@ -24,6 +24,13 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
 
   return (
     <CollapsibleSection
+      buttons={[
+        {
+          icon: ExternalLink,
+          label: 'Open seed designer',
+          onClick: onSeedDesignerOpen,
+        },
+      ]}
       className="seed-section"
       icon={Sprout}
       sectionId="seed"
@@ -37,10 +44,6 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
         onToggle: () => toggleRandomizerLock('seed'),
       }}
       title="Seed"
-      titleAction={{
-        label: 'Open seed designer',
-        onClick: onSeedDesignerOpen,
-      }}
     >
       <div className="seed-summary">
         <div>
