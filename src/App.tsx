@@ -1,5 +1,5 @@
 import { AutomataCanvas } from './app/AutomataCanvas';
-import { CaConsole } from './app/CaConsole';
+import { CaConsole } from './app/console/CaConsole';
 import { FpsCounter } from './app/FpsCounter';
 import { ThemeVariables } from './app/ThemeVariables';
 import { useInstrumentShortcuts } from './app/useInstrumentShortcuts';

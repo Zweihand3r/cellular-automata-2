@@ -18,6 +18,7 @@ The app has moved past the initial living-canvas milestone. It now includes a sh
 
 ## Reuse Existing Internals First
 
+- Before changing a subsystem, check whether its directory has a local `README.md` with usage, intent, or implementation notes. Treat it as the first stop for module-specific context, then inspect the code.
 - Before adding a randomizer, seed pathway, brush primitive, preview system, preset shape, state pathway, or shader-side data channel, inspect the existing internals and reuse or extend them where practical.
 - Shared randomizers, seeding utilities, mask generators, preview overlays, palette/rule config, and store actions should be treated as the default extension points.
 - Avoid parallel systems for similar concepts. If a new feature seems to need a separate path, first check whether the existing rule, grid, visual, seed, brush, or preset path can support it cleanly.

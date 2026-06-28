@@ -12,19 +12,19 @@ import {
   subscribeToCaConsoleCommands,
   type CaConsoleCommandContext,
   type CaConsoleSuggestion,
-} from './console/caConsoleRegistry';
+} from './caConsoleRegistry';
 import {
   parseCaConsoleCommandName,
   parseCaConsoleCompletionInput,
   parseCaConsoleInput,
-} from './console/caConsoleParser';
-import { registerCoreConsoleCommands } from './console/registerCoreConsoleCommands';
+} from './caConsoleParser';
+import { registerCoreConsoleCommands } from './registerCoreConsoleCommands';
 import {
   formatCaConsoleEntry,
   useCaConsoleStore,
   type CaConsoleLogEntry,
   type CaConsoleHistoryMode,
-} from '../state/useCaConsoleStore';
+} from '../../state/useCaConsoleStore';
 import './CaConsole.css';
 
 type HelpCommandRow = {
