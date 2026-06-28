@@ -55,6 +55,7 @@ export function CollapsibleSection({
         lock={lock}
         randomize={randomize}
         titleAction={titleAction}
+        // SectionHeading owns titleAction click behavior; keep collapse wiring here unconditional.
         onToggleCollapse={() => toggleSectionCollapsed(sectionId)}
       >
         {title}

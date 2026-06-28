@@ -7,11 +7,15 @@ export type ControlPanelScreen =
   | 'rule-presets'
   | 'seed-designer'
   | 'brush-designer'
+  | 'snapshots'
   | 'visual-customization'
   | 'controls';
 
 export type ControlSectionId =
   | 'transport'
+  | 'snapshots'
+  | 'snapshots-manual'
+  | 'snapshots-randomizer'
   | 'grid'
   | 'planet'
   | 'draw'
@@ -40,6 +44,9 @@ export type UiState = {
 
 const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   transport: true,
+  snapshots: true,
+  'snapshots-manual': false,
+  'snapshots-randomizer': false,
   grid: true,
   planet: false,
   draw: true,
@@ -111,6 +118,7 @@ export const useUiStore = create<UiState>()(
           collapsedSections: {
             ...initialCollapsedSections,
             ...persistedUiState?.collapsedSections,
+            snapshots: true,
           },
         };
       },

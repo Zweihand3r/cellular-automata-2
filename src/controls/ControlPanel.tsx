@@ -7,6 +7,7 @@ import { ControlsScreen } from './screens/ControlsScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { RulePresetsScreen } from './screens/RulePresetsScreen';
 import { SeedDesignerScreen } from './screens/SeedDesignerScreen';
+import { SnapshotsScreen } from './screens/SnapshotsScreen';
 import { VisualCustomizationScreen } from './screens/VisualCustomizationScreen';
 import './ControlPanel.css';
 
@@ -164,6 +165,10 @@ export function ControlPanel() {
     navigateToScreen('controls', 'forward');
   };
 
+  const openSnapshots = () => {
+    navigateToScreen('snapshots', 'forward');
+  };
+
   const goBack = () => {
     navigateToScreen('home', 'back');
   };
@@ -221,11 +226,13 @@ export function ControlPanel() {
                     onVisualCustomizationOpen={openVisualCustomization}
                     onRulePresetsOpen={openRulePresets}
                     onControlsOpen={openControls}
+                    onSnapshotsOpen={openSnapshots}
                   />
                 )}
                 {screen === 'rule-presets' && <RulePresetsScreen onBack={goBack} />}
                 {screen === 'seed-designer' && <SeedDesignerScreen onBack={goBack} />}
                 {screen === 'brush-designer' && <BrushDesignerScreen onBack={goBack} />}
+                {screen === 'snapshots' && <SnapshotsScreen onBack={goBack} />}
                 {screen === 'visual-customization' && (
                   <VisualCustomizationScreen onBack={goBack} />
                 )}

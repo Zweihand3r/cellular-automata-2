@@ -89,6 +89,15 @@ import {
   createRandomNeighborGradient,
   createRandomNeighborGradientStopColors,
 } from '../visual/neighborGradientRandomizer';
+import {
+  areInstrumentSnapshotsEqual,
+  createInstrumentSnapshot,
+  createInstrumentSnapshotPatch,
+} from './snapshots/instrumentSnapshot';
+import type {
+  InstrumentSnapshotItem,
+  InstrumentSnapshotSource,
+} from './snapshots/snapshotTypes';
 
 const initialGridMetrics: GridMetrics = {
   columns: 0,
@@ -168,6 +177,7 @@ export type InstrumentState = {
   experimentalGlowRadius: number;
   trailAmount: number;
   randomizerLocks: RandomizerLocks;
+  snapshotItems: InstrumentSnapshotItem[];
 };
 
 export type InstrumentActions = {
@@ -180,6 +190,10 @@ export type InstrumentActions = {
   randomizeSeedSection: () => void;
   randomizeVisualSection: () => void;
   randomizeRuleSection: () => void;
+  captureSnapshot: (source?: InstrumentSnapshotSource) => void;
+  applySnapshot: (snapshotId: string) => void;
+  deleteSnapshot: (snapshotId: string) => void;
+  clearRandomizerSnapshots: () => void;
   toggleRandomizerLock: (section: RandomizerLockSection) => void;
   applyCurrentSeed: () => void;
   rerollSeed: () => void;
@@ -319,6 +333,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
     visual: false,
     rule: false,
   },
+  snapshotItems: [],
   togglePlaying: () => {
     set((state) => ({ isPlaying: !state.isPlaying }));
   },
@@ -350,15 +365,43 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
     set((state) => ({
       ...createRandomInstrumentPatch(state),
     }));
+    get().captureSnapshot('instrument-randomizer');
   },
   randomizeSeedSection: () => {
     set((state) => createRandomSeedPatch(state));
+    get().captureSnapshot('seed-randomizer');
   },
   randomizeVisualSection: () => {
     set(() => createRandomVisualPatch());
+    get().captureSnapshot('visual-randomizer');
   },
   randomizeRuleSection: () => {
     set(() => createRandomRulePatch());
+    get().captureSnapshot('rule-randomizer');
+  },
+  captureSnapshot: (source = 'manual') => {
+    set((state) => addSnapshotItem(state, source));
+  },
+  applySnapshot: (snapshotId) => {
+    set((state) => {
+      const item = state.snapshotItems.find((candidate) => candidate.id === snapshotId);
+
+      if (!item) {
+        return state;
+      }
+
+      return createInstrumentSnapshotPatch(item.snapshot, state.seedApplyToken);
+    });
+  },
+  deleteSnapshot: (snapshotId) => {
+    set((state) => ({
+      snapshotItems: state.snapshotItems.filter((item) => item.id !== snapshotId),
+    }));
+  },
+  clearRandomizerSnapshots: () => {
+    set((state) => ({
+      snapshotItems: state.snapshotItems.filter((item) => item.source === 'manual'),
+    }));
   },
   toggleRandomizerLock: (section) => {
     set((state) => ({
@@ -378,6 +421,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
         ? createSeedValue()
         : state.seedValue,
     }));
+    get().captureSnapshot('seed-reroll');
   },
   selectSeedPattern: (patternId) => {
     set((state) => ({
@@ -673,6 +717,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
       }),
       shadingMode: 'event',
     }));
+    get().captureSnapshot('visual-randomizer');
   },
   setAgeLoop: (ageLoop) => {
     set({ ageLoop });
@@ -771,6 +816,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
       ageLoop: visual.ageLoop,
       shadingMode: 'age',
     });
+    get().captureSnapshot('visual-randomizer');
   },
   randomizeNeighborGradient: (archetype) => {
     const visual = createRandomNeighborGradient({
@@ -782,6 +828,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
       neighborGradientStops: visual.neighborGradientStops,
       shadingMode: 'neighbor-count',
     });
+    get().captureSnapshot('visual-randomizer');
   },
   randomizeAgeGradientStopColors: () => {
     set((state) => ({
@@ -791,6 +838,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
       }),
       shadingMode: 'age',
     }));
+    get().captureSnapshot('visual-randomizer');
   },
   randomizeNeighborGradientStopColors: () => {
     set((state) => ({
@@ -800,6 +848,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
       }),
       shadingMode: 'neighbor-count',
     }));
+    get().captureSnapshot('visual-randomizer');
   },
   applyNeighborGradientTimingPreset: (timingPresetId) => {
     set((state) => ({
@@ -936,6 +985,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
       decayLoop: visual.decayLoop,
       shadingMode: 'decay',
     });
+    get().captureSnapshot('visual-randomizer');
   },
   randomizeDecayGradientStopColors: () => {
     set((state) => ({
@@ -945,8 +995,37 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
       }),
       shadingMode: 'decay',
     }));
+    get().captureSnapshot('visual-randomizer');
   },
 }));
+
+function addSnapshotItem(
+  state: InstrumentStore,
+  source: InstrumentSnapshotSource,
+): Partial<InstrumentState> {
+  const snapshot = createInstrumentSnapshot(state);
+  const latestSnapshot = state.snapshotItems[0]?.snapshot;
+
+  if (latestSnapshot && areInstrumentSnapshotsEqual(latestSnapshot, snapshot)) {
+    return {};
+  }
+
+  return {
+    snapshotItems: [
+      {
+        id: createSnapshotId(),
+        createdAt: Date.now(),
+        source,
+        snapshot,
+      },
+      ...state.snapshotItems,
+    ],
+  };
+}
+
+function createSnapshotId() {
+  return `snapshot-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+}
 
 function createRandomInstrumentPatch(state: InstrumentState): Partial<InstrumentState> {
   const patch: Partial<InstrumentState> = {};

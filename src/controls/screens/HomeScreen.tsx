@@ -8,6 +8,7 @@ import { PlanetSection } from '../sections/PlanetSection';
 import { RuleSection } from '../sections/RuleSection';
 import { SeedSection } from '../sections/SeedSection';
 import { SettingsSection } from '../sections/SettingsSection';
+import { SnapshotsSection } from '../sections/SnapshotsSection';
 import { TransportSection } from '../sections/TransportSection';
 import { VisualSection } from '../sections/VisualSection';
 import './HomeScreen.css';
@@ -17,6 +18,7 @@ export type HomeScreenProps = {
   onControlsOpen: () => void;
   onRulePresetsOpen: () => void;
   onSeedDesignerOpen: () => void;
+  onSnapshotsOpen: () => void;
   onVisualCustomizationOpen: () => void;
 };
 
@@ -25,6 +27,7 @@ export function HomeScreen({
   onControlsOpen,
   onRulePresetsOpen,
   onSeedDesignerOpen,
+  onSnapshotsOpen,
   onVisualCustomizationOpen,
 }: HomeScreenProps) {
   const rule = useInstrumentStore((state) => state.rule);
@@ -69,6 +72,8 @@ export function HomeScreen({
         />
 
         {displayMode === 'planet' ? <PlanetSection /> : <GridSection />}
+
+        <SnapshotsSection onSnapshotsOpen={onSnapshotsOpen} />
 
         <SettingsSection
           onControlsOpen={onControlsOpen}

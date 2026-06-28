@@ -1,0 +1,29 @@
+.snapshots-screen {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.snapshots-screen-header {
+  display: grid;
+  flex: 0 0 auto;
+}
+
+.snapshots-screen-content {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 18px;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-right: 6px;
+  align-content: start;
+}
+
+.snapshot-list-section {
+  min-width: 0;
+  padding-top: 0;
+}
