@@ -1,3 +1,5 @@
+import type { CaConsoleHistoryMode } from '../../state/useCaConsoleStore';
+
 export type CaConsoleSuggestion = {
   value: string;
   label?: string;
@@ -26,6 +28,8 @@ export type CaConsoleCommand = {
   description: string;
   usage?: string;
   category?: string;
+  historyMode?: CaConsoleHistoryMode;
+  inputMode?: 'tokens' | 'raw';
   execute: (
     context: CaConsoleCommandContext,
     args: string[],

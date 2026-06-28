@@ -94,6 +94,8 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
       category: 'snapshot',
       description: 'Apply a full instrument snapshot JSON object.',
       usage: 'snapshot.set <json>',
+      historyMode: 'session',
+      inputMode: 'raw',
       execute: (context, _args, meta) => {
         const rawSnapshot = meta?.rawArgs.trim() ?? '';
 
@@ -148,11 +150,10 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
         });
       },
       complete: (_context, args) => {
-        const partial = args[args.length - 1]?.toLowerCase() ?? '';
-
-        return 'reset'.startsWith(partial)
-          ? [{ value: 'reset', detail: 'clear brush size override' }]
-          : [];
+        return createSingleArgumentSuggestions(
+          [{ value: 'reset', detail: 'clear brush size override' }],
+          args,
+        );
       },
     },
     {
@@ -179,11 +180,13 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
         context.log('Display mode updated', createDisplayModePayload());
       },
       complete: (_context, args) => {
-        const partial = args[args.length - 1]?.toLowerCase() ?? '';
-
-        return ['flat', 'planet', 'toggle']
-          .filter((value) => value.startsWith(partial))
-          .map((value) => ({ value, detail: `set display mode ${value}` }));
+        return createSingleArgumentSuggestions(
+          ['flat', 'planet', 'toggle'].map((value) => ({
+            value,
+            detail: `set display mode ${value}`,
+          })),
+          args,
+        );
       },
     },
     {
@@ -223,11 +226,13 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
         throw new Error('Glow mode must be on, off, or toggle.');
       },
       complete: (_context, args) => {
-        const partial = args[args.length - 1]?.toLowerCase() ?? '';
-
-        return ['on', 'off', 'toggle']
-          .filter((value) => value.startsWith(partial))
-          .map((value) => ({ value, detail: `set experimental glow ${value}` }));
+        return createSingleArgumentSuggestions(
+          ['on', 'off', 'toggle'].map((value) => ({
+            value,
+            detail: `set experimental glow ${value}`,
+          })),
+          args,
+        );
       },
     },
     {
@@ -325,4 +330,19 @@ function parsePositiveInteger(value: string) {
   }
 
   return parsedValue;
+}
+
+function createSingleArgumentSuggestions(
+  suggestions: Array<{ value: string; detail: string }>,
+  args: string[],
+) {
+  if (args.length > 1) {
+    return [];
+  }
+
+  const partial = args[0]?.toLowerCase() ?? '';
+
+  return suggestions.filter((suggestion) =>
+    suggestion.value.toLowerCase().startsWith(partial),
+  );
 }

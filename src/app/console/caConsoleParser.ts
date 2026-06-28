@@ -1,12 +1,47 @@
 export type ParsedCaConsoleInput =
   | {
       ok: true;
+      args: string[];
+      commandName: string;
+      rawArgs: string;
       tokens: string[];
     }
   | {
       ok: false;
       error: string;
     };
+
+export type ParsedCaConsoleCommandName =
+  | {
+      ok: true;
+      commandName: string;
+      rawArgs: string;
+    }
+  | {
+      ok: false;
+      error: string;
+    };
+
+export function parseCaConsoleCommandName(input: string): ParsedCaConsoleCommandName {
+  const leadingWhitespaceLength = input.length - input.trimStart().length;
+  const commandInput = input.slice(leadingWhitespaceLength);
+  const commandNameMatch = commandInput.match(/^\S+/);
+
+  if (!commandNameMatch) {
+    return {
+      ok: false,
+      error: 'Command is required.',
+    };
+  }
+
+  const commandName = commandNameMatch[0];
+
+  return {
+    ok: true,
+    commandName,
+    rawArgs: commandInput.slice(commandName.length).trimStart(),
+  };
+}
 
 export function parseCaConsoleInput(input: string): ParsedCaConsoleInput {
   const tokens: string[] = [];
@@ -66,8 +101,26 @@ export function parseCaConsoleInput(input: string): ParsedCaConsoleInput {
     tokens.push(currentToken);
   }
 
+  const [commandName, ...args] = tokens;
+
+  if (!commandName) {
+    return {
+      ok: false,
+      error: 'Command is required.',
+    };
+  }
+
+  const commandNameInput = parseCaConsoleCommandName(input);
+
+  if (!commandNameInput.ok) {
+    return commandNameInput;
+  }
+
   return {
     ok: true,
+    args,
+    commandName,
+    rawArgs: commandNameInput.rawArgs,
     tokens,
   };
 }
@@ -85,10 +138,10 @@ export function parseCaConsoleCompletionInput(input: string) {
     };
   }
 
-  const [commandInput = '', ...args] = parsedInput.tokens;
+  const { args, commandName: commandInput, tokens } = parsedInput;
   const partial = trailingSpace
     ? ''
-    : parsedInput.tokens[parsedInput.tokens.length - 1] ?? '';
+    : tokens[tokens.length - 1] ?? '';
 
   return {
     commandInput,

@@ -14,6 +14,7 @@ import {
   type CaConsoleSuggestion,
 } from './console/caConsoleRegistry';
 import {
+  parseCaConsoleCommandName,
   parseCaConsoleCompletionInput,
   parseCaConsoleInput,
 } from './console/caConsoleParser';
@@ -22,10 +23,9 @@ import {
   formatCaConsoleEntry,
   useCaConsoleStore,
   type CaConsoleLogEntry,
+  type CaConsoleHistoryMode,
 } from '../state/useCaConsoleStore';
 import './CaConsole.css';
-
-const MAX_COMMAND_HISTORY = 100;
 
 type HelpCommandRow = {
   aliases: string[];
@@ -38,15 +38,16 @@ export function CaConsole() {
   const [filterText, setFilterText] = useState('');
   const [channelFilter, setChannelFilter] = useState('all');
   const [commandInput, setCommandInput] = useState('');
-  const [commandHistory, setCommandHistory] = useState<string[]>([]);
   const [isAutocompleteVisible, setAutocompleteVisible] = useState(false);
   const [isJsonPrettyPrinted, setJsonPrettyPrinted] = useState(false);
   const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(0);
   const [registryVersion, setRegistryVersion] = useState(0);
   const commandInputRef = useRef<HTMLInputElement>(null);
   const historyIndexRef = useRef<number | null>(null);
+  const commandHistory = useCaConsoleStore((state) => state.commandHistory);
   const isVisible = useCaConsoleStore((state) => state.isVisible);
   const logs = useCaConsoleStore((state) => state.logs);
+  const addCommandHistoryEntry = useCaConsoleStore((state) => state.addCommandHistoryEntry);
   const addLog = useCaConsoleStore((state) => state.addLog);
   const clearLogs = useCaConsoleStore((state) => state.clearLogs);
   const setVisible = useCaConsoleStore((state) => state.setVisible);
@@ -57,7 +58,7 @@ export function CaConsole() {
       addLog({ channel, label, payload });
     },
     clearLogs,
-    getHistory: () => commandHistory.slice().reverse(),
+    getHistory: () => commandHistory.map((entry) => entry.input).slice().reverse(),
   }), [addLog, clearLogs, commandHistory]);
 
   const channelOptions = useMemo(() => {
@@ -93,7 +94,7 @@ export function CaConsole() {
 
   const visibleSuggestions = isAutocompleteVisible ? suggestions : [];
   const selectedSuggestion = visibleSuggestions[
-    Math.min(selectedSuggestionIndex, Math.max(0, suggestions.length - 1))
+    Math.min(selectedSuggestionIndex, Math.max(0, visibleSuggestions.length - 1))
   ] ?? visibleSuggestions[0];
 
   useEffect(() => registerCoreConsoleCommands(), []);
@@ -107,11 +108,21 @@ export function CaConsole() {
 
   useEffect(() => {
     const handleKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.defaultPrevented || event.code !== 'Backquote' || isTextEntryTarget(event.target)) {
+      if (event.defaultPrevented || event.code !== 'Backquote') {
+        return;
+      }
+
+      if (isTextEntryTarget(event.target) && !isConsoleTarget(event.target)) {
         return;
       }
 
       event.preventDefault();
+
+      if (isVisible && isConsoleTarget(event.target)) {
+        setVisible(false);
+        return;
+      }
+
       toggleVisible();
     };
 
@@ -120,7 +131,7 @@ export function CaConsole() {
     return () => {
       window.removeEventListener('keydown', handleKeyDown, true);
     };
-  }, [toggleVisible]);
+  }, [isVisible, setVisible, toggleVisible]);
 
   useEffect(() => {
     if (!isVisible) {
@@ -154,9 +165,6 @@ export function CaConsole() {
       return;
     }
 
-    setCommandHistory((history) =>
-      [...history, trimmedInput].slice(-MAX_COMMAND_HISTORY),
-    );
     historyIndexRef.current = null;
     setCommandInput('');
     setAutocompleteVisible(false);
@@ -166,26 +174,23 @@ export function CaConsole() {
       payload: {},
     });
 
-    const parsedInput = parseCaConsoleInput(trimmedInput);
+    const parsedCommandName = parseCaConsoleCommandName(trimmedInput);
 
-    if (!parsedInput.ok) {
+    if (!parsedCommandName.ok) {
       addLog({
         channel: 'error',
-        label: parsedInput.error,
+        label: parsedCommandName.error,
         payload: { input: trimmedInput },
       });
       return;
     }
 
-    const [commandName, ...args] = parsedInput.tokens;
-
-    if (!commandName) {
-      return;
-    }
+    const { commandName, rawArgs } = parsedCommandName;
 
     const command = findCaConsoleCommand(commandName);
 
     if (!command) {
+      addCommandHistoryEntry(trimmedInput, 'persist');
       addLog({
         channel: 'error',
         label: `Unknown command "${commandName}"`,
@@ -194,11 +199,31 @@ export function CaConsole() {
       return;
     }
 
+    addCommandHistoryEntry(
+      trimmedInput,
+      getCommandHistoryMode(command.inputMode, command.historyMode),
+    );
+
+    const parsedInput = command.inputMode === 'raw'
+      ? null
+      : parseCaConsoleInput(trimmedInput);
+
+    if (parsedInput && !parsedInput.ok) {
+      addLog({
+        channel: 'error',
+        label: parsedInput.error,
+        payload: { input: trimmedInput },
+      });
+      return;
+    }
+
+    const args = parsedInput?.args ?? [];
+
     try {
       await command.execute(commandContext, args, {
         input: trimmedInput,
         commandName,
-        rawArgs: getRawCommandArgs(trimmedInput, commandName),
+        rawArgs,
       });
     } catch (error) {
       addLog({
@@ -226,7 +251,7 @@ export function CaConsole() {
     if (event.key === 'Tab' && selectedSuggestion) {
       event.preventDefault();
       setCommandInput(applySuggestion(commandInput, selectedSuggestion));
-      setAutocompleteVisible(false);
+      setAutocompleteVisible(true);
       setSelectedSuggestionIndex(0);
       return;
     }
@@ -250,7 +275,7 @@ export function CaConsole() {
       const nextIndex = historyIndexRef.current === null
           ? commandHistory.length - 1
           : Math.max(0, historyIndexRef.current - 1);
-      const historyInput = commandHistory[nextIndex];
+      const historyInput = commandHistory[nextIndex]?.input;
 
       if (historyInput !== undefined) {
         setCommandInput(historyInput);
@@ -278,7 +303,7 @@ export function CaConsole() {
         return;
       }
 
-      setCommandInput(commandHistory[nextIndex] ?? '');
+      setCommandInput(commandHistory[nextIndex]?.input ?? '');
       historyIndexRef.current = nextIndex;
       setAutocompleteVisible(false);
       setSelectedSuggestionIndex(0);
@@ -391,7 +416,7 @@ export function CaConsole() {
                 onMouseDown={(event) => {
                   event.preventDefault();
                   setCommandInput(applySuggestion(commandInput, suggestion));
-                  setAutocompleteVisible(false);
+                  setAutocompleteVisible(true);
                   setSelectedSuggestionIndex(0);
                   commandInputRef.current?.focus();
                 }}
@@ -426,8 +451,15 @@ export function CaConsole() {
   );
 }
 
-function getRawCommandArgs(input: string, commandName: string) {
-  return input.slice(commandName.length).trimStart();
+function getCommandHistoryMode(
+  inputMode: 'tokens' | 'raw' | undefined,
+  historyMode: CaConsoleHistoryMode | undefined,
+): CaConsoleHistoryMode {
+  if (historyMode) {
+    return historyMode;
+  }
+
+  return inputMode === 'raw' ? 'session' : 'persist';
 }
 
 function LogPayload({
@@ -587,6 +619,10 @@ function isTextEntryTarget(target: EventTarget | null) {
   }
 
   return textEntryTarget !== null;
+}
+
+function isConsoleTarget(target: EventTarget | null) {
+  return target instanceof HTMLElement && target.closest('.ca-console') !== null;
 }
 
 function isTextInputType(type: string) {
