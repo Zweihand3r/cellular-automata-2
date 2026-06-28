@@ -1,6 +1,11 @@
 import type { DisplayMode } from '../../constants/displayModes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import {
+  createInstrumentSnapshot,
+  createInstrumentSnapshotPatch,
+} from '../../state/snapshots/instrumentSnapshot';
+import type { InstrumentSnapshot } from '../../state/snapshots/snapshotTypes';
+import {
   getCaConsoleCommands,
   registerCaConsoleCommand,
   type CaConsoleCommand,
@@ -68,6 +73,40 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
         context.log('Command history', {
           commands: context.getHistory(),
         });
+      },
+    },
+    {
+      id: 'snapshot',
+      category: 'snapshot',
+      description: 'Print the current full instrument snapshot JSON.',
+      usage: 'snapshot',
+      execute: (context) => {
+        const snapshot = createInstrumentSnapshot(useInstrumentStore.getState());
+
+        context.log(
+          'Current snapshot',
+          snapshot as unknown as Record<string, unknown>,
+        );
+      },
+    },
+    {
+      id: 'snapshot.set',
+      category: 'snapshot',
+      description: 'Apply a full instrument snapshot JSON object.',
+      usage: 'snapshot.set <json>',
+      execute: (context, _args, meta) => {
+        const rawSnapshot = meta?.rawArgs.trim() ?? '';
+
+        if (rawSnapshot.length === 0) {
+          throw new Error('Snapshot JSON is required.');
+        }
+
+        const snapshot = parseSnapshotJson(rawSnapshot);
+
+        useInstrumentStore.setState((state) =>
+          createInstrumentSnapshotPatch(snapshot, state.seedApplyToken),
+        );
+        context.log('Snapshot applied', { version: snapshot.version });
       },
     },
     {
@@ -216,6 +255,26 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
       },
     },
   ];
+}
+
+function parseSnapshotJson(value: string): InstrumentSnapshot {
+  let parsedValue: unknown;
+
+  try {
+    parsedValue = JSON.parse(value);
+  } catch {
+    throw new Error('Snapshot JSON could not be parsed.');
+  }
+
+  if (!isRecord(parsedValue) || !isRecord(parsedValue.state)) {
+    throw new Error('Snapshot must be an object with a state object.');
+  }
+
+  return parsedValue as InstrumentSnapshot;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
 }
 
 function getNextDisplayMode(rawMode: string, currentDisplayMode: DisplayMode) {

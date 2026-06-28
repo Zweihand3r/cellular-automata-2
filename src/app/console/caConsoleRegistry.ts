@@ -14,6 +14,12 @@ export type CaConsoleCommandContext = {
   getHistory: () => string[];
 };
 
+export type CaConsoleCommandMeta = {
+  input: string;
+  commandName: string;
+  rawArgs: string;
+};
+
 export type CaConsoleCommand = {
   id: string;
   aliases?: string[];
@@ -23,6 +29,7 @@ export type CaConsoleCommand = {
   execute: (
     context: CaConsoleCommandContext,
     args: string[],
+    meta?: CaConsoleCommandMeta,
   ) => void | Promise<void>;
   complete?: (
     context: CaConsoleCommandContext,

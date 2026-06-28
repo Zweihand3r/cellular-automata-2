@@ -195,7 +195,11 @@ export function CaConsole() {
     }
 
     try {
-      await command.execute(commandContext, args);
+      await command.execute(commandContext, args, {
+        input: trimmedInput,
+        commandName,
+        rawArgs: getRawCommandArgs(trimmedInput, commandName),
+      });
     } catch (error) {
       addLog({
         channel: 'error',
@@ -420,6 +424,10 @@ export function CaConsole() {
       </div>
     </section>
   );
+}
+
+function getRawCommandArgs(input: string, commandName: string) {
+  return input.slice(commandName.length).trimStart();
 }
 
 function LogPayload({
