@@ -19,6 +19,7 @@ export type AutomataControls = {
   burstSteps: number;
   seedApplyToken: number;
   clearToken: number;
+  invertToken: number;
   lineageCleanupToken: number;
   lineageCleanupLineageId: number | null;
   cellSize: number;
@@ -48,6 +49,7 @@ export function useAutomataEngine({
   burstSteps,
   seedApplyToken,
   clearToken,
+  invertToken,
   lineageCleanupToken,
   lineageCleanupLineageId,
   cellSize,
@@ -312,6 +314,12 @@ export function useAutomataEngine({
       engineRef.current?.clear();
     }
   }, [clearToken]);
+
+  useEffect(() => {
+    if (invertToken > 0) {
+      engineRef.current?.invert();
+    }
+  }, [invertToken]);
 
   useEffect(() => {
     if (lineageCleanupToken > 0 && lineageCleanupLineageId !== null) {

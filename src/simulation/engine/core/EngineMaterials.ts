@@ -7,6 +7,7 @@ import { displayFragmentShader } from '../../shaders/displayFragment';
 import { fitTextureFragmentShader } from '../../shaders/fitTextureFragment';
 import { fullscreenVertexShader } from '../../shaders/fullscreenVertex';
 import { glowFragmentShader } from '../../shaders/glowFragment';
+import { invertStateFragmentShader } from '../../shaders/invertStateFragment';
 import { lineageCleanupFragmentShader } from '../../shaders/lineageCleanupFragment';
 import { previewOverlayFragmentShader } from '../../shaders/previewOverlayFragment';
 import { textureFragmentShader } from '../../shaders/textureFragment';
@@ -38,6 +39,7 @@ export class EngineMaterials {
   readonly step: ShaderMaterial;
   readonly display: ShaderMaterial;
   readonly brush: ShaderMaterial;
+  readonly invertState: ShaderMaterial;
   readonly lineageCleanup: ShaderMaterial;
   readonly previewOverlay: ShaderMaterial;
   readonly glow: ShaderMaterial;
@@ -124,6 +126,15 @@ export class EngineMaterials {
         brushUseMask: { value: 0 },
       },
     });
+    this.invertState = new ShaderMaterial({
+      vertexShader: fullscreenVertexShader,
+      fragmentShader: invertStateFragmentShader,
+      uniforms: {
+        stateTexture: { value: targets.readTarget.texture },
+        agePhase: { value: visualSettings.ageGradient.ageStep },
+        lineageId: { value: 0 },
+      },
+    });
     this.lineageCleanup = new ShaderMaterial({
       vertexShader: fullscreenVertexShader,
       fragmentShader: lineageCleanupFragmentShader,
@@ -204,6 +215,7 @@ export class EngineMaterials {
     this.step.dispose();
     this.display.dispose();
     this.brush.dispose();
+    this.invertState.dispose();
     this.lineageCleanup.dispose();
     this.previewOverlay.dispose();
     this.glow.dispose();

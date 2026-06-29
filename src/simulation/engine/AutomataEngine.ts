@@ -7,6 +7,7 @@ import { BrushPass } from './core/BrushPass';
 import { EngineMaterials } from './core/EngineMaterials';
 import { EngineResources } from './core/EngineResources';
 import { EngineTargets } from './core/EngineTargets';
+import { GridMutationPass } from './core/GridMutationPass';
 import { LineageCleanupPass } from './core/LineageCleanupPass';
 import { PreviewPass } from './core/PreviewPass';
 import { SeedPass } from './core/SeedPass';
@@ -38,6 +39,7 @@ export class AutomataEngine {
   private readonly simulationPass: SimulationPass;
   private readonly seedPass: SeedPass;
   private readonly brushPass: BrushPass;
+  private readonly gridMutationPass: GridMutationPass;
   private readonly lineageCleanupPass: LineageCleanupPass;
   private readonly previewPass: PreviewPass;
   private readonly viewport: ViewportController;
@@ -104,6 +106,11 @@ export class AutomataEngine {
       this.targets,
       this.materials,
       this.emptyMaskTexture,
+    );
+    this.gridMutationPass = new GridMutationPass(
+      this.resources,
+      this.targets,
+      this.materials,
     );
     this.lineageCleanupPass = new LineageCleanupPass(
       this.resources,
@@ -316,6 +323,12 @@ export class AutomataEngine {
   clear() {
     this.targets.clearStateTarget(this.resources, this.targets.readTarget);
     this.targets.clearStateTarget(this.resources, this.targets.writeTarget);
+    this.targets.clearTrailTargets(this.resources, this.visualSettings.backgroundColor);
+    this.render();
+  }
+
+  invert() {
+    this.gridMutationPass.invert(this.visualSettings, this.selectedLineageId);
     this.targets.clearTrailTargets(this.resources, this.visualSettings.backgroundColor);
     this.render();
   }

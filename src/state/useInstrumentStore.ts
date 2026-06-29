@@ -130,6 +130,7 @@ export type InstrumentState = {
   burstSteps: number;
   seedApplyToken: number;
   clearToken: number;
+  invertToken: number;
   lineageCleanupToken: number;
   lineageCleanupLineageId: number | null;
   brushEnabled: boolean;
@@ -222,6 +223,7 @@ export type InstrumentActions = {
   deleteLineage: (lineageId: number) => void;
   selectLineage: (lineageId: number) => void;
   clearCanvas: () => void;
+  invertCanvas: () => void;
   setSpeed: (speed: number) => void;
   setCellSize: (cellSize: number) => void;
   setDisplayMode: (displayMode: DisplayMode) => void;
@@ -285,6 +287,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   burstSteps: 25,
   seedApplyToken: 0,
   clearToken: 0,
+  invertToken: 0,
   lineageCleanupToken: 0,
   lineageCleanupLineageId: null,
   brushEnabled: false,
@@ -643,6 +646,9 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   },
   clearCanvas: () => {
     set((state) => ({ clearToken: state.clearToken + 1 }));
+  },
+  invertCanvas: () => {
+    set((state) => ({ invertToken: state.invertToken + 1 }));
   },
   setSpeed: (speed) => {
     set({ speed });

@@ -15,6 +15,7 @@ export function AutomataCanvas() {
   const burstSteps = useInstrumentStore((state) => state.burstSteps);
   const seedApplyToken = useInstrumentStore((state) => state.seedApplyToken);
   const clearToken = useInstrumentStore((state) => state.clearToken);
+  const invertToken = useInstrumentStore((state) => state.invertToken);
   const lineageCleanupToken = useInstrumentStore((state) => state.lineageCleanupToken);
   const lineageCleanupLineageId = useInstrumentStore((state) => state.lineageCleanupLineageId);
   const brushEnabled = useInstrumentStore((state) => state.brushEnabled);
@@ -183,6 +184,7 @@ export function AutomataCanvas() {
     burstSteps,
     burstToken,
     clearToken,
+    invertToken,
     lineageCleanupLineageId,
     lineageCleanupToken,
     isPlaying,
