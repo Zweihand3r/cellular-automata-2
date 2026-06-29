@@ -1,4 +1,4 @@
-import { Binary, ExternalLink } from 'lucide-react';
+import { Binary, Settings2 } from 'lucide-react';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { RuleCountControls } from '../components/RuleCountControls';
@@ -22,7 +22,7 @@ export function RuleSection({
     <CollapsibleSection
       buttons={[
         {
-          icon: ExternalLink,
+          icon: Settings2,
           label: 'Open rule presets',
           onClick: onRulePresetsOpen,
         },

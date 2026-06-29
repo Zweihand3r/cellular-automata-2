@@ -54,14 +54,18 @@
 }
 
 .seed-designer-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
   gap: 8px;
 }
 
 .seed-designer-actions button {
+  flex: 1 1 0;
   width: 100%;
   min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 
 .seed-preset-list {

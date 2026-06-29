@@ -1,4 +1,4 @@
-import { RefreshCcw } from 'lucide-react';
+import { Check, Sprout } from 'lucide-react';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import { SEED_PRESETS } from '../../simulation/seeding/seedPresets';
 import {
@@ -76,7 +76,7 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
                 label="Reroll seed"
                 onClick={rerollSeed}
               >
-                <RefreshCcw size={18} strokeWidth={2.25} />
+                <Sprout size={18} strokeWidth={2.25} />
               </IconButton>
             </div>
           )}
@@ -89,11 +89,15 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
 
           <div className="seed-designer-actions">
             <button type="button" className="secondary-action" onClick={applyCurrentSeed}>
+              <Check size={14} strokeWidth={2.4} />
               Apply
             </button>
-            <button type="button" className="secondary-action" onClick={rerollSeed}>
-              Reroll
-            </button>
+            {pattern.stochastic && (
+              <button type="button" className="secondary-action" onClick={rerollSeed}>
+                <Sprout size={14} strokeWidth={2.4} />
+                Reroll
+              </button>
+            )}
           </div>
         </div>
 

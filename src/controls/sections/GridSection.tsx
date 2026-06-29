@@ -1,4 +1,4 @@
-import { Grid3x3 } from 'lucide-react';
+import { Grid3x3, Repeat2 } from 'lucide-react';
 import { CELL_SIZE_OPTIONS } from '../../constants/options';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Checkbox } from '../components/Checkbox';
@@ -14,7 +14,20 @@ export function GridSection() {
   const setWrapGrid = useInstrumentStore((state) => state.setWrapGrid);
 
   return (
-    <CollapsibleSection icon={Grid3x3} sectionId="grid" title="Grid">
+    <CollapsibleSection
+      buttons={[
+        {
+          icon: Repeat2,
+          label: 'Enable wrap grid',
+          pressed: wrapGrid,
+          pressedLabel: 'Disable wrap grid',
+          onToggle: () => setWrapGrid(!wrapGrid),
+        },
+      ]}
+      icon={Grid3x3}
+      sectionId="grid"
+      title="Grid"
+    >
       <label className="control-row">
         <span>Cell size</span>
         <input

@@ -1,4 +1,4 @@
-import { Keyboard, SlidersHorizontal } from 'lucide-react';
+import { Keyboard, Settings } from 'lucide-react';
 import { PRIMARY_COLOR_PRESETS } from '../../constants/themePresets';
 import { useUiStore } from '../../state/useUiStore';
 import { Checkbox } from '../components/Checkbox';
@@ -17,8 +17,15 @@ export function SettingsSection({ onControlsOpen }: SettingsSectionProps) {
 
   return (
     <CollapsibleSection
+      buttons={[
+        {
+          icon: Keyboard,
+          label: 'Open shortcuts',
+          onClick: onControlsOpen,
+        },
+      ]}
       className="settings-section"
-      icon={SlidersHorizontal}
+      icon={Settings}
       sectionId="settings"
       title="Settings"
     >

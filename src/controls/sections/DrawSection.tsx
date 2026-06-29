@@ -1,4 +1,4 @@
-import { Brush, ExternalLink } from 'lucide-react';
+import { Brush, Eye, EyeOff, Settings2 } from 'lucide-react';
 import { MAX_BRUSH_SIZE_CELLS } from '../../constants/defaults';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Checkbox } from '../components/Checkbox';
@@ -37,9 +37,24 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
     <CollapsibleSection
       buttons={[
         {
-          icon: ExternalLink,
+          icon: Settings2,
           label: 'Open brush designer',
           onClick: onBrushDesignerOpen,
+        },
+        {
+          icon: Brush,
+          label: 'Enable brush',
+          pressed: brushEnabled,
+          pressedLabel: 'Disable brush',
+          onToggle: () => toggleBrush(),
+        },
+        {
+          icon: EyeOff,
+          label: 'Show brush preview',
+          pressed: previewVisible,
+          pressedIcon: Eye,
+          pressedLabel: 'Hide brush preview',
+          onToggle: () => setPreviewVisible(!previewVisible),
         },
       ]}
       icon={Brush}

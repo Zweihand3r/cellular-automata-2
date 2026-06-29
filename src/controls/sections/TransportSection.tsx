@@ -1,4 +1,4 @@
-import { Gauge } from 'lucide-react';
+import { Gauge, Pause, Play, StepForward } from 'lucide-react';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 
@@ -11,20 +11,29 @@ export function TransportSection() {
   const burst = useInstrumentStore((state) => state.burst);
   const setBurstSteps = useInstrumentStore((state) => state.setBurstSteps);
   const setSpeed = useInstrumentStore((state) => state.setSpeed);
+  const PlayStateIcon = isPlaying ? Pause : Play;
 
   return (
-    <CollapsibleSection icon={Gauge} sectionId="transport" title="Transport">
-      <div className="transport-actions">
-        <button type="button" className="primary-action" onClick={togglePlaying}>
-          {isPlaying ? 'Pause' : 'Play'}
-        </button>
-        {!isPlaying && (
-          <button type="button" className="secondary-action" onClick={stepOnce}>
-            Next step
-          </button>
-        )}
-      </div>
-
+    <CollapsibleSection
+      buttons={[
+        {
+          icon: PlayStateIcon,
+          id: 'transport-play',
+          label: isPlaying ? 'Pause simulation' : 'Play simulation',
+          onClick: togglePlaying,
+        },
+        {
+          hidden: isPlaying,
+          icon: StepForward,
+          id: 'transport-step',
+          label: 'Next step',
+          onClick: stepOnce,
+        },
+      ]}
+      icon={Gauge}
+      sectionId="transport"
+      title="Transport"
+    >
       {!isPlaying && (
         <label className="burst-row">
           <span>Burst</span>

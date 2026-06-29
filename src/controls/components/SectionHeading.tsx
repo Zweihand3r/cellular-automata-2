@@ -6,6 +6,8 @@ import {
   Unlock,
   type LucideIcon,
 } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { forwardRef, type ReactNode } from 'react';
 import { IconButton } from './IconButton';
 import { ToggleIconButton } from './ToggleIconButton';
 
@@ -14,6 +16,8 @@ type SectionHeadingBaseButton = {
   label: string;
   className?: string;
   disabled?: boolean;
+  hidden?: boolean;
+  id?: string;
 };
 
 type SectionHeadingClickButton = SectionHeadingBaseButton & {
@@ -68,10 +72,16 @@ export function SectionHeading({
   randomize,
   lock,
 }: SectionHeadingProps) {
+  const prefersReducedMotion = useReducedMotion();
   const LockIcon = lock?.isLocked ? Lock : Unlock;
   const CollapseIcon = isCollapsed ? ChevronRight : ChevronDown;
   const actionButtonSize = isCollapsed ? 34 : 26;
   const actionIconSize = isCollapsed ? 18 : 14;
+  const hasVisibleButton = buttons?.some((button) => !button.hidden) ?? false;
+  const hasActions = hasVisibleButton || randomize || lock;
+  const actionTransition = prefersReducedMotion
+    ? { duration: 0 }
+    : { duration: 0.18, ease: 'easeOut' as const };
   const lockLabel = lock
     ? `Lock ${lock.label}`
     : '';
@@ -118,42 +128,96 @@ export function SectionHeading({
           <span>{children}</span>
         </span>
       )}
-      {(buttons?.length || randomize || lock) && (
-        <span className="section-heading-actions">
-          {buttons?.map((button) => (
-            <SectionHeadingButtonControl
-              key={button.label}
-              button={button}
-              iconSize={actionIconSize}
-              size={actionButtonSize}
-            />
-          ))}
+      {hasActions && (
+        <motion.span className="section-heading-actions" layout transition={actionTransition}>
+          <AnimatePresence initial={false} mode="popLayout">
+            {buttons?.map((button) => {
+              const isConditional = Object.prototype.hasOwnProperty.call(button, 'hidden');
+
+              if (button.hidden) {
+                return null;
+              }
+
+              return (
+                <SectionHeadingActionSlot
+                  key={button.id ?? button.label}
+                  animateInitial={isConditional}
+                  transition={actionTransition}
+                >
+                  <SectionHeadingButtonControl
+                    button={button}
+                    iconSize={actionIconSize}
+                    size={actionButtonSize}
+                  />
+                </SectionHeadingActionSlot>
+              );
+            })}
+          </AnimatePresence>
           {randomize && (
-            <IconButton
-              label={randomize.label}
-              size={actionButtonSize}
-              onClick={randomize.onClick}
+            <SectionHeadingActionSlot
+              animateInitial={false}
+              transition={actionTransition}
             >
-              <Shuffle size={actionIconSize} strokeWidth={2.4} />
-            </IconButton>
+              <IconButton
+                label={randomize.label}
+                size={actionButtonSize}
+                onClick={randomize.onClick}
+              >
+                <Shuffle size={actionIconSize} strokeWidth={2.4} />
+              </IconButton>
+            </SectionHeadingActionSlot>
           )}
           {lock && (
-            <ToggleIconButton
-              label={lockLabel}
-              pressed={lock.isLocked}
-              pressedLabel={unlockLabel}
-              pressedChildren={<Lock size={actionIconSize} strokeWidth={2.4} />}
-              size={actionButtonSize}
-              onToggle={lock.onToggle}
+            <SectionHeadingActionSlot
+              animateInitial={false}
+              transition={actionTransition}
             >
-              <LockIcon size={actionIconSize} strokeWidth={2.4} />
-            </ToggleIconButton>
+              <ToggleIconButton
+                label={lockLabel}
+                pressed={lock.isLocked}
+                pressedLabel={unlockLabel}
+                pressedChildren={<Lock size={actionIconSize} strokeWidth={2.4} />}
+                size={actionButtonSize}
+                onToggle={lock.onToggle}
+              >
+                <LockIcon size={actionIconSize} strokeWidth={2.4} />
+              </ToggleIconButton>
+            </SectionHeadingActionSlot>
           )}
-        </span>
+        </motion.span>
       )}
     </h2>
   );
 }
+
+type SectionHeadingActionSlotProps = {
+  animateInitial?: boolean;
+  children: ReactNode;
+  transition: { duration: number; ease?: 'easeOut' };
+};
+
+const SectionHeadingActionSlot = forwardRef<HTMLSpanElement, SectionHeadingActionSlotProps>(
+  function SectionHeadingActionSlot({
+    animateInitial = true,
+    children,
+    transition,
+  }, ref) {
+    return (
+    <motion.span
+      ref={ref}
+      className="section-heading-action-slot"
+      layout
+      initial={animateInitial ? { opacity: 0, scale: 0.72 } : false}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.45 }}
+      style={{ originX: 0.5, originY: 0.5 }}
+      transition={transition}
+    >
+      {children}
+    </motion.span>
+    );
+  },
+);
 
 type SectionHeadingButtonControlProps = {
   button: SectionHeadingButton;

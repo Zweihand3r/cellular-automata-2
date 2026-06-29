@@ -1,4 +1,4 @@
-import { ExternalLink, Sprout } from 'lucide-react';
+import { Check, Settings2, Sprout } from 'lucide-react';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import { getSeedPattern, SEED_PATTERNS } from '../../simulation/seeding/seedPatterns';
 import type { SeedParameter, SeedParameterValues, SeedPatternId } from '../../simulation/seeding/seedTypes';
@@ -26,9 +26,20 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
     <CollapsibleSection
       buttons={[
         {
-          icon: ExternalLink,
+          icon: Settings2,
           label: 'Open seed designer',
           onClick: onSeedDesignerOpen,
+        },
+        {
+          icon: Check,
+          label: 'Apply current seed',
+          onClick: applyCurrentSeed,
+        },
+        {
+          hidden: !pattern.stochastic,
+          icon: Sprout,
+          label: 'Reroll seed',
+          onClick: rerollSeed,
         },
       ]}
       className="seed-section"
@@ -79,11 +90,15 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
 
       <div className="seed-actions">
         <button type="button" className="secondary-action" onClick={applyCurrentSeed}>
+          <Check size={14} strokeWidth={2.4} />
           Apply
         </button>
-        <button type="button" className="secondary-action" onClick={rerollSeed}>
-          Reroll
-        </button>
+        {pattern.stochastic && (
+          <button type="button" className="secondary-action" onClick={rerollSeed}>
+            <Sprout size={14} strokeWidth={2.4} />
+            Reroll
+          </button>
+        )}
       </div>
     </CollapsibleSection>
   );

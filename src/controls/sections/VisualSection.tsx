@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ExternalLink, Palette } from 'lucide-react';
+import { Palette, Settings2 } from 'lucide-react';
 import {
   AGE_GRADIENT_ARCHETYPES,
   DECAY_GRADIENT_ARCHETYPES,
@@ -75,7 +75,7 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
     <CollapsibleSection
       buttons={[
         {
-          icon: ExternalLink,
+          icon: Settings2,
           label: 'Open visual customization',
           onClick: onVisualCustomizationOpen,
         },
