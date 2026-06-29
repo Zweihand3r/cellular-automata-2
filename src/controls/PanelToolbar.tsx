@@ -1,4 +1,4 @@
-import { Brush, Eraser, PanelRight, Pause, Play, Shuffle, Sprout, X } from 'lucide-react';
+import { Brush, Grid2x2X, PanelRight, Pause, Play, Shuffle, Sprout, X } from 'lucide-react';
 import { useInstrumentStore } from '../state/useInstrumentStore';
 import { useUiStore } from '../state/useUiStore';
 import { IconButton } from './components/IconButton';
@@ -66,7 +66,7 @@ export function PanelToolbar({ isDocked, onClose }: PanelToolbarProps) {
             label="Clear canvas"
             onClick={clearCanvas}
           >
-            <Eraser size={18} strokeWidth={2.25} />
+            <Grid2x2X size={18} strokeWidth={2.25} />
           </IconButton>
         </div>
       </div>
