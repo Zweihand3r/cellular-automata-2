@@ -15,6 +15,7 @@ import {
 import { DEFAULT_DISPLAY_MODE, type DisplayMode } from '../constants/displayModes';
 import { PLANET_ATMOSPHERE_OPTIONS, PLANET_DETAIL_OPTIONS } from '../constants/options';
 import { DEFAULT_RULE, RULE_PRESETS } from '../constants/rulePresets';
+import { MAX_RANDOMIZER_SNAPSHOTS } from '../constants/snapshots';
 import {
   DEFAULT_BACKGROUND_COLOR,
   DEFAULT_EXPERIMENTAL_GLOW_RADIUS,
@@ -90,9 +91,9 @@ import {
   createRandomNeighborGradientStopColors,
 } from '../visual/neighborGradientRandomizer';
 import {
-  areInstrumentSnapshotsEqual,
   createInstrumentSnapshot,
   createInstrumentSnapshotPatch,
+  getInstrumentSnapshotKey,
 } from './snapshots/instrumentSnapshot';
 import type {
   InstrumentSnapshotItem,
@@ -177,6 +178,7 @@ export type InstrumentState = {
   experimentalGlowRadius: number;
   trailAmount: number;
   randomizerLocks: RandomizerLocks;
+  activeSnapshotId: string | null;
   snapshotItems: InstrumentSnapshotItem[];
 };
 
@@ -192,6 +194,8 @@ export type InstrumentActions = {
   randomizeRuleSection: () => void;
   captureSnapshot: (source?: InstrumentSnapshotSource) => void;
   applySnapshot: (snapshotId: string) => void;
+  applyPreviousSnapshot: () => void;
+  applyNextSnapshot: () => void;
   deleteSnapshot: (snapshotId: string) => void;
   clearRandomizerSnapshots: () => void;
   toggleRandomizerLock: (section: RandomizerLockSection) => void;
@@ -333,6 +337,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
     visual: false,
     rule: false,
   },
+  activeSnapshotId: null,
   snapshotItems: [],
   togglePlaying: () => {
     set((state) => ({ isPlaying: !state.isPlaying }));
@@ -390,16 +395,48 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
         return state;
       }
 
-      return createInstrumentSnapshotPatch(item.snapshot, state.seedApplyToken);
+      return createApplySnapshotPatch(item, state.seedApplyToken);
+    });
+  },
+  applyPreviousSnapshot: () => {
+    set((state) => {
+      const activeIndex = getActiveSnapshotIndex(state);
+      const targetIndex = activeIndex === -1 ? 0 : activeIndex + 1;
+      const item = state.snapshotItems[targetIndex];
+
+      if (!item) {
+        return state;
+      }
+
+      return createApplySnapshotPatch(item, state.seedApplyToken);
+    });
+  },
+  applyNextSnapshot: () => {
+    set((state) => {
+      const activeIndex = getActiveSnapshotIndex(state);
+      const item = activeIndex > 0 ? state.snapshotItems[activeIndex - 1] : undefined;
+
+      if (!item) {
+        return state;
+      }
+
+      return createApplySnapshotPatch(item, state.seedApplyToken);
     });
   },
   deleteSnapshot: (snapshotId) => {
     set((state) => ({
+      activeSnapshotId: state.activeSnapshotId === snapshotId ? null : state.activeSnapshotId,
       snapshotItems: state.snapshotItems.filter((item) => item.id !== snapshotId),
     }));
   },
   clearRandomizerSnapshots: () => {
     set((state) => ({
+      activeSnapshotId:
+        state.snapshotItems.some(
+          (item) => item.id === state.activeSnapshotId && item.source !== 'manual',
+        )
+          ? null
+          : state.activeSnapshotId,
       snapshotItems: state.snapshotItems.filter((item) => item.source === 'manual'),
     }));
   },
@@ -1004,27 +1041,76 @@ function addSnapshotItem(
   source: InstrumentSnapshotSource,
 ): Partial<InstrumentState> {
   const snapshot = createInstrumentSnapshot(state);
-  const latestSnapshot = state.snapshotItems[0]?.snapshot;
+  const snapshotId = createSnapshotId();
+  const createdAt = Date.now();
 
-  if (latestSnapshot && areInstrumentSnapshotsEqual(latestSnapshot, snapshot)) {
-    return {};
+  if (source === 'manual') {
+    const snapshotKey = getInstrumentSnapshotKey(snapshot);
+    const existingItem = state.snapshotItems.find(
+      (item) =>
+        item.source === 'manual' &&
+        getInstrumentSnapshotKey(item.snapshot) === snapshotKey,
+    );
+
+    if (existingItem) {
+      return {
+        activeSnapshotId: existingItem.id,
+        snapshotItems: [
+          {
+            ...existingItem,
+            createdAt,
+          },
+          ...state.snapshotItems.filter((item) => item.id !== existingItem.id),
+        ],
+      };
+    }
   }
 
   return {
-    snapshotItems: [
+    activeSnapshotId: snapshotId,
+    snapshotItems: trimRandomizerSnapshots([
       {
-        id: createSnapshotId(),
-        createdAt: Date.now(),
+        id: snapshotId,
+        createdAt,
         source,
         snapshot,
       },
       ...state.snapshotItems,
-    ],
+    ]),
   };
+}
+
+function createApplySnapshotPatch(item: InstrumentSnapshotItem, seedApplyToken: number) {
+  return {
+    ...createInstrumentSnapshotPatch(item.snapshot, seedApplyToken),
+    activeSnapshotId: item.id,
+  };
+}
+
+function getActiveSnapshotIndex(state: InstrumentState) {
+  if (!state.activeSnapshotId) {
+    return -1;
+  }
+
+  return state.snapshotItems.findIndex((item) => item.id === state.activeSnapshotId);
 }
 
 function createSnapshotId() {
   return `snapshot-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+function trimRandomizerSnapshots(snapshotItems: InstrumentSnapshotItem[]) {
+  let randomizerSnapshotCount = 0;
+
+  return snapshotItems.filter((item) => {
+    if (item.source === 'manual') {
+      return true;
+    }
+
+    randomizerSnapshotCount += 1;
+
+    return randomizerSnapshotCount <= MAX_RANDOMIZER_SNAPSHOTS;
+  });
 }
 
 function createRandomInstrumentPatch(state: InstrumentState): Partial<InstrumentState> {

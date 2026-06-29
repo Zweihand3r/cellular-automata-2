@@ -25,13 +25,6 @@ export function createInstrumentSnapshotPatch(
   };
 }
 
-export function areInstrumentSnapshotsEqual(
-  left: InstrumentSnapshot,
-  right: InstrumentSnapshot,
-) {
-  return getInstrumentSnapshotKey(left) === getInstrumentSnapshotKey(right);
-}
-
 export function getInstrumentSnapshotKey(snapshot: InstrumentSnapshot) {
   return JSON.stringify(snapshot);
 }

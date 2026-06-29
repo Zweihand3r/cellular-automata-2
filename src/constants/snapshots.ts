@@ -1,0 +1,1 @@
+export const MAX_RANDOMIZER_SNAPSHOTS = 100;

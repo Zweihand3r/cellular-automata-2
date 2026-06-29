@@ -1,10 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Camera, Shuffle, Trash2 } from 'lucide-react';
 import type { ShadingMode } from '../../constants/visualPresets';
-import {
-  createInstrumentSnapshot,
-  getInstrumentSnapshotKey,
-} from '../../state/snapshots/instrumentSnapshot';
 import type {
   InstrumentSnapshot,
   InstrumentSnapshotItem,
@@ -31,15 +27,13 @@ type SnapshotsScreenProps = {
 };
 
 export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
+  const activeSnapshotId = useInstrumentStore((state) => state.activeSnapshotId);
   const snapshotItems = useInstrumentStore((state) => state.snapshotItems);
   const captureSnapshot = useInstrumentStore((state) => state.captureSnapshot);
   const applySnapshot = useInstrumentStore((state) => state.applySnapshot);
   const deleteSnapshot = useInstrumentStore((state) => state.deleteSnapshot);
   const clearRandomizerSnapshots = useInstrumentStore(
     (state) => state.clearRandomizerSnapshots,
-  );
-  const currentSnapshotKey = useInstrumentStore((state) =>
-    getInstrumentSnapshotKey(createInstrumentSnapshot(state)),
   );
   const manualSnapshots = snapshotItems.filter((item) => item.source === 'manual');
   const randomizerSnapshots = snapshotItems.filter((item) => item.source !== 'manual');
@@ -70,7 +64,7 @@ export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
           ]}
         >
           <SnapshotList
-            currentSnapshotKey={currentSnapshotKey}
+            activeSnapshotId={activeSnapshotId}
             emptyText="No manual snapshots yet."
             items={manualSnapshots}
             onApply={applySnapshot}
@@ -93,7 +87,7 @@ export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
           ]}
         >
           <SnapshotList
-            currentSnapshotKey={currentSnapshotKey}
+            activeSnapshotId={activeSnapshotId}
             emptyText="No randomizer snapshots yet."
             items={randomizerSnapshots}
             onApply={applySnapshot}
@@ -106,7 +100,7 @@ export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
 }
 
 type SnapshotListProps = {
-  currentSnapshotKey: string;
+  activeSnapshotId: string | null;
   emptyText: string;
   items: InstrumentSnapshotItem[];
   onApply: (snapshotId: string) => void;
@@ -114,7 +108,7 @@ type SnapshotListProps = {
 };
 
 function SnapshotList({
-  currentSnapshotKey,
+  activeSnapshotId,
   emptyText,
   items,
   onApply,
@@ -129,7 +123,7 @@ function SnapshotList({
       {items.map((item) => (
         <SnapshotListItem
           key={item.id}
-          isActive={getInstrumentSnapshotKey(item.snapshot) === currentSnapshotKey}
+          isActive={item.id === activeSnapshotId}
           item={item}
           onApply={onApply}
           onDelete={onDelete}
@@ -215,7 +209,7 @@ function createSnapshotDescriptor(snapshot: InstrumentSnapshot) {
   const shadingLabel = shadingModeLabels[snapshot.state.shadingMode];
   const seedPattern = getSeedPattern(snapshot.state.seedPatternId);
 
-  return `${ruleLabel} · ${shadingLabel} · ${seedPattern.name}`;
+  return [ruleLabel, shadingLabel, seedPattern.name].join(' / ');
 }
 
 function createSnapshotPreviewBackground(snapshot: InstrumentSnapshot) {
