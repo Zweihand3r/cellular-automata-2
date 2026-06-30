@@ -14,12 +14,11 @@ export function LineagesSection() {
   const deleteLineage = useInstrumentStore((state) => state.deleteLineage);
   const selectLineage = useInstrumentStore((state) => state.selectLineage);
   const toggleLineageColor = useInstrumentStore((state) => state.toggleLineageColor);
-  const activeLineages = lineages.filter((lineage) => !lineage.retired);
   const selectedLineage =
     lineages.find((lineage) => lineage.id === selectedLineageId) ?? lineages[0];
-  const canShowLineageColor = activeLineages.length > 1;
+  const canShowLineageColor = lineages.length > 1;
   const canCreateLineage = lineages.length < MAX_LINEAGES;
-  const canRetireLineage = selectedLineageId !== 0 && !selectedLineage?.retired;
+  const canDeleteLineage = selectedLineageId !== 0 && Boolean(selectedLineage);
 
   return (
     <CollapsibleSection
@@ -41,7 +40,7 @@ export function LineagesSection() {
     >
       <div className="lineage-button-grid" aria-label="Select lineage">
         <div className="lineage-button-list">
-          {activeLineages.map((lineage) => {
+          {lineages.map((lineage) => {
             const isSelected = lineage.id === selectedLineageId;
 
             return (
@@ -83,7 +82,7 @@ export function LineagesSection() {
         </div>
         <IconButton
           label="Delete lineage"
-          disabled={!canRetireLineage}
+          disabled={!canDeleteLineage}
           onClick={() => deleteLineage(selectedLineageId)}
         >
           <Trash2 size={16} strokeWidth={2.25} />

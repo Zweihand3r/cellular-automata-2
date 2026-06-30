@@ -637,7 +637,6 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
         id: nextId,
         label: createLineageLabel(nextId),
         color: getLineageColor(nextId),
-        retired: false,
       };
 
       return {
@@ -655,7 +654,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
     set((state) => {
       const lineage = state.lineages.find((candidate) => candidate.id === lineageId);
 
-      if (!lineage || lineage.retired) {
+      if (!lineage) {
         return state;
       }
 
@@ -674,7 +673,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
     set((state) => {
       const lineage = state.lineages.find((candidate) => candidate.id === lineageId);
 
-      if (!lineage || lineage.retired) {
+      if (!lineage) {
         return state;
       }
 

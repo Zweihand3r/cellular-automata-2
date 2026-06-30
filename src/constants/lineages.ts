@@ -2,7 +2,6 @@ export type Lineage = {
   id: number;
   label: string;
   color: string;
-  retired: boolean;
 };
 
 export const MAX_LINEAGES = 8;
@@ -23,7 +22,6 @@ export const DEFAULT_LINEAGES: Lineage[] = [
     id: 0,
     label: createLineageLabel(0),
     color: LINEAGE_COLORS[0],
-    retired: false,
   },
 ];
 
