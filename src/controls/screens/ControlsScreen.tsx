@@ -44,8 +44,6 @@ const generalControls: ControlReferenceItem[] = [
   { control: { type: 'key', label: '1' }, action: 'Mono shading' },
   { control: { type: 'key', label: '2' }, action: 'Age shading' },
   { control: { type: 'key', label: '3' }, action: 'Decay shading' },
-  { control: { type: 'key', label: '4' }, action: 'Event shading' },
-  { control: { type: 'key', label: '5' }, action: 'Neighbor shading' },
 ];
 
 const flatGeneralControls: ControlReferenceItem[] = [

@@ -14,10 +14,8 @@ export function ShadingModeSelect() {
         onChange={(event) => setShadingMode(event.currentTarget.value as ShadingMode)}
       >
         <option value="mono">Mono</option>
-        <option value="event">Event</option>
         <option value="age">Age</option>
         <option value="decay">Decay</option>
-        <option value="neighbor-count">Neighbors</option>
       </select>
     </label>
   );

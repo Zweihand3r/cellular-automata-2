@@ -48,16 +48,12 @@ export function AutomataCanvas() {
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const decayAliveColor = useInstrumentStore((state) => state.decayAliveColor);
   const monoColor = useInstrumentStore((state) => state.monoColor);
-  const neighborAliveColor = useInstrumentStore((state) => state.neighborAliveColor);
-  const neighborCountTarget = useInstrumentStore((state) => state.neighborCountTarget);
   const lineageColorEnabled = useInstrumentStore((state) => state.lineageColorEnabled);
   const lineageMixAmount = useInstrumentStore((state) => state.lineageMixAmount);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
-  const eventGradientStops = useInstrumentStore((state) => state.eventGradientStops);
   const ageGradientStops = useInstrumentStore((state) => state.ageGradientStops);
   const ageLength = useInstrumentStore((state) => state.ageLength);
   const ageLoop = useInstrumentStore((state) => state.ageLoop);
-  const neighborGradientStops = useInstrumentStore((state) => state.neighborGradientStops);
   const decayGradientStops = useInstrumentStore((state) => state.decayGradientStops);
   const decayLength = useInstrumentStore((state) => state.decayLength);
   const decayLoop = useInstrumentStore((state) => state.decayLoop);
@@ -118,10 +114,7 @@ export function AutomataCanvas() {
   );
   const visualSettings = useMemo(
     () => {
-      const disablesTrails =
-        shadingMode === 'event' ||
-        shadingMode === 'decay' ||
-        (shadingMode === 'neighbor-count' && neighborCountTarget === 'dead');
+      const disablesTrails = shadingMode === 'decay';
 
       return {
         ageGradient: compileAgeGradient(ageGradientStops, ageLength),
@@ -134,27 +127,21 @@ export function AutomataCanvas() {
 
           return hexToRgb(lineage?.color ?? lineages[0]?.color ?? '#ffffff');
         }),
-        neighborGradient: compileAgeGradient(neighborGradientStops, 8),
         decayGradient: compileAgeGradient(decayGradientStops, decayLength),
         decayLoop,
         decayAliveColor: hexToRgb(decayAliveColor),
         experimentalGlowEnabled: experimentalGlowEnabled && shadingMode !== 'decay',
         experimentalGlowRadius,
-        eventGradient: compileAgeGradient(eventGradientStops, 1),
         monoColor: hexToRgb(monoColor),
-        neighborAliveColor: hexToRgb(neighborAliveColor),
-        neighborCountTarget: neighborCountTarget === 'alive' ? 0 : 1,
         trailAmount: disablesTrails ? 0 : trailAmount,
         visualMode:
           shadingMode === 'mono'
             ? 0
-            : shadingMode === 'event'
-              ? 1
             : shadingMode === 'age'
-              ? 2
+              ? 1
               : shadingMode === 'decay'
-                ? 3
-                : 4,
+                ? 2
+                : 0,
       };
     },
     [
@@ -168,14 +155,10 @@ export function AutomataCanvas() {
       decayLoop,
       experimentalGlowEnabled,
       experimentalGlowRadius,
-      eventGradientStops,
       lineages,
       lineageColorEnabled,
       lineageMixAmount,
       monoColor,
-      neighborAliveColor,
-      neighborCountTarget,
-      neighborGradientStops,
       shadingMode,
       trailAmount,
     ],

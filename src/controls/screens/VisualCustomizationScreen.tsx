@@ -5,7 +5,6 @@ import {
   AGE_GRADIENT_PRESETS,
   DECAY_GRADIENT_ARCHETYPES,
   DECAY_GRADIENT_PRESETS,
-  NEIGHBOR_GRADIENT_ARCHETYPES,
   matchesAgeGradientPreset,
   matchesDecayGradientPreset,
   type AgeGradientArchetypeId,
@@ -13,17 +12,14 @@ import {
   type AgeGradientStop,
   type DecayGradientArchetypeId,
   type DecayGradientPreset,
-  type NeighborGradientArchetypeId,
 } from '../../constants/visualPresets';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { IconButton } from '../components/IconButton';
 import { ScreenBackButton } from '../components/ScreenBackButton';
 import { AgeVisualControls } from '../sections/visual/AgeVisualControls';
 import { DecayVisualControls } from '../sections/visual/DecayVisualControls';
-import { EventVisualControls } from '../sections/visual/EventVisualControls';
 import { LineageStrengthControl } from '../sections/visual/LineageStrengthControl';
 import { MonoVisualControls } from '../sections/visual/MonoVisualControls';
-import { NeighborCountVisualControls } from '../sections/visual/NeighborCountVisualControls';
 import { ShadingModeSelect } from '../sections/visual/ShadingModeSelect';
 import { TrailVisualControls } from '../sections/visual/TrailVisualControls';
 import { VisualRandomizerControls } from '../sections/visual/VisualRandomizerControls';
@@ -39,12 +35,9 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
     useState<AgeGradientArchetypeSelection>('any');
   const [selectedDecayArchetype, setSelectedDecayArchetype] =
     useState<DecayGradientArchetypeSelection>('any');
-  const [selectedNeighborArchetype, setSelectedNeighborArchetype] =
-    useState<NeighborGradientArchetypeSelection>('any');
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
   const lineageColorEnabled = useInstrumentStore((state) => state.lineageColorEnabled);
-  const neighborCountTarget = useInstrumentStore((state) => state.neighborCountTarget);
   const ageGradientStops = useInstrumentStore((state) => state.ageGradientStops);
   const ageLength = useInstrumentStore((state) => state.ageLength);
   const ageLoop = useInstrumentStore((state) => state.ageLoop);
@@ -53,9 +46,6 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
   const decayLength = useInstrumentStore((state) => state.decayLength);
   const decayLoop = useInstrumentStore((state) => state.decayLoop);
   const randomizeAgeGradient = useInstrumentStore((state) => state.randomizeAgeGradient);
-  const randomizeNeighborGradient = useInstrumentStore(
-    (state) => state.randomizeNeighborGradient,
-  );
   const randomizeDecayGradient = useInstrumentStore((state) => state.randomizeDecayGradient);
   const selectAgeGradientPreset = useInstrumentStore((state) => state.selectAgeGradientPreset);
   const selectDecayGradientPreset = useInstrumentStore(
@@ -83,21 +73,11 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
     );
   };
 
-  const handleNeighborRandomize = () => {
-    randomizeNeighborGradient(
-      selectedNeighborArchetype === 'any' ? undefined : selectedNeighborArchetype,
-    );
-  };
-  const showsTrailControls =
-    shadingMode !== 'event' &&
-    shadingMode !== 'decay' &&
-    !(shadingMode === 'neighbor-count' && neighborCountTarget === 'dead');
   const showsLineageStrength =
     lineageColorEnabled &&
     (
       shadingMode === 'mono' ||
-      shadingMode === 'age' ||
-      shadingMode === 'neighbor-count'
+      shadingMode === 'age'
     );
 
   return (
@@ -137,16 +117,6 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
               onRandomize={handleAgeRandomize}
             />
           )}
-          {shadingMode === 'neighbor-count' && (
-            <VisualRandomizerControls
-              ariaLabel="Neighbor randomizer archetype"
-              buttonLabel="Randomize neighbor gradient"
-              options={NEIGHBOR_GRADIENT_ARCHETYPES}
-              value={selectedNeighborArchetype}
-              onChange={(value) => setSelectedNeighborArchetype(value)}
-              onRandomize={handleNeighborRandomize}
-            />
-          )}
           {shadingMode === 'decay' && (
             <VisualRandomizerControls
               ariaLabel="Decay randomizer archetype"
@@ -165,19 +135,11 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
               <TrailVisualControls />
             </>
           )}
-          {shadingMode === 'event' && <EventVisualControls />}
           {shadingMode === 'age' && (
             <>
               <AgeVisualControls />
               {showsLineageStrength && <LineageStrengthControl />}
               <TrailVisualControls />
-            </>
-          )}
-          {shadingMode === 'neighbor-count' && (
-            <>
-              <NeighborCountVisualControls />
-              {showsLineageStrength && <LineageStrengthControl />}
-              {showsTrailControls && <TrailVisualControls />}
             </>
           )}
           {shadingMode === 'decay' && (
@@ -230,7 +192,6 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
 
 type AgeGradientArchetypeSelection = 'any' | AgeGradientArchetypeId;
 type DecayGradientArchetypeSelection = 'any' | DecayGradientArchetypeId;
-type NeighborGradientArchetypeSelection = 'any' | NeighborGradientArchetypeId;
 type AgePresetListProps = {
   ageGradientStops: AgeGradientStop[];
   ageLength: number;

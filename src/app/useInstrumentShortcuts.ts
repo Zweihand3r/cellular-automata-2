@@ -10,8 +10,6 @@ const SHADING_MODE_SHORTCUTS: Record<string, ShadingMode> = {
   '1': 'mono',
   '2': 'age',
   '3': 'decay',
-  '4': 'event',
-  '5': 'neighbor-count',
 };
 const ACTION_SHORTCUTS: Record<string, () => void> = {
   b: () => useInstrumentStore.getState().toggleBrush(),

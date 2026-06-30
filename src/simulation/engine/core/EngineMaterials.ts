@@ -17,7 +17,6 @@ import type { EngineVisualSettings } from '../engineTypes';
 import {
   createAgeColorUniforms,
   createAgePositionUniforms,
-  createEventColorUniforms,
   createLineageColorUniforms,
   createVector,
 } from './engineUniforms';
@@ -85,25 +84,16 @@ export class EngineMaterials {
       fragmentShader: displayFragmentShader,
       uniforms: {
         stateTexture: { value: targets.readTarget.texture },
-        previousStateTexture: { value: targets.writeTarget.texture },
-        gridSize: { value: gridSize.clone() },
-        wrapGrid: { value: wrapGrid },
         visualMode: { value: visualSettings.visualMode },
         lineageColorEnabled: { value: visualSettings.lineageColorEnabled },
         lineageMixAmount: { value: visualSettings.lineageMixAmount },
         backgroundColor: { value: createVector(visualSettings.backgroundColor) },
         lineageColors: { value: createLineageColorUniforms(visualSettings.lineageColors) },
         decayAliveColor: { value: createVector(visualSettings.decayAliveColor) },
-        eventColors: { value: createEventColorUniforms(visualSettings.eventGradient) },
         monoColor: { value: createVector(visualSettings.monoColor) },
-        neighborAliveColor: { value: createVector(visualSettings.neighborAliveColor) },
-        neighborCountTarget: { value: visualSettings.neighborCountTarget },
         ageColors: { value: createAgeColorUniforms(visualSettings.ageGradient) },
         agePositions: { value: createAgePositionUniforms(visualSettings.ageGradient) },
         ageStopCount: { value: visualSettings.ageGradient.colors.length },
-        neighborColors: { value: createAgeColorUniforms(visualSettings.neighborGradient) },
-        neighborPositions: { value: createAgePositionUniforms(visualSettings.neighborGradient) },
-        neighborStopCount: { value: visualSettings.neighborGradient.colors.length },
         decayColors: { value: createAgeColorUniforms(visualSettings.decayGradient) },
         decayPositions: { value: createAgePositionUniforms(visualSettings.decayGradient) },
         decayStopCount: { value: visualSettings.decayGradient.colors.length },
@@ -208,7 +198,6 @@ export class EngineMaterials {
 
   setGridSize(width: number, height: number) {
     this.step.uniforms.gridSize.value.set(width, height);
-    this.display.uniforms.gridSize.value.set(width, height);
     this.brush.uniforms.gridSize.value.set(width, height);
     this.previewOverlay.uniforms.gridSize.value.set(width, height);
     this.glow.uniforms.gridSize.value.set(width, height);

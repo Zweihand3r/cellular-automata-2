@@ -21,10 +21,8 @@ import { MAX_RANDOMIZER_SNAPSHOTS } from '../constants/snapshots';
 import {
   DEFAULT_BACKGROUND_COLOR,
   DEFAULT_EXPERIMENTAL_GLOW_RADIUS,
-  DEFAULT_EVENT_GRADIENT_STOPS,
   DEFAULT_MONO_COLOR,
   DEFAULT_SHADING_MODE,
-  EVENT_GRADIENT_POSITIONS,
   MAX_AGE_GRADIENT_STOPS,
   MAX_EXPERIMENTAL_GLOW_RADIUS,
   MAX_PHASE_LENGTH_STEPS,
@@ -35,8 +33,6 @@ import {
   type DecayGradientArchetypeId,
   type DecayGradientPreset,
   type GradientTimingPresetId,
-  type NeighborCountTarget,
-  type NeighborGradientArchetypeId,
   type ShadingMode,
 } from '../constants/visualPresets';
 import {
@@ -88,11 +84,6 @@ import {
   createRandomDecayGradient,
   createRandomDecayGradientStopColors,
 } from '../visual/decayGradientRandomizer';
-import { createRandomEventGradientStopColors } from '../visual/eventGradientRandomizer';
-import {
-  createRandomNeighborGradient,
-  createRandomNeighborGradientStopColors,
-} from '../visual/neighborGradientRandomizer';
 import {
   createInstrumentSnapshot,
   createInstrumentSnapshotPatch,
@@ -115,9 +106,6 @@ const initialGridMetrics: GridMetrics = {
 const initialSeedValue = createSeedValue();
 
 const initialAgeVisual = createRandomAgeGradient({
-  backgroundColor: DEFAULT_BACKGROUND_COLOR,
-});
-const initialNeighborVisual = createRandomNeighborGradient({
   backgroundColor: DEFAULT_BACKGROUND_COLOR,
 });
 const initialDecayVisual = createRandomDecayGradient({
@@ -172,16 +160,12 @@ export type InstrumentState = {
   backgroundColor: string;
   monoColor: string;
   decayAliveColor: string;
-  neighborAliveColor: string;
-  neighborCountTarget: NeighborCountTarget;
   lineageColorEnabled: boolean;
   lineageMixAmount: number;
   shadingMode: ShadingMode;
-  eventGradientStops: AgeGradientStop[];
   ageGradientStops: AgeGradientStop[];
   ageLength: number;
   ageLoop: boolean;
-  neighborGradientStops: AgeGradientStop[];
   decayGradientStops: AgeGradientStop[];
   decayLength: number;
   decayLoop: boolean;
@@ -255,14 +239,10 @@ export type InstrumentActions = {
   setBackgroundColor: (backgroundColor: string) => void;
   setMonoColor: (monoColor: string) => void;
   setDecayAliveColor: (decayAliveColor: string) => void;
-  setNeighborAliveColor: (neighborAliveColor: string) => void;
-  setNeighborCountTarget: (neighborCountTarget: NeighborCountTarget) => void;
   setLineageColorEnabled: (lineageColorEnabled: boolean) => void;
   setLineageMixAmount: (lineageMixAmount: number) => void;
   toggleLineageColor: () => void;
   setShadingMode: (shadingMode: ShadingMode) => void;
-  updateEventGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
-  randomizeEventGradientStopColors: () => void;
   setAgeLoop: (ageLoop: boolean) => void;
   setAgeLength: (ageLength: number) => void;
   setDecayLoop: (decayLoop: boolean) => void;
@@ -276,13 +256,7 @@ export type InstrumentActions = {
   applyAgeGradientTimingPreset: (timingPresetId: GradientTimingPresetId) => void;
   selectAgeGradientPreset: (preset: AgeGradientPreset) => void;
   randomizeAgeGradient: (archetype?: AgeGradientArchetypeId) => void;
-  randomizeNeighborGradient: (archetype?: NeighborGradientArchetypeId) => void;
   randomizeAgeGradientStopColors: () => void;
-  randomizeNeighborGradientStopColors: () => void;
-  applyNeighborGradientTimingPreset: (timingPresetId: GradientTimingPresetId) => void;
-  updateNeighborGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
-  addNeighborGradientStop: () => void;
-  removeNeighborGradientStop: (index: number) => void;
   updateDecayGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
   addDecayGradientStop: () => void;
   removeDecayGradientStop: (index: number) => void;
@@ -337,16 +311,12 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   backgroundColor: DEFAULT_BACKGROUND_COLOR,
   monoColor: DEFAULT_MONO_COLOR,
   decayAliveColor: initialDecayVisual.decayAliveColor,
-  neighborAliveColor: DEFAULT_MONO_COLOR,
-  neighborCountTarget: 'alive',
   lineageColorEnabled: false,
   lineageMixAmount: 0.7,
   shadingMode: DEFAULT_SHADING_MODE,
-  eventGradientStops: DEFAULT_EVENT_GRADIENT_STOPS.map((stop) => ({ ...stop })),
   ageGradientStops: initialAgeVisual.ageGradientStops,
   ageLength: initialAgeVisual.ageLength,
   ageLoop: initialAgeVisual.ageLoop,
-  neighborGradientStops: initialNeighborVisual.neighborGradientStops,
   decayGradientStops: initialDecayVisual.decayGradientStops,
   decayLength: initialDecayVisual.decayLength,
   decayLoop: initialDecayVisual.decayLoop,
@@ -781,12 +751,6 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   setDecayAliveColor: (decayAliveColor) => {
     set({ decayAliveColor });
   },
-  setNeighborAliveColor: (neighborAliveColor) => {
-    set({ neighborAliveColor });
-  },
-  setNeighborCountTarget: (neighborCountTarget) => {
-    set({ neighborCountTarget });
-  },
   setLineageColorEnabled: (lineageColorEnabled) => {
     set({ lineageColorEnabled });
   },
@@ -798,28 +762,6 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   },
   setShadingMode: (shadingMode) => {
     set({ shadingMode });
-  },
-  updateEventGradientStop: (index, nextStop) => {
-    set((state) => ({
-      eventGradientStops: state.eventGradientStops.map((stop, stopIndex) =>
-        stopIndex === index
-          ? {
-              ...stop,
-              color: nextStop.color ?? stop.color,
-              position: EVENT_GRADIENT_POSITIONS[stopIndex] ?? stop.position,
-            }
-          : stop,
-      ),
-    }));
-  },
-  randomizeEventGradientStopColors: () => {
-    set((state) => ({
-      eventGradientStops: createRandomEventGradientStopColors({
-        backgroundColor: state.backgroundColor,
-      }),
-      shadingMode: 'event',
-    }));
-    get().captureSnapshot('visual-randomizer');
   },
   setAgeLoop: (ageLoop) => {
     set({ ageLoop });
@@ -920,18 +862,6 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
     });
     get().captureSnapshot('visual-randomizer');
   },
-  randomizeNeighborGradient: (archetype) => {
-    const visual = createRandomNeighborGradient({
-      archetype,
-      backgroundColor: get().backgroundColor,
-    });
-
-    set({
-      neighborGradientStops: visual.neighborGradientStops,
-      shadingMode: 'neighbor-count',
-    });
-    get().captureSnapshot('visual-randomizer');
-  },
   randomizeAgeGradientStopColors: () => {
     set((state) => ({
       ageGradientStops: createRandomAgeGradientStopColors({
@@ -941,73 +871,6 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
       shadingMode: 'age',
     }));
     get().captureSnapshot('visual-randomizer');
-  },
-  randomizeNeighborGradientStopColors: () => {
-    set((state) => ({
-      neighborGradientStops: createRandomNeighborGradientStopColors({
-        backgroundColor: state.backgroundColor,
-        stops: state.neighborGradientStops,
-      }),
-      shadingMode: 'neighbor-count',
-    }));
-    get().captureSnapshot('visual-randomizer');
-  },
-  applyNeighborGradientTimingPreset: (timingPresetId) => {
-    set((state) => ({
-      neighborGradientStops: applyGradientTimingPreset(
-        state.neighborGradientStops,
-        timingPresetId,
-      ),
-      shadingMode: 'neighbor-count',
-    }));
-  },
-  updateNeighborGradientStop: (index, nextStop) => {
-    set((state) => ({
-      neighborGradientStops: state.neighborGradientStops.map((stop, stopIndex) =>
-        stopIndex === index
-          ? {
-              ...stop,
-              ...nextStop,
-              position:
-                nextStop.position === undefined
-                  ? stop.position
-                  : Math.min(100, Math.max(0, Math.round(nextStop.position))),
-            }
-          : stop,
-      ),
-    }));
-  },
-  addNeighborGradientStop: () => {
-    set((state) => {
-      if (state.neighborGradientStops.length >= MAX_AGE_GRADIENT_STOPS) {
-        return state;
-      }
-
-      const lastStop = state.neighborGradientStops[state.neighborGradientStops.length - 1];
-
-      return {
-        neighborGradientStops: [
-          ...state.neighborGradientStops,
-          {
-            color: lastStop?.color ?? DEFAULT_MONO_COLOR,
-            position: 100,
-          },
-        ],
-      };
-    });
-  },
-  removeNeighborGradientStop: (index) => {
-    set((state) => {
-      if (state.neighborGradientStops.length <= 2) {
-        return state;
-      }
-
-      return {
-        neighborGradientStops: state.neighborGradientStops.filter(
-          (_, stopIndex) => stopIndex !== index,
-        ),
-      };
-    });
   },
   updateDecayGradientStop: (index, nextStop) => {
     set((state) => ({
@@ -1223,7 +1086,6 @@ function createRandomSeedPatch(state: InstrumentState): Partial<InstrumentState>
 
 function createRandomVisualPatch(): Partial<InstrumentState> {
   const backgroundColor = createRandomBackgroundColor();
-  const neighborVisual = createRandomNeighborGradient({ backgroundColor });
 
   if (Math.random() < 0.5) {
     const visual = createRandomDecayGradient({ backgroundColor });
@@ -1234,7 +1096,6 @@ function createRandomVisualPatch(): Partial<InstrumentState> {
       decayGradientStops: visual.decayGradientStops,
       decayLength: visual.decayLength,
       decayLoop: visual.decayLoop,
-      neighborGradientStops: neighborVisual.neighborGradientStops,
       shadingMode: 'decay',
     };
   }
@@ -1246,7 +1107,6 @@ function createRandomVisualPatch(): Partial<InstrumentState> {
     ageGradientStops: visual.ageGradientStops,
     ageLength: visual.ageLength,
     ageLoop: visual.ageLoop,
-    neighborGradientStops: neighborVisual.neighborGradientStops,
     shadingMode: 'age',
   };
 }

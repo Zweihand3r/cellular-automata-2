@@ -1,6 +1,5 @@
 import type {
   AgeGradientStop,
-  NeighborCountTarget,
   ShadingMode,
 } from '../../constants/visualPresets';
 import type { DisplayMode } from '../../constants/displayModes';
@@ -57,16 +56,12 @@ export type InstrumentSnapshotState = {
   backgroundColor: string;
   monoColor: string;
   decayAliveColor: string;
-  neighborAliveColor: string;
-  neighborCountTarget: NeighborCountTarget;
   lineageColorEnabled: boolean;
   lineageMixAmount: number;
   shadingMode: ShadingMode;
-  eventGradientStops: AgeGradientStop[];
   ageGradientStops: AgeGradientStop[];
   ageLength: number;
   ageLoop: boolean;
-  neighborGradientStops: AgeGradientStop[];
   decayGradientStops: AgeGradientStop[];
   decayLength: number;
   decayLoop: boolean;

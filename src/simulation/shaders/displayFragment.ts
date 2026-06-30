@@ -1,24 +1,15 @@
 export const displayFragmentShader = /* glsl */ `
 uniform sampler2D stateTexture;
-uniform sampler2D previousStateTexture;
-uniform vec2 gridSize;
-uniform bool wrapGrid;
 uniform int visualMode;
 uniform bool lineageColorEnabled;
 uniform float lineageMixAmount;
 uniform vec3 backgroundColor;
 uniform vec3 lineageColors[8];
 uniform vec3 decayAliveColor;
-uniform vec3 eventColors[4];
 uniform vec3 monoColor;
-uniform vec3 neighborAliveColor;
-uniform float neighborCountTarget;
 uniform vec3 ageColors[12];
 uniform float agePositions[12];
 uniform int ageStopCount;
-uniform vec3 neighborColors[12];
-uniform float neighborPositions[12];
-uniform int neighborStopCount;
 uniform vec3 decayColors[12];
 uniform float decayPositions[12];
 uniform int decayStopCount;
@@ -32,35 +23,6 @@ float unpackPhase(vec2 packed) {
   vec2 bytes = floor(packed * BYTE_SCALE + 0.5);
 
   return (bytes.x * 256.0 + bytes.y) / PHASE_SCALE;
-}
-
-float cellAt(vec2 offset) {
-  vec2 sampleUv = vUv + offset / gridSize;
-
-  if (wrapGrid) {
-    sampleUv = fract(sampleUv);
-  } else if (
-    sampleUv.x < 0.0 ||
-    sampleUv.y < 0.0 ||
-    sampleUv.x >= 1.0 ||
-    sampleUv.y >= 1.0
-  ) {
-    return 0.0;
-  }
-
-  return step(0.5, texture2D(stateTexture, sampleUv).r);
-}
-
-float neighborCount() {
-  return
-    cellAt(vec2(-1.0, -1.0)) +
-    cellAt(vec2( 0.0, -1.0)) +
-    cellAt(vec2( 1.0, -1.0)) +
-    cellAt(vec2(-1.0,  0.0)) +
-    cellAt(vec2( 1.0,  0.0)) +
-    cellAt(vec2(-1.0,  1.0)) +
-    cellAt(vec2( 0.0,  1.0)) +
-    cellAt(vec2( 1.0,  1.0));
 }
 
 float transitionWeight(float fromPosition, float toPosition, float age) {
@@ -113,10 +75,6 @@ vec3 colorForGradient(float value, vec3 colors[12], float positions[12], int sto
 
 vec3 colorForAge(float age) {
   return colorForGradient(age, ageColors, agePositions, ageStopCount);
-}
-
-vec3 colorForNeighbor(float neighborAmount) {
-  return colorForGradient(neighborAmount, neighborColors, neighborPositions, neighborStopCount);
 }
 
 vec3 colorForDecay(float decay) {
@@ -209,44 +167,22 @@ vec3 mixLineageHue(vec3 baseColor, float lineage) {
 void main() {
   vec4 cell = texture2D(stateTexture, vUv);
   float alive = step(0.5, cell.r);
-  float wasAlive = step(0.5, texture2D(previousStateTexture, vUv).r);
   float phase = unpackPhase(cell.gb);
   vec3 liveColor = monoColor;
 
   if (visualMode == 1) {
-    liveColor = wasAlive > 0.5 ? eventColors[1] : eventColors[0];
-  } else if (visualMode == 2) {
     liveColor = colorForAge(phase);
 
     if (lineageColorEnabled) {
       liveColor = mixLineageHue(liveColor, cell.a);
     }
-  } else if (visualMode == 3) {
+  } else if (visualMode == 2) {
     liveColor = decayAliveColor;
   } else if (lineageColorEnabled) {
     liveColor = mix(liveColor, colorForLineage(cell.a), lineageMixAmount);
   }
 
-  vec3 deadColor = visualMode == 3 && phase > 0.0 ? colorForDecay(phase) : backgroundColor;
-
-  if (visualMode == 1 && alive <= 0.5) {
-    deadColor = wasAlive > 0.5 ? eventColors[2] : eventColors[3];
-  }
-
-  if (visualMode == 4) {
-    vec3 neighborColor = colorForNeighbor(neighborCount() / 8.0);
-
-    if (neighborCountTarget < 0.5) {
-      liveColor = lineageColorEnabled
-        ? mixLineageHue(neighborColor, cell.a)
-        : neighborColor;
-    } else {
-      liveColor = lineageColorEnabled
-        ? colorForLineage(cell.a)
-        : neighborAliveColor;
-      deadColor = neighborColor;
-    }
-  }
+  vec3 deadColor = visualMode == 2 && phase > 0.0 ? colorForDecay(phase) : backgroundColor;
 
   vec3 glowColor = liveColor * 0.18;
   vec3 color = mix(deadColor, liveColor, alive);

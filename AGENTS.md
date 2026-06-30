@@ -41,8 +41,6 @@ The app has moved past the initial living-canvas milestone. It now includes a sh
 - `G+B` pack one shared 16-bit normalized phase value: age while alive, decay while dead.
 - `A` is intentionally spare for future use. Do not spend it casually for visual-only modes when the result can be derived from existing textures or transient render-target history.
 - Preserve age/decay phase continuity across visual-mode switches unless deliberately changing the state format.
-- Event shading compares current `R` against the previous ping-pong target's `R` for exact born/alive/died/dead classification.
-- Neighbor-count shading is display-time visualization. Avoid storing neighbor counts in simulation state unless a broader feature needs them.
 - The spare ping-pong target may be used as previous-state memory between passes, but do not read from and write to the same render target in a single pass.
 - Brush-added live cells should start with one age step packed into `G+B`; erased cells should clear to dead/zero phase.
 - Keep seed, brush, and direct grid mutation behavior aligned with phase packing.

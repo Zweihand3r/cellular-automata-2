@@ -3,19 +3,15 @@ import { Palette, Settings2 } from 'lucide-react';
 import {
   AGE_GRADIENT_ARCHETYPES,
   DECAY_GRADIENT_ARCHETYPES,
-  NEIGHBOR_GRADIENT_ARCHETYPES,
   type AgeGradientArchetypeId,
   type DecayGradientArchetypeId,
-  type NeighborGradientArchetypeId,
 } from '../../constants/visualPresets';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { AgeVisualControls } from './visual/AgeVisualControls';
 import { DecayVisualControls } from './visual/DecayVisualControls';
-import { EventVisualControls } from './visual/EventVisualControls';
 import { LineageStrengthControl } from './visual/LineageStrengthControl';
 import { MonoVisualControls } from './visual/MonoVisualControls';
-import { NeighborCountVisualControls } from './visual/NeighborCountVisualControls';
 import { ShadingModeSelect } from './visual/ShadingModeSelect';
 import { TrailVisualControls } from './visual/TrailVisualControls';
 import { VisualRandomizerControls } from './visual/VisualRandomizerControls';
@@ -30,17 +26,11 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
     useState<AgeGradientArchetypeSelection>('any');
   const [selectedDecayArchetype, setSelectedDecayArchetype] =
     useState<DecayGradientArchetypeSelection>('any');
-  const [selectedNeighborArchetype, setSelectedNeighborArchetype] =
-    useState<NeighborGradientArchetypeSelection>('any');
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
-  const neighborCountTarget = useInstrumentStore((state) => state.neighborCountTarget);
   const lineageColorEnabled = useInstrumentStore((state) => state.lineageColorEnabled);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
   const isRandomizerLocked = useInstrumentStore((state) => state.randomizerLocks.visual);
   const randomizeAgeGradient = useInstrumentStore((state) => state.randomizeAgeGradient);
-  const randomizeNeighborGradient = useInstrumentStore(
-    (state) => state.randomizeNeighborGradient,
-  );
   const randomizeDecayGradient = useInstrumentStore((state) => state.randomizeDecayGradient);
   const randomizeVisualSection = useInstrumentStore((state) => state.randomizeVisualSection);
   const setBackgroundColor = useInstrumentStore((state) => state.setBackgroundColor);
@@ -58,18 +48,10 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
     );
   };
 
-  const handleNeighborRandomize = () => {
-    randomizeNeighborGradient(
-      selectedNeighborArchetype === 'any' ? undefined : selectedNeighborArchetype,
-    );
-  };
-  const showsTrailControls =
-    shadingMode !== 'event' &&
-    shadingMode !== 'decay' &&
-    !(shadingMode === 'neighbor-count' && neighborCountTarget === 'dead');
+  const showsTrailControls = shadingMode !== 'decay';
   const showsLineageStrength =
     lineageColorEnabled &&
-    (shadingMode === 'age' || shadingMode === 'neighbor-count');
+    shadingMode === 'age';
 
   return (
     <CollapsibleSection
@@ -115,16 +97,6 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
           onRandomize={handleAgeRandomize}
         />
       )}
-      {shadingMode === 'neighbor-count' && (
-        <VisualRandomizerControls
-          ariaLabel="Neighbor randomizer archetype"
-          buttonLabel="Randomize neighbor gradient"
-          options={NEIGHBOR_GRADIENT_ARCHETYPES}
-          value={selectedNeighborArchetype}
-          onChange={(value) => setSelectedNeighborArchetype(value)}
-          onRandomize={handleNeighborRandomize}
-        />
-      )}
       {shadingMode === 'decay' && (
         <VisualRandomizerControls
           ariaLabel="Decay randomizer archetype"
@@ -137,15 +109,8 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
       )}
 
       {shadingMode === 'mono' && <MonoVisualControls />}
-      {shadingMode === 'event' && <EventVisualControls />}
       {shadingMode === 'age' && (
         <AgeVisualControls
-          onCustomizeOpen={onVisualCustomizationOpen}
-          variant="compact"
-        />
-      )}
-      {shadingMode === 'neighbor-count' && (
-        <NeighborCountVisualControls
           onCustomizeOpen={onVisualCustomizationOpen}
           variant="compact"
         />
@@ -165,4 +130,3 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
 
 type AgeGradientArchetypeSelection = 'any' | AgeGradientArchetypeId;
 type DecayGradientArchetypeSelection = 'any' | DecayGradientArchetypeId;
-type NeighborGradientArchetypeSelection = 'any' | NeighborGradientArchetypeId;

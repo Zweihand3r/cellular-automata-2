@@ -5,12 +5,8 @@ export type ColorStop = {
 
 export type ShadingMode =
   | 'mono'
-  | 'event'
   | 'age'
-  | 'decay'
-  | 'neighbor-count';
-
-export type NeighborCountTarget = 'alive' | 'dead';
+  | 'decay';
 
 export type AgeGradientStop = {
   color: string;
@@ -65,20 +61,6 @@ export type DecayGradientArchetypeOption = {
   label: string;
 };
 
-export type NeighborGradientArchetypeId =
-  | 'density'
-  | 'inverse-density'
-  | 'survival'
-  | 'threshold'
-  | 'static-counts'
-  | 'rise'
-  | 'rim';
-
-export type NeighborGradientArchetypeOption = {
-  id: NeighborGradientArchetypeId;
-  label: string;
-};
-
 export type CompiledAgeGradient = {
   colors: [number, number, number][];
   positions: number[];
@@ -92,14 +74,6 @@ export const DEFAULT_MONO_COLOR = '#ffffff';
 export const DEFAULT_SHADING_MODE: ShadingMode = 'mono';
 export const DEFAULT_EXPERIMENTAL_GLOW_RADIUS = 16;
 export const MAX_EXPERIMENTAL_GLOW_RADIUS = 32;
-export const EVENT_GRADIENT_POSITIONS = [0, 33, 67, 100] as const;
-export const DEFAULT_EVENT_GRADIENT_STOPS: AgeGradientStop[] = [
-  { color: '#ffffff', position: EVENT_GRADIENT_POSITIONS[0] },
-  { color: '#00e5ff', position: EVENT_GRADIENT_POSITIONS[1] },
-  { color: '#ff2d55', position: EVENT_GRADIENT_POSITIONS[2] },
-  { color: DEFAULT_BACKGROUND_COLOR, position: EVENT_GRADIENT_POSITIONS[3] },
-];
-
 export const AGE_GRADIENT_ARCHETYPES: AgeGradientArchetypeOption[] = [
   { id: 'pulse', label: 'Pulse' },
   { id: 'flow', label: 'Flow' },
@@ -111,16 +85,6 @@ export const DECAY_GRADIENT_ARCHETYPES: DecayGradientArchetypeOption[] = [
   { id: 'echo', label: 'Echo' },
   { id: 'fade', label: 'Fade' },
   { id: 'stain', label: 'Stain' },
-];
-
-export const NEIGHBOR_GRADIENT_ARCHETYPES: NeighborGradientArchetypeOption[] = [
-  { id: 'density', label: 'Density' },
-  { id: 'inverse-density', label: 'Inverse Density' },
-  { id: 'survival', label: 'Survival' },
-  { id: 'threshold', label: 'Threshold' },
-  { id: 'static-counts', label: 'Static Counts' },
-  { id: 'rise', label: 'Rise' },
-  { id: 'rim', label: 'Rim' },
 ];
 
 export const GRADIENT_TIMING_PRESETS: GradientTimingPresetOption[] = [

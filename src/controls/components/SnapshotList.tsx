@@ -13,9 +13,7 @@ import '../sections/SnapshotsSection.css';
 const shadingModeLabels: Record<ShadingMode, string> = {
   age: 'Age',
   decay: 'Decay',
-  event: 'Event',
   mono: 'Mono',
-  'neighbor-count': 'Neighbor',
 };
 
 export type SnapshotListProps = {
@@ -139,10 +137,6 @@ function createSnapshotPreviewBackground(snapshot: InstrumentSnapshot) {
       return createGradientBackground(snapshot.state.ageGradientStops);
     case 'decay':
       return createGradientBackground(snapshot.state.decayGradientStops);
-    case 'event':
-      return createGradientBackground(snapshot.state.eventGradientStops);
-    case 'neighbor-count':
-      return createGradientBackground(snapshot.state.neighborGradientStops);
     case 'mono':
     default:
       return snapshot.state.monoColor;

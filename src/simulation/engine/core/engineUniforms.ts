@@ -21,12 +21,6 @@ export function createAgePositionUniforms(gradient: CompiledAgeGradient) {
   return padUniformArray(gradient.positions, () => 1);
 }
 
-export function createEventColorUniforms(gradient: CompiledAgeGradient) {
-  return Array.from({ length: 4 }, (_, index) =>
-    createVector(gradient.colors[index] ?? [1, 1, 1]),
-  );
-}
-
 export function createLineageColorUniforms(colors: [number, number, number][]) {
   return Array.from({ length: MAX_LINEAGES }, (_, index) =>
     createVector(colors[index] ?? colors[0] ?? [1, 1, 1]),

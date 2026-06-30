@@ -28,7 +28,6 @@ import {
   areColorsEqual,
   createAgeColorUniforms,
   createAgePositionUniforms,
-  createEventColorUniforms,
   createLineageColorUniforms,
   createVector,
 } from './core/engineUniforms';
@@ -151,7 +150,6 @@ export class AutomataEngine {
 
   setWrapGrid(wrapGrid: boolean) {
     this.simulationPass.setWrapGrid(wrapGrid);
-    this.materials.display.uniforms.wrapGrid.value = wrapGrid;
     this.materials.glow.uniforms.wrapGrid.value = wrapGrid;
     this.render();
   }
@@ -176,15 +174,7 @@ export class AutomataEngine {
     this.materials.display.uniforms.decayAliveColor.value.copy(
       createVector(visualSettings.decayAliveColor),
     );
-    this.materials.display.uniforms.eventColors.value = createEventColorUniforms(
-      visualSettings.eventGradient,
-    );
     this.materials.display.uniforms.monoColor.value.copy(createVector(visualSettings.monoColor));
-    this.materials.display.uniforms.neighborAliveColor.value.copy(
-      createVector(visualSettings.neighborAliveColor),
-    );
-    this.materials.display.uniforms.neighborCountTarget.value =
-      visualSettings.neighborCountTarget;
     this.materials.display.uniforms.ageColors.value = createAgeColorUniforms(
       visualSettings.ageGradient,
     );
@@ -193,14 +183,6 @@ export class AutomataEngine {
     );
     this.materials.display.uniforms.ageStopCount.value =
       visualSettings.ageGradient.colors.length;
-    this.materials.display.uniforms.neighborColors.value = createAgeColorUniforms(
-      visualSettings.neighborGradient,
-    );
-    this.materials.display.uniforms.neighborPositions.value = createAgePositionUniforms(
-      visualSettings.neighborGradient,
-    );
-    this.materials.display.uniforms.neighborStopCount.value =
-      visualSettings.neighborGradient.colors.length;
     this.materials.display.uniforms.decayColors.value = createAgeColorUniforms(
       visualSettings.decayGradient,
     );
@@ -417,8 +399,6 @@ export class AutomataEngine {
 
   private renderDisplayTarget() {
     this.materials.display.uniforms.stateTexture.value = this.targets.readTarget.texture;
-    this.materials.display.uniforms.previousStateTexture.value =
-      this.targets.writeTarget.texture;
     this.resources.renderMaterial(this.materials.display, this.targets.displayTarget);
   }
 
