@@ -32,9 +32,9 @@
 
 .icon-button:hover,
 .icon-button:focus-visible {
-  border-color: var(--border-primary-muted);
+  border-color: var(--border-control);
   background: var(--control-secondary);
-  color: var(--control-primary);
+  color: var(--text-primary);
   transform: translateY(-1px);
 }
 
@@ -90,16 +90,25 @@
 
 .toggle-icon-button.is-pressed {
   border-color: var(--border-primary-hover);
-  background: var(--control-primary);
-  color: var(--text-on-primary);
+  box-shadow: inset 0 0 0 1px var(--border-primary-hover);
+  background: var(--control-secondary);
+  color: var(--control-primary);
 }
 
 .toggle-icon-button.is-pressed:hover,
 .toggle-icon-button.is-pressed:focus-visible {
+  border-color: var(--text-primary);
+  box-shadow: inset 0 0 0 1px var(--text-primary);
+  background: var(--control-secondary);
+  color: var(--text-primary);
+  transform: translateY(-1px);
+}
+
+.toggle-icon-button.is-pressed:active {
   border-color: var(--border-primary-hover);
   background: var(--control-primary);
   color: var(--text-on-primary);
-  transform: translateY(-1px);
+  transform: translateY(0) scale(0.96);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,4 @@
-import { Check, Settings2, Sprout } from 'lucide-react';
+import { Grid2x2Check, Settings2, Sprout } from 'lucide-react';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import { getSeedPattern, SEED_PATTERNS } from '../../simulation/seeding/seedPatterns';
 import type { SeedParameter, SeedParameterValues, SeedPatternId } from '../../simulation/seeding/seedTypes';
@@ -31,7 +31,7 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
           onClick: onSeedDesignerOpen,
         },
         {
-          icon: Check,
+          icon: Grid2x2Check,
           label: 'Apply current seed',
           onClick: applyCurrentSeed,
         },
@@ -90,7 +90,7 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
 
       <div className="seed-actions">
         <button type="button" className="secondary-action" onClick={applyCurrentSeed}>
-          <Check size={14} strokeWidth={2.4} />
+          <Grid2x2Check size={14} strokeWidth={2.4} />
           Apply
         </button>
         {pattern.stochastic && (
