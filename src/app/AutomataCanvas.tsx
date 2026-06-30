@@ -31,6 +31,9 @@ export function AutomataCanvas() {
   const selectedLineageId = useInstrumentStore((state) => state.selectedLineageId);
   const lineages = useInstrumentStore((state) => state.lineages);
   const cellSize = useInstrumentStore((state) => state.cellSize);
+  const gridResolutionMode = useInstrumentStore((state) => state.gridResolutionMode);
+  const manualGridColumns = useInstrumentStore((state) => state.manualGridColumns);
+  const manualGridRows = useInstrumentStore((state) => state.manualGridRows);
   const displayMode = useInstrumentStore((state) => state.displayMode);
   const wrapGrid = useInstrumentStore((state) => state.wrapGrid);
   const viewportZoom = useInstrumentStore((state) => state.viewportZoom);
@@ -66,6 +69,14 @@ export function AutomataCanvas() {
   const effectiveBrushSize = brushSizeOverride ?? brushSize;
   const effectiveBrushEnabled = displayMode === 'flat' && brushEnabled;
   const ruleMasks = useMemo(() => createRuleMasks(rule), [rule]);
+  const gridResolution = useMemo(
+    () => ({
+      mode: gridResolutionMode,
+      manualColumns: manualGridColumns,
+      manualRows: manualGridRows,
+    }),
+    [gridResolutionMode, manualGridColumns, manualGridRows],
+  );
   const seedSettings = useMemo(
     () => ({
       patternId: seedPatternId,
@@ -172,6 +183,7 @@ export function AutomataCanvas() {
 
   const canvasRef = useAutomataEngine({
     cellSize,
+    gridResolution,
     brushEnabled: effectiveBrushEnabled,
     brushApplicationMode,
     brushShape,

@@ -7,6 +7,7 @@ import type { SeedSettings } from '../seeding/seedTypes';
 export type AutomataEngineOptions = {
   canvas: HTMLCanvasElement;
   cellSize: number;
+  gridResolution: GridResolutionSettings;
   displayMode: DisplayMode;
   planetViewSettings: PlanetViewSettings;
   wrapGrid: boolean;
@@ -55,6 +56,16 @@ export type GridMetrics = {
   columns: number;
   rows: number;
   cellSize: number;
+  autoColumns: number;
+  autoRows: number;
+};
+
+export type GridResolutionMode = 'auto' | 'manual';
+
+export type GridResolutionSettings = {
+  mode: GridResolutionMode;
+  manualColumns: number;
+  manualRows: number;
 };
 
 export type ViewportPoint = {

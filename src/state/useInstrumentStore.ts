@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import {
   DEFAULT_CELL_SIZE,
+  DEFAULT_GRID_RESOLUTION_MODE,
   DEFAULT_IS_PLAYING,
   DEFAULT_PLANET_ATMOSPHERE_MODE,
   DEFAULT_PLANET_MAP_WIDTH,
@@ -9,6 +10,7 @@ import {
   DEFAULT_SPEED_STEPS_PER_SECOND,
   DEFAULT_WRAP_GRID,
   MAX_BRUSH_SIZE_CELLS,
+  MINIMUM_GRID_CELLS,
   MAX_PLANET_SPIN_RPM,
   MIN_PLANET_SPIN_RPM,
 } from '../constants/defaults';
@@ -46,6 +48,7 @@ import {
 } from '../constants/lineages';
 import type {
   GridMetrics,
+  GridResolutionMode,
   PlanetAtmosphereMode,
   PlanetProjectionMode,
 } from '../simulation/engine/engineTypes';
@@ -104,6 +107,8 @@ const initialGridMetrics: GridMetrics = {
   columns: 0,
   rows: 0,
   cellSize: DEFAULT_CELL_SIZE,
+  autoColumns: 0,
+  autoRows: 0,
 };
 const initialSeedValue = createSeedValue();
 
@@ -146,6 +151,9 @@ export type InstrumentState = {
   lineages: Lineage[];
   selectedLineageId: number;
   cellSize: number;
+  gridResolutionMode: GridResolutionMode;
+  manualGridColumns: number;
+  manualGridRows: number;
   displayMode: DisplayMode;
   wrapGrid: boolean;
   viewportZoom: number;
@@ -226,6 +234,9 @@ export type InstrumentActions = {
   invertCanvas: () => void;
   setSpeed: (speed: number) => void;
   setCellSize: (cellSize: number) => void;
+  setGridResolutionMode: (gridResolutionMode: GridResolutionMode) => void;
+  setManualGridColumns: (manualGridColumns: number) => void;
+  setManualGridRows: (manualGridRows: number) => void;
   setDisplayMode: (displayMode: DisplayMode) => void;
   setWrapGrid: (wrapGrid: boolean) => void;
   setViewportZoom: (viewportZoom: number) => void;
@@ -303,6 +314,9 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   lineages: DEFAULT_LINEAGES.map((lineage) => ({ ...lineage })),
   selectedLineageId: 0,
   cellSize: DEFAULT_CELL_SIZE,
+  gridResolutionMode: DEFAULT_GRID_RESOLUTION_MODE,
+  manualGridColumns: MINIMUM_GRID_CELLS,
+  manualGridRows: MINIMUM_GRID_CELLS,
   displayMode: DEFAULT_DISPLAY_MODE,
   wrapGrid: DEFAULT_WRAP_GRID,
   viewportZoom: 1,
@@ -656,6 +670,25 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   setCellSize: (cellSize) => {
     set({ cellSize });
   },
+  setGridResolutionMode: (gridResolutionMode) => {
+    set({ gridResolutionMode });
+  },
+  setManualGridColumns: (manualGridColumns) => {
+    set((state) => ({
+      manualGridColumns: clampManualGridCellCount(
+        manualGridColumns,
+        state.gridMetrics.autoColumns,
+      ),
+    }));
+  },
+  setManualGridRows: (manualGridRows) => {
+    set((state) => ({
+      manualGridRows: clampManualGridCellCount(
+        manualGridRows,
+        state.gridMetrics.autoRows,
+      ),
+    }));
+  },
   setDisplayMode: (displayMode) => {
     set({ displayMode });
   },
@@ -680,17 +713,31 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   setGridMetrics: (nextGridMetrics) => {
     set((state) => {
       const { gridMetrics } = state;
+      const manualGridColumns = clampManualGridCellCount(
+        state.manualGridColumns,
+        nextGridMetrics.autoColumns,
+      );
+      const manualGridRows = clampManualGridCellCount(
+        state.manualGridRows,
+        nextGridMetrics.autoRows,
+      );
 
       if (
         gridMetrics.columns === nextGridMetrics.columns &&
         gridMetrics.rows === nextGridMetrics.rows &&
-        gridMetrics.cellSize === nextGridMetrics.cellSize
+        gridMetrics.cellSize === nextGridMetrics.cellSize &&
+        gridMetrics.autoColumns === nextGridMetrics.autoColumns &&
+        gridMetrics.autoRows === nextGridMetrics.autoRows &&
+        state.manualGridColumns === manualGridColumns &&
+        state.manualGridRows === manualGridRows
       ) {
         return state;
       }
 
       return {
         gridMetrics: nextGridMetrics,
+        manualGridColumns,
+        manualGridRows,
         seedApplyToken: state.seedApplyToken + 1,
         seedParameters: clampSeedParameters(
           state.seedPatternId,
@@ -1222,6 +1269,18 @@ function clampBurstSteps(steps: number) {
 
 function clampBrushSize(size: number) {
   return Math.min(MAX_BRUSH_SIZE_CELLS, Math.max(1, Math.floor(size)));
+}
+
+function clampManualGridCellCount(value: number, maxValue: number) {
+  const finiteValue = Number.isFinite(value) ? value : MINIMUM_GRID_CELLS;
+  const finiteMaxValue = Number.isFinite(maxValue) && maxValue > 0
+    ? maxValue
+    : Number.POSITIVE_INFINITY;
+
+  return Math.min(
+    finiteMaxValue,
+    Math.max(MINIMUM_GRID_CELLS, Math.floor(finiteValue)),
+  );
 }
 
 function clampViewportZoom(zoom: number) {

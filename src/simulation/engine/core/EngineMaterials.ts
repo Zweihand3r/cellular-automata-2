@@ -157,6 +157,8 @@ export class EngineMaterials {
         previewUseMask: { value: 0 },
         viewportOrigin: { value: viewportOrigin.clone() },
         viewportZoom: { value: viewportZoom },
+        fittedScale: { value: new Vector2(1, 1) },
+        backgroundColor: { value: createVector(CANVAS_BACKGROUND_COLOR) },
       },
     });
     this.glow = new ShaderMaterial({
@@ -189,6 +191,8 @@ export class EngineMaterials {
         sourceTexture: { value: targets.trailReadTarget.texture },
         viewportOrigin: { value: viewportOrigin.clone() },
         viewportZoom: { value: viewportZoom },
+        fittedScale: { value: new Vector2(1, 1) },
+        backgroundColor: { value: createVector(CANVAS_BACKGROUND_COLOR) },
       },
     });
     this.fittedTexture = new ShaderMaterial({

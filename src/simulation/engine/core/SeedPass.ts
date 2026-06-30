@@ -47,6 +47,8 @@ export class SeedPass {
         columns: this.targets.width,
         rows: this.targets.height,
         cellSize: this.cellSize,
+        autoColumns: this.targets.width,
+        autoRows: this.targets.height,
       },
       lineageId,
       settings: seedSettings,

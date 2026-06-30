@@ -4,7 +4,12 @@ import type { DisplayMode } from '../../../constants/displayModes';
 import type { RuleMasks } from '../../rules/lifeLikeRule';
 import type { SeedSettings } from '../../seeding/seedTypes';
 import { AutomataEngine } from '../AutomataEngine';
-import type { EngineVisualSettings, GridMetrics, PlanetViewSettings } from '../engineTypes';
+import type {
+  EngineVisualSettings,
+  GridMetrics,
+  GridResolutionSettings,
+  PlanetViewSettings,
+} from '../engineTypes';
 import { runBurstCommand } from './engineCommands';
 import type { BrushApplicationMode, BrushCell } from './engineHookTypes';
 import { startEnginePlaybackLoop } from './enginePlayback';
@@ -23,6 +28,7 @@ export type AutomataControls = {
   lineageCleanupToken: number;
   lineageCleanupLineageId: number | null;
   cellSize: number;
+  gridResolution: GridResolutionSettings;
   displayMode: DisplayMode;
   wrapGrid: boolean;
   brushEnabled: boolean;
@@ -53,6 +59,7 @@ export function useAutomataEngine({
   lineageCleanupToken,
   lineageCleanupLineageId,
   cellSize,
+  gridResolution,
   wrapGrid,
   brushEnabled,
   brushApplicationMode,
@@ -215,6 +222,7 @@ export function useAutomataEngine({
     const engine = new AutomataEngine({
       canvas,
       cellSize,
+      gridResolution,
       displayMode: displayModeRef.current,
       planetViewSettings: planetViewSettingsRef.current,
       wrapGrid: wrapGridRef.current,
@@ -270,7 +278,7 @@ export function useAutomataEngine({
       engine.dispose();
       engineRef.current = null;
     };
-  }, [cellSize, onGridMetricsChange, onViewportZoomChange]);
+  }, [cellSize, gridResolution, onGridMetricsChange, onViewportZoomChange]);
 
   useEffect(() => {
     engineRef.current?.setWrapGrid(wrapGrid);

@@ -145,6 +145,10 @@ export function attachEnginePointerInput({
       event.button === 1 ||
       (event.button === 0 && !brushEnabledRef.current && viewportZoomRef.current > 1)
     ) {
+      if (!getBrushCellFromPointer(event)) {
+        return;
+      }
+
       startPan(event);
       return;
     }

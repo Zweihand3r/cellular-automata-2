@@ -157,6 +157,8 @@ function createBrushGridMetrics(size: number) {
     columns: safeSize,
     rows: safeSize,
     cellSize: 1,
+    autoColumns: safeSize,
+    autoRows: safeSize,
   };
 }
 

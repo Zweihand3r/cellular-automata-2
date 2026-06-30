@@ -1,6 +1,7 @@
 export const DEFAULT_IS_PLAYING = true;
 export const DEFAULT_SPEED_STEPS_PER_SECOND = 30;
 export const DEFAULT_CELL_SIZE = 5;
+export const DEFAULT_GRID_RESOLUTION_MODE = 'auto';
 export const DEFAULT_WRAP_GRID = true;
 export const MAX_BRUSH_SIZE_CELLS = 101;
 export const DEFAULT_PLANET_DISTANCE = 3.4;

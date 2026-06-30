@@ -29,6 +29,23 @@
   font-variant-numeric: tabular-nums;
 }
 
+.grid-number-input {
+  width: 86px;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  background: var(--control-secondary);
+  color: var(--text-primary);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.grid-number-input:disabled {
+  opacity: 0.52;
+}
+
 .grid-actions {
   display: flex;
   gap: 8px;

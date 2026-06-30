@@ -1,4 +1,4 @@
-import { DataTexture, type Texture } from 'three';
+import { DataTexture, Vector2, type Texture } from 'three';
 import type { DisplayMode } from '../../constants/displayModes';
 import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
 import type { RuleMasks } from '../rules/lifeLikeRule';
@@ -19,6 +19,7 @@ import type {
   BrushStamp,
   EngineVisualSettings,
   GridMetrics,
+  GridResolutionSettings,
   PlanetViewSettings,
   PreviewOverlay,
   ViewportPoint,
@@ -47,6 +48,7 @@ export class AutomataEngine {
   private readonly onGridMetricsChange?: (metrics: GridMetrics) => void;
   private readonly onViewportZoomChange?: (viewportZoom: number) => void;
   private readonly cellSize: number;
+  private readonly gridResolution: GridResolutionSettings;
   private displayMode: DisplayMode;
   private canvasWidth = 0;
   private canvasHeight = 0;
@@ -59,6 +61,7 @@ export class AutomataEngine {
   constructor({
     canvas,
     cellSize,
+    gridResolution,
     displayMode,
     planetViewSettings,
     wrapGrid,
@@ -70,6 +73,7 @@ export class AutomataEngine {
     onViewportZoomChange,
   }: AutomataEngineOptions) {
     this.cellSize = cellSize;
+    this.gridResolution = gridResolution;
     this.displayMode = displayMode;
     this.planetViewSettings = planetViewSettings;
     this.visualSettings = visualSettings;
@@ -266,7 +270,13 @@ export class AutomataEngine {
   }
 
   zoomViewportAt(point: ViewportPoint, direction: number) {
-    if (this.viewport.zoomAt(point, direction)) {
+    const fittedPoint = this.getFittedViewportPoint(point);
+
+    if (!fittedPoint) {
+      return;
+    }
+
+    if (this.viewport.zoomAt(fittedPoint, direction)) {
       this.viewport.syncUniforms(this.materials);
       this.onViewportZoomChange?.(this.viewport.viewportZoom);
       this.render();
@@ -274,7 +284,9 @@ export class AutomataEngine {
   }
 
   setViewportZoom(viewportZoom: number, anchor: ViewportPoint = { x: 0.5, y: 0.5 }) {
-    if (this.viewport.setZoom(viewportZoom, anchor)) {
+    const fittedAnchor = this.getFittedViewportPoint(anchor) ?? { x: 0.5, y: 0.5 };
+
+    if (this.viewport.setZoom(viewportZoom, fittedAnchor)) {
       this.viewport.syncUniforms(this.materials);
       this.onViewportZoomChange?.(this.viewport.viewportZoom);
       this.render();
@@ -306,15 +318,21 @@ export class AutomataEngine {
   }
 
   panViewportBy(delta: ViewportPoint) {
-    if (this.viewport.panBy(delta)) {
+    if (this.viewport.panBy(this.getFittedViewportDelta(delta))) {
       this.viewport.syncUniforms(this.materials);
       this.render();
     }
   }
 
   getCellFromViewportPoint(point: ViewportPoint) {
+    const fittedPoint = this.getFittedViewportPoint(point);
+
+    if (!fittedPoint) {
+      return null;
+    }
+
     return this.viewport.getCellFromViewportPoint(
-      point,
+      fittedPoint,
       this.targets.width,
       this.targets.height,
     );
@@ -383,10 +401,14 @@ export class AutomataEngine {
   }
 
   getGridMetrics() {
+    const autoGridSize = this.getAutoGridSize();
+
     return {
       columns: this.targets.width,
       rows: this.targets.height,
       cellSize: this.cellSize,
+      autoColumns: autoGridSize.width,
+      autoRows: autoGridSize.height,
     };
   }
 
@@ -429,6 +451,7 @@ export class AutomataEngine {
 
   private renderViewportTexture(sourceTexture: Texture) {
     this.materials.texture.uniforms.sourceTexture.value = sourceTexture;
+    this.syncFittedScaleUniforms();
     this.viewport.syncUniforms(this.materials);
     this.resources.renderMaterial(this.materials.texture);
   }
@@ -478,6 +501,8 @@ export class AutomataEngine {
   }
 
   private getTargetGridSize() {
+    const autoGridSize = this.getAutoGridSize();
+
     if (this.displayMode === 'planet') {
       const mapWidth = Math.max(MINIMUM_GRID_CELLS * 2, this.planetViewSettings.mapWidth);
 
@@ -487,9 +512,78 @@ export class AutomataEngine {
       };
     }
 
+    if (this.gridResolution.mode === 'manual') {
+      return {
+        width: clampGridCellCount(this.gridResolution.manualColumns, autoGridSize.width),
+        height: clampGridCellCount(this.gridResolution.manualRows, autoGridSize.height),
+      };
+    }
+
+    return autoGridSize;
+  }
+
+  private getAutoGridSize() {
     return {
       width: Math.max(MINIMUM_GRID_CELLS, Math.ceil(this.canvasWidth / this.cellSize)),
       height: Math.max(MINIMUM_GRID_CELLS, Math.ceil(this.canvasHeight / this.cellSize)),
     };
   }
+
+  private syncFittedScaleUniforms() {
+    const fittedScale = this.getFlatFittedScale();
+
+    this.materials.texture.uniforms.fittedScale.value.copy(fittedScale);
+    this.materials.previewOverlay.uniforms.fittedScale.value.copy(fittedScale);
+  }
+
+  private getFittedViewportPoint(point: ViewportPoint): ViewportPoint | null {
+    const fittedScale = this.getFlatFittedScale();
+    const offsetX = (1 - fittedScale.x) * 0.5;
+    const offsetY = (1 - fittedScale.y) * 0.5;
+    const x = (point.x - offsetX) / fittedScale.x;
+    const y = (point.y - offsetY) / fittedScale.y;
+
+    if (x < 0 || x > 1 || y < 0 || y > 1) {
+      return null;
+    }
+
+    return { x, y };
+  }
+
+  private getFittedViewportDelta(delta: ViewportPoint): ViewportPoint {
+    const fittedScale = this.getFlatFittedScale();
+
+    return {
+      x: delta.x / fittedScale.x,
+      y: delta.y / fittedScale.y,
+    };
+  }
+
+  private getFlatFittedScale() {
+    if (
+      this.displayMode !== 'flat' ||
+      this.gridResolution.mode !== 'manual' ||
+      this.canvasWidth <= 0 ||
+      this.canvasHeight <= 0
+    ) {
+      return new Vector2(1, 1);
+    }
+
+    const canvasAspect = this.canvasWidth / this.canvasHeight;
+    const gridAspect = this.targets.width / this.targets.height;
+
+    if (canvasAspect > gridAspect) {
+      return new Vector2(gridAspect / canvasAspect, 1);
+    }
+
+    return new Vector2(1, canvasAspect / gridAspect);
+  }
+}
+
+function clampGridCellCount(value: number, maxValue: number) {
+  if (!Number.isFinite(value)) {
+    return MINIMUM_GRID_CELLS;
+  }
+
+  return Math.min(maxValue, Math.max(MINIMUM_GRID_CELLS, Math.floor(value)));
 }

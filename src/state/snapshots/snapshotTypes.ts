@@ -6,6 +6,7 @@ import type {
 import type { DisplayMode } from '../../constants/displayModes';
 import type { Lineage } from '../../constants/lineages';
 import type {
+  GridResolutionMode,
   PlanetAtmosphereMode,
   PlanetProjectionMode,
 } from '../../simulation/engine/engineTypes';
@@ -39,6 +40,9 @@ export type InstrumentSnapshotState = {
   lineages: Lineage[];
   selectedLineageId: number;
   cellSize: number;
+  gridResolutionMode: GridResolutionMode;
+  manualGridColumns: number;
+  manualGridRows: number;
   displayMode: DisplayMode;
   wrapGrid: boolean;
   viewportZoom: number;
