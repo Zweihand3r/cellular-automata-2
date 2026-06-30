@@ -402,6 +402,7 @@ export class AutomataEngine {
 
   getGridMetrics() {
     const autoGridSize = this.getAutoGridSize();
+    const maxGridSize = this.getMaxGridSize();
 
     return {
       columns: this.targets.width,
@@ -409,6 +410,8 @@ export class AutomataEngine {
       cellSize: this.cellSize,
       autoColumns: autoGridSize.width,
       autoRows: autoGridSize.height,
+      maxColumns: maxGridSize.width,
+      maxRows: maxGridSize.height,
     };
   }
 
@@ -526,6 +529,13 @@ export class AutomataEngine {
     return {
       width: Math.max(MINIMUM_GRID_CELLS, Math.ceil(this.canvasWidth / this.cellSize)),
       height: Math.max(MINIMUM_GRID_CELLS, Math.ceil(this.canvasHeight / this.cellSize)),
+    };
+  }
+
+  private getMaxGridSize() {
+    return {
+      width: Math.max(MINIMUM_GRID_CELLS, Math.ceil(this.canvasWidth)),
+      height: Math.max(MINIMUM_GRID_CELLS, Math.ceil(this.canvasHeight)),
     };
   }
 

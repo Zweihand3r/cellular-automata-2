@@ -60,6 +60,13 @@ The app has moved past the initial living-canvas milestone. It now includes a sh
 - Current brush behavior supports left-add and right-erase. Stroke applies on press/move, Continuous overrides while held, and Burst overrides for a fixed number of automata steps while the pointer remains down.
 - Future emitters are likely persistent tools rather than brushes, but should share mask/preview/pattern internals where practical.
 
+## Snapshots, Presets, And Grid-Dependent State
+
+- Snapshot and preset work should preserve the resolved grid dimensions that produced a pattern. Store the active grid width/height as reproducibility metadata rather than relying only on whether the grid was auto-derived or manually set.
+- Grid-dependent features should restore or validate against the resolved snapshot/preset grid before applying seeds, rules, or other pattern-sensitive state.
+- Future grid-local features such as custom rule zones should serialize their areas in cell coordinates when exact reproduction matters. Use normalized coordinates only when the feature is explicitly intended to scale across resolutions.
+- Avoid storing grid-local feature geometry in canvas pixels or viewport percentages; those drift across window sizes, zoom states, and display modes.
+
 ## Suggested Structure
 
 ```txt

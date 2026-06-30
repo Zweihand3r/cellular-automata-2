@@ -1,16 +1,25 @@
+import { CELL_SIZE_OPTIONS } from '../../constants/options';
+import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import {
   INSTRUMENT_SNAPSHOT_VERSION,
   type InstrumentSnapshot,
   type InstrumentSnapshotState,
 } from './snapshotTypes';
 
-export type InstrumentSnapshotInput = InstrumentSnapshotState;
+export type InstrumentSnapshotInput = InstrumentSnapshotState & {
+  gridMetrics: GridMetrics;
+};
 
 export function createInstrumentSnapshot(
   state: InstrumentSnapshotInput,
 ): InstrumentSnapshot {
   return {
     version: INSTRUMENT_SNAPSHOT_VERSION,
+    grid: {
+      cellSize: state.cellSize,
+      columns: state.gridMetrics.columns,
+      rows: state.gridMetrics.rows,
+    },
     state: cloneSnapshotState(state),
   };
 }
@@ -18,9 +27,18 @@ export function createInstrumentSnapshot(
 export function createInstrumentSnapshotPatch(
   snapshot: InstrumentSnapshot,
   seedApplyToken: number,
+  options: {
+    applyGrid?: boolean;
+    gridMetrics?: GridMetrics;
+  } = {},
 ) {
+  const statePatch = options.applyGrid
+    ? cloneSnapshotState(snapshot.state)
+    : cloneSnapshotStateWithoutGridSettings(snapshot.state);
+
   return {
-    ...cloneSnapshotState(snapshot.state),
+    ...statePatch,
+    ...createSnapshotGridPatch(snapshot, options),
     seedApplyToken: seedApplyToken + 1,
   };
 }
@@ -84,4 +102,84 @@ function cloneSnapshotState(state: InstrumentSnapshotState): InstrumentSnapshotS
     trailAmount: state.trailAmount,
     randomizerLocks: { ...state.randomizerLocks },
   };
+}
+
+function cloneSnapshotStateWithoutGridSettings(
+  state: InstrumentSnapshotState,
+): Partial<InstrumentSnapshotState> {
+  const statePatch: Partial<InstrumentSnapshotState> = cloneSnapshotState(state);
+
+  delete statePatch.cellSize;
+  delete statePatch.gridResolutionMode;
+  delete statePatch.manualGridColumns;
+  delete statePatch.manualGridRows;
+
+  return statePatch;
+}
+
+function createSnapshotGridPatch(
+  snapshot: InstrumentSnapshot,
+  options: {
+    applyGrid?: boolean;
+    gridMetrics?: GridMetrics;
+  },
+): Partial<InstrumentSnapshotState> {
+  if (!options.applyGrid || !snapshot.grid) {
+    return {};
+  }
+
+  const cellSize = selectSnapshotCellSize(snapshot.grid, options.gridMetrics);
+
+  return {
+    cellSize,
+    gridResolutionMode: 'manual',
+    manualGridColumns: snapshot.grid.columns,
+    manualGridRows: snapshot.grid.rows,
+  };
+}
+
+function selectSnapshotCellSize(
+  grid: NonNullable<InstrumentSnapshot['grid']>,
+  gridMetrics?: GridMetrics,
+) {
+  const snapshotCellSize = normalizeCellSize(grid.cellSize);
+
+  if (!gridMetrics || canSupportGrid(grid, snapshotCellSize, gridMetrics)) {
+    return snapshotCellSize;
+  }
+
+  const supportedCellSize = [...CELL_SIZE_OPTIONS]
+    .sort((left, right) => right - left)
+    .find((cellSize) => canSupportGrid(grid, cellSize, gridMetrics));
+
+  return supportedCellSize ?? CELL_SIZE_OPTIONS[0] ?? 1;
+}
+
+function normalizeCellSize(cellSize: number) {
+  return CELL_SIZE_OPTIONS.includes(cellSize)
+    ? cellSize
+    : CELL_SIZE_OPTIONS.reduce((closestOption, option) =>
+        Math.abs(option - cellSize) < Math.abs(closestOption - cellSize)
+          ? option
+          : closestOption,
+      );
+}
+
+function canSupportGrid(
+  grid: NonNullable<InstrumentSnapshot['grid']>,
+  cellSize: number,
+  gridMetrics: GridMetrics,
+) {
+  const estimatedAutoColumns = estimateAutoCellCount(gridMetrics.maxColumns, cellSize);
+  const estimatedAutoRows = estimateAutoCellCount(gridMetrics.maxRows, cellSize);
+
+  return grid.columns <= estimatedAutoColumns && grid.rows <= estimatedAutoRows;
+}
+
+function estimateAutoCellCount(maxCellCount: number, cellSize: number) {
+  if (!Number.isFinite(maxCellCount) || maxCellCount <= 0) {
+    return Number.POSITIVE_INFINITY;
+  }
+
+  return Math.max(1, Math.ceil(maxCellCount / cellSize));
 }

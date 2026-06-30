@@ -109,6 +109,8 @@ const initialGridMetrics: GridMetrics = {
   cellSize: DEFAULT_CELL_SIZE,
   autoColumns: 0,
   autoRows: 0,
+  maxColumns: 0,
+  maxRows: 0,
 };
 const initialSeedValue = createSeedValue();
 
@@ -188,6 +190,7 @@ export type InstrumentState = {
   trailAmount: number;
   randomizerLocks: RandomizerLocks;
   activeSnapshotId: string | null;
+  applySnapshotGrid: boolean;
   snapshotItems: InstrumentSnapshotItem[];
 };
 
@@ -205,6 +208,7 @@ export type InstrumentActions = {
   applySnapshot: (snapshotId: string) => void;
   applyPreviousSnapshot: () => void;
   applyNextSnapshot: () => void;
+  setApplySnapshotGrid: (applySnapshotGrid: boolean) => void;
   deleteSnapshot: (snapshotId: string) => void;
   clearRandomizerSnapshots: () => void;
   toggleRandomizerLock: (section: RandomizerLockSection) => void;
@@ -355,6 +359,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
     rule: false,
   },
   activeSnapshotId: null,
+  applySnapshotGrid: true,
   snapshotItems: [],
   togglePlaying: () => {
     set((state) => ({ isPlaying: !state.isPlaying }));
@@ -412,7 +417,12 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
         return state;
       }
 
-      return createApplySnapshotPatch(item, state.seedApplyToken);
+      return createApplySnapshotPatch(
+        item,
+        state.seedApplyToken,
+        state.gridMetrics,
+        state.applySnapshotGrid,
+      );
     });
   },
   applyPreviousSnapshot: () => {
@@ -425,7 +435,12 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
         return state;
       }
 
-      return createApplySnapshotPatch(item, state.seedApplyToken);
+      return createApplySnapshotPatch(
+        item,
+        state.seedApplyToken,
+        state.gridMetrics,
+        state.applySnapshotGrid,
+      );
     });
   },
   applyNextSnapshot: () => {
@@ -437,8 +452,16 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
         return state;
       }
 
-      return createApplySnapshotPatch(item, state.seedApplyToken);
+      return createApplySnapshotPatch(
+        item,
+        state.seedApplyToken,
+        state.gridMetrics,
+        state.applySnapshotGrid,
+      );
     });
+  },
+  setApplySnapshotGrid: (applySnapshotGrid) => {
+    set({ applySnapshotGrid });
   },
   deleteSnapshot: (snapshotId) => {
     set((state) => ({
@@ -713,14 +736,6 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   setGridMetrics: (nextGridMetrics) => {
     set((state) => {
       const { gridMetrics } = state;
-      const manualGridColumns = clampManualGridCellCount(
-        state.manualGridColumns,
-        nextGridMetrics.autoColumns,
-      );
-      const manualGridRows = clampManualGridCellCount(
-        state.manualGridRows,
-        nextGridMetrics.autoRows,
-      );
 
       if (
         gridMetrics.columns === nextGridMetrics.columns &&
@@ -728,16 +743,14 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
         gridMetrics.cellSize === nextGridMetrics.cellSize &&
         gridMetrics.autoColumns === nextGridMetrics.autoColumns &&
         gridMetrics.autoRows === nextGridMetrics.autoRows &&
-        state.manualGridColumns === manualGridColumns &&
-        state.manualGridRows === manualGridRows
+        gridMetrics.maxColumns === nextGridMetrics.maxColumns &&
+        gridMetrics.maxRows === nextGridMetrics.maxRows
       ) {
         return state;
       }
 
       return {
         gridMetrics: nextGridMetrics,
-        manualGridColumns,
-        manualGridRows,
         seedApplyToken: state.seedApplyToken + 1,
         seedParameters: clampSeedParameters(
           state.seedPatternId,
@@ -1133,9 +1146,17 @@ function addSnapshotItem(
   };
 }
 
-function createApplySnapshotPatch(item: InstrumentSnapshotItem, seedApplyToken: number) {
+function createApplySnapshotPatch(
+  item: InstrumentSnapshotItem,
+  seedApplyToken: number,
+  gridMetrics: GridMetrics,
+  applySnapshotGrid: boolean,
+) {
   return {
-    ...createInstrumentSnapshotPatch(item.snapshot, seedApplyToken),
+    ...createInstrumentSnapshotPatch(item.snapshot, seedApplyToken, {
+      applyGrid: applySnapshotGrid,
+      gridMetrics,
+    }),
     activeSnapshotId: item.id,
   };
 }

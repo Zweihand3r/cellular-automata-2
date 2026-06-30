@@ -1,0 +1,167 @@
+import type { CSSProperties } from 'react';
+import { Trash2 } from 'lucide-react';
+import type { ShadingMode } from '../../constants/visualPresets';
+import type {
+  InstrumentSnapshot,
+  InstrumentSnapshotItem,
+} from '../../state/snapshots/snapshotTypes';
+import { formatRule } from '../../simulation/rules/lifeLikeRule';
+import { getSeedPattern } from '../../simulation/seeding/seedPatterns';
+import { IconButton } from './IconButton';
+import '../sections/SnapshotsSection.css';
+
+const shadingModeLabels: Record<ShadingMode, string> = {
+  age: 'Age',
+  decay: 'Decay',
+  event: 'Event',
+  mono: 'Mono',
+  'neighbor-count': 'Neighbor',
+};
+
+export type SnapshotListProps = {
+  activeSnapshotId: string | null;
+  emptyText: string;
+  items: InstrumentSnapshotItem[];
+  onApply: (snapshotId: string) => void;
+  onDelete?: (snapshotId: string) => void;
+};
+
+export function SnapshotList({
+  activeSnapshotId,
+  emptyText,
+  items,
+  onApply,
+  onDelete,
+}: SnapshotListProps) {
+  if (items.length === 0) {
+    return <div className="snapshots-empty">{emptyText}</div>;
+  }
+
+  return (
+    <div className="snapshot-list">
+      {items.map((item) => (
+        <SnapshotListItem
+          key={item.id}
+          isActive={item.id === activeSnapshotId}
+          item={item}
+          onApply={onApply}
+          onDelete={onDelete}
+        />
+      ))}
+    </div>
+  );
+}
+
+type SnapshotListItemProps = {
+  isActive: boolean;
+  item: InstrumentSnapshotItem;
+  onApply: (snapshotId: string) => void;
+  onDelete?: (snapshotId: string) => void;
+};
+
+function SnapshotListItem({
+  isActive,
+  item,
+  onApply,
+  onDelete,
+}: SnapshotListItemProps) {
+  const { snapshot } = item;
+  const descriptor = createSnapshotDescriptor(snapshot);
+  const createdAt = new Date(item.createdAt).toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
+  return (
+    <article className={`snapshot-list-item ${isActive ? 'is-active' : ''}`}>
+      <button
+        type="button"
+        className="snapshot-list-item-content"
+        aria-current={isActive ? 'true' : undefined}
+        onClick={() => {
+          if (!isActive) {
+            onApply(item.id);
+          }
+        }}
+      >
+        <div className="snapshot-list-item-text">
+          <span>{descriptor}</span>
+          <span>{createdAt}</span>
+        </div>
+        <SnapshotVisualPreview snapshot={snapshot} />
+      </button>
+
+      {onDelete && (
+        <div className="snapshot-list-item-actions">
+          <IconButton
+            label="Delete snapshot"
+            size={30}
+            onClick={() => onDelete(item.id)}
+          >
+            <Trash2 size={14} strokeWidth={2.4} />
+          </IconButton>
+        </div>
+      )}
+    </article>
+  );
+}
+
+type SnapshotVisualPreviewProps = {
+  snapshot: InstrumentSnapshot;
+};
+
+function SnapshotVisualPreview({ snapshot }: SnapshotVisualPreviewProps) {
+  const backgroundColor = snapshot.state.backgroundColor;
+  const previewStyle = {
+    '--snapshot-preview-bg': backgroundColor,
+    '--snapshot-preview-strip': createSnapshotPreviewBackground(snapshot),
+  } as CSSProperties;
+
+  return (
+    <div className="snapshot-visual-preview" style={previewStyle} aria-hidden="true">
+      <span className="snapshot-background-swatch" />
+      <span className="snapshot-gradient-strip" />
+    </div>
+  );
+}
+
+function createSnapshotDescriptor(snapshot: InstrumentSnapshot) {
+  const ruleLabel = formatRule(snapshot.state.rule);
+  const shadingLabel = shadingModeLabels[snapshot.state.shadingMode];
+  const seedPattern = getSeedPattern(snapshot.state.seedPatternId);
+
+  return [ruleLabel, shadingLabel, seedPattern.name].join(' / ');
+}
+
+function createSnapshotPreviewBackground(snapshot: InstrumentSnapshot) {
+  switch (snapshot.state.shadingMode) {
+    case 'age':
+      return createGradientBackground(snapshot.state.ageGradientStops);
+    case 'decay':
+      return createGradientBackground(snapshot.state.decayGradientStops);
+    case 'event':
+      return createGradientBackground(snapshot.state.eventGradientStops);
+    case 'neighbor-count':
+      return createGradientBackground(snapshot.state.neighborGradientStops);
+    case 'mono':
+    default:
+      return snapshot.state.monoColor;
+  }
+}
+
+function createGradientBackground(stops: { color: string; position: number }[]) {
+  if (stops.length === 0) {
+    return 'transparent';
+  }
+
+  if (stops.length === 1) {
+    return stops[0].color;
+  }
+
+  const gradientStops = [...stops]
+    .sort((left, right) => left.position - right.position)
+    .map((stop) => `${stop.color} ${stop.position}%`)
+    .join(', ');
+
+  return `linear-gradient(90deg, ${gradientStops})`;
+}

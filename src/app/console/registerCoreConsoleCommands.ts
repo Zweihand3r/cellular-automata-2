@@ -106,7 +106,10 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
         const snapshot = parseSnapshotJson(rawSnapshot);
 
         useInstrumentStore.setState((state) => ({
-          ...createInstrumentSnapshotPatch(snapshot, state.seedApplyToken),
+          ...createInstrumentSnapshotPatch(snapshot, state.seedApplyToken, {
+            applyGrid: state.applySnapshotGrid,
+            gridMetrics: state.gridMetrics,
+          }),
           activeSnapshotId: null,
         }));
         context.log('Snapshot applied', { version: snapshot.version });

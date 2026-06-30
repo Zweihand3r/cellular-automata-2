@@ -78,7 +78,14 @@ export type InstrumentSnapshotState = {
 
 export type InstrumentSnapshot = {
   version: typeof INSTRUMENT_SNAPSHOT_VERSION;
+  grid?: InstrumentSnapshotGrid;
   state: InstrumentSnapshotState;
+};
+
+export type InstrumentSnapshotGrid = {
+  cellSize: number;
+  columns: number;
+  rows: number;
 };
 
 export type InstrumentSnapshotItem = {

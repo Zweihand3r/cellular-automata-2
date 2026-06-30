@@ -58,6 +58,8 @@ export type GridMetrics = {
   cellSize: number;
   autoColumns: number;
   autoRows: number;
+  maxColumns: number;
+  maxRows: number;
 };
 
 export type GridResolutionMode = 'auto' | 'manual';

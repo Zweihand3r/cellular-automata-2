@@ -125,6 +125,14 @@
   gap: 5px;
 }
 
+.snapshots-open-button {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
 @media (max-width: 760px) {
   .snapshot-list-item {
     grid-template-columns: minmax(0, 1fr) auto;
