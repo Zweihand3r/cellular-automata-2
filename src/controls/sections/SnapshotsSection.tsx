@@ -1,22 +1,24 @@
 import { Camera, Redo, Settings2, Undo } from 'lucide-react';
-import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { useSnapshotStore } from '../../state/useSnapshotStore';
 import { Checkbox } from '../components/Checkbox';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { SnapshotList } from '../components/SnapshotList';
+import { SnapshotSaveForm } from '../components/SnapshotSaveForm';
 
 export type SnapshotsSectionProps = {
   onSnapshotsOpen: () => void;
 };
 
 export function SnapshotsSection({ onSnapshotsOpen }: SnapshotsSectionProps) {
-  const activeSnapshotId = useInstrumentStore((state) => state.activeSnapshotId);
-  const applySnapshotGrid = useInstrumentStore((state) => state.applySnapshotGrid);
-  const snapshotItems = useInstrumentStore((state) => state.snapshotItems);
-  const applySnapshot = useInstrumentStore((state) => state.applySnapshot);
-  const applyNextSnapshot = useInstrumentStore((state) => state.applyNextSnapshot);
-  const applyPreviousSnapshot = useInstrumentStore((state) => state.applyPreviousSnapshot);
-  const captureSnapshot = useInstrumentStore((state) => state.captureSnapshot);
-  const setApplySnapshotGrid = useInstrumentStore((state) => state.setApplySnapshotGrid);
+  const activeSnapshotId = useSnapshotStore((state) => state.activeSnapshotId);
+  const applySnapshotGrid = useSnapshotStore((state) => state.applySnapshotGrid);
+  const snapshotItems = useSnapshotStore((state) => state.snapshotItems);
+  const applySnapshot = useSnapshotStore((state) => state.applySnapshot);
+  const applyNextSnapshot = useSnapshotStore((state) => state.applyNextSnapshot);
+  const applyPreviousSnapshot = useSnapshotStore((state) => state.applyPreviousSnapshot);
+  const captureSnapshot = useSnapshotStore((state) => state.captureSnapshot);
+  const saveSnapshot = useSnapshotStore((state) => state.saveSnapshot);
+  const setApplySnapshotGrid = useSnapshotStore((state) => state.setApplySnapshotGrid);
   const activeSnapshotIndex = activeSnapshotId
     ? snapshotItems.findIndex((item) => item.id === activeSnapshotId)
     : -1;
@@ -48,8 +50,8 @@ export function SnapshotsSection({ onSnapshotsOpen }: SnapshotsSectionProps) {
         },
         {
           icon: Camera,
-          label: 'Save current snapshot',
-          onClick: () => captureSnapshot('manual'),
+          label: 'Take quick snapshot',
+          onClick: () => captureSnapshot('quick'),
         },
       ]}
       className="snapshots-section"
@@ -62,6 +64,8 @@ export function SnapshotsSection({ onSnapshotsOpen }: SnapshotsSectionProps) {
         label="Apply snapshot grid"
         onChange={setApplySnapshotGrid}
       />
+
+      <SnapshotSaveForm onSave={saveSnapshot} />
 
       <SnapshotList
         activeSnapshotId={activeSnapshotId}

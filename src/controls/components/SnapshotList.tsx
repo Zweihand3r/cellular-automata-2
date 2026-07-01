@@ -3,6 +3,7 @@ import { Trash2 } from 'lucide-react';
 import type { ShadingMode } from '../../constants/visualPresets';
 import type {
   InstrumentSnapshot,
+  InstrumentSnapshotGradientStop,
   InstrumentSnapshotItem,
 } from '../../state/snapshots/snapshotTypes';
 import { formatRule } from '../../simulation/rules/lifeLikeRule';
@@ -65,6 +66,8 @@ function SnapshotListItem({
 }: SnapshotListItemProps) {
   const { snapshot } = item;
   const descriptor = createSnapshotDescriptor(snapshot);
+  const title = item.source === 'saved' && item.name ? item.name : descriptor;
+  const subtitle = item.source === 'saved' ? descriptor : null;
   const createdAt = new Date(item.createdAt).toLocaleTimeString([], {
     hour: '2-digit',
     minute: '2-digit',
@@ -83,7 +86,10 @@ function SnapshotListItem({
         }}
       >
         <div className="snapshot-list-item-text">
-          <span>{descriptor}</span>
+          <span className="snapshot-list-item-title">
+            <span>{title}</span>
+            {subtitle && <span>{subtitle}</span>}
+          </span>
           <span>{createdAt}</span>
         </div>
         <SnapshotVisualPreview snapshot={snapshot} />
@@ -143,18 +149,18 @@ function createSnapshotPreviewBackground(snapshot: InstrumentSnapshot) {
   }
 }
 
-function createGradientBackground(stops: { color: string; position: number }[]) {
+function createGradientBackground(stops: InstrumentSnapshotGradientStop[]) {
   if (stops.length === 0) {
     return 'transparent';
   }
 
   if (stops.length === 1) {
-    return stops[0].color;
+    return stops[0][0];
   }
 
   const gradientStops = [...stops]
-    .sort((left, right) => left.position - right.position)
-    .map((stop) => `${stop.color} ${stop.position}%`)
+    .sort((left, right) => left[1] - right[1])
+    .map(([color, position]) => `${color} ${position}%`)
     .join(', ');
 
   return `linear-gradient(90deg, ${gradientStops})`;

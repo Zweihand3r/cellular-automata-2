@@ -1,4 +1,5 @@
 import type { DisplayMode } from '../../constants/displayModes';
+import { useSnapshotStore } from '../../state/useSnapshotStore';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import {
   createInstrumentSnapshot,
@@ -104,14 +105,15 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
         }
 
         const snapshot = parseSnapshotJson(rawSnapshot);
+        const applySnapshotGrid = useSnapshotStore.getState().applySnapshotGrid;
 
         useInstrumentStore.setState((state) => ({
           ...createInstrumentSnapshotPatch(snapshot, state.seedApplyToken, {
-            applyGrid: state.applySnapshotGrid,
+            applyGrid: applySnapshotGrid,
             gridMetrics: state.gridMetrics,
           }),
-          activeSnapshotId: null,
         }));
+        useSnapshotStore.setState({ activeSnapshotId: null });
         context.log('Snapshot applied', { version: snapshot.version });
       },
     },

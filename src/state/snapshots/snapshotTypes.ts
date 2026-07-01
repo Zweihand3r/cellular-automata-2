@@ -1,28 +1,35 @@
-import type {
-  AgeGradientStop,
-  ShadingMode,
-} from '../../constants/visualPresets';
+import type { ShadingMode } from '../../constants/visualPresets';
 import type { DisplayMode } from '../../constants/displayModes';
 import type { Lineage } from '../../constants/lineages';
 import type {
-  GridResolutionMode,
   PlanetAtmosphereMode,
   PlanetProjectionMode,
 } from '../../simulation/engine/engineTypes';
 import type { BrushShape } from '../../simulation/brush/brushTypes';
 import type { SeedParameterValues, SeedPatternId } from '../../simulation/seeding/seedTypes';
 import type { LifeLikeRule } from '../../simulation/rules/lifeLikeRule';
-import type { BrushApplicationMode, RandomizerLocks } from '../useInstrumentStore';
+import type { BrushApplicationMode } from '../useInstrumentStore';
 
 export const INSTRUMENT_SNAPSHOT_VERSION = 1;
 
+export type InstrumentSnapshotGradientStop = [
+  color: string,
+  position: number,
+];
+
 export type InstrumentSnapshotSource =
-  | 'manual'
+  | 'quick'
+  | 'saved'
   | 'instrument-randomizer'
   | 'seed-randomizer'
   | 'seed-reroll'
   | 'visual-randomizer'
   | 'rule-randomizer';
+
+export type InstrumentSessionSnapshotSource = Exclude<
+  InstrumentSnapshotSource,
+  'saved'
+>;
 
 export type InstrumentSnapshotState = {
   speed: number;
@@ -38,10 +45,6 @@ export type InstrumentSnapshotState = {
   customBrushSeedValue: string;
   lineages: Lineage[];
   selectedLineageId: number;
-  cellSize: number;
-  gridResolutionMode: GridResolutionMode;
-  manualGridColumns: number;
-  manualGridRows: number;
   displayMode: DisplayMode;
   wrapGrid: boolean;
   viewportZoom: number;
@@ -59,16 +62,15 @@ export type InstrumentSnapshotState = {
   lineageColorEnabled: boolean;
   lineageMixAmount: number;
   shadingMode: ShadingMode;
-  ageGradientStops: AgeGradientStop[];
+  ageGradientStops: InstrumentSnapshotGradientStop[];
   ageLength: number;
   ageLoop: boolean;
-  decayGradientStops: AgeGradientStop[];
+  decayGradientStops: InstrumentSnapshotGradientStop[];
   decayLength: number;
   decayLoop: boolean;
   experimentalGlowEnabled: boolean;
   experimentalGlowRadius: number;
   trailAmount: number;
-  randomizerLocks: RandomizerLocks;
 };
 
 export type InstrumentSnapshot = {
@@ -86,6 +88,7 @@ export type InstrumentSnapshotGrid = {
 export type InstrumentSnapshotItem = {
   id: string;
   createdAt: number;
+  name?: string;
   source: InstrumentSnapshotSource;
   snapshot: InstrumentSnapshot;
 };

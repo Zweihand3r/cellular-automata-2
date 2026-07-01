@@ -1,9 +1,10 @@
 import { Camera, Shuffle, Trash2 } from 'lucide-react';
-import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { useSnapshotStore } from '../../state/useSnapshotStore';
 import { Checkbox } from '../components/Checkbox';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { ScreenBackButton } from '../components/ScreenBackButton';
 import { SnapshotList } from '../components/SnapshotList';
+import { SnapshotSaveForm } from '../components/SnapshotSaveForm';
 import '../sections/SnapshotsSection.css';
 import './SnapshotsScreen.css';
 
@@ -12,18 +13,22 @@ type SnapshotsScreenProps = {
 };
 
 export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
-  const activeSnapshotId = useInstrumentStore((state) => state.activeSnapshotId);
-  const applySnapshotGrid = useInstrumentStore((state) => state.applySnapshotGrid);
-  const snapshotItems = useInstrumentStore((state) => state.snapshotItems);
-  const captureSnapshot = useInstrumentStore((state) => state.captureSnapshot);
-  const applySnapshot = useInstrumentStore((state) => state.applySnapshot);
-  const deleteSnapshot = useInstrumentStore((state) => state.deleteSnapshot);
-  const setApplySnapshotGrid = useInstrumentStore((state) => state.setApplySnapshotGrid);
-  const clearRandomizerSnapshots = useInstrumentStore(
+  const activeSnapshotId = useSnapshotStore((state) => state.activeSnapshotId);
+  const applySnapshotGrid = useSnapshotStore((state) => state.applySnapshotGrid);
+  const snapshotItems = useSnapshotStore((state) => state.snapshotItems);
+  const captureSnapshot = useSnapshotStore((state) => state.captureSnapshot);
+  const applySnapshot = useSnapshotStore((state) => state.applySnapshot);
+  const deleteSnapshot = useSnapshotStore((state) => state.deleteSnapshot);
+  const saveSnapshot = useSnapshotStore((state) => state.saveSnapshot);
+  const setApplySnapshotGrid = useSnapshotStore((state) => state.setApplySnapshotGrid);
+  const clearRandomizerSnapshots = useSnapshotStore(
     (state) => state.clearRandomizerSnapshots,
   );
-  const manualSnapshots = snapshotItems.filter((item) => item.source === 'manual');
-  const randomizerSnapshots = snapshotItems.filter((item) => item.source !== 'manual');
+  const savedSnapshots = snapshotItems.filter((item) => item.source === 'saved');
+  const quickSnapshots = snapshotItems.filter((item) => item.source === 'quick');
+  const randomizerSnapshots = snapshotItems.filter(
+    (item) => item.source !== 'quick' && item.source !== 'saved',
+  );
 
   return (
     <div className="panel-screen snapshots-screen">
@@ -46,20 +51,37 @@ export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
         <CollapsibleSection
           className="snapshot-list-section"
           icon={Camera}
-          sectionId="snapshots-manual"
-          title="Manual Snapshots"
+          sectionId="snapshots-saved"
+          title="Saved Snapshots"
+        >
+          <SnapshotSaveForm onSave={saveSnapshot} />
+
+          <SnapshotList
+            activeSnapshotId={activeSnapshotId}
+            emptyText="No saved snapshots yet."
+            items={savedSnapshots}
+            onApply={applySnapshot}
+            onDelete={deleteSnapshot}
+          />
+        </CollapsibleSection>
+
+        <CollapsibleSection
+          className="snapshot-list-section"
+          icon={Camera}
+          sectionId="snapshots-quick"
+          title="Quick Snapshots"
           buttons={[
             {
               icon: Camera,
-              label: 'Save current snapshot',
-              onClick: () => captureSnapshot('manual'),
+              label: 'Take quick snapshot',
+              onClick: () => captureSnapshot('quick'),
             },
           ]}
         >
           <SnapshotList
             activeSnapshotId={activeSnapshotId}
-            emptyText="No manual snapshots yet."
-            items={manualSnapshots}
+            emptyText="No quick snapshots yet."
+            items={quickSnapshots}
             onApply={applySnapshot}
             onDelete={deleteSnapshot}
           />

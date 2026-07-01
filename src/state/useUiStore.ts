@@ -14,7 +14,8 @@ export type ControlPanelScreen =
 export type ControlSectionId =
   | 'transport'
   | 'snapshots'
-  | 'snapshots-manual'
+  | 'snapshots-saved'
+  | 'snapshots-quick'
   | 'snapshots-randomizer'
   | 'grid'
   | 'planet'
@@ -45,7 +46,8 @@ export type UiState = {
 const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   transport: true,
   snapshots: true,
-  'snapshots-manual': false,
+  'snapshots-saved': false,
+  'snapshots-quick': false,
   'snapshots-randomizer': false,
   grid: true,
   planet: false,
