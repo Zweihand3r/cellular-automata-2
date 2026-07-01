@@ -7,6 +7,7 @@ import {
   type DecayGradientArchetypeId,
 } from '../../constants/visualPresets';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { AgeVisualControls } from './visual/AgeVisualControls';
 import { DecayVisualControls } from './visual/DecayVisualControls';
@@ -29,12 +30,12 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const lineageColorEnabled = useInstrumentStore((state) => state.lineageColorEnabled);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
-  const isRandomizerLocked = useInstrumentStore((state) => state.randomizerLocks.visual);
-  const randomizeAgeGradient = useInstrumentStore((state) => state.randomizeAgeGradient);
-  const randomizeDecayGradient = useInstrumentStore((state) => state.randomizeDecayGradient);
-  const randomizeVisualSection = useInstrumentStore((state) => state.randomizeVisualSection);
   const setBackgroundColor = useInstrumentStore((state) => state.setBackgroundColor);
-  const toggleRandomizerLock = useInstrumentStore((state) => state.toggleRandomizerLock);
+  const isRandomizerLocked = useRandomizerStore((state) => state.locks.visual);
+  const randomizeAgeGradient = useRandomizerStore((state) => state.randomizeAgeGradient);
+  const randomizeDecayGradient = useRandomizerStore((state) => state.randomizeDecayGradient);
+  const randomizeVisualSection = useRandomizerStore((state) => state.randomizeVisualSection);
+  const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
 
   const handleAgeRandomize = () => {
     randomizeAgeGradient(

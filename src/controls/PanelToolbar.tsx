@@ -1,5 +1,6 @@
 import { Brush, Grid2x2X, PanelRight, Pause, Play, Shuffle, Sprout, X } from 'lucide-react';
 import { useInstrumentStore } from '../state/useInstrumentStore';
+import { useRandomizerStore } from '../state/useRandomizerStore';
 import { useUiStore } from '../state/useUiStore';
 import { IconButton } from './components/IconButton';
 import { ToggleIconButton } from './components/ToggleIconButton';
@@ -12,8 +13,8 @@ type PanelToolbarProps = {
 export function PanelToolbar({ isDocked, onClose }: PanelToolbarProps) {
   const isPlaying = useInstrumentStore((state) => state.isPlaying);
   const togglePlaying = useInstrumentStore((state) => state.togglePlaying);
-  const randomize = useInstrumentStore((state) => state.randomize);
-  const randomizeInstrument = useInstrumentStore((state) => state.randomizeInstrument);
+  const rerollSeed = useInstrumentStore((state) => state.rerollSeed);
+  const randomizeInstrument = useRandomizerStore((state) => state.randomizeInstrument);
   const brushEnabled = useInstrumentStore((state) => state.brushEnabled);
   const toggleBrush = useInstrumentStore((state) => state.toggleBrush);
   const clearCanvas = useInstrumentStore((state) => state.clearCanvas);
@@ -44,7 +45,7 @@ export function PanelToolbar({ isDocked, onClose }: PanelToolbarProps) {
         <div className="toolbar-button-slot">
           <IconButton
             label="Re-seed canvas"
-            onClick={randomize}
+            onClick={rerollSeed}
           >
             <Sprout size={18} strokeWidth={2.25} />
           </IconButton>

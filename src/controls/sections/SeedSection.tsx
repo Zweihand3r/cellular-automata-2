@@ -3,6 +3,7 @@ import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import { getSeedPattern, SEED_PATTERNS } from '../../simulation/seeding/seedPatterns';
 import type { SeedParameter, SeedParameterValues, SeedPatternId } from '../../simulation/seeding/seedTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import './SeedSection.css';
 
@@ -14,12 +15,12 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
   const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
-  const isRandomizerLocked = useInstrumentStore((state) => state.randomizerLocks.seed);
   const applyCurrentSeed = useInstrumentStore((state) => state.applyCurrentSeed);
-  const randomizeSeedSection = useInstrumentStore((state) => state.randomizeSeedSection);
   const rerollSeed = useInstrumentStore((state) => state.rerollSeed);
   const selectSeedPattern = useInstrumentStore((state) => state.selectSeedPattern);
-  const toggleRandomizerLock = useInstrumentStore((state) => state.toggleRandomizerLock);
+  const isRandomizerLocked = useRandomizerStore((state) => state.locks.seed);
+  const randomizeSeedSection = useRandomizerStore((state) => state.randomizeSeedSection);
+  const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
   const pattern = getSeedPattern(seedPatternId);
 
   return (

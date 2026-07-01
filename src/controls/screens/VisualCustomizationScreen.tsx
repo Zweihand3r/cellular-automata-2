@@ -14,6 +14,7 @@ import {
   type DecayGradientPreset,
 } from '../../constants/visualPresets';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { IconButton } from '../components/IconButton';
 import { ScreenBackButton } from '../components/ScreenBackButton';
 import { AgeVisualControls } from '../sections/visual/AgeVisualControls';
@@ -45,14 +46,14 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
   const decayGradientStops = useInstrumentStore((state) => state.decayGradientStops);
   const decayLength = useInstrumentStore((state) => state.decayLength);
   const decayLoop = useInstrumentStore((state) => state.decayLoop);
-  const randomizeAgeGradient = useInstrumentStore((state) => state.randomizeAgeGradient);
-  const randomizeDecayGradient = useInstrumentStore((state) => state.randomizeDecayGradient);
   const selectAgeGradientPreset = useInstrumentStore((state) => state.selectAgeGradientPreset);
   const selectDecayGradientPreset = useInstrumentStore(
     (state) => state.selectDecayGradientPreset,
   );
   const setBackgroundColor = useInstrumentStore((state) => state.setBackgroundColor);
   const setDecayAliveColor = useInstrumentStore((state) => state.setDecayAliveColor);
+  const randomizeAgeGradient = useRandomizerStore((state) => state.randomizeAgeGradient);
+  const randomizeDecayGradient = useRandomizerStore((state) => state.randomizeDecayGradient);
 
   const scrollToTop = () => {
     contentRef.current?.scrollTo({

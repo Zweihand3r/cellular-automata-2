@@ -1,5 +1,6 @@
 import { MAX_PHASE_LENGTH_STEPS } from '../../../constants/visualPresets';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
+import { useRandomizerStore } from '../../../state/useRandomizerStore';
 import { Checkbox } from '../../components/Checkbox';
 import { GradientPreview, GradientStopEditor } from './GradientStopEditor';
 
@@ -20,7 +21,7 @@ export function AgeVisualControls({
     (state) => state.applyAgeGradientTimingPreset,
   );
   const removeAgeGradientStop = useInstrumentStore((state) => state.removeAgeGradientStop);
-  const randomizeAgeGradientStopColors = useInstrumentStore(
+  const randomizeAgeGradientStopColors = useRandomizerStore(
     (state) => state.randomizeAgeGradientStopColors,
   );
   const setAgeLength = useInstrumentStore((state) => state.setAgeLength);

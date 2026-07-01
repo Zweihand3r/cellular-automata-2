@@ -1,5 +1,6 @@
 import { MAX_PHASE_LENGTH_STEPS } from '../../../constants/visualPresets';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
+import { useRandomizerStore } from '../../../state/useRandomizerStore';
 import { Checkbox } from '../../components/Checkbox';
 import { GradientPreview, GradientStopEditor } from './GradientStopEditor';
 
@@ -20,7 +21,7 @@ export function DecayVisualControls({
   );
   const addDecayGradientStop = useInstrumentStore((state) => state.addDecayGradientStop);
   const removeDecayGradientStop = useInstrumentStore((state) => state.removeDecayGradientStop);
-  const randomizeDecayGradientStopColors = useInstrumentStore(
+  const randomizeDecayGradientStopColors = useRandomizerStore(
     (state) => state.randomizeDecayGradientStopColors,
   );
   const setDecayLength = useInstrumentStore((state) => state.setDecayLength);

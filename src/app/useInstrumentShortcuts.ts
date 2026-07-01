@@ -3,6 +3,7 @@ import { MAX_BRUSH_SIZE_CELLS } from '../constants/defaults';
 import type { ShadingMode } from '../constants/visualPresets';
 import type { BrushShape } from '../simulation/brush/brushTypes';
 import { useInstrumentStore } from '../state/useInstrumentStore';
+import { useRandomizerStore } from '../state/useRandomizerStore';
 
 const MIN_SPEED_STEPS_PER_SECOND = 1;
 const MAX_SPEED_STEPS_PER_SECOND = 60;
@@ -14,7 +15,7 @@ const SHADING_MODE_SHORTCUTS: Record<string, ShadingMode> = {
 const ACTION_SHORTCUTS: Record<string, () => void> = {
   b: () => useInstrumentStore.getState().toggleBrush(),
   c: () => useInstrumentStore.getState().clearCanvas(),
-  r: () => useInstrumentStore.getState().randomizeInstrument(),
+  r: () => useRandomizerStore.getState().randomizeInstrument(),
   t: () => useInstrumentStore.getState().rerollSeed(),
 };
 const BRUSH_SHAPE_SHORTCUTS: Record<string, BrushShape> = {

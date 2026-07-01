@@ -16,7 +16,7 @@ import {
 } from '../constants/defaults';
 import { DEFAULT_DISPLAY_MODE, type DisplayMode } from '../constants/displayModes';
 import { PLANET_ATMOSPHERE_OPTIONS, PLANET_DETAIL_OPTIONS } from '../constants/options';
-import { DEFAULT_RULE, RULE_PRESETS } from '../constants/rulePresets';
+import { DEFAULT_RULE } from '../constants/rulePresets';
 import {
   DEFAULT_BACKGROUND_COLOR,
   DEFAULT_EXPERIMENTAL_GLOW_RADIUS,
@@ -26,10 +26,8 @@ import {
   MAX_EXPERIMENTAL_GLOW_RADIUS,
   MAX_PHASE_LENGTH_STEPS,
   applyGradientTimingPreset,
-  type AgeGradientArchetypeId,
   type AgeGradientPreset,
   type AgeGradientStop,
-  type DecayGradientArchetypeId,
   type DecayGradientPreset,
   type GradientTimingPresetId,
   type ShadingMode,
@@ -60,7 +58,6 @@ import {
   getDefaultSeedParameters,
   getSeedPattern,
 } from '../simulation/seeding/seedPatterns';
-import { SEED_PRESETS } from '../simulation/seeding/seedPresets';
 import type {
   SeedParameterValue,
   SeedParameterValues,
@@ -76,13 +73,8 @@ import {
 } from '../simulation/rules/lifeLikeRule';
 import {
   createRandomAgeGradient,
-  createRandomAgeGradientStopColors,
-  createRandomBackgroundColor,
 } from '../visual/ageGradientRandomizer';
-import {
-  createRandomDecayGradient,
-  createRandomDecayGradientStopColors,
-} from '../visual/decayGradientRandomizer';
+import { createRandomDecayGradient } from '../visual/decayGradientRandomizer';
 import type { InstrumentSessionSnapshotSource } from './snapshots/snapshotTypes';
 
 const initialGridMetrics: GridMetrics = {
@@ -103,9 +95,6 @@ const initialDecayVisual = createRandomDecayGradient({
   backgroundColor: DEFAULT_BACKGROUND_COLOR,
 });
 
-export type RandomizerLockSection = 'seed' | 'visual' | 'rule';
-
-export type RandomizerLocks = Record<RandomizerLockSection, boolean>;
 export type BrushApplicationMode = 'stroke' | 'continuous';
 type InstrumentSnapshotCaptureListener = (
   source: InstrumentSessionSnapshotSource,
@@ -178,7 +167,6 @@ export type InstrumentState = {
   experimentalGlowEnabled: boolean;
   experimentalGlowRadius: number;
   trailAmount: number;
-  randomizerLocks: RandomizerLocks;
 };
 
 export type InstrumentActions = {
@@ -186,12 +174,6 @@ export type InstrumentActions = {
   stepOnce: () => void;
   burst: () => void;
   setBurstSteps: (burstSteps: number) => void;
-  randomize: () => void;
-  randomizeInstrument: () => void;
-  randomizeSeedSection: () => void;
-  randomizeVisualSection: () => void;
-  randomizeRuleSection: () => void;
-  toggleRandomizerLock: (section: RandomizerLockSection) => void;
   applyCurrentSeed: () => void;
   rerollSeed: () => void;
   selectSeedPattern: (patternId: SeedPatternId) => void;
@@ -251,15 +233,11 @@ export type InstrumentActions = {
   removeAgeGradientStop: (index: number) => void;
   applyAgeGradientTimingPreset: (timingPresetId: GradientTimingPresetId) => void;
   selectAgeGradientPreset: (preset: AgeGradientPreset) => void;
-  randomizeAgeGradient: (archetype?: AgeGradientArchetypeId) => void;
-  randomizeAgeGradientStopColors: () => void;
   updateDecayGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
   addDecayGradientStop: () => void;
   removeDecayGradientStop: (index: number) => void;
   applyDecayGradientTimingPreset: (timingPresetId: GradientTimingPresetId) => void;
   selectDecayGradientPreset: (preset: DecayGradientPreset) => void;
-  randomizeDecayGradient: (archetype?: DecayGradientArchetypeId) => void;
-  randomizeDecayGradientStopColors: () => void;
 };
 
 export type InstrumentStore = InstrumentState & InstrumentActions;
@@ -319,11 +297,6 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   experimentalGlowEnabled: false,
   experimentalGlowRadius: DEFAULT_EXPERIMENTAL_GLOW_RADIUS,
   trailAmount: 0,
-  randomizerLocks: {
-    seed: false,
-    visual: false,
-    rule: false,
-  },
   togglePlaying: () => {
     set((state) => ({ isPlaying: !state.isPlaying }));
   },
@@ -347,35 +320,6 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   },
   setBurstSteps: (burstSteps) => {
     set({ burstSteps: clampBurstSteps(burstSteps) });
-  },
-  randomize: () => {
-    get().rerollSeed();
-  },
-  randomizeInstrument: () => {
-    set((state) => ({
-      ...createRandomInstrumentPatch(state),
-    }));
-    notifySnapshotCaptured('instrument-randomizer');
-  },
-  randomizeSeedSection: () => {
-    set((state) => createRandomSeedPatch(state));
-    notifySnapshotCaptured('seed-randomizer');
-  },
-  randomizeVisualSection: () => {
-    set(() => createRandomVisualPatch());
-    notifySnapshotCaptured('visual-randomizer');
-  },
-  randomizeRuleSection: () => {
-    set(() => createRandomRulePatch());
-    notifySnapshotCaptured('rule-randomizer');
-  },
-  toggleRandomizerLock: (section) => {
-    set((state) => ({
-      randomizerLocks: {
-        ...state.randomizerLocks,
-        [section]: !state.randomizerLocks[section],
-      },
-    }));
   },
   applyCurrentSeed: () => {
     set((state) => ({ seedApplyToken: state.seedApplyToken + 1 }));
@@ -767,30 +711,6 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
       shadingMode: 'age',
     });
   },
-  randomizeAgeGradient: (archetype) => {
-    const visual = createRandomAgeGradient({
-      archetype,
-      backgroundColor: get().backgroundColor,
-    });
-
-    set({
-      ageGradientStops: visual.ageGradientStops,
-      ageLength: visual.ageLength,
-      ageLoop: visual.ageLoop,
-      shadingMode: 'age',
-    });
-    notifySnapshotCaptured('visual-randomizer');
-  },
-  randomizeAgeGradientStopColors: () => {
-    set((state) => ({
-      ageGradientStops: createRandomAgeGradientStopColors({
-        backgroundColor: state.backgroundColor,
-        stops: state.ageGradientStops,
-      }),
-      shadingMode: 'age',
-    }));
-    notifySnapshotCaptured('visual-randomizer');
-  },
   updateDecayGradientStop: (index, nextStop) => {
     set((state) => ({
       decayGradientStops: state.decayGradientStops.map((stop, stopIndex) =>
@@ -856,101 +776,14 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
       shadingMode: 'decay',
     });
   },
-  randomizeDecayGradient: (archetype) => {
-    const visual = createRandomDecayGradient({
-      archetype,
-      backgroundColor: get().backgroundColor,
-    });
-
-    set({
-      decayAliveColor: visual.decayAliveColor,
-      decayGradientStops: visual.decayGradientStops,
-      decayLength: visual.decayLength,
-      decayLoop: visual.decayLoop,
-      shadingMode: 'decay',
-    });
-    notifySnapshotCaptured('visual-randomizer');
-  },
-  randomizeDecayGradientStopColors: () => {
-    set((state) => ({
-      decayGradientStops: createRandomDecayGradientStopColors({
-        backgroundColor: state.backgroundColor,
-        stops: state.decayGradientStops,
-      }),
-      shadingMode: 'decay',
-    }));
-    notifySnapshotCaptured('visual-randomizer');
-  },
 }));
 
-function createRandomInstrumentPatch(state: InstrumentState): Partial<InstrumentState> {
-  const patch: Partial<InstrumentState> = {};
-  const { randomizerLocks } = state;
-
-  if (!randomizerLocks.rule) {
-    Object.assign(patch, createRandomRulePatch());
-  }
-
-  if (!randomizerLocks.seed) {
-    Object.assign(patch, createRandomSeedPatch(state));
-  }
-
-  if (!randomizerLocks.visual) {
-    Object.assign(patch, createRandomVisualPatch());
-  }
-
-  return patch;
-}
-
-function createRandomRulePatch(): Partial<InstrumentState> {
-  return {
-    rule: pickRandomRulePreset(),
-  };
-}
-
-function createRandomSeedPatch(state: InstrumentState): Partial<InstrumentState> {
-  const seedPreset = pickRandomSeedPreset();
-  const seedSettings = createSeedSettingsFromPreset(seedPreset, state.gridMetrics);
-
-  return {
-    seedApplyToken: state.seedApplyToken + 1,
-    ...createSeedStatePatch(seedSettings),
-  };
-}
-
-function createRandomVisualPatch(): Partial<InstrumentState> {
-  const backgroundColor = createRandomBackgroundColor();
-
-  if (Math.random() < 0.5) {
-    const visual = createRandomDecayGradient({ backgroundColor });
-
-    return {
-      backgroundColor,
-      decayAliveColor: visual.decayAliveColor,
-      decayGradientStops: visual.decayGradientStops,
-      decayLength: visual.decayLength,
-      decayLoop: visual.decayLoop,
-      shadingMode: 'decay',
-    };
-  }
-
-  const visual = createRandomAgeGradient({ backgroundColor });
-
-  return {
-    backgroundColor,
-    ageGradientStops: visual.ageGradientStops,
-    ageLength: visual.ageLength,
-    ageLoop: visual.ageLoop,
-    shadingMode: 'age',
-  };
-}
-
-function pickRandomRulePreset() {
-  return RULE_PRESETS[Math.floor(Math.random() * RULE_PRESETS.length)] ?? DEFAULT_RULE;
-}
-
-function pickRandomSeedPreset() {
-  return SEED_PRESETS[Math.floor(Math.random() * SEED_PRESETS.length)] ?? SEED_PRESETS[0];
+export function applyInstrumentRandomizerPatch(
+  source: InstrumentSessionSnapshotSource,
+  createPatch: (state: InstrumentState) => Partial<InstrumentState>,
+) {
+  useInstrumentStore.setState((state) => createPatch(state));
+  notifySnapshotCaptured(source);
 }
 
 function createSeedSettingsFromPreset(preset: SeedPreset, gridMetrics: GridMetrics): SeedSettings {

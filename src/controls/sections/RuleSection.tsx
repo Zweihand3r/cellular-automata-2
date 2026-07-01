@@ -1,5 +1,5 @@
 import { Binary, Settings2 } from 'lucide-react';
-import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { RuleCountControls } from '../components/RuleCountControls';
 
@@ -14,9 +14,9 @@ export function RuleSection({
   ruleSummary,
   onRulePresetsOpen,
 }: RuleSectionProps) {
-  const isRandomizerLocked = useInstrumentStore((state) => state.randomizerLocks.rule);
-  const randomizeRuleSection = useInstrumentStore((state) => state.randomizeRuleSection);
-  const toggleRandomizerLock = useInstrumentStore((state) => state.toggleRandomizerLock);
+  const isRandomizerLocked = useRandomizerStore((state) => state.locks.rule);
+  const randomizeRuleSection = useRandomizerStore((state) => state.randomizeRuleSection);
+  const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
 
   return (
     <CollapsibleSection
