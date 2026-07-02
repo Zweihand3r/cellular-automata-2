@@ -50,6 +50,13 @@
   white-space: nowrap;
 }
 
+.visual-lock-label {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+
 .visual-select {
   min-height: 36px;
   padding: 0 8px;

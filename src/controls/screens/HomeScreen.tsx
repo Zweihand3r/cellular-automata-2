@@ -5,6 +5,7 @@ import { GridSection } from '../sections/GridSection';
 import { DrawSection } from '../sections/DrawSection';
 import { LineagesSection } from '../sections/LineagesSection';
 import { PlanetSection } from '../sections/PlanetSection';
+import { RandomizerSection } from '../sections/RandomizerSection';
 import { RuleSection } from '../sections/RuleSection';
 import { SeedSection } from '../sections/SeedSection';
 import { SettingsSection } from '../sections/SettingsSection';
@@ -16,6 +17,7 @@ import './HomeScreen.css';
 export type HomeScreenProps = {
   onBrushDesignerOpen: () => void;
   onControlsOpen: () => void;
+  onRandomizerOpen: () => void;
   onRulePresetsOpen: () => void;
   onSeedDesignerOpen: () => void;
   onSnapshotsOpen: () => void;
@@ -25,6 +27,7 @@ export type HomeScreenProps = {
 export function HomeScreen({
   onBrushDesignerOpen,
   onControlsOpen,
+  onRandomizerOpen,
   onRulePresetsOpen,
   onSeedDesignerOpen,
   onSnapshotsOpen,
@@ -48,6 +51,8 @@ export function HomeScreen({
 
       <div className="panel-screen-content">
         <TransportSection />
+
+        <RandomizerSection onRandomizerOpen={onRandomizerOpen} />
 
         <RuleSection
           onRulePresetsOpen={onRulePresetsOpen}

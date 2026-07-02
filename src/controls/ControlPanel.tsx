@@ -5,6 +5,7 @@ import { PanelToolbar } from './PanelToolbar';
 import { BrushDesignerScreen } from './screens/BrushDesignerScreen';
 import { ControlsScreen } from './screens/ControlsScreen';
 import { HomeScreen } from './screens/HomeScreen';
+import { RandomizerScreen } from './screens/RandomizerScreen';
 import { RulePresetsScreen } from './screens/RulePresetsScreen';
 import { SeedDesignerScreen } from './screens/SeedDesignerScreen';
 import { SnapshotsScreen } from './screens/SnapshotsScreen';
@@ -149,6 +150,10 @@ export function ControlPanel() {
     navigateToScreen('rule-presets', 'forward');
   };
 
+  const openRandomizer = () => {
+    navigateToScreen('randomizer', 'forward');
+  };
+
   const openSeedDesigner = () => {
     navigateToScreen('seed-designer', 'forward');
   };
@@ -224,11 +229,13 @@ export function ControlPanel() {
                     onBrushDesignerOpen={openBrushDesigner}
                     onSeedDesignerOpen={openSeedDesigner}
                     onVisualCustomizationOpen={openVisualCustomization}
+                    onRandomizerOpen={openRandomizer}
                     onRulePresetsOpen={openRulePresets}
                     onControlsOpen={openControls}
                     onSnapshotsOpen={openSnapshots}
                   />
                 )}
+                {screen === 'randomizer' && <RandomizerScreen onBack={goBack} />}
                 {screen === 'rule-presets' && <RulePresetsScreen onBack={goBack} />}
                 {screen === 'seed-designer' && <SeedDesignerScreen onBack={goBack} />}
                 {screen === 'brush-designer' && <BrushDesignerScreen onBack={goBack} />}
