@@ -1,12 +1,13 @@
 import { useEffect } from 'react';
 import { useUiStore } from '../state/useUiStore';
+import { mixHexColors, parseHexColor, toRgba, type RgbColor } from '../utilities/colorUtils';
 
 export function ThemeVariables() {
   const primaryColor = useUiStore((state) => state.primaryColor);
 
   useEffect(() => {
     const root = document.documentElement;
-    const primaryRgb = hexToRgb(primaryColor);
+    const primaryRgb = parseHexColor(primaryColor);
     const onPrimary = getReadableTextColor(primaryRgb);
 
     root.style.setProperty('--control-primary', primaryColor);
@@ -27,45 +28,8 @@ export function ThemeVariables() {
   return null;
 }
 
-function mixHexColors(from: string, to: string, amount: number) {
-  const fromRgb = hexToRgb(from);
-  const toRgb = hexToRgb(to);
-
-  return rgbToHex(
-    Math.round(fromRgb.red + (toRgb.red - fromRgb.red) * amount),
-    Math.round(fromRgb.green + (toRgb.green - fromRgb.green) * amount),
-    Math.round(fromRgb.blue + (toRgb.blue - fromRgb.blue) * amount),
-  );
-}
-
-function hexToRgb(hex: string) {
-  const normalized = hex.replace('#', '');
-  const value = Number.parseInt(normalized, 16);
-
-  return {
-    red: (value >> 16) & 255,
-    green: (value >> 8) & 255,
-    blue: value & 255,
-  };
-}
-
-function toRgba(
-  { red, green, blue }: ReturnType<typeof hexToRgb>,
-  alpha: number,
-) {
-  return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
-}
-
-function getReadableTextColor({ red, green, blue }: ReturnType<typeof hexToRgb>) {
+function getReadableTextColor({ red, green, blue }: RgbColor) {
   const luminance = (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255;
 
   return luminance > 0.56 ? '#10150f' : '#e9eef0';
-}
-
-function rgbToHex(red: number, green: number, blue: number) {
-  return `#${toHex(red)}${toHex(green)}${toHex(blue)}`;
-}
-
-function toHex(value: number) {
-  return value.toString(16).padStart(2, '0');
 }

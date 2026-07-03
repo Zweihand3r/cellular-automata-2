@@ -4,6 +4,7 @@ import type { ShadingMode } from '../constants/visualPresets';
 import type { BrushShape } from '../simulation/brush/brushTypes';
 import { useInstrumentStore } from '../state/useInstrumentStore';
 import { useRandomizerStore } from '../state/useRandomizerStore';
+import { clamp } from '../utilities/numberUtils';
 
 const MIN_SPEED_STEPS_PER_SECOND = 1;
 const MAX_SPEED_STEPS_PER_SECOND = 60;
@@ -142,10 +143,6 @@ export function useInstrumentShortcuts() {
       window.removeEventListener('wheel', handleWheel);
     };
   }, []);
-}
-
-function clamp(value: number, minimum: number, maximum: number) {
-  return Math.min(maximum, Math.max(minimum, value));
 }
 
 function getDigitShortcut(event: KeyboardEvent) {

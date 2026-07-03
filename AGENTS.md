@@ -78,15 +78,19 @@ src/
     shaders/
     rules/
   state/
+  utilities/
   visual/
 ```
 
-This structure can evolve, but new code should keep clear boundaries between UI, state, simulation, rules, shaders, and visual styling.
+This structure can evolve, but new code should keep clear boundaries between UI, state, simulation, rules, shaders, shared utilities, and visual styling.
 
 ## Code Guidelines
 
 - Use TypeScript types for shared concepts such as rules, palettes, simulation settings, seeds, brushes, presets, and visual modes.
 - Put shared defaults, options, presets, and similar configuration data under `src/constants`.
+- Put generic reusable helpers under `src/utilities`.
+- Prefer existing utility modules such as `colorUtils`, `randomUtils`, `numberUtils`, `gradientUtils`, and `paletteUtils` before adding local helper copies.
+- Keep domain-specific helpers near their feature modules when they encode business rules or state-format assumptions, such as seed/brush parameter validation, named clamp wrappers, shader packing, or engine uniform wiring.
 - Keep shader source isolated in dedicated modules.
 - Keep React components focused on UI composition, event handling, and passing user-facing state.
 - Keep grouped UI controls in `src/controls` as the control surface grows.

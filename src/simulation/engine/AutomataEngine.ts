@@ -1,6 +1,7 @@
 import { DataTexture, Vector2, type Texture } from 'three';
 import type { DisplayMode } from '../../constants/displayModes';
 import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
+import { clampInteger } from '../../utilities/numberUtils';
 import type { RuleMasks } from '../rules/lifeLikeRule';
 import type { SeedSettings } from '../seeding/seedTypes';
 import { BrushPass } from './core/BrushPass';
@@ -575,5 +576,5 @@ function clampGridCellCount(value: number, maxValue: number) {
     return MINIMUM_GRID_CELLS;
   }
 
-  return Math.min(maxValue, Math.max(MINIMUM_GRID_CELLS, Math.floor(value)));
+  return clampInteger(value, MINIMUM_GRID_CELLS, maxValue);
 }

@@ -75,6 +75,7 @@ import {
   createRandomAgeGradient,
 } from '../visual/ageGradientRandomizer';
 import { createRandomDecayGradient } from '../visual/decayGradientRandomizer';
+import { clamp, clampInteger } from '../utilities/numberUtils';
 import type { InstrumentSessionSnapshotSource } from './snapshots/snapshotTypes';
 
 const initialGridMetrics: GridMetrics = {
@@ -618,7 +619,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
     set({ lineageColorEnabled });
   },
   setLineageMixAmount: (lineageMixAmount) => {
-    set({ lineageMixAmount: Math.min(1, Math.max(0, lineageMixAmount)) });
+    set({ lineageMixAmount: clamp(lineageMixAmount, 0, 1) });
   },
   toggleLineageColor: () => {
     set((state) => ({ lineageColorEnabled: !state.lineageColorEnabled }));
@@ -645,7 +646,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
     set({ experimentalGlowRadius: clampExperimentalGlowRadius(experimentalGlowRadius) });
   },
   setTrailAmount: (trailAmount) => {
-    set({ trailAmount: Math.min(1, Math.max(0, trailAmount)) });
+    set({ trailAmount: clamp(trailAmount, 0, 1) });
   },
   updateAgeGradientStop: (index, nextStop) => {
     set((state) => ({
@@ -657,7 +658,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
               position:
                 nextStop.position === undefined
                   ? stop.position
-                  : Math.min(100, Math.max(0, Math.round(nextStop.position))),
+                  : clamp(Math.round(nextStop.position), 0, 100),
             }
           : stop,
       ),
@@ -721,7 +722,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
               position:
                 nextStop.position === undefined
                   ? stop.position
-                  : Math.min(100, Math.max(0, Math.round(nextStop.position))),
+                  : clamp(Math.round(nextStop.position), 0, 100),
             }
           : stop,
       ),
@@ -803,19 +804,19 @@ function createSeedStatePatch(settings: SeedSettings) {
 }
 
 function clampPhaseLength(length: number) {
-  return Math.min(MAX_PHASE_LENGTH_STEPS, Math.max(1, Math.floor(length)));
+  return clampInteger(length, 1, MAX_PHASE_LENGTH_STEPS);
 }
 
 function clampExperimentalGlowRadius(radius: number) {
-  return Math.min(MAX_EXPERIMENTAL_GLOW_RADIUS, Math.max(1, Math.floor(radius)));
+  return clampInteger(radius, 1, MAX_EXPERIMENTAL_GLOW_RADIUS);
 }
 
 function clampBurstSteps(steps: number) {
-  return Math.min(500, Math.max(1, Math.floor(steps)));
+  return clampInteger(steps, 1, 500);
 }
 
 function clampBrushSize(size: number) {
-  return Math.min(MAX_BRUSH_SIZE_CELLS, Math.max(1, Math.floor(size)));
+  return clampInteger(size, 1, MAX_BRUSH_SIZE_CELLS);
 }
 
 function clampManualGridCellCount(value: number, maxValue: number) {
@@ -824,14 +825,11 @@ function clampManualGridCellCount(value: number, maxValue: number) {
     ? maxValue
     : Number.POSITIVE_INFINITY;
 
-  return Math.min(
-    finiteMaxValue,
-    Math.max(MINIMUM_GRID_CELLS, Math.floor(finiteValue)),
-  );
+  return clampInteger(finiteValue, MINIMUM_GRID_CELLS, finiteMaxValue);
 }
 
 function clampViewportZoom(zoom: number) {
-  return Number.isFinite(zoom) ? Math.min(24, Math.max(1, zoom)) : 1;
+  return Number.isFinite(zoom) ? clamp(zoom, 1, 24) : 1;
 }
 
 function clampPlanetMapWidth(mapWidth: number) {
@@ -852,6 +850,6 @@ function clampPlanetAtmosphereMode(mode: PlanetAtmosphereMode) {
 
 function clampPlanetSpinRpm(spinRpm: number) {
   return Number.isFinite(spinRpm)
-    ? Math.min(MAX_PLANET_SPIN_RPM, Math.max(MIN_PLANET_SPIN_RPM, spinRpm))
+    ? clamp(spinRpm, MIN_PLANET_SPIN_RPM, MAX_PLANET_SPIN_RPM)
     : DEFAULT_PLANET_SPIN_RPM;
 }

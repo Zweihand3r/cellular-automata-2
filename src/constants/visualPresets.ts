@@ -1,3 +1,6 @@
+import { BLACK_RGB, parseHexColor } from '../utilities/colorUtils';
+import { clamp } from '../utilities/numberUtils';
+
 export type ColorStop = {
   position: number;
   color: [number, number, number];
@@ -539,7 +542,7 @@ export function compileAgeGradient(
 }
 
 export function clampPosition(position: number) {
-  return Math.min(100, Math.max(0, Math.round(position)));
+  return clamp(Math.round(position), 0, 100);
 }
 
 export function applyGradientTimingPreset(
@@ -615,13 +618,12 @@ export function matchesDecayGradientPreset(
 }
 
 export function hexToRgb(hexColor: string): [number, number, number] {
-  const normalized = hexColor.replace('#', '');
-  const value = Number.parseInt(normalized, 16);
+  const { red, green, blue } = parseHexColor(hexColor, BLACK_RGB);
 
   return [
-    ((value >> 16) & 255) / 255,
-    ((value >> 8) & 255) / 255,
-    (value & 255) / 255,
+    red / 255,
+    green / 255,
+    blue / 255,
   ];
 }
 
@@ -672,5 +674,5 @@ function shapeTimingProgress(progress: number, timingPresetId: GradientTimingPre
 }
 
 function clampTimingPosition(position: number, index: number, count: number) {
-  return Math.min(100 - (count - 1 - index), Math.max(index, position));
+  return clamp(position, index, 100 - (count - 1 - index));
 }

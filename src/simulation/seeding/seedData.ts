@@ -1,4 +1,5 @@
 import type { GridMetrics } from '../engine/engineTypes';
+import { clamp, clampInteger } from '../../utilities/numberUtils';
 import { createSeededRandom } from './seedRandom';
 import { evaluateSeedCell } from './seedPatterns';
 import type { SeedBounds, SeedSettings } from './seedTypes';
@@ -20,12 +21,12 @@ export function createSeedData({
 }: SeedDataOptions) {
   const seedData = new Uint8Array(gridMetrics.columns * gridMetrics.rows * 4);
   const random = createSeededRandom(settings.seedValue);
-  const startX = clamp(bounds.x, 0, gridMetrics.columns);
-  const startY = clamp(bounds.y, 0, gridMetrics.rows);
-  const endX = clamp(bounds.x + bounds.width, 0, gridMetrics.columns);
-  const endY = clamp(bounds.y + bounds.height, 0, gridMetrics.rows);
+  const startX = clampInteger(bounds.x, 0, gridMetrics.columns);
+  const startY = clampInteger(bounds.y, 0, gridMetrics.rows);
+  const endX = clampInteger(bounds.x + bounds.width, 0, gridMetrics.columns);
+  const endY = clampInteger(bounds.y + bounds.height, 0, gridMetrics.rows);
   const [ageHighByte, ageLowByte] = packPhase(ageStep);
-  const safeLineageId = clamp(lineageId, 0, 7);
+  const safeLineageId = clampInteger(lineageId, 0, 7);
 
   for (let y = startY; y < endY; y += 1) {
     for (let x = startX; x < endX; x += 1) {
@@ -54,12 +55,8 @@ export function createSeedData({
   return seedData;
 }
 
-function clamp(value: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, Math.floor(value)));
-}
-
 function packPhase(phase: number): [number, number] {
-  const encoded = Math.round(Math.min(1, Math.max(0, phase)) * 65535);
+  const encoded = Math.round(clamp(phase, 0, 1) * 65535);
   const highByte = Math.floor(encoded / 256);
   const lowByte = encoded - highByte * 256;
 

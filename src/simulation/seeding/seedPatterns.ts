@@ -1,4 +1,5 @@
 import type { GridMetrics } from '../engine/engineTypes';
+import { lerp } from '../../utilities/numberUtils';
 import { randomFromSeed } from './seedRandom';
 import type {
   SeedCellContext,
@@ -343,8 +344,4 @@ function modulo(value: number, divisor: number) {
 
 function fade(value: number) {
   return value * value * (3 - 2 * value);
-}
-
-function lerp(start: number, end: number, amount: number) {
-  return start + (end - start) * amount;
 }

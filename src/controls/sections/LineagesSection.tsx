@@ -2,6 +2,7 @@ import { Eye, EyeOff, GitBranch, Plus, Trash2 } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { MAX_LINEAGES } from '../../constants/lineages';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { getPerceivedBrightness, parseHexColor } from '../../utilities/colorUtils';
 import { Button } from '../components/Button';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { Toggle } from '../components/Toggle';
@@ -92,12 +93,7 @@ export function LineagesSection() {
 }
 
 function getReadableTextColor(hexColor: string) {
-  const normalized = hexColor.replace('#', '');
-  const value = Number.parseInt(normalized, 16);
-  const red = (value >> 16) & 255;
-  const green = (value >> 8) & 255;
-  const blue = value & 255;
-  const luminance = (red * 299 + green * 587 + blue * 114) / 1000;
+  const luminance = getPerceivedBrightness(parseHexColor(hexColor));
 
   return luminance > 150 ? '#06080a' : '#ffffff';
 }

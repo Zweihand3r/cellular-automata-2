@@ -1,4 +1,5 @@
 import { Vector2 } from 'three';
+import { clamp } from '../../../utilities/numberUtils';
 import type { EngineMaterials } from './EngineMaterials';
 import type { ViewportPoint } from '../engineTypes';
 
@@ -109,8 +110,4 @@ export class ViewportController {
 
 function normalizeViewportPoint(point: ViewportPoint) {
   return new Vector2(clamp(point.x, 0, 1), clamp(point.y, 0, 1));
-}
-
-function clamp(value: number, minimum: number, maximum: number) {
-  return Math.min(maximum, Math.max(minimum, value));
 }

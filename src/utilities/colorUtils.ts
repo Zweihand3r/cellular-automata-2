@@ -1,3 +1,5 @@
+import { clamp } from './numberUtils';
+
 export type RgbColor = {
   red: number;
   green: number;
@@ -10,7 +12,10 @@ export type HslColor = {
   lightness: number;
 };
 
-export function parseHexColor(hexColor: string, fallback: RgbColor = { red: 255, green: 255, blue: 255 }) {
+export const BLACK_RGB: RgbColor = { red: 0, green: 0, blue: 0 };
+export const WHITE_RGB: RgbColor = { red: 255, green: 255, blue: 255 };
+
+export function parseHexColor(hexColor: string, fallback: RgbColor = WHITE_RGB) {
   const normalized = hexColor.trim().replace('#', '');
   const fullHex =
     normalized.length === 3
@@ -64,6 +69,25 @@ export function rgbToHsl({ red, green, blue }: RgbColor): HslColor {
   };
 }
 
+export function rgbToHex(color: RgbColor) {
+  return `#${toHex(color.red)}${toHex(color.green)}${toHex(color.blue)}`;
+}
+
+export function hslToHex(hue: number, saturation: number, lightness: number) {
+  const normalizedHue = ((hue % 360) + 360) % 360;
+  const safeSaturation = clamp(saturation, 0, 100) / 100;
+  const safeLightness = clamp(lightness, 0, 100) / 100;
+  const chroma = (1 - Math.abs(2 * safeLightness - 1)) * safeSaturation;
+  const huePrime = normalizedHue / 60;
+  const secondary = chroma * (1 - Math.abs((huePrime % 2) - 1));
+  const match = safeLightness - chroma / 2;
+  const [red, green, blue] = getRgbPrime(huePrime, chroma, secondary).map((channel) =>
+    Math.round((channel + match) * 255),
+  );
+
+  return rgbToHex({ red, green, blue });
+}
+
 export function getContrastRatio(left: RgbColor, right: RgbColor) {
   const leftLuminance = getRelativeLuminance(left);
   const rightLuminance = getRelativeLuminance(right);
@@ -84,19 +108,23 @@ export function getRelativeLuminance({ red, green, blue }: RgbColor) {
   return 0.2126 * linearRed + 0.7152 * linearGreen + 0.0722 * linearBlue;
 }
 
-export function hslToHex(hue: number, saturation: number, lightness: number) {
-  const normalizedHue = ((hue % 360) + 360) % 360;
-  const safeSaturation = clamp(saturation, 0, 100) / 100;
-  const safeLightness = clamp(lightness, 0, 100) / 100;
-  const chroma = (1 - Math.abs(2 * safeLightness - 1)) * safeSaturation;
-  const huePrime = normalizedHue / 60;
-  const secondary = chroma * (1 - Math.abs((huePrime % 2) - 1));
-  const match = safeLightness - chroma / 2;
-  const [red, green, blue] = getRgbPrime(huePrime, chroma, secondary).map((channel) =>
-    Math.round((channel + match) * 255),
-  );
+export function getPerceivedBrightness({ red, green, blue }: RgbColor) {
+  return (red * 299 + green * 587 + blue * 114) / 1000;
+}
 
-  return `#${toHex(red)}${toHex(green)}${toHex(blue)}`;
+export function mixHexColors(from: string, to: string, amount: number) {
+  const fromRgb = parseHexColor(from);
+  const toRgb = parseHexColor(to);
+
+  return rgbToHex({
+    red: Math.round(fromRgb.red + (toRgb.red - fromRgb.red) * amount),
+    green: Math.round(fromRgb.green + (toRgb.green - fromRgb.green) * amount),
+    blue: Math.round(fromRgb.blue + (toRgb.blue - fromRgb.blue) * amount),
+  });
+}
+
+export function toRgba({ red, green, blue }: RgbColor, alpha: number) {
+  return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
 }
 
 function getRgbPrime(huePrime: number, chroma: number, secondary: number) {
@@ -125,8 +153,4 @@ function getRgbPrime(huePrime: number, chroma: number, secondary: number) {
 
 function toHex(value: number) {
   return clamp(Math.round(value), 0, 255).toString(16).padStart(2, '0');
-}
-
-function clamp(value: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, value));
 }

@@ -4,6 +4,10 @@ import {
   type DecayGradientArchetypeId,
   type GradientTimingPresetId,
 } from '../constants/visualPresets';
+import { hslToHex } from '../utilities/colorUtils';
+import { clamp } from '../utilities/numberUtils';
+import { createColorContext, type ColorContext } from '../utilities/paletteUtils';
+import { choose, pickWeighted, randomInteger, rollChance, type WeightedOption } from '../utilities/randomUtils';
 
 export type RandomDecayGradient = {
   decayAliveColor: string;
@@ -22,28 +26,10 @@ export type RandomDecayGradientStopColorsOptions = {
   stops: AgeGradientStop[];
 };
 
-type HslColor = {
-  hue: number;
-  saturation: number;
-  lightness: number;
-};
-
-type ColorContext = {
-  hex: string;
-  hsl: HslColor;
-  isLight: boolean;
-  paletteHue: number;
-};
-
-type WeightedTimingPreset = {
-  id: GradientTimingPresetId;
-  weight: number;
-};
-
-const WEIGHTED_DECAY_ARCHETYPES: Array<{ id: DecayGradientArchetypeId; weight: number }> = [
-  { id: 'fade', weight: 0.5 },
-  { id: 'echo', weight: 0.25 },
-  { id: 'stain', weight: 0.25 },
+const WEIGHTED_DECAY_ARCHETYPES: Array<WeightedOption<DecayGradientArchetypeId>> = [
+  { value: 'fade', weight: 0.5 },
+  { value: 'echo', weight: 0.25 },
+  { value: 'stain', weight: 0.25 },
 ];
 
 const ECHO_TEMPLATES: Array<'banded' | 'sweep' | 'hybrid'> = [
@@ -102,7 +88,7 @@ function createEchoDecay(background: ColorContext): RandomDecayGradient {
       'echo',
     ),
     decayLength: randomInteger(80, 190),
-    decayLoop: Math.random() < 0.12,
+    decayLoop: rollChance(0.12),
   };
 }
 
@@ -192,7 +178,7 @@ function createStainDecay(background: ColorContext): RandomDecayGradient {
   const stainHue = background.paletteHue + choose([-132, -72, -24, 48, 116, 180]);
   const aliveColor = createAccentColor(background, stainHue + choose([-36, 0, 42]), 'bright');
   const terminalColor = createStainColor(background, stainHue);
-  const startsFromBackground = Math.random() < 0.5;
+  const startsFromBackground = rollChance(0.5);
 
   return {
     decayAliveColor: startsFromBackground ? background.hex : aliveColor,
@@ -267,18 +253,7 @@ function createNearBackgroundColor(background: ColorContext) {
 }
 
 function pickWeightedDecayArchetype() {
-  const roll = Math.random();
-  let cursor = 0;
-
-  for (const archetype of WEIGHTED_DECAY_ARCHETYPES) {
-    cursor += archetype.weight;
-
-    if (roll <= cursor) {
-      return archetype.id;
-    }
-  }
-
-  return WEIGHTED_DECAY_ARCHETYPES[WEIGHTED_DECAY_ARCHETYPES.length - 1].id;
+  return pickWeighted(WEIGHTED_DECAY_ARCHETYPES);
 }
 
 function applyRandomTimingPreset(
@@ -289,192 +264,26 @@ function applyRandomTimingPreset(
 }
 
 function pickTimingPreset(archetype: DecayGradientArchetypeId) {
-  const timingsByArchetype: Record<DecayGradientArchetypeId, WeightedTimingPreset[]> = {
+  const timingsByArchetype: Record<DecayGradientArchetypeId, Array<WeightedOption<GradientTimingPresetId>>> = {
     echo: [
-      { id: 'pulse', weight: 0.32 },
-      { id: 'snap', weight: 0.26 },
-      { id: 'comet', weight: 0.22 },
-      { id: 'even', weight: 0.2 },
+      { value: 'pulse', weight: 0.32 },
+      { value: 'snap', weight: 0.26 },
+      { value: 'comet', weight: 0.22 },
+      { value: 'even', weight: 0.2 },
     ],
     fade: [
-      { id: 'flash', weight: 0.34 },
-      { id: 'hold-end', weight: 0.3 },
-      { id: 'even', weight: 0.22 },
-      { id: 'comet', weight: 0.14 },
+      { value: 'flash', weight: 0.34 },
+      { value: 'hold-end', weight: 0.3 },
+      { value: 'even', weight: 0.22 },
+      { value: 'comet', weight: 0.14 },
     ],
     stain: [
-      { id: 'bloom', weight: 0.36 },
-      { id: 'hold-start', weight: 0.3 },
-      { id: 'even', weight: 0.2 },
-      { id: 'comet', weight: 0.14 },
+      { value: 'bloom', weight: 0.36 },
+      { value: 'hold-start', weight: 0.3 },
+      { value: 'even', weight: 0.2 },
+      { value: 'comet', weight: 0.14 },
     ],
   };
 
-  return pickWeightedTimingPreset(timingsByArchetype[archetype]);
-}
-
-function pickWeightedTimingPreset(presets: WeightedTimingPreset[]) {
-  const roll = Math.random();
-  let cursor = 0;
-
-  for (const preset of presets) {
-    cursor += preset.weight;
-
-    if (roll <= cursor) {
-      return preset.id;
-    }
-  }
-
-  return presets[presets.length - 1].id;
-}
-
-function createColorContext(hexColor: string): ColorContext {
-  const rgb = parseHexColor(hexColor);
-  const hsl = rgbToHsl(rgb);
-
-  return {
-    hex: rgbToHex(rgb),
-    hsl,
-    isLight: getRelativeLuminance(rgb) > 0.52,
-    paletteHue: pickBasePaletteHue(hsl),
-  };
-}
-
-function pickBasePaletteHue(background: HslColor) {
-  if (background.saturation < 12) {
-    return choose([
-      randomInteger(0, 35),
-      randomInteger(36, 70),
-      randomInteger(285, 335),
-      randomInteger(170, 225),
-      randomInteger(225, 275),
-    ]);
-  }
-
-  return background.hue + choose([-150, -105, -60, 45, 90, 135, 180]);
-}
-
-function parseHexColor(hexColor: string) {
-  const fallback = { red: 0, green: 0, blue: 0 };
-  const normalized = hexColor.trim().replace('#', '');
-  const fullHex =
-    normalized.length === 3
-      ? normalized
-          .split('')
-          .map((digit) => `${digit}${digit}`)
-          .join('')
-      : normalized;
-
-  if (!/^[0-9a-fA-F]{6}$/.test(fullHex)) {
-    return fallback;
-  }
-
-  const value = Number.parseInt(fullHex, 16);
-
-  return {
-    red: (value >> 16) & 255,
-    green: (value >> 8) & 255,
-    blue: value & 255,
-  };
-}
-
-function rgbToHsl({ red, green, blue }: { red: number; green: number; blue: number }): HslColor {
-  const normalizedRed = red / 255;
-  const normalizedGreen = green / 255;
-  const normalizedBlue = blue / 255;
-  const max = Math.max(normalizedRed, normalizedGreen, normalizedBlue);
-  const min = Math.min(normalizedRed, normalizedGreen, normalizedBlue);
-  const lightness = (max + min) / 2;
-  const delta = max - min;
-
-  if (delta === 0) {
-    return { hue: 0, saturation: 0, lightness: lightness * 100 };
-  }
-
-  const saturation = delta / (1 - Math.abs(2 * lightness - 1));
-  let hue: number;
-
-  if (max === normalizedRed) {
-    hue = 60 * (((normalizedGreen - normalizedBlue) / delta) % 6);
-  } else if (max === normalizedGreen) {
-    hue = 60 * ((normalizedBlue - normalizedRed) / delta + 2);
-  } else {
-    hue = 60 * ((normalizedRed - normalizedGreen) / delta + 4);
-  }
-
-  return {
-    hue: ((hue % 360) + 360) % 360,
-    saturation: saturation * 100,
-    lightness: lightness * 100,
-  };
-}
-
-function getRelativeLuminance({ red, green, blue }: { red: number; green: number; blue: number }) {
-  const [linearRed, linearGreen, linearBlue] = [red, green, blue].map((channel) => {
-    const normalized = channel / 255;
-    return normalized <= 0.03928
-      ? normalized / 12.92
-      : ((normalized + 0.055) / 1.055) ** 2.4;
-  });
-
-  return 0.2126 * linearRed + 0.7152 * linearGreen + 0.0722 * linearBlue;
-}
-
-function rgbToHex({ red, green, blue }: { red: number; green: number; blue: number }) {
-  return `#${toHex(red)}${toHex(green)}${toHex(blue)}`;
-}
-
-function hslToHex(hue: number, saturation: number, lightness: number) {
-  const normalizedHue = ((hue % 360) + 360) % 360;
-  const safeSaturation = clamp(saturation, 0, 100) / 100;
-  const safeLightness = clamp(lightness, 0, 100) / 100;
-  const chroma = (1 - Math.abs(2 * safeLightness - 1)) * safeSaturation;
-  const huePrime = normalizedHue / 60;
-  const secondary = chroma * (1 - Math.abs((huePrime % 2) - 1));
-  const match = safeLightness - chroma / 2;
-  const [red, green, blue] = getRgbPrime(huePrime, chroma, secondary).map((channel) =>
-    Math.round((channel + match) * 255),
-  );
-
-  return `#${toHex(red)}${toHex(green)}${toHex(blue)}`;
-}
-
-function getRgbPrime(huePrime: number, chroma: number, secondary: number) {
-  if (huePrime < 1) {
-    return [chroma, secondary, 0];
-  }
-
-  if (huePrime < 2) {
-    return [secondary, chroma, 0];
-  }
-
-  if (huePrime < 3) {
-    return [0, chroma, secondary];
-  }
-
-  if (huePrime < 4) {
-    return [0, secondary, chroma];
-  }
-
-  if (huePrime < 5) {
-    return [secondary, 0, chroma];
-  }
-
-  return [chroma, 0, secondary];
-}
-
-function toHex(value: number) {
-  return clamp(Math.round(value), 0, 255).toString(16).padStart(2, '0');
-}
-
-function randomInteger(min: number, max: number) {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
-function choose<T>(options: T[]) {
-  return options[randomInteger(0, options.length - 1)];
-}
-
-function clamp(value: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, value));
+  return pickWeighted(timingsByArchetype[archetype]);
 }

@@ -27,6 +27,7 @@ import {
   applyInstrumentRandomizerPatch,
   type InstrumentState,
 } from './useInstrumentStore';
+import { choose } from '../utilities/randomUtils';
 
 export type RandomizerLockSection =
   | 'ageLength'
@@ -378,15 +379,11 @@ function pickRandomGradientShadingMode(): Extract<ShadingMode, 'age' | 'lifecycl
 }
 
 function pickRandomRulePreset() {
-  return RULE_PRESETS[Math.floor(Math.random() * RULE_PRESETS.length)] ?? DEFAULT_RULE;
+  return choose(RULE_PRESETS) ?? DEFAULT_RULE;
 }
 
 function pickRandomSeedPreset() {
-  return SEED_PRESETS[Math.floor(Math.random() * SEED_PRESETS.length)] ?? SEED_PRESETS[0];
-}
-
-function choose<T>(options: readonly T[]) {
-  return options[Math.floor(Math.random() * options.length)];
+  return choose(SEED_PRESETS) ?? SEED_PRESETS[0];
 }
 
 function createSeedSettingsFromPreset(preset: SeedPreset, gridMetrics: GridMetrics): SeedSettings {

@@ -5,8 +5,8 @@ import {
   hslToHex,
   parseHexColor,
   rgbToHsl,
-} from '../utils/colorUtils';
-import { choose, randomInteger } from '../utils/randomUtils';
+} from '../utilities/colorUtils';
+import { choose, randomInteger } from '../utilities/randomUtils';
 
 export function createRandomMonoColor(
   backgroundColor: string,

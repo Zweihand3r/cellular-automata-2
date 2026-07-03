@@ -4,6 +4,11 @@ import {
   type GradientTimingPresetId,
   type LifecycleGradientArchetypeId,
 } from '../constants/visualPresets';
+import { hslToHex } from '../utilities/colorUtils';
+import { createJitteredPositions, stopsFromColors } from '../utilities/gradientUtils';
+import { clamp } from '../utilities/numberUtils';
+import { createColorContext, type ColorContext } from '../utilities/paletteUtils';
+import { choose, pickWeighted, randomInteger, rollChance, type WeightedOption } from '../utilities/randomUtils';
 
 export type RandomLifecycleGradient = {
   ageGradientStops: AgeGradientStop[];
@@ -20,36 +25,18 @@ export type RandomLifecycleGradientOptions = {
   backgroundColor: string;
 };
 
-type WeightedArchetype = {
-  id: LifecycleGradientArchetypeId;
-  weight: number;
-};
-
-type HslColor = {
-  hue: number;
-  saturation: number;
-  lightness: number;
-};
-
-type ColorContext = {
-  hex: string;
-  hsl: HslColor;
-  isLight: boolean;
-  paletteHue: number;
-};
-
 type LifecyclePatch = Omit<RandomLifecycleGradient, 'decayAliveColor'>;
 
-const WEIGHTED_LIFECYCLE_ARCHETYPES: WeightedArchetype[] = [
-  { id: 'cycle', weight: 0.14 },
-  { id: 'rise-fall', weight: 0.16 },
-  { id: 'flare-echo', weight: 0.13 },
-  { id: 'loop-fade', weight: 0.13 },
-  { id: 'burn-in', weight: 0.1 },
-  { id: 'divergence', weight: 0.12 },
-  { id: 'polarity', weight: 0.1 },
-  { id: 'heatmap', weight: 0.07 },
-  { id: 'plasma', weight: 0.05 },
+const WEIGHTED_LIFECYCLE_ARCHETYPES: Array<WeightedOption<LifecycleGradientArchetypeId>> = [
+  { value: 'cycle', weight: 0.14 },
+  { value: 'rise-fall', weight: 0.16 },
+  { value: 'flare-echo', weight: 0.13 },
+  { value: 'loop-fade', weight: 0.13 },
+  { value: 'burn-in', weight: 0.1 },
+  { value: 'divergence', weight: 0.12 },
+  { value: 'polarity', weight: 0.1 },
+  { value: 'heatmap', weight: 0.07 },
+  { value: 'plasma', weight: 0.05 },
 ];
 
 export function createRandomLifecycleGradient({
@@ -96,7 +83,7 @@ function createCycleLifecycle(background: ColorContext): LifecyclePatch {
       choose(['pulse', 'comet', 'even']),
     ),
     decayLength: randomInteger(72, 180),
-    decayLoop: Math.random() < 0.38,
+    decayLoop: rollChance(0.38),
   };
 }
 
@@ -156,7 +143,7 @@ function createFlareEchoLifecycle(background: ColorContext): LifecyclePatch {
       choose(['pulse', 'comet', 'snap']),
     ),
     decayLength: randomInteger(100, 230),
-    decayLoop: Math.random() < 0.16,
+    decayLoop: rollChance(0.16),
   };
 }
 
@@ -203,7 +190,7 @@ function createBurnInLifecycle(background: ColorContext): LifecyclePatch {
       choose(['even', 'hold-start', 'comet']),
     ),
     ageLength: randomInteger(140, 320),
-    ageLoop: Math.random() < 0.22,
+    ageLoop: rollChance(0.22),
     decayGradientStops: applyTiming(
       stopsFromColors(
         [
@@ -353,7 +340,7 @@ function createPlasmaLifecycle(background: ColorContext): LifecyclePatch {
       choose(['pulse', 'comet', 'even']),
     ),
     decayLength: randomInteger(120, 300),
-    decayLoop: Math.random() < 0.32,
+    decayLoop: rollChance(0.32),
   };
 }
 
@@ -469,40 +456,6 @@ function applyTiming(stops: AgeGradientStop[], timingPreset: GradientTimingPrese
   return applyGradientTimingPreset(stops, timingPreset);
 }
 
-function stopsFromColors(colors: string[], positions: number[]): AgeGradientStop[] {
-  return colors.map((color, index) => ({
-    color,
-    position: positions[index] ?? 100,
-  }));
-}
-
-function createJitteredPositions(count: number, jitter: number) {
-  return Array.from({ length: count }, (_, index) => {
-    if (index === 0) {
-      return 0;
-    }
-
-    if (index === count - 1) {
-      return 100;
-    }
-
-    const basePosition = (100 / (count - 1)) * index;
-    return Math.round(basePosition + randomInteger(-jitter, jitter));
-  });
-}
-
-function createColorContext(hexColor: string): ColorContext {
-  const rgb = parseHexColor(hexColor);
-  const hsl = rgbToHsl(rgb);
-
-  return {
-    hex: rgbToHex(rgb),
-    hsl,
-    isLight: getRelativeLuminance(rgb) > 0.52,
-    paletteHue: pickBasePaletteHue(hsl),
-  };
-}
-
 function createNearBackgroundColor(background: ColorContext) {
   const lightnessOffset = background.isLight ? -10 : 10;
   const saturation = clamp(background.hsl.saturation + randomInteger(-8, 12), 0, 100);
@@ -514,156 +467,6 @@ function createNearBackgroundColor(background: ColorContext) {
   );
 }
 
-function pickBasePaletteHue(background: HslColor) {
-  if (background.saturation < 12) {
-    return choose([
-      randomInteger(0, 35),
-      randomInteger(36, 70),
-      randomInteger(285, 335),
-      randomInteger(170, 225),
-      randomInteger(225, 275),
-    ]);
-  }
-
-  return background.hue + choose([-150, -105, -60, 45, 90, 135, 180]);
-}
-
 function pickWeightedLifecycleArchetype() {
-  const roll = Math.random();
-  let cursor = 0;
-
-  for (const archetype of WEIGHTED_LIFECYCLE_ARCHETYPES) {
-    cursor += archetype.weight;
-
-    if (roll <= cursor) {
-      return archetype.id;
-    }
-  }
-
-  return WEIGHTED_LIFECYCLE_ARCHETYPES[WEIGHTED_LIFECYCLE_ARCHETYPES.length - 1].id;
-}
-
-function parseHexColor(hexColor: string) {
-  const fallback = { red: 0, green: 0, blue: 0 };
-  const normalized = hexColor.trim().replace('#', '');
-  const fullHex =
-    normalized.length === 3
-      ? normalized
-          .split('')
-          .map((digit) => `${digit}${digit}`)
-          .join('')
-      : normalized;
-
-  if (!/^[0-9a-fA-F]{6}$/.test(fullHex)) {
-    return fallback;
-  }
-
-  const value = Number.parseInt(fullHex, 16);
-
-  return {
-    red: (value >> 16) & 255,
-    green: (value >> 8) & 255,
-    blue: value & 255,
-  };
-}
-
-function rgbToHsl({ red, green, blue }: { red: number; green: number; blue: number }): HslColor {
-  const normalizedRed = red / 255;
-  const normalizedGreen = green / 255;
-  const normalizedBlue = blue / 255;
-  const max = Math.max(normalizedRed, normalizedGreen, normalizedBlue);
-  const min = Math.min(normalizedRed, normalizedGreen, normalizedBlue);
-  const lightness = (max + min) / 2;
-  const delta = max - min;
-
-  if (delta === 0) {
-    return { hue: 0, saturation: 0, lightness: lightness * 100 };
-  }
-
-  const saturation = delta / (1 - Math.abs(2 * lightness - 1));
-  let hue: number;
-
-  if (max === normalizedRed) {
-    hue = 60 * (((normalizedGreen - normalizedBlue) / delta) % 6);
-  } else if (max === normalizedGreen) {
-    hue = 60 * ((normalizedBlue - normalizedRed) / delta + 2);
-  } else {
-    hue = 60 * ((normalizedRed - normalizedGreen) / delta + 4);
-  }
-
-  return {
-    hue: ((hue % 360) + 360) % 360,
-    saturation: saturation * 100,
-    lightness: lightness * 100,
-  };
-}
-
-function getRelativeLuminance({ red, green, blue }: { red: number; green: number; blue: number }) {
-  const [linearRed, linearGreen, linearBlue] = [red, green, blue].map((channel) => {
-    const normalized = channel / 255;
-    return normalized <= 0.03928
-      ? normalized / 12.92
-      : ((normalized + 0.055) / 1.055) ** 2.4;
-  });
-
-  return 0.2126 * linearRed + 0.7152 * linearGreen + 0.0722 * linearBlue;
-}
-
-function rgbToHex({ red, green, blue }: { red: number; green: number; blue: number }) {
-  return `#${toHex(red)}${toHex(green)}${toHex(blue)}`;
-}
-
-function hslToHex(hue: number, saturation: number, lightness: number) {
-  const normalizedHue = ((hue % 360) + 360) % 360;
-  const safeSaturation = clamp(saturation, 0, 100) / 100;
-  const safeLightness = clamp(lightness, 0, 100) / 100;
-  const chroma = (1 - Math.abs(2 * safeLightness - 1)) * safeSaturation;
-  const huePrime = normalizedHue / 60;
-  const secondary = chroma * (1 - Math.abs((huePrime % 2) - 1));
-  const match = safeLightness - chroma / 2;
-  const [red, green, blue] = getRgbPrime(huePrime, chroma, secondary).map((channel) =>
-    Math.round((channel + match) * 255),
-  );
-
-  return `#${toHex(red)}${toHex(green)}${toHex(blue)}`;
-}
-
-function getRgbPrime(huePrime: number, chroma: number, secondary: number) {
-  if (huePrime < 1) {
-    return [chroma, secondary, 0];
-  }
-
-  if (huePrime < 2) {
-    return [secondary, chroma, 0];
-  }
-
-  if (huePrime < 3) {
-    return [0, chroma, secondary];
-  }
-
-  if (huePrime < 4) {
-    return [0, secondary, chroma];
-  }
-
-  if (huePrime < 5) {
-    return [secondary, 0, chroma];
-  }
-
-  return [chroma, 0, secondary];
-}
-
-function toHex(value: number) {
-  return clamp(Math.round(value), 0, 255).toString(16).padStart(2, '0');
-}
-
-function randomInteger(min: number, max: number) {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
-function choose<T>(options: readonly T[]) {
-  return options[randomInteger(0, options.length - 1)];
-}
-
-function clamp(value: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, value));
+  return pickWeighted(WEIGHTED_LIFECYCLE_ARCHETYPES);
 }
