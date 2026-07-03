@@ -63,11 +63,12 @@ export type DecayGradientArchetypeOption = {
 };
 
 export type LifecycleGradientArchetypeId =
-  | 'ignition'
-  | 'veil'
-  | 'bloom'
-  | 'signal'
-  | 'residue'
+  | 'cycle'
+  | 'rise-fall'
+  | 'flare-echo'
+  | 'loop-fade'
+  | 'burn-in'
+  | 'divergence'
   | 'plasma'
   | 'polarity'
   | 'heatmap';
@@ -104,14 +105,15 @@ export const DECAY_GRADIENT_ARCHETYPES: DecayGradientArchetypeOption[] = [
 ];
 
 export const LIFECYCLE_GRADIENT_ARCHETYPES: LifecycleGradientArchetypeOption[] = [
-  { id: 'ignition', label: 'Ignition' },
-  { id: 'veil', label: 'Veil' },
-  { id: 'bloom', label: 'Bloom' },
-  { id: 'signal', label: 'Signal' },
-  { id: 'residue', label: 'Residue' },
-  { id: 'plasma', label: 'Plasma' },
+  { id: 'cycle', label: 'Cycle' },
+  { id: 'rise-fall', label: 'Rise/Fall' },
+  { id: 'flare-echo', label: 'Flare Echo' },
+  { id: 'loop-fade', label: 'Loop/Fade' },
+  { id: 'burn-in', label: 'Burn-In' },
+  { id: 'divergence', label: 'Divergence' },
   { id: 'polarity', label: 'Polarity' },
   { id: 'heatmap', label: 'Heatmap' },
+  { id: 'plasma', label: 'Plasma' },
 ];
 
 export const GRADIENT_TIMING_PRESETS: GradientTimingPresetOption[] = [

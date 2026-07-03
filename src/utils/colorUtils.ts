@@ -1,0 +1,132 @@
+export type RgbColor = {
+  red: number;
+  green: number;
+  blue: number;
+};
+
+export type HslColor = {
+  hue: number;
+  saturation: number;
+  lightness: number;
+};
+
+export function parseHexColor(hexColor: string, fallback: RgbColor = { red: 255, green: 255, blue: 255 }) {
+  const normalized = hexColor.trim().replace('#', '');
+  const fullHex =
+    normalized.length === 3
+      ? normalized
+          .split('')
+          .map((digit) => `${digit}${digit}`)
+          .join('')
+      : normalized;
+
+  if (!/^[0-9a-fA-F]{6}$/.test(fullHex)) {
+    return fallback;
+  }
+
+  const value = Number.parseInt(fullHex, 16);
+
+  return {
+    red: (value >> 16) & 255,
+    green: (value >> 8) & 255,
+    blue: value & 255,
+  };
+}
+
+export function rgbToHsl({ red, green, blue }: RgbColor): HslColor {
+  const normalizedRed = red / 255;
+  const normalizedGreen = green / 255;
+  const normalizedBlue = blue / 255;
+  const max = Math.max(normalizedRed, normalizedGreen, normalizedBlue);
+  const min = Math.min(normalizedRed, normalizedGreen, normalizedBlue);
+  const lightness = (max + min) / 2;
+  const delta = max - min;
+
+  if (delta === 0) {
+    return { hue: 0, saturation: 0, lightness: lightness * 100 };
+  }
+
+  const saturation = delta / (1 - Math.abs(2 * lightness - 1));
+  let hue: number;
+
+  if (max === normalizedRed) {
+    hue = 60 * (((normalizedGreen - normalizedBlue) / delta) % 6);
+  } else if (max === normalizedGreen) {
+    hue = 60 * ((normalizedBlue - normalizedRed) / delta + 2);
+  } else {
+    hue = 60 * ((normalizedRed - normalizedGreen) / delta + 4);
+  }
+
+  return {
+    hue: ((hue % 360) + 360) % 360,
+    saturation: saturation * 100,
+    lightness: lightness * 100,
+  };
+}
+
+export function getContrastRatio(left: RgbColor, right: RgbColor) {
+  const leftLuminance = getRelativeLuminance(left);
+  const rightLuminance = getRelativeLuminance(right);
+  const lighter = Math.max(leftLuminance, rightLuminance);
+  const darker = Math.min(leftLuminance, rightLuminance);
+
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+export function getRelativeLuminance({ red, green, blue }: RgbColor) {
+  const [linearRed, linearGreen, linearBlue] = [red, green, blue].map((channel) => {
+    const normalized = channel / 255;
+    return normalized <= 0.03928
+      ? normalized / 12.92
+      : ((normalized + 0.055) / 1.055) ** 2.4;
+  });
+
+  return 0.2126 * linearRed + 0.7152 * linearGreen + 0.0722 * linearBlue;
+}
+
+export function hslToHex(hue: number, saturation: number, lightness: number) {
+  const normalizedHue = ((hue % 360) + 360) % 360;
+  const safeSaturation = clamp(saturation, 0, 100) / 100;
+  const safeLightness = clamp(lightness, 0, 100) / 100;
+  const chroma = (1 - Math.abs(2 * safeLightness - 1)) * safeSaturation;
+  const huePrime = normalizedHue / 60;
+  const secondary = chroma * (1 - Math.abs((huePrime % 2) - 1));
+  const match = safeLightness - chroma / 2;
+  const [red, green, blue] = getRgbPrime(huePrime, chroma, secondary).map((channel) =>
+    Math.round((channel + match) * 255),
+  );
+
+  return `#${toHex(red)}${toHex(green)}${toHex(blue)}`;
+}
+
+function getRgbPrime(huePrime: number, chroma: number, secondary: number) {
+  if (huePrime < 1) {
+    return [chroma, secondary, 0];
+  }
+
+  if (huePrime < 2) {
+    return [secondary, chroma, 0];
+  }
+
+  if (huePrime < 3) {
+    return [0, chroma, secondary];
+  }
+
+  if (huePrime < 4) {
+    return [0, secondary, chroma];
+  }
+
+  if (huePrime < 5) {
+    return [secondary, 0, chroma];
+  }
+
+  return [chroma, 0, secondary];
+}
+
+function toHex(value: number) {
+  return clamp(Math.round(value), 0, 255).toString(16).padStart(2, '0');
+}
+
+function clamp(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value));
+}

@@ -38,15 +38,18 @@ type ColorContext = {
   paletteHue: number;
 };
 
+type LifecyclePatch = Omit<RandomLifecycleGradient, 'decayAliveColor'>;
+
 const WEIGHTED_LIFECYCLE_ARCHETYPES: WeightedArchetype[] = [
-  { id: 'ignition', weight: 0.16 },
-  { id: 'veil', weight: 0.13 },
-  { id: 'bloom', weight: 0.14 },
-  { id: 'signal', weight: 0.13 },
-  { id: 'residue', weight: 0.12 },
-  { id: 'plasma', weight: 0.11 },
-  { id: 'polarity', weight: 0.12 },
-  { id: 'heatmap', weight: 0.09 },
+  { id: 'cycle', weight: 0.14 },
+  { id: 'rise-fall', weight: 0.16 },
+  { id: 'flare-echo', weight: 0.13 },
+  { id: 'loop-fade', weight: 0.13 },
+  { id: 'burn-in', weight: 0.1 },
+  { id: 'divergence', weight: 0.12 },
+  { id: 'polarity', weight: 0.1 },
+  { id: 'heatmap', weight: 0.07 },
+  { id: 'plasma', weight: 0.05 },
 ];
 
 export function createRandomLifecycleGradient({
@@ -56,277 +59,414 @@ export function createRandomLifecycleGradient({
   const background = createColorContext(backgroundColor);
 
   switch (archetype) {
-    case 'bloom':
-      return createBloomLifecycle(background);
+    case 'burn-in':
+      return createLifecycleResult(background, createBurnInLifecycle(background));
+    case 'cycle':
+      return createLifecycleResult(background, createCycleLifecycle(background));
+    case 'divergence':
+      return createLifecycleResult(background, createDivergenceLifecycle(background));
+    case 'flare-echo':
+      return createLifecycleResult(background, createFlareEchoLifecycle(background));
     case 'heatmap':
-      return createHeatmapLifecycle(background);
-    case 'ignition':
-      return createIgnitionLifecycle(background);
-    case 'polarity':
-      return createPolarityLifecycle(background);
+      return createLifecycleResult(background, createHeatmapLifecycle(background));
+    case 'loop-fade':
+      return createLifecycleResult(background, createLoopFadeLifecycle(background));
     case 'plasma':
-      return createPlasmaLifecycle(background);
-    case 'residue':
-      return createResidueLifecycle(background);
-    case 'signal':
-      return createSignalLifecycle(background);
-    case 'veil':
-      return createVeilLifecycle(background);
+      return createLifecycleResult(background, createPlasmaLifecycle(background));
+    case 'polarity':
+      return createLifecycleResult(background, createPolarityLifecycle(background));
+    case 'rise-fall':
+      return createLifecycleResult(background, createRiseFallLifecycle(background));
   }
 }
 
-function createHeatmapLifecycle(background: ColorContext): RandomLifecycleGradient {
-  const length = randomInteger(160, 320);
-  const positions = [0, 28, 64, 100];
-  const ageStops = stopsFromColors([
-    hslToHex(choose([randomInteger(350, 359), randomInteger(0, 10)]), 88, background.isLight ? 28 : 18),
-    hslToHex(randomInteger(0, 16), 96, background.isLight ? 34 : 36),
-    hslToHex(randomInteger(12, 26), 100, background.isLight ? 42 : 52),
-    hslToHex(randomInteger(18, 34), 100, background.isLight ? 48 : 66),
-  ], positions);
-  const decayStops = stopsFromColors([
-    hslToHex(randomInteger(218, 244), 66, background.isLight ? 20 : 12),
-    hslToHex(randomInteger(218, 236), 78, background.isLight ? 30 : 30),
-    hslToHex(randomInteger(204, 222), 92, background.isLight ? 42 : 52),
-    hslToHex(randomInteger(186, 204), 96, background.isLight ? 52 : 68),
-  ], positions);
+function createCycleLifecycle(background: ColorContext): LifecyclePatch {
+  const ageHue = background.paletteHue + randomInteger(-28, 28);
+  const decayHue = ageHue + choose([72, 132, 180, 224]);
 
   return {
-    ageGradientStops: ageStops,
-    ageLength: length,
-    ageLoop: false,
-    decayAliveColor: background.hex,
-    decayGradientStops: decayStops,
-    decayLength: length,
-    decayLoop: false,
-  };
-}
-
-function createPolarityLifecycle(background: ColorContext): RandomLifecycleGradient {
-  const length = randomInteger(160, 320);
-  const positions = [0, 28, 64, 100];
-  const liveHue = background.paletteHue + randomInteger(-24, 24);
-  const decayHue = liveHue + choose([150, 180, 210]);
-  const ageStops = stopsFromColors([
-    hslToHex(liveHue, 58, background.isLight ? 26 : 16),
-    hslToHex(liveHue + 8, 72, background.isLight ? 34 : 34),
-    hslToHex(liveHue + 18, 88, background.isLight ? 42 : 52),
-    hslToHex(liveHue + 28, 96, background.isLight ? 50 : 68),
-  ], positions);
-  const decayStops = stopsFromColors([
-    hslToHex(decayHue, 54, background.isLight ? 22 : 14),
-    hslToHex(decayHue + 8, 68, background.isLight ? 30 : 30),
-    hslToHex(decayHue + 18, 84, background.isLight ? 42 : 50),
-    hslToHex(decayHue + 28, 94, background.isLight ? 52 : 68),
-  ], positions);
-
-  return {
-    ageGradientStops: ageStops,
-    ageLength: length,
-    ageLoop: false,
-    decayAliveColor: background.hex,
-    decayGradientStops: decayStops,
-    decayLength: length,
-    decayLoop: false,
-  };
-}
-
-function createIgnitionLifecycle(background: ColorContext): RandomLifecycleGradient {
-  const hue = background.paletteHue + randomInteger(-24, 24);
-  const residueHue = hue + choose([-96, -54, 42, 78, 132]);
-  const ageStops = applyGradientTimingPreset(
-    stopsFromColors([
-      createNearBackgroundColor(background),
-      hslToHex(hue - 18, 72, background.isLight ? 30 : 40),
-      hslToHex(hue, 92, background.isLight ? 42 : 62),
-      hslToHex(hue + 18, 100, background.isLight ? 54 : 78),
-    ], [0, 24, 58, 100]),
-    choose(['bloom', 'hold-start', 'even']),
-  );
-  const decayStops = applyGradientTimingPreset(
-    stopsFromColors([
-      ageStops[ageStops.length - 1].color,
-      hslToHex(residueHue, 72, background.isLight ? 36 : 44),
-      hslToHex(residueHue + randomInteger(-20, 20), 44, background.isLight ? 26 : 24),
-      createNearBackgroundColor(background),
-    ], [0, 30, 68, 100]),
-    choose(['flash', 'comet', 'hold-end']),
-  );
-
-  return {
-    ageGradientStops: ageStops,
-    ageLength: randomInteger(90, 180),
-    ageLoop: false,
-    decayAliveColor: background.hex,
-    decayGradientStops: decayStops,
-    decayLength: randomInteger(180, 360),
-    decayLoop: false,
-  };
-}
-
-function createVeilLifecycle(background: ColorContext): RandomLifecycleGradient {
-  const baseHue = background.paletteHue + randomInteger(-36, 36);
-  const echoHue = baseHue + choose([-72, -34, 46, 92]);
-  const ageStops = applyGradientTimingPreset(
-    stopsFromColors([
-      createNearBackgroundColor(background),
-      hslToHex(baseHue, 34, background.isLight ? 44 : 54),
-      hslToHex(baseHue + 16, 48, background.isLight ? 54 : 68),
-      hslToHex(baseHue + 28, 30, background.isLight ? 66 : 84),
-    ], [0, 22, 62, 100]),
-    choose(['bloom', 'even', 'hold-start']),
-  );
-  const decayStops = applyGradientTimingPreset(
-    stopsFromColors([
-      hslToHex(echoHue, 34, background.isLight ? 38 : 48),
-      hslToHex(echoHue + 20, 46, background.isLight ? 34 : 40),
-      hslToHex(echoHue + 42, 38, background.isLight ? 28 : 30),
-      createNearBackgroundColor(background),
-    ], [0, 24, 68, 100]),
-    choose(['comet', 'even', 'hold-end']),
-  );
-
-  return {
-    ageGradientStops: ageStops,
-    ageLength: randomInteger(140, 260),
-    ageLoop: false,
-    decayAliveColor: background.hex,
-    decayGradientStops: decayStops,
-    decayLength: randomInteger(260, 520),
-    decayLoop: false,
-  };
-}
-
-function createBloomLifecycle(background: ColorContext): RandomLifecycleGradient {
-  const hue = background.paletteHue + randomInteger(-32, 32);
-  const wiltHue = hue + choose([42, 74, 118, 156]);
-  const ageStops = applyGradientTimingPreset(
-    stopsFromColors([
-      createNearBackgroundColor(background),
-      hslToHex(hue - 26, 64, background.isLight ? 34 : 36),
-      hslToHex(hue, 86, background.isLight ? 42 : 58),
-      hslToHex(hue + 34, 78, background.isLight ? 48 : 70),
-    ], [0, 30, 66, 100]),
-    choose(['bloom', 'even', 'hold-start']),
-  );
-  const decayStops = applyGradientTimingPreset(
-    stopsFromColors([
-      hslToHex(wiltHue, 42, background.isLight ? 42 : 44),
-      hslToHex(wiltHue + 28, 36, background.isLight ? 36 : 34),
-      hslToHex(wiltHue + 58, 30, background.isLight ? 30 : 26),
-      createNearBackgroundColor(background),
-    ], [0, 34, 72, 100]),
-    choose(['bloom', 'comet', 'hold-end']),
-  );
-
-  return {
-    ageGradientStops: ageStops,
-    ageLength: randomInteger(180, 360),
-    ageLoop: false,
-    decayAliveColor: background.hex,
-    decayGradientStops: decayStops,
-    decayLength: randomInteger(160, 340),
-    decayLoop: false,
-  };
-}
-
-function createSignalLifecycle(background: ColorContext): RandomLifecycleGradient {
-  const hue = background.paletteHue + randomInteger(-28, 28);
-  const ageStops = applyGradientTimingPreset(
-    stopsFromColors([
-      createNearBackgroundColor(background),
-      hslToHex(hue, 96, background.isLight ? 36 : 48),
-      hslToHex(hue + 34, 100, background.isLight ? 48 : 70),
-      hslToHex(hue - 28, 82, background.isLight ? 58 : 82),
-    ], [0, 18, 54, 100]),
-    choose(['pulse', 'snap', 'flash']),
-  );
-  const decayStops = applyGradientTimingPreset(
-    stopsFromColors([
-      hslToHex(hue + 118, 88, background.isLight ? 34 : 44),
-      hslToHex(hue + 168, 96, background.isLight ? 40 : 58),
-      hslToHex(hue + 76, 90, background.isLight ? 34 : 42),
-      createNearBackgroundColor(background),
-    ], [0, 22, 58, 100]),
-    choose(['pulse', 'snap', 'comet']),
-  );
-
-  return {
-    ageGradientStops: ageStops,
-    ageLength: randomInteger(56, 132),
+    ageGradientStops: applyTiming(
+      createBandedStops(background, ageHue, choose(['banded', 'hybrid'])),
+      choose(['pulse', 'snap', 'even']),
+    ),
+    ageLength: randomInteger(52, 132),
     ageLoop: true,
-    decayAliveColor: background.hex,
-    decayGradientStops: decayStops,
-    decayLength: randomInteger(90, 210),
+    decayGradientStops: applyTiming(
+      createBandedStops(background, decayHue, choose(['banded', 'sweep', 'hybrid'])),
+      choose(['pulse', 'comet', 'even']),
+    ),
+    decayLength: randomInteger(72, 180),
+    decayLoop: Math.random() < 0.38,
+  };
+}
+
+function createRiseFallLifecycle(background: ColorContext): LifecyclePatch {
+  const hue = background.paletteHue + randomInteger(-30, 30);
+  const peakColor = createAccentColor(background, hue + 18, 'bright');
+  const ageStops = stopsFromColors(
+    [
+      createNearBackgroundColor(background),
+      createAccentColor(background, hue - 12, 'mid'),
+      peakColor,
+    ],
+    [0, randomInteger(34, 54), 100],
+  );
+  const decayStops = stopsFromColors(
+    [
+      peakColor,
+      createAccentColor(background, hue + choose([48, 84, 126]), 'mid'),
+      createNearBackgroundColor(background),
+      background.hex,
+    ],
+    [0, randomInteger(22, 38), randomInteger(66, 84), 100],
+  );
+
+  return {
+    ageGradientStops: applyTiming(ageStops, choose(['bloom', 'hold-start', 'even'])),
+    ageLength: randomInteger(150, 320),
+    ageLoop: false,
+    decayGradientStops: applyTiming(decayStops, choose(['hold-end', 'comet', 'even'])),
+    decayLength: randomInteger(180, 380),
+    decayLoop: false,
+  };
+}
+
+function createFlareEchoLifecycle(background: ColorContext): LifecyclePatch {
+  const hue = background.paletteHue + randomInteger(-24, 24);
+  const echoHue = hue + choose([92, 146, 188, 236]);
+  const flareColor = createAccentColor(background, hue, 'bright');
+
+  return {
+    ageGradientStops: applyTiming(
+      stopsFromColors(
+        [
+          flareColor,
+          createAccentColor(background, hue + randomInteger(20, 56), 'bright'),
+          createNearBackgroundColor(background),
+          background.hex,
+        ],
+        [0, randomInteger(12, 24), randomInteger(48, 70), 100],
+      ),
+      choose(['flash', 'snap', 'hold-end']),
+    ),
+    ageLength: randomInteger(48, 132),
+    ageLoop: false,
+    decayGradientStops: applyTiming(
+      createBandedStops(background, echoHue, choose(['sweep', 'hybrid'])),
+      choose(['pulse', 'comet', 'snap']),
+    ),
+    decayLength: randomInteger(100, 230),
     decayLoop: Math.random() < 0.16,
   };
 }
 
-function createResidueLifecycle(background: ColorContext): RandomLifecycleGradient {
-  const hue = background.paletteHue + randomInteger(-30, 30);
-  const stainHue = hue + choose([-120, -64, 52, 116, 170]);
-  const ageStops = applyGradientTimingPreset(
-    stopsFromColors([
-      createNearBackgroundColor(background),
-      hslToHex(hue, 18, background.isLight ? 42 : 48),
-      hslToHex(hue + 12, 24, background.isLight ? 52 : 68),
-      hslToHex(hue + 24, 30, background.isLight ? 60 : 82),
-    ], [0, 32, 70, 100]),
-    choose(['even', 'hold-start', 'bloom']),
-  );
-  const decayStops = applyGradientTimingPreset(
-    stopsFromColors([
-      hslToHex(stainHue, 44, background.isLight ? 40 : 44),
-      hslToHex(stainHue + 20, 50, background.isLight ? 32 : 34),
-      hslToHex(stainHue + 44, 24, background.isLight ? 24 : 24),
-      createNearBackgroundColor(background),
-    ], [0, 36, 78, 100]),
-    choose(['hold-end', 'comet', 'even']),
-  );
+function createLoopFadeLifecycle(background: ColorContext): LifecyclePatch {
+  const hue = background.paletteHue + randomInteger(-36, 36);
+  const loopStops = createFlowStops(background, hue, randomInteger(5, 6));
+  const fadeHue = hue + choose([42, 92, 152, 210]);
 
   return {
-    ageGradientStops: ageStops,
-    ageLength: randomInteger(260, 560),
-    ageLoop: false,
-    decayAliveColor: background.hex,
-    decayGradientStops: decayStops,
-    decayLength: randomInteger(520, 1200),
+    ageGradientStops: applyTiming(loopStops, choose(['pulse', 'comet', 'even'])),
+    ageLength: randomInteger(88, 220),
+    ageLoop: true,
+    decayGradientStops: applyTiming(
+      stopsFromColors(
+        [
+          createAccentColor(background, fadeHue, 'bright'),
+          createAccentColor(background, fadeHue + 28, 'mid'),
+          createNearBackgroundColor(background),
+          background.hex,
+        ],
+        [0, randomInteger(24, 42), randomInteger(68, 86), 100],
+      ),
+      choose(['flash', 'hold-end', 'even']),
+    ),
+    decayLength: randomInteger(140, 340),
     decayLoop: false,
   };
 }
 
-function createPlasmaLifecycle(background: ColorContext): RandomLifecycleGradient {
-  const hue = background.paletteHue + randomInteger(-24, 24);
-  const ageStops = applyGradientTimingPreset(
-    stopsFromColors([
-      hslToHex(hue, 92, background.isLight ? 28 : 48),
-      hslToHex(hue + 62, 100, background.isLight ? 36 : 62),
-      hslToHex(hue + 142, 96, background.isLight ? 42 : 66),
-      hslToHex(hue + 232, 94, background.isLight ? 36 : 58),
-      hslToHex(hue + 314, 98, background.isLight ? 44 : 72),
-    ], [0, 22, 48, 74, 100]),
-    choose(['comet', 'pulse', 'even'] as GradientTimingPresetId[]),
-  );
-  const decayStops = applyGradientTimingPreset(
-    stopsFromColors([
-      hslToHex(hue + 190, 96, background.isLight ? 36 : 54),
-      hslToHex(hue + 260, 100, background.isLight ? 40 : 62),
-      hslToHex(hue + 334, 90, background.isLight ? 34 : 52),
-      hslToHex(hue + 76, 92, background.isLight ? 30 : 46),
-      createNearBackgroundColor(background),
-    ], [0, 20, 46, 72, 100]),
-    choose(['pulse', 'comet', 'even']),
-  );
+function createBurnInLifecycle(background: ColorContext): LifecyclePatch {
+  const quietHue = background.paletteHue + randomInteger(-30, 30);
+  const burnHue = quietHue + choose([72, 118, 164, 210]);
 
   return {
-    ageGradientStops: ageStops,
+    ageGradientStops: applyTiming(
+      stopsFromColors(
+        [
+          createNearBackgroundColor(background),
+          createSubtleColor(background, quietHue),
+          createNearBackgroundColor(background),
+        ],
+        [0, randomInteger(38, 62), 100],
+      ),
+      choose(['even', 'hold-start', 'comet']),
+    ),
+    ageLength: randomInteger(140, 320),
+    ageLoop: Math.random() < 0.22,
+    decayGradientStops: applyTiming(
+      stopsFromColors(
+        [
+          background.hex,
+          createAccentColor(background, burnHue, 'mid'),
+          createAccentColor(background, burnHue + 24, 'bright'),
+          createAccentColor(background, burnHue + 48, 'bright'),
+        ],
+        [0, randomInteger(28, 44), randomInteger(60, 78), 100],
+      ),
+      choose(['bloom', 'hold-start', 'even']),
+    ),
+    decayLength: randomInteger(220, 620),
+    decayLoop: false,
+  };
+}
+
+function createDivergenceLifecycle(background: ColorContext): LifecyclePatch {
+  const ageHue = background.paletteHue + randomInteger(-32, 32);
+  const decayHue = ageHue + choose([92, 138, 186, 246]);
+
+  return {
+    ageGradientStops: applyTiming(
+      stopsFromColors(
+        [
+          createNearBackgroundColor(background),
+          createAccentColor(background, ageHue, 'mid'),
+          createAccentColor(background, ageHue + 32, 'bright'),
+          createAccentColor(background, ageHue + 74, 'bright'),
+        ],
+        [0, randomInteger(24, 40), randomInteger(62, 78), 100],
+      ),
+      choose(['bloom', 'even', 'hold-start']),
+    ),
+    ageLength: randomInteger(130, 280),
+    ageLoop: false,
+    decayGradientStops: applyTiming(
+      stopsFromColors(
+        [
+          createNearBackgroundColor(background),
+          createAccentColor(background, decayHue, 'mid'),
+          createAccentColor(background, decayHue - 36, 'bright'),
+          createAccentColor(background, decayHue - 82, 'mid'),
+          background.hex,
+        ],
+        [0, randomInteger(18, 32), randomInteger(44, 58), randomInteger(72, 88), 100],
+      ),
+      choose(['comet', 'even', 'hold-end']),
+    ),
+    decayLength: randomInteger(220, 520),
+    decayLoop: false,
+  };
+}
+
+function createPolarityLifecycle(background: ColorContext): LifecyclePatch {
+  const length = randomInteger(160, 320);
+  const positions = [0, 28, 64, 100];
+  const liveHue = background.paletteHue + randomInteger(-24, 24);
+  const decayHue = liveHue + choose([150, 180, 210]);
+
+  return {
+    ageGradientStops: stopsFromColors(
+      [
+        hslToHex(liveHue, 58, background.isLight ? 26 : 16),
+        hslToHex(liveHue + 8, 72, background.isLight ? 34 : 34),
+        hslToHex(liveHue + 18, 88, background.isLight ? 42 : 52),
+        hslToHex(liveHue + 28, 96, background.isLight ? 50 : 68),
+      ],
+      positions,
+    ),
+    ageLength: length,
+    ageLoop: false,
+    decayGradientStops: stopsFromColors(
+      [
+        hslToHex(decayHue, 54, background.isLight ? 22 : 14),
+        hslToHex(decayHue + 8, 68, background.isLight ? 30 : 30),
+        hslToHex(decayHue + 18, 84, background.isLight ? 42 : 50),
+        hslToHex(decayHue + 28, 94, background.isLight ? 52 : 68),
+      ],
+      positions,
+    ),
+    decayLength: length,
+    decayLoop: false,
+  };
+}
+
+function createHeatmapLifecycle(background: ColorContext): LifecyclePatch {
+  const length = randomInteger(160, 320);
+  const positions = [0, 28, 64, 100];
+
+  return {
+    ageGradientStops: stopsFromColors(
+      [
+        hslToHex(choose([randomInteger(350, 359), randomInteger(0, 10)]), 88, background.isLight ? 28 : 18),
+        hslToHex(randomInteger(0, 16), 96, background.isLight ? 34 : 36),
+        hslToHex(randomInteger(12, 26), 100, background.isLight ? 42 : 52),
+        hslToHex(randomInteger(18, 34), 100, background.isLight ? 48 : 66),
+      ],
+      positions,
+    ),
+    ageLength: length,
+    ageLoop: false,
+    decayGradientStops: stopsFromColors(
+      [
+        hslToHex(randomInteger(218, 244), 66, background.isLight ? 20 : 12),
+        hslToHex(randomInteger(218, 236), 78, background.isLight ? 30 : 30),
+        hslToHex(randomInteger(204, 222), 92, background.isLight ? 42 : 52),
+        hslToHex(randomInteger(186, 204), 96, background.isLight ? 52 : 68),
+      ],
+      positions,
+    ),
+    decayLength: length,
+    decayLoop: false,
+  };
+}
+
+function createPlasmaLifecycle(background: ColorContext): LifecyclePatch {
+  const hue = background.paletteHue + randomInteger(-24, 24);
+
+  return {
+    ageGradientStops: applyTiming(
+      stopsFromColors(
+        [
+          hslToHex(hue, 92, background.isLight ? 28 : 48),
+          hslToHex(hue + 62, 100, background.isLight ? 36 : 62),
+          hslToHex(hue + 142, 96, background.isLight ? 42 : 66),
+          hslToHex(hue + 232, 94, background.isLight ? 36 : 58),
+          hslToHex(hue + 314, 98, background.isLight ? 44 : 72),
+        ],
+        [0, 22, 48, 74, 100],
+      ),
+      choose(['comet', 'pulse', 'even'] as GradientTimingPresetId[]),
+    ),
     ageLength: randomInteger(96, 220),
     ageLoop: true,
-    decayAliveColor: background.hex,
-    decayGradientStops: decayStops,
+    decayGradientStops: applyTiming(
+      stopsFromColors(
+        [
+          hslToHex(hue + 190, 96, background.isLight ? 36 : 54),
+          hslToHex(hue + 260, 100, background.isLight ? 40 : 62),
+          hslToHex(hue + 334, 90, background.isLight ? 34 : 52),
+          hslToHex(hue + 76, 92, background.isLight ? 30 : 46),
+          createNearBackgroundColor(background),
+        ],
+        [0, 20, 46, 72, 100],
+      ),
+      choose(['pulse', 'comet', 'even']),
+    ),
     decayLength: randomInteger(120, 300),
     decayLoop: Math.random() < 0.32,
   };
+}
+
+function createLifecycleResult(
+  background: ColorContext,
+  patch: LifecyclePatch,
+): RandomLifecycleGradient {
+  return {
+    ...patch,
+    decayAliveColor: background.hex,
+  };
+}
+
+function createBandedStops(
+  background: ColorContext,
+  hue: number,
+  template: 'banded' | 'sweep' | 'hybrid',
+) {
+  const accentOne = createAccentColor(background, hue, 'bright');
+  const accentTwo = createAccentColor(background, hue + choose([34, 68, 126]), 'bright');
+  const accentThree = createAccentColor(background, hue + choose([72, 144, 180, 226]), 'mid');
+
+  if (template === 'banded') {
+    return stopsFromColors(
+      [
+        background.hex,
+        accentOne,
+        background.hex,
+        accentTwo,
+        background.hex,
+        accentThree,
+        background.hex,
+      ],
+      [
+        0,
+        randomInteger(12, 20),
+        randomInteger(28, 36),
+        randomInteger(48, 60),
+        randomInteger(68, 78),
+        randomInteger(82, 92),
+        100,
+      ],
+    );
+  }
+
+  if (template === 'sweep') {
+    return stopsFromColors(
+      [background.hex, accentOne, accentTwo, accentThree, background.hex],
+      [0, randomInteger(18, 28), randomInteger(42, 54), randomInteger(68, 82), 100],
+    );
+  }
+
+  return stopsFromColors(
+    [background.hex, accentOne, accentTwo, background.hex, accentThree, background.hex],
+    [
+      0,
+      randomInteger(14, 24),
+      randomInteger(34, 48),
+      randomInteger(56, 66),
+      randomInteger(76, 88),
+      100,
+    ],
+  );
+}
+
+function createFlowStops(background: ColorContext, hue: number, stopCount: number) {
+  const positions = createJitteredPositions(stopCount, 7);
+
+  return positions.map((position, index) => {
+    if (index === 0 || index === positions.length - 1) {
+      return { color: createNearBackgroundColor(background), position };
+    }
+
+    return {
+      color: createAccentColor(
+        background,
+        hue + choose([0, 42, 86, 136, 190, 242]) + randomInteger(-10, 10),
+        index % 2 === 0 ? 'bright' : 'mid',
+      ),
+      position,
+    };
+  });
+}
+
+function createAccentColor(
+  background: ColorContext,
+  hue: number,
+  intensity: 'bright' | 'mid',
+) {
+  const saturation =
+    intensity === 'bright' ? randomInteger(76, 100) : randomInteger(42, 84);
+  const lightness =
+    intensity === 'bright'
+      ? background.isLight
+        ? randomInteger(18, 44)
+        : randomInteger(62, 94)
+      : background.isLight
+        ? randomInteger(28, 58)
+        : randomInteger(30, 68);
+
+  return hslToHex(hue, saturation, lightness);
+}
+
+function createSubtleColor(background: ColorContext, hue: number) {
+  return hslToHex(
+    hue,
+    randomInteger(18, 42),
+    background.isLight ? randomInteger(42, 58) : randomInteger(38, 58),
+  );
+}
+
+function applyTiming(stops: AgeGradientStop[], timingPreset: GradientTimingPresetId) {
+  return applyGradientTimingPreset(stops, timingPreset);
 }
 
 function stopsFromColors(colors: string[], positions: number[]): AgeGradientStop[] {
@@ -334,6 +474,21 @@ function stopsFromColors(colors: string[], positions: number[]): AgeGradientStop
     color,
     position: positions[index] ?? 100,
   }));
+}
+
+function createJitteredPositions(count: number, jitter: number) {
+  return Array.from({ length: count }, (_, index) => {
+    if (index === 0) {
+      return 0;
+    }
+
+    if (index === count - 1) {
+      return 100;
+    }
+
+    const basePosition = (100 / (count - 1)) * index;
+    return Math.round(basePosition + randomInteger(-jitter, jitter));
+  });
 }
 
 function createColorContext(hexColor: string): ColorContext {
@@ -505,7 +660,7 @@ function randomInteger(min: number, max: number) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-function choose<T>(options: T[]) {
+function choose<T>(options: readonly T[]) {
   return options[randomInteger(0, options.length - 1)];
 }
 

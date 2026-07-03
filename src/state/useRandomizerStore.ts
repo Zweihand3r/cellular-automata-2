@@ -22,6 +22,7 @@ import {
   createRandomDecayGradientStopColors,
 } from '../visual/decayGradientRandomizer';
 import { createRandomLifecycleGradient } from '../visual/lifecycleGradientRandomizer';
+import { createRandomMonoColor } from '../visual/monoColorRandomizer';
 import {
   applyInstrumentRandomizerPatch,
   type InstrumentState,
@@ -258,6 +259,7 @@ function createRandomIndependentGradientVisualPatch(
 
   return {
     ...(includeBackgroundColor ? { backgroundColor } : {}),
+    monoColor: createRandomMonoColor(backgroundColor, ageVisual.ageGradientStops),
     ageGradientStops: ageVisual.ageGradientStops,
     ...(locks.ageLength ? {} : { ageLength: ageVisual.ageLength }),
     ...(locks.ageLoop ? {} : { ageLoop: ageVisual.ageLoop }),
@@ -279,6 +281,7 @@ function createRandomLifecycleVisualPatch(
 
   return {
     ...(includeBackgroundColor ? { backgroundColor } : {}),
+    monoColor: createRandomMonoColor(backgroundColor, visual.ageGradientStops),
     ageGradientStops: visual.ageGradientStops,
     ...(locks.ageLength ? {} : { ageLength: visual.ageLength }),
     ...(locks.ageLoop ? {} : { ageLoop: visual.ageLoop }),
@@ -301,6 +304,7 @@ function createRandomAgeGradientPatch(
   });
 
   return {
+    monoColor: createRandomMonoColor(state.backgroundColor, visual.ageGradientStops),
     ageGradientStops: visual.ageGradientStops,
     ...(locks.ageLength ? {} : { ageLength: visual.ageLength }),
     ...(locks.ageLoop ? {} : { ageLoop: visual.ageLoop }),
@@ -358,6 +362,7 @@ function createRandomLifecycleGradientPatch(
   });
 
   return {
+    monoColor: createRandomMonoColor(state.backgroundColor, visual.ageGradientStops),
     ageGradientStops: visual.ageGradientStops,
     ...(locks.ageLength ? {} : { ageLength: visual.ageLength }),
     ...(locks.ageLoop ? {} : { ageLoop: visual.ageLoop }),
