@@ -20,6 +20,7 @@ export function ShadingModeSelect() {
       >
         <option value="mono">Mono</option>
         <option value="age">Age</option>
+        <option value="lifecycle">Lifecycle</option>
         <option value="decay">Decay</option>
       </select>
     </div>

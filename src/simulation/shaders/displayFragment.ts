@@ -170,19 +170,21 @@ void main() {
   float phase = unpackPhase(cell.gb);
   vec3 liveColor = monoColor;
 
-  if (visualMode == 1) {
+  if (visualMode == 1 || visualMode == 2) {
     liveColor = colorForAge(phase);
 
     if (lineageColorEnabled) {
       liveColor = mixLineageHue(liveColor, cell.a);
     }
-  } else if (visualMode == 2) {
+  } else if (visualMode == 3) {
     liveColor = decayAliveColor;
   } else if (lineageColorEnabled) {
     liveColor = mix(liveColor, colorForLineage(cell.a), lineageMixAmount);
   }
 
-  vec3 deadColor = visualMode == 2 && phase > 0.0 ? colorForDecay(phase) : backgroundColor;
+  vec3 deadColor = (visualMode == 2 || visualMode == 3) && phase > 0.0
+    ? colorForDecay(phase)
+    : backgroundColor;
 
   vec3 glowColor = liveColor * 0.18;
   vec3 color = mix(deadColor, liveColor, alive);

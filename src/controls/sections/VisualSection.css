@@ -220,6 +220,10 @@
   font-size: 14px;
 }
 
+.age-preset-entry .gradient-preview {
+  margin-top: 0;
+}
+
 .gradient-preview > span:last-child {
   width: 100%;
   height: 8px;

@@ -45,8 +45,8 @@ export function AgeVisualControls({
               Customize
             </Button>
           </div>
+          <GradientPreview showLabel={false} stops={ageGradientStops} />
         </div>
-        <GradientPreview stops={ageGradientStops} />
       </div>
     );
   }

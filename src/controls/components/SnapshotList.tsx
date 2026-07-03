@@ -14,6 +14,7 @@ import '../sections/SnapshotsSection.css';
 const shadingModeLabels: Record<ShadingMode, string> = {
   age: 'Age',
   decay: 'Decay',
+  lifecycle: 'Lifecycle',
   mono: 'Mono',
 };
 
@@ -140,12 +141,28 @@ function createSnapshotPreviewBackground(snapshot: InstrumentSnapshot) {
   switch (snapshot.state.shadingMode) {
     case 'age':
       return createGradientBackground(snapshot.state.ageGradientStops);
+    case 'lifecycle':
+      return createLifecyclePreviewBackground(
+        snapshot.state.ageGradientStops,
+        snapshot.state.decayGradientStops,
+      );
     case 'decay':
       return createGradientBackground(snapshot.state.decayGradientStops);
     case 'mono':
     default:
       return snapshot.state.monoColor;
   }
+}
+
+function createLifecyclePreviewBackground(
+  ageStops: InstrumentSnapshotGradientStop[],
+  decayStops: InstrumentSnapshotGradientStop[],
+) {
+  const normalizedAgeStops = normalizeGradientStops(ageStops, 0, 50);
+  const normalizedDecayStops = normalizeGradientStops(decayStops, 50, 100);
+  const gradientStops = [...normalizedAgeStops, ...normalizedDecayStops].join(', ');
+
+  return gradientStops.length > 0 ? `linear-gradient(90deg, ${gradientStops})` : 'transparent';
 }
 
 function createGradientBackground(stops: InstrumentSnapshotGradientStop[]) {
@@ -163,4 +180,16 @@ function createGradientBackground(stops: InstrumentSnapshotGradientStop[]) {
     .join(', ');
 
   return `linear-gradient(90deg, ${gradientStops})`;
+}
+
+function normalizeGradientStops(
+  stops: InstrumentSnapshotGradientStop[],
+  minPercent: number,
+  maxPercent: number,
+) {
+  const span = maxPercent - minPercent;
+
+  return [...stops]
+    .sort((left, right) => left[1] - right[1])
+    .map(([color, position]) => `${color} ${minPercent + (position / 100) * span}%`);
 }

@@ -114,13 +114,14 @@ export function GradientStopEditor({
 }
 
 export type GradientPreviewProps = {
+  showLabel?: boolean;
   stops: Array<{ color: string; position: number }>;
 };
 
-export function GradientPreview({ stops }: GradientPreviewProps) {
+export function GradientPreview({ showLabel = true, stops }: GradientPreviewProps) {
   return (
     <div className="gradient-preview">
-      <span>Preview</span>
+      {showLabel && <span>Preview</span>}
       <span
         aria-hidden="true"
         style={{ background: createGradientPreview(stops) }}

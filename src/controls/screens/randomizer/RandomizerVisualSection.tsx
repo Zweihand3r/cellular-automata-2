@@ -8,6 +8,7 @@ import {
   RandomizerGradientRow,
   type AgeGradientArchetypeSelection,
   type DecayGradientArchetypeSelection,
+  type LifecycleGradientArchetypeSelection,
 } from './RandomizerGradientRow';
 import { RandomizerTargetSection } from './RandomizerTargetSection';
 
@@ -16,11 +17,16 @@ export function RandomizerVisualSection() {
     useState<AgeGradientArchetypeSelection>('any');
   const [selectedDecayArchetype, setSelectedDecayArchetype] =
     useState<DecayGradientArchetypeSelection>('any');
+  const [selectedLifecycleArchetype, setSelectedLifecycleArchetype] =
+    useState<LifecycleGradientArchetypeSelection>('any');
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
   const isLocked = useRandomizerStore((state) => state.locks.visual);
   const randomizeVisualSection = useRandomizerStore((state) => state.randomizeVisualSection);
   const randomizeAgeGradient = useRandomizerStore((state) => state.randomizeAgeGradient);
   const randomizeDecayGradient = useRandomizerStore((state) => state.randomizeDecayGradient);
+  const randomizeLifecycleGradient = useRandomizerStore(
+    (state) => state.randomizeLifecycleGradient,
+  );
   const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
 
   const randomizeCurrentGradient = () => {
@@ -34,6 +40,13 @@ export function RandomizerVisualSection() {
     if (shadingMode === 'decay') {
       randomizeDecayGradient(
         selectedDecayArchetype === 'any' ? undefined : selectedDecayArchetype,
+      );
+      return;
+    }
+
+    if (shadingMode === 'lifecycle') {
+      randomizeLifecycleGradient(
+        selectedLifecycleArchetype === 'any' ? undefined : selectedLifecycleArchetype,
       );
     }
   };
@@ -57,9 +70,11 @@ export function RandomizerVisualSection() {
       <RandomizerGradientRow
         selectedAgeArchetype={selectedAgeArchetype}
         selectedDecayArchetype={selectedDecayArchetype}
+        selectedLifecycleArchetype={selectedLifecycleArchetype}
         shadingMode={shadingMode}
         onAgeArchetypeChange={setSelectedAgeArchetype}
         onDecayArchetypeChange={setSelectedDecayArchetype}
+        onLifecycleArchetypeChange={setSelectedLifecycleArchetype}
         onRandomize={randomizeCurrentGradient}
       />
     </RandomizerTargetSection>
@@ -70,6 +85,7 @@ function formatShadingMode(shadingMode: ShadingMode) {
   const labels: Record<ShadingMode, string> = {
     age: 'Age',
     decay: 'Decay',
+    lifecycle: 'Lifecycle',
     mono: 'Mono',
   };
 

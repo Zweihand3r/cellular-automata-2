@@ -6,6 +6,7 @@ export type ColorStop = {
 export type ShadingMode =
   | 'mono'
   | 'age'
+  | 'lifecycle'
   | 'decay';
 
 export type AgeGradientStop = {
@@ -61,6 +62,21 @@ export type DecayGradientArchetypeOption = {
   label: string;
 };
 
+export type LifecycleGradientArchetypeId =
+  | 'ignition'
+  | 'veil'
+  | 'bloom'
+  | 'signal'
+  | 'residue'
+  | 'plasma'
+  | 'polarity'
+  | 'heatmap';
+
+export type LifecycleGradientArchetypeOption = {
+  id: LifecycleGradientArchetypeId;
+  label: string;
+};
+
 export type CompiledAgeGradient = {
   colors: [number, number, number][];
   positions: number[];
@@ -85,6 +101,17 @@ export const DECAY_GRADIENT_ARCHETYPES: DecayGradientArchetypeOption[] = [
   { id: 'echo', label: 'Echo' },
   { id: 'fade', label: 'Fade' },
   { id: 'stain', label: 'Stain' },
+];
+
+export const LIFECYCLE_GRADIENT_ARCHETYPES: LifecycleGradientArchetypeOption[] = [
+  { id: 'ignition', label: 'Ignition' },
+  { id: 'veil', label: 'Veil' },
+  { id: 'bloom', label: 'Bloom' },
+  { id: 'signal', label: 'Signal' },
+  { id: 'residue', label: 'Residue' },
+  { id: 'plasma', label: 'Plasma' },
+  { id: 'polarity', label: 'Polarity' },
+  { id: 'heatmap', label: 'Heatmap' },
 ];
 
 export const GRADIENT_TIMING_PRESETS: GradientTimingPresetOption[] = [

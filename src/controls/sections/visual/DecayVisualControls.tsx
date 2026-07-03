@@ -45,8 +45,8 @@ export function DecayVisualControls({
               Customize
             </Button>
           </div>
+          <GradientPreview showLabel={false} stops={decayGradientStops} />
         </div>
-        <GradientPreview stops={decayGradientStops} />
       </div>
     );
   }

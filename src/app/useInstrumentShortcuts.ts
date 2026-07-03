@@ -10,7 +10,8 @@ const MAX_SPEED_STEPS_PER_SECOND = 60;
 const SHADING_MODE_SHORTCUTS: Record<string, ShadingMode> = {
   '1': 'mono',
   '2': 'age',
-  '3': 'decay',
+  '3': 'lifecycle',
+  '4': 'decay',
 };
 const ACTION_SHORTCUTS: Record<string, () => void> = {
   b: () => useInstrumentStore.getState().toggleBrush(),

@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react';
-import { ArrowUp } from 'lucide-react';
+import { Activity, ArrowUp, Clock } from 'lucide-react';
 import {
   AGE_GRADIENT_ARCHETYPES,
   AGE_GRADIENT_PRESETS,
   DECAY_GRADIENT_ARCHETYPES,
   DECAY_GRADIENT_PRESETS,
+  LIFECYCLE_GRADIENT_ARCHETYPES,
   matchesAgeGradientPreset,
   matchesDecayGradientPreset,
   type AgeGradientArchetypeId,
@@ -12,10 +13,12 @@ import {
   type AgeGradientStop,
   type DecayGradientArchetypeId,
   type DecayGradientPreset,
+  type LifecycleGradientArchetypeId,
 } from '../../constants/visualPresets';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { ToolbarButton } from '../components/ToolbarButton';
+import { CollapsibleSection } from '../components/CollapsibleSection';
 import { ScreenBackButton } from '../components/ScreenBackButton';
 import { AgeVisualControls } from '../sections/visual/AgeVisualControls';
 import { DecayVisualControls } from '../sections/visual/DecayVisualControls';
@@ -36,6 +39,8 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
     useState<AgeGradientArchetypeSelection>('any');
   const [selectedDecayArchetype, setSelectedDecayArchetype] =
     useState<DecayGradientArchetypeSelection>('any');
+  const [selectedLifecycleArchetype, setSelectedLifecycleArchetype] =
+    useState<LifecycleGradientArchetypeSelection>('any');
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
   const lineageColorEnabled = useInstrumentStore((state) => state.lineageColorEnabled);
@@ -54,6 +59,9 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
   const setDecayAliveColor = useInstrumentStore((state) => state.setDecayAliveColor);
   const randomizeAgeGradient = useRandomizerStore((state) => state.randomizeAgeGradient);
   const randomizeDecayGradient = useRandomizerStore((state) => state.randomizeDecayGradient);
+  const randomizeLifecycleGradient = useRandomizerStore(
+    (state) => state.randomizeLifecycleGradient,
+  );
 
   const scrollToTop = () => {
     contentRef.current?.scrollTo({
@@ -71,6 +79,12 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
   const handleDecayRandomize = () => {
     randomizeDecayGradient(
       selectedDecayArchetype === 'any' ? undefined : selectedDecayArchetype,
+    );
+  };
+
+  const handleLifecycleRandomize = () => {
+    randomizeLifecycleGradient(
+      selectedLifecycleArchetype === 'any' ? undefined : selectedLifecycleArchetype,
     );
   };
 
@@ -128,6 +142,16 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
               onRandomize={handleDecayRandomize}
             />
           )}
+          {shadingMode === 'lifecycle' && (
+            <VisualRandomizerControls
+              ariaLabel="Lifecycle randomizer archetype"
+              buttonLabel="Randomize lifecycle gradients"
+              options={LIFECYCLE_GRADIENT_ARCHETYPES}
+              value={selectedLifecycleArchetype}
+              onChange={(value) => setSelectedLifecycleArchetype(value)}
+              onRandomize={handleLifecycleRandomize}
+            />
+          )}
 
           {shadingMode === 'mono' && (
             <>
@@ -156,6 +180,26 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
 
               <DecayVisualControls />
             </>
+          )}
+          {shadingMode === 'lifecycle' && (
+            <div className="lifecycle-gradient-sections">
+              <CollapsibleSection
+                className="lifecycle-gradient-section"
+                icon={Activity}
+                sectionId="visual-lifecycle-age"
+                title="Age Gradient"
+              >
+                <AgeVisualControls />
+              </CollapsibleSection>
+              <CollapsibleSection
+                className="lifecycle-gradient-section"
+                icon={Clock}
+                sectionId="visual-lifecycle-decay"
+                title="Decay Gradient"
+              >
+                <DecayVisualControls />
+              </CollapsibleSection>
+            </div>
           )}
         </div>
 
@@ -193,6 +237,7 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
 
 type AgeGradientArchetypeSelection = 'any' | AgeGradientArchetypeId;
 type DecayGradientArchetypeSelection = 'any' | DecayGradientArchetypeId;
+type LifecycleGradientArchetypeSelection = 'any' | LifecycleGradientArchetypeId;
 type AgePresetListProps = {
   ageGradientStops: AgeGradientStop[];
   ageLength: number;

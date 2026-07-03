@@ -114,7 +114,7 @@ export function AutomataCanvas() {
   );
   const visualSettings = useMemo(
     () => {
-      const disablesTrails = shadingMode === 'decay';
+      const disablesTrails = shadingMode === 'decay' || shadingMode === 'lifecycle';
 
       return {
         ageGradient: compileAgeGradient(ageGradientStops, ageLength),
@@ -129,7 +129,9 @@ export function AutomataCanvas() {
         }),
         decayGradient: compileAgeGradient(decayGradientStops, decayLength),
         decayLoop,
-        decayAliveColor: hexToRgb(decayAliveColor),
+        decayAliveColor: hexToRgb(
+          shadingMode === 'lifecycle' ? backgroundColor : decayAliveColor,
+        ),
         experimentalGlowEnabled: experimentalGlowEnabled && shadingMode !== 'decay',
         experimentalGlowRadius,
         monoColor: hexToRgb(monoColor),
@@ -139,9 +141,11 @@ export function AutomataCanvas() {
             ? 0
             : shadingMode === 'age'
               ? 1
-              : shadingMode === 'decay'
+              : shadingMode === 'lifecycle'
                 ? 2
-                : 0,
+                : shadingMode === 'decay'
+                  ? 3
+                  : 0,
       };
     },
     [
