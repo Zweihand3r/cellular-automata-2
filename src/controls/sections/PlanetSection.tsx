@@ -7,7 +7,7 @@ import { PLANET_ATMOSPHERE_OPTIONS, PLANET_DETAIL_OPTIONS } from '../../constant
 import type { PlanetAtmosphereMode } from '../../simulation/engine/engineTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { CollapsibleSection } from '../components/CollapsibleSection';
-import { IconButton } from '../components/IconButton';
+import { Toggle } from '../components/Toggle';
 
 export function PlanetSection() {
   const planetAtmosphereMode = useInstrumentStore((state) => state.planetAtmosphereMode);
@@ -24,22 +24,18 @@ export function PlanetSection() {
       <div className="planet-projection-row">
         <span>Projection</span>
         <div className="planet-projection-controls" role="group" aria-label="Planet projection">
-          <IconButton
-            ariaPressed={planetProjection === 'sphere'}
-            className={`toggle-icon-button ${planetProjection === 'sphere' ? 'is-pressed' : ''}`}
-            label="Show sphere"
-            onClick={() => setPlanetProjection('sphere')}
-          >
-            <Globe2 size={17} strokeWidth={2.2} />
-          </IconButton>
-          <IconButton
-            ariaPressed={planetProjection === 'plane'}
-            className={`toggle-icon-button ${planetProjection === 'plane' ? 'is-pressed' : ''}`}
-            label="Show flat map"
-            onClick={() => setPlanetProjection('plane')}
-          >
-            <Map size={17} strokeWidth={2.2} />
-          </IconButton>
+          <Toggle
+            aria-label="Show sphere"
+            icon={<Globe2 size={17} strokeWidth={2.2} />}
+            pressed={planetProjection === 'sphere'}
+            onToggle={() => setPlanetProjection('sphere')}
+          />
+          <Toggle
+            aria-label="Show flat map"
+            icon={<Map size={17} strokeWidth={2.2} />}
+            pressed={planetProjection === 'plane'}
+            onToggle={() => setPlanetProjection('plane')}
+          />
         </div>
       </div>
 

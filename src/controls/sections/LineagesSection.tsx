@@ -2,8 +2,9 @@ import { Eye, EyeOff, GitBranch, Plus, Trash2 } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { MAX_LINEAGES } from '../../constants/lineages';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { Button } from '../components/Button';
 import { CollapsibleSection } from '../components/CollapsibleSection';
-import { IconButton } from '../components/IconButton';
+import { Toggle } from '../components/Toggle';
 import './LineagesSection.css';
 
 export function LineagesSection() {
@@ -44,31 +45,29 @@ export function LineagesSection() {
             const isSelected = lineage.id === selectedLineageId;
 
             return (
-              <button
+              <Toggle
                 key={lineage.id}
-                type="button"
-                className={`lineage-toggle ${isSelected ? 'is-active' : ''}`}
-                aria-pressed={isSelected}
+                className="lineage-toggle"
+                pressed={isSelected}
                 style={{
                   '--lineage-color': lineage.color,
                   '--lineage-text-color': getReadableTextColor(lineage.color),
                 } as CSSProperties}
-                onClick={() => selectLineage(lineage.id)}
+                onToggle={() => selectLineage(lineage.id)}
               >
                 L{lineage.id + 1}
-              </button>
+              </Toggle>
             );
           })}
+          {canCreateLineage && (
+            <Button
+              aria-label="Create lineage"
+              className="lineage-add-button"
+              icon={<Plus size={17} strokeWidth={2.4} />}
+              onClick={createLineage}
+            />
+          )}
         </div>
-
-        <IconButton
-          className="lineage-add-button"
-          label="Create lineage"
-          disabled={!canCreateLineage}
-          onClick={createLineage}
-        >
-          <Plus size={17} strokeWidth={2.4} />
-        </IconButton>
       </div>
 
       <div className="lineage-detail-row">
@@ -80,13 +79,13 @@ export function LineagesSection() {
           />
           <span>{selectedLineage?.label ?? 'Lineage 1'}</span>
         </div>
-        <IconButton
-          label="Delete lineage"
+        <Button
+          aria-label="Delete lineage"
+          className="lineage-delete-button"
           disabled={!canDeleteLineage}
+          icon={<Trash2 size={16} strokeWidth={2.25} />}
           onClick={() => deleteLineage(selectedLineageId)}
-        >
-          <Trash2 size={16} strokeWidth={2.25} />
-        </IconButton>
+        />
       </div>
     </CollapsibleSection>
   );

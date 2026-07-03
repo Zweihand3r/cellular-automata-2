@@ -1,5 +1,6 @@
 import { Binary, Settings2 } from 'lucide-react';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
+import { Button } from '../components/Button';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { RuleCountControls } from '../components/RuleCountControls';
 
@@ -45,9 +46,9 @@ export function RuleSection({
           <span>{ruleName}</span>
           <span>{ruleSummary}</span>
         </div>
-        <button type="button" className="secondary-action" onClick={onRulePresetsOpen}>
+        <Button onClick={onRulePresetsOpen}>
           Presets
-        </button>
+        </Button>
       </div>
 
       <RuleCountControls />

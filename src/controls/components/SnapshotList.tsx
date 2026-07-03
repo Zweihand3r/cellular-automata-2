@@ -8,7 +8,7 @@ import type {
 } from '../../state/snapshots/snapshotTypes';
 import { formatRule } from '../../simulation/rules/lifeLikeRule';
 import { getSeedPattern } from '../../simulation/seeding/seedPatterns';
-import { IconButton } from './IconButton';
+import { Button } from './Button';
 import '../sections/SnapshotsSection.css';
 
 const shadingModeLabels: Record<ShadingMode, string> = {
@@ -97,13 +97,12 @@ function SnapshotListItem({
 
       {onDelete && (
         <div className="snapshot-list-item-actions">
-          <IconButton
-            label="Delete snapshot"
-            size={30}
+          <Button
+            aria-label="Delete snapshot"
+            className="snapshot-delete-button"
+            icon={<Trash2 size={14} strokeWidth={2.4} />}
             onClick={() => onDelete(item.id)}
-          >
-            <Trash2 size={14} strokeWidth={2.4} />
-          </IconButton>
+          />
         </div>
       )}
     </article>

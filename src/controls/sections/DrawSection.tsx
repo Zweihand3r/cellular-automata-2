@@ -1,6 +1,7 @@
 import { Brush, Eye, EyeOff, Settings2 } from 'lucide-react';
 import { MAX_BRUSH_SIZE_CELLS } from '../../constants/defaults';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { Button } from '../components/Button';
 import { Checkbox } from '../components/Checkbox';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import './DrawSection.css';
@@ -90,9 +91,9 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
         </label>
 
         {brushShape === 'custom' && (
-          <button type="button" className="secondary-action" onClick={onBrushDesignerOpen}>
+          <Button onClick={onBrushDesignerOpen}>
             Customize
-          </button>
+          </Button>
         )}
       </div>
 

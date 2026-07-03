@@ -8,7 +8,7 @@ import {
 } from '../../simulation/seeding/seedPatterns';
 import type { SeedParameterValues, SeedPatternId, SeedPreset } from '../../simulation/seeding/seedTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
-import { IconButton } from '../components/IconButton';
+import { Button } from '../components/Button';
 import { ScreenBackButton } from '../components/ScreenBackButton';
 import { SeedParameterControls } from '../sections/SeedSection';
 import './SeedDesignerScreen.css';
@@ -72,12 +72,11 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
                   onChange={(event) => setSeedValue(event.currentTarget.value)}
                 />
               </label>
-              <IconButton
-                label="Reroll seed"
+              <Button
+                aria-label="Reroll seed"
+                icon={<Sprout size={18} strokeWidth={2.25} />}
                 onClick={rerollSeed}
-              >
-                <Sprout size={18} strokeWidth={2.25} />
-              </IconButton>
+              />
             </div>
           )}
 
@@ -88,15 +87,19 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
           />
 
           <div className="seed-designer-actions">
-            <button type="button" className="secondary-action" onClick={applyCurrentSeed}>
-              <Grid2x2Check size={14} strokeWidth={2.4} />
+            <Button
+              icon={<Grid2x2Check size={14} strokeWidth={2.4} />}
+              onClick={applyCurrentSeed}
+            >
               Apply
-            </button>
+            </Button>
             {pattern.stochastic && (
-              <button type="button" className="secondary-action" onClick={rerollSeed}>
-                <Sprout size={14} strokeWidth={2.4} />
+              <Button
+                icon={<Sprout size={14} strokeWidth={2.4} />}
+                onClick={rerollSeed}
+              >
                 Reroll
-              </button>
+              </Button>
             )}
           </div>
         </div>

@@ -2,8 +2,8 @@ import { Brush, Grid2x2X, PanelRight, Pause, Play, Shuffle, Sprout, X } from 'lu
 import { useInstrumentStore } from '../state/useInstrumentStore';
 import { useRandomizerStore } from '../state/useRandomizerStore';
 import { useUiStore } from '../state/useUiStore';
-import { IconButton } from './components/IconButton';
-import { ToggleIconButton } from './components/ToggleIconButton';
+import { ToolbarButton } from './components/ToolbarButton';
+import { ToolbarToggle } from './components/ToolbarToggle';
 
 type PanelToolbarProps = {
   isDocked: boolean;
@@ -25,56 +25,56 @@ export function PanelToolbar({ isDocked, onClose }: PanelToolbarProps) {
     <div className="panel-toolbar" aria-label="Panel actions">
       <div className="panel-toolbar-cluster">
         <div className="toolbar-button-slot">
-          <IconButton
+          <ToolbarButton
             label={isPlaying ? 'Pause simulation' : 'Play simulation'}
             onClick={togglePlaying}
           >
             <PlayStateIcon size={18} strokeWidth={2.25} />
-          </IconButton>
+          </ToolbarButton>
         </div>
 
         <div className="toolbar-button-slot">
-          <IconButton
+          <ToolbarButton
             label="Randomize instrument"
             onClick={randomizeInstrument}
           >
             <Shuffle size={18} strokeWidth={2.25} />
-          </IconButton>
+          </ToolbarButton>
         </div>
 
         <div className="toolbar-button-slot">
-          <IconButton
+          <ToolbarButton
             label="Re-seed canvas"
             onClick={rerollSeed}
           >
             <Sprout size={18} strokeWidth={2.25} />
-          </IconButton>
+          </ToolbarButton>
         </div>
 
         <div className="toolbar-button-slot">
-          <IconButton
+          <ToolbarButton
             ariaPressed={brushEnabled}
-            className={`toggle-icon-button ${brushEnabled ? 'is-pressed' : ''}`}
+            className={`toolbar-toggle ${brushEnabled ? 'is-pressed' : ''}`}
             label={brushEnabled ? 'Disable brush' : 'Enable brush'}
             onClick={toggleBrush}
           >
             <Brush size={18} strokeWidth={2.25} />
-          </IconButton>
+          </ToolbarButton>
         </div>
 
         <div className="toolbar-button-slot">
-          <IconButton
+          <ToolbarButton
             label="Clear canvas"
             onClick={clearCanvas}
           >
             <Grid2x2X size={18} strokeWidth={2.25} />
-          </IconButton>
+          </ToolbarButton>
         </div>
       </div>
 
       <div className="panel-toolbar-cluster">
         <div className="toolbar-button-slot">
-          <ToggleIconButton
+          <ToolbarToggle
             label="Dock controls"
             pressed={isDocked}
             pressedLabel="Undock controls"
@@ -82,17 +82,17 @@ export function PanelToolbar({ isDocked, onClose }: PanelToolbarProps) {
             onToggle={toggleControlPanelDocked}
           >
             <PanelRight size={18} strokeWidth={2.25} />
-          </ToggleIconButton>
+          </ToolbarToggle>
         </div>
 
         <div className="toolbar-button-slot">
-          <IconButton
+          <ToolbarButton
             disabled={isDocked}
             label={isDocked ? 'Undock controls before closing' : 'Close controls'}
             onClick={onClose}
           >
             <X size={18} strokeWidth={2.25} />
-          </IconButton>
+          </ToolbarButton>
         </div>
       </div>
     </div>

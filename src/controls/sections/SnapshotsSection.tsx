@@ -1,5 +1,6 @@
 import { Camera, Redo, Settings2, Undo } from 'lucide-react';
 import { useSnapshotStore } from '../../state/useSnapshotStore';
+import { Button } from '../components/Button';
 import { Checkbox } from '../components/Checkbox';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { SnapshotList } from '../components/SnapshotList';
@@ -74,14 +75,14 @@ export function SnapshotsSection({ onSnapshotsOpen }: SnapshotsSectionProps) {
         onApply={applySnapshot}
       />
 
-      <button
-        type="button"
-        className="secondary-action snapshots-open-button"
+      <Button
+        className="snapshots-open-button"
+        fullWidth
+        icon={<Settings2 size={14} strokeWidth={2.4} />}
         onClick={onSnapshotsOpen}
       >
-        <Settings2 size={14} strokeWidth={2.4} />
         Open snapshots
-      </button>
+      </Button>
     </CollapsibleSection>
   );
 }

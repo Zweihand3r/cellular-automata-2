@@ -15,7 +15,7 @@ import {
 } from '../../constants/visualPresets';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
-import { IconButton } from '../components/IconButton';
+import { ToolbarButton } from '../components/ToolbarButton';
 import { ScreenBackButton } from '../components/ScreenBackButton';
 import { AgeVisualControls } from '../sections/visual/AgeVisualControls';
 import { DecayVisualControls } from '../sections/visual/DecayVisualControls';
@@ -180,13 +180,13 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
         )}
       </div>
 
-      <IconButton
+      <ToolbarButton
         className="age-scroll-top"
         label="Scroll to top"
         onClick={scrollToTop}
       >
         <ArrowUp size={18} strokeWidth={2.25} />
-      </IconButton>
+      </ToolbarButton>
     </div>
   );
 }

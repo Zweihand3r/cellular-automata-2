@@ -8,8 +8,8 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { forwardRef, type ReactNode } from 'react';
-import { IconButton } from './IconButton';
-import { ToggleIconButton } from './ToggleIconButton';
+import { ToolbarButton } from './ToolbarButton';
+import { ToolbarToggle } from './ToolbarToggle';
 
 type SectionHeadingBaseButton = {
   icon: LucideIcon;
@@ -158,13 +158,13 @@ export function SectionHeading({
               animateInitial={false}
               transition={actionTransition}
             >
-              <IconButton
+              <ToolbarButton
                 label={randomize.label}
                 size={actionButtonSize}
                 onClick={randomize.onClick}
               >
                 <Shuffle size={actionIconSize} strokeWidth={2.4} />
-              </IconButton>
+              </ToolbarButton>
             </SectionHeadingActionSlot>
           )}
           {lock && (
@@ -172,7 +172,7 @@ export function SectionHeading({
               animateInitial={false}
               transition={actionTransition}
             >
-              <ToggleIconButton
+              <ToolbarToggle
                 label={lockLabel}
                 pressed={lock.isLocked}
                 pressedLabel={unlockLabel}
@@ -181,7 +181,7 @@ export function SectionHeading({
                 onToggle={lock.onToggle}
               >
                 <LockIcon size={actionIconSize} strokeWidth={2.4} />
-              </ToggleIconButton>
+              </ToolbarToggle>
             </SectionHeadingActionSlot>
           )}
         </motion.span>
@@ -236,7 +236,7 @@ function SectionHeadingButtonControl({
     const PressedIcon = button.pressedIcon ?? button.icon;
 
     return (
-      <ToggleIconButton
+      <ToolbarToggle
         className={button.className}
         disabled={button.disabled}
         label={button.label}
@@ -247,12 +247,12 @@ function SectionHeadingButtonControl({
         onToggle={button.onToggle}
       >
         <Icon size={iconSize} strokeWidth={2.4} />
-      </ToggleIconButton>
+      </ToolbarToggle>
     );
   }
 
   return (
-    <IconButton
+    <ToolbarButton
       className={button.className}
       disabled={button.disabled}
       label={button.label}
@@ -260,7 +260,7 @@ function SectionHeadingButtonControl({
       onClick={button.onClick}
     >
       <Icon size={iconSize} strokeWidth={2.4} />
-    </IconButton>
+    </ToolbarButton>
   );
 }
 

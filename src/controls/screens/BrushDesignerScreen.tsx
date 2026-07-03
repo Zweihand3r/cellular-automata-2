@@ -20,7 +20,7 @@ import type {
   SeedParameterValues,
 } from '../../simulation/seeding/seedTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
-import { IconButton } from '../components/IconButton';
+import { Button } from '../components/Button';
 import { Checkbox } from '../components/Checkbox';
 import { ScreenBackButton } from '../components/ScreenBackButton';
 import './BrushDesignerScreen.css';
@@ -184,12 +184,11 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
                       onChange={(event) => setCustomBrushSeedValue(event.currentTarget.value)}
                     />
                   </label>
-                  <IconButton
-                    label="Reroll custom brush seed"
+                  <Button
+                    aria-label="Reroll custom brush seed"
+                    icon={<RefreshCcw size={18} strokeWidth={2.25} />}
                     onClick={rerollCustomBrush}
-                  >
-                    <RefreshCcw size={18} strokeWidth={2.25} />
-                  </IconButton>
+                  />
                 </div>
               )}
 

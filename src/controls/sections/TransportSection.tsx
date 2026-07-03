@@ -1,5 +1,6 @@
 import { Gauge, Pause, Play, StepForward } from 'lucide-react';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { Button } from '../components/Button';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 
 export function TransportSection() {
@@ -46,9 +47,9 @@ export function TransportSection() {
             value={burstSteps}
             onChange={(event) => setBurstSteps(Number(event.currentTarget.value))}
           />
-          <button type="button" className="secondary-action" onClick={burst}>
+          <Button onClick={burst}>
             Run
-          </button>
+          </Button>
         </label>
       )}
 

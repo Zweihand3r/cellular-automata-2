@@ -2,6 +2,7 @@ import { Contrast, Grid2x2X, Grid3x3, Repeat2 } from 'lucide-react';
 import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
 import { CELL_SIZE_OPTIONS } from '../../constants/options';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { Button } from '../components/Button';
 import { Checkbox } from '../components/Checkbox';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 
@@ -141,14 +142,18 @@ export function GridSection() {
         onChange={setWrapGrid}
       />
       <div className="grid-actions">
-        <button type="button" className="secondary-action" onClick={clearCanvas}>
-          <Grid2x2X size={14} strokeWidth={2.4} />
+        <Button
+          icon={<Grid2x2X size={14} strokeWidth={2.4} />}
+          onClick={clearCanvas}
+        >
           Clear
-        </button>
-        <button type="button" className="secondary-action" onClick={invertCanvas}>
-          <Contrast size={14} strokeWidth={2.4} />
+        </Button>
+        <Button
+          icon={<Contrast size={14} strokeWidth={2.4} />}
+          onClick={invertCanvas}
+        >
           Invert
-        </button>
+        </Button>
       </div>
     </CollapsibleSection>
   );

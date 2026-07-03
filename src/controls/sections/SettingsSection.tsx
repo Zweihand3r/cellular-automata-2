@@ -1,6 +1,7 @@
 import { Keyboard, Settings } from 'lucide-react';
 import { PRIMARY_COLOR_PRESETS } from '../../constants/themePresets';
 import { useUiStore } from '../../state/useUiStore';
+import { Button } from '../components/Button';
 import { Checkbox } from '../components/Checkbox';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import './SettingsSection.css';
@@ -29,14 +30,14 @@ export function SettingsSection({ onControlsOpen }: SettingsSectionProps) {
       sectionId="settings"
       title="Settings"
     >
-      <button
-        type="button"
-        className="secondary-action settings-controls-button"
+      <Button
+        className="settings-controls-button"
+        fullWidth
+        icon={<Keyboard size={16} strokeWidth={2.25} />}
         onClick={onControlsOpen}
       >
-        <Keyboard size={16} strokeWidth={2.25} />
         View Shortcuts
-      </button>
+      </Button>
 
       <Checkbox
         checked={isFpsCounterVisible}

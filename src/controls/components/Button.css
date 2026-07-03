@@ -1,0 +1,88 @@
+.control-button {
+  min-width: 96px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid var(--border-control);
+  border-radius: 6px;
+  background: var(--control-secondary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.control-button svg {
+  flex: 0 0 auto;
+  color: currentColor;
+}
+
+.control-button.is-icon-only {
+  width: 40px;
+  min-width: 40px;
+  padding: 0;
+}
+
+.control-button.is-full-width {
+  width: 100%;
+}
+
+.control-button:hover,
+.control-button:focus-visible {
+  border-color: var(--border-primary-strong);
+}
+
+.control-button:active {
+  transform: scale(0.98);
+}
+
+.control-button.is-primary {
+  border-color: var(--control-primary);
+  background: var(--control-primary);
+  color: var(--text-on-primary);
+}
+
+.control-button.is-primary:hover,
+.control-button.is-primary:focus-visible {
+  border-color: var(--control-primary-hover);
+  background: var(--control-primary-hover);
+}
+
+.control-button:disabled,
+.control-button:disabled:hover,
+.control-button:disabled:active {
+  cursor: not-allowed;
+  opacity: 0.42;
+  border-color: var(--border-control-muted);
+  background: var(--control-secondary);
+  color: var(--text-muted);
+  transform: none;
+}
+
+.control-toggle.is-pressed {
+  border-color: var(--control-primary);
+  background: var(--control-primary);
+  color: var(--text-on-primary);
+}
+
+.control-toggle.is-pressed:hover,
+.control-toggle.is-pressed:focus-visible {
+  border-color: var(--control-primary-hover);
+  background: var(--control-primary-hover);
+  color: var(--text-on-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control-button {
+    transition: none;
+  }
+}

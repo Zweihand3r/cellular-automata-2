@@ -3,10 +3,7 @@
 }
 
 .lineage-button-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 34px;
-  gap: 4px;
-  align-items: center;
+  min-width: 0;
 }
 
 .lineage-button-list {
@@ -29,7 +26,13 @@
   text-shadow: none;
 }
 
-.lineage-toggle.is-active {
+.lineage-toggle:hover,
+.lineage-toggle:focus-visible {
+  border-color: var(--lineage-color);
+  color: var(--lineage-color);
+}
+
+.lineage-toggle.is-pressed {
   border-color: var(--lineage-color);
   background: var(--lineage-color);
   color: var(--lineage-text-color);
@@ -39,13 +42,32 @@
   text-shadow: 0 1px 1px rgb(0 0 0 / 0.18);
 }
 
-.lineage-add-button {
-  width: 34px;
+.lineage-toggle.is-pressed:hover,
+.lineage-toggle.is-pressed:focus-visible {
+  border-color: var(--lineage-color);
+  background: var(--lineage-color);
+  color: var(--lineage-text-color);
+}
+
+.lineage-add-button.control-button.is-icon-only {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+}
+
+.lineage-delete-button.control-button.is-icon-only {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
 }
 
 .lineage-detail-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 34px;
+  grid-template-columns: minmax(0, 1fr) 32px;
   gap: 8px;
   align-items: center;
 }

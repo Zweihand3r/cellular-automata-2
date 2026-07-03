@@ -140,7 +140,7 @@
   color: var(--text-on-primary-muted);
 }
 
-.icon-button.age-scroll-top {
+.toolbar-button.age-scroll-top {
   position: absolute;
   right: 10px;
   bottom: 6px;

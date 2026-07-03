@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Save } from 'lucide-react';
 import type { SaveSnapshotResult } from '../../state/useSnapshotStore';
+import { Button } from './Button';
 
 export type SnapshotSaveFormProps = {
   onSave: (name: string) => SaveSnapshotResult;
@@ -46,15 +47,14 @@ export function SnapshotSaveForm({ onSave }: SnapshotSaveFormProps) {
             }
           }}
         />
-        <button
-          type="button"
-          className="secondary-action snapshot-save-button"
+        <Button
+          className="snapshot-save-button"
           disabled={!trimmedName}
+          icon={<Save size={14} strokeWidth={2.4} />}
           onClick={handleSave}
         >
-          <Save size={14} strokeWidth={2.4} />
           Save snapshot
-        </button>
+        </Button>
       </div>
       {error && <div className="snapshot-save-error">{error}</div>}
     </div>

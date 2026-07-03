@@ -1,5 +1,6 @@
 import { Dices, Settings2, Shuffle } from 'lucide-react';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
+import { Button } from '../components/Button';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import './RandomizerSection.css';
 
@@ -38,32 +39,28 @@ export function RandomizerSection({ onRandomizerOpen }: RandomizerSectionProps) 
       title="Randomizer"
     >
       <div className="randomizer-action-row">
-        <button
-          type="button"
-          className="secondary-action"
+        <Button
+          icon={<Dices size={14} strokeWidth={2.4} />}
           onClick={randomizeAllInstrument}
         >
-          <Dices size={14} strokeWidth={2.4} />
           Randomize All
-        </button>
-        <button
-          type="button"
-          className="secondary-action"
+        </Button>
+        <Button
+          icon={<Shuffle size={14} strokeWidth={2.4} />}
           onClick={randomizeInstrument}
         >
-          <Shuffle size={14} strokeWidth={2.4} />
           Randomize
-        </button>
+        </Button>
       </div>
 
-      <button
-        type="button"
-        className="secondary-action randomizer-open-button"
+      <Button
+        className="randomizer-open-button"
+        fullWidth
+        icon={<Settings2 size={14} strokeWidth={2.4} />}
         onClick={onRandomizerOpen}
       >
-        <Settings2 size={14} strokeWidth={2.4} />
         Open Randomizer
-      </button>
+      </Button>
     </CollapsibleSection>
   );
 }

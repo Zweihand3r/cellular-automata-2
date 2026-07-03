@@ -6,6 +6,7 @@ import {
   type AgeGradientStop,
   type GradientTimingPresetId,
 } from '../../../constants/visualPresets';
+import { Button } from '../../components/Button';
 
 export type GradientStopEditorProps = {
   colorRandomizeLabel: string;
@@ -37,23 +38,20 @@ export function GradientStopEditor({
       <div className="gradient-editor-header">
         <span>{title}</span>
         <div className="gradient-editor-actions">
-          <button
-            type="button"
-            className="secondary-action icon-label-action"
+          <Button
+            className="icon-label-action"
             aria-label={colorRandomizeLabel}
+            icon={<Shuffle size={16} strokeWidth={2.25} />}
             onClick={randomizeStopColors}
           >
-            <Shuffle size={16} strokeWidth={2.25} />
             Colors
-          </button>
-          <button
-            type="button"
-            className="secondary-action"
+          </Button>
+          <Button
             disabled={!canAddStop}
             onClick={addStop}
           >
             Add
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -80,14 +78,13 @@ export function GradientStopEditor({
               }
             />
           </label>
-          <button
-            type="button"
-            className="secondary-action remove-stop"
+          <Button
+            className="remove-stop"
             disabled={!canRemoveStop}
             onClick={() => removeStop(index)}
           >
             Remove
-          </button>
+          </Button>
         </div>
       ))}
 

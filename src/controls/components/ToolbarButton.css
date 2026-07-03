@@ -1,9 +1,9 @@
-.icon-button {
+.toolbar-button {
   position: relative;
-  width: var(--icon-button-size, 34px);
-  min-width: var(--icon-button-size, 34px);
-  height: var(--icon-button-size, 34px);
-  min-height: var(--icon-button-size, 34px);
+  width: var(--toolbar-button-size, 34px);
+  min-width: var(--toolbar-button-size, 34px);
+  height: var(--toolbar-button-size, 34px);
+  min-height: var(--toolbar-button-size, 34px);
   display: inline-grid;
   place-items: center;
   padding: 0;
@@ -23,29 +23,29 @@
     transform 160ms ease;
 }
 
-.icon-button svg {
+.toolbar-button svg {
   color: currentColor;
   transition:
     width 180ms ease,
     height 180ms ease;
 }
 
-.icon-button:hover,
-.icon-button:focus-visible {
+.toolbar-button:hover,
+.toolbar-button:focus-visible {
   border-color: var(--border-control);
   background: var(--control-secondary);
   color: var(--text-primary);
   transform: translateY(-1px);
 }
 
-.icon-button:active {
+.toolbar-button:active {
   border-color: var(--border-primary-hover);
   background: var(--control-primary);
   color: var(--text-on-primary);
   transform: translateY(0) scale(0.96);
 }
 
-.icon-button::after {
+.toolbar-button::after {
   content: attr(data-tooltip);
   position: absolute;
   top: calc(100% + 8px);
@@ -71,15 +71,15 @@
   white-space: normal;
 }
 
-.icon-button:hover::after,
-.icon-button:focus-visible::after {
+.toolbar-button:hover::after,
+.toolbar-button:focus-visible::after {
   opacity: 1;
   transform: translate(-50%, 0);
 }
 
-.icon-button:disabled,
-.icon-button:disabled:hover,
-.icon-button:disabled:active {
+.toolbar-button:disabled,
+.toolbar-button:disabled:hover,
+.toolbar-button:disabled:active {
   cursor: not-allowed;
   opacity: 0.42;
   border-color: var(--border-control-muted);
@@ -88,15 +88,15 @@
   transform: none;
 }
 
-.toggle-icon-button.is-pressed {
+.toolbar-toggle.is-pressed {
   border-color: var(--border-primary-hover);
   box-shadow: inset 0 0 0 1px var(--border-primary-hover);
   background: var(--control-secondary);
   color: var(--control-primary);
 }
 
-.toggle-icon-button.is-pressed:hover,
-.toggle-icon-button.is-pressed:focus-visible {
+.toolbar-toggle.is-pressed:hover,
+.toolbar-toggle.is-pressed:focus-visible {
   border-color: var(--text-primary);
   box-shadow: inset 0 0 0 1px var(--text-primary);
   background: var(--control-secondary);
@@ -104,7 +104,7 @@
   transform: translateY(-1px);
 }
 
-.toggle-icon-button.is-pressed:active {
+.toolbar-toggle.is-pressed:active {
   border-color: var(--border-primary-hover);
   background: var(--control-primary);
   color: var(--text-on-primary);
@@ -112,15 +112,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .icon-button {
+  .toolbar-button {
     transition: none;
   }
 
-  .icon-button::after {
+  .toolbar-button::after {
     transition: none;
   }
 
-  .icon-button svg {
+  .toolbar-button svg {
     transition: none;
   }
 }

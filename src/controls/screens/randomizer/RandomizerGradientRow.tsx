@@ -6,7 +6,7 @@ import {
   type DecayGradientArchetypeId,
   type ShadingMode,
 } from '../../../constants/visualPresets';
-import { IconButton } from '../../components/IconButton';
+import { Button } from '../../components/Button';
 
 export type AgeGradientArchetypeSelection = 'any' | AgeGradientArchetypeId;
 export type DecayGradientArchetypeSelection = 'any' | DecayGradientArchetypeId;
@@ -74,13 +74,12 @@ export function RandomizerGradientRow({
             </option>
           ))}
         </select>
-        <IconButton
+        <Button
+          aria-label="Randomize gradient"
           disabled={!isGradientMode}
-          label="Randomize gradient"
+          icon={<Shuffle size={18} strokeWidth={2.25} />}
           onClick={onRandomize}
-        >
-          <Shuffle size={18} strokeWidth={2.25} />
-        </IconButton>
+        />
       </div>
     </div>
   );

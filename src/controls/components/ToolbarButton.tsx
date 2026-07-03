@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
-import './IconButton.css';
+import './ToolbarButton.css';
 
-export type IconButtonProps = {
+export type ToolbarButtonProps = {
   children: ReactNode;
   label: string;
   onClick: () => void;
@@ -14,7 +14,7 @@ export type IconButtonProps = {
   title?: string;
 };
 
-export function IconButton({
+export function ToolbarButton({
   ariaControls,
   ariaExpanded,
   ariaPressed,
@@ -25,14 +25,14 @@ export function IconButton({
   onClick,
   size = 34,
   title = label,
-}: IconButtonProps) {
+}: ToolbarButtonProps) {
   const buttonSize = typeof size === 'number' ? `${size}px` : size;
-  const style = { '--icon-button-size': buttonSize } as CSSProperties;
+  const style = { '--toolbar-button-size': buttonSize } as CSSProperties;
 
   return (
     <button
       type="button"
-      className={className ? `icon-button ${className}` : 'icon-button'}
+      className={className ? `toolbar-button ${className}` : 'toolbar-button'}
       aria-controls={ariaControls}
       aria-expanded={ariaExpanded}
       aria-label={label}

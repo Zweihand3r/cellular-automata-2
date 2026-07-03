@@ -143,6 +143,13 @@
   gap: 5px;
 }
 
+.snapshot-delete-button {
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  min-height: 30px;
+}
+
 .snapshot-save {
   display: grid;
   gap: 5px;

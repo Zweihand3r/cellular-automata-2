@@ -3,6 +3,7 @@ import {
   type NeighborCount,
 } from '../../simulation/rules/lifeLikeRule';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { Toggle } from './Toggle';
 import './RuleCountControls.css';
 
 export function RuleCountControls() {
@@ -41,15 +42,14 @@ function RuleCountRow({ label, activeCounts, onToggleCount }: RuleCountRowProps)
           const isActive = activeCounts.includes(count);
 
           return (
-            <button
+            <Toggle
               key={count}
-              type="button"
-              className={`count-toggle ${isActive ? 'is-active' : ''}`}
-              aria-pressed={isActive}
-              onClick={() => onToggleCount(count)}
+              className="count-toggle"
+              pressed={isActive}
+              onToggle={() => onToggleCount(count)}
             >
               {count}
-            </button>
+            </Toggle>
           );
         })}
       </div>

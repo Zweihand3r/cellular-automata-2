@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { IconButton } from './IconButton';
+import { ToolbarButton } from './ToolbarButton';
 
-export type ToggleIconButtonProps = {
+export type ToolbarToggleProps = {
   children: ReactNode;
   label: string;
   onToggle: () => void;
@@ -13,7 +13,7 @@ export type ToggleIconButtonProps = {
   size?: number | string;
 };
 
-export function ToggleIconButton({
+export function ToolbarToggle({
   children,
   className,
   disabled = false,
@@ -23,10 +23,10 @@ export function ToggleIconButton({
   pressedChildren,
   pressedLabel,
   size,
-}: ToggleIconButtonProps) {
+}: ToolbarToggleProps) {
   const activeLabel = pressed ? pressedLabel : label;
   const activeClassName = [
-    'toggle-icon-button',
+    'toolbar-toggle',
     pressed ? 'is-pressed' : '',
     className ?? '',
   ]
@@ -34,7 +34,7 @@ export function ToggleIconButton({
     .join(' ');
 
   return (
-    <IconButton
+    <ToolbarButton
       ariaPressed={pressed}
       className={activeClassName}
       disabled={disabled}
@@ -43,6 +43,6 @@ export function ToggleIconButton({
       onClick={onToggle}
     >
       {pressed && pressedChildren ? pressedChildren : children}
-    </IconButton>
+    </ToolbarButton>
   );
 }

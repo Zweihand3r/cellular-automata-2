@@ -4,6 +4,7 @@ import { getSeedPattern, SEED_PATTERNS } from '../../simulation/seeding/seedPatt
 import type { SeedParameter, SeedParameterValues, SeedPatternId } from '../../simulation/seeding/seedTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
+import { Button } from '../components/Button';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import './SeedSection.css';
 
@@ -62,9 +63,9 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
           <span>{pattern.name}</span>
           <span>{pattern.family}</span>
         </div>
-        <button type="button" className="secondary-action" onClick={onSeedDesignerOpen}>
+        <Button onClick={onSeedDesignerOpen}>
           Designer
-        </button>
+        </Button>
       </div>
 
       <label className="select-row">
@@ -90,15 +91,19 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
       />
 
       <div className="seed-actions">
-        <button type="button" className="secondary-action" onClick={applyCurrentSeed}>
-          <Grid2x2Check size={14} strokeWidth={2.4} />
+        <Button
+          icon={<Grid2x2Check size={14} strokeWidth={2.4} />}
+          onClick={applyCurrentSeed}
+        >
           Apply
-        </button>
+        </Button>
         {pattern.stochastic && (
-          <button type="button" className="secondary-action" onClick={rerollSeed}>
-            <Sprout size={14} strokeWidth={2.4} />
+          <Button
+            icon={<Sprout size={14} strokeWidth={2.4} />}
+            onClick={rerollSeed}
+          >
             Reroll
-          </button>
+          </Button>
         )}
       </div>
     </CollapsibleSection>

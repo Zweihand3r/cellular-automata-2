@@ -1,5 +1,6 @@
 import { Dices, Shuffle } from 'lucide-react';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
+import { Button } from '../../components/Button';
 
 export function RandomizerActionBar() {
   const randomizeAllInstrument = useRandomizerStore(
@@ -9,22 +10,18 @@ export function RandomizerActionBar() {
 
   return (
     <div className="randomizer-screen-actions">
-      <button
-        type="button"
-        className="secondary-action"
+      <Button
+        icon={<Dices size={14} strokeWidth={2.4} />}
         onClick={randomizeAllInstrument}
       >
-        <Dices size={14} strokeWidth={2.4} />
         Randomize All
-      </button>
-      <button
-        type="button"
-        className="secondary-action"
+      </Button>
+      <Button
+        icon={<Shuffle size={14} strokeWidth={2.4} />}
         onClick={randomizeInstrument}
       >
-        <Shuffle size={14} strokeWidth={2.4} />
         Randomize
-      </button>
+      </Button>
     </div>
   );
 }

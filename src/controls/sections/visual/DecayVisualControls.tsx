@@ -1,6 +1,7 @@
 import { MAX_PHASE_LENGTH_STEPS } from '../../../constants/visualPresets';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
+import { Button } from '../../components/Button';
 import { Checkbox } from '../../components/Checkbox';
 import { GradientPreview, GradientStopEditor } from './GradientStopEditor';
 
@@ -40,13 +41,9 @@ export function DecayVisualControls({
                 {decayGradientStops.length} stops
               </span>
             </div>
-            <button
-              type="button"
-              className="secondary-action"
-              onClick={onCustomizeOpen}
-            >
+            <Button onClick={onCustomizeOpen}>
               Customize
-            </button>
+            </Button>
           </div>
         </div>
         <GradientPreview stops={decayGradientStops} />

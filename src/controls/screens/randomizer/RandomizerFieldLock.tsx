@@ -1,6 +1,6 @@
 import { Lock, Unlock } from 'lucide-react';
 import { useRandomizerStore, type RandomizerLockSection } from '../../../state/useRandomizerStore';
-import { ToggleIconButton } from '../../components/ToggleIconButton';
+import { Toggle } from '../../components/Toggle';
 
 type RandomizerFieldLockProps = {
   lockTarget: RandomizerLockSection;
@@ -22,15 +22,13 @@ export function RandomizerFieldLock({
       <span>{title}</span>
       <div className="randomizer-field-lock-controls">
         <span className="randomizer-field-value">{value}</span>
-        <ToggleIconButton
-          label={`Lock ${title}`}
+        <Toggle
+          aria-label={isLocked ? `Unlock ${title}` : `Lock ${title}`}
+          icon={<LockIcon size={18} strokeWidth={2.25} />}
           pressed={isLocked}
-          pressedChildren={<Lock size={18} strokeWidth={2.25} />}
-          pressedLabel={`Unlock ${title}`}
+          pressedIcon={<Lock size={18} strokeWidth={2.25} />}
           onToggle={() => toggleRandomizerLock(lockTarget)}
-        >
-          <LockIcon size={18} strokeWidth={2.25} />
-        </ToggleIconButton>
+        />
       </div>
     </div>
   );
