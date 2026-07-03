@@ -11,6 +11,7 @@ import {
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { CollapsibleSection } from '../components/CollapsibleSection';
+import { LockToggle } from '../components/LockToggle';
 import { AgeVisualControls } from './visual/AgeVisualControls';
 import { DecayVisualControls } from './visual/DecayVisualControls';
 import { LineageStrengthControl } from './visual/LineageStrengthControl';
@@ -90,14 +91,18 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
       }}
       title="Visual"
     >
-      <label className="color-row">
-        <span>Background</span>
+      <div className="color-row">
+        <span className="visual-lock-label">
+          <span>Background</span>
+          <LockToggle target="backgroundColor" />
+        </span>
         <input
+          aria-label="Background color"
           type="color"
           value={backgroundColor}
           onChange={(event) => setBackgroundColor(event.currentTarget.value)}
         />
-      </label>
+      </div>
 
       <ShadingModeSelect />
 

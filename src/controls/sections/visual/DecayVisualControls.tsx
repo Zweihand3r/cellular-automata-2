@@ -3,6 +3,7 @@ import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
 import { Button } from '../../components/Button';
 import { Checkbox } from '../../components/Checkbox';
+import { LockToggle } from '../../components/LockToggle';
 import { GradientPreview, GradientStopEditor } from './GradientStopEditor';
 
 export type DecayVisualControlsProps = {
@@ -55,13 +56,18 @@ export function DecayVisualControls({
     <>
       <Checkbox
         checked={decayLoop}
-        label="Loop decay"
+        label="Decay loop"
+        lockTarget="decayLoop"
         onChange={setDecayLoop}
       />
 
-      <label className="control-row">
-        <span>Decay length</span>
+      <div className="control-row">
+        <span className="visual-lock-label">
+          <span>Decay length</span>
+          <LockToggle target="decayLength" />
+        </span>
         <input
+          aria-label="Decay length"
           className="visual-number-input"
           max={MAX_PHASE_LENGTH_STEPS}
           min="1"
@@ -70,7 +76,7 @@ export function DecayVisualControls({
           onChange={(event) => setDecayLength(Number(event.currentTarget.value))}
         />
         <output>steps</output>
-      </label>
+      </div>
 
       <GradientStopEditor
         addStop={addDecayGradientStop}

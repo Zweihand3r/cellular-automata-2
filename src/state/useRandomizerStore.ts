@@ -27,7 +27,16 @@ import {
   type InstrumentState,
 } from './useInstrumentStore';
 
-export type RandomizerLockSection = 'seed' | 'shadingMode' | 'visual' | 'rule';
+export type RandomizerLockSection =
+  | 'ageLength'
+  | 'ageLoop'
+  | 'backgroundColor'
+  | 'decayLength'
+  | 'decayLoop'
+  | 'seed'
+  | 'shadingMode'
+  | 'visual'
+  | 'rule';
 
 export type RandomizerLocks = Record<RandomizerLockSection, boolean>;
 
@@ -52,6 +61,11 @@ export type RandomizerActions = {
 export type RandomizerStore = RandomizerState & RandomizerActions;
 
 const initialLocks: RandomizerLocks = {
+  ageLength: false,
+  ageLoop: false,
+  backgroundColor: false,
+  decayLength: false,
+  decayLoop: false,
   rule: false,
   seed: false,
   shadingMode: false,
@@ -72,6 +86,11 @@ export const useRandomizerStore = create<RandomizerStore>()(
       randomizeAllInstrument: () => {
         applyInstrumentRandomizerPatch('instrument-randomizer', (state) =>
           createRandomInstrumentPatch(state, {
+            ageLength: false,
+            ageLoop: false,
+            backgroundColor: false,
+            decayLength: false,
+            decayLoop: false,
             rule: false,
             seed: false,
             shadingMode: false,
@@ -95,8 +114,10 @@ export const useRandomizerStore = create<RandomizerStore>()(
         applyInstrumentRandomizerPatch('rule-randomizer', () => createRandomRulePatch());
       },
       randomizeAgeGradient: (archetype) => {
+        const { locks } = get();
+
         applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
-          createRandomAgeGradientPatch(state, archetype),
+          createRandomAgeGradientPatch(state, locks, archetype),
         );
       },
       randomizeAgeGradientStopColors: () => {
@@ -105,8 +126,10 @@ export const useRandomizerStore = create<RandomizerStore>()(
         );
       },
       randomizeDecayGradient: (archetype) => {
+        const { locks } = get();
+
         applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
-          createRandomDecayGradientPatch(state, archetype),
+          createRandomDecayGradientPatch(state, locks, archetype),
         );
       },
       randomizeDecayGradientStopColors: () => {
@@ -115,8 +138,10 @@ export const useRandomizerStore = create<RandomizerStore>()(
         );
       },
       randomizeLifecycleGradient: (archetype) => {
+        const { locks } = get();
+
         applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
-          createRandomLifecycleGradientPatch(state, archetype),
+          createRandomLifecycleGradientPatch(state, locks, archetype),
         );
       },
       toggleRandomizerLock: (section) => {
@@ -192,13 +217,21 @@ function createRandomVisualPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
 ): Partial<InstrumentState> {
-  const backgroundColor = createRandomBackgroundColor();
+  const backgroundColor = locks.backgroundColor
+    ? state.backgroundColor
+    : createRandomBackgroundColor();
+  const includeBackgroundColor = !locks.backgroundColor;
   const shadingMode = locks.shadingMode
     ? state.shadingMode
     : pickRandomGradientShadingMode();
 
   if (shadingMode === 'lifecycle') {
-    return createRandomLifecycleVisualPatch(backgroundColor, !locks.shadingMode);
+    return createRandomLifecycleVisualPatch(
+      locks,
+      backgroundColor,
+      includeBackgroundColor,
+      !locks.shadingMode,
+    );
   }
 
   const nextShadingMode =
@@ -206,50 +239,60 @@ function createRandomVisualPatch(
       ? shadingMode
       : undefined;
 
-  return createRandomIndependentGradientVisualPatch(backgroundColor, nextShadingMode);
+  return createRandomIndependentGradientVisualPatch(
+    locks,
+    backgroundColor,
+    includeBackgroundColor,
+    nextShadingMode,
+  );
 }
 
 function createRandomIndependentGradientVisualPatch(
+  locks: RandomizerLocks,
   backgroundColor: string,
+  includeBackgroundColor: boolean,
   shadingMode?: Extract<ShadingMode, 'age' | 'decay'>,
 ): Partial<InstrumentState> {
   const ageVisual = createRandomAgeGradient({ backgroundColor });
   const decayVisual = createRandomDecayGradient({ backgroundColor });
 
   return {
-    backgroundColor,
+    ...(includeBackgroundColor ? { backgroundColor } : {}),
     ageGradientStops: ageVisual.ageGradientStops,
-    ageLength: ageVisual.ageLength,
-    ageLoop: ageVisual.ageLoop,
+    ...(locks.ageLength ? {} : { ageLength: ageVisual.ageLength }),
+    ...(locks.ageLoop ? {} : { ageLoop: ageVisual.ageLoop }),
     decayAliveColor: decayVisual.decayAliveColor,
     decayGradientStops: decayVisual.decayGradientStops,
-    decayLength: decayVisual.decayLength,
-    decayLoop: decayVisual.decayLoop,
+    ...(locks.decayLength ? {} : { decayLength: decayVisual.decayLength }),
+    ...(locks.decayLoop ? {} : { decayLoop: decayVisual.decayLoop }),
     ...(shadingMode ? { shadingMode } : {}),
   };
 }
 
 function createRandomLifecycleVisualPatch(
+  locks: RandomizerLocks,
   backgroundColor: string,
+  includeBackgroundColor: boolean,
   includeShadingMode: boolean,
 ): Partial<InstrumentState> {
   const visual = createRandomLifecycleGradient({ backgroundColor });
 
   return {
-    backgroundColor,
+    ...(includeBackgroundColor ? { backgroundColor } : {}),
     ageGradientStops: visual.ageGradientStops,
-    ageLength: visual.ageLength,
-    ageLoop: visual.ageLoop,
+    ...(locks.ageLength ? {} : { ageLength: visual.ageLength }),
+    ...(locks.ageLoop ? {} : { ageLoop: visual.ageLoop }),
     decayAliveColor: visual.decayAliveColor,
     decayGradientStops: visual.decayGradientStops,
-    decayLength: visual.decayLength,
-    decayLoop: visual.decayLoop,
+    ...(locks.decayLength ? {} : { decayLength: visual.decayLength }),
+    ...(locks.decayLoop ? {} : { decayLoop: visual.decayLoop }),
     ...(includeShadingMode ? { shadingMode: 'lifecycle' as const } : {}),
   };
 }
 
 function createRandomAgeGradientPatch(
   state: InstrumentState,
+  locks: RandomizerLocks,
   archetype?: AgeGradientArchetypeId,
 ): Partial<InstrumentState> {
   const visual = createRandomAgeGradient({
@@ -259,8 +302,8 @@ function createRandomAgeGradientPatch(
 
   return {
     ageGradientStops: visual.ageGradientStops,
-    ageLength: visual.ageLength,
-    ageLoop: visual.ageLoop,
+    ...(locks.ageLength ? {} : { ageLength: visual.ageLength }),
+    ...(locks.ageLoop ? {} : { ageLoop: visual.ageLoop }),
   };
 }
 
@@ -277,6 +320,7 @@ function createRandomAgeGradientStopColorsPatch(
 
 function createRandomDecayGradientPatch(
   state: InstrumentState,
+  locks: RandomizerLocks,
   archetype?: DecayGradientArchetypeId,
 ): Partial<InstrumentState> {
   const visual = createRandomDecayGradient({
@@ -287,8 +331,8 @@ function createRandomDecayGradientPatch(
   return {
     decayAliveColor: visual.decayAliveColor,
     decayGradientStops: visual.decayGradientStops,
-    decayLength: visual.decayLength,
-    decayLoop: visual.decayLoop,
+    ...(locks.decayLength ? {} : { decayLength: visual.decayLength }),
+    ...(locks.decayLoop ? {} : { decayLoop: visual.decayLoop }),
   };
 }
 
@@ -305,6 +349,7 @@ function createRandomDecayGradientStopColorsPatch(
 
 function createRandomLifecycleGradientPatch(
   state: InstrumentState,
+  locks: RandomizerLocks,
   archetype?: LifecycleGradientArchetypeId,
 ): Partial<InstrumentState> {
   const visual = createRandomLifecycleGradient({
@@ -314,12 +359,12 @@ function createRandomLifecycleGradientPatch(
 
   return {
     ageGradientStops: visual.ageGradientStops,
-    ageLength: visual.ageLength,
-    ageLoop: visual.ageLoop,
+    ...(locks.ageLength ? {} : { ageLength: visual.ageLength }),
+    ...(locks.ageLoop ? {} : { ageLoop: visual.ageLoop }),
     decayAliveColor: visual.decayAliveColor,
     decayGradientStops: visual.decayGradientStops,
-    decayLength: visual.decayLength,
-    decayLoop: visual.decayLoop,
+    ...(locks.decayLength ? {} : { decayLength: visual.decayLength }),
+    ...(locks.decayLoop ? {} : { decayLoop: visual.decayLoop }),
   };
 }
 

@@ -19,6 +19,7 @@ import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { ToolbarButton } from '../components/ToolbarButton';
 import { CollapsibleSection } from '../components/CollapsibleSection';
+import { LockToggle } from '../components/LockToggle';
 import { ScreenBackButton } from '../components/ScreenBackButton';
 import { AgeVisualControls } from '../sections/visual/AgeVisualControls';
 import { DecayVisualControls } from '../sections/visual/DecayVisualControls';
@@ -111,14 +112,18 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
         className="visual-customization-content"
       >
         <div className="visual-customization-editor">
-          <label className="age-background-row">
-            <span>Background</span>
+          <div className="age-background-row">
+            <span className="visual-lock-label">
+              <span>Background</span>
+              <LockToggle target="backgroundColor" />
+            </span>
             <input
+              aria-label="Background color"
               type="color"
               value={backgroundColor}
               onChange={(event) => setBackgroundColor(event.currentTarget.value)}
             />
-          </label>
+          </div>
 
           <ShadingModeSelect />
 

@@ -40,6 +40,11 @@ export function LockToggle({
 }
 
 const lockTargetLabels: Record<RandomizerLockSection, string> = {
+  ageLength: 'age length',
+  ageLoop: 'age loop',
+  backgroundColor: 'background color',
+  decayLength: 'decay length',
+  decayLoop: 'decay loop',
   rule: 'rule randomizer',
   seed: 'seed randomizer',
   shadingMode: 'shading mode',

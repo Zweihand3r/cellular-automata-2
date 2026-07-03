@@ -2,6 +2,14 @@
   cursor: pointer;
 }
 
+.checkbox-label {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
 .checkbox-control {
   position: relative;
   display: inline-grid;

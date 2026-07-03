@@ -3,6 +3,7 @@ import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
 import { Button } from '../../components/Button';
 import { Checkbox } from '../../components/Checkbox';
+import { LockToggle } from '../../components/LockToggle';
 import { GradientPreview, GradientStopEditor } from './GradientStopEditor';
 
 export type AgeVisualControlsProps = {
@@ -55,13 +56,18 @@ export function AgeVisualControls({
     <>
       <Checkbox
         checked={ageLoop}
-        label="Loop age"
+        label="Age loop"
+        lockTarget="ageLoop"
         onChange={setAgeLoop}
       />
 
-      <label className="control-row">
-        <span>Age length</span>
+      <div className="control-row">
+        <span className="visual-lock-label">
+          <span>Age length</span>
+          <LockToggle target="ageLength" />
+        </span>
         <input
+          aria-label="Age length"
           className="visual-number-input"
           max={MAX_PHASE_LENGTH_STEPS}
           min="1"
@@ -70,7 +76,7 @@ export function AgeVisualControls({
           onChange={(event) => setAgeLength(Number(event.currentTarget.value))}
         />
         <output>steps</output>
-      </label>
+      </div>
 
       <GradientStopEditor
         addStop={addAgeGradientStop}
