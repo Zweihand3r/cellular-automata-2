@@ -2,6 +2,7 @@ export const displayFragmentShader = /* glsl */ `
 uniform sampler2D stateTexture;
 uniform int visualMode;
 uniform bool lineageColorEnabled;
+uniform bool deathLineagesEnabled;
 uniform float lineageMixAmount;
 uniform vec3 backgroundColor;
 uniform vec3 lineageColors[8];
@@ -178,13 +179,20 @@ void main() {
     }
   } else if (visualMode == 3) {
     liveColor = decayAliveColor;
+
+    if (lineageColorEnabled) {
+      liveColor = mixLineageHue(liveColor, cell.a);
+    }
   } else if (lineageColorEnabled) {
     liveColor = mix(liveColor, colorForLineage(cell.a), lineageMixAmount);
   }
 
-  vec3 deadColor = (visualMode == 2 || visualMode == 3) && phase > 0.0
-    ? colorForDecay(phase)
-    : backgroundColor;
+  float showsDecay = (visualMode == 2 || visualMode == 3) && phase > 0.0 ? 1.0 : 0.0;
+  vec3 deadColor = showsDecay > 0.5 ? colorForDecay(phase) : backgroundColor;
+
+  if (showsDecay > 0.5 && lineageColorEnabled && deathLineagesEnabled) {
+    deadColor = mixLineageHue(deadColor, cell.a);
+  }
 
   vec3 glowColor = liveColor * 0.18;
   vec3 color = mix(deadColor, liveColor, alive);

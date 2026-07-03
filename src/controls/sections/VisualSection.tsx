@@ -64,9 +64,7 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
   };
 
   const showsTrailControls = shadingMode !== 'decay' && shadingMode !== 'lifecycle';
-  const showsLineageStrength =
-    lineageColorEnabled &&
-    shadingMode === 'age';
+  const showsLineageStrength = lineageColorEnabled;
 
   return (
     <CollapsibleSection

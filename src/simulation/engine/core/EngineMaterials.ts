@@ -77,6 +77,7 @@ export class EngineMaterials {
         ageLoop: { value: visualSettings.ageLoop },
         decayStep: { value: visualSettings.decayGradient.ageStep },
         decayLoop: { value: visualSettings.decayLoop },
+        deathLineagesEnabled: { value: visualSettings.deathLineagesEnabled },
       },
     });
     this.display = new ShaderMaterial({
@@ -86,6 +87,7 @@ export class EngineMaterials {
         stateTexture: { value: targets.readTarget.texture },
         visualMode: { value: visualSettings.visualMode },
         lineageColorEnabled: { value: visualSettings.lineageColorEnabled },
+        deathLineagesEnabled: { value: visualSettings.deathLineagesEnabled },
         lineageMixAmount: { value: visualSettings.lineageMixAmount },
         backgroundColor: { value: createVector(visualSettings.backgroundColor) },
         lineageColors: { value: createLineageColorUniforms(visualSettings.lineageColors) },

@@ -165,6 +165,8 @@ export class AutomataEngine {
     this.materials.display.uniforms.visualMode.value = visualSettings.visualMode;
     this.materials.display.uniforms.lineageColorEnabled.value =
       visualSettings.lineageColorEnabled;
+    this.materials.display.uniforms.deathLineagesEnabled.value =
+      visualSettings.deathLineagesEnabled;
     this.materials.display.uniforms.lineageMixAmount.value = visualSettings.lineageMixAmount;
     this.materials.display.uniforms.backgroundColor.value.copy(
       createVector(visualSettings.backgroundColor),

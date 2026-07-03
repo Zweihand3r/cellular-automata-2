@@ -1,9 +1,10 @@
-import { Eye, EyeOff, GitBranch, Plus, Trash2 } from 'lucide-react';
+import { Eye, EyeOff, GitBranch, Plus, Skull, Trash2 } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { MAX_LINEAGES } from '../../constants/lineages';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { getPerceivedBrightness, parseHexColor } from '../../utilities/colorUtils';
 import { Button } from '../components/Button';
+import { Checkbox } from '../components/Checkbox';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { Toggle } from '../components/Toggle';
 import './LineagesSection.css';
@@ -12,10 +13,13 @@ export function LineagesSection() {
   const lineages = useInstrumentStore((state) => state.lineages);
   const selectedLineageId = useInstrumentStore((state) => state.selectedLineageId);
   const lineageColorEnabled = useInstrumentStore((state) => state.lineageColorEnabled);
+  const deathLineagesEnabled = useInstrumentStore((state) => state.deathLineagesEnabled);
   const createLineage = useInstrumentStore((state) => state.createLineage);
   const deleteLineage = useInstrumentStore((state) => state.deleteLineage);
   const selectLineage = useInstrumentStore((state) => state.selectLineage);
   const toggleLineageColor = useInstrumentStore((state) => state.toggleLineageColor);
+  const setDeathLineagesEnabled = useInstrumentStore((state) => state.setDeathLineagesEnabled);
+  const toggleDeathLineages = useInstrumentStore((state) => state.toggleDeathLineages);
   const selectedLineage =
     lineages.find((lineage) => lineage.id === selectedLineageId) ?? lineages[0];
   const canShowLineageColor = lineages.length > 1;
@@ -34,6 +38,13 @@ export function LineagesSection() {
           pressed: lineageColorEnabled,
           pressedIcon: Eye,
           pressedLabel: 'Hide lineage color',
+        },
+        {
+          icon: Skull,
+          label: 'Preserve death lineages',
+          onToggle: toggleDeathLineages,
+          pressed: deathLineagesEnabled,
+          pressedLabel: 'Clear death lineages',
         },
       ]}
       icon={GitBranch}
@@ -88,6 +99,12 @@ export function LineagesSection() {
           onClick={() => deleteLineage(selectedLineageId)}
         />
       </div>
+
+      <Checkbox
+        checked={deathLineagesEnabled}
+        label="Preserve death lineages"
+        onChange={setDeathLineagesEnabled}
+      />
     </CollapsibleSection>
   );
 }

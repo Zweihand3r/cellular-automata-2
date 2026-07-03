@@ -157,6 +157,7 @@ export type InstrumentState = {
   monoColor: string;
   decayAliveColor: string;
   lineageColorEnabled: boolean;
+  deathLineagesEnabled: boolean;
   lineageMixAmount: number;
   shadingMode: ShadingMode;
   ageGradientStops: AgeGradientStop[];
@@ -219,8 +220,10 @@ export type InstrumentActions = {
   setMonoColor: (monoColor: string) => void;
   setDecayAliveColor: (decayAliveColor: string) => void;
   setLineageColorEnabled: (lineageColorEnabled: boolean) => void;
+  setDeathLineagesEnabled: (deathLineagesEnabled: boolean) => void;
   setLineageMixAmount: (lineageMixAmount: number) => void;
   toggleLineageColor: () => void;
+  toggleDeathLineages: () => void;
   setShadingMode: (shadingMode: ShadingMode) => void;
   setAgeLoop: (ageLoop: boolean) => void;
   setAgeLength: (ageLength: number) => void;
@@ -287,6 +290,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   monoColor: DEFAULT_MONO_COLOR,
   decayAliveColor: initialDecayVisual.decayAliveColor,
   lineageColorEnabled: false,
+  deathLineagesEnabled: false,
   lineageMixAmount: 0.7,
   shadingMode: DEFAULT_SHADING_MODE,
   ageGradientStops: initialAgeVisual.ageGradientStops,
@@ -618,11 +622,17 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   setLineageColorEnabled: (lineageColorEnabled) => {
     set({ lineageColorEnabled });
   },
+  setDeathLineagesEnabled: (deathLineagesEnabled) => {
+    set({ deathLineagesEnabled });
+  },
   setLineageMixAmount: (lineageMixAmount) => {
     set({ lineageMixAmount: clamp(lineageMixAmount, 0, 1) });
   },
   toggleLineageColor: () => {
     set((state) => ({ lineageColorEnabled: !state.lineageColorEnabled }));
+  },
+  toggleDeathLineages: () => {
+    set((state) => ({ deathLineagesEnabled: !state.deathLineagesEnabled }));
   },
   setShadingMode: (shadingMode) => {
     set({ shadingMode });

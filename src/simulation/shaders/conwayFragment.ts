@@ -8,6 +8,7 @@ uniform float ageStep;
 uniform bool ageLoop;
 uniform float decayStep;
 uniform bool decayLoop;
+uniform bool deathLineagesEnabled;
 varying vec2 vUv;
 
 const float PHASE_SCALE = 65535.0;
@@ -186,10 +187,11 @@ void main() {
     targetRank,
     seenCount
   );
-  float nextLineage = nextState * (
-    survives * sanitizeLineage(previousCell.a) +
-    born * inheritedLineage
-  );
+  float previousLineage = sanitizeLineage(previousCell.a);
+  float liveLineage = survives * previousLineage + born * inheritedLineage;
+  float deathLineage = deathLineagesEnabled ? previousLineage : 0.0;
+  float hasDecay = (1.0 - nextState) * step(0.0001, nextPhase);
+  float nextLineage = nextState * liveLineage + hasDecay * deathLineage;
 
   gl_FragColor = vec4(nextState, packedPhase, nextLineage);
 }

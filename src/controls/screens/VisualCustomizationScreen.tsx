@@ -89,12 +89,7 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
     );
   };
 
-  const showsLineageStrength =
-    lineageColorEnabled &&
-    (
-      shadingMode === 'mono' ||
-      shadingMode === 'age'
-    );
+  const showsLineageStrength = lineageColorEnabled;
 
   return (
     <div className="visual-customization-screen">
@@ -184,27 +179,31 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
               </label>
 
               <DecayVisualControls />
+              {showsLineageStrength && <LineageStrengthControl />}
             </>
           )}
           {shadingMode === 'lifecycle' && (
-            <div className="lifecycle-gradient-sections">
-              <CollapsibleSection
-                className="lifecycle-gradient-section"
-                icon={Activity}
-                sectionId="visual-lifecycle-age"
-                title="Age Gradient"
-              >
-                <AgeVisualControls />
-              </CollapsibleSection>
-              <CollapsibleSection
-                className="lifecycle-gradient-section"
-                icon={Clock}
-                sectionId="visual-lifecycle-decay"
-                title="Decay Gradient"
-              >
-                <DecayVisualControls />
-              </CollapsibleSection>
-            </div>
+            <>
+              <div className="lifecycle-gradient-sections">
+                <CollapsibleSection
+                  className="lifecycle-gradient-section"
+                  icon={Activity}
+                  sectionId="visual-lifecycle-age"
+                  title="Age Gradient"
+                >
+                  <AgeVisualControls />
+                </CollapsibleSection>
+                <CollapsibleSection
+                  className="lifecycle-gradient-section"
+                  icon={Clock}
+                  sectionId="visual-lifecycle-decay"
+                  title="Decay Gradient"
+                >
+                  <DecayVisualControls />
+                </CollapsibleSection>
+              </div>
+              {showsLineageStrength && <LineageStrengthControl />}
+            </>
           )}
         </div>
 

@@ -33,6 +33,8 @@ export class SimulationPass {
     this.materials.step.uniforms.ageLoop.value = visualSettings.ageLoop;
     this.materials.step.uniforms.decayStep.value = visualSettings.decayGradient.ageStep;
     this.materials.step.uniforms.decayLoop.value = visualSettings.decayLoop;
+    this.materials.step.uniforms.deathLineagesEnabled.value =
+      visualSettings.deathLineagesEnabled;
   }
 
   step() {

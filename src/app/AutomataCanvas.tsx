@@ -49,6 +49,7 @@ export function AutomataCanvas() {
   const decayAliveColor = useInstrumentStore((state) => state.decayAliveColor);
   const monoColor = useInstrumentStore((state) => state.monoColor);
   const lineageColorEnabled = useInstrumentStore((state) => state.lineageColorEnabled);
+  const deathLineagesEnabled = useInstrumentStore((state) => state.deathLineagesEnabled);
   const lineageMixAmount = useInstrumentStore((state) => state.lineageMixAmount);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
   const ageGradientStops = useInstrumentStore((state) => state.ageGradientStops);
@@ -120,6 +121,7 @@ export function AutomataCanvas() {
         ageGradient: compileAgeGradient(ageGradientStops, ageLength),
         ageLoop,
         lineageColorEnabled,
+        deathLineagesEnabled,
         lineageMixAmount,
         backgroundColor: hexToRgb(backgroundColor),
         lineageColors: Array.from({ length: MAX_LINEAGES }, (_, id) => {
@@ -157,6 +159,7 @@ export function AutomataCanvas() {
       decayGradientStops,
       decayLength,
       decayLoop,
+      deathLineagesEnabled,
       experimentalGlowEnabled,
       experimentalGlowRadius,
       lineages,
