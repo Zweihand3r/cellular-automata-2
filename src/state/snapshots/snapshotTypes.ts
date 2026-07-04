@@ -7,7 +7,7 @@ import type {
 } from '../../simulation/engine/engineTypes';
 import type { BrushShape } from '../../simulation/brush/brushTypes';
 import type { SeedParameterValues, SeedPatternId } from '../../simulation/seeding/seedTypes';
-import type { LifeLikeRule } from '../../simulation/rules/lifeLikeRule';
+import type { Moore8Rule } from '../../simulation/rules/moore8Rule';
 import type { BrushApplicationMode } from '../useInstrumentStore';
 
 export const INSTRUMENT_SNAPSHOT_VERSION = 1;
@@ -52,7 +52,7 @@ export type InstrumentSnapshotState = {
   planetMapWidth: number;
   planetProjection: PlanetProjectionMode;
   planetSpinRpm: number;
-  rule: LifeLikeRule;
+  rule: Moore8Rule;
   seedPatternId: SeedPatternId;
   seedParameters: SeedParameterValues;
   seedValue: string;

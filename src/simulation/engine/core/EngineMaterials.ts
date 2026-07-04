@@ -1,5 +1,5 @@
 import { DataTexture, ShaderMaterial, Texture, Vector2 } from 'three';
-import type { RuleMasks } from '../../rules/lifeLikeRule';
+import type { Moore8RuleMasks } from '../../rules/moore8Rule';
 import { brushFragmentShader } from '../../shaders/brushFragment';
 import { conwayFragmentShader } from '../../shaders/conwayFragment';
 import { copyFragmentShader } from '../../shaders/copyFragment';
@@ -27,7 +27,7 @@ export type EngineMaterialsOptions = {
   targets: EngineTargets;
   emptyMaskTexture: DataTexture;
   wrapGrid: boolean;
-  ruleMasks: RuleMasks;
+  ruleMasks: Moore8RuleMasks;
   visualSettings: EngineVisualSettings;
   viewportOrigin: Vector2;
   viewportZoom: number;

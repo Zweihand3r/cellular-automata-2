@@ -1,8 +1,8 @@
-import { RULE_PRESETS } from '../../constants/rulePresets';
+import { MOORE8_RULE_PRESETS } from '../../constants/rulePresets';
 import {
   formatRule,
   matchesRule,
-} from '../../simulation/rules/lifeLikeRule';
+} from '../../simulation/rules/moore8Rule';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { RuleCountControls } from '../components/RuleCountControls';
 import { ScreenBackButton } from '../components/ScreenBackButton';
@@ -16,7 +16,7 @@ export function RulePresetsScreen({ onBack }: RulePresetsScreenProps) {
   const currentRule = useInstrumentStore((state) => state.rule);
   const selectRulePreset = useInstrumentStore((state) => state.selectRulePreset);
 
-  const selectPreset = (rule: typeof RULE_PRESETS[number]) => {
+  const selectPreset = (rule: typeof MOORE8_RULE_PRESETS[number]) => {
     selectRulePreset(rule);
   };
 
@@ -36,7 +36,7 @@ export function RulePresetsScreen({ onBack }: RulePresetsScreenProps) {
       </div>
 
       <div className="panel-screen-content preset-list">
-        {RULE_PRESETS.map((preset) => (
+        {MOORE8_RULE_PRESETS.map((preset) => (
           <button
             key={preset.id}
             type="button"

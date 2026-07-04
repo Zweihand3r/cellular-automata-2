@@ -1,5 +1,5 @@
 import { Shuffle } from 'lucide-react';
-import { RULE_ARCHETYPES } from '../../constants/rulePresets';
+import { MOORE8_RULE_ARCHETYPES } from '../../constants/rulePresets';
 import {
   useRandomizerStore,
   type RuleArchetypeSelection,
@@ -31,7 +31,7 @@ export function RuleRandomizerControls() {
             )}
         >
           <option value="any">Any</option>
-          {RULE_ARCHETYPES.map((archetype) => (
+          {MOORE8_RULE_ARCHETYPES.map((archetype) => (
             <option key={archetype.id} value={archetype.id}>
               {archetype.label}
             </option>

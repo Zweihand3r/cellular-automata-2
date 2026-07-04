@@ -1,11 +1,11 @@
 import {
-  RULE_BEHAVIOR_TAGS,
-  RULE_PRESETS,
+  MOORE8_RULE_TAGS,
+  MOORE8_RULE_PRESETS,
   type RuleArchetypeId,
   type RuleBehaviorTag,
 } from '../../constants/rulePresets';
 import { choose } from '../../utilities/randomUtils';
-import type { LifeLikeRule } from './lifeLikeRule';
+import type { Moore8Rule } from './moore8Rule';
 
 type RuleTagQuery = {
   includeAny?: RuleBehaviorTag[];
@@ -27,17 +27,17 @@ const archetypeQueries: Record<RuleArchetypeId, RuleTagQuery> = {
   settling: { includeAny: ['settling'] },
 };
 
-const tagsByPresetId: Partial<Record<string, RuleBehaviorTag[]>> = RULE_BEHAVIOR_TAGS;
+const tagsByPresetId: Partial<Record<string, RuleBehaviorTag[]>> = MOORE8_RULE_TAGS;
 
-export function createRandomLifeLikeRule(archetype?: RuleArchetypeId): LifeLikeRule {
+export function createRandomMoore8Rule(archetype?: RuleArchetypeId): Moore8Rule {
   const presets = archetype
     ? getPresetsForArchetype(archetype)
-    : RULE_PRESETS;
+    : MOORE8_RULE_PRESETS;
 
-  return choose(presets.length > 0 ? presets : RULE_PRESETS) ?? RULE_PRESETS[0];
+  return choose(presets.length > 0 ? presets : MOORE8_RULE_PRESETS) ?? MOORE8_RULE_PRESETS[0];
 }
 
-export function createRandomStructuredLifeLikeRule(): LifeLikeRule {
+export function createRandomStructuredMoore8Rule(): Moore8Rule {
   const presets = getPresetsForTagQuery({
     includeAny: ['structured'],
     excludeAny: [
@@ -50,24 +50,24 @@ export function createRandomStructuredLifeLikeRule(): LifeLikeRule {
     ],
   });
 
-  return choose(presets.length > 0 ? presets : RULE_PRESETS) ?? RULE_PRESETS[0];
+  return choose(presets.length > 0 ? presets : MOORE8_RULE_PRESETS) ?? MOORE8_RULE_PRESETS[0];
 }
 
 function getPresetsForArchetype(archetype: RuleArchetypeId) {
   const query = archetypeQueries[archetype];
 
   if (!query) {
-    return RULE_PRESETS;
+    return MOORE8_RULE_PRESETS;
   }
 
   return getPresetsForTagQuery(query);
 }
 
 function getPresetsForTagQuery(query: RuleTagQuery) {
-  return RULE_PRESETS.filter((preset) => matchesTagQuery(preset, query));
+  return MOORE8_RULE_PRESETS.filter((preset) => matchesTagQuery(preset, query));
 }
 
-function matchesTagQuery(preset: LifeLikeRule, query: RuleTagQuery) {
+function matchesTagQuery(preset: Moore8Rule, query: RuleTagQuery) {
   const tags = tagsByPresetId[preset.id] ?? [];
   const includesAny = query.includeAny === undefined ||
     query.includeAny.some((tag) => tags.includes(tag));

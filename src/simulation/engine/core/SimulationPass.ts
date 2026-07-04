@@ -1,4 +1,4 @@
-import type { RuleMasks } from '../../rules/lifeLikeRule';
+import type { Moore8RuleMasks } from '../../rules/moore8Rule';
 import type { EngineMaterials } from './EngineMaterials';
 import type { EngineResources } from './EngineResources';
 import type { EngineTargets } from './EngineTargets';
@@ -23,7 +23,7 @@ export class SimulationPass {
     this.materials.step.uniforms.wrapGrid.value = wrapGrid;
   }
 
-  setRuleMasks(ruleMasks: RuleMasks) {
+  setRuleMasks(ruleMasks: Moore8RuleMasks) {
     this.materials.step.uniforms.birthMask.value = ruleMasks.birth;
     this.materials.step.uniforms.survivalMask.value = ruleMasks.survival;
   }

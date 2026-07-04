@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import {
-  RULE_ARCHETYPES,
+  MOORE8_RULE_ARCHETYPES,
   type RuleArchetypeId,
 } from '../constants/rulePresets';
 import type {
@@ -27,9 +27,9 @@ import {
 import { createRandomLifecycleGradient } from '../visual/lifecycleGradientRandomizer';
 import { createRandomMonoColor } from '../visual/monoColorRandomizer';
 import {
-  createRandomLifeLikeRule,
-  createRandomStructuredLifeLikeRule,
-} from '../simulation/rules/lifeLikeRuleRandomizer';
+  createRandomMoore8Rule,
+  createRandomStructuredMoore8Rule,
+} from '../simulation/rules/moore8RuleRandomizer';
 import {
   applyInstrumentRandomizerPatch,
   type InstrumentState,
@@ -293,7 +293,7 @@ function createStructuredInstrumentPatch(
   const patch: Partial<InstrumentState> = {};
 
   if (!locks.rule) {
-    patch.rule = createRandomStructuredLifeLikeRule();
+    patch.rule = createRandomStructuredMoore8Rule();
   }
 
   if (!locks.seed) {
@@ -321,7 +321,7 @@ function createStructuredInstrumentPatch(
 
 function createRandomRulePatch(archetype?: RuleArchetypeId): Partial<InstrumentState> {
   return {
-    rule: createRandomLifeLikeRule(archetype),
+    rule: createRandomMoore8Rule(archetype),
   };
 }
 
@@ -548,7 +548,7 @@ function normalizeRuleArchetype(
   if (
     archetype !== undefined &&
     (archetype === 'any' ||
-      RULE_ARCHETYPES.some((option) => option.id === archetype))
+      MOORE8_RULE_ARCHETYPES.some((option) => option.id === archetype))
   ) {
     return archetype;
   }

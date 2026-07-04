@@ -1,5 +1,5 @@
-import { formatRule, matchesRule } from '../../simulation/rules/lifeLikeRule';
-import { RULE_PRESETS } from '../../constants/rulePresets';
+import { formatRule, matchesRule } from '../../simulation/rules/moore8Rule';
+import { MOORE8_RULE_PRESETS } from '../../constants/rulePresets';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { GridSection } from '../sections/GridSection';
 import { DrawSection } from '../sections/DrawSection';
@@ -35,7 +35,7 @@ export function HomeScreen({
 }: HomeScreenProps) {
   const rule = useInstrumentStore((state) => state.rule);
   const displayMode = useInstrumentStore((state) => state.displayMode);
-  const matchingPreset = RULE_PRESETS.find((preset) => matchesRule(rule, preset));
+  const matchingPreset = MOORE8_RULE_PRESETS.find((preset) => matchesRule(rule, preset));
   const ruleName = matchingPreset?.name ?? rule.name;
   const ruleLabel = `${ruleName} ${formatRule(rule)}`;
   const ruleSummary = formatRule(rule)

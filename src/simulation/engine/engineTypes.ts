@@ -1,7 +1,7 @@
 import type { CompiledAgeGradient } from '../../constants/visualPresets';
 import type { DisplayMode } from '../../constants/displayModes';
 import type { BrushMaskData, BrushShape } from '../brush/brushTypes';
-import type { RuleMasks } from '../rules/lifeLikeRule';
+import type { Moore8RuleMasks } from '../rules/moore8Rule';
 import type { SeedSettings } from '../seeding/seedTypes';
 
 export type AutomataEngineOptions = {
@@ -11,7 +11,7 @@ export type AutomataEngineOptions = {
   displayMode: DisplayMode;
   planetViewSettings: PlanetViewSettings;
   wrapGrid: boolean;
-  ruleMasks: RuleMasks;
+  ruleMasks: Moore8RuleMasks;
   visualSettings: EngineVisualSettings;
   seedSettings: SeedSettings;
   selectedLineageId: number;

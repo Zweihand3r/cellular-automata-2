@@ -1,4 +1,4 @@
-import type { LifeLikeRule, NeighborCount } from '../simulation/rules/lifeLikeRule';
+import type { Moore8Rule, Moore8NeighborCount } from '../simulation/rules/moore8Rule';
 
 export type RuleArchetypeId =
   | 'balanced'
@@ -50,7 +50,7 @@ export type RuleBehaviorTag =
   | 'strobing'
   | 'structured';
 
-export const RULE_ARCHETYPES: RuleArchetypeOption[] = [
+export const MOORE8_RULE_ARCHETYPES: RuleArchetypeOption[] = [
   { id: 'balanced', label: 'Balanced' },
   { id: 'expanding', label: 'Expanding' },
   { id: 'maze', label: 'Maze' },
@@ -65,7 +65,7 @@ export const RULE_ARCHETYPES: RuleArchetypeOption[] = [
   { id: 'domain', label: 'Domains' },
 ];
 
-export const RULE_BEHAVIOR_TAGS = {
+export const MOORE8_RULE_TAGS = {
   conway: ['balanced', 'life-like'],
   '2x2': ['balanced', 'block-invariant', 'geometric', 'structured'],
   '34-life': ['expanding', 'explosive', 'life-like', 'oscillator-rich', 'spaceship-rich'],
@@ -108,7 +108,7 @@ export const RULE_BEHAVIOR_TAGS = {
   'walled-cities': ['compartmentalized', 'domain', 'maze'],
 } satisfies Record<string, RuleBehaviorTag[]>;
 
-export const RULE_PRESETS: LifeLikeRule[] = [
+export const MOORE8_RULE_PRESETS: Moore8Rule[] = [
   createRulePreset('conway', "Conway's Life", '3', '23'),
   createRulePreset('2x2', '2x2', '36', '125'),
   createRulePreset('34-life', '34 Life', '34', '34'),
@@ -151,14 +151,14 @@ export const RULE_PRESETS: LifeLikeRule[] = [
   createRulePreset('walled-cities', 'Walled Cities', '45678', '2345'),
 ];
 
-export const DEFAULT_RULE = RULE_PRESETS[0];
+export const DEFAULT_MOORE8_RULE = MOORE8_RULE_PRESETS[0];
 
 function createRulePreset(
   id: string,
   name: string,
   birth: string,
   survival: string,
-): LifeLikeRule {
+): Moore8Rule {
   return {
     id,
     name,
@@ -167,6 +167,6 @@ function createRulePreset(
   };
 }
 
-function parseNeighborCounts(counts: string): NeighborCount[] {
-  return [...counts].map((count) => Number(count) as NeighborCount);
+function parseNeighborCounts(counts: string): Moore8NeighborCount[] {
+  return [...counts].map((count) => Number(count) as Moore8NeighborCount);
 }

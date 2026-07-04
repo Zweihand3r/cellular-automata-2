@@ -6,7 +6,7 @@ import type {
   InstrumentSnapshotGradientStop,
   InstrumentSnapshotItem,
 } from '../../state/snapshots/snapshotTypes';
-import { formatRule } from '../../simulation/rules/lifeLikeRule';
+import { formatRule } from '../../simulation/rules/moore8Rule';
 import { getSeedPattern } from '../../simulation/seeding/seedPatterns';
 import { Button } from './Button';
 import '../sections/SnapshotsSection.css';

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { BrushMaskData, BrushShape } from '../../brush/brushTypes';
 import type { DisplayMode } from '../../../constants/displayModes';
-import type { RuleMasks } from '../../rules/lifeLikeRule';
+import type { Moore8RuleMasks } from '../../rules/moore8Rule';
 import type { SeedSettings } from '../../seeding/seedTypes';
 import { AutomataEngine } from '../AutomataEngine';
 import type {
@@ -40,7 +40,7 @@ export type AutomataControls = {
   selectedLineageId: number;
   viewportZoom: number;
   planetViewSettings: PlanetViewSettings;
-  ruleMasks: RuleMasks;
+  ruleMasks: Moore8RuleMasks;
   visualSettings: EngineVisualSettings;
   seedSettings: SeedSettings;
   onGridMetricsChange?: (metrics: GridMetrics) => void;

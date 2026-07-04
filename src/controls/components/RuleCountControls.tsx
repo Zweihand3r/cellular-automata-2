@@ -1,7 +1,7 @@
 import {
   neighborCounts,
-  type NeighborCount,
-} from '../../simulation/rules/lifeLikeRule';
+  type Moore8NeighborCount,
+} from '../../simulation/rules/moore8Rule';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Toggle } from './Toggle';
 import './RuleCountControls.css';
@@ -29,8 +29,8 @@ export function RuleCountControls() {
 
 type RuleCountRowProps = {
   label: string;
-  activeCounts: NeighborCount[];
-  onToggleCount: (count: NeighborCount) => void;
+  activeCounts: Moore8NeighborCount[];
+  onToggleCount: (count: Moore8NeighborCount) => void;
 };
 
 function RuleCountRow({ label, activeCounts, onToggleCount }: RuleCountRowProps) {

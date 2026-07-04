@@ -16,7 +16,7 @@ import {
 } from '../constants/defaults';
 import { DEFAULT_DISPLAY_MODE, type DisplayMode } from '../constants/displayModes';
 import { PLANET_ATMOSPHERE_OPTIONS, PLANET_DETAIL_OPTIONS } from '../constants/options';
-import { DEFAULT_RULE } from '../constants/rulePresets';
+import { DEFAULT_MOORE8_RULE } from '../constants/rulePresets';
 import {
   DEFAULT_BACKGROUND_COLOR,
   DEFAULT_EXPERIMENTAL_GLOW_RADIUS,
@@ -66,11 +66,11 @@ import type {
   SeedSettings,
 } from '../simulation/seeding/seedTypes';
 import {
-  createCustomRule,
-  type LifeLikeRule,
-  type NeighborCount,
+  createCustomMoore8Rule,
+  type Moore8Rule,
+  type Moore8NeighborCount,
   toggleRuleCount,
-} from '../simulation/rules/lifeLikeRule';
+} from '../simulation/rules/moore8Rule';
 import {
   createRandomAgeGradient,
 } from '../visual/ageGradientRandomizer';
@@ -147,7 +147,7 @@ export type InstrumentState = {
   planetMapWidth: number;
   planetProjection: PlanetProjectionMode;
   planetSpinRpm: number;
-  rule: LifeLikeRule;
+  rule: Moore8Rule;
   gridMetrics: GridMetrics;
   seedPatternId: SeedPatternId;
   seedParameters: SeedParameterValues;
@@ -213,9 +213,9 @@ export type InstrumentActions = {
   setPlanetProjection: (planetProjection: PlanetProjectionMode) => void;
   setPlanetSpinRpm: (planetSpinRpm: number) => void;
   setGridMetrics: (gridMetrics: GridMetrics) => void;
-  toggleBirthCount: (count: NeighborCount) => void;
-  toggleSurvivalCount: (count: NeighborCount) => void;
-  selectRulePreset: (rule: LifeLikeRule) => void;
+  toggleBirthCount: (count: Moore8NeighborCount) => void;
+  toggleSurvivalCount: (count: Moore8NeighborCount) => void;
+  selectRulePreset: (rule: Moore8Rule) => void;
   setBackgroundColor: (backgroundColor: string) => void;
   setMonoColor: (monoColor: string) => void;
   setDecayAliveColor: (decayAliveColor: string) => void;
@@ -280,7 +280,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   planetMapWidth: DEFAULT_PLANET_MAP_WIDTH,
   planetProjection: DEFAULT_PLANET_PROJECTION,
   planetSpinRpm: DEFAULT_PLANET_SPIN_RPM,
-  rule: DEFAULT_RULE,
+  rule: DEFAULT_MOORE8_RULE,
   gridMetrics: initialGridMetrics,
   seedPatternId: DEFAULT_SEED_SETTINGS.patternId,
   seedParameters: DEFAULT_SEED_SETTINGS.parameters,
@@ -599,12 +599,12 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   },
   toggleBirthCount: (count) => {
     set((state) => ({
-      rule: createCustomRule(toggleRuleCount(state.rule.birth, count), state.rule.survival),
+      rule: createCustomMoore8Rule(toggleRuleCount(state.rule.birth, count), state.rule.survival),
     }));
   },
   toggleSurvivalCount: (count) => {
     set((state) => ({
-      rule: createCustomRule(state.rule.birth, toggleRuleCount(state.rule.survival, count)),
+      rule: createCustomMoore8Rule(state.rule.birth, toggleRuleCount(state.rule.survival, count)),
     }));
   },
   selectRulePreset: (rule) => {

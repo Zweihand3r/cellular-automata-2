@@ -4,7 +4,7 @@ import { MAX_LINEAGES } from '../constants/lineages';
 import { compileAgeGradient, hexToRgb } from '../constants/visualPresets';
 import { createBrushMask } from '../simulation/brush/brushMasks';
 import { useAutomataEngine } from '../simulation/engine/useAutomataEngine';
-import { createRuleMasks } from '../simulation/rules/lifeLikeRule';
+import { createMoore8RuleMasks } from '../simulation/rules/moore8Rule';
 import { useInstrumentStore } from '../state/useInstrumentStore';
 
 export function AutomataCanvas() {
@@ -65,7 +65,7 @@ export function AutomataCanvas() {
   const setViewportZoom = useInstrumentStore((state) => state.setViewportZoom);
   const effectiveBrushSize = brushSizeOverride ?? brushSize;
   const effectiveBrushEnabled = displayMode === 'flat' && brushEnabled;
-  const ruleMasks = useMemo(() => createRuleMasks(rule), [rule]);
+  const ruleMasks = useMemo(() => createMoore8RuleMasks(rule), [rule]);
   const gridResolution = useMemo(
     () => ({
       mode: gridResolutionMode,
