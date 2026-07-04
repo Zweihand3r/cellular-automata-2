@@ -60,6 +60,7 @@ export type InstrumentSnapshotState = {
   monoColor: string;
   decayAliveColor: string;
   lineageColorEnabled: boolean;
+  deathLineagesEnabled: boolean;
   lineageMixAmount: number;
   shadingMode: ShadingMode;
   ageGradientStops: InstrumentSnapshotGradientStop[];
