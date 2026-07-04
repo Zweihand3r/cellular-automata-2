@@ -3,6 +3,7 @@ import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { Button } from '../components/Button';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { RuleCountControls } from '../components/RuleCountControls';
+import { RuleRandomizerControls } from '../components/RuleRandomizerControls';
 
 export type RuleSectionProps = {
   ruleName: string;
@@ -51,6 +52,7 @@ export function RuleSection({
         </Button>
       </div>
 
+      <RuleRandomizerControls />
       <RuleCountControls />
     </CollapsibleSection>
   );

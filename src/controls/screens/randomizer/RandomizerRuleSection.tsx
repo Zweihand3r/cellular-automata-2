@@ -1,5 +1,6 @@
 import { Binary } from 'lucide-react';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
+import { RuleRandomizerControls } from '../../components/RuleRandomizerControls';
 import { RandomizerTargetSection } from './RandomizerTargetSection';
 
 export function RandomizerRuleSection() {
@@ -17,6 +18,8 @@ export function RandomizerRuleSection() {
       title="Rule"
       onLockToggle={toggleRandomizerLock}
       onRandomize={randomizeRuleSection}
-    />
+    >
+      <RuleRandomizerControls />
+    </RandomizerTargetSection>
   );
 }

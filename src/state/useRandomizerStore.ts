@@ -1,6 +1,9 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { DEFAULT_RULE, RULE_PRESETS } from '../constants/rulePresets';
+import {
+  RULE_ARCHETYPES,
+  type RuleArchetypeId,
+} from '../constants/rulePresets';
 import type {
   AgeGradientArchetypeId,
   DecayGradientArchetypeId,
@@ -23,6 +26,7 @@ import {
 } from '../visual/decayGradientRandomizer';
 import { createRandomLifecycleGradient } from '../visual/lifecycleGradientRandomizer';
 import { createRandomMonoColor } from '../visual/monoColorRandomizer';
+import { createRandomLifeLikeRule } from '../simulation/rules/lifeLikeRuleRandomizer';
 import {
   applyInstrumentRandomizerPatch,
   type InstrumentState,
@@ -45,13 +49,16 @@ export type RandomizerLocks = Record<RandomizerLockSection, boolean>;
 export type AgeGradientArchetypeSelection = 'any' | AgeGradientArchetypeId;
 export type DecayGradientArchetypeSelection = 'any' | DecayGradientArchetypeId;
 export type LifecycleGradientArchetypeSelection = 'any' | LifecycleGradientArchetypeId;
+export type RuleArchetypeSelection = 'any' | RuleArchetypeId;
 
 export type RandomizerArchetypeTarget =
+  | 'rule'
   | 'ageGradient'
   | 'decayGradient'
   | 'lifecycleGradient';
 
 export type RandomizerArchetypes = {
+  rule: RuleArchetypeSelection;
   ageGradient: AgeGradientArchetypeSelection;
   decayGradient: DecayGradientArchetypeSelection;
   lifecycleGradient: LifecycleGradientArchetypeSelection;
@@ -107,6 +114,7 @@ const unlockedLocks: RandomizerLocks = {
 };
 
 const initialArchetypes: RandomizerArchetypes = {
+  rule: 'any',
   ageGradient: 'any',
   decayGradient: 'any',
   lifecycleGradient: 'any',
@@ -144,7 +152,11 @@ export const useRandomizerStore = create<RandomizerStore>()(
         );
       },
       randomizeRuleSection: () => {
-        applyInstrumentRandomizerPatch('rule-randomizer', () => createRandomRulePatch());
+        const { archetypes } = get();
+
+        applyInstrumentRandomizerPatch('rule-randomizer', () =>
+          createRandomRulePatch(resolveRuleArchetype(archetypes)),
+        );
       },
       randomizeAgeGradient: () => {
         const { archetypes, locks } = get();
@@ -211,6 +223,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
         locks: state.locks,
+        archetypes: state.archetypes,
       }),
       merge: (persistedState, currentState) => {
         const persistedRandomizerState =
@@ -223,7 +236,13 @@ export const useRandomizerStore = create<RandomizerStore>()(
             ...initialLocks,
             ...persistedRandomizerState?.locks,
           },
-          archetypes: initialArchetypes,
+          archetypes: {
+            ...initialArchetypes,
+            ...persistedRandomizerState?.archetypes,
+            rule: normalizeRuleArchetype(
+              persistedRandomizerState?.archetypes?.rule,
+            ),
+          },
         };
       },
     },
@@ -238,7 +257,7 @@ function createRandomInstrumentPatch(
   const patch: Partial<InstrumentState> = {};
 
   if (!locks.rule) {
-    Object.assign(patch, createRandomRulePatch());
+    Object.assign(patch, createRandomRulePatch(resolveRuleArchetype(archetypes)));
   }
 
   if (!locks.seed) {
@@ -252,9 +271,9 @@ function createRandomInstrumentPatch(
   return patch;
 }
 
-function createRandomRulePatch(): Partial<InstrumentState> {
+function createRandomRulePatch(archetype?: RuleArchetypeId): Partial<InstrumentState> {
   return {
-    rule: pickRandomRulePreset(),
+    rule: createRandomLifeLikeRule(archetype),
   };
 }
 
@@ -459,12 +478,28 @@ function resolveLifecycleArchetype(archetypes: RandomizerArchetypes) {
     : archetypes.lifecycleGradient;
 }
 
-function pickRandomGradientShadingMode(): Extract<ShadingMode, 'age' | 'lifecycle' | 'decay'> {
-  return choose(['age', 'lifecycle', 'decay'] as const);
+function resolveRuleArchetype(archetypes: RandomizerArchetypes) {
+  return archetypes.rule === 'any'
+    ? undefined
+    : archetypes.rule;
 }
 
-function pickRandomRulePreset() {
-  return choose(RULE_PRESETS) ?? DEFAULT_RULE;
+function normalizeRuleArchetype(
+  archetype: RuleArchetypeSelection | undefined,
+): RuleArchetypeSelection {
+  if (
+    archetype !== undefined &&
+    (archetype === 'any' ||
+      RULE_ARCHETYPES.some((option) => option.id === archetype))
+  ) {
+    return archetype;
+  }
+
+  return initialArchetypes.rule;
+}
+
+function pickRandomGradientShadingMode(): Extract<ShadingMode, 'age' | 'lifecycle' | 'decay'> {
+  return choose(['age', 'lifecycle', 'decay'] as const);
 }
 
 function pickRandomSeedPreset() {
