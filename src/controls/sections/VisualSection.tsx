@@ -1,12 +1,8 @@
-import { useState } from 'react';
 import { Palette, Settings2 } from 'lucide-react';
 import {
   AGE_GRADIENT_ARCHETYPES,
   DECAY_GRADIENT_ARCHETYPES,
   LIFECYCLE_GRADIENT_ARCHETYPES,
-  type AgeGradientArchetypeId,
-  type DecayGradientArchetypeId,
-  type LifecycleGradientArchetypeId,
 } from '../../constants/visualPresets';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
@@ -26,41 +22,41 @@ export type VisualSectionProps = {
 };
 
 export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps) {
-  const [selectedAgeArchetype, setSelectedAgeArchetype] =
-    useState<AgeGradientArchetypeSelection>('any');
-  const [selectedDecayArchetype, setSelectedDecayArchetype] =
-    useState<DecayGradientArchetypeSelection>('any');
-  const [selectedLifecycleArchetype, setSelectedLifecycleArchetype] =
-    useState<LifecycleGradientArchetypeSelection>('any');
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const lineageColorEnabled = useInstrumentStore((state) => state.lineageColorEnabled);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
   const setBackgroundColor = useInstrumentStore((state) => state.setBackgroundColor);
   const isRandomizerLocked = useRandomizerStore((state) => state.locks.visual);
+  const selectedAgeArchetype = useRandomizerStore(
+    (state) => state.archetypes.ageGradient,
+  );
+  const selectedDecayArchetype = useRandomizerStore(
+    (state) => state.archetypes.decayGradient,
+  );
+  const selectedLifecycleArchetype = useRandomizerStore(
+    (state) => state.archetypes.lifecycleGradient,
+  );
   const randomizeAgeGradient = useRandomizerStore((state) => state.randomizeAgeGradient);
   const randomizeDecayGradient = useRandomizerStore((state) => state.randomizeDecayGradient);
   const randomizeLifecycleGradient = useRandomizerStore(
     (state) => state.randomizeLifecycleGradient,
   );
   const randomizeVisualSection = useRandomizerStore((state) => state.randomizeVisualSection);
+  const setRandomizerArchetype = useRandomizerStore(
+    (state) => state.setRandomizerArchetype,
+  );
   const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
 
   const handleAgeRandomize = () => {
-    randomizeAgeGradient(
-      selectedAgeArchetype === 'any' ? undefined : selectedAgeArchetype,
-    );
+    randomizeAgeGradient();
   };
 
   const handleDecayRandomize = () => {
-    randomizeDecayGradient(
-      selectedDecayArchetype === 'any' ? undefined : selectedDecayArchetype,
-    );
+    randomizeDecayGradient();
   };
 
   const handleLifecycleRandomize = () => {
-    randomizeLifecycleGradient(
-      selectedLifecycleArchetype === 'any' ? undefined : selectedLifecycleArchetype,
-    );
+    randomizeLifecycleGradient();
   };
 
   const showsTrailControls = shadingMode !== 'decay' && shadingMode !== 'lifecycle';
@@ -110,7 +106,7 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
           buttonLabel="Randomize age gradient"
           options={AGE_GRADIENT_ARCHETYPES}
           value={selectedAgeArchetype}
-          onChange={(value) => setSelectedAgeArchetype(value)}
+          onChange={(value) => setRandomizerArchetype('ageGradient', value)}
           onRandomize={handleAgeRandomize}
         />
       )}
@@ -120,7 +116,7 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
           buttonLabel="Randomize decay gradient"
           options={DECAY_GRADIENT_ARCHETYPES}
           value={selectedDecayArchetype}
-          onChange={(value) => setSelectedDecayArchetype(value)}
+          onChange={(value) => setRandomizerArchetype('decayGradient', value)}
           onRandomize={handleDecayRandomize}
         />
       )}
@@ -130,7 +126,7 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
           buttonLabel="Randomize lifecycle gradients"
           options={LIFECYCLE_GRADIENT_ARCHETYPES}
           value={selectedLifecycleArchetype}
-          onChange={(value) => setSelectedLifecycleArchetype(value)}
+          onChange={(value) => setRandomizerArchetype('lifecycleGradient', value)}
           onRandomize={handleLifecycleRandomize}
         />
       )}
@@ -166,7 +162,3 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
     </CollapsibleSection>
   );
 }
-
-type AgeGradientArchetypeSelection = 'any' | AgeGradientArchetypeId;
-type DecayGradientArchetypeSelection = 'any' | DecayGradientArchetypeId;
-type LifecycleGradientArchetypeSelection = 'any' | LifecycleGradientArchetypeId;

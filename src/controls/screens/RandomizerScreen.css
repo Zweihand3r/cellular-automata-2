@@ -45,6 +45,10 @@
   min-height: 0;
 }
 
+.randomizer-visual-group-gap {
+  height: 4px;
+}
+
 .randomizer-field-lock {
   display: flex;
   align-items: center;
