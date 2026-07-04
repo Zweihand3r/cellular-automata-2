@@ -1,3 +1,38 @@
+.randomizer-instrument-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  color: var(--text-control);
+  font-size: 14px;
+}
+
+.randomizer-instrument-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.randomizer-focus-select {
+  min-width: 0;
+  width: auto;
+  min-height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--border-control);
+  border-radius: 6px;
+  background: var(--control-secondary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 14px;
+}
+
+.randomizer-focus-select option {
+  background: var(--surface-select-option);
+  color: var(--text-primary);
+}
+
 .randomizer-action-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5,13 +40,9 @@
 }
 
 .randomizer-action-row button,
-.randomizer-open-button {
+.randomizer-instrument-controls button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-}
-
-.randomizer-open-button {
-  width: 100%;
 }

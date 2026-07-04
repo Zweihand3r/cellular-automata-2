@@ -1,5 +1,8 @@
 import { Dices, Settings2, Shuffle } from 'lucide-react';
-import { useRandomizerStore } from '../../state/useRandomizerStore';
+import {
+  useRandomizerStore,
+  type InstrumentArchetypeSelection,
+} from '../../state/useRandomizerStore';
 import { Button } from '../components/Button';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import './RandomizerSection.css';
@@ -13,13 +16,19 @@ export function RandomizerSection({ onRandomizerOpen }: RandomizerSectionProps) 
   const randomizeAllInstrument = useRandomizerStore(
     (state) => state.randomizeAllInstrument,
   );
+  const selectedInstrumentArchetype = useRandomizerStore(
+    (state) => state.archetypes.instrument,
+  );
+  const setRandomizerArchetype = useRandomizerStore(
+    (state) => state.setRandomizerArchetype,
+  );
 
   return (
     <CollapsibleSection
       buttons={[
         {
           icon: Settings2,
-          label: 'Open randomizer',
+          label: 'Configure randomizer',
           onClick: onRandomizerOpen,
         },
         {
@@ -38,6 +47,31 @@ export function RandomizerSection({ onRandomizerOpen }: RandomizerSectionProps) 
       sectionId="randomizer"
       title="Randomizer"
     >
+      <div className="randomizer-instrument-row">
+        <span>Instrument</span>
+        <div className="randomizer-instrument-controls">
+          <select
+            aria-label="Instrument randomizer focus"
+            className="randomizer-focus-select"
+            value={selectedInstrumentArchetype}
+            onChange={(event) =>
+              setRandomizerArchetype(
+                'instrument',
+                event.currentTarget.value as InstrumentArchetypeSelection,
+              )}
+          >
+            <option value="any">Any</option>
+            <option value="structured">Structured</option>
+          </select>
+          <Button
+            icon={<Settings2 size={14} strokeWidth={2.4} />}
+            onClick={onRandomizerOpen}
+          >
+            Configure
+          </Button>
+        </div>
+      </div>
+
       <div className="randomizer-action-row">
         <Button
           icon={<Dices size={14} strokeWidth={2.4} />}
@@ -52,15 +86,6 @@ export function RandomizerSection({ onRandomizerOpen }: RandomizerSectionProps) 
           Randomize
         </Button>
       </div>
-
-      <Button
-        className="randomizer-open-button"
-        fullWidth
-        icon={<Settings2 size={14} strokeWidth={2.4} />}
-        onClick={onRandomizerOpen}
-      >
-        Open Randomizer
-      </Button>
     </CollapsibleSection>
   );
 }

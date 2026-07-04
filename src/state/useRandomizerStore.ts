@@ -26,12 +26,15 @@ import {
 } from '../visual/decayGradientRandomizer';
 import { createRandomLifecycleGradient } from '../visual/lifecycleGradientRandomizer';
 import { createRandomMonoColor } from '../visual/monoColorRandomizer';
-import { createRandomLifeLikeRule } from '../simulation/rules/lifeLikeRuleRandomizer';
+import {
+  createRandomLifeLikeRule,
+  createRandomStructuredLifeLikeRule,
+} from '../simulation/rules/lifeLikeRuleRandomizer';
 import {
   applyInstrumentRandomizerPatch,
   type InstrumentState,
 } from './useInstrumentStore';
-import { choose } from '../utilities/randomUtils';
+import { choose, randomInteger } from '../utilities/randomUtils';
 
 export type RandomizerLockSection =
   | 'ageLength'
@@ -50,14 +53,17 @@ export type AgeGradientArchetypeSelection = 'any' | AgeGradientArchetypeId;
 export type DecayGradientArchetypeSelection = 'any' | DecayGradientArchetypeId;
 export type LifecycleGradientArchetypeSelection = 'any' | LifecycleGradientArchetypeId;
 export type RuleArchetypeSelection = 'any' | RuleArchetypeId;
+export type InstrumentArchetypeSelection = 'any' | 'structured';
 
 export type RandomizerArchetypeTarget =
+  | 'instrument'
   | 'rule'
   | 'ageGradient'
   | 'decayGradient'
   | 'lifecycleGradient';
 
 export type RandomizerArchetypes = {
+  instrument: InstrumentArchetypeSelection;
   rule: RuleArchetypeSelection;
   ageGradient: AgeGradientArchetypeSelection;
   decayGradient: DecayGradientArchetypeSelection;
@@ -114,6 +120,7 @@ const unlockedLocks: RandomizerLocks = {
 };
 
 const initialArchetypes: RandomizerArchetypes = {
+  instrument: 'any',
   rule: 'any',
   ageGradient: 'any',
   decayGradient: 'any',
@@ -239,6 +246,9 @@ export const useRandomizerStore = create<RandomizerStore>()(
           archetypes: {
             ...initialArchetypes,
             ...persistedRandomizerState?.archetypes,
+            instrument: normalizeInstrumentArchetype(
+              persistedRandomizerState?.archetypes?.instrument,
+            ),
             rule: normalizeRuleArchetype(
               persistedRandomizerState?.archetypes?.rule,
             ),
@@ -254,6 +264,10 @@ function createRandomInstrumentPatch(
   locks: RandomizerLocks,
   archetypes: RandomizerArchetypes,
 ): Partial<InstrumentState> {
+  if (archetypes.instrument === 'structured') {
+    return createStructuredInstrumentPatch(state, locks, archetypes);
+  }
+
   const patch: Partial<InstrumentState> = {};
 
   if (!locks.rule) {
@@ -266,6 +280,40 @@ function createRandomInstrumentPatch(
 
   if (!locks.visual) {
     Object.assign(patch, createRandomVisualPatch(state, locks, archetypes));
+  }
+
+  return patch;
+}
+
+function createStructuredInstrumentPatch(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+  archetypes: RandomizerArchetypes,
+): Partial<InstrumentState> {
+  const patch: Partial<InstrumentState> = {};
+
+  if (!locks.rule) {
+    patch.rule = createRandomStructuredLifeLikeRule();
+  }
+
+  if (!locks.seed) {
+    Object.assign(patch, createStructuredSeedPatch(state));
+  }
+
+  if (!locks.visual) {
+    Object.assign(patch, createRandomVisualPatch(state, locks, archetypes));
+
+    if (!locks.shadingMode) {
+      patch.shadingMode = choose(['age', 'lifecycle'] as const);
+    }
+
+    if (!locks.ageLength) {
+      patch.ageLength = randomInteger(6, 28);
+    }
+
+    if (!locks.ageLoop) {
+      patch.ageLoop = false;
+    }
   }
 
   return patch;
@@ -460,6 +508,16 @@ function createRandomLifecycleGradientPatch(
   };
 }
 
+function createStructuredSeedPatch(state: InstrumentState): Partial<InstrumentState> {
+  const seedPreset = pickStructuredSeedPreset();
+  const seedSettings = createSeedSettingsFromPreset(seedPreset, state.gridMetrics);
+
+  return {
+    seedApplyToken: state.seedApplyToken + 1,
+    ...createSeedStatePatch(seedSettings),
+  };
+}
+
 function resolveAgeArchetype(archetypes: RandomizerArchetypes) {
   return archetypes.ageGradient === 'any'
     ? undefined
@@ -498,12 +556,34 @@ function normalizeRuleArchetype(
   return initialArchetypes.rule;
 }
 
+function normalizeInstrumentArchetype(
+  archetype: InstrumentArchetypeSelection | undefined,
+): InstrumentArchetypeSelection {
+  return archetype === 'structured' ? archetype : initialArchetypes.instrument;
+}
+
 function pickRandomGradientShadingMode(): Extract<ShadingMode, 'age' | 'lifecycle' | 'decay'> {
   return choose(['age', 'lifecycle', 'decay'] as const);
 }
 
 function pickRandomSeedPreset() {
   return choose(SEED_PRESETS) ?? SEED_PRESETS[0];
+}
+
+function pickStructuredSeedPreset() {
+  const presets = SEED_PRESETS.filter((preset) =>
+    [
+      'center-cross',
+      'center-frame',
+      'checker-blocks',
+      'diagonal-bands',
+      'fine-mesh',
+      'vertical-bars',
+      'wrapped-interference',
+    ].includes(preset.id),
+  );
+
+  return choose(presets.length > 0 ? presets : SEED_PRESETS) ?? SEED_PRESETS[0];
 }
 
 function createSeedSettingsFromPreset(preset: SeedPreset, gridMetrics: GridMetrics): SeedSettings {

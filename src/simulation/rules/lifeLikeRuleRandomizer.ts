@@ -1,77 +1,32 @@
 import {
-  RULE_BEHAVIOR_CATEGORIES,
   RULE_BEHAVIOR_TAGS,
   RULE_PRESETS,
   type RuleArchetypeId,
-  type RuleBehaviorCategory,
   type RuleBehaviorTag,
 } from '../../constants/rulePresets';
 import { choose } from '../../utilities/randomUtils';
 import type { LifeLikeRule } from './lifeLikeRule';
 
-type RuleArchetypeCriteria = {
-  categories?: RuleBehaviorCategory[];
-  tags?: RuleBehaviorTag[];
+type RuleTagQuery = {
+  includeAny?: RuleBehaviorTag[];
+  excludeAny?: RuleBehaviorTag[];
 };
 
-const archetypeCriteria: Record<RuleArchetypeId, RuleArchetypeCriteria> = {
-  balanced: {
-    categories: ['balanced-complex'],
-  },
-  expanding: {
-    categories: [
-      'explosive-life-like',
-      'dense-expanding',
-      'accumulative-growth',
-    ],
-  },
-  maze: {
-    categories: ['maze-crystallization'],
-  },
-  'dense-organic': {
-    categories: [
-      'blob-chaos',
-      'dense-colony',
-    ],
-  },
-  replicating: {
-    categories: ['replicative'],
-    tags: ['replicative', 'parity'],
-  },
-  explosive: {
-    categories: [
-      'phoenix-explosive',
-      'branching-explosive',
-    ],
-    tags: ['explosive'],
-  },
-  settling: {
-    categories: ['settling-oscillatory'],
-    tags: ['fast-settling', 'oscillator-rich'],
-  },
-  mobile: {
-    categories: ['mobile-structured'],
-    tags: ['mobile', 'spaceship-rich'],
-  },
-  complement: {
-    categories: [
-      'strobing-complement',
-      'complement-complex',
-    ],
-    tags: ['complement-symmetric'],
-  },
-  domains: {
-    categories: [
-      'stable-fill-domain',
-      'annealing-domain',
-      'compartmentalized',
-    ],
-    tags: ['smoothing', 'diamond-domain', 'diamond-growth'],
-  },
+const archetypeQueries: Record<RuleArchetypeId, RuleTagQuery> = {
+  balanced: { includeAny: ['balanced'] },
+  complement: { includeAny: ['complement'] },
+  dense: { includeAny: ['dense'] },
+  domain: { includeAny: ['domain'] },
+  expanding: { includeAny: ['expanding'] },
+  explosive: { includeAny: ['explosive'] },
+  geometric: { includeAny: ['geometric'] },
+  maze: { includeAny: ['maze'] },
+  mobile: { includeAny: ['mobile'] },
+  organic: { includeAny: ['organic'] },
+  replicative: { includeAny: ['replicative'] },
+  settling: { includeAny: ['settling'] },
 };
 
-const categoryByPresetId: Partial<Record<string, RuleBehaviorCategory>> =
-  RULE_BEHAVIOR_CATEGORIES;
 const tagsByPresetId: Partial<Record<string, RuleBehaviorTag[]>> = RULE_BEHAVIOR_TAGS;
 
 export function createRandomLifeLikeRule(archetype?: RuleArchetypeId): LifeLikeRule {
@@ -82,22 +37,41 @@ export function createRandomLifeLikeRule(archetype?: RuleArchetypeId): LifeLikeR
   return choose(presets.length > 0 ? presets : RULE_PRESETS) ?? RULE_PRESETS[0];
 }
 
-function getPresetsForArchetype(archetype: RuleArchetypeId) {
-  const criteria = archetypeCriteria[archetype];
+export function createRandomStructuredLifeLikeRule(): LifeLikeRule {
+  const presets = getPresetsForTagQuery({
+    includeAny: ['structured'],
+    excludeAny: [
+      'complement',
+      'dense',
+      'immortal',
+      'organic',
+      'saturating',
+      'strobing',
+    ],
+  });
 
-  if (!criteria) {
+  return choose(presets.length > 0 ? presets : RULE_PRESETS) ?? RULE_PRESETS[0];
+}
+
+function getPresetsForArchetype(archetype: RuleArchetypeId) {
+  const query = archetypeQueries[archetype];
+
+  if (!query) {
     return RULE_PRESETS;
   }
 
-  return RULE_PRESETS.filter((preset) => matchesCriteria(preset, criteria));
+  return getPresetsForTagQuery(query);
 }
 
-function matchesCriteria(preset: LifeLikeRule, criteria: RuleArchetypeCriteria) {
-  const category = categoryByPresetId[preset.id];
-  const tags = tagsByPresetId[preset.id] ?? [];
+function getPresetsForTagQuery(query: RuleTagQuery) {
+  return RULE_PRESETS.filter((preset) => matchesTagQuery(preset, query));
+}
 
-  return (
-    (category !== undefined && criteria.categories?.includes(category)) ||
-    tags.some((tag) => criteria.tags?.includes(tag))
-  );
+function matchesTagQuery(preset: LifeLikeRule, query: RuleTagQuery) {
+  const tags = tagsByPresetId[preset.id] ?? [];
+  const includesAny = query.includeAny === undefined ||
+    query.includeAny.some((tag) => tags.includes(tag));
+  const excludesAny = query.excludeAny?.some((tag) => tags.includes(tag)) ?? false;
+
+  return includesAny && !excludesAny;
 }

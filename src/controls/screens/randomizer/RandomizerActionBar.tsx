@@ -1,5 +1,8 @@
 import { Dices, Shuffle } from 'lucide-react';
-import { useRandomizerStore } from '../../../state/useRandomizerStore';
+import {
+  useRandomizerStore,
+  type InstrumentArchetypeSelection,
+} from '../../../state/useRandomizerStore';
 import { Button } from '../../components/Button';
 
 export function RandomizerActionBar() {
@@ -7,21 +10,48 @@ export function RandomizerActionBar() {
     (state) => state.randomizeAllInstrument,
   );
   const randomizeInstrument = useRandomizerStore((state) => state.randomizeInstrument);
+  const selectedInstrumentArchetype = useRandomizerStore(
+    (state) => state.archetypes.instrument,
+  );
+  const setRandomizerArchetype = useRandomizerStore(
+    (state) => state.setRandomizerArchetype,
+  );
 
   return (
     <div className="randomizer-screen-actions">
-      <Button
-        icon={<Dices size={14} strokeWidth={2.4} />}
-        onClick={randomizeAllInstrument}
-      >
-        Randomize All
-      </Button>
-      <Button
-        icon={<Shuffle size={14} strokeWidth={2.4} />}
-        onClick={randomizeInstrument}
-      >
-        Randomize
-      </Button>
+      <div className="randomizer-instrument-row">
+        <span>Instrument</span>
+        <div className="randomizer-instrument-controls">
+          <select
+            aria-label="Instrument randomizer focus"
+            className="randomizer-focus-select"
+            value={selectedInstrumentArchetype}
+            onChange={(event) =>
+              setRandomizerArchetype(
+                'instrument',
+                event.currentTarget.value as InstrumentArchetypeSelection,
+              )}
+          >
+            <option value="any">Any</option>
+            <option value="structured">Structured</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="randomizer-action-row">
+        <Button
+          icon={<Dices size={14} strokeWidth={2.4} />}
+          onClick={randomizeAllInstrument}
+        >
+          Randomize All
+        </Button>
+        <Button
+          icon={<Shuffle size={14} strokeWidth={2.4} />}
+          onClick={randomizeInstrument}
+        >
+          Randomize
+        </Button>
+      </div>
     </div>
   );
 }
