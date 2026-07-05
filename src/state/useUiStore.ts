@@ -4,7 +4,7 @@ import { DEFAULT_PRIMARY_COLOR } from '../constants/themePresets';
 
 export type ControlPanelScreen =
   | 'home'
-  | 'rule-presets'
+  | 'rule-config'
   | 'seed-designer'
   | 'brush-designer'
   | 'snapshots'
@@ -31,6 +31,7 @@ export type ControlSectionId =
   | 'visual-lifecycle-age'
   | 'visual-lifecycle-decay'
   | 'rule'
+  | 'rule-config-presets'
   | 'settings';
 
 export type UiState = {
@@ -69,6 +70,7 @@ const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   'visual-lifecycle-age': false,
   'visual-lifecycle-decay': false,
   rule: false,
+  'rule-config-presets': false,
   settings: true,
 };
 

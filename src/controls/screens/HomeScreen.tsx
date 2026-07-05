@@ -1,4 +1,5 @@
 import { formatRule, matchesRule } from '../../simulation/rules/moore8Rule';
+import { getRuleNeighborhood } from '../../simulation/rules/ruleNeighborhood';
 import { MOORE8_RULE_PRESETS } from '../../constants/rulePresets';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { GridSection } from '../sections/GridSection';
@@ -18,7 +19,7 @@ export type HomeScreenProps = {
   onBrushDesignerOpen: () => void;
   onControlsOpen: () => void;
   onRandomizerOpen: () => void;
-  onRulePresetsOpen: () => void;
+  onRuleConfigOpen: () => void;
   onSeedDesignerOpen: () => void;
   onSnapshotsOpen: () => void;
   onVisualCustomizationOpen: () => void;
@@ -28,17 +29,19 @@ export function HomeScreen({
   onBrushDesignerOpen,
   onControlsOpen,
   onRandomizerOpen,
-  onRulePresetsOpen,
+  onRuleConfigOpen,
   onSeedDesignerOpen,
   onSnapshotsOpen,
   onVisualCustomizationOpen,
 }: HomeScreenProps) {
   const rule = useInstrumentStore((state) => state.rule);
+  const ruleNeighborhood = useInstrumentStore((state) => state.ruleNeighborhood);
   const displayMode = useInstrumentStore((state) => state.displayMode);
   const matchingPreset = MOORE8_RULE_PRESETS.find((preset) => matchesRule(rule, preset));
   const ruleName = matchingPreset?.name ?? rule.name;
-  const ruleLabel = `${ruleName} ${formatRule(rule)}`;
-  const ruleSummary = formatRule(rule)
+  const ruleNeighborhoodLabel = getRuleNeighborhood(ruleNeighborhood).label;
+  const ruleLabel = `${ruleName} ${formatRule(rule)} / ${ruleNeighborhoodLabel}`;
+  const ruleSummary = `${formatRule(rule)} / ${ruleNeighborhoodLabel}`;
 
   return (
     <div className="panel-screen home-panel-screen">
@@ -55,7 +58,7 @@ export function HomeScreen({
         <RandomizerSection onRandomizerOpen={onRandomizerOpen} />
 
         <RuleSection
-          onRulePresetsOpen={onRulePresetsOpen}
+          onRuleConfigOpen={onRuleConfigOpen}
           ruleName={ruleName}
           ruleSummary={ruleSummary}
         />

@@ -1,6 +1,7 @@
 import type { AgeGradientStop } from '../../constants/visualPresets';
 import { CELL_SIZE_OPTIONS } from '../../constants/options';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
+import { DEFAULT_RULE_NEIGHBORHOOD } from '../../simulation/rules/ruleNeighborhood';
 import {
   INSTRUMENT_SNAPSHOT_VERSION,
   type InstrumentSnapshot,
@@ -78,6 +79,7 @@ function cloneSnapshotState(state: InstrumentSnapshotInput): InstrumentSnapshotS
       birth: [...state.rule.birth],
       survival: [...state.rule.survival],
     },
+    ruleNeighborhood: state.ruleNeighborhood,
     seedPatternId: state.seedPatternId,
     seedParameters: { ...state.seedParameters },
     seedValue: state.seedValue,
@@ -129,6 +131,7 @@ function createInstrumentStatePatch(
       birth: [...state.rule.birth],
       survival: [...state.rule.survival],
     },
+    ruleNeighborhood: state.ruleNeighborhood ?? DEFAULT_RULE_NEIGHBORHOOD,
     seedPatternId: state.seedPatternId,
     seedParameters: { ...state.seedParameters },
     seedValue: state.seedValue,

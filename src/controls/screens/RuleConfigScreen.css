@@ -1,12 +1,9 @@
-.preset-title {
-  gap: 2px;
+.rule-config-header {
+  display: grid;
+  flex: 0 0 auto;
 }
 
-.rule-presets-header {
-  display: contents;
-}
-
-.rule-presets-screen {
+.rule-config-screen {
   display: flex;
   flex: 1 1 auto;
   min-height: 0;
@@ -14,22 +11,46 @@
   gap: 18px;
 }
 
-.preset-rule-editor {
+.rule-config-content {
   display: grid;
-  flex: 0 0 auto;
-  gap: 14px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--panel-border);
+  flex: 1 1 auto;
+  gap: 18px;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-right: 6px;
+  align-content: start;
+}
+
+.rule-config-presets-section {
+  min-width: 0;
+  min-height: 0;
+  padding-top: 0;
+}
+
+.rule-config-presets-section .control-group-content {
+  overflow: visible;
+}
+
+.rule-neighborhood-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  color: var(--text-control);
+  font-size: 14px;
+}
+
+.rule-neighborhood-select {
+  min-width: 0;
+  justify-self: end;
 }
 
 .preset-list {
   display: grid;
-  flex: 1 1 auto;
   gap: 8px;
-  min-height: 0;
-  overflow-y: auto;
-  padding-right: 6px;
-  align-content: start;
+  min-width: 0;
 }
 
 .preset-item {

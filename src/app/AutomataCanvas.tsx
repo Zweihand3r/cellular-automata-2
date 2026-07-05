@@ -4,7 +4,7 @@ import { MAX_LINEAGES } from '../constants/lineages';
 import { compileAgeGradient, hexToRgb } from '../constants/visualPresets';
 import { createBrushMask } from '../simulation/brush/brushMasks';
 import { useAutomataEngine } from '../simulation/engine/useAutomataEngine';
-import { createMoore8RuleMasks } from '../simulation/rules/moore8Rule';
+import { createNeighborhoodRuleMasks } from '../simulation/rules/ruleNeighborhood';
 import { useInstrumentStore } from '../state/useInstrumentStore';
 
 export function AutomataCanvas() {
@@ -42,6 +42,7 @@ export function AutomataCanvas() {
   const planetProjection = useInstrumentStore((state) => state.planetProjection);
   const planetSpinRpm = useInstrumentStore((state) => state.planetSpinRpm);
   const rule = useInstrumentStore((state) => state.rule);
+  const ruleNeighborhood = useInstrumentStore((state) => state.ruleNeighborhood);
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
   const seedValue = useInstrumentStore((state) => state.seedValue);
@@ -65,7 +66,10 @@ export function AutomataCanvas() {
   const setViewportZoom = useInstrumentStore((state) => state.setViewportZoom);
   const effectiveBrushSize = brushSizeOverride ?? brushSize;
   const effectiveBrushEnabled = displayMode === 'flat' && brushEnabled;
-  const ruleMasks = useMemo(() => createMoore8RuleMasks(rule), [rule]);
+  const ruleMasks = useMemo(
+    () => createNeighborhoodRuleMasks(rule, ruleNeighborhood),
+    [rule, ruleNeighborhood],
+  );
   const gridResolution = useMemo(
     () => ({
       mode: gridResolutionMode,

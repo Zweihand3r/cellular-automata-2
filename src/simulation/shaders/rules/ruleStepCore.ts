@@ -1,9 +1,20 @@
-export const conwayFragmentShader = /* glsl */ `
+export type RuleStepNeighbor = {
+  id: string;
+  offset: string;
+};
+
+export function createRuleStepFragmentShader(
+  neighbors: RuleStepNeighbor[],
+  maxNeighborCount: number,
+) {
+  const maskSize = maxNeighborCount + 1;
+
+  return /* glsl */ `
 uniform sampler2D stateTexture;
 uniform vec2 gridSize;
 uniform bool wrapGrid;
-uniform float birthMask[9];
-uniform float survivalMask[9];
+uniform float birthMask[${maskSize}];
+uniform float survivalMask[${maskSize}];
 uniform float ageStep;
 uniform bool ageLoop;
 uniform float decayStep;
@@ -46,21 +57,9 @@ vec4 sampleCell(vec2 offset) {
   return texture2D(stateTexture, sampleUv);
 }
 
-float cellAt(vec2 offset) {
-  return step(0.5, sampleCell(offset).r);
-}
-
-float enabledFor(float neighbors, float mask[9]) {
+float enabledFor(float neighbors, float mask[${maskSize}]) {
   return
-    (1.0 - step(0.5, abs(neighbors - 0.0))) * mask[0] +
-    (1.0 - step(0.5, abs(neighbors - 1.0))) * mask[1] +
-    (1.0 - step(0.5, abs(neighbors - 2.0))) * mask[2] +
-    (1.0 - step(0.5, abs(neighbors - 3.0))) * mask[3] +
-    (1.0 - step(0.5, abs(neighbors - 4.0))) * mask[4] +
-    (1.0 - step(0.5, abs(neighbors - 5.0))) * mask[5] +
-    (1.0 - step(0.5, abs(neighbors - 6.0))) * mask[6] +
-    (1.0 - step(0.5, abs(neighbors - 7.0))) * mask[7] +
-    (1.0 - step(0.5, abs(neighbors - 8.0))) * mask[8];
+${createEnabledForTerms(maxNeighborCount)}
 }
 
 float sanitizeLineage(float lineage) {
@@ -89,23 +88,8 @@ float selectLineageCandidate(
 }
 
 void main() {
-  vec4 neighborA = sampleCell(vec2(-1.0, -1.0));
-  vec4 neighborB = sampleCell(vec2( 0.0, -1.0));
-  vec4 neighborC = sampleCell(vec2( 1.0, -1.0));
-  vec4 neighborD = sampleCell(vec2(-1.0,  0.0));
-  vec4 neighborE = sampleCell(vec2( 1.0,  0.0));
-  vec4 neighborF = sampleCell(vec2(-1.0,  1.0));
-  vec4 neighborG = sampleCell(vec2( 0.0,  1.0));
-  vec4 neighborH = sampleCell(vec2( 1.0,  1.0));
-  float aliveA = step(0.5, neighborA.r);
-  float aliveB = step(0.5, neighborB.r);
-  float aliveC = step(0.5, neighborC.r);
-  float aliveD = step(0.5, neighborD.r);
-  float aliveE = step(0.5, neighborE.r);
-  float aliveF = step(0.5, neighborF.r);
-  float aliveG = step(0.5, neighborG.r);
-  float aliveH = step(0.5, neighborH.r);
-  float neighbors = aliveA + aliveB + aliveC + aliveD + aliveE + aliveF + aliveG + aliveH;
+${createNeighborSampleBlock(neighbors)}
+  float neighbors = ${createNeighborSumExpression(neighbors)};
   vec4 previousCell = texture2D(stateTexture, vUv);
   float alive = step(0.5, previousCell.r);
   float previousPhase = unpackPhase(previousCell.gb);
@@ -124,69 +108,7 @@ void main() {
   float seenCount = 0.0;
   float inheritedLineage = 0.0;
 
-  inheritedLineage = selectLineageCandidate(
-    inheritedLineage,
-    neighborA.a,
-    aliveA,
-    targetRank,
-    seenCount
-  );
-  seenCount += aliveA;
-  inheritedLineage = selectLineageCandidate(
-    inheritedLineage,
-    neighborB.a,
-    aliveB,
-    targetRank,
-    seenCount
-  );
-  seenCount += aliveB;
-  inheritedLineage = selectLineageCandidate(
-    inheritedLineage,
-    neighborC.a,
-    aliveC,
-    targetRank,
-    seenCount
-  );
-  seenCount += aliveC;
-  inheritedLineage = selectLineageCandidate(
-    inheritedLineage,
-    neighborD.a,
-    aliveD,
-    targetRank,
-    seenCount
-  );
-  seenCount += aliveD;
-  inheritedLineage = selectLineageCandidate(
-    inheritedLineage,
-    neighborE.a,
-    aliveE,
-    targetRank,
-    seenCount
-  );
-  seenCount += aliveE;
-  inheritedLineage = selectLineageCandidate(
-    inheritedLineage,
-    neighborF.a,
-    aliveF,
-    targetRank,
-    seenCount
-  );
-  seenCount += aliveF;
-  inheritedLineage = selectLineageCandidate(
-    inheritedLineage,
-    neighborG.a,
-    aliveG,
-    targetRank,
-    seenCount
-  );
-  seenCount += aliveG;
-  inheritedLineage = selectLineageCandidate(
-    inheritedLineage,
-    neighborH.a,
-    aliveH,
-    targetRank,
-    seenCount
-  );
+${createLineageSelectionBlock(neighbors)}
   float previousLineage = sanitizeLineage(previousCell.a);
   float liveLineage = survives * previousLineage + born * inheritedLineage;
   float deathLineage = deathLineagesEnabled ? previousLineage : 0.0;
@@ -196,3 +118,40 @@ void main() {
   gl_FragColor = vec4(nextState, packedPhase, nextLineage);
 }
 `;
+}
+
+function createNeighborSampleBlock(neighbors: RuleStepNeighbor[]) {
+  return neighbors
+    .map(
+      (neighbor) => `  vec4 neighbor${neighbor.id} = sampleCell(${neighbor.offset});
+  float alive${neighbor.id} = step(0.5, neighbor${neighbor.id}.r);`,
+    )
+    .join('\n');
+}
+
+function createEnabledForTerms(maxNeighborCount: number) {
+  return Array.from(
+    { length: maxNeighborCount + 1 },
+    (_, count) =>
+      `    (1.0 - step(0.5, abs(neighbors - ${count}.0))) * mask[${count}]`,
+  ).join(' +\n') + ';';
+}
+
+function createNeighborSumExpression(neighbors: RuleStepNeighbor[]) {
+  return neighbors.map((neighbor) => `alive${neighbor.id}`).join(' + ');
+}
+
+function createLineageSelectionBlock(neighbors: RuleStepNeighbor[]) {
+  return neighbors
+    .map(
+      (neighbor) => `  inheritedLineage = selectLineageCandidate(
+    inheritedLineage,
+    neighbor${neighbor.id}.a,
+    alive${neighbor.id},
+    targetRank,
+    seenCount
+  );
+  seenCount += alive${neighbor.id};`,
+    )
+    .join('\n');
+}

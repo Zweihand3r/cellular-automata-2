@@ -2,7 +2,7 @@ import { DataTexture, Vector2, type Texture } from 'three';
 import type { DisplayMode } from '../../constants/displayModes';
 import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
 import { clampInteger } from '../../utilities/numberUtils';
-import type { Moore8RuleMasks } from '../rules/moore8Rule';
+import type { NeighborhoodRuleMasks } from '../rules/ruleNeighborhood';
 import type { SeedSettings } from '../seeding/seedTypes';
 import { BrushPass } from './core/BrushPass';
 import { EngineMaterials } from './core/EngineMaterials';
@@ -155,7 +155,7 @@ export class AutomataEngine {
     this.render();
   }
 
-  setRuleMasks(ruleMasks: Moore8RuleMasks) {
+  setRuleMasks(ruleMasks: NeighborhoodRuleMasks) {
     this.simulationPass.setRuleMasks(ruleMasks);
   }
 

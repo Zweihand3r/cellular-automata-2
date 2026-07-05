@@ -1,7 +1,6 @@
 import { DataTexture, ShaderMaterial, Texture, Vector2 } from 'three';
-import type { Moore8RuleMasks } from '../../rules/moore8Rule';
+import type { NeighborhoodRuleMasks } from '../../rules/ruleNeighborhood';
 import { brushFragmentShader } from '../../shaders/brushFragment';
-import { conwayFragmentShader } from '../../shaders/conwayFragment';
 import { copyFragmentShader } from '../../shaders/copyFragment';
 import { displayFragmentShader } from '../../shaders/displayFragment';
 import { fitTextureFragmentShader } from '../../shaders/fitTextureFragment';
@@ -10,6 +9,7 @@ import { glowFragmentShader } from '../../shaders/glowFragment';
 import { invertStateFragmentShader } from '../../shaders/invertStateFragment';
 import { lineageCleanupFragmentShader } from '../../shaders/lineageCleanupFragment';
 import { previewOverlayFragmentShader } from '../../shaders/previewOverlayFragment';
+import { getRuleStepFragmentShader } from '../../shaders/rules';
 import { textureFragmentShader } from '../../shaders/textureFragment';
 import { trailFragmentShader } from '../../shaders/trailFragment';
 import type { EngineTargets } from './EngineTargets';
@@ -27,7 +27,7 @@ export type EngineMaterialsOptions = {
   targets: EngineTargets;
   emptyMaskTexture: DataTexture;
   wrapGrid: boolean;
-  ruleMasks: Moore8RuleMasks;
+  ruleMasks: NeighborhoodRuleMasks;
   visualSettings: EngineVisualSettings;
   viewportOrigin: Vector2;
   viewportZoom: number;
@@ -66,7 +66,7 @@ export class EngineMaterials {
     });
     this.step = new ShaderMaterial({
       vertexShader: fullscreenVertexShader,
-      fragmentShader: conwayFragmentShader,
+      fragmentShader: getRuleStepFragmentShader(ruleMasks.neighborhoodId),
       uniforms: {
         stateTexture: { value: targets.readTarget.texture },
         gridSize: { value: gridSize.clone() },

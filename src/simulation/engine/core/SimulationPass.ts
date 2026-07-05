@@ -1,4 +1,5 @@
-import type { Moore8RuleMasks } from '../../rules/moore8Rule';
+import type { NeighborhoodRuleMasks } from '../../rules/ruleNeighborhood';
+import { getRuleStepFragmentShader } from '../../shaders/rules';
 import type { EngineMaterials } from './EngineMaterials';
 import type { EngineResources } from './EngineResources';
 import type { EngineTargets } from './EngineTargets';
@@ -23,7 +24,14 @@ export class SimulationPass {
     this.materials.step.uniforms.wrapGrid.value = wrapGrid;
   }
 
-  setRuleMasks(ruleMasks: Moore8RuleMasks) {
+  setRuleMasks(ruleMasks: NeighborhoodRuleMasks) {
+    const fragmentShader = getRuleStepFragmentShader(ruleMasks.neighborhoodId);
+
+    if (this.materials.step.fragmentShader !== fragmentShader) {
+      this.materials.step.fragmentShader = fragmentShader;
+      this.materials.step.needsUpdate = true;
+    }
+
     this.materials.step.uniforms.birthMask.value = ruleMasks.birth;
     this.materials.step.uniforms.survivalMask.value = ruleMasks.survival;
   }

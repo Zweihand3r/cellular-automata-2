@@ -1,33 +1,23 @@
+import type { RuleNeighborCount } from './ruleTypes';
+
 export type Moore8NeighborCount = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
 export type Moore8Rule = {
   id: string;
   name: string;
-  birth: Moore8NeighborCount[];
-  survival: Moore8NeighborCount[];
-};
-
-export type Moore8RuleMasks = {
-  birth: number[];
-  survival: number[];
+  birth: RuleNeighborCount[];
+  survival: RuleNeighborCount[];
 };
 
 const neighborCounts: Moore8NeighborCount[] = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 
-export function createMoore8RuleMasks(rule: Moore8Rule): Moore8RuleMasks {
-  return {
-    birth: createMask(rule.birth),
-    survival: createMask(rule.survival),
-  };
-}
-
 export function formatRule(rule: Moore8Rule) {
-  return `B${rule.birth.join('')}/S${rule.survival.join('')}`;
+  return `B${formatRuleCounts(rule.birth)}/S${formatRuleCounts(rule.survival)}`;
 }
 
 export function toggleRuleCount(
-  counts: Moore8NeighborCount[],
-  count: Moore8NeighborCount,
+  counts: RuleNeighborCount[],
+  count: RuleNeighborCount,
 ) {
   return counts.includes(count)
     ? counts.filter((currentCount) => currentCount !== count)
@@ -35,8 +25,8 @@ export function toggleRuleCount(
 }
 
 export function createCustomMoore8Rule(
-  birth: Moore8NeighborCount[],
-  survival: Moore8NeighborCount[],
+  birth: RuleNeighborCount[],
+  survival: RuleNeighborCount[],
 ): Moore8Rule {
   return {
     id: 'custom',
@@ -52,6 +42,8 @@ export function matchesRule(left: Moore8Rule, right: Moore8Rule) {
 
 export { neighborCounts };
 
-function createMask(activeCounts: Moore8NeighborCount[]) {
-  return neighborCounts.map((count) => (activeCounts.includes(count) ? 1 : 0));
+function formatRuleCounts(counts: RuleNeighborCount[]) {
+  return counts.some((count) => count > 9)
+    ? counts.join(',')
+    : counts.join('');
 }

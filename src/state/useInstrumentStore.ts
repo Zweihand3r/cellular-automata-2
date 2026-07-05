@@ -68,9 +68,13 @@ import type {
 import {
   createCustomMoore8Rule,
   type Moore8Rule,
-  type Moore8NeighborCount,
   toggleRuleCount,
 } from '../simulation/rules/moore8Rule';
+import {
+  DEFAULT_RULE_NEIGHBORHOOD,
+  type RuleNeighborCount,
+  type RuleNeighborhoodId,
+} from '../simulation/rules/ruleNeighborhood';
 import {
   createRandomAgeGradient,
 } from '../visual/ageGradientRandomizer';
@@ -148,6 +152,7 @@ export type InstrumentState = {
   planetProjection: PlanetProjectionMode;
   planetSpinRpm: number;
   rule: Moore8Rule;
+  ruleNeighborhood: RuleNeighborhoodId;
   gridMetrics: GridMetrics;
   seedPatternId: SeedPatternId;
   seedParameters: SeedParameterValues;
@@ -213,9 +218,10 @@ export type InstrumentActions = {
   setPlanetProjection: (planetProjection: PlanetProjectionMode) => void;
   setPlanetSpinRpm: (planetSpinRpm: number) => void;
   setGridMetrics: (gridMetrics: GridMetrics) => void;
-  toggleBirthCount: (count: Moore8NeighborCount) => void;
-  toggleSurvivalCount: (count: Moore8NeighborCount) => void;
+  toggleBirthCount: (count: RuleNeighborCount) => void;
+  toggleSurvivalCount: (count: RuleNeighborCount) => void;
   selectRulePreset: (rule: Moore8Rule) => void;
+  setRuleNeighborhood: (ruleNeighborhood: RuleNeighborhoodId) => void;
   setBackgroundColor: (backgroundColor: string) => void;
   setMonoColor: (monoColor: string) => void;
   setDecayAliveColor: (decayAliveColor: string) => void;
@@ -281,6 +287,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   planetProjection: DEFAULT_PLANET_PROJECTION,
   planetSpinRpm: DEFAULT_PLANET_SPIN_RPM,
   rule: DEFAULT_MOORE8_RULE,
+  ruleNeighborhood: DEFAULT_RULE_NEIGHBORHOOD,
   gridMetrics: initialGridMetrics,
   seedPatternId: DEFAULT_SEED_SETTINGS.patternId,
   seedParameters: DEFAULT_SEED_SETTINGS.parameters,
@@ -609,6 +616,9 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   },
   selectRulePreset: (rule) => {
     set({ rule });
+  },
+  setRuleNeighborhood: (ruleNeighborhood) => {
+    set({ ruleNeighborhood });
   },
   setBackgroundColor: (backgroundColor) => {
     set({ backgroundColor });
