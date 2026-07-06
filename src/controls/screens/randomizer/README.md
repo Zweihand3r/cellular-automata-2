@@ -1,15 +1,20 @@
-# Randomizer Screen
+# Randomizer Screen Notes
 
-This screen should contain randomizer-specific controls only:
+This folder is for randomizer controls, not regular instrument editing.
 
-- lock fields
+Use this screen for:
+
+- section and field locks
 - archetype selectors
 - randomizer action rows
 
-Do not add regular instrument controls here. Put direct controls such as mode selects,
-count editors, seed settings, or visual editors in their normal section or configuration
-screen instead.
+Put the actual field editor where the instrument normally controls that value.
 
-When a randomizer lock controls a regular instrument field, add the compact lock toggle
-beside that field's normal control as well. The randomizer screen should show the lock
-state, while the section/configuration screen remains the place to change the value.
+When adding a field lock:
+
+- add `RandomizerFieldLock` on this screen
+- add compact `LockToggle` beside the normal control
+- use `Checkbox lockTarget` for checkbox-style fields
+
+Section locks are different: keep them on section headers and randomizer target
+sections.

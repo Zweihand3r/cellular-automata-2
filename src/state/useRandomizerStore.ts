@@ -123,7 +123,7 @@ const initialLocks: RandomizerLocks = {
   visual: false,
 };
 
-const unlockedLocks: RandomizerLocks = {
+const forceUnlockedLocks: RandomizerLocks = {
   ageLength: false,
   ageLoop: false,
   backgroundColor: false,
@@ -160,7 +160,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
         const { archetypes } = get();
 
         applyRuleNeighborhoodChangingPatch('instrument-randomizer', (state) =>
-          createRandomInstrumentPatch(state, unlockedLocks, archetypes),
+          createRandomInstrumentPatch(state, forceUnlockedLocks, archetypes),
         );
       },
       randomizeSeedSection: () => {
