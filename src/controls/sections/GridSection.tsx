@@ -5,6 +5,7 @@ import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Button } from '../components/Button';
 import { Checkbox } from '../components/Checkbox';
 import { CollapsibleSection } from '../components/CollapsibleSection';
+import { NumericInput } from '../components/NumericInput';
 
 export function GridSection() {
   const cellSize = useInstrumentStore((state) => state.cellSize);
@@ -80,48 +81,26 @@ export function GridSection() {
         label="Auto fill"
         onChange={(checked) => setGridResolutionMode(checked ? 'auto' : 'manual')}
       />
-      <label className="control-row">
+      <label className="control-row grid-dimension-row">
         <span>Columns</span>
-        <input
-          type="range"
+        <NumericInput
+          aria-label="Columns"
           min={MINIMUM_GRID_CELLS}
           max={autoColumns}
-          step="1"
           value={Math.min(autoColumns, manualGridColumns)}
           disabled={manualResolutionDisabled}
-          onChange={(event) => setManualGridColumns(Number(event.currentTarget.value))}
-        />
-        <input
-          className="grid-number-input"
-          type="number"
-          min={MINIMUM_GRID_CELLS}
-          max={autoColumns}
-          step="1"
-          value={Math.min(autoColumns, manualGridColumns)}
-          disabled={manualResolutionDisabled}
-          onChange={(event) => setManualGridColumns(Number(event.currentTarget.value))}
+          onChange={setManualGridColumns}
         />
       </label>
-      <label className="control-row">
+      <label className="control-row grid-dimension-row">
         <span>Rows</span>
-        <input
-          type="range"
+        <NumericInput
+          aria-label="Rows"
           min={MINIMUM_GRID_CELLS}
           max={autoRows}
-          step="1"
           value={Math.min(autoRows, manualGridRows)}
           disabled={manualResolutionDisabled}
-          onChange={(event) => setManualGridRows(Number(event.currentTarget.value))}
-        />
-        <input
-          className="grid-number-input"
-          type="number"
-          min={MINIMUM_GRID_CELLS}
-          max={autoRows}
-          step="1"
-          value={Math.min(autoRows, manualGridRows)}
-          disabled={manualResolutionDisabled}
-          onChange={(event) => setManualGridRows(Number(event.currentTarget.value))}
+          onChange={setManualGridRows}
         />
       </label>
       <label className="control-row">

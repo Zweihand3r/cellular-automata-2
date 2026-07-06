@@ -18,32 +18,18 @@
   font-size: 14px;
 }
 
-.burst-row .visual-number-input {
-  width: 100%;
-  min-width: 0;
-}
-
 .grid-readout {
   color: var(--text-muted);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 
-.grid-number-input {
-  width: 86px;
-  min-width: 0;
-  padding: 6px 8px;
-  border: 1px solid var(--panel-border);
-  border-radius: 8px;
-  background: var(--control-secondary);
-  color: var(--text-primary);
-  font: inherit;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
+.control-row.grid-dimension-row {
+  grid-template-columns: auto minmax(8px, 1fr) minmax(132px, 150px);
 }
 
-.grid-number-input:disabled {
-  opacity: 0.52;
+.grid-dimension-row > .numeric-input {
+  grid-column: 3;
 }
 
 .grid-actions {

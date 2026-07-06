@@ -7,6 +7,7 @@ import {
   type GradientTimingPresetId,
 } from '../../../constants/visualPresets';
 import { Button } from '../../components/Button';
+import { NumericInput } from '../../components/NumericInput';
 
 export type GradientStopEditorProps = {
   colorRandomizeLabel: string;
@@ -63,21 +64,20 @@ export function GradientStopEditor({
             value={stop.color}
             onChange={(event) => updateStop(index, { color: event.currentTarget.value })}
           />
-          <label>
+          <div className="gradient-stop-position-field">
             <span>Pos %</span>
-            <input
-              className="visual-number-input"
-              max="100"
-              min="0"
-              type="number"
+            <NumericInput
+              aria-label={`${title} ${index + 1} position`}
+              max={100}
+              min={0}
               value={stop.position}
-              onChange={(event) =>
+              onChange={(position) =>
                 updateStop(index, {
-                  position: Number(event.currentTarget.value),
+                  position,
                 })
               }
             />
-          </label>
+          </div>
           <Button
             className="remove-stop"
             disabled={!canRemoveStop}

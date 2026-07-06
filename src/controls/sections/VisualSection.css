@@ -79,21 +79,6 @@
   color: var(--text-on-primary);
 }
 
-.visual-number-input {
-  min-height: 32px;
-  border: 1px solid var(--border-control);
-  border-radius: 6px;
-  background: var(--control-secondary);
-  color: var(--text-primary);
-  font: inherit;
-  font-size: 14px;
-  text-align: right;
-}
-
-.control-row .visual-number-input {
-  width: 100%;
-}
-
 .lineage-strength-control > span {
   width: min-content;
 }
@@ -201,16 +186,11 @@
   background: var(--transparent);
 }
 
-.gradient-stop-row label {
+.gradient-stop-position-field {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 8px;
   align-items: center;
-}
-
-.gradient-stop-row .visual-number-input {
-  width: 100%;
-  min-width: 0;
 }
 
 .gradient-preview {

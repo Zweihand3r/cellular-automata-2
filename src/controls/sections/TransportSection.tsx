@@ -2,6 +2,7 @@ import { Gauge, Pause, Play, StepForward } from 'lucide-react';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Button } from '../components/Button';
 import { CollapsibleSection } from '../components/CollapsibleSection';
+import { NumericInput } from '../components/NumericInput';
 
 export function TransportSection() {
   const isPlaying = useInstrumentStore((state) => state.isPlaying);
@@ -38,14 +39,12 @@ export function TransportSection() {
       {!isPlaying && (
         <label className="burst-row">
           <span>Burst</span>
-          <input
-            className="visual-number-input"
-            type="number"
-            min="1"
-            max="500"
-            step="1"
+          <NumericInput
+            aria-label="Burst steps"
+            min={1}
+            max={500}
             value={burstSteps}
-            onChange={(event) => setBurstSteps(Number(event.currentTarget.value))}
+            onChange={setBurstSteps}
           />
           <Button onClick={burst}>
             Run

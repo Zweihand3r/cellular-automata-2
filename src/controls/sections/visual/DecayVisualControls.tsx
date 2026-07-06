@@ -4,7 +4,9 @@ import { useRandomizerStore } from '../../../state/useRandomizerStore';
 import { Button } from '../../components/Button';
 import { Checkbox } from '../../components/Checkbox';
 import { LockToggle } from '../../components/LockToggle';
+import { NumericInput } from '../../components/NumericInput';
 import { GradientPreview, GradientStopEditor } from './GradientStopEditor';
+import './VisualLengthRow.css';
 
 export type DecayVisualControlsProps = {
   onCustomizeOpen?: () => void;
@@ -61,19 +63,17 @@ export function DecayVisualControls({
         onChange={setDecayLoop}
       />
 
-      <div className="control-row">
+      <div className="control-row visual-length-row">
         <span className="visual-lock-label">
           <span>Decay length</span>
           <LockToggle target="decayLength" />
         </span>
-        <input
+        <NumericInput
           aria-label="Decay length"
-          className="visual-number-input"
           max={MAX_PHASE_LENGTH_STEPS}
-          min="1"
-          type="number"
+          min={1}
           value={decayLength}
-          onChange={(event) => setDecayLength(Number(event.currentTarget.value))}
+          onChange={setDecayLength}
         />
         <output>steps</output>
       </div>
