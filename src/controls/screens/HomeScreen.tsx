@@ -1,6 +1,7 @@
 import { formatRule, matchesRule } from '../../simulation/rules/moore8Rule';
-import { getRuleNeighborhood } from '../../simulation/rules/ruleNeighborhood';
 import { MOORE8_RULE_PRESETS } from '../../constants/rulePresets';
+import { type ShadingMode } from '../../constants/visualPresets';
+import { getSeedPattern } from '../../simulation/seeding/seedPatterns';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { GridSection } from '../sections/GridSection';
 import { DrawSection } from '../sections/DrawSection';
@@ -35,20 +36,26 @@ export function HomeScreen({
   onVisualCustomizationOpen,
 }: HomeScreenProps) {
   const rule = useInstrumentStore((state) => state.rule);
-  const ruleNeighborhood = useInstrumentStore((state) => state.ruleNeighborhood);
+  const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
+  const shadingMode = useInstrumentStore((state) => state.shadingMode);
   const displayMode = useInstrumentStore((state) => state.displayMode);
   const matchingPreset = MOORE8_RULE_PRESETS.find((preset) => matchesRule(rule, preset));
   const ruleName = matchingPreset?.name ?? rule.name;
-  const ruleNeighborhoodLabel = getRuleNeighborhood(ruleNeighborhood).label;
-  const ruleLabel = `${ruleName} ${formatRule(rule)} / ${ruleNeighborhoodLabel}`;
-  const ruleSummary = `${formatRule(rule)} / ${ruleNeighborhoodLabel}`;
+  const headerRuleLabel = matchingPreset?.name ?? formatRule(rule);
+  const seedLabel = getSeedPattern(seedPatternId).name;
+  const shadingLabel = formatShadingMode(shadingMode);
+  const ruleSummary = formatRule(rule);
+  const homeStatusLabel = `${headerRuleLabel} • ${seedLabel} • ${shadingLabel}`;
 
   return (
     <div className="panel-screen home-panel-screen">
       <div className="panel-screen-header">
-        <div className="panel-screen-title">
-          <span>Living Canvas</span>
-          <span className="panel-screen-meta">{ruleLabel}</span>
+        <div className="home-status-line" aria-label={homeStatusLabel} title={homeStatusLabel}>
+          <span className="home-status-rule">{headerRuleLabel}</span>
+          <span className="home-status-separator" aria-hidden="true">•</span>
+          <span className="home-status-fixed">{seedLabel}</span>
+          <span className="home-status-separator" aria-hidden="true">•</span>
+          <span className="home-status-fixed">{shadingLabel}</span>
         </div>
       </div>
 
@@ -89,4 +96,15 @@ export function HomeScreen({
       </div>
     </div>
   );
+}
+
+function formatShadingMode(shadingMode: ShadingMode) {
+  const labels: Record<ShadingMode, string> = {
+    age: 'Age',
+    decay: 'Decay',
+    lifecycle: 'Lifecycle',
+    mono: 'Mono',
+  };
+
+  return labels[shadingMode];
 }
