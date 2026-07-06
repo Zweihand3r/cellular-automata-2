@@ -46,20 +46,6 @@
   overflow: visible;
 }
 
-.rule-neighborhood-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 12px;
-  align-items: center;
-  color: var(--text-control);
-  font-size: 14px;
-}
-
-.rule-neighborhood-select {
-  min-width: 0;
-  justify-self: end;
-}
-
 .preset-list {
   display: grid;
   gap: 8px;

@@ -33,11 +33,11 @@ import {
 import {
   NATIVE_RULE_ARCHETYPES,
   createRandomNeighborhoodRule,
-  createRandomStructuredNeighborhoodRule,
   type NativeRuleArchetypeId,
   type RuleRandomizerArchetypeHint,
 } from '../simulation/rules/neighborhoodRuleRandomizer';
 import {
+  DEFAULT_RULE_NEIGHBORHOOD,
   RULE_NEIGHBORHOODS,
   type RuleNeighborhoodId,
 } from '../simulation/rules/ruleNeighborhood';
@@ -239,6 +239,10 @@ export const useRandomizerStore = create<RandomizerStore>()(
         );
       },
       setRandomizerArchetype: (target, archetype) => {
+        if (target === 'instrument' && archetype !== 'any') {
+          pinRuleNeighborhoodToDefault();
+        }
+
         set((state) => ({
           archetypes: {
             ...state.archetypes,
@@ -291,6 +295,11 @@ export const useRandomizerStore = create<RandomizerStore>()(
           },
         };
       },
+      onRehydrateStorage: () => (state) => {
+        if (state?.archetypes.instrument !== 'any') {
+          pinRuleNeighborhoodToDefault();
+        }
+      },
     },
   ),
 );
@@ -323,6 +332,15 @@ export function resetRuleArchetypeToAny() {
       },
     };
   });
+}
+
+function pinRuleNeighborhoodToDefault() {
+  const { ruleNeighborhood, setRuleNeighborhood } = useInstrumentStore.getState();
+
+  if (ruleNeighborhood !== DEFAULT_RULE_NEIGHBORHOOD) {
+    setRuleNeighborhood(DEFAULT_RULE_NEIGHBORHOOD);
+    resetRuleArchetypeToAny();
+  }
 }
 
 function createRandomInstrumentPatch(
@@ -364,14 +382,10 @@ function createStructuredInstrumentPatch(
   const patch: Partial<InstrumentState> = {};
 
   if (!locks.rule) {
-    const ruleNeighborhood = locks.ruleNeighborhood
-      ? state.ruleNeighborhood
-      : pickRandomRuleNeighborhood();
+    const ruleNeighborhood = DEFAULT_RULE_NEIGHBORHOOD;
 
     patch.ruleNeighborhood = ruleNeighborhood;
-    patch.rule = ruleNeighborhood === 'moore8'
-      ? createRandomStructuredMoore8Rule()
-      : createRandomStructuredNeighborhoodRule(ruleNeighborhood);
+    patch.rule = createRandomStructuredMoore8Rule();
   }
 
   if (!locks.seed) {

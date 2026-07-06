@@ -1,0 +1,53 @@
+.rule-neighborhood-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rule-neighborhood-control-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-control);
+  font-size: 14px;
+}
+
+.rule-neighborhood-select:disabled {
+  cursor: default;
+  opacity: 0.62;
+}
+
+.rule-neighborhood-select {
+  min-width: 0;
+}
+
+.rule-neighborhood-hint-row {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.rule-neighborhood-pin-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rule-neighborhood-pin-action {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.rule-neighborhood-pin-action:hover,
+.rule-neighborhood-pin-action:focus-visible {
+  color: var(--text-control);
+}
