@@ -1,4 +1,5 @@
-import type { CSSProperties, MouseEvent, ReactNode } from 'react';
+import { useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import { FloatingTooltip } from './FloatingTooltip';
 import './ToolbarButton.css';
 
 export type ToolbarButtonProps = {
@@ -28,6 +29,8 @@ export function ToolbarButton({
   size = 34,
   title = label,
 }: ToolbarButtonProps) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [isTooltipVisible, setIsTooltipVisible] = useState(false);
   const buttonSize = typeof size === 'number' ? `${size}px` : size;
   const style = { '--toolbar-button-size': buttonSize } as CSSProperties;
   const handleContextMenu = (event: MouseEvent<HTMLButtonElement>) => {
@@ -39,22 +42,36 @@ export function ToolbarButton({
     onContextMenu();
   };
 
+  const hideTooltip = () => setIsTooltipVisible(false);
+  const showTooltip = () => setIsTooltipVisible(true);
+
   return (
-    <button
-      type="button"
-      className={className ? `toolbar-button ${className}` : 'toolbar-button'}
-      aria-controls={ariaControls}
-      aria-expanded={ariaExpanded}
-      aria-label={label}
-      aria-pressed={ariaPressed}
-      data-tooltip={title}
-      disabled={disabled}
-      style={style}
-      title={title}
-      onClick={onClick}
-      onContextMenu={handleContextMenu}
-    >
-      {children}
-    </button>
+    <>
+      <button
+        ref={buttonRef}
+        type="button"
+        className={className ? `toolbar-button ${className}` : 'toolbar-button'}
+        aria-controls={ariaControls}
+        aria-expanded={ariaExpanded}
+        aria-label={label}
+        aria-pressed={ariaPressed}
+        disabled={disabled}
+        style={style}
+        title={title}
+        onBlur={hideTooltip}
+        onClick={onClick}
+        onContextMenu={handleContextMenu}
+        onFocus={showTooltip}
+        onPointerEnter={showTooltip}
+        onPointerLeave={hideTooltip}
+      >
+        {children}
+      </button>
+      <FloatingTooltip
+        anchorRef={buttonRef}
+        label={title}
+        visible={isTooltipVisible}
+      />
+    </>
   );
 }
