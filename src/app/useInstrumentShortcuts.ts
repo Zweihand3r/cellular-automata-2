@@ -2,8 +2,15 @@ import { useEffect } from 'react';
 import { MAX_BRUSH_SIZE_CELLS } from '../constants/defaults';
 import type { ShadingMode } from '../constants/visualPresets';
 import type { BrushShape } from '../simulation/brush/brushTypes';
+import {
+  getAdjacentRuleNeighborhood,
+  type RuleNeighborhoodId,
+} from '../simulation/rules/ruleNeighborhood';
 import { useInstrumentStore } from '../state/useInstrumentStore';
-import { useRandomizerStore } from '../state/useRandomizerStore';
+import {
+  resetRuleArchetypeToAny,
+  useRandomizerStore,
+} from '../state/useRandomizerStore';
 import { clamp } from '../utilities/numberUtils';
 
 const MIN_SPEED_STEPS_PER_SECOND = 1;
@@ -20,11 +27,17 @@ const ACTION_SHORTCUTS: Record<string, () => void> = {
   r: () => useRandomizerStore.getState().randomizeInstrument(),
   t: () => useInstrumentStore.getState().rerollSeed(),
 };
-const BRUSH_SHAPE_SHORTCUTS: Record<string, BrushShape> = {
-  '1': 'square',
-  '2': 'diamond',
-  '3': 'circle',
-  '4': 'custom',
+const RULE_NEIGHBORHOOD_SHORTCUTS: Record<number, RuleNeighborhoodId> = {
+  1: 'von-neumann4',
+  2: 'moore8',
+  3: 'von-neumann12',
+  4: 'moore24',
+};
+const BRUSH_SHAPE_SHORTCUTS: Record<number, BrushShape> = {
+  1: 'square',
+  2: 'diamond',
+  3: 'circle',
+  4: 'custom',
 };
 
 export function useInstrumentShortcuts() {
@@ -46,32 +59,45 @@ export function useInstrumentShortcuts() {
 
       if (event.shiftKey) {
         const state = useInstrumentStore.getState();
+        const key = event.key.toLowerCase();
 
-        if (state.displayMode === 'planet') {
+        if (!event.altKey && (key === 'q' || key === 'e')) {
+          event.preventDefault();
+          setRuleNeighborhoodFromShortcut(
+            getAdjacentRuleNeighborhood(state.ruleNeighborhood, key === 'q' ? -1 : 1),
+          );
           return;
         }
 
         const digit = getDigitShortcut(event);
 
-        if (digit === null) {
-          return;
-        }
+        if (digit !== null && !event.altKey) {
+          if (state.brushEnabled && state.displayMode !== 'planet') {
+            const brushShape = BRUSH_SHAPE_SHORTCUTS[digit];
 
-        if (state.brushEnabled) {
-          const brushShape = BRUSH_SHAPE_SHORTCUTS[digit];
+            if (!brushShape) {
+              return;
+            }
 
-          if (!brushShape || event.altKey) {
+            event.preventDefault();
+
+            if (brushShape === 'custom') {
+              state.useCustomBrush();
+              return;
+            }
+
+            state.setBrushShape(brushShape);
+            return;
+          }
+
+          const ruleNeighborhood = RULE_NEIGHBORHOOD_SHORTCUTS[digit];
+
+          if (!ruleNeighborhood) {
             return;
           }
 
           event.preventDefault();
-
-          if (brushShape === 'custom') {
-            state.useCustomBrush();
-            return;
-          }
-
-          state.setBrushShape(brushShape);
+          setRuleNeighborhoodFromShortcut(ruleNeighborhood);
         }
         return;
       }
@@ -143,6 +169,17 @@ export function useInstrumentShortcuts() {
       window.removeEventListener('wheel', handleWheel);
     };
   }, []);
+}
+
+function setRuleNeighborhoodFromShortcut(ruleNeighborhood: RuleNeighborhoodId) {
+  const state = useInstrumentStore.getState();
+  const previousRuleNeighborhood = state.ruleNeighborhood;
+
+  state.setRuleNeighborhood(ruleNeighborhood);
+
+  if (previousRuleNeighborhood !== ruleNeighborhood) {
+    resetRuleArchetypeToAny();
+  }
 }
 
 function getDigitShortcut(event: KeyboardEvent) {

@@ -1,5 +1,4 @@
 import { Binary } from 'lucide-react';
-import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { RuleCountControls } from '../components/RuleCountControls';
 import { RuleNeighborhoodSelect } from '../components/RuleNeighborhoodSelect';
@@ -13,9 +12,6 @@ type RuleConfigScreenProps = {
 };
 
 export function RuleConfigScreen({ onBack }: RuleConfigScreenProps) {
-  const ruleNeighborhood = useInstrumentStore((state) => state.ruleNeighborhood);
-  const isMoore8 = ruleNeighborhood === 'moore8';
-
   return (
     <div className="panel-screen rule-config-screen">
       <div className="panel-screen-header rule-config-header">
@@ -30,20 +26,20 @@ export function RuleConfigScreen({ onBack }: RuleConfigScreenProps) {
       <div className="panel-screen-content rule-config-content">
         <RuleNeighborhoodSelect />
 
-        {isMoore8 && <RuleRandomizerControls />}
+        <RuleRandomizerControls />
 
-        <RuleCountControls />
+        <div className="rule-config-sticky-counts">
+          <RuleCountControls />
+        </div>
 
-        {isMoore8 && (
-          <CollapsibleSection
-            className="rule-config-presets-section"
-            icon={Binary}
-            sectionId="rule-config-presets"
-            title="Presets"
-          >
-            <RulePresetList />
-          </CollapsibleSection>
-        )}
+        <CollapsibleSection
+          className="rule-config-presets-section"
+          icon={Binary}
+          sectionId="rule-config-presets"
+          title="Moore 8 Presets"
+        >
+          <RulePresetList />
+        </CollapsibleSection>
       </div>
     </div>
   );

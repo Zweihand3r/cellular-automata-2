@@ -31,9 +31,22 @@ import {
   createRandomStructuredMoore8Rule,
 } from '../simulation/rules/moore8RuleRandomizer';
 import {
+  NATIVE_RULE_ARCHETYPES,
+  createRandomNeighborhoodRule,
+  createRandomStructuredNeighborhoodRule,
+  type NativeRuleArchetypeId,
+  type RuleRandomizerArchetypeHint,
+} from '../simulation/rules/neighborhoodRuleRandomizer';
+import {
+  RULE_NEIGHBORHOODS,
+  type RuleNeighborhoodId,
+} from '../simulation/rules/ruleNeighborhood';
+import {
   applyInstrumentRandomizerPatch,
   type InstrumentState,
+  useInstrumentStore,
 } from './useInstrumentStore';
+import type { InstrumentSessionSnapshotSource } from './snapshots/snapshotTypes';
 import { choose, randomInteger } from '../utilities/randomUtils';
 
 export type RandomizerLockSection =
@@ -45,14 +58,15 @@ export type RandomizerLockSection =
   | 'seed'
   | 'shadingMode'
   | 'visual'
-  | 'rule';
+  | 'rule'
+  | 'ruleNeighborhood';
 
 export type RandomizerLocks = Record<RandomizerLockSection, boolean>;
 
 export type AgeGradientArchetypeSelection = 'any' | AgeGradientArchetypeId;
 export type DecayGradientArchetypeSelection = 'any' | DecayGradientArchetypeId;
 export type LifecycleGradientArchetypeSelection = 'any' | LifecycleGradientArchetypeId;
-export type RuleArchetypeSelection = 'any' | RuleArchetypeId;
+export type RuleArchetypeSelection = 'any' | RuleArchetypeId | NativeRuleArchetypeId;
 export type InstrumentArchetypeSelection = 'any' | 'structured';
 
 export type RandomizerArchetypeTarget =
@@ -81,6 +95,7 @@ export type RandomizerActions = {
   randomizeSeedSection: () => void;
   randomizeVisualSection: () => void;
   randomizeRuleSection: () => void;
+  randomizeRuleForCurrentNeighborhood: () => void;
   randomizeAgeGradient: () => void;
   randomizeAgeGradientStopColors: () => void;
   randomizeDecayGradient: () => void;
@@ -102,6 +117,7 @@ const initialLocks: RandomizerLocks = {
   decayLength: false,
   decayLoop: false,
   rule: false,
+  ruleNeighborhood: true,
   seed: false,
   shadingMode: false,
   visual: false,
@@ -114,6 +130,7 @@ const unlockedLocks: RandomizerLocks = {
   decayLength: false,
   decayLoop: false,
   rule: false,
+  ruleNeighborhood: false,
   seed: false,
   shadingMode: false,
   visual: false,
@@ -135,14 +152,14 @@ export const useRandomizerStore = create<RandomizerStore>()(
       randomizeInstrument: () => {
         const { archetypes, locks } = get();
 
-        applyInstrumentRandomizerPatch('instrument-randomizer', (state) =>
+        applyRuleNeighborhoodChangingPatch('instrument-randomizer', (state) =>
           createRandomInstrumentPatch(state, locks, archetypes),
         );
       },
       randomizeAllInstrument: () => {
         const { archetypes } = get();
 
-        applyInstrumentRandomizerPatch('instrument-randomizer', (state) =>
+        applyRuleNeighborhoodChangingPatch('instrument-randomizer', (state) =>
           createRandomInstrumentPatch(state, unlockedLocks, archetypes),
         );
       },
@@ -159,10 +176,21 @@ export const useRandomizerStore = create<RandomizerStore>()(
         );
       },
       randomizeRuleSection: () => {
+        const { archetypes, locks } = get();
+
+        applyRuleNeighborhoodChangingPatch('rule-randomizer', (state) =>
+          createRandomRulePatch(state, resolveRuleArchetype(archetypes), {
+            randomizeNeighborhood: !locks.ruleNeighborhood,
+          }),
+        );
+      },
+      randomizeRuleForCurrentNeighborhood: () => {
         const { archetypes } = get();
 
-        applyInstrumentRandomizerPatch('rule-randomizer', () =>
-          createRandomRulePatch(resolveRuleArchetype(archetypes)),
+        applyInstrumentRandomizerPatch('rule-randomizer', (state) =>
+          createRandomRulePatch(state, resolveRuleArchetype(archetypes), {
+            randomizeNeighborhood: false,
+          }),
         );
       },
       randomizeAgeGradient: () => {
@@ -259,6 +287,36 @@ export const useRandomizerStore = create<RandomizerStore>()(
   ),
 );
 
+function applyRuleNeighborhoodChangingPatch(
+  source: InstrumentSessionSnapshotSource,
+  createPatch: (state: InstrumentState) => Partial<InstrumentState>,
+) {
+  const previousRuleNeighborhood = useInstrumentStore.getState().ruleNeighborhood;
+
+  applyInstrumentRandomizerPatch(source, createPatch);
+
+  const nextRuleNeighborhood = useInstrumentStore.getState().ruleNeighborhood;
+
+  if (previousRuleNeighborhood !== nextRuleNeighborhood) {
+    resetRuleArchetypeToAny();
+  }
+}
+
+export function resetRuleArchetypeToAny() {
+  useRandomizerStore.setState((state) => {
+    if (state.archetypes.rule === 'any') {
+      return state;
+    }
+
+    return {
+      archetypes: {
+        ...state.archetypes,
+        rule: 'any',
+      },
+    };
+  });
+}
+
 function createRandomInstrumentPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
@@ -271,7 +329,12 @@ function createRandomInstrumentPatch(
   const patch: Partial<InstrumentState> = {};
 
   if (!locks.rule) {
-    Object.assign(patch, createRandomRulePatch(resolveRuleArchetype(archetypes)));
+    Object.assign(
+      patch,
+      createRandomRulePatch(state, resolveRuleArchetype(archetypes), {
+        randomizeNeighborhood: !locks.ruleNeighborhood,
+      }),
+    );
   }
 
   if (!locks.seed) {
@@ -293,7 +356,14 @@ function createStructuredInstrumentPatch(
   const patch: Partial<InstrumentState> = {};
 
   if (!locks.rule) {
-    patch.rule = createRandomStructuredMoore8Rule();
+    const ruleNeighborhood = locks.ruleNeighborhood
+      ? state.ruleNeighborhood
+      : pickRandomRuleNeighborhood();
+
+    patch.ruleNeighborhood = ruleNeighborhood;
+    patch.rule = ruleNeighborhood === 'moore8'
+      ? createRandomStructuredMoore8Rule()
+      : createRandomStructuredNeighborhoodRule(ruleNeighborhood);
   }
 
   if (!locks.seed) {
@@ -319,10 +389,39 @@ function createStructuredInstrumentPatch(
   return patch;
 }
 
-function createRandomRulePatch(archetype?: RuleArchetypeId): Partial<InstrumentState> {
+function createRandomRulePatch(
+  state: InstrumentState,
+  archetype: RuleArchetypeSelection | undefined,
+  options: { randomizeNeighborhood: boolean },
+): Partial<InstrumentState> {
+  const currentArchetype = resolveRuleArchetypeForNeighborhood(
+    archetype,
+    state.ruleNeighborhood,
+  );
+  const ruleNeighborhood = options.randomizeNeighborhood
+    ? pickRandomRuleNeighborhood()
+    : state.ruleNeighborhood;
+  const targetArchetype = resolveRuleArchetypeForNeighborhood(
+    currentArchetype,
+    ruleNeighborhood,
+  );
+
   return {
-    rule: createRandomMoore8Rule(archetype),
+    rule: createRandomRuleForNeighborhood(ruleNeighborhood, targetArchetype),
+    ruleNeighborhood,
   };
+}
+
+function createRandomRuleForNeighborhood(
+  ruleNeighborhood: RuleNeighborhoodId,
+  archetype?: RuleArchetypeSelection,
+) {
+  return ruleNeighborhood === 'moore8'
+    ? createRandomMoore8Rule(resolveMoore8RuleArchetype(archetype))
+    : createRandomNeighborhoodRule(
+      ruleNeighborhood,
+      resolveNativeRuleArchetypeHint(archetype),
+    );
 }
 
 function createRandomSeedPatch(state: InstrumentState): Partial<InstrumentState> {
@@ -548,7 +647,8 @@ function normalizeRuleArchetype(
   if (
     archetype !== undefined &&
     (archetype === 'any' ||
-      MOORE8_RULE_ARCHETYPES.some((option) => option.id === archetype))
+      MOORE8_RULE_ARCHETYPES.some((option) => option.id === archetype) ||
+      NATIVE_RULE_ARCHETYPES.some((option) => option.id === archetype))
   ) {
     return archetype;
   }
@@ -556,10 +656,57 @@ function normalizeRuleArchetype(
   return initialArchetypes.rule;
 }
 
+function resolveMoore8RuleArchetype(
+  archetype: RuleArchetypeSelection | undefined,
+) {
+  return isMoore8RuleArchetype(archetype)
+    ? archetype
+    : undefined;
+}
+
+function resolveNativeRuleArchetypeHint(
+  archetype: RuleArchetypeSelection | undefined,
+): RuleRandomizerArchetypeHint | undefined {
+  return isNativeRuleArchetype(archetype)
+    ? archetype
+    : undefined;
+}
+
+function resolveRuleArchetypeForNeighborhood(
+  archetype: RuleArchetypeSelection | undefined,
+  ruleNeighborhood: RuleNeighborhoodId,
+): RuleArchetypeSelection | undefined {
+  if (ruleNeighborhood === 'moore8') {
+    return resolveMoore8RuleArchetype(archetype);
+  }
+
+  return resolveNativeRuleArchetypeHint(archetype);
+}
+
+function isMoore8RuleArchetype(
+  archetype: RuleArchetypeSelection | undefined,
+): archetype is RuleArchetypeId {
+  return archetype !== undefined &&
+    archetype !== 'any' &&
+    MOORE8_RULE_ARCHETYPES.some((option) => option.id === archetype);
+}
+
+function isNativeRuleArchetype(
+  archetype: RuleArchetypeSelection | undefined,
+): archetype is NativeRuleArchetypeId {
+  return archetype !== undefined &&
+    archetype !== 'any' &&
+    NATIVE_RULE_ARCHETYPES.some((option) => option.id === archetype);
+}
+
 function normalizeInstrumentArchetype(
   archetype: InstrumentArchetypeSelection | undefined,
 ): InstrumentArchetypeSelection {
   return archetype === 'structured' ? archetype : initialArchetypes.instrument;
+}
+
+function pickRandomRuleNeighborhood() {
+  return choose(RULE_NEIGHBORHOODS).id;
 }
 
 function pickRandomGradientShadingMode(): Extract<ShadingMode, 'age' | 'lifecycle' | 'decay'> {

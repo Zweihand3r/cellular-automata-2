@@ -25,24 +25,24 @@ export const RULE_MASK_SIZE = 25;
 
 export const RULE_NEIGHBORHOODS: RuleNeighborhoodOption[] = [
   {
-    id: 'moore8',
-    label: 'Moore 8',
-    maxNeighborCount: 8,
-  },
-  {
     id: 'von-neumann4',
     label: 'Von Neumann 4',
     maxNeighborCount: 4,
   },
   {
-    id: 'moore24',
-    label: 'Moore 24',
-    maxNeighborCount: 24,
+    id: 'moore8',
+    label: 'Moore 8',
+    maxNeighborCount: 8,
   },
   {
     id: 'von-neumann12',
     label: 'Von Neumann 12',
     maxNeighborCount: 12,
+  },
+  {
+    id: 'moore24',
+    label: 'Moore 24',
+    maxNeighborCount: 24,
   },
 ];
 
@@ -57,6 +57,24 @@ export function getNeighborCounts(neighborhoodId: RuleNeighborhoodId) {
   const maxNeighborCount = getRuleNeighborhood(neighborhoodId).maxNeighborCount;
 
   return Array.from({ length: maxNeighborCount + 1 }, (_, count) => count as RuleNeighborCount);
+}
+
+export function getAdjacentRuleNeighborhood(
+  neighborhoodId: RuleNeighborhoodId,
+  direction: -1 | 1,
+) {
+  const currentIndex = RULE_NEIGHBORHOODS.findIndex(
+    (neighborhood) => neighborhood.id === neighborhoodId,
+  );
+  const safeCurrentIndex = currentIndex === -1
+    ? RULE_NEIGHBORHOODS.findIndex((neighborhood) => neighborhood.id === DEFAULT_RULE_NEIGHBORHOOD)
+    : currentIndex;
+  const nextIndex = Math.max(
+    0,
+    Math.min(RULE_NEIGHBORHOODS.length - 1, safeCurrentIndex + direction),
+  );
+
+  return RULE_NEIGHBORHOODS[nextIndex]?.id ?? DEFAULT_RULE_NEIGHBORHOOD;
 }
 
 export function createNeighborhoodRuleMasks(

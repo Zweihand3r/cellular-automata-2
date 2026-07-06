@@ -46,6 +46,7 @@ const lockTargetLabels: Record<RandomizerLockSection, string> = {
   decayLength: 'decay length',
   decayLoop: 'decay loop',
   rule: 'rule randomizer',
+  ruleNeighborhood: 'rule neighborhood',
   seed: 'seed randomizer',
   shadingMode: 'shading mode',
   visual: 'visual randomizer',
