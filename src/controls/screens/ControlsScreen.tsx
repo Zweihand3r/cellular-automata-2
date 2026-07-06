@@ -1,5 +1,6 @@
 import { ScreenBackButton } from '../components/ScreenBackButton';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
 import './ControlsScreen.css';
 
 type ControlsScreenProps = {
@@ -69,6 +70,7 @@ const planetViewControls: ControlReferenceItem[] = [
 ];
 
 export function ControlsScreen({ onBack }: ControlsScreenProps) {
+  const contentRef = useClosedPanelScrollMemory('controls');
   const displayMode = useInstrumentStore((state) => state.displayMode);
 
   return (
@@ -82,7 +84,10 @@ export function ControlsScreen({ onBack }: ControlsScreenProps) {
         </div>
       </div>
 
-      <div className="controls-screen-content">
+      <div
+        className="controls-screen-content"
+        ref={contentRef}
+      >
         {displayMode === 'flat' && (
           <ControlReferenceGroup
             title="When brush is active"

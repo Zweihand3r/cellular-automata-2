@@ -1,4 +1,5 @@
 import { ScreenBackButton } from '../components/ScreenBackButton';
+import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
 import { RandomizerActionBar } from './randomizer/RandomizerActionBar';
 import { RandomizerRuleSection } from './randomizer/RandomizerRuleSection';
 import { RandomizerSeedSection } from './randomizer/RandomizerSeedSection';
@@ -10,6 +11,8 @@ type RandomizerScreenProps = {
 };
 
 export function RandomizerScreen({ onBack }: RandomizerScreenProps) {
+  const contentRef = useClosedPanelScrollMemory('randomizer');
+
   return (
     <div className="panel-screen randomizer-screen">
       <div className="panel-screen-header randomizer-screen-header">
@@ -21,7 +24,10 @@ export function RandomizerScreen({ onBack }: RandomizerScreenProps) {
         </div>
       </div>
 
-      <div className="panel-screen-content randomizer-screen-content">
+      <div
+        className="panel-screen-content randomizer-screen-content"
+        ref={contentRef}
+      >
         <RandomizerActionBar />
         <RandomizerRuleSection />
         <RandomizerVisualSection />

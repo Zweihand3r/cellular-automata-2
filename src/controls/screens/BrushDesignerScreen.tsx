@@ -23,6 +23,7 @@ import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Button } from '../components/Button';
 import { Checkbox } from '../components/Checkbox';
 import { ScreenBackButton } from '../components/ScreenBackButton';
+import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
 import './BrushDesignerScreen.css';
 
 type BrushDesignerScreenProps = {
@@ -30,6 +31,7 @@ type BrushDesignerScreenProps = {
 };
 
 export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
+  const contentRef = useClosedPanelScrollMemory('brush-designer');
   const brushEnabled = useInstrumentStore((state) => state.brushEnabled);
   const brushApplicationMode = useInstrumentStore((state) => state.brushApplicationMode);
   const brushShape = useInstrumentStore((state) => state.brushShape);
@@ -91,7 +93,10 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
         </div>
       </div>
 
-      <div className="brush-designer-content">
+      <div
+        className="brush-designer-content"
+        ref={contentRef}
+      >
         <div className="brush-designer-editor">
           <Checkbox
             checked={brushEnabled}

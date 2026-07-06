@@ -5,6 +5,7 @@ import { CollapsibleSection } from '../components/CollapsibleSection';
 import { ScreenBackButton } from '../components/ScreenBackButton';
 import { SnapshotList } from '../components/SnapshotList';
 import { SnapshotSaveForm } from '../components/SnapshotSaveForm';
+import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
 import '../sections/SnapshotsSection.css';
 import './SnapshotsScreen.css';
 
@@ -13,6 +14,7 @@ type SnapshotsScreenProps = {
 };
 
 export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
+  const contentRef = useClosedPanelScrollMemory('snapshots');
   const activeSnapshotId = useSnapshotStore((state) => state.activeSnapshotId);
   const applySnapshotGrid = useSnapshotStore((state) => state.applySnapshotGrid);
   const snapshotItems = useSnapshotStore((state) => state.snapshotItems);
@@ -41,7 +43,10 @@ export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
         </div>
       </div>
 
-      <div className="panel-screen-content snapshots-screen-content">
+      <div
+        className="panel-screen-content snapshots-screen-content"
+        ref={contentRef}
+      >
         <Checkbox
           checked={applySnapshotGrid}
           label="Apply snapshot grid"

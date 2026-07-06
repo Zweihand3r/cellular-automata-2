@@ -5,6 +5,7 @@ import { RuleNeighborhoodSelect } from '../components/RuleNeighborhoodSelect';
 import { RulePresetList } from '../components/RulePresetList';
 import { RuleRandomizerControls } from '../components/RuleRandomizerControls';
 import { ScreenBackButton } from '../components/ScreenBackButton';
+import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
 import './RuleConfigScreen.css';
 
 type RuleConfigScreenProps = {
@@ -12,6 +13,8 @@ type RuleConfigScreenProps = {
 };
 
 export function RuleConfigScreen({ onBack }: RuleConfigScreenProps) {
+  const contentRef = useClosedPanelScrollMemory('rule-config');
+
   return (
     <div className="panel-screen rule-config-screen">
       <div className="panel-screen-header rule-config-header">
@@ -23,7 +26,10 @@ export function RuleConfigScreen({ onBack }: RuleConfigScreenProps) {
         </div>
       </div>
 
-      <div className="panel-screen-content rule-config-content">
+      <div
+        className="panel-screen-content rule-config-content"
+        ref={contentRef}
+      >
         <RuleNeighborhoodSelect />
 
         <RuleRandomizerControls />

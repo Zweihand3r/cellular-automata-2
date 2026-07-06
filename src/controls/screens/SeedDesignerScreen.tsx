@@ -10,6 +10,7 @@ import type { SeedParameterValues, SeedPatternId, SeedPreset } from '../../simul
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Button } from '../components/Button';
 import { ScreenBackButton } from '../components/ScreenBackButton';
+import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
 import { SeedParameterControls } from '../sections/SeedSection';
 import './SeedDesignerScreen.css';
 
@@ -20,6 +21,7 @@ type SeedDesignerScreenProps = {
 };
 
 export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
+  const contentRef = useClosedPanelScrollMemory('seed-designer');
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
   const seedValue = useInstrumentStore((state) => state.seedValue);
@@ -43,7 +45,10 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
         </div>
       </div>
 
-      <div className="seed-designer-content">
+      <div
+        className="seed-designer-content"
+        ref={contentRef}
+      >
         <div className="seed-designer-editor">
           <label className="select-row">
             <span>Mode</span>

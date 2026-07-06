@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useState, type TransitionEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type TransitionEvent,
+  type UIEvent,
+} from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useUiStore, type ControlPanelScreen } from '../state/useUiStore';
 import { PanelToolbar } from './PanelToolbar';
@@ -31,6 +39,8 @@ const screenVariants = {
 };
 
 export function ControlPanel() {
+  const homeScrollElementRef = useRef<HTMLDivElement | null>(null);
+  const homeScrollTopRef = useRef(0);
   const [isRendered, setIsRendered] = useState(
     () =>
       useUiStore.getState().isControlPanelOpen ||
@@ -47,10 +57,57 @@ export function ControlPanel() {
   const activeScreenTransition = prefersReducedMotion ? { duration: 0 } : screenTransition;
   const isPanelVisible = isOpen || isDocked;
 
+  const rememberHomeScrollTopValue = useCallback((scrollTop: number) => {
+    homeScrollTopRef.current = Math.max(0, scrollTop);
+  }, []);
+
+  const captureHomeScrollTop = useCallback(() => {
+    const element = homeScrollElementRef.current;
+    if (element) {
+      rememberHomeScrollTopValue(element.scrollTop);
+    }
+  }, [rememberHomeScrollTopValue]);
+
+  const setHomeScrollElement = useCallback((element: HTMLDivElement | null) => {
+    homeScrollElementRef.current = element;
+    if (element) {
+      element.scrollTop = homeScrollTopRef.current;
+    }
+  }, []);
+
+  const rememberHomeScrollTop = useCallback((event: UIEvent<HTMLDivElement>) => {
+    rememberHomeScrollTopValue(event.currentTarget.scrollTop);
+  }, [rememberHomeScrollTopValue]);
+
+  useLayoutEffect(() => {
+    if (screen !== 'home') {
+      return;
+    }
+
+    const element = homeScrollElementRef.current;
+
+    if (!element) {
+      return;
+    }
+
+    const scrollTop = homeScrollTopRef.current;
+    element.scrollTop = scrollTop;
+
+    const frame = requestAnimationFrame(() => {
+      element.scrollTop = scrollTop;
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [screen]);
+
   const navigateToScreen = useCallback((nextScreen: ControlPanelScreen, direction: ScreenDirection) => {
+    if (screen === 'home' && nextScreen !== 'home') {
+      captureHomeScrollTop();
+    }
+
     setScreenDirection(direction);
     setActivePanelScreen(nextScreen);
-  }, [setActivePanelScreen]);
+  }, [captureHomeScrollTop, screen, setActivePanelScreen]);
 
   const finishClose = useCallback(() => {
     setIsClosing(false);
@@ -97,9 +154,13 @@ export function ControlPanel() {
       return;
     }
 
+    if (screen === 'home') {
+      captureHomeScrollTop();
+    }
+
     setIsClosing(true);
     setControlPanelOpen(false);
-  }, [isDocked, setControlPanelOpen]);
+  }, [captureHomeScrollTop, isDocked, screen, setControlPanelOpen]);
 
   const togglePanel = useCallback(() => {
     if (isRendered && isOpen && !isClosing) {
@@ -217,12 +278,14 @@ export function ControlPanel() {
               <motion.div
                 key={screen}
                 className={`control-panel-content screen-${screen}`}
+                ref={screen === 'home' ? setHomeScrollElement : undefined}
                 custom={screenDirection}
                 variants={screenVariants}
                 initial="initial"
                 animate="animate"
                 exit="exit"
                 transition={activeScreenTransition}
+                onScroll={screen === 'home' ? rememberHomeScrollTop : undefined}
               >
                 {screen === 'home' && (
                   <HomeScreen

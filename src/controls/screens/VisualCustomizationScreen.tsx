@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useCallback, useRef } from 'react';
 import { Activity, ArrowUp, Clock } from 'lucide-react';
 import {
   AGE_GRADIENT_ARCHETYPES,
@@ -18,6 +18,7 @@ import { ToolbarButton } from '../components/ToolbarButton';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { LockToggle } from '../components/LockToggle';
 import { ScreenBackButton } from '../components/ScreenBackButton';
+import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
 import { AgeVisualControls } from '../sections/visual/AgeVisualControls';
 import { DecayVisualControls } from '../sections/visual/DecayVisualControls';
 import { LineageStrengthControl } from '../sections/visual/LineageStrengthControl';
@@ -33,6 +34,7 @@ type VisualCustomizationScreenProps = {
 
 export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenProps) {
   const contentRef = useRef<HTMLDivElement | null>(null);
+  const scrollMemoryRef = useClosedPanelScrollMemory('visual-customization');
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
   const lineageColorEnabled = useInstrumentStore((state) => state.lineageColorEnabled);
@@ -67,6 +69,11 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
     (state) => state.setRandomizerArchetype,
   );
 
+  const setContentRef = useCallback((element: HTMLDivElement | null) => {
+    contentRef.current = element;
+    scrollMemoryRef(element);
+  }, [scrollMemoryRef]);
+
   const scrollToTop = () => {
     contentRef.current?.scrollTo({
       behavior: 'smooth',
@@ -100,8 +107,8 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
       </div>
 
       <div
-        ref={contentRef}
         className="visual-customization-content"
+        ref={setContentRef}
       >
         <div className="visual-customization-editor">
           <div className="age-background-row">

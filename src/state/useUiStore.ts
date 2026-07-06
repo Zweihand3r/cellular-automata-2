@@ -40,11 +40,14 @@ export type UiState = {
   isControlPanelDocked: boolean;
   isControlPanelOpen: boolean;
   isFpsCounterVisible: boolean;
+  pendingPanelScrollRestores: Partial<Record<ControlPanelScreen, number>>;
   primaryColor: string;
+  consumePendingPanelScrollRestore: (screen: ControlPanelScreen) => number | undefined;
   setActivePanelScreen: (screen: ControlPanelScreen) => void;
   setControlPanelDocked: (isDocked: boolean) => void;
   setControlPanelOpen: (isOpen: boolean) => void;
   setFpsCounterVisible: (isFpsCounterVisible: boolean) => void;
+  setPendingPanelScrollRestore: (screen: ControlPanelScreen, scrollTop: number) => void;
   setPrimaryColor: (primaryColor: string) => void;
   setSectionCollapsed: (sectionId: ControlSectionId, isCollapsed: boolean) => void;
   toggleControlPanelDocked: () => void;
@@ -76,13 +79,30 @@ const initialCollapsedSections: Record<ControlSectionId, boolean> = {
 
 export const useUiStore = create<UiState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       activePanelScreen: 'home',
       collapsedSections: initialCollapsedSections,
       isControlPanelDocked: false,
       isControlPanelOpen: false,
       isFpsCounterVisible: false,
+      pendingPanelScrollRestores: {},
       primaryColor: DEFAULT_PRIMARY_COLOR,
+      consumePendingPanelScrollRestore: (screen) => {
+        const scrollTop = get().pendingPanelScrollRestores[screen];
+
+        if (scrollTop === undefined) {
+          return undefined;
+        }
+
+        set((state) => {
+          const pendingPanelScrollRestores = { ...state.pendingPanelScrollRestores };
+          delete pendingPanelScrollRestores[screen];
+
+          return { pendingPanelScrollRestores };
+        });
+
+        return scrollTop;
+      },
       setActivePanelScreen: (screen) => set({ activePanelScreen: screen }),
       setControlPanelDocked: (isDocked) =>
         set({
@@ -91,6 +111,13 @@ export const useUiStore = create<UiState>()(
         }),
       setControlPanelOpen: (isOpen) => set({ isControlPanelOpen: isOpen }),
       setFpsCounterVisible: (isFpsCounterVisible) => set({ isFpsCounterVisible }),
+      setPendingPanelScrollRestore: (screen, scrollTop) =>
+        set((state) => ({
+          pendingPanelScrollRestores: {
+            ...state.pendingPanelScrollRestores,
+            [screen]: Number.isFinite(scrollTop) ? Math.max(0, scrollTop) : 0,
+          },
+        })),
       setPrimaryColor: (primaryColor) => set({ primaryColor }),
       setSectionCollapsed: (sectionId, isCollapsed) =>
         set((state) => ({
@@ -132,6 +159,7 @@ export const useUiStore = create<UiState>()(
         return {
           ...currentState,
           ...persistedUiState,
+          pendingPanelScrollRestores: {},
           collapsedSections: {
             ...initialCollapsedSections,
             ...persistedUiState?.collapsedSections,

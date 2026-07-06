@@ -1,5 +1,6 @@
 .controls-screen {
   display: flex;
+  flex: 1 1 auto;
   min-height: 0;
   flex-direction: column;
   gap: 18px;
@@ -11,8 +12,13 @@
 
 .controls-screen-content {
   display: grid;
+  flex: 1 1 auto;
   gap: 18px;
+  min-height: 0;
+  overflow-y: auto;
   padding-bottom: 8px;
+  padding-right: 6px;
+  align-content: start;
 }
 
 .control-reference-group {
