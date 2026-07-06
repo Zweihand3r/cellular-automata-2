@@ -1,6 +1,7 @@
 import { Contrast, Grid2x2X, Grid3x3, Repeat2 } from 'lucide-react';
 import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
 import { CELL_SIZE_OPTIONS } from '../../constants/options';
+import type { GridResolutionMode } from '../../simulation/engine/engineTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Button } from '../components/Button';
 import { Checkbox } from '../components/Checkbox';
@@ -31,7 +32,12 @@ export function GridSection() {
     MINIMUM_GRID_CELLS,
     gridMetrics.autoRows || gridMetrics.rows || MINIMUM_GRID_CELLS,
   );
-  const manualResolutionDisabled = gridResolutionMode === 'auto';
+  const manualResolutionDisabled = gridResolutionMode !== 'manual';
+  const autoModeLabel = gridResolutionMode === 'auto-odd'
+    ? 'odd'
+    : gridResolutionMode === 'auto-even'
+      ? 'even'
+      : '';
 
   return (
     <CollapsibleSection
@@ -74,13 +80,24 @@ export function GridSection() {
       </label>
       <div className="grid-readout" aria-label="Current grid dimensions">
         {gridMetrics.columns} x {gridMetrics.rows} cells
-        {gridResolutionMode === 'manual' ? ` / max ${autoColumns} x ${autoRows}` : ''}
+        {gridResolutionMode === 'manual'
+          ? ` / max ${autoColumns} x ${autoRows}`
+          : ` / auto ${autoModeLabel}`}
       </div>
-      <Checkbox
-        checked={gridResolutionMode === 'auto'}
-        label="Auto fill"
-        onChange={(checked) => setGridResolutionMode(checked ? 'auto' : 'manual')}
-      />
+      <label className="select-row">
+        <span>Size mode</span>
+        <select
+          className="visual-select"
+          value={gridResolutionMode}
+          onChange={(event) => {
+            setGridResolutionMode(event.currentTarget.value as GridResolutionMode);
+          }}
+        >
+          <option value="manual">Manual</option>
+          <option value="auto-odd">Auto odd</option>
+          <option value="auto-even">Auto even</option>
+        </select>
+      </label>
       <div className="control-row grid-dimension-row">
         <span>Columns</span>
         <NumericInput

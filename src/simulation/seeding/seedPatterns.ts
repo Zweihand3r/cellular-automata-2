@@ -60,7 +60,7 @@ export const SEED_PATTERNS: SeedPatternDefinition[] = [
       },
       numberParameter('spacing', 'Spacing', 5, 1, Math.max(1, Math.floor(minGridSide(grid) / 2))),
       numberParameter('thickness', 'Thickness', 1, 1, Math.max(1, Math.floor(minGridSide(grid) / 2))),
-      numberParameter('offset', 'Offset', 0, 0, Math.max(0, minGridSide(grid) - 1)),
+      numberParameter('offset', 'Offset', 0, offsetMin(minGridSide(grid)), offsetMax(minGridSide(grid))),
       numberParameter('lineLength', 'Line Length', Math.max(1, Math.floor(grid.columns / 20)), 1, Math.max(1, Math.floor(grid.columns / 2))),
       numberParameter('gap', 'Gap', Math.max(1, Math.floor(grid.columns / 15)), 1, Math.max(1, Math.floor(grid.columns / 2))),
     ],
@@ -178,21 +178,21 @@ export function evaluateSeedCell(patternId: SeedPatternId, context: SeedCellCont
   }
 }
 
-function evaluateClusteredNoise({ localX, localY, parameters, seedValue }: SeedCellContext) {
+function evaluateClusteredNoise({ centeredX, centeredY, parameters, seedValue }: SeedCellContext) {
   const density = numberValue(parameters, 'density') / 100;
   const scale = Math.max(1, numberValue(parameters, 'scale'));
-  const value = smoothNoise(seedValue, localX / scale, localY / scale);
+  const value = smoothNoise(seedValue, centeredX / scale, centeredY / scale);
 
   return value < density;
 }
 
-function evaluateLines({ localX, localY, boundsWidth, parameters }: SeedCellContext) {
+function evaluateLines({ centeredX, centeredY, boundsWidth, parameters }: SeedCellContext) {
   const direction = String(parameters.direction ?? 'vertical');
 
   if (direction === 'wrapped') {
     return evaluateWrappedLines({
-      localX,
-      localY,
+      centeredX,
+      centeredY,
       boundsWidth,
       parameters,
     });
@@ -203,44 +203,47 @@ function evaluateLines({ localX, localY, boundsWidth, parameters }: SeedCellCont
   const offset = numberValue(parameters, 'offset');
   const position =
     direction === 'horizontal'
-      ? localY
+      ? centeredY
       : direction === 'diagonal'
-        ? localX + localY
-        : localX;
+        ? centeredX + centeredY
+        : centeredX;
 
-  return modulo(position + offset, spacing + thickness) < thickness;
+  return isInCenteredBand(position + offset, spacing + thickness, thickness);
 }
 
-type WrappedLineContext = Pick<SeedCellContext, 'localX' | 'localY' | 'boundsWidth' | 'parameters'>;
+type WrappedLineContext = Pick<
+  SeedCellContext,
+  'centeredX' | 'centeredY' | 'boundsWidth' | 'parameters'
+>;
 
-function evaluateWrappedLines({ localX, localY, boundsWidth, parameters }: WrappedLineContext) {
+function evaluateWrappedLines({ centeredX, centeredY, boundsWidth, parameters }: WrappedLineContext) {
   const lineLength = Math.max(1, numberValue(parameters, 'lineLength'));
   const gap = Math.max(1, numberValue(parameters, 'gap'));
   const thickness = Math.max(1, numberValue(parameters, 'thickness'));
-  const scanY = Math.floor(localY / thickness);
-  const scanIndex = scanY * boundsWidth + localX;
-  const value = modulo(scanIndex, lineLength + gap);
+  const scanY = centeredBlockIndex(centeredY, thickness);
+  const scanIndex = scanY * boundsWidth + centeredX;
+  const value = modulo(scanIndex + Math.floor(lineLength / 2), lineLength + gap);
 
   return value < lineLength;
 }
 
-function evaluateMesh({ localX, localY, parameters }: SeedCellContext) {
+function evaluateMesh({ centeredX, centeredY, parameters }: SeedCellContext) {
   const xSpacing = Math.max(1, numberValue(parameters, 'xSpacing'));
   const ySpacing = Math.max(1, numberValue(parameters, 'ySpacing'));
   const xThickness = Math.min(xSpacing, Math.max(1, numberValue(parameters, 'xThickness')));
   const yThickness = Math.min(ySpacing, Math.max(1, numberValue(parameters, 'yThickness')));
 
   return (
-    modulo(localX, xSpacing + xThickness) < xThickness ||
-    modulo(localY, ySpacing + yThickness) < yThickness
+    isInCenteredBand(centeredX, xSpacing + xThickness, xThickness) ||
+    isInCenteredBand(centeredY, ySpacing + yThickness, yThickness)
   );
 }
 
-function evaluateCheckered({ localX, localY, parameters }: SeedCellContext) {
+function evaluateCheckered({ centeredX, centeredY, parameters }: SeedCellContext) {
   const cellWidth = Math.max(1, numberValue(parameters, 'cellWidth'));
   const cellHeight = Math.max(1, numberValue(parameters, 'cellHeight'));
 
-  return (Math.floor(localX / cellWidth) + Math.floor(localY / cellHeight)) % 2 === 0;
+  return (centeredBlockIndex(centeredX, cellWidth) + centeredBlockIndex(centeredY, cellHeight)) % 2 === 0;
 }
 
 function evaluateRectangleFrame({ localX, localY, boundsWidth, boundsHeight, parameters }: SeedCellContext) {
@@ -331,15 +334,27 @@ function minGridSide(grid: GridMetrics) {
 }
 
 function offsetMin(size: number) {
-  return -Math.floor(size / 2);
+  return -offsetRadius(size);
 }
 
 function offsetMax(size: number) {
-  return Math.floor(size / 2) - (size % 2 === 0 ? 1 : 0);
+  return offsetRadius(size);
+}
+
+function offsetRadius(size: number) {
+  return Math.max(0, Math.floor((size - 1) / 2));
 }
 
 function modulo(value: number, divisor: number) {
   return ((value % divisor) + divisor) % divisor;
+}
+
+function isInCenteredBand(position: number, period: number, thickness: number) {
+  return modulo(position + Math.floor(thickness / 2), period) < thickness;
+}
+
+function centeredBlockIndex(position: number, size: number) {
+  return Math.floor((position + Math.floor(size / 2)) / size);
 }
 
 function fade(value: number) {

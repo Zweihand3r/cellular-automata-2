@@ -76,6 +76,10 @@ export type SeedCellContext = {
   y: number;
   localX: number;
   localY: number;
+  centeredX: number;
+  centeredY: number;
+  gridCenteredX: number;
+  gridCenteredY: number;
   boundsWidth: number;
   boundsHeight: number;
   gridWidth: number;

@@ -27,14 +27,24 @@ export function createSeedData({
   const endY = clampInteger(bounds.y + bounds.height, 0, gridMetrics.rows);
   const [ageHighByte, ageLowByte] = packPhase(ageStep);
   const safeLineageId = clampInteger(lineageId, 0, 7);
+  const boundsCenterX = Math.floor(bounds.width / 2);
+  const boundsCenterY = Math.floor(bounds.height / 2);
+  const gridCenterX = Math.floor(gridMetrics.columns / 2);
+  const gridCenterY = Math.floor(gridMetrics.rows / 2);
 
   for (let y = startY; y < endY; y += 1) {
     for (let x = startX; x < endX; x += 1) {
+      const localX = x - bounds.x;
+      const localY = y - bounds.y;
       const alive = evaluateSeedCell(settings.patternId, {
         x,
         y,
-        localX: x - bounds.x,
-        localY: y - bounds.y,
+        localX,
+        localY,
+        centeredX: localX - boundsCenterX,
+        centeredY: localY - boundsCenterY,
+        gridCenteredX: x - gridCenterX,
+        gridCenteredY: y - gridCenterY,
         boundsWidth: bounds.width,
         boundsHeight: bounds.height,
         gridWidth: gridMetrics.columns,

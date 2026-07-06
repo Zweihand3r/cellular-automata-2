@@ -509,9 +509,26 @@ export class AutomataEngine {
   }
 
   private getAutoGridSize() {
+    const baseWidth = Math.max(MINIMUM_GRID_CELLS, Math.ceil(this.canvasWidth / this.cellSize));
+    const baseHeight = Math.max(MINIMUM_GRID_CELLS, Math.ceil(this.canvasHeight / this.cellSize));
+
+    if (this.gridResolution.mode === 'auto-odd') {
+      return {
+        width: quantizeGridCellParity(baseWidth, 'odd'),
+        height: quantizeGridCellParity(baseHeight, 'odd'),
+      };
+    }
+
+    if (this.gridResolution.mode === 'auto-even') {
+      return {
+        width: quantizeGridCellParity(baseWidth, 'even'),
+        height: quantizeGridCellParity(baseHeight, 'even'),
+      };
+    }
+
     return {
-      width: Math.max(MINIMUM_GRID_CELLS, Math.ceil(this.canvasWidth / this.cellSize)),
-      height: Math.max(MINIMUM_GRID_CELLS, Math.ceil(this.canvasHeight / this.cellSize)),
+      width: baseWidth,
+      height: baseHeight,
     };
   }
 
@@ -579,4 +596,18 @@ function clampGridCellCount(value: number, maxValue: number) {
   }
 
   return clampInteger(value, MINIMUM_GRID_CELLS, maxValue);
+}
+
+function quantizeGridCellParity(value: number, parity: 'odd' | 'even') {
+  const targetRemainder = parity === 'odd' ? 1 : 0;
+
+  if (value % 2 === targetRemainder) {
+    return value;
+  }
+
+  if (value - 1 >= MINIMUM_GRID_CELLS) {
+    return value - 1;
+  }
+
+  return value + 1;
 }

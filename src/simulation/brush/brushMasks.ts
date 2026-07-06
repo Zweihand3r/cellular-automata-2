@@ -69,6 +69,7 @@ export function createBrushMask(settings: CustomBrushSettings, brushSize: number
   const data = new Uint8Array(size * size);
   const parameters = createBrushEvaluationParameters(settings.patternId, settings.parameters, size);
   const random = createSeededRandom(settings.seedValue);
+  const center = Math.floor(size / 2);
 
   for (let y = 0; y < size; y += 1) {
     for (let x = 0; x < size; x += 1) {
@@ -77,6 +78,10 @@ export function createBrushMask(settings: CustomBrushSettings, brushSize: number
         y,
         localX: x,
         localY: y,
+        centeredX: x - center,
+        centeredY: y - center,
+        gridCenteredX: x - center,
+        gridCenteredY: y - center,
         boundsWidth: size,
         boundsHeight: size,
         gridWidth: size,

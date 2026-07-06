@@ -59,7 +59,7 @@ export type GridMetrics = {
   maxRows: number;
 };
 
-export type GridResolutionMode = 'auto' | 'manual';
+export type GridResolutionMode = 'manual' | 'auto-odd' | 'auto-even';
 
 export type GridResolutionSettings = {
   mode: GridResolutionMode;
