@@ -105,6 +105,8 @@ export type RandomizerActions = {
     target: TTarget,
     archetype: RandomizerArchetypes[TTarget],
   ) => void;
+  resetRandomizerArchetypes: () => void;
+  resetRandomizerLocks: () => void;
   toggleRandomizerLock: (section: RandomizerLockSection) => void;
 };
 
@@ -243,6 +245,12 @@ export const useRandomizerStore = create<RandomizerStore>()(
             [target]: archetype,
           },
         }));
+      },
+      resetRandomizerArchetypes: () => {
+        set({ archetypes: { ...initialArchetypes } });
+      },
+      resetRandomizerLocks: () => {
+        set({ locks: { ...initialLocks } });
       },
       toggleRandomizerLock: (section) => {
         set((state) => ({

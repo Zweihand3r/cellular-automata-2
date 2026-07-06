@@ -1,4 +1,4 @@
-import { Dices, Shuffle } from 'lucide-react';
+import { Dices, RotateCcw, Shuffle } from 'lucide-react';
 import {
   useRandomizerStore,
   type InstrumentArchetypeSelection,
@@ -10,6 +10,12 @@ export function RandomizerActionBar() {
     (state) => state.randomizeAllInstrument,
   );
   const randomizeInstrument = useRandomizerStore((state) => state.randomizeInstrument);
+  const resetRandomizerArchetypes = useRandomizerStore(
+    (state) => state.resetRandomizerArchetypes,
+  );
+  const resetRandomizerLocks = useRandomizerStore(
+    (state) => state.resetRandomizerLocks,
+  );
   const selectedInstrumentArchetype = useRandomizerStore(
     (state) => state.archetypes.instrument,
   );
@@ -50,6 +56,21 @@ export function RandomizerActionBar() {
           onClick={randomizeInstrument}
         >
           Randomize
+        </Button>
+      </div>
+
+      <div className="randomizer-action-row">
+        <Button
+          icon={<RotateCcw size={14} strokeWidth={2.4} />}
+          onClick={resetRandomizerLocks}
+        >
+          Reset Locks
+        </Button>
+        <Button
+          icon={<RotateCcw size={14} strokeWidth={2.4} />}
+          onClick={resetRandomizerArchetypes}
+        >
+          Reset Archetypes
         </Button>
       </div>
     </div>
