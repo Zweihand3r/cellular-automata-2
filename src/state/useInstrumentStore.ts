@@ -183,6 +183,7 @@ export type InstrumentActions = {
   setBurstSteps: (burstSteps: number) => void;
   applyCurrentSeed: () => void;
   rerollSeed: () => void;
+  reseedCanvas: () => void;
   selectSeedPattern: (patternId: SeedPatternId) => void;
   selectSeedPreset: (preset: SeedPreset) => void;
   setSeedParameter: (id: string, value: SeedParameterValue) => void;
@@ -344,6 +345,16 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
         : state.seedValue,
     }));
     notifySnapshotCaptured('seed-reroll');
+  },
+  reseedCanvas: () => {
+    const state = get();
+
+    if (getSeedPattern(state.seedPatternId).stochastic) {
+      state.rerollSeed();
+      return;
+    }
+
+    state.applyCurrentSeed();
   },
   selectSeedPattern: (patternId) => {
     set((state) => ({

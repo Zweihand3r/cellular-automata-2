@@ -37,7 +37,7 @@ export function TransportSection() {
       title="Transport"
     >
       {!isPlaying && (
-        <label className="burst-row">
+        <div className="burst-row">
           <span>Burst</span>
           <NumericInput
             aria-label="Burst steps"
@@ -49,7 +49,7 @@ export function TransportSection() {
           <Button onClick={burst}>
             Run
           </Button>
-        </label>
+        </div>
       )}
 
       <label className="control-row">

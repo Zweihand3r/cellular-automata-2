@@ -58,9 +58,12 @@
 
 .numeric-input > .numeric-input-step-button {
   display: inline-grid;
+  box-sizing: border-box;
   width: 100%;
+  max-width: 100%;
   min-width: 0;
   height: 100%;
+  max-height: 100%;
   min-height: 0;
   place-items: center;
   padding: 0;
@@ -85,7 +88,7 @@
   opacity: 1;
 }
 
-.numeric-input > .numeric-input-step-button:not(:disabled):hover {
+.numeric-input > .numeric-input-step-button[data-hovered='true']:not(:disabled) {
   background: color-mix(in srgb, var(--control-primary) 14%, transparent);
   color: var(--control-primary-hover);
   opacity: 1;
@@ -98,8 +101,7 @@
   box-shadow: none;
 }
 
-.numeric-input > .numeric-input-step-button:disabled,
-.numeric-input > .numeric-input-step-button:disabled:hover {
+.numeric-input > .numeric-input-step-button:disabled {
   background: var(--transparent);
   color: var(--text-muted);
   cursor: not-allowed;

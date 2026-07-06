@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent, ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { clamp } from '../../utilities/numberUtils';
@@ -104,6 +104,7 @@ type StepButtonProps = {
 };
 
 function StepButton({ ariaLabel, children, disabled, onStep }: StepButtonProps) {
+  const [isHovered, setIsHovered] = useState(false);
   const repeatDelayRef = useRef<number | undefined>(undefined);
   const repeatIntervalRef = useRef<number | undefined>(undefined);
   const suppressNextClickRef = useRef(false);
@@ -151,18 +152,35 @@ function StepButton({ ariaLabel, children, disabled, onStep }: StepButtonProps) 
     onStep();
   };
 
+  const handleBlur = () => {
+    setIsHovered(false);
+    clearRepeat();
+  };
+
+  const handlePointerCancel = () => {
+    setIsHovered(false);
+    clearRepeat();
+  };
+
+  const handlePointerLeave = () => {
+    setIsHovered(false);
+    clearRepeat();
+  };
+
   return (
     <button
       aria-label={ariaLabel}
       className="numeric-input-step-button"
+      data-hovered={isHovered ? 'true' : undefined}
       disabled={disabled}
       type="button"
-      onBlur={clearRepeat}
+      onBlur={handleBlur}
       onClick={handleClick}
       onLostPointerCapture={clearRepeat}
-      onPointerCancel={clearRepeat}
+      onPointerCancel={handlePointerCancel}
       onPointerDown={startRepeat}
-      onPointerLeave={clearRepeat}
+      onPointerEnter={() => setIsHovered(true)}
+      onPointerLeave={handlePointerLeave}
       onPointerUp={clearRepeat}
     >
       {children}

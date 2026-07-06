@@ -1,10 +1,11 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import './ToolbarButton.css';
 
 export type ToolbarButtonProps = {
   children: ReactNode;
   label: string;
   onClick: () => void;
+  onContextMenu?: () => void;
   ariaControls?: string;
   ariaExpanded?: boolean;
   ariaPressed?: boolean;
@@ -23,11 +24,20 @@ export function ToolbarButton({
   disabled = false,
   label,
   onClick,
+  onContextMenu,
   size = 34,
   title = label,
 }: ToolbarButtonProps) {
   const buttonSize = typeof size === 'number' ? `${size}px` : size;
   const style = { '--toolbar-button-size': buttonSize } as CSSProperties;
+  const handleContextMenu = (event: MouseEvent<HTMLButtonElement>) => {
+    if (!onContextMenu) {
+      return;
+    }
+
+    event.preventDefault();
+    onContextMenu();
+  };
 
   return (
     <button
@@ -42,6 +52,7 @@ export function ToolbarButton({
       style={style}
       title={title}
       onClick={onClick}
+      onContextMenu={handleContextMenu}
     >
       {children}
     </button>

@@ -1,8 +1,9 @@
-import { Palette, Settings2 } from 'lucide-react';
+import { Palette, RefreshCw, Settings2 } from 'lucide-react';
 import {
   AGE_GRADIENT_ARCHETYPES,
   DECAY_GRADIENT_ARCHETYPES,
   LIFECYCLE_GRADIENT_ARCHETYPES,
+  type ShadingMode,
 } from '../../constants/visualPresets';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
@@ -17,6 +18,8 @@ import { TrailVisualControls } from './visual/TrailVisualControls';
 import { VisualRandomizerControls } from './visual/VisualRandomizerControls';
 import './VisualSection.css';
 
+const VISUAL_MODE_SEQUENCE: ShadingMode[] = ['mono', 'age', 'lifecycle', 'decay'];
+
 export type VisualSectionProps = {
   onVisualCustomizationOpen: () => void;
 };
@@ -26,6 +29,7 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
   const lineageColorEnabled = useInstrumentStore((state) => state.lineageColorEnabled);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
   const setBackgroundColor = useInstrumentStore((state) => state.setBackgroundColor);
+  const setShadingMode = useInstrumentStore((state) => state.setShadingMode);
   const isRandomizerLocked = useRandomizerStore((state) => state.locks.visual);
   const selectedAgeArchetype = useRandomizerStore(
     (state) => state.archetypes.ageGradient,
@@ -59,6 +63,15 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
     randomizeLifecycleGradient();
   };
 
+  const cycleVisualMode = (direction: 1 | -1) => {
+    const currentIndex = VISUAL_MODE_SEQUENCE.indexOf(shadingMode);
+    const nextIndex = currentIndex === -1
+      ? 0
+      : (currentIndex + direction + VISUAL_MODE_SEQUENCE.length) % VISUAL_MODE_SEQUENCE.length;
+
+    setShadingMode(VISUAL_MODE_SEQUENCE[nextIndex]);
+  };
+
   const showsTrailControls = shadingMode !== 'decay' && shadingMode !== 'lifecycle';
   const showsLineageStrength = lineageColorEnabled;
 
@@ -69,6 +82,13 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
           icon: Settings2,
           label: 'Open visual customization',
           onClick: onVisualCustomizationOpen,
+        },
+        {
+          icon: RefreshCw,
+          label: 'Cycle visual mode',
+          title: 'Cycle visual mode. Right-click to cycle backward.',
+          onClick: () => cycleVisualMode(1),
+          onContextMenu: () => cycleVisualMode(-1),
         },
       ]}
       className={`visual-section is-${shadingMode}`}

@@ -1,6 +1,7 @@
-import { Brush, Grid2x2X, PanelRight, Pause, Play, Shuffle, Sprout, X } from 'lucide-react';
+import { Brush, Grid2x2X, PanelRight, Pause, Play, Shuffle, Sprout, Undo, X } from 'lucide-react';
 import { useInstrumentStore } from '../state/useInstrumentStore';
 import { useRandomizerStore } from '../state/useRandomizerStore';
+import { useSnapshotStore } from '../state/useSnapshotStore';
 import { useUiStore } from '../state/useUiStore';
 import { ToolbarButton } from './components/ToolbarButton';
 import { ToolbarToggle } from './components/ToolbarToggle';
@@ -13,13 +14,23 @@ type PanelToolbarProps = {
 export function PanelToolbar({ isDocked, onClose }: PanelToolbarProps) {
   const isPlaying = useInstrumentStore((state) => state.isPlaying);
   const togglePlaying = useInstrumentStore((state) => state.togglePlaying);
-  const rerollSeed = useInstrumentStore((state) => state.rerollSeed);
+  const reseedCanvas = useInstrumentStore((state) => state.reseedCanvas);
   const randomizeInstrument = useRandomizerStore((state) => state.randomizeInstrument);
   const brushEnabled = useInstrumentStore((state) => state.brushEnabled);
   const toggleBrush = useInstrumentStore((state) => state.toggleBrush);
   const clearCanvas = useInstrumentStore((state) => state.clearCanvas);
+  const activeSnapshotId = useSnapshotStore((state) => state.activeSnapshotId);
+  const snapshotItems = useSnapshotStore((state) => state.snapshotItems);
+  const applyPreviousSnapshot = useSnapshotStore((state) => state.applyPreviousSnapshot);
   const toggleControlPanelDocked = useUiStore((state) => state.toggleControlPanelDocked);
   const PlayStateIcon = isPlaying ? Pause : Play;
+  const activeSnapshotIndex = activeSnapshotId
+    ? snapshotItems.findIndex((item) => item.id === activeSnapshotId)
+    : -1;
+  const canApplyPreviousSnapshot =
+    activeSnapshotIndex === -1
+      ? snapshotItems.length > 0
+      : activeSnapshotIndex < snapshotItems.length - 1;
 
   return (
     <div className="panel-toolbar" aria-label="Panel actions">
@@ -45,7 +56,7 @@ export function PanelToolbar({ isDocked, onClose }: PanelToolbarProps) {
         <div className="toolbar-button-slot">
           <ToolbarButton
             label="Re-seed canvas"
-            onClick={rerollSeed}
+            onClick={reseedCanvas}
           >
             <Sprout size={18} strokeWidth={2.25} />
           </ToolbarButton>
@@ -68,6 +79,16 @@ export function PanelToolbar({ isDocked, onClose }: PanelToolbarProps) {
             onClick={clearCanvas}
           >
             <Grid2x2X size={18} strokeWidth={2.25} />
+          </ToolbarButton>
+        </div>
+
+        <div className="toolbar-button-slot">
+          <ToolbarButton
+            disabled={!canApplyPreviousSnapshot}
+            label="Previous snapshot"
+            onClick={applyPreviousSnapshot}
+          >
+            <Undo size={18} strokeWidth={2.25} />
           </ToolbarButton>
         </div>
       </div>

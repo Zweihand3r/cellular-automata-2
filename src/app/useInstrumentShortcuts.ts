@@ -25,7 +25,7 @@ const ACTION_SHORTCUTS: Record<string, () => void> = {
   b: () => useInstrumentStore.getState().toggleBrush(),
   c: () => useInstrumentStore.getState().clearCanvas(),
   r: () => useRandomizerStore.getState().randomizeInstrument(),
-  t: () => useInstrumentStore.getState().rerollSeed(),
+  t: () => useInstrumentStore.getState().reseedCanvas(),
 };
 const RULE_NEIGHBORHOOD_SHORTCUTS: Record<number, RuleNeighborhoodId> = {
   1: 'von-neumann4',

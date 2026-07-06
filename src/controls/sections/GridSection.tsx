@@ -81,7 +81,7 @@ export function GridSection() {
         label="Auto fill"
         onChange={(checked) => setGridResolutionMode(checked ? 'auto' : 'manual')}
       />
-      <label className="control-row grid-dimension-row">
+      <div className="control-row grid-dimension-row">
         <span>Columns</span>
         <NumericInput
           aria-label="Columns"
@@ -91,8 +91,8 @@ export function GridSection() {
           disabled={manualResolutionDisabled}
           onChange={setManualGridColumns}
         />
-      </label>
-      <label className="control-row grid-dimension-row">
+      </div>
+      <div className="control-row grid-dimension-row">
         <span>Rows</span>
         <NumericInput
           aria-label="Rows"
@@ -102,7 +102,7 @@ export function GridSection() {
           disabled={manualResolutionDisabled}
           onChange={setManualGridRows}
         />
-      </label>
+      </div>
       <label className="control-row">
         <span>Zoom</span>
         <input

@@ -18,10 +18,12 @@ type SectionHeadingBaseButton = {
   disabled?: boolean;
   hidden?: boolean;
   id?: string;
+  title?: string;
 };
 
 type SectionHeadingClickButton = SectionHeadingBaseButton & {
   onClick: () => void;
+  onContextMenu?: () => void;
   pressed?: never;
   pressedIcon?: never;
   pressedLabel?: never;
@@ -257,7 +259,9 @@ function SectionHeadingButtonControl({
       disabled={button.disabled}
       label={button.label}
       size={size}
+      title={button.title}
       onClick={button.onClick}
+      onContextMenu={button.onContextMenu}
     >
       <Icon size={iconSize} strokeWidth={2.4} />
     </ToolbarButton>
