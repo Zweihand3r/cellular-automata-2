@@ -11,7 +11,6 @@ import { CollapsibleSection } from '../components/CollapsibleSection';
 import { LockToggle } from '../components/LockToggle';
 import { AgeVisualControls } from './visual/AgeVisualControls';
 import { DecayVisualControls } from './visual/DecayVisualControls';
-import { LineageStrengthControl } from './visual/LineageStrengthControl';
 import { MonoVisualControls } from './visual/MonoVisualControls';
 import { ShadingModeSelect } from './visual/ShadingModeSelect';
 import { TrailVisualControls } from './visual/TrailVisualControls';
@@ -26,7 +25,6 @@ export type VisualSectionProps = {
 
 export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps) {
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
-  const lineageColorEnabled = useInstrumentStore((state) => state.lineageColorEnabled);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
   const setBackgroundColor = useInstrumentStore((state) => state.setBackgroundColor);
   const setShadingMode = useInstrumentStore((state) => state.setShadingMode);
@@ -73,7 +71,6 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
   };
 
   const showsTrailControls = shadingMode !== 'decay' && shadingMode !== 'lifecycle';
-  const showsLineageStrength = lineageColorEnabled;
 
   return (
     <CollapsibleSection
@@ -177,7 +174,6 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
         />
       )}
 
-      {showsLineageStrength && <LineageStrengthControl />}
       {showsTrailControls && <TrailVisualControls />}
     </CollapsibleSection>
   );

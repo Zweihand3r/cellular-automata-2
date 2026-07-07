@@ -1,12 +1,18 @@
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
 
-export function LineageStrengthControl() {
+export type LineageStrengthControlProps = {
+  label?: string;
+};
+
+export function LineageStrengthControl({
+  label = 'Lineage strength',
+}: LineageStrengthControlProps) {
   const lineageMixAmount = useInstrumentStore((state) => state.lineageMixAmount);
   const setLineageMixAmount = useInstrumentStore((state) => state.setLineageMixAmount);
 
   return (
     <label className="control-row lineage-strength-control">
-      <span>Lineage strength</span>
+      <span>{label}</span>
       <input
         type="range"
         min="0"
