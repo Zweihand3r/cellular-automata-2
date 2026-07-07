@@ -3,6 +3,7 @@ import { useSnapshotStore } from '../../state/useSnapshotStore';
 import { Button } from '../components/Button';
 import { Checkbox } from '../components/Checkbox';
 import { CollapsibleSection } from '../components/CollapsibleSection';
+import { SnapshotClipboardActions } from '../components/SnapshotClipboardActions';
 import { SnapshotList } from '../components/SnapshotList';
 import { SnapshotSaveForm } from '../components/SnapshotSaveForm';
 
@@ -83,6 +84,8 @@ export function SnapshotsSection({ onSnapshotsOpen }: SnapshotsSectionProps) {
       >
         Open snapshots
       </Button>
+
+      <SnapshotClipboardActions />
     </CollapsibleSection>
   );
 }

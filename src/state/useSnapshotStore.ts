@@ -7,6 +7,7 @@ import {
   getInstrumentSnapshotKey,
 } from './snapshots/instrumentSnapshot';
 import type {
+  InstrumentSnapshot,
   InstrumentSnapshotItem,
   InstrumentSessionSnapshotSource,
 } from './snapshots/snapshotTypes';
@@ -28,6 +29,7 @@ export type SaveSnapshotResult =
   | { ok: false; reason: 'duplicate-name' | 'empty-name' };
 
 export type SnapshotActions = {
+  addClipboardSnapshot: (snapshot: InstrumentSnapshot) => void;
   applyNextSnapshot: () => void;
   applyPreviousSnapshot: () => void;
   applySnapshot: (snapshotId: string) => void;
@@ -46,6 +48,20 @@ export const useSnapshotStore = create<SnapshotStore>()(
       activeSnapshotId: null,
       applySnapshotGrid: true,
       snapshotItems: [],
+      addClipboardSnapshot: (snapshot) => {
+        const item: InstrumentSnapshotItem = {
+          id: createSnapshotId(),
+          createdAt: Date.now(),
+          source: 'clipboard',
+          snapshot,
+        };
+
+        applySnapshotToInstrument(item.snapshot);
+        set((state) => ({
+          activeSnapshotId: item.id,
+          snapshotItems: [item, ...state.snapshotItems],
+        }));
+      },
       applyNextSnapshot: () => {
         const state = get();
         const activeIndex = getActiveSnapshotIndex(state);
@@ -83,13 +99,12 @@ export const useSnapshotStore = create<SnapshotStore>()(
             state.snapshotItems.some(
               (item) =>
                 item.id === state.activeSnapshotId &&
-                item.source !== 'quick' &&
-                item.source !== 'saved',
+                isRandomizerSnapshotSource(item.source),
             )
               ? null
               : state.activeSnapshotId,
           snapshotItems: state.snapshotItems.filter(
-            (item) => item.source === 'quick' || item.source === 'saved',
+            (item) => !isRandomizerSnapshotSource(item.source),
           ),
         }));
       },
@@ -234,15 +249,19 @@ function createSavedSnapshotUpdate(
 }
 
 function applySnapshotItem(item: InstrumentSnapshotItem) {
+  applySnapshotToInstrument(item.snapshot);
+  useSnapshotStore.setState({ activeSnapshotId: item.id });
+}
+
+function applySnapshotToInstrument(snapshot: InstrumentSnapshot) {
   const { applySnapshotGrid } = useSnapshotStore.getState();
 
   useInstrumentStore.setState((state) =>
-    createInstrumentSnapshotPatch(item.snapshot, state.seedApplyToken, {
+    createInstrumentSnapshotPatch(snapshot, state.seedApplyToken, {
       applyGrid: applySnapshotGrid,
       gridMetrics: state.gridMetrics,
     }),
   );
-  useSnapshotStore.setState({ activeSnapshotId: item.id });
 }
 
 function getActiveSnapshotIndex(state: SnapshotState) {
@@ -261,7 +280,7 @@ function trimRandomizerSnapshots(snapshotItems: InstrumentSnapshotItem[]) {
   let randomizerSnapshotCount = 0;
 
   return snapshotItems.filter((item) => {
-    if (item.source === 'quick' || item.source === 'saved') {
+    if (!isRandomizerSnapshotSource(item.source)) {
       return true;
     }
 
@@ -269,6 +288,16 @@ function trimRandomizerSnapshots(snapshotItems: InstrumentSnapshotItem[]) {
 
     return randomizerSnapshotCount <= MAX_RANDOMIZER_SNAPSHOTS;
   });
+}
+
+function isRandomizerSnapshotSource(source: InstrumentSnapshotItem['source']) {
+  return (
+    source === 'instrument-randomizer' ||
+    source === 'seed-randomizer' ||
+    source === 'seed-reroll' ||
+    source === 'visual-randomizer' ||
+    source === 'rule-randomizer'
+  );
 }
 
 function sanitizeSavedSnapshotItems(value: unknown): InstrumentSnapshotItem[] {

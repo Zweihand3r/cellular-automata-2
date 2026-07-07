@@ -17,6 +17,7 @@ export type ControlSectionId =
   | 'snapshots'
   | 'snapshots-saved'
   | 'snapshots-quick'
+  | 'snapshots-clipboard'
   | 'snapshots-randomizer'
   | 'grid'
   | 'planet'
@@ -59,6 +60,7 @@ const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   snapshots: true,
   'snapshots-saved': false,
   'snapshots-quick': false,
+  'snapshots-clipboard': false,
   'snapshots-randomizer': false,
   grid: true,
   planet: false,
@@ -163,7 +165,6 @@ export const useUiStore = create<UiState>()(
           collapsedSections: {
             ...initialCollapsedSections,
             ...persistedUiState?.collapsedSections,
-            snapshots: true,
           },
         };
       },

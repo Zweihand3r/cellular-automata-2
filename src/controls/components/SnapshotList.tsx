@@ -7,10 +7,6 @@ import type {
   InstrumentSnapshotItem,
 } from '../../state/snapshots/snapshotTypes';
 import { formatRule } from '../../simulation/rules/moore8Rule';
-import {
-  DEFAULT_RULE_NEIGHBORHOOD,
-  getRuleNeighborhood,
-} from '../../simulation/rules/ruleNeighborhood';
 import { getSeedPattern } from '../../simulation/seeding/seedPatterns';
 import { Button } from './Button';
 import '../sections/SnapshotsSection.css';
@@ -71,9 +67,9 @@ function SnapshotListItem({
 }: SnapshotListItemProps) {
   const { snapshot } = item;
   const descriptor = createSnapshotDescriptor(snapshot);
-  const title = item.source === 'saved' && item.name ? item.name : descriptor;
-  const subtitle = item.source === 'saved' ? descriptor : null;
-  const createdAt = new Date(item.createdAt).toLocaleTimeString([], {
+  const isManualSnapshot = item.source === 'saved';
+  const title = isManualSnapshot && item.name ? item.name : descriptor;
+  const meta = isManualSnapshot ? descriptor : new Date(item.createdAt).toLocaleTimeString([], {
     hour: '2-digit',
     minute: '2-digit',
   });
@@ -93,9 +89,8 @@ function SnapshotListItem({
         <div className="snapshot-list-item-text">
           <span className="snapshot-list-item-title">
             <span>{title}</span>
-            {subtitle && <span>{subtitle}</span>}
           </span>
-          <span>{createdAt}</span>
+          <span>{meta}</span>
         </div>
         <SnapshotVisualPreview snapshot={snapshot} />
       </button>
@@ -120,28 +115,35 @@ type SnapshotVisualPreviewProps = {
 
 function SnapshotVisualPreview({ snapshot }: SnapshotVisualPreviewProps) {
   const backgroundColor = snapshot.state.backgroundColor;
+  const isLifecycle = snapshot.state.shadingMode === 'lifecycle';
   const previewStyle = {
     '--snapshot-preview-bg': backgroundColor,
     '--snapshot-preview-strip': createSnapshotPreviewBackground(snapshot),
+    '--snapshot-preview-age-strip': createGradientBackground(snapshot.state.ageGradientStops),
+    '--snapshot-preview-decay-strip': createGradientBackground(snapshot.state.decayGradientStops),
   } as CSSProperties;
 
   return (
     <div className="snapshot-visual-preview" style={previewStyle} aria-hidden="true">
       <span className="snapshot-background-swatch" />
-      <span className="snapshot-gradient-strip" />
+      {isLifecycle ? (
+        <span className="snapshot-lifecycle-strips">
+          <span className="snapshot-gradient-strip snapshot-age-strip" />
+          <span className="snapshot-gradient-strip snapshot-decay-strip" />
+        </span>
+      ) : (
+        <span className="snapshot-gradient-strip" />
+      )}
     </div>
   );
 }
 
 function createSnapshotDescriptor(snapshot: InstrumentSnapshot) {
   const ruleLabel = formatRule(snapshot.state.rule);
-  const neighborhoodLabel = getRuleNeighborhood(
-    snapshot.state.ruleNeighborhood ?? DEFAULT_RULE_NEIGHBORHOOD,
-  ).label;
   const shadingLabel = shadingModeLabels[snapshot.state.shadingMode];
   const seedPattern = getSeedPattern(snapshot.state.seedPatternId);
 
-  return [ruleLabel, neighborhoodLabel, shadingLabel, seedPattern.name].join(' / ');
+  return [ruleLabel, seedPattern.name, shadingLabel].join(' • ');
 }
 
 function createSnapshotPreviewBackground(snapshot: InstrumentSnapshot) {
@@ -149,27 +151,13 @@ function createSnapshotPreviewBackground(snapshot: InstrumentSnapshot) {
     case 'age':
       return createGradientBackground(snapshot.state.ageGradientStops);
     case 'lifecycle':
-      return createLifecyclePreviewBackground(
-        snapshot.state.ageGradientStops,
-        snapshot.state.decayGradientStops,
-      );
+      return 'transparent';
     case 'decay':
       return createGradientBackground(snapshot.state.decayGradientStops);
     case 'mono':
     default:
       return snapshot.state.monoColor;
   }
-}
-
-function createLifecyclePreviewBackground(
-  ageStops: InstrumentSnapshotGradientStop[],
-  decayStops: InstrumentSnapshotGradientStop[],
-) {
-  const normalizedAgeStops = normalizeGradientStops(ageStops, 0, 50);
-  const normalizedDecayStops = normalizeGradientStops(decayStops, 50, 100);
-  const gradientStops = [...normalizedAgeStops, ...normalizedDecayStops].join(', ');
-
-  return gradientStops.length > 0 ? `linear-gradient(90deg, ${gradientStops})` : 'transparent';
 }
 
 function createGradientBackground(stops: InstrumentSnapshotGradientStop[]) {
@@ -189,14 +177,3 @@ function createGradientBackground(stops: InstrumentSnapshotGradientStop[]) {
   return `linear-gradient(90deg, ${gradientStops})`;
 }
 
-function normalizeGradientStops(
-  stops: InstrumentSnapshotGradientStop[],
-  minPercent: number,
-  maxPercent: number,
-) {
-  const span = maxPercent - minPercent;
-
-  return [...stops]
-    .sort((left, right) => left[1] - right[1])
-    .map(([color, position]) => `${color} ${minPercent + (position / 100) * span}%`);
-}

@@ -5,7 +5,8 @@ import {
   createInstrumentSnapshot,
   createInstrumentSnapshotPatch,
 } from '../../state/snapshots/instrumentSnapshot';
-import type { InstrumentSnapshot } from '../../state/snapshots/snapshotTypes';
+import { createSnapshotFromPartial } from '../../state/snapshots/defaultSnapshot';
+import type { PartialInstrumentSnapshot } from '../../state/snapshots/snapshotTypes';
 import {
   getCaConsoleCommands,
   registerCaConsoleCommand,
@@ -93,7 +94,7 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
     {
       id: 'snapshot.set',
       category: 'snapshot',
-      description: 'Apply a full instrument snapshot JSON object.',
+      description: 'Apply a full or partial instrument snapshot JSON object.',
       usage: 'snapshot.set <json>',
       historyMode: 'session',
       inputMode: 'raw',
@@ -104,7 +105,7 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
           throw new Error('Snapshot JSON is required.');
         }
 
-        const snapshot = parseSnapshotJson(rawSnapshot);
+        const snapshot = createSnapshotFromPartial(parseSnapshotJson(rawSnapshot));
         const applySnapshotGrid = useSnapshotStore.getState().applySnapshotGrid;
 
         useInstrumentStore.setState((state) => ({
@@ -268,7 +269,7 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
   ];
 }
 
-function parseSnapshotJson(value: string): InstrumentSnapshot {
+function parseSnapshotJson(value: string): PartialInstrumentSnapshot {
   let parsedValue: unknown;
 
   try {
@@ -277,11 +278,15 @@ function parseSnapshotJson(value: string): InstrumentSnapshot {
     throw new Error('Snapshot JSON could not be parsed.');
   }
 
-  if (!isRecord(parsedValue) || !isRecord(parsedValue.state)) {
-    throw new Error('Snapshot must be an object with a state object.');
+  if (!isRecord(parsedValue)) {
+    throw new Error('Snapshot must be a JSON object.');
   }
 
-  return parsedValue as InstrumentSnapshot;
+  if ('state' in parsedValue && !isRecord(parsedValue.state)) {
+    throw new Error('Snapshot state must be an object when provided.');
+  }
+
+  return parsedValue as PartialInstrumentSnapshot;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

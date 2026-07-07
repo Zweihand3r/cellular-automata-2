@@ -1,0 +1,171 @@
+import {
+  DEFAULT_BACKGROUND_COLOR,
+  DEFAULT_EXPERIMENTAL_GLOW_RADIUS,
+  DEFAULT_MONO_COLOR,
+  DEFAULT_SHADING_MODE,
+} from '../../constants/visualPresets';
+import {
+  DEFAULT_PLANET_ATMOSPHERE_MODE,
+  DEFAULT_PLANET_MAP_WIDTH,
+  DEFAULT_PLANET_PROJECTION,
+  DEFAULT_PLANET_SPIN_RPM,
+  DEFAULT_SPEED_STEPS_PER_SECOND,
+  DEFAULT_WRAP_GRID,
+} from '../../constants/defaults';
+import { DEFAULT_DISPLAY_MODE } from '../../constants/displayModes';
+import { DEFAULT_LINEAGES } from '../../constants/lineages';
+import { DEFAULT_MOORE8_RULE } from '../../constants/rulePresets';
+import { DEFAULT_CUSTOM_BRUSH_SETTINGS } from '../../simulation/brush/brushMasks';
+import { DEFAULT_SEED_SETTINGS } from '../../simulation/seeding/seedPatterns';
+import type { SeedParameterValues } from '../../simulation/seeding/seedTypes';
+import { DEFAULT_RULE_NEIGHBORHOOD } from '../../simulation/rules/ruleNeighborhood';
+import {
+  INSTRUMENT_SNAPSHOT_VERSION,
+  type InstrumentSnapshot,
+  type InstrumentSnapshotGradientStop,
+  type PartialInstrumentSnapshot,
+  type PartialInstrumentSnapshotState,
+} from './snapshotTypes';
+
+const DEFAULT_AGE_GRADIENT_STOPS: InstrumentSnapshotGradientStop[] = [
+  [DEFAULT_BACKGROUND_COLOR, 0],
+  [DEFAULT_MONO_COLOR, 100],
+];
+
+const DEFAULT_DECAY_GRADIENT_STOPS: InstrumentSnapshotGradientStop[] = [
+  [DEFAULT_MONO_COLOR, 0],
+  [DEFAULT_BACKGROUND_COLOR, 100],
+];
+
+export const DEFAULT_INSTRUMENT_SNAPSHOT: InstrumentSnapshot = {
+  version: INSTRUMENT_SNAPSHOT_VERSION,
+  state: {
+    speed: DEFAULT_SPEED_STEPS_PER_SECOND,
+    burstSteps: 25,
+    brushEnabled: false,
+    previewVisible: true,
+    brushApplicationMode: 'stroke',
+    brushShape: 'square',
+    brushSize: 3,
+    customBrushAvailable: false,
+    customBrushPatternId: DEFAULT_CUSTOM_BRUSH_SETTINGS.patternId,
+    customBrushParameters: { ...DEFAULT_CUSTOM_BRUSH_SETTINGS.parameters },
+    customBrushSeedValue: DEFAULT_CUSTOM_BRUSH_SETTINGS.seedValue,
+    lineages: DEFAULT_LINEAGES.map((lineage) => ({ ...lineage })),
+    selectedLineageId: 0,
+    displayMode: DEFAULT_DISPLAY_MODE,
+    wrapGrid: DEFAULT_WRAP_GRID,
+    viewportZoom: 1,
+    planetAtmosphereMode: DEFAULT_PLANET_ATMOSPHERE_MODE,
+    planetMapWidth: DEFAULT_PLANET_MAP_WIDTH,
+    planetProjection: DEFAULT_PLANET_PROJECTION,
+    planetSpinRpm: DEFAULT_PLANET_SPIN_RPM,
+    rule: {
+      ...DEFAULT_MOORE8_RULE,
+      birth: [...DEFAULT_MOORE8_RULE.birth],
+      survival: [...DEFAULT_MOORE8_RULE.survival],
+    },
+    ruleNeighborhood: DEFAULT_RULE_NEIGHBORHOOD,
+    seedPatternId: DEFAULT_SEED_SETTINGS.patternId,
+    seedParameters: { ...DEFAULT_SEED_SETTINGS.parameters },
+    seedValue: DEFAULT_SEED_SETTINGS.seedValue,
+    backgroundColor: DEFAULT_BACKGROUND_COLOR,
+    monoColor: DEFAULT_MONO_COLOR,
+    decayAliveColor: DEFAULT_MONO_COLOR,
+    lineageColorEnabled: false,
+    deathLineagesEnabled: false,
+    lineageMixAmount: 0.7,
+    shadingMode: DEFAULT_SHADING_MODE,
+    ageGradientStops: DEFAULT_AGE_GRADIENT_STOPS.map(
+      ([color, position]): InstrumentSnapshotGradientStop => [color, position],
+    ),
+    ageLength: 128,
+    ageLoop: true,
+    decayGradientStops: DEFAULT_DECAY_GRADIENT_STOPS.map(
+      ([color, position]): InstrumentSnapshotGradientStop => [color, position],
+    ),
+    decayLength: 640,
+    decayLoop: false,
+    experimentalGlowEnabled: false,
+    experimentalGlowRadius: DEFAULT_EXPERIMENTAL_GLOW_RADIUS,
+    trailAmount: 0,
+  },
+};
+
+export function createSnapshotFromPartial(
+  snapshot: PartialInstrumentSnapshot,
+): InstrumentSnapshot {
+  const state = mergeSnapshotState(snapshot.state);
+  const grid = snapshot.grid && isCompleteSnapshotGrid(snapshot.grid)
+    ? { ...snapshot.grid }
+    : undefined;
+
+  return {
+    version: INSTRUMENT_SNAPSHOT_VERSION,
+    ...(grid ? { grid } : {}),
+    state,
+  };
+}
+
+function mergeSnapshotState(
+  state: PartialInstrumentSnapshotState = {},
+): InstrumentSnapshot['state'] {
+  const defaultState = DEFAULT_INSTRUMENT_SNAPSHOT.state;
+
+  return {
+    ...defaultState,
+    ...state,
+    customBrushParameters: mergeParameterValues(
+      defaultState.customBrushParameters,
+      state.customBrushParameters,
+    ),
+    lineages: (state.lineages ?? defaultState.lineages).map((lineage) => ({
+      ...lineage,
+    })),
+    rule: {
+      ...defaultState.rule,
+      ...state.rule,
+      birth: state.rule?.birth
+        ? [...state.rule.birth]
+        : [...defaultState.rule.birth],
+      survival: state.rule?.survival
+        ? [...state.rule.survival]
+        : [...defaultState.rule.survival],
+    },
+    seedParameters: mergeParameterValues(
+      defaultState.seedParameters,
+      state.seedParameters,
+    ),
+    ageGradientStops: (state.ageGradientStops ?? defaultState.ageGradientStops).map(
+      ([color, position]): InstrumentSnapshotGradientStop => [color, position],
+    ),
+    decayGradientStops: (state.decayGradientStops ?? defaultState.decayGradientStops).map(
+      ([color, position]): InstrumentSnapshotGradientStop => [color, position],
+    ),
+  };
+}
+
+function mergeParameterValues(
+  defaults: SeedParameterValues,
+  overrides: Partial<SeedParameterValues> | undefined,
+) {
+  const parameters = { ...defaults };
+
+  for (const [key, value] of Object.entries(overrides ?? {})) {
+    if (value !== undefined) {
+      parameters[key] = value;
+    }
+  }
+
+  return parameters;
+}
+
+function isCompleteSnapshotGrid(
+  grid: Partial<NonNullable<InstrumentSnapshot['grid']>>,
+): grid is NonNullable<InstrumentSnapshot['grid']> {
+  return (
+    typeof grid.cellSize === 'number' &&
+    typeof grid.columns === 'number' &&
+    typeof grid.rows === 'number'
+  );
+}

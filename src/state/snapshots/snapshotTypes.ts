@@ -21,6 +21,7 @@ export type InstrumentSnapshotGradientStop = [
 export type InstrumentSnapshotSource =
   | 'quick'
   | 'saved'
+  | 'clipboard'
   | 'instrument-randomizer'
   | 'seed-randomizer'
   | 'seed-reroll'
@@ -29,7 +30,7 @@ export type InstrumentSnapshotSource =
 
 export type InstrumentSessionSnapshotSource = Exclude<
   InstrumentSnapshotSource,
-  'saved'
+  'saved' | 'clipboard'
 >;
 
 export type InstrumentSnapshotState = {
@@ -86,6 +87,25 @@ export type InstrumentSnapshotGrid = {
   cellSize: number;
   columns: number;
   rows: number;
+};
+
+export type PartialInstrumentSnapshot = {
+  version?: typeof INSTRUMENT_SNAPSHOT_VERSION;
+  grid?: Partial<InstrumentSnapshotGrid>;
+  state?: PartialInstrumentSnapshotState;
+};
+
+export type PartialInstrumentSnapshotState = Partial<
+  Omit<
+    InstrumentSnapshotState,
+    | 'customBrushParameters'
+    | 'rule'
+    | 'seedParameters'
+  >
+> & {
+  customBrushParameters?: Partial<SeedParameterValues>;
+  rule?: Partial<Moore8Rule>;
+  seedParameters?: Partial<SeedParameterValues>;
 };
 
 export type InstrumentSnapshotItem = {

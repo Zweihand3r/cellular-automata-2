@@ -1,8 +1,9 @@
-import { Camera, Shuffle, Trash2 } from 'lucide-react';
+import { Camera, Clipboard, Shuffle, Trash2 } from 'lucide-react';
 import { useSnapshotStore } from '../../state/useSnapshotStore';
 import { Checkbox } from '../components/Checkbox';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { ScreenBackButton } from '../components/ScreenBackButton';
+import { SnapshotClipboardActions } from '../components/SnapshotClipboardActions';
 import { SnapshotList } from '../components/SnapshotList';
 import { SnapshotSaveForm } from '../components/SnapshotSaveForm';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
@@ -28,8 +29,12 @@ export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
   );
   const savedSnapshots = snapshotItems.filter((item) => item.source === 'saved');
   const quickSnapshots = snapshotItems.filter((item) => item.source === 'quick');
+  const clipboardSnapshots = snapshotItems.filter((item) => item.source === 'clipboard');
   const randomizerSnapshots = snapshotItems.filter(
-    (item) => item.source !== 'quick' && item.source !== 'saved',
+    (item) =>
+      item.source !== 'quick' &&
+      item.source !== 'saved' &&
+      item.source !== 'clipboard',
   );
 
   return (
@@ -52,6 +57,8 @@ export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
           label="Apply snapshot grid"
           onChange={setApplySnapshotGrid}
         />
+
+        <SnapshotClipboardActions />
 
         <CollapsibleSection
           className="snapshot-list-section"
@@ -91,6 +98,23 @@ export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
             onDelete={deleteSnapshot}
           />
         </CollapsibleSection>
+
+        {clipboardSnapshots.length > 0 && (
+          <CollapsibleSection
+            className="snapshot-list-section"
+            icon={Clipboard}
+            sectionId="snapshots-clipboard"
+            title="Clipboard Snapshots"
+          >
+            <SnapshotList
+              activeSnapshotId={activeSnapshotId}
+              emptyText="No clipboard snapshots yet."
+              items={clipboardSnapshots}
+              onApply={applySnapshot}
+              onDelete={deleteSnapshot}
+            />
+          </CollapsibleSection>
+        )}
 
         <CollapsibleSection
           className="snapshot-list-section"
