@@ -9,6 +9,7 @@ import { glowFragmentShader } from '../../shaders/glowFragment';
 import { invertStateFragmentShader } from '../../shaders/invertStateFragment';
 import { lineageCleanupFragmentShader } from '../../shaders/lineageCleanupFragment';
 import { previewOverlayFragmentShader } from '../../shaders/previewOverlayFragment';
+import { seedPreviewFragmentShader } from '../../shaders/seedPreviewFragment';
 import { getRuleStepFragmentShader } from '../../shaders/rules';
 import { textureFragmentShader } from '../../shaders/textureFragment';
 import { trailFragmentShader } from '../../shaders/trailFragment';
@@ -41,6 +42,7 @@ export class EngineMaterials {
   readonly invertState: ShaderMaterial;
   readonly lineageCleanup: ShaderMaterial;
   readonly previewOverlay: ShaderMaterial;
+  readonly seedPreview: ShaderMaterial;
   readonly glow: ShaderMaterial;
   readonly trail: ShaderMaterial;
   readonly texture: ShaderMaterial;
@@ -153,6 +155,20 @@ export class EngineMaterials {
         backgroundColor: { value: createVector(CANVAS_BACKGROUND_COLOR) },
       },
     });
+    this.seedPreview = new ShaderMaterial({
+      vertexShader: fullscreenVertexShader,
+      fragmentShader: seedPreviewFragmentShader,
+      uniforms: {
+        sourceTexture: { value: targets.trailReadTarget.texture },
+        seedTexture: { value: emptyMaskTexture },
+        viewportOrigin: { value: viewportOrigin.clone() },
+        viewportZoom: { value: viewportZoom },
+        fittedScale: { value: new Vector2(1, 1) },
+        backgroundColor: { value: createVector(CANVAS_BACKGROUND_COLOR) },
+        previewColor: { value: createVector([1, 1, 1]) },
+        baseDim: { value: 0.28 },
+      },
+    });
     this.glow = new ShaderMaterial({
       vertexShader: fullscreenVertexShader,
       fragmentShader: glowFragmentShader,
@@ -213,6 +229,7 @@ export class EngineMaterials {
     this.invertState.dispose();
     this.lineageCleanup.dispose();
     this.previewOverlay.dispose();
+    this.seedPreview.dispose();
     this.glow.dispose();
     this.trail.dispose();
     this.texture.dispose();

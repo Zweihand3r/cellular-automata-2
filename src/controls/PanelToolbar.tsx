@@ -13,6 +13,7 @@ type PanelToolbarProps = {
 
 export function PanelToolbar({ isDocked, onClose }: PanelToolbarProps) {
   const isPlaying = useInstrumentStore((state) => state.isPlaying);
+  const seedDesignerPreviewActive = useInstrumentStore((state) => state.seedDesignerPreviewActive);
   const togglePlaying = useInstrumentStore((state) => state.togglePlaying);
   const reseedCanvas = useInstrumentStore((state) => state.reseedCanvas);
   const randomizeInstrument = useRandomizerStore((state) => state.randomizeInstrument);
@@ -37,6 +38,7 @@ export function PanelToolbar({ isDocked, onClose }: PanelToolbarProps) {
       <div className="panel-toolbar-cluster">
         <div className="toolbar-button-slot">
           <ToolbarButton
+            disabled={seedDesignerPreviewActive}
             label={isPlaying ? 'Pause simulation' : 'Play simulation'}
             onClick={togglePlaying}
           >

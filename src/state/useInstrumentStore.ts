@@ -158,6 +158,8 @@ export type InstrumentState = {
   seedParameters: SeedParameterValues;
   seedValue: string;
   seedPreviewWasPlaying: boolean | null;
+  seedDesignerPreviewActive: boolean;
+  seedDesignerPreviewWasPlaying: boolean | null;
   backgroundColor: string;
   monoColor: string;
   decayAliveColor: string;
@@ -186,10 +188,15 @@ export type InstrumentActions = {
   reseedCanvas: () => void;
   selectSeedPattern: (patternId: SeedPatternId) => void;
   selectSeedPreset: (preset: SeedPreset) => void;
+  selectSeedPresetPreview: (preset: SeedPreset) => void;
   setSeedParameter: (id: string, value: SeedParameterValue) => void;
+  setSeedParameterPreview: (id: string, value: SeedParameterValue) => void;
   setSeedValue: (seedValue: string) => void;
+  randomizeSeedValue: () => void;
   beginSeedParameterPreview: () => void;
   endSeedParameterPreview: () => void;
+  beginSeedDesignerPreview: () => void;
+  endSeedDesignerPreview: () => void;
   toggleBrush: () => void;
   setBrushApplicationMode: (brushApplicationMode: BrushApplicationMode) => void;
   setBrushShape: (brushShape: BrushShape) => void;
@@ -294,6 +301,8 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   seedParameters: DEFAULT_SEED_SETTINGS.parameters,
   seedValue: initialSeedValue,
   seedPreviewWasPlaying: null,
+  seedDesignerPreviewActive: false,
+  seedDesignerPreviewWasPlaying: null,
   backgroundColor: DEFAULT_BACKGROUND_COLOR,
   monoColor: DEFAULT_MONO_COLOR,
   decayAliveColor: initialDecayVisual.decayAliveColor,
@@ -311,11 +320,17 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   experimentalGlowRadius: DEFAULT_EXPERIMENTAL_GLOW_RADIUS,
   trailAmount: 0,
   togglePlaying: () => {
-    set((state) => ({ isPlaying: !state.isPlaying }));
+    set((state) => {
+      if (state.seedDesignerPreviewActive) {
+        return state;
+      }
+
+      return { isPlaying: !state.isPlaying };
+    });
   },
   stepOnce: () => {
     set((state) => {
-      if (state.isPlaying) {
+      if (state.isPlaying || state.seedDesignerPreviewActive) {
         return state;
       }
 
@@ -324,7 +339,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   },
   burst: () => {
     set((state) => {
-      if (state.isPlaying) {
+      if (state.isPlaying || state.seedDesignerPreviewActive) {
         return state;
       }
 
@@ -371,6 +386,11 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
       ...createSeedStatePatch(settings),
     }));
   },
+  selectSeedPresetPreview: (preset) => {
+    const settings = createSeedSettingsFromPreset(preset, get().gridMetrics);
+
+    set(createSeedStatePatch(settings));
+  },
   setSeedParameter: (id, value) => {
     set((state) => ({
       seedApplyToken: state.seedApplyToken + 1,
@@ -384,8 +404,23 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
       ),
     }));
   },
+  setSeedParameterPreview: (id, value) => {
+    set((state) => ({
+      seedParameters: clampSeedParameters(
+        state.seedPatternId,
+        {
+          ...state.seedParameters,
+          [id]: value,
+        },
+        state.gridMetrics,
+      ),
+    }));
+  },
   setSeedValue: (seedValue) => {
     set({ seedValue });
+  },
+  randomizeSeedValue: () => {
+    set({ seedValue: createSeedValue() });
   },
   beginSeedParameterPreview: () => {
     set((state) => {
@@ -408,6 +443,32 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
       return {
         isPlaying: state.seedPreviewWasPlaying,
         seedPreviewWasPlaying: null,
+      };
+    });
+  },
+  beginSeedDesignerPreview: () => {
+    set((state) => {
+      if (state.seedDesignerPreviewActive) {
+        return state;
+      }
+
+      return {
+        isPlaying: false,
+        seedDesignerPreviewActive: true,
+        seedDesignerPreviewWasPlaying: state.isPlaying,
+      };
+    });
+  },
+  endSeedDesignerPreview: () => {
+    set((state) => {
+      if (!state.seedDesignerPreviewActive) {
+        return state;
+      }
+
+      return {
+        isPlaying: state.seedDesignerPreviewWasPlaying ?? state.isPlaying,
+        seedDesignerPreviewActive: false,
+        seedDesignerPreviewWasPlaying: null,
       };
     });
   },

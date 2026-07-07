@@ -46,6 +46,7 @@ export function AutomataCanvas() {
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
   const seedValue = useInstrumentStore((state) => state.seedValue);
+  const seedDesignerPreviewActive = useInstrumentStore((state) => state.seedDesignerPreviewActive);
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const decayAliveColor = useInstrumentStore((state) => state.decayAliveColor);
   const monoColor = useInstrumentStore((state) => state.monoColor);
@@ -197,6 +198,7 @@ export function AutomataCanvas() {
     onGridMetricsChange: setGridMetrics,
     seedApplyToken,
     seedSettings,
+    seedPreviewVisible: seedDesignerPreviewActive && displayMode === 'flat',
     ruleMasks,
     speed,
     stepToken,

@@ -92,3 +92,9 @@ export type PreviewOverlay = {
   y: number;
   size: number;
 };
+
+export type SeedPreviewOverlay = {
+  visible: boolean;
+  lineageId: number;
+  settings: SeedSettings | null;
+};

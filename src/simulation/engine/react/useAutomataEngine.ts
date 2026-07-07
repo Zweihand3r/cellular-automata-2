@@ -43,6 +43,7 @@ export type AutomataControls = {
   ruleMasks: NeighborhoodRuleMasks;
   visualSettings: EngineVisualSettings;
   seedSettings: SeedSettings;
+  seedPreviewVisible: boolean;
   onGridMetricsChange?: (metrics: GridMetrics) => void;
   onViewportZoomChange?: (viewportZoom: number) => void;
 };
@@ -74,6 +75,7 @@ export function useAutomataEngine({
   ruleMasks,
   visualSettings,
   seedSettings,
+  seedPreviewVisible,
   onGridMetricsChange,
   onViewportZoomChange,
 }: AutomataControls) {
@@ -98,6 +100,7 @@ export function useAutomataEngine({
   const ruleMasksRef = useRef(ruleMasks);
   const visualSettingsRef = useRef(visualSettings);
   const seedSettingsRef = useRef(seedSettings);
+  const seedPreviewVisibleRef = useRef(seedPreviewVisible);
 
   useEffect(() => {
     controlsRef.current = { isPlaying, speed };
@@ -179,6 +182,11 @@ export function useAutomataEngine({
   useEffect(() => {
     selectedLineageIdRef.current = selectedLineageId;
     engineRef.current?.setSelectedLineageId(selectedLineageId);
+    engineRef.current?.setSeedPreviewOverlay({
+      visible: seedPreviewVisibleRef.current,
+      lineageId: selectedLineageId,
+      settings: seedPreviewVisibleRef.current ? seedSettingsRef.current : null,
+    });
   }, [selectedLineageId]);
 
   useEffect(() => {
@@ -210,7 +218,21 @@ export function useAutomataEngine({
 
   useEffect(() => {
     seedSettingsRef.current = seedSettings;
+    engineRef.current?.setSeedPreviewOverlay({
+      visible: seedPreviewVisibleRef.current,
+      lineageId: selectedLineageIdRef.current,
+      settings: seedPreviewVisibleRef.current ? seedSettings : null,
+    });
   }, [seedSettings]);
+
+  useEffect(() => {
+    seedPreviewVisibleRef.current = seedPreviewVisible;
+    engineRef.current?.setSeedPreviewOverlay({
+      visible: seedPreviewVisible,
+      lineageId: selectedLineageIdRef.current,
+      settings: seedPreviewVisible ? seedSettingsRef.current : null,
+    });
+  }, [seedPreviewVisible]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -237,6 +259,11 @@ export function useAutomataEngine({
       },
     });
     engineRef.current = engine;
+    engine.setSeedPreviewOverlay({
+      visible: seedPreviewVisibleRef.current,
+      lineageId: selectedLineageIdRef.current,
+      settings: seedPreviewVisibleRef.current ? seedSettingsRef.current : null,
+    });
 
     const resizeObserver = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
@@ -290,6 +317,11 @@ export function useAutomataEngine({
 
   useEffect(() => {
     engineRef.current?.setVisualSettings(visualSettings);
+    engineRef.current?.setSeedPreviewOverlay({
+      visible: seedPreviewVisibleRef.current,
+      lineageId: selectedLineageIdRef.current,
+      settings: seedPreviewVisibleRef.current ? seedSettingsRef.current : null,
+    });
   }, [visualSettings]);
 
   useEffect(() => {

@@ -86,6 +86,8 @@ export class ViewportController {
     materials.texture.uniforms.viewportZoom.value = this.zoom;
     materials.previewOverlay.uniforms.viewportOrigin.value.copy(this.origin);
     materials.previewOverlay.uniforms.viewportZoom.value = this.zoom;
+    materials.seedPreview.uniforms.viewportOrigin.value.copy(this.origin);
+    materials.seedPreview.uniforms.viewportZoom.value = this.zoom;
   }
 
   clampOrigin() {

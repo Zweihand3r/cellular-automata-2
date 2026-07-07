@@ -6,6 +6,7 @@ import { NumericInput } from '../components/NumericInput';
 
 export function TransportSection() {
   const isPlaying = useInstrumentStore((state) => state.isPlaying);
+  const seedDesignerPreviewActive = useInstrumentStore((state) => state.seedDesignerPreviewActive);
   const speed = useInstrumentStore((state) => state.speed);
   const burstSteps = useInstrumentStore((state) => state.burstSteps);
   const togglePlaying = useInstrumentStore((state) => state.togglePlaying);
@@ -22,6 +23,7 @@ export function TransportSection() {
           icon: PlayStateIcon,
           id: 'transport-play',
           label: isPlaying ? 'Pause simulation' : 'Play simulation',
+          disabled: seedDesignerPreviewActive,
           onClick: togglePlaying,
         },
         {
@@ -29,6 +31,7 @@ export function TransportSection() {
           icon: StepForward,
           id: 'transport-step',
           label: 'Next step',
+          disabled: seedDesignerPreviewActive,
           onClick: stepOnce,
         },
       ]}
@@ -41,12 +44,13 @@ export function TransportSection() {
           <span>Burst</span>
           <NumericInput
             aria-label="Burst steps"
+            disabled={seedDesignerPreviewActive}
             min={1}
             max={500}
             value={burstSteps}
             onChange={setBurstSteps}
           />
-          <Button onClick={burst}>
+          <Button disabled={seedDesignerPreviewActive} onClick={burst}>
             Run
           </Button>
         </div>

@@ -115,15 +115,18 @@ export type SeedParameterControlsProps = {
   parameters: SeedParameterValues;
   patternId: SeedPatternId;
   variant?: 'compact' | 'full';
+  liveApply?: boolean;
 };
 
 export function SeedParameterControls({
   gridMetrics,
+  liveApply = true,
   parameters,
   patternId,
   variant = 'full',
 }: SeedParameterControlsProps) {
   const setSeedParameter = useInstrumentStore((state) => state.setSeedParameter);
+  const setSeedParameterPreview = useInstrumentStore((state) => state.setSeedParameterPreview);
   const beginSeedParameterPreview = useInstrumentStore((state) => state.beginSeedParameterPreview);
   const endSeedParameterPreview = useInstrumentStore((state) => state.endSeedParameterPreview);
   const controls = getVisibleSeedParameters(
@@ -131,6 +134,7 @@ export function SeedParameterControls({
     parameters,
     getSeedPattern(patternId).getParameters(gridMetrics),
   );
+  const updateSeedParameter = liveApply ? setSeedParameter : setSeedParameterPreview;
 
   return (
     <div className={`seed-parameter-controls is-${variant}`}>
@@ -144,7 +148,7 @@ export function SeedParameterControls({
               <select
                 className="visual-select"
                 value={String(value)}
-                onChange={(event) => setSeedParameter(control.id, event.currentTarget.value)}
+                onChange={(event) => updateSeedParameter(control.id, event.currentTarget.value)}
               >
                 {control.options.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -165,14 +169,16 @@ export function SeedParameterControls({
               max={control.max}
               step={control.step ?? 1}
               value={Number(value)}
-              onBlur={endSeedParameterPreview}
-              onChange={(event) => setSeedParameter(control.id, Number(event.currentTarget.value))}
-              onPointerCancel={endSeedParameterPreview}
-              onPointerDown={(event) => {
-                event.currentTarget.setPointerCapture(event.pointerId);
-                beginSeedParameterPreview();
-              }}
-              onPointerUp={endSeedParameterPreview}
+              onBlur={liveApply ? endSeedParameterPreview : undefined}
+              onChange={(event) => updateSeedParameter(control.id, Number(event.currentTarget.value))}
+              onPointerCancel={liveApply ? endSeedParameterPreview : undefined}
+              onPointerDown={liveApply
+                ? (event) => {
+                    event.currentTarget.setPointerCapture(event.pointerId);
+                    beginSeedParameterPreview();
+                  }
+                : undefined}
+              onPointerUp={liveApply ? endSeedParameterPreview : undefined}
             />
             <output>
               {value}

@@ -1,4 +1,5 @@
-import { Grid2x2Check, Sprout } from 'lucide-react';
+import { useEffect } from 'react';
+import { Dices, Grid2x2Check } from 'lucide-react';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import { SEED_PRESETS } from '../../simulation/seeding/seedPresets';
 import {
@@ -26,12 +27,30 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
   const seedValue = useInstrumentStore((state) => state.seedValue);
   const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
+  const displayMode = useInstrumentStore((state) => state.displayMode);
   const applyCurrentSeed = useInstrumentStore((state) => state.applyCurrentSeed);
-  const rerollSeed = useInstrumentStore((state) => state.rerollSeed);
+  const beginSeedDesignerPreview = useInstrumentStore((state) => state.beginSeedDesignerPreview);
+  const endSeedDesignerPreview = useInstrumentStore((state) => state.endSeedDesignerPreview);
   const selectSeedPattern = useInstrumentStore((state) => state.selectSeedPattern);
   const selectSeedPreset = useInstrumentStore((state) => state.selectSeedPreset);
+  const selectSeedPresetPreview = useInstrumentStore((state) => state.selectSeedPresetPreview);
   const setSeedValue = useInstrumentStore((state) => state.setSeedValue);
+  const randomizeSeedValue = useInstrumentStore((state) => state.randomizeSeedValue);
   const pattern = getSeedPattern(seedPatternId);
+  const isPlanetMode = displayMode === 'planet';
+
+  useEffect(() => {
+    if (isPlanetMode) {
+      endSeedDesignerPreview();
+      return undefined;
+    }
+
+    beginSeedDesignerPreview();
+
+    return () => {
+      endSeedDesignerPreview();
+    };
+  }, [beginSeedDesignerPreview, endSeedDesignerPreview, isPlanetMode]);
 
   return (
     <div className="seed-designer-screen">
@@ -49,65 +68,61 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
         className="seed-designer-content"
         ref={contentRef}
       >
-        <div className="seed-designer-editor">
-          <label className="select-row">
-            <span>Mode</span>
-            <select
-              className="visual-select"
-              value={seedPatternId}
-              onChange={(event) =>
-                selectSeedPattern(event.currentTarget.value as typeof seedPatternId)
-              }
-            >
-              {SEED_PATTERNS.map((seedPattern) => (
-                <option key={seedPattern.id} value={seedPattern.id}>
-                  {seedPattern.name}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          {pattern.stochastic && (
-            <div className="seed-value-row">
-              <label>
-                <span>Seed value</span>
-                <input
-                  type="text"
-                  value={seedValue}
-                  onChange={(event) => setSeedValue(event.currentTarget.value)}
-                />
-              </label>
-              <Button
-                aria-label="Reroll seed"
-                icon={<Sprout size={18} strokeWidth={2.25} />}
-                onClick={rerollSeed}
-              />
-            </div>
-          )}
-
-          <SeedParameterControls
-            gridMetrics={gridMetrics}
-            parameters={seedParameters}
-            patternId={seedPatternId}
-          />
-
-          <div className="seed-designer-actions">
-            <Button
-              icon={<Grid2x2Check size={14} strokeWidth={2.4} />}
-              onClick={applyCurrentSeed}
-            >
-              Apply
-            </Button>
-            {pattern.stochastic && (
-              <Button
-                icon={<Sprout size={14} strokeWidth={2.4} />}
-                onClick={rerollSeed}
+        {!isPlanetMode && (
+          <div className="seed-designer-editor">
+            <label className="select-row">
+              <span>Mode</span>
+              <select
+                className="visual-select"
+                value={seedPatternId}
+                onChange={(event) =>
+                  selectSeedPattern(event.currentTarget.value as typeof seedPatternId)
+                }
               >
-                Reroll
-              </Button>
+                {SEED_PATTERNS.map((seedPattern) => (
+                  <option key={seedPattern.id} value={seedPattern.id}>
+                    {seedPattern.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            {pattern.stochastic && (
+              <div className="seed-value-row">
+                <label>
+                  <span>Seed value</span>
+                  <input
+                    type="text"
+                    value={seedValue}
+                    onChange={(event) => setSeedValue(event.currentTarget.value)}
+                  />
+                </label>
+                <Button
+                  aria-label="New seed value"
+                  icon={<Dices size={18} strokeWidth={2.25} />}
+                  title="New seed value"
+                  onClick={randomizeSeedValue}
+                />
+              </div>
             )}
+
+            <SeedParameterControls
+              gridMetrics={gridMetrics}
+              liveApply={false}
+              parameters={seedParameters}
+              patternId={seedPatternId}
+            />
+
+            <div className="seed-designer-actions">
+              <Button
+                icon={<Grid2x2Check size={14} strokeWidth={2.4} />}
+                onClick={applyCurrentSeed}
+              >
+                Apply
+              </Button>
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="seed-preset-list">
           {PRESET_FAMILIES.map((family) => (
@@ -122,7 +137,14 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
                       ? 'is-active'
                       : ''
                   }`}
-                  onClick={() => selectSeedPreset(preset)}
+                  onClick={() => {
+                    if (isPlanetMode) {
+                      selectSeedPreset(preset);
+                      return;
+                    }
+
+                    selectSeedPresetPreview(preset);
+                  }}
                 >
                   <span>{preset.name}</span>
                   <span>{getSeedPattern(preset.patternId).name}</span>

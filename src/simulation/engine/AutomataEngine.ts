@@ -12,6 +12,7 @@ import { GridMutationPass } from './core/GridMutationPass';
 import { LineageCleanupPass } from './core/LineageCleanupPass';
 import { PreviewPass } from './core/PreviewPass';
 import { SeedPass } from './core/SeedPass';
+import { SeedPreviewPass } from './core/SeedPreviewPass';
 import { SimulationPass } from './core/SimulationPass';
 import { ViewportController } from './core/ViewportController';
 import { createMaskTexture } from './core/engineTextures';
@@ -23,6 +24,7 @@ import type {
   GridResolutionSettings,
   PlanetViewSettings,
   PreviewOverlay,
+  SeedPreviewOverlay,
   ViewportPoint,
 } from './engineTypes';
 import {
@@ -43,6 +45,7 @@ export class AutomataEngine {
   private readonly gridMutationPass: GridMutationPass;
   private readonly lineageCleanupPass: LineageCleanupPass;
   private readonly previewPass: PreviewPass;
+  private readonly seedPreviewPass: SeedPreviewPass;
   private readonly viewport: ViewportController;
   private readonly emptyMaskTexture: DataTexture;
   private readonly onGridMetricsChange?: (metrics: GridMetrics) => void;
@@ -126,6 +129,12 @@ export class AutomataEngine {
       this.targets,
       this.materials,
       this.emptyMaskTexture,
+    );
+    this.seedPreviewPass = new SeedPreviewPass(
+      this.resources,
+      this.targets,
+      this.materials,
+      this.cellSize,
     );
     this.applySeed(this.seedSettings);
   }
@@ -254,6 +263,11 @@ export class AutomataEngine {
     this.render();
   }
 
+  setSeedPreviewOverlay(seedPreviewOverlay: SeedPreviewOverlay) {
+    this.seedPreviewPass.setPreviewOverlay(seedPreviewOverlay);
+    this.render();
+  }
+
   zoomViewportAt(point: ViewportPoint, direction: number) {
     const fittedPoint = this.getFittedViewportPoint(point);
 
@@ -374,6 +388,10 @@ export class AutomataEngine {
     }
 
     this.renderViewportTexture(outputTexture);
+    if (this.seedPreviewPass.render(outputTexture, this.visualSettings)) {
+      return;
+    }
+
     this.previewPass.render(outputTexture);
   }
 
@@ -382,6 +400,7 @@ export class AutomataEngine {
     this.materials.dispose();
     this.emptyMaskTexture.dispose();
     this.previewPass.dispose();
+    this.seedPreviewPass.dispose();
     this.resources.dispose();
   }
 
@@ -544,6 +563,7 @@ export class AutomataEngine {
 
     this.materials.texture.uniforms.fittedScale.value.copy(fittedScale);
     this.materials.previewOverlay.uniforms.fittedScale.value.copy(fittedScale);
+    this.materials.seedPreview.uniforms.fittedScale.value.copy(fittedScale);
   }
 
   private getFittedViewportPoint(point: ViewportPoint): ViewportPoint | null {
