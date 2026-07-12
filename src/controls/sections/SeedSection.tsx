@@ -58,22 +58,15 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
       }}
       title="Seed"
     >
-      <div className="seed-summary">
-        <div>
-          <span>{pattern.name}</span>
-          <span>{pattern.family}</span>
-        </div>
-        <Button onClick={onSeedDesignerOpen}>
-          Designer
-        </Button>
-      </div>
-
       <label className="select-row">
         <span>Mode</span>
         <select
           className="visual-select"
           value={seedPatternId}
-          onChange={(event) => selectSeedPattern(event.currentTarget.value as typeof seedPatternId)}
+          onChange={(event) => {
+            selectSeedPattern(event.currentTarget.value as typeof seedPatternId);
+            applyCurrentSeed();
+          }}
         >
           {SEED_PATTERNS.map((seedPattern) => (
             <option key={seedPattern.id} value={seedPattern.id}>
@@ -105,6 +98,12 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
             Reroll
           </Button>
         )}
+        <Button
+          icon={<Settings2 size={14} strokeWidth={2.4} />}
+          onClick={onSeedDesignerOpen}
+        >
+          Designer
+        </Button>
       </div>
     </CollapsibleSection>
   );
@@ -170,13 +169,16 @@ export function SeedParameterControls({
               step={control.step ?? 1}
               value={Number(value)}
               onBlur={liveApply ? endSeedParameterPreview : undefined}
-              onChange={(event) => updateSeedParameter(control.id, Number(event.currentTarget.value))}
+              onChange={(event) => {
+                if (liveApply) {
+                  beginSeedParameterPreview();
+                }
+
+                updateSeedParameter(control.id, Number(event.currentTarget.value));
+              }}
               onPointerCancel={liveApply ? endSeedParameterPreview : undefined}
               onPointerDown={liveApply
-                ? (event) => {
-                    event.currentTarget.setPointerCapture(event.pointerId);
-                    beginSeedParameterPreview();
-                  }
+                ? () => beginSeedParameterPreview()
                 : undefined}
               onPointerUp={liveApply ? endSeedParameterPreview : undefined}
             />

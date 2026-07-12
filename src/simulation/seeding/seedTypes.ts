@@ -6,8 +6,7 @@ export type SeedPatternId =
   | 'lines'
   | 'mesh'
   | 'checkered'
-  | 'rectangle-frame'
-  | 'cross';
+  | 'shape';
 
 export type SeedParameterValue = number | string;
 export type SeedParameterValues = Record<string, SeedParameterValue>;
@@ -54,20 +53,16 @@ export type SeedParameter = SeedNumberParameter | SeedSelectParameter;
 export type SeedPatternDefinition = {
   id: SeedPatternId;
   name: string;
-  family: SeedPatternFamily;
   description: string;
   stochastic: boolean;
   getParameters: (gridMetrics: GridMetrics) => SeedParameter[];
 };
 
-export type SeedPatternFamily = 'Random' | 'Lines' | 'Lattice' | 'Geometry';
-
 export type SeedPreset = {
   id: string;
   name: string;
-  family: SeedPatternFamily;
   patternId: SeedPatternId;
-  parameters: SeedParameterValues;
+  parameters: (gridMetrics: GridMetrics) => SeedParameterValues;
   seedValue?: string;
 };
 

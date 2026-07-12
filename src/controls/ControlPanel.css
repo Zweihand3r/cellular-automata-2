@@ -175,13 +175,6 @@
   transform: translateX(-2px) scale(0.94);
 }
 
-.panel-screen-meta {
-  color: var(--text-muted);
-  font-size: 12px;
-  font-weight: 500;
-  text-transform: uppercase;
-}
-
 .control-group {
   display: grid;
   gap: 14px;

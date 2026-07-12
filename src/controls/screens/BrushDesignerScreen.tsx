@@ -88,7 +88,6 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
           <ScreenBackButton onBack={onBack} />
           <div className="panel-screen-title">
             <span>Brush Designer</span>
-            <span className="panel-screen-meta">{isCustomBrush ? pattern.family : 'Primitive'}</span>
           </div>
         </div>
       </div>

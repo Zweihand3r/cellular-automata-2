@@ -21,8 +21,12 @@ export function getBrushParameters(patternId: SeedPatternId, brushSize: number) 
   const gridMetrics = createBrushGridMetrics(brushSize);
   const parameters = getSeedPattern(patternId).getParameters(gridMetrics);
 
-  if (patternId === 'rectangle-frame') {
-    return parameters.filter((parameter) => parameter.id === 'thickness');
+  if (patternId === 'shape') {
+    return parameters.filter((parameter) =>
+      parameter.id === 'shape' ||
+      parameter.id === 'thickness' ||
+      parameter.id === 'gap'
+    );
   }
 
   return parameters;
@@ -142,7 +146,7 @@ function createBrushEvaluationParameters(
 ) {
   const clamped = clampBrushParameters(patternId, parameters, brushSize);
 
-  if (patternId !== 'rectangle-frame') {
+  if (patternId !== 'shape') {
     return clamped;
   }
 

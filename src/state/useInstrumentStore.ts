@@ -51,6 +51,7 @@ import {
   getDefaultBrushParameters,
 } from '../simulation/brush/brushMasks';
 import type { BrushShape } from '../simulation/brush/brushTypes';
+import { resolveSeedPresetParameters } from '../simulation/seeding/seedPresets';
 import { createSeedValue } from '../simulation/seeding/seedRandom';
 import {
   clampSeedParameters,
@@ -883,7 +884,11 @@ function createSeedSettingsFromPreset(preset: SeedPreset, gridMetrics: GridMetri
   return {
     patternId: preset.patternId,
     seedValue: preset.seedValue ?? createSeedValue(),
-    parameters: clampSeedParameters(preset.patternId, preset.parameters, gridMetrics),
+    parameters: clampSeedParameters(
+      preset.patternId,
+      resolveSeedPresetParameters(preset, gridMetrics),
+      gridMetrics,
+    ),
   };
 }
 

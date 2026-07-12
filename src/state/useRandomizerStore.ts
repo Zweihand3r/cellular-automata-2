@@ -12,7 +12,7 @@ import type {
 } from '../constants/visualPresets';
 import type { GridMetrics } from '../simulation/engine/engineTypes';
 import { createSeedValue } from '../simulation/seeding/seedRandom';
-import { SEED_PRESETS } from '../simulation/seeding/seedPresets';
+import { resolveSeedPresetParameters, SEED_PRESETS } from '../simulation/seeding/seedPresets';
 import { clampSeedParameters } from '../simulation/seeding/seedPatterns';
 import type { SeedPreset, SeedSettings } from '../simulation/seeding/seedTypes';
 import {
@@ -759,7 +759,11 @@ function createSeedSettingsFromPreset(preset: SeedPreset, gridMetrics: GridMetri
   return {
     patternId: preset.patternId,
     seedValue: preset.seedValue ?? createSeedValue(),
-    parameters: clampSeedParameters(preset.patternId, preset.parameters, gridMetrics),
+    parameters: clampSeedParameters(
+      preset.patternId,
+      resolveSeedPresetParameters(preset, gridMetrics),
+      gridMetrics,
+    ),
   };
 }
 

@@ -21,7 +21,6 @@ export const SEED_PATTERNS: SeedPatternDefinition[] = [
   {
     id: 'random',
     name: 'Random',
-    family: 'Random',
     description: 'Independent cells with controllable density.',
     stochastic: true,
     getParameters: () => [
@@ -31,7 +30,6 @@ export const SEED_PATTERNS: SeedPatternDefinition[] = [
   {
     id: 'clustered-noise',
     name: 'Clustered Noise',
-    family: 'Random',
     description: 'Soft seeded noise that forms islands and cloudy gaps.',
     stochastic: true,
     getParameters: (grid) => [
@@ -42,46 +40,53 @@ export const SEED_PATTERNS: SeedPatternDefinition[] = [
   {
     id: 'lines',
     name: 'Lines',
-    family: 'Lines',
     description: 'Repeating vertical, horizontal, or diagonal bands.',
     stochastic: false,
-    getParameters: (grid) => [
-      {
-        type: 'select',
-        id: 'direction',
-        label: 'Direction',
-        defaultValue: 'vertical',
-        options: [
-          { value: 'vertical', label: 'Vertical' },
-          { value: 'horizontal', label: 'Horizontal' },
-          { value: 'diagonal', label: 'Diagonal' },
-          { value: 'wrapped', label: 'Wrapped' },
-        ],
-      },
-      numberParameter('spacing', 'Spacing', 5, 1, Math.max(1, Math.floor(minGridSide(grid) / 2))),
-      numberParameter('thickness', 'Thickness', 1, 1, Math.max(1, Math.floor(minGridSide(grid) / 2))),
-      numberParameter('offset', 'Offset', 0, offsetMin(minGridSide(grid)), offsetMax(minGridSide(grid))),
-      numberParameter('lineLength', 'Line Length', Math.max(1, Math.floor(grid.columns / 20)), 1, Math.max(1, Math.floor(grid.columns / 2))),
-      numberParameter('gap', 'Gap', Math.max(1, Math.floor(grid.columns / 15)), 1, Math.max(1, Math.floor(grid.columns / 2))),
-    ],
+    getParameters: (grid) => {
+      const spacingMax = lineSpacingMax(grid);
+
+      return [
+        {
+          type: 'select',
+          id: 'direction',
+          label: 'Direction',
+          defaultValue: 'vertical',
+          options: [
+            { value: 'vertical', label: 'Vertical' },
+            { value: 'horizontal', label: 'Horizontal' },
+            { value: 'diagonal', label: 'Diagonal' },
+            { value: 'wrapped', label: 'Wrapped' },
+          ],
+        },
+        numberParameter('spacing', 'Spacing', 5, 1, spacingMax),
+        numberParameter('thickness', 'Thickness', 1, 1, spacingMax),
+        numberParameter('offset', 'Offset', 0, offsetMin(maxGridSide(grid)), offsetMax(maxGridSide(grid))),
+        numberParameter('lineLength', 'Line Length', Math.max(1, Math.floor(grid.columns / 20)), 1, Math.max(1, Math.floor(grid.columns / 2))),
+        numberParameter('gap', 'Gap', Math.max(1, Math.floor(grid.columns / 15)), 1, Math.max(1, Math.floor(grid.columns / 2))),
+      ];
+    },
   },
   {
     id: 'mesh',
     name: 'Mesh',
-    family: 'Lattice',
     description: 'Crossed line grids with independent axis controls.',
     stochastic: false,
-    getParameters: (grid) => [
-      numberParameter('xSpacing', 'X Spacing', 8, 1, Math.max(1, Math.floor(grid.columns / 2))),
-      numberParameter('ySpacing', 'Y Spacing', 8, 1, Math.max(1, Math.floor(grid.rows / 2))),
-      numberParameter('xThickness', 'X Thickness', 1, 1, Math.max(1, Math.floor(grid.columns / 2))),
-      numberParameter('yThickness', 'Y Thickness', 1, 1, Math.max(1, Math.floor(grid.rows / 2))),
-    ],
+    getParameters: (grid) => {
+      const spacingMax = lineSpacingMax(grid);
+
+      return [
+        numberParameter('xSpacing', 'X Spacing', 8, 1, spacingMax),
+        numberParameter('ySpacing', 'Y Spacing', 8, 1, spacingMax),
+        numberParameter('xThickness', 'X Thickness', 1, 1, spacingMax),
+        numberParameter('yThickness', 'Y Thickness', 1, 1, spacingMax),
+        numberParameter('xOffset', 'X Offset', 0, offsetMin(grid.columns), offsetMax(grid.columns)),
+        numberParameter('yOffset', 'Y Offset', 0, offsetMin(grid.rows), offsetMax(grid.rows)),
+      ];
+    },
   },
   {
     id: 'checkered',
     name: 'Checkered',
-    family: 'Lattice',
     description: 'Alternating blocks across the selected region.',
     stochastic: false,
     getParameters: (grid) => [
@@ -90,35 +95,27 @@ export const SEED_PATTERNS: SeedPatternDefinition[] = [
     ],
   },
   {
-    id: 'rectangle-frame',
-    name: 'Rectangle Frame',
-    family: 'Geometry',
-    description: 'A centered rectangle outline with adjustable border thickness.',
+    id: 'shape',
+    name: 'Shape',
+    description: 'A centered geometric shape with adjustable band thickness and gap.',
     stochastic: false,
-    getParameters: (grid) => [
-      numberParameter('width', 'Width', grid.columns, 2, Math.max(2, grid.columns)),
-      numberParameter('height', 'Height', grid.rows, 2, Math.max(2, grid.rows)),
-      numberParameter('thickness', 'Thickness', 1, 1, Math.max(1, Math.floor(minGridSide(grid) / 2))),
-      numberParameter('xOffset', 'X Offset', 0, offsetMin(grid.columns), offsetMax(grid.columns)),
-      numberParameter('yOffset', 'Y Offset', 0, offsetMin(grid.rows), offsetMax(grid.rows)),
-    ],
-  },
-  {
-    id: 'cross',
-    name: 'Cross',
-    family: 'Geometry',
-    description: 'A centered cross with independently sized arms.',
-    stochastic: false,
-    getParameters: (grid) => [
-      numberParameter('xOffset', 'X Offset', 0, offsetMin(grid.columns), offsetMax(grid.columns)),
-      numberParameter('yOffset', 'Y Offset', 0, offsetMin(grid.rows), offsetMax(grid.rows)),
-      numberParameter('width', 'Width', 1, 1, Math.max(1, Math.floor(grid.columns / 2))),
-      numberParameter('height', 'Height', 1, 1, Math.max(1, Math.floor(grid.rows / 2))),
-    ],
+    getParameters: (grid) => {
+      const gapMax = Math.max(1, Math.floor(minGridSide(grid) / 2));
+
+      return [
+        shapeParameter(),
+        numberParameter('width', 'Width', grid.columns, 2, Math.max(2, grid.columns)),
+        numberParameter('height', 'Height', grid.rows, 2, Math.max(2, grid.rows)),
+        numberParameter('thickness', 'Thickness', 1, 1, Math.max(1, Math.floor(minGridSide(grid) / 2))),
+        numberParameter('gap', 'Gap', gapMax, 1, gapMax),
+        numberParameter('xOffset', 'X Offset', 0, offsetMin(grid.columns), offsetMax(grid.columns)),
+        numberParameter('yOffset', 'Y Offset', 0, offsetMin(grid.rows), offsetMax(grid.rows)),
+      ];
+    },
   },
 ];
 
-export function getSeedPattern(patternId: SeedPatternId) {
+export function getSeedPattern(patternId: SeedPatternId | string) {
   return SEED_PATTERNS.find((pattern) => pattern.id === patternId) ?? SEED_PATTERNS[0];
 }
 
@@ -168,10 +165,8 @@ export function evaluateSeedCell(patternId: SeedPatternId, context: SeedCellCont
       return evaluateMesh(context);
     case 'checkered':
       return evaluateCheckered(context);
-    case 'rectangle-frame':
-      return evaluateRectangleFrame(context);
-    case 'cross':
-      return evaluateCross(context);
+    case 'shape':
+      return evaluateShape(context);
     case 'random':
     default:
       return context.seededRandom() < numberValue(context.parameters, 'density') / 100;
@@ -199,7 +194,7 @@ function evaluateLines({ centeredX, centeredY, boundsWidth, parameters }: SeedCe
   }
 
   const spacing = Math.max(1, numberValue(parameters, 'spacing'));
-  const thickness = Math.min(spacing, Math.max(1, numberValue(parameters, 'thickness')));
+  const thickness = Math.max(1, numberValue(parameters, 'thickness'));
   const offset = numberValue(parameters, 'offset');
   const position =
     direction === 'horizontal'
@@ -230,12 +225,14 @@ function evaluateWrappedLines({ centeredX, centeredY, boundsWidth, parameters }:
 function evaluateMesh({ centeredX, centeredY, parameters }: SeedCellContext) {
   const xSpacing = Math.max(1, numberValue(parameters, 'xSpacing'));
   const ySpacing = Math.max(1, numberValue(parameters, 'ySpacing'));
-  const xThickness = Math.min(xSpacing, Math.max(1, numberValue(parameters, 'xThickness')));
-  const yThickness = Math.min(ySpacing, Math.max(1, numberValue(parameters, 'yThickness')));
+  const xThickness = Math.max(1, numberValue(parameters, 'xThickness'));
+  const yThickness = Math.max(1, numberValue(parameters, 'yThickness'));
+  const xOffset = numberValue(parameters, 'xOffset');
+  const yOffset = numberValue(parameters, 'yOffset');
 
   return (
-    isInCenteredBand(centeredX, xSpacing + xThickness, xThickness) ||
-    isInCenteredBand(centeredY, ySpacing + yThickness, yThickness)
+    isInCenteredBand(centeredX - xOffset, xSpacing + xThickness, xThickness) ||
+    isInCenteredBand(centeredY - yOffset, ySpacing + yThickness, yThickness)
   );
 }
 
@@ -246,36 +243,186 @@ function evaluateCheckered({ centeredX, centeredY, parameters }: SeedCellContext
   return (centeredBlockIndex(centeredX, cellWidth) + centeredBlockIndex(centeredY, cellHeight)) % 2 === 0;
 }
 
-function evaluateRectangleFrame({ localX, localY, boundsWidth, boundsHeight, parameters }: SeedCellContext) {
+function evaluateShape({ localX, localY, boundsWidth, boundsHeight, parameters }: SeedCellContext) {
+  const shape = String(parameters.shape ?? 'rectangle');
+  const thickness = Math.max(1, numberValue(parameters, 'thickness'));
+  const gap = Math.max(1, numberValue(parameters, 'gap'));
+
+  if (shape === 'diamond') {
+    return evaluateDiamondShape({
+      localX,
+      localY,
+      boundsWidth,
+      boundsHeight,
+      parameters,
+      thickness,
+      gap,
+    });
+  }
+
+  const inwardDistance = getShapeInwardDistance({
+    localX,
+    localY,
+    boundsWidth,
+    boundsHeight,
+    parameters,
+  });
+
+  if (inwardDistance === null) {
+    return false;
+  }
+
+  return modulo(Math.floor(inwardDistance), thickness + gap) < thickness;
+}
+
+type DiamondShapeContext = Pick<
+  SeedCellContext,
+  'localX' | 'localY' | 'boundsWidth' | 'boundsHeight' | 'parameters'
+> & {
+  thickness: number;
+  gap: number;
+};
+
+function evaluateDiamondShape({
+  localX,
+  localY,
+  boundsWidth,
+  boundsHeight,
+  parameters,
+  thickness,
+  gap,
+}: DiamondShapeContext) {
+  const bounds = getShapeBounds({ boundsWidth, boundsHeight, parameters });
+
+  if (!bounds || !isInsideDiamond(localX, localY, bounds, 0)) {
+    return false;
+  }
+
+  const maxInset = Math.floor(Math.min(bounds.width, bounds.height) / 2);
+  let low = 0;
+  let high = maxInset;
+  let inwardLayer = 0;
+
+  while (low <= high) {
+    const mid = Math.floor((low + high) / 2);
+
+    if (isInsideDiamond(localX, localY, bounds, mid)) {
+      inwardLayer = mid;
+      low = mid + 1;
+    } else {
+      high = mid - 1;
+    }
+  }
+
+  return modulo(inwardLayer, thickness + gap) < thickness;
+}
+
+type ShapeDistanceContext = Pick<
+  SeedCellContext,
+  'localX' | 'localY' | 'boundsWidth' | 'boundsHeight' | 'parameters'
+>;
+
+type ShapeBoundsContext = Pick<
+  SeedCellContext,
+  'boundsWidth' | 'boundsHeight' | 'parameters'
+>;
+
+type ShapeBounds = {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+  width: number;
+  height: number;
+};
+
+function getShapeInwardDistance({
+  localX,
+  localY,
+  boundsWidth,
+  boundsHeight,
+  parameters,
+}: ShapeDistanceContext) {
+  const shape = String(parameters.shape ?? 'rectangle');
+  const bounds = getShapeBounds({ boundsWidth, boundsHeight, parameters });
+
+  if (
+    !bounds ||
+    localX < bounds.left ||
+    localX > bounds.right ||
+    localY < bounds.top ||
+    localY > bounds.bottom
+  ) {
+    return null;
+  }
+
+  if (shape === 'ellipse') {
+    return getEllipseInwardDistance(localX, localY, bounds.left, bounds.right, bounds.top, bounds.bottom);
+  }
+
+  return Math.min(localX - bounds.left, bounds.right - localX, localY - bounds.top, bounds.bottom - localY);
+}
+
+function getShapeBounds({ boundsWidth, boundsHeight, parameters }: ShapeBoundsContext): ShapeBounds | null {
   const width = Math.min(boundsWidth, Math.max(2, numberValue(parameters, 'width')));
   const height = Math.min(boundsHeight, Math.max(2, numberValue(parameters, 'height')));
-  const thickness = Math.max(1, numberValue(parameters, 'thickness'));
   const left = Math.floor((boundsWidth - width) / 2 + numberValue(parameters, 'xOffset'));
   const top = Math.floor((boundsHeight - height) / 2 + numberValue(parameters, 'yOffset'));
   const right = left + width - 1;
   const bottom = top + height - 1;
 
+  if (right < 0 || bottom < 0 || left >= boundsWidth || top >= boundsHeight) {
+    return null;
+  }
+
+  return { left, right, top, bottom, width, height };
+}
+
+function isInsideDiamond(localX: number, localY: number, bounds: ShapeBounds, inset: number) {
+  const left = bounds.left + inset;
+  const right = bounds.right - inset;
+  const top = bounds.top + inset;
+  const bottom = bounds.bottom - inset;
+
   if (localX < left || localX > right || localY < top || localY > bottom) {
     return false;
   }
 
-  return (
-    localX - left < thickness ||
-    right - localX < thickness ||
-    localY - top < thickness ||
-    bottom - localY < thickness
-  );
+  const width = right - left + 1;
+  const height = bottom - top + 1;
+  const radiusX = width <= 2 ? width * 0.5 : (width - 1) * 0.5;
+  const radiusY = height <= 2 ? height * 0.5 : (height - 1) * 0.5;
+  const centerX = (left + right) * 0.5;
+  const centerY = (top + bottom) * 0.5;
+  const normalizedDistance =
+    Math.abs(localX - centerX) / Math.max(0.5, radiusX) +
+    Math.abs(localY - centerY) / Math.max(0.5, radiusY);
+
+  return normalizedDistance <= 1 + 0.001;
 }
 
-function evaluateCross({ localX, localY, boundsWidth, boundsHeight, parameters }: SeedCellContext) {
-  const centerX = Math.floor(boundsWidth / 2 + numberValue(parameters, 'xOffset'));
-  const centerY = Math.floor(boundsHeight / 2 + numberValue(parameters, 'yOffset'));
-  const width = Math.max(1, numberValue(parameters, 'width'));
-  const height = Math.max(1, numberValue(parameters, 'height'));
-  const inVerticalArm = Math.abs(localX - centerX) < Math.ceil(width / 2);
-  const inHorizontalArm = Math.abs(localY - centerY) < Math.ceil(height / 2);
+function getEllipseInwardDistance(
+  localX: number,
+  localY: number,
+  left: number,
+  right: number,
+  top: number,
+  bottom: number,
+) {
+  const radiusX = Math.max(0.5, (right - left) / 2);
+  const radiusY = Math.max(0.5, (bottom - top) / 2);
+  const centerX = (left + right) / 2;
+  const centerY = (top + bottom) / 2;
+  const normalizedDistance = Math.hypot(
+    (localX - centerX) / radiusX,
+    (localY - centerY) / radiusY,
+  );
 
-  return inVerticalArm || inHorizontalArm;
+  if (normalizedDistance > 1) {
+    return null;
+  }
+
+  return (1 - normalizedDistance) * Math.min(radiusX, radiusY);
 }
 
 function smoothNoise(seedValue: string, x: number, y: number) {
@@ -318,6 +465,20 @@ function numberParameter(
   };
 }
 
+function shapeParameter(): SeedParameter {
+  return {
+    type: 'select',
+    id: 'shape',
+    label: 'Shape',
+    defaultValue: 'rectangle',
+    options: [
+      { value: 'rectangle', label: 'Rectangle' },
+      { value: 'diamond', label: 'Diamond' },
+      { value: 'ellipse', label: 'Ellipse' },
+    ],
+  };
+}
+
 function clampNumberValue(value: number, parameter: Extract<SeedParameter, { type: 'number' }>) {
   const safeValue = Number.isFinite(value) ? value : parameter.defaultValue;
   const clamped = Math.min(parameter.max, Math.max(parameter.min, safeValue));
@@ -331,6 +492,14 @@ function numberValue(parameters: SeedParameterValues, id: string) {
 
 function minGridSide(grid: GridMetrics) {
   return Math.max(1, Math.min(grid.columns, grid.rows));
+}
+
+function maxGridSide(grid: GridMetrics) {
+  return Math.max(1, Math.max(grid.columns, grid.rows));
+}
+
+function lineSpacingMax(grid: GridMetrics) {
+  return Math.max(1, grid.columns + grid.rows);
 }
 
 function offsetMin(size: number) {

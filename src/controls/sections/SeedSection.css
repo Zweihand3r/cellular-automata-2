@@ -2,39 +2,6 @@
   gap: 14px;
 }
 
-.seed-summary {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 10px;
-  align-items: center;
-}
-
-.seed-summary > div {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.seed-summary span:first-child {
-  overflow: hidden;
-  color: var(--text-control);
-  font-size: 14px;
-  font-weight: 650;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.seed-summary span:last-child {
-  color: var(--text-muted);
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.seed-summary button {
-  min-width: 84px;
-}
-
 .seed-parameter-controls {
   display: grid;
   gap: 12px;
