@@ -4,7 +4,7 @@ import { Button } from '../components/Button';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { NumericInput } from '../components/NumericInput';
 
-export function TransportSection() {
+export function SimulationSection() {
   const isPlaying = useInstrumentStore((state) => state.isPlaying);
   const seedDesignerPreviewActive = useInstrumentStore((state) => state.seedDesignerPreviewActive);
   const speed = useInstrumentStore((state) => state.speed);
@@ -15,46 +15,62 @@ export function TransportSection() {
   const setBurstSteps = useInstrumentStore((state) => state.setBurstSteps);
   const setSpeed = useInstrumentStore((state) => state.setSpeed);
   const PlayStateIcon = isPlaying ? Pause : Play;
+  const canStepManually = !isPlaying && !seedDesignerPreviewActive;
 
   return (
     <CollapsibleSection
       buttons={[
         {
           icon: PlayStateIcon,
-          id: 'transport-play',
+          id: 'simulation-play',
           label: isPlaying ? 'Pause simulation' : 'Play simulation',
           disabled: seedDesignerPreviewActive,
           onClick: togglePlaying,
         },
         {
-          hidden: isPlaying,
           icon: StepForward,
-          id: 'transport-step',
+          id: 'simulation-step',
           label: 'Next step',
-          disabled: seedDesignerPreviewActive,
+          disabled: !canStepManually,
           onClick: stepOnce,
         },
       ]}
       icon={Gauge}
-      sectionId="transport"
-      title="Transport"
+      sectionId="simulation"
+      title="Simulation"
     >
-      {!isPlaying && (
-        <div className="burst-row">
-          <span>Burst</span>
-          <NumericInput
-            aria-label="Burst steps"
-            disabled={seedDesignerPreviewActive}
-            min={1}
-            max={500}
-            value={burstSteps}
-            onChange={setBurstSteps}
-          />
-          <Button disabled={seedDesignerPreviewActive} onClick={burst}>
-            Run
-          </Button>
-        </div>
-      )}
+      <div className="simulation-actions">
+        <Button
+          icon={<PlayStateIcon size={16} strokeWidth={2.4} />}
+          disabled={seedDesignerPreviewActive}
+          variant="primary"
+          onClick={togglePlaying}
+        >
+          {isPlaying ? 'Pause' : 'Play'}
+        </Button>
+        <Button
+          icon={<StepForward size={16} strokeWidth={2.4} />}
+          disabled={!canStepManually}
+          onClick={stepOnce}
+        >
+          Step
+        </Button>
+      </div>
+
+      <div className="burst-row">
+        <span>Burst</span>
+        <NumericInput
+          aria-label="Burst steps"
+          disabled={!canStepManually}
+          min={1}
+          max={500}
+          value={burstSteps}
+          onChange={setBurstSteps}
+        />
+        <Button disabled={!canStepManually} onClick={burst}>
+          Run
+        </Button>
+      </div>
 
       <label className="control-row">
         <span>Speed</span>

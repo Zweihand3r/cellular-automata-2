@@ -11,8 +11,8 @@ import { RandomizerSection } from '../sections/RandomizerSection';
 import { RuleSection } from '../sections/RuleSection';
 import { SeedSection } from '../sections/SeedSection';
 import { SettingsSection } from '../sections/SettingsSection';
+import { SimulationSection } from '../sections/SimulationSection';
 import { SnapshotsSection } from '../sections/SnapshotsSection';
-import { TransportSection } from '../sections/TransportSection';
 import { VisualSection } from '../sections/VisualSection';
 import './HomeScreen.css';
 
@@ -60,7 +60,7 @@ export function HomeScreen({
       </div>
 
       <div className="panel-screen-content">
-        <TransportSection />
+        <SimulationSection />
 
         <RandomizerSection onRandomizerOpen={onRandomizerOpen} />
 

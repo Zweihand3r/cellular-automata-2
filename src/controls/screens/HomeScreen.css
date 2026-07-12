@@ -4,9 +4,14 @@
   display: contents;
 }
 
-.transport-actions {
+.simulation-actions {
   display: flex;
   gap: 8px;
+}
+
+.simulation-actions button {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .home-status-line {
@@ -149,11 +154,11 @@
 }
 
 @media (max-width: 760px) {
-  .transport-actions {
+  .simulation-actions {
     width: 100%;
   }
 
-  .transport-actions button {
+  .simulation-actions button {
     flex: 1;
   }
 

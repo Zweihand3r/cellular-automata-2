@@ -13,7 +13,7 @@ export type ControlPanelScreen =
   | 'controls';
 
 export type ControlSectionId =
-  | 'transport'
+  | 'simulation'
   | 'snapshots'
   | 'snapshots-saved'
   | 'snapshots-quick'
@@ -56,7 +56,7 @@ export type UiState = {
 };
 
 const initialCollapsedSections: Record<ControlSectionId, boolean> = {
-  transport: true,
+  simulation: true,
   snapshots: true,
   'snapshots-saved': false,
   'snapshots-quick': false,
@@ -157,6 +157,13 @@ export const useUiStore = create<UiState>()(
       }),
       merge: (persistedState, currentState) => {
         const persistedUiState = persistedState as Partial<UiState> | undefined;
+        const persistedCollapsedSections = persistedUiState?.collapsedSections as
+          | Partial<Record<ControlSectionId | 'transport', boolean>>
+          | undefined;
+        const {
+          transport: legacySimulationCollapsed,
+          ...persistedCurrentCollapsedSections
+        } = persistedCollapsedSections ?? {};
 
         return {
           ...currentState,
@@ -164,7 +171,11 @@ export const useUiStore = create<UiState>()(
           pendingPanelScrollRestores: {},
           collapsedSections: {
             ...initialCollapsedSections,
-            ...persistedUiState?.collapsedSections,
+            ...persistedCurrentCollapsedSections,
+            simulation:
+              persistedCollapsedSections?.simulation ??
+              legacySimulationCollapsed ??
+              initialCollapsedSections.simulation,
           },
         };
       },
