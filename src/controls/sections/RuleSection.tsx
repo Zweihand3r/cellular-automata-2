@@ -23,13 +23,6 @@ export function RuleSection({
 
   return (
     <CollapsibleSection
-      buttons={[
-        {
-          icon: Settings2,
-          label: 'Open rule configuration',
-          onClick: onRuleConfigOpen,
-        },
-      ]}
       icon={Binary}
       sectionId="rule"
       randomize={{
@@ -40,6 +33,10 @@ export function RuleSection({
         isLocked: isRandomizerLocked,
         label: 'Rule randomizer',
         onToggle: () => toggleRandomizerLock('rule'),
+      }}
+      titleContextAction={{
+        label: 'Open rule configuration',
+        onClick: onRuleConfigOpen,
       }}
       title="Rule"
     >

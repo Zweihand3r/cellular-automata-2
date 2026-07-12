@@ -2,7 +2,7 @@
   position: fixed;
   z-index: 20;
   width: max-content;
-  max-width: 160px;
+  max-width: 220px;
   padding: 5px 7px;
   border: 1px solid var(--panel-border);
   border-radius: 6px;
@@ -19,6 +19,104 @@
     opacity 120ms ease,
     transform 120ms ease;
   white-space: normal;
+}
+
+.floating-tooltip-actions {
+  display: grid;
+  gap: 5px;
+  text-align: left;
+}
+
+.floating-tooltip-action {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 6px;
+  align-items: center;
+}
+
+.floating-tooltip-input {
+  position: relative;
+  width: 13px;
+  min-width: 13px;
+  height: 17px;
+  display: inline-block;
+  border: 1px solid currentColor;
+  border-radius: 8px 8px 6px 6px;
+  opacity: 0.86;
+}
+
+.floating-tooltip-input::before,
+.floating-tooltip-input::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  width: 5px;
+  height: 7px;
+  background: var(--transparent);
+}
+
+.floating-tooltip-input::before {
+  left: 1px;
+  border-radius: 6px 0 2px 0;
+}
+
+.floating-tooltip-input::after {
+  right: 1px;
+  border-radius: 0 6px 0 2px;
+}
+
+.floating-tooltip-input.is-lmb::before,
+.floating-tooltip-input.is-rmb::before {
+  border-right: 1px solid currentColor;
+}
+
+.floating-tooltip-input.is-lmb::before,
+.floating-tooltip-input.is-rmb::after {
+  background: currentColor;
+}
+
+.floating-tooltip-input.is-mmb::before,
+.floating-tooltip-input.is-mmb::after {
+  border-color: currentColor;
+}
+
+.floating-tooltip-input.is-mmb::before {
+  border-right: 1px solid currentColor;
+}
+
+.floating-tooltip-input.is-mmb::after {
+  content: '';
+  top: 3px;
+  right: auto;
+  left: 50%;
+  width: 3px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  transform: translateX(-50%);
+}
+
+.floating-tooltip-input.is-wheel::before {
+  content: '';
+  top: 3px;
+  left: 50%;
+  width: 3px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  transform: translateX(-50%);
+}
+
+.floating-tooltip-input.is-wheel::after {
+  content: '';
+  top: 11px;
+  right: auto;
+  left: 50%;
+  width: 1px;
+  height: 4px;
+  background: currentColor;
+  opacity: 0.72;
+  transform: translateX(-50%);
 }
 
 .floating-tooltip.is-ready {

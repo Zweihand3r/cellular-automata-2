@@ -1,6 +1,6 @@
 .control-button {
   min-width: 96px;
-  min-height: 40px;
+  min-height: 36px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -27,8 +27,8 @@
 }
 
 .control-button.is-icon-only {
-  width: 40px;
-  min-width: 40px;
+  width: 36px;
+  min-width: 36px;
   padding: 0;
 }
 

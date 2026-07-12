@@ -1,4 +1,4 @@
-import { Palette, RefreshCw, Settings2 } from 'lucide-react';
+import { Palette, RefreshCw } from 'lucide-react';
 import {
   AGE_GRADIENT_ARCHETYPES,
   DECAY_GRADIENT_ARCHETYPES,
@@ -76,14 +76,12 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
     <CollapsibleSection
       buttons={[
         {
-          icon: Settings2,
-          label: 'Open visual customization',
-          onClick: onVisualCustomizationOpen,
-        },
-        {
           icon: RefreshCw,
           label: 'Cycle visual mode',
-          title: 'Cycle visual mode. Right-click to cycle backward.',
+          tooltipActions: [
+            { input: 'lmb', label: 'Cycle visual mode' },
+            { input: 'rmb', label: 'Cycle visual mode backward' },
+          ],
           onClick: () => cycleVisualMode(1),
           onContextMenu: () => cycleVisualMode(-1),
         },
@@ -99,6 +97,10 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
         isLocked: isRandomizerLocked,
         label: 'Visual randomizer',
         onToggle: () => toggleRandomizerLock('visual'),
+      }}
+      titleContextAction={{
+        label: 'Open visual customization',
+        onClick: onVisualCustomizationOpen,
       }}
       title="Visual"
     >

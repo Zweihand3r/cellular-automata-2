@@ -46,7 +46,7 @@ export const useSnapshotStore = create<SnapshotStore>()(
   persist(
     (set, get) => ({
       activeSnapshotId: null,
-      applySnapshotGrid: true,
+      applySnapshotGrid: false,
       snapshotItems: [],
       addClipboardSnapshot: (snapshot) => {
         const item: InstrumentSnapshotItem = {

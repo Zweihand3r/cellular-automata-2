@@ -7,7 +7,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { forwardRef, type ReactNode } from 'react';
+import { forwardRef, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { FloatingTooltip, type TooltipAction } from './FloatingTooltip';
 import { ToolbarButton } from './ToolbarButton';
 import { ToolbarToggle } from './ToolbarToggle';
 
@@ -19,6 +20,7 @@ type SectionHeadingBaseButton = {
   hidden?: boolean;
   id?: string;
   title?: string;
+  tooltipActions?: TooltipAction[];
 };
 
 type SectionHeadingClickButton = SectionHeadingBaseButton & {
@@ -51,6 +53,10 @@ export type SectionHeadingProps = {
     label: string;
     onClick: () => void;
   };
+  titleContextAction?: {
+    label: string;
+    onClick: () => void;
+  };
   onToggleCollapse?: () => void;
   randomize?: {
     label: string;
@@ -70,10 +76,13 @@ export function SectionHeading({
   collapseControlsId,
   isCollapsed = false,
   titleAction,
+  titleContextAction,
   onToggleCollapse,
   randomize,
   lock,
 }: SectionHeadingProps) {
+  const titleRef = useRef<HTMLButtonElement>(null);
+  const [isTitleTooltipVisible, setIsTitleTooltipVisible] = useState(false);
   const prefersReducedMotion = useReducedMotion();
   const LockIcon = lock?.isLocked ? Lock : Unlock;
   const CollapseIcon = isCollapsed ? ChevronRight : ChevronDown;
@@ -92,33 +101,71 @@ export function SectionHeading({
     : '';
   const handleTitleClick = titleAction?.onClick ?? onToggleCollapse;
   const titleLabel = titleAction?.label ?? `${isCollapsed ? 'Expand' : 'Collapse'} ${children}`;
+  const titleTooltipActions: TooltipAction[] | undefined = titleContextAction
+    ? [
+      {
+        input: 'lmb',
+        label: isCollapsed ? 'Expand section' : 'Collapse section',
+      },
+      {
+        input: 'rmb',
+        label: titleContextAction.label,
+      },
+    ]
+    : undefined;
+
+  const hideTitleTooltip = () => setIsTitleTooltipVisible(false);
+  const showTitleTooltip = () => setIsTitleTooltipVisible(true);
+
+  const handleTitleContextMenu = (event: MouseEvent<HTMLButtonElement>) => {
+    if (!titleContextAction) {
+      return;
+    }
+
+    event.preventDefault();
+    titleContextAction.onClick();
+  };
 
   return (
     <h2 className="section-heading">
       {handleTitleClick ? (
-        <button
-          type="button"
-          className="section-heading-title"
-          aria-controls={titleAction ? undefined : collapseControlsId}
-          aria-expanded={titleAction ? undefined : !isCollapsed}
-          aria-label={titleLabel}
-          title={titleLabel}
-          onClick={handleTitleClick}
-        >
-          <CollapseIcon
-            className="section-heading-chevron"
-            aria-hidden="true"
-            size={18}
-            strokeWidth={2.4}
+        <>
+          <button
+            ref={titleRef}
+            type="button"
+            className="section-heading-title"
+            aria-controls={titleAction ? undefined : collapseControlsId}
+            aria-expanded={titleAction ? undefined : !isCollapsed}
+            aria-label={titleLabel}
+            title={titleTooltipActions ? undefined : titleLabel}
+            onBlur={hideTitleTooltip}
+            onClick={handleTitleClick}
+            onContextMenu={handleTitleContextMenu}
+            onFocus={showTitleTooltip}
+            onPointerEnter={showTitleTooltip}
+            onPointerLeave={hideTitleTooltip}
+          >
+            <CollapseIcon
+              className="section-heading-chevron"
+              aria-hidden="true"
+              size={18}
+              strokeWidth={2.4}
+            />
+            <Icon
+              className="section-heading-icon"
+              aria-hidden="true"
+              size={14}
+              strokeWidth={2.25}
+            />
+            <span>{children}</span>
+          </button>
+          <FloatingTooltip
+            anchorRef={titleRef}
+            label={titleLabel}
+            tooltipActions={titleTooltipActions}
+            visible={isTitleTooltipVisible}
           />
-          <Icon
-            className="section-heading-icon"
-            aria-hidden="true"
-            size={14}
-            strokeWidth={2.25}
-          />
-          <span>{children}</span>
-        </button>
+        </>
       ) : (
         <span className="section-heading-title">
           <Icon
@@ -246,6 +293,7 @@ function SectionHeadingButtonControl({
         pressedChildren={<PressedIcon size={iconSize} strokeWidth={2.4} />}
         pressedLabel={button.pressedLabel}
         size={size}
+        tooltipActions={button.tooltipActions}
         onToggle={button.onToggle}
       >
         <Icon size={iconSize} strokeWidth={2.4} />
@@ -262,6 +310,7 @@ function SectionHeadingButtonControl({
       title={button.title}
       onClick={button.onClick}
       onContextMenu={button.onContextMenu}
+      tooltipActions={button.tooltipActions}
     >
       <Icon size={iconSize} strokeWidth={2.4} />
     </ToolbarButton>

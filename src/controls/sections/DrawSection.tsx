@@ -1,4 +1,4 @@
-import { Brush, Eye, EyeOff, Settings2 } from 'lucide-react';
+import { Brush, Eye, EyeOff } from 'lucide-react';
 import { MAX_BRUSH_SIZE_CELLS } from '../../constants/defaults';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Button } from '../components/Button';
@@ -38,11 +38,6 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
     <CollapsibleSection
       buttons={[
         {
-          icon: Settings2,
-          label: 'Open brush designer',
-          onClick: onBrushDesignerOpen,
-        },
-        {
           icon: Brush,
           label: 'Enable brush',
           pressed: brushEnabled,
@@ -60,6 +55,10 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
       ]}
       icon={Brush}
       sectionId="draw"
+      titleContextAction={{
+        label: 'Open brush designer',
+        onClick: onBrushDesignerOpen,
+      }}
       title="Draw"
     >
 

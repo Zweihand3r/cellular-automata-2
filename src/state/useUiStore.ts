@@ -70,7 +70,7 @@ const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   'randomizer-rule': false,
   'randomizer-seed': false,
   'randomizer-visual': false,
-  seed: true,
+  seed: false,
   visual: false,
   'visual-lifecycle-age': false,
   'visual-lifecycle-decay': false,

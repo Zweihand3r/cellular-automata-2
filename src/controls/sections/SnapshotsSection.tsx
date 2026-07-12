@@ -34,11 +34,6 @@ export function SnapshotsSection({ onSnapshotsOpen }: SnapshotsSectionProps) {
     <CollapsibleSection
       buttons={[
         {
-          icon: Settings2,
-          label: 'Open snapshots',
-          onClick: onSnapshotsOpen,
-        },
-        {
           icon: Undo,
           label: 'Previous snapshot',
           disabled: !canApplyPreviousSnapshot,
@@ -59,6 +54,10 @@ export function SnapshotsSection({ onSnapshotsOpen }: SnapshotsSectionProps) {
       className="snapshots-section"
       icon={Camera}
       sectionId="snapshots"
+      titleContextAction={{
+        label: 'Open snapshots',
+        onClick: onSnapshotsOpen,
+      }}
       title="Snapshots"
     >
       <Checkbox

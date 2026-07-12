@@ -28,11 +28,6 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
     <CollapsibleSection
       buttons={[
         {
-          icon: Settings2,
-          label: 'Open seed designer',
-          onClick: onSeedDesignerOpen,
-        },
-        {
           icon: Grid2x2Check,
           label: 'Apply current seed',
           onClick: applyCurrentSeed,
@@ -55,6 +50,10 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
         isLocked: isRandomizerLocked,
         label: 'Seed randomizer',
         onToggle: () => toggleRandomizerLock('seed'),
+      }}
+      titleContextAction={{
+        label: 'Open seed designer',
+        onClick: onSeedDesignerOpen,
       }}
       title="Seed"
     >

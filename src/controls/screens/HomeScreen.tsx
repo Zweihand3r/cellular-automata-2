@@ -64,29 +64,29 @@ export function HomeScreen({
 
         <RandomizerSection onRandomizerOpen={onRandomizerOpen} />
 
+        {displayMode === 'planet' ? <PlanetSection /> : <GridSection />}
+
         <RuleSection
           onRuleConfigOpen={onRuleConfigOpen}
           ruleName={ruleName}
           ruleSummary={ruleSummary}
         />
 
-        {displayMode === 'flat' && <LineagesSection />}
+        <SeedSection
+          onSeedDesignerOpen={onSeedDesignerOpen}
+        />
 
         <VisualSection
           onVisualCustomizationOpen={onVisualCustomizationOpen}
         />
+
+        {displayMode === 'flat' && <LineagesSection />}
 
         {displayMode === 'flat' && (
           <DrawSection
             onBrushDesignerOpen={onBrushDesignerOpen}
           />
         )}
-
-        <SeedSection
-          onSeedDesignerOpen={onSeedDesignerOpen}
-        />
-
-        {displayMode === 'planet' ? <PlanetSection /> : <GridSection />}
 
         <SnapshotsSection onSnapshotsOpen={onSnapshotsOpen} />
 

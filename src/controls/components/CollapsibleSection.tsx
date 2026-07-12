@@ -14,6 +14,7 @@ export type CollapsibleSectionProps = {
   lock?: SectionHeadingProps['lock'];
   randomize?: SectionHeadingProps['randomize'];
   titleAction?: SectionHeadingProps['titleAction'];
+  titleContextAction?: SectionHeadingProps['titleContextAction'];
 };
 
 export function CollapsibleSection({
@@ -26,6 +27,7 @@ export function CollapsibleSection({
   sectionId,
   title,
   titleAction,
+  titleContextAction,
 }: CollapsibleSectionProps) {
   const contentId = useId();
   const isCollapsed = useUiStore((state) => state.collapsedSections[sectionId]);
@@ -55,6 +57,7 @@ export function CollapsibleSection({
         lock={lock}
         randomize={randomize}
         titleAction={titleAction}
+        titleContextAction={titleContextAction}
         // SectionHeading owns titleAction click behavior; keep collapse wiring here unconditional.
         onToggleCollapse={() => toggleSectionCollapsed(sectionId)}
       >

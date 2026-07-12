@@ -27,11 +27,6 @@ export function RandomizerSection({ onRandomizerOpen }: RandomizerSectionProps) 
     <CollapsibleSection
       buttons={[
         {
-          icon: Settings2,
-          label: 'Configure randomizer',
-          onClick: onRandomizerOpen,
-        },
-        {
           icon: Dices,
           label: 'Randomize all',
           onClick: randomizeAllInstrument,
@@ -45,6 +40,10 @@ export function RandomizerSection({ onRandomizerOpen }: RandomizerSectionProps) 
       className="randomizer-section"
       icon={Shuffle}
       sectionId="randomizer"
+      titleContextAction={{
+        label: 'Open randomizer controls',
+        onClick: onRandomizerOpen,
+      }}
       title="Randomizer"
     >
       <div className="randomizer-instrument-row">

@@ -1,5 +1,5 @@
 import { useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
-import { FloatingTooltip } from './FloatingTooltip';
+import { FloatingTooltip, type TooltipAction } from './FloatingTooltip';
 import './ToolbarButton.css';
 
 export type ToolbarButtonProps = {
@@ -14,6 +14,7 @@ export type ToolbarButtonProps = {
   disabled?: boolean;
   size?: number | string;
   title?: string;
+  tooltipActions?: TooltipAction[];
 };
 
 export function ToolbarButton({
@@ -28,6 +29,7 @@ export function ToolbarButton({
   onContextMenu,
   size = 34,
   title = label,
+  tooltipActions,
 }: ToolbarButtonProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [isTooltipVisible, setIsTooltipVisible] = useState(false);
@@ -57,7 +59,7 @@ export function ToolbarButton({
         aria-pressed={ariaPressed}
         disabled={disabled}
         style={style}
-        title={title}
+        title={tooltipActions?.length ? undefined : title}
         onBlur={hideTooltip}
         onClick={onClick}
         onContextMenu={handleContextMenu}
@@ -70,6 +72,7 @@ export function ToolbarButton({
       <FloatingTooltip
         anchorRef={buttonRef}
         label={title}
+        tooltipActions={tooltipActions}
         visible={isTooltipVisible}
       />
     </>
