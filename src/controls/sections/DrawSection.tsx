@@ -4,6 +4,7 @@ import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Button } from '../components/Button';
 import { Checkbox } from '../components/Checkbox';
 import { CollapsibleSection } from '../components/CollapsibleSection';
+import { Slider } from '../components/Slider';
 import './DrawSection.css';
 
 export type DrawSectionProps = {
@@ -112,8 +113,7 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
 
       <label className="control-row">
         <span>Size</span>
-        <input
-          type="range"
+        <Slider
           min="1"
           max={MAX_BRUSH_SIZE_CELLS}
           step="1"

@@ -1,18 +1,19 @@
 .control-button {
-  min-width: 96px;
-  min-height: 36px;
+  min-width: 76px;
+  min-height: var(--control-height);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 0 12px;
+  gap: var(--control-gap-sm);
+  padding: 0 9px;
   border: 1px solid var(--border-control);
-  border-radius: 6px;
-  background: var(--control-secondary);
-  color: var(--text-primary);
+  border-radius: var(--control-radius);
+  background: var(--surface-control);
+  box-shadow: var(--shadow-control);
+  color: var(--text-control);
   font: inherit;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--control-font-size);
+  font-weight: var(--control-font-weight);
   cursor: pointer;
   transition:
     border-color 160ms ease,
@@ -22,13 +23,15 @@
 }
 
 .control-button svg {
+  width: var(--control-glyph-size);
+  height: var(--control-glyph-size);
   flex: 0 0 auto;
   color: currentColor;
 }
 
 .control-button.is-icon-only {
-  width: 36px;
-  min-width: 36px;
+  width: var(--control-icon-size);
+  min-width: var(--control-icon-size);
   padding: 0;
 }
 
@@ -38,16 +41,20 @@
 
 .control-button:hover,
 .control-button:focus-visible {
-  border-color: var(--border-primary-strong);
+  border-color: var(--border-control-hover);
+  background: var(--surface-control-hover);
+  color: var(--text-primary);
 }
 
 .control-button:active {
+  background: var(--surface-control-active);
   transform: scale(0.98);
 }
 
 .control-button.is-primary {
   border-color: var(--control-primary);
   background: var(--control-primary);
+  box-shadow: none;
   color: var(--text-on-primary);
 }
 
@@ -63,22 +70,24 @@
   cursor: not-allowed;
   opacity: 0.42;
   border-color: var(--border-control-muted);
-  background: var(--control-secondary);
+  background: var(--surface-control);
   color: var(--text-muted);
+  box-shadow: none;
   transform: none;
 }
 
 .control-toggle.is-pressed {
-  border-color: var(--control-primary);
-  background: var(--control-primary);
-  color: var(--text-on-primary);
+  border-color: var(--border-primary-hover);
+  background: var(--surface-control-pressed);
+  box-shadow: var(--shadow-control-active);
+  color: var(--control-primary-hover);
 }
 
 .control-toggle.is-pressed:hover,
 .control-toggle.is-pressed:focus-visible {
-  border-color: var(--control-primary-hover);
-  background: var(--control-primary-hover);
-  color: var(--text-on-primary);
+  border-color: var(--border-primary-strong);
+  background: color-mix(in srgb, var(--surface-control-pressed) 72%, var(--control-primary) 28%);
+  color: var(--text-primary);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -23,6 +23,7 @@ import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Button } from '../components/Button';
 import { Checkbox } from '../components/Checkbox';
 import { ScreenBackButton } from '../components/ScreenBackButton';
+import { Slider } from '../components/Slider';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
 import './BrushDesignerScreen.css';
 
@@ -139,8 +140,7 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
 
           <label className="control-row">
             <span>Size</span>
-            <input
-              type="range"
+            <Slider
               min="1"
               max={MAX_BRUSH_SIZE_CELLS}
               step="1"
@@ -308,8 +308,7 @@ function BrushParameterControls({
         return (
           <label key={control.id} className="control-row">
             <span>{control.label}</span>
-            <input
-              type="range"
+            <Slider
               min={control.min}
               max={control.max}
               step={control.step ?? 1}

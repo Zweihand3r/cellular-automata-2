@@ -1,4 +1,5 @@
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
+import { Slider } from '../../components/Slider';
 
 export function TrailVisualControls() {
   const trailAmount = useInstrumentStore((state) => state.trailAmount);
@@ -7,8 +8,7 @@ export function TrailVisualControls() {
   return (
     <label className="control-row trail-controls">
       <span>Trails</span>
-      <input
-        type="range"
+      <Slider
         min="0"
         max="1"
         step="0.01"

@@ -1,7 +1,7 @@
 .draw-shape-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
+  gap: var(--control-gap-sm);
 }
 
 .draw-shape-row .select-row {
@@ -9,5 +9,5 @@
 }
 
 .draw-shape-row button {
-  min-width: 92px;
+  min-width: 76px;
 }

@@ -6,7 +6,7 @@
 
 .simulation-actions {
   display: flex;
-  gap: 8px;
+  gap: var(--control-gap-sm);
 }
 
 .simulation-actions button {
@@ -18,10 +18,10 @@
   display: flex;
   min-width: 0;
   align-items: center;
-  gap: 7px;
+  gap: var(--control-gap-sm);
   color: var(--text-muted);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: var(--control-strong-weight);
   line-height: 1.2;
   text-transform: uppercase;
 }
@@ -51,20 +51,20 @@
 .burst-row {
   display: grid;
   grid-template-columns: auto minmax(72px, 1fr) auto;
-  gap: 10px;
+  gap: var(--control-gap-md);
   align-items: center;
   color: var(--text-control);
-  font-size: 14px;
+  font-size: var(--control-label-size);
 }
 
 .grid-readout {
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
 .control-row.grid-dimension-row {
-  grid-template-columns: auto minmax(8px, 1fr) minmax(132px, 150px);
+  grid-template-columns: auto minmax(8px, 1fr) minmax(116px, 136px);
 }
 
 .grid-dimension-row > .numeric-input {
@@ -75,9 +75,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--control-gap-md);
   color: var(--text-control);
-  font-size: 14px;
+  font-size: var(--control-label-size);
 }
 
 .planet-detail-row .visual-select {
@@ -89,24 +89,24 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--control-gap-md);
   color: var(--text-control);
-  font-size: 14px;
+  font-size: var(--control-label-size);
 }
 
 .planet-projection-controls {
   display: flex;
-  gap: 8px;
+  gap: var(--control-gap-sm);
 }
 
 .rule-summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 10px;
+  gap: var(--control-gap-md);
   align-items: center;
   color: var(--text-control);
-  font-size: 14px;
-  font-weight: 650;
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
 }
 
 .rule-summary > div {
@@ -124,19 +124,19 @@
 
 .rule-summary span:first-child {
   color: var(--text-control);
-  font-size: 14px;
-  font-weight: 650;
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
 }
 
 .rule-summary span:last-child {
   color: var(--text-muted);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: var(--control-label-weight);
   text-transform: uppercase;
 }
 
 .rule-summary button {
-  min-width: 84px;
+  min-width: 72px;
 }
 
 @media (max-width: 760px) {

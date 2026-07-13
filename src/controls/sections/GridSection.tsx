@@ -6,6 +6,7 @@ import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Checkbox } from '../components/Checkbox';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { NumericInput } from '../components/NumericInput';
+import { Slider } from '../components/Slider';
 
 export function GridSection() {
   const cellSize = useInstrumentStore((state) => state.cellSize);
@@ -53,8 +54,7 @@ export function GridSection() {
     >
       <label className="control-row">
         <span>Cell size</span>
-        <input
-          type="range"
+        <Slider
           min="0"
           max={CELL_SIZE_OPTIONS.length - 1}
           step="1"
@@ -109,8 +109,7 @@ export function GridSection() {
       </div>
       <label className="control-row">
         <span>Zoom</span>
-        <input
-          type="range"
+        <Slider
           min="1"
           max="24"
           step="0.1"

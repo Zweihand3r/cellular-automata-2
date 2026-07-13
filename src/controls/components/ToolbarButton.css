@@ -1,15 +1,16 @@
 .toolbar-button {
   position: relative;
-  width: var(--toolbar-button-size, 34px);
-  min-width: var(--toolbar-button-size, 34px);
-  height: var(--toolbar-button-size, 34px);
-  min-height: var(--toolbar-button-size, 34px);
+  width: var(--toolbar-button-size, var(--control-toolbar-size));
+  min-width: var(--toolbar-button-size, var(--control-toolbar-size));
+  height: var(--toolbar-button-size, var(--control-toolbar-size));
+  min-height: var(--toolbar-button-size, var(--control-toolbar-size));
   display: inline-grid;
   place-items: center;
   padding: 0;
-  border: 1px solid var(--border-control);
+  border: 1px solid var(--border-control-muted);
   border-radius: 50%;
-  background: var(--control-secondary);
+  background: var(--surface-control);
+  box-shadow: var(--shadow-control);
   color: var(--text-muted);
   cursor: pointer;
   transition:
@@ -24,6 +25,8 @@
 }
 
 .toolbar-button svg {
+  width: var(--toolbar-button-glyph-size, var(--control-toolbar-glyph-size));
+  height: var(--toolbar-button-glyph-size, var(--control-toolbar-glyph-size));
   color: currentColor;
   transition:
     width 180ms ease,
@@ -32,16 +35,16 @@
 
 .toolbar-button:hover,
 .toolbar-button:focus-visible {
-  border-color: var(--border-control);
-  background: var(--control-secondary);
+  border-color: var(--border-control-hover);
+  background: var(--surface-control-hover);
   color: var(--text-primary);
   transform: translateY(-1px);
 }
 
 .toolbar-button:active {
   border-color: var(--border-primary-hover);
-  background: var(--control-primary);
-  color: var(--text-on-primary);
+  background: var(--surface-control-active);
+  color: var(--control-primary-hover);
   transform: translateY(0) scale(0.96);
 }
 
@@ -51,31 +54,32 @@
   cursor: not-allowed;
   opacity: 0.42;
   border-color: var(--border-control-muted);
-  background: var(--control-secondary);
+  background: var(--surface-control);
   color: var(--text-muted);
+  box-shadow: none;
   transform: none;
 }
 
 .toolbar-toggle.is-pressed {
   border-color: var(--border-primary-hover);
-  box-shadow: inset 0 0 0 1px var(--border-primary-hover);
-  background: var(--control-secondary);
+  box-shadow: var(--shadow-control-active);
+  background: var(--surface-control-pressed);
   color: var(--control-primary);
 }
 
 .toolbar-toggle.is-pressed:hover,
 .toolbar-toggle.is-pressed:focus-visible {
   border-color: var(--text-primary);
-  box-shadow: inset 0 0 0 1px var(--text-primary);
-  background: var(--control-secondary);
+  box-shadow: var(--shadow-control-active);
+  background: color-mix(in srgb, var(--surface-control-pressed) 70%, var(--control-primary) 30%);
   color: var(--text-primary);
   transform: translateY(-1px);
 }
 
 .toolbar-toggle.is-pressed:active {
   border-color: var(--border-primary-hover);
-  background: var(--control-primary);
-  color: var(--text-on-primary);
+  background: var(--surface-control-active);
+  color: var(--control-primary-hover);
   transform: translateY(0) scale(0.96);
 }
 

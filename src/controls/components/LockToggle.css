@@ -19,6 +19,7 @@
 
 .lock-toggle:hover,
 .lock-toggle:focus-visible {
+  background: var(--surface-section-hover);
   color: var(--text-primary);
   transform: translateY(-1px);
 }
@@ -28,10 +29,13 @@
 }
 
 .lock-toggle.is-locked {
+  background: var(--control-primary-subtle);
   color: var(--control-primary);
 }
 
 .lock-toggle svg {
+  width: var(--control-heading-icon-size);
+  height: var(--control-heading-icon-size);
   color: currentColor;
 }
 

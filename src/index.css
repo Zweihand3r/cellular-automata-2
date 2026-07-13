@@ -1,32 +1,65 @@
 :root {
   --canvas-bg: #06070a;
-  --panel-bg: rgba(10, 12, 16, 0.92);
-  --panel-border: rgba(188, 214, 211, 0.18);
+  --panel-bg: rgba(8, 10, 13, 0.94);
+  --panel-border: rgba(188, 214, 211, 0.12);
   --text-primary: #e9eef0;
-  --text-muted: #93a1a3;
-  --text-control: #bac8c9;
+  --text-muted: #879596;
+  --text-control: #b4c0c1;
   --text-on-primary: #10150f;
   --text-on-primary-muted: #2c3a2a;
   --control-primary: #d6f6ba;
   --control-primary-hover: #e6ffd1;
-  --control-secondary: rgba(233, 238, 240, 0.08);
-  --control-primary-subtle: rgba(214, 246, 186, 0.08);
-  --control-primary-subtle-hover: rgba(214, 246, 186, 0.14);
-  --surface-tooltip: #111716;
-  --surface-select-option: #101219;
-  --border-control: rgba(188, 214, 211, 0.28);
-  --border-control-muted: rgba(188, 214, 211, 0.18);
-  --border-primary-muted: rgba(214, 246, 186, 0.18);
-  --border-primary-hover: rgba(214, 246, 186, 0.58);
-  --border-primary-strong: rgba(214, 246, 186, 0.78);
-  --focus-primary-soft: rgba(214, 246, 186, 0.32);
-  --shadow-overlay: rgba(0, 0, 0, 0.36);
-  --scrollbar-thumb: rgba(233, 238, 240, 0.22);
-  --scrollbar-thumb-hover: rgba(233, 238, 240, 0.36);
-  --scrollbar-color: rgba(233, 238, 240, 0.28);
+  --control-secondary: var(--surface-control);
+  --control-primary-subtle: rgba(214, 246, 186, 0.07);
+  --control-primary-subtle-hover: rgba(214, 246, 186, 0.12);
+  --surface-control: rgba(233, 238, 240, 0.055);
+  --surface-control-hover: rgba(233, 238, 240, 0.095);
+  --surface-control-active: rgba(214, 246, 186, 0.13);
+  --surface-control-pressed: rgba(214, 246, 186, 0.2);
+  --surface-control-sunken: rgba(0, 0, 0, 0.22);
+  --surface-section-hover: rgba(233, 238, 240, 0.035);
+  --surface-panel-highlight: rgba(255, 255, 255, 0.035);
+  --surface-tooltip: #0d1212;
+  --surface-select-option: #0d1014;
+  --border-control: rgba(188, 214, 211, 0.16);
+  --border-control-muted: rgba(188, 214, 211, 0.1);
+  --border-control-hover: rgba(188, 214, 211, 0.3);
+  --border-primary-muted: rgba(214, 246, 186, 0.16);
+  --border-primary-hover: rgba(214, 246, 186, 0.45);
+  --border-primary-strong: rgba(214, 246, 186, 0.68);
+  --focus-primary-soft: rgba(214, 246, 186, 0.26);
+  --shadow-overlay: rgba(0, 0, 0, 0.42);
+  --shadow-control: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  --shadow-control-active: inset 0 0 0 1px rgba(214, 246, 186, 0.18);
+  --scrollbar-thumb: rgba(233, 238, 240, 0.18);
+  --scrollbar-thumb-hover: rgba(233, 238, 240, 0.3);
+  --scrollbar-color: rgba(233, 238, 240, 0.22);
   --swatch-active-border: rgba(233, 238, 240, 0.86);
   --swatch-active-shadow: rgba(233, 238, 240, 0.14);
   --transparent: transparent;
+  --control-height: 30px;
+  --control-height-small: 26px;
+  --control-icon-size: 30px;
+  --control-toolbar-size: 26px;
+  --control-glyph-size: 14px;
+  --control-toolbar-glyph-size: 14px;
+  --control-heading-icon-size: 13px;
+  --control-heading-chevron-size: 14px;
+  --control-back-glyph-size: 16px;
+  --control-checkbox-glyph-size: 16px;
+  --control-stepper-glyph-size: 13px;
+  --control-radius: 5px;
+  --control-font-size: 12px;
+  --control-label-size: 12px;
+  --control-heading-size: 12px;
+  --control-font-weight: 440;
+  --control-label-weight: 500;
+  --control-strong-weight: 600;
+  --control-heading-weight: 700;
+  --control-gap-xs: 4px;
+  --control-gap-sm: 6px;
+  --control-gap-md: 8px;
+  --control-gap-lg: 10px;
   
   font: 16px/1.4 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: var(--text-primary);
@@ -66,7 +99,8 @@ body {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
 }
 

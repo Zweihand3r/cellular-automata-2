@@ -6,9 +6,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--control-gap-md);
   color: var(--text-control);
-  font-size: 14px;
+  font-size: var(--control-label-size);
 }
 
 .settings-controls-button {
@@ -16,7 +16,7 @@
   width: 100%;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--control-gap-sm);
 }
 
 .settings-controls-button svg {
@@ -24,12 +24,12 @@
 }
 
 .settings-color-row input {
-  width: 44px;
-  min-width: 44px;
-  height: 32px;
+  width: 38px;
+  min-width: 38px;
+  height: var(--control-height);
   padding: 0;
   border: 1px solid var(--border-control);
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   background: var(--transparent);
 }
 
@@ -50,15 +50,15 @@
 .primary-color-presets {
   display: grid;
   grid-template-columns: repeat(8, minmax(28px, 1fr));
-  gap: 6px;
+  gap: var(--control-gap-xs);
 }
 
 .theme-swatch {
   min-width: 0;
-  min-height: 30px;
+  min-height: var(--control-height-small);
   padding: 0;
   border: 1px solid var(--border-control);
-  border-radius: 6px;
+  border-radius: var(--control-radius);
 }
 
 .theme-swatch:hover,

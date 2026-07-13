@@ -3,7 +3,7 @@
   flex: 1 1 auto;
   min-height: 0;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--control-gap-lg);
 }
 
 .randomizer-screen-header {
@@ -14,7 +14,7 @@
 .randomizer-screen-content {
   display: grid;
   flex: 1 1 auto;
-  gap: 14px;
+  gap: var(--control-gap-md);
   min-width: 0;
   min-height: 0;
   overflow-x: hidden;
@@ -25,29 +25,29 @@
 
 .randomizer-screen-actions {
   display: grid;
-  gap: 8px;
+  gap: var(--control-gap-sm);
 }
 
 .randomizer-screen-actions button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--control-gap-sm);
 }
 
 .randomizer-instrument-row {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 12px;
+  gap: var(--control-gap-md);
   align-items: center;
   color: var(--text-control);
-  font-size: 14px;
+  font-size: var(--control-label-size);
 }
 
 .randomizer-instrument-controls {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--control-gap-sm);
   align-items: center;
   min-width: 0;
 }
@@ -55,14 +55,14 @@
 .randomizer-focus-select {
   min-width: 0;
   width: auto;
-  min-height: 36px;
-  padding: 0 8px;
+  min-height: var(--control-height);
+  padding: 0 7px;
   border: 1px solid var(--border-control);
-  border-radius: 6px;
+  border-radius: var(--control-radius);
   background: var(--control-secondary);
   color: var(--text-primary);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--control-font-size);
 }
 
 .randomizer-focus-select option {
@@ -72,7 +72,7 @@
 
 .randomizer-target-section {
   min-width: 0;
-  padding-top: 14px;
+  padding-top: var(--control-gap-md);
 }
 
 .randomizer-target-empty {
@@ -87,9 +87,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--control-gap-md);
   color: var(--text-control);
-  font-size: 14px;
+  font-size: var(--control-label-size);
 }
 
 .randomizer-field-lock > span {
@@ -100,14 +100,14 @@
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 8px;
+  gap: var(--control-gap-sm);
 }
 
 .randomizer-field-value {
   min-width: 48px;
   color: var(--text-primary);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: var(--control-label-weight);
   text-align: right;
 }
 
@@ -115,9 +115,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--control-gap-md);
   color: var(--text-control);
-  font-size: 14px;
+  font-size: var(--control-label-size);
 }
 
 .randomizer-gradient-row > span {
@@ -128,7 +128,7 @@
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 8px;
+  gap: var(--control-gap-sm);
 }
 
 .randomizer-gradient-select {

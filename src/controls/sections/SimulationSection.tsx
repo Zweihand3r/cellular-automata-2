@@ -3,6 +3,7 @@ import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Button } from '../components/Button';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { NumericInput } from '../components/NumericInput';
+import { Slider } from '../components/Slider';
 
 export function SimulationSection() {
   const isPlaying = useInstrumentStore((state) => state.isPlaying);
@@ -74,8 +75,7 @@ export function SimulationSection() {
 
       <label className="control-row">
         <span>Speed</span>
-        <input
-          type="range"
+        <Slider
           min="1"
           max="60"
           value={speed}

@@ -1,4 +1,5 @@
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
+import { Slider } from '../../components/Slider';
 
 export type LineageStrengthControlProps = {
   label?: string;
@@ -13,8 +14,7 @@ export function LineageStrengthControl({
   return (
     <label className="control-row lineage-strength-control">
       <span>{label}</span>
-      <input
-        type="range"
+      <Slider
         min="0"
         max="1"
         step="0.01"

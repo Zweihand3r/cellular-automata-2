@@ -3,7 +3,7 @@
   flex: 1 1 auto;
   min-height: 0;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--control-gap-lg);
 }
 
 .controls-screen-header {
@@ -13,7 +13,7 @@
 .controls-screen-content {
   display: grid;
   flex: 1 1 auto;
-  gap: 18px;
+  gap: var(--control-gap-lg);
   min-height: 0;
   overflow-y: auto;
   padding-bottom: 8px;
@@ -23,30 +23,30 @@
 
 .control-reference-group {
   display: grid;
-  gap: 10px;
+  gap: var(--control-gap-md);
 }
 
 .control-reference-group h2 {
   margin: 0;
-  color: var(--text-primary);
-  font-size: 13px;
-  font-weight: 750;
+  color: var(--text-control);
+  font-size: var(--control-heading-size);
+  font-weight: var(--control-heading-weight);
   text-transform: uppercase;
 }
 
 .control-reference-list {
   display: grid;
-  gap: 8px;
+  gap: var(--control-gap-sm);
   margin: 0;
 }
 
 .control-reference-row {
   display: grid;
-  grid-template-columns: minmax(126px, auto) minmax(0, 1fr);
+  grid-template-columns: minmax(108px, auto) minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
+  gap: var(--control-gap-md);
   color: var(--text-control);
-  font-size: 14px;
+  font-size: var(--control-label-size);
 }
 
 .control-reference-row dt,
@@ -61,37 +61,38 @@
 
 .control-reference-row kbd {
   display: inline-flex;
-  min-width: 34px;
-  min-height: 28px;
+  min-width: 30px;
+  min-height: 24px;
   align-items: center;
   justify-content: center;
-  padding: 4px 9px;
-  border: 1px solid var(--border-control);
-  border-radius: 6px;
-  background: var(--control-secondary);
+  padding: 3px 7px;
+  border: 1px solid var(--border-control-muted);
+  border-radius: var(--control-radius);
+  background: var(--surface-control-sunken);
+  box-shadow: var(--shadow-control);
   color: var(--text-primary);
   font: inherit;
   font-size: 12px;
-  font-weight: 750;
+  font-weight: var(--control-strong-weight);
   line-height: 1;
 }
 
 .control-combo {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--control-gap-sm);
 }
 
 .control-combo-part {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--control-gap-sm);
 }
 
 .control-combo-plus {
   color: var(--text-muted);
   font-size: 12px;
-  font-weight: 750;
+  font-weight: var(--control-label-weight);
 }
 
 .mouse-control-glyph {
@@ -110,7 +111,8 @@
   height: 26px;
   border: 1px solid var(--border-control);
   border-radius: 10px 10px 8px 8px;
-  background: var(--control-secondary);
+  background: var(--surface-control-sunken);
+  box-shadow: var(--shadow-control);
 }
 
 .mouse-button-glyph::before,

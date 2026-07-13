@@ -3,18 +3,18 @@
   flex: 1 1 auto;
   min-height: 0;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--control-gap-lg);
 }
 
 .brush-designer-header {
   display: grid;
-  gap: 12px;
+  gap: var(--control-gap-md);
 }
 
 .brush-designer-content {
   display: grid;
   flex: 1 1 auto;
-  gap: 18px;
+  gap: var(--control-gap-lg);
   min-height: 0;
   overflow-y: auto;
   padding-right: 6px;
@@ -29,7 +29,7 @@
   display: block;
   justify-self: stretch;
   border: 1px solid var(--panel-border);
-  border-radius: 8px;
+  border-radius: var(--control-radius);
   background: #050608;
   image-rendering: pixelated;
 }
@@ -42,5 +42,5 @@
 
 .brush-designer-editor {
   display: grid;
-  gap: 14px;
+  gap: var(--control-gap-md);
 }

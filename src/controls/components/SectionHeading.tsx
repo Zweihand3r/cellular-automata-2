@@ -70,7 +70,6 @@ export type SectionHeadingProps = {
 };
 
 export function SectionHeading({
-  icon: Icon,
   children,
   buttons,
   collapseControlsId,
@@ -86,8 +85,8 @@ export function SectionHeading({
   const prefersReducedMotion = useReducedMotion();
   const LockIcon = lock?.isLocked ? Lock : Unlock;
   const CollapseIcon = isCollapsed ? ChevronRight : ChevronDown;
-  const actionButtonSize = isCollapsed ? 34 : 26;
-  const actionIconSize = isCollapsed ? 18 : 14;
+  const actionButtonSize = 26;
+  const actionIconSize = 14;
   const hasVisibleButton = buttons?.some((button) => !button.hidden) ?? false;
   const hasActions = hasVisibleButton || randomize || lock;
   const actionTransition = prefersReducedMotion
@@ -149,13 +148,7 @@ export function SectionHeading({
               className="section-heading-chevron"
               aria-hidden="true"
               size={18}
-              strokeWidth={2.4}
-            />
-            <Icon
-              className="section-heading-icon"
-              aria-hidden="true"
-              size={14}
-              strokeWidth={2.25}
+              strokeWidth={4}
             />
             <span>{children}</span>
           </button>
@@ -168,12 +161,6 @@ export function SectionHeading({
         </>
       ) : (
         <span className="section-heading-title">
-          <Icon
-            className="section-heading-icon"
-            aria-hidden="true"
-            size={14}
-            strokeWidth={2.25}
-          />
           <span>{children}</span>
         </span>
       )}

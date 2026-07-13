@@ -8,13 +8,13 @@
   flex: 1 1 auto;
   min-height: 0;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--control-gap-lg);
 }
 
 .rule-config-content {
   display: grid;
   flex: 1 1 auto;
-  gap: 18px;
+  gap: var(--control-gap-lg);
   min-width: 0;
   min-height: 0;
   overflow-x: hidden;
@@ -34,9 +34,9 @@
   top: 0;
   z-index: 2;
   display: grid;
-  gap: 8px;
+  gap: var(--control-gap-sm);
   margin-inline: -2px -6px;
-  padding: 2px 6px 10px 2px;
+  padding: 2px 6px 8px 2px;
   border-bottom: 1px solid var(--panel-border);
   background: var(--panel-bg);
   box-shadow: 0 10px 18px color-mix(in srgb, var(--panel-bg) 80%, transparent);
@@ -48,18 +48,18 @@
 
 .preset-list {
   display: grid;
-  gap: 8px;
+  gap: var(--control-gap-sm);
   min-width: 0;
 }
 
 .preset-item {
   width: 100%;
-  min-height: 54px;
+  min-height: 42px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 12px;
+  gap: var(--control-gap-md);
   align-items: center;
-  padding: 8px 10px;
+  padding: 6px 8px;
   background: var(--control-secondary);
   color: var(--text-primary);
   text-align: left;
@@ -74,7 +74,7 @@
 .preset-item span:last-child {
   color: var(--text-muted);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: var(--control-label-weight);
 }
 
 .preset-item.is-active {

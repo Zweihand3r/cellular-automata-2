@@ -1,10 +1,10 @@
 .visual-section {
-  gap: 14px;
+  gap: var(--control-gap-md);
 }
 
 .visual-section.is-age .trail-controls,
 .visual-section.is-decay .trail-controls {
-  margin-top: 8px;
+  margin-top: var(--control-gap-sm);
 }
 
 .color-row,
@@ -12,19 +12,20 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--control-gap-md);
   color: var(--text-control);
-  font-size: 14px;
+  font-size: var(--control-label-size);
 }
 
 .color-row input {
-  width: 44px;
-  min-width: 44px;
-  height: 32px;
+  width: 38px;
+  min-width: 38px;
+  height: var(--control-height);
   padding: 0;
   border: 1px solid var(--border-control);
-  border-radius: 6px;
-  background: var(--transparent);
+  border-radius: var(--control-radius);
+  background: var(--surface-control-sunken);
+  box-shadow: var(--shadow-control);
 }
 
 .color-row input::-webkit-color-swatch-wrapper {
@@ -44,8 +45,8 @@
 .visual-select-title {
   overflow: hidden;
   color: var(--text-control);
-  font-size: 14px;
-  font-weight: 650;
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -59,14 +60,25 @@
 }
 
 .visual-select {
-  min-height: 36px;
-  padding: 0 8px;
+  min-height: var(--control-height);
+  padding: 0 22px 0 8px;
   border: 1px solid var(--border-control);
-  border-radius: 6px;
-  background: var(--control-secondary);
+  border-radius: var(--control-radius);
+  background:
+    linear-gradient(45deg, transparent 50%, var(--text-muted) 50%) right 10px center / 5px 5px no-repeat,
+    linear-gradient(135deg, var(--text-muted) 50%, transparent 50%) right 6px center / 5px 5px no-repeat,
+    var(--surface-control);
+  box-shadow: var(--shadow-control);
   color: var(--text-primary);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--control-font-size);
+  appearance: none;
+}
+
+.visual-select:hover,
+.visual-select:focus-visible {
+  border-color: var(--border-control-hover);
+  background-color: var(--surface-control-hover);
 }
 
 .visual-select option {
@@ -85,51 +97,51 @@
 
 .age-preset-compact {
   display: grid;
-  gap: 12px;
+  gap: var(--control-gap-md);
 }
 
 .age-preset-entry {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
+  gap: var(--control-gap-md);
   align-items: center;
   color: var(--text-control);
-  font-size: 14px;
+  font-size: var(--control-label-size);
 }
 
 .age-preset-summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 12px;
+  gap: var(--control-gap-md);
   align-items: center;
   min-width: 0;
 }
 
 .age-preset-summary > div {
   display: grid;
-  gap: 4px;
+  gap: var(--control-gap-xs);
   min-width: 0;
 }
 
 .age-preset-summary > div span:last-child {
   color: var(--text-muted);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: var(--control-label-weight);
 }
 
 .visual-randomizer-row {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 12px;
+  gap: var(--control-gap-md);
   align-items: center;
   color: var(--text-control);
-  font-size: 14px;
+  font-size: var(--control-label-size);
 }
 
 .visual-randomizer-controls {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--control-gap-sm);
   min-width: 0;
 }
 
@@ -139,22 +151,22 @@
 
 .gradient-editor {
   display: grid;
-  gap: 8px;
+  gap: var(--control-gap-sm);
 }
 
 .gradient-editor-header,
 .gradient-stop-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
+  gap: var(--control-gap-sm);
   align-items: center;
   color: var(--text-control);
-  font-size: 14px;
+  font-size: var(--control-label-size);
 }
 
 .gradient-editor-actions {
   display: flex;
-  gap: 8px;
+  gap: var(--control-gap-sm);
 }
 
 .gradient-editor-actions button {
@@ -165,40 +177,43 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--control-gap-sm);
 }
 
 .icon-label-action svg {
+  width: var(--control-glyph-size);
+  height: var(--control-glyph-size);
   flex: 0 0 auto;
 }
 
 .gradient-stop-row {
-  grid-template-columns: 42px minmax(0, 1fr) 78px;
+  grid-template-columns: 38px minmax(0, 1fr) 70px;
 }
 
 .gradient-stop-row > input {
-  width: 42px;
-  min-width: 42px;
-  height: 32px;
+  width: 38px;
+  min-width: 38px;
+  height: var(--control-height);
   padding: 0;
   border: 1px solid var(--border-control);
-  border-radius: 6px;
-  background: var(--transparent);
+  border-radius: var(--control-radius);
+  background: var(--surface-control-sunken);
+  box-shadow: var(--shadow-control);
 }
 
 .gradient-stop-position-field {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 8px;
+  gap: var(--control-gap-sm);
   align-items: center;
 }
 
 .gradient-preview {
   display: grid;
-  gap: 9px;
-  margin-top: 6px;
+  gap: var(--control-gap-sm);
+  margin-top: var(--control-gap-xs);
   color: var(--text-control);
-  font-size: 14px;
+  font-size: var(--control-label-size);
 }
 
 .age-preset-entry .gradient-preview {
@@ -213,8 +228,8 @@
 }
 
 .remove-stop {
-  min-width: 78px;
-  min-height: 32px;
+  min-width: 70px;
+  min-height: var(--control-height);
 }
 
 button:disabled,

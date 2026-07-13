@@ -1,6 +1,6 @@
 .control-row.visual-length-row {
-  column-gap: 8px;
-  grid-template-columns: auto minmax(8px, 1fr) minmax(132px, 150px) auto;
+  column-gap: var(--control-gap-sm);
+  grid-template-columns: auto minmax(8px, 1fr) minmax(116px, 136px) auto;
 }
 
 .visual-length-row > .numeric-input {

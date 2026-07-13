@@ -101,7 +101,6 @@ export function PanelToolbar({ isDocked, onClose }: PanelToolbarProps) {
             label="Dock controls"
             pressed={isDocked}
             pressedLabel="Undock controls"
-            size={34}
             onToggle={toggleControlPanelDocked}
           >
             <PanelRight size={18} strokeWidth={2.25} />

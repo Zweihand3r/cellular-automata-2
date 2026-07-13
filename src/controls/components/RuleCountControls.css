@@ -1,8 +1,8 @@
 .rule-count-row {
   display: grid;
-  gap: 8px;
+  gap: var(--control-gap-sm);
   color: var(--text-control);
-  font-size: 14px;
+  font-size: var(--control-label-size);
 }
 
 .rule-count-grid {
@@ -13,7 +13,7 @@
 
 .count-toggle {
   min-width: 0;
-  min-height: 32px;
+  min-height: var(--control-height-small);
   padding: 0;
   font-variant-numeric: tabular-nums;
 }

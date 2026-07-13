@@ -1,12 +1,18 @@
 import { Contrast, FlipHorizontal2, FlipVertical2, Grid2x2Check, Sprout } from 'lucide-react';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import { getSeedPattern, SEED_PATTERNS } from '../../simulation/seeding/seedPatterns';
-import type { SeedParameter, SeedParameterValues, SeedPatternId } from '../../simulation/seeding/seedTypes';
+import type {
+  SeedNumberParameter,
+  SeedParameter,
+  SeedParameterValues,
+  SeedPatternId,
+} from '../../simulation/seeding/seedTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { Button } from '../components/Button';
 import { ButtonGroup, ButtonGroupButton } from '../components/ButtonGroup';
 import { CollapsibleSection } from '../components/CollapsibleSection';
+import { Slider } from '../components/Slider';
 import './SeedSection.css';
 
 export type SeedSectionProps = {
@@ -189,35 +195,76 @@ export function SeedParameterControls({
         }
 
         return (
-          <label key={control.id} className="control-row">
-            <span>{control.label}</span>
-            <input
-              type="range"
-              min={control.min}
-              max={control.max}
-              step={control.step ?? 1}
-              value={Number(value)}
-              onBlur={liveApply ? endSeedParameterPreview : undefined}
-              onChange={(event) => {
-                if (liveApply) {
-                  beginSeedParameterPreview();
-                }
-
-                updateSeedParameter(control.id, Number(event.currentTarget.value));
-              }}
-              onPointerCancel={liveApply ? endSeedParameterPreview : undefined}
-              onPointerDown={liveApply
-                ? () => beginSeedParameterPreview()
-                : undefined}
-              onPointerUp={liveApply ? endSeedParameterPreview : undefined}
-            />
-            <output>
-              {value}
-              {control.unit ?? ''}
-            </output>
-          </label>
+          <SeedParameterSliderControl
+            key={control.id}
+            beginSeedParameterPreview={beginSeedParameterPreview}
+            control={control}
+            endSeedParameterPreview={endSeedParameterPreview}
+            liveApply={liveApply}
+            updateSeedParameter={updateSeedParameter}
+            value={Number(value)}
+          />
         );
       })}
+    </div>
+  );
+}
+
+type SeedParameterSliderControlProps = {
+  beginSeedParameterPreview: () => void;
+  control: SeedNumberParameter;
+  endSeedParameterPreview: () => void;
+  liveApply: boolean;
+  updateSeedParameter: (id: string, value: number) => void;
+  value: number;
+};
+
+function SeedParameterSliderControl({
+  beginSeedParameterPreview,
+  control,
+  endSeedParameterPreview,
+  liveApply,
+  updateSeedParameter,
+  value,
+}: SeedParameterSliderControlProps) {
+  const step = control.step ?? 1;
+
+  const updateValue = (nextValue: number) => {
+    if (liveApply) {
+      beginSeedParameterPreview();
+    }
+
+    updateSeedParameter(control.id, nextValue);
+  };
+
+  const finishPreview = () => {
+    if (liveApply) {
+      endSeedParameterPreview();
+    }
+  };
+
+  return (
+    <div className="control-row seed-parameter-row">
+      <span>{control.label}</span>
+      <Slider
+        aria-label={control.label}
+        min={control.min}
+        max={control.max}
+        step={step}
+        value={value}
+        onBlur={finishPreview}
+        onPointerCancel={finishPreview}
+        onPointerDown={liveApply
+          ? () => beginSeedParameterPreview()
+          : undefined}
+        onPointerUp={finishPreview}
+        valueInput={{
+          ariaLabel: `${control.label} value`,
+          onBlur: finishPreview,
+          onChange: updateValue,
+          suffix: control.unit,
+        }}
+      />
     </div>
   );
 }

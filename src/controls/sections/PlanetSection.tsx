@@ -7,6 +7,7 @@ import { PLANET_ATMOSPHERE_OPTIONS, PLANET_DETAIL_OPTIONS } from '../../constant
 import type { PlanetAtmosphereMode } from '../../simulation/engine/engineTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { CollapsibleSection } from '../components/CollapsibleSection';
+import { Slider } from '../components/Slider';
 import { Toggle } from '../components/Toggle';
 
 export function PlanetSection() {
@@ -73,8 +74,7 @@ export function PlanetSection() {
 
       <label className="control-row">
         <span>Spin</span>
-        <input
-          type="range"
+        <Slider
           min={MIN_PLANET_SPIN_RPM}
           max={MAX_PLANET_SPIN_RPM}
           step="0.1"

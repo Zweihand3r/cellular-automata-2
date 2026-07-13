@@ -27,14 +27,17 @@ export function ToolbarButton({
   label,
   onClick,
   onContextMenu,
-  size = 34,
+  size,
   title = label,
   tooltipActions,
 }: ToolbarButtonProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [isTooltipVisible, setIsTooltipVisible] = useState(false);
-  const buttonSize = typeof size === 'number' ? `${size}px` : size;
-  const style = { '--toolbar-button-size': buttonSize } as CSSProperties;
+  const style = size === undefined
+    ? undefined
+    : ({
+      '--toolbar-button-size': typeof size === 'number' ? `${size}px` : size,
+    } as CSSProperties);
   const handleContextMenu = (event: MouseEvent<HTMLButtonElement>) => {
     if (!onContextMenu) {
       return;

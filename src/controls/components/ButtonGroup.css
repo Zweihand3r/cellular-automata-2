@@ -20,13 +20,13 @@
 }
 
 .button-group > .control-button:first-child {
-  border-top-left-radius: 6px;
-  border-bottom-left-radius: 6px;
+  border-top-left-radius: var(--control-radius);
+  border-bottom-left-radius: var(--control-radius);
 }
 
 .button-group > .control-button:last-child {
-  border-top-right-radius: 6px;
-  border-bottom-right-radius: 6px;
+  border-top-right-radius: var(--control-radius);
+  border-bottom-right-radius: var(--control-radius);
 }
 
 .button-group > .control-button:hover,
@@ -37,7 +37,7 @@
 
 .button-group > .control-button + .control-button:hover,
 .button-group > .control-button + .control-button:focus-visible {
-  border-left-color: var(--border-primary-strong);
+  border-left-color: var(--border-control-hover);
 }
 
 .button-group > .control-button + .control-button.is-primary {
@@ -46,7 +46,7 @@
 
 .button-group > .control-button + .control-button.is-primary:hover,
 .button-group > .control-button + .control-button.is-primary:focus-visible {
-  border-left-color: var(--control-primary-hover);
+  border-left-color: var(--border-control-hover);
 }
 
 .button-group > .control-button + .control-button.is-pressed {
@@ -55,7 +55,7 @@
 
 .button-group > .control-button + .control-button.is-pressed:hover,
 .button-group > .control-button + .control-button.is-pressed:focus-visible {
-  border-left-color: var(--control-primary-hover);
+  border-left-color: var(--border-control-hover);
 }
 
 .button-group > .control-button + .control-button:disabled {

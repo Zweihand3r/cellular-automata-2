@@ -1,0 +1,151 @@
+.compact-numeric-input {
+  display: grid;
+  grid-template-columns: 18px minmax(24px, 1fr) 18px;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  height: var(--control-height-small);
+  overflow: hidden;
+  border: 1px solid var(--border-control);
+  border-radius: var(--control-radius);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--surface-panel-highlight) 70%, transparent),
+      transparent 54%
+    ),
+    var(--surface-control);
+  box-shadow: var(--shadow-control);
+  color: var(--text-control);
+}
+
+.compact-numeric-input:focus-within {
+  border-color: var(--border-primary-strong);
+  box-shadow:
+    var(--shadow-control),
+    0 0 0 1px var(--focus-primary-soft);
+}
+
+.compact-numeric-input-field {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+
+.compact-numeric-input input {
+  width: 100%;
+  min-width: 0;
+  padding: 0 2px;
+  border: 0;
+  background: var(--transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  font-weight: var(--control-font-weight);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-align: center;
+  outline: 0;
+  appearance: textfield;
+}
+
+.compact-numeric-input.has-suffix input {
+  padding-right: 10px;
+  text-align: right;
+}
+
+.compact-numeric-input-suffix {
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 1;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.compact-numeric-input.is-disabled {
+  opacity: 0.52;
+}
+
+.compact-numeric-input input:disabled {
+  cursor: not-allowed;
+}
+
+.compact-numeric-input input::-webkit-outer-spin-button,
+.compact-numeric-input input::-webkit-inner-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.compact-numeric-input input:focus-visible {
+  outline: 0;
+  box-shadow: none;
+}
+
+.compact-numeric-input > .compact-numeric-input-step-button {
+  display: inline-grid;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: var(--transparent);
+  color: var(--text-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    opacity 140ms ease;
+}
+
+.compact-numeric-input > .compact-numeric-input-step-button svg {
+  width: 12px;
+  height: 12px;
+  color: currentColor;
+}
+
+.compact-numeric-input:hover > .compact-numeric-input-step-button:not(:disabled),
+.compact-numeric-input:focus-within > .compact-numeric-input-step-button:not(:disabled) {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.compact-numeric-input > .compact-numeric-input-step-button[data-hovered='true']:not(:disabled) {
+  background: var(--surface-control-active);
+  color: var(--text-primary);
+  opacity: 1;
+}
+
+.compact-numeric-input .compact-numeric-input-step-button:focus-visible {
+  background: var(--transparent);
+  outline: 0;
+  outline-offset: 0;
+  box-shadow: none;
+}
+
+.compact-numeric-input > .compact-numeric-input-step-button:disabled {
+  background: var(--transparent);
+  color: var(--text-muted);
+  cursor: not-allowed;
+  opacity: 0;
+}
+
+.compact-numeric-input:hover > .compact-numeric-input-step-button:disabled,
+.compact-numeric-input:focus-within > .compact-numeric-input-step-button:disabled {
+  color: var(--text-muted);
+  opacity: 0.42;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compact-numeric-input > .compact-numeric-input-step-button {
+    transition: none;
+  }
+}
