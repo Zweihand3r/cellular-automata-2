@@ -18,7 +18,7 @@ import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Button } from '../components/Button';
 import { ButtonGroup, ButtonGroupButton } from '../components/ButtonGroup';
 import { Checkbox } from '../components/Checkbox';
-import { ScreenBackButton } from '../components/ScreenBackButton';
+import { PanelScreenHeader } from '../components/PanelScreenHeader';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
 import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
 import { SeedParameterControls } from '../sections/SeedSection';
@@ -74,14 +74,11 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
 
   return (
     <div className="seed-designer-screen overlay-scrollbar-host">
-      <div className="seed-designer-header">
-        <div className="panel-screen-heading">
-          <ScreenBackButton onBack={onBack} />
-          <div className="panel-screen-title">
-            <span>Seed Designer</span>
-          </div>
-        </div>
-      </div>
+      <PanelScreenHeader
+        className="seed-designer-header"
+        title="Seed Designer"
+        onBack={onBack}
+      />
 
       <div
         className="seed-designer-content"

@@ -7,13 +7,6 @@
   gap: var(--control-gap-lg);
 }
 
-.visual-customization-header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--control-gap-md);
-  align-items: center;
-}
-
 .age-archetype-select {
   min-width: 92px;
 }

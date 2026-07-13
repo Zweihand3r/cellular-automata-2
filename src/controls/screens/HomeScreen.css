@@ -1,7 +1,20 @@
-.home-panel-screen,
-.home-panel-screen > .panel-screen-header,
-.home-panel-screen > .panel-screen-content {
-  display: contents;
+.home-panel-screen {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--control-gap-lg);
+}
+
+.home-panel-content {
+  display: grid;
+  flex: 1 1 auto;
+  gap: var(--control-gap-lg);
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0 4px 2px 0;
+  align-content: start;
 }
 
 .simulation-actions {
@@ -12,40 +25,6 @@
 .simulation-actions button {
   flex: 1 1 0;
   min-width: 0;
-}
-
-.home-status-line {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: var(--control-gap-sm);
-  color: var(--text-muted);
-  font-size: 12px;
-  font-weight: var(--control-strong-weight);
-  line-height: 1.2;
-  text-transform: uppercase;
-}
-
-.home-status-rule {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--text-control);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.home-status-fixed,
-.home-status-separator {
-  flex: 0 0 auto;
-}
-
-.home-status-fixed {
-  color: var(--text-control);
-  white-space: nowrap;
-}
-
-.home-status-separator {
-  color: color-mix(in srgb, var(--text-muted) 72%, transparent);
 }
 
 .burst-row {

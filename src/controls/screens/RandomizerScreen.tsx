@@ -1,4 +1,6 @@
-import { ScreenBackButton } from '../components/ScreenBackButton';
+import { PanelScreenHeader } from '../components/PanelScreenHeader';
+import { CollapseSectionsButton } from '../components/CollapseSectionsButton';
+import type { ControlSectionId } from '../../state/useUiStore';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
 import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
 import { RandomizerActionBar } from './randomizer/RandomizerActionBar';
@@ -11,6 +13,12 @@ type RandomizerScreenProps = {
   onBack: () => void;
 };
 
+const randomizerSectionIds: ControlSectionId[] = [
+  'randomizer-rule',
+  'randomizer-visual',
+  'randomizer-seed',
+];
+
 export function RandomizerScreen({ onBack }: RandomizerScreenProps) {
   const scrollMemoryRef = useClosedPanelScrollMemory('randomizer');
   const { scrollbar, setScrollElement: contentRef } =
@@ -18,14 +26,12 @@ export function RandomizerScreen({ onBack }: RandomizerScreenProps) {
 
   return (
     <div className="panel-screen randomizer-screen overlay-scrollbar-host">
-      <div className="panel-screen-header randomizer-screen-header">
-        <div className="panel-screen-heading">
-          <ScreenBackButton onBack={onBack} />
-          <div className="panel-screen-title">
-            <span>Randomizer</span>
-          </div>
-        </div>
-      </div>
+      <PanelScreenHeader
+        actions={<CollapseSectionsButton sectionIds={randomizerSectionIds} />}
+        className="randomizer-screen-header"
+        title="Randomizer"
+        onBack={onBack}
+      />
 
       <div
         className="panel-screen-content randomizer-screen-content"

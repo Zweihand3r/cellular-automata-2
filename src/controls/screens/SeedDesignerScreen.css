@@ -6,11 +6,6 @@
   gap: var(--control-gap-lg);
 }
 
-.seed-designer-header {
-  display: grid;
-  gap: var(--control-gap-md);
-}
-
 .seed-designer-content {
   display: grid;
   flex: 1 1 auto;

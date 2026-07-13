@@ -6,11 +6,6 @@
   gap: var(--control-gap-lg);
 }
 
-.snapshots-screen-header {
-  display: grid;
-  flex: 0 0 auto;
-}
-
 .snapshots-screen-content {
   display: grid;
   flex: 1 1 auto;

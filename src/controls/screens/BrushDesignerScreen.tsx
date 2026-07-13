@@ -22,7 +22,7 @@ import type {
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Button } from '../components/Button';
 import { Checkbox } from '../components/Checkbox';
-import { ScreenBackButton } from '../components/ScreenBackButton';
+import { PanelScreenHeader } from '../components/PanelScreenHeader';
 import { Slider } from '../components/Slider';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
 import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
@@ -87,14 +87,11 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
 
   return (
     <div className="brush-designer-screen overlay-scrollbar-host">
-      <div className="brush-designer-header">
-        <div className="panel-screen-heading">
-          <ScreenBackButton onBack={onBack} />
-          <div className="panel-screen-title">
-            <span>Brush Designer</span>
-          </div>
-        </div>
-      </div>
+      <PanelScreenHeader
+        className="brush-designer-header"
+        title="Brush Designer"
+        onBack={onBack}
+      />
 
       <div
         className="brush-designer-content"

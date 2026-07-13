@@ -1,4 +1,4 @@
-import { ScreenBackButton } from '../components/ScreenBackButton';
+import { PanelScreenHeader } from '../components/PanelScreenHeader';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
 import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
@@ -78,14 +78,11 @@ export function ControlsScreen({ onBack }: ControlsScreenProps) {
 
   return (
     <div className="controls-screen overlay-scrollbar-host">
-      <div className="controls-screen-header">
-        <div className="panel-screen-heading">
-          <ScreenBackButton onBack={onBack} />
-          <div className="panel-screen-title">
-            <span>Shortcuts</span>
-          </div>
-        </div>
-      </div>
+      <PanelScreenHeader
+        className="controls-screen-header"
+        title="Shortcuts"
+        onBack={onBack}
+      />
 
       <div
         className="controls-screen-content"

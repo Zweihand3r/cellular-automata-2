@@ -2,7 +2,8 @@ import { Camera, Clipboard, Shuffle, Trash2 } from 'lucide-react';
 import { useSnapshotStore } from '../../state/useSnapshotStore';
 import { Checkbox } from '../components/Checkbox';
 import { CollapsibleSection } from '../components/CollapsibleSection';
-import { ScreenBackButton } from '../components/ScreenBackButton';
+import { CollapseSectionsButton } from '../components/CollapseSectionsButton';
+import { PanelScreenHeader } from '../components/PanelScreenHeader';
 import { SnapshotClipboardActions } from '../components/SnapshotClipboardActions';
 import { SnapshotList } from '../components/SnapshotList';
 import { SnapshotSaveForm } from '../components/SnapshotSaveForm';
@@ -42,14 +43,21 @@ export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
 
   return (
     <div className="panel-screen snapshots-screen overlay-scrollbar-host">
-      <div className="panel-screen-header snapshots-screen-header">
-        <div className="panel-screen-heading">
-          <ScreenBackButton onBack={onBack} />
-          <div className="panel-screen-title">
-            <span>Snapshots</span>
-          </div>
-        </div>
-      </div>
+      <PanelScreenHeader
+        actions={(
+          <CollapseSectionsButton
+            sectionIds={[
+              'snapshots-saved',
+              'snapshots-quick',
+              'snapshots-clipboard',
+              'snapshots-randomizer',
+            ]}
+          />
+        )}
+        className="snapshots-screen-header"
+        title="Snapshots"
+        onBack={onBack}
+      />
 
       <div
         className="panel-screen-content snapshots-screen-content"

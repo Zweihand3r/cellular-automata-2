@@ -1,10 +1,12 @@
 import { Binary } from 'lucide-react';
 import { CollapsibleSection } from '../components/CollapsibleSection';
+import { CollapseSectionsButton } from '../components/CollapseSectionsButton';
 import { RuleCountControls } from '../components/RuleCountControls';
 import { RuleNeighborhoodSelect } from '../components/RuleNeighborhoodSelect';
 import { RulePresetList } from '../components/RulePresetList';
 import { RuleRandomizerControls } from '../components/RuleRandomizerControls';
-import { ScreenBackButton } from '../components/ScreenBackButton';
+import { PanelScreenHeader } from '../components/PanelScreenHeader';
+import { RandomizerLockToolbarButton } from '../components/RandomizerLockToolbarButton';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
 import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
 import './RuleConfigScreen.css';
@@ -20,14 +22,16 @@ export function RuleConfigScreen({ onBack }: RuleConfigScreenProps) {
 
   return (
     <div className="panel-screen rule-config-screen overlay-scrollbar-host">
-      <div className="panel-screen-header rule-config-header">
-        <div className="panel-screen-heading">
-          <ScreenBackButton onBack={onBack} />
-          <div className="panel-screen-title rule-config-title">
-            <span>Rule Configuration</span>
-          </div>
-        </div>
-      </div>
+      <PanelScreenHeader
+        actions={[
+          <RandomizerLockToolbarButton key="rule-lock" target="rule" />,
+          <CollapseSectionsButton key="collapse" sectionIds={['rule-config-presets']} />,
+        ]}
+        className="rule-config-header"
+        title="Rule Configuration"
+        titleClassName="rule-config-title"
+        onBack={onBack}
+      />
 
       <div
         className="panel-screen-content rule-config-content"

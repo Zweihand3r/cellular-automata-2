@@ -282,21 +282,20 @@ export function ControlPanel() {
             <AnimatePresence initial={false} custom={screenDirection}>
               <motion.div
                 key={screen}
-                className={`control-panel-content screen-${screen} ${
-                  screen === 'home' ? '' : 'has-inner-overlay-scrollbar'
-                }`}
-                ref={screen === 'home' ? setHomeScrollElementWithScrollbar : undefined}
+                className={`control-panel-content screen-${screen} has-inner-overlay-scrollbar`}
                 custom={screenDirection}
                 variants={screenVariants}
                 initial="initial"
                 animate="animate"
                 exit="exit"
                 transition={activeScreenTransition}
-                onScroll={screen === 'home' ? rememberHomeScrollTop : undefined}
               >
                 {screen === 'home' && (
                   <HomeScreen
+                    scrollbar={homeScrollbar}
+                    scrollRef={setHomeScrollElementWithScrollbar}
                     onBrushDesignerOpen={openBrushDesigner}
+                    onContentScroll={rememberHomeScrollTop}
                     onSeedDesignerOpen={openSeedDesigner}
                     onVisualCustomizationOpen={openVisualCustomization}
                     onRandomizerOpen={openRandomizer}
@@ -316,7 +315,6 @@ export function ControlPanel() {
                 {screen === 'controls' && <ControlsScreen onBack={goBack} />}
               </motion.div>
             </AnimatePresence>
-            {screen === 'home' && homeScrollbar}
           </div>
         </section>
       )}

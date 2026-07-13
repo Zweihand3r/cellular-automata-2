@@ -1,4 +1,5 @@
 import { ChevronLeft } from 'lucide-react';
+import { ToolbarButton } from './ToolbarButton';
 
 type ScreenBackButtonProps = {
   onBack: () => void;
@@ -6,14 +7,11 @@ type ScreenBackButtonProps = {
 
 export function ScreenBackButton({ onBack }: ScreenBackButtonProps) {
   return (
-    <button
-      type="button"
-      className="panel-screen-back"
-      aria-label="Back"
-      title="Back"
+    <ToolbarButton
+      label="Back"
       onClick={onBack}
     >
-      <ChevronLeft size={26} strokeWidth={2.25} />
-    </button>
+      <ChevronLeft size={15} strokeWidth={2.35} />
+    </ToolbarButton>
   );
 }

@@ -15,9 +15,11 @@ import {
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { ToolbarButton } from '../components/ToolbarButton';
+import { CollapseSectionsButton } from '../components/CollapseSectionsButton';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { LockToggle } from '../components/LockToggle';
-import { ScreenBackButton } from '../components/ScreenBackButton';
+import { PanelScreenHeader } from '../components/PanelScreenHeader';
+import { RandomizerLockToolbarButton } from '../components/RandomizerLockToolbarButton';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
 import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
 import { LineageStrengthControl } from '../sections/lineage/LineageStrengthControl';
@@ -102,14 +104,25 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
 
   return (
     <div className="visual-customization-screen overlay-scrollbar-host">
-      <div className="visual-customization-header">
-        <div className="panel-screen-heading">
-          <ScreenBackButton onBack={onBack} />
-          <div className="panel-screen-title">
-            <span>Visual customization</span>
-          </div>
-        </div>
-      </div>
+      <PanelScreenHeader
+        actions={[
+          <RandomizerLockToolbarButton key="visual-lock" target="visual" />,
+          shadingMode === 'lifecycle'
+            ? (
+            <CollapseSectionsButton
+              key="collapse"
+              sectionIds={[
+                'visual-lifecycle-age',
+                'visual-lifecycle-decay',
+              ]}
+            />
+            )
+            : null,
+        ]}
+        className="visual-customization-header"
+        title="Visual customization"
+        onBack={onBack}
+      />
 
       <div
         className="visual-customization-content"

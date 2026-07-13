@@ -50,6 +50,8 @@ export type UiState = {
   setFpsCounterVisible: (isFpsCounterVisible: boolean) => void;
   setPendingPanelScrollRestore: (screen: ControlPanelScreen, scrollTop: number) => void;
   setPrimaryColor: (primaryColor: string) => void;
+  collapseAllSections: () => void;
+  collapseSections: (sectionIds: ControlSectionId[]) => void;
   setSectionCollapsed: (sectionId: ControlSectionId, isCollapsed: boolean) => void;
   toggleControlPanelDocked: () => void;
   toggleSectionCollapsed: (sectionId: ControlSectionId) => void;
@@ -121,6 +123,17 @@ export const useUiStore = create<UiState>()(
           },
         })),
       setPrimaryColor: (primaryColor) => set({ primaryColor }),
+      collapseAllSections: () =>
+        set({
+          collapsedSections: createCollapsedSections(true),
+        }),
+      collapseSections: (sectionIds) =>
+        set((state) => ({
+          collapsedSections: {
+            ...state.collapsedSections,
+            ...createCollapsedSectionPatch(sectionIds, true),
+          },
+        })),
       setSectionCollapsed: (sectionId, isCollapsed) =>
         set((state) => ({
           collapsedSections: {
@@ -182,3 +195,21 @@ export const useUiStore = create<UiState>()(
     },
   ),
 );
+
+function createCollapsedSections(isCollapsed: boolean): Record<ControlSectionId, boolean> {
+  return Object.fromEntries(
+    (Object.keys(initialCollapsedSections) as ControlSectionId[]).map((sectionId) => [
+      sectionId,
+      isCollapsed,
+    ]),
+  ) as Record<ControlSectionId, boolean>;
+}
+
+function createCollapsedSectionPatch(
+  sectionIds: ControlSectionId[],
+  isCollapsed: boolean,
+): Partial<Record<ControlSectionId, boolean>> {
+  return Object.fromEntries(
+    sectionIds.map((sectionId) => [sectionId, isCollapsed]),
+  ) as Partial<Record<ControlSectionId, boolean>>;
+}

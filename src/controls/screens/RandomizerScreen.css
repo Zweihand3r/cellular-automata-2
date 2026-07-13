@@ -6,11 +6,6 @@
   gap: var(--control-gap-lg);
 }
 
-.randomizer-screen-header {
-  display: grid;
-  flex: 0 0 auto;
-}
-
 .randomizer-screen-content {
   display: grid;
   flex: 1 1 auto;
