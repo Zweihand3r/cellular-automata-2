@@ -16,6 +16,7 @@ import {
 } from '../../simulation/seeding/seedPatterns';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Button } from '../components/Button';
+import { ButtonGroup, ButtonGroupButton } from '../components/ButtonGroup';
 import { Checkbox } from '../components/Checkbox';
 import { ScreenBackButton } from '../components/ScreenBackButton';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
@@ -135,18 +136,23 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
               >
                 Invert
               </Button>
-              <Button
-                icon={<FlipHorizontal2 size={14} strokeWidth={2.4} />}
-                onClick={() => transformSeedPreview('flip-x')}
+              <ButtonGroup
+                ariaLabel="Seed designer flip actions"
+                fullWidth
               >
-                Flip X
-              </Button>
-              <Button
-                icon={<FlipVertical2 size={14} strokeWidth={2.4} />}
-                onClick={() => transformSeedPreview('flip-y')}
-              >
-                Flip Y
-              </Button>
+                <ButtonGroupButton
+                  icon={<FlipHorizontal2 size={14} strokeWidth={2.4} />}
+                  onClick={() => transformSeedPreview('flip-x')}
+                >
+                  Flip X
+                </ButtonGroupButton>
+                <ButtonGroupButton
+                  icon={<FlipVertical2 size={14} strokeWidth={2.4} />}
+                  onClick={() => transformSeedPreview('flip-y')}
+                >
+                  Flip Y
+                </ButtonGroupButton>
+              </ButtonGroup>
             </div>
 
             <div className="seed-designer-actions">

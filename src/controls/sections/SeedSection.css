@@ -9,15 +9,34 @@
 
 .seed-actions,
 .seed-transform-actions {
-  display: flex;
   gap: 8px;
+}
+
+.seed-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.seed-actions.has-reroll {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.seed-transform-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+
+.seed-actions > .button-group,
+.seed-actions > .control-button,
+.seed-transform-actions > .control-button,
+.seed-transform-actions > .button-group {
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
 }
 
 .seed-actions button,
 .seed-transform-actions button {
-  flex: 1 1 0;
-  width: 100%;
-  min-width: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;

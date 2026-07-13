@@ -1,0 +1,67 @@
+.button-group {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.button-group.is-full-width {
+  width: 100%;
+}
+
+.button-group > .control-button {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 0;
+}
+
+.button-group > .control-button + .control-button {
+  margin-left: -1px;
+  border-left-color: var(--transparent);
+}
+
+.button-group > .control-button:first-child {
+  border-top-left-radius: 6px;
+  border-bottom-left-radius: 6px;
+}
+
+.button-group > .control-button:last-child {
+  border-top-right-radius: 6px;
+  border-bottom-right-radius: 6px;
+}
+
+.button-group > .control-button:hover,
+.button-group > .control-button:focus-visible,
+.button-group > .control-button.is-pressed {
+  z-index: 1;
+}
+
+.button-group > .control-button + .control-button:hover,
+.button-group > .control-button + .control-button:focus-visible {
+  border-left-color: var(--border-primary-strong);
+}
+
+.button-group > .control-button + .control-button.is-primary {
+  border-left-color: var(--control-primary);
+}
+
+.button-group > .control-button + .control-button.is-primary:hover,
+.button-group > .control-button + .control-button.is-primary:focus-visible {
+  border-left-color: var(--control-primary-hover);
+}
+
+.button-group > .control-button + .control-button.is-pressed {
+  border-left-color: var(--control-primary);
+}
+
+.button-group > .control-button + .control-button.is-pressed:hover,
+.button-group > .control-button + .control-button.is-pressed:focus-visible {
+  border-left-color: var(--control-primary-hover);
+}
+
+.button-group > .control-button + .control-button:disabled {
+  border-left-color: var(--transparent);
+}
+
+.button-group > .control-button:active {
+  transform: none;
+}

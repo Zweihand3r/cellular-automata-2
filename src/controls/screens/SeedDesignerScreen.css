@@ -55,15 +55,28 @@
 
 .seed-designer-actions,
 .seed-designer-transform-actions {
-  display: flex;
   gap: 8px;
+}
+
+.seed-designer-actions {
+  display: flex;
+}
+
+.seed-designer-transform-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+
+.seed-designer-actions button,
+.seed-designer-transform-actions > .control-button,
+.seed-designer-transform-actions > .button-group {
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
 }
 
 .seed-designer-actions button,
 .seed-designer-transform-actions button {
-  flex: 1 1 0;
-  width: 100%;
-  min-width: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;

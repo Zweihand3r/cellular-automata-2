@@ -5,6 +5,7 @@ import type { SeedParameter, SeedParameterValues, SeedPatternId } from '../../si
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { Button } from '../components/Button';
+import { ButtonGroup, ButtonGroupButton } from '../components/ButtonGroup';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import './SeedSection.css';
 
@@ -90,35 +91,45 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
         >
           Invert
         </Button>
-        <Button
-          icon={<FlipHorizontal2 size={14} strokeWidth={2.4} />}
-          onClick={() => transformCanvas('flip-x')}
+        <ButtonGroup
+          ariaLabel="Seed flip actions"
+          fullWidth
         >
-          Flip X
-        </Button>
-        <Button
-          icon={<FlipVertical2 size={14} strokeWidth={2.4} />}
-          onClick={() => transformCanvas('flip-y')}
-        >
-          Flip Y
-        </Button>
+          <ButtonGroupButton
+            icon={<FlipHorizontal2 size={14} strokeWidth={2.4} />}
+            onClick={() => transformCanvas('flip-x')}
+          >
+            Flip X
+          </ButtonGroupButton>
+          <ButtonGroupButton
+            icon={<FlipVertical2 size={14} strokeWidth={2.4} />}
+            onClick={() => transformCanvas('flip-y')}
+          >
+            Flip Y
+          </ButtonGroupButton>
+        </ButtonGroup>
       </div>
 
-      <div className="seed-actions">
-        <Button
-          icon={<Grid2x2Check size={14} strokeWidth={2.4} />}
-          onClick={applyCurrentSeed}
+      <div className={`seed-actions ${pattern.stochastic ? 'has-reroll' : ''}`}>
+        <ButtonGroup
+          ariaLabel="Seed apply actions"
+          fullWidth
         >
-          Apply
-        </Button>
-        {pattern.stochastic && (
-          <Button
-            icon={<Sprout size={14} strokeWidth={2.4} />}
-            onClick={rerollSeed}
+          <ButtonGroupButton
+            icon={<Grid2x2Check size={14} strokeWidth={2.4} />}
+            onClick={applyCurrentSeed}
           >
-            Reroll
-          </Button>
-        )}
+            Apply
+          </ButtonGroupButton>
+          {pattern.stochastic && (
+            <ButtonGroupButton
+              icon={<Sprout size={14} strokeWidth={2.4} />}
+              onClick={rerollSeed}
+            >
+              Reroll
+            </ButtonGroupButton>
+          )}
+        </ButtonGroup>
         <Button onClick={onSeedDesignerOpen}>
           Designer
         </Button>
