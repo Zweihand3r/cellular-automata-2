@@ -6,6 +6,7 @@ import { RulePresetList } from '../components/RulePresetList';
 import { RuleRandomizerControls } from '../components/RuleRandomizerControls';
 import { ScreenBackButton } from '../components/ScreenBackButton';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
+import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
 import './RuleConfigScreen.css';
 
 type RuleConfigScreenProps = {
@@ -13,10 +14,12 @@ type RuleConfigScreenProps = {
 };
 
 export function RuleConfigScreen({ onBack }: RuleConfigScreenProps) {
-  const contentRef = useClosedPanelScrollMemory('rule-config');
+  const scrollMemoryRef = useClosedPanelScrollMemory('rule-config');
+  const { scrollbar, setScrollElement: contentRef } =
+    useOverlayScrollbar<HTMLDivElement>(scrollMemoryRef);
 
   return (
-    <div className="panel-screen rule-config-screen">
+    <div className="panel-screen rule-config-screen overlay-scrollbar-host">
       <div className="panel-screen-header rule-config-header">
         <div className="panel-screen-heading">
           <ScreenBackButton onBack={onBack} />
@@ -47,6 +50,7 @@ export function RuleConfigScreen({ onBack }: RuleConfigScreenProps) {
           <RulePresetList />
         </CollapsibleSection>
       </div>
+      {scrollbar}
     </div>
   );
 }

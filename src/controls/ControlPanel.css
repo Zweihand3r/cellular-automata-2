@@ -115,6 +115,10 @@
   overflow: hidden;
 }
 
+.control-panel-screen-stage.overlay-scrollbar-host {
+  overflow: visible;
+}
+
 .control-panel-content {
   position: absolute;
   inset: 0;
@@ -131,6 +135,10 @@
 .control-panel-content.screen-seed-designer,
 .control-panel-content.screen-brush-designer {
   overflow-y: hidden;
+}
+
+.control-panel-content.has-inner-overlay-scrollbar {
+  overflow: visible;
 }
 
 .panel-screen-title {

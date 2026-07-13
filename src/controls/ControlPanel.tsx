@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useUiStore, type ControlPanelScreen } from '../state/useUiStore';
+import { useOverlayScrollbar } from './hooks/useOverlayScrollbar';
 import { PanelToolbar } from './PanelToolbar';
 import { BrushDesignerScreen } from './screens/BrushDesignerScreen';
 import { ControlsScreen } from './screens/ControlsScreen';
@@ -78,6 +79,10 @@ export function ControlPanel() {
   const rememberHomeScrollTop = useCallback((event: UIEvent<HTMLDivElement>) => {
     rememberHomeScrollTopValue(event.currentTarget.scrollTop);
   }, [rememberHomeScrollTopValue]);
+  const {
+    scrollbar: homeScrollbar,
+    setScrollElement: setHomeScrollElementWithScrollbar,
+  } = useOverlayScrollbar<HTMLDivElement>(setHomeScrollElement);
 
   useLayoutEffect(() => {
     if (screen !== 'home') {
@@ -273,12 +278,14 @@ export function ControlPanel() {
             onClose={closePanel}
           />
 
-          <div className="control-panel-screen-stage">
+          <div className="control-panel-screen-stage overlay-scrollbar-host">
             <AnimatePresence initial={false} custom={screenDirection}>
               <motion.div
                 key={screen}
-                className={`control-panel-content screen-${screen}`}
-                ref={screen === 'home' ? setHomeScrollElement : undefined}
+                className={`control-panel-content screen-${screen} ${
+                  screen === 'home' ? '' : 'has-inner-overlay-scrollbar'
+                }`}
+                ref={screen === 'home' ? setHomeScrollElementWithScrollbar : undefined}
                 custom={screenDirection}
                 variants={screenVariants}
                 initial="initial"
@@ -309,6 +316,7 @@ export function ControlPanel() {
                 {screen === 'controls' && <ControlsScreen onBack={goBack} />}
               </motion.div>
             </AnimatePresence>
+            {screen === 'home' && homeScrollbar}
           </div>
         </section>
       )}

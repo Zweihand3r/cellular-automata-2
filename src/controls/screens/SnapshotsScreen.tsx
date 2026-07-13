@@ -7,6 +7,7 @@ import { SnapshotClipboardActions } from '../components/SnapshotClipboardActions
 import { SnapshotList } from '../components/SnapshotList';
 import { SnapshotSaveForm } from '../components/SnapshotSaveForm';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
+import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
 import '../sections/SnapshotsSection.css';
 import './SnapshotsScreen.css';
 
@@ -15,7 +16,9 @@ type SnapshotsScreenProps = {
 };
 
 export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
-  const contentRef = useClosedPanelScrollMemory('snapshots');
+  const scrollMemoryRef = useClosedPanelScrollMemory('snapshots');
+  const { scrollbar, setScrollElement: contentRef } =
+    useOverlayScrollbar<HTMLDivElement>(scrollMemoryRef);
   const activeSnapshotId = useSnapshotStore((state) => state.activeSnapshotId);
   const applySnapshotGrid = useSnapshotStore((state) => state.applySnapshotGrid);
   const snapshotItems = useSnapshotStore((state) => state.snapshotItems);
@@ -38,7 +41,7 @@ export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
   );
 
   return (
-    <div className="panel-screen snapshots-screen">
+    <div className="panel-screen snapshots-screen overlay-scrollbar-host">
       <div className="panel-screen-header snapshots-screen-header">
         <div className="panel-screen-heading">
           <ScreenBackButton onBack={onBack} />
@@ -139,6 +142,7 @@ export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
           />
         </CollapsibleSection>
       </div>
+      {scrollbar}
     </div>
   );
 }

@@ -20,6 +20,7 @@ import { ButtonGroup, ButtonGroupButton } from '../components/ButtonGroup';
 import { Checkbox } from '../components/Checkbox';
 import { ScreenBackButton } from '../components/ScreenBackButton';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
+import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
 import { SeedParameterControls } from '../sections/SeedSection';
 import './SeedDesignerScreen.css';
 
@@ -28,7 +29,9 @@ type SeedDesignerScreenProps = {
 };
 
 export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
-  const contentRef = useClosedPanelScrollMemory('seed-designer');
+  const scrollMemoryRef = useClosedPanelScrollMemory('seed-designer');
+  const { scrollbar, setScrollElement: contentRef } =
+    useOverlayScrollbar<HTMLDivElement>(scrollMemoryRef);
   const [isPresetListOpen, setIsPresetListOpen] = useState(true);
   const [showCurrentModeOnly, setShowCurrentModeOnly] = useState(true);
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
@@ -70,7 +73,7 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
   }, [beginSeedDesignerPreview, endSeedDesignerPreview, isPlanetMode]);
 
   return (
-    <div className="seed-designer-screen">
+    <div className="seed-designer-screen overlay-scrollbar-host">
       <div className="seed-designer-header">
         <div className="panel-screen-heading">
           <ScreenBackButton onBack={onBack} />
@@ -215,6 +218,7 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
           )}
         </div>
       </div>
+      {scrollbar}
     </div>
   );
 }

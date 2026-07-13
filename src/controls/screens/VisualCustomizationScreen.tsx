@@ -19,6 +19,7 @@ import { CollapsibleSection } from '../components/CollapsibleSection';
 import { LockToggle } from '../components/LockToggle';
 import { ScreenBackButton } from '../components/ScreenBackButton';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
+import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
 import { LineageStrengthControl } from '../sections/lineage/LineageStrengthControl';
 import { AgeVisualControls } from '../sections/visual/AgeVisualControls';
 import { DecayVisualControls } from '../sections/visual/DecayVisualControls';
@@ -73,6 +74,10 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
     contentRef.current = element;
     scrollMemoryRef(element);
   }, [scrollMemoryRef]);
+  const {
+    scrollbar,
+    setScrollElement: setContentRefWithScrollbar,
+  } = useOverlayScrollbar<HTMLDivElement>(setContentRef);
 
   const scrollToTop = () => {
     contentRef.current?.scrollTo({
@@ -96,7 +101,7 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
   const showsLineageStrength = lineageColorEnabled;
 
   return (
-    <div className="visual-customization-screen">
+    <div className="visual-customization-screen overlay-scrollbar-host">
       <div className="visual-customization-header">
         <div className="panel-screen-heading">
           <ScreenBackButton onBack={onBack} />
@@ -108,7 +113,7 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
 
       <div
         className="visual-customization-content"
-        ref={setContentRef}
+        ref={setContentRefWithScrollbar}
       >
         <div className="visual-customization-editor">
           <div className="age-background-row">
@@ -239,6 +244,7 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
       >
         <ArrowUp size={18} strokeWidth={2.25} />
       </ToolbarButton>
+      {scrollbar}
     </div>
   );
 }

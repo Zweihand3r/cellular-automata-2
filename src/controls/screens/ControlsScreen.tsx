@@ -1,6 +1,7 @@
 import { ScreenBackButton } from '../components/ScreenBackButton';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
+import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
 import './ControlsScreen.css';
 
 type ControlsScreenProps = {
@@ -70,11 +71,13 @@ const planetViewControls: ControlReferenceItem[] = [
 ];
 
 export function ControlsScreen({ onBack }: ControlsScreenProps) {
-  const contentRef = useClosedPanelScrollMemory('controls');
+  const scrollMemoryRef = useClosedPanelScrollMemory('controls');
+  const { scrollbar, setScrollElement: contentRef } =
+    useOverlayScrollbar<HTMLDivElement>(scrollMemoryRef);
   const displayMode = useInstrumentStore((state) => state.displayMode);
 
   return (
-    <div className="controls-screen">
+    <div className="controls-screen overlay-scrollbar-host">
       <div className="controls-screen-header">
         <div className="panel-screen-heading">
           <ScreenBackButton onBack={onBack} />
@@ -103,6 +106,7 @@ export function ControlsScreen({ onBack }: ControlsScreenProps) {
           items={displayMode === 'planet' ? generalControls : flatGeneralControls}
         />
       </div>
+      {scrollbar}
     </div>
   );
 }

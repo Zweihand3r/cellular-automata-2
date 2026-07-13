@@ -25,6 +25,7 @@ import { Checkbox } from '../components/Checkbox';
 import { ScreenBackButton } from '../components/ScreenBackButton';
 import { Slider } from '../components/Slider';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
+import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
 import './BrushDesignerScreen.css';
 
 type BrushDesignerScreenProps = {
@@ -32,7 +33,9 @@ type BrushDesignerScreenProps = {
 };
 
 export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
-  const contentRef = useClosedPanelScrollMemory('brush-designer');
+  const scrollMemoryRef = useClosedPanelScrollMemory('brush-designer');
+  const { scrollbar, setScrollElement: contentRef } =
+    useOverlayScrollbar<HTMLDivElement>(scrollMemoryRef);
   const brushEnabled = useInstrumentStore((state) => state.brushEnabled);
   const brushApplicationMode = useInstrumentStore((state) => state.brushApplicationMode);
   const brushShape = useInstrumentStore((state) => state.brushShape);
@@ -83,7 +86,7 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
   };
 
   return (
-    <div className="brush-designer-screen">
+    <div className="brush-designer-screen overlay-scrollbar-host">
       <div className="brush-designer-header">
         <div className="panel-screen-heading">
           <ScreenBackButton onBack={onBack} />
@@ -205,6 +208,7 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
           )}
         </div>
       </div>
+      {scrollbar}
     </div>
   );
 }

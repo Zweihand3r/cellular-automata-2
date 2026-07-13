@@ -1,0 +1,51 @@
+.overlay-scrollbar-host {
+  position: relative;
+}
+
+.has-overlay-scrollbar-native {
+  scrollbar-width: none;
+}
+
+.has-overlay-scrollbar-native::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.overlay-scrollbar {
+  --overlay-scrollbar-thumb-width: 3px;
+  --overlay-scrollbar-thumb-hover-width: 8px;
+  position: absolute;
+  z-index: 4;
+  right: -7px;
+  width: 8px;
+  border-radius: 999px;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.overlay-scrollbar-thumb {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--overlay-scrollbar-thumb-width);
+  min-height: 26px;
+  border-radius: 999px;
+  background: var(--border-control);
+  cursor: default;
+  transition:
+    background 140ms ease,
+    width 140ms ease;
+  will-change: transform;
+}
+
+.overlay-scrollbar:hover .overlay-scrollbar-thumb,
+.overlay-scrollbar.is-dragging .overlay-scrollbar-thumb {
+  width: var(--overlay-scrollbar-thumb-hover-width);
+  background: var(--border-control-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay-scrollbar-thumb {
+    transition: none;
+  }
+}
