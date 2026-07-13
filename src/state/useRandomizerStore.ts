@@ -772,5 +772,6 @@ function createSeedStatePatch(settings: SeedSettings) {
     seedPatternId: settings.patternId,
     seedParameters: settings.parameters,
     seedValue: settings.seedValue,
+    seedTransforms: settings.transforms ?? [],
   };
 }

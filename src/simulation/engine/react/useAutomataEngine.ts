@@ -4,6 +4,7 @@ import type { DisplayMode } from '../../../constants/displayModes';
 import type { NeighborhoodRuleMasks } from '../../rules/ruleNeighborhood';
 import type { SeedSettings } from '../../seeding/seedTypes';
 import { AutomataEngine } from '../AutomataEngine';
+import type { CanvasTransformType } from '../../canvasTransforms';
 import type {
   EngineVisualSettings,
   GridMetrics,
@@ -24,7 +25,8 @@ export type AutomataControls = {
   burstSteps: number;
   seedApplyToken: number;
   clearToken: number;
-  invertToken: number;
+  canvasTransformToken: number;
+  canvasTransformType: CanvasTransformType;
   lineageCleanupToken: number;
   lineageCleanupLineageId: number | null;
   cellSize: number;
@@ -56,7 +58,8 @@ export function useAutomataEngine({
   burstSteps,
   seedApplyToken,
   clearToken,
-  invertToken,
+  canvasTransformToken,
+  canvasTransformType,
   lineageCleanupToken,
   lineageCleanupLineageId,
   cellSize,
@@ -356,10 +359,10 @@ export function useAutomataEngine({
   }, [clearToken]);
 
   useEffect(() => {
-    if (invertToken > 0) {
-      engineRef.current?.invert();
+    if (canvasTransformToken > 0) {
+      engineRef.current?.transformCanvas(canvasTransformType);
     }
-  }, [invertToken]);
+  }, [canvasTransformToken, canvasTransformType]);
 
   useEffect(() => {
     if (lineageCleanupToken > 0 && lineageCleanupLineageId !== null) {

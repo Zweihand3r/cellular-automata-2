@@ -15,7 +15,8 @@ export function AutomataCanvas() {
   const burstSteps = useInstrumentStore((state) => state.burstSteps);
   const seedApplyToken = useInstrumentStore((state) => state.seedApplyToken);
   const clearToken = useInstrumentStore((state) => state.clearToken);
-  const invertToken = useInstrumentStore((state) => state.invertToken);
+  const canvasTransformToken = useInstrumentStore((state) => state.canvasTransformToken);
+  const canvasTransformType = useInstrumentStore((state) => state.canvasTransformType);
   const lineageCleanupToken = useInstrumentStore((state) => state.lineageCleanupToken);
   const lineageCleanupLineageId = useInstrumentStore((state) => state.lineageCleanupLineageId);
   const brushEnabled = useInstrumentStore((state) => state.brushEnabled);
@@ -46,6 +47,7 @@ export function AutomataCanvas() {
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
   const seedValue = useInstrumentStore((state) => state.seedValue);
+  const seedTransforms = useInstrumentStore((state) => state.seedTransforms);
   const seedDesignerPreviewActive = useInstrumentStore((state) => state.seedDesignerPreviewActive);
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const decayAliveColor = useInstrumentStore((state) => state.decayAliveColor);
@@ -84,8 +86,9 @@ export function AutomataCanvas() {
       patternId: seedPatternId,
       parameters: seedParameters,
       seedValue,
+      transforms: seedTransforms,
     }),
-    [seedParameters, seedPatternId, seedValue],
+    [seedParameters, seedPatternId, seedTransforms, seedValue],
   );
   const planetViewSettings = useMemo(
     () => ({
@@ -191,7 +194,8 @@ export function AutomataCanvas() {
     burstSteps,
     burstToken,
     clearToken,
-    invertToken,
+    canvasTransformToken,
+    canvasTransformType,
     lineageCleanupLineageId,
     lineageCleanupToken,
     isPlaying,

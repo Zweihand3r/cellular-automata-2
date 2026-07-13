@@ -1,4 +1,4 @@
-import { Grid2x2Check, Settings2, Sprout } from 'lucide-react';
+import { Contrast, FlipHorizontal2, FlipVertical2, Grid2x2Check, Sprout } from 'lucide-react';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import { getSeedPattern, SEED_PATTERNS } from '../../simulation/seeding/seedPatterns';
 import type { SeedParameter, SeedParameterValues, SeedPatternId } from '../../simulation/seeding/seedTypes';
@@ -19,6 +19,7 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
   const applyCurrentSeed = useInstrumentStore((state) => state.applyCurrentSeed);
   const rerollSeed = useInstrumentStore((state) => state.rerollSeed);
   const selectSeedPattern = useInstrumentStore((state) => state.selectSeedPattern);
+  const transformCanvas = useInstrumentStore((state) => state.transformCanvas);
   const isRandomizerLocked = useRandomizerStore((state) => state.locks.seed);
   const randomizeSeedSection = useRandomizerStore((state) => state.randomizeSeedSection);
   const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
@@ -82,6 +83,27 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
         variant="compact"
       />
 
+      <div className="seed-transform-actions">
+        <Button
+          icon={<Contrast size={14} strokeWidth={2.4} />}
+          onClick={() => transformCanvas('invert')}
+        >
+          Invert
+        </Button>
+        <Button
+          icon={<FlipHorizontal2 size={14} strokeWidth={2.4} />}
+          onClick={() => transformCanvas('flip-x')}
+        >
+          Flip X
+        </Button>
+        <Button
+          icon={<FlipVertical2 size={14} strokeWidth={2.4} />}
+          onClick={() => transformCanvas('flip-y')}
+        >
+          Flip Y
+        </Button>
+      </div>
+
       <div className="seed-actions">
         <Button
           icon={<Grid2x2Check size={14} strokeWidth={2.4} />}
@@ -97,10 +119,7 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
             Reroll
           </Button>
         )}
-        <Button
-          icon={<Settings2 size={14} strokeWidth={2.4} />}
-          onClick={onSeedDesignerOpen}
-        >
+        <Button onClick={onSeedDesignerOpen}>
           Designer
         </Button>
       </div>

@@ -53,12 +53,14 @@
   color: var(--text-primary);
 }
 
-.seed-designer-actions {
+.seed-designer-actions,
+.seed-designer-transform-actions {
   display: flex;
   gap: 8px;
 }
 
-.seed-designer-actions button {
+.seed-designer-actions button,
+.seed-designer-transform-actions button {
   flex: 1 1 0;
   width: 100%;
   min-width: 0;
@@ -66,6 +68,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
+  white-space: nowrap;
 }
 
 .seed-preset-panel {

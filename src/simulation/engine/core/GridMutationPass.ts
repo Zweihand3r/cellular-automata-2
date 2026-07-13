@@ -2,6 +2,7 @@ import type { EngineMaterials } from './EngineMaterials';
 import type { EngineResources } from './EngineResources';
 import type { EngineTargets } from './EngineTargets';
 import type { EngineVisualSettings } from '../engineTypes';
+import { canvasTransformToUniform, type CanvasTransformType } from '../../canvasTransforms';
 
 export class GridMutationPass {
   private readonly resources: EngineResources;
@@ -18,11 +19,16 @@ export class GridMutationPass {
     this.materials = materials;
   }
 
-  invert(visualSettings: EngineVisualSettings, lineageId: number) {
-    this.materials.invertState.uniforms.stateTexture.value = this.targets.readTarget.texture;
-    this.materials.invertState.uniforms.agePhase.value = visualSettings.ageGradient.ageStep;
-    this.materials.invertState.uniforms.lineageId.value = lineageId;
-    this.resources.renderMaterial(this.materials.invertState, this.targets.writeTarget);
+  transform(
+    transformType: CanvasTransformType,
+    visualSettings: EngineVisualSettings,
+    lineageId: number,
+  ) {
+    this.materials.canvasTransform.uniforms.stateTexture.value = this.targets.readTarget.texture;
+    this.materials.canvasTransform.uniforms.agePhase.value = visualSettings.ageGradient.ageStep;
+    this.materials.canvasTransform.uniforms.lineageId.value = lineageId;
+    this.materials.canvasTransform.uniforms.transformType.value = canvasTransformToUniform(transformType);
+    this.resources.renderMaterial(this.materials.canvasTransform, this.targets.writeTarget);
     this.resources.renderer.setRenderTarget(null);
     this.targets.swapStateTargets();
   }

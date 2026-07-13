@@ -145,6 +145,7 @@ function createSeedTextureKey({
     lineageId,
     settings.patternId,
     settings.seedValue,
+    ...(settings.transforms ?? []).map((transform) => `transform:${transform}`),
     ...Object.entries(settings.parameters)
       .sort(([left], [right]) => left.localeCompare(right))
       .map(([id, value]) => `${id}:${value}`),

@@ -81,6 +81,7 @@ import {
 } from '../visual/ageGradientRandomizer';
 import { createRandomDecayGradient } from '../visual/decayGradientRandomizer';
 import { clamp, clampInteger } from '../utilities/numberUtils';
+import type { CanvasTransformType } from '../simulation/canvasTransforms';
 import type { InstrumentSessionSnapshotSource } from './snapshots/snapshotTypes';
 
 const initialGridMetrics: GridMetrics = {
@@ -126,7 +127,8 @@ export type InstrumentState = {
   burstSteps: number;
   seedApplyToken: number;
   clearToken: number;
-  invertToken: number;
+  canvasTransformToken: number;
+  canvasTransformType: CanvasTransformType;
   lineageCleanupToken: number;
   lineageCleanupLineageId: number | null;
   brushEnabled: boolean;
@@ -158,6 +160,7 @@ export type InstrumentState = {
   seedPatternId: SeedPatternId;
   seedParameters: SeedParameterValues;
   seedValue: string;
+  seedTransforms: CanvasTransformType[];
   seedPreviewWasPlaying: boolean | null;
   seedDesignerPreviewActive: boolean;
   seedDesignerPreviewWasPlaying: boolean | null;
@@ -214,6 +217,8 @@ export type InstrumentActions = {
   selectLineage: (lineageId: number) => void;
   clearCanvas: () => void;
   invertCanvas: () => void;
+  transformCanvas: (transformType: CanvasTransformType) => void;
+  transformSeedPreview: (transformType: CanvasTransformType) => void;
   setSpeed: (speed: number) => void;
   setCellSize: (cellSize: number) => void;
   setGridResolutionMode: (gridResolutionMode: GridResolutionMode) => void;
@@ -269,7 +274,8 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   burstSteps: 25,
   seedApplyToken: 0,
   clearToken: 0,
-  invertToken: 0,
+  canvasTransformToken: 0,
+  canvasTransformType: 'invert',
   lineageCleanupToken: 0,
   lineageCleanupLineageId: null,
   brushEnabled: false,
@@ -301,6 +307,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   seedPatternId: DEFAULT_SEED_SETTINGS.patternId,
   seedParameters: DEFAULT_SEED_SETTINGS.parameters,
   seedValue: initialSeedValue,
+  seedTransforms: [],
   seedPreviewWasPlaying: null,
   seedDesignerPreviewActive: false,
   seedDesignerPreviewWasPlaying: null,
@@ -377,6 +384,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
       seedPatternId: patternId,
       seedParameters: getDefaultSeedParameters(patternId, state.gridMetrics),
       seedValue: getSeedPattern(patternId).stochastic ? createSeedValue() : state.seedValue,
+      seedTransforms: [],
     }));
   },
   selectSeedPreset: (preset) => {
@@ -457,6 +465,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
         isPlaying: false,
         seedDesignerPreviewActive: true,
         seedDesignerPreviewWasPlaying: state.isPlaying,
+        seedTransforms: [],
       };
     });
   },
@@ -470,6 +479,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
         isPlaying: state.seedDesignerPreviewWasPlaying ?? state.isPlaying,
         seedDesignerPreviewActive: false,
         seedDesignerPreviewWasPlaying: null,
+        seedTransforms: [],
       };
     });
   },
@@ -602,7 +612,18 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
     set((state) => ({ clearToken: state.clearToken + 1 }));
   },
   invertCanvas: () => {
-    set((state) => ({ invertToken: state.invertToken + 1 }));
+    get().transformCanvas('invert');
+  },
+  transformCanvas: (transformType) => {
+    set((state) => ({
+      canvasTransformToken: state.canvasTransformToken + 1,
+      canvasTransformType: transformType,
+    }));
+  },
+  transformSeedPreview: (transformType) => {
+    set((state) => ({
+      seedTransforms: toggleSeedTransform(state.seedTransforms, transformType),
+    }));
   },
   setSpeed: (speed) => {
     set({ speed });
@@ -897,7 +918,17 @@ function createSeedStatePatch(settings: SeedSettings) {
     seedPatternId: settings.patternId,
     seedParameters: settings.parameters,
     seedValue: settings.seedValue,
+    seedTransforms: settings.transforms ?? [],
   };
+}
+
+function toggleSeedTransform(
+  transforms: CanvasTransformType[],
+  transformType: CanvasTransformType,
+) {
+  return transforms.includes(transformType)
+    ? transforms.filter((candidate) => candidate !== transformType)
+    : [...transforms, transformType];
 }
 
 function clampPhaseLength(length: number) {

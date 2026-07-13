@@ -1,5 +1,6 @@
 import type { GridMetrics } from '../engine/engineTypes';
 import { clamp, clampInteger } from '../../utilities/numberUtils';
+import { applySeedDataTransforms } from '../canvasTransforms';
 import { createSeededRandom } from './seedRandom';
 import { evaluateSeedCell } from './seedPatterns';
 import type { SeedBounds, SeedSettings } from './seedTypes';
@@ -62,7 +63,19 @@ export function createSeedData({
     }
   }
 
-  return seedData;
+  return applySeedDataTransforms({
+    ageBytes: [ageHighByte, ageLowByte],
+    bounds: {
+      endX,
+      endY,
+      startX,
+      startY,
+    },
+    data: seedData,
+    lineageByte: safeLineageId,
+    transforms: settings.transforms,
+    width: gridMetrics.columns,
+  });
 }
 
 function packPhase(phase: number): [number, number] {

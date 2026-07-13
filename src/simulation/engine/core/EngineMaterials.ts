@@ -1,12 +1,12 @@
 import { DataTexture, ShaderMaterial, Texture, Vector2 } from 'three';
 import type { NeighborhoodRuleMasks } from '../../rules/ruleNeighborhood';
 import { brushFragmentShader } from '../../shaders/brushFragment';
+import { canvasTransformFragmentShader } from '../../shaders/canvasTransformFragment';
 import { copyFragmentShader } from '../../shaders/copyFragment';
 import { displayFragmentShader } from '../../shaders/displayFragment';
 import { fitTextureFragmentShader } from '../../shaders/fitTextureFragment';
 import { fullscreenVertexShader } from '../../shaders/fullscreenVertex';
 import { glowFragmentShader } from '../../shaders/glowFragment';
-import { invertStateFragmentShader } from '../../shaders/invertStateFragment';
 import { lineageCleanupFragmentShader } from '../../shaders/lineageCleanupFragment';
 import { previewOverlayFragmentShader } from '../../shaders/previewOverlayFragment';
 import { seedPreviewFragmentShader } from '../../shaders/seedPreviewFragment';
@@ -39,7 +39,7 @@ export class EngineMaterials {
   readonly step: ShaderMaterial;
   readonly display: ShaderMaterial;
   readonly brush: ShaderMaterial;
-  readonly invertState: ShaderMaterial;
+  readonly canvasTransform: ShaderMaterial;
   readonly lineageCleanup: ShaderMaterial;
   readonly previewOverlay: ShaderMaterial;
   readonly seedPreview: ShaderMaterial;
@@ -120,13 +120,14 @@ export class EngineMaterials {
         brushUseMask: { value: 0 },
       },
     });
-    this.invertState = new ShaderMaterial({
+    this.canvasTransform = new ShaderMaterial({
       vertexShader: fullscreenVertexShader,
-      fragmentShader: invertStateFragmentShader,
+      fragmentShader: canvasTransformFragmentShader,
       uniforms: {
         stateTexture: { value: targets.readTarget.texture },
         agePhase: { value: visualSettings.ageGradient.ageStep },
         lineageId: { value: 0 },
+        transformType: { value: 0 },
       },
     });
     this.lineageCleanup = new ShaderMaterial({
@@ -226,7 +227,7 @@ export class EngineMaterials {
     this.step.dispose();
     this.display.dispose();
     this.brush.dispose();
-    this.invertState.dispose();
+    this.canvasTransform.dispose();
     this.lineageCleanup.dispose();
     this.previewOverlay.dispose();
     this.seedPreview.dispose();

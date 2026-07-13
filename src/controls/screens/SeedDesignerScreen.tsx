@@ -1,5 +1,14 @@
 import { useEffect, useState } from 'react';
-import { ChevronDown, ChevronRight, CornerDownLeft, Dices, Grid2x2Check } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronRight,
+  Contrast,
+  CornerDownLeft,
+  Dices,
+  FlipHorizontal2,
+  FlipVertical2,
+  Grid2x2Check,
+} from 'lucide-react';
 import { SEED_PRESETS } from '../../simulation/seeding/seedPresets';
 import {
   getSeedPattern,
@@ -33,6 +42,7 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
   const selectSeedPreset = useInstrumentStore((state) => state.selectSeedPreset);
   const selectSeedPresetPreview = useInstrumentStore((state) => state.selectSeedPresetPreview);
   const setSeedValue = useInstrumentStore((state) => state.setSeedValue);
+  const transformSeedPreview = useInstrumentStore((state) => state.transformSeedPreview);
   const randomizeSeedValue = useInstrumentStore((state) => state.randomizeSeedValue);
   const pattern = getSeedPattern(seedPatternId);
   const isPlanetMode = displayMode === 'planet';
@@ -117,6 +127,27 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
               parameters={seedParameters}
               patternId={seedPatternId}
             />
+
+            <div className="seed-designer-transform-actions">
+              <Button
+                icon={<Contrast size={14} strokeWidth={2.4} />}
+                onClick={() => transformSeedPreview('invert')}
+              >
+                Invert
+              </Button>
+              <Button
+                icon={<FlipHorizontal2 size={14} strokeWidth={2.4} />}
+                onClick={() => transformSeedPreview('flip-x')}
+              >
+                Flip X
+              </Button>
+              <Button
+                icon={<FlipVertical2 size={14} strokeWidth={2.4} />}
+                onClick={() => transformSeedPreview('flip-y')}
+              >
+                Flip Y
+              </Button>
+            </div>
 
             <div className="seed-designer-actions">
               <Button

@@ -7,12 +7,14 @@
   gap: 12px;
 }
 
-.seed-actions {
+.seed-actions,
+.seed-transform-actions {
   display: flex;
   gap: 8px;
 }
 
-.seed-actions button {
+.seed-actions button,
+.seed-transform-actions button {
   flex: 1 1 0;
   width: 100%;
   min-width: 0;

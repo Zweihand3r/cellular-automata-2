@@ -1,4 +1,5 @@
 import type { GridMetrics } from '../engine/engineTypes';
+import type { CanvasTransformType } from '../canvasTransforms';
 
 export type SeedPatternId =
   | 'random'
@@ -15,6 +16,7 @@ export type SeedSettings = {
   patternId: SeedPatternId;
   seedValue: string;
   parameters: SeedParameterValues;
+  transforms?: CanvasTransformType[];
 };
 
 export type SeedBounds = {

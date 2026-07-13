@@ -1,7 +1,8 @@
-export const invertStateFragmentShader = /* glsl */ `
+export const canvasTransformFragmentShader = /* glsl */ `
 uniform sampler2D stateTexture;
 uniform float agePhase;
 uniform float lineageId;
+uniform float transformType;
 varying vec2 vUv;
 
 const float PHASE_SCALE = 65535.0;
@@ -17,6 +18,16 @@ vec2 packPhase(float phase) {
 }
 
 void main() {
+  if (transformType > 0.5 && transformType < 1.5) {
+    gl_FragColor = texture2D(stateTexture, vec2(1.0 - vUv.x, vUv.y));
+    return;
+  }
+
+  if (transformType > 1.5) {
+    gl_FragColor = texture2D(stateTexture, vec2(vUv.x, 1.0 - vUv.y));
+    return;
+  }
+
   vec4 cell = texture2D(stateTexture, vUv);
   float isAlive = step(0.5, cell.r);
 

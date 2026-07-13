@@ -2,6 +2,7 @@ import { DataTexture, Vector2, type Texture } from 'three';
 import type { DisplayMode } from '../../constants/displayModes';
 import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
 import { clampInteger } from '../../utilities/numberUtils';
+import type { CanvasTransformType } from '../canvasTransforms';
 import type { NeighborhoodRuleMasks } from '../rules/ruleNeighborhood';
 import type { SeedSettings } from '../seeding/seedTypes';
 import { BrushPass } from './core/BrushPass';
@@ -345,7 +346,15 @@ export class AutomataEngine {
   }
 
   invert() {
-    this.gridMutationPass.invert(this.visualSettings, this.selectedLineageId);
+    this.transformCanvas('invert');
+  }
+
+  transformCanvas(transformType: CanvasTransformType) {
+    this.gridMutationPass.transform(
+      transformType,
+      this.visualSettings,
+      this.selectedLineageId,
+    );
     this.targets.clearTrailTargets(this.resources, this.visualSettings.backgroundColor);
     this.render();
   }

@@ -1,9 +1,8 @@
-import { Contrast, Grid2x2X, Grid3x3, Repeat2 } from 'lucide-react';
+import { Grid3x3, Repeat2 } from 'lucide-react';
 import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
 import { CELL_SIZE_OPTIONS } from '../../constants/options';
 import type { GridResolutionMode } from '../../simulation/engine/engineTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
-import { Button } from '../components/Button';
 import { Checkbox } from '../components/Checkbox';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { NumericInput } from '../components/NumericInput';
@@ -16,8 +15,6 @@ export function GridSection() {
   const wrapGrid = useInstrumentStore((state) => state.wrapGrid);
   const viewportZoom = useInstrumentStore((state) => state.viewportZoom);
   const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
-  const clearCanvas = useInstrumentStore((state) => state.clearCanvas);
-  const invertCanvas = useInstrumentStore((state) => state.invertCanvas);
   const setCellSize = useInstrumentStore((state) => state.setCellSize);
   const setGridResolutionMode = useInstrumentStore((state) => state.setGridResolutionMode);
   const setManualGridColumns = useInstrumentStore((state) => state.setManualGridColumns);
@@ -42,16 +39,6 @@ export function GridSection() {
   return (
     <CollapsibleSection
       buttons={[
-        {
-          icon: Grid2x2X,
-          label: 'Clear grid',
-          onClick: clearCanvas,
-        },
-        {
-          icon: Contrast,
-          label: 'Invert grid',
-          onClick: invertCanvas,
-        },
         {
           icon: Repeat2,
           label: 'Enable wrap grid',
@@ -137,20 +124,6 @@ export function GridSection() {
         label="Wrap grid"
         onChange={setWrapGrid}
       />
-      <div className="grid-actions">
-        <Button
-          icon={<Grid2x2X size={14} strokeWidth={2.4} />}
-          onClick={clearCanvas}
-        >
-          Clear
-        </Button>
-        <Button
-          icon={<Contrast size={14} strokeWidth={2.4} />}
-          onClick={invertCanvas}
-        >
-          Invert
-        </Button>
-      </div>
     </CollapsibleSection>
   );
 }
