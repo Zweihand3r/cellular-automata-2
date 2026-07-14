@@ -60,11 +60,6 @@
   font-size: var(--control-font-size);
 }
 
-.randomizer-focus-select option {
-  background: var(--surface-select-option);
-  color: var(--text-primary);
-}
-
 .randomizer-target-section {
   min-width: 0;
   padding-top: var(--control-gap-md);
@@ -127,6 +122,5 @@
 }
 
 .randomizer-gradient-select {
-  width: 112px;
   min-width: 0;
 }

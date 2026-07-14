@@ -4,6 +4,7 @@ import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Button } from '../components/Button';
 import { Checkbox } from '../components/Checkbox';
 import { CollapsibleSection } from '../components/CollapsibleSection';
+import { Select } from '../components/Select';
 import { Slider } from '../components/Slider';
 import './DrawSection.css';
 
@@ -76,19 +77,20 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
       />
 
       <div className="draw-shape-row">
-        <label className="select-row">
+        <div className="select-row">
           <span>Shape</span>
-          <select
-            className="visual-select"
+          <Select
+            ariaLabel="Brush shape"
             value={brushShape}
-            onChange={(event) => handleShapeChange(event.currentTarget.value as typeof brushShape)}
-          >
-            <option value="square">Square</option>
-            <option value="diamond">Diamond</option>
-            <option value="circle">Circle</option>
-            <option value="custom">Custom</option>
-          </select>
-        </label>
+            options={[
+              { value: 'square', label: 'Square' },
+              { value: 'diamond', label: 'Diamond' },
+              { value: 'circle', label: 'Circle' },
+              { value: 'custom', label: 'Custom' },
+            ]}
+            onChange={(nextShape) => handleShapeChange(nextShape as typeof brushShape)}
+          />
+        </div>
 
         {brushShape === 'custom' && (
           <Button onClick={onBrushDesignerOpen}>
@@ -97,19 +99,20 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
         )}
       </div>
 
-      <label className="select-row">
+      <div className="select-row">
         <span>Application</span>
-        <select
-          className="visual-select"
+        <Select
+          ariaLabel="Brush application mode"
           value={brushApplicationMode}
-          onChange={(event) =>
-            setBrushApplicationMode(event.currentTarget.value as typeof brushApplicationMode)
+          options={[
+            { value: 'stroke', label: 'Stroke' },
+            { value: 'continuous', label: 'Continuous' },
+          ]}
+          onChange={(nextMode) =>
+            setBrushApplicationMode(nextMode as typeof brushApplicationMode)
           }
-        >
-          <option value="stroke">Stroke</option>
-          <option value="continuous">Continuous</option>
-        </select>
-      </label>
+        />
+      </div>
 
       <label className="control-row">
         <span>Size</span>

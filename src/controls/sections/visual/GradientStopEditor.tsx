@@ -8,6 +8,7 @@ import {
 } from '../../../constants/visualPresets';
 import { Button } from '../../components/Button';
 import { NumericInput } from '../../components/NumericInput';
+import { Select } from '../../components/Select';
 
 export type GradientStopEditorProps = {
   colorRandomizeLabel: string;
@@ -88,25 +89,25 @@ export function GradientStopEditor({
         </div>
       ))}
 
-      <label className="select-row">
+      <div className="select-row">
         <span>Timing</span>
-        <select
-          className="visual-select"
+        <Select
+          ariaLabel={`${title} timing`}
           value={activeTimingPreset}
-          onChange={(event) => {
-            if (event.currentTarget.value !== 'custom') {
-              applyTimingPreset(event.currentTarget.value as GradientTimingPresetId);
+          options={[
+            { value: 'custom', label: 'Custom' },
+            ...GRADIENT_TIMING_PRESETS.map((preset) => ({
+              value: preset.id,
+              label: preset.label,
+            })),
+          ]}
+          onChange={(nextTimingPreset) => {
+            if (nextTimingPreset !== 'custom') {
+              applyTimingPreset(nextTimingPreset as GradientTimingPresetId);
             }
           }}
-        >
-          <option value="custom">Custom</option>
-          {GRADIENT_TIMING_PRESETS.map((preset) => (
-            <option key={preset.id} value={preset.id}>
-              {preset.label}
-            </option>
-          ))}
-        </select>
-      </label>
+        />
+      </div>
 
       <GradientPreview stops={stops} />
     </div>

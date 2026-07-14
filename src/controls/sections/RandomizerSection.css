@@ -28,11 +28,6 @@
   font-size: var(--control-font-size);
 }
 
-.randomizer-focus-select option {
-  background: var(--surface-select-option);
-  color: var(--text-primary);
-}
-
 .randomizer-action-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

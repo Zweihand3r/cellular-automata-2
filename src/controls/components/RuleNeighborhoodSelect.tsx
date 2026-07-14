@@ -8,6 +8,7 @@ import {
   useRandomizerStore,
 } from '../../state/useRandomizerStore';
 import { LockToggle } from './LockToggle';
+import { Select } from './Select';
 import './RuleNeighborhoodSelect.css';
 
 export function RuleNeighborhoodSelect() {
@@ -31,12 +32,17 @@ export function RuleNeighborhoodSelect() {
           <span>Neighborhood</span>
           <LockToggle target="ruleNeighborhood" />
         </span>
-        <select
-          className="visual-select rule-neighborhood-select"
+        <Select
+          ariaLabel="Rule neighborhood"
+          className="rule-neighborhood-select"
           value={ruleNeighborhood}
           disabled={isPinnedByInstrumentArchetype}
-          onChange={(event) => {
-            const nextRuleNeighborhood = event.currentTarget.value as RuleNeighborhoodId;
+          options={RULE_NEIGHBORHOODS.map((neighborhood) => ({
+            value: neighborhood.id,
+            label: neighborhood.label,
+          }))}
+          onChange={(nextNeighborhood) => {
+            const nextRuleNeighborhood = nextNeighborhood as RuleNeighborhoodId;
 
             setRuleNeighborhood(nextRuleNeighborhood);
 
@@ -44,13 +50,7 @@ export function RuleNeighborhoodSelect() {
               resetRuleArchetypeToAny();
             }
           }}
-        >
-          {RULE_NEIGHBORHOODS.map((neighborhood) => (
-            <option key={neighborhood.id} value={neighborhood.id}>
-              {neighborhood.label}
-            </option>
-          ))}
-        </select>
+        />
       </div>
       {isPinnedByInstrumentArchetype ? (
         <div className="rule-neighborhood-hint-row">

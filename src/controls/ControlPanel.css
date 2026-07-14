@@ -357,14 +357,10 @@
 .control-panel :is(.visual-select, .randomizer-focus-select, .rule-archetype-select) {
   padding-right: 22px;
   border-color: var(--border-control);
-  background:
-    linear-gradient(45deg, transparent 50%, var(--text-muted) 50%) right 10px center / 5px 5px no-repeat,
-    linear-gradient(135deg, var(--text-muted) 50%, transparent 50%) right 6px center / 5px 5px no-repeat,
-    var(--surface-control);
+  background: var(--surface-control);
   box-shadow: var(--shadow-control);
   color: var(--text-control);
   font-weight: var(--control-font-weight);
-  appearance: none;
 }
 
 .control-panel :is(.visual-select, .randomizer-focus-select, .rule-archetype-select):hover,

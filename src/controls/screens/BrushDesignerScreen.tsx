@@ -23,6 +23,7 @@ import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Button } from '../components/Button';
 import { Checkbox } from '../components/Checkbox';
 import { PanelScreenHeader } from '../components/PanelScreenHeader';
+import { Select } from '../components/Select';
 import { Slider } from '../components/Slider';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
 import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
@@ -110,33 +111,35 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
             onChange={setPreviewVisible}
           />
 
-          <label className="select-row">
+          <div className="select-row">
             <span>Shape</span>
-            <select
-              className="visual-select"
+            <Select
+              ariaLabel="Brush designer shape"
               value={brushShape}
-              onChange={(event) => handleShapeChange(event.currentTarget.value as BrushShape)}
-            >
-              <option value="square">Square</option>
-              <option value="diamond">Diamond</option>
-              <option value="circle">Circle</option>
-              <option value="custom">Custom</option>
-            </select>
-          </label>
+              options={[
+                { value: 'square', label: 'Square' },
+                { value: 'diamond', label: 'Diamond' },
+                { value: 'circle', label: 'Circle' },
+                { value: 'custom', label: 'Custom' },
+              ]}
+              onChange={(nextShape) => handleShapeChange(nextShape as BrushShape)}
+            />
+          </div>
 
-          <label className="select-row">
+          <div className="select-row">
             <span>Application</span>
-            <select
-              className="visual-select"
+            <Select
+              ariaLabel="Brush designer application mode"
               value={brushApplicationMode}
-              onChange={(event) =>
-                setBrushApplicationMode(event.currentTarget.value as typeof brushApplicationMode)
+              options={[
+                { value: 'stroke', label: 'Stroke' },
+                { value: 'continuous', label: 'Continuous' },
+              ]}
+              onChange={(nextMode) =>
+                setBrushApplicationMode(nextMode as typeof brushApplicationMode)
               }
-            >
-              <option value="stroke">Stroke</option>
-              <option value="continuous">Continuous</option>
-            </select>
-          </label>
+            />
+          </div>
 
           <label className="control-row">
             <span>Size</span>
@@ -159,24 +162,20 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
 
           {isCustomBrush && (
             <>
-              <label className="select-row">
+              <div className="select-row">
                 <span>Mode</span>
-                <select
-                  className="visual-select"
+                <Select
+                  ariaLabel="Custom brush mode"
                   value={customBrushPatternId}
-                  onChange={(event) =>
-                    selectCustomBrushPattern(
-                      event.currentTarget.value as typeof customBrushPatternId,
-                    )
+                  options={SEED_PATTERNS.map((seedPattern) => ({
+                    value: seedPattern.id,
+                    label: seedPattern.name,
+                  }))}
+                  onChange={(nextPatternId) =>
+                    selectCustomBrushPattern(nextPatternId as typeof customBrushPatternId)
                   }
-                >
-                  {SEED_PATTERNS.map((seedPattern) => (
-                    <option key={seedPattern.id} value={seedPattern.id}>
-                      {seedPattern.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                />
+              </div>
 
               {pattern.stochastic && (
                 <div className="seed-value-row">
@@ -287,22 +286,18 @@ function BrushParameterControls({
 
         if (control.type === 'select') {
           return (
-            <label key={control.id} className="select-row">
+            <div key={control.id} className="select-row">
               <span>{control.label}</span>
-              <select
-                className="visual-select"
+              <Select
+                ariaLabel={control.label}
                 value={String(value)}
-                onChange={(event) =>
-                  setCustomBrushParameter(control.id, event.currentTarget.value)
-                }
-              >
-                {control.options.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+                options={control.options.map((option) => ({
+                  value: option.value,
+                  label: option.label,
+                }))}
+                onChange={(nextValue) => setCustomBrushParameter(control.id, nextValue)}
+              />
+            </div>
           );
         }
 

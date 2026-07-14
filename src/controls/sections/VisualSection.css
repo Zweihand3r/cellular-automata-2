@@ -64,31 +64,17 @@
   padding: 0 22px 0 8px;
   border: 1px solid var(--border-control);
   border-radius: var(--control-radius);
-  background:
-    linear-gradient(45deg, transparent 50%, var(--text-muted) 50%) right 10px center / 5px 5px no-repeat,
-    linear-gradient(135deg, var(--text-muted) 50%, transparent 50%) right 6px center / 5px 5px no-repeat,
-    var(--surface-control);
+  background: var(--surface-control);
   box-shadow: var(--shadow-control);
   color: var(--text-primary);
   font: inherit;
   font-size: var(--control-font-size);
-  appearance: none;
 }
 
 .visual-select:hover,
 .visual-select:focus-visible {
   border-color: var(--border-control-hover);
   background-color: var(--surface-control-hover);
-}
-
-.visual-select option {
-  background: var(--surface-select-option);
-  color: var(--text-primary);
-}
-
-.visual-select option:hover {
-  background: var(--control-primary);
-  color: var(--text-on-primary);
 }
 
 .lineage-strength-control > span {

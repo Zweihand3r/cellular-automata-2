@@ -17,7 +17,6 @@
 .rule-archetype-select {
   min-height: var(--control-height);
   min-width: 0;
-  width: 124px;
   padding: 0 7px;
   border: 1px solid var(--border-control);
   border-radius: var(--control-radius);
@@ -25,9 +24,4 @@
   color: var(--text-primary);
   font: inherit;
   font-size: var(--control-font-size);
-}
-
-.rule-archetype-select option {
-  background: var(--surface-select-option);
-  color: var(--text-primary);
 }

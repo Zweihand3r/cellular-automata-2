@@ -12,6 +12,7 @@ import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { Button } from '../components/Button';
 import { ButtonGroup, ButtonGroupButton } from '../components/ButtonGroup';
 import { CollapsibleSection } from '../components/CollapsibleSection';
+import { Select } from '../components/Select';
 import { Slider } from '../components/Slider';
 import './SeedSection.css';
 
@@ -65,23 +66,21 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
       }}
       title="Seed"
     >
-      <label className="select-row">
+      <div className="select-row">
         <span>Mode</span>
-        <select
-          className="visual-select"
+        <Select
+          ariaLabel="Seed mode"
           value={seedPatternId}
-          onChange={(event) => {
-            selectSeedPattern(event.currentTarget.value as typeof seedPatternId);
+          options={SEED_PATTERNS.map((seedPattern) => ({
+            value: seedPattern.id,
+            label: seedPattern.name,
+          }))}
+          onChange={(nextPatternId) => {
+            selectSeedPattern(nextPatternId as typeof seedPatternId);
             applyCurrentSeed();
           }}
-        >
-          {SEED_PATTERNS.map((seedPattern) => (
-            <option key={seedPattern.id} value={seedPattern.id}>
-              {seedPattern.name}
-            </option>
-          ))}
-        </select>
-      </label>
+        />
+      </div>
 
       <SeedParameterControls
         gridMetrics={gridMetrics}
@@ -177,20 +176,18 @@ export function SeedParameterControls({
 
         if (control.type === 'select') {
           return (
-            <label key={control.id} className="select-row">
+            <div key={control.id} className="select-row">
               <span>{control.label}</span>
-              <select
-                className="visual-select"
+              <Select
+                ariaLabel={control.label}
                 value={String(value)}
-                onChange={(event) => updateSeedParameter(control.id, event.currentTarget.value)}
-              >
-                {control.options.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+                options={control.options.map((option) => ({
+                  value: option.value,
+                  label: option.label,
+                }))}
+                onChange={(nextValue) => updateSeedParameter(control.id, nextValue)}
+              />
+            </div>
           );
         }
 

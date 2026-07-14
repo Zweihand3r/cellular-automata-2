@@ -7,10 +7,6 @@
   gap: var(--control-gap-lg);
 }
 
-.age-archetype-select {
-  min-width: 92px;
-}
-
 .visual-customization-content {
   display: grid;
   flex: 1 1 auto;

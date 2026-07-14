@@ -1,0 +1,117 @@
+.custom-select {
+  position: relative;
+  min-width: 0;
+  display: inline-grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--control-gap-sm);
+  background: var(--surface-control);
+  text-align: left;
+}
+
+.control-panel .custom-select.visual-select {
+  padding-right: 7px;
+}
+
+.custom-select-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.custom-select-chevron {
+  flex: 0 0 auto;
+  color: color-mix(in srgb, var(--text-muted) 86%, transparent);
+  transition: transform 140ms ease, color 140ms ease;
+}
+
+.custom-select.is-open {
+  border-color: var(--border-control-hover);
+  background-color: var(--surface-control-hover);
+}
+
+.custom-select.is-open .custom-select-chevron {
+  color: var(--text-control);
+  transform: rotate(180deg);
+}
+
+.custom-select:focus-visible {
+  outline: none;
+  border-color: var(--border-control-hover);
+  box-shadow:
+    var(--shadow-control),
+    0 0 0 1px var(--border-control-hover);
+}
+
+.custom-select-menu {
+  position: fixed;
+  z-index: 50;
+  top: var(--select-menu-top);
+  right: var(--select-menu-right);
+  width: max-content;
+  min-width: var(--select-menu-trigger-width);
+  max-width: calc(100vw - var(--select-menu-right) - 8px);
+  max-height: min(280px, calc(100svh - var(--select-menu-top) - 12px));
+  display: grid;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--border-control-hover);
+  border-radius: var(--control-radius);
+  background: var(--surface-select-option);
+  box-shadow:
+    var(--shadow-control),
+    0 12px 28px var(--shadow-overlay);
+  overflow-y: auto;
+}
+
+.custom-select-option {
+  min-width: 0;
+  min-height: var(--control-height-small);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--control-gap-sm);
+  padding: 0 7px;
+  border: 0;
+  border-radius: calc(var(--control-radius) - 1px);
+  background: var(--transparent);
+  color: var(--text-control);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--control-font-size);
+  font-weight: var(--control-font-weight);
+  text-align: left;
+}
+
+.custom-select-option span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.custom-select-option svg {
+  color: var(--control-primary-hover);
+}
+
+.custom-select-option.is-active,
+.custom-select-option:hover {
+  background: var(--surface-control-hover);
+  color: var(--text-primary);
+}
+
+.custom-select-option.is-selected {
+  background: color-mix(in srgb, var(--control-primary) 24%, var(--surface-select-option));
+  color: var(--text-primary);
+}
+
+.custom-select-option.is-selected.is-active,
+.custom-select-option.is-selected:hover {
+  background: color-mix(in srgb, var(--control-primary) 36%, var(--surface-select-option));
+}
+
+.custom-select-option:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}

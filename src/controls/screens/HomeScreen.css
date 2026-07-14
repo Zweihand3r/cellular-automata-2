@@ -59,11 +59,6 @@
   font-size: var(--control-label-size);
 }
 
-.planet-detail-row .visual-select {
-  width: auto;
-  max-width: 170px;
-}
-
 .planet-projection-row {
   display: flex;
   align-items: center;

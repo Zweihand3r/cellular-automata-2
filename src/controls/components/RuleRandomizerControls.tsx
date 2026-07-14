@@ -7,6 +7,7 @@ import {
   type RuleArchetypeSelection,
 } from '../../state/useRandomizerStore';
 import { Button } from './Button';
+import { Select } from './Select';
 import './RuleRandomizerControls.css';
 
 export function RuleRandomizerControls() {
@@ -32,23 +33,23 @@ export function RuleRandomizerControls() {
     <div className="rule-randomizer-row">
       <span>Randomize</span>
       <div className="rule-randomizer-controls">
-        <select
-          aria-label="Rule randomizer archetype"
-          className="visual-select rule-archetype-select"
+        <Select
+          ariaLabel="Rule randomizer archetype"
+          className="rule-archetype-select"
           value={selectedValue}
-          onChange={(event) =>
+          options={[
+            { value: 'any', label: 'Any' },
+            ...archetypeOptions.map((archetype) => ({
+              value: archetype.id,
+              label: archetype.label,
+            })),
+          ]}
+          onChange={(nextArchetype) =>
             setRandomizerArchetype(
               'rule',
-              event.currentTarget.value as RuleArchetypeSelection,
+              nextArchetype as RuleArchetypeSelection,
             )}
-        >
-          <option value="any">Any</option>
-          {archetypeOptions.map((archetype) => (
-            <option key={archetype.id} value={archetype.id}>
-              {archetype.label}
-            </option>
-          ))}
-        </select>
+        />
         <Button
           aria-label="Randomize rule"
           icon={<Shuffle size={18} strokeWidth={2.25} />}

@@ -6,6 +6,7 @@ import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Checkbox } from '../components/Checkbox';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { NumericInput } from '../components/NumericInput';
+import { Select } from '../components/Select';
 import { Slider } from '../components/Slider';
 
 export function GridSection() {
@@ -71,20 +72,19 @@ export function GridSection() {
           ? ` / max ${autoColumns} x ${autoRows}`
           : ` / auto ${autoModeLabel}`}
       </div>
-      <label className="select-row">
+      <div className="select-row">
         <span>Size mode</span>
-        <select
-          className="visual-select"
+        <Select
+          ariaLabel="Grid size mode"
           value={gridResolutionMode}
-          onChange={(event) => {
-            setGridResolutionMode(event.currentTarget.value as GridResolutionMode);
-          }}
-        >
-          <option value="manual">Manual</option>
-          <option value="auto-odd">Auto odd</option>
-          <option value="auto-even">Auto even</option>
-        </select>
-      </label>
+          options={[
+            { value: 'manual', label: 'Manual' },
+            { value: 'auto-odd', label: 'Auto odd' },
+            { value: 'auto-even', label: 'Auto even' },
+          ]}
+          onChange={(nextMode) => setGridResolutionMode(nextMode as GridResolutionMode)}
+        />
+      </div>
       <div className="control-row grid-dimension-row">
         <span>Columns</span>
         <NumericInput

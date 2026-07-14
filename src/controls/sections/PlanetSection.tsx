@@ -7,6 +7,7 @@ import { PLANET_ATMOSPHERE_OPTIONS, PLANET_DETAIL_OPTIONS } from '../../constant
 import type { PlanetAtmosphereMode } from '../../simulation/engine/engineTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { CollapsibleSection } from '../components/CollapsibleSection';
+import { Select } from '../components/Select';
 import { Slider } from '../components/Slider';
 import { Toggle } from '../components/Toggle';
 
@@ -40,37 +41,31 @@ export function PlanetSection() {
         </div>
       </div>
 
-      <label className="planet-detail-row">
+      <div className="planet-detail-row">
         <span>Atmosphere</span>
-        <select
-          className="visual-select"
+        <Select
+          ariaLabel="Planet atmosphere"
           value={planetAtmosphereMode}
-          onChange={(event) =>
-            setPlanetAtmosphereMode(event.currentTarget.value as PlanetAtmosphereMode)
-          }
-        >
-          {PLANET_ATMOSPHERE_OPTIONS.map((mode) => (
-            <option key={mode} value={mode}>
-              {formatAtmosphereMode(mode)}
-            </option>
-          ))}
-        </select>
-      </label>
+          options={PLANET_ATMOSPHERE_OPTIONS.map((mode) => ({
+            value: mode,
+            label: formatAtmosphereMode(mode),
+          }))}
+          onChange={(nextMode) => setPlanetAtmosphereMode(nextMode as PlanetAtmosphereMode)}
+        />
+      </div>
 
-      <label className="planet-detail-row">
+      <div className="planet-detail-row">
         <span>Detail</span>
-        <select
-          className="visual-select"
+        <Select
+          ariaLabel="Planet map detail"
           value={planetMapWidth}
-          onChange={(event) => setPlanetMapWidth(Number(event.currentTarget.value))}
-        >
-          {PLANET_DETAIL_OPTIONS.map((detail) => (
-            <option key={detail} value={detail}>
-              {detail} x {detail / 2}
-            </option>
-          ))}
-        </select>
-      </label>
+          options={PLANET_DETAIL_OPTIONS.map((detail) => ({
+            value: detail,
+            label: `${detail} x ${detail / 2}`,
+          }))}
+          onChange={setPlanetMapWidth}
+        />
+      </div>
 
       <label className="control-row">
         <span>Spin</span>

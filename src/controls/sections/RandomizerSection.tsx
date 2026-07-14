@@ -5,6 +5,7 @@ import {
 } from '../../state/useRandomizerStore';
 import { Button } from '../components/Button';
 import { CollapsibleSection } from '../components/CollapsibleSection';
+import { Select } from '../components/Select';
 import './RandomizerSection.css';
 
 export type RandomizerSectionProps = {
@@ -49,19 +50,20 @@ export function RandomizerSection({ onRandomizerOpen }: RandomizerSectionProps) 
       <div className="randomizer-instrument-row">
         <span>Instrument</span>
         <div className="randomizer-instrument-controls">
-          <select
-            aria-label="Instrument randomizer focus"
+          <Select
+            ariaLabel="Instrument randomizer focus"
             className="randomizer-focus-select"
             value={selectedInstrumentArchetype}
-            onChange={(event) =>
+            options={[
+              { value: 'any', label: 'Any' },
+              { value: 'structured', label: 'Structured' },
+            ]}
+            onChange={(nextArchetype) =>
               setRandomizerArchetype(
                 'instrument',
-                event.currentTarget.value as InstrumentArchetypeSelection,
+                nextArchetype as InstrumentArchetypeSelection,
               )}
-          >
-            <option value="any">Any</option>
-            <option value="structured">Structured</option>
-          </select>
+          />
           <Button
             icon={<Settings2 size={14} strokeWidth={2.4} />}
             onClick={onRandomizerOpen}

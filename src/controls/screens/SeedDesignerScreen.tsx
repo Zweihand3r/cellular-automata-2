@@ -19,6 +19,7 @@ import { Button } from '../components/Button';
 import { ButtonGroup, ButtonGroupButton } from '../components/ButtonGroup';
 import { Checkbox } from '../components/Checkbox';
 import { PanelScreenHeader } from '../components/PanelScreenHeader';
+import { Select } from '../components/Select';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
 import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
 import { SeedParameterControls } from '../sections/SeedSection';
@@ -86,22 +87,20 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
       >
         {!isPlanetMode && (
           <div className="seed-designer-editor">
-            <label className="select-row">
+            <div className="select-row">
               <span>Mode</span>
-              <select
-                className="visual-select"
+              <Select
+                ariaLabel="Seed designer mode"
                 value={seedPatternId}
-                onChange={(event) =>
-                  selectSeedPattern(event.currentTarget.value as typeof seedPatternId)
+                options={SEED_PATTERNS.map((seedPattern) => ({
+                  value: seedPattern.id,
+                  label: seedPattern.name,
+                }))}
+                onChange={(nextPatternId) =>
+                  selectSeedPattern(nextPatternId as typeof seedPatternId)
                 }
-              >
-                {SEED_PATTERNS.map((seedPattern) => (
-                  <option key={seedPattern.id} value={seedPattern.id}>
-                    {seedPattern.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+              />
+            </div>
 
             {pattern.stochastic && (
               <div className="seed-value-row">

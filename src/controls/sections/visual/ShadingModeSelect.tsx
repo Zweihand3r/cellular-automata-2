@@ -1,6 +1,7 @@
 import { type ShadingMode } from '../../../constants/visualPresets';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { LockToggle } from '../../components/LockToggle';
+import { Select } from '../../components/Select';
 
 export function ShadingModeSelect() {
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
@@ -12,17 +13,17 @@ export function ShadingModeSelect() {
         <span className="visual-select-title">Shading</span>
         <LockToggle target="shadingMode" />
       </span>
-      <select
-        aria-label="Shading mode"
-        className="visual-select"
+      <Select
+        ariaLabel="Shading mode"
         value={shadingMode}
-        onChange={(event) => setShadingMode(event.currentTarget.value as ShadingMode)}
-      >
-        <option value="mono">Mono</option>
-        <option value="age">Age</option>
-        <option value="lifecycle">Lifecycle</option>
-        <option value="decay">Decay</option>
-      </select>
+        options={[
+          { value: 'mono', label: 'Mono' },
+          { value: 'age', label: 'Age' },
+          { value: 'lifecycle', label: 'Lifecycle' },
+          { value: 'decay', label: 'Decay' },
+        ]}
+        onChange={(nextMode) => setShadingMode(nextMode as ShadingMode)}
+      />
     </div>
   );
 }
