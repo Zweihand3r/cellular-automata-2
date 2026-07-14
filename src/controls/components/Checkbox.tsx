@@ -1,4 +1,3 @@
-import { Square, SquareCheckBig } from 'lucide-react';
 import type { RandomizerLockSection } from '../../state/useRandomizerStore';
 import { LockToggle } from './LockToggle';
 import './Checkbox.css';
@@ -16,8 +15,6 @@ export function Checkbox({
   lockTarget,
   onChange,
 }: CheckboxProps) {
-  const CheckboxIcon = checked ? SquareCheckBig : Square;
-
   return (
     <div
       className="toggle-row checkbox"
@@ -42,11 +39,12 @@ export function Checkbox({
           onClick={(event) => event.stopPropagation()}
           onChange={(event) => onChange(event.currentTarget.checked)}
         />
-        <CheckboxIcon
+        <span
+          className="checkbox-switch-track"
           aria-hidden="true"
-          size={20}
-          strokeWidth={2.25}
-        />
+        >
+          <span className="checkbox-switch-thumb" />
+        </span>
       </span>
     </div>
   );
