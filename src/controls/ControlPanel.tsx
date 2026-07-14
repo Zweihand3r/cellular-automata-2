@@ -24,6 +24,7 @@ import './ControlPanel.css';
 type ScreenDirection = 'forward' | 'back';
 
 const screenTransition = { duration: 0.2, ease: 'easeOut' as const };
+const panelLayoutTransition = { duration: 0.24, ease: 'easeOut' as const };
 const screenVariants = {
   initial: (direction: ScreenDirection) => ({
     opacity: 0,
@@ -56,6 +57,9 @@ export function ControlPanel() {
   const setControlPanelOpen = useUiStore((state) => state.setControlPanelOpen);
   const prefersReducedMotion = useReducedMotion();
   const activeScreenTransition = prefersReducedMotion ? { duration: 0 } : screenTransition;
+  const activePanelLayoutTransition = prefersReducedMotion
+    ? { duration: 0 }
+    : panelLayoutTransition;
   const isPanelVisible = isOpen || isDocked;
 
   const rememberHomeScrollTopValue = useCallback((scrollTop: number) => {
@@ -273,48 +277,62 @@ export function ControlPanel() {
           aria-label="Instrument controls"
           onTransitionEnd={handlePanelTransitionEnd}
         >
-          <PanelToolbar
-            isDocked={isDocked}
-            onClose={closePanel}
-          />
+          <motion.div
+            className="control-panel-frame"
+            layout
+            transition={activePanelLayoutTransition}
+          >
+            <div className="panel-toolbar-spacer" aria-hidden="true" />
+            <motion.div
+              className="control-panel-screen-stage overlay-scrollbar-host"
+              layout
+              transition={activePanelLayoutTransition}
+            >
+              <AnimatePresence initial={false} custom={screenDirection} mode="popLayout">
+                <motion.div
+                  key={screen}
+                  layout
+                  className={`control-panel-content screen-${screen} has-inner-overlay-scrollbar`}
+                  custom={screenDirection}
+                  variants={screenVariants}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
+                  transition={activeScreenTransition}
+                >
+                  {screen === 'home' && (
+                    <HomeScreen
+                      scrollbar={homeScrollbar}
+                      scrollRef={setHomeScrollElementWithScrollbar}
+                      onBrushDesignerOpen={openBrushDesigner}
+                      onContentScroll={rememberHomeScrollTop}
+                      onSeedDesignerOpen={openSeedDesigner}
+                      onVisualCustomizationOpen={openVisualCustomization}
+                      onRandomizerOpen={openRandomizer}
+                      onRuleConfigOpen={openRuleConfig}
+                      onControlsOpen={openControls}
+                      onSnapshotsOpen={openSnapshots}
+                    />
+                  )}
+                  {screen === 'randomizer' && <RandomizerScreen onBack={goBack} />}
+                  {screen === 'rule-config' && <RuleConfigScreen onBack={goBack} />}
+                  {screen === 'seed-designer' && <SeedDesignerScreen onBack={goBack} />}
+                  {screen === 'brush-designer' && <BrushDesignerScreen onBack={goBack} />}
+                  {screen === 'snapshots' && <SnapshotsScreen onBack={goBack} />}
+                  {screen === 'visual-customization' && (
+                    <VisualCustomizationScreen onBack={goBack} />
+                  )}
+                  {screen === 'controls' && <ControlsScreen onBack={goBack} />}
+                </motion.div>
+              </AnimatePresence>
+            </motion.div>
+          </motion.div>
 
-          <div className="control-panel-screen-stage overlay-scrollbar-host">
-            <AnimatePresence initial={false} custom={screenDirection}>
-              <motion.div
-                key={screen}
-                className={`control-panel-content screen-${screen} has-inner-overlay-scrollbar`}
-                custom={screenDirection}
-                variants={screenVariants}
-                initial="initial"
-                animate="animate"
-                exit="exit"
-                transition={activeScreenTransition}
-              >
-                {screen === 'home' && (
-                  <HomeScreen
-                    scrollbar={homeScrollbar}
-                    scrollRef={setHomeScrollElementWithScrollbar}
-                    onBrushDesignerOpen={openBrushDesigner}
-                    onContentScroll={rememberHomeScrollTop}
-                    onSeedDesignerOpen={openSeedDesigner}
-                    onVisualCustomizationOpen={openVisualCustomization}
-                    onRandomizerOpen={openRandomizer}
-                    onRuleConfigOpen={openRuleConfig}
-                    onControlsOpen={openControls}
-                    onSnapshotsOpen={openSnapshots}
-                  />
-                )}
-                {screen === 'randomizer' && <RandomizerScreen onBack={goBack} />}
-                {screen === 'rule-config' && <RuleConfigScreen onBack={goBack} />}
-                {screen === 'seed-designer' && <SeedDesignerScreen onBack={goBack} />}
-                {screen === 'brush-designer' && <BrushDesignerScreen onBack={goBack} />}
-                {screen === 'snapshots' && <SnapshotsScreen onBack={goBack} />}
-                {screen === 'visual-customization' && (
-                  <VisualCustomizationScreen onBack={goBack} />
-                )}
-                {screen === 'controls' && <ControlsScreen onBack={goBack} />}
-              </motion.div>
-            </AnimatePresence>
+          <div className="panel-toolbar-overlay">
+            <PanelToolbar
+              isDocked={isDocked}
+              onClose={closePanel}
+            />
           </div>
         </section>
       )}

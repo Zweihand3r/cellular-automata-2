@@ -38,16 +38,37 @@
 }
 
 .control-panel {
+  --control-panel-frame-padding-top: 8px;
+  --control-panel-frame-padding-right: 6px;
+  --control-panel-frame-padding-bottom: 12px;
+  --control-panel-frame-padding-left: 10px;
+  --panel-toolbar-reserved-height: calc(var(--control-toolbar-size) + 9px);
   position: fixed;
   z-index: 4;
   top: 16px;
   right: 16px;
-  bottom: 16px;
+  bottom: auto;
   width: var(--control-panel-width, min(300px, calc(100vw - 32px)));
+  max-height: calc(100svh - 32px);
+  display: block;
+  transform: translateX(calc(100% + 32px));
+  transition:
+    transform 220ms ease,
+    opacity 180ms ease;
+  opacity: 0.2;
+}
+
+.control-panel-frame {
+  width: 100%;
+  max-height: calc(100svh - 32px);
   display: flex;
   flex-direction: column;
   gap: var(--control-gap-md);
-  padding: 8px 6px 12px 10px;
+  padding:
+    var(--control-panel-frame-padding-top)
+    var(--control-panel-frame-padding-right)
+    var(--control-panel-frame-padding-bottom)
+    var(--control-panel-frame-padding-left);
   border: 1px solid var(--panel-border);
   border-radius: 12px;
   background: var(--panel-bg);
@@ -55,11 +76,8 @@
     inset 0 1px 0 var(--surface-panel-highlight),
     -18px 22px 54px var(--shadow-overlay);
   backdrop-filter: blur(18px);
-  transform: translateX(calc(100% + 32px));
-  transition:
-    transform 220ms ease,
-    opacity 180ms ease;
-  opacity: 0.2;
+  overflow: visible;
+  transform-origin: top right;
 }
 
 .control-panel.is-open {
@@ -72,12 +90,17 @@
   right: 0;
   bottom: 0;
   width: var(--control-panel-width, 300px);
-  padding-top: 8px;
+  max-height: none;
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.control-panel.is-docked .control-panel-frame {
+  height: 100%;
+  max-height: none;
   border-width: 0 0 0 1px;
   border-radius: 0;
   box-shadow: none;
-  transform: translateX(0);
-  opacity: 1;
 }
 
 .panel-toolbar {
@@ -90,6 +113,20 @@
   gap: var(--control-gap-md);
   padding-bottom: 8px;
   border-bottom: 1px solid var(--panel-border);
+}
+
+.panel-toolbar-overlay {
+  position: absolute;
+  z-index: 3;
+  top: var(--control-panel-frame-padding-top);
+  right: var(--control-panel-frame-padding-right);
+  left: var(--control-panel-frame-padding-left);
+}
+
+.panel-toolbar-spacer {
+  flex: 0 0 var(--panel-toolbar-reserved-height);
+  min-height: var(--panel-toolbar-reserved-height);
+  pointer-events: none;
 }
 
 .panel-toolbar-cluster {
@@ -110,6 +147,7 @@
 
 .control-panel-screen-stage {
   position: relative;
+  display: grid;
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
@@ -120,8 +158,9 @@
 }
 
 .control-panel-content {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  grid-area: 1 / 1;
+  width: 100%;
   display: flex;
   min-height: 0;
   flex-direction: column;
@@ -432,6 +471,12 @@
     bottom: 0;
     left: 0;
     width: 100vw;
+    max-height: none;
+  }
+
+  .control-panel-frame {
+    height: 100%;
+    max-height: none;
     border-radius: 0;
   }
 }
