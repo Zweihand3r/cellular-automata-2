@@ -126,12 +126,12 @@ export function CompactNumericInput({
             }
           }}
         />
-        {suffix && (
-          <span className="compact-numeric-input-suffix" aria-hidden="true">
-            {suffix}
-          </span>
-        )}
       </span>
+      {suffix && (
+        <span className="compact-numeric-input-suffix" aria-hidden="true">
+          {suffix}
+        </span>
+      )}
       <StepButton
         ariaLabel={`${ariaLabel} plus ${step}`}
         disabled={!canStepUp}

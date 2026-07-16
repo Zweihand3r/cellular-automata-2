@@ -8,6 +8,7 @@ import {
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { CollapsibleSection } from '../components/CollapsibleSection';
+import { ColorPicker } from '../components/ColorPicker';
 import { LockToggle } from '../components/LockToggle';
 import { AgeVisualControls } from './visual/AgeVisualControls';
 import { DecayVisualControls } from './visual/DecayVisualControls';
@@ -109,11 +110,10 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
           <span>Background</span>
           <LockToggle target="backgroundColor" />
         </span>
-        <input
+        <ColorPicker
           aria-label="Background color"
-          type="color"
           value={backgroundColor}
-          onChange={(event) => setBackgroundColor(event.currentTarget.value)}
+          onChange={setBackgroundColor}
         />
       </div>
 

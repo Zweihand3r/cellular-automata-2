@@ -1,0 +1,23 @@
+.color-picker-slider .control-slider-fill,
+.color-picker-slider:hover .control-slider-fill,
+.color-picker-slider:focus-within .control-slider-fill {
+  width: 100%;
+  background: var(--color-picker-slider-gradient);
+  background-repeat: no-repeat;
+}
+
+.color-picker-slider .control-slider-input::-webkit-slider-thumb {
+  border-color: color-mix(in srgb, var(--text-control) 60%, var(--panel-bg));
+  background: var(--text-control);
+}
+
+.color-picker-slider .control-slider-input::-moz-range-thumb {
+  border-color: color-mix(in srgb, var(--text-control) 60%, var(--panel-bg));
+  background: var(--text-control);
+}
+
+.control-row.color-picker-channel-row {
+  grid-template-columns: 14px minmax(70px, 1fr) 64px;
+  gap: var(--control-gap-sm);
+  font-size: 11px;
+}

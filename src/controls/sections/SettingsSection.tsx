@@ -4,6 +4,7 @@ import { useUiStore } from '../../state/useUiStore';
 import { Button } from '../components/Button';
 import { Checkbox } from '../components/Checkbox';
 import { CollapsibleSection } from '../components/CollapsibleSection';
+import { ColorPicker } from '../components/ColorPicker';
 import './SettingsSection.css';
 
 export type SettingsSectionProps = {
@@ -45,14 +46,14 @@ export function SettingsSection({ onControlsOpen }: SettingsSectionProps) {
         onChange={setFpsCounterVisible}
       />
 
-      <label className="settings-color-row">
+      <div className="settings-color-row">
         <span>Primary color</span>
-        <input
-          type="color"
+        <ColorPicker
+          aria-label="Primary color"
           value={primaryColor}
-          onChange={(event) => setPrimaryColor(event.currentTarget.value)}
+          onChange={setPrimaryColor}
         />
-      </label>
+      </div>
 
       <div className="primary-color-presets" aria-label="Primary color presets">
         {PRIMARY_COLOR_PRESETS.map((preset) => (

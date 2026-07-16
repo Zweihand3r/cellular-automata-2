@@ -12,11 +12,33 @@ export type HslColor = {
   lightness: number;
 };
 
+export type HsvColor = {
+  hue: number;
+  saturation: number;
+  value: number;
+};
+
 export const BLACK_RGB: RgbColor = { red: 0, green: 0, blue: 0 };
 export const WHITE_RGB: RgbColor = { red: 255, green: 255, blue: 255 };
 
 export function parseHexColor(hexColor: string, fallback: RgbColor = WHITE_RGB) {
-  const normalized = hexColor.trim().replace('#', '');
+  const normalized = normalizeHexColor(hexColor);
+
+  if (!normalized) {
+    return fallback;
+  }
+
+  const value = Number.parseInt(normalized.slice(1), 16);
+
+  return {
+    red: (value >> 16) & 255,
+    green: (value >> 8) & 255,
+    blue: value & 255,
+  };
+}
+
+export function normalizeHexColor(hexColor: string) {
+  const normalized = hexColor.trim().replace(/^#/, '');
   const fullHex =
     normalized.length === 3
       ? normalized
@@ -25,17 +47,7 @@ export function parseHexColor(hexColor: string, fallback: RgbColor = WHITE_RGB) 
           .join('')
       : normalized;
 
-  if (!/^[0-9a-fA-F]{6}$/.test(fullHex)) {
-    return fallback;
-  }
-
-  const value = Number.parseInt(fullHex, 16);
-
-  return {
-    red: (value >> 16) & 255,
-    green: (value >> 8) & 255,
-    blue: value & 255,
-  };
+  return /^[0-9a-fA-F]{6}$/.test(fullHex) ? `#${fullHex.toLowerCase()}` : null;
 }
 
 export function rgbToHsl({ red, green, blue }: RgbColor): HslColor {
@@ -69,6 +81,32 @@ export function rgbToHsl({ red, green, blue }: RgbColor): HslColor {
   };
 }
 
+export function rgbToHsv({ red, green, blue }: RgbColor): HsvColor {
+  const normalizedRed = red / 255;
+  const normalizedGreen = green / 255;
+  const normalizedBlue = blue / 255;
+  const max = Math.max(normalizedRed, normalizedGreen, normalizedBlue);
+  const min = Math.min(normalizedRed, normalizedGreen, normalizedBlue);
+  const delta = max - min;
+  let hue = 0;
+
+  if (delta > 0) {
+    if (max === normalizedRed) {
+      hue = 60 * (((normalizedGreen - normalizedBlue) / delta) % 6);
+    } else if (max === normalizedGreen) {
+      hue = 60 * ((normalizedBlue - normalizedRed) / delta + 2);
+    } else {
+      hue = 60 * ((normalizedRed - normalizedGreen) / delta + 4);
+    }
+  }
+
+  return {
+    hue: ((hue % 360) + 360) % 360,
+    saturation: max === 0 ? 0 : (delta / max) * 100,
+    value: max * 100,
+  };
+}
+
 export function rgbToHex(color: RgbColor) {
   return `#${toHex(color.red)}${toHex(color.green)}${toHex(color.blue)}`;
 }
@@ -86,6 +124,25 @@ export function hslToHex(hue: number, saturation: number, lightness: number) {
   );
 
   return rgbToHex({ red, green, blue });
+}
+
+export function hsvToRgb({ hue, saturation, value }: HsvColor): RgbColor {
+  const normalizedHue = ((hue % 360) + 360) % 360;
+  const safeSaturation = clamp(saturation, 0, 100) / 100;
+  const safeValue = clamp(value, 0, 100) / 100;
+  const chroma = safeValue * safeSaturation;
+  const huePrime = normalizedHue / 60;
+  const secondary = chroma * (1 - Math.abs((huePrime % 2) - 1));
+  const match = safeValue - chroma;
+  const [red, green, blue] = getRgbPrime(huePrime, chroma, secondary).map((channel) =>
+    Math.round((channel + match) * 255),
+  );
+
+  return { red, green, blue };
+}
+
+export function hsvToHex(color: HsvColor) {
+  return rgbToHex(hsvToRgb(color));
 }
 
 export function getContrastRatio(left: RgbColor, right: RgbColor) {

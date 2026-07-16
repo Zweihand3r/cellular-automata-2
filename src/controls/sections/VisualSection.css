@@ -18,35 +18,6 @@
   font-weight: var(--control-label-weight);
 }
 
-.color-row input,
-.gradient-stop-color {
-  width: 38px;
-  min-width: 38px;
-  height: var(--control-height);
-  padding: 0;
-  border: 1px solid var(--border-control);
-  border-radius: var(--control-radius);
-  background: var(--surface-control-sunken);
-  box-shadow: var(--shadow-control);
-}
-
-.color-row input::-webkit-color-swatch-wrapper,
-.gradient-stop-color::-webkit-color-swatch-wrapper {
-  padding: 3px;
-}
-
-.color-row input::-webkit-color-swatch,
-.gradient-stop-color::-webkit-color-swatch {
-  border: 0;
-  border-radius: 4px;
-}
-
-.color-row input::-moz-color-swatch,
-.gradient-stop-color::-moz-color-swatch {
-  border: 0;
-  border-radius: 4px;
-}
-
 .visual-select-title {
   overflow: hidden;
   color: var(--text-control);

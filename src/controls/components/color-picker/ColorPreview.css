@@ -1,0 +1,46 @@
+.color-preview {
+  height: var(--control-height-small);
+  min-width: 0;
+  min-height: var(--control-height-small);
+  display: block;
+  padding: 2px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--control-radius);
+  background: var(--surface-control-sunken);
+  box-shadow: var(--shadow-control);
+}
+
+.color-preview.is-clickable {
+  cursor: pointer;
+}
+
+.color-preview.is-clickable:hover,
+.color-preview.is-clickable:focus-visible {
+  border-color: var(--border-control-hover);
+  outline: 0;
+}
+
+.color-preview.is-clickable:focus-visible {
+  box-shadow:
+    var(--shadow-control),
+    0 0 0 1px var(--focus-primary-soft);
+}
+
+.color-preview-color {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: hidden;
+  border-radius: calc(var(--control-radius) - 2px);
+}
+
+.color-preview-label {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  font-size: 9px;
+  font-weight: var(--control-label-weight);
+  line-height: 1;
+  pointer-events: none;
+}

@@ -6,6 +6,7 @@ import {
   type GradientTimingPresetId,
 } from '../../../constants/visualPresets';
 import { Button } from '../../components/Button';
+import { ColorPicker } from '../../components/ColorPicker';
 import { Select } from '../../components/Select';
 import { Slider } from '../../components/Slider';
 
@@ -57,12 +58,10 @@ export function GradientStopEditor({
 
       {stops.map((stop, index) => (
         <div className="gradient-stop-row" key={`gradient-stop-${index}`}>
-          <input
+          <ColorPicker
             aria-label={`${title} ${index + 1} color`}
-            className="gradient-stop-color"
-            type="color"
             value={stop.color}
-            onChange={(event) => updateStop(index, { color: event.currentTarget.value })}
+            onChange={(color) => updateStop(index, { color })}
           />
           <Slider
             aria-label={`${title} ${index + 1} position`}

@@ -1,0 +1,81 @@
+.color-picker-swatches {
+  min-width: 0;
+  display: grid;
+  gap: var(--control-gap-xs);
+}
+
+.color-picker-swatches-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--control-gap-sm);
+  color: var(--text-control);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+  line-height: 1.2;
+}
+
+.color-picker-swatches-add {
+  min-width: 0;
+  min-height: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: color-mix(in srgb, var(--control-primary) 55%, var(--text-control));
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.color-picker-swatches-add svg {
+  width: 11px;
+  height: 11px;
+  flex: 0 0 auto;
+  transform: translateY(1px);
+}
+
+.color-picker-swatches-add:hover,
+.color-picker-swatches-add:focus-visible {
+  color: var(--control-primary);
+  outline: 0;
+}
+
+.color-picker-swatches-add:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.color-picker-swatches-grid {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  min-width: 0;
+}
+
+.color-picker-swatch {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--border-control);
+  border-radius: var(--control-radius);
+  background: var(--color-picker-swatch);
+  box-shadow: var(--shadow-control);
+  cursor: pointer;
+}
+
+.color-picker-swatch:hover,
+.color-picker-swatch:focus-visible {
+  border-color: var(--border-control-hover);
+  outline: 0;
+}
+
+.color-picker-swatch:focus-visible {
+  box-shadow:
+    var(--shadow-control),
+    0 0 0 1px var(--focus-primary-soft);
+}

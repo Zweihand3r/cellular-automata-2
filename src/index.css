@@ -20,6 +20,7 @@
   --surface-control-sunken: rgba(0, 0, 0, 0.22);
   --surface-section-hover: rgba(233, 238, 240, 0.035);
   --surface-panel-highlight: rgba(255, 255, 255, 0.035);
+  --surface-popover: color-mix(in srgb, var(--panel-bg) 90%, var(--text-control) 10%);
   --surface-tooltip: #0d1212;
   --surface-select-option: #0d1014;
   --border-control: rgba(188, 214, 211, 0.16);

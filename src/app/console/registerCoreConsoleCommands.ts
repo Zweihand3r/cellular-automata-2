@@ -1,4 +1,8 @@
 import type { DisplayMode } from '../../constants/displayModes';
+import {
+  useColorPickerStore,
+  type ColorSwatchQueue,
+} from '../../state/useColorPickerStore';
 import { useSnapshotStore } from '../../state/useSnapshotStore';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import {
@@ -75,6 +79,48 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
         context.log('Command history', {
           commands: context.getHistory(),
         });
+      },
+    },
+    {
+      id: 'swatches.clear',
+      category: 'visual',
+      description: 'Clear recent and saved color-picker swatches.',
+      usage: 'swatches.clear [recent|saved|all]',
+      execute: (context, args) => {
+        if (args.length > 1) {
+          throw new Error('Swatch queue must be recent, saved, or all.');
+        }
+
+        const queue = args[0]?.toLowerCase() ?? 'all';
+
+        if (!isColorSwatchQueue(queue)) {
+          throw new Error('Swatch queue must be recent, saved, or all.');
+        }
+
+        const state = useColorPickerStore.getState();
+        const recentRemoved = queue === 'recent' || queue === 'all'
+          ? state.recentColors.length
+          : 0;
+        const savedRemoved = queue === 'saved' || queue === 'all'
+          ? state.savedColors.length
+          : 0;
+
+        state.clearSwatches(queue);
+        context.log('Color swatches cleared', {
+          queue,
+          recentRemoved,
+          savedRemoved,
+        });
+      },
+      complete: (_context, args) => {
+        return createSingleArgumentSuggestions(
+          [
+            { value: 'recent', detail: 'clear recent color swatches' },
+            { value: 'saved', detail: 'clear saved color swatches' },
+            { value: 'all', detail: 'clear all color swatches' },
+          ],
+          args,
+        );
       },
     },
     {
@@ -291,6 +337,10 @@ function parseSnapshotJson(value: string): PartialInstrumentSnapshot {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
+}
+
+function isColorSwatchQueue(value: string): value is ColorSwatchQueue {
+  return value === 'recent' || value === 'saved' || value === 'all';
 }
 
 function getNextDisplayMode(rawMode: string, currentDisplayMode: DisplayMode) {

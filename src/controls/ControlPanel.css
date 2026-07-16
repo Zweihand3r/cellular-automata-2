@@ -380,16 +380,6 @@
   border-color: var(--border-control-hover);
 }
 
-.control-panel input[type='color'] {
-  background: var(--surface-control-sunken);
-  box-shadow: var(--shadow-control);
-}
-
-.control-panel input[type='color']:hover,
-.control-panel input[type='color']:focus-visible {
-  border-color: var(--border-control-hover);
-}
-
 .control-panel :is(
   .preset-item,
   .seed-preset-item,

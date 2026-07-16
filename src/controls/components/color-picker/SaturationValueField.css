@@ -1,0 +1,90 @@
+.color-picker-sv-control {
+  position: relative;
+  width: 100%;
+}
+
+.color-picker-sv {
+  position: relative;
+  width: 100%;
+  height: 112px;
+  overflow: hidden;
+  border: 1px solid var(--border-control);
+  border-radius: var(--control-radius);
+  background: var(--color-picker-hue);
+  background-clip: padding-box;
+  box-shadow: var(--shadow-control);
+  cursor: crosshair;
+  isolation: isolate;
+  outline: 0;
+  touch-action: none;
+}
+
+.color-picker-sv::before,
+.color-picker-sv::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.color-picker-sv::before {
+  background: linear-gradient(
+    to right,
+    rgb(255 255 255) 0%,
+    rgb(255 255 255 / 0%) 100%
+  );
+}
+
+.color-picker-sv::after {
+  background: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0%) 0%,
+    rgb(0 0 0) 100%
+  );
+}
+
+.color-picker-sv-control:focus-within .color-picker-sv {
+  border-color: var(--border-primary-strong);
+  box-shadow:
+    var(--shadow-control),
+    0 0 0 1px var(--focus-primary-soft);
+}
+
+.color-picker-sv-accessible-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.color-picker-sv-thumb {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.color-picker-sv-thumb::before,
+.color-picker-sv-thumb::after {
+  content: '';
+  position: absolute;
+  background: var(--text-primary);
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.9));
+}
+
+.color-picker-sv-thumb::before {
+  top: min(var(--color-picker-value), calc(100% - 1px));
+  left: 0;
+  width: 100%;
+  height: 1px;
+}
+
+.color-picker-sv-thumb::after {
+  top: 0;
+  left: min(var(--color-picker-saturation), calc(100% - 1px));
+  width: 1px;
+  height: 100%;
+}

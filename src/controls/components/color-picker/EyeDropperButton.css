@@ -1,0 +1,6 @@
+.color-picker-eyedropper-button.control-button {
+  width: var(--control-height-small);
+  min-width: var(--control-height-small);
+  min-height: var(--control-height-small);
+  padding: 0;
+}

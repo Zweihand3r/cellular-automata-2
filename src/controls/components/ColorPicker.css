@@ -1,0 +1,126 @@
+.color-picker-trigger {
+  width: 38px;
+  min-width: 38px;
+  height: var(--control-height);
+  padding: 3px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--control-radius);
+  background: var(--surface-control-sunken);
+  box-shadow: var(--shadow-control);
+  cursor: pointer;
+}
+
+.color-picker-trigger-preview {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 4px;
+}
+
+.color-picker-trigger:hover,
+.color-picker-trigger:focus-visible,
+.color-picker-trigger[aria-expanded='true'] {
+  border-color: var(--border-control-hover);
+  outline: 0;
+}
+
+.color-picker-trigger:focus-visible {
+  box-shadow:
+    var(--shadow-control),
+    0 0 0 1px var(--focus-primary-soft);
+}
+
+.color-picker-popover {
+  position: fixed;
+  z-index: 30;
+  width: min(276px, calc(100vw - 16px));
+  max-height: calc(100svh - 16px);
+  display: grid;
+  gap: var(--control-gap-md);
+  padding: 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  background: var(--surface-popover);
+  box-shadow:
+    inset 0 1px 0 var(--surface-panel-highlight),
+    0 0 0 2px rgb(0 0 0 / 0.28),
+    0 10px 30px rgb(0 0 0 / 0.56);
+  color: var(--text-control);
+  font: 16px/1.4 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overscroll-behavior: contain;
+  backdrop-filter: blur(18px);
+  outline: 0;
+}
+
+.color-picker-preview-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--control-gap-xs);
+}
+
+.color-picker-format-row {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--control-gap-sm);
+  align-items: center;
+}
+
+.color-picker-hex-control {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) var(--control-height-small);
+  gap: var(--control-gap-sm);
+  align-items: center;
+  color: var(--text-control);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+}
+
+.color-picker-hex-input {
+  width: 100%;
+  min-width: 0;
+  height: var(--control-height-small);
+  padding: 0 7px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--control-radius);
+  background: var(--surface-control-sunken);
+  box-shadow: var(--shadow-control);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.color-picker-hex-input:hover,
+.color-picker-hex-input:focus-visible {
+  border-color: var(--border-control-hover);
+  outline: 0;
+}
+
+.color-picker-model-tabs .control-button {
+  min-height: var(--control-height-small);
+  font-size: 10px;
+}
+
+.color-picker-format-row .color-picker-model-tabs {
+  width: 100%;
+  min-width: 0;
+  height: var(--control-height-small);
+}
+
+.color-picker-channels {
+  display: grid;
+  gap: var(--control-gap-sm);
+}
+
+@media (max-width: 420px) {
+  .color-picker-popover {
+    width: calc(100vw - 16px);
+  }
+}

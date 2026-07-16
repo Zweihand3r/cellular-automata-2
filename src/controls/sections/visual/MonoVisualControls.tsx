@@ -1,17 +1,18 @@
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
+import { ColorPicker } from '../../components/ColorPicker';
 
 export function MonoVisualControls() {
   const monoColor = useInstrumentStore((state) => state.monoColor);
   const setMonoColor = useInstrumentStore((state) => state.setMonoColor);
 
   return (
-    <label className="color-row">
+    <div className="color-row">
       <span>Cell color</span>
-      <input
-        type="color"
+      <ColorPicker
+        aria-label="Cell color"
         value={monoColor}
-        onChange={(event) => setMonoColor(event.currentTarget.value)}
+        onChange={setMonoColor}
       />
-    </label>
+    </div>
   );
 }

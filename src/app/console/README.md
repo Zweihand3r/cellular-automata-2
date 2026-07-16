@@ -24,6 +24,7 @@ The CA console is a debug and experimentation surface. It is not meant to become
 - `view.*` for viewport or display-mode commands.
 - `visual.*` for visual experiments.
 - `snapshot.*` for snapshot import/export.
+- `swatches.*` for color-picker history and saved palettes.
 - `debug.*` for inspection and probes.
 
 ## Command Options

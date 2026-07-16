@@ -15,6 +15,7 @@ import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { ToolbarButton } from '../components/ToolbarButton';
 import { CollapseSectionsButton } from '../components/CollapseSectionsButton';
 import { CollapsibleSection } from '../components/CollapsibleSection';
+import { ColorPicker } from '../components/ColorPicker';
 import { LockToggle } from '../components/LockToggle';
 import { PanelScreenHeader } from '../components/PanelScreenHeader';
 import { RandomizerLockToolbarButton } from '../components/RandomizerLockToolbarButton';
@@ -126,11 +127,10 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
               <span>Background</span>
               <LockToggle target="backgroundColor" />
             </span>
-            <input
+            <ColorPicker
               aria-label="Background color"
-              type="color"
               value={backgroundColor}
-              onChange={(event) => setBackgroundColor(event.currentTarget.value)}
+              onChange={setBackgroundColor}
             />
           </div>
 
@@ -183,14 +183,14 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
           )}
           {shadingMode === 'decay' && (
             <>
-              <label className="age-background-row">
+              <div className="age-background-row">
                 <span>Alive color</span>
-                <input
-                  type="color"
+                <ColorPicker
+                  aria-label="Alive color"
                   value={decayAliveColor}
-                  onChange={(event) => setDecayAliveColor(event.currentTarget.value)}
+                  onChange={setDecayAliveColor}
                 />
-              </label>
+              </div>
 
               <DecayVisualControls />
               {showsLineageStrength && <LineageStrengthControl />}

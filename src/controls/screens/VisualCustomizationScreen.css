@@ -47,30 +47,6 @@
   font-weight: var(--control-label-weight);
 }
 
-.age-background-row input {
-  width: 38px;
-  min-width: 38px;
-  height: var(--control-height);
-  padding: 0;
-  border: 1px solid var(--border-control);
-  border-radius: var(--control-radius);
-  background: var(--transparent);
-}
-
-.age-background-row input::-webkit-color-swatch-wrapper {
-  padding: 3px;
-}
-
-.age-background-row input::-webkit-color-swatch {
-  border: 0;
-  border-radius: 4px;
-}
-
-.age-background-row input::-moz-color-swatch {
-  border: 0;
-  border-radius: 4px;
-}
-
 .age-preset-list {
   display: grid;
   gap: var(--control-gap-sm);
