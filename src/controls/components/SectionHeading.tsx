@@ -1,6 +1,5 @@
 import {
   ChevronDown,
-  ChevronRight,
   Lock,
   Shuffle,
   Unlock,
@@ -11,6 +10,8 @@ import { forwardRef, useRef, useState, type MouseEvent, type ReactNode } from 'r
 import { FloatingTooltip, type TooltipAction } from './FloatingTooltip';
 import { ToolbarButton } from './ToolbarButton';
 import { ToolbarToggle } from './ToolbarToggle';
+
+const AnimatedChevron = motion.create(ChevronDown);
 
 type SectionHeadingBaseButton = {
   icon: LucideIcon;
@@ -84,7 +85,6 @@ export function SectionHeading({
   const [isTitleTooltipVisible, setIsTitleTooltipVisible] = useState(false);
   const prefersReducedMotion = useReducedMotion();
   const LockIcon = lock?.isLocked ? Lock : Unlock;
-  const CollapseIcon = isCollapsed ? ChevronRight : ChevronDown;
   const actionButtonSize = 26;
   const actionIconSize = 14;
   const hasVisibleButton = buttons?.some((button) => !button.hidden) ?? false;
@@ -132,11 +132,10 @@ export function SectionHeading({
           <button
             ref={titleRef}
             type="button"
-            className="section-heading-title"
+            className={`section-heading-title ${isCollapsed ? 'is-collapsed' : ''}`}
             aria-controls={titleAction ? undefined : collapseControlsId}
             aria-expanded={titleAction ? undefined : !isCollapsed}
             aria-label={titleLabel}
-            title={titleTooltipActions ? undefined : titleLabel}
             onBlur={hideTitleTooltip}
             onClick={handleTitleClick}
             onContextMenu={handleTitleContextMenu}
@@ -144,16 +143,22 @@ export function SectionHeading({
             onPointerEnter={showTitleTooltip}
             onPointerLeave={hideTitleTooltip}
           >
-            <CollapseIcon
+            <AnimatedChevron
               className="section-heading-chevron"
               aria-hidden="true"
+              animate={{ rotate: isCollapsed ? -90 : 0 }}
+              initial={false}
               size={18}
               strokeWidth={4}
+              transition={prefersReducedMotion
+                ? { duration: 0 }
+                : { duration: 0.16, ease: 'easeOut' }}
             />
             <span>{children}</span>
           </button>
           <FloatingTooltip
             anchorRef={titleRef}
+            delay={1000}
             label={titleLabel}
             tooltipActions={titleTooltipActions}
             visible={isTitleTooltipVisible}

@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -21,6 +22,7 @@ export type TooltipAction = {
 
 type FloatingTooltipProps = {
   anchorRef: RefObject<HTMLElement | null>;
+  delay?: number;
   label: ReactNode;
   tooltipActions?: TooltipAction[];
   visible: boolean;
@@ -35,18 +37,56 @@ type TooltipPosition = {
 
 export function FloatingTooltip({
   anchorRef,
+  delay = 0,
   label,
   tooltipActions,
   visible,
 }: FloatingTooltipProps) {
+  const hasTooltipActions = Boolean(tooltipActions?.length);
+
+  if (!visible || (!label && !hasTooltipActions) || typeof document === 'undefined') {
+    return null;
+  }
+
+  return (
+    <VisibleFloatingTooltip
+      anchorRef={anchorRef}
+      delay={delay}
+      label={label}
+      tooltipActions={tooltipActions}
+    />
+  );
+}
+
+type VisibleFloatingTooltipProps = Omit<FloatingTooltipProps, 'visible'>;
+
+function VisibleFloatingTooltip({
+  anchorRef,
+  delay = 0,
+  label,
+  tooltipActions,
+}: VisibleFloatingTooltipProps) {
   const tooltipRef = useRef<HTMLSpanElement>(null);
   const hasTooltipActions = Boolean(tooltipActions?.length);
+  const [isOpen, setIsOpen] = useState(delay <= 0);
   const [position, setPosition] = useState<TooltipPosition>({
     left: 0,
     placement: 'bottom',
     ready: false,
     top: 0,
   });
+
+  useEffect(() => {
+    if (delay <= 0) {
+      return undefined;
+    }
+
+    const timeout = window.setTimeout(() => {
+      setIsOpen(true);
+    }, delay);
+
+    return () => window.clearTimeout(timeout);
+  }, [delay]);
 
   const updatePosition = useCallback(() => {
     const anchor = anchorRef.current;
@@ -85,7 +125,7 @@ export function FloatingTooltip({
   }, [anchorRef]);
 
   useLayoutEffect(() => {
-    if (!visible) {
+    if (!isOpen) {
       return;
     }
 
@@ -100,9 +140,9 @@ export function FloatingTooltip({
       window.removeEventListener('resize', updatePosition);
       window.removeEventListener('scroll', updatePosition, true);
     };
-  }, [label, tooltipActions, updatePosition, visible]);
+  }, [isOpen, label, tooltipActions, updatePosition]);
 
-  if (!visible || (!label && !hasTooltipActions) || typeof document === 'undefined') {
+  if (!isOpen) {
     return null;
   }
 
