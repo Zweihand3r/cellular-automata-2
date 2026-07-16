@@ -1,4 +1,4 @@
-import { Shuffle } from 'lucide-react';
+import { Shuffle, Trash2 } from 'lucide-react';
 import {
   GRADIENT_TIMING_PRESETS,
   MAX_AGE_GRADIENT_STOPS,
@@ -7,8 +7,8 @@ import {
   type GradientTimingPresetId,
 } from '../../../constants/visualPresets';
 import { Button } from '../../components/Button';
-import { NumericInput } from '../../components/NumericInput';
 import { Select } from '../../components/Select';
+import { Slider } from '../../components/Slider';
 
 export type GradientStopEditorProps = {
   colorRandomizeLabel: string;
@@ -61,31 +61,30 @@ export function GradientStopEditor({
         <div className="gradient-stop-row" key={`gradient-stop-${index}`}>
           <input
             aria-label={`${title} ${index + 1} color`}
+            className="gradient-stop-color"
             type="color"
             value={stop.color}
             onChange={(event) => updateStop(index, { color: event.currentTarget.value })}
           />
-          <div className="gradient-stop-position-field">
-            <span>Pos %</span>
-            <NumericInput
-              aria-label={`${title} ${index + 1} position`}
-              max={100}
-              min={0}
-              value={stop.position}
-              onChange={(position) =>
-                updateStop(index, {
-                  position,
-                })
-              }
-            />
-          </div>
+          <Slider
+            aria-label={`${title} ${index + 1} position`}
+            max={100}
+            min={0}
+            value={stop.position}
+            onChange={(event) =>
+              updateStop(index, {
+                position: Number(event.currentTarget.value),
+              })
+            }
+          />
+          <output className="gradient-stop-value">{stop.position}%</output>
           <Button
             className="remove-stop"
+            aria-label={`Remove ${title} stop ${index + 1}`}
             disabled={!canRemoveStop}
+            icon={<Trash2 size={14} strokeWidth={2.25} />}
             onClick={() => removeStop(index)}
-          >
-            Remove
-          </Button>
+          />
         </div>
       ))}
 
