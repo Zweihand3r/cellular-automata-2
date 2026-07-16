@@ -11,6 +11,7 @@ export type NumericInputProps = {
   'aria-label': string;
   className?: string;
   disabled?: boolean;
+  readOnly?: boolean;
   max?: number;
   min?: number;
   smallStep?: number;
@@ -23,6 +24,7 @@ export function NumericInput({
   'aria-label': ariaLabel,
   className,
   disabled = false,
+  readOnly = false,
   largeStep = 10,
   max = Number.POSITIVE_INFINITY,
   min = Number.NEGATIVE_INFINITY,
@@ -50,11 +52,13 @@ export function NumericInput({
     return true;
   };
 
-  const canStepDown = !disabled && value > min;
-  const canStepUp = !disabled && value < max;
+  const canStepDown = !disabled && !readOnly && value > min;
+  const canStepUp = !disabled && !readOnly && value < max;
 
   return (
-    <span className={`numeric-input ${disabled ? 'is-disabled' : ''} ${className ?? ''}`}>
+    <span
+      className={`numeric-input ${disabled ? 'is-disabled' : ''} ${readOnly ? 'is-read-only' : ''} ${className ?? ''}`}
+    >
       <StepButton
         ariaLabel={`${ariaLabel} minus ${largeStep}`}
         disabled={!canStepDown}
@@ -74,6 +78,7 @@ export function NumericInput({
         max={Number.isFinite(max) ? max : undefined}
         min={Number.isFinite(min) ? min : undefined}
         disabled={disabled}
+        readOnly={readOnly}
         type="number"
         value={value}
         onChange={(event) => onChange(Number(event.currentTarget.value))}

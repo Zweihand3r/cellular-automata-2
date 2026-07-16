@@ -44,6 +44,15 @@
   opacity: 0.52;
 }
 
+.numeric-input.is-read-only {
+  background: var(--surface-control);
+  color: var(--text-secondary);
+}
+
+.numeric-input.is-read-only input {
+  cursor: default;
+}
+
 .numeric-input input:disabled {
   cursor: not-allowed;
 }
@@ -118,6 +127,11 @@
 .numeric-input:focus-within > .numeric-input-step-button:disabled {
   color: var(--text-muted);
   opacity: 0.42;
+}
+
+.numeric-input.is-read-only:hover > .numeric-input-step-button:disabled,
+.numeric-input.is-read-only:focus-within > .numeric-input-step-button:disabled {
+  opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

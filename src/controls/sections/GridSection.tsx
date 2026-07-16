@@ -1,4 +1,4 @@
-import { Grid3x3, Repeat2 } from 'lucide-react';
+import { Grid3x3, Repeat2, X } from 'lucide-react';
 import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
 import { CELL_SIZE_OPTIONS } from '../../constants/options';
 import type { GridResolutionMode } from '../../simulation/engine/engineTypes';
@@ -31,12 +31,13 @@ export function GridSection() {
     MINIMUM_GRID_CELLS,
     gridMetrics.autoRows || gridMetrics.rows || MINIMUM_GRID_CELLS,
   );
-  const manualResolutionDisabled = gridResolutionMode !== 'manual';
-  const autoModeLabel = gridResolutionMode === 'auto-odd'
-    ? 'odd'
-    : gridResolutionMode === 'auto-even'
-      ? 'even'
-      : '';
+  const isAutoResolution = gridResolutionMode !== 'manual';
+  const displayedColumns = isAutoResolution
+    ? gridMetrics.columns || autoColumns
+    : Math.min(autoColumns, manualGridColumns);
+  const displayedRows = isAutoResolution
+    ? gridMetrics.rows || autoRows
+    : Math.min(autoRows, manualGridRows);
 
   return (
     <CollapsibleSection
@@ -66,14 +67,8 @@ export function GridSection() {
         />
         <output>{cellSize}px</output>
       </label>
-      <div className="grid-readout" aria-label="Current grid dimensions">
-        {gridMetrics.columns} x {gridMetrics.rows} cells
-        {gridResolutionMode === 'manual'
-          ? ` / max ${autoColumns} x ${autoRows}`
-          : ` / auto ${autoModeLabel}`}
-      </div>
       <div className="select-row">
-        <span>Size mode</span>
+        <span>Resolution</span>
         <Select
           ariaLabel="Grid size mode"
           value={gridResolutionMode}
@@ -85,28 +80,30 @@ export function GridSection() {
           onChange={(nextMode) => setGridResolutionMode(nextMode as GridResolutionMode)}
         />
       </div>
-      <div className="control-row grid-dimension-row">
-        <span>Columns</span>
+      <div className="grid-dimensions-row" role="group" aria-label="Grid dimensions">
         <NumericInput
           aria-label="Columns"
           min={MINIMUM_GRID_CELLS}
           max={autoColumns}
-          value={Math.min(autoColumns, manualGridColumns)}
-          disabled={manualResolutionDisabled}
+          readOnly={isAutoResolution}
+          value={displayedColumns}
           onChange={setManualGridColumns}
         />
-      </div>
-      <div className="control-row grid-dimension-row">
-        <span>Rows</span>
+        <X className="grid-dimensions-separator" aria-hidden="true" />
         <NumericInput
           aria-label="Rows"
           min={MINIMUM_GRID_CELLS}
           max={autoRows}
-          value={Math.min(autoRows, manualGridRows)}
-          disabled={manualResolutionDisabled}
+          readOnly={isAutoResolution}
+          value={displayedRows}
           onChange={setManualGridRows}
         />
       </div>
+      <Checkbox
+        checked={wrapGrid}
+        label="Wrap grid"
+        onChange={setWrapGrid}
+      />
       <label className="control-row">
         <span>Zoom</span>
         <Slider
@@ -118,11 +115,6 @@ export function GridSection() {
         />
         <output>{viewportZoom.toFixed(1)}x</output>
       </label>
-      <Checkbox
-        checked={wrapGrid}
-        label="Wrap grid"
-        onChange={setWrapGrid}
-      />
     </CollapsibleSection>
   );
 }
