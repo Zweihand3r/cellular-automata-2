@@ -2,7 +2,6 @@ import { Shuffle, Trash2 } from 'lucide-react';
 import {
   GRADIENT_TIMING_PRESETS,
   MAX_AGE_GRADIENT_STOPS,
-  matchGradientTimingPreset,
   type AgeGradientStop,
   type GradientTimingPresetId,
 } from '../../../constants/visualPresets';
@@ -33,7 +32,6 @@ export function GradientStopEditor({
 }: GradientStopEditorProps) {
   const canAddStop = stops.length < MAX_AGE_GRADIENT_STOPS;
   const canRemoveStop = stops.length > 2;
-  const activeTimingPreset = matchGradientTimingPreset(stops) ?? 'custom';
 
   return (
     <div className="gradient-editor">
@@ -92,7 +90,7 @@ export function GradientStopEditor({
         <span>Timing</span>
         <Select
           ariaLabel={`${title} timing`}
-          value={activeTimingPreset}
+          value="custom"
           options={[
             { value: 'custom', label: 'Custom' },
             ...GRADIENT_TIMING_PRESETS.map((preset) => ({

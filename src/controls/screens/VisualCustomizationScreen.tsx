@@ -6,8 +6,6 @@ import {
   DECAY_GRADIENT_ARCHETYPES,
   DECAY_GRADIENT_PRESETS,
   LIFECYCLE_GRADIENT_ARCHETYPES,
-  matchesAgeGradientPreset,
-  matchesDecayGradientPreset,
   type AgeGradientPreset,
   type AgeGradientStop,
   type DecayGradientPreset,
@@ -41,13 +39,7 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
   const lineageColorEnabled = useInstrumentStore((state) => state.lineageColorEnabled);
-  const ageGradientStops = useInstrumentStore((state) => state.ageGradientStops);
-  const ageLength = useInstrumentStore((state) => state.ageLength);
-  const ageLoop = useInstrumentStore((state) => state.ageLoop);
   const decayAliveColor = useInstrumentStore((state) => state.decayAliveColor);
-  const decayGradientStops = useInstrumentStore((state) => state.decayGradientStops);
-  const decayLength = useInstrumentStore((state) => state.decayLength);
-  const decayLoop = useInstrumentStore((state) => state.decayLoop);
   const selectAgeGradientPreset = useInstrumentStore((state) => state.selectAgeGradientPreset);
   const selectDecayGradientPreset = useInstrumentStore(
     (state) => state.selectDecayGradientPreset,
@@ -231,20 +223,11 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
 
         {shadingMode === 'age' && (
           <AgePresetList
-            ageGradientStops={ageGradientStops}
-            ageLength={ageLength}
-            ageLoop={ageLoop}
-            backgroundColor={backgroundColor}
             onSelectPreset={selectAgeGradientPreset}
           />
         )}
         {shadingMode === 'decay' && (
           <DecayPresetList
-            backgroundColor={backgroundColor}
-            decayAliveColor={decayAliveColor}
-            decayGradientStops={decayGradientStops}
-            decayLength={decayLength}
-            decayLoop={decayLoop}
             onSelectPreset={selectDecayGradientPreset}
           />
         )}
@@ -263,119 +246,80 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
 }
 
 type AgePresetListProps = {
-  ageGradientStops: AgeGradientStop[];
-  ageLength: number;
-  ageLoop: boolean;
-  backgroundColor: string;
   onSelectPreset: (preset: AgeGradientPreset) => void;
 };
 
 function AgePresetList({
-  ageGradientStops,
-  ageLength,
-  ageLoop,
-  backgroundColor,
   onSelectPreset,
 }: AgePresetListProps) {
   return (
     <div className="age-preset-list">
-      {AGE_GRADIENT_PRESETS.map((preset) => {
-        const isActive = matchesAgeGradientPreset(
-          ageGradientStops,
-          ageLength,
-          ageLoop,
-          backgroundColor,
-          preset,
-        );
-
-        return (
-          <button
-            key={preset.id}
-            type="button"
-            className={`age-preset-item ${isActive ? 'is-active' : ''}`}
-            onClick={() => onSelectPreset(preset)}
-          >
-            <span className="age-preset-main">
-              <span>{preset.name}</span>
-              <span>
-                <span
-                  className="age-preset-background-swatch"
-                  aria-hidden="true"
-                  style={{ backgroundColor: preset.backgroundColor }}
-                />
-                {formatAgePresetMeta(preset)}
-              </span>
+      {AGE_GRADIENT_PRESETS.map((preset) => (
+        <button
+          key={preset.id}
+          type="button"
+          className="age-preset-item"
+          onClick={() => onSelectPreset(preset)}
+        >
+          <span className="age-preset-main">
+            <span>{preset.name}</span>
+            <span>
+              <span
+                className="age-preset-background-swatch"
+                aria-hidden="true"
+                style={{ backgroundColor: preset.backgroundColor }}
+              />
+              {formatAgePresetMeta(preset)}
             </span>
-            <span
-              className="age-preset-strip"
-              style={{ background: createGradientPreview(preset.stops) }}
-            />
-          </button>
-        );
-      })}
+          </span>
+          <span
+            className="age-preset-strip"
+            style={{ background: createGradientPreview(preset.stops) }}
+          />
+        </button>
+      ))}
     </div>
   );
 }
 
 type DecayPresetListProps = {
-  backgroundColor: string;
-  decayAliveColor: string;
-  decayGradientStops: AgeGradientStop[];
-  decayLength: number;
-  decayLoop: boolean;
   onSelectPreset: (preset: DecayGradientPreset) => void;
 };
 
 function DecayPresetList({
-  backgroundColor,
-  decayAliveColor,
-  decayGradientStops,
-  decayLength,
-  decayLoop,
   onSelectPreset,
 }: DecayPresetListProps) {
   return (
     <div className="age-preset-list">
-      {DECAY_GRADIENT_PRESETS.map((preset) => {
-        const isActive = matchesDecayGradientPreset(
-          decayGradientStops,
-          decayLength,
-          decayLoop,
-          backgroundColor,
-          decayAliveColor,
-          preset,
-        );
-
-        return (
-          <button
-            key={preset.id}
-            type="button"
-            className={`age-preset-item ${isActive ? 'is-active' : ''}`}
-            onClick={() => onSelectPreset(preset)}
-          >
-            <span className="age-preset-main">
-              <span>{preset.name}</span>
-              <span>
-                <span
-                  className="age-preset-background-swatch"
-                  aria-hidden="true"
-                  style={{ backgroundColor: preset.backgroundColor }}
-                />
-                <span
-                  className="age-preset-background-swatch"
-                  aria-hidden="true"
-                  style={{ backgroundColor: preset.aliveColor }}
-                />
-                {formatDecayPresetMeta(preset)}
-              </span>
+      {DECAY_GRADIENT_PRESETS.map((preset) => (
+        <button
+          key={preset.id}
+          type="button"
+          className="age-preset-item"
+          onClick={() => onSelectPreset(preset)}
+        >
+          <span className="age-preset-main">
+            <span>{preset.name}</span>
+            <span>
+              <span
+                className="age-preset-background-swatch"
+                aria-hidden="true"
+                style={{ backgroundColor: preset.backgroundColor }}
+              />
+              <span
+                className="age-preset-background-swatch"
+                aria-hidden="true"
+                style={{ backgroundColor: preset.aliveColor }}
+              />
+              {formatDecayPresetMeta(preset)}
             </span>
-            <span
-              className="age-preset-strip"
-              style={{ background: createGradientPreview(preset.stops) }}
-            />
-          </button>
-        );
-      })}
+          </span>
+          <span
+            className="age-preset-strip"
+            style={{ background: createGradientPreview(preset.stops) }}
+          />
+        </button>
+      ))}
     </div>
   );
 }

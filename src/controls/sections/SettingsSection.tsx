@@ -55,22 +55,17 @@ export function SettingsSection({ onControlsOpen }: SettingsSectionProps) {
       </label>
 
       <div className="primary-color-presets" aria-label="Primary color presets">
-        {PRIMARY_COLOR_PRESETS.map((preset) => {
-          const isActive = primaryColor.toLowerCase() === preset.color.toLowerCase();
-
-          return (
-            <button
-              key={preset.color}
-              type="button"
-              className={`theme-swatch ${isActive ? 'is-active' : ''}`}
-              aria-label={`Use ${preset.label} primary color`}
-              aria-pressed={isActive}
-              style={{ backgroundColor: preset.color }}
-              title={preset.label}
-              onClick={() => setPrimaryColor(preset.color)}
-            />
-          );
-        })}
+        {PRIMARY_COLOR_PRESETS.map((preset) => (
+          <button
+            key={preset.color}
+            type="button"
+            className="theme-swatch"
+            aria-label={`Use ${preset.label} primary color`}
+            style={{ backgroundColor: preset.color }}
+            title={preset.label}
+            onClick={() => setPrimaryColor(preset.color)}
+          />
+        ))}
       </div>
     </CollapsibleSection>
   );

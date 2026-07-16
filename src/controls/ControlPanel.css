@@ -411,13 +411,13 @@
   background: var(--surface-control-hover);
 }
 
-.control-panel :is(.preset-item, .age-preset-item, .snapshot-list-item).is-active {
+.control-panel :is(.preset-item, .snapshot-list-item).is-active {
   border-color: var(--border-primary-hover);
   background: var(--surface-control-pressed);
   color: var(--text-primary);
 }
 
-.control-panel :is(.preset-item, .age-preset-item).is-active span:last-child {
+.control-panel .preset-item.is-active span:last-child {
   color: var(--text-muted);
 }
 

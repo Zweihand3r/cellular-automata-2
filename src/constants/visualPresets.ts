@@ -557,66 +557,6 @@ export function applyGradientTimingPreset(
   }));
 }
 
-export function matchGradientTimingPreset(stops: AgeGradientStop[]) {
-  const positions = stops.map((stop) => clampPosition(stop.position));
-
-  return GRADIENT_TIMING_PRESETS.find((preset) => {
-    const presetPositions = createGradientTimingPositions(stops.length, preset.id);
-
-    return positions.every((position, index) => position === presetPositions[index]);
-  })?.id;
-}
-
-export function matchesAgeGradientPreset(
-  stops: AgeGradientStop[],
-  ageLength: number,
-  ageLoop: boolean,
-  backgroundColor: string,
-  preset: AgeGradientPreset,
-) {
-  return (
-    ageLength === preset.ageLength &&
-    ageLoop === preset.ageLoop &&
-    backgroundColor.toLowerCase() === preset.backgroundColor.toLowerCase() &&
-    stops.length === preset.stops.length &&
-    stops.every((stop, index) => {
-      const presetStop = preset.stops[index];
-
-      return (
-        presetStop !== undefined &&
-        stop.position === presetStop.position &&
-        stop.color.toLowerCase() === presetStop.color.toLowerCase()
-      );
-    })
-  );
-}
-
-export function matchesDecayGradientPreset(
-  stops: AgeGradientStop[],
-  decayLength: number,
-  decayLoop: boolean,
-  backgroundColor: string,
-  aliveColor: string,
-  preset: DecayGradientPreset,
-) {
-  return (
-    decayLength === preset.decayLength &&
-    decayLoop === preset.decayLoop &&
-    backgroundColor.toLowerCase() === preset.backgroundColor.toLowerCase() &&
-    aliveColor.toLowerCase() === preset.aliveColor.toLowerCase() &&
-    stops.length === preset.stops.length &&
-    stops.every((stop, index) => {
-      const presetStop = preset.stops[index];
-
-      return (
-        presetStop !== undefined &&
-        stop.position === presetStop.position &&
-        stop.color.toLowerCase() === presetStop.color.toLowerCase()
-      );
-    })
-  );
-}
-
 export function hexToRgb(hexColor: string): [number, number, number] {
   const { red, green, blue } = parseHexColor(hexColor, BLACK_RGB);
 

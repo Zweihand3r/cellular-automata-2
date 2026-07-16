@@ -85,7 +85,9 @@
   align-items: center;
   padding: 7px 8px;
   background: var(--control-secondary);
-  color: var(--text-primary);
+  color: var(--text-control);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
   text-align: left;
 }
 
@@ -108,8 +110,9 @@
   align-items: center;
   gap: var(--control-gap-sm);
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: var(--control-font-weight);
+  line-height: 1.1;
 }
 
 .age-preset-background-swatch {
@@ -125,15 +128,6 @@
   height: 7px;
   border-radius: 999px;
   border: 1px solid var(--border-control-muted);
-}
-
-.age-preset-item.is-active {
-  background: var(--control-primary);
-  color: var(--text-on-primary);
-}
-
-.age-preset-item.is-active .age-preset-main span:last-child {
-  color: var(--text-on-primary-muted);
 }
 
 .toolbar-button.age-scroll-top {
