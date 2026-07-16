@@ -91,7 +91,7 @@
 }
 
 .control-combo-plus {
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-size: 12px;
   font-weight: var(--control-font-weight);
 }

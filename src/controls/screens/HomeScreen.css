@@ -38,7 +38,7 @@
 }
 
 .grid-readout {
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-size: 12px;
   font-weight: var(--control-font-weight);
   font-variant-numeric: tabular-nums;

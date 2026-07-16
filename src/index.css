@@ -5,6 +5,7 @@
   --text-primary: #e9eef0;
   --text-muted: #879596;
   --text-control: #b4c0c1;
+  --text-secondary: color-mix(in srgb, var(--text-muted) 65%, var(--text-control));
   --text-on-primary: #10150f;
   --text-on-primary-muted: #2c3a2a;
   --control-primary: #d6f6ba;

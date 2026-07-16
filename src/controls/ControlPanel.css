@@ -191,7 +191,7 @@
 .panel-screen-subtitle {
   min-width: 0;
   overflow: hidden;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-size: 11px;
   font-weight: var(--control-font-weight);
   line-height: 1.2;
@@ -418,11 +418,11 @@
 }
 
 .control-panel .preset-item.is-active span:last-child {
-  color: var(--text-muted);
+  color: var(--text-on-primary-muted);
 }
 
 .control-row output {
-  color: var(--text-muted);
+  color: var(--text-secondary);
   min-height: 0;
   padding: 0;
   border: 0;
@@ -477,7 +477,7 @@
 }
 
 .control-summary-detail {
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-size: 11px;
   font-weight: var(--control-font-weight);
   font-variant-numeric: tabular-nums;

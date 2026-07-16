@@ -58,7 +58,7 @@
   position: absolute;
   top: 50%;
   right: 2px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-size: 10px;
   line-height: 1;
   pointer-events: none;

@@ -35,7 +35,7 @@
   align-items: center;
   gap: var(--control-gap-sm);
   max-width: 100%;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-size: 12px;
   font-weight: var(--control-font-weight);
   white-space: nowrap;
