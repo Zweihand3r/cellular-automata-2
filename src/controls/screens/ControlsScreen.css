@@ -47,6 +47,7 @@
   gap: var(--control-gap-md);
   color: var(--text-control);
   font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
 }
 
 .control-reference-row dt,
@@ -92,7 +93,7 @@
 .control-combo-plus {
   color: var(--text-muted);
   font-size: 12px;
-  font-weight: var(--control-label-weight);
+  font-weight: var(--control-font-weight);
 }
 
 .mouse-control-glyph {

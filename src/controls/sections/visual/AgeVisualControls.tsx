@@ -36,10 +36,10 @@ export function AgeVisualControls({
     return (
       <div className="age-preset-compact">
         <div className="age-preset-entry">
-          <div className="age-preset-summary">
-            <div>
+          <div className="age-preset-summary control-summary-row">
+            <div className="control-summary-copy">
               <span>Age gradient</span>
-              <span>
+              <span className="control-summary-detail">
                 {ageLength} steps / {ageLoop ? 'loop' : 'hold'} / {ageGradientStops.length}{' '}
                 stops
               </span>

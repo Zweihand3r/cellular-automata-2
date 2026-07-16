@@ -36,10 +36,10 @@ export function DecayVisualControls({
     return (
       <div className="age-preset-compact">
         <div className="age-preset-entry">
-          <div className="age-preset-summary">
-            <div>
+          <div className="age-preset-summary control-summary-row">
+            <div className="control-summary-copy">
               <span>Decay gradient</span>
-              <span>
+              <span className="control-summary-detail">
                 {decayLength} steps / {decayLoop ? 'loop' : 'hold'} /{' '}
                 {decayGradientStops.length} stops
               </span>

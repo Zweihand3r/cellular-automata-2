@@ -69,7 +69,7 @@
 .preset-item span:last-child {
   color: var(--text-muted);
   font-size: 12px;
-  font-weight: var(--control-label-weight);
+  font-weight: var(--control-font-weight);
 }
 
 .preset-item.is-active {

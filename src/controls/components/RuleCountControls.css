@@ -3,6 +3,7 @@
   gap: var(--control-gap-sm);
   color: var(--text-control);
   font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
 }
 
 .rule-count-grid {

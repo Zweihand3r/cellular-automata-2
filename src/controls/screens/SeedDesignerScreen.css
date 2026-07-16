@@ -35,6 +35,7 @@
   gap: var(--control-gap-xs);
   color: var(--text-control);
   font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
 }
 
 .seed-value-row input {
@@ -46,6 +47,7 @@
   border-radius: var(--control-radius);
   background: var(--control-secondary);
   color: var(--text-primary);
+  font-weight: var(--control-font-weight);
 }
 
 .seed-designer-actions,
@@ -133,5 +135,5 @@
 .seed-preset-item span:last-child {
   color: var(--text-muted);
   font-size: 12px;
-  font-weight: var(--control-label-weight);
+  font-weight: var(--control-font-weight);
 }

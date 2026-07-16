@@ -42,10 +42,10 @@ export function RuleSection({
     >
       <RuleNeighborhoodSelect />
 
-      <div className="rule-summary">
-        <div>
+      <div className="rule-summary control-summary-row">
+        <div className="control-summary-copy">
           <span>{ruleName}</span>
-          <span>{ruleSummary}</span>
+          <span className="control-summary-detail">{ruleSummary}</span>
         </div>
         <Button
           icon={<Settings2 size={16} strokeWidth={2.25} />}

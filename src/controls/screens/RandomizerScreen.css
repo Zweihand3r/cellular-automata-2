@@ -37,6 +37,7 @@
   align-items: center;
   color: var(--text-control);
   font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
 }
 
 .randomizer-instrument-controls {
@@ -80,6 +81,7 @@
   gap: var(--control-gap-md);
   color: var(--text-control);
   font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
 }
 
 .randomizer-field-lock > span {
@@ -97,7 +99,7 @@
   min-width: 48px;
   color: var(--text-primary);
   font-size: 13px;
-  font-weight: var(--control-label-weight);
+  font-weight: var(--control-font-weight);
   text-align: right;
 }
 
@@ -108,6 +110,7 @@
   gap: var(--control-gap-md);
   color: var(--text-control);
   font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
 }
 
 .randomizer-gradient-row > span {

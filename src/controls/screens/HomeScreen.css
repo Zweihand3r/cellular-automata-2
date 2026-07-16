@@ -34,11 +34,13 @@
   align-items: center;
   color: var(--text-control);
   font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
 }
 
 .grid-readout {
   color: var(--text-muted);
   font-size: 12px;
+  font-weight: var(--control-font-weight);
   font-variant-numeric: tabular-nums;
 }
 
@@ -57,6 +59,7 @@
   gap: var(--control-gap-md);
   color: var(--text-control);
   font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
 }
 
 .planet-projection-row {
@@ -66,6 +69,7 @@
   gap: var(--control-gap-md);
   color: var(--text-control);
   font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
 }
 
 .planet-projection-controls {
@@ -73,44 +77,8 @@
   gap: var(--control-gap-sm);
 }
 
-.rule-summary {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--control-gap-md);
-  align-items: center;
-  color: var(--text-control);
-  font-size: var(--control-label-size);
-  font-weight: var(--control-label-weight);
-}
-
-.rule-summary > div {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.rule-summary span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.rule-summary span:first-child {
-  color: var(--text-control);
-  font-size: var(--control-label-size);
-  font-weight: var(--control-label-weight);
-}
-
-.rule-summary span:last-child {
-  color: var(--text-muted);
-  font-size: 12px;
-  font-weight: var(--control-label-weight);
+.rule-summary .control-summary-detail {
   text-transform: uppercase;
-}
-
-.rule-summary button {
-  min-width: 72px;
 }
 
 @media (max-width: 760px) {

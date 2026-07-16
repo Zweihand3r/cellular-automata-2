@@ -15,6 +15,7 @@
   gap: var(--control-gap-md);
   color: var(--text-control);
   font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
 }
 
 .color-row input,
@@ -97,33 +98,7 @@
   align-items: center;
   color: var(--text-control);
   font-size: var(--control-label-size);
-}
-
-.age-preset-summary {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--control-gap-sm);
-  align-items: center;
-  min-width: 0;
-}
-
-.age-preset-summary > div {
-  display: grid;
-  gap: 1px;
-  min-width: 0;
-}
-
-.age-preset-summary > div span:last-child {
-  color: var(--text-muted);
-  font-size: 11px;
-  font-weight: var(--control-font-weight);
-  font-variant-numeric: tabular-nums;
-  line-height: 1.1;
-}
-
-.age-preset-summary .control-button {
-  min-width: 0;
-  padding-inline: 8px;
+  font-weight: var(--control-label-weight);
 }
 
 .visual-randomizer-row {
@@ -133,6 +108,7 @@
   align-items: center;
   color: var(--text-control);
   font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
 }
 
 .visual-randomizer-controls {
@@ -159,6 +135,7 @@
   align-items: center;
   color: var(--text-control);
   font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
 }
 
 .gradient-editor-actions {
@@ -208,6 +185,7 @@
   margin-top: var(--control-gap-xs);
   color: var(--text-control);
   font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
 }
 
 .age-preset-entry .gradient-preview {

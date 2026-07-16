@@ -33,6 +33,7 @@
   color: inherit;
   font: inherit;
   font-size: var(--control-font-size);
+  font-weight: var(--control-font-weight);
   text-align: center;
   font-variant-numeric: tabular-nums;
   outline: 0;
