@@ -102,6 +102,12 @@ select {
   font: inherit;
 }
 
+input::selection,
+textarea::selection {
+  background: var(--control-primary);
+  color: var(--text-on-primary);
+}
+
 #root {
   min-height: 100svh;
 }
