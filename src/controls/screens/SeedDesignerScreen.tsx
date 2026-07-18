@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
 import {
-  ChevronDown,
-  ChevronRight,
   Contrast,
   CornerDownLeft,
   Dices,
@@ -18,6 +16,8 @@ import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Button } from '../components/Button';
 import { ButtonGroup, ButtonGroupButton } from '../components/ButtonGroup';
 import { Checkbox } from '../components/Checkbox';
+import { CollapseSectionsButton } from '../components/CollapseSectionsButton';
+import { CollapsibleSection } from '../components/CollapsibleSection';
 import { PanelScreenHeader } from '../components/PanelScreenHeader';
 import { Select } from '../components/Select';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
@@ -33,7 +33,6 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
   const scrollMemoryRef = useClosedPanelScrollMemory('seed-designer');
   const { scrollbar, setScrollElement: contentRef } =
     useOverlayScrollbar<HTMLDivElement>(scrollMemoryRef);
-  const [isPresetListOpen, setIsPresetListOpen] = useState(true);
   const [showCurrentModeOnly, setShowCurrentModeOnly] = useState(true);
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
@@ -54,7 +53,6 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
   const visiblePresets = showCurrentModeOnly
     ? SEED_PRESETS.filter((preset) => preset.patternId === seedPatternId)
     : SEED_PRESETS;
-  const PresetToggleIcon = isPresetListOpen ? ChevronDown : ChevronRight;
   const handleApplyAndBack = () => {
     applyCurrentSeed();
     onBack();
@@ -76,6 +74,9 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
   return (
     <div className="seed-designer-screen overlay-scrollbar-host">
       <PanelScreenHeader
+        actions={(
+          <CollapseSectionsButton sectionIds={['seed-designer-presets']} />
+        )}
         className="seed-designer-header"
         title="Seed Designer"
         onBack={onBack}
@@ -171,48 +172,38 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
           </div>
         )}
 
-        <div className="seed-preset-panel">
-          <button
-            type="button"
-            className="seed-preset-panel-heading"
-            aria-expanded={isPresetListOpen}
-            onClick={() => setIsPresetListOpen((isOpen) => !isOpen)}
-          >
-            <PresetToggleIcon size={16} strokeWidth={2.4} />
-            <span>Presets</span>
-          </button>
+        <CollapsibleSection
+          icon={Grid2x2Check}
+          sectionId="seed-designer-presets"
+          title="Presets"
+        >
+          <Checkbox
+            checked={showCurrentModeOnly}
+            label="Current mode only"
+            onChange={setShowCurrentModeOnly}
+          />
 
-          {isPresetListOpen && (
-            <div className="seed-preset-panel-content">
-              <Checkbox
-                checked={showCurrentModeOnly}
-                label="Current mode only"
-                onChange={setShowCurrentModeOnly}
-              />
+          <div className="seed-preset-list">
+            {visiblePresets.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                className="seed-preset-item"
+                onClick={() => {
+                  if (isPlanetMode) {
+                    selectSeedPreset(preset);
+                    return;
+                  }
 
-              <div className="seed-preset-list">
-                {visiblePresets.map((preset) => (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    className="seed-preset-item"
-                    onClick={() => {
-                      if (isPlanetMode) {
-                        selectSeedPreset(preset);
-                        return;
-                      }
-
-                      selectSeedPresetPreview(preset);
-                    }}
-                  >
-                    <span>{preset.name}</span>
-                    <span>{getSeedPattern(preset.patternId).name}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+                  selectSeedPresetPreview(preset);
+                }}
+              >
+                <span>{preset.name}</span>
+                <span>{getSeedPattern(preset.patternId).name}</span>
+              </button>
+            ))}
+          </div>
+        </CollapsibleSection>
       </div>
       {scrollbar}
     </div>

@@ -28,6 +28,7 @@ export type ControlSectionId =
   | 'randomizer-seed'
   | 'randomizer-visual'
   | 'seed'
+  | 'seed-designer-presets'
   | 'visual'
   | 'visual-lifecycle-age'
   | 'visual-lifecycle-decay'
@@ -73,6 +74,7 @@ const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   'randomizer-seed': false,
   'randomizer-visual': false,
   seed: false,
+  'seed-designer-presets': false,
   visual: false,
   'visual-lifecycle-age': false,
   'visual-lifecycle-decay': false,

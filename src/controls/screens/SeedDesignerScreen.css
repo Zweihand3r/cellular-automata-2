@@ -19,8 +19,6 @@
 .seed-designer-editor {
   display: grid;
   gap: var(--control-gap-md);
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--panel-border);
 }
 
 .seed-value-row {
@@ -79,33 +77,6 @@
   justify-content: center;
   gap: var(--control-gap-sm);
   white-space: nowrap;
-}
-
-.seed-preset-panel {
-  display: grid;
-  gap: var(--control-gap-md);
-}
-
-.seed-preset-panel-heading {
-  display: inline-flex;
-  width: 100%;
-  min-height: var(--control-height);
-  align-items: center;
-  gap: var(--control-gap-sm);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--text-primary);
-  font: inherit;
-  font-size: var(--control-heading-size);
-  font-weight: var(--control-heading-weight);
-  text-align: left;
-  text-transform: uppercase;
-}
-
-.seed-preset-panel-content {
-  display: grid;
-  gap: var(--control-gap-md);
 }
 
 .seed-preset-list {
