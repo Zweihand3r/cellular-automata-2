@@ -1,3 +1,5 @@
+import { cellStateShader } from '../cellState';
+
 export const displayFragmentShader = /* glsl */ `
 uniform sampler2D stateTexture;
 uniform int visualMode;
@@ -15,6 +17,8 @@ uniform vec3 decayColors[12];
 uniform float decayPositions[12];
 uniform int decayStopCount;
 varying vec2 vUv;
+
+${cellStateShader}
 
 const float PHASE_SCALE = 65535.0;
 const float BYTE_SCALE = 255.0;
@@ -167,7 +171,8 @@ vec3 mixLineageHue(vec3 baseColor, float lineage) {
 
 void main() {
   vec4 cell = texture2D(stateTexture, vUv);
-  float alive = step(0.5, cell.r);
+  float alive = isAliveCellState(cell.r);
+  float decaying = isDecayingCellState(cell.r);
   float phase = unpackPhase(cell.gb);
   vec3 liveColor = monoColor;
 
@@ -187,7 +192,7 @@ void main() {
     liveColor = mix(liveColor, colorForLineage(cell.a), lineageMixAmount);
   }
 
-  float showsDecay = (visualMode == 2 || visualMode == 3) && phase > 0.0 ? 1.0 : 0.0;
+  float showsDecay = (visualMode == 2 || visualMode == 3) ? decaying : 0.0;
   vec3 deadColor = showsDecay > 0.5 ? colorForDecay(phase) : backgroundColor;
 
   if (showsDecay > 0.5 && lineageColorEnabled && deathLineagesEnabled) {

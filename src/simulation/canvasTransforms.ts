@@ -1,3 +1,9 @@
+import {
+  CELL_STATE_ALIVE_BYTE,
+  CELL_STATE_DEAD_BYTE,
+  isAliveCellStateByte,
+} from './cellState';
+
 export type CanvasTransformType = 'invert' | 'flip-x' | 'flip-y';
 
 export type CanvasTransformBounds = {
@@ -88,17 +94,17 @@ function invertSeedData(
   for (let y = bounds.startY; y < bounds.endY; y += 1) {
     for (let x = bounds.startX; x < bounds.endX; x += 1) {
       const index = (y * width + x) * 4;
-      const alive = data[index] >= 128;
+      const alive = isAliveCellStateByte(data[index]);
 
       if (alive) {
-        transformed[index] = 0;
+        transformed[index] = CELL_STATE_DEAD_BYTE;
         transformed[index + 1] = 0;
         transformed[index + 2] = 0;
         transformed[index + 3] = 0;
         continue;
       }
 
-      transformed[index] = 255;
+      transformed[index] = CELL_STATE_ALIVE_BYTE;
       transformed[index + 1] = ageBytes[0];
       transformed[index + 2] = ageBytes[1];
       transformed[index + 3] = lineageByte;

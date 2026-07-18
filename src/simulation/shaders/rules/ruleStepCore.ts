@@ -1,3 +1,5 @@
+import { cellStateShader } from '../../cellState';
+
 export type RuleStepNeighbor = {
   id: string;
   offset: string;
@@ -21,6 +23,8 @@ uniform float decayStep;
 uniform bool decayLoop;
 uniform bool deathLineagesEnabled;
 varying vec2 vUv;
+
+${cellStateShader}
 
 const float PHASE_SCALE = 65535.0;
 const float BYTE_SCALE = 255.0;
@@ -91,18 +95,20 @@ void main() {
 ${createNeighborSampleBlock(neighbors)}
   float neighbors = ${createNeighborSumExpression(neighbors)};
   vec4 previousCell = texture2D(stateTexture, vUv);
-  float alive = step(0.5, previousCell.r);
+  float alive = isAliveCellState(previousCell.r);
+  float decaying = isDecayingCellState(previousCell.r);
   float previousPhase = unpackPhase(previousCell.gb);
   float survives = alive * enabledFor(neighbors, survivalMask);
-  float born = (1.0 - alive) * enabledFor(neighbors, birthMask);
+  float born = isRuleDeadCellState(previousCell.r) * enabledFor(neighbors, birthMask);
   float nextState = max(survives, born);
   float aged = survives * (previousPhase + ageStep) + born * ageStep;
   float nextAge = ageLoop ? fract(aged) : min(aged, 1.0);
   float justDied = alive * (1.0 - nextState);
-  float alreadyDecaying = (1.0 - alive) * step(0.0001, previousPhase);
-  float decayed = justDied * decayStep + alreadyDecaying * (previousPhase + decayStep);
+  float continuesDecay = decaying * (1.0 - nextState);
+  float hasDecay = max(justDied, continuesDecay);
+  float decayed = justDied * decayStep + continuesDecay * (previousPhase + decayStep);
   float nextDecay = decayLoop ? fract(decayed) : min(decayed, 1.0);
-  float nextPhase = nextState * nextAge + (1.0 - nextState) * nextDecay;
+  float nextPhase = nextState * nextAge + hasDecay * nextDecay;
   vec2 packedPhase = packPhase(nextPhase);
   float targetRank = floor(hashCell(floor(vUv * gridSize)) * max(neighbors, 1.0));
   float seenCount = 0.0;
@@ -112,10 +118,12 @@ ${createLineageSelectionBlock(neighbors)}
   float previousLineage = sanitizeLineage(previousCell.a);
   float liveLineage = survives * previousLineage + born * inheritedLineage;
   float deathLineage = deathLineagesEnabled ? previousLineage : 0.0;
-  float hasDecay = (1.0 - nextState) * step(0.0001, nextPhase);
   float nextLineage = nextState * liveLineage + hasDecay * deathLineage;
+  float nextCellState =
+    nextState * CELL_STATE_ALIVE +
+    hasDecay * CELL_STATE_DECAYING;
 
-  gl_FragColor = vec4(nextState, packedPhase, nextLineage);
+  gl_FragColor = vec4(nextCellState, packedPhase, nextLineage);
 }
 `;
 }
@@ -124,7 +132,7 @@ function createNeighborSampleBlock(neighbors: RuleStepNeighbor[]) {
   return neighbors
     .map(
       (neighbor) => `  vec4 neighbor${neighbor.id} = sampleCell(${neighbor.offset});
-  float alive${neighbor.id} = step(0.5, neighbor${neighbor.id}.r);`,
+  float alive${neighbor.id} = isAliveCellState(neighbor${neighbor.id}.r);`,
     )
     .join('\n');
 }

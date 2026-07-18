@@ -1,3 +1,5 @@
+import { cellStateShader } from '../cellState';
+
 export const brushFragmentShader = /* glsl */ `
 uniform sampler2D stateTexture;
 uniform sampler2D brushMaskTexture;
@@ -11,6 +13,8 @@ uniform float brushMode;
 uniform float brushShape;
 uniform float brushUseMask;
 varying vec2 vUv;
+
+${cellStateShader}
 
 const float PHASE_SCALE = 65535.0;
 const float BYTE_SCALE = 255.0;
@@ -88,13 +92,17 @@ void main() {
 
   if (mask > 0.5) {
     if (brushMode < 0.5) {
-      gl_FragColor = vec4(0.0, 0.0, 0.0, 0.0);
+      gl_FragColor = vec4(CELL_STATE_DEAD, 0.0, 0.0, 0.0);
       return;
     }
 
     float safeLineageId = clamp(floor(lineageId + 0.5), 0.0, MAX_LINEAGE_ID);
 
-    gl_FragColor = vec4(1.0, packPhase(agePhase), safeLineageId / BYTE_SCALE);
+    gl_FragColor = vec4(
+      CELL_STATE_ALIVE,
+      packPhase(agePhase),
+      safeLineageId / BYTE_SCALE
+    );
     return;
   }
 

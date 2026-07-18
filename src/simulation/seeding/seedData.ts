@@ -1,5 +1,6 @@
 import type { GridMetrics } from '../engine/engineTypes';
 import { clamp, clampInteger } from '../../utilities/numberUtils';
+import { CELL_STATE_ALIVE_BYTE, CELL_STATE_DEAD_BYTE } from '../cellState';
 import { applySeedDataTransforms } from '../canvasTransforms';
 import { createSeededRandom } from './seedRandom';
 import { evaluateSeedCell } from './seedPatterns';
@@ -56,7 +57,7 @@ export function createSeedData({
       });
       const index = (y * gridMetrics.columns + x) * 4;
 
-      seedData[index] = alive ? 255 : 0;
+      seedData[index] = alive ? CELL_STATE_ALIVE_BYTE : CELL_STATE_DEAD_BYTE;
       seedData[index + 1] = alive ? ageHighByte : 0;
       seedData[index + 2] = alive ? ageLowByte : 0;
       seedData[index + 3] = alive ? safeLineageId : 0;

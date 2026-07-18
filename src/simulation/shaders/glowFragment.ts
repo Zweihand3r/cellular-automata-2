@@ -1,3 +1,5 @@
+import { cellStateShader } from '../cellState';
+
 export const glowFragmentShader = /* glsl */ `
 uniform sampler2D baseTexture;
 uniform sampler2D stateTexture;
@@ -6,6 +8,8 @@ uniform bool wrapGrid;
 uniform vec3 backgroundColor;
 uniform float glowRadius;
 varying vec2 vUv;
+
+${cellStateShader}
 
 vec2 sampleUvAt(vec2 offset) {
   vec2 sampleUv = vUv + offset / gridSize;
@@ -46,7 +50,7 @@ vec4 localLiveGlow() {
           totalWeight += weight;
 
           if (sampleUv.x >= 0.0) {
-            float alive = step(0.5, texture2D(stateTexture, sampleUv).r);
+            float alive = isAliveCellState(texture2D(stateTexture, sampleUv).r);
             vec3 sourceColor = texture2D(baseTexture, sampleUv).rgb;
 
             glowColor += sourceColor * alive * weight;

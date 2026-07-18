@@ -1,9 +1,13 @@
+import { cellStateShader } from '../cellState';
+
 export const canvasTransformFragmentShader = /* glsl */ `
 uniform sampler2D stateTexture;
 uniform float agePhase;
 uniform float lineageId;
 uniform float transformType;
 varying vec2 vUv;
+
+${cellStateShader}
 
 const float PHASE_SCALE = 65535.0;
 const float BYTE_SCALE = 255.0;
@@ -29,15 +33,19 @@ void main() {
   }
 
   vec4 cell = texture2D(stateTexture, vUv);
-  float isAlive = step(0.5, cell.r);
+  float alive = isAliveCellState(cell.r);
 
-  if (isAlive > 0.5) {
-    gl_FragColor = vec4(0.0);
+  if (alive > 0.5) {
+    gl_FragColor = vec4(CELL_STATE_DEAD);
     return;
   }
 
   float safeLineageId = clamp(floor(lineageId + 0.5), 0.0, MAX_LINEAGE_ID);
 
-  gl_FragColor = vec4(1.0, packPhase(agePhase), safeLineageId / BYTE_SCALE);
+  gl_FragColor = vec4(
+    CELL_STATE_ALIVE,
+    packPhase(agePhase),
+    safeLineageId / BYTE_SCALE
+  );
 }
 `;
