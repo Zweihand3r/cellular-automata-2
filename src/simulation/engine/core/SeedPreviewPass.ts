@@ -56,6 +56,8 @@ export class SeedPreviewPass {
     this.ensureSeedTexture(visualSettings);
     this.materials.seedPreview.uniforms.sourceTexture.value = sourceTexture;
     this.materials.seedPreview.uniforms.seedTexture.value = this.seedTexture;
+    this.materials.seedPreview.uniforms.showAgeStamp.value =
+      this.previewOverlay.settings.ageStampMode !== 'none';
     this.resources.renderMaterial(this.materials.seedPreview);
 
     return true;
@@ -143,6 +145,7 @@ function createSeedTextureKey({
     height,
     ageStep,
     lineageId,
+    settings.ageStampMode,
     settings.patternId,
     settings.seedValue,
     ...(settings.transforms ?? []).map((transform) => `transform:${transform}`),

@@ -47,6 +47,7 @@ export function AutomataCanvas() {
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
   const seedValue = useInstrumentStore((state) => state.seedValue);
+  const seedAgeStampMode = useInstrumentStore((state) => state.seedAgeStampMode);
   const seedTransforms = useInstrumentStore((state) => state.seedTransforms);
   const seedDesignerPreviewActive = useInstrumentStore((state) => state.seedDesignerPreviewActive);
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
@@ -83,12 +84,13 @@ export function AutomataCanvas() {
   );
   const seedSettings = useMemo(
     () => ({
+      ageStampMode: seedAgeStampMode,
       patternId: seedPatternId,
       parameters: seedParameters,
       seedValue,
       transforms: seedTransforms,
     }),
-    [seedParameters, seedPatternId, seedTransforms, seedValue],
+    [seedAgeStampMode, seedParameters, seedPatternId, seedTransforms, seedValue],
   );
   const planetViewSettings = useMemo(
     () => ({

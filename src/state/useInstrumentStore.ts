@@ -16,6 +16,7 @@ import {
 } from '../constants/defaults';
 import { DEFAULT_DISPLAY_MODE, type DisplayMode } from '../constants/displayModes';
 import { PLANET_ATMOSPHERE_OPTIONS, PLANET_DETAIL_OPTIONS } from '../constants/options';
+import type { SeedAgeStampMode } from '../constants/seedOptions';
 import { DEFAULT_MOORE8_RULE } from '../constants/rulePresets';
 import {
   DEFAULT_BACKGROUND_COLOR,
@@ -160,6 +161,7 @@ export type InstrumentState = {
   seedPatternId: SeedPatternId;
   seedParameters: SeedParameterValues;
   seedValue: string;
+  seedAgeStampMode: SeedAgeStampMode;
   seedTransforms: CanvasTransformType[];
   seedPreviewWasPlaying: boolean | null;
   seedDesignerPreviewActive: boolean;
@@ -195,6 +197,7 @@ export type InstrumentActions = {
   selectSeedPresetPreview: (preset: SeedPreset) => void;
   setSeedParameter: (id: string, value: SeedParameterValue) => void;
   setSeedParameterPreview: (id: string, value: SeedParameterValue) => void;
+  setSeedAgeStampMode: (seedAgeStampMode: SeedAgeStampMode) => void;
   setSeedValue: (seedValue: string) => void;
   randomizeSeedValue: () => void;
   beginSeedParameterPreview: () => void;
@@ -307,6 +310,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   seedPatternId: DEFAULT_SEED_SETTINGS.patternId,
   seedParameters: DEFAULT_SEED_SETTINGS.parameters,
   seedValue: initialSeedValue,
+  seedAgeStampMode: DEFAULT_SEED_SETTINGS.ageStampMode,
   seedTransforms: [],
   seedPreviewWasPlaying: null,
   seedDesignerPreviewActive: false,
@@ -388,7 +392,12 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
     }));
   },
   selectSeedPreset: (preset) => {
-    const settings = createSeedSettingsFromPreset(preset, get().gridMetrics);
+    const state = get();
+    const settings = createSeedSettingsFromPreset(
+      preset,
+      state.gridMetrics,
+      state.seedAgeStampMode,
+    );
 
     set((state) => ({
       seedApplyToken: state.seedApplyToken + 1,
@@ -396,7 +405,12 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
     }));
   },
   selectSeedPresetPreview: (preset) => {
-    const settings = createSeedSettingsFromPreset(preset, get().gridMetrics);
+    const state = get();
+    const settings = createSeedSettingsFromPreset(
+      preset,
+      state.gridMetrics,
+      state.seedAgeStampMode,
+    );
 
     set(createSeedStatePatch(settings));
   },
@@ -424,6 +438,9 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
         state.gridMetrics,
       ),
     }));
+  },
+  setSeedAgeStampMode: (seedAgeStampMode) => {
+    set({ seedAgeStampMode });
   },
   setSeedValue: (seedValue) => {
     set({ seedValue });
@@ -901,8 +918,13 @@ export function applyInstrumentRandomizerPatch(
   notifySnapshotCaptured(source);
 }
 
-function createSeedSettingsFromPreset(preset: SeedPreset, gridMetrics: GridMetrics): SeedSettings {
+function createSeedSettingsFromPreset(
+  preset: SeedPreset,
+  gridMetrics: GridMetrics,
+  ageStampMode: SeedAgeStampMode,
+): SeedSettings {
   return {
+    ageStampMode,
     patternId: preset.patternId,
     seedValue: preset.seedValue ?? createSeedValue(),
     parameters: clampSeedParameters(
@@ -915,6 +937,7 @@ function createSeedSettingsFromPreset(preset: SeedPreset, gridMetrics: GridMetri
 
 function createSeedStatePatch(settings: SeedSettings) {
   return {
+    seedAgeStampMode: settings.ageStampMode,
     seedPatternId: settings.patternId,
     seedParameters: settings.parameters,
     seedValue: settings.seedValue,

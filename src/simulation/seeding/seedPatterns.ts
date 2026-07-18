@@ -1,5 +1,6 @@
 import type { GridMetrics } from '../engine/engineTypes';
 import { lerp } from '../../utilities/numberUtils';
+import { DEFAULT_SEED_AGE_STAMP_MODE } from '../../constants/seedOptions';
 import { randomFromSeed } from './seedRandom';
 import type {
   SeedCellContext,
@@ -10,6 +11,7 @@ import type {
 } from './seedTypes';
 
 export const DEFAULT_SEED_SETTINGS = {
+  ageStampMode: DEFAULT_SEED_AGE_STAMP_MODE,
   patternId: 'random' as SeedPatternId,
   seedValue: 'origin',
   parameters: {

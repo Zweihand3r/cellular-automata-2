@@ -1,4 +1,5 @@
 import { Contrast, FlipHorizontal2, FlipVertical2, Grid2x2Check, Sprout } from 'lucide-react';
+import { SEED_AGE_STAMP_OPTIONS, type SeedAgeStampMode } from '../../constants/seedOptions';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import { getSeedPattern, SEED_PATTERNS } from '../../simulation/seeding/seedPatterns';
 import type {
@@ -23,10 +24,12 @@ export type SeedSectionProps = {
 export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
+  const seedAgeStampMode = useInstrumentStore((state) => state.seedAgeStampMode);
   const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
   const applyCurrentSeed = useInstrumentStore((state) => state.applyCurrentSeed);
   const rerollSeed = useInstrumentStore((state) => state.rerollSeed);
   const selectSeedPattern = useInstrumentStore((state) => state.selectSeedPattern);
+  const setSeedAgeStampMode = useInstrumentStore((state) => state.setSeedAgeStampMode);
   const transformCanvas = useInstrumentStore((state) => state.transformCanvas);
   const isRandomizerLocked = useRandomizerStore((state) => state.locks.seed);
   const randomizeSeedSection = useRandomizerStore((state) => state.randomizeSeedSection);
@@ -88,6 +91,19 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
         patternId={seedPatternId}
         variant="compact"
       />
+
+      <div className="select-row">
+        <span>Age Stamp</span>
+        <Select
+          ariaLabel="Seed age stamp"
+          value={seedAgeStampMode}
+          options={SEED_AGE_STAMP_OPTIONS}
+          onChange={(nextAgeStampMode) => {
+            setSeedAgeStampMode(nextAgeStampMode as SeedAgeStampMode);
+            applyCurrentSeed();
+          }}
+        />
+      </div>
 
       <div className="seed-transform-actions">
         <Button

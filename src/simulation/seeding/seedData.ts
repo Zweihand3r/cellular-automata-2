@@ -2,6 +2,7 @@ import type { GridMetrics } from '../engine/engineTypes';
 import { clamp, clampInteger } from '../../utilities/numberUtils';
 import { CELL_STATE_ALIVE_BYTE, CELL_STATE_DEAD_BYTE } from '../cellState';
 import { applySeedDataTransforms } from '../canvasTransforms';
+import { evaluateSeedAgeStamp, mapSeedAgeStampCoordinates } from './seedAgeStamp';
 import { createSeededRandom } from './seedRandom';
 import { evaluateSeedCell } from './seedPatterns';
 import type { SeedBounds, SeedSettings } from './seedTypes';
@@ -64,7 +65,7 @@ export function createSeedData({
     }
   }
 
-  return applySeedDataTransforms({
+  const transformedData = applySeedDataTransforms({
     ageBytes: [ageHighByte, ageLowByte],
     bounds: {
       endX,
@@ -77,6 +78,41 @@ export function createSeedData({
     transforms: settings.transforms,
     width: gridMetrics.columns,
   });
+
+  for (let y = startY; y < endY; y += 1) {
+    for (let x = startX; x < endX; x += 1) {
+      const index = (y * gridMetrics.columns + x) * 4;
+
+      if (transformedData[index] !== CELL_STATE_ALIVE_BYTE) {
+        continue;
+      }
+
+      const ageCoordinate = mapSeedAgeStampCoordinates({
+        endX,
+        endY,
+        startX,
+        startY,
+        transforms: settings.transforms,
+        x,
+        y,
+      });
+      const phase = evaluateSeedAgeStamp({
+        ageStep,
+        boundsHeight: bounds.height,
+        boundsWidth: bounds.width,
+        localX: ageCoordinate.x - bounds.x,
+        localY: ageCoordinate.y - bounds.y,
+        mode: settings.ageStampMode,
+        seedValue: settings.seedValue,
+      });
+      const [highByte, lowByte] = packPhase(phase);
+
+      transformedData[index + 1] = highByte;
+      transformedData[index + 2] = lowByte;
+    }
+  }
+
+  return transformedData;
 }
 
 function packPhase(phase: number): [number, number] {

@@ -11,6 +11,10 @@ import type {
   ShadingMode,
 } from '../constants/visualPresets';
 import type { GridMetrics } from '../simulation/engine/engineTypes';
+import {
+  SEED_AGE_STAMP_OPTIONS,
+  type SeedAgeStampMode,
+} from '../constants/seedOptions';
 import { createSeedValue } from '../simulation/seeding/seedRandom';
 import { resolveSeedPresetParameters, SEED_PRESETS } from '../simulation/seeding/seedPresets';
 import { clampSeedParameters } from '../simulation/seeding/seedPatterns';
@@ -47,7 +51,7 @@ import {
   useInstrumentStore,
 } from './useInstrumentStore';
 import type { InstrumentSessionSnapshotSource } from './snapshots/snapshotTypes';
-import { choose, randomInteger } from '../utilities/randomUtils';
+import { choose, pickWeighted, randomInteger } from '../utilities/randomUtils';
 
 export type RandomizerLockSection =
   | 'ageLength'
@@ -448,7 +452,11 @@ function createRandomRuleForNeighborhood(
 
 function createRandomSeedPatch(state: InstrumentState): Partial<InstrumentState> {
   const seedPreset = pickRandomSeedPreset();
-  const seedSettings = createSeedSettingsFromPreset(seedPreset, state.gridMetrics);
+  const seedSettings = createSeedSettingsFromPreset(
+    seedPreset,
+    state.gridMetrics,
+    pickRandomSeedAgeStampMode(),
+  );
 
   return {
     seedApplyToken: state.seedApplyToken + 1,
@@ -631,7 +639,11 @@ function createRandomLifecycleGradientPatch(
 
 function createStructuredSeedPatch(state: InstrumentState): Partial<InstrumentState> {
   const seedPreset = pickStructuredSeedPreset();
-  const seedSettings = createSeedSettingsFromPreset(seedPreset, state.gridMetrics);
+  const seedSettings = createSeedSettingsFromPreset(
+    seedPreset,
+    state.gridMetrics,
+    pickRandomSeedAgeStampMode(),
+  );
 
   return {
     seedApplyToken: state.seedApplyToken + 1,
@@ -755,8 +767,13 @@ function pickStructuredSeedPreset() {
   return choose(presets.length > 0 ? presets : SEED_PRESETS) ?? SEED_PRESETS[0];
 }
 
-function createSeedSettingsFromPreset(preset: SeedPreset, gridMetrics: GridMetrics): SeedSettings {
+function createSeedSettingsFromPreset(
+  preset: SeedPreset,
+  gridMetrics: GridMetrics,
+  ageStampMode: SeedAgeStampMode,
+): SeedSettings {
   return {
+    ageStampMode,
     patternId: preset.patternId,
     seedValue: preset.seedValue ?? createSeedValue(),
     parameters: clampSeedParameters(
@@ -769,9 +786,19 @@ function createSeedSettingsFromPreset(preset: SeedPreset, gridMetrics: GridMetri
 
 function createSeedStatePatch(settings: SeedSettings) {
   return {
+    seedAgeStampMode: settings.ageStampMode,
     seedPatternId: settings.patternId,
     seedParameters: settings.parameters,
     seedValue: settings.seedValue,
     seedTransforms: settings.transforms ?? [],
   };
+}
+
+function pickRandomSeedAgeStampMode() {
+  return pickWeighted<SeedAgeStampMode>(
+    SEED_AGE_STAMP_OPTIONS.map(({ value }) => ({
+      value,
+      weight: value === 'none' ? 0.5 : 0.1,
+    })),
+  );
 }

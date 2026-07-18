@@ -166,8 +166,8 @@ export class EngineMaterials {
         viewportZoom: { value: viewportZoom },
         fittedScale: { value: new Vector2(1, 1) },
         backgroundColor: { value: createVector(CANVAS_BACKGROUND_COLOR) },
-        previewColor: { value: createVector([1, 1, 1]) },
         baseDim: { value: 0.28 },
+        showAgeStamp: { value: false },
       },
     });
     this.glow = new ShaderMaterial({

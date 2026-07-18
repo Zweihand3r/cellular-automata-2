@@ -7,6 +7,7 @@ import {
   FlipVertical2,
   Grid2x2Check,
 } from 'lucide-react';
+import { SEED_AGE_STAMP_OPTIONS, type SeedAgeStampMode } from '../../constants/seedOptions';
 import { SEED_PRESETS } from '../../simulation/seeding/seedPresets';
 import {
   getSeedPattern,
@@ -36,6 +37,7 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
   const [showCurrentModeOnly, setShowCurrentModeOnly] = useState(true);
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
+  const seedAgeStampMode = useInstrumentStore((state) => state.seedAgeStampMode);
   const seedValue = useInstrumentStore((state) => state.seedValue);
   const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
   const displayMode = useInstrumentStore((state) => state.displayMode);
@@ -46,6 +48,7 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
   const selectSeedPreset = useInstrumentStore((state) => state.selectSeedPreset);
   const selectSeedPresetPreview = useInstrumentStore((state) => state.selectSeedPresetPreview);
   const setSeedValue = useInstrumentStore((state) => state.setSeedValue);
+  const setSeedAgeStampMode = useInstrumentStore((state) => state.setSeedAgeStampMode);
   const transformSeedPreview = useInstrumentStore((state) => state.transformSeedPreview);
   const randomizeSeedValue = useInstrumentStore((state) => state.randomizeSeedValue);
   const pattern = getSeedPattern(seedPatternId);
@@ -128,6 +131,18 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
               parameters={seedParameters}
               patternId={seedPatternId}
             />
+
+            <div className="select-row">
+              <span>Age Stamp</span>
+              <Select
+                ariaLabel="Seed designer age stamp"
+                value={seedAgeStampMode}
+                options={SEED_AGE_STAMP_OPTIONS}
+                onChange={(nextAgeStampMode) =>
+                  setSeedAgeStampMode(nextAgeStampMode as SeedAgeStampMode)
+                }
+              />
+            </div>
 
             <div className="seed-designer-transform-actions">
               <Button

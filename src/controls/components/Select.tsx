@@ -28,7 +28,7 @@ export type SelectProps<TValue extends SelectValue = SelectValue> = {
   ariaLabel?: string;
   className?: string;
   disabled?: boolean;
-  options: SelectOption<TValue>[];
+  options: readonly SelectOption<TValue>[];
   value: TValue;
   onChange: (value: TValue) => void;
 };
@@ -288,7 +288,7 @@ export function Select<TValue extends SelectValue>({
 }
 
 function getEnabledIndex<TValue extends SelectValue>(
-  options: SelectOption<TValue>[],
+  options: readonly SelectOption<TValue>[],
   preferredIndex: number,
   direction: 1 | -1,
 ) {
