@@ -12,31 +12,23 @@ import type {
 
 export const DEFAULT_SEED_SETTINGS = {
   ageStampMode: DEFAULT_SEED_AGE_STAMP_MODE,
-  patternId: 'random' as SeedPatternId,
+  patternId: 'noise' as SeedPatternId,
   seedValue: 'origin',
   parameters: {
     density: 34,
+    scale: 1,
   },
 };
 
 export const SEED_PATTERNS: SeedPatternDefinition[] = [
   {
-    id: 'random',
-    name: 'Random',
-    description: 'Independent cells with controllable density.',
-    stochastic: true,
-    getParameters: () => [
-      numberParameter('density', 'Density', 34, 1, 99, 1, '%'),
-    ],
-  },
-  {
-    id: 'clustered-noise',
-    name: 'Clustered Noise',
-    description: 'Soft seeded noise that forms islands and cloudy gaps.',
+    id: 'noise',
+    name: 'Noise',
+    description: 'Seeded noise ranging from independent cells to broad clusters.',
     stochastic: true,
     getParameters: (grid) => [
-      numberParameter('density', 'Density', 46, 1, 99, 1, '%'),
-      numberParameter('scale', 'Scale', 8, 2, Math.max(2, Math.floor(minGridSide(grid) / 2))),
+      numberParameter('density', 'Density', 34, 1, 99, 1, '%'),
+      numberParameter('scale', 'Scale', 1, 1, Math.max(1, Math.floor(minGridSide(grid) / 2))),
     ],
   },
   {
@@ -159,8 +151,8 @@ export function clampSeedParameters(
 
 export function evaluateSeedCell(patternId: SeedPatternId, context: SeedCellContext) {
   switch (patternId) {
-    case 'clustered-noise':
-      return evaluateClusteredNoise(context);
+    case 'noise':
+      return evaluateNoise(context);
     case 'lines':
       return evaluateLines(context);
     case 'mesh':
@@ -169,13 +161,12 @@ export function evaluateSeedCell(patternId: SeedPatternId, context: SeedCellCont
       return evaluateCheckered(context);
     case 'shape':
       return evaluateShape(context);
-    case 'random':
     default:
-      return context.seededRandom() < numberValue(context.parameters, 'density') / 100;
+      return false;
   }
 }
 
-function evaluateClusteredNoise({ centeredX, centeredY, parameters, seedValue }: SeedCellContext) {
+function evaluateNoise({ centeredX, centeredY, parameters, seedValue }: SeedCellContext) {
   const density = numberValue(parameters, 'density') / 100;
   const scale = Math.max(1, numberValue(parameters, 'scale'));
   const value = smoothNoise(seedValue, centeredX / scale, centeredY / scale);

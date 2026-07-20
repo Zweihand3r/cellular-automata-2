@@ -5,25 +5,25 @@ export const SEED_PRESETS: SeedPreset[] = [
   {
     id: 'sparse-random',
     name: 'Sparse Random',
-    patternId: 'random',
-    parameters: () => ({ density: 16 }),
+    patternId: 'noise',
+    parameters: () => ({ density: 16, scale: 1 }),
   },
   {
     id: 'balanced-random',
     name: 'Balanced Random',
-    patternId: 'random',
-    parameters: () => ({ density: 34 }),
+    patternId: 'noise',
+    parameters: () => ({ density: 34, scale: 1 }),
   },
   {
     id: 'dense-random',
     name: 'Dense Random',
-    patternId: 'random',
-    parameters: () => ({ density: 58 }),
+    patternId: 'noise',
+    parameters: () => ({ density: 58, scale: 1 }),
   },
   {
     id: 'soft-clusters',
     name: 'Soft Clusters',
-    patternId: 'clustered-noise',
+    patternId: 'noise',
     parameters: (grid) => ({
       density: 46,
       scale: clampPresetValue(Math.floor(minGridSide(grid) / 8), 4, 18),
@@ -32,7 +32,7 @@ export const SEED_PRESETS: SeedPreset[] = [
   {
     id: 'large-islands',
     name: 'Large Islands',
-    patternId: 'clustered-noise',
+    patternId: 'noise',
     parameters: (grid) => ({
       density: 52,
       scale: clampPresetValue(Math.floor(minGridSide(grid) / 5), 8, 32),
@@ -41,7 +41,7 @@ export const SEED_PRESETS: SeedPreset[] = [
   {
     id: 'cloud-gaps',
     name: 'Cloud Gaps',
-    patternId: 'clustered-noise',
+    patternId: 'noise',
     parameters: (grid) => ({
       density: 36,
       scale: clampPresetValue(Math.floor(minGridSide(grid) / 7), 5, 24),

@@ -3,8 +3,7 @@ import type { CanvasTransformType } from '../canvasTransforms';
 import type { SeedAgeStampMode } from '../../constants/seedOptions';
 
 export type SeedPatternId =
-  | 'random'
-  | 'clustered-noise'
+  | 'noise'
   | 'lines'
   | 'mesh'
   | 'checkered'
@@ -85,5 +84,4 @@ export type SeedCellContext = {
   gridHeight: number;
   parameters: SeedParameterValues;
   seedValue: string;
-  seededRandom: () => number;
 };

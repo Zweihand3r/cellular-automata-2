@@ -1,4 +1,3 @@
-import { createSeededRandom } from '../seeding/seedRandom';
 import { evaluateSeedCell, getSeedPattern } from '../seeding/seedPatterns';
 import type {
   SeedParameter,
@@ -10,9 +9,10 @@ import type { BrushMaskData, CustomBrushSettings } from './brushTypes';
 import type { BrushPrimitiveShape } from './brushTypes';
 
 export const DEFAULT_CUSTOM_BRUSH_SETTINGS: CustomBrushSettings = {
-  patternId: 'random',
+  patternId: 'noise',
   parameters: {
     density: 50,
+    scale: 1,
   },
   seedValue: 'brush',
 };
@@ -72,7 +72,6 @@ export function createBrushMask(settings: CustomBrushSettings, brushSize: number
   const size = Math.max(1, Math.floor(brushSize));
   const data = new Uint8Array(size * size);
   const parameters = createBrushEvaluationParameters(settings.patternId, settings.parameters, size);
-  const random = createSeededRandom(settings.seedValue);
   const center = Math.floor(size / 2);
 
   for (let y = 0; y < size; y += 1) {
@@ -92,7 +91,6 @@ export function createBrushMask(settings: CustomBrushSettings, brushSize: number
         gridHeight: size,
         parameters,
         seedValue: settings.seedValue,
-        seededRandom: random,
       });
 
       data[y * size + x] = alive ? 255 : 0;

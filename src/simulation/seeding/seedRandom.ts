@@ -2,19 +2,6 @@ export function createSeedValue() {
   return Math.random().toString(36).slice(2, 10);
 }
 
-export function createSeededRandom(seedValue: string) {
-  let state = hashString(seedValue);
-
-  return () => {
-    state += 0x6d2b79f5;
-    let value = state;
-    value = Math.imul(value ^ (value >>> 15), value | 1);
-    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
-
-    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 export function randomFromSeed(seedValue: string, x: number, y: number, salt = 0) {
   let value = hashString(seedValue);
   value ^= Math.imul(x + 0x9e3779b9, 0x85ebca6b);

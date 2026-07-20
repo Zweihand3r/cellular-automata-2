@@ -3,7 +3,6 @@ import { clamp, clampInteger } from '../../utilities/numberUtils';
 import { CELL_STATE_ALIVE_BYTE, CELL_STATE_DEAD_BYTE } from '../cellState';
 import { applySeedDataTransforms } from '../canvasTransforms';
 import { evaluateSeedAgeStamp, mapSeedAgeStampCoordinates } from './seedAgeStamp';
-import { createSeededRandom } from './seedRandom';
 import { evaluateSeedCell } from './seedPatterns';
 import type { SeedBounds, SeedSettings } from './seedTypes';
 
@@ -23,7 +22,6 @@ export function createSeedData({
   settings,
 }: SeedDataOptions) {
   const seedData = new Uint8Array(gridMetrics.columns * gridMetrics.rows * 4);
-  const random = createSeededRandom(settings.seedValue);
   const startX = clampInteger(bounds.x, 0, gridMetrics.columns);
   const startY = clampInteger(bounds.y, 0, gridMetrics.rows);
   const endX = clampInteger(bounds.x + bounds.width, 0, gridMetrics.columns);
@@ -54,7 +52,6 @@ export function createSeedData({
         gridHeight: gridMetrics.rows,
         parameters: settings.parameters,
         seedValue: settings.seedValue,
-        seededRandom: random,
       });
       const index = (y * gridMetrics.columns + x) * 4;
 
