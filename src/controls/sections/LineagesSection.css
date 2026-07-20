@@ -96,3 +96,11 @@
   border-radius: 50%;
   box-shadow: 0 0 0 2px rgb(0 0 0 / 0.24);
 }
+
+.lineages-section .lineage-strength-control {
+  grid-template-columns: min-content minmax(112px, 1fr) 42px;
+}
+
+.lineages-section .lineage-strength-control .control-slider {
+  min-width: 0;
+}
