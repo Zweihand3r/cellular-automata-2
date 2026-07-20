@@ -127,11 +127,12 @@ export const SEED_PRESETS: SeedPreset[] = [
   {
     id: 'fine-mesh',
     name: 'Fine Mesh',
-    patternId: 'mesh',
+    patternId: 'lattice',
     parameters: (grid) => {
       const spacing = clampPresetValue(Math.floor(minGridSide(grid) / 18), 4, 12);
 
       return {
+        pattern: 'mesh',
         xSpacing: spacing,
         ySpacing: spacing,
         xThickness: 1,
@@ -144,11 +145,12 @@ export const SEED_PRESETS: SeedPreset[] = [
   {
     id: 'open-mesh',
     name: 'Open Mesh',
-    patternId: 'mesh',
+    patternId: 'lattice',
     parameters: (grid) => {
       const spacing = clampPresetValue(Math.floor(minGridSide(grid) / 5), 12, 44);
 
       return {
+        pattern: 'mesh',
         xSpacing: spacing,
         ySpacing: spacing,
         xThickness: 1,
@@ -161,11 +163,12 @@ export const SEED_PRESETS: SeedPreset[] = [
   {
     id: 'block-mesh',
     name: 'Block Mesh',
-    patternId: 'mesh',
+    patternId: 'lattice',
     parameters: (grid) => {
       const size = clampPresetValue(Math.floor(minGridSide(grid) / 12), 4, 18);
 
       return {
+        pattern: 'mesh',
         xSpacing: size,
         ySpacing: size,
         xThickness: size,
@@ -178,8 +181,9 @@ export const SEED_PRESETS: SeedPreset[] = [
   {
     id: 'wide-mesh',
     name: 'Wide Mesh',
-    patternId: 'mesh',
+    patternId: 'lattice',
     parameters: (grid) => ({
+      pattern: 'mesh',
       xSpacing: clampPresetValue(Math.floor(grid.columns / 8), 8, 34),
       ySpacing: clampPresetValue(Math.floor(grid.rows / 22), 3, 10),
       xThickness: 1,
@@ -191,8 +195,9 @@ export const SEED_PRESETS: SeedPreset[] = [
   {
     id: 'tall-mesh',
     name: 'Tall Mesh',
-    patternId: 'mesh',
+    patternId: 'lattice',
     parameters: (grid) => ({
+      pattern: 'mesh',
       xSpacing: clampPresetValue(Math.floor(grid.columns / 22), 3, 10),
       ySpacing: clampPresetValue(Math.floor(grid.rows / 8), 8, 34),
       xThickness: 1,
@@ -204,8 +209,9 @@ export const SEED_PRESETS: SeedPreset[] = [
   {
     id: 'center-cross',
     name: 'Center Cross',
-    patternId: 'mesh',
+    patternId: 'lattice',
     parameters: (grid) => ({
+      pattern: 'mesh',
       xSpacing: lineSpacingMax(grid),
       ySpacing: lineSpacingMax(grid),
       xThickness: 1,
@@ -217,8 +223,9 @@ export const SEED_PRESETS: SeedPreset[] = [
   {
     id: 'offset-cross',
     name: 'Offset Cross',
-    patternId: 'mesh',
+    patternId: 'lattice',
     parameters: (grid) => ({
+      pattern: 'mesh',
       xSpacing: lineSpacingMax(grid),
       ySpacing: lineSpacingMax(grid),
       xThickness: 1,
@@ -230,11 +237,12 @@ export const SEED_PRESETS: SeedPreset[] = [
   {
     id: 'checker-blocks',
     name: 'Checker Blocks',
-    patternId: 'checkered',
+    patternId: 'lattice',
     parameters: (grid) => {
       const size = clampPresetValue(Math.floor(minGridSide(grid) / 24), 3, 10);
 
       return {
+        pattern: 'checkered',
         cellWidth: size,
         cellHeight: size,
       };
@@ -243,11 +251,12 @@ export const SEED_PRESETS: SeedPreset[] = [
   {
     id: 'large-tiles',
     name: 'Large Tiles',
-    patternId: 'checkered',
+    patternId: 'lattice',
     parameters: (grid) => {
       const size = clampPresetValue(Math.floor(minGridSide(grid) / 7), 10, 40);
 
       return {
+        pattern: 'checkered',
         cellWidth: size,
         cellHeight: size,
       };
@@ -256,8 +265,9 @@ export const SEED_PRESETS: SeedPreset[] = [
   {
     id: 'wide-tiles',
     name: 'Wide Tiles',
-    patternId: 'checkered',
+    patternId: 'lattice',
     parameters: (grid) => ({
+      pattern: 'checkered',
       cellWidth: clampPresetValue(Math.floor(grid.columns / 10), 5, 24),
       cellHeight: clampPresetValue(Math.floor(grid.rows / 28), 2, 8),
     }),
@@ -265,8 +275,9 @@ export const SEED_PRESETS: SeedPreset[] = [
   {
     id: 'tall-tiles',
     name: 'Tall Tiles',
-    patternId: 'checkered',
+    patternId: 'lattice',
     parameters: (grid) => ({
+      pattern: 'checkered',
       cellWidth: clampPresetValue(Math.floor(grid.columns / 28), 2, 8),
       cellHeight: clampPresetValue(Math.floor(grid.rows / 10), 5, 24),
     }),
@@ -286,14 +297,114 @@ export const SEED_PRESETS: SeedPreset[] = [
     }),
   },
   {
-    id: 'center-frame',
-    name: 'Center Frame',
+    id: 'square-frame',
+    name: 'Square Frame',
     patternId: 'shape',
     parameters: (grid) => {
       const size = clampPresetValue(Math.floor(minGridSide(grid) * 0.62), 2, minGridSide(grid));
 
       return {
         shape: 'rectangle',
+        width: size,
+        height: size,
+        thickness: 1,
+        gap: shapeGapMax(grid),
+        xOffset: 0,
+        yOffset: 0,
+      };
+    },
+  },
+  {
+    id: 'filled-rectangle',
+    name: 'Filled Rectangle',
+    patternId: 'shape',
+    parameters: (grid) => ({
+      shape: 'rectangle',
+      width: clampPresetValue(Math.floor(grid.columns * 0.68), 2, grid.columns),
+      height: clampPresetValue(Math.floor(grid.rows * 0.48), 2, grid.rows),
+      thickness: shapeGapMax(grid),
+      gap: shapeGapMax(grid),
+      xOffset: 0,
+      yOffset: 0,
+    }),
+  },
+  {
+    id: 'nested-boxes',
+    name: 'Nested Boxes',
+    patternId: 'shape',
+    parameters: (grid) => ({
+      shape: 'rectangle',
+      width: clampPresetValue(Math.floor(grid.columns * 0.86), 2, grid.columns),
+      height: clampPresetValue(Math.floor(grid.rows * 0.86), 2, grid.rows),
+      thickness: 1,
+      gap: clampPresetValue(Math.floor(minGridSide(grid) / 20), 2, 8),
+      xOffset: 0,
+      yOffset: 0,
+    }),
+  },
+  {
+    id: 'diamond-frame',
+    name: 'Diamond Frame',
+    patternId: 'shape',
+    parameters: (grid) => {
+      const size = clampPresetValue(Math.floor(minGridSide(grid) * 0.72), 2, minGridSide(grid));
+
+      return {
+        shape: 'diamond',
+        width: size,
+        height: size,
+        thickness: 1,
+        gap: shapeGapMax(grid),
+        xOffset: 0,
+        yOffset: 0,
+      };
+    },
+  },
+  {
+    id: 'filled-diamond',
+    name: 'Filled Diamond',
+    patternId: 'shape',
+    parameters: (grid) => {
+      const size = clampPresetValue(Math.floor(minGridSide(grid) * 0.76), 2, minGridSide(grid));
+
+      return {
+        shape: 'diamond',
+        width: size,
+        height: size,
+        thickness: shapeGapMax(grid),
+        gap: shapeGapMax(grid),
+        xOffset: 0,
+        yOffset: 0,
+      };
+    },
+  },
+  {
+    id: 'nested-diamonds',
+    name: 'Nested Diamonds',
+    patternId: 'shape',
+    parameters: (grid) => {
+      const size = clampPresetValue(Math.floor(minGridSide(grid) * 0.86), 2, minGridSide(grid));
+
+      return {
+        shape: 'diamond',
+        width: size,
+        height: size,
+        thickness: 1,
+        gap: clampPresetValue(Math.floor(minGridSide(grid) / 20), 2, 8),
+        xOffset: 0,
+        yOffset: 0,
+      };
+    },
+  },
+  {
+    id: 'circle-frame',
+    name: 'Circle Frame',
+    patternId: 'shape',
+    parameters: (grid) => {
+      const size = clampPresetValue(Math.floor(minGridSide(grid) * 0.72), 2, minGridSide(grid));
+
+      return {
+        shape: 'ellipse',
         width: size,
         height: size,
         thickness: 1,
@@ -334,38 +445,6 @@ export const SEED_PRESETS: SeedPreset[] = [
         yOffset: 0,
       };
     },
-  },
-  {
-    id: 'nested-diamonds',
-    name: 'Nested Diamonds',
-    patternId: 'shape',
-    parameters: (grid) => {
-      const size = clampPresetValue(Math.floor(minGridSide(grid) * 0.86), 2, minGridSide(grid));
-
-      return {
-        shape: 'diamond',
-        width: size,
-        height: size,
-        thickness: 1,
-        gap: clampPresetValue(Math.floor(minGridSide(grid) / 20), 2, 8),
-        xOffset: 0,
-        yOffset: 0,
-      };
-    },
-  },
-  {
-    id: 'nested-boxes',
-    name: 'Nested Boxes',
-    patternId: 'shape',
-    parameters: (grid) => ({
-      shape: 'rectangle',
-      width: clampPresetValue(Math.floor(grid.columns * 0.86), 2, grid.columns),
-      height: clampPresetValue(Math.floor(grid.rows * 0.86), 2, grid.rows),
-      thickness: 1,
-      gap: clampPresetValue(Math.floor(minGridSide(grid) / 20), 2, 8),
-      xOffset: 0,
-      yOffset: 0,
-    }),
   },
 ];
 

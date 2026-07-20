@@ -5,8 +5,7 @@ import type { SeedAgeStampMode } from '../../constants/seedOptions';
 export type SeedPatternId =
   | 'noise'
   | 'lines'
-  | 'mesh'
-  | 'checkered'
+  | 'lattice'
   | 'shape';
 
 export type SeedParameterValue = number | string;
@@ -58,6 +57,7 @@ export type SeedPatternDefinition = {
   name: string;
   description: string;
   stochastic: boolean;
+  variantParameterId?: string;
   getParameters: (gridMetrics: GridMetrics) => SeedParameter[];
 };
 

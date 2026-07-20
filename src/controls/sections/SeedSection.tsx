@@ -1,10 +1,13 @@
 import { Contrast, FlipHorizontal2, FlipVertical2, Grid2x2Check, Sprout } from 'lucide-react';
 import { SEED_AGE_STAMP_OPTIONS, type SeedAgeStampMode } from '../../constants/seedOptions';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
-import { getSeedPattern, SEED_PATTERNS } from '../../simulation/seeding/seedPatterns';
+import {
+  getSeedPattern,
+  getVisibleSeedParameters,
+  SEED_PATTERNS,
+} from '../../simulation/seeding/seedPatterns';
 import type {
   SeedNumberParameter,
-  SeedParameter,
   SeedParameterValues,
   SeedPatternId,
 } from '../../simulation/seeding/seedTypes';
@@ -280,22 +283,4 @@ function SeedParameterSliderControl({
       />
     </div>
   );
-}
-
-function getVisibleSeedParameters(
-  patternId: SeedPatternId,
-  parameters: SeedParameterValues,
-  controls: SeedParameter[],
-) {
-  if (patternId !== 'lines') {
-    return controls;
-  }
-
-  const direction = String(parameters.direction ?? 'vertical');
-  const visibleIds =
-    direction === 'wrapped'
-      ? new Set(['direction', 'lineLength', 'gap', 'thickness'])
-      : new Set(['direction', 'spacing', 'thickness', 'offset']);
-
-  return controls.filter((control) => visibleIds.has(control.id));
 }

@@ -13,10 +13,10 @@ import type {
 } from '../../simulation/brush/brushTypes';
 import {
   getSeedPattern,
+  getVisibleSeedParameters,
   SEED_PATTERNS,
 } from '../../simulation/seeding/seedPatterns';
 import type {
-  SeedParameter,
   SeedParameterValues,
 } from '../../simulation/seeding/seedTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
@@ -273,7 +273,7 @@ function BrushParameterControls({
   patternId,
 }: BrushParameterControlsProps) {
   const setCustomBrushParameter = useInstrumentStore((state) => state.setCustomBrushParameter);
-  const controls = getVisibleBrushParameters(
+  const controls = getVisibleSeedParameters(
     patternId,
     parameters,
     getBrushParameters(patternId, brushSize),
@@ -322,22 +322,4 @@ function BrushParameterControls({
       })}
     </div>
   );
-}
-
-function getVisibleBrushParameters(
-  patternId: typeof SEED_PATTERNS[number]['id'],
-  parameters: SeedParameterValues,
-  controls: SeedParameter[],
-) {
-  if (patternId !== 'lines') {
-    return controls;
-  }
-
-  const direction = String(parameters.direction ?? 'vertical');
-  const visibleIds =
-    direction === 'wrapped'
-      ? new Set(['direction', 'lineLength', 'gap', 'thickness'])
-      : new Set(['direction', 'spacing', 'thickness', 'offset']);
-
-  return controls.filter((control) => visibleIds.has(control.id));
 }

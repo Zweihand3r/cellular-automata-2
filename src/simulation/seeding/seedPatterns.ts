@@ -36,6 +36,7 @@ export const SEED_PATTERNS: SeedPatternDefinition[] = [
     name: 'Lines',
     description: 'Repeating vertical, horizontal, or diagonal bands.',
     stochastic: false,
+    variantParameterId: 'direction',
     getParameters: (grid) => {
       const spacingMax = lineSpacingMax(grid);
 
@@ -61,38 +62,42 @@ export const SEED_PATTERNS: SeedPatternDefinition[] = [
     },
   },
   {
-    id: 'mesh',
-    name: 'Mesh',
-    description: 'Crossed line grids with independent axis controls.',
+    id: 'lattice',
+    name: 'Lattice',
+    description: 'Repeating mesh and checkered structures.',
     stochastic: false,
+    variantParameterId: 'pattern',
     getParameters: (grid) => {
       const spacingMax = lineSpacingMax(grid);
 
       return [
+        {
+          type: 'select',
+          id: 'pattern',
+          label: 'Pattern',
+          defaultValue: 'mesh',
+          options: [
+            { value: 'mesh', label: 'Mesh' },
+            { value: 'checkered', label: 'Checkered' },
+          ],
+        },
         numberParameter('xSpacing', 'X Spacing', 8, 1, spacingMax),
         numberParameter('ySpacing', 'Y Spacing', 8, 1, spacingMax),
         numberParameter('xThickness', 'X Thickness', 1, 1, spacingMax),
         numberParameter('yThickness', 'Y Thickness', 1, 1, spacingMax),
         numberParameter('xOffset', 'X Offset', 0, offsetMin(grid.columns), offsetMax(grid.columns)),
         numberParameter('yOffset', 'Y Offset', 0, offsetMin(grid.rows), offsetMax(grid.rows)),
+        numberParameter('cellWidth', 'Cell Width', 4, 1, Math.max(1, Math.floor(grid.columns / 2))),
+        numberParameter('cellHeight', 'Cell Height', 4, 1, Math.max(1, Math.floor(grid.rows / 2))),
       ];
     },
-  },
-  {
-    id: 'checkered',
-    name: 'Checkered',
-    description: 'Alternating blocks across the selected region.',
-    stochastic: false,
-    getParameters: (grid) => [
-      numberParameter('cellWidth', 'Cell Width', 4, 1, Math.max(1, Math.floor(grid.columns / 2))),
-      numberParameter('cellHeight', 'Cell Height', 4, 1, Math.max(1, Math.floor(grid.rows / 2))),
-    ],
   },
   {
     id: 'shape',
     name: 'Shape',
     description: 'A centered geometric shape with adjustable band thickness and gap.',
     stochastic: false,
+    variantParameterId: 'shape',
     getParameters: (grid) => {
       const gapMax = Math.max(1, Math.floor(minGridSide(grid) / 2));
 
@@ -149,16 +154,48 @@ export function clampSeedParameters(
   return nextParameters;
 }
 
+export function getVisibleSeedParameters(
+  patternId: SeedPatternId,
+  parameters: SeedParameterValues,
+  controls: SeedParameter[],
+) {
+  if (patternId === 'lines') {
+    const direction = String(parameters.direction ?? 'vertical');
+    const visibleIds = direction === 'wrapped'
+      ? new Set(['direction', 'lineLength', 'gap', 'thickness'])
+      : new Set(['direction', 'spacing', 'thickness', 'offset']);
+
+    return controls.filter((control) => visibleIds.has(control.id));
+  }
+
+  if (patternId === 'lattice') {
+    const pattern = String(parameters.pattern ?? 'mesh');
+    const visibleIds = pattern === 'checkered'
+      ? new Set(['pattern', 'cellWidth', 'cellHeight'])
+      : new Set([
+          'pattern',
+          'xSpacing',
+          'ySpacing',
+          'xThickness',
+          'yThickness',
+          'xOffset',
+          'yOffset',
+        ]);
+
+    return controls.filter((control) => visibleIds.has(control.id));
+  }
+
+  return controls;
+}
+
 export function evaluateSeedCell(patternId: SeedPatternId, context: SeedCellContext) {
   switch (patternId) {
     case 'noise':
       return evaluateNoise(context);
     case 'lines':
       return evaluateLines(context);
-    case 'mesh':
-      return evaluateMesh(context);
-    case 'checkered':
-      return evaluateCheckered(context);
+    case 'lattice':
+      return evaluateLattice(context);
     case 'shape':
       return evaluateShape(context);
     default:
@@ -172,6 +209,12 @@ function evaluateNoise({ centeredX, centeredY, parameters, seedValue }: SeedCell
   const value = smoothNoise(seedValue, centeredX / scale, centeredY / scale);
 
   return value < density;
+}
+
+function evaluateLattice(context: SeedCellContext) {
+  return context.parameters.pattern === 'checkered'
+    ? evaluateCheckered(context)
+    : evaluateMesh(context);
 }
 
 function evaluateLines({ centeredX, centeredY, boundsWidth, parameters }: SeedCellContext) {
