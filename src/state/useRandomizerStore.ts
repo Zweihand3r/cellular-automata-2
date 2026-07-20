@@ -10,15 +10,17 @@ import type {
   LifecycleGradientArchetypeId,
   ShadingMode,
 } from '../constants/visualPresets';
-import type { GridMetrics } from '../simulation/engine/engineTypes';
 import {
   SEED_AGE_STAMP_OPTIONS,
   type SeedAgeStampMode,
 } from '../constants/seedOptions';
-import { createSeedValue } from '../simulation/seeding/seedRandom';
-import { resolveSeedPresetParameters, SEED_PRESETS } from '../simulation/seeding/seedPresets';
-import { clampSeedParameters } from '../simulation/seeding/seedPatterns';
-import type { SeedPreset, SeedSettings } from '../simulation/seeding/seedTypes';
+import {
+  createRandomizedSeedSettings,
+  type SeedRandomizerTarget,
+} from '../simulation/seeding/seedPresetRandomizer';
+import { getSeedPattern } from '../simulation/seeding/seedPatterns';
+import { SEED_PRESETS } from '../simulation/seeding/seedPresets';
+import type { SeedSettings } from '../simulation/seeding/seedTypes';
 import {
   createRandomAgeGradient,
   createRandomAgeGradientStopColors,
@@ -60,12 +62,16 @@ export type RandomizerLockSection =
   | 'decayLength'
   | 'decayLoop'
   | 'seed'
+  | 'seedAgeStamp'
+  | 'seedMode'
+  | 'seedVariant'
   | 'shadingMode'
   | 'visual'
   | 'rule'
   | 'ruleNeighborhood';
 
 export type RandomizerLocks = Record<RandomizerLockSection, boolean>;
+export type SeedLockBehavior = 'keep-grid' | 'reapply';
 
 export type AgeGradientArchetypeSelection = 'any' | AgeGradientArchetypeId;
 export type DecayGradientArchetypeSelection = 'any' | DecayGradientArchetypeId;
@@ -91,6 +97,7 @@ export type RandomizerArchetypes = {
 export type RandomizerState = {
   locks: RandomizerLocks;
   archetypes: RandomizerArchetypes;
+  seedLockBehavior: SeedLockBehavior;
 };
 
 export type RandomizerActions = {
@@ -111,6 +118,7 @@ export type RandomizerActions = {
   ) => void;
   resetRandomizerArchetypes: () => void;
   resetRandomizerLocks: () => void;
+  setSeedLockBehavior: (behavior: SeedLockBehavior) => void;
   toggleRandomizerLock: (section: RandomizerLockSection) => void;
 };
 
@@ -125,6 +133,9 @@ const initialLocks: RandomizerLocks = {
   rule: false,
   ruleNeighborhood: true,
   seed: false,
+  seedAgeStamp: false,
+  seedMode: false,
+  seedVariant: false,
   shadingMode: false,
   visual: false,
 };
@@ -138,6 +149,9 @@ const forceUnlockedLocks: RandomizerLocks = {
   rule: false,
   ruleNeighborhood: false,
   seed: false,
+  seedAgeStamp: false,
+  seedMode: false,
+  seedVariant: false,
   shadingMode: false,
   visual: false,
 };
@@ -150,28 +164,38 @@ const initialArchetypes: RandomizerArchetypes = {
   lifecycleGradient: 'any',
 };
 
+const initialSeedLockBehavior: SeedLockBehavior = 'keep-grid';
+
 export const useRandomizerStore = create<RandomizerStore>()(
   persist(
     (set, get) => ({
       locks: initialLocks,
       archetypes: initialArchetypes,
+      seedLockBehavior: initialSeedLockBehavior,
       randomizeInstrument: () => {
-        const { archetypes, locks } = get();
+        const { archetypes, locks, seedLockBehavior } = get();
 
         applyRuleNeighborhoodChangingPatch('instrument-randomizer', (state) =>
-          createRandomInstrumentPatch(state, locks, archetypes),
+          createRandomInstrumentPatch(state, locks, archetypes, seedLockBehavior),
         );
       },
       randomizeAllInstrument: () => {
         const { archetypes } = get();
 
         applyRuleNeighborhoodChangingPatch('instrument-randomizer', (state) =>
-          createRandomInstrumentPatch(state, forceUnlockedLocks, archetypes),
+          createRandomInstrumentPatch(
+            state,
+            forceUnlockedLocks,
+            archetypes,
+            initialSeedLockBehavior,
+          ),
         );
       },
       randomizeSeedSection: () => {
+        const { locks } = get();
+
         applyInstrumentRandomizerPatch('seed-randomizer', (state) =>
-          createRandomSeedPatch(state),
+          createRandomSeedPatch(state, locks),
         );
       },
       randomizeVisualSection: () => {
@@ -260,12 +284,12 @@ export const useRandomizerStore = create<RandomizerStore>()(
       resetRandomizerLocks: () => {
         set({ locks: { ...initialLocks } });
       },
+      setSeedLockBehavior: (seedLockBehavior) => {
+        set({ seedLockBehavior });
+      },
       toggleRandomizerLock: (section) => {
         set((state) => ({
-          locks: {
-            ...state.locks,
-            [section]: !state.locks[section],
-          },
+          locks: toggleLockWithDependencies(state.locks, section),
         }));
       },
     }),
@@ -275,6 +299,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
       partialize: (state) => ({
         locks: state.locks,
         archetypes: state.archetypes,
+        seedLockBehavior: state.seedLockBehavior,
       }),
       merge: (persistedState, currentState) => {
         const persistedRandomizerState =
@@ -283,10 +308,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
         return {
           ...currentState,
           ...persistedRandomizerState,
-          locks: {
-            ...initialLocks,
-            ...persistedRandomizerState?.locks,
-          },
+          locks: normalizeRandomizerLocks(persistedRandomizerState?.locks),
           archetypes: {
             ...initialArchetypes,
             ...persistedRandomizerState?.archetypes,
@@ -297,6 +319,9 @@ export const useRandomizerStore = create<RandomizerStore>()(
               persistedRandomizerState?.archetypes?.rule,
             ),
           },
+          seedLockBehavior: normalizeSeedLockBehavior(
+            persistedRandomizerState?.seedLockBehavior,
+          ),
         };
       },
       onRehydrateStorage: () => (state) => {
@@ -351,9 +376,15 @@ function createRandomInstrumentPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
   archetypes: RandomizerArchetypes,
+  seedLockBehavior: SeedLockBehavior,
 ): Partial<InstrumentState> {
   if (archetypes.instrument === 'structured') {
-    return createStructuredInstrumentPatch(state, locks, archetypes);
+    return createStructuredInstrumentPatch(
+      state,
+      locks,
+      archetypes,
+      seedLockBehavior,
+    );
   }
 
   const patch: Partial<InstrumentState> = {};
@@ -368,7 +399,9 @@ function createRandomInstrumentPatch(
   }
 
   if (!locks.seed) {
-    Object.assign(patch, createRandomSeedPatch(state));
+    Object.assign(patch, createRandomSeedPatch(state, locks));
+  } else {
+    Object.assign(patch, createLockedSeedPatch(state, seedLockBehavior));
   }
 
   if (!locks.visual) {
@@ -382,6 +415,7 @@ function createStructuredInstrumentPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
   archetypes: RandomizerArchetypes,
+  seedLockBehavior: SeedLockBehavior,
 ): Partial<InstrumentState> {
   const patch: Partial<InstrumentState> = {};
 
@@ -393,7 +427,9 @@ function createStructuredInstrumentPatch(
   }
 
   if (!locks.seed) {
-    Object.assign(patch, createStructuredSeedPatch(state));
+    Object.assign(patch, createStructuredSeedPatch(state, locks));
+  } else {
+    Object.assign(patch, createLockedSeedPatch(state, seedLockBehavior));
   }
 
   if (!locks.visual) {
@@ -450,18 +486,58 @@ function createRandomRuleForNeighborhood(
     );
 }
 
-function createRandomSeedPatch(state: InstrumentState): Partial<InstrumentState> {
-  const seedPreset = pickRandomSeedPreset();
-  const seedSettings = createSeedSettingsFromPreset(
-    seedPreset,
-    state.gridMetrics,
-    pickRandomSeedAgeStampMode(),
-  );
+function createRandomSeedPatch(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+): Partial<InstrumentState> {
+  const seedSettings = createRandomizedSeedSettings({
+    ageStampMode: resolveRandomSeedAgeStampMode(state, locks),
+    gridMetrics: state.gridMetrics,
+    target: resolveSeedRandomizerTarget(state, locks),
+  });
 
   return {
     seedApplyToken: state.seedApplyToken + 1,
     ...createSeedStatePatch(seedSettings),
   };
+}
+
+function createLockedSeedPatch(
+  state: InstrumentState,
+  seedLockBehavior: SeedLockBehavior,
+): Partial<InstrumentState> {
+  return seedLockBehavior === 'reapply'
+    ? { seedApplyToken: state.seedApplyToken + 1 }
+    : {};
+}
+
+function resolveRandomSeedAgeStampMode(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+) {
+  return locks.seedAgeStamp
+    ? state.seedAgeStampMode
+    : pickRandomSeedAgeStampMode();
+}
+
+function resolveSeedRandomizerTarget(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+): SeedRandomizerTarget | undefined {
+  if (!locks.seedMode) {
+    return undefined;
+  }
+
+  const target: SeedRandomizerTarget = {
+    patternId: state.seedPatternId,
+  };
+  const variantParameterId = getSeedPattern(state.seedPatternId).variantParameterId;
+
+  if (locks.seedVariant && variantParameterId) {
+    target.variant = String(state.seedParameters[variantParameterId]);
+  }
+
+  return target;
 }
 
 function createRandomVisualPatch(
@@ -637,13 +713,30 @@ function createRandomLifecycleGradientPatch(
   };
 }
 
-function createStructuredSeedPatch(state: InstrumentState): Partial<InstrumentState> {
-  const seedPreset = pickStructuredSeedPreset();
-  const seedSettings = createSeedSettingsFromPreset(
-    seedPreset,
-    state.gridMetrics,
-    pickRandomSeedAgeStampMode(),
+function createStructuredSeedPatch(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+): Partial<InstrumentState> {
+  const structuredPresetIds = new Set([
+    'canvas-border',
+    'horizontal-bars',
+    'nested-boxes',
+    'single-horizontal',
+    'single-vertical',
+    'square-frame',
+    'vertical-bars',
+  ]);
+  const structuredPresets = SEED_PRESETS.filter((preset) =>
+    structuredPresetIds.has(preset.id) ||
+    (preset.patternId === 'lattice' && preset.id !== 'offset-cross'),
   );
+  const target = resolveSeedRandomizerTarget(state, locks);
+  const seedSettings = createRandomizedSeedSettings({
+    ageStampMode: resolveRandomSeedAgeStampMode(state, locks),
+    gridMetrics: state.gridMetrics,
+    presets: target ? SEED_PRESETS : structuredPresets,
+    target,
+  });
 
   return {
     seedApplyToken: state.seedApplyToken + 1,
@@ -739,49 +832,53 @@ function normalizeInstrumentArchetype(
   return archetype === 'structured' ? archetype : initialArchetypes.instrument;
 }
 
+function normalizeSeedLockBehavior(
+  behavior: SeedLockBehavior | undefined,
+): SeedLockBehavior {
+  return behavior === 'reapply' ? behavior : initialSeedLockBehavior;
+}
+
+function normalizeRandomizerLocks(
+  locks: Partial<RandomizerLocks> | undefined,
+): RandomizerLocks {
+  const normalizedLocks = {
+    ...initialLocks,
+    ...locks,
+  };
+
+  if (normalizedLocks.seedVariant) {
+    normalizedLocks.seedMode = true;
+  }
+
+  return normalizedLocks;
+}
+
+function toggleLockWithDependencies(
+  locks: RandomizerLocks,
+  section: RandomizerLockSection,
+): RandomizerLocks {
+  const nextLocks = {
+    ...locks,
+    [section]: !locks[section],
+  };
+
+  if (section === 'seedVariant' && nextLocks.seedVariant) {
+    nextLocks.seedMode = true;
+  }
+
+  if (section === 'seedMode' && !nextLocks.seedMode) {
+    nextLocks.seedVariant = false;
+  }
+
+  return nextLocks;
+}
+
 function pickRandomRuleNeighborhood() {
   return choose(RULE_NEIGHBORHOODS).id;
 }
 
 function pickRandomGradientShadingMode(): Extract<ShadingMode, 'age' | 'lifecycle' | 'decay'> {
   return choose(['age', 'lifecycle', 'decay'] as const);
-}
-
-function pickRandomSeedPreset() {
-  return choose(SEED_PRESETS) ?? SEED_PRESETS[0];
-}
-
-function pickStructuredSeedPreset() {
-  const presets = SEED_PRESETS.filter((preset) =>
-    [
-      'center-cross',
-      'center-frame',
-      'checker-blocks',
-      'diagonal-bands',
-      'fine-mesh',
-      'vertical-bars',
-      'wrapped-interference',
-    ].includes(preset.id),
-  );
-
-  return choose(presets.length > 0 ? presets : SEED_PRESETS) ?? SEED_PRESETS[0];
-}
-
-function createSeedSettingsFromPreset(
-  preset: SeedPreset,
-  gridMetrics: GridMetrics,
-  ageStampMode: SeedAgeStampMode,
-): SeedSettings {
-  return {
-    ageStampMode,
-    patternId: preset.patternId,
-    seedValue: preset.seedValue ?? createSeedValue(),
-    parameters: clampSeedParameters(
-      preset.patternId,
-      resolveSeedPresetParameters(preset, gridMetrics),
-      gridMetrics,
-    ),
-  };
 }
 
 function createSeedStatePatch(settings: SeedSettings) {

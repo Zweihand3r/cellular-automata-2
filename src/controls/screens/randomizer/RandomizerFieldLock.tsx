@@ -6,9 +6,13 @@ type RandomizerFieldLockProps = {
   lockTarget: RandomizerLockSection;
   title: string;
   value: string;
+  detail?: string;
+  disabled?: boolean;
 };
 
 export function RandomizerFieldLock({
+  detail,
+  disabled = false,
   lockTarget,
   title,
   value,
@@ -19,11 +23,19 @@ export function RandomizerFieldLock({
 
   return (
     <div className="randomizer-field-lock">
-      <span>{title}</span>
+      <div className="randomizer-field-label control-summary-copy">
+        <span>{title}</span>
+        {detail && <span className="control-summary-detail">{detail}</span>}
+      </div>
       <div className="randomizer-field-lock-controls">
         <span className="randomizer-field-value">{value}</span>
         <Toggle
-          aria-label={isLocked ? `Unlock ${title}` : `Lock ${title}`}
+          aria-label={disabled
+            ? `${title} unavailable`
+            : isLocked
+              ? `Unlock ${title}`
+              : `Lock ${title}`}
+          disabled={disabled}
           icon={<LockIcon size={18} strokeWidth={2.25} />}
           pressed={isLocked}
           pressedIcon={<Lock size={18} strokeWidth={2.25} />}

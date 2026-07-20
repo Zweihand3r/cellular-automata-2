@@ -16,6 +16,7 @@ import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { Button } from '../components/Button';
 import { ButtonGroup, ButtonGroupButton } from '../components/ButtonGroup';
 import { CollapsibleSection } from '../components/CollapsibleSection';
+import { LockToggle } from '../components/LockToggle';
 import { Select } from '../components/Select';
 import { Slider } from '../components/Slider';
 import './SeedSection.css';
@@ -73,7 +74,10 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
       title="Seed"
     >
       <div className="select-row">
-        <span>Mode</span>
+        <span className="seed-lock-label">
+          <span>Mode</span>
+          <LockToggle target="seedMode" />
+        </span>
         <Select
           ariaLabel="Seed mode"
           value={seedPatternId}
@@ -96,7 +100,10 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
       />
 
       <div className="select-row">
-        <span>Age Stamp</span>
+        <span className="seed-lock-label">
+          <span>Age Stamp</span>
+          <LockToggle target="seedAgeStamp" />
+        </span>
         <Select
           ariaLabel="Seed age stamp"
           value={seedAgeStampMode}
@@ -106,6 +113,31 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
             applyCurrentSeed();
           }}
         />
+      </div>
+
+      <div className={`seed-actions ${pattern.stochastic ? 'has-reroll' : ''}`}>
+        <ButtonGroup
+          ariaLabel="Seed apply actions"
+          fullWidth
+        >
+          <ButtonGroupButton
+            icon={<Grid2x2Check size={14} strokeWidth={2.4} />}
+            onClick={applyCurrentSeed}
+          >
+            Apply
+          </ButtonGroupButton>
+          {pattern.stochastic && (
+            <ButtonGroupButton
+              icon={<Sprout size={14} strokeWidth={2.4} />}
+              onClick={rerollSeed}
+            >
+              Reroll
+            </ButtonGroupButton>
+          )}
+        </ButtonGroup>
+        <Button onClick={onSeedDesignerOpen}>
+          Designer
+        </Button>
       </div>
 
       <div className="seed-transform-actions">
@@ -133,31 +165,6 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
           </ButtonGroupButton>
         </ButtonGroup>
       </div>
-
-      <div className={`seed-actions ${pattern.stochastic ? 'has-reroll' : ''}`}>
-        <ButtonGroup
-          ariaLabel="Seed apply actions"
-          fullWidth
-        >
-          <ButtonGroupButton
-            icon={<Grid2x2Check size={14} strokeWidth={2.4} />}
-            onClick={applyCurrentSeed}
-          >
-            Apply
-          </ButtonGroupButton>
-          {pattern.stochastic && (
-            <ButtonGroupButton
-              icon={<Sprout size={14} strokeWidth={2.4} />}
-              onClick={rerollSeed}
-            >
-              Reroll
-            </ButtonGroupButton>
-          )}
-        </ButtonGroup>
-        <Button onClick={onSeedDesignerOpen}>
-          Designer
-        </Button>
-      </div>
     </CollapsibleSection>
   );
 }
@@ -181,10 +188,11 @@ export function SeedParameterControls({
   const setSeedParameterPreview = useInstrumentStore((state) => state.setSeedParameterPreview);
   const beginSeedParameterPreview = useInstrumentStore((state) => state.beginSeedParameterPreview);
   const endSeedParameterPreview = useInstrumentStore((state) => state.endSeedParameterPreview);
+  const pattern = getSeedPattern(patternId);
   const controls = getVisibleSeedParameters(
     patternId,
     parameters,
-    getSeedPattern(patternId).getParameters(gridMetrics),
+    pattern.getParameters(gridMetrics),
   );
   const updateSeedParameter = liveApply ? setSeedParameter : setSeedParameterPreview;
 
@@ -194,9 +202,14 @@ export function SeedParameterControls({
         const value = parameters[control.id] ?? control.defaultValue;
 
         if (control.type === 'select') {
+          const isVariantControl = control.id === pattern.variantParameterId;
+
           return (
             <div key={control.id} className="select-row">
-              <span>{control.label}</span>
+              <span className={isVariantControl ? 'seed-lock-label' : undefined}>
+                <span>{control.label}</span>
+                {isVariantControl && <LockToggle target="seedVariant" />}
+              </span>
               <Select
                 ariaLabel={control.label}
                 value={String(value)}

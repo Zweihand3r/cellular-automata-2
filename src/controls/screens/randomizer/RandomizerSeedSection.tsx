@@ -1,11 +1,32 @@
 import { Sprout } from 'lucide-react';
+import { SEED_AGE_STAMP_OPTIONS } from '../../../constants/seedOptions';
+import { getSeedPattern } from '../../../simulation/seeding/seedPatterns';
+import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
+import { RandomizerFieldLock } from './RandomizerFieldLock';
 import { RandomizerTargetSection } from './RandomizerTargetSection';
 
 export function RandomizerSeedSection() {
+  const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
+  const seedAgeStampMode = useInstrumentStore((state) => state.seedAgeStampMode);
+  const seedParameters = useInstrumentStore((state) => state.seedParameters);
+  const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
   const isLocked = useRandomizerStore((state) => state.locks.seed);
   const randomizeSeedSection = useRandomizerStore((state) => state.randomizeSeedSection);
   const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
+  const pattern = getSeedPattern(seedPatternId);
+  const variantControl = pattern
+    .getParameters(gridMetrics)
+    .find((parameter) => parameter.id === pattern.variantParameterId);
+  const hasVariant = variantControl?.type === 'select';
+  const variantValue = hasVariant
+    ? variantControl.options.find(
+        (option) => option.value === seedParameters[variantControl.id],
+      )?.label ?? String(seedParameters[variantControl.id] ?? variantControl.defaultValue)
+    : 'N/A';
+  const ageStampLabel = SEED_AGE_STAMP_OPTIONS.find(
+    (option) => option.value === seedAgeStampMode,
+  )?.label ?? seedAgeStampMode;
 
   return (
     <RandomizerTargetSection
@@ -17,6 +38,24 @@ export function RandomizerSeedSection() {
       title="Seed"
       onLockToggle={toggleRandomizerLock}
       onRandomize={randomizeSeedSection}
-    />
+    >
+      <RandomizerFieldLock
+        lockTarget="seedMode"
+        title="Mode"
+        value={pattern.name}
+      />
+      <RandomizerFieldLock
+        detail={hasVariant ? variantControl.label : undefined}
+        disabled={!hasVariant}
+        lockTarget="seedVariant"
+        title="Variant"
+        value={variantValue}
+      />
+      <RandomizerFieldLock
+        lockTarget="seedAgeStamp"
+        title="Age Stamp"
+        value={ageStampLabel}
+      />
+    </RandomizerTargetSection>
   );
 }

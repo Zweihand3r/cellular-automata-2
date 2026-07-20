@@ -84,7 +84,7 @@
   font-weight: var(--control-label-weight);
 }
 
-.randomizer-field-lock > span {
+.randomizer-field-label {
   min-width: 0;
 }
 

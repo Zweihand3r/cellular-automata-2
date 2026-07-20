@@ -8,6 +8,7 @@ export type ButtonGroupProps = {
   ariaLabel?: string;
   className?: string;
   fullWidth?: boolean;
+  sizing?: 'content' | 'equal';
 };
 
 export function ButtonGroup({
@@ -15,10 +16,12 @@ export function ButtonGroup({
   children,
   className,
   fullWidth = false,
+  sizing = 'equal',
 }: ButtonGroupProps) {
   const classes = [
     'button-group',
     fullWidth ? 'is-full-width' : '',
+    sizing === 'content' ? 'is-content-sized' : '',
     className ?? '',
   ]
     .filter(Boolean)

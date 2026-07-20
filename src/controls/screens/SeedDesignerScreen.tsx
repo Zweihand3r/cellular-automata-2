@@ -14,11 +14,17 @@ import {
   SEED_PATTERNS,
 } from '../../simulation/seeding/seedPatterns';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { Button } from '../components/Button';
-import { ButtonGroup, ButtonGroupButton } from '../components/ButtonGroup';
+import {
+  ButtonGroup,
+  ButtonGroupButton,
+  ButtonGroupToggle,
+} from '../components/ButtonGroup';
 import { Checkbox } from '../components/Checkbox';
 import { CollapseSectionsButton } from '../components/CollapseSectionsButton';
 import { CollapsibleSection } from '../components/CollapsibleSection';
+import { LockToggle } from '../components/LockToggle';
 import { PanelScreenHeader } from '../components/PanelScreenHeader';
 import { Select } from '../components/Select';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
@@ -51,6 +57,8 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
   const setSeedAgeStampMode = useInstrumentStore((state) => state.setSeedAgeStampMode);
   const transformSeedPreview = useInstrumentStore((state) => state.transformSeedPreview);
   const randomizeSeedValue = useInstrumentStore((state) => state.randomizeSeedValue);
+  const seedLockBehavior = useRandomizerStore((state) => state.seedLockBehavior);
+  const setSeedLockBehavior = useRandomizerStore((state) => state.setSeedLockBehavior);
   const pattern = getSeedPattern(seedPatternId);
   const isPlanetMode = displayMode === 'planet';
   const visiblePresets = showCurrentModeOnly
@@ -92,7 +100,10 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
         {!isPlanetMode && (
           <div className="seed-designer-editor">
             <div className="select-row">
-              <span>Mode</span>
+              <span className="seed-lock-label">
+                <span>Mode</span>
+                <LockToggle target="seedMode" />
+              </span>
               <Select
                 ariaLabel="Seed designer mode"
                 value={seedPatternId}
@@ -133,7 +144,10 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
             />
 
             <div className="select-row">
-              <span>Age Stamp</span>
+              <span className="seed-lock-label">
+                <span>Age Stamp</span>
+                <LockToggle target="seedAgeStamp" />
+              </span>
               <Select
                 ariaLabel="Seed designer age stamp"
                 value={seedAgeStampMode}
@@ -143,6 +157,23 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
                 }
               />
             </div>
+
+            <div className="seed-designer-actions">
+              <Button
+                icon={<Grid2x2Check size={14} strokeWidth={2.4} />}
+                onClick={applyCurrentSeed}
+              >
+                Apply
+              </Button>
+              <Button
+                icon={<CornerDownLeft size={14} strokeWidth={2.4} />}
+                onClick={handleApplyAndBack}
+              >
+                Apply & Back
+              </Button>
+            </div>
+
+            <div className="seed-designer-divider" />
 
             <div className="seed-designer-transform-actions">
               <Button
@@ -170,19 +201,26 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
               </ButtonGroup>
             </div>
 
-            <div className="seed-designer-actions">
-              <Button
-                icon={<Grid2x2Check size={14} strokeWidth={2.4} />}
-                onClick={applyCurrentSeed}
+            <div className="seed-lock-behavior-row">
+              <span>When Locked</span>
+              <ButtonGroup
+                ariaLabel="Locked seed behavior"
+                className="seed-lock-behavior-options"
+                sizing="content"
               >
-                Apply
-              </Button>
-              <Button
-                icon={<CornerDownLeft size={14} strokeWidth={2.4} />}
-                onClick={handleApplyAndBack}
-              >
-                Apply & Back
-              </Button>
+                <ButtonGroupToggle
+                  pressed={seedLockBehavior === 'keep-grid'}
+                  onToggle={() => setSeedLockBehavior('keep-grid')}
+                >
+                  Keep Grid
+                </ButtonGroupToggle>
+                <ButtonGroupToggle
+                  pressed={seedLockBehavior === 'reapply'}
+                  onToggle={() => setSeedLockBehavior('reapply')}
+                >
+                  Reapply Seed
+                </ButtonGroupToggle>
+              </ButtonGroup>
             </div>
           </div>
         )}

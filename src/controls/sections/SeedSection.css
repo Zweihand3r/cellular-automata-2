@@ -2,6 +2,14 @@
   gap: var(--control-gap-md);
 }
 
+.seed-lock-label {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
 .seed-parameter-controls {
   display: grid;
   gap: var(--control-gap-md);
