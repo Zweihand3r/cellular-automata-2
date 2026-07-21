@@ -1,4 +1,3 @@
-import type { CanvasTransformType } from '../canvasTransforms';
 import { clamp, lerp } from '../../utilities/numberUtils';
 import type { SeedAgeStampMode } from '../../constants/seedOptions';
 import { randomFromSeed } from './seedRandom';
@@ -53,37 +52,6 @@ export function evaluateSeedAgeStamp({
   }
 
   return lerp(ageStep, 1, clamp(progress, 0, 1));
-}
-
-export function mapSeedAgeStampCoordinates({
-  endX,
-  endY,
-  startX,
-  startY,
-  transforms,
-  x,
-  y,
-}: {
-  endX: number;
-  endY: number;
-  startX: number;
-  startY: number;
-  transforms?: CanvasTransformType[];
-  x: number;
-  y: number;
-}) {
-  let mappedX = x;
-  let mappedY = y;
-
-  for (const transform of transforms ?? []) {
-    if (transform === 'flip-x') {
-      mappedX = startX + endX - 1 - mappedX;
-    } else if (transform === 'flip-y') {
-      mappedY = startY + endY - 1 - mappedY;
-    }
-  }
-
-  return { x: mappedX, y: mappedY };
 }
 
 function normalizeCoordinate(coordinate: number, size: number) {

@@ -1,5 +1,4 @@
 import type { GridMetrics } from '../engine/engineTypes';
-import type { CanvasTransformType } from '../canvasTransforms';
 import type { SeedAgeStampMode } from '../../constants/seedOptions';
 
 export type SeedPatternId =
@@ -13,10 +12,10 @@ export type SeedParameterValues = Record<string, SeedParameterValue>;
 
 export type SeedSettings = {
   ageStampMode: SeedAgeStampMode;
+  inverted: boolean;
   patternId: SeedPatternId;
   seedValue: string;
   parameters: SeedParameterValues;
-  transforms?: CanvasTransformType[];
 };
 
 export type SeedBounds = {

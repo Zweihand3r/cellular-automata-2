@@ -55,10 +55,9 @@ function evaluateShape(context: SeedCellContext) {
 }
 
 function evaluateShapeLineageSlot(context: SeedCellContext, lineageCount: number) {
-  const band = getShapeBand(context);
   const bounds = getShapeBounds(context);
 
-  if (!band || !bounds) {
+  if (!bounds) {
     return 0;
   }
 
@@ -67,7 +66,7 @@ function evaluateShapeLineageSlot(context: SeedCellContext, lineageCount: number
   const maxLayer = Math.floor((Math.min(bounds.width, bounds.height) - 1) / 2);
 
   if (maxLayer >= thickness + gap) {
-    return band.index;
+    return evaluateNestedShapeLineageSlot(context, bounds, thickness + gap);
   }
 
   if (thickness > maxLayer) {
@@ -85,10 +84,7 @@ function evaluateFilledShapeLineageSlot(
   const shape = String(context.parameters.shape ?? 'rectangle');
 
   if (shape === 'rectangle') {
-    return lineageSlotFromProgress(
-      normalizeRangeProgress(context.localX, bounds.left, bounds.right),
-      lineageCount,
-    );
+    return rectangleFillLineageSlot(context.localX, bounds, lineageCount);
   }
 
   const normalizedPoint = getNormalizedShapePoint(
@@ -97,11 +93,39 @@ function evaluateFilledShapeLineageSlot(
     bounds,
     shape,
   );
-  const progress = shape === 'diamond'
-    ? Math.min(1, Math.abs(normalizedPoint.x) + Math.abs(normalizedPoint.y))
-    : angularProgress(normalizedPoint.x, normalizedPoint.y);
 
-  return lineageSlotFromProgress(progress, lineageCount);
+  return lineageSlotFromProgress(
+    angularProgress(normalizedPoint.x, normalizedPoint.y),
+    lineageCount,
+  );
+}
+
+function rectangleFillLineageSlot(
+  localX: number,
+  bounds: ShapeBounds,
+  lineageCount: number,
+) {
+  if (localX >= bounds.left && localX <= bounds.right) {
+    return lineageSlotFromProgress(
+      normalizeRangeProgress(localX, bounds.left, bounds.right),
+      lineageCount,
+    );
+  }
+
+  const span = Math.max(1, bounds.right - bounds.left);
+
+  return Math.floor(((localX - bounds.left) / span) * lineageCount);
+}
+
+function evaluateNestedShapeLineageSlot(
+  context: SeedCellContext,
+  bounds: ShapeBounds,
+  period: number,
+) {
+  const shape = String(context.parameters.shape ?? 'rectangle');
+  const signedInwardDistance = getShapeSignedInwardDistance(context, bounds, shape);
+
+  return Math.floor(signedInwardDistance / period);
 }
 
 function evaluateShapeFrameLineageSlot(
@@ -232,6 +256,49 @@ function getShapeInwardDistance(context: ShapeDistanceContext) {
   );
 }
 
+function getShapeSignedInwardDistance(
+  context: ShapeDistanceContext,
+  bounds: ShapeBounds,
+  shape: string,
+) {
+  if (shape === 'diamond') {
+    const inwardLayer = getDiamondInwardLayer(context);
+
+    if (inwardLayer !== null) {
+      return inwardLayer;
+    }
+
+    const point = getNormalizedShapePoint(
+      context.localX,
+      context.localY,
+      bounds,
+      shape,
+    );
+    const { radiusX, radiusY } = getShapeRadii(bounds, shape);
+    const normalizedDistance = Math.abs(point.x) + Math.abs(point.y);
+
+    return (1 - normalizedDistance) * Math.min(radiusX, radiusY);
+  }
+
+  if (shape === 'ellipse') {
+    return getEllipseSignedInwardDistance(
+      context.localX,
+      context.localY,
+      bounds.left,
+      bounds.right,
+      bounds.top,
+      bounds.bottom,
+    );
+  }
+
+  return Math.min(
+    context.localX - bounds.left,
+    bounds.right - context.localX,
+    context.localY - bounds.top,
+    bounds.bottom - context.localY,
+  );
+}
+
 function getShapeBounds({
   boundsWidth,
   boundsHeight,
@@ -259,16 +326,22 @@ function getNormalizedShapePoint(
 ) {
   const centerX = (bounds.left + bounds.right) * 0.5;
   const centerY = (bounds.top + bounds.bottom) * 0.5;
-  const radiusX = shape === 'diamond' && bounds.width <= 2
-    ? bounds.width * 0.5
-    : Math.max(0.5, (bounds.right - bounds.left) * 0.5);
-  const radiusY = shape === 'diamond' && bounds.height <= 2
-    ? bounds.height * 0.5
-    : Math.max(0.5, (bounds.bottom - bounds.top) * 0.5);
+  const { radiusX, radiusY } = getShapeRadii(bounds, shape);
 
   return {
     x: (localX - centerX) / radiusX,
     y: (localY - centerY) / radiusY,
+  };
+}
+
+function getShapeRadii(bounds: ShapeBounds, shape: string) {
+  return {
+    radiusX: shape === 'diamond' && bounds.width <= 2
+      ? bounds.width * 0.5
+      : Math.max(0.5, (bounds.right - bounds.left) * 0.5),
+    radiusY: shape === 'diamond' && bounds.height <= 2
+      ? bounds.height * 0.5
+      : Math.max(0.5, (bounds.bottom - bounds.top) * 0.5),
   };
 }
 
@@ -368,6 +441,26 @@ function getEllipseInwardDistance(
   top: number,
   bottom: number,
 ) {
+  const signedDistance = getEllipseSignedInwardDistance(
+    localX,
+    localY,
+    left,
+    right,
+    top,
+    bottom,
+  );
+
+  return signedDistance < 0 ? null : signedDistance;
+}
+
+function getEllipseSignedInwardDistance(
+  localX: number,
+  localY: number,
+  left: number,
+  right: number,
+  top: number,
+  bottom: number,
+) {
   const radiusX = Math.max(0.5, (right - left) / 2);
   const radiusY = Math.max(0.5, (bottom - top) / 2);
   const centerX = (left + right) / 2;
@@ -376,10 +469,6 @@ function getEllipseInwardDistance(
     (localX - centerX) / radiusX,
     (localY - centerY) / radiusY,
   );
-
-  if (normalizedDistance > 1) {
-    return null;
-  }
 
   return (1 - normalizedDistance) * Math.min(radiusX, radiusY);
 }

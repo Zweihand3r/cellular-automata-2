@@ -1,4 +1,4 @@
-import { Contrast, FlipHorizontal2, FlipVertical2, Grid2x2Check, Sprout } from 'lucide-react';
+import { Grid2x2Check, Sprout } from 'lucide-react';
 import { SEED_AGE_STAMP_OPTIONS, type SeedAgeStampMode } from '../../constants/seedOptions';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import {
@@ -15,6 +15,7 @@ import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { Button } from '../components/Button';
 import { ButtonGroup, ButtonGroupButton } from '../components/ButtonGroup';
+import { Checkbox } from '../components/Checkbox';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { LockToggle } from '../components/LockToggle';
 import { Select } from '../components/Select';
@@ -29,12 +30,13 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
   const seedAgeStampMode = useInstrumentStore((state) => state.seedAgeStampMode);
+  const seedInverted = useInstrumentStore((state) => state.seedInverted);
   const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
   const applyCurrentSeed = useInstrumentStore((state) => state.applyCurrentSeed);
   const rerollSeed = useInstrumentStore((state) => state.rerollSeed);
   const selectSeedPattern = useInstrumentStore((state) => state.selectSeedPattern);
   const setSeedAgeStampMode = useInstrumentStore((state) => state.setSeedAgeStampMode);
-  const transformCanvas = useInstrumentStore((state) => state.transformCanvas);
+  const setSeedInverted = useInstrumentStore((state) => state.setSeedInverted);
   const isRandomizerLocked = useRandomizerStore((state) => state.locks.seed);
   const randomizeSeedSection = useRandomizerStore((state) => state.randomizeSeedSection);
   const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
@@ -99,6 +101,15 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
         variant="compact"
       />
 
+      <Checkbox
+        checked={seedInverted}
+        label="Invert seed"
+        onChange={(inverted) => {
+          setSeedInverted(inverted);
+          applyCurrentSeed();
+        }}
+      />
+
       <div className="select-row">
         <span className="seed-lock-label">
           <span>Age Stamp</span>
@@ -138,32 +149,6 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
         <Button onClick={onSeedDesignerOpen}>
           Designer
         </Button>
-      </div>
-
-      <div className="seed-transform-actions">
-        <Button
-          icon={<Contrast size={14} strokeWidth={2.4} />}
-          onClick={() => transformCanvas('invert')}
-        >
-          Invert
-        </Button>
-        <ButtonGroup
-          ariaLabel="Seed flip actions"
-          fullWidth
-        >
-          <ButtonGroupButton
-            icon={<FlipHorizontal2 size={14} strokeWidth={2.4} />}
-            onClick={() => transformCanvas('flip-x')}
-          >
-            Flip X
-          </ButtonGroupButton>
-          <ButtonGroupButton
-            icon={<FlipVertical2 size={14} strokeWidth={2.4} />}
-            onClick={() => transformCanvas('flip-y')}
-          >
-            Flip Y
-          </ButtonGroupButton>
-        </ButtonGroup>
       </div>
     </CollapsibleSection>
   );

@@ -54,31 +54,16 @@
   font-weight: var(--control-font-weight);
 }
 
-.seed-designer-actions,
-.seed-designer-transform-actions {
+.seed-designer-actions {
+  display: flex;
   gap: var(--control-gap-sm);
 }
 
-.seed-designer-actions {
-  display: flex;
-}
-
-.seed-designer-transform-actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-}
-
-.seed-designer-actions button,
-.seed-designer-transform-actions > .control-button,
-.seed-designer-transform-actions > .button-group {
+.seed-designer-actions button {
+  display: inline-flex;
   flex: 1 1 0;
   width: 100%;
   min-width: 0;
-}
-
-.seed-designer-actions button,
-.seed-designer-transform-actions button {
-  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--control-gap-sm);

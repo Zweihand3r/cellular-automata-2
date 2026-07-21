@@ -19,36 +19,24 @@
   grid-template-columns: minmax(0, auto) minmax(82px, 1fr) 74px;
 }
 
-.seed-actions,
-.seed-transform-actions {
-  gap: var(--control-gap-sm);
-}
-
 .seed-actions {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--control-gap-sm);
 }
 
 .seed-actions.has-reroll {
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
 }
 
-.seed-transform-actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-}
-
 .seed-actions > .button-group,
-.seed-actions > .control-button,
-.seed-transform-actions > .control-button,
-.seed-transform-actions > .button-group {
+.seed-actions > .control-button {
   flex: 1 1 0;
   width: 100%;
   min-width: 0;
 }
 
-.seed-actions button,
-.seed-transform-actions button {
+.seed-actions button {
   display: inline-flex;
   align-items: center;
   justify-content: center;

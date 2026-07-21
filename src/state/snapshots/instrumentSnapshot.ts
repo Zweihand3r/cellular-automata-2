@@ -90,6 +90,7 @@ function cloneSnapshotState(state: InstrumentSnapshotInput): InstrumentSnapshotS
     seedAgeStampMode: state.seedAgeStampMode ?? DEFAULT_SEED_AGE_STAMP_MODE,
     seedLineageStampMode:
       state.seedLineageStampMode ?? DEFAULT_SEED_LINEAGE_STAMP_MODE,
+    seedInverted: state.seedInverted ?? false,
     backgroundColor: state.backgroundColor,
     monoColor: state.monoColor,
     decayAliveColor: state.decayAliveColor,
@@ -145,6 +146,7 @@ function createInstrumentStatePatch(
     seedAgeStampMode: state.seedAgeStampMode ?? DEFAULT_SEED_AGE_STAMP_MODE,
     seedLineageStampMode:
       state.seedLineageStampMode ?? DEFAULT_SEED_LINEAGE_STAMP_MODE,
+    seedInverted: state.seedInverted ?? false,
     backgroundColor: state.backgroundColor,
     monoColor: state.monoColor,
     decayAliveColor: state.decayAliveColor,

@@ -65,6 +65,7 @@ export type InstrumentSnapshotState = {
   seedValue: string;
   seedAgeStampMode: SeedAgeStampMode;
   seedLineageStampMode: SeedLineageStampMode;
+  seedInverted: boolean;
   backgroundColor: string;
   monoColor: string;
   decayAliveColor: string;

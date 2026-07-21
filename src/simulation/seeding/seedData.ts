@@ -2,8 +2,7 @@ import type { GridMetrics } from '../engine/engineTypes';
 import { MAX_LINEAGES } from '../../constants/lineages';
 import { clamp, clampInteger } from '../../utilities/numberUtils';
 import { CELL_STATE_ALIVE_BYTE, CELL_STATE_DEAD_BYTE } from '../cellState';
-import { applySeedDataTransforms } from '../canvasTransforms';
-import { evaluateSeedAgeStamp, mapSeedAgeStampCoordinates } from './seedAgeStamp';
+import { evaluateSeedAgeStamp } from './seedAgeStamp';
 import { evaluateSeedCell, evaluateSeedLineageSlot } from './seedPatterns';
 import type { SeedBounds, SeedCellContext, SeedSettings } from './seedTypes';
 
@@ -27,9 +26,7 @@ export function createSeedData({
   const startY = clampInteger(bounds.y, 0, gridMetrics.rows);
   const endX = clampInteger(bounds.x + bounds.width, 0, gridMetrics.columns);
   const endY = clampInteger(bounds.y + bounds.height, 0, gridMetrics.rows);
-  const [ageHighByte, ageLowByte] = packPhase(ageStep);
   const safeLineageIds = normalizeLineageIds(lineageIds);
-  const fallbackLineageId = safeLineageIds[0];
   const boundsCenterX = Math.floor(bounds.width / 2);
   const boundsCenterY = Math.floor(bounds.height / 2);
   const gridCenterX = Math.floor(gridMetrics.columns / 2);
@@ -48,81 +45,39 @@ export function createSeedData({
         x,
         y,
       });
-      const alive = evaluateSeedCell(settings.patternId, context);
+      const patternAlive = evaluateSeedCell(settings.patternId, context);
+      const alive = settings.inverted ? !patternAlive : patternAlive;
       const index = (y * gridMetrics.columns + x) * 4;
 
-      seedData[index] = alive ? CELL_STATE_ALIVE_BYTE : CELL_STATE_DEAD_BYTE;
-      seedData[index + 1] = alive ? ageHighByte : 0;
-      seedData[index + 2] = alive ? ageLowByte : 0;
-      seedData[index + 3] = alive ? fallbackLineageId : 0;
-    }
-  }
-
-  const transformedData = applySeedDataTransforms({
-    ageBytes: [ageHighByte, ageLowByte],
-    bounds: {
-      endX,
-      endY,
-      startX,
-      startY,
-    },
-    data: seedData,
-    lineageByte: fallbackLineageId,
-    transforms: settings.transforms,
-    width: gridMetrics.columns,
-  });
-
-  for (let y = startY; y < endY; y += 1) {
-    for (let x = startX; x < endX; x += 1) {
-      const index = (y * gridMetrics.columns + x) * 4;
-
-      if (transformedData[index] !== CELL_STATE_ALIVE_BYTE) {
+      if (!alive) {
+        seedData[index] = CELL_STATE_DEAD_BYTE;
         continue;
       }
 
-      const ageCoordinate = mapSeedAgeStampCoordinates({
-        endX,
-        endY,
-        startX,
-        startY,
-        transforms: settings.transforms,
-        x,
-        y,
-      });
       const phase = evaluateSeedAgeStamp({
         ageStep,
         boundsHeight: bounds.height,
         boundsWidth: bounds.width,
-        localX: ageCoordinate.x - bounds.x,
-        localY: ageCoordinate.y - bounds.y,
+        localX: context.localX,
+        localY: context.localY,
         mode: settings.ageStampMode,
         seedValue: settings.seedValue,
       });
       const [highByte, lowByte] = packPhase(phase);
-      const lineageContext = createSeedCellContext({
-        bounds,
-        boundsCenterX,
-        boundsCenterY,
-        gridCenterX,
-        gridCenterY,
-        gridMetrics,
-        settings,
-        x: ageCoordinate.x,
-        y: ageCoordinate.y,
-      });
       const lineageSlot = evaluateSeedLineageSlot(
         settings.patternId,
-        lineageContext,
+        context,
         safeLineageIds.length,
       );
 
-      transformedData[index + 1] = highByte;
-      transformedData[index + 2] = lowByte;
-      transformedData[index + 3] = safeLineageIds[modulo(lineageSlot, safeLineageIds.length)];
+      seedData[index] = CELL_STATE_ALIVE_BYTE;
+      seedData[index + 1] = highByte;
+      seedData[index + 2] = lowByte;
+      seedData[index + 3] = safeLineageIds[modulo(lineageSlot, safeLineageIds.length)];
     }
   }
 
-  return transformedData;
+  return seedData;
 }
 
 function createSeedCellContext({

@@ -167,7 +167,7 @@ export type InstrumentState = {
   seedValue: string;
   seedAgeStampMode: SeedAgeStampMode;
   seedLineageStampMode: SeedLineageStampMode;
-  seedTransforms: CanvasTransformType[];
+  seedInverted: boolean;
   seedPreviewWasPlaying: boolean | null;
   seedDesignerPreviewActive: boolean;
   seedDesignerPreviewWasPlaying: boolean | null;
@@ -204,6 +204,7 @@ export type InstrumentActions = {
   setSeedParameterPreview: (id: string, value: SeedParameterValue) => void;
   setSeedAgeStampMode: (seedAgeStampMode: SeedAgeStampMode) => void;
   setSeedLineageStampMode: (seedLineageStampMode: SeedLineageStampMode) => void;
+  setSeedInverted: (seedInverted: boolean) => void;
   setSeedValue: (seedValue: string) => void;
   randomizeSeedValue: () => void;
   beginSeedParameterPreview: () => void;
@@ -227,7 +228,6 @@ export type InstrumentActions = {
   clearCanvas: () => void;
   invertCanvas: () => void;
   transformCanvas: (transformType: CanvasTransformType) => void;
-  transformSeedPreview: (transformType: CanvasTransformType) => void;
   setSpeed: (speed: number) => void;
   setCellSize: (cellSize: number) => void;
   setGridResolutionMode: (gridResolutionMode: GridResolutionMode) => void;
@@ -318,7 +318,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   seedValue: initialSeedValue,
   seedAgeStampMode: DEFAULT_SEED_SETTINGS.ageStampMode,
   seedLineageStampMode: DEFAULT_SEED_LINEAGE_STAMP_MODE,
-  seedTransforms: [],
+  seedInverted: DEFAULT_SEED_SETTINGS.inverted,
   seedPreviewWasPlaying: null,
   seedDesignerPreviewActive: false,
   seedDesignerPreviewWasPlaying: null,
@@ -395,7 +395,6 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
       seedPatternId: patternId,
       seedParameters: getDefaultSeedParameters(patternId, state.gridMetrics),
       seedValue: getSeedPattern(patternId).stochastic ? createSeedValue() : state.seedValue,
-      seedTransforms: [],
     }));
   },
   selectSeedPreset: (preset) => {
@@ -404,6 +403,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
       preset,
       state.gridMetrics,
       state.seedAgeStampMode,
+      state.seedInverted,
     );
 
     set((state) => ({
@@ -417,6 +417,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
       preset,
       state.gridMetrics,
       state.seedAgeStampMode,
+      state.seedInverted,
     );
 
     set(createSeedStatePatch(settings));
@@ -451,6 +452,9 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   },
   setSeedLineageStampMode: (seedLineageStampMode) => {
     set({ seedLineageStampMode });
+  },
+  setSeedInverted: (seedInverted) => {
+    set({ seedInverted });
   },
   setSeedValue: (seedValue) => {
     set({ seedValue });
@@ -492,7 +496,6 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
         isPlaying: false,
         seedDesignerPreviewActive: true,
         seedDesignerPreviewWasPlaying: state.isPlaying,
-        seedTransforms: [],
       };
     });
   },
@@ -506,7 +509,6 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
         isPlaying: state.seedDesignerPreviewWasPlaying ?? state.isPlaying,
         seedDesignerPreviewActive: false,
         seedDesignerPreviewWasPlaying: null,
-        seedTransforms: [],
       };
     });
   },
@@ -645,11 +647,6 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
     set((state) => ({
       canvasTransformToken: state.canvasTransformToken + 1,
       canvasTransformType: transformType,
-    }));
-  },
-  transformSeedPreview: (transformType) => {
-    set((state) => ({
-      seedTransforms: toggleSeedTransform(state.seedTransforms, transformType),
     }));
   },
   setSpeed: (speed) => {
@@ -932,9 +929,11 @@ function createSeedSettingsFromPreset(
   preset: SeedPreset,
   gridMetrics: GridMetrics,
   ageStampMode: SeedAgeStampMode,
+  inverted: boolean,
 ): SeedSettings {
   return {
     ageStampMode,
+    inverted,
     patternId: preset.patternId,
     seedValue: preset.seedValue ?? createSeedValue(),
     parameters: clampSeedParameters(
@@ -948,20 +947,11 @@ function createSeedSettingsFromPreset(
 function createSeedStatePatch(settings: SeedSettings) {
   return {
     seedAgeStampMode: settings.ageStampMode,
+    seedInverted: settings.inverted,
     seedPatternId: settings.patternId,
     seedParameters: settings.parameters,
     seedValue: settings.seedValue,
-    seedTransforms: settings.transforms ?? [],
   };
-}
-
-function toggleSeedTransform(
-  transforms: CanvasTransformType[],
-  transformType: CanvasTransformType,
-) {
-  return transforms.includes(transformType)
-    ? transforms.filter((candidate) => candidate !== transformType)
-    : [...transforms, transformType];
 }
 
 function clampPhaseLength(length: number) {

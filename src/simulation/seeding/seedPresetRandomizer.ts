@@ -22,6 +22,7 @@ export type SeedRandomizerTarget = {
 type RandomizedSeedSettingsOptions = {
   ageStampMode: SeedAgeStampMode;
   gridMetrics: GridMetrics;
+  inverted: boolean;
   mutationChance?: number;
   presets?: readonly SeedPreset[];
   target?: SeedRandomizerTarget;
@@ -35,6 +36,7 @@ type ResolvedSeedPreset = {
 export function createRandomizedSeedSettings({
   ageStampMode,
   gridMetrics,
+  inverted,
   mutationChance = DEFAULT_MUTATION_CHANCE,
   presets = SEED_PRESETS,
   target,
@@ -53,6 +55,7 @@ export function createRandomizedSeedSettings({
 
   return {
     ageStampMode,
+    inverted,
     patternId: preset.patternId,
     seedValue: preset.seedValue ?? createSeedValue(),
     parameters: clampSeedParameters(preset.patternId, parameters, gridMetrics),

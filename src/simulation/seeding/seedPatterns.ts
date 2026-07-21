@@ -27,6 +27,7 @@ const SEED_PATTERN_MODULES_BY_ID = Object.fromEntries(
 
 export const DEFAULT_SEED_SETTINGS = {
   ageStampMode: DEFAULT_SEED_AGE_STAMP_MODE,
+  inverted: false,
   patternId: 'noise' as SeedPatternId,
   seedValue: 'origin',
   parameters: {

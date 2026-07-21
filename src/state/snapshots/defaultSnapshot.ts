@@ -72,6 +72,7 @@ export const DEFAULT_INSTRUMENT_SNAPSHOT: InstrumentSnapshot = {
     seedValue: DEFAULT_SEED_SETTINGS.seedValue,
     seedAgeStampMode: DEFAULT_SEED_SETTINGS.ageStampMode,
     seedLineageStampMode: DEFAULT_SEED_LINEAGE_STAMP_MODE,
+    seedInverted: DEFAULT_SEED_SETTINGS.inverted,
     backgroundColor: DEFAULT_BACKGROUND_COLOR,
     monoColor: DEFAULT_MONO_COLOR,
     decayAliveColor: DEFAULT_MONO_COLOR,

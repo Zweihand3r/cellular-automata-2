@@ -1,10 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
-  Contrast,
   CornerDownLeft,
   Dices,
-  FlipHorizontal2,
-  FlipVertical2,
   Grid2x2Check,
 } from 'lucide-react';
 import { SEED_AGE_STAMP_OPTIONS, type SeedAgeStampMode } from '../../constants/seedOptions';
@@ -18,7 +15,6 @@ import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { Button } from '../components/Button';
 import {
   ButtonGroup,
-  ButtonGroupButton,
   ButtonGroupToggle,
 } from '../components/ButtonGroup';
 import { Checkbox } from '../components/Checkbox';
@@ -45,6 +41,7 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
   const seedAgeStampMode = useInstrumentStore((state) => state.seedAgeStampMode);
+  const seedInverted = useInstrumentStore((state) => state.seedInverted);
   const seedValue = useInstrumentStore((state) => state.seedValue);
   const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
   const displayMode = useInstrumentStore((state) => state.displayMode);
@@ -56,7 +53,7 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
   const selectSeedPresetPreview = useInstrumentStore((state) => state.selectSeedPresetPreview);
   const setSeedValue = useInstrumentStore((state) => state.setSeedValue);
   const setSeedAgeStampMode = useInstrumentStore((state) => state.setSeedAgeStampMode);
-  const transformSeedPreview = useInstrumentStore((state) => state.transformSeedPreview);
+  const setSeedInverted = useInstrumentStore((state) => state.setSeedInverted);
   const randomizeSeedValue = useInstrumentStore((state) => state.randomizeSeedValue);
   const seedLockBehavior = useRandomizerStore((state) => state.seedLockBehavior);
   const setSeedLockBehavior = useRandomizerStore((state) => state.setSeedLockBehavior);
@@ -144,6 +141,12 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
               patternId={seedPatternId}
             />
 
+            <Checkbox
+              checked={seedInverted}
+              label="Invert seed"
+              onChange={setSeedInverted}
+            />
+
             <div className="select-row">
               <span className="seed-lock-label">
                 <span>Age Stamp</span>
@@ -177,32 +180,6 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
             </div>
 
             <div className="seed-designer-divider" />
-
-            <div className="seed-designer-transform-actions">
-              <Button
-                icon={<Contrast size={14} strokeWidth={2.4} />}
-                onClick={() => transformSeedPreview('invert')}
-              >
-                Invert
-              </Button>
-              <ButtonGroup
-                ariaLabel="Seed designer flip actions"
-                fullWidth
-              >
-                <ButtonGroupButton
-                  icon={<FlipHorizontal2 size={14} strokeWidth={2.4} />}
-                  onClick={() => transformSeedPreview('flip-x')}
-                >
-                  Flip X
-                </ButtonGroupButton>
-                <ButtonGroupButton
-                  icon={<FlipVertical2 size={14} strokeWidth={2.4} />}
-                  onClick={() => transformSeedPreview('flip-y')}
-                >
-                  Flip Y
-                </ButtonGroupButton>
-              </ButtonGroup>
-            </div>
 
             <div className="seed-lock-behavior-row">
               <span>When Locked</span>

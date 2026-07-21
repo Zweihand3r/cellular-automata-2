@@ -493,6 +493,7 @@ function createRandomSeedPatch(
   const seedSettings = createRandomizedSeedSettings({
     ageStampMode: resolveRandomSeedAgeStampMode(state, locks),
     gridMetrics: state.gridMetrics,
+    inverted: state.seedInverted,
     target: resolveSeedRandomizerTarget(state, locks),
   });
 
@@ -734,6 +735,7 @@ function createStructuredSeedPatch(
   const seedSettings = createRandomizedSeedSettings({
     ageStampMode: resolveRandomSeedAgeStampMode(state, locks),
     gridMetrics: state.gridMetrics,
+    inverted: state.seedInverted,
     presets: target ? SEED_PRESETS : structuredPresets,
     target,
   });
@@ -884,10 +886,10 @@ function pickRandomGradientShadingMode(): Extract<ShadingMode, 'age' | 'lifecycl
 function createSeedStatePatch(settings: SeedSettings) {
   return {
     seedAgeStampMode: settings.ageStampMode,
+    seedInverted: settings.inverted,
     seedPatternId: settings.patternId,
     seedParameters: settings.parameters,
     seedValue: settings.seedValue,
-    seedTransforms: settings.transforms ?? [],
   };
 }
 
