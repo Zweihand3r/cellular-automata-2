@@ -8,6 +8,7 @@ import { Checkbox } from '../components/Checkbox';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { Toggle } from '../components/Toggle';
 import { LineageStrengthControl } from './lineage/LineageStrengthControl';
+import { SeedLineageStampControl } from './lineage/SeedLineageStampControl';
 import './LineagesSection.css';
 
 export function LineagesSection() {
@@ -106,6 +107,7 @@ export function LineagesSection() {
         label="Preserve death lineages"
         onChange={setDeathLineagesEnabled}
       />
+      <SeedLineageStampControl label="Seed Lineages" />
       {lineageColorEnabled && <LineageStrengthControl label="Tint strength" />}
     </CollapsibleSection>
   );

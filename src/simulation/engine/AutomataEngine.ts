@@ -60,6 +60,7 @@ export class AutomataEngine {
   private visualSettings: EngineVisualSettings;
   private seedSettings: SeedSettings;
   private selectedLineageId: number;
+  private seedLineageIds: readonly number[];
   private latestOutputTexture: Texture | null = null;
 
   constructor({
@@ -73,6 +74,7 @@ export class AutomataEngine {
     visualSettings,
     seedSettings,
     selectedLineageId,
+    seedLineageIds,
     onGridMetricsChange,
     onViewportZoomChange,
   }: AutomataEngineOptions) {
@@ -83,6 +85,7 @@ export class AutomataEngine {
     this.visualSettings = visualSettings;
     this.seedSettings = seedSettings;
     this.selectedLineageId = selectedLineageId;
+    this.seedLineageIds = [...seedLineageIds];
     this.onGridMetricsChange = onGridMetricsChange;
     this.onViewportZoomChange = onViewportZoomChange;
     this.viewport = new ViewportController();
@@ -108,6 +111,7 @@ export class AutomataEngine {
       displayMode,
     );
     this.simulationPass = new SimulationPass(this.resources, this.targets, this.materials);
+    this.simulationPass.setSelectedLineageId(this.selectedLineageId);
     this.seedPass = new SeedPass(this.resources, this.targets, this.materials, this.cellSize);
     this.brushPass = new BrushPass(
       this.resources,
@@ -184,6 +188,9 @@ export class AutomataEngine {
     this.materials.display.uniforms.lineageColors.value = createLineageColorUniforms(
       visualSettings.lineageColors,
     );
+    this.materials.seedPreview.uniforms.lineageColors.value = createLineageColorUniforms(
+      visualSettings.lineageColors,
+    );
     this.materials.display.uniforms.decayAliveColor.value.copy(
       createVector(visualSettings.decayAliveColor),
     );
@@ -227,18 +234,25 @@ export class AutomataEngine {
 
   setSelectedLineageId(selectedLineageId: number) {
     this.selectedLineageId = selectedLineageId;
+    this.simulationPass.setSelectedLineageId(selectedLineageId);
+  }
+
+  setSeedLineageIds(seedLineageIds: readonly number[]) {
+    this.seedLineageIds = [...seedLineageIds];
   }
 
   applySeed(
     seedSettings = this.seedSettings,
     selectedLineageId = this.selectedLineageId,
+    seedLineageIds = this.seedLineageIds,
   ) {
     this.seedSettings = seedSettings;
-    this.selectedLineageId = selectedLineageId;
+    this.setSelectedLineageId(selectedLineageId);
+    this.seedLineageIds = [...seedLineageIds];
     this.seedPass.applySeed(
       this.seedSettings,
       this.visualSettings,
-      this.selectedLineageId,
+      this.seedLineageIds,
     );
     this.targets.clearTrailTargets(this.resources, this.visualSettings.backgroundColor);
     this.render();

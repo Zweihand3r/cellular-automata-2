@@ -15,6 +15,7 @@ export type AutomataEngineOptions = {
   visualSettings: EngineVisualSettings;
   seedSettings: SeedSettings;
   selectedLineageId: number;
+  seedLineageIds: readonly number[];
   onGridMetricsChange?: (metrics: GridMetrics) => void;
   onViewportZoomChange?: (viewportZoom: number) => void;
 };
@@ -95,6 +96,6 @@ export type PreviewOverlay = {
 
 export type SeedPreviewOverlay = {
   visible: boolean;
-  lineageId: number;
+  lineageIds: readonly number[];
   settings: SeedSettings | null;
 };

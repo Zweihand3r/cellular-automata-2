@@ -6,7 +6,10 @@ import type {
   PlanetProjectionMode,
 } from '../../simulation/engine/engineTypes';
 import type { BrushShape } from '../../simulation/brush/brushTypes';
-import type { SeedAgeStampMode } from '../../constants/seedOptions';
+import type {
+  SeedAgeStampMode,
+  SeedLineageStampMode,
+} from '../../constants/seedOptions';
 import type { SeedParameterValues, SeedPatternId } from '../../simulation/seeding/seedTypes';
 import type { Moore8Rule } from '../../simulation/rules/moore8Rule';
 import type { RuleNeighborhoodId } from '../../simulation/rules/ruleNeighborhood';
@@ -61,6 +64,7 @@ export type InstrumentSnapshotState = {
   seedParameters: SeedParameterValues;
   seedValue: string;
   seedAgeStampMode: SeedAgeStampMode;
+  seedLineageStampMode: SeedLineageStampMode;
   backgroundColor: string;
   monoColor: string;
   decayAliveColor: string;

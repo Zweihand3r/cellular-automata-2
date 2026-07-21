@@ -30,6 +30,7 @@ import { Select } from '../components/Select';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
 import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
 import { SeedParameterControls } from '../sections/SeedSection';
+import { SeedLineageStampControl } from '../sections/lineage/SeedLineageStampControl';
 import './SeedDesignerScreen.css';
 
 type SeedDesignerScreenProps = {
@@ -157,6 +158,8 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
                 }
               />
             </div>
+
+            <SeedLineageStampControl hideWhenSingleLineage />
 
             <div className="seed-designer-actions">
               <Button

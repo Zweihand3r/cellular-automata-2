@@ -22,6 +22,7 @@ uniform bool ageLoop;
 uniform float decayStep;
 uniform bool decayLoop;
 uniform bool deathLineagesEnabled;
+uniform float selectedLineageId;
 varying vec2 vUv;
 
 ${cellStateShader}
@@ -112,7 +113,7 @@ ${createNeighborSampleBlock(neighbors)}
   vec2 packedPhase = packPhase(nextPhase);
   float targetRank = floor(hashCell(floor(vUv * gridSize)) * max(neighbors, 1.0));
   float seenCount = 0.0;
-  float inheritedLineage = 0.0;
+  float inheritedLineage = sanitizeLineage(selectedLineageId / BYTE_SCALE);
 
 ${createLineageSelectionBlock(neighbors)}
   float previousLineage = sanitizeLineage(previousCell.a);

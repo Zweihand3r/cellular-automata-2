@@ -10,3 +10,7 @@ export const SEED_AGE_STAMP_OPTIONS = [
 export type SeedAgeStampMode = (typeof SEED_AGE_STAMP_OPTIONS)[number]['value'];
 
 export const DEFAULT_SEED_AGE_STAMP_MODE: SeedAgeStampMode = 'none';
+
+export type SeedLineageStampMode = 'all' | 'selected';
+
+export const DEFAULT_SEED_LINEAGE_STAMP_MODE: SeedLineageStampMode = 'all';

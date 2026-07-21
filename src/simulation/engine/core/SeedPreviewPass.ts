@@ -20,7 +20,7 @@ export class SeedPreviewPass {
   private seedTextureKey: string | null = null;
   private previewOverlay: SeedPreviewOverlay = {
     visible: false,
-    lineageId: 0,
+    lineageIds: [0],
     settings: null,
   };
 
@@ -39,7 +39,7 @@ export class SeedPreviewPass {
   setPreviewOverlay(previewOverlay: SeedPreviewOverlay) {
     this.previewOverlay = {
       visible: previewOverlay.visible,
-      lineageId: previewOverlay.lineageId,
+      lineageIds: [...previewOverlay.lineageIds],
       settings: previewOverlay.settings,
     };
 
@@ -77,7 +77,7 @@ export class SeedPreviewPass {
     const nextKey = createSeedTextureKey({
       ageStep: visualSettings.ageGradient.ageStep,
       height: this.targets.height,
-      lineageId: this.previewOverlay.lineageId,
+      lineageIds: this.previewOverlay.lineageIds,
       settings,
       width: this.targets.width,
     });
@@ -104,7 +104,7 @@ export class SeedPreviewPass {
         maxColumns: this.targets.width,
         maxRows: this.targets.height,
       },
-      lineageId: this.previewOverlay.lineageId,
+      lineageIds: this.previewOverlay.lineageIds,
       settings,
     });
     this.seedTexture = new DataTexture(
@@ -130,13 +130,13 @@ export class SeedPreviewPass {
 function createSeedTextureKey({
   ageStep,
   height,
-  lineageId,
+  lineageIds,
   settings,
   width,
 }: {
   ageStep: number;
   height: number;
-  lineageId: number;
+  lineageIds: readonly number[];
   settings: NonNullable<SeedPreviewOverlay['settings']>;
   width: number;
 }) {
@@ -144,7 +144,7 @@ function createSeedTextureKey({
     width,
     height,
     ageStep,
-    lineageId,
+    lineageIds.join(','),
     settings.ageStampMode,
     settings.patternId,
     settings.seedValue,

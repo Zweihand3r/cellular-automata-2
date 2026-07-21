@@ -32,7 +32,7 @@ export class SeedPass {
   applySeed(
     seedSettings: SeedSettings,
     visualSettings: EngineVisualSettings,
-    lineageId: number,
+    lineageIds: readonly number[],
   ) {
     this.targets.clearStateTarget(this.resources, this.targets.writeTarget);
     const seed = createSeedData({
@@ -52,7 +52,7 @@ export class SeedPass {
         maxColumns: this.targets.width,
         maxRows: this.targets.height,
       },
-      lineageId,
+      lineageIds,
       settings: seedSettings,
     });
     const seedTexture = new DataTexture(

@@ -48,6 +48,7 @@ export function AutomataCanvas() {
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
   const seedValue = useInstrumentStore((state) => state.seedValue);
   const seedAgeStampMode = useInstrumentStore((state) => state.seedAgeStampMode);
+  const seedLineageStampMode = useInstrumentStore((state) => state.seedLineageStampMode);
   const seedTransforms = useInstrumentStore((state) => state.seedTransforms);
   const seedDesignerPreviewActive = useInstrumentStore((state) => state.seedDesignerPreviewActive);
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
@@ -70,6 +71,18 @@ export function AutomataCanvas() {
   const setViewportZoom = useInstrumentStore((state) => state.setViewportZoom);
   const effectiveBrushSize = brushSizeOverride ?? brushSize;
   const effectiveBrushEnabled = displayMode === 'flat' && brushEnabled;
+  const seedLineageIds = useMemo(() => {
+    if (seedLineageStampMode === 'selected') {
+      return [selectedLineageId];
+    }
+
+    return [
+      selectedLineageId,
+      ...lineages
+        .map((lineage) => lineage.id)
+        .filter((lineageId) => lineageId !== selectedLineageId),
+    ];
+  }, [lineages, seedLineageStampMode, selectedLineageId]);
   const ruleMasks = useMemo(
     () => createNeighborhoodRuleMasks(rule, ruleNeighborhood),
     [rule, ruleNeighborhood],
@@ -191,6 +204,7 @@ export function AutomataCanvas() {
     previewVisible,
     brushSize: effectiveBrushSize,
     selectedLineageId,
+    seedLineageIds,
     displayMode,
     planetViewSettings,
     burstSteps,

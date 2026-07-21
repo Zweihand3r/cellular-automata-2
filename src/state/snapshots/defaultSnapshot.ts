@@ -15,6 +15,7 @@ import {
 import { DEFAULT_DISPLAY_MODE } from '../../constants/displayModes';
 import { DEFAULT_LINEAGES } from '../../constants/lineages';
 import { DEFAULT_MOORE8_RULE } from '../../constants/rulePresets';
+import { DEFAULT_SEED_LINEAGE_STAMP_MODE } from '../../constants/seedOptions';
 import { DEFAULT_CUSTOM_BRUSH_SETTINGS } from '../../simulation/brush/brushMasks';
 import { DEFAULT_SEED_SETTINGS } from '../../simulation/seeding/seedPatterns';
 import type { SeedParameterValues } from '../../simulation/seeding/seedTypes';
@@ -70,6 +71,7 @@ export const DEFAULT_INSTRUMENT_SNAPSHOT: InstrumentSnapshot = {
     seedParameters: { ...DEFAULT_SEED_SETTINGS.parameters },
     seedValue: DEFAULT_SEED_SETTINGS.seedValue,
     seedAgeStampMode: DEFAULT_SEED_SETTINGS.ageStampMode,
+    seedLineageStampMode: DEFAULT_SEED_LINEAGE_STAMP_MODE,
     backgroundColor: DEFAULT_BACKGROUND_COLOR,
     monoColor: DEFAULT_MONO_COLOR,
     decayAliveColor: DEFAULT_MONO_COLOR,

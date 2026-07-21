@@ -1,0 +1,18 @@
+.seed-lineage-stamp-control {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  gap: var(--control-gap-md);
+  align-items: center;
+  color: var(--text-control);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+}
+
+.seed-lineage-stamp-control > .button-group {
+  min-width: 0;
+  justify-self: end;
+}
+
+.seed-lineage-stamp-control .control-button {
+  white-space: nowrap;
+}

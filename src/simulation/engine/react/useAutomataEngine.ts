@@ -40,6 +40,7 @@ export type AutomataControls = {
   previewVisible: boolean;
   brushSize: number;
   selectedLineageId: number;
+  seedLineageIds: readonly number[];
   viewportZoom: number;
   planetViewSettings: PlanetViewSettings;
   ruleMasks: NeighborhoodRuleMasks;
@@ -72,6 +73,7 @@ export function useAutomataEngine({
   previewVisible,
   brushSize,
   selectedLineageId,
+  seedLineageIds,
   viewportZoom,
   displayMode,
   planetViewSettings,
@@ -95,6 +97,7 @@ export function useAutomataEngine({
   const previewVisibleRef = useRef(previewVisible);
   const brushSizeRef = useRef(brushSize);
   const selectedLineageIdRef = useRef(selectedLineageId);
+  const seedLineageIdsRef = useRef(seedLineageIds);
   const viewportZoomRef = useRef(viewportZoom);
   const planetViewSettingsRef = useRef(planetViewSettings);
   const hoveredBrushCellRef = useRef<BrushCell | null>(null);
@@ -185,12 +188,17 @@ export function useAutomataEngine({
   useEffect(() => {
     selectedLineageIdRef.current = selectedLineageId;
     engineRef.current?.setSelectedLineageId(selectedLineageId);
+  }, [selectedLineageId]);
+
+  useEffect(() => {
+    seedLineageIdsRef.current = seedLineageIds;
+    engineRef.current?.setSeedLineageIds(seedLineageIds);
     engineRef.current?.setSeedPreviewOverlay({
       visible: seedPreviewVisibleRef.current,
-      lineageId: selectedLineageId,
+      lineageIds: seedLineageIds,
       settings: seedPreviewVisibleRef.current ? seedSettingsRef.current : null,
     });
-  }, [selectedLineageId]);
+  }, [seedLineageIds]);
 
   useEffect(() => {
     viewportZoomRef.current = viewportZoom;
@@ -223,7 +231,7 @@ export function useAutomataEngine({
     seedSettingsRef.current = seedSettings;
     engineRef.current?.setSeedPreviewOverlay({
       visible: seedPreviewVisibleRef.current,
-      lineageId: selectedLineageIdRef.current,
+      lineageIds: seedLineageIdsRef.current,
       settings: seedPreviewVisibleRef.current ? seedSettings : null,
     });
   }, [seedSettings]);
@@ -232,7 +240,7 @@ export function useAutomataEngine({
     seedPreviewVisibleRef.current = seedPreviewVisible;
     engineRef.current?.setSeedPreviewOverlay({
       visible: seedPreviewVisible,
-      lineageId: selectedLineageIdRef.current,
+      lineageIds: seedLineageIdsRef.current,
       settings: seedPreviewVisible ? seedSettingsRef.current : null,
     });
   }, [seedPreviewVisible]);
@@ -254,6 +262,7 @@ export function useAutomataEngine({
       ruleMasks: ruleMasksRef.current,
       seedSettings: seedSettingsRef.current,
       selectedLineageId: selectedLineageIdRef.current,
+      seedLineageIds: seedLineageIdsRef.current,
       visualSettings: visualSettingsRef.current,
       onGridMetricsChange,
       onViewportZoomChange: (nextViewportZoom) => {
@@ -264,7 +273,7 @@ export function useAutomataEngine({
     engineRef.current = engine;
     engine.setSeedPreviewOverlay({
       visible: seedPreviewVisibleRef.current,
-      lineageId: selectedLineageIdRef.current,
+      lineageIds: seedLineageIdsRef.current,
       settings: seedPreviewVisibleRef.current ? seedSettingsRef.current : null,
     });
 
@@ -322,7 +331,7 @@ export function useAutomataEngine({
     engineRef.current?.setVisualSettings(visualSettings);
     engineRef.current?.setSeedPreviewOverlay({
       visible: seedPreviewVisibleRef.current,
-      lineageId: selectedLineageIdRef.current,
+      lineageIds: seedLineageIdsRef.current,
       settings: seedPreviewVisibleRef.current ? seedSettingsRef.current : null,
     });
   }, [visualSettings]);
@@ -348,7 +357,11 @@ export function useAutomataEngine({
 
   useEffect(() => {
     if (seedApplyToken > 0) {
-      engineRef.current?.applySeed(seedSettingsRef.current, selectedLineageIdRef.current);
+      engineRef.current?.applySeed(
+        seedSettingsRef.current,
+        selectedLineageIdRef.current,
+        seedLineageIdsRef.current,
+      );
     }
   }, [seedApplyToken]);
 

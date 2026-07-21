@@ -1,6 +1,9 @@
 import type { AgeGradientStop } from '../../constants/visualPresets';
 import { CELL_SIZE_OPTIONS } from '../../constants/options';
-import { DEFAULT_SEED_AGE_STAMP_MODE } from '../../constants/seedOptions';
+import {
+  DEFAULT_SEED_AGE_STAMP_MODE,
+  DEFAULT_SEED_LINEAGE_STAMP_MODE,
+} from '../../constants/seedOptions';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import { DEFAULT_RULE_NEIGHBORHOOD } from '../../simulation/rules/ruleNeighborhood';
 import {
@@ -85,6 +88,8 @@ function cloneSnapshotState(state: InstrumentSnapshotInput): InstrumentSnapshotS
     seedParameters: { ...state.seedParameters },
     seedValue: state.seedValue,
     seedAgeStampMode: state.seedAgeStampMode ?? DEFAULT_SEED_AGE_STAMP_MODE,
+    seedLineageStampMode:
+      state.seedLineageStampMode ?? DEFAULT_SEED_LINEAGE_STAMP_MODE,
     backgroundColor: state.backgroundColor,
     monoColor: state.monoColor,
     decayAliveColor: state.decayAliveColor,
@@ -138,6 +143,8 @@ function createInstrumentStatePatch(
     seedParameters: { ...state.seedParameters },
     seedValue: state.seedValue,
     seedAgeStampMode: state.seedAgeStampMode ?? DEFAULT_SEED_AGE_STAMP_MODE,
+    seedLineageStampMode:
+      state.seedLineageStampMode ?? DEFAULT_SEED_LINEAGE_STAMP_MODE,
     backgroundColor: state.backgroundColor,
     monoColor: state.monoColor,
     decayAliveColor: state.decayAliveColor,

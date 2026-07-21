@@ -80,6 +80,7 @@ export class EngineMaterials {
         decayStep: { value: visualSettings.decayGradient.ageStep },
         decayLoop: { value: visualSettings.decayLoop },
         deathLineagesEnabled: { value: visualSettings.deathLineagesEnabled },
+        selectedLineageId: { value: 0 },
       },
     });
     this.display = new ShaderMaterial({
@@ -166,6 +167,7 @@ export class EngineMaterials {
         viewportZoom: { value: viewportZoom },
         fittedScale: { value: new Vector2(1, 1) },
         backgroundColor: { value: createVector(CANVAS_BACKGROUND_COLOR) },
+        lineageColors: { value: createLineageColorUniforms(visualSettings.lineageColors) },
         baseDim: { value: 0.28 },
         showAgeStamp: { value: false },
       },

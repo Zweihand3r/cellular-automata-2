@@ -16,7 +16,11 @@ import {
 } from '../constants/defaults';
 import { DEFAULT_DISPLAY_MODE, type DisplayMode } from '../constants/displayModes';
 import { PLANET_ATMOSPHERE_OPTIONS, PLANET_DETAIL_OPTIONS } from '../constants/options';
-import type { SeedAgeStampMode } from '../constants/seedOptions';
+import {
+  DEFAULT_SEED_LINEAGE_STAMP_MODE,
+  type SeedAgeStampMode,
+  type SeedLineageStampMode,
+} from '../constants/seedOptions';
 import { DEFAULT_MOORE8_RULE } from '../constants/rulePresets';
 import {
   DEFAULT_BACKGROUND_COLOR,
@@ -162,6 +166,7 @@ export type InstrumentState = {
   seedParameters: SeedParameterValues;
   seedValue: string;
   seedAgeStampMode: SeedAgeStampMode;
+  seedLineageStampMode: SeedLineageStampMode;
   seedTransforms: CanvasTransformType[];
   seedPreviewWasPlaying: boolean | null;
   seedDesignerPreviewActive: boolean;
@@ -198,6 +203,7 @@ export type InstrumentActions = {
   setSeedParameter: (id: string, value: SeedParameterValue) => void;
   setSeedParameterPreview: (id: string, value: SeedParameterValue) => void;
   setSeedAgeStampMode: (seedAgeStampMode: SeedAgeStampMode) => void;
+  setSeedLineageStampMode: (seedLineageStampMode: SeedLineageStampMode) => void;
   setSeedValue: (seedValue: string) => void;
   randomizeSeedValue: () => void;
   beginSeedParameterPreview: () => void;
@@ -311,6 +317,7 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   seedParameters: DEFAULT_SEED_SETTINGS.parameters,
   seedValue: initialSeedValue,
   seedAgeStampMode: DEFAULT_SEED_SETTINGS.ageStampMode,
+  seedLineageStampMode: DEFAULT_SEED_LINEAGE_STAMP_MODE,
   seedTransforms: [],
   seedPreviewWasPlaying: null,
   seedDesignerPreviewActive: false,
@@ -441,6 +448,9 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   },
   setSeedAgeStampMode: (seedAgeStampMode) => {
     set({ seedAgeStampMode });
+  },
+  setSeedLineageStampMode: (seedLineageStampMode) => {
+    set({ seedLineageStampMode });
   },
   setSeedValue: (seedValue) => {
     set({ seedValue });

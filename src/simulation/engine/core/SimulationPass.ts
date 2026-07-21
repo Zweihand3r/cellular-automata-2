@@ -36,6 +36,10 @@ export class SimulationPass {
     this.materials.step.uniforms.survivalMask.value = ruleMasks.survival;
   }
 
+  setSelectedLineageId(selectedLineageId: number) {
+    this.materials.step.uniforms.selectedLineageId.value = selectedLineageId;
+  }
+
   setVisualSettings(visualSettings: EngineVisualSettings) {
     this.materials.step.uniforms.ageStep.value = visualSettings.ageGradient.ageStep;
     this.materials.step.uniforms.ageLoop.value = visualSettings.ageLoop;
