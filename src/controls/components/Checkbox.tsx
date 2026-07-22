@@ -4,6 +4,7 @@ import './Checkbox.css';
 
 export type CheckboxProps = {
   checked: boolean;
+  disabled?: boolean;
   label: string;
   lockTarget?: RandomizerLockSection;
   onChange: (checked: boolean) => void;
@@ -11,14 +12,19 @@ export type CheckboxProps = {
 
 export function Checkbox({
   checked,
+  disabled = false,
   label,
   lockTarget,
   onChange,
 }: CheckboxProps) {
   return (
     <div
-      className="toggle-row checkbox"
-      onClick={() => onChange(!checked)}
+      className={`toggle-row checkbox${disabled ? ' is-disabled' : ''}`}
+      onClick={() => {
+        if (!disabled) {
+          onChange(!checked);
+        }
+      }}
     >
       <span className="checkbox-label">
         <span>{label}</span>
@@ -27,7 +33,7 @@ export function Checkbox({
             className="checkbox-lock"
             onClick={(event) => event.stopPropagation()}
           >
-            <LockToggle target={lockTarget} />
+            <LockToggle disabled={disabled} target={lockTarget} />
           </span>
         ) : null}
       </span>
@@ -36,6 +42,7 @@ export function Checkbox({
           aria-label={label}
           type="checkbox"
           checked={checked}
+          disabled={disabled}
           onClick={(event) => event.stopPropagation()}
           onChange={(event) => onChange(event.currentTarget.checked)}
         />

@@ -41,6 +41,7 @@ import {
   createLineageLabel,
   DEFAULT_LINEAGES,
   getLineageColor,
+  hasMultipleLineages,
   MAX_LINEAGES,
   type Lineage,
 } from '../constants/lineages';
@@ -274,6 +275,18 @@ export type InstrumentActions = {
 };
 
 export type InstrumentStore = InstrumentState & InstrumentActions;
+
+export function selectHasMultipleLineages(
+  state: Pick<InstrumentState, 'lineages'>,
+) {
+  return hasMultipleLineages(state.lineages);
+}
+
+export function selectLineageColorsActive(
+  state: Pick<InstrumentState, 'lineages' | 'lineageColorEnabled'>,
+) {
+  return selectHasMultipleLineages(state) && state.lineageColorEnabled;
+}
 
 export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
   isPlaying: DEFAULT_IS_PLAYING,
@@ -619,7 +632,12 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
 
       return {
         lineages: nextLineages,
-        lineageColorEnabled: nextLineages.length > 1 ? state.lineageColorEnabled : false,
+        lineageColorEnabled: hasMultipleLineages(nextLineages)
+          ? state.lineageColorEnabled
+          : false,
+        deathLineagesEnabled: hasMultipleLineages(nextLineages)
+          ? state.deathLineagesEnabled
+          : false,
         lineageCleanupLineageId: lineageId,
         lineageCleanupToken: state.lineageCleanupToken + 1,
         selectedLineageId: state.selectedLineageId === lineageId ? 0 : state.selectedLineageId,
@@ -748,19 +766,31 @@ export const useInstrumentStore = create<InstrumentStore>((set, get) => ({
     set({ decayAliveColor });
   },
   setLineageColorEnabled: (lineageColorEnabled) => {
-    set({ lineageColorEnabled });
+    set((state) => ({
+      lineageColorEnabled:
+        selectHasMultipleLineages(state) && lineageColorEnabled,
+    }));
   },
   setDeathLineagesEnabled: (deathLineagesEnabled) => {
-    set({ deathLineagesEnabled });
+    set((state) => ({
+      deathLineagesEnabled:
+        selectHasMultipleLineages(state) && deathLineagesEnabled,
+    }));
   },
   setLineageMixAmount: (lineageMixAmount) => {
     set({ lineageMixAmount: clamp(lineageMixAmount, 0, 1) });
   },
   toggleLineageColor: () => {
-    set((state) => ({ lineageColorEnabled: !state.lineageColorEnabled }));
+    set((state) => ({
+      lineageColorEnabled:
+        selectHasMultipleLineages(state) && !state.lineageColorEnabled,
+    }));
   },
   toggleDeathLineages: () => {
-    set((state) => ({ deathLineagesEnabled: !state.deathLineagesEnabled }));
+    set((state) => ({
+      deathLineagesEnabled:
+        selectHasMultipleLineages(state) && !state.deathLineagesEnabled,
+    }));
   },
   setShadingMode: (shadingMode) => {
     set({ shadingMode });

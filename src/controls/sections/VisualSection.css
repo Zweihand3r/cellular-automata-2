@@ -47,8 +47,8 @@
   font-size: var(--control-font-size);
 }
 
-.visual-select:hover,
-.visual-select:focus-visible {
+.visual-select:not(:disabled):hover,
+.visual-select:not(:disabled):focus-visible {
   border-color: var(--border-control-hover);
   background-color: var(--surface-control-hover);
 }

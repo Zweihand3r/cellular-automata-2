@@ -34,7 +34,9 @@ import { createRandomLifecycleGradient } from '../visual/lifecycleGradientRandom
 import { createRandomMonoColor } from '../visual/monoColorRandomizer';
 import {
   createTonalGradientVisual,
-  type TonalGradientArchetypeId,
+  TONAL_GRADIENT_ARCHETYPES,
+  type TonalGradientArchetypeSelection,
+  type TonalGradientProfile,
 } from '../visual/tonalGradientGenerator';
 import {
   createRandomMoore8Rule,
@@ -53,6 +55,7 @@ import {
 } from '../simulation/rules/ruleNeighborhood';
 import {
   applyInstrumentRandomizerPatch,
+  selectHasMultipleLineages,
   type InstrumentState,
   useInstrumentStore,
 } from './useInstrumentStore';
@@ -82,13 +85,15 @@ export type DecayGradientArchetypeSelection = 'any' | DecayGradientArchetypeId;
 export type LifecycleGradientArchetypeSelection = 'any' | LifecycleGradientArchetypeId;
 export type RuleArchetypeSelection = 'any' | RuleArchetypeId | NativeRuleArchetypeId;
 export type InstrumentArchetypeSelection = 'any' | 'structured';
+export type VisualRandomizerOverride = 'none' | 'lineage-tonal';
 
 export type RandomizerArchetypeTarget =
   | 'instrument'
   | 'rule'
   | 'ageGradient'
   | 'decayGradient'
-  | 'lifecycleGradient';
+  | 'lifecycleGradient'
+  | 'tonalGradient';
 
 export type RandomizerArchetypes = {
   instrument: InstrumentArchetypeSelection;
@@ -96,12 +101,14 @@ export type RandomizerArchetypes = {
   ageGradient: AgeGradientArchetypeSelection;
   decayGradient: DecayGradientArchetypeSelection;
   lifecycleGradient: LifecycleGradientArchetypeSelection;
+  tonalGradient: TonalGradientArchetypeSelection;
 };
 
 export type RandomizerState = {
   locks: RandomizerLocks;
   archetypes: RandomizerArchetypes;
   seedLockBehavior: SeedLockBehavior;
+  visualRandomizerOverride: VisualRandomizerOverride;
 };
 
 export type RandomizerActions = {
@@ -116,7 +123,7 @@ export type RandomizerActions = {
   randomizeDecayGradient: () => void;
   randomizeDecayGradientStopColors: () => void;
   randomizeLifecycleGradient: () => void;
-  generateLineageTonalGradient: (archetype: TonalGradientArchetypeId) => void;
+  generateLineageTonalGradient: () => void;
   setRandomizerArchetype: <TTarget extends RandomizerArchetypeTarget>(
     target: TTarget,
     archetype: RandomizerArchetypes[TTarget],
@@ -124,10 +131,37 @@ export type RandomizerActions = {
   resetRandomizerArchetypes: () => void;
   resetRandomizerLocks: () => void;
   setSeedLockBehavior: (behavior: SeedLockBehavior) => void;
+  setVisualRandomizerOverride: (override: VisualRandomizerOverride) => void;
   toggleRandomizerLock: (section: RandomizerLockSection) => void;
 };
 
 export type RandomizerStore = RandomizerState & RandomizerActions;
+
+type GlobalRandomizerContext = {
+  instrumentArchetype: InstrumentArchetypeSelection;
+  locks: RandomizerLocks;
+  archetypes: RandomizerArchetypes;
+  seedLockBehavior: SeedLockBehavior;
+  visualRandomizerOverride: VisualRandomizerOverride;
+};
+
+type GradientShadingMode = Extract<ShadingMode, 'age' | 'lifecycle' | 'decay'>;
+
+type GlobalVisualRandomizerProfile = {
+  shadingModes: readonly GradientShadingMode[];
+  ageLengthRange?: readonly [min: number, max: number];
+  ageLoop?: boolean;
+};
+
+const ANY_GLOBAL_VISUAL_PROFILE: GlobalVisualRandomizerProfile = {
+  shadingModes: ['age', 'lifecycle', 'decay'],
+};
+
+const STRUCTURED_GLOBAL_VISUAL_PROFILE: GlobalVisualRandomizerProfile = {
+  shadingModes: ['age', 'lifecycle'],
+  ageLengthRange: [6, 28],
+  ageLoop: false,
+};
 
 const initialLocks: RandomizerLocks = {
   ageLength: false,
@@ -167,9 +201,11 @@ const initialArchetypes: RandomizerArchetypes = {
   ageGradient: 'any',
   decayGradient: 'any',
   lifecycleGradient: 'any',
+  tonalGradient: 'any',
 };
 
 const initialSeedLockBehavior: SeedLockBehavior = 'keep-grid';
+const initialVisualRandomizerOverride: VisualRandomizerOverride = 'none';
 
 export const useRandomizerStore = create<RandomizerStore>()(
   persist(
@@ -177,15 +213,27 @@ export const useRandomizerStore = create<RandomizerStore>()(
       locks: initialLocks,
       archetypes: initialArchetypes,
       seedLockBehavior: initialSeedLockBehavior,
+      visualRandomizerOverride: initialVisualRandomizerOverride,
       randomizeInstrument: () => {
-        const { archetypes, locks, seedLockBehavior } = get();
+        const {
+          archetypes,
+          locks,
+          seedLockBehavior,
+          visualRandomizerOverride,
+        } = get();
 
         applyRuleNeighborhoodChangingPatch('instrument-randomizer', (state) =>
-          createRandomInstrumentPatch(state, locks, archetypes, seedLockBehavior),
+          createRandomInstrumentPatch(
+            state,
+            locks,
+            archetypes,
+            seedLockBehavior,
+            visualRandomizerOverride,
+          ),
         );
       },
       randomizeAllInstrument: () => {
-        const { archetypes } = get();
+        const { archetypes, visualRandomizerOverride } = get();
 
         applyRuleNeighborhoodChangingPatch('instrument-randomizer', (state) =>
           createRandomInstrumentPatch(
@@ -193,6 +241,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
             forceUnlockedLocks,
             archetypes,
             initialSeedLockBehavior,
+            visualRandomizerOverride,
           ),
         );
       },
@@ -204,10 +253,15 @@ export const useRandomizerStore = create<RandomizerStore>()(
         );
       },
       randomizeVisualSection: () => {
-        const { archetypes, locks } = get();
+        const { archetypes, locks, visualRandomizerOverride } = get();
 
         applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
-          createRandomVisualPatch(state, locks, archetypes),
+          createSectionVisualPatch(
+            state,
+            locks,
+            archetypes,
+            visualRandomizerOverride,
+          ),
         );
       },
       randomizeRuleSection: () => {
@@ -271,11 +325,19 @@ export const useRandomizerStore = create<RandomizerStore>()(
           ),
         );
       },
-      generateLineageTonalGradient: (archetype) => {
-        const { locks } = get();
+      generateLineageTonalGradient: () => {
+        const { archetypes, locks } = get();
+
+        if (!selectHasMultipleLineages(useInstrumentStore.getState())) {
+          return;
+        }
 
         applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
-          createLineageTonalGradientPatch(state, locks, archetype),
+          createLineageTonalGradientPatch(
+            state,
+            locks,
+            archetypes.tonalGradient,
+          ),
         );
       },
       setRandomizerArchetype: (target, archetype) => {
@@ -299,6 +361,15 @@ export const useRandomizerStore = create<RandomizerStore>()(
       setSeedLockBehavior: (seedLockBehavior) => {
         set({ seedLockBehavior });
       },
+      setVisualRandomizerOverride: (visualRandomizerOverride) => {
+        set({
+          visualRandomizerOverride:
+            visualRandomizerOverride === 'lineage-tonal' &&
+            !selectHasMultipleLineages(useInstrumentStore.getState())
+              ? 'none'
+              : visualRandomizerOverride,
+        });
+      },
       toggleRandomizerLock: (section) => {
         set((state) => ({
           locks: toggleLockWithDependencies(state.locks, section),
@@ -312,6 +383,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
         locks: state.locks,
         archetypes: state.archetypes,
         seedLockBehavior: state.seedLockBehavior,
+        visualRandomizerOverride: state.visualRandomizerOverride,
       }),
       merge: (persistedState, currentState) => {
         const persistedRandomizerState =
@@ -330,10 +402,20 @@ export const useRandomizerStore = create<RandomizerStore>()(
             rule: normalizeRuleArchetype(
               persistedRandomizerState?.archetypes?.rule,
             ),
+            tonalGradient: normalizeTonalGradientArchetype(
+              persistedRandomizerState?.archetypes?.tonalGradient,
+            ),
           },
           seedLockBehavior: normalizeSeedLockBehavior(
             persistedRandomizerState?.seedLockBehavior,
           ),
+          visualRandomizerOverride: selectHasMultipleLineages(
+            useInstrumentStore.getState(),
+          )
+            ? normalizeVisualRandomizerOverride(
+                persistedRandomizerState?.visualRandomizerOverride,
+              )
+            : initialVisualRandomizerOverride,
         };
       },
       onRehydrateStorage: () => (state) => {
@@ -344,6 +426,19 @@ export const useRandomizerStore = create<RandomizerStore>()(
     },
   ),
 );
+
+useInstrumentStore.subscribe((state) => {
+  if (
+    selectHasMultipleLineages(state) ||
+    useRandomizerStore.getState().visualRandomizerOverride === 'none'
+  ) {
+    return;
+  }
+
+  useRandomizerStore.setState({
+    visualRandomizerOverride: initialVisualRandomizerOverride,
+  });
+});
 
 function applyRuleNeighborhoodChangingPatch(
   source: InstrumentSessionSnapshotSource,
@@ -389,78 +484,122 @@ function createRandomInstrumentPatch(
   locks: RandomizerLocks,
   archetypes: RandomizerArchetypes,
   seedLockBehavior: SeedLockBehavior,
+  visualRandomizerOverride: VisualRandomizerOverride,
 ): Partial<InstrumentState> {
-  if (archetypes.instrument === 'structured') {
-    return createStructuredInstrumentPatch(
-      state,
-      locks,
-      archetypes,
-      seedLockBehavior,
-    );
-  }
-
+  const context: GlobalRandomizerContext = {
+    instrumentArchetype: archetypes.instrument,
+    locks,
+    archetypes,
+    seedLockBehavior,
+    visualRandomizerOverride,
+  };
   const patch: Partial<InstrumentState> = {};
+  let workingState = state;
+  const applySectionPatch = (sectionPatch: Partial<InstrumentState>) => {
+    Object.assign(patch, sectionPatch);
+    workingState = { ...workingState, ...sectionPatch };
+  };
 
   if (!locks.rule) {
-    Object.assign(
-      patch,
-      createRandomRulePatch(state, resolveRuleArchetype(archetypes), {
-        randomizeNeighborhood: !locks.ruleNeighborhood,
-      }),
-    );
+    applySectionPatch(createGlobalRulePatch(workingState, context));
   }
 
-  if (!locks.seed) {
-    Object.assign(patch, createRandomSeedPatch(state, locks));
-  } else {
-    Object.assign(patch, createLockedSeedPatch(state, seedLockBehavior));
-  }
+  applySectionPatch(createGlobalSeedPatch(workingState, context));
 
   if (!locks.visual) {
-    Object.assign(patch, createRandomVisualPatch(state, locks, archetypes));
+    applySectionPatch(createGlobalVisualPatch(workingState, context));
   }
 
   return patch;
 }
 
-function createStructuredInstrumentPatch(
+function createGlobalRulePatch(
+  state: InstrumentState,
+  context: GlobalRandomizerContext,
+): Partial<InstrumentState> {
+  switch (context.instrumentArchetype) {
+    case 'any':
+      return createRandomRulePatch(
+        state,
+        resolveRuleArchetype(context.archetypes),
+        { randomizeNeighborhood: !context.locks.ruleNeighborhood },
+      );
+    case 'structured':
+      return {
+        ruleNeighborhood: DEFAULT_RULE_NEIGHBORHOOD,
+        rule: createRandomStructuredMoore8Rule(),
+      };
+  }
+}
+
+function createGlobalSeedPatch(
+  state: InstrumentState,
+  context: GlobalRandomizerContext,
+): Partial<InstrumentState> {
+  if (context.locks.seed) {
+    return createLockedSeedPatch(state, context.seedLockBehavior);
+  }
+
+  switch (context.instrumentArchetype) {
+    case 'any':
+      return createRandomSeedPatch(state, context.locks);
+    case 'structured':
+      return createStructuredSeedPatch(state, context.locks);
+  }
+}
+
+function createGlobalVisualPatch(
+  state: InstrumentState,
+  context: GlobalRandomizerContext,
+): Partial<InstrumentState> {
+  if (
+    context.visualRandomizerOverride === 'lineage-tonal' &&
+    selectHasMultipleLineages(state)
+  ) {
+    return createLineageTonalGradientPatch(
+      state,
+      context.locks,
+      context.archetypes.tonalGradient,
+      context.instrumentArchetype === 'structured' ? 'structured' : 'default',
+    );
+  }
+
+  switch (context.instrumentArchetype) {
+    case 'any':
+      return createRandomVisualPatch(
+        state,
+        context.locks,
+        context.archetypes,
+        ANY_GLOBAL_VISUAL_PROFILE,
+      );
+    case 'structured':
+      return createRandomVisualPatch(
+        state,
+        context.locks,
+        context.archetypes,
+        STRUCTURED_GLOBAL_VISUAL_PROFILE,
+      );
+  }
+}
+
+function createSectionVisualPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
   archetypes: RandomizerArchetypes,
-  seedLockBehavior: SeedLockBehavior,
+  visualRandomizerOverride: VisualRandomizerOverride,
 ): Partial<InstrumentState> {
-  const patch: Partial<InstrumentState> = {};
-
-  if (!locks.rule) {
-    const ruleNeighborhood = DEFAULT_RULE_NEIGHBORHOOD;
-
-    patch.ruleNeighborhood = ruleNeighborhood;
-    patch.rule = createRandomStructuredMoore8Rule();
+  if (
+    visualRandomizerOverride === 'lineage-tonal' &&
+    selectHasMultipleLineages(state)
+  ) {
+    return createLineageTonalGradientPatch(
+      state,
+      locks,
+      archetypes.tonalGradient,
+    );
   }
 
-  if (!locks.seed) {
-    Object.assign(patch, createStructuredSeedPatch(state, locks));
-  } else {
-    Object.assign(patch, createLockedSeedPatch(state, seedLockBehavior));
-  }
-
-  if (!locks.visual) {
-    Object.assign(patch, createRandomVisualPatch(state, locks, archetypes));
-
-    if (!locks.shadingMode) {
-      patch.shadingMode = choose(['age', 'lifecycle'] as const);
-    }
-
-    if (!locks.ageLength) {
-      patch.ageLength = randomInteger(6, 28);
-    }
-
-    if (!locks.ageLoop) {
-      patch.ageLoop = false;
-    }
-  }
-
-  return patch;
+  return createRandomVisualPatch(state, locks, archetypes);
 }
 
 function createRandomRulePatch(
@@ -557,6 +696,7 @@ function createRandomVisualPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
   archetypes: RandomizerArchetypes,
+  profile: GlobalVisualRandomizerProfile = ANY_GLOBAL_VISUAL_PROFILE,
 ): Partial<InstrumentState> {
   const backgroundColor = locks.backgroundColor
     ? state.backgroundColor
@@ -564,15 +704,22 @@ function createRandomVisualPatch(
   const includeBackgroundColor = !locks.backgroundColor;
   const shadingMode = locks.shadingMode
     ? state.shadingMode
-    : pickRandomGradientShadingMode();
+    : pickRandomGradientShadingMode(profile.shadingModes);
+
+  const createProfiledPatch = (visualPatch: Partial<InstrumentState>) => ({
+    ...visualPatch,
+    ...createGlobalVisualProfilePatch(locks, profile),
+  });
 
   if (shadingMode === 'lifecycle') {
-    return createRandomLifecycleVisualPatch(
-      locks,
-      archetypes,
-      backgroundColor,
-      includeBackgroundColor,
-      !locks.shadingMode,
+    return createProfiledPatch(
+      createRandomLifecycleVisualPatch(
+        locks,
+        archetypes,
+        backgroundColor,
+        includeBackgroundColor,
+        !locks.shadingMode,
+      ),
     );
   }
 
@@ -581,13 +728,29 @@ function createRandomVisualPatch(
       ? shadingMode
       : undefined;
 
-  return createRandomIndependentGradientVisualPatch(
-    locks,
-    archetypes,
-    backgroundColor,
-    includeBackgroundColor,
-    nextShadingMode,
+  return createProfiledPatch(
+    createRandomIndependentGradientVisualPatch(
+      locks,
+      archetypes,
+      backgroundColor,
+      includeBackgroundColor,
+      nextShadingMode,
+    ),
   );
+}
+
+function createGlobalVisualProfilePatch(
+  locks: RandomizerLocks,
+  profile: GlobalVisualRandomizerProfile,
+): Partial<InstrumentState> {
+  return {
+    ...(!locks.ageLength && profile.ageLengthRange
+      ? { ageLength: randomInteger(...profile.ageLengthRange) }
+      : {}),
+    ...(!locks.ageLoop && profile.ageLoop !== undefined
+      ? { ageLoop: profile.ageLoop }
+      : {}),
+  };
 }
 
 function createRandomIndependentGradientVisualPatch(
@@ -846,13 +1009,29 @@ function normalizeInstrumentArchetype(
   return archetype === 'structured' ? archetype : initialArchetypes.instrument;
 }
 
+function normalizeTonalGradientArchetype(
+  archetype: TonalGradientArchetypeSelection | undefined,
+): TonalGradientArchetypeSelection {
+  if (
+    archetype !== undefined &&
+    (archetype === 'any' ||
+      TONAL_GRADIENT_ARCHETYPES.some((option) => option.id === archetype))
+  ) {
+    return archetype;
+  }
+
+  return initialArchetypes.tonalGradient;
+}
+
 function createLineageTonalGradientPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
-  archetype: TonalGradientArchetypeId,
+  archetype: TonalGradientArchetypeSelection,
+  profile: TonalGradientProfile = 'default',
 ): Partial<InstrumentState> {
   const visual = createTonalGradientVisual({
     archetype,
+    profile,
     purpose: 'lineage',
   });
 
@@ -878,6 +1057,14 @@ function normalizeSeedLockBehavior(
   behavior: SeedLockBehavior | undefined,
 ): SeedLockBehavior {
   return behavior === 'reapply' ? behavior : initialSeedLockBehavior;
+}
+
+function normalizeVisualRandomizerOverride(
+  override: VisualRandomizerOverride | undefined,
+): VisualRandomizerOverride {
+  return override === 'lineage-tonal'
+    ? override
+    : initialVisualRandomizerOverride;
 }
 
 function normalizeRandomizerLocks(
@@ -919,8 +1106,10 @@ function pickRandomRuleNeighborhood() {
   return choose(RULE_NEIGHBORHOODS).id;
 }
 
-function pickRandomGradientShadingMode(): Extract<ShadingMode, 'age' | 'lifecycle' | 'decay'> {
-  return choose(['age', 'lifecycle', 'decay'] as const);
+function pickRandomGradientShadingMode(
+  shadingModes: readonly GradientShadingMode[] = ANY_GLOBAL_VISUAL_PROFILE.shadingModes,
+) {
+  return choose(shadingModes);
 }
 
 function createSeedStatePatch(settings: SeedSettings) {

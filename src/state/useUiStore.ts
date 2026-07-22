@@ -26,6 +26,7 @@ export type ControlSectionId =
   | 'randomizer'
   | 'randomizer-rule'
   | 'randomizer-seed'
+  | 'randomizer-lineages'
   | 'randomizer-visual'
   | 'seed'
   | 'seed-designer-presets'
@@ -72,6 +73,7 @@ const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   randomizer: true,
   'randomizer-rule': false,
   'randomizer-seed': false,
+  'randomizer-lineages': false,
   'randomizer-visual': false,
   seed: false,
   'seed-designer-presets': false,

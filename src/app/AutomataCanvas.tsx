@@ -5,7 +5,10 @@ import { compileAgeGradient, hexToRgb } from '../constants/visualPresets';
 import { createBrushMask } from '../simulation/brush/brushMasks';
 import { useAutomataEngine } from '../simulation/engine/useAutomataEngine';
 import { createNeighborhoodRuleMasks } from '../simulation/rules/ruleNeighborhood';
-import { useInstrumentStore } from '../state/useInstrumentStore';
+import {
+  selectLineageColorsActive,
+  useInstrumentStore,
+} from '../state/useInstrumentStore';
 
 export function AutomataCanvas() {
   const isPlaying = useInstrumentStore((state) => state.isPlaying);
@@ -54,7 +57,7 @@ export function AutomataCanvas() {
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const decayAliveColor = useInstrumentStore((state) => state.decayAliveColor);
   const monoColor = useInstrumentStore((state) => state.monoColor);
-  const lineageColorEnabled = useInstrumentStore((state) => state.lineageColorEnabled);
+  const lineageColorEnabled = useInstrumentStore(selectLineageColorsActive);
   const deathLineagesEnabled = useInstrumentStore((state) => state.deathLineagesEnabled);
   const lineageMixAmount = useInstrumentStore((state) => state.lineageMixAmount);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);

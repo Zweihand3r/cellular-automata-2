@@ -2,6 +2,19 @@
   cursor: pointer;
 }
 
+.checkbox.is-disabled {
+  cursor: not-allowed;
+}
+
+.checkbox.is-disabled .checkbox-label,
+.checkbox.is-disabled .checkbox-control {
+  opacity: 0.52;
+}
+
+.checkbox.is-disabled .checkbox-control input {
+  cursor: not-allowed;
+}
+
 .checkbox-label {
   display: inline-flex;
   min-width: 0;
@@ -88,7 +101,7 @@
   transform: translate(14px, -50%);
 }
 
-.checkbox:hover .checkbox-switch-track,
+.checkbox:not(.is-disabled):hover .checkbox-switch-track,
 .checkbox:focus-within .checkbox-switch-track {
   border-color: var(--border-control-hover);
   background:
@@ -100,7 +113,7 @@
     var(--surface-control-hover);
 }
 
-.checkbox:has(input:checked):hover .checkbox-switch-track,
+.checkbox:not(.is-disabled):has(input:checked):hover .checkbox-switch-track,
 .checkbox:has(input:checked):focus-within .checkbox-switch-track {
   border-color: var(--border-control-hover);
   background:
@@ -112,13 +125,13 @@
     color-mix(in srgb, var(--surface-control-hover) 70%, var(--control-primary) 30%);
 }
 
-.checkbox:hover .checkbox-switch-thumb,
+.checkbox:not(.is-disabled):hover .checkbox-switch-thumb,
 .checkbox:focus-within .checkbox-switch-thumb {
   border-color: color-mix(in srgb, var(--text-control) 52%, var(--panel-bg));
   background: color-mix(in srgb, var(--text-control) 78%, var(--surface-control-hover));
 }
 
-.checkbox:has(input:checked):hover .checkbox-switch-thumb,
+.checkbox:not(.is-disabled):has(input:checked):hover .checkbox-switch-thumb,
 .checkbox:has(input:checked):focus-within .checkbox-switch-thumb {
   border-color: color-mix(in srgb, var(--control-primary-hover) 62%, var(--panel-bg));
   background: var(--control-primary-hover);
@@ -130,11 +143,11 @@
   border-radius: var(--control-radius);
 }
 
-.checkbox:active .checkbox-switch-thumb {
+.checkbox:not(.is-disabled):active .checkbox-switch-thumb {
   transform: translateY(-50%) scale(0.92);
 }
 
-.checkbox:has(input:checked):active .checkbox-switch-thumb {
+.checkbox:not(.is-disabled):has(input:checked):active .checkbox-switch-thumb {
   transform: translate(16px, -50%) scale(0.92);
 }
 

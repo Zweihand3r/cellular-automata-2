@@ -362,8 +362,16 @@
   font-weight: var(--control-font-weight);
 }
 
-.control-panel :is(.visual-select, .randomizer-focus-select, .rule-archetype-select):hover,
-.control-panel :is(.visual-select, .randomizer-focus-select, .rule-archetype-select):focus-visible {
+.control-panel :is(
+  .visual-select,
+  .randomizer-focus-select,
+  .rule-archetype-select
+):not(:disabled):hover,
+.control-panel :is(
+  .visual-select,
+  .randomizer-focus-select,
+  .rule-archetype-select
+):not(:disabled):focus-visible {
   border-color: var(--border-control-hover);
   background-color: var(--surface-control-hover);
   color: var(--text-primary);

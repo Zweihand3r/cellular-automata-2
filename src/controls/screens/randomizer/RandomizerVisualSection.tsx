@@ -5,7 +5,10 @@ import {
   LIFECYCLE_GRADIENT_ARCHETYPES,
   type ShadingMode,
 } from '../../../constants/visualPresets';
-import { useInstrumentStore } from '../../../state/useInstrumentStore';
+import {
+  selectHasMultipleLineages,
+  useInstrumentStore,
+} from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
 import { RandomizerFieldLock } from './RandomizerFieldLock';
 import { RandomizerGradientRow } from './RandomizerGradientRow';
@@ -18,6 +21,9 @@ export function RandomizerVisualSection() {
   const decayLength = useInstrumentStore((state) => state.decayLength);
   const decayLoop = useInstrumentStore((state) => state.decayLoop);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
+  const lineageFeaturesAvailable = useInstrumentStore(
+    selectHasMultipleLineages,
+  );
   const isLocked = useRandomizerStore((state) => state.locks.visual);
   const selectedAgeArchetype = useRandomizerStore(
     (state) => state.archetypes.ageGradient,
@@ -27,6 +33,9 @@ export function RandomizerVisualSection() {
   );
   const selectedLifecycleArchetype = useRandomizerStore(
     (state) => state.archetypes.lifecycleGradient,
+  );
+  const visualRandomizerOverride = useRandomizerStore(
+    (state) => state.visualRandomizerOverride,
   );
   const randomizeVisualSection = useRandomizerStore((state) => state.randomizeVisualSection);
   const randomizeAgeGradient = useRandomizerStore((state) => state.randomizeAgeGradient);
@@ -50,6 +59,12 @@ export function RandomizerVisualSection() {
       onLockToggle={toggleRandomizerLock}
       onRandomize={randomizeVisualSection}
     >
+      {lineageFeaturesAvailable &&
+      visualRandomizerOverride === 'lineage-tonal' ? (
+        <p className="randomizer-visual-override-note">
+          Visual randomization is currently driven by the Lineages tonal generator.
+        </p>
+      ) : null}
       <RandomizerFieldLock
         lockTarget="backgroundColor"
         title="Background"

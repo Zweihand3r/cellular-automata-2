@@ -25,6 +25,10 @@ export const DEFAULT_LINEAGES: Lineage[] = [
   },
 ];
 
+export function hasMultipleLineages(lineages: readonly Lineage[]) {
+  return lineages.length > 1;
+}
+
 export function createLineageLabel(id: number) {
   return `Lineage ${String.fromCharCode(65 + id)}`;
 }

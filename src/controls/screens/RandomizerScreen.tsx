@@ -4,6 +4,7 @@ import type { ControlSectionId } from '../../state/useUiStore';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
 import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
 import { RandomizerActionBar } from './randomizer/RandomizerActionBar';
+import { RandomizerLineagesSection } from './randomizer/RandomizerLineagesSection';
 import { RandomizerRuleSection } from './randomizer/RandomizerRuleSection';
 import { RandomizerSeedSection } from './randomizer/RandomizerSeedSection';
 import { RandomizerVisualSection } from './randomizer/RandomizerVisualSection';
@@ -15,8 +16,9 @@ type RandomizerScreenProps = {
 
 const randomizerSectionIds: ControlSectionId[] = [
   'randomizer-rule',
-  'randomizer-visual',
   'randomizer-seed',
+  'randomizer-visual',
+  'randomizer-lineages',
 ];
 
 export function RandomizerScreen({ onBack }: RandomizerScreenProps) {
@@ -39,8 +41,9 @@ export function RandomizerScreen({ onBack }: RandomizerScreenProps) {
       >
         <RandomizerActionBar />
         <RandomizerRuleSection />
-        <RandomizerVisualSection />
         <RandomizerSeedSection />
+        <RandomizerVisualSection />
+        <RandomizerLineagesSection />
       </div>
       {scrollbar}
     </div>

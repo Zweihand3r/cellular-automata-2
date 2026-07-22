@@ -10,7 +10,10 @@ import {
   type AgeGradientStop,
   type DecayGradientPreset,
 } from '../../constants/visualPresets';
-import { useInstrumentStore } from '../../state/useInstrumentStore';
+import {
+  selectLineageColorsActive,
+  useInstrumentStore,
+} from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { ToolbarButton } from '../components/ToolbarButton';
 import { CollapseSectionsButton } from '../components/CollapseSectionsButton';
@@ -39,7 +42,7 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
   const scrollMemoryRef = useClosedPanelScrollMemory('visual-customization');
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
-  const lineageColorEnabled = useInstrumentStore((state) => state.lineageColorEnabled);
+  const lineageColorsActive = useInstrumentStore(selectLineageColorsActive);
   const decayAliveColor = useInstrumentStore((state) => state.decayAliveColor);
   const selectAgeGradientPreset = useInstrumentStore((state) => state.selectAgeGradientPreset);
   const selectDecayGradientPreset = useInstrumentStore(
@@ -93,7 +96,7 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
     randomizeLifecycleGradient();
   };
 
-  const showsLineageStrength = lineageColorEnabled;
+  const showsLineageStrength = lineageColorsActive;
 
   return (
     <div className="visual-customization-screen overlay-scrollbar-host">

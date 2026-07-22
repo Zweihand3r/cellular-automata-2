@@ -1,59 +1,33 @@
-import { useRef, useState } from 'react';
 import { Lock, Unlock } from 'lucide-react';
 import { useRandomizerStore, type RandomizerLockSection } from '../../state/useRandomizerStore';
-import { FloatingTooltip } from './FloatingTooltip';
-import './LockToggle.css';
+import { InlineIconToggle } from './InlineIconToggle';
 
 export type LockToggleProps = {
   target: RandomizerLockSection;
   className?: string;
+  disabled?: boolean;
 };
 
 export function LockToggle({
   className,
+  disabled = false,
   target,
 }: LockToggleProps) {
   const isLocked = useRandomizerStore((state) => state.locks[target]);
   const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const [isTooltipVisible, setIsTooltipVisible] = useState(false);
-  const Icon = isLocked ? Lock : Unlock;
   const label = lockTargetLabels[target];
-  const activeLabel = `${isLocked ? 'Unlock' : 'Lock'} ${label}`;
-  const classes = [
-    'lock-toggle',
-    isLocked ? 'is-locked' : '',
-    className ?? '',
-  ]
-    .filter(Boolean)
-    .join(' ');
-
-  const hideTooltip = () => setIsTooltipVisible(false);
-  const showTooltip = () => setIsTooltipVisible(true);
 
   return (
-    <>
-      <button
-        ref={buttonRef}
-        type="button"
-        className={classes}
-        aria-label={activeLabel}
-        aria-pressed={isLocked}
-        title={activeLabel}
-        onBlur={hideTooltip}
-        onClick={() => toggleRandomizerLock(target)}
-        onFocus={showTooltip}
-        onPointerEnter={showTooltip}
-        onPointerLeave={hideTooltip}
-      >
-        <Icon size={14} strokeWidth={2.45} />
-      </button>
-      <FloatingTooltip
-        anchorRef={buttonRef}
-        label={activeLabel}
-        visible={isTooltipVisible}
-      />
-    </>
+    <InlineIconToggle
+      className={className}
+      disabled={disabled}
+      icon={Unlock}
+      label={`Lock ${label}`}
+      pressed={isLocked}
+      pressedIcon={Lock}
+      pressedLabel={`Unlock ${label}`}
+      onToggle={() => toggleRandomizerLock(target)}
+    />
   );
 }
 

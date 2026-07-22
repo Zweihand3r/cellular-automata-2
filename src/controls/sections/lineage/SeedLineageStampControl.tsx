@@ -1,4 +1,7 @@
-import { useInstrumentStore } from '../../../state/useInstrumentStore';
+import {
+  selectHasMultipleLineages,
+  useInstrumentStore,
+} from '../../../state/useInstrumentStore';
 import { ButtonGroup, ButtonGroupToggle } from '../../components/ButtonGroup';
 import './SeedLineageStampControl.css';
 
@@ -11,12 +14,14 @@ export function SeedLineageStampControl({
   hideWhenSingleLineage = false,
   label = 'Lineage Stamp',
 }: SeedLineageStampControlProps) {
-  const lineages = useInstrumentStore((state) => state.lineages);
+  const lineageFeaturesAvailable = useInstrumentStore(
+    selectHasMultipleLineages,
+  );
   const seedLineageStampMode = useInstrumentStore((state) => state.seedLineageStampMode);
   const setSeedLineageStampMode = useInstrumentStore(
     (state) => state.setSeedLineageStampMode,
   );
-  const disabled = lineages.length <= 1;
+  const disabled = !lineageFeaturesAvailable;
 
   if (hideWhenSingleLineage && disabled) {
     return null;

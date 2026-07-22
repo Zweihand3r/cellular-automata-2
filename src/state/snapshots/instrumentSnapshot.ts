@@ -1,4 +1,5 @@
 import type { AgeGradientStop } from '../../constants/visualPresets';
+import { hasMultipleLineages } from '../../constants/lineages';
 import { CELL_SIZE_OPTIONS } from '../../constants/options';
 import {
   DEFAULT_SEED_AGE_STAMP_MODE,
@@ -113,6 +114,8 @@ function cloneSnapshotState(state: InstrumentSnapshotInput): InstrumentSnapshotS
 function createInstrumentStatePatch(
   state: InstrumentSnapshotState,
 ) {
+  const lineageFeaturesAvailable = hasMultipleLineages(state.lineages);
+
   return {
     speed: state.speed,
     burstSteps: state.burstSteps,
@@ -150,8 +153,10 @@ function createInstrumentStatePatch(
     backgroundColor: state.backgroundColor,
     monoColor: state.monoColor,
     decayAliveColor: state.decayAliveColor,
-    lineageColorEnabled: state.lineageColorEnabled,
-    deathLineagesEnabled: state.deathLineagesEnabled ?? false,
+    lineageColorEnabled:
+      lineageFeaturesAvailable && state.lineageColorEnabled,
+    deathLineagesEnabled:
+      lineageFeaturesAvailable && (state.deathLineagesEnabled ?? false),
     lineageMixAmount: state.lineageMixAmount,
     shadingMode: state.shadingMode,
     ageGradientStops: decodeGradientStops(state.ageGradientStops),

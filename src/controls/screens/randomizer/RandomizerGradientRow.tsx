@@ -9,8 +9,9 @@ type RandomizerGradientArchetypeOption<TValue extends string> = {
 
 type RandomizerGradientRowProps<TValue extends string> = {
   ariaLabel: string;
+  disabled?: boolean;
   label: string;
-  options: RandomizerGradientArchetypeOption<Exclude<TValue, 'any'>>[];
+  options: readonly RandomizerGradientArchetypeOption<Exclude<TValue, 'any'>>[];
   value: TValue;
   onChange: (archetype: TValue) => void;
   onRandomize: () => void;
@@ -18,6 +19,7 @@ type RandomizerGradientRowProps<TValue extends string> = {
 
 export function RandomizerGradientRow<TValue extends string>({
   ariaLabel,
+  disabled = false,
   label,
   options,
   value,
@@ -25,12 +27,16 @@ export function RandomizerGradientRow<TValue extends string>({
   onRandomize,
 }: RandomizerGradientRowProps<TValue>) {
   return (
-    <div className="randomizer-gradient-row">
+    <div
+      aria-disabled={disabled}
+      className={`randomizer-gradient-row${disabled ? ' is-disabled' : ''}`}
+    >
       <span>{label}</span>
       <div className="randomizer-gradient-controls">
         <Select
           ariaLabel={ariaLabel}
           className="randomizer-gradient-select"
+          disabled={disabled}
           value={value}
           options={[
             { value: 'any' as TValue, label: 'Any' },
@@ -43,6 +49,7 @@ export function RandomizerGradientRow<TValue extends string>({
         />
         <Button
           aria-label={`Randomize ${label.toLowerCase()}`}
+          disabled={disabled}
           icon={<Shuffle size={18} strokeWidth={2.25} />}
           onClick={onRandomize}
         />

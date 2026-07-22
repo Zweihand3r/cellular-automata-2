@@ -10,6 +10,7 @@
   --text-on-primary-muted: #2c3a2a;
   --control-primary: #d6f6ba;
   --control-primary-hover: #e6ffd1;
+  --control-primary-muted: color-mix(in srgb, var(--control-primary) 72%, transparent);
   --control-secondary: var(--surface-control);
   --control-primary-subtle: rgba(214, 246, 186, 0.07);
   --control-primary-subtle-hover: rgba(214, 246, 186, 0.12);

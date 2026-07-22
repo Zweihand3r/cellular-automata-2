@@ -4,9 +4,7 @@ import {
   type GradientTimingPresetId,
   type ShadingMode,
 } from '../constants/visualPresets';
-import {
-  hslToHex,
-} from '../utilities/colorUtils';
+import { hslToHex } from '../utilities/colorUtils';
 import { createJitteredPositions } from '../utilities/gradientUtils';
 import { lerp } from '../utilities/numberUtils';
 import { choose, randomInteger, rollChance } from '../utilities/randomUtils';
@@ -21,6 +19,9 @@ export type TonalGradientArchetypeId =
   | 'rise-fall'
   | 'flare-echo'
   | 'loop-fade';
+
+export type TonalGradientArchetypeSelection = 'any' | TonalGradientArchetypeId;
+export type TonalGradientProfile = 'default' | 'structured';
 
 export type TonalGradientArchetypeOption = {
   id: TonalGradientArchetypeId;
@@ -45,7 +46,8 @@ export type TonalGradientVisual = {
 };
 
 export type TonalGradientOptions = {
-  archetype: TonalGradientArchetypeId;
+  archetype: TonalGradientArchetypeSelection;
+  profile?: TonalGradientProfile;
   purpose: TonalGradientPurpose;
 };
 
@@ -60,6 +62,12 @@ type TonalPalette = {
 
 const TONAL_BACKGROUND_COLOR = '#000000';
 const TONAL_FOREGROUND_COLOR = '#ffffff';
+const STRUCTURED_TONAL_ARCHETYPES: readonly TonalGradientArchetypeId[] = [
+  'contrast',
+  'rise',
+  'flare',
+  'rise-fall',
+];
 
 export const TONAL_GRADIENT_ARCHETYPES: readonly TonalGradientArchetypeOption[] = [
   { id: 'contrast', label: 'Contrast', shadingMode: 'mono' },
@@ -75,12 +83,53 @@ export const TONAL_GRADIENT_ARCHETYPES: readonly TonalGradientArchetypeOption[] 
 
 export function createTonalGradientVisual({
   archetype,
+  profile = 'default',
   purpose,
 }: TonalGradientOptions): TonalGradientVisual {
+  const resolvedArchetype = resolveTonalGradientArchetype(archetype, profile);
+
   switch (purpose) {
-    case 'lineage':
-      return createLineageTonalVisual(archetype, createTonalPalette());
+    case 'lineage': {
+      const visual = createLineageTonalVisual(
+        resolvedArchetype,
+        createTonalPalette(),
+      );
+
+      return profile === 'structured'
+        ? applyStructuredTonalProfile(visual, resolvedArchetype)
+        : visual;
+    }
   }
+}
+
+function resolveTonalGradientArchetype(
+  archetype: TonalGradientArchetypeSelection,
+  profile: TonalGradientProfile,
+): TonalGradientArchetypeId {
+  if (archetype !== 'any') {
+    return archetype;
+  }
+
+  if (profile === 'structured') {
+    return choose(STRUCTURED_TONAL_ARCHETYPES);
+  }
+
+  return choose(TONAL_GRADIENT_ARCHETYPES).id;
+}
+
+function applyStructuredTonalProfile(
+  visual: TonalGradientVisual,
+  archetype: TonalGradientArchetypeId,
+): TonalGradientVisual {
+  const hasLoopingAge = archetype === 'pulse' || archetype === 'loop-fade';
+
+  return {
+    ...visual,
+    ageLength: hasLoopingAge
+      ? randomInteger(12, 40)
+      : randomInteger(6, 28),
+    decayLength: randomInteger(24, 72),
+  };
 }
 
 function createLineageTonalVisual(

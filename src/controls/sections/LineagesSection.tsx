@@ -1,7 +1,11 @@
 import { Eye, EyeOff, GitBranch, Plus, Skull, Trash2 } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { MAX_LINEAGES } from '../../constants/lineages';
-import { useInstrumentStore } from '../../state/useInstrumentStore';
+import {
+  selectHasMultipleLineages,
+  selectLineageColorsActive,
+  useInstrumentStore,
+} from '../../state/useInstrumentStore';
 import { getPerceivedBrightness, parseHexColor } from '../../utilities/colorUtils';
 import { Button } from '../components/Button';
 import { Checkbox } from '../components/Checkbox';
@@ -15,7 +19,10 @@ import './LineagesSection.css';
 export function LineagesSection() {
   const lineages = useInstrumentStore((state) => state.lineages);
   const selectedLineageId = useInstrumentStore((state) => state.selectedLineageId);
-  const lineageColorEnabled = useInstrumentStore((state) => state.lineageColorEnabled);
+  const lineageFeaturesAvailable = useInstrumentStore(
+    selectHasMultipleLineages,
+  );
+  const lineageColorsActive = useInstrumentStore(selectLineageColorsActive);
   const deathLineagesEnabled = useInstrumentStore((state) => state.deathLineagesEnabled);
   const createLineage = useInstrumentStore((state) => state.createLineage);
   const deleteLineage = useInstrumentStore((state) => state.deleteLineage);
@@ -25,7 +32,6 @@ export function LineagesSection() {
   const toggleDeathLineages = useInstrumentStore((state) => state.toggleDeathLineages);
   const selectedLineage =
     lineages.find((lineage) => lineage.id === selectedLineageId) ?? lineages[0];
-  const canShowLineageColor = lineages.length > 1;
   const canCreateLineage = lineages.length < MAX_LINEAGES;
   const canDeleteLineage = selectedLineageId !== 0 && Boolean(selectedLineage);
 
@@ -36,17 +42,18 @@ export function LineagesSection() {
         {
           icon: EyeOff,
           label: 'Show lineage color',
-          disabled: !canShowLineageColor,
+          disabled: !lineageFeaturesAvailable,
           onToggle: toggleLineageColor,
-          pressed: lineageColorEnabled,
+          pressed: lineageColorsActive,
           pressedIcon: Eye,
           pressedLabel: 'Hide lineage color',
         },
         {
           icon: Skull,
           label: 'Preserve death lineages',
+          disabled: !lineageFeaturesAvailable,
           onToggle: toggleDeathLineages,
-          pressed: deathLineagesEnabled,
+          pressed: lineageFeaturesAvailable && deathLineagesEnabled,
           pressedLabel: 'Clear death lineages',
         },
       ]}
@@ -104,17 +111,24 @@ export function LineagesSection() {
       </div>
 
       <Checkbox
-        checked={deathLineagesEnabled}
+        checked={lineageFeaturesAvailable && deathLineagesEnabled}
+        disabled={!lineageFeaturesAvailable}
         label="Preserve death lineages"
         onChange={setDeathLineagesEnabled}
       />
       <fieldset
-        aria-label="Lineage color controls"
-        className="lineage-color-controls"
-        disabled={!lineageColorEnabled}
+        aria-label="Lineage assignment and visual generation"
+        className="lineage-feature-controls"
+        disabled={!lineageFeaturesAvailable}
       >
         <SeedLineageStampControl label="Seed Lineages" />
         <TonalGradientControl />
+      </fieldset>
+      <fieldset
+        aria-label="Lineage appearance"
+        className="lineage-feature-controls"
+        disabled={!lineageColorsActive}
+      >
         <LineageStrengthControl label="Tint strength" />
       </fieldset>
     </CollapsibleSection>
