@@ -1,0 +1,22 @@
+.lineage-tonal-gradient-control {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  gap: var(--control-gap-md);
+  align-items: center;
+  color: var(--text-control);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+}
+
+.lineage-tonal-gradient-actions {
+  display: grid;
+  grid-template-columns: auto var(--control-icon-size);
+  gap: var(--control-gap-sm);
+  min-width: 0;
+  justify-content: end;
+}
+
+.lineage-tonal-gradient-select {
+  width: auto;
+  min-width: 0;
+}

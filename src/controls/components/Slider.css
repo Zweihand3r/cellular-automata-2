@@ -111,6 +111,38 @@
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--panel-bg) 86%, transparent);
 }
 
+.control-slider:has(.control-slider-input:disabled) {
+  --slider-fill: color-mix(in srgb, var(--surface-control) 82%, var(--text-muted) 18%);
+  --slider-fill-hover: var(--slider-fill);
+}
+
+.control-slider:has(.control-slider-input:disabled) .control-slider-range,
+.control-slider:has(.control-slider-input:disabled) > .control-slider-value-input {
+  opacity: 0.52;
+}
+
+.control-slider:has(.control-slider-input:disabled) .control-slider-track {
+  border-color: var(--border-control-muted);
+  background: var(--surface-control);
+  box-shadow: none;
+}
+
+.control-slider-input:disabled {
+  cursor: not-allowed;
+}
+
+.control-slider-input:disabled::-webkit-slider-thumb {
+  border-color: var(--border-control-muted);
+  background: var(--text-muted);
+  box-shadow: none;
+}
+
+.control-slider-input:disabled::-moz-range-thumb {
+  border-color: var(--border-control-muted);
+  background: var(--text-muted);
+  box-shadow: none;
+}
+
 .control-slider:hover .control-slider-track,
 .control-slider:focus-within .control-slider-track,
 .control-slider-range:hover .control-slider-track,

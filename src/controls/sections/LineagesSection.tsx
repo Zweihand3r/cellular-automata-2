@@ -9,6 +9,7 @@ import { CollapsibleSection } from '../components/CollapsibleSection';
 import { Toggle } from '../components/Toggle';
 import { LineageStrengthControl } from './lineage/LineageStrengthControl';
 import { SeedLineageStampControl } from './lineage/SeedLineageStampControl';
+import { TonalGradientControl } from './lineage/TonalGradientControl';
 import './LineagesSection.css';
 
 export function LineagesSection() {
@@ -107,8 +108,15 @@ export function LineagesSection() {
         label="Preserve death lineages"
         onChange={setDeathLineagesEnabled}
       />
-      <SeedLineageStampControl label="Seed Lineages" />
-      {lineageColorEnabled && <LineageStrengthControl label="Tint strength" />}
+      <fieldset
+        aria-label="Lineage color controls"
+        className="lineage-color-controls"
+        disabled={!lineageColorEnabled}
+      >
+        <SeedLineageStampControl label="Seed Lineages" />
+        <TonalGradientControl />
+        <LineageStrengthControl label="Tint strength" />
+      </fieldset>
     </CollapsibleSection>
   );
 }

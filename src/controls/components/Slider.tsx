@@ -16,6 +16,7 @@ export type SliderProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & 
 
 export function Slider({
   className,
+  disabled = false,
   max,
   min,
   onChange,
@@ -59,6 +60,7 @@ export function Slider({
         <input
           {...props}
           className="control-slider-input"
+          disabled={disabled}
           max={max}
           min={min}
           onChange={handleRangeChange}
@@ -70,6 +72,7 @@ export function Slider({
         <CompactNumericInput
           aria-label={valueInput.ariaLabel}
           className="control-slider-value-input"
+          disabled={disabled}
           max={numericMax}
           min={numericMin}
           step={Number.isFinite(numericStep) ? numericStep : 1}

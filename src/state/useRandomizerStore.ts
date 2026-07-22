@@ -33,6 +33,10 @@ import {
 import { createRandomLifecycleGradient } from '../visual/lifecycleGradientRandomizer';
 import { createRandomMonoColor } from '../visual/monoColorRandomizer';
 import {
+  createTonalGradientVisual,
+  type TonalGradientArchetypeId,
+} from '../visual/tonalGradientGenerator';
+import {
   createRandomMoore8Rule,
   createRandomStructuredMoore8Rule,
 } from '../simulation/rules/moore8RuleRandomizer';
@@ -112,6 +116,7 @@ export type RandomizerActions = {
   randomizeDecayGradient: () => void;
   randomizeDecayGradientStopColors: () => void;
   randomizeLifecycleGradient: () => void;
+  generateLineageTonalGradient: (archetype: TonalGradientArchetypeId) => void;
   setRandomizerArchetype: <TTarget extends RandomizerArchetypeTarget>(
     target: TTarget,
     archetype: RandomizerArchetypes[TTarget],
@@ -264,6 +269,13 @@ export const useRandomizerStore = create<RandomizerStore>()(
             locks,
             resolveLifecycleArchetype(archetypes),
           ),
+        );
+      },
+      generateLineageTonalGradient: (archetype) => {
+        const { locks } = get();
+
+        applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
+          createLineageTonalGradientPatch(state, locks, archetype),
         );
       },
       setRandomizerArchetype: (target, archetype) => {
@@ -832,6 +844,34 @@ function normalizeInstrumentArchetype(
   archetype: InstrumentArchetypeSelection | undefined,
 ): InstrumentArchetypeSelection {
   return archetype === 'structured' ? archetype : initialArchetypes.instrument;
+}
+
+function createLineageTonalGradientPatch(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+  archetype: TonalGradientArchetypeId,
+): Partial<InstrumentState> {
+  const visual = createTonalGradientVisual({
+    archetype,
+    purpose: 'lineage',
+  });
+
+  return {
+    ...(visual.backgroundColor === state.backgroundColor
+      ? {}
+      : { backgroundColor: visual.backgroundColor }),
+    monoColor: visual.monoColor,
+    shadingMode: visual.shadingMode,
+    lineageColorEnabled: true,
+    lineageMixAmount: 1,
+    ageGradientStops: visual.ageGradientStops,
+    ...(locks.ageLength ? {} : { ageLength: visual.ageLength }),
+    ...(locks.ageLoop ? {} : { ageLoop: visual.ageLoop }),
+    decayAliveColor: visual.decayAliveColor,
+    decayGradientStops: visual.decayGradientStops,
+    ...(locks.decayLength ? {} : { decayLength: visual.decayLength }),
+    ...(locks.decayLoop ? {} : { decayLoop: visual.decayLoop }),
+  };
 }
 
 function normalizeSeedLockBehavior(
