@@ -14,7 +14,7 @@ When adding a field lock:
 
 - add `RandomizerFieldLock` on this screen
 - add compact `LockToggle` beside the normal control
-- use `Checkbox lockTarget` for checkbox-style fields
+- use `Switch lockTarget` for switch-style fields
 
 Section locks are different: keep them on section headers and randomizer target
 sections.

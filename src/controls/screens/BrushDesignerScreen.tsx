@@ -21,7 +21,7 @@ import type {
 } from '../../simulation/seeding/seedTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Button } from '../components/Button';
-import { Checkbox } from '../components/Checkbox';
+import { Switch } from '../components/Switch';
 import { PanelScreenHeader } from '../components/PanelScreenHeader';
 import { Select } from '../components/Select';
 import { Slider } from '../components/Slider';
@@ -99,13 +99,13 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
         ref={contentRef}
       >
         <div className="brush-designer-editor">
-          <Checkbox
+          <Switch
             checked={brushEnabled}
             label="Brush mode"
             onChange={() => toggleBrush()}
           />
 
-          <Checkbox
+          <Switch
             checked={previewVisible}
             label="Show preview"
             onChange={setPreviewVisible}

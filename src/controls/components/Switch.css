@@ -1,21 +1,21 @@
-.checkbox {
+.switch {
   cursor: pointer;
 }
 
-.checkbox.is-disabled {
+.switch.is-disabled {
   cursor: not-allowed;
 }
 
-.checkbox.is-disabled .checkbox-label,
-.checkbox.is-disabled .checkbox-control {
+.switch.is-disabled .switch-label,
+.switch.is-disabled .switch-control {
   opacity: 0.52;
 }
 
-.checkbox.is-disabled .checkbox-control input {
+.switch.is-disabled .switch-control input {
   cursor: not-allowed;
 }
 
-.checkbox-label {
+.switch-label {
   display: inline-flex;
   min-width: 0;
   align-items: center;
@@ -26,7 +26,7 @@
   white-space: nowrap;
 }
 
-.checkbox-control {
+.switch-control {
   position: relative;
   display: inline-grid;
   width: 30px;
@@ -36,7 +36,7 @@
   place-items: center;
 }
 
-.checkbox-control input {
+.switch-control input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -46,7 +46,7 @@
   cursor: pointer;
 }
 
-.checkbox-switch-track {
+.switch-track {
   position: relative;
   width: 30px;
   height: 14px;
@@ -67,7 +67,7 @@
     background 140ms ease;
 }
 
-.checkbox-switch-thumb {
+.switch-thumb {
   position: absolute;
   top: 50%;
   left: 2px;
@@ -84,7 +84,7 @@
     transform 160ms ease;
 }
 
-.checkbox:has(input:checked) .checkbox-switch-track {
+.switch:has(input:checked) .switch-track {
   border-color: var(--border-control);
   background:
     linear-gradient(
@@ -95,14 +95,14 @@
     color-mix(in srgb, var(--surface-control) 76%, var(--control-primary) 24%);
 }
 
-.checkbox:has(input:checked) .checkbox-switch-thumb {
+.switch:has(input:checked) .switch-thumb {
   border-color: color-mix(in srgb, var(--control-primary) 60%, var(--panel-bg));
   background: var(--control-primary);
   transform: translate(14px, -50%);
 }
 
-.checkbox:not(.is-disabled):hover .checkbox-switch-track,
-.checkbox:focus-within .checkbox-switch-track {
+.switch:not(.is-disabled):hover .switch-track,
+.switch:focus-within .switch-track {
   border-color: var(--border-control-hover);
   background:
     linear-gradient(
@@ -113,8 +113,8 @@
     var(--surface-control-hover);
 }
 
-.checkbox:not(.is-disabled):has(input:checked):hover .checkbox-switch-track,
-.checkbox:has(input:checked):focus-within .checkbox-switch-track {
+.switch:not(.is-disabled):has(input:checked):hover .switch-track,
+.switch:has(input:checked):focus-within .switch-track {
   border-color: var(--border-control-hover);
   background:
     linear-gradient(
@@ -125,35 +125,35 @@
     color-mix(in srgb, var(--surface-control-hover) 70%, var(--control-primary) 30%);
 }
 
-.checkbox:not(.is-disabled):hover .checkbox-switch-thumb,
-.checkbox:focus-within .checkbox-switch-thumb {
+.switch:not(.is-disabled):hover .switch-thumb,
+.switch:focus-within .switch-thumb {
   border-color: color-mix(in srgb, var(--text-control) 52%, var(--panel-bg));
   background: color-mix(in srgb, var(--text-control) 78%, var(--surface-control-hover));
 }
 
-.checkbox:not(.is-disabled):has(input:checked):hover .checkbox-switch-thumb,
-.checkbox:has(input:checked):focus-within .checkbox-switch-thumb {
+.switch:not(.is-disabled):has(input:checked):hover .switch-thumb,
+.switch:has(input:checked):focus-within .switch-thumb {
   border-color: color-mix(in srgb, var(--control-primary-hover) 62%, var(--panel-bg));
   background: var(--control-primary-hover);
 }
 
-.checkbox:focus-within .checkbox-control {
+.switch:focus-within .switch-control {
   outline: 1px solid var(--focus-primary-soft);
   outline-offset: 1px;
   border-radius: var(--control-radius);
 }
 
-.checkbox:not(.is-disabled):active .checkbox-switch-thumb {
+.switch:not(.is-disabled):active .switch-thumb {
   transform: translateY(-50%) scale(0.92);
 }
 
-.checkbox:not(.is-disabled):has(input:checked):active .checkbox-switch-thumb {
+.switch:not(.is-disabled):has(input:checked):active .switch-thumb {
   transform: translate(16px, -50%) scale(0.92);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .checkbox-switch-track,
-  .checkbox-switch-thumb {
+  .switch-track,
+  .switch-thumb {
     transition: none;
   }
 }

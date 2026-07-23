@@ -2,7 +2,7 @@ import { Keyboard, Settings } from 'lucide-react';
 import { PRIMARY_COLOR_PRESETS } from '../../constants/themePresets';
 import { useUiStore } from '../../state/useUiStore';
 import { Button } from '../components/Button';
-import { Checkbox } from '../components/Checkbox';
+import { Switch } from '../components/Switch';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { ColorPicker } from '../components/ColorPicker';
 import './SettingsSection.css';
@@ -40,7 +40,7 @@ export function SettingsSection({ onControlsOpen }: SettingsSectionProps) {
         View Shortcuts
       </Button>
 
-      <Checkbox
+      <Switch
         checked={isFpsCounterVisible}
         label="Show FPS"
         onChange={setFpsCounterVisible}

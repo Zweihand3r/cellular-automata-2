@@ -8,7 +8,7 @@ import {
 } from '../../state/useInstrumentStore';
 import { getPerceivedBrightness, parseHexColor } from '../../utilities/colorUtils';
 import { Button } from '../components/Button';
-import { Checkbox } from '../components/Checkbox';
+import { Switch } from '../components/Switch';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { Toggle } from '../components/Toggle';
 import { LineageStrengthControl } from './lineage/LineageStrengthControl';
@@ -110,7 +110,7 @@ export function LineagesSection() {
         />
       </div>
 
-      <Checkbox
+      <Switch
         checked={lineageFeaturesAvailable && deathLineagesEnabled}
         disabled={!lineageFeaturesAvailable}
         label="Preserve death lineages"

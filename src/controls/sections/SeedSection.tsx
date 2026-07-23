@@ -15,7 +15,7 @@ import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { Button } from '../components/Button';
 import { ButtonGroup, ButtonGroupButton } from '../components/ButtonGroup';
-import { Checkbox } from '../components/Checkbox';
+import { Switch } from '../components/Switch';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { LockToggle } from '../components/LockToggle';
 import { Select } from '../components/Select';
@@ -101,7 +101,7 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
         variant="compact"
       />
 
-      <Checkbox
+      <Switch
         checked={seedInverted}
         label="Invert seed"
         onChange={(inverted) => {

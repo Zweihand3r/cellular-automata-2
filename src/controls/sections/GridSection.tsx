@@ -3,7 +3,7 @@ import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
 import { CELL_SIZE_OPTIONS } from '../../constants/options';
 import type { GridResolutionMode } from '../../simulation/engine/engineTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
-import { Checkbox } from '../components/Checkbox';
+import { Switch } from '../components/Switch';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { NumericInput } from '../components/NumericInput';
 import { Select } from '../components/Select';
@@ -99,7 +99,7 @@ export function GridSection() {
           onChange={setManualGridRows}
         />
       </div>
-      <Checkbox
+      <Switch
         checked={wrapGrid}
         label="Wrap grid"
         onChange={setWrapGrid}

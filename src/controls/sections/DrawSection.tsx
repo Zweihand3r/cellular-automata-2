@@ -2,7 +2,7 @@ import { Brush, Eye, EyeOff } from 'lucide-react';
 import { MAX_BRUSH_SIZE_CELLS } from '../../constants/defaults';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Button } from '../components/Button';
-import { Checkbox } from '../components/Checkbox';
+import { Switch } from '../components/Switch';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { Select } from '../components/Select';
 import { Slider } from '../components/Slider';
@@ -64,13 +64,13 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
       title="Draw"
     >
 
-      <Checkbox
+      <Switch
         checked={brushEnabled}
         label="Brush mode"
         onChange={() => toggleBrush()}
       />
 
-      <Checkbox
+      <Switch
         checked={previewVisible}
         label="Show preview"
         onChange={setPreviewVisible}

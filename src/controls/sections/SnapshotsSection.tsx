@@ -1,7 +1,7 @@
 import { Camera, Redo, Settings2, Undo } from 'lucide-react';
 import { useSnapshotStore } from '../../state/useSnapshotStore';
 import { Button } from '../components/Button';
-import { Checkbox } from '../components/Checkbox';
+import { Switch } from '../components/Switch';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { SnapshotClipboardActions } from '../components/SnapshotClipboardActions';
 import { SnapshotList } from '../components/SnapshotList';
@@ -60,7 +60,7 @@ export function SnapshotsSection({ onSnapshotsOpen }: SnapshotsSectionProps) {
       }}
       title="Snapshots"
     >
-      <Checkbox
+      <Switch
         checked={applySnapshotGrid}
         label="Apply snapshot grid"
         onChange={setApplySnapshotGrid}

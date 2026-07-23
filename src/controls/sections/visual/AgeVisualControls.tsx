@@ -2,7 +2,7 @@ import { MAX_PHASE_LENGTH_STEPS } from '../../../constants/visualPresets';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
 import { Button } from '../../components/Button';
-import { Checkbox } from '../../components/Checkbox';
+import { Switch } from '../../components/Switch';
 import { LockToggle } from '../../components/LockToggle';
 import { NumericInput } from '../../components/NumericInput';
 import { GradientPreview, GradientStopEditor } from './GradientStopEditor';
@@ -56,7 +56,7 @@ export function AgeVisualControls({
 
   return (
     <>
-      <Checkbox
+      <Switch
         checked={ageLoop}
         label="Age loop"
         lockTarget="ageLoop"

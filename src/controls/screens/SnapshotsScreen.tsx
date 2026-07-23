@@ -1,6 +1,6 @@
 import { Camera, Clipboard, Shuffle, Trash2 } from 'lucide-react';
 import { useSnapshotStore } from '../../state/useSnapshotStore';
-import { Checkbox } from '../components/Checkbox';
+import { Switch } from '../components/Switch';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { CollapseSectionsButton } from '../components/CollapseSectionsButton';
 import { PanelScreenHeader } from '../components/PanelScreenHeader';
@@ -63,7 +63,7 @@ export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
         className="panel-screen-content snapshots-screen-content"
         ref={contentRef}
       >
-        <Checkbox
+        <Switch
           checked={applySnapshotGrid}
           label="Apply snapshot grid"
           onChange={setApplySnapshotGrid}

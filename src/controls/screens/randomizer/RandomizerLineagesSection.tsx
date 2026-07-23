@@ -5,7 +5,7 @@ import {
 } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
 import { TONAL_GRADIENT_ARCHETYPES } from '../../../visual/tonalGradientGenerator';
-import { Checkbox } from '../../components/Checkbox';
+import { Switch } from '../../components/Switch';
 import { CollapsibleSection } from '../../components/CollapsibleSection';
 import { RandomizerGradientRow } from './RandomizerGradientRow';
 
@@ -36,7 +36,7 @@ export function RandomizerLineagesSection() {
       sectionId="randomizer-lineages"
       title="Lineages"
     >
-      <Checkbox
+      <Switch
         checked={
           lineageFeaturesAvailable &&
           visualRandomizerOverride === 'lineage-tonal'

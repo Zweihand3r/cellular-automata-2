@@ -17,7 +17,7 @@ import {
   ButtonGroup,
   ButtonGroupToggle,
 } from '../components/ButtonGroup';
-import { Checkbox } from '../components/Checkbox';
+import { Switch } from '../components/Switch';
 import { CollapseSectionsButton } from '../components/CollapseSectionsButton';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { LockToggle } from '../components/LockToggle';
@@ -141,7 +141,7 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
               patternId={seedPatternId}
             />
 
-            <Checkbox
+            <Switch
               checked={seedInverted}
               label="Invert seed"
               onChange={setSeedInverted}
@@ -210,7 +210,7 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
           sectionId="seed-designer-presets"
           title="Presets"
         >
-          <Checkbox
+          <Switch
             checked={showCurrentModeOnly}
             label="Current mode only"
             onChange={setShowCurrentModeOnly}

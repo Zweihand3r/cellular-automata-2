@@ -1,8 +1,8 @@
 import type { RandomizerLockSection } from '../../state/useRandomizerStore';
 import { LockToggle } from './LockToggle';
-import './Checkbox.css';
+import './Switch.css';
 
-export type CheckboxProps = {
+export type SwitchProps = {
   checked: boolean;
   disabled?: boolean;
   label: string;
@@ -10,34 +10,34 @@ export type CheckboxProps = {
   onChange: (checked: boolean) => void;
 };
 
-export function Checkbox({
+export function Switch({
   checked,
   disabled = false,
   label,
   lockTarget,
   onChange,
-}: CheckboxProps) {
+}: SwitchProps) {
   return (
     <div
-      className={`toggle-row checkbox${disabled ? ' is-disabled' : ''}`}
+      className={`toggle-row switch${disabled ? ' is-disabled' : ''}`}
       onClick={() => {
         if (!disabled) {
           onChange(!checked);
         }
       }}
     >
-      <span className="checkbox-label">
+      <span className="switch-label">
         <span>{label}</span>
         {lockTarget ? (
           <span
-            className="checkbox-lock"
+            className="switch-lock"
             onClick={(event) => event.stopPropagation()}
           >
             <LockToggle disabled={disabled} target={lockTarget} />
           </span>
         ) : null}
       </span>
-      <span className="checkbox-control">
+      <span className="switch-control">
         <input
           aria-label={label}
           type="checkbox"
@@ -47,10 +47,10 @@ export function Checkbox({
           onChange={(event) => onChange(event.currentTarget.checked)}
         />
         <span
-          className="checkbox-switch-track"
+          className="switch-track"
           aria-hidden="true"
         >
-          <span className="checkbox-switch-thumb" />
+          <span className="switch-thumb" />
         </span>
       </span>
     </div>
