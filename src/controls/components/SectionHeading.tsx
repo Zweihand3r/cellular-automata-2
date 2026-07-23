@@ -122,6 +122,7 @@ function SectionHeadingTitle({
   const tooltipActions = createTitleTooltipActions(titleControl);
   const classes = [
     'section-heading-title',
+    !isCollapseControl ? 'is-action' : '',
     isCollapsed ? 'is-collapsed' : '',
   ]
     .filter(Boolean)

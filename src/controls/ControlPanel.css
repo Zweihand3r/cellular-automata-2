@@ -293,6 +293,10 @@
   color: var(--text-control);
 }
 
+.section-heading-title.is-action {
+  color: var(--text-control);
+}
+
 .section-heading-title:hover,
 .section-heading-title:focus-visible {
   color: var(--control-primary);
