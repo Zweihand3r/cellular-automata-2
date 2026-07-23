@@ -11,6 +11,7 @@ import { Button } from '../components/Button';
 import { Switch } from '../components/Switch';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { Toggle } from '../components/Toggle';
+import { LineageIdentityPicker } from './lineage/LineageIdentityPicker';
 import { LineageStrengthControl } from './lineage/LineageStrengthControl';
 import { SeedLineageStampControl } from './lineage/SeedLineageStampControl';
 import { TonalGradientControl } from './lineage/TonalGradientControl';
@@ -27,6 +28,9 @@ export function LineagesSection() {
   const createLineage = useInstrumentStore((state) => state.createLineage);
   const deleteLineage = useInstrumentStore((state) => state.deleteLineage);
   const selectLineage = useInstrumentStore((state) => state.selectLineage);
+  const setLineageIdentityColor = useInstrumentStore(
+    (state) => state.setLineageIdentityColor,
+  );
   const toggleLineageColor = useInstrumentStore((state) => state.toggleLineageColor);
   const setDeathLineagesEnabled = useInstrumentStore((state) => state.setDeathLineagesEnabled);
   const toggleDeathLineages = useInstrumentStore((state) => state.toggleDeathLineages);
@@ -34,31 +38,39 @@ export function LineagesSection() {
     lineages.find((lineage) => lineage.id === selectedLineageId) ?? lineages[0];
   const canCreateLineage = lineages.length < MAX_LINEAGES;
   const canDeleteLineage = selectedLineageId !== 0 && Boolean(selectedLineage);
+  const selectedLineageLabel = selectedLineage?.label ?? 'Lineage 1';
 
   return (
     <CollapsibleSection
       className="lineages-section"
-      buttons={[
-        {
-          icon: EyeOff,
-          label: 'Show lineage color',
-          disabled: !lineageFeaturesAvailable,
-          onToggle: toggleLineageColor,
-          pressed: lineageColorsActive,
-          pressedIcon: Eye,
-          pressedLabel: 'Hide lineage color',
-        },
-        {
-          icon: Skull,
-          label: 'Preserve death lineages',
-          disabled: !lineageFeaturesAvailable,
-          onToggle: toggleDeathLineages,
-          pressed: lineageFeaturesAvailable && deathLineagesEnabled,
-          pressedLabel: 'Clear death lineages',
-        },
-      ]}
+      buttons={lineageFeaturesAvailable
+        ? [
+            {
+              icon: EyeOff,
+              label: 'Show lineage color',
+              onToggle: toggleLineageColor,
+              pressed: lineageColorsActive,
+              pressedIcon: Eye,
+              pressedLabel: 'Hide lineage color',
+            },
+            {
+              icon: Skull,
+              label: 'Preserve death lineages',
+              onToggle: toggleDeathLineages,
+              pressed: deathLineagesEnabled,
+              pressedLabel: 'Clear death lineages',
+            },
+          ]
+        : undefined}
       sectionId="lineages"
-      title="Lineages"
+      title={lineageFeaturesAvailable ? 'Lineages' : 'Enable Lineages'}
+      titleAction={lineageFeaturesAvailable
+        ? undefined
+        : {
+            icon: Plus,
+            label: 'Enable lineages',
+            onClick: createLineage,
+          }}
     >
       <div className="lineage-button-grid" aria-label="Select lineage">
         <div className="lineage-button-list">
@@ -68,12 +80,14 @@ export function LineagesSection() {
             return (
               <Toggle
                 key={lineage.id}
+                aria-label={`Select ${lineage.label}`}
                 className="lineage-toggle"
                 pressed={isSelected}
                 style={{
                   '--lineage-color': lineage.color,
                   '--lineage-text-color': getReadableTextColor(lineage.color),
                 } as CSSProperties}
+                title={lineage.label}
                 onToggle={() => selectLineage(lineage.id)}
               >
                 L{lineage.id + 1}
@@ -93,13 +107,17 @@ export function LineagesSection() {
 
       <div className="lineage-detail-row">
         <div className="lineage-detail">
-          <span
-            className="lineage-swatch"
-            style={{ backgroundColor: selectedLineage?.color }}
-            aria-hidden="true"
-          />
-          <span>{selectedLineage?.label ?? 'Lineage 1'}</span>
+          <span>{selectedLineageLabel}</span>
         </div>
+        {selectedLineage && (
+          <LineageIdentityPicker
+            aria-label={`Choose identity color for ${selectedLineageLabel}`}
+            value={selectedLineage.color}
+            onSelect={(color) => (
+              setLineageIdentityColor(selectedLineage.id, color)
+            )}
+          />
+        )}
         <Button
           aria-label="Delete lineage"
           className="lineage-delete-button"
@@ -110,15 +128,13 @@ export function LineagesSection() {
       </div>
 
       <Switch
-        checked={lineageFeaturesAvailable && deathLineagesEnabled}
-        disabled={!lineageFeaturesAvailable}
+        checked={deathLineagesEnabled}
         label="Preserve death lineages"
         onChange={setDeathLineagesEnabled}
       />
       <fieldset
         aria-label="Lineage assignment and visual generation"
         className="lineage-feature-controls"
-        disabled={!lineageFeaturesAvailable}
       >
         <SeedLineageStampControl label="Seed Lineages" />
         <TonalGradientControl />

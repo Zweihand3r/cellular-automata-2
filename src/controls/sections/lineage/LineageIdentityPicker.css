@@ -1,0 +1,26 @@
+.lineage-identity-picker-trigger.control-button.is-icon-only {
+  width: var(--control-height-small);
+  min-width: var(--control-height-small);
+  height: var(--control-height-small);
+  min-height: var(--control-height-small);
+}
+
+.lineage-identity-picker-popover.color-picker-popover {
+  width: min(220px, calc(100vw - 16px));
+  gap: 0;
+  overflow: visible;
+}
+
+.lineage-identity-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 22px));
+  gap: 4px;
+  min-width: 0;
+}
+
+.lineage-identity-picker-option.color-picker-swatch.is-selected {
+  border-color: var(--text-primary);
+  box-shadow:
+    var(--shadow-control),
+    0 0 0 1px var(--focus-primary-soft);
+}

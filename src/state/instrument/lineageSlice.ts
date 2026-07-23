@@ -1,11 +1,15 @@
 import {
   createLineageLabel,
+  DEFAULT_LINEAGE_IDENTITIES,
   DEFAULT_LINEAGES,
-  getLineageColor,
+  findDefaultLineageIdentity,
+  getLineageIdentityColor,
   hasMultipleLineages,
+  INACTIVE_LINEAGE_COLOR,
   MAX_LINEAGES,
   type Lineage,
 } from '../../constants/lineages';
+import { normalizeHexColor } from '../../utilities/colorUtils';
 import { clamp } from '../../utilities/numberUtils';
 import type {
   InstrumentSliceCreator,
@@ -36,11 +40,18 @@ export const createLineageSlice: InstrumentSliceCreator<LineageSlice> = (
       const nextLineage: Lineage = {
         id: nextId,
         label: createLineageLabel(nextId),
-        color: getLineageColor(nextId),
+        color: getAvailableLineageIdentityColor(nextId, state.lineages),
       };
+      const nextLineages = hasMultipleLineages(state.lineages)
+        ? state.lineages
+        : state.lineages.map((lineage) => (
+            lineage.id === 0
+              ? { ...lineage, color: getLineageIdentityColor(lineage.id) }
+              : lineage
+          ));
 
       return {
-        lineages: [...state.lineages, nextLineage],
+        lineages: [...nextLineages, nextLineage],
         lineageColorEnabled: true,
         selectedLineageId: nextId,
       };
@@ -52,29 +63,40 @@ export const createLineageSlice: InstrumentSliceCreator<LineageSlice> = (
     }
 
     set((state) => {
-      const lineage = state.lineages.find((candidate) => candidate.id === lineageId);
+      const lineageIndex = state.lineages.findIndex(
+        (candidate) => candidate.id === lineageId,
+      );
 
-      if (!lineage) {
+      if (lineageIndex < 0) {
         return state;
       }
 
+      const previousLineageId = state.lineages[lineageIndex - 1]?.id ?? 0;
       const nextLineages = state.lineages.filter(
         (candidate) => candidate.id !== lineageId,
       );
+      const lineageFeaturesRemain = hasMultipleLineages(nextLineages);
+      const normalizedLineages = lineageFeaturesRemain
+        ? nextLineages
+        : nextLineages.map((candidate) => (
+            candidate.id === 0
+              ? { ...candidate, color: INACTIVE_LINEAGE_COLOR }
+              : candidate
+          ));
+      const selectedLineageId =
+        state.selectedLineageId === lineageId
+          ? previousLineageId
+          : state.selectedLineageId;
 
       return {
-        lineages: nextLineages,
-        lineageColorEnabled: hasMultipleLineages(nextLineages)
-          ? state.lineageColorEnabled
-          : false,
-        deathLineagesEnabled: hasMultipleLineages(nextLineages)
-          ? state.deathLineagesEnabled
-          : false,
+        lineages: normalizedLineages,
+        lineageColorEnabled:
+          lineageFeaturesRemain && state.lineageColorEnabled,
+        deathLineagesEnabled:
+          lineageFeaturesRemain && state.deathLineagesEnabled,
         lineageCleanupLineageId: lineageId,
         lineageCleanupToken: state.lineageCleanupToken + 1,
-        selectedLineageId: state.selectedLineageId === lineageId
-          ? 0
-          : state.selectedLineageId,
+        selectedLineageId,
       };
     });
   },
@@ -87,6 +109,68 @@ export const createLineageSlice: InstrumentSliceCreator<LineageSlice> = (
       }
 
       return { selectedLineageId: lineageId };
+    });
+  },
+  setLineageIdentityColor: (lineageId, color) => {
+    set((state) => {
+      if (!selectHasMultipleLineages(state)) {
+        return state;
+      }
+
+      const identity = findDefaultLineageIdentity(color);
+      const lineageIndex = state.lineages.findIndex(
+        (lineage) => lineage.id === lineageId,
+      );
+
+      if (!identity || lineageIndex < 0) {
+        return state;
+      }
+
+      const currentColor = state.lineages[lineageIndex].color;
+      const identityOwnerIndex = state.lineages.findIndex(
+        (lineage) => normalizeHexColor(lineage.color) === identity.color,
+      );
+
+      if (identityOwnerIndex === lineageIndex) {
+        return state;
+      }
+
+      const lineages = state.lineages.map((lineage, index) => {
+        if (index === lineageIndex) {
+          return { ...lineage, color: identity.color };
+        }
+
+        if (index === identityOwnerIndex) {
+          return { ...lineage, color: currentColor };
+        }
+
+        return lineage;
+      });
+
+      return { lineages };
+    });
+  },
+  setLineageColors: (colorsByLineageId) => {
+    set((state) => {
+      if (!selectHasMultipleLineages(state)) {
+        return state;
+      }
+
+      let colorsChanged = false;
+      const lineages = state.lineages.map((lineage) => {
+        const color = normalizeHexColor(
+          colorsByLineageId[lineage.id] ?? '',
+        );
+
+        if (!color || color === lineage.color) {
+          return lineage;
+        }
+
+        colorsChanged = true;
+        return { ...lineage, color };
+      });
+
+      return colorsChanged ? { lineages } : state;
     });
   },
   setLineageColorEnabled: (lineageColorEnabled) => {
@@ -117,3 +201,23 @@ export const createLineageSlice: InstrumentSliceCreator<LineageSlice> = (
     }));
   },
 });
+
+function getAvailableLineageIdentityColor(
+  preferredIdentityId: number,
+  lineages: readonly Lineage[],
+) {
+  const usedColors = new Set(
+    lineages
+      .map((lineage) => normalizeHexColor(lineage.color))
+      .filter((color): color is string => Boolean(color)),
+  );
+  const preferredColor = getLineageIdentityColor(preferredIdentityId);
+
+  if (!usedColors.has(preferredColor)) {
+    return preferredColor;
+  }
+
+  return DEFAULT_LINEAGE_IDENTITIES.find(
+    (identity) => !usedColors.has(identity.color),
+  )?.color ?? preferredColor;
+}
