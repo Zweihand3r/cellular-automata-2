@@ -1,0 +1,101 @@
+import {
+  DEFAULT_CELL_SIZE,
+  DEFAULT_GRID_RESOLUTION_MODE,
+  DEFAULT_WRAP_GRID,
+  MINIMUM_GRID_CELLS,
+} from '../../constants/defaults';
+import type { GridMetrics } from '../../simulation/engine/engineTypes';
+import { clampSeedParameters } from '../../simulation/seeding/seedPatterns';
+import { clamp, clampInteger } from '../../utilities/numberUtils';
+import type {
+  GridSlice,
+  InstrumentSliceCreator,
+} from './instrumentTypes';
+
+const initialGridMetrics: GridMetrics = {
+  columns: 0,
+  rows: 0,
+  cellSize: DEFAULT_CELL_SIZE,
+  autoColumns: 0,
+  autoRows: 0,
+  maxColumns: 0,
+  maxRows: 0,
+};
+
+export const createGridSlice: InstrumentSliceCreator<GridSlice> = (set) => ({
+  cellSize: DEFAULT_CELL_SIZE,
+  gridResolutionMode: DEFAULT_GRID_RESOLUTION_MODE,
+  manualGridColumns: MINIMUM_GRID_CELLS,
+  manualGridRows: MINIMUM_GRID_CELLS,
+  wrapGrid: DEFAULT_WRAP_GRID,
+  viewportZoom: 1,
+  gridMetrics: initialGridMetrics,
+  setCellSize: (cellSize) => {
+    set({ cellSize });
+  },
+  setGridResolutionMode: (gridResolutionMode) => {
+    set({ gridResolutionMode });
+  },
+  setManualGridColumns: (manualGridColumns) => {
+    set((state) => ({
+      manualGridColumns: clampManualGridCellCount(
+        manualGridColumns,
+        state.gridMetrics.autoColumns,
+      ),
+    }));
+  },
+  setManualGridRows: (manualGridRows) => {
+    set((state) => ({
+      manualGridRows: clampManualGridCellCount(
+        manualGridRows,
+        state.gridMetrics.autoRows,
+      ),
+    }));
+  },
+  setWrapGrid: (wrapGrid) => {
+    set({ wrapGrid });
+  },
+  setViewportZoom: (viewportZoom) => {
+    set({ viewportZoom: clampViewportZoom(viewportZoom) });
+  },
+  setGridMetrics: (nextGridMetrics) => {
+    set((state) => {
+      const { gridMetrics } = state;
+
+      if (
+        gridMetrics.columns === nextGridMetrics.columns &&
+        gridMetrics.rows === nextGridMetrics.rows &&
+        gridMetrics.cellSize === nextGridMetrics.cellSize &&
+        gridMetrics.autoColumns === nextGridMetrics.autoColumns &&
+        gridMetrics.autoRows === nextGridMetrics.autoRows &&
+        gridMetrics.maxColumns === nextGridMetrics.maxColumns &&
+        gridMetrics.maxRows === nextGridMetrics.maxRows
+      ) {
+        return state;
+      }
+
+      return {
+        gridMetrics: nextGridMetrics,
+        seedApplyToken: state.seedApplyToken + 1,
+        seedParameters: clampSeedParameters(
+          state.seedPatternId,
+          state.seedParameters,
+          nextGridMetrics,
+        ),
+      };
+    });
+  },
+});
+
+function clampManualGridCellCount(value: number, maxValue: number) {
+  const finiteValue = Number.isFinite(value) ? value : MINIMUM_GRID_CELLS;
+  const finiteMaxValue = Number.isFinite(maxValue) && maxValue > 0
+    ? maxValue
+    : Number.POSITIVE_INFINITY;
+
+  return clampInteger(finiteValue, MINIMUM_GRID_CELLS, finiteMaxValue);
+}
+
+function clampViewportZoom(zoom: number) {
+  return Number.isFinite(zoom) ? clamp(zoom, 1, 24) : 1;
+}

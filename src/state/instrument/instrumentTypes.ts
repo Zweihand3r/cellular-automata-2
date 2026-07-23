@@ -1,0 +1,275 @@
+import type { StateCreator } from 'zustand';
+import type { DisplayMode } from '../../constants/displayModes';
+import type { Lineage } from '../../constants/lineages';
+import type {
+  SeedAgeStampMode,
+  SeedLineageStampMode,
+} from '../../constants/seedOptions';
+import type {
+  AgeGradientPreset,
+  AgeGradientStop,
+  DecayGradientPreset,
+  GradientTimingPresetId,
+  ShadingMode,
+} from '../../constants/visualPresets';
+import type { BrushShape } from '../../simulation/brush/brushTypes';
+import type { CanvasTransformType } from '../../simulation/canvasTransforms';
+import type {
+  GridMetrics,
+  GridResolutionMode,
+  PlanetAtmosphereMode,
+  PlanetProjectionMode,
+} from '../../simulation/engine/engineTypes';
+import type {
+  Moore8Rule,
+} from '../../simulation/rules/moore8Rule';
+import type {
+  RuleNeighborCount,
+  RuleNeighborhoodId,
+} from '../../simulation/rules/ruleNeighborhood';
+import type {
+  SeedParameterValue,
+  SeedParameterValues,
+  SeedPatternId,
+  SeedPreset,
+} from '../../simulation/seeding/seedTypes';
+
+export type BrushApplicationMode = 'stroke' | 'continuous';
+
+export type TransportState = {
+  isPlaying: boolean;
+  speed: number;
+  stepToken: number;
+  burstToken: number;
+  burstSteps: number;
+};
+
+export type TransportActions = {
+  togglePlaying: () => void;
+  stepOnce: () => void;
+  burst: () => void;
+  setBurstSteps: (burstSteps: number) => void;
+  setSpeed: (speed: number) => void;
+};
+
+export type CanvasState = {
+  clearToken: number;
+  canvasTransformToken: number;
+  canvasTransformType: CanvasTransformType;
+};
+
+export type CanvasActions = {
+  clearCanvas: () => void;
+  invertCanvas: () => void;
+  transformCanvas: (transformType: CanvasTransformType) => void;
+};
+
+export type GridState = {
+  cellSize: number;
+  gridResolutionMode: GridResolutionMode;
+  manualGridColumns: number;
+  manualGridRows: number;
+  wrapGrid: boolean;
+  viewportZoom: number;
+  gridMetrics: GridMetrics;
+};
+
+export type GridActions = {
+  setCellSize: (cellSize: number) => void;
+  setGridResolutionMode: (gridResolutionMode: GridResolutionMode) => void;
+  setManualGridColumns: (manualGridColumns: number) => void;
+  setManualGridRows: (manualGridRows: number) => void;
+  setWrapGrid: (wrapGrid: boolean) => void;
+  setViewportZoom: (viewportZoom: number) => void;
+  setGridMetrics: (gridMetrics: GridMetrics) => void;
+};
+
+export type DisplayState = {
+  displayMode: DisplayMode;
+  planetAtmosphereMode: PlanetAtmosphereMode;
+  planetMapWidth: number;
+  planetProjection: PlanetProjectionMode;
+  planetSpinRpm: number;
+};
+
+export type DisplayActions = {
+  setDisplayMode: (displayMode: DisplayMode) => void;
+  setPlanetAtmosphereMode: (planetAtmosphereMode: PlanetAtmosphereMode) => void;
+  setPlanetMapWidth: (planetMapWidth: number) => void;
+  setPlanetProjection: (planetProjection: PlanetProjectionMode) => void;
+  setPlanetSpinRpm: (planetSpinRpm: number) => void;
+};
+
+export type RuleState = {
+  rule: Moore8Rule;
+  ruleNeighborhood: RuleNeighborhoodId;
+};
+
+export type RuleActions = {
+  toggleBirthCount: (count: RuleNeighborCount) => void;
+  toggleSurvivalCount: (count: RuleNeighborCount) => void;
+  selectRulePreset: (rule: Moore8Rule) => void;
+  setRuleNeighborhood: (ruleNeighborhood: RuleNeighborhoodId) => void;
+};
+
+export type SeedState = {
+  seedApplyToken: number;
+  seedPatternId: SeedPatternId;
+  seedParameters: SeedParameterValues;
+  seedValue: string;
+  seedAgeStampMode: SeedAgeStampMode;
+  seedLineageStampMode: SeedLineageStampMode;
+  seedInverted: boolean;
+  seedPreviewWasPlaying: boolean | null;
+  seedDesignerPreviewActive: boolean;
+  seedDesignerPreviewWasPlaying: boolean | null;
+};
+
+export type SeedActions = {
+  applyCurrentSeed: () => void;
+  rerollSeed: () => void;
+  reseedCanvas: () => void;
+  selectSeedPattern: (patternId: SeedPatternId) => void;
+  selectSeedPreset: (preset: SeedPreset) => void;
+  selectSeedPresetPreview: (preset: SeedPreset) => void;
+  setSeedParameter: (id: string, value: SeedParameterValue) => void;
+  setSeedParameterPreview: (id: string, value: SeedParameterValue) => void;
+  setSeedAgeStampMode: (seedAgeStampMode: SeedAgeStampMode) => void;
+  setSeedLineageStampMode: (seedLineageStampMode: SeedLineageStampMode) => void;
+  setSeedInverted: (seedInverted: boolean) => void;
+  setSeedValue: (seedValue: string) => void;
+  randomizeSeedValue: () => void;
+  beginSeedParameterPreview: () => void;
+  endSeedParameterPreview: () => void;
+  beginSeedDesignerPreview: () => void;
+  endSeedDesignerPreview: () => void;
+};
+
+export type BrushState = {
+  brushEnabled: boolean;
+  previewVisible: boolean;
+  brushApplicationMode: BrushApplicationMode;
+  brushShape: BrushShape;
+  brushSize: number;
+  brushSizeOverride: number | null;
+  customBrushAvailable: boolean;
+  customBrushPatternId: SeedPatternId;
+  customBrushParameters: SeedParameterValues;
+  customBrushSeedValue: string;
+};
+
+export type BrushActions = {
+  toggleBrush: () => void;
+  setBrushApplicationMode: (brushApplicationMode: BrushApplicationMode) => void;
+  setBrushShape: (brushShape: BrushShape) => void;
+  setPreviewVisible: (previewVisible: boolean) => void;
+  setBrushSize: (brushSize: number) => void;
+  setBrushSizeOverride: (brushSizeOverride: number | null) => void;
+  selectCustomBrushPattern: (patternId: SeedPatternId) => void;
+  setCustomBrushParameter: (id: string, value: SeedParameterValue) => void;
+  setCustomBrushSeedValue: (seedValue: string) => void;
+  rerollCustomBrush: () => void;
+  useCustomBrush: () => void;
+};
+
+export type LineageState = {
+  lineageCleanupToken: number;
+  lineageCleanupLineageId: number | null;
+  lineages: Lineage[];
+  selectedLineageId: number;
+  lineageColorEnabled: boolean;
+  deathLineagesEnabled: boolean;
+  lineageMixAmount: number;
+};
+
+export type LineageActions = {
+  createLineage: () => void;
+  deleteLineage: (lineageId: number) => void;
+  selectLineage: (lineageId: number) => void;
+  setLineageColorEnabled: (lineageColorEnabled: boolean) => void;
+  setDeathLineagesEnabled: (deathLineagesEnabled: boolean) => void;
+  setLineageMixAmount: (lineageMixAmount: number) => void;
+  toggleLineageColor: () => void;
+  toggleDeathLineages: () => void;
+};
+
+export type VisualState = {
+  backgroundColor: string;
+  monoColor: string;
+  decayAliveColor: string;
+  shadingMode: ShadingMode;
+  ageGradientStops: AgeGradientStop[];
+  ageLength: number;
+  ageLoop: boolean;
+  decayGradientStops: AgeGradientStop[];
+  decayLength: number;
+  decayLoop: boolean;
+  experimentalGlowEnabled: boolean;
+  experimentalGlowRadius: number;
+  trailAmount: number;
+};
+
+export type VisualActions = {
+  setBackgroundColor: (backgroundColor: string) => void;
+  setMonoColor: (monoColor: string) => void;
+  setDecayAliveColor: (decayAliveColor: string) => void;
+  setShadingMode: (shadingMode: ShadingMode) => void;
+  setAgeLoop: (ageLoop: boolean) => void;
+  setAgeLength: (ageLength: number) => void;
+  setDecayLoop: (decayLoop: boolean) => void;
+  setDecayLength: (decayLength: number) => void;
+  setExperimentalGlowEnabled: (experimentalGlowEnabled: boolean) => void;
+  setExperimentalGlowRadius: (experimentalGlowRadius: number) => void;
+  setTrailAmount: (trailAmount: number) => void;
+  updateAgeGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
+  addAgeGradientStop: () => void;
+  removeAgeGradientStop: (index: number) => void;
+  applyAgeGradientTimingPreset: (timingPresetId: GradientTimingPresetId) => void;
+  selectAgeGradientPreset: (preset: AgeGradientPreset) => void;
+  updateDecayGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
+  addDecayGradientStop: () => void;
+  removeDecayGradientStop: (index: number) => void;
+  applyDecayGradientTimingPreset: (timingPresetId: GradientTimingPresetId) => void;
+  selectDecayGradientPreset: (preset: DecayGradientPreset) => void;
+};
+
+export type TransportSlice = TransportState & TransportActions;
+export type CanvasSlice = CanvasState & CanvasActions;
+export type GridSlice = GridState & GridActions;
+export type DisplaySlice = DisplayState & DisplayActions;
+export type RuleSlice = RuleState & RuleActions;
+export type SeedSlice = SeedState & SeedActions;
+export type BrushSlice = BrushState & BrushActions;
+export type LineageSlice = LineageState & LineageActions;
+export type VisualSlice = VisualState & VisualActions;
+
+export type InstrumentState =
+  & TransportState
+  & CanvasState
+  & GridState
+  & DisplayState
+  & RuleState
+  & SeedState
+  & BrushState
+  & LineageState
+  & VisualState;
+
+export type InstrumentActions =
+  & TransportActions
+  & CanvasActions
+  & GridActions
+  & DisplayActions
+  & RuleActions
+  & SeedActions
+  & BrushActions
+  & LineageActions
+  & VisualActions;
+
+export type InstrumentStore = InstrumentState & InstrumentActions;
+
+export type InstrumentSliceCreator<TSlice> = StateCreator<
+  InstrumentStore,
+  [],
+  [],
+  TSlice
+>;
