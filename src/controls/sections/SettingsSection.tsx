@@ -1,4 +1,4 @@
-import { Keyboard, Settings } from 'lucide-react';
+import { Keyboard } from 'lucide-react';
 import { PRIMARY_COLOR_PRESETS } from '../../constants/themePresets';
 import { useUiStore } from '../../state/useUiStore';
 import { Button } from '../components/Button';
@@ -27,7 +27,6 @@ export function SettingsSection({ onControlsOpen }: SettingsSectionProps) {
         },
       ]}
       className="settings-section"
-      icon={Settings}
       sectionId="settings"
       title="Settings"
     >

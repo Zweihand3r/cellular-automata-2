@@ -39,7 +39,6 @@ export function RandomizerSection({ onRandomizerOpen }: RandomizerSectionProps) 
         },
       ]}
       className="randomizer-section"
-      icon={Shuffle}
       sectionId="randomizer"
       titleContextAction={{
         label: 'Open randomizer controls',

@@ -58,7 +58,6 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
         },
       ]}
       className="seed-section"
-      icon={Sprout}
       sectionId="seed"
       randomize={{
         label: 'Randomize seed',

@@ -1,30 +1,31 @@
-import {
-  ChevronDown,
-  Lock,
-  Shuffle,
-  Unlock,
-  type LucideIcon,
-} from 'lucide-react';
+import { ChevronDown, type LucideIcon } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { forwardRef, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import {
+  forwardRef,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import { FloatingTooltip, type TooltipAction } from './FloatingTooltip';
 import { ToolbarButton } from './ToolbarButton';
 import { ToolbarToggle } from './ToolbarToggle';
 
 const AnimatedChevron = motion.create(ChevronDown);
+const ACTION_BUTTON_SIZE = 26;
+const ACTION_ICON_SIZE = 14;
 
-type SectionHeadingBaseButton = {
+type SectionHeadingBaseAction = {
   icon: LucideIcon;
   label: string;
   className?: string;
   disabled?: boolean;
-  hidden?: boolean;
   id?: string;
   title?: string;
   tooltipActions?: TooltipAction[];
 };
 
-type SectionHeadingClickButton = SectionHeadingBaseButton & {
+type SectionHeadingClickAction = SectionHeadingBaseAction & {
   onClick: () => void;
   onContextMenu?: () => void;
   pressed?: never;
@@ -32,7 +33,7 @@ type SectionHeadingClickButton = SectionHeadingBaseButton & {
   pressedLabel?: never;
 };
 
-type SectionHeadingToggleButton = SectionHeadingBaseButton & {
+type SectionHeadingToggleAction = SectionHeadingBaseAction & {
   onToggle: () => void;
   pressed: boolean;
   pressedLabel: string;
@@ -40,215 +41,234 @@ type SectionHeadingToggleButton = SectionHeadingBaseButton & {
   onClick?: never;
 };
 
-export type SectionHeadingButton =
-  | SectionHeadingClickButton
-  | SectionHeadingToggleButton;
+export type SectionHeadingAction =
+  | SectionHeadingClickAction
+  | SectionHeadingToggleAction;
+
+export type SectionHeadingContextAction = {
+  label: string;
+  onClick: () => void;
+};
+
+export type SectionHeadingTitleAction = {
+  icon: LucideIcon;
+  label: string;
+  onClick: () => void;
+};
+
+export type SectionHeadingTitleControl =
+  | {
+      type: 'collapse';
+      controlsId: string;
+      contextAction?: SectionHeadingContextAction;
+      isCollapsed: boolean;
+      onToggle: () => void;
+    }
+  | ({
+      type: 'action';
+    } & SectionHeadingTitleAction);
 
 export type SectionHeadingProps = {
-  icon: LucideIcon;
-  children: string;
-  buttons?: SectionHeadingButton[];
-  collapseControlsId?: string;
-  isCollapsed?: boolean;
-  titleAction?: {
-    label: string;
-    onClick: () => void;
-  };
-  titleContextAction?: {
-    label: string;
-    onClick: () => void;
-  };
-  onToggleCollapse?: () => void;
-  randomize?: {
-    label: string;
-    onClick: () => void;
-  };
-  lock?: {
-    isLocked: boolean;
-    label: string;
-    onToggle: () => void;
-  };
+  title: string;
+  titleControl: SectionHeadingTitleControl;
+  actions?: readonly SectionHeadingAction[];
 };
 
 export function SectionHeading({
-  children,
-  buttons,
-  collapseControlsId,
-  isCollapsed = false,
-  titleAction,
-  titleContextAction,
-  onToggleCollapse,
-  randomize,
-  lock,
+  actions = [],
+  title,
+  titleControl,
 }: SectionHeadingProps) {
-  const titleRef = useRef<HTMLButtonElement>(null);
-  const [isTitleTooltipVisible, setIsTitleTooltipVisible] = useState(false);
   const prefersReducedMotion = useReducedMotion();
-  const LockIcon = lock?.isLocked ? Lock : Unlock;
-  const actionButtonSize = 26;
-  const actionIconSize = 14;
-  const hasVisibleButton = buttons?.some((button) => !button.hidden) ?? false;
-  const hasActions = hasVisibleButton || randomize || lock;
   const actionTransition = prefersReducedMotion
     ? { duration: 0 }
     : { duration: 0.18, ease: 'easeOut' as const };
-  const lockLabel = lock
-    ? `Lock ${lock.label}`
-    : '';
-  const unlockLabel = lock
-    ? `Unlock ${lock.label}`
-    : '';
-  const handleTitleClick = titleAction?.onClick ?? onToggleCollapse;
-  const titleLabel = titleAction?.label ?? `${isCollapsed ? 'Expand' : 'Collapse'} ${children}`;
-  const titleTooltipActions: TooltipAction[] | undefined = titleContextAction
-    ? [
-      {
-        input: 'lmb',
-        label: isCollapsed ? 'Expand section' : 'Collapse section',
-      },
-      {
-        input: 'rmb',
-        label: titleContextAction.label,
-      },
-    ]
-    : undefined;
-
-  const hideTitleTooltip = () => setIsTitleTooltipVisible(false);
-  const showTitleTooltip = () => setIsTitleTooltipVisible(true);
-
-  const handleTitleContextMenu = (event: MouseEvent<HTMLButtonElement>) => {
-    if (!titleContextAction) {
-      return;
-    }
-
-    event.preventDefault();
-    titleContextAction.onClick();
-  };
 
   return (
     <h2 className="section-heading">
-      {handleTitleClick ? (
-        <>
-          <button
-            ref={titleRef}
-            type="button"
-            className={`section-heading-title ${isCollapsed ? 'is-collapsed' : ''}`}
-            aria-controls={titleAction ? undefined : collapseControlsId}
-            aria-expanded={titleAction ? undefined : !isCollapsed}
-            aria-label={titleLabel}
-            onBlur={hideTitleTooltip}
-            onClick={handleTitleClick}
-            onContextMenu={handleTitleContextMenu}
-            onFocus={showTitleTooltip}
-            onPointerEnter={showTitleTooltip}
-            onPointerLeave={hideTitleTooltip}
-          >
-            <AnimatedChevron
-              className="section-heading-chevron"
-              aria-hidden="true"
-              animate={{ rotate: isCollapsed ? -90 : 0 }}
-              initial={false}
-              size={18}
-              strokeWidth={4}
-              transition={prefersReducedMotion
-                ? { duration: 0 }
-                : { duration: 0.16, ease: 'easeOut' }}
-            />
-            <span>{children}</span>
-          </button>
-          <FloatingTooltip
-            anchorRef={titleRef}
-            delay={1000}
-            label={titleLabel}
-            tooltipActions={titleTooltipActions}
-            visible={isTitleTooltipVisible}
-          />
-        </>
-      ) : (
-        <span className="section-heading-title">
-          <span>{children}</span>
-        </span>
-      )}
-      {hasActions && (
-        <motion.span className="section-heading-actions" layout transition={actionTransition}>
-          <AnimatePresence initial={false} mode="popLayout">
-            {buttons?.map((button) => {
-              const isConditional = Object.prototype.hasOwnProperty.call(button, 'hidden');
-
-              if (button.hidden) {
-                return null;
-              }
-
-              return (
-                <SectionHeadingActionSlot
-                  key={button.id ?? button.label}
-                  animateInitial={isConditional}
-                  transition={actionTransition}
-                >
-                  <SectionHeadingButtonControl
-                    button={button}
-                    iconSize={actionIconSize}
-                    size={actionButtonSize}
-                  />
-                </SectionHeadingActionSlot>
-              );
-            })}
-          </AnimatePresence>
-          {randomize && (
-            <SectionHeadingActionSlot
-              animateInitial={false}
-              transition={actionTransition}
-            >
-              <ToolbarButton
-                label={randomize.label}
-                size={actionButtonSize}
-                onClick={randomize.onClick}
-              >
-                <Shuffle size={actionIconSize} strokeWidth={2.4} />
-              </ToolbarButton>
-            </SectionHeadingActionSlot>
-          )}
-          {lock && (
-            <SectionHeadingActionSlot
-              animateInitial={false}
-              transition={actionTransition}
-            >
-              <ToolbarToggle
-                label={lockLabel}
-                pressed={lock.isLocked}
-                pressedLabel={unlockLabel}
-                pressedChildren={<Lock size={actionIconSize} strokeWidth={2.4} />}
-                size={actionButtonSize}
-                onToggle={lock.onToggle}
-              >
-                <LockIcon size={actionIconSize} strokeWidth={2.4} />
-              </ToolbarToggle>
-            </SectionHeadingActionSlot>
-          )}
-        </motion.span>
-      )}
+      <SectionHeadingTitle
+        prefersReducedMotion={prefersReducedMotion}
+        title={title}
+        titleControl={titleControl}
+      />
+      <SectionHeadingActions
+        actions={actions}
+        transition={actionTransition}
+      />
     </h2>
   );
 }
 
+type SectionHeadingTitleProps = {
+  prefersReducedMotion: boolean | null;
+  title: string;
+  titleControl: SectionHeadingTitleControl;
+};
+
+function SectionHeadingTitle({
+  prefersReducedMotion,
+  title,
+  titleControl,
+}: SectionHeadingTitleProps) {
+  const titleRef = useRef<HTMLButtonElement>(null);
+  const [isTooltipVisible, setIsTooltipVisible] = useState(false);
+  const isCollapseControl = titleControl.type === 'collapse';
+  const isCollapsed = isCollapseControl && titleControl.isCollapsed;
+  const TitleActionIcon =
+    titleControl.type === 'action' ? titleControl.icon : null;
+  const label = isCollapseControl
+    ? `${isCollapsed ? 'Expand' : 'Collapse'} ${title}`
+    : titleControl.label;
+  const tooltipActions = createTitleTooltipActions(titleControl);
+  const classes = [
+    'section-heading-title',
+    isCollapsed ? 'is-collapsed' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const hideTooltip = () => setIsTooltipVisible(false);
+  const showTooltip = () => setIsTooltipVisible(true);
+
+  const handleContextMenu = (event: MouseEvent<HTMLButtonElement>) => {
+    if (!isCollapseControl || !titleControl.contextAction) {
+      return;
+    }
+
+    event.preventDefault();
+    titleControl.contextAction.onClick();
+  };
+
+  return (
+    <>
+      <button
+        ref={titleRef}
+        type="button"
+        className={classes}
+        aria-controls={isCollapseControl ? titleControl.controlsId : undefined}
+        aria-expanded={isCollapseControl ? !isCollapsed : undefined}
+        aria-label={label}
+        onBlur={hideTooltip}
+        onClick={
+          isCollapseControl ? titleControl.onToggle : titleControl.onClick
+        }
+        onContextMenu={
+          isCollapseControl && titleControl.contextAction
+            ? handleContextMenu
+            : undefined
+        }
+        onFocus={showTooltip}
+        onPointerEnter={showTooltip}
+        onPointerLeave={hideTooltip}
+      >
+        {isCollapseControl ? (
+          <AnimatedChevron
+            className="section-heading-title-icon section-heading-chevron"
+            aria-hidden="true"
+            animate={{ rotate: isCollapsed ? -90 : 0 }}
+            initial={false}
+            size={18}
+            strokeWidth={4}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0 }
+                : { duration: 0.16, ease: 'easeOut' }
+            }
+          />
+        ) : (
+          TitleActionIcon && (
+            <TitleActionIcon
+              className="section-heading-title-icon"
+              aria-hidden="true"
+              size={18}
+              strokeWidth={2.4}
+            />
+          )
+        )}
+        <span>{title}</span>
+      </button>
+      <FloatingTooltip
+        anchorRef={titleRef}
+        delay={1000}
+        label={label}
+        tooltipActions={tooltipActions}
+        visible={isTooltipVisible}
+      />
+    </>
+  );
+}
+
+function createTitleTooltipActions(
+  titleControl: SectionHeadingTitleControl,
+): TooltipAction[] | undefined {
+  if (titleControl.type !== 'collapse' || !titleControl.contextAction) {
+    return undefined;
+  }
+
+  return [
+    {
+      input: 'lmb',
+      label: titleControl.isCollapsed ? 'Expand section' : 'Collapse section',
+    },
+    {
+      input: 'rmb',
+      label: titleControl.contextAction.label,
+    },
+  ];
+}
+
+type SectionHeadingActionsProps = {
+  actions: readonly SectionHeadingAction[];
+  transition: { duration: number; ease?: 'easeOut' };
+};
+
+function SectionHeadingActions({
+  actions,
+  transition,
+}: SectionHeadingActionsProps) {
+  if (actions.length === 0) {
+    return null;
+  }
+
+  return (
+    <motion.span
+      className="section-heading-actions"
+      layout
+      transition={transition}
+    >
+      <AnimatePresence initial={false} mode="popLayout">
+        {actions.map((action) => (
+          <SectionHeadingActionSlot
+            key={action.id ?? action.label}
+            transition={transition}
+          >
+            <SectionHeadingActionControl
+              action={action}
+              iconSize={ACTION_ICON_SIZE}
+              size={ACTION_BUTTON_SIZE}
+            />
+          </SectionHeadingActionSlot>
+        ))}
+      </AnimatePresence>
+    </motion.span>
+  );
+}
+
 type SectionHeadingActionSlotProps = {
-  animateInitial?: boolean;
   children: ReactNode;
   transition: { duration: number; ease?: 'easeOut' };
 };
 
-const SectionHeadingActionSlot = forwardRef<HTMLSpanElement, SectionHeadingActionSlotProps>(
-  function SectionHeadingActionSlot({
-    animateInitial = true,
-    children,
-    transition,
-  }, ref) {
-    return (
+const SectionHeadingActionSlot = forwardRef<
+  HTMLSpanElement,
+  SectionHeadingActionSlotProps
+>(function SectionHeadingActionSlot({ children, transition }, ref) {
+  return (
     <motion.span
       ref={ref}
       className="section-heading-action-slot"
       layout
-      initial={animateInitial ? { opacity: 0, scale: 0.72 } : false}
+      initial={{ opacity: 0, scale: 0.72 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.45 }}
       style={{ originX: 0.5, originY: 0.5 }}
@@ -256,37 +276,36 @@ const SectionHeadingActionSlot = forwardRef<HTMLSpanElement, SectionHeadingActio
     >
       {children}
     </motion.span>
-    );
-  },
-);
+  );
+});
 
-type SectionHeadingButtonControlProps = {
-  button: SectionHeadingButton;
+type SectionHeadingActionControlProps = {
+  action: SectionHeadingAction;
   iconSize: number;
   size: number;
 };
 
-function SectionHeadingButtonControl({
-  button,
+function SectionHeadingActionControl({
+  action,
   iconSize,
   size,
-}: SectionHeadingButtonControlProps) {
-  const Icon = button.icon;
+}: SectionHeadingActionControlProps) {
+  const Icon = action.icon;
 
-  if (isToggleButton(button)) {
-    const PressedIcon = button.pressedIcon ?? button.icon;
+  if (isToggleAction(action)) {
+    const PressedIcon = action.pressedIcon ?? action.icon;
 
     return (
       <ToolbarToggle
-        className={button.className}
-        disabled={button.disabled}
-        label={button.label}
-        pressed={button.pressed}
+        className={action.className}
+        disabled={action.disabled}
+        label={action.label}
+        pressed={action.pressed}
         pressedChildren={<PressedIcon size={iconSize} strokeWidth={2.4} />}
-        pressedLabel={button.pressedLabel}
+        pressedLabel={action.pressedLabel}
         size={size}
-        tooltipActions={button.tooltipActions}
-        onToggle={button.onToggle}
+        tooltipActions={action.tooltipActions}
+        onToggle={action.onToggle}
       >
         <Icon size={iconSize} strokeWidth={2.4} />
       </ToolbarToggle>
@@ -295,22 +314,22 @@ function SectionHeadingButtonControl({
 
   return (
     <ToolbarButton
-      className={button.className}
-      disabled={button.disabled}
-      label={button.label}
+      className={action.className}
+      disabled={action.disabled}
+      label={action.label}
       size={size}
-      title={button.title}
-      onClick={button.onClick}
-      onContextMenu={button.onContextMenu}
-      tooltipActions={button.tooltipActions}
+      title={action.title}
+      onClick={action.onClick}
+      onContextMenu={action.onContextMenu}
+      tooltipActions={action.tooltipActions}
     >
       <Icon size={iconSize} strokeWidth={2.4} />
     </ToolbarButton>
   );
 }
 
-function isToggleButton(
-  button: SectionHeadingButton,
-): button is SectionHeadingToggleButton {
-  return typeof button.pressed === 'boolean';
+function isToggleAction(
+  action: SectionHeadingAction,
+): action is SectionHeadingToggleAction {
+  return typeof action.pressed === 'boolean';
 }

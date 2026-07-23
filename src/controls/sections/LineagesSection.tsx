@@ -1,4 +1,4 @@
-import { Eye, EyeOff, GitBranch, Plus, Skull, Trash2 } from 'lucide-react';
+import { Eye, EyeOff, Plus, Skull, Trash2 } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { MAX_LINEAGES } from '../../constants/lineages';
 import {
@@ -57,7 +57,6 @@ export function LineagesSection() {
           pressedLabel: 'Clear death lineages',
         },
       ]}
-      icon={GitBranch}
       sectionId="lineages"
       title="Lineages"
     >

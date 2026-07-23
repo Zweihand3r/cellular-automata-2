@@ -1,4 +1,3 @@
-import { Binary } from 'lucide-react';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { CollapseSectionsButton } from '../components/CollapseSectionsButton';
 import { RuleCountControls } from '../components/RuleCountControls';
@@ -47,7 +46,6 @@ export function RuleConfigScreen({ onBack }: RuleConfigScreenProps) {
 
         <CollapsibleSection
           className="rule-config-presets-section"
-          icon={Binary}
           sectionId="rule-config-presets"
           title="Moore 8 Presets"
         >

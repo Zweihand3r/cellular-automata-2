@@ -1,5 +1,5 @@
 import { useCallback, useRef } from 'react';
-import { Activity, ArrowUp, Clock } from 'lucide-react';
+import { ArrowUp } from 'lucide-react';
 import {
   AGE_GRADIENT_ARCHETYPES,
   AGE_GRADIENT_PRESETS,
@@ -204,7 +204,6 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
               <div className="lifecycle-gradient-sections">
                 <CollapsibleSection
                   className="lifecycle-gradient-section"
-                  icon={Activity}
                   sectionId="visual-lifecycle-age"
                   title="Age Gradient"
                 >
@@ -212,7 +211,6 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
                 </CollapsibleSection>
                 <CollapsibleSection
                   className="lifecycle-gradient-section"
-                  icon={Clock}
                   sectionId="visual-lifecycle-decay"
                   title="Decay Gradient"
                 >

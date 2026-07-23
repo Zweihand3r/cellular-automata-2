@@ -1,4 +1,4 @@
-import { Palette, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import {
   AGE_GRADIENT_ARCHETYPES,
   DECAY_GRADIENT_ARCHETYPES,
@@ -88,7 +88,6 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
         },
       ]}
       className={`visual-section is-${shadingMode}`}
-      icon={Palette}
       sectionId="visual"
       randomize={{
         label: 'Randomize visual',

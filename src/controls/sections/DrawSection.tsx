@@ -55,7 +55,6 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
           onToggle: () => setPreviewVisible(!previewVisible),
         },
       ]}
-      icon={Brush}
       sectionId="draw"
       titleContextAction={{
         label: 'Open brush designer',

@@ -22,7 +22,7 @@ export function PlanetSection() {
   const setPlanetSpinRpm = useInstrumentStore((state) => state.setPlanetSpinRpm);
 
   return (
-    <CollapsibleSection icon={Globe2} sectionId="planet" title="Planet">
+    <CollapsibleSection sectionId="planet" title="Planet">
       <div className="planet-projection-row">
         <span>Projection</span>
         <div className="planet-projection-controls" role="group" aria-label="Planet projection">

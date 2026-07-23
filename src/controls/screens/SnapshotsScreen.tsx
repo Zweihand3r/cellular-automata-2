@@ -1,4 +1,4 @@
-import { Camera, Clipboard, Shuffle, Trash2 } from 'lucide-react';
+import { Camera, Trash2 } from 'lucide-react';
 import { useSnapshotStore } from '../../state/useSnapshotStore';
 import { Switch } from '../components/Switch';
 import { CollapsibleSection } from '../components/CollapsibleSection';
@@ -73,7 +73,6 @@ export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
 
         <CollapsibleSection
           className="snapshot-list-section"
-          icon={Camera}
           sectionId="snapshots-saved"
           title="Saved Snapshots"
         >
@@ -90,7 +89,6 @@ export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
 
         <CollapsibleSection
           className="snapshot-list-section"
-          icon={Camera}
           sectionId="snapshots-quick"
           title="Quick Snapshots"
           buttons={[
@@ -113,7 +111,6 @@ export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
         {clipboardSnapshots.length > 0 && (
           <CollapsibleSection
             className="snapshot-list-section"
-            icon={Clipboard}
             sectionId="snapshots-clipboard"
             title="Clipboard Snapshots"
           >
@@ -129,7 +126,6 @@ export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
 
         <CollapsibleSection
           className="snapshot-list-section"
-          icon={Shuffle}
           sectionId="snapshots-randomizer"
           title="Randomizer Snapshots"
           buttons={[

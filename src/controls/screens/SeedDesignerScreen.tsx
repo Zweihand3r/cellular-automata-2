@@ -11,17 +11,13 @@ import {
   SEED_PATTERNS,
 } from '../../simulation/seeding/seedPatterns';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
-import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { Button } from '../components/Button';
-import {
-  ButtonGroup,
-  ButtonGroupToggle,
-} from '../components/ButtonGroup';
 import { Switch } from '../components/Switch';
 import { CollapseSectionsButton } from '../components/CollapseSectionsButton';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { LockToggle } from '../components/LockToggle';
 import { PanelScreenHeader } from '../components/PanelScreenHeader';
+import { SeedLockBehaviorControl } from '../components/SeedLockBehaviorControl';
 import { Select } from '../components/Select';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
 import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
@@ -55,8 +51,6 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
   const setSeedAgeStampMode = useInstrumentStore((state) => state.setSeedAgeStampMode);
   const setSeedInverted = useInstrumentStore((state) => state.setSeedInverted);
   const randomizeSeedValue = useInstrumentStore((state) => state.randomizeSeedValue);
-  const seedLockBehavior = useRandomizerStore((state) => state.seedLockBehavior);
-  const setSeedLockBehavior = useRandomizerStore((state) => state.setSeedLockBehavior);
   const pattern = getSeedPattern(seedPatternId);
   const isPlanetMode = displayMode === 'planet';
   const visiblePresets = showCurrentModeOnly
@@ -181,32 +175,11 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
 
             <div className="seed-designer-divider" />
 
-            <div className="seed-lock-behavior-row">
-              <span>When Locked</span>
-              <ButtonGroup
-                ariaLabel="Locked seed behavior"
-                className="seed-lock-behavior-options"
-                sizing="content"
-              >
-                <ButtonGroupToggle
-                  pressed={seedLockBehavior === 'keep-grid'}
-                  onToggle={() => setSeedLockBehavior('keep-grid')}
-                >
-                  Keep Grid
-                </ButtonGroupToggle>
-                <ButtonGroupToggle
-                  pressed={seedLockBehavior === 'reapply'}
-                  onToggle={() => setSeedLockBehavior('reapply')}
-                >
-                  Reapply Seed
-                </ButtonGroupToggle>
-              </ButtonGroup>
-            </div>
+            <SeedLockBehaviorControl />
           </div>
         )}
 
         <CollapsibleSection
-          icon={Grid2x2Check}
           sectionId="seed-designer-presets"
           title="Presets"
         >

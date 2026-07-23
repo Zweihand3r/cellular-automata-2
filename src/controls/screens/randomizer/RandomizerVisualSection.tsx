@@ -1,4 +1,3 @@
-import { Palette } from 'lucide-react';
 import {
   AGE_GRADIENT_ARCHETYPES,
   DECAY_GRADIENT_ARCHETYPES,
@@ -50,7 +49,6 @@ export function RandomizerVisualSection() {
 
   return (
     <RandomizerTargetSection
-      icon={Palette}
       isLocked={isLocked}
       lockSection="visual"
       randomizeLabel="Randomize visual"

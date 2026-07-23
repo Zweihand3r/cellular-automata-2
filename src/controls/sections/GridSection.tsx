@@ -1,4 +1,4 @@
-import { Grid3x3, Repeat2, X } from 'lucide-react';
+import { Repeat2, X } from 'lucide-react';
 import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
 import { CELL_SIZE_OPTIONS } from '../../constants/options';
 import type { GridResolutionMode } from '../../simulation/engine/engineTypes';
@@ -50,7 +50,6 @@ export function GridSection() {
           onToggle: () => setWrapGrid(!wrapGrid),
         },
       ]}
-      icon={Grid3x3}
       sectionId="grid"
       title="Grid"
     >

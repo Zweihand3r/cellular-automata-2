@@ -1,4 +1,3 @@
-import { Binary } from 'lucide-react';
 import { getRuleNeighborhood } from '../../../simulation/rules/ruleNeighborhood';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
@@ -17,7 +16,6 @@ export function RandomizerRuleSection() {
 
   return (
     <RandomizerTargetSection
-      icon={Binary}
       isLocked={isLocked}
       lockSection="rule"
       randomizeLabel="Randomize rule"

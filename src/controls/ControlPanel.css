@@ -317,7 +317,7 @@
   white-space: nowrap;
 }
 
-.section-heading-title .section-heading-chevron {
+.section-heading-title .section-heading-title-icon {
   width: var(--control-heading-chevron-size);
   height: var(--control-heading-chevron-size);
   color: currentColor;

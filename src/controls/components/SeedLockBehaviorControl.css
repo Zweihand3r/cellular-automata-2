@@ -1,0 +1,18 @@
+.seed-lock-behavior-control {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--control-gap-md);
+  align-items: center;
+  color: var(--text-control);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+}
+
+.seed-lock-behavior-options {
+  min-width: 0;
+  justify-self: end;
+}
+
+.seed-lock-behavior-options > .control-button {
+  white-space: nowrap;
+}

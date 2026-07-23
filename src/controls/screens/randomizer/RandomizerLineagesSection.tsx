@@ -1,4 +1,3 @@
-import { GitBranch } from 'lucide-react';
 import {
   selectHasMultipleLineages,
   useInstrumentStore,
@@ -32,7 +31,6 @@ export function RandomizerLineagesSection() {
   return (
     <CollapsibleSection
       className="randomizer-target-section"
-      icon={GitBranch}
       sectionId="randomizer-lineages"
       title="Lineages"
     >

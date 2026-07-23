@@ -1,8 +1,8 @@
-import { Sprout } from 'lucide-react';
 import { SEED_AGE_STAMP_OPTIONS } from '../../../constants/seedOptions';
 import { getSeedPattern } from '../../../simulation/seeding/seedPatterns';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
+import { SeedLockBehaviorControl } from '../../components/SeedLockBehaviorControl';
 import { RandomizerFieldLock } from './RandomizerFieldLock';
 import { RandomizerTargetSection } from './RandomizerTargetSection';
 
@@ -30,7 +30,6 @@ export function RandomizerSeedSection() {
 
   return (
     <RandomizerTargetSection
-      icon={Sprout}
       isLocked={isLocked}
       lockSection="seed"
       randomizeLabel="Randomize seed"
@@ -56,6 +55,7 @@ export function RandomizerSeedSection() {
         title="Age Stamp"
         value={ageStampLabel}
       />
+      <SeedLockBehaviorControl />
     </RandomizerTargetSection>
   );
 }

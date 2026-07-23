@@ -1,4 +1,4 @@
-import { Binary, Settings2 } from 'lucide-react';
+import { Settings2 } from 'lucide-react';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { Button } from '../components/Button';
 import { CollapsibleSection } from '../components/CollapsibleSection';
@@ -23,7 +23,6 @@ export function RuleSection({
 
   return (
     <CollapsibleSection
-      icon={Binary}
       sectionId="rule"
       randomize={{
         label: 'Randomize rule',

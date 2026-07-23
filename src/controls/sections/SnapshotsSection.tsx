@@ -52,7 +52,6 @@ export function SnapshotsSection({ onSnapshotsOpen }: SnapshotsSectionProps) {
         },
       ]}
       className="snapshots-section"
-      icon={Camera}
       sectionId="snapshots"
       titleContextAction={{
         label: 'Open snapshots',

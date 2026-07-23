@@ -1,4 +1,4 @@
-import { Gauge, Pause, Play, StepForward } from 'lucide-react';
+import { Pause, Play, StepForward } from 'lucide-react';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Button } from '../components/Button';
 import { CollapsibleSection } from '../components/CollapsibleSection';
@@ -36,7 +36,6 @@ export function SimulationSection() {
           onClick: stepOnce,
         },
       ]}
-      icon={Gauge}
       sectionId="simulation"
       title="Simulation"
     >

@@ -1,27 +1,42 @@
-import { useId, type ReactNode } from 'react';
+import { Lock, Shuffle, Unlock } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import type { LucideIcon } from 'lucide-react';
+import { useId, type ReactNode } from 'react';
 import { useUiStore, type ControlSectionId } from '../../state/useUiStore';
-import { SectionHeading, type SectionHeadingProps } from './SectionHeading';
+import {
+  SectionHeading,
+  type SectionHeadingAction,
+  type SectionHeadingContextAction,
+  type SectionHeadingTitleAction,
+  type SectionHeadingTitleControl,
+} from './SectionHeading';
+
+type CollapsibleSectionButton = SectionHeadingAction & {
+  hidden?: boolean;
+};
 
 export type CollapsibleSectionProps = {
   children: ReactNode;
-  icon: LucideIcon;
   sectionId: ControlSectionId;
   title: string;
-  buttons?: SectionHeadingProps['buttons'];
+  buttons?: readonly CollapsibleSectionButton[];
   className?: string;
-  lock?: SectionHeadingProps['lock'];
-  randomize?: SectionHeadingProps['randomize'];
-  titleAction?: SectionHeadingProps['titleAction'];
-  titleContextAction?: SectionHeadingProps['titleContextAction'];
+  lock?: {
+    isLocked: boolean;
+    label: string;
+    onToggle: () => void;
+  };
+  randomize?: {
+    label: string;
+    onClick: () => void;
+  };
+  titleAction?: SectionHeadingTitleAction;
+  titleContextAction?: SectionHeadingContextAction;
 };
 
 export function CollapsibleSection({
   children,
   buttons,
   className,
-  icon,
   lock,
   randomize,
   sectionId,
@@ -31,7 +46,9 @@ export function CollapsibleSection({
 }: CollapsibleSectionProps) {
   const contentId = useId();
   const isCollapsed = useUiStore((state) => state.collapsedSections[sectionId]);
-  const toggleSectionCollapsed = useUiStore((state) => state.toggleSectionCollapsed);
+  const toggleSectionCollapsed = useUiStore(
+    (state) => state.toggleSectionCollapsed,
+  );
   const prefersReducedMotion = useReducedMotion();
   const layoutTransition = prefersReducedMotion
     ? { duration: 0 }
@@ -39,7 +56,25 @@ export function CollapsibleSection({
   const contentTransition = prefersReducedMotion
     ? { duration: 0 }
     : { duration: 0.18, ease: 'easeOut' as const };
-  const classes = ['control-group', className, isCollapsed ? 'is-collapsed' : '']
+  const titleControl: SectionHeadingTitleControl = titleAction
+    ? {
+        type: 'action',
+        ...titleAction,
+      }
+    : {
+        type: 'collapse',
+        controlsId: contentId,
+        contextAction: titleContextAction,
+        isCollapsed,
+        onToggle: () => toggleSectionCollapsed(sectionId),
+      };
+  const showsContent = titleControl.type === 'collapse' && !isCollapsed;
+  const actions = createHeadingActions(buttons, randomize, lock);
+  const classes = [
+    'control-group',
+    className,
+    showsContent ? '' : 'is-collapsed',
+  ]
     .filter(Boolean)
     .join(' ');
 
@@ -50,22 +85,13 @@ export function CollapsibleSection({
       transition={layoutTransition}
     >
       <SectionHeading
-        buttons={buttons}
-        collapseControlsId={contentId}
-        icon={icon}
-        isCollapsed={isCollapsed}
-        lock={lock}
-        randomize={randomize}
-        titleAction={titleAction}
-        titleContextAction={titleContextAction}
-        // SectionHeading owns titleAction click behavior; keep collapse wiring here unconditional.
-        onToggleCollapse={() => toggleSectionCollapsed(sectionId)}
-      >
-        {title}
-      </SectionHeading>
+        actions={actions}
+        title={title}
+        titleControl={titleControl}
+      />
 
       <AnimatePresence initial={false}>
-        {!isCollapsed && (
+        {showsContent && (
           <motion.div
             id={contentId}
             className="control-group-content"
@@ -80,4 +106,37 @@ export function CollapsibleSection({
       </AnimatePresence>
     </motion.section>
   );
+}
+
+function createHeadingActions(
+  buttons: readonly CollapsibleSectionButton[] | undefined,
+  randomize: CollapsibleSectionProps['randomize'],
+  lock: CollapsibleSectionProps['lock'],
+): SectionHeadingAction[] {
+  const actions: SectionHeadingAction[] = (buttons ?? []).filter(
+    (button) => !button.hidden,
+  );
+
+  if (randomize) {
+    actions.push({
+      icon: Shuffle,
+      id: 'section-randomize',
+      label: randomize.label,
+      onClick: randomize.onClick,
+    });
+  }
+
+  if (lock) {
+    actions.push({
+      icon: Unlock,
+      id: 'section-lock',
+      label: `Lock ${lock.label}`,
+      onToggle: lock.onToggle,
+      pressed: lock.isLocked,
+      pressedIcon: Lock,
+      pressedLabel: `Unlock ${lock.label}`,
+    });
+  }
+
+  return actions;
 }
