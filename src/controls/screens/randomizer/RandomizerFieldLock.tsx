@@ -22,7 +22,10 @@ export function RandomizerFieldLock({
   const LockIcon = isLocked ? Lock : Unlock;
 
   return (
-    <div className="randomizer-field-lock">
+    <div
+      aria-disabled={disabled}
+      className={`randomizer-field-lock${disabled ? ' is-disabled' : ''}`}
+    >
       <div className="randomizer-field-label control-summary-copy">
         <span>{title}</span>
         {detail && <span className="control-summary-detail">{detail}</span>}

@@ -58,7 +58,10 @@ export function SimulationSection() {
         </Button>
       </div>
 
-      <div className="burst-row">
+      <div
+        aria-disabled={!canStepManually}
+        className={`burst-row${canStepManually ? '' : ' is-disabled'}`}
+      >
         <span>Burst</span>
         <NumericInput
           aria-label="Burst steps"

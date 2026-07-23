@@ -111,6 +111,11 @@
   text-align: right;
 }
 
+.randomizer-field-lock.is-disabled .randomizer-field-label,
+.randomizer-field-lock.is-disabled .randomizer-field-value {
+  opacity: 0.52;
+}
+
 .randomizer-gradient-row {
   display: flex;
   align-items: center;

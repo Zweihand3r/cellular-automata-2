@@ -37,6 +37,10 @@
   font-weight: var(--control-label-weight);
 }
 
+.burst-row.is-disabled > span {
+  opacity: 0.52;
+}
+
 .grid-dimensions-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
