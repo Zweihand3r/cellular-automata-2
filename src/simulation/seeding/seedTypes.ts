@@ -7,6 +7,7 @@ export type SeedPatternId =
   | 'lattice'
   | 'shape';
 
+export type SeedModeId = SeedPatternId | 'image';
 export type SeedParameterValue = number | string;
 export type SeedParameterValues = Record<string, SeedParameterValue>;
 
@@ -17,6 +18,39 @@ export type SeedSettings = {
   seedValue: string;
   parameters: SeedParameterValues;
 };
+
+export type ImageSeedInterpretation = 'binary' | 'brightness-age';
+export type ImageSeedMaskSource = 'luminance' | 'alpha';
+export type ImageSeedFit = 'contain' | 'cover' | 'stretch';
+
+export type ImageSeedAsset = {
+  bitmap: ImageBitmap;
+  fileName: string;
+  height: number;
+  revision: number;
+  width: number;
+};
+
+export type ImageSeedSettings = {
+  fit: ImageSeedFit;
+  interpretation: ImageSeedInterpretation;
+  maskSource: ImageSeedMaskSource;
+  threshold: number;
+  inverted: boolean;
+};
+
+export type SeedSource =
+  | {
+      type: 'pattern';
+      lineageIds: readonly number[];
+      settings: SeedSettings;
+    }
+  | {
+      type: 'image';
+      asset: ImageSeedAsset;
+      lineageIds: readonly number[];
+      settings: ImageSeedSettings;
+    };
 
 export type SeedBounds = {
   x: number;

@@ -5,6 +5,7 @@ import { compileAgeGradient, hexToRgb } from '../constants/visualPresets';
 import { createBrushMask } from '../simulation/brush/brushMasks';
 import { useAutomataEngine } from '../simulation/engine/useAutomataEngine';
 import { createNeighborhoodRuleMasks } from '../simulation/rules/ruleNeighborhood';
+import type { SeedSource } from '../simulation/seeding/seedTypes';
 import {
   selectLineageColorsActive,
   useInstrumentStore,
@@ -47,12 +48,24 @@ export function AutomataCanvas() {
   const planetSpinRpm = useInstrumentStore((state) => state.planetSpinRpm);
   const rule = useInstrumentStore((state) => state.rule);
   const ruleNeighborhood = useInstrumentStore((state) => state.ruleNeighborhood);
+  const seedModeId = useInstrumentStore((state) => state.seedModeId);
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
   const seedValue = useInstrumentStore((state) => state.seedValue);
   const seedAgeStampMode = useInstrumentStore((state) => state.seedAgeStampMode);
   const seedLineageStampMode = useInstrumentStore((state) => state.seedLineageStampMode);
   const seedInverted = useInstrumentStore((state) => state.seedInverted);
+  const imageSeedAsset = useInstrumentStore((state) => state.imageSeedAsset);
+  const imageSeedFit = useInstrumentStore((state) => state.imageSeedFit);
+  const imageSeedInterpretation = useInstrumentStore(
+    (state) => state.imageSeedInterpretation,
+  );
+  const imageSeedMaskSource = useInstrumentStore(
+    (state) => state.imageSeedMaskSource,
+  );
+  const imageSeedThreshold = useInstrumentStore(
+    (state) => state.imageSeedThreshold,
+  );
   const seedDesignerPreviewActive = useInstrumentStore((state) => state.seedDesignerPreviewActive);
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const decayAliveColor = useInstrumentStore((state) => state.decayAliveColor);
@@ -98,7 +111,7 @@ export function AutomataCanvas() {
     }),
     [gridResolutionMode, manualGridColumns, manualGridRows],
   );
-  const seedSettings = useMemo(
+  const patternSeedSettings = useMemo(
     () => ({
       ageStampMode: seedAgeStampMode,
       inverted: seedInverted,
@@ -108,6 +121,40 @@ export function AutomataCanvas() {
     }),
     [seedAgeStampMode, seedInverted, seedParameters, seedPatternId, seedValue],
   );
+  const seedSource = useMemo<SeedSource>(() => {
+    if (seedModeId === 'image' && imageSeedAsset) {
+      return {
+        type: 'image',
+        asset: imageSeedAsset,
+        lineageIds: seedLineageIds,
+        settings: {
+          fit: imageSeedFit,
+          interpretation: imageSeedInterpretation,
+          inverted: seedInverted,
+          maskSource: imageSeedMaskSource,
+          threshold: imageSeedThreshold,
+        },
+      };
+    }
+
+    return {
+      type: 'pattern',
+      lineageIds: seedLineageIds,
+      settings: patternSeedSettings,
+    };
+  }, [
+    imageSeedAsset,
+    imageSeedFit,
+    imageSeedInterpretation,
+    imageSeedMaskSource,
+    imageSeedThreshold,
+    patternSeedSettings,
+    seedInverted,
+    seedLineageIds,
+    seedModeId,
+  ]);
+  const seedSourceAvailable =
+    seedModeId !== 'image' || imageSeedAsset !== null;
   const planetViewSettings = useMemo(
     () => ({
       atmosphereMode: planetAtmosphereMode,
@@ -207,7 +254,9 @@ export function AutomataCanvas() {
     previewVisible,
     brushSize: effectiveBrushSize,
     selectedLineageId,
-    seedLineageIds,
+    seedSource,
+    seedSourceAvailable,
+    retainedImageSeedAsset: imageSeedAsset,
     displayMode,
     planetViewSettings,
     burstSteps,
@@ -220,8 +269,10 @@ export function AutomataCanvas() {
     isPlaying,
     onGridMetricsChange: setGridMetrics,
     seedApplyToken,
-    seedSettings,
-    seedPreviewVisible: seedDesignerPreviewActive && displayMode === 'flat',
+    seedPreviewVisible:
+      seedDesignerPreviewActive &&
+      displayMode === 'flat' &&
+      (seedModeId !== 'image' || Boolean(imageSeedAsset)),
     ruleMasks,
     speed,
     stepToken,

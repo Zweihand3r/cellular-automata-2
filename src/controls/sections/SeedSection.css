@@ -15,6 +15,25 @@
   gap: var(--control-gap-md);
 }
 
+.image-seed-controls {
+  display: grid;
+  gap: var(--control-gap-md);
+}
+
+.image-seed-file-input {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.image-seed-error {
+  margin: 0;
+  color: #ff7d87;
+  font-size: 11px;
+}
+
 .seed-parameter-row {
   grid-template-columns: minmax(0, auto) minmax(82px, 1fr) 74px;
 }

@@ -76,7 +76,9 @@ export const createGridSlice: InstrumentSliceCreator<GridSlice> = (set) => ({
 
       return {
         gridMetrics: nextGridMetrics,
-        seedApplyToken: state.seedApplyToken + 1,
+        seedApplyToken: state.seedDesignerPreviewActive
+          ? state.seedApplyToken
+          : state.seedApplyToken + 1,
         seedParameters: clampSeedParameters(
           state.seedPatternId,
           state.seedParameters,

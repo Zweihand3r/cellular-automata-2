@@ -4,8 +4,8 @@ import {
   RGBAFormat,
   UnsignedByteType,
 } from 'three';
-import { createSeedData } from '../../seeding/seedData';
-import type { SeedSettings } from '../../seeding/seedTypes';
+import { createSeedSourceData } from '../../seeding/seedData';
+import type { SeedSource } from '../../seeding/seedTypes';
 import type { EngineMaterials } from './EngineMaterials';
 import type { EngineResources } from './EngineResources';
 import type { EngineTargets } from './EngineTargets';
@@ -30,12 +30,11 @@ export class SeedPass {
   }
 
   applySeed(
-    seedSettings: SeedSettings,
+    seedSource: SeedSource,
     visualSettings: EngineVisualSettings,
-    lineageIds: readonly number[],
   ) {
     this.targets.clearStateTarget(this.resources, this.targets.writeTarget);
-    const seed = createSeedData({
+    const seed = createSeedSourceData({
       ageStep: visualSettings.ageGradient.ageStep,
       bounds: {
         x: 0,
@@ -52,8 +51,7 @@ export class SeedPass {
         maxColumns: this.targets.width,
         maxRows: this.targets.height,
       },
-      lineageIds,
-      settings: seedSettings,
+      source: seedSource,
     });
     const seedTexture = new DataTexture(
       seed,

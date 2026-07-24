@@ -1,8 +1,8 @@
 import { Repeat2, X } from 'lucide-react';
 import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
-import { CELL_SIZE_OPTIONS } from '../../constants/options';
 import type { GridResolutionMode } from '../../simulation/engine/engineTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { CellSizeControl } from '../components/CellSizeControl';
 import { Switch } from '../components/Switch';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { NumericInput } from '../components/NumericInput';
@@ -10,14 +10,12 @@ import { Select } from '../components/Select';
 import { Slider } from '../components/Slider';
 
 export function GridSection() {
-  const cellSize = useInstrumentStore((state) => state.cellSize);
   const gridResolutionMode = useInstrumentStore((state) => state.gridResolutionMode);
   const manualGridColumns = useInstrumentStore((state) => state.manualGridColumns);
   const manualGridRows = useInstrumentStore((state) => state.manualGridRows);
   const wrapGrid = useInstrumentStore((state) => state.wrapGrid);
   const viewportZoom = useInstrumentStore((state) => state.viewportZoom);
   const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
-  const setCellSize = useInstrumentStore((state) => state.setCellSize);
   const setGridResolutionMode = useInstrumentStore((state) => state.setGridResolutionMode);
   const setManualGridColumns = useInstrumentStore((state) => state.setManualGridColumns);
   const setManualGridRows = useInstrumentStore((state) => state.setManualGridRows);
@@ -53,19 +51,7 @@ export function GridSection() {
       sectionId="grid"
       title="Grid"
     >
-      <label className="control-row">
-        <span>Cell size</span>
-        <Slider
-          min="0"
-          max={CELL_SIZE_OPTIONS.length - 1}
-          step="1"
-          value={CELL_SIZE_OPTIONS.indexOf(cellSize)}
-          onChange={(event) => {
-            setCellSize(CELL_SIZE_OPTIONS[Number(event.currentTarget.value)]);
-          }}
-        />
-        <output>{cellSize}px</output>
-      </label>
+      <CellSizeControl />
       <div className="select-row">
         <span>Resolution</span>
         <Select

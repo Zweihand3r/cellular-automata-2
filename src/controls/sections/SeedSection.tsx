@@ -9,6 +9,7 @@ import {
 import type {
   SeedNumberParameter,
   SeedParameterValues,
+  SeedModeId,
   SeedPatternId,
 } from '../../simulation/seeding/seedTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
@@ -20,6 +21,7 @@ import { CollapsibleSection } from '../components/CollapsibleSection';
 import { LockToggle } from '../components/LockToggle';
 import { Select } from '../components/Select';
 import { Slider } from '../components/Slider';
+import { ImageSeedControls } from './ImageSeedControls';
 import './SeedSection.css';
 
 export type SeedSectionProps = {
@@ -27,6 +29,7 @@ export type SeedSectionProps = {
 };
 
 export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
+  const seedModeId = useInstrumentStore((state) => state.seedModeId);
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
   const seedAgeStampMode = useInstrumentStore((state) => state.seedAgeStampMode);
@@ -34,13 +37,15 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
   const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
   const applyCurrentSeed = useInstrumentStore((state) => state.applyCurrentSeed);
   const rerollSeed = useInstrumentStore((state) => state.rerollSeed);
-  const selectSeedPattern = useInstrumentStore((state) => state.selectSeedPattern);
+  const selectSeedMode = useInstrumentStore((state) => state.selectSeedMode);
   const setSeedAgeStampMode = useInstrumentStore((state) => state.setSeedAgeStampMode);
   const setSeedInverted = useInstrumentStore((state) => state.setSeedInverted);
   const isRandomizerLocked = useRandomizerStore((state) => state.locks.seed);
   const randomizeSeedSection = useRandomizerStore((state) => state.randomizeSeedSection);
   const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
   const pattern = getSeedPattern(seedPatternId);
+  const isImageMode = seedModeId === 'image';
+  const showsReroll = !isImageMode && pattern.stochastic;
 
   return (
     <CollapsibleSection
@@ -51,7 +56,7 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
           onClick: applyCurrentSeed,
         },
         {
-          hidden: !pattern.stochastic,
+          hidden: !showsReroll,
           icon: Sprout,
           label: 'Reroll seed',
           onClick: rerollSeed,
@@ -81,51 +86,60 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
         </span>
         <Select
           ariaLabel="Seed mode"
-          value={seedPatternId}
-          options={SEED_PATTERNS.map((seedPattern) => ({
-            value: seedPattern.id,
-            label: seedPattern.name,
-          }))}
-          onChange={(nextPatternId) => {
-            selectSeedPattern(nextPatternId as typeof seedPatternId);
+          value={seedModeId}
+          options={[
+            ...SEED_PATTERNS.map((seedPattern) => ({
+              value: seedPattern.id,
+              label: seedPattern.name,
+            })),
+            { value: 'image', label: 'Image' },
+          ]}
+          onChange={(nextModeId) => {
+            selectSeedMode(nextModeId as SeedModeId);
             applyCurrentSeed();
           }}
         />
       </div>
 
-      <SeedParameterControls
-        gridMetrics={gridMetrics}
-        parameters={seedParameters}
-        patternId={seedPatternId}
-        variant="compact"
-      />
+      {isImageMode ? (
+        <ImageSeedControls liveApply />
+      ) : (
+        <>
+          <SeedParameterControls
+            gridMetrics={gridMetrics}
+            parameters={seedParameters}
+            patternId={seedPatternId}
+            variant="compact"
+          />
 
-      <Switch
-        checked={seedInverted}
-        label="Invert seed"
-        onChange={(inverted) => {
-          setSeedInverted(inverted);
-          applyCurrentSeed();
-        }}
-      />
+          <Switch
+            checked={seedInverted}
+            label="Invert seed"
+            onChange={(inverted) => {
+              setSeedInverted(inverted);
+              applyCurrentSeed();
+            }}
+          />
 
-      <div className="select-row">
-        <span className="seed-lock-label">
-          <span>Age Stamp</span>
-          <LockToggle target="seedAgeStamp" />
-        </span>
-        <Select
-          ariaLabel="Seed age stamp"
-          value={seedAgeStampMode}
-          options={SEED_AGE_STAMP_OPTIONS}
-          onChange={(nextAgeStampMode) => {
-            setSeedAgeStampMode(nextAgeStampMode as SeedAgeStampMode);
-            applyCurrentSeed();
-          }}
-        />
-      </div>
+          <div className="select-row">
+            <span className="seed-lock-label">
+              <span>Age Stamp</span>
+              <LockToggle target="seedAgeStamp" />
+            </span>
+            <Select
+              ariaLabel="Seed age stamp"
+              value={seedAgeStampMode}
+              options={SEED_AGE_STAMP_OPTIONS}
+              onChange={(nextAgeStampMode) => {
+                setSeedAgeStampMode(nextAgeStampMode as SeedAgeStampMode);
+                applyCurrentSeed();
+              }}
+            />
+          </div>
+        </>
+      )}
 
-      <div className={`seed-actions ${pattern.stochastic ? 'has-reroll' : ''}`}>
+      <div className={`seed-actions ${showsReroll ? 'has-reroll' : ''}`}>
         <ButtonGroup
           ariaLabel="Seed apply actions"
           fullWidth
@@ -136,7 +150,7 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
           >
             Apply
           </ButtonGroupButton>
-          {pattern.stochastic && (
+          {showsReroll && (
             <ButtonGroupButton
               icon={<Sprout size={14} strokeWidth={2.4} />}
               onClick={rerollSeed}

@@ -2,7 +2,11 @@ import { useEffect, useRef } from 'react';
 import type { BrushMaskData, BrushShape } from '../../brush/brushTypes';
 import type { DisplayMode } from '../../../constants/displayModes';
 import type { NeighborhoodRuleMasks } from '../../rules/ruleNeighborhood';
-import type { SeedSettings } from '../../seeding/seedTypes';
+import type {
+  ImageSeedAsset,
+  SeedSource,
+} from '../../seeding/seedTypes';
+import { disposeImageSeedAsset } from '../../seeding/imageSeedAsset';
 import { AutomataEngine } from '../AutomataEngine';
 import type { CanvasTransformType } from '../../canvasTransforms';
 import type {
@@ -40,12 +44,13 @@ export type AutomataControls = {
   previewVisible: boolean;
   brushSize: number;
   selectedLineageId: number;
-  seedLineageIds: readonly number[];
+  seedSource: SeedSource;
+  seedSourceAvailable: boolean;
+  retainedImageSeedAsset: ImageSeedAsset | null;
   viewportZoom: number;
   planetViewSettings: PlanetViewSettings;
   ruleMasks: NeighborhoodRuleMasks;
   visualSettings: EngineVisualSettings;
-  seedSettings: SeedSettings;
   seedPreviewVisible: boolean;
   onGridMetricsChange?: (metrics: GridMetrics) => void;
   onViewportZoomChange?: (viewportZoom: number) => void;
@@ -73,13 +78,14 @@ export function useAutomataEngine({
   previewVisible,
   brushSize,
   selectedLineageId,
-  seedLineageIds,
+  seedSource,
+  seedSourceAvailable,
+  retainedImageSeedAsset,
   viewportZoom,
   displayMode,
   planetViewSettings,
   ruleMasks,
   visualSettings,
-  seedSettings,
   seedPreviewVisible,
   onGridMetricsChange,
   onViewportZoomChange,
@@ -97,7 +103,10 @@ export function useAutomataEngine({
   const previewVisibleRef = useRef(previewVisible);
   const brushSizeRef = useRef(brushSize);
   const selectedLineageIdRef = useRef(selectedLineageId);
-  const seedLineageIdsRef = useRef(seedLineageIds);
+  const seedSourceRef = useRef(seedSource);
+  const seedSourceAvailableRef = useRef(seedSourceAvailable);
+  const appliedSeedSourceRef = useRef(seedSource);
+  const retainedImageSeedAssetRef = useRef(retainedImageSeedAsset);
   const viewportZoomRef = useRef(viewportZoom);
   const planetViewSettingsRef = useRef(planetViewSettings);
   const hoveredBrushCellRef = useRef<BrushCell | null>(null);
@@ -105,7 +114,6 @@ export function useAutomataEngine({
   const wrapGridRef = useRef(wrapGrid);
   const ruleMasksRef = useRef(ruleMasks);
   const visualSettingsRef = useRef(visualSettings);
-  const seedSettingsRef = useRef(seedSettings);
   const seedPreviewVisibleRef = useRef(seedPreviewVisible);
 
   useEffect(() => {
@@ -191,16 +199,6 @@ export function useAutomataEngine({
   }, [selectedLineageId]);
 
   useEffect(() => {
-    seedLineageIdsRef.current = seedLineageIds;
-    engineRef.current?.setSeedLineageIds(seedLineageIds);
-    engineRef.current?.setSeedPreviewOverlay({
-      visible: seedPreviewVisibleRef.current,
-      lineageIds: seedLineageIds,
-      settings: seedPreviewVisibleRef.current ? seedSettingsRef.current : null,
-    });
-  }, [seedLineageIds]);
-
-  useEffect(() => {
     viewportZoomRef.current = viewportZoom;
     engineRef.current?.setViewportZoom(viewportZoom);
   }, [viewportZoom]);
@@ -228,20 +226,40 @@ export function useAutomataEngine({
   }, [visualSettings]);
 
   useEffect(() => {
-    seedSettingsRef.current = seedSettings;
+    const previousRetainedAsset = retainedImageSeedAssetRef.current;
+    retainedImageSeedAssetRef.current = retainedImageSeedAsset;
+    disposeRetiredImageSeedAsset(
+      previousRetainedAsset,
+      seedSourceRef.current,
+      appliedSeedSourceRef.current,
+      retainedImageSeedAsset,
+    );
+  }, [retainedImageSeedAsset]);
+
+  useEffect(() => {
+    seedSourceAvailableRef.current = seedSourceAvailable;
+  }, [seedSourceAvailable]);
+
+  useEffect(() => {
+    const previousConfiguredSource = seedSourceRef.current;
+    seedSourceRef.current = seedSource;
     engineRef.current?.setSeedPreviewOverlay({
       visible: seedPreviewVisibleRef.current,
-      lineageIds: seedLineageIdsRef.current,
-      settings: seedPreviewVisibleRef.current ? seedSettings : null,
+      source: seedPreviewVisibleRef.current ? seedSource : null,
     });
-  }, [seedSettings]);
+    disposeRetiredImageSeedAsset(
+      getImageSeedAsset(previousConfiguredSource),
+      seedSource,
+      appliedSeedSourceRef.current,
+      retainedImageSeedAssetRef.current,
+    );
+  }, [seedSource]);
 
   useEffect(() => {
     seedPreviewVisibleRef.current = seedPreviewVisible;
     engineRef.current?.setSeedPreviewOverlay({
       visible: seedPreviewVisible,
-      lineageIds: seedLineageIdsRef.current,
-      settings: seedPreviewVisible ? seedSettingsRef.current : null,
+      source: seedPreviewVisible ? seedSourceRef.current : null,
     });
   }, [seedPreviewVisible]);
 
@@ -260,9 +278,8 @@ export function useAutomataEngine({
       planetViewSettings: planetViewSettingsRef.current,
       wrapGrid: wrapGridRef.current,
       ruleMasks: ruleMasksRef.current,
-      seedSettings: seedSettingsRef.current,
+      seedSource: appliedSeedSourceRef.current,
       selectedLineageId: selectedLineageIdRef.current,
-      seedLineageIds: seedLineageIdsRef.current,
       visualSettings: visualSettingsRef.current,
       onGridMetricsChange,
       onViewportZoomChange: (nextViewportZoom) => {
@@ -273,8 +290,7 @@ export function useAutomataEngine({
     engineRef.current = engine;
     engine.setSeedPreviewOverlay({
       visible: seedPreviewVisibleRef.current,
-      lineageIds: seedLineageIdsRef.current,
-      settings: seedPreviewVisibleRef.current ? seedSettingsRef.current : null,
+      source: seedPreviewVisibleRef.current ? seedSourceRef.current : null,
     });
 
     const resizeObserver = new ResizeObserver(([entry]) => {
@@ -331,8 +347,7 @@ export function useAutomataEngine({
     engineRef.current?.setVisualSettings(visualSettings);
     engineRef.current?.setSeedPreviewOverlay({
       visible: seedPreviewVisibleRef.current,
-      lineageIds: seedLineageIdsRef.current,
-      settings: seedPreviewVisibleRef.current ? seedSettingsRef.current : null,
+      source: seedPreviewVisibleRef.current ? seedSourceRef.current : null,
     });
   }, [visualSettings]);
 
@@ -356,11 +371,19 @@ export function useAutomataEngine({
   }, [burstToken]);
 
   useEffect(() => {
-    if (seedApplyToken > 0) {
+    if (seedApplyToken > 0 && seedSourceAvailableRef.current) {
+      const previousAppliedSource = appliedSeedSourceRef.current;
+
       engineRef.current?.applySeed(
-        seedSettingsRef.current,
+        seedSourceRef.current,
         selectedLineageIdRef.current,
-        seedLineageIdsRef.current,
+      );
+      appliedSeedSourceRef.current = seedSourceRef.current;
+      disposeRetiredImageSeedAsset(
+        getImageSeedAsset(previousAppliedSource),
+        seedSourceRef.current,
+        appliedSeedSourceRef.current,
+        retainedImageSeedAssetRef.current,
       );
     }
   }, [seedApplyToken]);
@@ -384,4 +407,30 @@ export function useAutomataEngine({
   }, [lineageCleanupLineageId, lineageCleanupToken]);
 
   return canvasRef;
+}
+
+function getImageSeedAsset(source: SeedSource) {
+  return source.type === 'image' ? source.asset : null;
+}
+
+// The store, Designer preview, and applied grid can briefly own different bitmaps.
+// Release an image only after it has retired from all three roles.
+function disposeRetiredImageSeedAsset(
+  candidate: ImageSeedAsset | null,
+  configuredSource: SeedSource,
+  appliedSource: SeedSource,
+  retainedImageSeedAsset: ImageSeedAsset | null,
+) {
+  if (
+    !candidate ||
+    candidate === retainedImageSeedAsset ||
+    (configuredSource.type === 'image' &&
+      candidate === configuredSource.asset) ||
+    (appliedSource.type === 'image' &&
+      candidate === appliedSource.asset)
+  ) {
+    return;
+  }
+
+  disposeImageSeedAsset(candidate);
 }

@@ -3,6 +3,7 @@ import {
   type SeedAgeStampMode,
 } from '../../constants/seedOptions';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
+import { DEFAULT_IMAGE_SEED_SETTINGS } from '../../simulation/seeding/imageSeedData';
 import { resolveSeedPresetParameters } from '../../simulation/seeding/seedPresets';
 import { createSeedValue } from '../../simulation/seeding/seedRandom';
 import {
@@ -12,11 +13,14 @@ import {
   getSeedPattern,
 } from '../../simulation/seeding/seedPatterns';
 import type {
+  ImageSeedInterpretation,
   SeedPreset,
   SeedSettings,
 } from '../../simulation/seeding/seedTypes';
+import { clamp } from '../../utilities/numberUtils';
 import type {
   InstrumentSliceCreator,
+  InstrumentStore,
   SeedSlice,
 } from './instrumentTypes';
 import { notifyInstrumentSnapshotCaptured } from './snapshotCapture';
@@ -28,19 +32,40 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
   get,
 ) => ({
   seedApplyToken: 0,
+  seedModeId: DEFAULT_SEED_SETTINGS.patternId,
   seedPatternId: DEFAULT_SEED_SETTINGS.patternId,
   seedParameters: DEFAULT_SEED_SETTINGS.parameters,
   seedValue: initialSeedValue,
   seedAgeStampMode: DEFAULT_SEED_SETTINGS.ageStampMode,
   seedLineageStampMode: DEFAULT_SEED_LINEAGE_STAMP_MODE,
   seedInverted: DEFAULT_SEED_SETTINGS.inverted,
+  imageSeedAsset: null,
+  imageSeedFit: DEFAULT_IMAGE_SEED_SETTINGS.fit,
+  imageSeedInterpretation: DEFAULT_IMAGE_SEED_SETTINGS.interpretation,
+  imageSeedMaskSource: DEFAULT_IMAGE_SEED_SETTINGS.maskSource,
+  imageSeedThreshold: DEFAULT_IMAGE_SEED_SETTINGS.threshold,
   seedPreviewWasPlaying: null,
   seedDesignerPreviewActive: false,
   seedDesignerPreviewWasPlaying: null,
   applyCurrentSeed: () => {
-    set((state) => ({ seedApplyToken: state.seedApplyToken + 1 }));
+    set((state) => {
+      if (state.seedModeId === 'image' && !state.imageSeedAsset) {
+        return state;
+      }
+
+      return {
+        seedApplyToken: state.seedApplyToken + 1,
+      };
+    });
   },
   rerollSeed: () => {
+    const currentState = get();
+
+    if (currentState.seedModeId === 'image') {
+      currentState.applyCurrentSeed();
+      return;
+    }
+
     set((state) => ({
       seedApplyToken: state.seedApplyToken + 1,
       seedValue: getSeedPattern(state.seedPatternId).stochastic
@@ -52,6 +77,11 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
   reseedCanvas: () => {
     const state = get();
 
+    if (state.seedModeId === 'image') {
+      state.applyCurrentSeed();
+      return;
+    }
+
     if (getSeedPattern(state.seedPatternId).stochastic) {
       state.rerollSeed();
       return;
@@ -59,8 +89,17 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
 
     state.applyCurrentSeed();
   },
+  selectSeedMode: (modeId) => {
+    if (modeId === 'image') {
+      set({ seedModeId: modeId });
+      return;
+    }
+
+    get().selectSeedPattern(modeId);
+  },
   selectSeedPattern: (patternId) => {
     set((state) => ({
+      seedModeId: patternId,
       seedPatternId: patternId,
       seedParameters: getDefaultSeedParameters(patternId, state.gridMetrics),
       seedValue: getSeedPattern(patternId).stochastic
@@ -132,6 +171,66 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
   },
   randomizeSeedValue: () => {
     set({ seedValue: createSeedValue() });
+  },
+  setImageSeedAsset: (imageSeedAsset) => {
+    set((state) => ({
+      imageSeedAsset,
+      ...(state.seedModeId === 'image'
+        ? { seedApplyToken: state.seedApplyToken + 1 }
+        : {}),
+    }));
+  },
+  setImageSeedAssetPreview: (imageSeedAsset) => {
+    set({ imageSeedAsset });
+  },
+  setImageSeedFit: (imageSeedFit) => {
+    set((state) => ({
+      imageSeedFit,
+      ...createLiveImageSeedApplyPatch(state),
+    }));
+  },
+  setImageSeedFitPreview: (imageSeedFit) => {
+    set({ imageSeedFit });
+  },
+  setImageSeedInterpretation: (imageSeedInterpretation) => {
+    set((state) => ({
+      imageSeedInterpretation,
+      ...createLiveImageSeedApplyPatch(state),
+      ...createTonalVisualModePatch(state, imageSeedInterpretation),
+    }));
+  },
+  setImageSeedInterpretationPreview: (imageSeedInterpretation) => {
+    set((state) => ({
+      imageSeedInterpretation,
+      ...createTonalVisualModePatch(state, imageSeedInterpretation),
+    }));
+  },
+  setImageSeedMaskSource: (imageSeedMaskSource) => {
+    set((state) => ({
+      imageSeedMaskSource,
+      ...createLiveImageSeedApplyPatch(state),
+    }));
+  },
+  setImageSeedMaskSourcePreview: (imageSeedMaskSource) => {
+    set({ imageSeedMaskSource });
+  },
+  setImageSeedInverted: (seedInverted) => {
+    set((state) => ({
+      seedInverted,
+      ...createLiveImageSeedApplyPatch(state),
+    }));
+  },
+  setImageSeedInvertedPreview: (seedInverted) => {
+    set({ seedInverted });
+  },
+  setImageSeedThreshold: (imageSeedThreshold) => {
+    set((state) => ({
+      imageSeedThreshold: clamp(imageSeedThreshold, 0, 1),
+      ...createLiveImageSeedApplyPatch(state),
+    }));
+  },
+  setImageSeedThresholdPreview: (imageSeedThreshold) => {
+    set({ imageSeedThreshold: clamp(imageSeedThreshold, 0, 1) });
   },
   beginSeedParameterPreview: () => {
     set((state) => {
@@ -206,10 +305,29 @@ function createSeedSettingsFromPreset(
 
 function createSeedStatePatch(settings: SeedSettings) {
   return {
+    seedModeId: settings.patternId,
     seedAgeStampMode: settings.ageStampMode,
     seedInverted: settings.inverted,
     seedPatternId: settings.patternId,
     seedParameters: settings.parameters,
     seedValue: settings.seedValue,
   };
+}
+
+function createLiveImageSeedApplyPatch(state: InstrumentStore) {
+  return state.seedModeId === 'image' && state.imageSeedAsset
+    ? { seedApplyToken: state.seedApplyToken + 1 }
+    : {};
+}
+
+function createTonalVisualModePatch(
+  state: InstrumentStore,
+  imageSeedInterpretation: ImageSeedInterpretation,
+) {
+  return state.seedModeId === 'image' &&
+    imageSeedInterpretation === 'brightness-age' &&
+    state.shadingMode !== 'age' &&
+    state.shadingMode !== 'lifecycle'
+    ? { shadingMode: 'age' as const }
+    : {};
 }

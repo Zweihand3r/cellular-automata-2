@@ -20,6 +20,10 @@ export function createRandomSeedPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
 ): Partial<InstrumentState> {
+  if (state.seedModeId === 'image' && locks.seedMode) {
+    return { seedApplyToken: state.seedApplyToken + 1 };
+  }
+
   const seedSettings = createRandomizedSeedSettings({
     ageStampMode: resolveRandomSeedAgeStampMode(state, locks),
     gridMetrics: state.gridMetrics,
@@ -46,6 +50,10 @@ export function createStructuredSeedPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
 ): Partial<InstrumentState> {
+  if (state.seedModeId === 'image' && locks.seedMode) {
+    return { seedApplyToken: state.seedApplyToken + 1 };
+  }
+
   const structuredPresetIds = new Set([
     'canvas-border',
     'horizontal-bars',
@@ -107,6 +115,7 @@ function resolveSeedRandomizerTarget(
 
 function createSeedStatePatch(settings: SeedSettings) {
   return {
+    seedModeId: settings.patternId,
     seedAgeStampMode: settings.ageStampMode,
     seedInverted: settings.inverted,
     seedPatternId: settings.patternId,

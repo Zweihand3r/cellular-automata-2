@@ -2,7 +2,7 @@ import type { CompiledAgeGradient } from '../../constants/visualPresets';
 import type { DisplayMode } from '../../constants/displayModes';
 import type { BrushMaskData, BrushShape } from '../brush/brushTypes';
 import type { NeighborhoodRuleMasks } from '../rules/ruleNeighborhood';
-import type { SeedSettings } from '../seeding/seedTypes';
+import type { SeedSource } from '../seeding/seedTypes';
 
 export type AutomataEngineOptions = {
   canvas: HTMLCanvasElement;
@@ -13,9 +13,8 @@ export type AutomataEngineOptions = {
   wrapGrid: boolean;
   ruleMasks: NeighborhoodRuleMasks;
   visualSettings: EngineVisualSettings;
-  seedSettings: SeedSettings;
+  seedSource: SeedSource;
   selectedLineageId: number;
-  seedLineageIds: readonly number[];
   onGridMetricsChange?: (metrics: GridMetrics) => void;
   onViewportZoomChange?: (viewportZoom: number) => void;
 };
@@ -96,6 +95,5 @@ export type PreviewOverlay = {
 
 export type SeedPreviewOverlay = {
   visible: boolean;
-  lineageIds: readonly number[];
-  settings: SeedSettings | null;
+  source: SeedSource | null;
 };

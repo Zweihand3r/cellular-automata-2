@@ -4,7 +4,7 @@ import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
 import { clampInteger } from '../../utilities/numberUtils';
 import type { CanvasTransformType } from '../canvasTransforms';
 import type { NeighborhoodRuleMasks } from '../rules/ruleNeighborhood';
-import type { SeedSettings } from '../seeding/seedTypes';
+import type { SeedSource } from '../seeding/seedTypes';
 import { BrushPass } from './core/BrushPass';
 import { EngineMaterials } from './core/EngineMaterials';
 import { EngineResources } from './core/EngineResources';
@@ -58,9 +58,8 @@ export class AutomataEngine {
   private canvasHeight = 0;
   private planetViewSettings: PlanetViewSettings;
   private visualSettings: EngineVisualSettings;
-  private seedSettings: SeedSettings;
+  private seedSource: SeedSource;
   private selectedLineageId: number;
-  private seedLineageIds: readonly number[];
   private latestOutputTexture: Texture | null = null;
 
   constructor({
@@ -72,9 +71,8 @@ export class AutomataEngine {
     wrapGrid,
     ruleMasks,
     visualSettings,
-    seedSettings,
+    seedSource,
     selectedLineageId,
-    seedLineageIds,
     onGridMetricsChange,
     onViewportZoomChange,
   }: AutomataEngineOptions) {
@@ -83,9 +81,8 @@ export class AutomataEngine {
     this.displayMode = displayMode;
     this.planetViewSettings = planetViewSettings;
     this.visualSettings = visualSettings;
-    this.seedSettings = seedSettings;
+    this.seedSource = seedSource;
     this.selectedLineageId = selectedLineageId;
-    this.seedLineageIds = [...seedLineageIds];
     this.onGridMetricsChange = onGridMetricsChange;
     this.onViewportZoomChange = onViewportZoomChange;
     this.viewport = new ViewportController();
@@ -141,7 +138,7 @@ export class AutomataEngine {
       this.materials,
       this.cellSize,
     );
-    this.applySeed(this.seedSettings);
+    this.applySeed(this.seedSource);
   }
 
   resize(width: number, height: number) {
@@ -237,22 +234,15 @@ export class AutomataEngine {
     this.simulationPass.setSelectedLineageId(selectedLineageId);
   }
 
-  setSeedLineageIds(seedLineageIds: readonly number[]) {
-    this.seedLineageIds = [...seedLineageIds];
-  }
-
   applySeed(
-    seedSettings = this.seedSettings,
+    seedSource = this.seedSource,
     selectedLineageId = this.selectedLineageId,
-    seedLineageIds = this.seedLineageIds,
   ) {
-    this.seedSettings = seedSettings;
+    this.seedSource = seedSource;
     this.setSelectedLineageId(selectedLineageId);
-    this.seedLineageIds = [...seedLineageIds];
     this.seedPass.applySeed(
-      this.seedSettings,
+      this.seedSource,
       this.visualSettings,
-      this.seedLineageIds,
     );
     this.targets.clearTrailTargets(this.resources, this.visualSettings.backgroundColor);
     this.render();
@@ -506,7 +496,7 @@ export class AutomataEngine {
     this.viewport.clampOrigin();
     this.viewport.syncUniforms(this.materials);
     this.emitGridMetrics();
-    this.applySeed(this.seedSettings);
+    this.applySeed(this.seedSource);
   }
 
   private emitGridMetrics() {

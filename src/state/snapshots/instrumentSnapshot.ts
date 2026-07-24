@@ -143,6 +143,7 @@ function createInstrumentStatePatch(
       survival: [...state.rule.survival],
     },
     ruleNeighborhood: state.ruleNeighborhood ?? DEFAULT_RULE_NEIGHBORHOOD,
+    seedModeId: state.seedPatternId,
     seedPatternId: state.seedPatternId,
     seedParameters: { ...state.seedParameters },
     seedValue: state.seedValue,

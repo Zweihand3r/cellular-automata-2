@@ -28,8 +28,13 @@ import type {
   RuleNeighborhoodId,
 } from '../../simulation/rules/ruleNeighborhood';
 import type {
+  ImageSeedAsset,
+  ImageSeedFit,
+  ImageSeedInterpretation,
+  ImageSeedMaskSource,
   SeedParameterValue,
   SeedParameterValues,
+  SeedModeId,
   SeedPatternId,
   SeedPreset,
 } from '../../simulation/seeding/seedTypes';
@@ -114,12 +119,18 @@ export type RuleActions = {
 
 export type SeedState = {
   seedApplyToken: number;
+  seedModeId: SeedModeId;
   seedPatternId: SeedPatternId;
   seedParameters: SeedParameterValues;
   seedValue: string;
   seedAgeStampMode: SeedAgeStampMode;
   seedLineageStampMode: SeedLineageStampMode;
   seedInverted: boolean;
+  imageSeedAsset: ImageSeedAsset | null;
+  imageSeedFit: ImageSeedFit;
+  imageSeedInterpretation: ImageSeedInterpretation;
+  imageSeedMaskSource: ImageSeedMaskSource;
+  imageSeedThreshold: number;
   seedPreviewWasPlaying: boolean | null;
   seedDesignerPreviewActive: boolean;
   seedDesignerPreviewWasPlaying: boolean | null;
@@ -129,6 +140,7 @@ export type SeedActions = {
   applyCurrentSeed: () => void;
   rerollSeed: () => void;
   reseedCanvas: () => void;
+  selectSeedMode: (modeId: SeedModeId) => void;
   selectSeedPattern: (patternId: SeedPatternId) => void;
   selectSeedPreset: (preset: SeedPreset) => void;
   selectSeedPresetPreview: (preset: SeedPreset) => void;
@@ -139,6 +151,24 @@ export type SeedActions = {
   setSeedInverted: (seedInverted: boolean) => void;
   setSeedValue: (seedValue: string) => void;
   randomizeSeedValue: () => void;
+  setImageSeedAsset: (imageSeedAsset: ImageSeedAsset) => void;
+  setImageSeedAssetPreview: (imageSeedAsset: ImageSeedAsset) => void;
+  setImageSeedFit: (imageSeedFit: ImageSeedFit) => void;
+  setImageSeedFitPreview: (imageSeedFit: ImageSeedFit) => void;
+  setImageSeedInterpretation: (
+    imageSeedInterpretation: ImageSeedInterpretation,
+  ) => void;
+  setImageSeedInterpretationPreview: (
+    imageSeedInterpretation: ImageSeedInterpretation,
+  ) => void;
+  setImageSeedMaskSource: (imageSeedMaskSource: ImageSeedMaskSource) => void;
+  setImageSeedMaskSourcePreview: (
+    imageSeedMaskSource: ImageSeedMaskSource,
+  ) => void;
+  setImageSeedInverted: (seedInverted: boolean) => void;
+  setImageSeedInvertedPreview: (seedInverted: boolean) => void;
+  setImageSeedThreshold: (imageSeedThreshold: number) => void;
+  setImageSeedThresholdPreview: (imageSeedThreshold: number) => void;
   beginSeedParameterPreview: () => void;
   endSeedParameterPreview: () => void;
   beginSeedDesignerPreview: () => void;

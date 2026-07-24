@@ -10,12 +10,16 @@ export function RandomizerSeedSection() {
   const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
   const seedAgeStampMode = useInstrumentStore((state) => state.seedAgeStampMode);
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
+  const seedModeId = useInstrumentStore((state) => state.seedModeId);
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
   const isLocked = useRandomizerStore((state) => state.locks.seed);
   const randomizeSeedSection = useRandomizerStore((state) => state.randomizeSeedSection);
   const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
   const pattern = getSeedPattern(seedPatternId);
-  const variantControl = pattern
+  const isImageMode = seedModeId === 'image';
+  const variantControl = isImageMode
+    ? undefined
+    : pattern
     .getParameters(gridMetrics)
     .find((parameter) => parameter.id === pattern.variantParameterId);
   const hasVariant = variantControl?.type === 'select';
@@ -41,7 +45,7 @@ export function RandomizerSeedSection() {
       <RandomizerFieldLock
         lockTarget="seedMode"
         title="Mode"
-        value={pattern.name}
+        value={isImageMode ? 'Image' : pattern.name}
       />
       <RandomizerFieldLock
         detail={hasVariant ? variantControl.label : undefined}
@@ -51,9 +55,10 @@ export function RandomizerSeedSection() {
         value={variantValue}
       />
       <RandomizerFieldLock
+        disabled={isImageMode}
         lockTarget="seedAgeStamp"
         title="Age Stamp"
-        value={ageStampLabel}
+        value={isImageMode ? 'N/A' : ageStampLabel}
       />
       <SeedLockBehaviorControl />
     </RandomizerTargetSection>

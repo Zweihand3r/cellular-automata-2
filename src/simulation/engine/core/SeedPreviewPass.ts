@@ -5,7 +5,7 @@ import {
   UnsignedByteType,
   type Texture,
 } from 'three';
-import { createSeedData } from '../../seeding/seedData';
+import { createSeedSourceData } from '../../seeding/seedData';
 import type { EngineMaterials } from './EngineMaterials';
 import type { EngineResources } from './EngineResources';
 import type { EngineTargets } from './EngineTargets';
@@ -20,8 +20,7 @@ export class SeedPreviewPass {
   private seedTextureKey: string | null = null;
   private previewOverlay: SeedPreviewOverlay = {
     visible: false,
-    lineageIds: [0],
-    settings: null,
+    source: null,
   };
 
   constructor(
@@ -39,8 +38,7 @@ export class SeedPreviewPass {
   setPreviewOverlay(previewOverlay: SeedPreviewOverlay) {
     this.previewOverlay = {
       visible: previewOverlay.visible,
-      lineageIds: [...previewOverlay.lineageIds],
-      settings: previewOverlay.settings,
+      source: previewOverlay.source,
     };
 
     if (!previewOverlay.visible) {
@@ -49,15 +47,18 @@ export class SeedPreviewPass {
   }
 
   render(sourceTexture: Texture, visualSettings: EngineVisualSettings) {
-    if (!this.previewOverlay.visible || !this.previewOverlay.settings) {
+    if (!this.previewOverlay.visible || !this.previewOverlay.source) {
       return false;
     }
 
     this.ensureSeedTexture(visualSettings);
     this.materials.seedPreview.uniforms.sourceTexture.value = sourceTexture;
     this.materials.seedPreview.uniforms.seedTexture.value = this.seedTexture;
+    const source = this.previewOverlay.source;
     this.materials.seedPreview.uniforms.showAgeStamp.value =
-      this.previewOverlay.settings.ageStampMode !== 'none';
+      source.type === 'image'
+        ? source.settings.interpretation === 'brightness-age'
+        : source.settings.ageStampMode !== 'none';
     this.resources.renderMaterial(this.materials.seedPreview);
 
     return true;
@@ -68,17 +69,16 @@ export class SeedPreviewPass {
   }
 
   private ensureSeedTexture(visualSettings: EngineVisualSettings) {
-    const settings = this.previewOverlay.settings;
+    const source = this.previewOverlay.source;
 
-    if (!settings) {
+    if (!source) {
       return;
     }
 
     const nextKey = createSeedTextureKey({
       ageStep: visualSettings.ageGradient.ageStep,
       height: this.targets.height,
-      lineageIds: this.previewOverlay.lineageIds,
-      settings,
+      source,
       width: this.targets.width,
     });
 
@@ -87,7 +87,7 @@ export class SeedPreviewPass {
     }
 
     this.clearSeedTexture();
-    const seed = createSeedData({
+    const seed = createSeedSourceData({
       ageStep: visualSettings.ageGradient.ageStep,
       bounds: {
         x: 0,
@@ -104,8 +104,7 @@ export class SeedPreviewPass {
         maxColumns: this.targets.width,
         maxRows: this.targets.height,
       },
-      lineageIds: this.previewOverlay.lineageIds,
-      settings,
+      source,
     });
     this.seedTexture = new DataTexture(
       seed,
@@ -130,26 +129,39 @@ export class SeedPreviewPass {
 function createSeedTextureKey({
   ageStep,
   height,
-  lineageIds,
-  settings,
+  source,
   width,
 }: {
   ageStep: number;
   height: number;
-  lineageIds: readonly number[];
-  settings: NonNullable<SeedPreviewOverlay['settings']>;
+  source: NonNullable<SeedPreviewOverlay['source']>;
   width: number;
 }) {
+  if (source.type === 'image') {
+    return [
+      width,
+      height,
+      ageStep,
+      source.lineageIds.join(','),
+      source.asset.revision,
+      source.settings.fit,
+      source.settings.interpretation,
+      source.settings.maskSource,
+      source.settings.threshold,
+      source.settings.inverted,
+    ].join('|');
+  }
+
   return [
     width,
     height,
     ageStep,
-    lineageIds.join(','),
-    settings.ageStampMode,
-    settings.inverted,
-    settings.patternId,
-    settings.seedValue,
-    ...Object.entries(settings.parameters)
+    source.lineageIds.join(','),
+    source.settings.ageStampMode,
+    source.settings.inverted,
+    source.settings.patternId,
+    source.settings.seedValue,
+    ...Object.entries(source.settings.parameters)
       .sort(([left], [right]) => left.localeCompare(right))
       .map(([id, value]) => `${id}:${value}`),
   ].join('|');

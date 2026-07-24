@@ -1,10 +1,17 @@
 import type { GridMetrics } from '../engine/engineTypes';
-import { MAX_LINEAGES } from '../../constants/lineages';
-import { clamp, clampInteger } from '../../utilities/numberUtils';
+import { clampInteger } from '../../utilities/numberUtils';
 import { CELL_STATE_ALIVE_BYTE, CELL_STATE_DEAD_BYTE } from '../cellState';
+import { createImageSeedData } from './imageSeedData';
 import { evaluateSeedAgeStamp } from './seedAgeStamp';
+import { normalizeSeedLineageIds } from './seedLineages';
 import { evaluateSeedCell, evaluateSeedLineageSlot } from './seedPatterns';
-import type { SeedBounds, SeedCellContext, SeedSettings } from './seedTypes';
+import { packSeedPhase } from './seedPhase';
+import type {
+  SeedBounds,
+  SeedCellContext,
+  SeedSettings,
+  SeedSource,
+} from './seedTypes';
 
 export type SeedDataOptions = {
   ageStep: number;
@@ -26,7 +33,7 @@ export function createSeedData({
   const startY = clampInteger(bounds.y, 0, gridMetrics.rows);
   const endX = clampInteger(bounds.x + bounds.width, 0, gridMetrics.columns);
   const endY = clampInteger(bounds.y + bounds.height, 0, gridMetrics.rows);
-  const safeLineageIds = normalizeLineageIds(lineageIds);
+  const safeLineageIds = normalizeSeedLineageIds(lineageIds);
   const boundsCenterX = Math.floor(bounds.width / 2);
   const boundsCenterY = Math.floor(bounds.height / 2);
   const gridCenterX = Math.floor(gridMetrics.columns / 2);
@@ -63,7 +70,7 @@ export function createSeedData({
         mode: settings.ageStampMode,
         seedValue: settings.seedValue,
       });
-      const [highByte, lowByte] = packPhase(phase);
+      const [highByte, lowByte] = packSeedPhase(phase);
       const lineageSlot = evaluateSeedLineageSlot(
         settings.patternId,
         context,
@@ -78,6 +85,36 @@ export function createSeedData({
   }
 
   return seedData;
+}
+
+export function createSeedSourceData({
+  ageStep,
+  bounds,
+  gridMetrics,
+  source,
+}: {
+  ageStep: number;
+  bounds: SeedBounds;
+  gridMetrics: GridMetrics;
+  source: SeedSource;
+}) {
+  if (source.type === 'image') {
+    return createImageSeedData({
+      ageStep,
+      asset: source.asset,
+      gridMetrics,
+      lineageIds: source.lineageIds,
+      settings: source.settings,
+    });
+  }
+
+  return createSeedData({
+    ageStep,
+    bounds,
+    gridMetrics,
+    lineageIds: source.lineageIds,
+    settings: source.settings,
+  });
 }
 
 function createSeedCellContext({
@@ -122,22 +159,6 @@ function createSeedCellContext({
   };
 }
 
-function normalizeLineageIds(lineageIds: readonly number[]) {
-  const safeLineageIds = Array.from(
-    new Set(lineageIds.map((lineageId) => clampInteger(lineageId, 0, MAX_LINEAGES - 1))),
-  );
-
-  return safeLineageIds.length > 0 ? safeLineageIds : [0];
-}
-
 function modulo(value: number, divisor: number) {
   return ((value % divisor) + divisor) % divisor;
-}
-
-function packPhase(phase: number): [number, number] {
-  const encoded = Math.round(clamp(phase, 0, 1) * 65535);
-  const highByte = Math.floor(encoded / 256);
-  const lowByte = encoded - highByte * 256;
-
-  return [highByte, lowByte];
 }
