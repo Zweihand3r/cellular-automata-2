@@ -10,6 +10,7 @@ import {
 import { FloatingTooltip, type TooltipAction } from './FloatingTooltip';
 import { ToolbarButton } from './ToolbarButton';
 import { ToolbarToggle } from './ToolbarToggle';
+import './SectionHeading.css';
 
 const AnimatedChevron = motion.create(ChevronDown);
 const ACTION_BUTTON_SIZE = 26;
@@ -164,7 +165,7 @@ function SectionHeadingTitle({
       >
         {isCollapseControl ? (
           <AnimatedChevron
-            className="section-heading-title-icon section-heading-chevron"
+            className="section-heading-title-icon"
             aria-hidden="true"
             animate={{ rotate: isCollapsed ? -90 : 0 }}
             initial={false}

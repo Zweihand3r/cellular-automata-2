@@ -16,9 +16,11 @@ import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { Button } from '../components/Button';
 import { ButtonGroup, ButtonGroupButton } from '../components/ButtonGroup';
+import { ControlFieldRow } from '../components/ControlFieldRow';
+import { ControlLockLabel } from '../components/ControlLockLabel';
+import { ControlRow } from '../components/ControlRow';
 import { Switch } from '../components/Switch';
 import { CollapsibleSection } from '../components/CollapsibleSection';
-import { LockToggle } from '../components/LockToggle';
 import { Select } from '../components/Select';
 import { Slider } from '../components/Slider';
 import { ImageSeedControls } from './ImageSeedControls';
@@ -79,11 +81,9 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
       }}
       title="Seed"
     >
-      <div className="select-row">
-        <span className="seed-lock-label">
-          <span>Mode</span>
-          <LockToggle target="seedMode" />
-        </span>
+      <ControlFieldRow
+        label={<ControlLockLabel label="Mode" target="seedMode" />}
+      >
         <Select
           ariaLabel="Seed mode"
           value={seedModeId}
@@ -99,7 +99,7 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
             applyCurrentSeed();
           }}
         />
-      </div>
+      </ControlFieldRow>
 
       {isImageMode ? (
         <ImageSeedControls liveApply />
@@ -121,11 +121,14 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
             }}
           />
 
-          <div className="select-row">
-            <span className="seed-lock-label">
-              <span>Age Stamp</span>
-              <LockToggle target="seedAgeStamp" />
-            </span>
+          <ControlFieldRow
+            label={(
+              <ControlLockLabel
+                label="Age Stamp"
+                target="seedAgeStamp"
+              />
+            )}
+          >
             <Select
               ariaLabel="Seed age stamp"
               value={seedAgeStampMode}
@@ -135,7 +138,7 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
                 applyCurrentSeed();
               }}
             />
-          </div>
+          </ControlFieldRow>
         </>
       )}
 
@@ -203,11 +206,17 @@ export function SeedParameterControls({
           const isVariantControl = control.id === pattern.variantParameterId;
 
           return (
-            <div key={control.id} className="select-row">
-              <span className={isVariantControl ? 'seed-lock-label' : undefined}>
-                <span>{control.label}</span>
-                {isVariantControl && <LockToggle target="seedVariant" />}
-              </span>
+            <ControlFieldRow
+              key={control.id}
+              label={isVariantControl
+                ? (
+                  <ControlLockLabel
+                    label={control.label}
+                    target="seedVariant"
+                  />
+                )
+                : control.label}
+            >
               <Select
                 ariaLabel={control.label}
                 value={String(value)}
@@ -217,7 +226,7 @@ export function SeedParameterControls({
                 }))}
                 onChange={(nextValue) => updateSeedParameter(control.id, nextValue)}
               />
-            </div>
+            </ControlFieldRow>
           );
         }
 
@@ -271,7 +280,7 @@ function SeedParameterSliderControl({
   };
 
   return (
-    <div className="control-row seed-parameter-row">
+    <ControlRow className="seed-parameter-row">
       <span>{control.label}</span>
       <Slider
         aria-label={control.label}
@@ -292,6 +301,6 @@ function SeedParameterSliderControl({
           suffix: control.unit,
         }}
       />
-    </div>
+    </ControlRow>
   );
 }

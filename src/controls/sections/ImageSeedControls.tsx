@@ -9,10 +9,13 @@ import type {
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Button } from '../components/Button';
 import { CellSizeControl } from '../components/CellSizeControl';
+import { ControlFieldRow } from '../components/ControlFieldRow';
+import { ControlRow } from '../components/ControlRow';
+import { ControlSummary } from '../components/ControlSummary';
 import { Select } from '../components/Select';
 import { Slider } from '../components/Slider';
 import { Switch } from '../components/Switch';
-import './SeedSection.css';
+import './ImageSeedControls.css';
 
 const IMAGE_INTERPRETATION_OPTIONS = [
   { label: 'Mask', value: 'binary' },
@@ -155,15 +158,12 @@ export function ImageSeedControls({
         onChange={handleImageChange}
       />
 
-      <div className="image-seed-source-row control-summary-row">
-        <div className="control-summary-copy">
-          <span>Image</span>
-          <span className="control-summary-detail">
-            {imageSeedAsset
-              ? `${imageSeedAsset.fileName} · ${imageSeedAsset.width}×${imageSeedAsset.height}`
-              : 'No image selected'}
-          </span>
-        </div>
+      <ControlSummary
+        detail={imageSeedAsset
+          ? `${imageSeedAsset.fileName} · ${imageSeedAsset.width}×${imageSeedAsset.height}`
+          : 'No image selected'}
+        title="Image"
+      >
         <Button
           disabled={isDecoding}
           icon={<ImagePlus size={16} strokeWidth={2.25} />}
@@ -171,14 +171,13 @@ export function ImageSeedControls({
         >
           {isDecoding ? 'Loading' : imageSeedAsset ? 'Replace' : 'Choose'}
         </Button>
-      </div>
+      </ControlSummary>
 
       {uploadError && (
         <p className="image-seed-error" role="alert">{uploadError}</p>
       )}
 
-      <div className="select-row">
-        <span>Stamp style</span>
+      <ControlFieldRow label="Stamp style">
         <Select
           ariaLabel="Image stamp style"
           options={IMAGE_INTERPRETATION_OPTIONS}
@@ -186,29 +185,27 @@ export function ImageSeedControls({
           onChange={(value) =>
             updateInterpretation(value as ImageSeedInterpretation)}
         />
-      </div>
+      </ControlFieldRow>
 
-      <div className="select-row">
-        <span>Shape from</span>
+      <ControlFieldRow label="Shape from">
         <Select
           ariaLabel="Image seed shape source"
           options={IMAGE_MASK_SOURCE_OPTIONS}
           value={imageSeedMaskSource}
           onChange={(value) => updateMaskSource(value as ImageSeedMaskSource)}
         />
-      </div>
+      </ControlFieldRow>
 
-      <div className="select-row">
-        <span>Fit</span>
+      <ControlFieldRow label="Fit">
         <Select
           ariaLabel="Image seed fit"
           options={IMAGE_FIT_OPTIONS}
           value={imageSeedFit}
           onChange={(value) => updateFit(value as ImageSeedFit)}
         />
-      </div>
+      </ControlFieldRow>
 
-      <div className="control-row image-seed-threshold-row">
+      <ControlRow>
         <span>Threshold</span>
         <Slider
           aria-label="Image seed threshold"
@@ -228,7 +225,7 @@ export function ImageSeedControls({
             : undefined}
           onPointerUp={finishLiveAdjustment}
         />
-      </div>
+      </ControlRow>
 
       {showCellSizeControl && (
         <CellSizeControl />

@@ -1,6 +1,7 @@
 import { Shuffle } from 'lucide-react';
 import { Button } from '../../components/Button';
 import { Select } from '../../components/Select';
+import './RandomizerGradientRow.css';
 
 type RandomizerGradientArchetypeOption<TValue extends string> = {
   id: TValue;

@@ -1,13 +1,13 @@
-.control-row.visual-length-row {
+.control-row.phase-length-control {
   column-gap: var(--control-gap-sm);
   grid-template-columns: auto minmax(8px, 1fr) minmax(116px, 136px) auto;
 }
 
-.visual-length-row > .numeric-input {
+.phase-length-control > .numeric-input {
   grid-column: 3;
 }
 
-.visual-length-row output {
+.phase-length-control output {
   grid-column: 4;
   justify-self: start;
 }

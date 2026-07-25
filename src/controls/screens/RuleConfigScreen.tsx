@@ -5,6 +5,7 @@ import { RuleNeighborhoodSelect } from '../components/RuleNeighborhoodSelect';
 import { RulePresetList } from '../components/RulePresetList';
 import { RuleRandomizerControls } from '../components/RuleRandomizerControls';
 import { PanelScreenHeader } from '../components/PanelScreenHeader';
+import { PanelScreen, PanelScreenContent } from '../components/PanelScreen';
 import { RandomizerLockToolbarButton } from '../components/RandomizerLockToolbarButton';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
 import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
@@ -20,20 +21,19 @@ export function RuleConfigScreen({ onBack }: RuleConfigScreenProps) {
     useOverlayScrollbar<HTMLDivElement>(scrollMemoryRef);
 
   return (
-    <div className="panel-screen rule-config-screen overlay-scrollbar-host">
+    <PanelScreen>
       <PanelScreenHeader
         actions={[
           <RandomizerLockToolbarButton key="rule-lock" target="rule" />,
           <CollapseSectionsButton key="collapse" sectionIds={['rule-config-presets']} />,
         ]}
-        className="rule-config-header"
         title="Rule Configuration"
         titleClassName="rule-config-title"
         onBack={onBack}
       />
 
-      <div
-        className="panel-screen-content rule-config-content"
+      <PanelScreenContent
+        className="rule-config-content"
         ref={contentRef}
       >
         <RuleNeighborhoodSelect />
@@ -51,8 +51,8 @@ export function RuleConfigScreen({ onBack }: RuleConfigScreenProps) {
         >
           <RulePresetList />
         </CollapsibleSection>
-      </div>
+      </PanelScreenContent>
       {scrollbar}
-    </div>
+    </PanelScreen>
   );
 }

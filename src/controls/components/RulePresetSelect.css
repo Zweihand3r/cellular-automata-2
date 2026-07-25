@@ -1,4 +1,4 @@
-.control-panel .custom-select.rule-preset-select {
+.custom-select.rule-preset-select {
   width: auto;
   max-width: 100%;
   min-width: 0;
@@ -17,16 +17,16 @@
   line-height: inherit;
 }
 
-.control-panel .custom-select.rule-preset-select:hover,
-.control-panel .custom-select.rule-preset-select:focus-visible,
-.control-panel .custom-select.rule-preset-select.is-open {
+.custom-select.rule-preset-select:hover,
+.custom-select.rule-preset-select:focus-visible,
+.custom-select.rule-preset-select.is-open {
   border: 0;
   background: var(--transparent);
   box-shadow: none;
   color: var(--control-primary-hover);
 }
 
-.control-panel .custom-select.rule-preset-select .custom-select-chevron,
-.control-panel .custom-select.rule-preset-select.is-open .custom-select-chevron {
+.custom-select.rule-preset-select .custom-select-chevron,
+.custom-select.rule-preset-select.is-open .custom-select-chevron {
   color: inherit;
 }

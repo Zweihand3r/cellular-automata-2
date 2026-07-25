@@ -1,3 +1,19 @@
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--control-gap-md);
+  color: var(--text-control);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+}
+
+.toggle-row > input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--control-primary);
+}
+
 .switch {
   cursor: pointer;
 }

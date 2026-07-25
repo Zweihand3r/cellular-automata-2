@@ -20,10 +20,13 @@ import type {
   SeedParameterValues,
 } from '../../simulation/seeding/seedTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
-import { Button } from '../components/Button';
+import { ControlFieldRow } from '../components/ControlFieldRow';
+import { ControlRow } from '../components/ControlRow';
 import { Switch } from '../components/Switch';
 import { PanelScreenHeader } from '../components/PanelScreenHeader';
+import { PanelScreen, PanelScreenContent } from '../components/PanelScreen';
 import { Select } from '../components/Select';
+import { SeedValueControl } from '../components/SeedValueControl';
 import { Slider } from '../components/Slider';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
 import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
@@ -87,14 +90,13 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
   };
 
   return (
-    <div className="brush-designer-screen overlay-scrollbar-host">
+    <PanelScreen>
       <PanelScreenHeader
-        className="brush-designer-header"
         title="Brush Designer"
         onBack={onBack}
       />
 
-      <div
+      <PanelScreenContent
         className="brush-designer-content"
         ref={contentRef}
       >
@@ -111,8 +113,7 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
             onChange={setPreviewVisible}
           />
 
-          <div className="select-row">
-            <span>Shape</span>
+          <ControlFieldRow label="Shape">
             <Select
               ariaLabel="Brush designer shape"
               value={brushShape}
@@ -124,10 +125,9 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
               ]}
               onChange={(nextShape) => handleShapeChange(nextShape as BrushShape)}
             />
-          </div>
+          </ControlFieldRow>
 
-          <div className="select-row">
-            <span>Application</span>
+          <ControlFieldRow label="Application">
             <Select
               ariaLabel="Brush designer application mode"
               value={brushApplicationMode}
@@ -139,9 +139,9 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
                 setBrushApplicationMode(nextMode as typeof brushApplicationMode)
               }
             />
-          </div>
+          </ControlFieldRow>
 
-          <label className="control-row">
+          <ControlRow as="label">
             <span>Size</span>
             <Slider
               min="1"
@@ -154,7 +154,7 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
               {brushSize} cells
               {brushSizeOverride !== null ? ` (${brushSizeOverride} override)` : ''}
             </output>
-          </label>
+          </ControlRow>
 
           <div className="brush-designer-divider" />
 
@@ -162,8 +162,7 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
 
           {isCustomBrush && (
             <>
-              <div className="select-row">
-                <span>Mode</span>
+              <ControlFieldRow label="Mode">
                 <Select
                   ariaLabel="Custom brush mode"
                   value={customBrushPatternId}
@@ -175,24 +174,16 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
                     selectCustomBrushPattern(nextPatternId as typeof customBrushPatternId)
                   }
                 />
-              </div>
+              </ControlFieldRow>
 
               {pattern.stochastic && (
-                <div className="seed-value-row">
-                  <label>
-                    <span>Seed value</span>
-                    <input
-                      type="text"
-                      value={customBrushSeedValue}
-                      onChange={(event) => setCustomBrushSeedValue(event.currentTarget.value)}
-                    />
-                  </label>
-                  <Button
-                    aria-label="Reroll custom brush seed"
-                    icon={<RefreshCcw size={18} strokeWidth={2.25} />}
-                    onClick={rerollCustomBrush}
-                  />
-                </div>
+                <SeedValueControl
+                  actionIcon={<RefreshCcw size={18} strokeWidth={2.25} />}
+                  actionLabel="Reroll custom brush seed"
+                  value={customBrushSeedValue}
+                  onChange={setCustomBrushSeedValue}
+                  onReroll={rerollCustomBrush}
+                />
               )}
 
               <BrushParameterControls
@@ -203,9 +194,9 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
             </>
           )}
         </div>
-      </div>
+      </PanelScreenContent>
       {scrollbar}
-    </div>
+    </PanelScreen>
   );
 }
 
@@ -280,14 +271,13 @@ function BrushParameterControls({
   );
 
   return (
-    <div className="seed-parameter-controls is-full">
+    <div className="seed-parameter-controls">
       {controls.map((control) => {
         const value = parameters[control.id] ?? control.defaultValue;
 
         if (control.type === 'select') {
           return (
-            <div key={control.id} className="select-row">
-              <span>{control.label}</span>
+            <ControlFieldRow key={control.id} label={control.label}>
               <Select
                 ariaLabel={control.label}
                 value={String(value)}
@@ -297,12 +287,12 @@ function BrushParameterControls({
                 }))}
                 onChange={(nextValue) => setCustomBrushParameter(control.id, nextValue)}
               />
-            </div>
+            </ControlFieldRow>
           );
         }
 
         return (
-          <label key={control.id} className="control-row">
+          <ControlRow key={control.id} as="label">
             <span>{control.label}</span>
             <Slider
               min={control.min}
@@ -317,7 +307,7 @@ function BrushParameterControls({
               {value}
               {control.unit ?? ''}
             </output>
-          </label>
+          </ControlRow>
         );
       })}
     </div>

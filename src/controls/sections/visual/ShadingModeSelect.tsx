@@ -1,6 +1,7 @@
 import { type ShadingMode } from '../../../constants/visualPresets';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
-import { LockToggle } from '../../components/LockToggle';
+import { ControlFieldRow } from '../../components/ControlFieldRow';
+import { ControlLockLabel } from '../../components/ControlLockLabel';
 import { Select } from '../../components/Select';
 
 export function ShadingModeSelect() {
@@ -8,11 +9,9 @@ export function ShadingModeSelect() {
   const setShadingMode = useInstrumentStore((state) => state.setShadingMode);
 
   return (
-    <div className="select-row">
-      <span className="visual-lock-label">
-        <span className="visual-select-title">Shading</span>
-        <LockToggle target="shadingMode" />
-      </span>
+    <ControlFieldRow
+      label={<ControlLockLabel label="Shading" target="shadingMode" />}
+    >
       <Select
         ariaLabel="Shading mode"
         value={shadingMode}
@@ -24,6 +23,6 @@ export function ShadingModeSelect() {
         ]}
         onChange={(nextMode) => setShadingMode(nextMode as ShadingMode)}
       />
-    </div>
+    </ControlFieldRow>
   );
 }

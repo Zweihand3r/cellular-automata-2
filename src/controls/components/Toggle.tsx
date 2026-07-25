@@ -1,5 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Button, type ButtonVariant } from './Button';
+import './Toggle.css';
 
 export type ToggleProps = {
   children?: ReactNode;

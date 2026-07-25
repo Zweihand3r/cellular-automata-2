@@ -7,8 +7,10 @@ import {
 } from '../../../constants/visualPresets';
 import { Button } from '../../components/Button';
 import { ColorPicker } from '../../components/ColorPicker';
+import { ControlFieldRow } from '../../components/ControlFieldRow';
 import { Select } from '../../components/Select';
 import { Slider } from '../../components/Slider';
+import './GradientStopEditor.css';
 
 export type GradientStopEditorProps = {
   colorRandomizeLabel: string;
@@ -40,7 +42,6 @@ export function GradientStopEditor({
         <span>{title}</span>
         <div className="gradient-editor-actions">
           <Button
-            className="icon-label-action"
             aria-label={colorRandomizeLabel}
             icon={<Shuffle size={16} strokeWidth={2.25} />}
             onClick={randomizeStopColors}
@@ -85,8 +86,7 @@ export function GradientStopEditor({
         </div>
       ))}
 
-      <div className="select-row">
-        <span>Timing</span>
+      <ControlFieldRow label="Timing">
         <Select
           ariaLabel={`${title} timing`}
           value="custom"
@@ -103,7 +103,7 @@ export function GradientStopEditor({
             }
           }}
         />
-      </div>
+      </ControlFieldRow>
 
       <GradientPreview stops={stops} />
     </div>

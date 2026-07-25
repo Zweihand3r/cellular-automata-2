@@ -13,12 +13,15 @@ import {
 import type { SeedModeId } from '../../simulation/seeding/seedTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Button } from '../components/Button';
+import { ControlFieldRow } from '../components/ControlFieldRow';
+import { ControlLockLabel } from '../components/ControlLockLabel';
 import { Switch } from '../components/Switch';
 import { CollapseSectionsButton } from '../components/CollapseSectionsButton';
 import { CollapsibleSection } from '../components/CollapsibleSection';
-import { LockToggle } from '../components/LockToggle';
+import { PanelScreen, PanelScreenContent } from '../components/PanelScreen';
 import { PanelScreenHeader } from '../components/PanelScreenHeader';
 import { SeedLockBehaviorControl } from '../components/SeedLockBehaviorControl';
+import { SeedValueControl } from '../components/SeedValueControl';
 import { Select } from '../components/Select';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
 import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
@@ -81,27 +84,24 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
   }, [beginSeedDesignerPreview, endSeedDesignerPreview, isPlanetMode]);
 
   return (
-    <div className="seed-designer-screen overlay-scrollbar-host">
+    <PanelScreen>
       <PanelScreenHeader
         actions={(
           <CollapseSectionsButton sectionIds={['seed-designer-presets']} />
         )}
-        className="seed-designer-header"
         title="Seed Designer"
         onBack={onBack}
       />
 
-      <div
+      <PanelScreenContent
         className="seed-designer-content"
         ref={contentRef}
       >
         {!isPlanetMode && (
           <div className="seed-designer-editor">
-            <div className="select-row">
-              <span className="seed-lock-label">
-                <span>Mode</span>
-                <LockToggle target="seedMode" />
-              </span>
+            <ControlFieldRow
+              label={<ControlLockLabel label="Mode" target="seedMode" />}
+            >
               <Select
                 ariaLabel="Seed designer mode"
                 value={seedModeId}
@@ -115,7 +115,7 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
                 onChange={(nextModeId) =>
                   selectSeedMode(nextModeId as SeedModeId)}
               />
-            </div>
+            </ControlFieldRow>
 
             {isImageMode ? (
               <ImageSeedControls
@@ -125,22 +125,13 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
             ) : (
               <>
                 {pattern.stochastic && (
-                  <div className="seed-value-row">
-                    <label>
-                      <span>Seed value</span>
-                      <input
-                        type="text"
-                        value={seedValue}
-                        onChange={(event) => setSeedValue(event.currentTarget.value)}
-                      />
-                    </label>
-                    <Button
-                      aria-label="New seed value"
-                      icon={<Dices size={18} strokeWidth={2.25} />}
-                      title="New seed value"
-                      onClick={randomizeSeedValue}
-                    />
-                  </div>
+                  <SeedValueControl
+                    actionIcon={<Dices size={18} strokeWidth={2.25} />}
+                    actionLabel="New seed value"
+                    value={seedValue}
+                    onChange={setSeedValue}
+                    onReroll={randomizeSeedValue}
+                  />
                 )}
 
                 <SeedParameterControls
@@ -156,11 +147,14 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
                   onChange={setSeedInverted}
                 />
 
-                <div className="select-row">
-                  <span className="seed-lock-label">
-                    <span>Age Stamp</span>
-                    <LockToggle target="seedAgeStamp" />
-                  </span>
+                <ControlFieldRow
+                  label={(
+                    <ControlLockLabel
+                      label="Age Stamp"
+                      target="seedAgeStamp"
+                    />
+                  )}
+                >
                   <Select
                     ariaLabel="Seed designer age stamp"
                     value={seedAgeStampMode}
@@ -169,7 +163,7 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
                       setSeedAgeStampMode(nextAgeStampMode as SeedAgeStampMode)
                     }
                   />
-                </div>
+                </ControlFieldRow>
               </>
             )}
 
@@ -227,8 +221,8 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
             ))}
           </div>
         </CollapsibleSection>
-      </div>
+      </PanelScreenContent>
       {scrollbar}
-    </div>
+    </PanelScreen>
   );
 }

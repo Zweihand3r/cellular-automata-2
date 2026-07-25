@@ -1,0 +1,43 @@
+.canvas-stage {
+  position: fixed;
+  top: 0;
+  right: var(--canvas-dock-offset);
+  bottom: 0;
+  left: 0;
+  transition: right 220ms ease;
+}
+
+.automata-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--canvas-bg);
+}
+
+.automata-canvas.is-brush-enabled {
+  touch-action: none;
+}
+
+.automata-canvas.is-brush-crosshair-visible {
+  cursor: crosshair;
+}
+
+.automata-canvas.is-brush-preview-visible {
+  cursor: none;
+}
+
+.automata-canvas.is-view-pannable {
+  cursor: grab;
+}
+
+.automata-canvas.is-view-panning,
+.automata-canvas.is-view-pannable.is-view-panning,
+.automata-canvas.is-brush-enabled.is-view-panning {
+  cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas-stage {
+    transition: none;
+  }
+}

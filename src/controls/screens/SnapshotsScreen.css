@@ -1,21 +1,6 @@
-.snapshots-screen {
-  display: flex;
-  flex: 1 1 auto;
-  min-height: 0;
-  flex-direction: column;
-  gap: var(--control-gap-lg);
-}
-
 .snapshots-screen-content {
-  display: grid;
-  flex: 1 1 auto;
   gap: var(--control-gap-lg);
-  min-width: 0;
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
   padding-right: 6px;
-  align-content: start;
 }
 
 .snapshot-list-section {

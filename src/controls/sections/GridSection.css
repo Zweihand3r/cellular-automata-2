@@ -1,0 +1,23 @@
+.grid-dimensions-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--control-gap-sm);
+  align-items: center;
+  min-width: 0;
+}
+
+.grid-dimensions-row .numeric-input {
+  grid-template-columns:
+    minmax(20px, 0.55fr)
+    minmax(20px, 0.55fr)
+    minmax(36px, 1.7fr)
+    minmax(20px, 0.55fr)
+    minmax(20px, 0.55fr);
+}
+
+.grid-dimensions-separator {
+  width: 16px;
+  height: 16px;
+  color: var(--text-secondary);
+  stroke-width: 1.75;
+}

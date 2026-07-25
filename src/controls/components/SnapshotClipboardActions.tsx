@@ -6,6 +6,7 @@ import type { PartialInstrumentSnapshot } from '../../state/snapshots/snapshotTy
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useSnapshotStore } from '../../state/useSnapshotStore';
 import { Button } from './Button';
+import './SnapshotClipboardActions.css';
 
 type ClipboardStatus = {
   tone: 'success' | 'error';

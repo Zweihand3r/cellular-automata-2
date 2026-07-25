@@ -2,6 +2,8 @@ import { Brush, Eye, EyeOff } from 'lucide-react';
 import { MAX_BRUSH_SIZE_CELLS } from '../../constants/defaults';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Button } from '../components/Button';
+import { ControlFieldRow } from '../components/ControlFieldRow';
+import { ControlRow } from '../components/ControlRow';
 import { Switch } from '../components/Switch';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { Select } from '../components/Select';
@@ -76,8 +78,7 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
       />
 
       <div className="draw-shape-row">
-        <div className="select-row">
-          <span>Shape</span>
+        <ControlFieldRow label="Shape">
           <Select
             ariaLabel="Brush shape"
             value={brushShape}
@@ -89,7 +90,7 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
             ]}
             onChange={(nextShape) => handleShapeChange(nextShape as typeof brushShape)}
           />
-        </div>
+        </ControlFieldRow>
 
         {brushShape === 'custom' && (
           <Button onClick={onBrushDesignerOpen}>
@@ -98,8 +99,7 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
         )}
       </div>
 
-      <div className="select-row">
-        <span>Application</span>
+      <ControlFieldRow label="Application">
         <Select
           ariaLabel="Brush application mode"
           value={brushApplicationMode}
@@ -111,9 +111,9 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
             setBrushApplicationMode(nextMode as typeof brushApplicationMode)
           }
         />
-      </div>
+      </ControlFieldRow>
 
-      <label className="control-row">
+      <ControlRow as="label">
         <span>Size</span>
         <Slider
           min="1"
@@ -126,7 +126,7 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
           {brushSize} cells
           {brushSizeOverride !== null ? ` (${brushSizeOverride} override)` : ''}
         </output>
-      </label>
+      </ControlRow>
 
     </CollapsibleSection>
   );

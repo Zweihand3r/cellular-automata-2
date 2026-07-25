@@ -1,0 +1,49 @@
+# Control UI Conventions
+
+The control panel uses plain CSS with component-owned styles.
+
+## Style ownership
+
+- A component that introduces class names owns them in a matching
+  `Component.css` file beside `Component.tsx`.
+- Composition-only components do not need empty CSS files.
+- Components import their own CSS directly. Do not import another feature's
+  stylesheet to reuse its class names.
+- A parent may position a child's root class, but the child owns its internal
+  appearance and interaction states.
+- Repeated markup and styling should become a small shared component before it
+  becomes a shared selector copied across feature files.
+
+## Global styles
+
+- `src/index.css` owns theme tokens, document resets, typography inheritance,
+  selection styling, and native scrollbars.
+- `src/App.css` owns only the application shell.
+- Bare element appearance selectors such as `button`, `input`, or `output`
+  belong only in the reset. Interactive component appearance must be scoped to
+  a component class.
+
+## Selectors
+
+- Qualify state modifiers with their component root, such as
+  `.custom-select.is-open`; do not style standalone `.is-open` or `.is-active`
+  selectors.
+- Prefer one low-specificity component root over selectors that depend on
+  `.control-panel` or import order.
+- Avoid `!important`. Resolve ownership or component variants instead.
+- Dynamic colors, gradients, dimensions, and portal positions may continue to
+  use inline CSS custom properties.
+
+## Verification
+
+Styling migrations should not change instrument behavior. Check:
+
+- floating and docked panels;
+- desktop and the `760px` mobile layout;
+- every panel screen;
+- hover, keyboard focus, pressed, open, and disabled states;
+- popovers, select menus, and custom scrollbars;
+- user-selected primary theme colors.
+
+Run `npm run lint`, `npm run build`, and `git diff --check` after substantial
+UI changes.

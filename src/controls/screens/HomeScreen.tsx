@@ -4,6 +4,7 @@ import { formatRule, matchesRule } from '../../simulation/rules/moore8Rule';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import type { ControlSectionId } from '../../state/useUiStore';
 import { CollapseSectionsButton } from '../components/CollapseSectionsButton';
+import { PanelScreen, PanelScreenContent } from '../components/PanelScreen';
 import { PanelScreenHeader } from '../components/PanelScreenHeader';
 import { DrawSection } from '../sections/DrawSection';
 import { GridSection } from '../sections/GridSection';
@@ -64,7 +65,7 @@ export function HomeScreen({
   const ruleSummary = formatRule(rule);
 
   return (
-    <div className="panel-screen home-panel-screen overlay-scrollbar-host">
+    <PanelScreen>
       <PanelScreenHeader
         actions={(
           <CollapseSectionsButton sectionIds={homeSectionIds} />
@@ -72,8 +73,8 @@ export function HomeScreen({
         title="Controls"
       />
 
-      <div
-        className="panel-screen-content home-panel-content"
+      <PanelScreenContent
+        className="home-panel-content"
         ref={scrollRef}
         onScroll={onContentScroll}
       >
@@ -110,8 +111,8 @@ export function HomeScreen({
         <SettingsSection
           onControlsOpen={onControlsOpen}
         />
-      </div>
+      </PanelScreenContent>
       {scrollbar}
-    </div>
+    </PanelScreen>
   );
 }

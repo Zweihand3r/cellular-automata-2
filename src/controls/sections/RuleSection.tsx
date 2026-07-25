@@ -3,10 +3,12 @@ import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { Button } from '../components/Button';
 import { CollapsibleSection } from '../components/CollapsibleSection';
+import { ControlSummary } from '../components/ControlSummary';
 import { RuleCountControls } from '../components/RuleCountControls';
 import { RuleNeighborhoodSelect } from '../components/RuleNeighborhoodSelect';
 import { RulePresetSelect } from '../components/RulePresetSelect';
 import { RuleRandomizerControls } from '../components/RuleRandomizerControls';
+import './RuleSection.css';
 
 export type RuleSectionProps = {
   ruleName: string;
@@ -44,22 +46,20 @@ export function RuleSection({
     >
       <RuleNeighborhoodSelect />
 
-      <div className="rule-summary control-summary-row">
-        <div className="control-summary-copy">
-          <span>
-            {ruleNeighborhood === 'moore8'
-              ? <RulePresetSelect ruleName={ruleName} />
-              : ruleName}
-          </span>
-          <span className="control-summary-detail">{ruleSummary}</span>
-        </div>
+      <ControlSummary
+        className="rule-summary"
+        detail={ruleSummary}
+        title={ruleNeighborhood === 'moore8'
+          ? <RulePresetSelect ruleName={ruleName} />
+          : ruleName}
+      >
         <Button
           icon={<Settings2 size={16} strokeWidth={2.25} />}
           onClick={onRuleConfigOpen}
         >
           Configure
         </Button>
-      </div>
+      </ControlSummary>
 
       <RuleRandomizerControls />
       <RuleCountControls />

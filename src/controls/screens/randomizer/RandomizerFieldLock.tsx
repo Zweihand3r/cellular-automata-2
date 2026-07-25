@@ -1,6 +1,11 @@
 import { Lock, Unlock } from 'lucide-react';
 import { useRandomizerStore, type RandomizerLockSection } from '../../../state/useRandomizerStore';
+import {
+  ControlSummaryCopy,
+  ControlSummaryDetail,
+} from '../../components/ControlSummary';
 import { Toggle } from '../../components/Toggle';
+import './RandomizerFieldLock.css';
 
 type RandomizerFieldLockProps = {
   lockTarget: RandomizerLockSection;
@@ -26,10 +31,10 @@ export function RandomizerFieldLock({
       aria-disabled={disabled}
       className={`randomizer-field-lock${disabled ? ' is-disabled' : ''}`}
     >
-      <div className="randomizer-field-label control-summary-copy">
+      <ControlSummaryCopy className="randomizer-field-label">
         <span>{title}</span>
-        {detail && <span className="control-summary-detail">{detail}</span>}
-      </div>
+        {detail && <ControlSummaryDetail>{detail}</ControlSummaryDetail>}
+      </ControlSummaryCopy>
       <div className="randomizer-field-lock-controls">
         <span className="randomizer-field-value">{value}</span>
         <Toggle

@@ -1,0 +1,64 @@
+.snapshot-save {
+  display: grid;
+  gap: var(--control-gap-xs);
+  min-width: 0;
+}
+
+.snapshot-save-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--control-gap-sm);
+  min-width: 0;
+}
+
+.snapshot-save-form input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-height);
+  padding: 0 8px;
+  border: 1px solid var(--border-control-muted);
+  border-radius: var(--control-radius);
+  background: var(--surface-control);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: var(--control-font-weight);
+}
+
+.snapshot-save-form input:hover,
+.snapshot-save-form input:focus-visible {
+  border-color: var(--border-control-hover);
+}
+
+.snapshot-save-form input:focus-visible {
+  outline: 1px solid var(--focus-primary-soft);
+  outline-offset: 1px;
+}
+
+.snapshot-save-form input::placeholder {
+  color: var(--text-muted);
+}
+
+.snapshot-save-form input[aria-invalid='true'] {
+  border-color: var(--danger, #ff5c7a);
+}
+
+.snapshot-save-error {
+  color: var(--danger, #ff5c7a);
+  font-size: 11px;
+  font-weight: var(--control-strong-weight);
+}
+
+.snapshot-save-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--control-gap-sm);
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .snapshot-save-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

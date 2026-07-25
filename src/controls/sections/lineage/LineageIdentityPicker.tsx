@@ -4,7 +4,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type CSSProperties,
 } from 'react';
 import { createPortal } from 'react-dom';
 import { Palette } from 'lucide-react';
@@ -13,9 +12,9 @@ import {
   findDefaultLineageIdentity,
 } from '../../../constants/lineages';
 import { clamp } from '../../../utilities/numberUtils';
-import '../../components/Button.css';
-import '../../components/ColorPicker.css';
-import '../../components/color-picker/ColorSwatches.css';
+import { Button } from '../../components/Button';
+import { ColorSwatchButton } from '../../components/color-picker/ColorSwatches';
+import { PopoverSurface } from '../../components/PopoverSurface';
 import './LineageIdentityPicker.css';
 
 type LineageIdentityPickerProps = {
@@ -150,23 +149,21 @@ export function LineageIdentityPicker({
 
   return (
     <>
-      <button
+      <Button
         ref={triggerRef}
         aria-expanded={isOpen}
         aria-haspopup="dialog"
         aria-label={ariaLabel}
-        className="control-button is-secondary is-icon-only lineage-identity-picker-trigger"
+        className="lineage-identity-picker-trigger"
+        icon={<Palette aria-hidden="true" size={16} strokeWidth={2.2} />}
         title={ariaLabel}
-        type="button"
         onClick={(event) => (
           isOpen ? closePicker() : openPicker(event.detail === 0)
         )}
-      >
-        <Palette aria-hidden="true" size={16} strokeWidth={2.2} />
-      </button>
+      />
 
       {isOpen && createPortal(
-        <div
+        <PopoverSurface
           ref={popoverRef}
           aria-label={ariaLabel}
           className="color-picker-popover lineage-identity-picker-popover"
@@ -183,26 +180,22 @@ export function LineageIdentityPicker({
               const isSelected = identity.color === selectedIdentity?.color;
 
               return (
-                <button
+                <ColorSwatchButton
                   key={identity.color}
                   aria-label={`Use ${identity.name} Lineage`}
                   aria-pressed={isSelected}
+                  color={identity.color}
                   className={[
-                    'color-picker-swatch',
                     'lineage-identity-picker-option',
                     isSelected ? 'is-selected' : '',
                   ].filter(Boolean).join(' ')}
-                  style={{
-                    '--color-picker-swatch': identity.color,
-                  } as CSSProperties}
                   title={`${identity.name} Lineage`}
-                  type="button"
                   onClick={() => selectIdentity(identity.color)}
                 />
               );
             })}
           </div>
-        </div>,
+        </PopoverSurface>,
         document.body,
       )}
     </>

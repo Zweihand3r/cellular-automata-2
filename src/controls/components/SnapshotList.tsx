@@ -9,7 +9,7 @@ import type {
 import { formatRule } from '../../simulation/rules/moore8Rule';
 import { getSeedPattern } from '../../simulation/seeding/seedPatterns';
 import { Button } from './Button';
-import '../sections/SnapshotsSection.css';
+import './SnapshotList.css';
 
 const shadingModeLabels: Record<ShadingMode, string> = {
   age: 'Age',

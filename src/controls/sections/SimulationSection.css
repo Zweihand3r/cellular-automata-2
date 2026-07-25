@@ -1,0 +1,37 @@
+.simulation-actions {
+  display: flex;
+  gap: var(--control-gap-sm);
+}
+
+.simulation-actions button {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.burst-row {
+  display: grid;
+  grid-template-columns: auto minmax(72px, 1fr) auto;
+  gap: var(--control-gap-md);
+  align-items: center;
+  color: var(--text-control);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+}
+
+.burst-row.is-disabled > span {
+  opacity: 0.52;
+}
+
+@media (max-width: 760px) {
+  .simulation-actions {
+    width: 100%;
+  }
+
+  .simulation-actions button {
+    flex: 1;
+  }
+
+  .burst-row {
+    grid-template-columns: auto minmax(64px, 1fr) auto;
+  }
+}

@@ -5,6 +5,7 @@ import { useSnapshotStore } from '../state/useSnapshotStore';
 import { useUiStore } from '../state/useUiStore';
 import { ToolbarButton } from './components/ToolbarButton';
 import { ToolbarToggle } from './components/ToolbarToggle';
+import './PanelToolbar.css';
 
 type PanelToolbarProps = {
   isDocked: boolean;
@@ -65,14 +66,14 @@ export function PanelToolbar({ isDocked, onClose }: PanelToolbarProps) {
         </div>
 
         <div className="toolbar-button-slot">
-          <ToolbarButton
-            ariaPressed={brushEnabled}
-            className={`toolbar-toggle ${brushEnabled ? 'is-pressed' : ''}`}
+          <ToolbarToggle
             label={brushEnabled ? 'Disable brush' : 'Enable brush'}
-            onClick={toggleBrush}
+            pressed={brushEnabled}
+            pressedLabel="Disable brush"
+            onToggle={toggleBrush}
           >
             <Brush size={18} strokeWidth={2.25} />
-          </ToolbarButton>
+          </ToolbarToggle>
         </div>
 
         <div className="toolbar-button-slot">

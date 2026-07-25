@@ -7,9 +7,11 @@ import { PLANET_ATMOSPHERE_OPTIONS, PLANET_DETAIL_OPTIONS } from '../../constant
 import type { PlanetAtmosphereMode } from '../../simulation/engine/engineTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { CollapsibleSection } from '../components/CollapsibleSection';
+import { ControlRow } from '../components/ControlRow';
 import { Select } from '../components/Select';
 import { Slider } from '../components/Slider';
 import { Toggle } from '../components/Toggle';
+import './PlanetSection.css';
 
 export function PlanetSection() {
   const planetAtmosphereMode = useInstrumentStore((state) => state.planetAtmosphereMode);
@@ -67,7 +69,7 @@ export function PlanetSection() {
         />
       </div>
 
-      <label className="control-row">
+      <ControlRow as="label">
         <span>Spin</span>
         <Slider
           min={MIN_PLANET_SPIN_RPM}
@@ -77,7 +79,7 @@ export function PlanetSection() {
           onChange={(event) => setPlanetSpinRpm(Number(event.currentTarget.value))}
         />
         <output>{planetSpinRpm.toFixed(1)} rpm</output>
-      </label>
+      </ControlRow>
     </CollapsibleSection>
   );
 }

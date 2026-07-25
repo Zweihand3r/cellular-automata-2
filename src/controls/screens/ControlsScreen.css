@@ -1,24 +1,7 @@
-.controls-screen {
-  display: flex;
-  flex: 1 1 auto;
-  min-height: 0;
-  flex-direction: column;
-  gap: var(--control-gap-lg);
-}
-
-.controls-screen-header {
-  flex: 0 0 auto;
-}
-
 .controls-screen-content {
-  display: grid;
-  flex: 1 1 auto;
   gap: var(--control-gap-lg);
-  min-height: 0;
-  overflow-y: auto;
   padding-bottom: 8px;
   padding-right: 6px;
-  align-content: start;
 }
 
 .control-reference-group {

@@ -12,6 +12,7 @@ import { useRandomizerStore } from '../../../state/useRandomizerStore';
 import { RandomizerFieldLock } from './RandomizerFieldLock';
 import { RandomizerGradientRow } from './RandomizerGradientRow';
 import { RandomizerTargetSection } from './RandomizerTargetSection';
+import './RandomizerVisualSection.css';
 
 export function RandomizerVisualSection() {
   const ageLength = useInstrumentStore((state) => state.ageLength);

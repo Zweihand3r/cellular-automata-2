@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { TooltipAction } from './FloatingTooltip';
 import { ToolbarButton } from './ToolbarButton';
+import './ToolbarToggle.css';
 
 export type ToolbarToggleProps = {
   children: ReactNode;

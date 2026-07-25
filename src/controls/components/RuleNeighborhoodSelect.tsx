@@ -7,7 +7,7 @@ import {
   resetRuleArchetypeToAny,
   useRandomizerStore,
 } from '../../state/useRandomizerStore';
-import { LockToggle } from './LockToggle';
+import { ControlLockLabel } from './ControlLockLabel';
 import { Select } from './Select';
 import './RuleNeighborhoodSelect.css';
 
@@ -28,10 +28,10 @@ export function RuleNeighborhoodSelect() {
   return (
     <div className="rule-neighborhood-field">
       <div className="rule-neighborhood-control-row">
-        <span className="visual-lock-label">
-          <span>Neighborhood</span>
-          <LockToggle target="ruleNeighborhood" />
-        </span>
+        <ControlLockLabel
+          label="Neighborhood"
+          target="ruleNeighborhood"
+        />
         <Select
           ariaLabel="Rule neighborhood"
           className="rule-neighborhood-select"

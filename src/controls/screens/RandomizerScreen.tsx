@@ -1,9 +1,10 @@
 import { PanelScreenHeader } from '../components/PanelScreenHeader';
+import { PanelScreen, PanelScreenContent } from '../components/PanelScreen';
 import { CollapseSectionsButton } from '../components/CollapseSectionsButton';
 import type { ControlSectionId } from '../../state/useUiStore';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
 import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
-import { RandomizerActionBar } from './randomizer/RandomizerActionBar';
+import { RandomizerActionBar } from '../components/RandomizerActionBar';
 import { RandomizerLineagesSection } from './randomizer/RandomizerLineagesSection';
 import { RandomizerRuleSection } from './randomizer/RandomizerRuleSection';
 import { RandomizerSeedSection } from './randomizer/RandomizerSeedSection';
@@ -27,16 +28,15 @@ export function RandomizerScreen({ onBack }: RandomizerScreenProps) {
     useOverlayScrollbar<HTMLDivElement>(scrollMemoryRef);
 
   return (
-    <div className="panel-screen randomizer-screen overlay-scrollbar-host">
+    <PanelScreen>
       <PanelScreenHeader
         actions={<CollapseSectionsButton sectionIds={randomizerSectionIds} />}
-        className="randomizer-screen-header"
         title="Randomizer"
         onBack={onBack}
       />
 
-      <div
-        className="panel-screen-content randomizer-screen-content"
+      <PanelScreenContent
+        className="randomizer-screen-content"
         ref={contentRef}
       >
         <RandomizerActionBar />
@@ -44,8 +44,8 @@ export function RandomizerScreen({ onBack }: RandomizerScreenProps) {
         <RandomizerSeedSection />
         <RandomizerVisualSection />
         <RandomizerLineagesSection />
-      </div>
+      </PanelScreenContent>
       {scrollbar}
-    </div>
+    </PanelScreen>
   );
 }

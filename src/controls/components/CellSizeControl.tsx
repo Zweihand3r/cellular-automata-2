@@ -1,5 +1,6 @@
 import { CELL_SIZE_OPTIONS } from '../../constants/options';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { ControlRow } from './ControlRow';
 import { Slider } from './Slider';
 
 export function CellSizeControl() {
@@ -7,7 +8,7 @@ export function CellSizeControl() {
   const setCellSize = useInstrumentStore((state) => state.setCellSize);
 
   return (
-    <label className="control-row">
+    <ControlRow as="label">
       <span>Cell size</span>
       <Slider
         aria-label="Cell size"
@@ -20,6 +21,6 @@ export function CellSizeControl() {
         }}
       />
       <output>{cellSize}px</output>
-    </label>
+    </ControlRow>
   );
 }

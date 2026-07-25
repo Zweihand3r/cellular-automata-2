@@ -1,4 +1,5 @@
 import { PanelScreenHeader } from '../components/PanelScreenHeader';
+import { PanelScreen, PanelScreenContent } from '../components/PanelScreen';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
 import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
@@ -77,14 +78,13 @@ export function ControlsScreen({ onBack }: ControlsScreenProps) {
   const displayMode = useInstrumentStore((state) => state.displayMode);
 
   return (
-    <div className="controls-screen overlay-scrollbar-host">
+    <PanelScreen>
       <PanelScreenHeader
-        className="controls-screen-header"
         title="Shortcuts"
         onBack={onBack}
       />
 
-      <div
+      <PanelScreenContent
         className="controls-screen-content"
         ref={contentRef}
       >
@@ -102,9 +102,9 @@ export function ControlsScreen({ onBack }: ControlsScreenProps) {
           title="General"
           items={displayMode === 'planet' ? generalControls : flatGeneralControls}
         />
-      </div>
+      </PanelScreenContent>
       {scrollbar}
-    </div>
+    </PanelScreen>
   );
 }
 

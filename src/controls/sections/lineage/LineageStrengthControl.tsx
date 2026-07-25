@@ -1,5 +1,7 @@
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
+import { ControlRow } from '../../components/ControlRow';
 import { Slider } from '../../components/Slider';
+import './LineageStrengthControl.css';
 
 export type LineageStrengthControlProps = {
   label?: string;
@@ -13,7 +15,7 @@ export function LineageStrengthControl({
   const labelId = 'lineage-strength-label';
 
   return (
-    <div className="control-row lineage-strength-control">
+    <ControlRow className="lineage-strength-control">
       <span id={labelId} className="lineage-strength-label">{label}</span>
       <Slider
         aria-labelledby={labelId}
@@ -24,6 +26,6 @@ export function LineageStrengthControl({
         onChange={(event) => setLineageMixAmount(Number(event.currentTarget.value))}
       />
       <output>{Math.round(lineageMixAmount * 100)}%</output>
-    </div>
+    </ControlRow>
   );
 }

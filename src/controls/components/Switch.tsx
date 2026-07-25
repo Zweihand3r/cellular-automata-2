@@ -30,7 +30,6 @@ export function Switch({
         <span>{label}</span>
         {lockTarget ? (
           <span
-            className="switch-lock"
             onClick={(event) => event.stopPropagation()}
           >
             <LockToggle disabled={disabled} target={lockTarget} />

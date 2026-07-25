@@ -1,0 +1,27 @@
+.panel-toolbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--control-gap-md);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.panel-toolbar-cluster {
+  display: flex;
+  min-width: 0;
+  gap: var(--control-gap-sm);
+}
+
+.toolbar-button-slot {
+  width: var(--control-toolbar-size);
+  min-width: var(--control-toolbar-size);
+  height: var(--control-toolbar-size);
+  min-height: var(--control-toolbar-size);
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+}

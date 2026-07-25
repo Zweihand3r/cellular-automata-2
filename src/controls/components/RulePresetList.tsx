@@ -1,6 +1,7 @@
 import { MOORE8_RULE_PRESETS } from '../../constants/rulePresets';
 import { formatRule, matchesRule } from '../../simulation/rules/moore8Rule';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import './RulePresetList.css';
 
 export function RulePresetList() {
   const currentRule = useInstrumentStore((state) => state.rule);

@@ -1,0 +1,20 @@
+.visual-randomizer-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--control-gap-md);
+  align-items: center;
+  color: var(--text-control);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+}
+
+.visual-randomizer-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--control-gap-sm);
+  min-width: 0;
+}
+
+.visual-randomizer-controls .custom-select {
+  min-width: 0;
+}

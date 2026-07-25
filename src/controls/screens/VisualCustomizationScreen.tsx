@@ -19,7 +19,8 @@ import { ToolbarButton } from '../components/ToolbarButton';
 import { CollapseSectionsButton } from '../components/CollapseSectionsButton';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { ColorPicker } from '../components/ColorPicker';
-import { LockToggle } from '../components/LockToggle';
+import { ControlLockLabel } from '../components/ControlLockLabel';
+import { PanelScreen, PanelScreenContent } from '../components/PanelScreen';
 import { PanelScreenHeader } from '../components/PanelScreenHeader';
 import { RandomizerLockToolbarButton } from '../components/RandomizerLockToolbarButton';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
@@ -99,7 +100,7 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
   const showsLineageStrength = lineageColorsActive;
 
   return (
-    <div className="visual-customization-screen overlay-scrollbar-host">
+    <PanelScreen className="visual-customization-screen">
       <PanelScreenHeader
         actions={[
           <RandomizerLockToolbarButton key="visual-lock" target="visual" />,
@@ -115,21 +116,20 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
             )
             : null,
         ]}
-        className="visual-customization-header"
         title="Visual customization"
         onBack={onBack}
       />
 
-      <div
+      <PanelScreenContent
         className="visual-customization-content"
         ref={setContentRefWithScrollbar}
       >
         <div className="visual-customization-editor">
           <div className="age-background-row">
-            <span className="visual-lock-label">
-              <span>Background</span>
-              <LockToggle target="backgroundColor" />
-            </span>
+            <ControlLockLabel
+              label="Background"
+              target="backgroundColor"
+            />
             <ColorPicker
               aria-label="Background color"
               value={backgroundColor}
@@ -203,14 +203,12 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
             <>
               <div className="lifecycle-gradient-sections">
                 <CollapsibleSection
-                  className="lifecycle-gradient-section"
                   sectionId="visual-lifecycle-age"
                   title="Age Gradient"
                 >
                   <AgeVisualControls />
                 </CollapsibleSection>
                 <CollapsibleSection
-                  className="lifecycle-gradient-section"
                   sectionId="visual-lifecycle-decay"
                   title="Decay Gradient"
                 >
@@ -232,7 +230,7 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
             onSelectPreset={selectDecayGradientPreset}
           />
         )}
-      </div>
+      </PanelScreenContent>
 
       <ToolbarButton
         className="age-scroll-top"
@@ -242,7 +240,7 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
         <ArrowUp size={18} strokeWidth={2.25} />
       </ToolbarButton>
       {scrollbar}
-    </div>
+    </PanelScreen>
   );
 }
 

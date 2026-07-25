@@ -65,7 +65,6 @@ export function Select<TValue extends SelectValue>({
   );
   const classes = [
     'custom-select',
-    'visual-select',
     className ?? '',
     isOpen ? 'is-open' : '',
   ]

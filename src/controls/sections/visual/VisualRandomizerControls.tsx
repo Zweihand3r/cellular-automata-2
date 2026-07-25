@@ -1,6 +1,7 @@
 import { Shuffle } from 'lucide-react';
 import { Button } from '../../components/Button';
 import { Select } from '../../components/Select';
+import './VisualRandomizerControls.css';
 
 export type VisualRandomizerOption = {
   id: string;
@@ -30,7 +31,6 @@ export function VisualRandomizerControls<TValue extends string>({
 
       <div className="visual-randomizer-controls">
         <Select
-          className="age-archetype-select"
           ariaLabel={ariaLabel}
           value={value}
           options={[

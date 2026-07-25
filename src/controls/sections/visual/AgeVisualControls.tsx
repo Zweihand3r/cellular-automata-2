@@ -1,13 +1,11 @@
 import { MAX_PHASE_LENGTH_STEPS } from '../../../constants/visualPresets';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
-import { Button } from '../../components/Button';
 import { Switch } from '../../components/Switch';
-import { LockToggle } from '../../components/LockToggle';
-import { NumericInput } from '../../components/NumericInput';
+import { CompactGradientSummary } from './CompactGradientSummary';
 import { CompactPhaseTimingControl } from './CompactPhaseTimingControl';
-import { GradientPreview, GradientStopEditor } from './GradientStopEditor';
-import './VisualLengthRow.css';
+import { GradientStopEditor } from './GradientStopEditor';
+import { PhaseLengthControl } from './PhaseLengthControl';
 
 export type AgeVisualControlsProps = {
   onCustomizeOpen?: () => void;
@@ -35,29 +33,21 @@ export function AgeVisualControls({
 
   if (variant === 'compact') {
     return (
-      <div className="age-preset-compact">
-        <div className="age-preset-entry">
-          <div className="age-preset-summary control-summary-row">
-            <div className="control-summary-copy">
-              <span>Age gradient</span>
-              <span className="control-summary-detail">
-                <CompactPhaseTimingControl
-                  length={ageLength}
-                  loop={ageLoop}
-                  phaseName="Age"
-                  stopCount={ageGradientStops.length}
-                  onLengthChange={setAgeLength}
-                  onLoopChange={setAgeLoop}
-                />
-              </span>
-            </div>
-            <Button onClick={onCustomizeOpen}>
-              Customize
-            </Button>
-          </div>
-          <GradientPreview showLabel={false} stops={ageGradientStops} />
-        </div>
-      </div>
+      <CompactGradientSummary
+        detail={(
+          <CompactPhaseTimingControl
+            length={ageLength}
+            loop={ageLoop}
+            phaseName="Age"
+            stopCount={ageGradientStops.length}
+            onLengthChange={setAgeLength}
+            onLoopChange={setAgeLoop}
+          />
+        )}
+        stops={ageGradientStops}
+        title="Age gradient"
+        onCustomize={onCustomizeOpen}
+      />
     );
   }
 
@@ -70,20 +60,13 @@ export function AgeVisualControls({
         onChange={setAgeLoop}
       />
 
-      <div className="control-row visual-length-row">
-        <span className="visual-lock-label">
-          <span>Age length</span>
-          <LockToggle target="ageLength" />
-        </span>
-        <NumericInput
-          aria-label="Age length"
-          max={MAX_PHASE_LENGTH_STEPS}
-          min={1}
-          value={ageLength}
-          onChange={setAgeLength}
-        />
-        <output>steps</output>
-      </div>
+      <PhaseLengthControl
+        label="Age length"
+        lockTarget="ageLength"
+        max={MAX_PHASE_LENGTH_STEPS}
+        value={ageLength}
+        onChange={setAgeLength}
+      />
 
       <GradientStopEditor
         addStop={addAgeGradientStop}

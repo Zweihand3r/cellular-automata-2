@@ -1,16 +1,23 @@
 .custom-select {
   position: relative;
+  width: auto;
   min-width: 0;
+  min-height: var(--control-height);
   display: inline-grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--control-gap-sm);
+  padding: 0 7px 0 8px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--control-radius);
   background: var(--surface-control);
+  box-shadow: var(--shadow-control);
+  color: var(--text-control);
+  font: inherit;
+  font-size: var(--control-font-size);
+  font-weight: var(--control-font-weight);
   text-align: left;
-}
-
-.control-panel .custom-select.visual-select {
-  padding-right: 7px;
+  cursor: pointer;
 }
 
 .custom-select-value {
@@ -29,6 +36,13 @@
 .custom-select.is-open {
   border-color: var(--border-control-hover);
   background-color: var(--surface-control-hover);
+}
+
+.custom-select:not(:disabled):hover,
+.custom-select:not(:disabled):focus-visible {
+  border-color: var(--border-control-hover);
+  background-color: var(--surface-control-hover);
+  color: var(--text-primary);
 }
 
 .custom-select.is-open .custom-select-chevron {

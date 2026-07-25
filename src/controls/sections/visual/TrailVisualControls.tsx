@@ -1,4 +1,5 @@
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
+import { ControlRow } from '../../components/ControlRow';
 import { Slider } from '../../components/Slider';
 
 export function TrailVisualControls() {
@@ -6,7 +7,7 @@ export function TrailVisualControls() {
   const setTrailAmount = useInstrumentStore((state) => state.setTrailAmount);
 
   return (
-    <label className="control-row trail-controls">
+    <ControlRow as="label" className="trail-controls">
       <span>Trails</span>
       <Slider
         min="0"
@@ -16,6 +17,6 @@ export function TrailVisualControls() {
         onChange={(event) => setTrailAmount(Number(event.currentTarget.value))}
       />
       <output>{Math.round(trailAmount * 100)}%</output>
-    </label>
+    </ControlRow>
   );
 }

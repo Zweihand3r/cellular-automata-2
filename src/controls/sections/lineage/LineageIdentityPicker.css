@@ -5,7 +5,7 @@
   min-height: var(--control-height-small);
 }
 
-.lineage-identity-picker-popover.color-picker-popover {
+.lineage-identity-picker-popover.popover-surface {
   width: min(220px, calc(100vw - 16px));
   gap: 0;
   overflow: visible;

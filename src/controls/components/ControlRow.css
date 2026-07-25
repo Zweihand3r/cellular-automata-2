@@ -1,0 +1,29 @@
+.control-row {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(82px, 1fr) 64px;
+  gap: var(--control-gap-md);
+  align-items: center;
+  color: var(--text-control);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+}
+
+.control-row input {
+  width: 100%;
+  accent-color: var(--control-primary);
+}
+
+.control-row output {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--transparent);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: var(--control-font-weight);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  text-align: right;
+  white-space: nowrap;
+}

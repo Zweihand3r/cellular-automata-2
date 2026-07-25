@@ -1,0 +1,18 @@
+.image-seed-controls {
+  display: grid;
+  gap: var(--control-gap-md);
+}
+
+.image-seed-file-input {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.image-seed-error {
+  margin: 0;
+  color: #ff7d87;
+  font-size: 11px;
+}

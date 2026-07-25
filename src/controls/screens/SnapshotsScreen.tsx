@@ -4,12 +4,12 @@ import { Switch } from '../components/Switch';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { CollapseSectionsButton } from '../components/CollapseSectionsButton';
 import { PanelScreenHeader } from '../components/PanelScreenHeader';
+import { PanelScreen, PanelScreenContent } from '../components/PanelScreen';
 import { SnapshotClipboardActions } from '../components/SnapshotClipboardActions';
 import { SnapshotList } from '../components/SnapshotList';
 import { SnapshotSaveForm } from '../components/SnapshotSaveForm';
 import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
 import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
-import '../sections/SnapshotsSection.css';
 import './SnapshotsScreen.css';
 
 type SnapshotsScreenProps = {
@@ -42,7 +42,7 @@ export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
   );
 
   return (
-    <div className="panel-screen snapshots-screen overlay-scrollbar-host">
+    <PanelScreen>
       <PanelScreenHeader
         actions={(
           <CollapseSectionsButton
@@ -54,13 +54,12 @@ export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
             ]}
           />
         )}
-        className="snapshots-screen-header"
         title="Snapshots"
         onBack={onBack}
       />
 
-      <div
-        className="panel-screen-content snapshots-screen-content"
+      <PanelScreenContent
+        className="snapshots-screen-content"
         ref={contentRef}
       >
         <Switch
@@ -145,8 +144,8 @@ export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
             onDelete={deleteSnapshot}
           />
         </CollapsibleSection>
-      </div>
+      </PanelScreenContent>
       {scrollbar}
-    </div>
+    </PanelScreen>
   );
 }

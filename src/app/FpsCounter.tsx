@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useUiStore } from "../state/useUiStore";
+import './FpsCounter.css';
 
 const SAMPLE_INTERVAL_MS = 500;
 

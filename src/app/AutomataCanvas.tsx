@@ -10,6 +10,7 @@ import {
   selectLineageColorsActive,
   useInstrumentStore,
 } from '../state/useInstrumentStore';
+import './AutomataCanvas.css';
 
 export function AutomataCanvas() {
   const isPlaying = useInstrumentStore((state) => state.isPlaying);

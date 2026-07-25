@@ -3,11 +3,14 @@ import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
 import type { GridResolutionMode } from '../../simulation/engine/engineTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { CellSizeControl } from '../components/CellSizeControl';
+import { ControlFieldRow } from '../components/ControlFieldRow';
+import { ControlRow } from '../components/ControlRow';
 import { Switch } from '../components/Switch';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { NumericInput } from '../components/NumericInput';
 import { Select } from '../components/Select';
 import { Slider } from '../components/Slider';
+import './GridSection.css';
 
 export function GridSection() {
   const gridResolutionMode = useInstrumentStore((state) => state.gridResolutionMode);
@@ -52,8 +55,7 @@ export function GridSection() {
       title="Grid"
     >
       <CellSizeControl />
-      <div className="select-row">
-        <span>Resolution</span>
+      <ControlFieldRow label="Resolution">
         <Select
           ariaLabel="Grid size mode"
           value={gridResolutionMode}
@@ -64,7 +66,7 @@ export function GridSection() {
           ]}
           onChange={(nextMode) => setGridResolutionMode(nextMode as GridResolutionMode)}
         />
-      </div>
+      </ControlFieldRow>
       <div className="grid-dimensions-row" role="group" aria-label="Grid dimensions">
         <NumericInput
           aria-label="Columns"
@@ -89,7 +91,7 @@ export function GridSection() {
         label="Wrap grid"
         onChange={setWrapGrid}
       />
-      <label className="control-row">
+      <ControlRow as="label">
         <span>Zoom</span>
         <Slider
           min="1"
@@ -99,7 +101,7 @@ export function GridSection() {
           onChange={(event) => setViewportZoom(Number(event.currentTarget.value))}
         />
         <output>{viewportZoom.toFixed(1)}x</output>
-      </label>
+      </ControlRow>
     </CollapsibleSection>
   );
 }

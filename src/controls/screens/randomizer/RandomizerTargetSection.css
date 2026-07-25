@@ -1,0 +1,8 @@
+.randomizer-target-section {
+  min-width: 0;
+  padding-top: var(--control-gap-md);
+}
+
+.randomizer-target-empty {
+  min-height: 0;
+}

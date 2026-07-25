@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { RandomizerLockSection } from '../../../state/useRandomizerStore';
 import type { ControlSectionId } from '../../../state/useUiStore';
 import { CollapsibleSection } from '../../components/CollapsibleSection';
+import './RandomizerTargetSection.css';
 
 type RandomizerTargetSectionProps = {
   children?: ReactNode;

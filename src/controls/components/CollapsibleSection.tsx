@@ -9,6 +9,7 @@ import {
   type SectionHeadingTitleAction,
   type SectionHeadingTitleControl,
 } from './SectionHeading';
+import './CollapsibleSection.css';
 
 type CollapsibleSectionButton = SectionHeadingAction & {
   hidden?: boolean;

@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Children, forwardRef, type ReactNode } from 'react';
 import { ScreenBackButton } from './ScreenBackButton';
+import './PanelScreenHeader.css';
 
 export type PanelScreenHeaderProps = {
   title: ReactNode;

@@ -2,6 +2,7 @@ import { forwardRef, useId, type ChangeEvent } from 'react';
 import { useColorPickerStore } from '../../../state/useColorPickerStore';
 import { hsvToHex } from '../../../utilities/colorUtils';
 import { ButtonGroup, ButtonGroupToggle } from '../ButtonGroup';
+import { PopoverSurface } from '../PopoverSurface';
 import { ColorPreview } from './ColorPreview';
 import { ColorPickerSlider } from './ColorPickerSlider';
 import { ColorSwatches } from './ColorSwatches';
@@ -31,7 +32,7 @@ export const ColorPickerPanel = forwardRef<HTMLDivElement, ColorPickerPanelProps
     };
 
     return (
-      <div
+      <PopoverSurface
         ref={ref}
         aria-label={`${ariaLabel} picker`}
         className="color-picker-popover"
@@ -187,7 +188,7 @@ export const ColorPickerPanel = forwardRef<HTMLDivElement, ColorPickerPanelProps
           onSelect={controller.applyColor}
         />
 
-      </div>
+      </PopoverSurface>
     );
   },
 );

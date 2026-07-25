@@ -41,6 +41,13 @@
   transform: translateY(-1px);
 }
 
+.toolbar-button:focus-visible {
+  outline: 0;
+  box-shadow:
+    var(--shadow-control),
+    0 0 0 1px var(--focus-primary-soft);
+}
+
 .toolbar-button:active {
   border-color: var(--border-primary-hover);
   background: var(--surface-control-active);
@@ -58,29 +65,6 @@
   color: var(--text-muted);
   box-shadow: none;
   transform: none;
-}
-
-.toolbar-toggle.is-pressed {
-  border-color: var(--border-primary-hover);
-  box-shadow: var(--shadow-control-active);
-  background: var(--surface-control-pressed);
-  color: var(--control-primary);
-}
-
-.toolbar-toggle.is-pressed:hover,
-.toolbar-toggle.is-pressed:focus-visible {
-  border-color: var(--text-primary);
-  box-shadow: var(--shadow-control-active);
-  background: color-mix(in srgb, var(--surface-control-pressed) 70%, var(--control-primary) 30%);
-  color: var(--text-primary);
-  transform: translateY(-1px);
-}
-
-.toolbar-toggle.is-pressed:active {
-  border-color: var(--border-primary-hover);
-  background: var(--surface-control-active);
-  color: var(--control-primary-hover);
-  transform: translateY(0) scale(0.96);
 }
 
 @media (prefers-reduced-motion: reduce) {

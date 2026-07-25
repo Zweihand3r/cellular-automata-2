@@ -1,0 +1,17 @@
+.control-toggle.is-pressed {
+  border-color: var(--border-primary-hover);
+  background: var(--surface-control-pressed);
+  box-shadow: var(--shadow-control-active);
+  color: var(--control-primary-hover);
+}
+
+.control-toggle.is-pressed:hover,
+.control-toggle.is-pressed:focus-visible {
+  border-color: var(--border-primary-strong);
+  background: color-mix(
+    in srgb,
+    var(--surface-control-pressed) 72%,
+    var(--control-primary) 28%
+  );
+  color: var(--text-primary);
+}

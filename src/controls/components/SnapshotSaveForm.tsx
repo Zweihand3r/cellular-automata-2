@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Save } from 'lucide-react';
 import type { SaveSnapshotResult } from '../../state/useSnapshotStore';
 import { Button } from './Button';
+import './SnapshotSaveForm.css';
 
 export type SnapshotSaveFormProps = {
   onSave: (name: string) => SaveSnapshotResult;

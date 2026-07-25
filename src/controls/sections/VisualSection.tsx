@@ -9,7 +9,8 @@ import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { ColorPicker } from '../components/ColorPicker';
-import { LockToggle } from '../components/LockToggle';
+import { ControlFieldRow } from '../components/ControlFieldRow';
+import { ControlLockLabel } from '../components/ControlLockLabel';
 import { AgeVisualControls } from './visual/AgeVisualControls';
 import { DecayVisualControls } from './visual/DecayVisualControls';
 import { MonoVisualControls } from './visual/MonoVisualControls';
@@ -104,17 +105,15 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
       }}
       title="Visual"
     >
-      <div className="color-row">
-        <span className="visual-lock-label">
-          <span>Background</span>
-          <LockToggle target="backgroundColor" />
-        </span>
+      <ControlFieldRow
+        label={<ControlLockLabel label="Background" target="backgroundColor" />}
+      >
         <ColorPicker
           aria-label="Background color"
           value={backgroundColor}
           onChange={setBackgroundColor}
         />
-      </div>
+      </ControlFieldRow>
 
       <ShadingModeSelect />
 

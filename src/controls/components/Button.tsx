@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import './Button.css';
 
 export type ButtonVariant = 'primary' | 'secondary';
@@ -10,14 +10,14 @@ export type ButtonProps = {
   variant?: ButtonVariant;
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'>;
 
-export function Button({
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button({
   children,
   className,
   fullWidth = false,
   icon,
   variant = 'secondary',
   ...buttonProps
-}: ButtonProps) {
+}, ref) {
   const isIconOnly = icon && !children;
   const classes = [
     'control-button',
@@ -31,6 +31,7 @@ export function Button({
 
   return (
     <button
+      ref={ref}
       {...buttonProps}
       type="button"
       className={classes}
@@ -39,4 +40,4 @@ export function Button({
       {children}
     </button>
   );
-}
+});

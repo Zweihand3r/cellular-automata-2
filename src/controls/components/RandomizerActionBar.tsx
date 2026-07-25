@@ -1,12 +1,21 @@
-import { Dices, RotateCcw, Shuffle } from 'lucide-react';
+import { Dices, RotateCcw, Settings2, Shuffle } from 'lucide-react';
 import {
   useRandomizerStore,
   type InstrumentArchetypeSelection,
-} from '../../../state/useRandomizerStore';
-import { Button } from '../../components/Button';
-import { Select } from '../../components/Select';
+} from '../../state/useRandomizerStore';
+import { Button } from './Button';
+import { Select } from './Select';
+import './RandomizerActionBar.css';
 
-export function RandomizerActionBar() {
+export type RandomizerActionBarProps = {
+  onConfigure?: () => void;
+  showResetActions?: boolean;
+};
+
+export function RandomizerActionBar({
+  onConfigure,
+  showResetActions = true,
+}: RandomizerActionBarProps) {
   const randomizeAllInstrument = useRandomizerStore(
     (state) => state.randomizeAllInstrument,
   );
@@ -25,7 +34,7 @@ export function RandomizerActionBar() {
   );
 
   return (
-    <div className="randomizer-screen-actions">
+    <div className="randomizer-action-bar">
       <div className="randomizer-instrument-row">
         <span>Instrument</span>
         <div className="randomizer-instrument-controls">
@@ -43,6 +52,14 @@ export function RandomizerActionBar() {
                 nextArchetype as InstrumentArchetypeSelection,
               )}
           />
+          {onConfigure && (
+            <Button
+              icon={<Settings2 size={14} strokeWidth={2.4} />}
+              onClick={onConfigure}
+            >
+              Configure
+            </Button>
+          )}
         </div>
       </div>
 
@@ -61,20 +78,22 @@ export function RandomizerActionBar() {
         </Button>
       </div>
 
-      <div className="randomizer-action-row">
-        <Button
-          icon={<RotateCcw size={14} strokeWidth={2.4} />}
-          onClick={resetRandomizerLocks}
-        >
-          Reset Locks
-        </Button>
-        <Button
-          icon={<RotateCcw size={14} strokeWidth={2.4} />}
-          onClick={resetRandomizerArchetypes}
-        >
-          Reset Archetypes
-        </Button>
-      </div>
+      {showResetActions && (
+        <div className="randomizer-action-row">
+          <Button
+            icon={<RotateCcw size={14} strokeWidth={2.4} />}
+            onClick={resetRandomizerLocks}
+          >
+            Reset Locks
+          </Button>
+          <Button
+            icon={<RotateCcw size={14} strokeWidth={2.4} />}
+            onClick={resetRandomizerArchetypes}
+          >
+            Reset Archetypes
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

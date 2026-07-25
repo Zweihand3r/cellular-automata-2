@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { ControlRow } from '../ControlRow';
 import { Slider } from '../Slider';
 import './ColorPickerSlider.css';
 
@@ -51,9 +52,9 @@ export function ColorPickerSlider({
   }
 
   return (
-    <div className="control-row color-picker-channel-row">
+    <ControlRow className="color-picker-channel-row">
       <span>{label}</span>
       {slider}
-    </div>
+    </ControlRow>
   );
 }

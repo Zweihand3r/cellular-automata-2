@@ -2,8 +2,10 @@ import { Pause, Play, StepForward } from 'lucide-react';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Button } from '../components/Button';
 import { CollapsibleSection } from '../components/CollapsibleSection';
+import { ControlRow } from '../components/ControlRow';
 import { NumericInput } from '../components/NumericInput';
 import { Slider } from '../components/Slider';
+import './SimulationSection.css';
 
 export function SimulationSection() {
   const isPlaying = useInstrumentStore((state) => state.isPlaying);
@@ -75,7 +77,7 @@ export function SimulationSection() {
         </Button>
       </div>
 
-      <label className="control-row">
+      <ControlRow as="label">
         <span>Speed</span>
         <Slider
           min="1"
@@ -84,7 +86,7 @@ export function SimulationSection() {
           onChange={(event) => setSpeed(Number(event.currentTarget.value))}
         />
         <output>{speed} steps/s</output>
-      </label>
+      </ControlRow>
     </CollapsibleSection>
   );
 }

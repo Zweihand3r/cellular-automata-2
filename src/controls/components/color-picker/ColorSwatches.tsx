@@ -1,4 +1,7 @@
-import type { CSSProperties } from 'react';
+import type {
+  ButtonHTMLAttributes,
+  CSSProperties,
+} from 'react';
 import { Plus } from 'lucide-react';
 import './ColorSwatches.css';
 
@@ -30,18 +33,42 @@ export function ColorSwatches({ colors, label, onAdd, onSelect }: ColorSwatchesP
       {colors.length > 0 && (
         <div className="color-picker-swatches-grid">
           {[...colors].reverse().map((color) => (
-            <button
+            <ColorSwatchButton
               key={color}
               aria-label={`Use color ${color.toUpperCase()}`}
-              className="color-picker-swatch"
-              style={{ '--color-picker-swatch': color } as CSSProperties}
+              color={color}
               title={color.toUpperCase()}
-              type="button"
               onClick={() => onSelect(color)}
             />
           ))}
         </div>
       )}
     </section>
+  );
+}
+
+export type ColorSwatchButtonProps = {
+  color: string;
+} & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'>;
+
+export function ColorSwatchButton({
+  className,
+  color,
+  style,
+  ...buttonProps
+}: ColorSwatchButtonProps) {
+  const classes = ['color-picker-swatch', className].filter(Boolean).join(' ');
+  const swatchStyle = {
+    ...style,
+    '--color-picker-swatch': color,
+  } as CSSProperties;
+
+  return (
+    <button
+      {...buttonProps}
+      className={classes}
+      style={swatchStyle}
+      type="button"
+    />
   );
 }

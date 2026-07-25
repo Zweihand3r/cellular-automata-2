@@ -1,0 +1,18 @@
+.compact-gradient-summary {
+  display: grid;
+  gap: var(--control-gap-sm);
+}
+
+.compact-gradient-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--control-gap-sm);
+  align-items: center;
+  color: var(--text-control);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+}
+
+.compact-gradient-entry .gradient-preview {
+  margin-top: 0;
+}

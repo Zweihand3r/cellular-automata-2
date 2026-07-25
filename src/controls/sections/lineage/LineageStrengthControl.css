@@ -1,0 +1,8 @@
+.lineage-strength-control > .lineage-strength-label {
+  width: min-content;
+  line-height: 1.05;
+}
+
+.lineage-strength-control .control-slider {
+  min-width: 0;
+}
