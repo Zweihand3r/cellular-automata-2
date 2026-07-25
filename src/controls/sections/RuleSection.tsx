@@ -1,9 +1,11 @@
 import { Settings2 } from 'lucide-react';
+import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { Button } from '../components/Button';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { RuleCountControls } from '../components/RuleCountControls';
 import { RuleNeighborhoodSelect } from '../components/RuleNeighborhoodSelect';
+import { RulePresetSelect } from '../components/RulePresetSelect';
 import { RuleRandomizerControls } from '../components/RuleRandomizerControls';
 
 export type RuleSectionProps = {
@@ -17,6 +19,7 @@ export function RuleSection({
   ruleSummary,
   onRuleConfigOpen,
 }: RuleSectionProps) {
+  const ruleNeighborhood = useInstrumentStore((state) => state.ruleNeighborhood);
   const isRandomizerLocked = useRandomizerStore((state) => state.locks.rule);
   const randomizeRuleSection = useRandomizerStore((state) => state.randomizeRuleSection);
   const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
@@ -43,7 +46,11 @@ export function RuleSection({
 
       <div className="rule-summary control-summary-row">
         <div className="control-summary-copy">
-          <span>{ruleName}</span>
+          <span>
+            {ruleNeighborhood === 'moore8'
+              ? <RulePresetSelect ruleName={ruleName} />
+              : ruleName}
+          </span>
           <span className="control-summary-detail">{ruleSummary}</span>
         </div>
         <Button

@@ -5,6 +5,7 @@ import { Button } from '../../components/Button';
 import { Switch } from '../../components/Switch';
 import { LockToggle } from '../../components/LockToggle';
 import { NumericInput } from '../../components/NumericInput';
+import { CompactPhaseTimingControl } from './CompactPhaseTimingControl';
 import { GradientPreview, GradientStopEditor } from './GradientStopEditor';
 import './VisualLengthRow.css';
 
@@ -40,8 +41,14 @@ export function DecayVisualControls({
             <div className="control-summary-copy">
               <span>Decay gradient</span>
               <span className="control-summary-detail">
-                {decayLength} steps / {decayLoop ? 'loop' : 'hold'} /{' '}
-                {decayGradientStops.length} stops
+                <CompactPhaseTimingControl
+                  length={decayLength}
+                  loop={decayLoop}
+                  phaseName="Decay"
+                  stopCount={decayGradientStops.length}
+                  onLengthChange={setDecayLength}
+                  onLoopChange={setDecayLoop}
+                />
               </span>
             </div>
             <Button onClick={onCustomizeOpen}>

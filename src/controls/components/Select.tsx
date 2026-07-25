@@ -29,6 +29,7 @@ export type SelectProps<TValue extends SelectValue = SelectValue> = {
   className?: string;
   disabled?: boolean;
   options: readonly SelectOption<TValue>[];
+  triggerLabel?: string;
   value: TValue;
   onChange: (value: TValue) => void;
 };
@@ -44,6 +45,7 @@ export function Select<TValue extends SelectValue>({
   className,
   disabled = false,
   options,
+  triggerLabel,
   value,
   onChange,
 }: SelectProps<TValue>) {
@@ -235,7 +237,9 @@ export function Select<TValue extends SelectValue>({
         }}
         onKeyDown={handleKeyDown}
       >
-        <span className="custom-select-value">{selectedOption?.label ?? ''}</span>
+        <span className="custom-select-value">
+          {triggerLabel ?? selectedOption?.label ?? ''}
+        </span>
         <ChevronDown className="custom-select-chevron" size={14} strokeWidth={2.25} />
       </button>
 

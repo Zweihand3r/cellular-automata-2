@@ -5,6 +5,7 @@ import { Button } from '../../components/Button';
 import { Switch } from '../../components/Switch';
 import { LockToggle } from '../../components/LockToggle';
 import { NumericInput } from '../../components/NumericInput';
+import { CompactPhaseTimingControl } from './CompactPhaseTimingControl';
 import { GradientPreview, GradientStopEditor } from './GradientStopEditor';
 import './VisualLengthRow.css';
 
@@ -40,8 +41,14 @@ export function AgeVisualControls({
             <div className="control-summary-copy">
               <span>Age gradient</span>
               <span className="control-summary-detail">
-                {ageLength} steps / {ageLoop ? 'loop' : 'hold'} / {ageGradientStops.length}{' '}
-                stops
+                <CompactPhaseTimingControl
+                  length={ageLength}
+                  loop={ageLoop}
+                  phaseName="Age"
+                  stopCount={ageGradientStops.length}
+                  onLengthChange={setAgeLength}
+                  onLoopChange={setAgeLoop}
+                />
               </span>
             </div>
             <Button onClick={onCustomizeOpen}>
