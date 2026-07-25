@@ -22,14 +22,14 @@ import type {
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { ControlFieldRow } from '../components/ControlFieldRow';
 import { ControlRow } from '../components/ControlRow';
+import { SeedParameterControls } from '../components/SeedParameterControls';
 import { Switch } from '../components/Switch';
 import { PanelScreenHeader } from '../components/PanelScreenHeader';
 import { PanelScreen, PanelScreenContent } from '../components/PanelScreen';
 import { Select } from '../components/Select';
 import { SeedValueControl } from '../components/SeedValueControl';
 import { Slider } from '../components/Slider';
-import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
-import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
+import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import './BrushDesignerScreen.css';
 
 type BrushDesignerScreenProps = {
@@ -37,9 +37,9 @@ type BrushDesignerScreenProps = {
 };
 
 export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
-  const scrollMemoryRef = useClosedPanelScrollMemory('brush-designer');
-  const { scrollbar, setScrollElement: contentRef } =
-    useOverlayScrollbar<HTMLDivElement>(scrollMemoryRef);
+  const { contentRef, scrollbar } = usePanelScreenScroll({
+    screen: 'brush-designer',
+  });
   const brushEnabled = useInstrumentStore((state) => state.brushEnabled);
   const brushApplicationMode = useInstrumentStore((state) => state.brushApplicationMode);
   const brushShape = useInstrumentStore((state) => state.brushShape);
@@ -271,45 +271,10 @@ function BrushParameterControls({
   );
 
   return (
-    <div className="seed-parameter-controls">
-      {controls.map((control) => {
-        const value = parameters[control.id] ?? control.defaultValue;
-
-        if (control.type === 'select') {
-          return (
-            <ControlFieldRow key={control.id} label={control.label}>
-              <Select
-                ariaLabel={control.label}
-                value={String(value)}
-                options={control.options.map((option) => ({
-                  value: option.value,
-                  label: option.label,
-                }))}
-                onChange={(nextValue) => setCustomBrushParameter(control.id, nextValue)}
-              />
-            </ControlFieldRow>
-          );
-        }
-
-        return (
-          <ControlRow key={control.id} as="label">
-            <span>{control.label}</span>
-            <Slider
-              min={control.min}
-              max={control.max}
-              step={control.step ?? 1}
-              value={Number(value)}
-              onChange={(event) =>
-                setCustomBrushParameter(control.id, Number(event.currentTarget.value))
-              }
-            />
-            <output>
-              {value}
-              {control.unit ?? ''}
-            </output>
-          </ControlRow>
-        );
-      })}
-    </div>
+    <SeedParameterControls
+      controls={controls}
+      parameters={parameters}
+      onParameterChange={setCustomBrushParameter}
+    />
   );
 }

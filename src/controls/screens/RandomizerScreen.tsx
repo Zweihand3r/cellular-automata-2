@@ -2,8 +2,7 @@ import { PanelScreenHeader } from '../components/PanelScreenHeader';
 import { PanelScreen, PanelScreenContent } from '../components/PanelScreen';
 import { CollapseSectionsButton } from '../components/CollapseSectionsButton';
 import type { ControlSectionId } from '../../state/useUiStore';
-import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
-import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
+import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import { RandomizerActionBar } from '../components/RandomizerActionBar';
 import { RandomizerLineagesSection } from './randomizer/RandomizerLineagesSection';
 import { RandomizerRuleSection } from './randomizer/RandomizerRuleSection';
@@ -23,9 +22,9 @@ const randomizerSectionIds: ControlSectionId[] = [
 ];
 
 export function RandomizerScreen({ onBack }: RandomizerScreenProps) {
-  const scrollMemoryRef = useClosedPanelScrollMemory('randomizer');
-  const { scrollbar, setScrollElement: contentRef } =
-    useOverlayScrollbar<HTMLDivElement>(scrollMemoryRef);
+  const { contentRef, scrollbar } = usePanelScreenScroll({
+    screen: 'randomizer',
+  });
 
   return (
     <PanelScreen>

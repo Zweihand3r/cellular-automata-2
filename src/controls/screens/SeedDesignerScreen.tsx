@@ -23,10 +23,9 @@ import { PanelScreenHeader } from '../components/PanelScreenHeader';
 import { SeedLockBehaviorControl } from '../components/SeedLockBehaviorControl';
 import { SeedValueControl } from '../components/SeedValueControl';
 import { Select } from '../components/Select';
-import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
-import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
-import { SeedParameterControls } from '../sections/SeedSection';
+import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import { ImageSeedControls } from '../sections/ImageSeedControls';
+import { InstrumentSeedParameterControls } from '../sections/InstrumentSeedParameterControls';
 import { SeedLineageStampControl } from '../sections/lineage/SeedLineageStampControl';
 import './SeedDesignerScreen.css';
 
@@ -35,9 +34,9 @@ type SeedDesignerScreenProps = {
 };
 
 export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
-  const scrollMemoryRef = useClosedPanelScrollMemory('seed-designer');
-  const { scrollbar, setScrollElement: contentRef } =
-    useOverlayScrollbar<HTMLDivElement>(scrollMemoryRef);
+  const { contentRef, scrollbar } = usePanelScreenScroll({
+    screen: 'seed-designer',
+  });
   const [showCurrentModeOnly, setShowCurrentModeOnly] = useState(true);
   const seedModeId = useInstrumentStore((state) => state.seedModeId);
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
@@ -134,7 +133,7 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
                   />
                 )}
 
-                <SeedParameterControls
+                <InstrumentSeedParameterControls
                   gridMetrics={gridMetrics}
                   liveApply={false}
                   parameters={seedParameters}
@@ -200,7 +199,11 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
             onChange={setShowCurrentModeOnly}
           />
 
-          <div className="seed-preset-list">
+          <div
+            aria-label="Seed presets"
+            className="seed-preset-list"
+            role="group"
+          >
             {visiblePresets.map((preset) => (
               <button
                 key={preset.id}

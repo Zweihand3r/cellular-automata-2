@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { useUiStore, type ControlPanelScreen } from '../../state/useUiStore';
 
-export function useClosedPanelScrollMemory(screen: ControlPanelScreen) {
+export function useClosedPanelScrollMemory(screen?: ControlPanelScreen) {
   const scrollElementRef = useRef<HTMLDivElement | null>(null);
   const wasControlPanelOpenRef = useRef(useUiStore.getState().isControlPanelOpen);
   const isControlPanelOpen = useUiStore((state) => state.isControlPanelOpen);
@@ -17,6 +17,10 @@ export function useClosedPanelScrollMemory(screen: ControlPanelScreen) {
   }, []);
 
   useLayoutEffect(() => {
+    if (!screen) {
+      return;
+    }
+
     const element = scrollElementRef.current;
 
     if (!element) {
@@ -39,6 +43,10 @@ export function useClosedPanelScrollMemory(screen: ControlPanelScreen) {
   }, [consumePendingPanelScrollRestore, screen]);
 
   useEffect(() => {
+    if (!screen) {
+      return;
+    }
+
     const wasControlPanelOpen = wasControlPanelOpenRef.current;
     wasControlPanelOpenRef.current = isControlPanelOpen;
 

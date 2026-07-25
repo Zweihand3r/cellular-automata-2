@@ -2,15 +2,6 @@
   gap: var(--control-gap-md);
 }
 
-.seed-parameter-controls {
-  display: grid;
-  gap: var(--control-gap-md);
-}
-
-.seed-parameter-row {
-  grid-template-columns: minmax(0, auto) minmax(82px, 1fr) 74px;
-}
-
 .seed-actions {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

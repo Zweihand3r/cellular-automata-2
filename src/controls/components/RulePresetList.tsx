@@ -8,7 +8,11 @@ export function RulePresetList() {
   const selectRulePreset = useInstrumentStore((state) => state.selectRulePreset);
 
   return (
-    <div className="preset-list">
+    <div
+      aria-label="Rule presets"
+      className="preset-list"
+      role="group"
+    >
       {MOORE8_RULE_PRESETS.map((preset) => (
         <button
           key={preset.id}

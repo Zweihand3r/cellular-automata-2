@@ -35,7 +35,11 @@ export function PanelToolbar({ isDocked, onClose }: PanelToolbarProps) {
       : activeSnapshotIndex < snapshotItems.length - 1;
 
   return (
-    <div className="panel-toolbar" aria-label="Panel actions">
+    <div
+      aria-label="Panel actions"
+      className="panel-toolbar"
+      role="group"
+    >
       <div className="panel-toolbar-cluster">
         <div className="toolbar-button-slot">
           <ToolbarButton

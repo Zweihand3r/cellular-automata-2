@@ -125,18 +125,28 @@ export function Select<TValue extends SelectValue>({
       return undefined;
     }
 
-    const handlePointerDown = (event: PointerEvent) => {
-      const target = event.target;
-
-      if (!(target instanceof Node)) {
-        return;
-      }
-
+    const isSelectTarget = (target: Node) => {
       if (buttonRef.current?.contains(target)) {
-        return;
+        return true;
       }
 
       if (target instanceof Element && target.closest(`[data-select-listbox="${listboxId}"]`)) {
+        return true;
+      }
+
+      return false;
+    };
+    const handleFocusIn = (event: FocusEvent) => {
+      const target = event.target;
+
+      if (target instanceof Node && !isSelectTarget(target)) {
+        closeMenu();
+      }
+    };
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target;
+
+      if (!(target instanceof Node) || isSelectTarget(target)) {
         return;
       }
 
@@ -144,11 +154,13 @@ export function Select<TValue extends SelectValue>({
     };
     const handleLayoutChange = () => updateMenuPosition();
 
+    document.addEventListener('focusin', handleFocusIn);
     document.addEventListener('pointerdown', handlePointerDown);
     window.addEventListener('resize', handleLayoutChange);
     window.addEventListener('scroll', handleLayoutChange, true);
 
     return () => {
+      document.removeEventListener('focusin', handleFocusIn);
       document.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('resize', handleLayoutChange);
       window.removeEventListener('scroll', handleLayoutChange, true);
@@ -271,6 +283,7 @@ export function Select<TValue extends SelectValue>({
                 disabled={option.disabled}
                 role="option"
                 aria-selected={isSelected}
+                tabIndex={-1}
                 onClick={() => selectOption(index)}
                 onPointerEnter={() => {
                   if (!option.disabled) {

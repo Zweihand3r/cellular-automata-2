@@ -54,7 +54,11 @@ export function SettingsSection({ onControlsOpen }: SettingsSectionProps) {
         />
       </div>
 
-      <div className="primary-color-presets" aria-label="Primary color presets">
+      <div
+        aria-label="Primary color presets"
+        className="primary-color-presets"
+        role="group"
+      >
         {PRIMARY_COLOR_PRESETS.map((preset) => (
           <button
             key={preset.color}

@@ -47,3 +47,14 @@ Styling migrations should not change instrument behavior. Check:
 
 Run `npm run lint`, `npm run build`, and `git diff --check` after substantial
 UI changes.
+
+## Shared interaction paths
+
+- Anchored portal popovers use `useAnchoredPopover` for positioning,
+  dismissal, Escape handling, and focus restoration.
+- Panel screens use `usePanelScreenScroll` for closed-panel scroll memory and
+  the overlay scrollbar. The home screen may provide its own retained-position
+  callback through the same hook.
+- Seed and brush parameter editors render definitions with the store-free
+  `SeedParameterControls`; store-specific wrappers own preview and mutation
+  behavior.

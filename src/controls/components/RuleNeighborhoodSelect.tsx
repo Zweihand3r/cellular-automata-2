@@ -56,20 +56,13 @@ export function RuleNeighborhoodSelect() {
         <div className="rule-neighborhood-hint-row">
           <span className="rule-neighborhood-pin-hint">
             Pinned by instrument archetype
-            <span
-              role="button"
-              tabIndex={0}
+            <button
+              type="button"
               className="rule-neighborhood-pin-action"
               onClick={enableNeighborhoodSelect}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault();
-                  enableNeighborhoodSelect();
-                }
-              }}
             >
               Enable
-            </span>
+            </button>
           </span>
         </div>
       ) : null}

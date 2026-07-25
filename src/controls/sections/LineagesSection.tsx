@@ -72,7 +72,11 @@ export function LineagesSection() {
             onClick: createLineage,
           }}
     >
-      <div className="lineage-button-grid" aria-label="Select lineage">
+      <div
+        aria-label="Select lineage"
+        className="lineage-button-grid"
+        role="group"
+      >
         <div className="lineage-button-list">
           {lineages.map((lineage) => {
             const isSelected = lineage.id === selectedLineageId;

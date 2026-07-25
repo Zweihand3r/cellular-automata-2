@@ -7,8 +7,7 @@ import { RuleRandomizerControls } from '../components/RuleRandomizerControls';
 import { PanelScreenHeader } from '../components/PanelScreenHeader';
 import { PanelScreen, PanelScreenContent } from '../components/PanelScreen';
 import { RandomizerLockToolbarButton } from '../components/RandomizerLockToolbarButton';
-import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
-import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
+import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import './RuleConfigScreen.css';
 
 type RuleConfigScreenProps = {
@@ -16,9 +15,9 @@ type RuleConfigScreenProps = {
 };
 
 export function RuleConfigScreen({ onBack }: RuleConfigScreenProps) {
-  const scrollMemoryRef = useClosedPanelScrollMemory('rule-config');
-  const { scrollbar, setScrollElement: contentRef } =
-    useOverlayScrollbar<HTMLDivElement>(scrollMemoryRef);
+  const { contentRef, scrollbar } = usePanelScreenScroll({
+    screen: 'rule-config',
+  });
 
   return (
     <PanelScreen>

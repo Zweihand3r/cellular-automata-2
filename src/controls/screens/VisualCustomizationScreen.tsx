@@ -1,4 +1,3 @@
-import { useCallback, useRef } from 'react';
 import { ArrowUp } from 'lucide-react';
 import {
   AGE_GRADIENT_ARCHETYPES,
@@ -23,8 +22,7 @@ import { ControlLockLabel } from '../components/ControlLockLabel';
 import { PanelScreen, PanelScreenContent } from '../components/PanelScreen';
 import { PanelScreenHeader } from '../components/PanelScreenHeader';
 import { RandomizerLockToolbarButton } from '../components/RandomizerLockToolbarButton';
-import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
-import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
+import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import { LineageStrengthControl } from '../sections/lineage/LineageStrengthControl';
 import { AgeVisualControls } from '../sections/visual/AgeVisualControls';
 import { DecayVisualControls } from '../sections/visual/DecayVisualControls';
@@ -39,8 +37,13 @@ type VisualCustomizationScreenProps = {
 };
 
 export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenProps) {
-  const contentRef = useRef<HTMLDivElement | null>(null);
-  const scrollMemoryRef = useClosedPanelScrollMemory('visual-customization');
+  const {
+    contentRef,
+    scrollbar,
+    scrollElement,
+  } = usePanelScreenScroll({
+    screen: 'visual-customization',
+  });
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
   const lineageColorsActive = useInstrumentStore(selectLineageColorsActive);
@@ -69,17 +72,8 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
     (state) => state.setRandomizerArchetype,
   );
 
-  const setContentRef = useCallback((element: HTMLDivElement | null) => {
-    contentRef.current = element;
-    scrollMemoryRef(element);
-  }, [scrollMemoryRef]);
-  const {
-    scrollbar,
-    setScrollElement: setContentRefWithScrollbar,
-  } = useOverlayScrollbar<HTMLDivElement>(setContentRef);
-
   const scrollToTop = () => {
-    contentRef.current?.scrollTo({
+    scrollElement?.scrollTo({
       behavior: 'smooth',
       top: 0,
     });
@@ -122,7 +116,7 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
 
       <PanelScreenContent
         className="visual-customization-content"
-        ref={setContentRefWithScrollbar}
+        ref={contentRef}
       >
         <div className="visual-customization-editor">
           <div className="age-background-row">
@@ -252,7 +246,11 @@ function AgePresetList({
   onSelectPreset,
 }: AgePresetListProps) {
   return (
-    <div className="age-preset-list">
+    <div
+      aria-label="Age gradient presets"
+      className="age-preset-list"
+      role="group"
+    >
       {AGE_GRADIENT_PRESETS.map((preset) => (
         <button
           key={preset.id}
@@ -289,7 +287,11 @@ function DecayPresetList({
   onSelectPreset,
 }: DecayPresetListProps) {
   return (
-    <div className="age-preset-list">
+    <div
+      aria-label="Decay gradient presets"
+      className="age-preset-list"
+      role="group"
+    >
       {DECAY_GRADIENT_PRESETS.map((preset) => (
         <button
           key={preset.id}

@@ -9,7 +9,7 @@ import {
 } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useUiStore, type ControlPanelScreen } from '../state/useUiStore';
-import { useOverlayScrollbar } from './hooks/useOverlayScrollbar';
+import { usePanelScreenScroll } from './hooks/usePanelScreenScroll';
 import { PanelToolbar } from './PanelToolbar';
 import { BrushDesignerScreen } from './screens/BrushDesignerScreen';
 import { ControlsScreen } from './screens/ControlsScreen';
@@ -84,9 +84,9 @@ export function ControlPanel() {
     rememberHomeScrollTopValue(event.currentTarget.scrollTop);
   }, [rememberHomeScrollTopValue]);
   const {
+    contentRef: setHomeScrollElementWithScrollbar,
     scrollbar: homeScrollbar,
-    setScrollElement: setHomeScrollElementWithScrollbar,
-  } = useOverlayScrollbar<HTMLDivElement>(setHomeScrollElement);
+  } = usePanelScreenScroll({ onElementChange: setHomeScrollElement });
 
   useLayoutEffect(() => {
     if (screen !== 'home') {

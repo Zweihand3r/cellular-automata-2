@@ -1,8 +1,7 @@
 import { PanelScreenHeader } from '../components/PanelScreenHeader';
 import { PanelScreen, PanelScreenContent } from '../components/PanelScreen';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
-import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
-import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
+import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import './ControlsScreen.css';
 
 type ControlsScreenProps = {
@@ -72,9 +71,9 @@ const planetViewControls: ControlReferenceItem[] = [
 ];
 
 export function ControlsScreen({ onBack }: ControlsScreenProps) {
-  const scrollMemoryRef = useClosedPanelScrollMemory('controls');
-  const { scrollbar, setScrollElement: contentRef } =
-    useOverlayScrollbar<HTMLDivElement>(scrollMemoryRef);
+  const { contentRef, scrollbar } = usePanelScreenScroll({
+    screen: 'controls',
+  });
   const displayMode = useInstrumentStore((state) => state.displayMode);
 
   return (
@@ -146,7 +145,11 @@ type ControlGlyphProps = {
 function ControlGlyph({ control }: ControlGlyphProps) {
   if (control.type === 'combo') {
     return (
-      <span className="control-combo" aria-label={getControlLabel(control)}>
+      <span
+        aria-label={getControlLabel(control)}
+        className="control-combo"
+        role="img"
+      >
         {control.parts.map((part, index) => (
           <span key={`${getControlLabel(part)}-${index}`} className="control-combo-part">
             {index > 0 && <span className="control-combo-plus" aria-hidden="true">+</span>}
@@ -163,14 +166,24 @@ function ControlGlyph({ control }: ControlGlyphProps) {
 
   if (control.type === 'mouse-wheel') {
     return (
-      <span className="mouse-control-glyph" aria-label={control.label} title={control.label}>
+      <span
+        aria-label={control.label}
+        className="mouse-control-glyph"
+        role="img"
+        title={control.label}
+      >
         <span className="mouse-wheel-glyph" aria-hidden="true" />
       </span>
     );
   }
 
   return (
-    <span className="mouse-control-glyph" aria-label={control.label} title={control.label}>
+    <span
+      aria-label={control.label}
+      className="mouse-control-glyph"
+      role="img"
+      title={control.label}
+    >
       <span
         className={`mouse-button-glyph is-${control.button}`}
         aria-hidden="true"

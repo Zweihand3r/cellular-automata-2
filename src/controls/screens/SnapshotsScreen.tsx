@@ -8,8 +8,7 @@ import { PanelScreen, PanelScreenContent } from '../components/PanelScreen';
 import { SnapshotClipboardActions } from '../components/SnapshotClipboardActions';
 import { SnapshotList } from '../components/SnapshotList';
 import { SnapshotSaveForm } from '../components/SnapshotSaveForm';
-import { useClosedPanelScrollMemory } from '../hooks/useClosedPanelScrollMemory';
-import { useOverlayScrollbar } from '../hooks/useOverlayScrollbar';
+import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import './SnapshotsScreen.css';
 
 type SnapshotsScreenProps = {
@@ -17,9 +16,9 @@ type SnapshotsScreenProps = {
 };
 
 export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
-  const scrollMemoryRef = useClosedPanelScrollMemory('snapshots');
-  const { scrollbar, setScrollElement: contentRef } =
-    useOverlayScrollbar<HTMLDivElement>(scrollMemoryRef);
+  const { contentRef, scrollbar } = usePanelScreenScroll({
+    screen: 'snapshots',
+  });
   const activeSnapshotId = useSnapshotStore((state) => state.activeSnapshotId);
   const applySnapshotGrid = useSnapshotStore((state) => state.applySnapshotGrid);
   const snapshotItems = useSnapshotStore((state) => state.snapshotItems);

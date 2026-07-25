@@ -94,7 +94,12 @@ export function SnapshotClipboardActions() {
         </Button>
       </div>
       {status && (
-        <div className={`snapshot-clipboard-status is-${status.tone}`}>
+        <div
+          aria-atomic="true"
+          aria-live={status.tone === 'error' ? 'assertive' : 'polite'}
+          className={`snapshot-clipboard-status is-${status.tone}`}
+          role={status.tone === 'error' ? 'alert' : 'status'}
+        >
           {status.message}
         </div>
       )}

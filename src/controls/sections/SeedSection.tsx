@@ -1,16 +1,11 @@
 import { Grid2x2Check, Sprout } from 'lucide-react';
 import { SEED_AGE_STAMP_OPTIONS, type SeedAgeStampMode } from '../../constants/seedOptions';
-import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import {
   getSeedPattern,
-  getVisibleSeedParameters,
   SEED_PATTERNS,
 } from '../../simulation/seeding/seedPatterns';
 import type {
-  SeedNumberParameter,
-  SeedParameterValues,
   SeedModeId,
-  SeedPatternId,
 } from '../../simulation/seeding/seedTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
@@ -18,12 +13,11 @@ import { Button } from '../components/Button';
 import { ButtonGroup, ButtonGroupButton } from '../components/ButtonGroup';
 import { ControlFieldRow } from '../components/ControlFieldRow';
 import { ControlLockLabel } from '../components/ControlLockLabel';
-import { ControlRow } from '../components/ControlRow';
 import { Switch } from '../components/Switch';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { Select } from '../components/Select';
-import { Slider } from '../components/Slider';
 import { ImageSeedControls } from './ImageSeedControls';
+import { InstrumentSeedParameterControls } from './InstrumentSeedParameterControls';
 import './SeedSection.css';
 
 export type SeedSectionProps = {
@@ -105,7 +99,7 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
         <ImageSeedControls liveApply />
       ) : (
         <>
-          <SeedParameterControls
+          <InstrumentSeedParameterControls
             gridMetrics={gridMetrics}
             parameters={seedParameters}
             patternId={seedPatternId}
@@ -167,140 +161,5 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
         </Button>
       </div>
     </CollapsibleSection>
-  );
-}
-
-export type SeedParameterControlsProps = {
-  gridMetrics: GridMetrics;
-  parameters: SeedParameterValues;
-  patternId: SeedPatternId;
-  variant?: 'compact' | 'full';
-  liveApply?: boolean;
-};
-
-export function SeedParameterControls({
-  gridMetrics,
-  liveApply = true,
-  parameters,
-  patternId,
-  variant = 'full',
-}: SeedParameterControlsProps) {
-  const setSeedParameter = useInstrumentStore((state) => state.setSeedParameter);
-  const setSeedParameterPreview = useInstrumentStore((state) => state.setSeedParameterPreview);
-  const beginSeedParameterPreview = useInstrumentStore((state) => state.beginSeedParameterPreview);
-  const endSeedParameterPreview = useInstrumentStore((state) => state.endSeedParameterPreview);
-  const pattern = getSeedPattern(patternId);
-  const controls = getVisibleSeedParameters(
-    patternId,
-    parameters,
-    pattern.getParameters(gridMetrics),
-  );
-  const updateSeedParameter = liveApply ? setSeedParameter : setSeedParameterPreview;
-
-  return (
-    <div className={`seed-parameter-controls is-${variant}`}>
-      {controls.map((control) => {
-        const value = parameters[control.id] ?? control.defaultValue;
-
-        if (control.type === 'select') {
-          const isVariantControl = control.id === pattern.variantParameterId;
-
-          return (
-            <ControlFieldRow
-              key={control.id}
-              label={isVariantControl
-                ? (
-                  <ControlLockLabel
-                    label={control.label}
-                    target="seedVariant"
-                  />
-                )
-                : control.label}
-            >
-              <Select
-                ariaLabel={control.label}
-                value={String(value)}
-                options={control.options.map((option) => ({
-                  value: option.value,
-                  label: option.label,
-                }))}
-                onChange={(nextValue) => updateSeedParameter(control.id, nextValue)}
-              />
-            </ControlFieldRow>
-          );
-        }
-
-        return (
-          <SeedParameterSliderControl
-            key={control.id}
-            beginSeedParameterPreview={beginSeedParameterPreview}
-            control={control}
-            endSeedParameterPreview={endSeedParameterPreview}
-            liveApply={liveApply}
-            updateSeedParameter={updateSeedParameter}
-            value={Number(value)}
-          />
-        );
-      })}
-    </div>
-  );
-}
-
-type SeedParameterSliderControlProps = {
-  beginSeedParameterPreview: () => void;
-  control: SeedNumberParameter;
-  endSeedParameterPreview: () => void;
-  liveApply: boolean;
-  updateSeedParameter: (id: string, value: number) => void;
-  value: number;
-};
-
-function SeedParameterSliderControl({
-  beginSeedParameterPreview,
-  control,
-  endSeedParameterPreview,
-  liveApply,
-  updateSeedParameter,
-  value,
-}: SeedParameterSliderControlProps) {
-  const step = control.step ?? 1;
-
-  const updateValue = (nextValue: number) => {
-    if (liveApply) {
-      beginSeedParameterPreview();
-    }
-
-    updateSeedParameter(control.id, nextValue);
-  };
-
-  const finishPreview = () => {
-    if (liveApply) {
-      endSeedParameterPreview();
-    }
-  };
-
-  return (
-    <ControlRow className="seed-parameter-row">
-      <span>{control.label}</span>
-      <Slider
-        aria-label={control.label}
-        min={control.min}
-        max={control.max}
-        step={step}
-        value={value}
-        onBlur={finishPreview}
-        onPointerCancel={finishPreview}
-        onPointerDown={liveApply
-          ? () => beginSeedParameterPreview()
-          : undefined}
-        onPointerUp={finishPreview}
-        valueInput={{
-          ariaLabel: `${control.label} value`,
-          onBlur: finishPreview,
-          onChange: updateValue,
-          suffix: control.unit,
-        }}
-      />
-    </ControlRow>
   );
 }
