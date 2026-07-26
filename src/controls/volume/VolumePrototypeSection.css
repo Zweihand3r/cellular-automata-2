@@ -1,0 +1,30 @@
+.volume-prototype-status {
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, var(--control-primary) 24%, var(--panel-border));
+  border-radius: var(--control-radius);
+  background: color-mix(in srgb, var(--control-primary) 6%, transparent);
+}
+
+.volume-prototype-status span {
+  color: var(--text-primary);
+  font-size: 0.74rem;
+  font-weight: 650;
+}
+
+.volume-prototype-status small {
+  color: var(--text-secondary);
+  font-size: 0.65rem;
+  line-height: 1.45;
+}
+
+.volume-seed-value {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.68rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,4 @@
+.volume-home-panel-content {
+  gap: var(--control-gap-lg);
+  padding: 0 4px 2px 0;
+}

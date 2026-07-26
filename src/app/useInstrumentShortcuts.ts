@@ -6,6 +6,7 @@ import {
   getAdjacentRuleNeighborhood,
   type RuleNeighborhoodId,
 } from '../simulation/rules/ruleNeighborhood';
+import { useInstrumentModeStore } from '../state/useInstrumentModeStore';
 import { useInstrumentStore } from '../state/useInstrumentStore';
 import {
   resetRuleArchetypeToAny,
@@ -44,6 +45,10 @@ export function useInstrumentShortcuts() {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.repeat || isTextEntryTarget(event.target)) {
+        return;
+      }
+
+      if (useInstrumentModeStore.getState().instrumentMode !== '2d') {
         return;
       }
 
@@ -131,6 +136,7 @@ export function useInstrumentShortcuts() {
       if (
         event.defaultPrevented ||
         event.ctrlKey ||
+        useInstrumentModeStore.getState().instrumentMode !== '2d' ||
         !(event.target instanceof Element) ||
         !event.target.closest('.automata-canvas')
       ) {

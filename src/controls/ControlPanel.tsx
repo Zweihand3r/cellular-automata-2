@@ -8,6 +8,7 @@ import {
   type UIEvent,
 } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useInstrumentModeStore } from '../state/useInstrumentModeStore';
 import { useUiStore, type ControlPanelScreen } from '../state/useUiStore';
 import { usePanelScreenScroll } from './hooks/usePanelScreenScroll';
 import { PanelToolbar } from './PanelToolbar';
@@ -19,6 +20,9 @@ import { RuleConfigScreen } from './screens/RuleConfigScreen';
 import { SeedDesignerScreen } from './screens/SeedDesignerScreen';
 import { SnapshotsScreen } from './screens/SnapshotsScreen';
 import { VisualCustomizationScreen } from './screens/VisualCustomizationScreen';
+import { VolumeControlsScreen } from './screens/VolumeControlsScreen';
+import { VolumeHomeScreen } from './screens/VolumeHomeScreen';
+import { VolumePanelToolbar } from './VolumePanelToolbar';
 import './ControlPanel.css';
 
 type ScreenDirection = 'forward' | 'back';
@@ -50,6 +54,9 @@ export function ControlPanel() {
   );
   const [isClosing, setIsClosing] = useState(false);
   const [screenDirection, setScreenDirection] = useState<ScreenDirection>('forward');
+  const instrumentMode = useInstrumentModeStore(
+    (state) => state.instrumentMode,
+  );
   const screen = useUiStore((state) => state.activePanelScreen);
   const isDocked = useUiStore((state) => state.isControlPanelDocked);
   const isOpen = useUiStore((state) => state.isControlPanelOpen);
@@ -61,6 +68,10 @@ export function ControlPanel() {
     ? { duration: 0 }
     : panelLayoutTransition;
   const isPanelVisible = isOpen || isDocked;
+  const renderedScreen =
+    instrumentMode === '3d' && screen !== 'home' && screen !== 'controls'
+      ? 'home'
+      : screen;
 
   const rememberHomeScrollTopValue = useCallback((scrollTop: number) => {
     homeScrollTopRef.current = Math.max(0, scrollTop);
@@ -89,7 +100,7 @@ export function ControlPanel() {
   } = usePanelScreenScroll({ onElementChange: setHomeScrollElement });
 
   useLayoutEffect(() => {
-    if (screen !== 'home') {
+    if (renderedScreen !== 'home') {
       return;
     }
 
@@ -107,7 +118,12 @@ export function ControlPanel() {
     });
 
     return () => cancelAnimationFrame(frame);
-  }, [screen]);
+  }, [renderedScreen]);
+
+  useEffect(() => {
+    homeScrollTopRef.current = 0;
+    setActivePanelScreen('home');
+  }, [instrumentMode, setActivePanelScreen]);
 
   const navigateToScreen = useCallback((nextScreen: ControlPanelScreen, direction: ScreenDirection) => {
     if (screen === 'home' && nextScreen !== 'home') {
@@ -290,9 +306,9 @@ export function ControlPanel() {
             >
               <AnimatePresence initial={false} custom={screenDirection} mode="popLayout">
                 <motion.div
-                  key={screen}
+                  key={`${instrumentMode}-${renderedScreen}`}
                   layout
-                  className={`control-panel-content screen-${screen} has-inner-overlay-scrollbar`}
+                  className={`control-panel-content screen-${renderedScreen} has-inner-overlay-scrollbar`}
                   custom={screenDirection}
                   variants={screenVariants}
                   initial="initial"
@@ -300,7 +316,7 @@ export function ControlPanel() {
                   exit="exit"
                   transition={activeScreenTransition}
                 >
-                  {screen === 'home' && (
+                  {instrumentMode === '2d' && renderedScreen === 'home' && (
                     <HomeScreen
                       scrollbar={homeScrollbar}
                       scrollRef={setHomeScrollElementWithScrollbar}
@@ -314,25 +330,57 @@ export function ControlPanel() {
                       onSnapshotsOpen={openSnapshots}
                     />
                   )}
-                  {screen === 'randomizer' && <RandomizerScreen onBack={goBack} />}
-                  {screen === 'rule-config' && <RuleConfigScreen onBack={goBack} />}
-                  {screen === 'seed-designer' && <SeedDesignerScreen onBack={goBack} />}
-                  {screen === 'brush-designer' && <BrushDesignerScreen onBack={goBack} />}
-                  {screen === 'snapshots' && <SnapshotsScreen onBack={goBack} />}
-                  {screen === 'visual-customization' && (
+                  {instrumentMode === '3d' && renderedScreen === 'home' && (
+                    <VolumeHomeScreen
+                      scrollbar={homeScrollbar}
+                      scrollRef={setHomeScrollElementWithScrollbar}
+                      onContentScroll={rememberHomeScrollTop}
+                      onControlsOpen={openControls}
+                    />
+                  )}
+                  {instrumentMode === '2d' && renderedScreen === 'randomizer' && (
+                    <RandomizerScreen onBack={goBack} />
+                  )}
+                  {instrumentMode === '2d' && renderedScreen === 'rule-config' && (
+                    <RuleConfigScreen onBack={goBack} />
+                  )}
+                  {instrumentMode === '2d' && renderedScreen === 'seed-designer' && (
+                    <SeedDesignerScreen onBack={goBack} />
+                  )}
+                  {instrumentMode === '2d' && renderedScreen === 'brush-designer' && (
+                    <BrushDesignerScreen onBack={goBack} />
+                  )}
+                  {instrumentMode === '2d' && renderedScreen === 'snapshots' && (
+                    <SnapshotsScreen onBack={goBack} />
+                  )}
+                  {instrumentMode === '2d' && renderedScreen === 'visual-customization' && (
                     <VisualCustomizationScreen onBack={goBack} />
                   )}
-                  {screen === 'controls' && <ControlsScreen onBack={goBack} />}
+                  {instrumentMode === '2d' && renderedScreen === 'controls' && (
+                    <ControlsScreen onBack={goBack} />
+                  )}
+                  {instrumentMode === '3d' && renderedScreen === 'controls' && (
+                    <VolumeControlsScreen onBack={goBack} />
+                  )}
                 </motion.div>
               </AnimatePresence>
             </motion.div>
           </motion.div>
 
           <div className="panel-toolbar-overlay">
-            <PanelToolbar
-              isDocked={isDocked}
-              onClose={closePanel}
-            />
+            {instrumentMode === '3d'
+              ? (
+                  <VolumePanelToolbar
+                    isDocked={isDocked}
+                    onClose={closePanel}
+                  />
+                )
+              : (
+                  <PanelToolbar
+                    isDocked={isDocked}
+                    onClose={closePanel}
+                  />
+                )}
           </div>
         </section>
       )}

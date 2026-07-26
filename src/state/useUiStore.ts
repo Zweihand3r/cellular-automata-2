@@ -33,6 +33,7 @@ export type ControlSectionId =
   | 'visual'
   | 'visual-lifecycle-age'
   | 'visual-lifecycle-decay'
+  | 'volume'
   | 'rule'
   | 'rule-config-presets'
   | 'settings';
@@ -80,6 +81,7 @@ const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   visual: false,
   'visual-lifecycle-age': false,
   'visual-lifecycle-decay': false,
+  volume: false,
   rule: false,
   'rule-config-presets': false,
   settings: true,
