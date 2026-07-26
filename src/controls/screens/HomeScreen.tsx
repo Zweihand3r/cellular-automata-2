@@ -1,7 +1,10 @@
 import type { ReactNode, RefCallback, UIEventHandler } from 'react';
 import { MOORE8_RULE_PRESETS } from '../../constants/rulePresets';
 import { formatRule, matchesRule } from '../../simulation/rules/moore8Rule';
-import { useInstrumentStore } from '../../state/useInstrumentStore';
+import {
+  selectIndexedLineageEncodingActive,
+  useInstrumentStore,
+} from '../../state/useInstrumentStore';
 import type { ControlSectionId } from '../../state/useUiStore';
 import { CollapseSectionsButton } from '../components/CollapseSectionsButton';
 import { PanelScreen, PanelScreenContent } from '../components/PanelScreen';
@@ -60,6 +63,9 @@ export function HomeScreen({
 }: HomeScreenProps) {
   const rule = useInstrumentStore((state) => state.rule);
   const displayMode = useInstrumentStore((state) => state.displayMode);
+  const indexedLineageEncodingActive = useInstrumentStore(
+    selectIndexedLineageEncodingActive,
+  );
   const matchingPreset = MOORE8_RULE_PRESETS.find((preset) => matchesRule(rule, preset));
   const ruleName = matchingPreset?.name ?? rule.name;
   const ruleSummary = formatRule(rule);
@@ -98,7 +104,9 @@ export function HomeScreen({
           onVisualCustomizationOpen={onVisualCustomizationOpen}
         />
 
-        {displayMode === 'flat' && <LineagesSection />}
+        {displayMode === 'flat' && indexedLineageEncodingActive && (
+          <LineagesSection />
+        )}
 
         {displayMode === 'flat' && (
           <DrawSection

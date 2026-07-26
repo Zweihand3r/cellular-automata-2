@@ -19,7 +19,7 @@ export type SeedSettings = {
   parameters: SeedParameterValues;
 };
 
-export type ImageSeedInterpretation = 'binary' | 'brightness-age';
+export type ImageSeedInterpretation = 'binary' | 'brightness-age' | 'hue';
 export type ImageSeedMaskSource = 'luminance' | 'alpha';
 export type ImageSeedFit = 'contain' | 'cover' | 'stretch';
 

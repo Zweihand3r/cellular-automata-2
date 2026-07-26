@@ -14,6 +14,7 @@ import type {
 } from '../../constants/visualPresets';
 import type { BrushShape } from '../../simulation/brush/brushTypes';
 import type { CanvasTransformType } from '../../simulation/canvasTransforms';
+import type { LineageEncoding } from '../../simulation/lineageEncoding';
 import type {
   GridMetrics,
   GridResolutionMode,
@@ -205,6 +206,7 @@ export type BrushActions = {
 export type LineageState = {
   lineageCleanupToken: number;
   lineageCleanupLineageId: number | null;
+  lineageEncoding: LineageEncoding;
   lineages: Lineage[];
   selectedLineageId: number;
   lineageColorEnabled: boolean;

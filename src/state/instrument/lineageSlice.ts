@@ -22,6 +22,7 @@ export const createLineageSlice: InstrumentSliceCreator<LineageSlice> = (
 ) => ({
   lineageCleanupToken: 0,
   lineageCleanupLineageId: null,
+  lineageEncoding: 'indexed',
   lineages: DEFAULT_LINEAGES.map((lineage) => ({ ...lineage })),
   selectedLineageId: 0,
   lineageColorEnabled: false,

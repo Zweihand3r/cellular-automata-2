@@ -1,23 +1,35 @@
-import type { NeighborhoodRuleMasks } from '../../rules/ruleNeighborhood';
+import type {
+  NeighborhoodRuleMasks,
+  RuleNeighborhoodId,
+} from '../../rules/ruleNeighborhood';
 import { getRuleStepFragmentShader } from '../../shaders/rules';
 import type { EngineMaterials } from './EngineMaterials';
 import type { EngineResources } from './EngineResources';
 import type { EngineTargets } from './EngineTargets';
 import type { EngineVisualSettings } from '../engineTypes';
+import type {
+  LineageEncoding,
+  LineageRuleStrategy,
+} from '../../lineageEncoding';
 
 export class SimulationPass {
   private readonly resources: EngineResources;
   private readonly targets: EngineTargets;
   private readonly materials: EngineMaterials;
+  private lineageEncoding: LineageEncoding = 'indexed';
+  private lineageRuleStrategy: LineageRuleStrategy = 'none';
+  private neighborhoodId: RuleNeighborhoodId;
 
   constructor(
     resources: EngineResources,
     targets: EngineTargets,
     materials: EngineMaterials,
+    neighborhoodId: RuleNeighborhoodId,
   ) {
     this.resources = resources;
     this.targets = targets;
     this.materials = materials;
+    this.neighborhoodId = neighborhoodId;
   }
 
   setWrapGrid(wrapGrid: boolean) {
@@ -25,19 +37,23 @@ export class SimulationPass {
   }
 
   setRuleMasks(ruleMasks: NeighborhoodRuleMasks) {
-    const fragmentShader = getRuleStepFragmentShader(ruleMasks.neighborhoodId);
-
-    if (this.materials.step.fragmentShader !== fragmentShader) {
-      this.materials.step.fragmentShader = fragmentShader;
-      this.materials.step.needsUpdate = true;
-    }
-
+    this.neighborhoodId = ruleMasks.neighborhoodId;
+    this.syncFragmentShader();
     this.materials.step.uniforms.birthMask.value = ruleMasks.birth;
     this.materials.step.uniforms.survivalMask.value = ruleMasks.survival;
   }
 
   setSelectedLineageId(selectedLineageId: number) {
     this.materials.step.uniforms.selectedLineageId.value = selectedLineageId;
+  }
+
+  setLineageConfiguration(
+    lineageEncoding: LineageEncoding,
+    lineageRuleStrategy: LineageRuleStrategy,
+  ) {
+    this.lineageEncoding = lineageEncoding;
+    this.lineageRuleStrategy = lineageRuleStrategy;
+    this.syncFragmentShader();
   }
 
   setVisualSettings(visualSettings: EngineVisualSettings) {
@@ -54,5 +70,20 @@ export class SimulationPass {
     this.resources.renderMaterial(this.materials.step, this.targets.writeTarget);
     this.resources.renderer.setRenderTarget(null);
     this.targets.swapStateTargets();
+  }
+
+  private syncFragmentShader() {
+    const fragmentShader = getRuleStepFragmentShader({
+      lineageEncoding: this.lineageEncoding,
+      lineageRuleStrategy: this.lineageRuleStrategy,
+      neighborhoodId: this.neighborhoodId,
+    });
+
+    if (this.materials.step.fragmentShader === fragmentShader) {
+      return;
+    }
+
+    this.materials.step.fragmentShader = fragmentShader;
+    this.materials.step.needsUpdate = true;
   }
 }

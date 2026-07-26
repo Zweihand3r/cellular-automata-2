@@ -1,5 +1,5 @@
 import {
-  selectHasMultipleLineages,
+  selectLineageControlsAvailable,
   useInstrumentStore,
 } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
@@ -10,7 +10,7 @@ import { RandomizerGradientRow } from './RandomizerGradientRow';
 
 export function RandomizerLineagesSection() {
   const lineageFeaturesAvailable = useInstrumentStore(
-    selectHasMultipleLineages,
+    selectLineageControlsAvailable,
   );
   const generateLineageTonalGradient = useRandomizerStore(
     (state) => state.generateLineageTonalGradient,

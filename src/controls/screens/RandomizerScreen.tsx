@@ -8,6 +8,10 @@ import { RandomizerLineagesSection } from './randomizer/RandomizerLineagesSectio
 import { RandomizerRuleSection } from './randomizer/RandomizerRuleSection';
 import { RandomizerSeedSection } from './randomizer/RandomizerSeedSection';
 import { RandomizerVisualSection } from './randomizer/RandomizerVisualSection';
+import {
+  selectIndexedLineageEncodingActive,
+  useInstrumentStore,
+} from '../../state/useInstrumentStore';
 import './RandomizerScreen.css';
 
 type RandomizerScreenProps = {
@@ -25,6 +29,9 @@ export function RandomizerScreen({ onBack }: RandomizerScreenProps) {
   const { contentRef, scrollbar } = usePanelScreenScroll({
     screen: 'randomizer',
   });
+  const indexedLineageEncodingActive = useInstrumentStore(
+    selectIndexedLineageEncodingActive,
+  );
 
   return (
     <PanelScreen>
@@ -42,7 +49,7 @@ export function RandomizerScreen({ onBack }: RandomizerScreenProps) {
         <RandomizerRuleSection />
         <RandomizerSeedSection />
         <RandomizerVisualSection />
-        <RandomizerLineagesSection />
+        {indexedLineageEncodingActive && <RandomizerLineagesSection />}
       </PanelScreenContent>
       {scrollbar}
     </PanelScreen>

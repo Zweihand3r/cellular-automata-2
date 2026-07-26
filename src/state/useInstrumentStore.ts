@@ -23,6 +23,8 @@ export type {
 } from './instrument/instrumentTypes';
 export {
   selectHasMultipleLineages,
+  selectIndexedLineageEncodingActive,
+  selectLineageControlsAvailable,
   selectLineageColorsActive,
 } from './instrument/selectors';
 export {

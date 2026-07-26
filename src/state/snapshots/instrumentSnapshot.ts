@@ -144,6 +144,7 @@ function createInstrumentStatePatch(
     },
     ruleNeighborhood: state.ruleNeighborhood ?? DEFAULT_RULE_NEIGHBORHOOD,
     seedModeId: state.seedPatternId,
+    lineageEncoding: 'indexed' as const,
     seedPatternId: state.seedPatternId,
     seedParameters: { ...state.seedParameters },
     seedValue: state.seedValue,

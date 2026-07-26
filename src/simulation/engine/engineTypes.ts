@@ -21,6 +21,7 @@ export type AutomataEngineOptions = {
 
 export type EngineVisualSettings = {
   visualMode: number;
+  indexedLineageCount: number;
   lineageColorEnabled: boolean;
   deathLineagesEnabled: boolean;
   lineageMixAmount: number;

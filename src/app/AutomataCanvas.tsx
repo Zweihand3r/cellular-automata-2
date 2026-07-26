@@ -194,6 +194,7 @@ export function AutomataCanvas() {
       return {
         ageGradient: compileAgeGradient(ageGradientStops, ageLength),
         ageLoop,
+        indexedLineageCount: lineages.length,
         lineageColorEnabled,
         deathLineagesEnabled,
         lineageMixAmount,

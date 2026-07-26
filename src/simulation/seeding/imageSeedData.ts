@@ -1,5 +1,6 @@
 import { CELL_STATE_ALIVE_BYTE } from '../cellState';
 import type { GridMetrics } from '../engine/engineTypes';
+import { encodeImageHueSaturationLineageByte } from './imageHueSaturationEncoding';
 import { normalizeSeedLineageIds } from './seedLineages';
 import { packSeedPhase } from './seedPhase';
 import type {
@@ -58,24 +59,46 @@ export function createImageSeedData({
       }
 
       const targetIndex = (y * width + x) * 4;
-      const phase = settings.interpretation === 'brightness-age'
+      const phase = imageSeedUsesAge(settings.interpretation)
         ? ageStep + (1 - ageStep) * compositedLuminance
         : ageStep;
       const [highByte, lowByte] = packSeedPhase(phase);
-      const lineageProgress = width <= 1 ? 0 : x / width;
-      const lineageSlot = Math.min(
-        safeLineageIds.length - 1,
-        Math.floor(lineageProgress * safeLineageIds.length),
-      );
+      const lineageByte = settings.interpretation === 'hue'
+        ? encodeImageHueSaturationLineageByte(
+            pixels[sourceIndex],
+            pixels[sourceIndex + 1],
+            pixels[sourceIndex + 2],
+          )
+        : selectIndexedLineageByte(x, width, safeLineageIds);
 
       seedData[targetIndex] = CELL_STATE_ALIVE_BYTE;
       seedData[targetIndex + 1] = highByte;
       seedData[targetIndex + 2] = lowByte;
-      seedData[targetIndex + 3] = safeLineageIds[lineageSlot];
+      seedData[targetIndex + 3] = lineageByte;
     }
   }
 
   return seedData;
+}
+
+export function imageSeedUsesAge(
+  interpretation: ImageSeedSettings['interpretation'],
+) {
+  return interpretation !== 'binary';
+}
+
+function selectIndexedLineageByte(
+  x: number,
+  width: number,
+  lineageIds: readonly number[],
+) {
+  const lineageProgress = width <= 1 ? 0 : x / width;
+  const lineageSlot = Math.min(
+    lineageIds.length - 1,
+    Math.floor(lineageProgress * lineageIds.length),
+  );
+
+  return lineageIds[lineageSlot];
 }
 
 function rasterizeImageSeedAsset(

@@ -20,6 +20,7 @@ import './ImageSeedControls.css';
 const IMAGE_INTERPRETATION_OPTIONS = [
   { label: 'Mask', value: 'binary' },
   { label: 'Tonal', value: 'brightness-age' },
+  { label: 'Hue', value: 'hue' },
 ] as const;
 
 const IMAGE_MASK_SOURCE_OPTIONS = [

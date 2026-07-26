@@ -1,4 +1,9 @@
 import { cellStateShader } from '../../cellState';
+import type {
+  LineageEncoding,
+  LineageRuleStrategy,
+} from '../../lineageEncoding';
+import { createRuleLineageShader } from './ruleLineage';
 
 export type RuleStepNeighbor = {
   id: string;
@@ -6,10 +11,17 @@ export type RuleStepNeighbor = {
 };
 
 export function createRuleStepFragmentShader(
-  neighbors: RuleStepNeighbor[],
+  neighbors: readonly RuleStepNeighbor[],
   maxNeighborCount: number,
+  lineageRuleStrategy: LineageRuleStrategy,
+  lineageEncoding: LineageEncoding,
 ) {
   const maskSize = maxNeighborCount + 1;
+  const lineageShader = createRuleLineageShader({
+    lineageEncoding,
+    lineageRuleStrategy,
+    neighbors,
+  });
 
   return /* glsl */ `
 uniform sampler2D stateTexture;
@@ -21,15 +33,13 @@ uniform float ageStep;
 uniform bool ageLoop;
 uniform float decayStep;
 uniform bool decayLoop;
-uniform bool deathLineagesEnabled;
-uniform float selectedLineageId;
+${lineageShader.uniforms}
 varying vec2 vUv;
 
 ${cellStateShader}
 
 const float PHASE_SCALE = 65535.0;
 const float BYTE_SCALE = 255.0;
-const float MAX_LINEAGE_ID = 7.0;
 
 float unpackPhase(vec2 packed) {
   vec2 bytes = floor(packed * BYTE_SCALE + 0.5);
@@ -67,30 +77,7 @@ float enabledFor(float neighbors, float mask[${maskSize}]) {
 ${createEnabledForTerms(maxNeighborCount)}
 }
 
-float sanitizeLineage(float lineage) {
-  float lineageId = floor(lineage * BYTE_SCALE + 0.5);
-  float isValid = step(0.0, lineageId) * step(lineageId, MAX_LINEAGE_ID);
-
-  return isValid > 0.5 ? lineageId / BYTE_SCALE : 0.0;
-}
-
-float hashCell(vec2 cell) {
-  return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453123);
-}
-
-float selectLineageCandidate(
-  float currentLineage,
-  float candidateLineage,
-  float candidateAlive,
-  float targetRank,
-  float seenCount
-) {
-  float isSelected =
-    candidateAlive *
-    (1.0 - step(0.5, abs(seenCount - targetRank)));
-
-  return mix(currentLineage, sanitizeLineage(candidateLineage), isSelected);
-}
+${lineageShader.helpers}
 
 void main() {
 ${createNeighborSampleBlock(neighbors)}
@@ -111,15 +98,7 @@ ${createNeighborSampleBlock(neighbors)}
   float nextDecay = decayLoop ? fract(decayed) : min(decayed, 1.0);
   float nextPhase = nextState * nextAge + hasDecay * nextDecay;
   vec2 packedPhase = packPhase(nextPhase);
-  float targetRank = floor(hashCell(floor(vUv * gridSize)) * max(neighbors, 1.0));
-  float seenCount = 0.0;
-  float inheritedLineage = sanitizeLineage(selectedLineageId / BYTE_SCALE);
-
-${createLineageSelectionBlock(neighbors)}
-  float previousLineage = sanitizeLineage(previousCell.a);
-  float liveLineage = survives * previousLineage + born * inheritedLineage;
-  float deathLineage = deathLineagesEnabled ? previousLineage : 0.0;
-  float nextLineage = nextState * liveLineage + hasDecay * deathLineage;
+${lineageShader.transition}
   float nextCellState =
     nextState * CELL_STATE_ALIVE +
     hasDecay * CELL_STATE_DECAYING;
@@ -129,7 +108,7 @@ ${createLineageSelectionBlock(neighbors)}
 `;
 }
 
-function createNeighborSampleBlock(neighbors: RuleStepNeighbor[]) {
+function createNeighborSampleBlock(neighbors: readonly RuleStepNeighbor[]) {
   return neighbors
     .map(
       (neighbor) => `  vec4 neighbor${neighbor.id} = sampleCell(${neighbor.offset});
@@ -146,21 +125,6 @@ function createEnabledForTerms(maxNeighborCount: number) {
   ).join(' +\n') + ';';
 }
 
-function createNeighborSumExpression(neighbors: RuleStepNeighbor[]) {
+function createNeighborSumExpression(neighbors: readonly RuleStepNeighbor[]) {
   return neighbors.map((neighbor) => `alive${neighbor.id}`).join(' + ');
-}
-
-function createLineageSelectionBlock(neighbors: RuleStepNeighbor[]) {
-  return neighbors
-    .map(
-      (neighbor) => `  inheritedLineage = selectLineageCandidate(
-    inheritedLineage,
-    neighbor${neighbor.id}.a,
-    alive${neighbor.id},
-    targetRank,
-    seenCount
-  );
-  seenCount += alive${neighbor.id};`,
-    )
-    .join('\n');
 }

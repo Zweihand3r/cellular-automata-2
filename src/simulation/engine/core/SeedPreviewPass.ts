@@ -6,6 +6,9 @@ import {
   type Texture,
 } from 'three';
 import { createSeedSourceData } from '../../seeding/seedData';
+import { imageSeedUsesAge } from '../../seeding/imageSeedData';
+import { getSeedSourceLineageEncoding } from '../../seeding/seedLineages';
+import { getSeedPreviewFragmentShader } from '../../shaders/seedPreviewFragment';
 import type { EngineMaterials } from './EngineMaterials';
 import type { EngineResources } from './EngineResources';
 import type { EngineTargets } from './EngineTargets';
@@ -55,9 +58,10 @@ export class SeedPreviewPass {
     this.materials.seedPreview.uniforms.sourceTexture.value = sourceTexture;
     this.materials.seedPreview.uniforms.seedTexture.value = this.seedTexture;
     const source = this.previewOverlay.source;
+    this.syncFragmentShader(source);
     this.materials.seedPreview.uniforms.showAgeStamp.value =
       source.type === 'image'
-        ? source.settings.interpretation === 'brightness-age'
+        ? imageSeedUsesAge(source.settings.interpretation)
         : source.settings.ageStampMode !== 'none';
     this.resources.renderMaterial(this.materials.seedPreview);
 
@@ -123,6 +127,21 @@ export class SeedPreviewPass {
     this.seedTexture?.dispose();
     this.seedTexture = null;
     this.seedTextureKey = null;
+  }
+
+  private syncFragmentShader(
+    source: NonNullable<SeedPreviewOverlay['source']>,
+  ) {
+    const fragmentShader = getSeedPreviewFragmentShader(
+      getSeedSourceLineageEncoding(source),
+    );
+
+    if (this.materials.seedPreview.fragmentShader === fragmentShader) {
+      return;
+    }
+
+    this.materials.seedPreview.fragmentShader = fragmentShader;
+    this.materials.seedPreview.needsUpdate = true;
   }
 }
 

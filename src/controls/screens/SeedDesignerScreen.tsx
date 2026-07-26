@@ -43,6 +43,9 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
   const seedAgeStampMode = useInstrumentStore((state) => state.seedAgeStampMode);
   const seedInverted = useInstrumentStore((state) => state.seedInverted);
+  const imageSeedInterpretation = useInstrumentStore(
+    (state) => state.imageSeedInterpretation,
+  );
   const seedValue = useInstrumentStore((state) => state.seedValue);
   const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
   const displayMode = useInstrumentStore((state) => state.displayMode);
@@ -166,7 +169,9 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
               </>
             )}
 
-            <SeedLineageStampControl hideWhenSingleLineage />
+            {(!isImageMode || imageSeedInterpretation !== 'hue') && (
+              <SeedLineageStampControl hideWhenSingleLineage />
+            )}
 
             <div className="seed-designer-actions">
               <Button

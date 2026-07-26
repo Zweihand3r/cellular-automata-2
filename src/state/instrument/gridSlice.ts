@@ -6,6 +6,7 @@ import {
 } from '../../constants/defaults';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import { clampSeedParameters } from '../../simulation/seeding/seedPatterns';
+import { resolveConfiguredSeedLineageEncoding } from '../../simulation/seeding/seedLineages';
 import { clamp, clampInteger } from '../../utilities/numberUtils';
 import type {
   GridSlice,
@@ -74,8 +75,18 @@ export const createGridSlice: InstrumentSliceCreator<GridSlice> = (set) => ({
         return state;
       }
 
+      const appliesSeed = !state.seedDesignerPreviewActive;
+      const nextLineageEncoding = appliesSeed
+        ? resolveConfiguredSeedLineageEncoding({
+            imageAvailable: Boolean(state.imageSeedAsset),
+            imageInterpretation: state.imageSeedInterpretation,
+            modeId: state.seedModeId,
+          })
+        : null;
+
       return {
         gridMetrics: nextGridMetrics,
+        lineageEncoding: nextLineageEncoding ?? state.lineageEncoding,
         seedApplyToken: state.seedDesignerPreviewActive
           ? state.seedApplyToken
           : state.seedApplyToken + 1,

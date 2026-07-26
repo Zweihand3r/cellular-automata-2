@@ -3,13 +3,13 @@ import type { NeighborhoodRuleMasks } from '../../rules/ruleNeighborhood';
 import { brushFragmentShader } from '../../shaders/brushFragment';
 import { canvasTransformFragmentShader } from '../../shaders/canvasTransformFragment';
 import { copyFragmentShader } from '../../shaders/copyFragment';
-import { displayFragmentShader } from '../../shaders/displayFragment';
+import { getDisplayFragmentShader } from '../../shaders/displayFragment';
 import { fitTextureFragmentShader } from '../../shaders/fitTextureFragment';
 import { fullscreenVertexShader } from '../../shaders/fullscreenVertex';
 import { glowFragmentShader } from '../../shaders/glowFragment';
 import { lineageCleanupFragmentShader } from '../../shaders/lineageCleanupFragment';
 import { previewOverlayFragmentShader } from '../../shaders/previewOverlayFragment';
-import { seedPreviewFragmentShader } from '../../shaders/seedPreviewFragment';
+import { getSeedPreviewFragmentShader } from '../../shaders/seedPreviewFragment';
 import { getRuleStepFragmentShader } from '../../shaders/rules';
 import { textureFragmentShader } from '../../shaders/textureFragment';
 import { trailFragmentShader } from '../../shaders/trailFragment';
@@ -68,7 +68,11 @@ export class EngineMaterials {
     });
     this.step = new ShaderMaterial({
       vertexShader: fullscreenVertexShader,
-      fragmentShader: getRuleStepFragmentShader(ruleMasks.neighborhoodId),
+      fragmentShader: getRuleStepFragmentShader({
+        lineageEncoding: 'indexed',
+        lineageRuleStrategy: 'none',
+        neighborhoodId: ruleMasks.neighborhoodId,
+      }),
       uniforms: {
         stateTexture: { value: targets.readTarget.texture },
         gridSize: { value: gridSize.clone() },
@@ -85,11 +89,10 @@ export class EngineMaterials {
     });
     this.display = new ShaderMaterial({
       vertexShader: fullscreenVertexShader,
-      fragmentShader: displayFragmentShader,
+      fragmentShader: getDisplayFragmentShader('none'),
       uniforms: {
         stateTexture: { value: targets.readTarget.texture },
         visualMode: { value: visualSettings.visualMode },
-        lineageColorEnabled: { value: visualSettings.lineageColorEnabled },
         deathLineagesEnabled: { value: visualSettings.deathLineagesEnabled },
         lineageMixAmount: { value: visualSettings.lineageMixAmount },
         backgroundColor: { value: createVector(visualSettings.backgroundColor) },
@@ -159,7 +162,7 @@ export class EngineMaterials {
     });
     this.seedPreview = new ShaderMaterial({
       vertexShader: fullscreenVertexShader,
-      fragmentShader: seedPreviewFragmentShader,
+      fragmentShader: getSeedPreviewFragmentShader('indexed'),
       uniforms: {
         sourceTexture: { value: targets.trailReadTarget.texture },
         seedTexture: { value: emptyMaskTexture },

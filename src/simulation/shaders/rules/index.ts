@@ -1,19 +1,63 @@
+import type {
+  LineageEncoding,
+  LineageRuleStrategy,
+} from '../../lineageEncoding';
 import type { RuleNeighborhoodId } from '../../rules/ruleNeighborhood';
-import { moore24RuleStepFragmentShader } from './moore24Fragment';
-import { moore8RuleStepFragmentShader } from './moore8Fragment';
-import { vonNeumann12RuleStepFragmentShader } from './vonNeumann12Fragment';
-import { vonNeumann4RuleStepFragmentShader } from './vonNeumann4Fragment';
+import { MOORE24_NEIGHBORS } from './moore24Neighbors';
+import { MOORE8_NEIGHBORS } from './moore8Neighbors';
+import {
+  createRuleStepFragmentShader,
+  type RuleStepNeighbor,
+} from './ruleStepCore';
+import { VON_NEUMANN12_NEIGHBORS } from './vonNeumann12Neighbors';
+import { VON_NEUMANN4_NEIGHBORS } from './vonNeumann4Neighbors';
 
-export function getRuleStepFragmentShader(neighborhoodId: RuleNeighborhoodId) {
+const ruleStepFragmentShaderCache = new Map<string, string>();
+
+export function getRuleStepFragmentShader({
+  lineageEncoding,
+  lineageRuleStrategy,
+  neighborhoodId,
+}: {
+  lineageEncoding: LineageEncoding;
+  lineageRuleStrategy: LineageRuleStrategy;
+  neighborhoodId: RuleNeighborhoodId;
+}) {
+  const cacheKey = [
+    neighborhoodId,
+    lineageRuleStrategy,
+    lineageEncoding,
+  ].join('|');
+  const cachedShader = ruleStepFragmentShaderCache.get(cacheKey);
+
+  if (cachedShader) {
+    return cachedShader;
+  }
+
+  const neighbors = getRuleStepNeighbors(neighborhoodId);
+  const shader = createRuleStepFragmentShader(
+    neighbors,
+    neighbors.length,
+    lineageRuleStrategy,
+    lineageEncoding,
+  );
+  ruleStepFragmentShaderCache.set(cacheKey, shader);
+
+  return shader;
+}
+
+function getRuleStepNeighbors(
+  neighborhoodId: RuleNeighborhoodId,
+): readonly RuleStepNeighbor[] {
   switch (neighborhoodId) {
     case 'moore24':
-      return moore24RuleStepFragmentShader;
+      return MOORE24_NEIGHBORS;
     case 'von-neumann12':
-      return vonNeumann12RuleStepFragmentShader;
+      return VON_NEUMANN12_NEIGHBORS;
     case 'von-neumann4':
-      return vonNeumann4RuleStepFragmentShader;
+      return VON_NEUMANN4_NEIGHBORS;
     case 'moore8':
     default:
-      return moore8RuleStepFragmentShader;
+      return MOORE8_NEIGHBORS;
   }
 }

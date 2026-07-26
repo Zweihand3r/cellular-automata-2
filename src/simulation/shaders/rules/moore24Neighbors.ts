@@ -1,6 +1,6 @@
-import { createRuleStepFragmentShader, type RuleStepNeighbor } from './ruleStepCore';
+import type { RuleStepNeighbor } from './ruleStepCore';
 
-const MOORE24_NEIGHBORS: RuleStepNeighbor[] = [
+export const MOORE24_NEIGHBORS: readonly RuleStepNeighbor[] = [
   { id: 'A', offset: 'vec2(-2.0, -2.0)' },
   { id: 'B', offset: 'vec2(-1.0, -2.0)' },
   { id: 'C', offset: 'vec2( 0.0, -2.0)' },
@@ -26,6 +26,3 @@ const MOORE24_NEIGHBORS: RuleStepNeighbor[] = [
   { id: 'W', offset: 'vec2( 1.0,  2.0)' },
   { id: 'X', offset: 'vec2( 2.0,  2.0)' },
 ];
-
-export const moore24RuleStepFragmentShader =
-  createRuleStepFragmentShader(MOORE24_NEIGHBORS, 24);

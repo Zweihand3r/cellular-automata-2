@@ -7,6 +7,10 @@ import { DEFAULT_IMAGE_SEED_SETTINGS } from '../../simulation/seeding/imageSeedD
 import { resolveSeedPresetParameters } from '../../simulation/seeding/seedPresets';
 import { createSeedValue } from '../../simulation/seeding/seedRandom';
 import {
+  getImageSeedLineageEncoding,
+  resolveConfiguredSeedLineageEncoding,
+} from '../../simulation/seeding/seedLineages';
+import {
   clampSeedParameters,
   DEFAULT_SEED_SETTINGS,
   getDefaultSeedParameters,
@@ -53,9 +57,7 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
         return state;
       }
 
-      return {
-        seedApplyToken: state.seedApplyToken + 1,
-      };
+      return createCurrentSeedApplyPatch(state);
     });
   },
   rerollSeed: () => {
@@ -67,6 +69,7 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
     }
 
     set((state) => ({
+      lineageEncoding: 'indexed',
       seedApplyToken: state.seedApplyToken + 1,
       seedValue: getSeedPattern(state.seedPatternId).stochastic
         ? createSeedValue()
@@ -117,6 +120,7 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
     );
 
     set((state) => ({
+      lineageEncoding: 'indexed',
       seedApplyToken: state.seedApplyToken + 1,
       ...createSeedStatePatch(settings),
     }));
@@ -134,6 +138,7 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
   },
   setSeedParameter: (id, value) => {
     set((state) => ({
+      lineageEncoding: 'indexed',
       seedApplyToken: state.seedApplyToken + 1,
       seedParameters: clampSeedParameters(
         state.seedPatternId,
@@ -176,7 +181,12 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
     set((state) => ({
       imageSeedAsset,
       ...(state.seedModeId === 'image'
-        ? { seedApplyToken: state.seedApplyToken + 1 }
+        ? {
+            lineageEncoding: getImageSeedLineageEncoding(
+              state.imageSeedInterpretation,
+            ),
+            seedApplyToken: state.seedApplyToken + 1,
+          }
         : {}),
     }));
   },
@@ -195,7 +205,7 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
   setImageSeedInterpretation: (imageSeedInterpretation) => {
     set((state) => ({
       imageSeedInterpretation,
-      ...createLiveImageSeedApplyPatch(state),
+      ...createLiveImageSeedApplyPatch(state, imageSeedInterpretation),
       ...createTonalVisualModePatch(state, imageSeedInterpretation),
     }));
   },
@@ -314,9 +324,28 @@ function createSeedStatePatch(settings: SeedSettings) {
   };
 }
 
-function createLiveImageSeedApplyPatch(state: InstrumentStore) {
+function createCurrentSeedApplyPatch(state: InstrumentStore) {
+  const lineageEncoding = resolveConfiguredSeedLineageEncoding({
+    imageAvailable: Boolean(state.imageSeedAsset),
+    imageInterpretation: state.imageSeedInterpretation,
+    modeId: state.seedModeId,
+  });
+
+  return {
+    lineageEncoding: lineageEncoding ?? state.lineageEncoding,
+    seedApplyToken: state.seedApplyToken + 1,
+  };
+}
+
+function createLiveImageSeedApplyPatch(
+  state: InstrumentStore,
+  imageSeedInterpretation = state.imageSeedInterpretation,
+) {
   return state.seedModeId === 'image' && state.imageSeedAsset
-    ? { seedApplyToken: state.seedApplyToken + 1 }
+    ? {
+        lineageEncoding: getImageSeedLineageEncoding(imageSeedInterpretation),
+        seedApplyToken: state.seedApplyToken + 1,
+      }
     : {};
 }
 
@@ -325,7 +354,7 @@ function createTonalVisualModePatch(
   imageSeedInterpretation: ImageSeedInterpretation,
 ) {
   return state.seedModeId === 'image' &&
-    imageSeedInterpretation === 'brightness-age' &&
+    imageSeedInterpretation !== 'binary' &&
     state.shadingMode !== 'age' &&
     state.shadingMode !== 'lifecycle'
     ? { shadingMode: 'age' as const }

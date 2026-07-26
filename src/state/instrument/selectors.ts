@@ -8,7 +8,25 @@ export function selectHasMultipleLineages(
 }
 
 export function selectLineageColorsActive(
-  state: Pick<InstrumentState, 'lineages' | 'lineageColorEnabled'>,
+  state: Pick<
+    InstrumentState,
+    'lineageEncoding' | 'lineages' | 'lineageColorEnabled'
+  >,
 ) {
-  return selectHasMultipleLineages(state) && state.lineageColorEnabled;
+  return state.lineageEncoding === 'indexed' &&
+    selectHasMultipleLineages(state) &&
+    state.lineageColorEnabled;
+}
+
+export function selectLineageControlsAvailable(
+  state: Pick<InstrumentState, 'lineageEncoding' | 'lineages'>,
+) {
+  return state.lineageEncoding === 'indexed' &&
+    selectHasMultipleLineages(state);
+}
+
+export function selectIndexedLineageEncodingActive(
+  state: Pick<InstrumentState, 'lineageEncoding'>,
+) {
+  return state.lineageEncoding === 'indexed';
 }

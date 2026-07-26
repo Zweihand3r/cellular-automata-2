@@ -39,7 +39,13 @@ The app has moved past the initial living-canvas milestone. It now includes a sh
 - The simulation uses unsigned-byte RGBA render targets and ping-pong state textures.
 - `R` stores explicit cell state as unsigned bytes: dead `0`, decaying `1`, alive `255`. Dead and decaying cells are both rule-dead; only decaying cells carry an active decay phase.
 - `G+B` pack one shared 16-bit normalized phase value: age while alive, decay while decaying.
-- `A` stores the lineage ID.
+- `A` stores lineage data. Indexed grids use bytes `0–7` as lineage IDs.
+  Hue-saturation image grids reserve byte `0` for neutral cells and use bytes
+  `1–240` for 24 hue bands across 10 saturation levels. Bytes `241–255` are
+  currently unused.
+- Keep the default rule and display shaders lineage-free. Lineage inheritance
+  and color decoding belong in generated shader variants selected by the
+  applied lineage strategy and encoding.
 - Preserve age/decay phase continuity across visual-mode switches unless deliberately changing the state format.
 - The spare ping-pong target may be used as previous-state memory between passes, but do not read from and write to the same render target in a single pass.
 - Brush-added live cells should start with one age step packed into `G+B`; erased cells should clear to dead/zero phase.

@@ -3,8 +3,16 @@ import type { DisplayMode } from '../../constants/displayModes';
 import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
 import { clampInteger } from '../../utilities/numberUtils';
 import type { CanvasTransformType } from '../canvasTransforms';
+import {
+  HUE_SATURATION_NEUTRAL_LINEAGE_BYTE,
+  type LineageEncoding,
+  resolveLineageDisplayStrategy,
+  resolveLineageRuleStrategy,
+} from '../lineageEncoding';
 import type { NeighborhoodRuleMasks } from '../rules/ruleNeighborhood';
 import type { SeedSource } from '../seeding/seedTypes';
+import { getSeedSourceLineageEncoding } from '../seeding/seedLineages';
+import { getDisplayFragmentShader } from '../shaders/displayFragment';
 import { BrushPass } from './core/BrushPass';
 import { EngineMaterials } from './core/EngineMaterials';
 import { EngineResources } from './core/EngineResources';
@@ -60,6 +68,7 @@ export class AutomataEngine {
   private visualSettings: EngineVisualSettings;
   private seedSource: SeedSource;
   private selectedLineageId: number;
+  private lineageEncoding: LineageEncoding = 'indexed';
   private latestOutputTexture: Texture | null = null;
 
   constructor({
@@ -107,7 +116,12 @@ export class AutomataEngine {
       planetViewSettings,
       displayMode,
     );
-    this.simulationPass = new SimulationPass(this.resources, this.targets, this.materials);
+    this.simulationPass = new SimulationPass(
+      this.resources,
+      this.targets,
+      this.materials,
+      ruleMasks.neighborhoodId,
+    );
     this.simulationPass.setSelectedLineageId(this.selectedLineageId);
     this.seedPass = new SeedPass(this.resources, this.targets, this.materials, this.cellSize);
     this.brushPass = new BrushPass(
@@ -174,8 +188,6 @@ export class AutomataEngine {
     this.visualSettings = visualSettings;
     this.simulationPass.setVisualSettings(visualSettings);
     this.materials.display.uniforms.visualMode.value = visualSettings.visualMode;
-    this.materials.display.uniforms.lineageColorEnabled.value =
-      visualSettings.lineageColorEnabled;
     this.materials.display.uniforms.deathLineagesEnabled.value =
       visualSettings.deathLineagesEnabled;
     this.materials.display.uniforms.lineageMixAmount.value = visualSettings.lineageMixAmount;
@@ -226,6 +238,7 @@ export class AutomataEngine {
     this.materials.trail.uniforms.backgroundColor.value.copy(
       createVector(visualSettings.backgroundColor),
     );
+    this.syncLineageShaderConfiguration();
     this.render();
   }
 
@@ -234,12 +247,41 @@ export class AutomataEngine {
     this.simulationPass.setSelectedLineageId(selectedLineageId);
   }
 
+  private setSeedSourceLineageEncoding(source: SeedSource) {
+    this.lineageEncoding = getSeedSourceLineageEncoding(source);
+    this.syncLineageShaderConfiguration();
+  }
+
+  private syncLineageShaderConfiguration() {
+    const lineageRuleStrategy = resolveLineageRuleStrategy({
+      indexedLineageCount: this.visualSettings.indexedLineageCount,
+      lineageEncoding: this.lineageEncoding,
+    });
+    const lineageDisplayStrategy = resolveLineageDisplayStrategy({
+      indexedLineageColorsEnabled: this.visualSettings.lineageColorEnabled,
+      lineageEncoding: this.lineageEncoding,
+    });
+
+    this.simulationPass.setLineageConfiguration(
+      this.lineageEncoding,
+      lineageRuleStrategy,
+    );
+
+    const displayFragmentShader = getDisplayFragmentShader(lineageDisplayStrategy);
+
+    if (this.materials.display.fragmentShader !== displayFragmentShader) {
+      this.materials.display.fragmentShader = displayFragmentShader;
+      this.materials.display.needsUpdate = true;
+    }
+  }
+
   applySeed(
     seedSource = this.seedSource,
     selectedLineageId = this.selectedLineageId,
   ) {
     this.seedSource = seedSource;
     this.setSelectedLineageId(selectedLineageId);
+    this.setSeedSourceLineageEncoding(seedSource);
     this.seedPass.applySeed(
       this.seedSource,
       this.visualSettings,
@@ -249,7 +291,14 @@ export class AutomataEngine {
   }
 
   paintBrush(brushStamp: BrushStamp) {
-    if (this.brushPass.paintBrush(brushStamp, this.visualSettings)) {
+    const lineageId = this.getDirectMutationLineageId(brushStamp.lineageId);
+
+    if (
+      this.brushPass.paintBrush(
+        { ...brushStamp, lineageId },
+        this.visualSettings,
+      )
+    ) {
       this.render();
       return true;
     }
@@ -258,6 +307,10 @@ export class AutomataEngine {
   }
 
   removeLineage(lineageId: number) {
+    if (this.lineageEncoding !== 'indexed') {
+      return;
+    }
+
     this.lineageCleanupPass.removeLineage(lineageId);
     this.targets.clearTrailTargets(this.resources, this.visualSettings.backgroundColor);
     this.render();
@@ -357,7 +410,7 @@ export class AutomataEngine {
     this.gridMutationPass.transform(
       transformType,
       this.visualSettings,
-      this.selectedLineageId,
+      this.getDirectMutationLineageId(this.selectedLineageId),
     );
     this.targets.clearTrailTargets(this.resources, this.visualSettings.backgroundColor);
     this.render();
@@ -620,6 +673,12 @@ export class AutomataEngine {
     }
 
     return new Vector2(1, canvasAspect / gridAspect);
+  }
+
+  private getDirectMutationLineageId(indexedLineageId: number) {
+    return this.lineageEncoding === 'indexed'
+      ? indexedLineageId
+      : HUE_SATURATION_NEUTRAL_LINEAGE_BYTE;
   }
 }
 

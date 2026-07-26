@@ -8,6 +8,7 @@ import {
 } from '../../simulation/seeding/seedPresetRandomizer';
 import { getSeedPattern } from '../../simulation/seeding/seedPatterns';
 import { SEED_PRESETS } from '../../simulation/seeding/seedPresets';
+import { resolveConfiguredSeedLineageEncoding } from '../../simulation/seeding/seedLineages';
 import type { SeedSettings } from '../../simulation/seeding/seedTypes';
 import { pickWeighted } from '../../utilities/randomUtils';
 import type { InstrumentState } from '../instrument/instrumentTypes';
@@ -21,7 +22,7 @@ export function createRandomSeedPatch(
   locks: RandomizerLocks,
 ): Partial<InstrumentState> {
   if (state.seedModeId === 'image' && locks.seedMode) {
-    return { seedApplyToken: state.seedApplyToken + 1 };
+    return createCurrentSeedReapplyPatch(state);
   }
 
   const seedSettings = createRandomizedSeedSettings({
@@ -32,6 +33,7 @@ export function createRandomSeedPatch(
   });
 
   return {
+    lineageEncoding: 'indexed',
     seedApplyToken: state.seedApplyToken + 1,
     ...createSeedStatePatch(seedSettings),
   };
@@ -42,7 +44,7 @@ export function createLockedSeedPatch(
   seedLockBehavior: SeedLockBehavior,
 ): Partial<InstrumentState> {
   return seedLockBehavior === 'reapply'
-    ? { seedApplyToken: state.seedApplyToken + 1 }
+    ? createCurrentSeedReapplyPatch(state)
     : {};
 }
 
@@ -51,7 +53,7 @@ export function createStructuredSeedPatch(
   locks: RandomizerLocks,
 ): Partial<InstrumentState> {
   if (state.seedModeId === 'image' && locks.seedMode) {
-    return { seedApplyToken: state.seedApplyToken + 1 };
+    return createCurrentSeedReapplyPatch(state);
   }
 
   const structuredPresetIds = new Set([
@@ -77,6 +79,7 @@ export function createStructuredSeedPatch(
   });
 
   return {
+    lineageEncoding: 'indexed',
     seedApplyToken: state.seedApplyToken + 1,
     ...createSeedStatePatch(seedSettings),
   };
@@ -121,6 +124,21 @@ function createSeedStatePatch(settings: SeedSettings) {
     seedPatternId: settings.patternId,
     seedParameters: settings.parameters,
     seedValue: settings.seedValue,
+  };
+}
+
+function createCurrentSeedReapplyPatch(
+  state: InstrumentState,
+): Partial<InstrumentState> {
+  const lineageEncoding = resolveConfiguredSeedLineageEncoding({
+    imageAvailable: Boolean(state.imageSeedAsset),
+    imageInterpretation: state.imageSeedInterpretation,
+    modeId: state.seedModeId,
+  });
+
+  return {
+    ...(lineageEncoding ? { lineageEncoding } : {}),
+    seedApplyToken: state.seedApplyToken + 1,
   };
 }
 
