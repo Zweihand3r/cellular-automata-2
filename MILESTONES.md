@@ -6,7 +6,7 @@ scope, phase boundaries, important decisions, and immediate next work clear.
 
 ## Current Epic: 3D Cellular Automata
 
-Status: **Phase 1 complete; Phase 2 ready**
+Status: **Phase 2 complete; Phase 3 ready**
 
 Goal: add a true volumetric cellular automata instrument alongside the primary
 2D Moore-8 instrument. The 3D instrument should reuse the project's mature
@@ -95,23 +95,34 @@ targets.
 
 ## Phase 2: Working Vertical Slice
 
-Status: **Pending**
+Status: **Complete**
 
 Purpose: produce the first playable, GPU-evolved 3D cellular automata loop.
 
 - [x] Add atlas layout and 3D-coordinate-to-atlas addressing utilities.
-- [ ] Add isolated RGBA ping-pong volume targets and a seed-copy pass.
-- [ ] Add the fullscreen volume simulation shader.
-- [ ] Support Von Neumann-6 and Moore-26 neighbourhoods.
-- [ ] Support configurable birth and survival masks and optional world wrapping.
-- [ ] Add fixed 48³ and 64³ volume choices with safe resource recreation.
-- [ ] Add CPU-generated 3D noise and sphere seeds.
-- [ ] Add play, pause, configurable steps per second, exact manual stepping,
+- [x] Add isolated RGBA ping-pong volume targets and a seed-copy pass.
+- [x] Add the fullscreen volume simulation shader.
+- [x] Support Von Neumann-6 and Moore-26 neighbourhoods.
+- [x] Support configurable birth and survival masks and optional world wrapping.
+- [x] Add fixed 48³ and 64³ volume choices with safe resource recreation.
+- [x] Add CPU-generated 3D noise and sphere seeds.
+- [x] Add play, pause, configurable steps per second, exact manual stepping,
   clear, and reseed.
-- [ ] Use a frame accumulator capped at four simulation steps per rendered
+- [x] Use a frame accumulator capped at four simulation steps per rendered
   frame.
-- [ ] Add mono and age-gradient voxel coloring.
-- [ ] Keep orbit, zoom, pan, bounding-box, and camera-reset behavior.
+- [x] Add mono and age-gradient voxel coloring.
+- [x] Keep orbit, zoom, pan, bounding-box, and camera-reset behavior.
+
+### Completion Checks
+
+- [x] `npm run lint`, `npm run build`, and `git diff --check` pass.
+- [x] Confirm both volume shaders compile without WebGL warnings or errors.
+- [x] Confirm play, pause, speed changes, exact manual stepping, clear, noise
+  reseeding, and deterministic sphere reapplication in the browser.
+- [x] Confirm both neighbourhoods, editable rule masks, and wrapping evolve the
+  volume.
+- [x] Confirm 48-cubed and 64-cubed resource recreation, mono/age color
+  switching, orbit, zoom, pan, and camera reset in the browser.
 
 ### Exit Condition
 
@@ -121,7 +132,7 @@ dependency on the 2D live engine.
 
 ## Phase 3: Instrument Identity
 
-Status: **Pending**
+Status: **Ready**
 
 Purpose: bring the generative identity of the existing instrument into the 3D
 mode rather than leaving it as a technical CA demo.

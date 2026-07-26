@@ -1,25 +1,22 @@
 import {
   BoxGeometry,
   Color,
-  DataTexture,
   EdgesGeometry,
   GLSL3,
   InstancedBufferGeometry,
   LineBasicMaterial,
   LineSegments,
   Mesh,
-  NearestFilter,
   RawShaderMaterial,
-  RGBAFormat,
   Scene,
-  UnsignedByteType,
+  type Texture,
   Vector2,
   Vector3,
 } from 'three';
-import { createVolumePreviewState } from '../../seeding/createVolumePreviewState';
+import type { VolumeAtlasLayout } from '../../atlas/volumeAtlasLayout';
 import { volumeVoxelFragmentShader } from '../../shaders/volumeVoxelFragment';
 import { volumeVoxelVertexShader } from '../../shaders/volumeVoxelVertex';
-import type { VolumePreviewSettings } from '../volumeEngineTypes';
+import type { VolumeEngineSettings } from '../volumeEngineTypes';
 
 const LIGHT_DIRECTION = new Vector3(0.55, 0.9, 0.4).normalize();
 
@@ -27,19 +24,38 @@ export class VolumeVoxelPresenter {
   private readonly scene: Scene;
   private mesh: Mesh<InstancedBufferGeometry, RawShaderMaterial> | null = null;
   private bounds: LineSegments<EdgesGeometry, LineBasicMaterial> | null = null;
-  private stateTexture: DataTexture | null = null;
   private stateKey = '';
 
   constructor(scene: Scene) {
     this.scene = scene;
   }
 
-  setPreviewSettings(settings: VolumePreviewSettings) {
-    const stateKey = createStateKey(settings);
+  setVolume(
+    layout: VolumeAtlasLayout,
+    stateTexture: Texture,
+    settings: VolumeEngineSettings,
+  ) {
+    const stateKey = createStateKey(layout);
 
     if (stateKey !== this.stateKey) {
-      this.replaceVolume(settings);
+      this.replaceVolume(layout, stateTexture, settings);
       this.stateKey = stateKey;
+    }
+
+    this.setStateTexture(stateTexture);
+    this.setPresentationSettings(settings);
+  }
+
+  setStateTexture(stateTexture: Texture) {
+    if (this.mesh) {
+      this.mesh.material.uniforms.stateTexture.value = stateTexture;
+    }
+  }
+
+  setPresentationSettings(settings: VolumeEngineSettings) {
+    if (this.mesh) {
+      this.mesh.material.uniforms.colorMode.value =
+        settings.colorMode === 'mono' ? 0 : 1;
     }
 
     this.mesh?.material.uniforms.liveColor?.value.set(settings.liveColor);
@@ -50,22 +66,12 @@ export class VolumeVoxelPresenter {
     this.disposeVolume();
   }
 
-  private replaceVolume(settings: VolumePreviewSettings) {
+  private replaceVolume(
+    layout: VolumeAtlasLayout,
+    stateTexture: Texture,
+    settings: VolumeEngineSettings,
+  ) {
     this.disposeVolume();
-
-    const { data, layout } = createVolumePreviewState(settings);
-    const stateTexture = new DataTexture(
-      data,
-      layout.atlasWidth,
-      layout.atlasHeight,
-      RGBAFormat,
-      UnsignedByteType,
-    );
-    stateTexture.magFilter = NearestFilter;
-    stateTexture.minFilter = NearestFilter;
-    stateTexture.generateMipmaps = false;
-    stateTexture.needsUpdate = true;
-    this.stateTexture = stateTexture;
 
     const maxDimension = Math.max(
       layout.dimensions.width,
@@ -86,6 +92,7 @@ export class VolumeVoxelPresenter {
           value: new Vector2(layout.tileColumns, layout.tileRows),
         },
         cellScale: { value: cellScale },
+        colorMode: { value: settings.colorMode === 'mono' ? 0 : 1 },
         lightDirection: { value: LIGHT_DIRECTION.clone() },
         liveColor: { value: new Color(settings.liveColor) },
         stateTexture: { value: stateTexture },
@@ -139,9 +146,6 @@ export class VolumeVoxelPresenter {
       this.bounds.material.dispose();
       this.bounds = null;
     }
-
-    this.stateTexture?.dispose();
-    this.stateTexture = null;
   }
 }
 
@@ -158,14 +162,10 @@ function createVoxelGeometry(instanceCount: number) {
   return geometry;
 }
 
-function createStateKey({
-  gridDimensions,
-  seedValue,
-}: VolumePreviewSettings) {
+function createStateKey(layout: VolumeAtlasLayout) {
   return [
-    gridDimensions.width,
-    gridDimensions.height,
-    gridDimensions.depth,
-    seedValue,
+    layout.dimensions.width,
+    layout.dimensions.height,
+    layout.dimensions.depth,
   ].join(':');
 }

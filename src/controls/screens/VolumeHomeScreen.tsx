@@ -4,11 +4,20 @@ import { CollapseSectionsButton } from '../components/CollapseSectionsButton';
 import { PanelScreen, PanelScreenContent } from '../components/PanelScreen';
 import { PanelScreenHeader } from '../components/PanelScreenHeader';
 import { SettingsSection } from '../sections/SettingsSection';
-import { VolumePrototypeSection } from '../volume/VolumePrototypeSection';
+import { VolumeGridSection } from '../volume/VolumeGridSection';
+import { VolumeRuleSection } from '../volume/VolumeRuleSection';
+import { VolumeSeedSection } from '../volume/VolumeSeedSection';
+import '../volume/VolumeSections.css';
+import { VolumeSimulationSection } from '../volume/VolumeSimulationSection';
+import { VolumeVisualSection } from '../volume/VolumeVisualSection';
 import './VolumeHomeScreen.css';
 
 const volumeHomeSectionIds: ControlSectionId[] = [
-  'volume',
+  'volume-simulation',
+  'volume-grid',
+  'volume-rule',
+  'volume-seed',
+  'volume-visual',
   'settings',
 ];
 
@@ -31,7 +40,7 @@ export function VolumeHomeScreen({
         actions={(
           <CollapseSectionsButton sectionIds={volumeHomeSectionIds} />
         )}
-        subtitle="Isolated skeleton"
+        subtitle="GPU volume instrument"
         title="3D Controls"
       />
 
@@ -40,7 +49,11 @@ export function VolumeHomeScreen({
         ref={scrollRef}
         onScroll={onContentScroll}
       >
-        <VolumePrototypeSection />
+        <VolumeSimulationSection />
+        <VolumeGridSection />
+        <VolumeRuleSection />
+        <VolumeSeedSection />
+        <VolumeVisualSection />
         <SettingsSection onControlsOpen={onControlsOpen} />
       </PanelScreenContent>
       {scrollbar}

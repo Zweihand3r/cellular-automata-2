@@ -4,24 +4,27 @@ This directory owns the three-dimensional cellular automata path. It is a
 separate instrument subsystem, not a display-mode branch inside the existing
 two-dimensional `AutomataEngine`.
 
-## Current skeleton
+## Current vertical slice
 
 - `VolumeAutomataEngine` owns a separate Three.js renderer, perspective camera,
-  orbit controls, and disposable preview resources.
+  orbit controls, volume simulation, and disposable presentation resources.
 - `volumeAtlasLayout` maps explicit XYZ volume coordinates into tiled 2D atlas
   texels with one tile per Z slice.
-- The current deterministic CPU seed is uploaded as an unsigned-byte RGBA
-  `DataTexture`.
+- `VolumeSimulation` owns two unsigned-byte RGBA render targets, a fullscreen
+  seed-copy pass, and a generated fullscreen automata pass. The presenter never
+  owns or mutates simulation state.
+- CPU-generated 3D noise and sphere seeds are uploaded as a `DataTexture` and
+  copied into both ping-pong targets.
 - `VolumeVoxelPresenter` issues one instanced indexed-cube draw. Its WebGL2
   vertex shader derives XYZ and atlas coordinates from `gl_InstanceID`, samples
-  cell state, and collapses dead instances. The fragment shader renders solid
-  age-toned cubes with ambient and directional lighting.
-- The static atlas verifies canvas lifecycle, resizing, camera interaction,
-  state texture sampling, voxel rendering, store updates, and instrument
-  switching. It is not yet an automata simulation.
-- `useVolumeInstrumentStore` owns only volume-specific preview configuration.
-  Transport, rules, state targets, and snapshots should be added here as their
-  volume implementations become real.
+  the active target directly, and collapses dead instances. The fragment shader
+  renders solid mono or age-toned cubes with ambient and directional lighting.
+- `useVolumeInstrumentStore` owns volume transport, cubic resolution, native 3D
+  rule masks, wrapping, seed configuration, visual configuration, and
+  command-token actions independently of the 2D store.
+- Playback uses a requestAnimationFrame accumulator capped at four automata
+  passes per rendered frame. Pausing clears elapsed time; a manual step maps to
+  exactly one pass.
 
 ## Phase 1 decisions
 
@@ -70,8 +73,11 @@ plan. A source-level comparison remains an optional reference once the prototype
 path is available, especially for exact atlas edge behavior and performance
 measurements; it is not a Phase 1 requirement.
 
-## Next vertical slice
+## Phase 2 verification
 
-The next increment should replace the static `DataTexture` with RGBA8 ping-pong
-render targets, add Moore-26 and Von-Neumann-6 rule stepping, and seed the
-targets from native 3D noise and sphere modes.
+Phase 2 passes lint, type checking, the production build, and browser
+verification. Both generated neighbourhood shaders compile without WebGL
+warnings or errors. Transport, exact manual stepping, wrapping, editable rule
+masks, noise and sphere seeds, 48-cubed/64-cubed recreation, color modes,
+camera interaction, and 2D/3D disposal and recreation have been exercised
+successfully.

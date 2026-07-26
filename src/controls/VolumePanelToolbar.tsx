@@ -1,8 +1,11 @@
 import {
+  Grid2x2X,
   Grid3X3,
   PanelRight,
-  RefreshCw,
+  Pause,
+  Play,
   RotateCcw,
+  Sprout,
   X,
 } from 'lucide-react';
 import { useInstrumentModeStore } from '../state/useInstrumentModeStore';
@@ -21,16 +24,27 @@ export function VolumePanelToolbar({
   isDocked,
   onClose,
 }: VolumePanelToolbarProps) {
-  const randomizeSeed = useVolumeInstrumentStore(
-    (state) => state.randomizeSeed,
+  const isPlaying = useVolumeInstrumentStore((state) => state.isPlaying);
+  const seedMode = useVolumeInstrumentStore((state) => state.seedMode);
+  const applySeed = useVolumeInstrumentStore((state) => state.applySeed);
+  const clearVolume = useVolumeInstrumentStore(
+    (state) => state.clearVolume,
+  );
+  const reseedVolume = useVolumeInstrumentStore(
+    (state) => state.reseedVolume,
   );
   const resetCamera = useVolumeInstrumentStore((state) => state.resetCamera);
+  const togglePlaying = useVolumeInstrumentStore(
+    (state) => state.togglePlaying,
+  );
   const setInstrumentMode = useInstrumentModeStore(
     (state) => state.setInstrumentMode,
   );
   const toggleControlPanelDocked = useUiStore(
     (state) => state.toggleControlPanelDocked,
   );
+  const PlayStateIcon = isPlaying ? Pause : Play;
+  const sproutVolume = seedMode === 'noise' ? reseedVolume : applySeed;
 
   return (
     <div
@@ -41,10 +55,27 @@ export function VolumePanelToolbar({
       <div className="panel-toolbar-cluster">
         <div className="toolbar-button-slot">
           <ToolbarButton
-            label="Regenerate static voxel state"
-            onClick={randomizeSeed}
+            label={isPlaying ? 'Pause volume simulation' : 'Play volume simulation'}
+            onClick={togglePlaying}
           >
-            <RefreshCw size={18} strokeWidth={2.25} />
+            <PlayStateIcon size={18} strokeWidth={2.25} />
+          </ToolbarButton>
+        </div>
+
+        <div className="toolbar-button-slot">
+          <ToolbarButton
+            label={seedMode === 'noise'
+              ? 'Reroll and apply volume seed'
+              : 'Reapply volume seed'}
+            onClick={sproutVolume}
+          >
+            <Sprout size={18} strokeWidth={2.25} />
+          </ToolbarButton>
+        </div>
+
+        <div className="toolbar-button-slot">
+          <ToolbarButton label="Clear volume" onClick={clearVolume}>
+            <Grid2x2X size={18} strokeWidth={2.25} />
           </ToolbarButton>
         </div>
 

@@ -1,6 +1,10 @@
 import { useMemo } from 'react';
 import { useVolumeAutomataEngine } from '../simulation/volume/engine/react/useVolumeAutomataEngine';
-import type { VolumePreviewSettings } from '../simulation/volume/engine/volumeEngineTypes';
+import type {
+  VolumeEngineCommandTokens,
+  VolumeEngineSettings,
+  VolumePlaybackSettings,
+} from '../simulation/volume/engine/volumeEngineTypes';
 import { useVolumeInstrumentStore } from '../state/useVolumeInstrumentStore';
 import './VolumeAutomataCanvas.css';
 
@@ -9,48 +13,101 @@ export function VolumeAutomataCanvas() {
   const backgroundColor = useVolumeInstrumentStore(
     (state) => state.backgroundColor,
   );
+  const birth = useVolumeInstrumentStore((state) => state.birth);
   const cameraResetToken = useVolumeInstrumentStore(
     (state) => state.cameraResetToken,
   );
+  const clearToken = useVolumeInstrumentStore((state) => state.clearToken);
+  const colorMode = useVolumeInstrumentStore((state) => state.colorMode);
   const gridDimensions = useVolumeInstrumentStore(
     (state) => state.gridDimensions,
   );
+  const isPlaying = useVolumeInstrumentStore((state) => state.isPlaying);
   const liveColor = useVolumeInstrumentStore((state) => state.liveColor);
+  const neighborhoodId = useVolumeInstrumentStore(
+    (state) => state.neighborhoodId,
+  );
+  const seedApplyToken = useVolumeInstrumentStore(
+    (state) => state.seedApplyToken,
+  );
+  const seedDensity = useVolumeInstrumentStore(
+    (state) => state.seedDensity,
+  );
+  const seedMode = useVolumeInstrumentStore((state) => state.seedMode);
+  const seedRadius = useVolumeInstrumentStore((state) => state.seedRadius);
   const seedValue = useVolumeInstrumentStore((state) => state.seedValue);
-  const previewSettings = useMemo<VolumePreviewSettings>(
+  const speed = useVolumeInstrumentStore((state) => state.speed);
+  const stepToken = useVolumeInstrumentStore((state) => state.stepToken);
+  const survival = useVolumeInstrumentStore((state) => state.survival);
+  const wrapVolume = useVolumeInstrumentStore((state) => state.wrapVolume);
+  const engineSettings = useMemo<VolumeEngineSettings>(
     () => ({
       autoRotate,
       backgroundColor,
+      birth,
+      colorMode,
       gridDimensions,
       liveColor,
+      neighborhoodId,
+      seedDensity,
+      seedMode,
+      seedRadius,
       seedValue,
+      survival,
+      wrapVolume,
     }),
     [
       autoRotate,
       backgroundColor,
+      birth,
+      colorMode,
       gridDimensions,
       liveColor,
+      neighborhoodId,
+      seedDensity,
+      seedMode,
+      seedRadius,
       seedValue,
+      survival,
+      wrapVolume,
     ],
   );
+  const playback = useMemo<VolumePlaybackSettings>(
+    () => ({ isPlaying, speed }),
+    [isPlaying, speed],
+  );
+  const commandTokens = useMemo<VolumeEngineCommandTokens>(
+    () => ({
+      cameraReset: cameraResetToken,
+      clear: clearToken,
+      seedApply: seedApplyToken,
+      step: stepToken,
+    }),
+    [cameraResetToken, clearToken, seedApplyToken, stepToken],
+  );
   const canvasRef = useVolumeAutomataEngine(
-    previewSettings,
-    cameraResetToken,
+    engineSettings,
+    playback,
+    commandTokens,
   );
 
   return (
     <section
       className="volume-canvas-stage"
-      aria-label="Three-dimensional cellular automata prototype"
+      aria-label="Three-dimensional cellular automata instrument"
     >
       <canvas
         ref={canvasRef}
         className="volume-automata-canvas"
-        aria-label="Three-dimensional volume engine preview"
+        aria-label="Three-dimensional voxel cellular automata"
       />
       <div className="volume-skeleton-badge">
-        <span>Lit voxel atlas</span>
-        <small>Static seeded state - automata pass pending</small>
+        <span>Voxel CA · {gridDimensions.width}³</span>
+        <small>
+          {isPlaying ? `${speed} steps/s` : 'Paused'} · {
+            neighborhoodId === 'moore-26' ? 'Moore 26' : 'Von Neumann 6'
+          }
+        </small>
       </div>
     </section>
   );

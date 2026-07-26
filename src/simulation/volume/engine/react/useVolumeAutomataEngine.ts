@@ -1,15 +1,23 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import { VolumeAutomataEngine } from '../VolumeAutomataEngine';
-import type { VolumePreviewSettings } from '../volumeEngineTypes';
+import type {
+  VolumeEngineCommandTokens,
+  VolumeEngineSettings,
+  VolumePlaybackSettings,
+} from '../volumeEngineTypes';
+import { startVolumeEnginePlaybackLoop } from './volumeEnginePlayback';
 
 export function useVolumeAutomataEngine(
-  settings: VolumePreviewSettings,
-  cameraResetToken: number,
+  settings: VolumeEngineSettings,
+  playback: VolumePlaybackSettings,
+  commandTokens: VolumeEngineCommandTokens,
 ): RefObject<HTMLCanvasElement | null> {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<VolumeAutomataEngine | null>(null);
   const frameRef = useRef<number | null>(null);
   const initialSettingsRef = useRef(settings);
+  const playbackRef = useRef(playback);
+  const handledCommandTokensRef = useRef({ ...commandTokens });
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -30,18 +38,14 @@ export function useVolumeAutomataEngine(
     });
     resizeObserver.observe(canvas);
 
-    const renderFrame = () => {
-      engine.render();
-      frameRef.current = requestAnimationFrame(renderFrame);
-    };
-    frameRef.current = requestAnimationFrame(renderFrame);
+    const stopPlaybackLoop = startVolumeEnginePlaybackLoop({
+      controlsRef: playbackRef,
+      engine,
+      frameRef,
+    });
 
     return () => {
-      if (frameRef.current !== null) {
-        cancelAnimationFrame(frameRef.current);
-        frameRef.current = null;
-      }
-
+      stopPlaybackLoop();
       resizeObserver.disconnect();
       engine.dispose();
       engineRef.current = null;
@@ -49,14 +53,65 @@ export function useVolumeAutomataEngine(
   }, []);
 
   useEffect(() => {
-    engineRef.current?.setPreviewSettings(settings);
+    engineRef.current?.setSettings(settings);
   }, [settings]);
 
   useEffect(() => {
-    if (cameraResetToken > 0) {
-      engineRef.current?.resetCamera();
+    playbackRef.current = playback;
+  }, [playback]);
+
+  useEffect(() => {
+    const engine = engineRef.current;
+    const handledTokens = handledCommandTokensRef.current;
+
+    if (!engine || commandTokens.cameraReset === handledTokens.cameraReset) {
+      return;
     }
-  }, [cameraResetToken]);
+
+    handledTokens.cameraReset = commandTokens.cameraReset;
+    engine.resetCamera();
+  }, [commandTokens.cameraReset]);
+
+  useEffect(() => {
+    const engine = engineRef.current;
+    const handledTokens = handledCommandTokensRef.current;
+
+    if (!engine || commandTokens.clear === handledTokens.clear) {
+      return;
+    }
+
+    handledTokens.clear = commandTokens.clear;
+    engine.clear();
+  }, [commandTokens.clear]);
+
+  useEffect(() => {
+    const engine = engineRef.current;
+    const handledTokens = handledCommandTokensRef.current;
+
+    if (!engine || commandTokens.seedApply === handledTokens.seedApply) {
+      return;
+    }
+
+    handledTokens.seedApply = commandTokens.seedApply;
+    engine.applySeed(settings);
+  }, [commandTokens.seedApply, settings]);
+
+  useEffect(() => {
+    const engine = engineRef.current;
+    const handledTokens = handledCommandTokensRef.current;
+    const pendingSteps = commandTokens.step - handledTokens.step;
+
+    if (!engine || pendingSteps <= 0) {
+      return;
+    }
+
+    for (let step = 0; step < pendingSteps; step += 1) {
+      engine.step();
+    }
+
+    handledTokens.step = commandTokens.step;
+    engine.render();
+  }, [commandTokens.step]);
 
   return canvasRef;
 }

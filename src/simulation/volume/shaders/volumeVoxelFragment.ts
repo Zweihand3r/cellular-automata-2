@@ -7,6 +7,7 @@ in vec3 vNormal;
 in vec3 vLightDirection;
 
 uniform vec3 liveColor;
+uniform int colorMode;
 
 out vec4 outputColor;
 
@@ -22,7 +23,11 @@ vec3 linearToSrgb(vec3 color) {
 }
 
 vec3 colorForAge(float age) {
-  vec3 youngColor = liveColor * 0.2;
+  vec3 youngColor = mix(
+    vec3(0.015, 0.028, 0.055),
+    liveColor,
+    0.16
+  );
   vec3 matureColor = mix(
     youngColor,
     liveColor,
@@ -43,7 +48,10 @@ void main() {
     0.0
   );
   float illumination = 0.28 + diffuse * 0.72;
-  vec3 litColor = colorForAge(vAge) * illumination;
+  vec3 baseColor = colorMode == 0
+    ? liveColor
+    : colorForAge(vAge);
+  vec3 litColor = baseColor * illumination;
 
   outputColor = vec4(
     linearToSrgb(clamp(litColor, 0.0, 1.0)),

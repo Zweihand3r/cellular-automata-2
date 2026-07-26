@@ -33,13 +33,34 @@ export function VolumeControlsScreen({
               <dt>Wheel</dt>
               <dd>Zoom camera</dd>
             </div>
+            <div>
+              <dt>RMB</dt>
+              <dd>Pan camera</dd>
+            </div>
           </dl>
         </section>
 
-        <p className="volume-controls-note">
-          Simulation keyboard shortcuts remain inactive until the volume state
-          atlas and automata pass are connected.
-        </p>
+        <section className="volume-control-reference-group">
+          <h2>Simulation</h2>
+          <dl>
+            <div>
+              <dt>Space</dt>
+              <dd>Play or pause</dd>
+            </div>
+            <div>
+              <dt>.</dt>
+              <dd>Advance one step while paused</dd>
+            </div>
+            <div>
+              <dt>T</dt>
+              <dd>Reseed noise or reapply a deterministic seed</dd>
+            </div>
+            <div>
+              <dt>C</dt>
+              <dd>Clear volume</dd>
+            </div>
+          </dl>
+        </section>
       </PanelScreenContent>
       {scrollbar}
     </PanelScreen>

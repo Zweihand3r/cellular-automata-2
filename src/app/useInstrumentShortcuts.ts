@@ -8,6 +8,7 @@ import {
 } from '../simulation/rules/ruleNeighborhood';
 import { useInstrumentModeStore } from '../state/useInstrumentModeStore';
 import { useInstrumentStore } from '../state/useInstrumentStore';
+import { useVolumeInstrumentStore } from '../state/useVolumeInstrumentStore';
 import {
   resetRuleArchetypeToAny,
   useRandomizerStore,
@@ -48,7 +49,8 @@ export function useInstrumentShortcuts() {
         return;
       }
 
-      if (useInstrumentModeStore.getState().instrumentMode !== '2d') {
+      if (useInstrumentModeStore.getState().instrumentMode === '3d') {
+        handleVolumeShortcut(event);
         return;
       }
 
@@ -175,6 +177,43 @@ export function useInstrumentShortcuts() {
       window.removeEventListener('wheel', handleWheel);
     };
   }, []);
+}
+
+function handleVolumeShortcut(event: KeyboardEvent) {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+    return;
+  }
+
+  const state = useVolumeInstrumentStore.getState();
+
+  if (event.code === 'Space') {
+    event.preventDefault();
+    state.togglePlaying();
+    return;
+  }
+
+  if (event.code === 'Period') {
+    if (!state.isPlaying) {
+      event.preventDefault();
+      state.stepOnce();
+    }
+    return;
+  }
+
+  const key = event.key.toLowerCase();
+
+  if (key === 'c') {
+    event.preventDefault();
+    state.clearVolume();
+  } else if (key === 't') {
+    event.preventDefault();
+
+    if (state.seedMode === 'noise') {
+      state.reseedVolume();
+    } else {
+      state.applySeed();
+    }
+  }
 }
 
 function setRuleNeighborhoodFromShortcut(ruleNeighborhood: RuleNeighborhoodId) {
