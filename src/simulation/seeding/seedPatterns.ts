@@ -5,6 +5,10 @@ import { linesPattern } from './patterns/linesPattern';
 import { noisePattern } from './patterns/noisePattern';
 import type { SeedPatternModule } from './patterns/seedPatternModule';
 import { shapePattern } from './patterns/shapePattern';
+import {
+  clampSeedParameterValues,
+  getDefaultSeedParameterValues,
+} from './seedParameters';
 import type {
   SeedCellContext,
   SeedParameter,
@@ -45,15 +49,8 @@ export function getSeedPattern(patternId: SeedPatternId | string) {
 }
 
 export function getDefaultSeedParameters(patternId: SeedPatternId, gridMetrics: GridMetrics) {
-  return clampSeedParameters(
-    patternId,
-    Object.fromEntries(
-      getSeedPattern(patternId).getParameters(gridMetrics).map((parameter) => [
-        parameter.id,
-        parameter.defaultValue,
-      ]),
-    ),
-    gridMetrics,
+  return getDefaultSeedParameterValues(
+    getSeedPattern(patternId).getParameters(gridMetrics),
   );
 }
 
@@ -62,22 +59,10 @@ export function clampSeedParameters(
   parameters: SeedParameterValues,
   gridMetrics: GridMetrics,
 ) {
-  const nextParameters: SeedParameterValues = {};
-
-  for (const parameter of getSeedPattern(patternId).getParameters(gridMetrics)) {
-    const value = parameters[parameter.id] ?? parameter.defaultValue;
-
-    if (parameter.type === 'select') {
-      nextParameters[parameter.id] = parameter.options.some((option) => option.value === value)
-        ? value
-        : parameter.defaultValue;
-      continue;
-    }
-
-    nextParameters[parameter.id] = clampNumberValue(Number(value), parameter);
-  }
-
-  return nextParameters;
+  return clampSeedParameterValues(
+    parameters,
+    getSeedPattern(patternId).getParameters(gridMetrics),
+  );
 }
 
 export function getVisibleSeedParameters(
@@ -106,11 +91,4 @@ export function evaluateSeedLineageSlot(
 
 function getSeedPatternModule(patternId: SeedPatternId | string) {
   return SEED_PATTERN_MODULES_BY_ID[patternId as SeedPatternId] ?? noisePattern;
-}
-
-function clampNumberValue(value: number, parameter: Extract<SeedParameter, { type: 'number' }>) {
-  const safeValue = Number.isFinite(value) ? value : parameter.defaultValue;
-  const clamped = Math.min(parameter.max, Math.max(parameter.min, safeValue));
-
-  return Math.round(clamped / (parameter.step ?? 1)) * (parameter.step ?? 1);
 }

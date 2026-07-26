@@ -1,30 +1,33 @@
+import { DEFAULT_VOLUME_AGE_LENGTH } from '../../../constants/volumeDefaults';
+import type { VolumeGridDimensions } from '../../../state/volume/volumeTypes';
 import { CELL_STATE_ALIVE_BYTE } from '../../cellState';
 import { normalizeSeedLineageIds } from '../../seeding/seedLineages';
-import { randomFromSeed } from '../../seeding/seedRandom';
 import { packSeedPhase } from '../../seeding/seedPhase';
-import { DEFAULT_VOLUME_AGE_LENGTH } from '../../../constants/volumeDefaults';
+import type { SeedParameterValues } from '../../seeding/seedTypes';
 import {
   createVolumeAtlasLayout,
   getVolumeAtlasDataIndex,
 } from '../atlas/volumeAtlasLayout';
+import {
+  evaluateVolumeSeedCell,
+  evaluateVolumeSeedLineageSlot,
+} from './volumeSeedPatterns';
 import type {
-  VolumeGridDimensions,
-  VolumeSeedMode,
-} from '../../../state/volume/volumeTypes';
+  VolumeSeedCellContext,
+  VolumeSeedPatternId,
+} from './volumeSeedTypes';
 
 export function createVolumeSeedState({
   gridDimensions,
   seedLineageIds,
-  seedDensity,
-  seedMode,
-  seedRadius,
+  seedParameters,
+  seedPatternId,
   seedValue,
 }: {
   gridDimensions: VolumeGridDimensions;
   seedLineageIds: readonly number[];
-  seedDensity: number;
-  seedMode: VolumeSeedMode;
-  seedRadius: number;
+  seedParameters: SeedParameterValues;
+  seedPatternId: VolumeSeedPatternId;
   seedValue: string;
 }) {
   const layout = createVolumeAtlasLayout(gridDimensions);
@@ -35,7 +38,6 @@ export function createVolumeSeedState({
   );
   const { width, height, depth } = layout.dimensions;
   const safeLineageIds = normalizeSeedLineageIds(seedLineageIds);
-  const lineageSeedValue = `${seedValue}:lineage`;
   const [highByte, lowByte] = packSeedPhase(
     1 / DEFAULT_VOLUME_AGE_LENGTH,
   );
@@ -43,37 +45,34 @@ export function createVolumeSeedState({
   for (let z = 0; z < depth; z += 1) {
     for (let y = 0; y < height; y += 1) {
       for (let x = 0; x < width; x += 1) {
-        if (!isSeedCellAlive({
+        const context = createVolumeSeedCellContext({
           depth,
           height,
-          seedDensity,
-          seedMode,
-          seedRadius,
+          seedParameters,
           seedValue,
           width,
           x,
           y,
           z,
-        })) {
+        });
+
+        if (!evaluateVolumeSeedCell(seedPatternId, context)) {
           continue;
         }
 
         const dataIndex = getVolumeAtlasDataIndex(layout, x, y, z);
+        const lineageSlot = evaluateVolumeSeedLineageSlot(
+          seedPatternId,
+          context,
+          safeLineageIds.length,
+        );
 
         data[dataIndex] = CELL_STATE_ALIVE_BYTE;
         data[dataIndex + 1] = highByte;
         data[dataIndex + 2] = lowByte;
-        data[dataIndex + 3] = getVolumeSeedLineageId({
-          depth,
-          height,
-          lineageIds: safeLineageIds,
-          lineageSeedValue,
-          seedMode,
-          width,
-          x,
-          y,
-          z,
-        });
+        data[dataIndex + 3] = safeLineageIds[
+          modulo(lineageSlot, safeLineageIds.length)
+        ];
       }
     }
   }
@@ -81,111 +80,43 @@ export function createVolumeSeedState({
   return { data, layout };
 }
 
-function getVolumeSeedLineageId({
+function createVolumeSeedCellContext({
   depth,
   height,
-  lineageIds,
-  lineageSeedValue,
-  seedMode,
-  width,
-  x,
-  y,
-  z,
-}: {
-  depth: number;
-  height: number;
-  lineageIds: readonly number[];
-  lineageSeedValue: string;
-  seedMode: VolumeSeedMode;
-  width: number;
-  x: number;
-  y: number;
-  z: number;
-}) {
-  if (lineageIds.length === 1) {
-    return lineageIds[0];
-  }
-
-  const lineageSlot = seedMode === 'noise'
-    ? Math.floor(
-        randomFromSeed(lineageSeedValue, x, y, z) * lineageIds.length,
-      )
-    : getDeterministicSpatialSlot({
-        depth,
-        height,
-        slotCount: lineageIds.length,
-        width,
-        x,
-        y,
-        z,
-      });
-
-  return lineageIds[lineageSlot] ?? lineageIds[0];
-}
-
-function getDeterministicSpatialSlot({
-  depth,
-  height,
-  slotCount,
-  width,
-  x,
-  y,
-  z,
-}: {
-  depth: number;
-  height: number;
-  slotCount: number;
-  width: number;
-  x: number;
-  y: number;
-  z: number;
-}) {
-  const normalizedX = (x + 0.5) / width;
-  const normalizedY = (y + 0.5) / height;
-  const normalizedZ = (z + 0.5) / depth;
-  const spatialBand = Math.floor(
-    (normalizedX + normalizedY * 1.37 + normalizedZ * 1.91) * slotCount,
-  );
-
-  return spatialBand % slotCount;
-}
-
-type SeedCellContext = {
-  depth: number;
-  height: number;
-  seedDensity: number;
-  seedMode: VolumeSeedMode;
-  seedRadius: number;
-  seedValue: string;
-  width: number;
-  x: number;
-  y: number;
-  z: number;
-};
-
-function isSeedCellAlive({
-  depth,
-  height,
-  seedDensity,
-  seedMode,
-  seedRadius,
+  seedParameters,
   seedValue,
   width,
   x,
   y,
   z,
-}: SeedCellContext) {
-  if (seedMode === 'noise') {
-    return randomFromSeed(seedValue, x, y, z) < seedDensity;
-  }
+}: {
+  depth: number;
+  height: number;
+  seedParameters: SeedParameterValues;
+  seedValue: string;
+  width: number;
+  x: number;
+  y: number;
+  z: number;
+}): VolumeSeedCellContext {
+  return {
+    centeredX: x - (width - 1) * 0.5,
+    centeredY: y - (height - 1) * 0.5,
+    centeredZ: z - (depth - 1) * 0.5,
+    depth,
+    height,
+    normalizedX: ((x + 0.5) / width) * 2 - 1,
+    normalizedY: ((y + 0.5) / height) * 2 - 1,
+    normalizedZ: ((z + 0.5) / depth) * 2 - 1,
+    parameters: seedParameters,
+    seedValue,
+    width,
+    x,
+    y,
+    z,
+  };
+}
 
-  const normalizedX = ((x + 0.5) / width) * 2 - 1;
-  const normalizedY = ((y + 0.5) / height) * 2 - 1;
-  const normalizedZ = ((z + 0.5) / depth) * 2 - 1;
-  const radiusSquared =
-    normalizedX * normalizedX +
-    normalizedY * normalizedY +
-    normalizedZ * normalizedZ;
-
-  return radiusSquared <= seedRadius * seedRadius;
+function modulo(value: number, divisor: number) {
+  return ((value % divisor) + divisor) % divisor;
 }

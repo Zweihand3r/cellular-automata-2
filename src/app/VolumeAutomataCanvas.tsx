@@ -44,14 +44,15 @@ export function VolumeAutomataCanvas() {
   const seedApplyToken = useVolumeInstrumentStore(
     (state) => state.seedApplyToken,
   );
-  const seedDensity = useVolumeInstrumentStore(
-    (state) => state.seedDensity,
-  );
   const seedLineageStampMode = useVolumeInstrumentStore(
     (state) => state.seedLineageStampMode,
   );
-  const seedMode = useVolumeInstrumentStore((state) => state.seedMode);
-  const seedRadius = useVolumeInstrumentStore((state) => state.seedRadius);
+  const seedParameters = useVolumeInstrumentStore(
+    (state) => state.seedParameters,
+  );
+  const seedPatternId = useVolumeInstrumentStore(
+    (state) => state.seedPatternId,
+  );
   const seedValue = useVolumeInstrumentStore((state) => state.seedValue);
   const speed = useVolumeInstrumentStore((state) => state.speed);
   const stepToken = useVolumeInstrumentStore((state) => state.stepToken);
@@ -92,10 +93,9 @@ export function VolumeAutomataCanvas() {
       lineageMixAmount,
       liveColor,
       neighborhoodId,
-      seedDensity,
       seedLineageIds,
-      seedMode,
-      seedRadius,
+      seedParameters,
+      seedPatternId,
       seedValue,
       selectedLineageId,
       survival,
@@ -112,10 +112,9 @@ export function VolumeAutomataCanvas() {
       lineages,
       liveColor,
       neighborhoodId,
-      seedDensity,
       seedLineageIds,
-      seedMode,
-      seedRadius,
+      seedParameters,
+      seedPatternId,
       seedValue,
       selectedLineageId,
       survival,

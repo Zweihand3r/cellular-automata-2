@@ -2,9 +2,10 @@ import type {
   VolumeColorMode,
   VolumeGridDimensions,
   VolumeNeighborhoodId,
-  VolumeSeedMode,
 } from '../../../state/volume/volumeTypes';
 import type { LineageMutation } from '../../lineageEncoding';
+import type { SeedParameterValues } from '../../seeding/seedTypes';
+import type { VolumeSeedPatternId } from '../seeding/volumeSeedTypes';
 
 export type VolumeEngineSettings = {
   autoRotate: boolean;
@@ -19,9 +20,8 @@ export type VolumeEngineSettings = {
   liveColor: string;
   neighborhoodId: VolumeNeighborhoodId;
   seedLineageIds: number[];
-  seedDensity: number;
-  seedMode: VolumeSeedMode;
-  seedRadius: number;
+  seedParameters: SeedParameterValues;
+  seedPatternId: VolumeSeedPatternId;
   seedValue: string;
   selectedLineageId: number;
   survival: number[];

@@ -13,20 +13,19 @@ import {
   DEFAULT_VOLUME_LIVE_COLOR,
   DEFAULT_VOLUME_RESOLUTION,
   DEFAULT_VOLUME_RULES,
-  DEFAULT_VOLUME_SEED_DENSITY,
-  DEFAULT_VOLUME_SEED_MODE,
-  DEFAULT_VOLUME_SEED_RADIUS,
   DEFAULT_VOLUME_SPEED,
   getVolumeMaxNeighborCount,
-  MAX_VOLUME_SEED_DENSITY,
-  MAX_VOLUME_SEED_RADIUS,
   MAX_VOLUME_SPEED,
-  MIN_VOLUME_SEED_DENSITY,
-  MIN_VOLUME_SEED_RADIUS,
   MIN_VOLUME_SPEED,
   VOLUME_RESOLUTION_OPTIONS,
 } from '../constants/volumeDefaults';
 import { createSeedValue } from '../simulation/seeding/seedRandom';
+import {
+  clampVolumeSeedParameters,
+  DEFAULT_VOLUME_SEED_PATTERN_ID,
+  getDefaultVolumeSeedParameters,
+  getVolumeSeedPattern,
+} from '../simulation/volume/seeding/volumeSeedPatterns';
 import { clamp, clampInteger } from '../utilities/numberUtils';
 import type {
   VolumeInstrumentStore,
@@ -38,6 +37,10 @@ import {
   swapVolumeLineageIdentity,
 } from './volume/volumeLineages';
 
+const initialVolumeGridDimensions = createCubicDimensions(
+  DEFAULT_VOLUME_RESOLUTION,
+);
+
 export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => ({
   autoRotate: false,
   backgroundColor: DEFAULT_VOLUME_BACKGROUND_COLOR,
@@ -45,7 +48,7 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   cameraResetToken: 0,
   clearToken: 0,
   colorMode: DEFAULT_VOLUME_COLOR_MODE,
-  gridDimensions: createCubicDimensions(DEFAULT_VOLUME_RESOLUTION),
+  gridDimensions: initialVolumeGridDimensions,
   isPlaying: false,
   lineageColorEnabled: false,
   lineageMixAmount: DEFAULT_VOLUME_LINEAGE_MIX_AMOUNT,
@@ -56,10 +59,12 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   neighborhoodId: DEFAULT_VOLUME_NEIGHBORHOOD,
   selectedLineageId: 0,
   seedApplyToken: 0,
-  seedDensity: DEFAULT_VOLUME_SEED_DENSITY,
   seedLineageStampMode: DEFAULT_SEED_LINEAGE_STAMP_MODE,
-  seedMode: DEFAULT_VOLUME_SEED_MODE,
-  seedRadius: DEFAULT_VOLUME_SEED_RADIUS,
+  seedParameters: getDefaultVolumeSeedParameters(
+    DEFAULT_VOLUME_SEED_PATTERN_ID,
+    initialVolumeGridDimensions,
+  ),
+  seedPatternId: DEFAULT_VOLUME_SEED_PATTERN_ID,
   seedValue: createSeedValue(),
   speed: DEFAULT_VOLUME_SPEED,
   stepToken: 0,
@@ -122,7 +127,9 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   reseedVolume: () => {
     set((state) => ({
       seedApplyToken: state.seedApplyToken + 1,
-      seedValue: createSeedValue(),
+      seedValue: getVolumeSeedPattern(state.seedPatternId).stochastic
+        ? createSeedValue()
+        : state.seedValue,
     }));
   },
   resetCamera: () => {
@@ -147,10 +154,19 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
     set({ colorMode });
   },
   setCubicResolution: (resolution) => {
-    set({
-      gridDimensions: createCubicDimensions(
+    set((state) => {
+      const gridDimensions = createCubicDimensions(
         normalizeVolumeResolution(resolution),
-      ),
+      );
+
+      return {
+        gridDimensions,
+        seedParameters: clampVolumeSeedParameters(
+          state.seedPatternId,
+          state.seedParameters,
+          gridDimensions,
+        ),
+      };
     });
   },
   setLineageColorEnabled: (lineageColorEnabled) => {
@@ -187,29 +203,32 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
       survival: [...DEFAULT_VOLUME_RULES[neighborhoodId].survival],
     });
   },
-  setSeedDensity: (seedDensity) => {
-    set({
-      seedDensity: clamp(
-        seedDensity,
-        MIN_VOLUME_SEED_DENSITY,
-        MAX_VOLUME_SEED_DENSITY,
-      ),
-    });
-  },
   setSeedLineageStampMode: (seedLineageStampMode) => {
     set({ seedLineageStampMode });
   },
-  setSeedMode: (seedMode) => {
-    set({ seedMode });
-  },
-  setSeedRadius: (seedRadius) => {
-    set({
-      seedRadius: clamp(
-        seedRadius,
-        MIN_VOLUME_SEED_RADIUS,
-        MAX_VOLUME_SEED_RADIUS,
+  setSeedParameter: (parameterId, value) => {
+    set((state) => ({
+      seedParameters: clampVolumeSeedParameters(
+        state.seedPatternId,
+        {
+          ...state.seedParameters,
+          [parameterId]: value,
+        },
+        state.gridDimensions,
       ),
-    });
+    }));
+  },
+  selectSeedPattern: (seedPatternId) => {
+    set((state) => ({
+      seedParameters: getDefaultVolumeSeedParameters(
+        seedPatternId,
+        state.gridDimensions,
+      ),
+      seedPatternId,
+      seedValue: getVolumeSeedPattern(seedPatternId).stochastic
+        ? createSeedValue()
+        : state.seedValue,
+    }));
   },
   setSpeed: (speed) => {
     set({

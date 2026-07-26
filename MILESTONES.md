@@ -132,7 +132,7 @@ dependency on the 2D live engine.
 
 ## Phase 3: Instrument Identity
 
-Status: **In progress — lineage foundation complete**
+Status: **In progress — lineage and modular seed foundations complete**
 
 Purpose: bring the generative identity of the existing instrument into the 3D
 mode rather than leaving it as a technical CA demo.
@@ -142,7 +142,8 @@ mode rather than leaving it as a technical CA demo.
 - [x] Add lineage identity, selection, tint, and GPU-backed lineage-removal
   controls while keeping the default simulation and display shaders
   lineage-free.
-- [ ] Add native modular 3D seed sources and reusable seeded RNG pathways.
+- [x] Add native modular 3D seed sources—noise, sphere, plane bands, lattice,
+  and box shell—and reusable seeded RNG pathways.
 - [ ] Generalize rule-archetype generation around maximum neighbour count so it
   can serve both 6- and 26-neighbour volume rules.
 - [ ] Add 3D-aware rule archetypes and presets where normalized 2D behavior does
@@ -154,9 +155,11 @@ mode rather than leaving it as a technical CA demo.
 - [ ] Keep 3D actions and randomization in the volume store while reusing shared
   utilities and control components.
 
-Next increment: establish the modular 3D seed-source contract and migrate noise
-and sphere into it before adding further native seed families or seed
-randomization.
+Next increment: generalize rule-archetype generation around maximum neighbour
+count, then add the first 3D-aware archetypes for both volume neighbourhoods.
+
+Browser completion checks are deferred until the end of Phase 3. Interim
+increments use lint, build, diff checks, and focused user smoke testing.
 
 ### Exit Condition
 

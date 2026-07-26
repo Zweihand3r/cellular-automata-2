@@ -1,6 +1,11 @@
 import type { Lineage } from '../../constants/lineages';
 import type { SeedLineageStampMode } from '../../constants/seedOptions';
 import type { LineageMutation } from '../../simulation/lineageEncoding';
+import type {
+  SeedParameterValue,
+  SeedParameterValues,
+} from '../../simulation/seeding/seedTypes';
+import type { VolumeSeedPatternId } from '../../simulation/volume/seeding/volumeSeedTypes';
 
 export type VolumeGridDimensions = {
   width: number;
@@ -9,7 +14,6 @@ export type VolumeGridDimensions = {
 };
 
 export type VolumeNeighborhoodId = 'von-neumann-6' | 'moore-26';
-export type VolumeSeedMode = 'noise' | 'sphere';
 export type VolumeColorMode = 'mono' | 'age';
 
 export type VolumeInstrumentState = {
@@ -30,10 +34,9 @@ export type VolumeInstrumentState = {
   neighborhoodId: VolumeNeighborhoodId;
   selectedLineageId: number;
   seedApplyToken: number;
-  seedDensity: number;
   seedLineageStampMode: SeedLineageStampMode;
-  seedMode: VolumeSeedMode;
-  seedRadius: number;
+  seedParameters: SeedParameterValues;
+  seedPatternId: VolumeSeedPatternId;
   seedValue: string;
   speed: number;
   stepToken: number;
@@ -58,12 +61,14 @@ export type VolumeInstrumentActions = {
   setLineageMixAmount: (lineageMixAmount: number) => void;
   setLiveColor: (liveColor: string) => void;
   setNeighborhoodId: (neighborhoodId: VolumeNeighborhoodId) => void;
-  setSeedDensity: (seedDensity: number) => void;
   setSeedLineageStampMode: (
     seedLineageStampMode: SeedLineageStampMode,
   ) => void;
-  setSeedMode: (seedMode: VolumeSeedMode) => void;
-  setSeedRadius: (seedRadius: number) => void;
+  setSeedParameter: (
+    parameterId: string,
+    value: SeedParameterValue,
+  ) => void;
+  selectSeedPattern: (seedPatternId: VolumeSeedPatternId) => void;
   setSpeed: (speed: number) => void;
   setWrapVolume: (wrapVolume: boolean) => void;
   stepOnce: () => void;

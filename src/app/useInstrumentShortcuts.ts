@@ -6,6 +6,7 @@ import {
   getAdjacentRuleNeighborhood,
   type RuleNeighborhoodId,
 } from '../simulation/rules/ruleNeighborhood';
+import { getVolumeSeedPattern } from '../simulation/volume/seeding/volumeSeedPatterns';
 import { useInstrumentModeStore } from '../state/useInstrumentModeStore';
 import { useInstrumentStore } from '../state/useInstrumentStore';
 import { useVolumeInstrumentStore } from '../state/useVolumeInstrumentStore';
@@ -208,7 +209,7 @@ function handleVolumeShortcut(event: KeyboardEvent) {
   } else if (key === 't') {
     event.preventDefault();
 
-    if (state.seedMode === 'noise') {
+    if (getVolumeSeedPattern(state.seedPatternId).stochastic) {
       state.reseedVolume();
     } else {
       state.applySeed();

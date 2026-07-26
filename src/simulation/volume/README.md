@@ -13,8 +13,10 @@ two-dimensional `AutomataEngine`.
 - `VolumeSimulation` owns two unsigned-byte RGBA render targets, a fullscreen
   seed-copy pass, and a generated fullscreen automata pass. The presenter never
   owns or mutates simulation state.
-- CPU-generated 3D noise and sphere seeds are uploaded as a `DataTexture` and
-  copied into both ping-pong targets.
+- CPU-generated 3D seed modules describe their own parameters, cell
+  evaluation, lineage assignment, and stochastic behavior. Noise, sphere,
+  plane bands, lattice, and box shell are the current native modules; their
+  output is uploaded as a `DataTexture` and copied into both ping-pong targets.
 - Indexed lineages reuse byte IDs `0–7`. Seed assignment can distribute all
   active lineages or stamp the selected lineage, while newborn cells inherit a
   deterministic random living neighbour's lineage.
@@ -100,3 +102,25 @@ successfully.
 - Browser verification covers multi-lineage noise seeds, selected-lineage
   stamps, manual evolution, lineage deletion, both neighbourhood shaders,
   lineage-free fallback, and 2D/3D engine recreation without WebGL warnings.
+
+## Phase 3 seed foundation
+
+- `volumeSeedPatterns` is the volume-specific seed registry. Each native module
+  owns its metadata, parameter definitions, cell evaluator, and lineage-slot
+  evaluator without branching the engine or store for individual patterns.
+- Volume noise uses a dedicated XYZ-aware pathway over the shared deterministic
+  seed hash, with an independent salt channel for distinct seeded uses.
+- Seed parameter defaulting and clamping are shared with the 2D seed system,
+  and the volume panel reuses `SeedParameterControls`.
+- Selecting a seed module or editing its parameters does not mutate the live
+  volume. Apply is explicit; stochastic modules expose reroll behavior while
+  deterministic modules expose reapplication without an irrelevant seed field.
+- Plane Bands evaluates diagonal XYZ slabs, 3D Lattice forms axis-aligned rods
+  where two repeating bands intersect, and Box Shell creates a centered hollow
+  cube with resolution-aware size and thickness limits.
+- Browser verification covers generic noise and sphere controls, non-mutating
+  edits, stochastic rerolls, deterministic reapplication, toolbar behavior,
+  2D/3D engine recreation, and clean browser/WebGL diagnostics.
+- Plane Bands, 3D Lattice, and Box Shell await the consolidated Phase 3 browser
+  completion pass; interim verification is static plus focused user smoke
+  testing.

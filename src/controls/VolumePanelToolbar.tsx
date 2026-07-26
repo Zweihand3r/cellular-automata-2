@@ -8,6 +8,7 @@ import {
   Sprout,
   X,
 } from 'lucide-react';
+import { getVolumeSeedPattern } from '../simulation/volume/seeding/volumeSeedPatterns';
 import { useInstrumentModeStore } from '../state/useInstrumentModeStore';
 import { useUiStore } from '../state/useUiStore';
 import { useVolumeInstrumentStore } from '../state/useVolumeInstrumentStore';
@@ -25,7 +26,9 @@ export function VolumePanelToolbar({
   onClose,
 }: VolumePanelToolbarProps) {
   const isPlaying = useVolumeInstrumentStore((state) => state.isPlaying);
-  const seedMode = useVolumeInstrumentStore((state) => state.seedMode);
+  const seedPatternId = useVolumeInstrumentStore(
+    (state) => state.seedPatternId,
+  );
   const applySeed = useVolumeInstrumentStore((state) => state.applySeed);
   const clearVolume = useVolumeInstrumentStore(
     (state) => state.clearVolume,
@@ -44,7 +47,8 @@ export function VolumePanelToolbar({
     (state) => state.toggleControlPanelDocked,
   );
   const PlayStateIcon = isPlaying ? Pause : Play;
-  const sproutVolume = seedMode === 'noise' ? reseedVolume : applySeed;
+  const isStochasticSeed = getVolumeSeedPattern(seedPatternId).stochastic;
+  const sproutVolume = isStochasticSeed ? reseedVolume : applySeed;
 
   return (
     <div
@@ -64,7 +68,7 @@ export function VolumePanelToolbar({
 
         <div className="toolbar-button-slot">
           <ToolbarButton
-            label={seedMode === 'noise'
+            label={isStochasticSeed
               ? 'Reroll and apply volume seed'
               : 'Reapply volume seed'}
             onClick={sproutVolume}
