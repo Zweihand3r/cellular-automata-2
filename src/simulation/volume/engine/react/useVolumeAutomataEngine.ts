@@ -88,6 +88,28 @@ export function useVolumeAutomataEngine(
     const engine = engineRef.current;
     const handledTokens = handledCommandTokensRef.current;
 
+    if (
+      !engine ||
+      !commandTokens.lineageMutation ||
+      commandTokens.lineageMutationToken ===
+        handledTokens.lineageMutationToken
+    ) {
+      return;
+    }
+
+    handledTokens.lineageMutation = commandTokens.lineageMutation;
+    handledTokens.lineageMutationToken =
+      commandTokens.lineageMutationToken;
+    engine.applyLineageMutation(commandTokens.lineageMutation);
+  }, [
+    commandTokens.lineageMutation,
+    commandTokens.lineageMutationToken,
+  ]);
+
+  useEffect(() => {
+    const engine = engineRef.current;
+    const handledTokens = handledCommandTokensRef.current;
+
     if (!engine || commandTokens.seedApply === handledTokens.seedApply) {
       return;
     }

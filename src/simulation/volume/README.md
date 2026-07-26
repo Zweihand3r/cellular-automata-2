@@ -15,10 +15,14 @@ two-dimensional `AutomataEngine`.
   owns or mutates simulation state.
 - CPU-generated 3D noise and sphere seeds are uploaded as a `DataTexture` and
   copied into both ping-pong targets.
+- Indexed lineages reuse byte IDs `0–7`. Seed assignment can distribute all
+  active lineages or stamp the selected lineage, while newborn cells inherit a
+  deterministic random living neighbour's lineage.
 - `VolumeVoxelPresenter` issues one instanced indexed-cube draw. Its WebGL2
   vertex shader derives XYZ and atlas coordinates from `gl_InstanceID`, samples
   the active target directly, and collapses dead instances. The fragment shader
-  renders solid mono or age-toned cubes with ambient and directional lighting.
+  renders solid mono or age-toned cubes with ambient and directional lighting,
+  with an indexed-lineage color variant when lineage tinting is active.
 - `useVolumeInstrumentStore` owns volume transport, cubic resolution, native 3D
   rule masks, wrapping, seed configuration, visual configuration, and
   command-token actions independently of the 2D store.
@@ -81,3 +85,18 @@ warnings or errors. Transport, exact manual stepping, wrapping, editable rule
 masks, noise and sphere seeds, 48-cubed/64-cubed recreation, color modes,
 camera interaction, and 2D/3D disposal and recreation have been exercised
 successfully.
+
+## Phase 3 lineage foundation
+
+- The volume store owns its own lineage identities, selected lineage, seed
+  stamp mode, tint strength, and mutation tokens.
+- Default simulation and voxel display shaders remain lineage-free. Generated
+  indexed variants are compiled only while multiple lineages or lineage color
+  presentation are active.
+- The simulation samples each 3D neighbour once per pass and uses those samples
+  for both rule counts and lineage inheritance.
+- Deleting a lineage runs an isolated fullscreen mutation pass so cells carrying
+  the removed ID cannot remain visible or propagate it.
+- Browser verification covers multi-lineage noise seeds, selected-lineage
+  stamps, manual evolution, lineage deletion, both neighbourhood shaders,
+  lineage-free fallback, and 2D/3D engine recreation without WebGL warnings.

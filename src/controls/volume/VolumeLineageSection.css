@@ -1,0 +1,104 @@
+.volume-lineages-section {
+  gap: var(--control-gap-md);
+}
+
+.volume-lineage-button-list {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+  min-width: 0;
+}
+
+.volume-lineage-toggle {
+  min-width: 0;
+  min-height: var(--control-height-small);
+  padding: 0;
+  border: 2px solid var(--volume-lineage-color);
+  background:
+    color-mix(in srgb, var(--volume-lineage-color) 10%, transparent);
+  color: var(--volume-lineage-color);
+  font-size: 12px;
+  font-weight: var(--control-strong-weight);
+  letter-spacing: 0;
+}
+
+.volume-lineage-toggle:hover,
+.volume-lineage-toggle:focus-visible {
+  border-color: var(--volume-lineage-color);
+  background:
+    color-mix(in srgb, var(--volume-lineage-color) 22%, transparent);
+  color: var(--volume-lineage-color);
+}
+
+.volume-lineage-toggle.is-pressed {
+  border-color: var(--volume-lineage-color);
+  background: var(--volume-lineage-color);
+  color: var(--volume-lineage-text-color);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.42),
+    0 0 0 3px
+      color-mix(in srgb, var(--volume-lineage-color) 34%, transparent);
+}
+
+.volume-lineage-add-button.control-button.is-icon-only {
+  width: 100%;
+  min-width: 0;
+  height: var(--control-height-small);
+  min-height: var(--control-height-small);
+  padding: 0;
+}
+
+.volume-lineage-detail-row {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    var(--control-height-small)
+    var(--control-height-small);
+  gap: var(--control-gap-sm);
+  align-items: center;
+  color: var(--text-control);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+}
+
+.volume-lineage-detail-row > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.volume-lineage-delete-button.control-button.is-icon-only {
+  width: var(--control-height-small);
+  min-width: var(--control-height-small);
+  height: var(--control-height-small);
+  min-height: var(--control-height-small);
+  padding: 0;
+}
+
+.volume-lineage-controls {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  gap: var(--control-gap-md);
+}
+
+.volume-lineage-stamp-control {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--control-gap-md);
+  color: var(--text-control);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+}
+
+.volume-lineage-controls:disabled {
+  opacity: 0.52;
+}
+
+.volume-lineage-controls .control-row {
+  grid-template-columns: min-content minmax(112px, 1fr) 42px;
+}

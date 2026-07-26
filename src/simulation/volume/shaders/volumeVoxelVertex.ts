@@ -1,4 +1,14 @@
-export const volumeVoxelVertexShader = /* glsl */ `
+export function createVolumeVoxelVertexShader(
+  lineageColorsEnabled: boolean,
+) {
+  const lineageOutput = lineageColorsEnabled
+    ? 'flat out float vLineage;'
+    : '';
+  const lineageAssignment = lineageColorsEnabled
+    ? '  vLineage = state.a;'
+    : '';
+
+  return /* glsl */ `
 precision highp float;
 precision highp int;
 
@@ -17,6 +27,7 @@ uniform mat3 normalMatrix;
 
 flat out float vAlive;
 flat out float vAge;
+${lineageOutput}
 out vec3 vNormal;
 out vec3 vLightDirection;
 
@@ -60,6 +71,7 @@ void main() {
 
   vAlive = alive;
   vAge = unpackPhase(state.gb);
+${lineageAssignment}
   vNormal = normalize(normalMatrix * normal);
   vLightDirection = normalize(mat3(viewMatrix) * lightDirection);
 
@@ -69,3 +81,4 @@ void main() {
   );
 }
 `;
+}

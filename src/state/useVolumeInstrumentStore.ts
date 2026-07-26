@@ -1,7 +1,14 @@
 import { create } from 'zustand';
 import {
+  DEFAULT_LINEAGES,
+  hasMultipleLineages,
+  INACTIVE_LINEAGE_COLOR,
+} from '../constants/lineages';
+import { DEFAULT_SEED_LINEAGE_STAMP_MODE } from '../constants/seedOptions';
+import {
   DEFAULT_VOLUME_COLOR_MODE,
   DEFAULT_VOLUME_BACKGROUND_COLOR,
+  DEFAULT_VOLUME_LINEAGE_MIX_AMOUNT,
   DEFAULT_VOLUME_NEIGHBORHOOD,
   DEFAULT_VOLUME_LIVE_COLOR,
   DEFAULT_VOLUME_RESOLUTION,
@@ -25,6 +32,11 @@ import type {
   VolumeInstrumentStore,
   VolumeNeighborhoodId,
 } from './volume/volumeTypes';
+import {
+  addVolumeLineage,
+  removeVolumeLineage,
+  swapVolumeLineageIdentity,
+} from './volume/volumeLineages';
 
 export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => ({
   autoRotate: false,
@@ -35,10 +47,17 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   colorMode: DEFAULT_VOLUME_COLOR_MODE,
   gridDimensions: createCubicDimensions(DEFAULT_VOLUME_RESOLUTION),
   isPlaying: false,
+  lineageColorEnabled: false,
+  lineageMixAmount: DEFAULT_VOLUME_LINEAGE_MIX_AMOUNT,
+  lineageMutation: null,
+  lineageMutationToken: 0,
+  lineages: DEFAULT_LINEAGES.map((lineage) => ({ ...lineage })),
   liveColor: DEFAULT_VOLUME_LIVE_COLOR,
   neighborhoodId: DEFAULT_VOLUME_NEIGHBORHOOD,
+  selectedLineageId: 0,
   seedApplyToken: 0,
   seedDensity: DEFAULT_VOLUME_SEED_DENSITY,
+  seedLineageStampMode: DEFAULT_SEED_LINEAGE_STAMP_MODE,
   seedMode: DEFAULT_VOLUME_SEED_MODE,
   seedRadius: DEFAULT_VOLUME_SEED_RADIUS,
   seedValue: createSeedValue(),
@@ -52,6 +71,54 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   clearVolume: () => {
     set((state) => ({ clearToken: state.clearToken + 1 }));
   },
+  createLineage: () => {
+    set((state) => {
+      const result = addVolumeLineage(state.lineages);
+
+      if (!result) {
+        return state;
+      }
+
+      return {
+        lineageColorEnabled: true,
+        lineages: result.lineages,
+        selectedLineageId: result.addedLineageId,
+      };
+    });
+  },
+  deleteLineage: (lineageId) => {
+    set((state) => {
+      const result = removeVolumeLineage(state.lineages, lineageId);
+
+      if (!result) {
+        return state;
+      }
+
+      const lineageFeaturesRemain = hasMultipleLineages(result.lineages);
+      const lineages = lineageFeaturesRemain
+        ? result.lineages
+        : result.lineages.map((lineage) => (
+            lineage.id === 0
+              ? { ...lineage, color: INACTIVE_LINEAGE_COLOR }
+              : lineage
+          ));
+
+      return {
+        lineageColorEnabled:
+          lineageFeaturesRemain && state.lineageColorEnabled,
+        lineageMutation: {
+          lineageId,
+          type: 'remove-indexed' as const,
+        },
+        lineageMutationToken: state.lineageMutationToken + 1,
+        lineages,
+        selectedLineageId:
+          state.selectedLineageId === lineageId
+            ? result.previousLineageId
+            : state.selectedLineageId,
+      };
+    });
+  },
   reseedVolume: () => {
     set((state) => ({
       seedApplyToken: state.seedApplyToken + 1,
@@ -62,6 +129,13 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
     set((state) => ({
       cameraResetToken: state.cameraResetToken + 1,
     }));
+  },
+  selectLineage: (lineageId) => {
+    set((state) => (
+      state.lineages.some((lineage) => lineage.id === lineageId)
+        ? { selectedLineageId: lineageId }
+        : state
+    ));
   },
   setAutoRotate: (autoRotate) => {
     set({ autoRotate });
@@ -78,6 +152,30 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
         normalizeVolumeResolution(resolution),
       ),
     });
+  },
+  setLineageColorEnabled: (lineageColorEnabled) => {
+    set((state) => ({
+      lineageColorEnabled:
+        hasMultipleLineages(state.lineages) && lineageColorEnabled,
+    }));
+  },
+  setLineageIdentityColor: (lineageId, color) => {
+    set((state) => {
+      if (!hasMultipleLineages(state.lineages)) {
+        return state;
+      }
+
+      const lineages = swapVolumeLineageIdentity(
+        state.lineages,
+        lineageId,
+        color,
+      );
+
+      return lineages ? { lineages } : state;
+    });
+  },
+  setLineageMixAmount: (lineageMixAmount) => {
+    set({ lineageMixAmount: clamp(lineageMixAmount, 0, 1) });
   },
   setLiveColor: (liveColor) => {
     set({ liveColor });
@@ -97,6 +195,9 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
         MAX_VOLUME_SEED_DENSITY,
       ),
     });
+  },
+  setSeedLineageStampMode: (seedLineageStampMode) => {
+    set({ seedLineageStampMode });
   },
   setSeedMode: (seedMode) => {
     set({ seedMode });

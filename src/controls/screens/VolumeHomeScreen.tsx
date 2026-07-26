@@ -5,6 +5,7 @@ import { PanelScreen, PanelScreenContent } from '../components/PanelScreen';
 import { PanelScreenHeader } from '../components/PanelScreenHeader';
 import { SettingsSection } from '../sections/SettingsSection';
 import { VolumeGridSection } from '../volume/VolumeGridSection';
+import { VolumeLineageSection } from '../volume/VolumeLineageSection';
 import { VolumeRuleSection } from '../volume/VolumeRuleSection';
 import { VolumeSeedSection } from '../volume/VolumeSeedSection';
 import '../volume/VolumeSections.css';
@@ -17,6 +18,7 @@ const volumeHomeSectionIds: ControlSectionId[] = [
   'volume-grid',
   'volume-rule',
   'volume-seed',
+  'volume-lineages',
   'volume-visual',
   'settings',
 ];
@@ -53,6 +55,7 @@ export function VolumeHomeScreen({
         <VolumeGridSection />
         <VolumeRuleSection />
         <VolumeSeedSection />
+        <VolumeLineageSection />
         <VolumeVisualSection />
         <SettingsSection onControlsOpen={onControlsOpen} />
       </PanelScreenContent>

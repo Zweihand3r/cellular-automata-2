@@ -13,9 +13,10 @@ import {
   Vector2,
   Vector3,
 } from 'three';
+import { MAX_LINEAGES } from '../../../../constants/lineages';
 import type { VolumeAtlasLayout } from '../../atlas/volumeAtlasLayout';
-import { volumeVoxelFragmentShader } from '../../shaders/volumeVoxelFragment';
-import { volumeVoxelVertexShader } from '../../shaders/volumeVoxelVertex';
+import { createVolumeVoxelFragmentShader } from '../../shaders/volumeVoxelFragment';
+import { createVolumeVoxelVertexShader } from '../../shaders/volumeVoxelVertex';
 import type { VolumeEngineSettings } from '../volumeEngineTypes';
 
 const LIGHT_DIRECTION = new Vector3(0.55, 0.9, 0.4).normalize();
@@ -24,6 +25,7 @@ export class VolumeVoxelPresenter {
   private readonly scene: Scene;
   private mesh: Mesh<InstancedBufferGeometry, RawShaderMaterial> | null = null;
   private bounds: LineSegments<EdgesGeometry, LineBasicMaterial> | null = null;
+  private lineageColorsEnabled = false;
   private stateKey = '';
 
   constructor(scene: Scene) {
@@ -54,8 +56,23 @@ export class VolumeVoxelPresenter {
 
   setPresentationSettings(settings: VolumeEngineSettings) {
     if (this.mesh) {
+      const lineageColorsEnabled = hasVolumeLineageColors(settings);
+
+      if (lineageColorsEnabled !== this.lineageColorsEnabled) {
+        this.lineageColorsEnabled = lineageColorsEnabled;
+        this.mesh.material.fragmentShader =
+          createVolumeVoxelFragmentShader(lineageColorsEnabled);
+        this.mesh.material.vertexShader =
+          createVolumeVoxelVertexShader(lineageColorsEnabled);
+        this.mesh.material.needsUpdate = true;
+      }
+
       this.mesh.material.uniforms.colorMode.value =
         settings.colorMode === 'mono' ? 0 : 1;
+      this.mesh.material.uniforms.lineageColors.value =
+        createVolumeLineageColorUniforms(settings.lineageColors);
+      this.mesh.material.uniforms.lineageMixAmount.value =
+        settings.lineageMixAmount;
     }
 
     this.mesh?.material.uniforms.liveColor?.value.set(settings.liveColor);
@@ -84,8 +101,11 @@ export class VolumeVoxelPresenter {
       layout.dimensions.height *
       layout.dimensions.depth,
     );
+    this.lineageColorsEnabled = hasVolumeLineageColors(settings);
     const material = new RawShaderMaterial({
-      fragmentShader: volumeVoxelFragmentShader,
+      fragmentShader: createVolumeVoxelFragmentShader(
+        this.lineageColorsEnabled,
+      ),
       glslVersion: GLSL3,
       uniforms: {
         atlasTiles: {
@@ -94,6 +114,10 @@ export class VolumeVoxelPresenter {
         cellScale: { value: cellScale },
         colorMode: { value: settings.colorMode === 'mono' ? 0 : 1 },
         lightDirection: { value: LIGHT_DIRECTION.clone() },
+        lineageColors: {
+          value: createVolumeLineageColorUniforms(settings.lineageColors),
+        },
+        lineageMixAmount: { value: settings.lineageMixAmount },
         liveColor: { value: new Color(settings.liveColor) },
         stateTexture: { value: stateTexture },
         volumeSize: {
@@ -104,7 +128,9 @@ export class VolumeVoxelPresenter {
           ),
         },
       },
-      vertexShader: volumeVoxelVertexShader,
+      vertexShader: createVolumeVoxelVertexShader(
+        this.lineageColorsEnabled,
+      ),
     });
     this.mesh = new Mesh(geometry, material);
     this.mesh.frustumCulled = false;
@@ -168,4 +194,17 @@ function createStateKey(layout: VolumeAtlasLayout) {
     layout.dimensions.height,
     layout.dimensions.depth,
   ].join(':');
+}
+
+function hasVolumeLineageColors(settings: VolumeEngineSettings) {
+  return (
+    settings.indexedLineageCount > 1 &&
+    settings.lineageColorEnabled
+  );
+}
+
+function createVolumeLineageColorUniforms(colors: readonly string[]) {
+  return Array.from({ length: MAX_LINEAGES }, (_, index) =>
+    new Color(colors[index] ?? colors[0] ?? '#ffffff'),
+  );
 }

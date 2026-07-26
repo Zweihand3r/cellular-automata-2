@@ -4,6 +4,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import type { LineageMutation } from '../../lineageEncoding';
 import { VolumeSimulation } from './core/VolumeSimulation';
 import { VolumeVoxelPresenter } from './core/VolumeVoxelPresenter';
 import type {
@@ -108,6 +109,12 @@ export class VolumeAutomataEngine {
 
   clear() {
     this.simulation.clear();
+    this.voxelPresenter.setStateTexture(this.simulation.stateTexture);
+    this.render();
+  }
+
+  applyLineageMutation(mutation: LineageMutation) {
+    this.simulation.applyLineageMutation(mutation);
     this.voxelPresenter.setStateTexture(this.simulation.stateTexture);
     this.render();
   }

@@ -1,4 +1,6 @@
+import { MAX_LINEAGES } from '../../../constants/lineages';
 import type { VolumeNeighborhoodId } from '../../../state/volume/volumeTypes';
+import type { LineageRuleStrategy } from '../../lineageEncoding';
 
 type VolumeNeighborOffset = readonly [number, number, number];
 
@@ -14,10 +16,15 @@ const VON_NEUMANN_6_OFFSETS: readonly VolumeNeighborOffset[] = [
 
 export function createVolumeSimulationFragmentShader(
   neighborhoodId: VolumeNeighborhoodId,
+  lineageRuleStrategy: LineageRuleStrategy,
 ) {
   const offsets = neighborhoodId === 'von-neumann-6'
     ? VON_NEUMANN_6_OFFSETS
     : MOORE_26_OFFSETS;
+  const lineageShader = createVolumeLineageShader(
+    lineageRuleStrategy,
+    offsets.length,
+  );
 
   return /* glsl */ `
 precision highp float;
@@ -30,6 +37,7 @@ uniform bool wrapVolume;
 uniform float birthMask[27];
 uniform float survivalMask[27];
 uniform float ageStep;
+${lineageShader.uniforms}
 
 out vec4 outputColor;
 
@@ -88,6 +96,8 @@ vec2 packPhase(float phase) {
   return vec2(high, low) / BYTE_SCALE;
 }
 
+${lineageShader.helpers}
+
 void main() {
   ivec2 atlasTexel = ivec2(gl_FragCoord.xy);
   ivec2 tile = atlasTexel / volumeSize.xy;
@@ -102,7 +112,8 @@ void main() {
   ivec3 cell = ivec3(cellXY, z);
   vec4 previousCell = texelFetch(stateTexture, atlasTexel, 0);
   float wasAlive = step(0.5, previousCell.r);
-  float neighbors = ${createNeighborSum(offsets)};
+${createNeighborSamplingBlock(offsets)}
+  float neighbors = ${createNeighborSum(offsets.length)};
   int neighborCount = int(floor(neighbors + 0.5));
   float survives = wasAlive * survivalMask[neighborCount];
   float born = (1.0 - wasAlive) * birthMask[neighborCount];
@@ -117,7 +128,7 @@ void main() {
   float nextAge =
     survives * min(previousAge + ageStep, 1.0) +
     born * ageStep;
-  float nextLineage = survives * previousCell.a;
+${lineageShader.transition}
 
   outputColor = vec4(1.0, packPhase(nextAge), nextLineage);
 }
@@ -142,9 +153,105 @@ function createMoore26Offsets() {
   return offsets;
 }
 
-function createNeighborSum(offsets: readonly VolumeNeighborOffset[]) {
+function createNeighborSamplingBlock(
+  offsets: readonly VolumeNeighborOffset[],
+) {
   return offsets.map(
-    ([x, y, z]) =>
-      `step(0.5, sampleCell(cell + ivec3(${x}, ${y}, ${z})).r)`,
+    ([x, y, z], index) => `  vec4 neighbor${index} = sampleCell(
+    cell + ivec3(${x}, ${y}, ${z})
+  );
+  float aliveNeighbor${index} = step(0.5, neighbor${index}.r);`,
+  ).join('\n');
+}
+
+function createNeighborSum(neighborCount: number) {
+  return Array.from(
+    { length: neighborCount },
+    (_, index) => `aliveNeighbor${index}`,
   ).join(' +\n    ');
+}
+
+function createVolumeLineageShader(
+  lineageRuleStrategy: LineageRuleStrategy,
+  neighborCount: number,
+) {
+  if (lineageRuleStrategy === 'none') {
+    return {
+      helpers: '',
+      transition: '  float nextLineage = 0.0;',
+      uniforms: '',
+    };
+  }
+
+  return {
+    helpers: createLineageHelpers(),
+    transition: createLineageTransition(neighborCount),
+    uniforms: 'uniform float selectedLineageId;',
+  };
+}
+
+function createLineageHelpers() {
+  return /* glsl */ `
+float sanitizeLineage(float lineage) {
+  float lineageId = floor(lineage * BYTE_SCALE + 0.5);
+  float isValid =
+    step(0.0, lineageId) *
+    step(lineageId, ${MAX_LINEAGES - 1}.0);
+
+  return lineageId / BYTE_SCALE * isValid;
+}
+
+float hashCell(vec3 cell) {
+  return fract(
+    sin(dot(cell, vec3(127.1, 311.7, 74.7))) * 43758.5453123
+  );
+}
+
+float selectLineageCandidate(
+  float currentLineage,
+  float candidateLineage,
+  float candidateAlive,
+  float targetRank,
+  float seenCount
+) {
+  float isSelected =
+    candidateAlive *
+    (1.0 - step(0.5, abs(seenCount - targetRank)));
+
+  return mix(
+    currentLineage,
+    sanitizeLineage(candidateLineage),
+    isSelected
+  );
+}
+`;
+}
+
+function createLineageTransition(neighborCount: number) {
+  return /* glsl */ `  float targetRank = floor(
+    hashCell(vec3(cell)) * max(neighbors, 1.0)
+  );
+  float seenCount = 0.0;
+  float inheritedLineage = sanitizeLineage(
+    selectedLineageId / BYTE_SCALE
+  );
+
+${createLineageSelectionBlock(neighborCount)}
+  float nextLineage =
+    survives * sanitizeLineage(previousCell.a) +
+    born * inheritedLineage;`;
+}
+
+function createLineageSelectionBlock(neighborCount: number) {
+  return Array.from(
+    { length: neighborCount },
+    (_, index) => `  inheritedLineage = selectLineageCandidate(
+    inheritedLineage,
+    neighbor${index}.a,
+    aliveNeighbor${index},
+    targetRank,
+    seenCount
+  );
+  seenCount += aliveNeighbor${index};`,
+  ).join('\n');
 }

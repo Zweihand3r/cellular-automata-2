@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { MAX_LINEAGES } from '../constants/lineages';
 import { useVolumeAutomataEngine } from '../simulation/volume/engine/react/useVolumeAutomataEngine';
 import type {
   VolumeEngineCommandTokens,
@@ -23,6 +24,19 @@ export function VolumeAutomataCanvas() {
     (state) => state.gridDimensions,
   );
   const isPlaying = useVolumeInstrumentStore((state) => state.isPlaying);
+  const lineageColorEnabled = useVolumeInstrumentStore(
+    (state) => state.lineageColorEnabled,
+  );
+  const lineageMixAmount = useVolumeInstrumentStore(
+    (state) => state.lineageMixAmount,
+  );
+  const lineageMutation = useVolumeInstrumentStore(
+    (state) => state.lineageMutation,
+  );
+  const lineageMutationToken = useVolumeInstrumentStore(
+    (state) => state.lineageMutationToken,
+  );
+  const lineages = useVolumeInstrumentStore((state) => state.lineages);
   const liveColor = useVolumeInstrumentStore((state) => state.liveColor);
   const neighborhoodId = useVolumeInstrumentStore(
     (state) => state.neighborhoodId,
@@ -33,6 +47,9 @@ export function VolumeAutomataCanvas() {
   const seedDensity = useVolumeInstrumentStore(
     (state) => state.seedDensity,
   );
+  const seedLineageStampMode = useVolumeInstrumentStore(
+    (state) => state.seedLineageStampMode,
+  );
   const seedMode = useVolumeInstrumentStore((state) => state.seedMode);
   const seedRadius = useVolumeInstrumentStore((state) => state.seedRadius);
   const seedValue = useVolumeInstrumentStore((state) => state.seedValue);
@@ -40,6 +57,21 @@ export function VolumeAutomataCanvas() {
   const stepToken = useVolumeInstrumentStore((state) => state.stepToken);
   const survival = useVolumeInstrumentStore((state) => state.survival);
   const wrapVolume = useVolumeInstrumentStore((state) => state.wrapVolume);
+  const selectedLineageId = useVolumeInstrumentStore(
+    (state) => state.selectedLineageId,
+  );
+  const seedLineageIds = useMemo(() => {
+    if (seedLineageStampMode === 'selected') {
+      return [selectedLineageId];
+    }
+
+    return [
+      selectedLineageId,
+      ...lineages
+        .map((lineage) => lineage.id)
+        .filter((lineageId) => lineageId !== selectedLineageId),
+    ];
+  }, [lineages, seedLineageStampMode, selectedLineageId]);
   const engineSettings = useMemo<VolumeEngineSettings>(
     () => ({
       autoRotate,
@@ -47,12 +79,25 @@ export function VolumeAutomataCanvas() {
       birth,
       colorMode,
       gridDimensions,
+      indexedLineageCount: lineages.length,
+      lineageColorEnabled,
+      lineageColors: Array.from(
+        { length: MAX_LINEAGES },
+        (_, lineageId) => (
+          lineages.find((lineage) => lineage.id === lineageId)?.color ??
+          lineages[0]?.color ??
+          '#ffffff'
+        ),
+      ),
+      lineageMixAmount,
       liveColor,
       neighborhoodId,
       seedDensity,
+      seedLineageIds,
       seedMode,
       seedRadius,
       seedValue,
+      selectedLineageId,
       survival,
       wrapVolume,
     }),
@@ -62,12 +107,17 @@ export function VolumeAutomataCanvas() {
       birth,
       colorMode,
       gridDimensions,
+      lineageColorEnabled,
+      lineageMixAmount,
+      lineages,
       liveColor,
       neighborhoodId,
       seedDensity,
+      seedLineageIds,
       seedMode,
       seedRadius,
       seedValue,
+      selectedLineageId,
       survival,
       wrapVolume,
     ],
@@ -80,10 +130,19 @@ export function VolumeAutomataCanvas() {
     () => ({
       cameraReset: cameraResetToken,
       clear: clearToken,
+      lineageMutation,
+      lineageMutationToken,
       seedApply: seedApplyToken,
       step: stepToken,
     }),
-    [cameraResetToken, clearToken, seedApplyToken, stepToken],
+    [
+      cameraResetToken,
+      clearToken,
+      lineageMutation,
+      lineageMutationToken,
+      seedApplyToken,
+      stepToken,
+    ],
   );
   const canvasRef = useVolumeAutomataEngine(
     engineSettings,

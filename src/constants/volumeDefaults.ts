@@ -15,6 +15,7 @@ export const DEFAULT_VOLUME_SEED_MODE: VolumeSeedMode = 'noise';
 export const DEFAULT_VOLUME_SEED_DENSITY = 0.18;
 export const DEFAULT_VOLUME_SEED_RADIUS = 0.52;
 export const DEFAULT_VOLUME_AGE_LENGTH = 72;
+export const DEFAULT_VOLUME_LINEAGE_MIX_AMOUNT = 0.7;
 export const DEFAULT_VOLUME_SPEED = 12;
 export const MIN_VOLUME_SPEED = 1;
 export const MAX_VOLUME_SPEED = 60;

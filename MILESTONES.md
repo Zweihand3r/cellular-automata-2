@@ -6,7 +6,7 @@ scope, phase boundaries, important decisions, and immediate next work clear.
 
 ## Current Epic: 3D Cellular Automata
 
-Status: **Phase 2 complete; Phase 3 ready**
+Status: **Phase 3 in progress**
 
 Goal: add a true volumetric cellular automata instrument alongside the primary
 2D Moore-8 instrument. The 3D instrument should reuse the project's mature
@@ -132,12 +132,16 @@ dependency on the 2D live engine.
 
 ## Phase 3: Instrument Identity
 
-Status: **Ready**
+Status: **In progress — lineage foundation complete**
 
 Purpose: bring the generative identity of the existing instrument into the 3D
 mode rather than leaving it as a technical CA demo.
 
-- [ ] Add indexed lineages and 3D neighbour-based lineage inheritance.
+- [x] Add indexed lineages, deterministic all/selected seed assignment, and
+  3D neighbour-based lineage inheritance.
+- [x] Add lineage identity, selection, tint, and GPU-backed lineage-removal
+  controls while keeping the default simulation and display shaders
+  lineage-free.
 - [ ] Add native modular 3D seed sources and reusable seeded RNG pathways.
 - [ ] Generalize rule-archetype generation around maximum neighbour count so it
   can serve both 6- and 26-neighbour volume rules.
@@ -149,6 +153,10 @@ mode rather than leaving it as a technical CA demo.
   control sections.
 - [ ] Keep 3D actions and randomization in the volume store while reusing shared
   utilities and control components.
+
+Next increment: establish the modular 3D seed-source contract and migrate noise
+and sphere into it before adding further native seed families or seed
+randomization.
 
 ### Exit Condition
 

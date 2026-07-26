@@ -17,12 +17,18 @@ import {
 } from 'three';
 import { DEFAULT_VOLUME_AGE_LENGTH } from '../../../../constants/volumeDefaults';
 import {
+  resolveLineageRuleStrategy,
+  type LineageMutation,
+  type LineageRuleStrategy,
+} from '../../../lineageEncoding';
+import {
   createVolumeAtlasLayout,
   type VolumeAtlasLayout,
 } from '../../atlas/volumeAtlasLayout';
 import { createVolumeSeedState } from '../../seeding/createVolumeSeedState';
 import { volumeCopyFragmentShader } from '../../shaders/volumeCopyFragment';
 import { volumeFullscreenVertexShader } from '../../shaders/volumeFullscreenVertex';
+import { volumeLineageMutationFragmentShader } from '../../shaders/volumeLineageMutationFragment';
 import { createVolumeSimulationFragmentShader } from '../../shaders/volumeSimulationFragment';
 import type { VolumeEngineSettings } from '../volumeEngineTypes';
 import { VolumeSimulationTargets } from './VolumeSimulationTargets';
@@ -35,15 +41,18 @@ export class VolumeSimulation {
   private readonly geometry = new PlaneGeometry(2, 2);
   private readonly mesh: Mesh<PlaneGeometry, RawShaderMaterial>;
   private readonly copyMaterial: RawShaderMaterial;
+  private readonly lineageMutationMaterial: RawShaderMaterial;
   private readonly simulationMaterial: RawShaderMaterial;
   private readonly targets: VolumeSimulationTargets;
   private neighborhoodId: VolumeEngineSettings['neighborhoodId'];
+  private lineageRuleStrategy: LineageRuleStrategy;
 
   constructor(renderer: WebGLRenderer, settings: VolumeEngineSettings) {
     this.renderer = renderer;
     this.layout = createVolumeAtlasLayout(settings.gridDimensions);
     this.targets = new VolumeSimulationTargets(this.layout);
     this.neighborhoodId = settings.neighborhoodId;
+    this.lineageRuleStrategy = getVolumeLineageRuleStrategy(settings);
     this.copyMaterial = new RawShaderMaterial({
       fragmentShader: volumeCopyFragmentShader,
       glslVersion: GLSL3,
@@ -52,9 +61,20 @@ export class VolumeSimulation {
       },
       vertexShader: volumeFullscreenVertexShader,
     });
+    this.lineageMutationMaterial = new RawShaderMaterial({
+      fragmentShader: volumeLineageMutationFragmentShader,
+      glslVersion: GLSL3,
+      uniforms: {
+        lineageId: { value: 0 },
+        mutationMode: { value: 0 },
+        stateTexture: { value: this.targets.readTarget.texture },
+      },
+      vertexShader: volumeFullscreenVertexShader,
+    });
     this.simulationMaterial = new RawShaderMaterial({
       fragmentShader: createVolumeSimulationFragmentShader(
         settings.neighborhoodId,
+        this.lineageRuleStrategy,
       ),
       glslVersion: GLSL3,
       uniforms: {
@@ -66,6 +86,7 @@ export class VolumeSimulation {
           ),
         },
         birthMask: { value: createRuleMask(settings.birth) },
+        selectedLineageId: { value: settings.selectedLineageId },
         stateTexture: { value: this.targets.readTarget.texture },
         survivalMask: { value: createRuleMask(settings.survival) },
         volumeSize: {
@@ -90,10 +111,19 @@ export class VolumeSimulation {
   }
 
   setSettings(settings: VolumeEngineSettings) {
-    if (settings.neighborhoodId !== this.neighborhoodId) {
+    const lineageRuleStrategy = getVolumeLineageRuleStrategy(settings);
+
+    if (
+      settings.neighborhoodId !== this.neighborhoodId ||
+      lineageRuleStrategy !== this.lineageRuleStrategy
+    ) {
       this.neighborhoodId = settings.neighborhoodId;
+      this.lineageRuleStrategy = lineageRuleStrategy;
       this.simulationMaterial.fragmentShader =
-        createVolumeSimulationFragmentShader(settings.neighborhoodId);
+        createVolumeSimulationFragmentShader(
+          settings.neighborhoodId,
+          lineageRuleStrategy,
+        );
       this.simulationMaterial.needsUpdate = true;
     }
 
@@ -101,6 +131,8 @@ export class VolumeSimulation {
       createRuleMask(settings.birth);
     this.simulationMaterial.uniforms.survivalMask.value =
       createRuleMask(settings.survival);
+    this.simulationMaterial.uniforms.selectedLineageId.value =
+      settings.selectedLineageId;
     this.simulationMaterial.uniforms.wrapVolume.value = settings.wrapVolume;
   }
 
@@ -127,6 +159,21 @@ export class VolumeSimulation {
     this.renderer.setClearColor(previousClearColor, previousClearAlpha);
   }
 
+  applyLineageMutation(mutation: LineageMutation) {
+    this.lineageMutationMaterial.uniforms.lineageId.value =
+      mutation.type === 'remove-indexed' ? mutation.lineageId : 0;
+    this.lineageMutationMaterial.uniforms.mutationMode.value =
+      mutation.type === 'reset-to-indexed' ? 1 : 0;
+    this.lineageMutationMaterial.uniforms.stateTexture.value =
+      this.targets.readTarget.texture;
+    this.renderMaterial(
+      this.lineageMutationMaterial,
+      this.targets.writeTarget,
+    );
+    this.targets.swap();
+    this.renderer.setRenderTarget(null);
+  }
+
   applySeed(settings: VolumeEngineSettings) {
     const { data } = createVolumeSeedState(settings);
     const seedTexture = new DataTexture(
@@ -151,6 +198,7 @@ export class VolumeSimulation {
   dispose() {
     this.targets.dispose();
     this.copyMaterial.dispose();
+    this.lineageMutationMaterial.dispose();
     this.simulationMaterial.dispose();
     this.geometry.dispose();
   }
@@ -163,6 +211,13 @@ export class VolumeSimulation {
     this.renderer.setRenderTarget(target);
     this.renderer.render(this.scene, this.camera);
   }
+}
+
+function getVolumeLineageRuleStrategy(settings: VolumeEngineSettings) {
+  return resolveLineageRuleStrategy({
+    indexedLineageCount: settings.indexedLineageCount,
+    lineageEncoding: 'indexed',
+  });
 }
 
 function createRuleMask(counts: readonly number[]) {

@@ -38,6 +38,7 @@ export type ControlSectionId =
   | 'volume-grid'
   | 'volume-rule'
   | 'volume-seed'
+  | 'volume-lineages'
   | 'volume-visual'
   | 'rule'
   | 'rule-config-presets'
@@ -91,6 +92,7 @@ const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   'volume-grid': false,
   'volume-rule': false,
   'volume-seed': false,
+  'volume-lineages': false,
   'volume-visual': false,
   rule: false,
   'rule-config-presets': false,
