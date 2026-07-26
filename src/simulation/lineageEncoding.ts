@@ -1,6 +1,10 @@
 export type LineageEncoding = 'indexed' | 'hue-saturation';
+export type LineageMode = 'disabled' | LineageEncoding;
 export type LineageRuleStrategy = 'none' | 'inheritance';
 export type LineageDisplayStrategy = 'none' | LineageEncoding;
+export type LineageMutation =
+  | { type: 'remove-indexed'; lineageId: number }
+  | { type: 'reset-to-indexed' };
 
 // Byte 0 is neutral. Bytes 1-240 encode 24 hues at 10 non-zero
 // saturation levels; the remaining byte values are intentionally unused.

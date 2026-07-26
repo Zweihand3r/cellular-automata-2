@@ -6,6 +6,7 @@ import type { CanvasTransformType } from '../canvasTransforms';
 import {
   HUE_SATURATION_NEUTRAL_LINEAGE_BYTE,
   type LineageEncoding,
+  type LineageMutation,
   resolveLineageDisplayStrategy,
   resolveLineageRuleStrategy,
 } from '../lineageEncoding';
@@ -18,7 +19,7 @@ import { EngineMaterials } from './core/EngineMaterials';
 import { EngineResources } from './core/EngineResources';
 import { EngineTargets } from './core/EngineTargets';
 import { GridMutationPass } from './core/GridMutationPass';
-import { LineageCleanupPass } from './core/LineageCleanupPass';
+import { LineageMutationPass } from './core/LineageMutationPass';
 import { PreviewPass } from './core/PreviewPass';
 import { SeedPass } from './core/SeedPass';
 import { SeedPreviewPass } from './core/SeedPreviewPass';
@@ -52,7 +53,7 @@ export class AutomataEngine {
   private readonly seedPass: SeedPass;
   private readonly brushPass: BrushPass;
   private readonly gridMutationPass: GridMutationPass;
-  private readonly lineageCleanupPass: LineageCleanupPass;
+  private readonly lineageMutationPass: LineageMutationPass;
   private readonly previewPass: PreviewPass;
   private readonly seedPreviewPass: SeedPreviewPass;
   private readonly viewport: ViewportController;
@@ -135,7 +136,7 @@ export class AutomataEngine {
       this.targets,
       this.materials,
     );
-    this.lineageCleanupPass = new LineageCleanupPass(
+    this.lineageMutationPass = new LineageMutationPass(
       this.resources,
       this.targets,
       this.materials,
@@ -306,12 +307,28 @@ export class AutomataEngine {
     return false;
   }
 
-  removeLineage(lineageId: number) {
-    if (this.lineageEncoding !== 'indexed') {
+  applyLineageMutation(
+    mutation: LineageMutation,
+    retainedSeedSource: SeedSource,
+  ) {
+    const mutationMatchesEncoding =
+      (mutation.type === 'remove-indexed' &&
+        this.lineageEncoding === 'indexed') ||
+      (mutation.type === 'reset-to-indexed' &&
+        this.lineageEncoding === 'hue-saturation');
+
+    if (!mutationMatchesEncoding) {
       return;
     }
 
-    this.lineageCleanupPass.removeLineage(lineageId);
+    this.lineageMutationPass.apply(mutation);
+    this.seedSource = retainedSeedSource;
+
+    if (mutation.type === 'reset-to-indexed') {
+      this.lineageEncoding = 'indexed';
+      this.syncLineageShaderConfiguration();
+    }
+
     this.targets.clearTrailTargets(this.resources, this.visualSettings.backgroundColor);
     this.render();
   }

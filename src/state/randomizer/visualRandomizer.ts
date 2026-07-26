@@ -13,7 +13,7 @@ import {
   type TonalGradientProfile,
 } from '../../visual/tonalGradientGenerator';
 import type { InstrumentState } from '../instrument/instrumentTypes';
-import { selectHasMultipleLineages } from '../instrument/selectors';
+import { selectIndexedLineageControlsAvailable } from '../instrument/selectors';
 import {
   resolveAgeArchetype,
   resolveDecayArchetype,
@@ -53,7 +53,7 @@ export function createGlobalVisualPatch(
 ): Partial<InstrumentState> {
   if (
     visualRandomizerOverride === 'lineage-tonal' &&
-    selectHasMultipleLineages(state)
+    selectIndexedLineageControlsAvailable(state)
   ) {
     return createLineageTonalGradientPatch(
       state,
@@ -89,7 +89,7 @@ export function createSectionVisualPatch(
 ): Partial<InstrumentState> {
   if (
     visualRandomizerOverride === 'lineage-tonal' &&
-    selectHasMultipleLineages(state)
+    selectIndexedLineageControlsAvailable(state)
   ) {
     return createLineageTonalGradientPatch(
       state,

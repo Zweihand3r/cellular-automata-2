@@ -5,10 +5,11 @@ import {
   type ShadingMode,
 } from '../../../constants/visualPresets';
 import {
-  selectHasMultipleLineages,
+  selectIndexedLineageControlsAvailable,
   useInstrumentStore,
 } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
+import { ControlOverrideNote } from '../../components/ControlOverrideNote';
 import { RandomizerFieldLock } from './RandomizerFieldLock';
 import { RandomizerGradientRow } from './RandomizerGradientRow';
 import { RandomizerTargetSection } from './RandomizerTargetSection';
@@ -22,7 +23,7 @@ export function RandomizerVisualSection() {
   const decayLoop = useInstrumentStore((state) => state.decayLoop);
   const shadingMode = useInstrumentStore((state) => state.shadingMode);
   const lineageFeaturesAvailable = useInstrumentStore(
-    selectHasMultipleLineages,
+    selectIndexedLineageControlsAvailable,
   );
   const isLocked = useRandomizerStore((state) => state.locks.visual);
   const selectedAgeArchetype = useRandomizerStore(
@@ -60,9 +61,9 @@ export function RandomizerVisualSection() {
     >
       {lineageFeaturesAvailable &&
       visualRandomizerOverride === 'lineage-tonal' ? (
-        <p className="randomizer-visual-override-note">
+        <ControlOverrideNote>
           Visual randomization is currently driven by the Lineages tonal generator.
-        </p>
+        </ControlOverrideNote>
       ) : null}
       <RandomizerFieldLock
         lockTarget="backgroundColor"

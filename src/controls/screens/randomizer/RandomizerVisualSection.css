@@ -1,11 +1,3 @@
 .randomizer-visual-group-gap {
   height: 4px;
 }
-
-.randomizer-visual-override-note {
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: 11px;
-  line-height: 1.4;
-  font-style: italic;
-}

@@ -1,4 +1,5 @@
 import { hasMultipleLineages } from '../../constants/lineages';
+import type { LineageMode } from '../../simulation/lineageEncoding';
 import type { InstrumentState } from './instrumentTypes';
 
 export function selectHasMultipleLineages(
@@ -18,15 +19,24 @@ export function selectLineageColorsActive(
     state.lineageColorEnabled;
 }
 
-export function selectLineageControlsAvailable(
+export function selectLineageMode(
   state: Pick<InstrumentState, 'lineageEncoding' | 'lineages'>,
-) {
-  return state.lineageEncoding === 'indexed' &&
-    selectHasMultipleLineages(state);
+): LineageMode {
+  if (state.lineageEncoding === 'hue-saturation') {
+    return state.lineageEncoding;
+  }
+
+  return selectHasMultipleLineages(state) ? 'indexed' : 'disabled';
 }
 
-export function selectIndexedLineageEncodingActive(
-  state: Pick<InstrumentState, 'lineageEncoding'>,
+export function selectLineagesEnabled(
+  state: Pick<InstrumentState, 'lineageEncoding' | 'lineages'>,
 ) {
-  return state.lineageEncoding === 'indexed';
+  return selectLineageMode(state) !== 'disabled';
+}
+
+export function selectIndexedLineageControlsAvailable(
+  state: Pick<InstrumentState, 'lineageEncoding' | 'lineages'>,
+) {
+  return selectLineageMode(state) === 'indexed';
 }

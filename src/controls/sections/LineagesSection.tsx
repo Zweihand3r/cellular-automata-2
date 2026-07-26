@@ -2,8 +2,8 @@ import { Eye, EyeOff, Plus, Skull, Trash2 } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { MAX_LINEAGES } from '../../constants/lineages';
 import {
-  selectHasMultipleLineages,
   selectLineageColorsActive,
+  selectLineageMode,
   useInstrumentStore,
 } from '../../state/useInstrumentStore';
 import { getPerceivedBrightness, parseHexColor } from '../../utilities/colorUtils';
@@ -11,6 +11,7 @@ import { Button } from '../components/Button';
 import { Switch } from '../components/Switch';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { Toggle } from '../components/Toggle';
+import { HueSaturationLineageControls } from './lineage/HueSaturationLineageControls';
 import { LineageIdentityPicker } from './lineage/LineageIdentityPicker';
 import { LineageStrengthControl } from './lineage/LineageStrengthControl';
 import { SeedLineageStampControl } from './lineage/SeedLineageStampControl';
@@ -18,11 +19,34 @@ import { TonalGradientControl } from './lineage/TonalGradientControl';
 import './LineagesSection.css';
 
 export function LineagesSection() {
+  const lineageMode = useInstrumentStore(selectLineageMode);
+
+  if (lineageMode === 'hue-saturation') {
+    return (
+      <CollapsibleSection
+        className="lineages-section"
+        sectionId="lineages"
+        title="Lineages"
+      >
+        <HueSaturationLineageControls />
+      </CollapsibleSection>
+    );
+  }
+
+  return (
+    <IndexedLineagesSection
+      lineageFeaturesAvailable={lineageMode === 'indexed'}
+    />
+  );
+}
+
+function IndexedLineagesSection({
+  lineageFeaturesAvailable,
+}: {
+  lineageFeaturesAvailable: boolean;
+}) {
   const lineages = useInstrumentStore((state) => state.lineages);
   const selectedLineageId = useInstrumentStore((state) => state.selectedLineageId);
-  const lineageFeaturesAvailable = useInstrumentStore(
-    selectHasMultipleLineages,
-  );
   const lineageColorsActive = useInstrumentStore(selectLineageColorsActive);
   const deathLineagesEnabled = useInstrumentStore((state) => state.deathLineagesEnabled);
   const createLineage = useInstrumentStore((state) => state.createLineage);

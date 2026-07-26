@@ -1,17 +1,20 @@
 import {
-  selectLineageControlsAvailable,
+  selectIndexedLineageControlsAvailable,
+  selectLineageMode,
   useInstrumentStore,
 } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
 import { TONAL_GRADIENT_ARCHETYPES } from '../../../visual/tonalGradientGenerator';
+import { ControlOverrideNote } from '../../components/ControlOverrideNote';
 import { Switch } from '../../components/Switch';
 import { CollapsibleSection } from '../../components/CollapsibleSection';
 import { RandomizerGradientRow } from './RandomizerGradientRow';
 
 export function RandomizerLineagesSection() {
   const lineageFeaturesAvailable = useInstrumentStore(
-    selectLineageControlsAvailable,
+    selectIndexedLineageControlsAvailable,
   );
+  const lineageMode = useInstrumentStore(selectLineageMode);
   const generateLineageTonalGradient = useRandomizerStore(
     (state) => state.generateLineageTonalGradient,
   );
@@ -34,11 +37,13 @@ export function RandomizerLineagesSection() {
       sectionId="randomizer-lineages"
       title="Lineages"
     >
+      {lineageMode === 'hue-saturation' && (
+        <ControlOverrideNote>
+          Managed by the currently applied Image → Hue seed.
+        </ControlOverrideNote>
+      )}
       <Switch
-        checked={
-          lineageFeaturesAvailable &&
-          visualRandomizerOverride === 'lineage-tonal'
-        }
+        checked={visualRandomizerOverride === 'lineage-tonal'}
         disabled={!lineageFeaturesAvailable}
         label="Use tonal visual randomizer"
         onChange={(enabled) =>

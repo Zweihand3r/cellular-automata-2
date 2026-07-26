@@ -23,9 +23,10 @@ export type {
 } from './instrument/instrumentTypes';
 export {
   selectHasMultipleLineages,
-  selectIndexedLineageEncodingActive,
-  selectLineageControlsAvailable,
+  selectIndexedLineageControlsAvailable,
   selectLineageColorsActive,
+  selectLineageMode,
+  selectLineagesEnabled,
 } from './instrument/selectors';
 export {
   setInstrumentSnapshotCaptureListener,

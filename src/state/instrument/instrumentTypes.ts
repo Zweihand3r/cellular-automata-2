@@ -14,7 +14,10 @@ import type {
 } from '../../constants/visualPresets';
 import type { BrushShape } from '../../simulation/brush/brushTypes';
 import type { CanvasTransformType } from '../../simulation/canvasTransforms';
-import type { LineageEncoding } from '../../simulation/lineageEncoding';
+import type {
+  LineageEncoding,
+  LineageMutation,
+} from '../../simulation/lineageEncoding';
 import type {
   GridMetrics,
   GridResolutionMode,
@@ -204,9 +207,9 @@ export type BrushActions = {
 };
 
 export type LineageState = {
-  lineageCleanupToken: number;
-  lineageCleanupLineageId: number | null;
   lineageEncoding: LineageEncoding;
+  lineageMutation: LineageMutation | null;
+  lineageMutationToken: number;
   lineages: Lineage[];
   selectedLineageId: number;
   lineageColorEnabled: boolean;
@@ -217,6 +220,7 @@ export type LineageState = {
 export type LineageActions = {
   createLineage: () => void;
   deleteLineage: (lineageId: number) => void;
+  useEditableLineages: () => void;
   selectLineage: (lineageId: number) => void;
   setLineageIdentityColor: (lineageId: number, color: string) => void;
   setLineageColors: (colorsByLineageId: readonly (string | undefined)[]) => void;

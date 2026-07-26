@@ -7,7 +7,7 @@ import { getDisplayFragmentShader } from '../../shaders/displayFragment';
 import { fitTextureFragmentShader } from '../../shaders/fitTextureFragment';
 import { fullscreenVertexShader } from '../../shaders/fullscreenVertex';
 import { glowFragmentShader } from '../../shaders/glowFragment';
-import { lineageCleanupFragmentShader } from '../../shaders/lineageCleanupFragment';
+import { lineageMutationFragmentShader } from '../../shaders/lineageMutationFragment';
 import { previewOverlayFragmentShader } from '../../shaders/previewOverlayFragment';
 import { getSeedPreviewFragmentShader } from '../../shaders/seedPreviewFragment';
 import { getRuleStepFragmentShader } from '../../shaders/rules';
@@ -40,7 +40,7 @@ export class EngineMaterials {
   readonly display: ShaderMaterial;
   readonly brush: ShaderMaterial;
   readonly canvasTransform: ShaderMaterial;
-  readonly lineageCleanup: ShaderMaterial;
+  readonly lineageMutation: ShaderMaterial;
   readonly previewOverlay: ShaderMaterial;
   readonly seedPreview: ShaderMaterial;
   readonly glow: ShaderMaterial;
@@ -134,12 +134,13 @@ export class EngineMaterials {
         transformType: { value: 0 },
       },
     });
-    this.lineageCleanup = new ShaderMaterial({
+    this.lineageMutation = new ShaderMaterial({
       vertexShader: fullscreenVertexShader,
-      fragmentShader: lineageCleanupFragmentShader,
+      fragmentShader: lineageMutationFragmentShader,
       uniforms: {
         stateTexture: { value: targets.readTarget.texture },
         lineageId: { value: 0 },
+        mutationMode: { value: 0 },
       },
     });
     this.previewOverlay = new ShaderMaterial({
@@ -233,7 +234,7 @@ export class EngineMaterials {
     this.display.dispose();
     this.brush.dispose();
     this.canvasTransform.dispose();
-    this.lineageCleanup.dispose();
+    this.lineageMutation.dispose();
     this.previewOverlay.dispose();
     this.seedPreview.dispose();
     this.glow.dispose();

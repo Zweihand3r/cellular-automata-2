@@ -1,0 +1,7 @@
+.control-override-note {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-style: italic;
+  line-height: 1.4;
+}

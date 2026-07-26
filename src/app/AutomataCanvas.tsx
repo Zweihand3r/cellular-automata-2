@@ -22,8 +22,8 @@ export function AutomataCanvas() {
   const clearToken = useInstrumentStore((state) => state.clearToken);
   const canvasTransformToken = useInstrumentStore((state) => state.canvasTransformToken);
   const canvasTransformType = useInstrumentStore((state) => state.canvasTransformType);
-  const lineageCleanupToken = useInstrumentStore((state) => state.lineageCleanupToken);
-  const lineageCleanupLineageId = useInstrumentStore((state) => state.lineageCleanupLineageId);
+  const lineageMutation = useInstrumentStore((state) => state.lineageMutation);
+  const lineageMutationToken = useInstrumentStore((state) => state.lineageMutationToken);
   const brushEnabled = useInstrumentStore((state) => state.brushEnabled);
   const brushApplicationMode = useInstrumentStore((state) => state.brushApplicationMode);
   const brushShape = useInstrumentStore((state) => state.brushShape);
@@ -266,8 +266,8 @@ export function AutomataCanvas() {
     clearToken,
     canvasTransformToken,
     canvasTransformType,
-    lineageCleanupLineageId,
-    lineageCleanupToken,
+    lineageMutation,
+    lineageMutationToken,
     isPlaying,
     onGridMetricsChange: setGridMetrics,
     seedApplyToken,

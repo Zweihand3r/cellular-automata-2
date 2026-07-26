@@ -35,6 +35,7 @@ import {
 } from './randomizer/visualRandomizer';
 import {
   applyInstrumentRandomizerPatch,
+  selectIndexedLineageControlsAvailable,
   selectHasMultipleLineages,
   type InstrumentState,
   useInstrumentStore,
@@ -179,7 +180,11 @@ export const useRandomizerStore = create<RandomizerStore>()(
       generateLineageTonalGradient: () => {
         const { archetypes, locks } = get();
 
-        if (!selectHasMultipleLineages(useInstrumentStore.getState())) {
+        if (
+          !selectIndexedLineageControlsAvailable(
+            useInstrumentStore.getState(),
+          )
+        ) {
           return;
         }
 
@@ -216,7 +221,9 @@ export const useRandomizerStore = create<RandomizerStore>()(
         set({
           visualRandomizerOverride:
             visualRandomizerOverride === 'lineage-tonal' &&
-            !selectHasMultipleLineages(useInstrumentStore.getState())
+            !selectIndexedLineageControlsAvailable(
+              useInstrumentStore.getState(),
+            )
               ? 'none'
               : visualRandomizerOverride,
         });

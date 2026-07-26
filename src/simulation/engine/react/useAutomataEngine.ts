@@ -15,6 +15,7 @@ import type {
   GridResolutionSettings,
   PlanetViewSettings,
 } from '../engineTypes';
+import type { LineageMutation } from '../../lineageEncoding';
 import { runBurstCommand } from './engineCommands';
 import type { BrushApplicationMode, BrushCell } from './engineHookTypes';
 import { startEnginePlaybackLoop } from './enginePlayback';
@@ -31,8 +32,8 @@ export type AutomataControls = {
   clearToken: number;
   canvasTransformToken: number;
   canvasTransformType: CanvasTransformType;
-  lineageCleanupToken: number;
-  lineageCleanupLineageId: number | null;
+  lineageMutation: LineageMutation | null;
+  lineageMutationToken: number;
   cellSize: number;
   gridResolution: GridResolutionSettings;
   displayMode: DisplayMode;
@@ -66,8 +67,8 @@ export function useAutomataEngine({
   clearToken,
   canvasTransformToken,
   canvasTransformType,
-  lineageCleanupToken,
-  lineageCleanupLineageId,
+  lineageMutation,
+  lineageMutationToken,
   cellSize,
   gridResolution,
   wrapGrid,
@@ -401,10 +402,16 @@ export function useAutomataEngine({
   }, [canvasTransformToken, canvasTransformType]);
 
   useEffect(() => {
-    if (lineageCleanupToken > 0 && lineageCleanupLineageId !== null) {
-      engineRef.current?.removeLineage(lineageCleanupLineageId);
+    if (lineageMutationToken <= 0 || !lineageMutation) {
+      return;
     }
-  }, [lineageCleanupLineageId, lineageCleanupToken]);
+
+    engineRef.current?.applyLineageMutation(
+      lineageMutation,
+      seedSourceRef.current,
+    );
+    appliedSeedSourceRef.current = seedSourceRef.current;
+  }, [lineageMutation, lineageMutationToken]);
 
   return canvasRef;
 }

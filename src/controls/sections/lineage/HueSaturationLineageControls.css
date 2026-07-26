@@ -1,0 +1,35 @@
+.hue-saturation-lineage-controls {
+  display: grid;
+  min-width: 0;
+  gap: var(--control-gap-md);
+}
+
+.hue-saturation-lineage-summary {
+  display: grid;
+  min-width: 0;
+  gap: 1px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: var(--control-font-weight);
+  line-height: 1.25;
+}
+
+.hue-saturation-lineage-title {
+  color: var(--text-control);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+}
+
+.hue-saturation-lineage-action {
+  display: grid;
+  min-width: 0;
+  margin-top: 8px;
+  gap: 4px;
+}
+
+.hue-saturation-lineage-action > span {
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: var(--control-font-weight);
+  line-height: 1.25;
+}
