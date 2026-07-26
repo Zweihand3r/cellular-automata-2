@@ -4,7 +4,7 @@ import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
 import { SeedLockBehaviorControl } from '../../components/SeedLockBehaviorControl';
 import { RandomizerFieldLock } from './RandomizerFieldLock';
-import { RandomizerTargetSection } from './RandomizerTargetSection';
+import { RandomizerTargetSection } from '../../components/RandomizerTargetSection';
 
 export function RandomizerSeedSection() {
   const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
@@ -35,11 +35,10 @@ export function RandomizerSeedSection() {
   return (
     <RandomizerTargetSection
       isLocked={isLocked}
-      lockSection="seed"
       randomizeLabel="Randomize seed"
       sectionId="randomizer-seed"
       title="Seed"
-      onLockToggle={toggleRandomizerLock}
+      onLockToggle={() => toggleRandomizerLock('seed')}
       onRandomize={randomizeSeedSection}
     >
       <RandomizerFieldLock

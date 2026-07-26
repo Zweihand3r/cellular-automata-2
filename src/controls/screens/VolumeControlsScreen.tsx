@@ -43,6 +43,10 @@ const volumeSimulationControls: ControlReferenceItem[] = [
     control: { type: 'key', label: 'T' },
     action: 'Reroll/reapply current seed',
   },
+  {
+    control: { type: 'key', label: 'R' },
+    action: 'Randomize unlocked volume controls',
+  },
   { control: { type: 'key', label: 'C' }, action: 'Clear volume' },
   {
     control: { type: 'key', label: '[' },

@@ -15,6 +15,11 @@ export type NativeRuleArchetypeId =
   | 'phoenix'
   | 'sparse-geometry';
 
+export type VolumeRuleArchetypeId =
+  | 'cloud'
+  | 'crystal'
+  | 'filament';
+
 export type NativeRuleArchetypeOption = {
   id: NativeRuleArchetypeId;
   label: string;
@@ -23,6 +28,10 @@ export type NativeRuleArchetypeOption = {
 type NativeRuleContext = {
   maxNeighborCount: number;
 };
+
+type ResolvedRuleArchetypeId =
+  | NativeRuleArchetypeId
+  | VolumeRuleArchetypeId;
 
 type DensityRoundMode = 'ceil' | 'floor' | 'nearest';
 
@@ -61,6 +70,7 @@ export const NATIVE_RULE_ARCHETYPES: NativeRuleArchetypeOption[] = [
 
 export type RuleRandomizerArchetypeHint =
   | NativeRuleArchetypeId
+  | VolumeRuleArchetypeId
   | 'complement'
   | 'dense'
   | 'expanding'
@@ -75,12 +85,25 @@ export function createRandomNeighborhoodRule(
   neighborhoodId: RuleNeighborhoodId,
   archetype?: RuleRandomizerArchetypeHint,
 ): Moore8Rule {
-  const context = {
-    maxNeighborCount: getRuleNeighborhood(neighborhoodId).maxNeighborCount,
-  };
-  const nativeArchetype = resolveNativeRuleArchetype(archetype);
+  return createRandomRuleForNeighborCount(
+    getRuleNeighborhood(neighborhoodId).maxNeighborCount,
+    archetype,
+  );
+}
 
-  return normalizeRule(createRuleForNativeArchetype(context, nativeArchetype), context);
+export function createRandomRuleForNeighborCount(
+  maxNeighborCount: number,
+  archetype?: RuleRandomizerArchetypeHint,
+): Moore8Rule {
+  const context = {
+    maxNeighborCount: Math.max(1, Math.floor(maxNeighborCount)),
+  };
+  const resolvedArchetype = resolveRuleArchetype(archetype);
+
+  return normalizeRule(
+    createRuleForArchetype(context, resolvedArchetype),
+    context,
+  );
 }
 
 export function createRandomStructuredNeighborhoodRule(
@@ -95,14 +118,21 @@ export function createRandomStructuredNeighborhoodRule(
     'sparse-geometry',
   ] as const);
 
-  return normalizeRule(createRuleForNativeArchetype(context, nativeArchetype), context);
+  return normalizeRule(
+    createRuleForArchetype(context, nativeArchetype),
+    context,
+  );
 }
 
-function resolveNativeRuleArchetype(
+function resolveRuleArchetype(
   archetype: RuleRandomizerArchetypeHint | undefined,
-): NativeRuleArchetypeId {
+): ResolvedRuleArchetypeId {
   if (!archetype) {
     return pickWeighted(nativeArchetypeWeights);
+  }
+
+  if (isVolumeRuleArchetype(archetype)) {
+    return archetype;
   }
 
   if (isNativeRuleArchetype(archetype)) {
@@ -128,10 +158,22 @@ function resolveNativeRuleArchetype(
   return 'balanced';
 }
 
-function createRuleForNativeArchetype(
+function createRuleForArchetype(
   context: NativeRuleContext,
-  archetype: NativeRuleArchetypeId,
+  archetype: ResolvedRuleArchetypeId,
 ) {
+  if (archetype === 'crystal') {
+    return createCrystalRule(context);
+  }
+
+  if (archetype === 'filament') {
+    return createFilamentRule(context);
+  }
+
+  if (archetype === 'cloud') {
+    return createCloudRule(context);
+  }
+
   if (archetype === 'maze') {
     return createMazeRule(context);
   }
@@ -157,6 +199,62 @@ function createRuleForNativeArchetype(
   }
 
   return createBalancedRule(context);
+}
+
+function createCrystalRule(context: NativeRuleContext) {
+  return {
+    birth: createDensityCluster(
+      context,
+      context.maxNeighborCount <= 6 ? 0.16 : 0.18,
+      context.maxNeighborCount <= 6 ? 0.34 : 0.28,
+      0,
+    ),
+    survival: createRandomDensityBand(
+      context,
+      [0.08, 0.18],
+      [0.24, 0.42],
+      {
+        minCount: 1,
+        minDensitySpan: 0.12,
+        lowerRound: 'floor',
+        upperRound: 'ceil',
+      },
+    ),
+  };
+}
+
+function createFilamentRule(context: NativeRuleContext) {
+  return {
+    birth: createDensityCluster(context, 0.16, 0.3, 0),
+    survival: createRandomDensityBand(
+      context,
+      [0.04, 0.16],
+      [0.38, 0.62],
+      {
+        minCount: 1,
+        minDensitySpan: 0.3,
+        lowerRound: 'floor',
+        upperRound: 'ceil',
+      },
+    ),
+  };
+}
+
+function createCloudRule(context: NativeRuleContext) {
+  return {
+    birth: createDensityCluster(context, 0.28, 0.44, 1),
+    survival: createRandomDensityBand(
+      context,
+      [0.18, 0.32],
+      [0.46, 0.68],
+      {
+        minCount: 1,
+        minDensitySpan: 0.2,
+        lowerRound: 'floor',
+        upperRound: 'ceil',
+      },
+    ),
+  };
 }
 
 function createBalancedRule(context: NativeRuleContext) {
@@ -338,6 +436,14 @@ function isNativeRuleArchetype(
   archetype: RuleRandomizerArchetypeHint,
 ): archetype is NativeRuleArchetypeId {
   return NATIVE_RULE_ARCHETYPES.some((option) => option.id === archetype);
+}
+
+function isVolumeRuleArchetype(
+  archetype: RuleRandomizerArchetypeHint,
+): archetype is VolumeRuleArchetypeId {
+  return archetype === 'cloud'
+    || archetype === 'crystal'
+    || archetype === 'filament';
 }
 
 function createParityCounts(

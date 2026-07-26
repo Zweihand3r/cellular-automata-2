@@ -1,6 +1,7 @@
 import { VOLUME_COLOR_MODE_OPTIONS } from '../../constants/volumeDefaults';
 import { MAX_PHASE_LENGTH_STEPS } from '../../constants/visualPresets';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
+import { useVolumeRandomizerStore } from '../../state/useVolumeRandomizerStore';
 import type { VolumeColorMode } from '../../state/volume/volumeTypes';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { ColorPicker } from '../components/ColorPicker';
@@ -10,6 +11,8 @@ import { Select } from '../components/Select';
 import { Switch } from '../components/Switch';
 import { GradientStopEditor } from '../sections/visual/GradientStopEditor';
 import { PhaseLengthControl } from '../sections/visual/PhaseLengthControl';
+import { VolumeControlLockLabel } from './VolumeControlLockLabel';
+import { VolumeLockToggle } from './VolumeLockToggle';
 
 export function VolumeVisualSection() {
   const ageGradientStops = useVolumeInstrumentStore(
@@ -49,10 +52,42 @@ export function VolumeVisualSection() {
   const updateAgeGradientStop = useVolumeInstrumentStore(
     (state) => state.updateAgeGradientStop,
   );
+  const isRandomizerLocked = useVolumeRandomizerStore(
+    (state) => state.locks.visual,
+  );
+  const randomizeAgeGradientStopColors =
+    useVolumeRandomizerStore(
+      (state) => state.randomizeAgeGradientStopColors,
+    );
+  const randomizeVisualSection = useVolumeRandomizerStore(
+    (state) => state.randomizeVisualSection,
+  );
+  const toggleRandomizerLock = useVolumeRandomizerStore(
+    (state) => state.toggleRandomizerLock,
+  );
 
   return (
-    <CollapsibleSection sectionId="volume-visual" title="Visual">
-      <ControlFieldRow label="Color mode">
+    <CollapsibleSection
+      lock={{
+        isLocked: isRandomizerLocked,
+        label: 'volume visual randomizer',
+        onToggle: () => toggleRandomizerLock('visual'),
+      }}
+      randomize={{
+        label: 'Randomize volume visual',
+        onClick: randomizeVisualSection,
+      }}
+      sectionId="volume-visual"
+      title="Visual"
+    >
+      <ControlFieldRow
+        label={(
+          <VolumeControlLockLabel
+            label="Color mode"
+            target="colorMode"
+          />
+        )}
+      >
         <Select
           ariaLabel="Volume voxel color mode"
           options={VOLUME_COLOR_MODE_OPTIONS}
@@ -83,11 +118,13 @@ export function VolumeVisualSection() {
           <Switch
             checked={ageLoop}
             label="Age loop"
+            lockControl={<VolumeLockToggle target="ageLoop" />}
             onChange={setAgeLoop}
           />
 
           <PhaseLengthControl
             label="Age length"
+            lockControl={<VolumeLockToggle target="ageLength" />}
             max={MAX_PHASE_LENGTH_STEPS}
             value={ageLength}
             onChange={setAgeLength}
@@ -96,6 +133,8 @@ export function VolumeVisualSection() {
           <GradientStopEditor
             addStop={addAgeGradientStop}
             applyTimingPreset={applyAgeGradientTimingPreset}
+            colorRandomizeLabel="Randomize volume age stop colors"
+            randomizeStopColors={randomizeAgeGradientStopColors}
             removeStop={removeAgeGradientStop}
             stops={ageGradientStops}
             title="Age stops"
@@ -104,7 +143,14 @@ export function VolumeVisualSection() {
         </>
       )}
 
-      <ControlFieldRow label="Background">
+      <ControlFieldRow
+        label={(
+          <VolumeControlLockLabel
+            label="Background"
+            target="backgroundColor"
+          />
+        )}
+      >
         <ColorPicker
           aria-label="Volume background color"
           value={backgroundColor}

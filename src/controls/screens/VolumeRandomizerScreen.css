@@ -1,0 +1,4 @@
+.volume-randomizer-screen-content {
+  gap: var(--control-gap-md);
+  padding-right: 6px;
+}

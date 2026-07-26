@@ -10,7 +10,6 @@ import {
   NATIVE_RULE_ARCHETYPES,
   createRandomNeighborhoodRule,
   type NativeRuleArchetypeId,
-  type RuleRandomizerArchetypeHint,
 } from '../../simulation/rules/neighborhoodRuleRandomizer';
 import {
   DEFAULT_RULE_NEIGHBORHOOD,
@@ -82,7 +81,7 @@ function resolveMoore8RuleArchetype(
 
 function resolveNativeRuleArchetypeHint(
   archetype: RuleArchetypeSelection | undefined,
-): RuleRandomizerArchetypeHint | undefined {
+): NativeRuleArchetypeId | undefined {
   return isNativeRuleArchetype(archetype)
     ? archetype
     : undefined;

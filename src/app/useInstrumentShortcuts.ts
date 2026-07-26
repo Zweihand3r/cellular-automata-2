@@ -14,6 +14,7 @@ import { isVolumeSeedStochastic } from '../simulation/volume/seeding/volumeSeedP
 import { useInstrumentModeStore } from '../state/useInstrumentModeStore';
 import { useInstrumentStore } from '../state/useInstrumentStore';
 import { useVolumeInstrumentStore } from '../state/useVolumeInstrumentStore';
+import { useVolumeRandomizerStore } from '../state/useVolumeRandomizerStore';
 import {
   resetRuleArchetypeToAny,
   useRandomizerStore,
@@ -267,6 +268,9 @@ function handleVolumeShortcut(event: KeyboardEvent) {
     } else {
       state.applySeed();
     }
+  } else if (key === 'r') {
+    event.preventDefault();
+    useVolumeRandomizerStore.getState().randomizeInstrument();
   } else if (key === 'v') {
     event.preventDefault();
     state.resetCamera();

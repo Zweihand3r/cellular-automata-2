@@ -10,6 +10,7 @@ import {
 } from '../../simulation/volume/seeding/volumeSeedPatterns';
 import type { VolumeSeedPatternId } from '../../simulation/volume/seeding/volumeSeedTypes';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
+import { useVolumeRandomizerStore } from '../../state/useVolumeRandomizerStore';
 import { Button } from '../components/Button';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { ControlFieldRow } from '../components/ControlFieldRow';
@@ -18,6 +19,8 @@ import { SeedParameterControls } from '../components/SeedParameterControls';
 import { SeedValueControl } from '../components/SeedValueControl';
 import { Select } from '../components/Select';
 import { Switch } from '../components/Switch';
+import { VolumeControlLockLabel } from './VolumeControlLockLabel';
+import { VolumeLockToggle } from './VolumeLockToggle';
 
 export function VolumeSeedSection() {
   const gridDimensions = useVolumeInstrumentStore(
@@ -55,6 +58,15 @@ export function VolumeSeedSection() {
   const setSeedValue = useVolumeInstrumentStore(
     (state) => state.setSeedValue,
   );
+  const isRandomizerLocked = useVolumeRandomizerStore(
+    (state) => state.locks.seed,
+  );
+  const randomizeSeedSection = useVolumeRandomizerStore(
+    (state) => state.randomizeSeedSection,
+  );
+  const toggleRandomizerLock = useVolumeRandomizerStore(
+    (state) => state.toggleRandomizerLock,
+  );
   const seedPattern = getVolumeSeedPattern(seedPatternId);
   const isStochastic = isVolumeSeedStochastic(
     seedPatternId,
@@ -71,10 +83,26 @@ export function VolumeSeedSection() {
           onClick: handleSprout,
         },
       ]}
+      lock={{
+        isLocked: isRandomizerLocked,
+        label: 'volume seed randomizer',
+        onToggle: () => toggleRandomizerLock('seed'),
+      }}
+      randomize={{
+        label: 'Randomize volume seed',
+        onClick: randomizeSeedSection,
+      }}
       sectionId="volume-seed"
       title="Seed"
     >
-      <ControlFieldRow label="Mode">
+      <ControlFieldRow
+        label={(
+          <VolumeControlLockLabel
+            label="Mode"
+            target="seedMode"
+          />
+        )}
+      >
         <Select
           ariaLabel="Volume seed mode"
           options={VOLUME_SEED_PATTERN_OPTIONS}
@@ -109,10 +137,18 @@ export function VolumeSeedSection() {
       <Switch
         checked={seedInverted}
         label="Invert seed"
+        lockControl={<VolumeLockToggle target="seedInverted" />}
         onChange={setSeedInverted}
       />
 
-      <ControlFieldRow label="Age stamp">
+      <ControlFieldRow
+        label={(
+          <VolumeControlLockLabel
+            label="Age stamp"
+            target="seedAgeStamp"
+          />
+        )}
+      >
         <Select
           ariaLabel="Volume seed age stamp"
           options={SEED_AGE_STAMP_OPTIONS}

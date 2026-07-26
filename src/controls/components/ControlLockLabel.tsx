@@ -1,4 +1,5 @@
 import type { RandomizerLockSection } from '../../state/useRandomizerStore';
+import type { ReactNode } from 'react';
 import { LockToggle } from './LockToggle';
 import './ControlLockLabel.css';
 
@@ -12,9 +13,24 @@ export function ControlLockLabel({
   target,
 }: ControlLockLabelProps) {
   return (
+    <ControlLockLabelView
+      label={label}
+      lockControl={<LockToggle target={target} />}
+    />
+  );
+}
+
+export function ControlLockLabelView({
+  label,
+  lockControl,
+}: {
+  label: string;
+  lockControl: ReactNode;
+}) {
+  return (
     <span className="control-lock-label">
       <span>{label}</span>
-      <LockToggle target={target} />
+      {lockControl}
     </span>
   );
 }

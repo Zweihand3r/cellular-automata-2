@@ -3,7 +3,7 @@ import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
 import { RuleRandomizerControls } from '../../components/RuleRandomizerControls';
 import { RandomizerFieldLock } from './RandomizerFieldLock';
-import { RandomizerTargetSection } from './RandomizerTargetSection';
+import { RandomizerTargetSection } from '../../components/RandomizerTargetSection';
 
 export function RandomizerRuleSection() {
   const ruleNeighborhood = useInstrumentStore((state) => state.ruleNeighborhood);
@@ -17,11 +17,10 @@ export function RandomizerRuleSection() {
   return (
     <RandomizerTargetSection
       isLocked={isLocked}
-      lockSection="rule"
       randomizeLabel="Randomize rule"
       sectionId="randomizer-rule"
       title="Rule"
-      onLockToggle={toggleRandomizerLock}
+      onLockToggle={() => toggleRandomizerLock('rule')}
       onRandomize={randomizeRuleForCurrentNeighborhood}
     >
       <RandomizerFieldLock

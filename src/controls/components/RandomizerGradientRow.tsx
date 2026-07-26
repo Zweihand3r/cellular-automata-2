@@ -1,6 +1,6 @@
 import { Shuffle } from 'lucide-react';
-import { Button } from '../../components/Button';
-import { Select } from '../../components/Select';
+import { Button } from './Button';
+import { Select } from './Select';
 import './RandomizerGradientRow.css';
 
 type RandomizerGradientArchetypeOption<TValue extends string> = {
@@ -12,7 +12,9 @@ type RandomizerGradientRowProps<TValue extends string> = {
   ariaLabel: string;
   disabled?: boolean;
   label: string;
-  options: readonly RandomizerGradientArchetypeOption<Exclude<TValue, 'any'>>[];
+  options: readonly RandomizerGradientArchetypeOption<
+    Exclude<TValue, 'any'>
+  >[];
   value: TValue;
   onChange: (archetype: TValue) => void;
   onRandomize: () => void;

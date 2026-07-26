@@ -1,12 +1,15 @@
 import { RotateCcw } from 'lucide-react';
 import { VOLUME_RESOLUTION_OPTIONS } from '../../constants/volumeDefaults';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
+import { useVolumeRandomizerStore } from '../../state/useVolumeRandomizerStore';
 import { Button } from '../components/Button';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { ControlFieldRow } from '../components/ControlFieldRow';
 import { ControlSummary } from '../components/ControlSummary';
 import { Select } from '../components/Select';
 import { Switch } from '../components/Switch';
+import { VolumeControlLockLabel } from './VolumeControlLockLabel';
+import { VolumeLockToggle } from './VolumeLockToggle';
 
 export function VolumeGridSection() {
   const autoRotate = useVolumeInstrumentStore((state) => state.autoRotate);
@@ -24,6 +27,15 @@ export function VolumeGridSection() {
   const setWrapVolume = useVolumeInstrumentStore(
     (state) => state.setWrapVolume,
   );
+  const isRandomizerLocked = useVolumeRandomizerStore(
+    (state) => state.locks.volume,
+  );
+  const randomizeVolumeSection = useVolumeRandomizerStore(
+    (state) => state.randomizeVolumeSection,
+  );
+  const toggleRandomizerLock = useVolumeRandomizerStore(
+    (state) => state.toggleRandomizerLock,
+  );
   const resolution = gridDimensions.width;
   const voxelCount =
     gridDimensions.width *
@@ -39,6 +51,15 @@ export function VolumeGridSection() {
           onClick: resetCamera,
         },
       ]}
+      lock={{
+        isLocked: isRandomizerLocked,
+        label: 'volume settings randomizer',
+        onToggle: () => toggleRandomizerLock('volume'),
+      }}
+      randomize={{
+        label: 'Randomize volume settings',
+        onClick: randomizeVolumeSection,
+      }}
       sectionId="volume-grid"
       title="Volume"
     >
@@ -47,7 +68,14 @@ export function VolumeGridSection() {
         title={`${resolution} × ${resolution} × ${resolution}`}
       />
 
-      <ControlFieldRow label="Resolution">
+      <ControlFieldRow
+        label={(
+          <VolumeControlLockLabel
+            label="Resolution"
+            target="volumeResolution"
+          />
+        )}
+      >
         <Select
           ariaLabel="Volume resolution"
           options={VOLUME_RESOLUTION_OPTIONS.map((option) => ({
@@ -62,6 +90,7 @@ export function VolumeGridSection() {
       <Switch
         checked={wrapVolume}
         label="Wrap world"
+        lockControl={<VolumeLockToggle target="worldWrap" />}
         onChange={setWrapVolume}
       />
       <Switch

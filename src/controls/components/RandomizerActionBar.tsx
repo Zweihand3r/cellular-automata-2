@@ -1,7 +1,6 @@
 import { Dices, RotateCcw, Settings2, Shuffle } from 'lucide-react';
 import {
   useRandomizerStore,
-  type InstrumentArchetypeSelection,
 } from '../../state/useRandomizerStore';
 import { Button } from './Button';
 import { Select } from './Select';
@@ -11,6 +10,21 @@ export type RandomizerActionBarProps = {
   onConfigure?: () => void;
   showResetActions?: boolean;
 };
+
+export type RandomizerActionBarViewProps = {
+  onConfigure?: () => void;
+  onInstrumentFocusChange: (
+    focus: RandomizerInstrumentFocus,
+  ) => void;
+  onRandomize: () => void;
+  onRandomizeAll: () => void;
+  onResetArchetypes: () => void;
+  onResetLocks: () => void;
+  selectedInstrumentFocus: RandomizerInstrumentFocus;
+  showResetActions?: boolean;
+};
+
+export type RandomizerInstrumentFocus = 'any' | 'structured';
 
 export function RandomizerActionBar({
   onConfigure,
@@ -34,6 +48,31 @@ export function RandomizerActionBar({
   );
 
   return (
+    <RandomizerActionBarView
+      onConfigure={onConfigure}
+      onInstrumentFocusChange={(nextArchetype) =>
+        setRandomizerArchetype('instrument', nextArchetype)}
+      onRandomize={randomizeInstrument}
+      onRandomizeAll={randomizeAllInstrument}
+      onResetArchetypes={resetRandomizerArchetypes}
+      onResetLocks={resetRandomizerLocks}
+      selectedInstrumentFocus={selectedInstrumentArchetype}
+      showResetActions={showResetActions}
+    />
+  );
+}
+
+export function RandomizerActionBarView({
+  onConfigure,
+  onInstrumentFocusChange,
+  onRandomize,
+  onRandomizeAll,
+  onResetArchetypes,
+  onResetLocks,
+  selectedInstrumentFocus,
+  showResetActions = true,
+}: RandomizerActionBarViewProps) {
+  return (
     <div className="randomizer-action-bar">
       <div className="randomizer-instrument-row">
         <span>Instrument</span>
@@ -41,15 +80,14 @@ export function RandomizerActionBar({
           <Select
             ariaLabel="Instrument randomizer focus"
             className="randomizer-focus-select"
-            value={selectedInstrumentArchetype}
+            value={selectedInstrumentFocus}
             options={[
               { value: 'any', label: 'Any' },
               { value: 'structured', label: 'Structured' },
             ]}
             onChange={(nextArchetype) =>
-              setRandomizerArchetype(
-                'instrument',
-                nextArchetype as InstrumentArchetypeSelection,
+              onInstrumentFocusChange(
+                nextArchetype as RandomizerInstrumentFocus,
               )}
           />
           {onConfigure && (
@@ -66,13 +104,13 @@ export function RandomizerActionBar({
       <div className="randomizer-action-row">
         <Button
           icon={<Dices size={14} strokeWidth={2.4} />}
-          onClick={randomizeAllInstrument}
+          onClick={onRandomizeAll}
         >
           Randomize All
         </Button>
         <Button
           icon={<Shuffle size={14} strokeWidth={2.4} />}
-          onClick={randomizeInstrument}
+          onClick={onRandomize}
         >
           Randomize
         </Button>
@@ -82,13 +120,13 @@ export function RandomizerActionBar({
         <div className="randomizer-action-row">
           <Button
             icon={<RotateCcw size={14} strokeWidth={2.4} />}
-            onClick={resetRandomizerLocks}
+            onClick={onResetLocks}
           >
             Reset Locks
           </Button>
           <Button
             icon={<RotateCcw size={14} strokeWidth={2.4} />}
-            onClick={resetRandomizerArchetypes}
+            onClick={onResetArchetypes}
           >
             Reset Archetypes
           </Button>

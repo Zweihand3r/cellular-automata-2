@@ -3,12 +3,14 @@ import {
   VOLUME_NEIGHBORHOOD_OPTIONS,
 } from '../../constants/volumeDefaults';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
+import { useVolumeRandomizerStore } from '../../state/useVolumeRandomizerStore';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { ControlFieldRow } from '../components/ControlFieldRow';
 import { ControlSummary } from '../components/ControlSummary';
 import { Select } from '../components/Select';
 import { Toggle } from '../components/Toggle';
 import { VolumeRulePresetSelect } from './VolumeRulePresetSelect';
+import { VolumeControlLockLabel } from './VolumeControlLockLabel';
 
 export function VolumeRuleSection() {
   const birth = useVolumeInstrumentStore((state) => state.birth);
@@ -25,6 +27,16 @@ export function VolumeRuleSection() {
   const toggleSurvivalCount = useVolumeInstrumentStore(
     (state) => state.toggleSurvivalCount,
   );
+  const isRandomizerLocked = useVolumeRandomizerStore(
+    (state) => state.locks.rule,
+  );
+  const randomizeRuleForCurrentNeighborhood =
+    useVolumeRandomizerStore(
+      (state) => state.randomizeRuleForCurrentNeighborhood,
+    );
+  const toggleRandomizerLock = useVolumeRandomizerStore(
+    (state) => state.toggleRandomizerLock,
+  );
   const maxNeighborCount = getVolumeMaxNeighborCount(neighborhoodId);
   const neighborCounts = Array.from(
     { length: maxNeighborCount + 1 },
@@ -32,8 +44,27 @@ export function VolumeRuleSection() {
   );
 
   return (
-    <CollapsibleSection sectionId="volume-rule" title="Rule">
-      <ControlFieldRow label="Neighborhood">
+    <CollapsibleSection
+      lock={{
+        isLocked: isRandomizerLocked,
+        label: 'volume rule randomizer',
+        onToggle: () => toggleRandomizerLock('rule'),
+      }}
+      randomize={{
+        label: 'Randomize volume rule',
+        onClick: randomizeRuleForCurrentNeighborhood,
+      }}
+      sectionId="volume-rule"
+      title="Rule"
+    >
+      <ControlFieldRow
+        label={(
+          <VolumeControlLockLabel
+            label="Neighborhood"
+            target="ruleNeighborhood"
+          />
+        )}
+      >
         <Select
           ariaLabel="Volume rule neighborhood"
           options={VOLUME_NEIGHBORHOOD_OPTIONS}

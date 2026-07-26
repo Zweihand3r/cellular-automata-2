@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { RandomizerLockSection } from '../../state/useRandomizerStore';
 import { LockToggle } from './LockToggle';
 import './Switch.css';
@@ -6,6 +7,7 @@ export type SwitchProps = {
   checked: boolean;
   disabled?: boolean;
   label: string;
+  lockControl?: ReactNode;
   lockTarget?: RandomizerLockSection;
   onChange: (checked: boolean) => void;
 };
@@ -14,6 +16,7 @@ export function Switch({
   checked,
   disabled = false,
   label,
+  lockControl,
   lockTarget,
   onChange,
 }: SwitchProps) {
@@ -28,7 +31,11 @@ export function Switch({
     >
       <span className="switch-label">
         <span>{label}</span>
-        {lockTarget ? (
+        {lockControl ? (
+          <span onClick={(event) => event.stopPropagation()}>
+            {lockControl}
+          </span>
+        ) : lockTarget ? (
           <span
             onClick={(event) => event.stopPropagation()}
           >

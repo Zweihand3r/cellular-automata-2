@@ -7,6 +7,7 @@ import { SettingsSection } from '../sections/SettingsSection';
 import { VolumeGridSection } from '../volume/VolumeGridSection';
 import { VolumeLineageSection } from '../volume/VolumeLineageSection';
 import { VolumeRuleSection } from '../volume/VolumeRuleSection';
+import { VolumeRandomizerSection } from '../volume/VolumeRandomizerSection';
 import { VolumeSeedSection } from '../volume/VolumeSeedSection';
 import '../volume/VolumeSections.css';
 import { VolumeSimulationSection } from '../volume/VolumeSimulationSection';
@@ -15,6 +16,7 @@ import './VolumeHomeScreen.css';
 
 const volumeHomeSectionIds: ControlSectionId[] = [
   'volume-simulation',
+  'volume-randomizer',
   'volume-grid',
   'volume-rule',
   'volume-seed',
@@ -28,6 +30,7 @@ type VolumeHomeScreenProps = {
   scrollRef: RefCallback<HTMLDivElement>;
   onContentScroll: UIEventHandler<HTMLDivElement>;
   onControlsOpen: () => void;
+  onRandomizerOpen: () => void;
 };
 
 export function VolumeHomeScreen({
@@ -35,6 +38,7 @@ export function VolumeHomeScreen({
   scrollRef,
   onContentScroll,
   onControlsOpen,
+  onRandomizerOpen,
 }: VolumeHomeScreenProps) {
   return (
     <PanelScreen>
@@ -52,6 +56,9 @@ export function VolumeHomeScreen({
         onScroll={onContentScroll}
       >
         <VolumeSimulationSection />
+        <VolumeRandomizerSection
+          onRandomizerOpen={onRandomizerOpen}
+        />
         <VolumeGridSection />
         <VolumeRuleSection />
         <VolumeSeedSection />

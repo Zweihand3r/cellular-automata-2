@@ -1,11 +1,16 @@
 import type { RandomizerLockSection } from '../../../state/useRandomizerStore';
-import { ControlLockLabel } from '../../components/ControlLockLabel';
+import type { ReactNode } from 'react';
+import {
+  ControlLockLabel,
+  ControlLockLabelView,
+} from '../../components/ControlLockLabel';
 import { ControlRow } from '../../components/ControlRow';
 import { NumericInput } from '../../components/NumericInput';
 import './PhaseLengthControl.css';
 
 export type PhaseLengthControlProps = {
   label: string;
+  lockControl?: ReactNode;
   lockTarget?: RandomizerLockSection;
   max: number;
   value: number;
@@ -14,6 +19,7 @@ export type PhaseLengthControlProps = {
 
 export function PhaseLengthControl({
   label,
+  lockControl,
   lockTarget,
   max,
   onChange,
@@ -21,7 +27,9 @@ export function PhaseLengthControl({
 }: PhaseLengthControlProps) {
   return (
     <ControlRow className="phase-length-control">
-      {lockTarget
+      {lockControl
+        ? <ControlLockLabelView label={label} lockControl={lockControl} />
+        : lockTarget
         ? <ControlLockLabel label={label} target={lockTarget} />
         : <span>{label}</span>}
       <NumericInput

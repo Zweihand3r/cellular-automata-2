@@ -22,6 +22,7 @@ import { SnapshotsScreen } from './screens/SnapshotsScreen';
 import { VisualCustomizationScreen } from './screens/VisualCustomizationScreen';
 import { VolumeControlsScreen } from './screens/VolumeControlsScreen';
 import { VolumeHomeScreen } from './screens/VolumeHomeScreen';
+import { VolumeRandomizerScreen } from './screens/VolumeRandomizerScreen';
 import { VolumePanelToolbar } from './VolumePanelToolbar';
 import './ControlPanel.css';
 
@@ -69,7 +70,10 @@ export function ControlPanel() {
     : panelLayoutTransition;
   const isPanelVisible = isOpen || isDocked;
   const renderedScreen =
-    instrumentMode === '3d' && screen !== 'home' && screen !== 'controls'
+    instrumentMode === '3d' &&
+    screen !== 'home' &&
+    screen !== 'controls' &&
+    screen !== 'randomizer'
       ? 'home'
       : screen;
 
@@ -336,6 +340,7 @@ export function ControlPanel() {
                       scrollRef={setHomeScrollElementWithScrollbar}
                       onContentScroll={rememberHomeScrollTop}
                       onControlsOpen={openControls}
+                      onRandomizerOpen={openRandomizer}
                     />
                   )}
                   {instrumentMode === '2d' && renderedScreen === 'randomizer' && (
@@ -361,6 +366,9 @@ export function ControlPanel() {
                   )}
                   {instrumentMode === '3d' && renderedScreen === 'controls' && (
                     <VolumeControlsScreen onBack={goBack} />
+                  )}
+                  {instrumentMode === '3d' && renderedScreen === 'randomizer' && (
+                    <VolumeRandomizerScreen onBack={goBack} />
                   )}
                 </motion.div>
               </AnimatePresence>

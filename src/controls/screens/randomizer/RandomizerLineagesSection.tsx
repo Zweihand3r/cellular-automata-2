@@ -8,7 +8,7 @@ import { TONAL_GRADIENT_ARCHETYPES } from '../../../visual/tonalGradientGenerato
 import { ControlOverrideNote } from '../../components/ControlOverrideNote';
 import { Switch } from '../../components/Switch';
 import { CollapsibleSection } from '../../components/CollapsibleSection';
-import { RandomizerGradientRow } from './RandomizerGradientRow';
+import { RandomizerGradientRow } from '../../components/RandomizerGradientRow';
 
 export function RandomizerLineagesSection() {
   const lineageFeaturesAvailable = useInstrumentStore(

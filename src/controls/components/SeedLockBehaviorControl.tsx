@@ -14,6 +14,34 @@ export function SeedLockBehaviorControl() {
   );
 
   return (
+    <SeedLockBehaviorControlView
+      keepValue="keep-grid"
+      keepLabel="Keep grid"
+      reapplyLabel="Reapply seed"
+      value={seedLockBehavior}
+      onChange={(behavior) => {
+        if (behavior !== 'keep-volume') {
+          setSeedLockBehavior(behavior);
+        }
+      }}
+    />
+  );
+}
+
+export function SeedLockBehaviorControlView({
+  keepValue,
+  keepLabel,
+  reapplyLabel,
+  value,
+  onChange,
+}: {
+  keepValue: 'keep-grid' | 'keep-volume';
+  keepLabel: string;
+  reapplyLabel: string;
+  value: 'keep-grid' | 'keep-volume' | 'reapply';
+  onChange: (value: 'keep-grid' | 'keep-volume' | 'reapply') => void;
+}) {
+  return (
     <div className="seed-lock-behavior-control">
       <span>When locked</span>
       <ButtonGroup
@@ -22,16 +50,16 @@ export function SeedLockBehaviorControl() {
         sizing="content"
       >
         <ButtonGroupToggle
-          pressed={seedLockBehavior === 'keep-grid'}
-          onToggle={() => setSeedLockBehavior('keep-grid')}
+          pressed={value === keepValue}
+          onToggle={() => onChange(keepValue)}
         >
-          Keep grid
+          {keepLabel}
         </ButtonGroupToggle>
         <ButtonGroupToggle
-          pressed={seedLockBehavior === 'reapply'}
-          onToggle={() => setSeedLockBehavior('reapply')}
+          pressed={value === 'reapply'}
+          onToggle={() => onChange('reapply')}
         >
-          Reapply seed
+          {reapplyLabel}
         </ButtonGroupToggle>
       </ButtonGroup>
     </div>

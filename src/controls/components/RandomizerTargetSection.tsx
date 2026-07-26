@@ -1,30 +1,25 @@
 import type { ReactNode } from 'react';
-import type { RandomizerLockSection } from '../../../state/useRandomizerStore';
-import type { ControlSectionId } from '../../../state/useUiStore';
-import { CollapsibleSection } from '../../components/CollapsibleSection';
+import type { ControlSectionId } from '../../state/useUiStore';
+import { CollapsibleSection } from './CollapsibleSection';
 import './RandomizerTargetSection.css';
-
-type RandomizerTargetSectionProps = {
-  children?: ReactNode;
-  isLocked: boolean;
-  lockSection: RandomizerLockSection;
-  randomizeLabel?: string;
-  sectionId: ControlSectionId;
-  title: string;
-  onLockToggle: (section: RandomizerLockSection) => void;
-  onRandomize?: () => void;
-};
 
 export function RandomizerTargetSection({
   children,
   isLocked,
-  lockSection,
   randomizeLabel,
   sectionId,
   title,
   onLockToggle,
   onRandomize,
-}: RandomizerTargetSectionProps) {
+}: {
+  children?: ReactNode;
+  isLocked: boolean;
+  randomizeLabel?: string;
+  sectionId: ControlSectionId;
+  title: string;
+  onLockToggle: () => void;
+  onRandomize?: () => void;
+}) {
   return (
     <CollapsibleSection
       className="randomizer-target-section"
@@ -40,7 +35,7 @@ export function RandomizerTargetSection({
       lock={{
         isLocked,
         label: `${title} randomizer`,
-        onToggle: () => onLockToggle(lockSection),
+        onToggle: onLockToggle,
       }}
       title={title}
     >

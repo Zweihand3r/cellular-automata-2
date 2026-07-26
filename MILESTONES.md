@@ -6,7 +6,7 @@ scope, phase boundaries, important decisions, and immediate next work clear.
 
 ## Current Epic: 3D Cellular Automata
 
-Status: **Phase 3 complete — Phase 4 pending**
+Status: **Phase 4 complete — Phase 5 pending**
 
 Goal: add a true volumetric cellular automata instrument alongside the primary
 2D Moore-8 instrument. The 3D instrument should reuse the project's mature
@@ -192,31 +192,51 @@ presets on top of these direct store actions.
 
 ## Phase 4: Randomization And Instrument Presets
 
-Status: **Pending**
+Status: **Complete**
 
 Purpose: restore the generative exploration workflow after the direct 3D
 instrument controls are complete.
 
-- [ ] Generalize rule-archetype generation around maximum neighbour count so it
+- [x] Generalize rule-archetype generation around maximum neighbour count so it
   can serve both 6- and 26-neighbour volume rules.
-- [ ] Add 3D-aware rule archetypes where normalized 2D behavior does not
+- [x] Add 3D-aware rule archetypes where normalized 2D behavior does not
   translate well.
-- [ ] Add volume rule, seed, lineage, and visual randomizers.
-- [ ] Add full-instrument randomization with volume-specific lock behavior.
-- [ ] Add composable 3D instrument presets that reuse the same direct store
+- [x] Add volume rule, seed, lineage, and visual randomizers.
+- [x] Add full-instrument randomization with volume-specific lock behavior.
+- [x] Add composable 3D instrument presets that reuse the same direct store
   actions as the control sections.
-- [ ] Add a dedicated volume randomizer section/screen only where the 2D
+- [x] Add a dedicated volume randomizer section/screen only where the 2D
   interaction model transfers cleanly.
-- [ ] Keep randomizer state and actions isolated from the 2D instrument while
+- [x] Keep randomizer state and actions isolated from the 2D instrument while
   sharing generators and lock utilities where their semantics match.
-- [ ] Preserve editable seed values and resolved volume dimensions as
+- [x] Preserve editable seed values and resolved volume dimensions as
   reproducibility metadata.
+
+### Completion Checks
+
+- [x] `npm run lint`, `npm run build`, and `git diff --check` pass.
+- [x] Confirm native and volume-specific rule archetypes produce valid masks
+  for both Moore-26 and Von Neumann-6.
+- [x] Confirm section and full-instrument randomizers, persisted locks, default
+  resolution/neighbourhood locks, and the explicit Randomize All override.
+- [x] Confirm locked-seed keep-volume and reapply-seed behavior.
+- [x] Confirm presets restore explicit cubic resolution, rule, seed value and
+  parameters, lineage configuration, and visual configuration.
+- [x] Confirm multi-lineage and lineage-free shader variants after preset and
+  randomizer transitions.
+- [x] Confirm the dedicated randomizer screen, toolbar action, `R` shortcut,
+  shortcut help, and 360px responsive layout.
+- [x] Confirm the shared presentational controls do not regress the 2D
+  randomizer and browser/WebGL diagnostics remain clean.
 
 ### Exit Condition
 
 The 3D mode can create reproducible, recognizable variations through native
 rule, seed, lineage, visual, and full-instrument randomization without coupling
 its live state to the 2D instrument.
+
+Next phase: Phase 5 adds volume persistence, import/export, slice editing,
+brushes, capability reporting, and performance tuning.
 
 ## Phase 5: Persistence And Interaction
 

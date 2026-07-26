@@ -11,8 +11,8 @@ import {
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
 import { ControlOverrideNote } from '../../components/ControlOverrideNote';
 import { RandomizerFieldLock } from './RandomizerFieldLock';
-import { RandomizerGradientRow } from './RandomizerGradientRow';
-import { RandomizerTargetSection } from './RandomizerTargetSection';
+import { RandomizerGradientRow } from '../../components/RandomizerGradientRow';
+import { RandomizerTargetSection } from '../../components/RandomizerTargetSection';
 import './RandomizerVisualSection.css';
 
 export function RandomizerVisualSection() {
@@ -52,11 +52,10 @@ export function RandomizerVisualSection() {
   return (
     <RandomizerTargetSection
       isLocked={isLocked}
-      lockSection="visual"
       randomizeLabel="Randomize visual"
       sectionId="randomizer-visual"
       title="Visual"
-      onLockToggle={toggleRandomizerLock}
+      onLockToggle={() => toggleRandomizerLock('visual')}
       onRandomize={randomizeVisualSection}
     >
       {lineageFeaturesAvailable &&

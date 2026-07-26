@@ -34,6 +34,13 @@ export type ControlSectionId =
   | 'visual-lifecycle-age'
   | 'visual-lifecycle-decay'
   | 'volume'
+  | 'volume-randomizer'
+  | 'volume-randomizer-presets'
+  | 'volume-randomizer-volume'
+  | 'volume-randomizer-rule'
+  | 'volume-randomizer-seed'
+  | 'volume-randomizer-lineages'
+  | 'volume-randomizer-visual'
   | 'volume-simulation'
   | 'volume-grid'
   | 'volume-rule'
@@ -88,6 +95,13 @@ const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   'visual-lifecycle-age': false,
   'visual-lifecycle-decay': false,
   volume: false,
+  'volume-randomizer': true,
+  'volume-randomizer-presets': false,
+  'volume-randomizer-volume': false,
+  'volume-randomizer-rule': false,
+  'volume-randomizer-seed': false,
+  'volume-randomizer-lineages': false,
+  'volume-randomizer-visual': false,
   'volume-simulation': false,
   'volume-grid': false,
   'volume-rule': false,

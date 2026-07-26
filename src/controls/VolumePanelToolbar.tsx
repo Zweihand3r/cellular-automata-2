@@ -5,6 +5,7 @@ import {
   Pause,
   Play,
   RotateCcw,
+  Shuffle,
   Sprout,
   StepForward,
   X,
@@ -13,6 +14,7 @@ import { isVolumeSeedStochastic } from '../simulation/volume/seeding/volumeSeedP
 import { useInstrumentModeStore } from '../state/useInstrumentModeStore';
 import { useUiStore } from '../state/useUiStore';
 import { useVolumeInstrumentStore } from '../state/useVolumeInstrumentStore';
+import { useVolumeRandomizerStore } from '../state/useVolumeRandomizerStore';
 import { ToolbarButton } from './components/ToolbarButton';
 import { ToolbarToggle } from './components/ToolbarToggle';
 import './PanelToolbar.css';
@@ -44,6 +46,9 @@ export function VolumePanelToolbar({
   const stepOnce = useVolumeInstrumentStore((state) => state.stepOnce);
   const togglePlaying = useVolumeInstrumentStore(
     (state) => state.togglePlaying,
+  );
+  const randomizeInstrument = useVolumeRandomizerStore(
+    (state) => state.randomizeInstrument,
   );
   const setInstrumentMode = useInstrumentModeStore(
     (state) => state.setInstrumentMode,
@@ -92,6 +97,15 @@ export function VolumePanelToolbar({
             onClick={sproutVolume}
           >
             <Sprout size={18} strokeWidth={2.25} />
+          </ToolbarButton>
+        </div>
+
+        <div className="toolbar-button-slot">
+          <ToolbarButton
+            label="Randomize unlocked volume controls"
+            onClick={randomizeInstrument}
+          >
+            <Shuffle size={18} strokeWidth={2.25} />
           </ToolbarButton>
         </div>
 
