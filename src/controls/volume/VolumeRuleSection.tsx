@@ -8,6 +8,7 @@ import { ControlFieldRow } from '../components/ControlFieldRow';
 import { ControlSummary } from '../components/ControlSummary';
 import { Select } from '../components/Select';
 import { Toggle } from '../components/Toggle';
+import { VolumeRulePresetSelect } from './VolumeRulePresetSelect';
 
 export function VolumeRuleSection() {
   const birth = useVolumeInstrumentStore((state) => state.birth);
@@ -42,10 +43,12 @@ export function VolumeRuleSection() {
       </ControlFieldRow>
 
       <ControlSummary
-        detail={neighborhoodId === 'moore-26'
-          ? '26 surrounding voxels'
-          : '6 face-sharing voxels'}
-        title={formatRule(birth, survival)}
+        detail={`${formatRule(birth, survival)} · ${
+          neighborhoodId === 'moore-26'
+            ? '26 surrounding voxels'
+            : '6 face-sharing voxels'
+        }`}
+        title={<VolumeRulePresetSelect />}
       />
 
       <VolumeRuleCountRow

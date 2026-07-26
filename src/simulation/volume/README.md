@@ -121,6 +121,26 @@ successfully.
 - Browser verification covers generic noise and sphere controls, non-mutating
   edits, stochastic rerolls, deterministic reapplication, toolbar behavior,
   2D/3D engine recreation, and clean browser/WebGL diagnostics.
-- Plane Bands, 3D Lattice, and Box Shell await the consolidated Phase 3 browser
-  completion pass; interim verification is static plus focused user smoke
-  testing.
+- Plane Bands, 3D Lattice, and Box Shell render correctly at 64-cubed and pass
+  the consolidated Phase 3 browser completion pass.
+
+## Phase 3 control surface completion
+
+- Native presets are scoped to Moore-26 and Von Neumann-6. Selecting a preset
+  copies its masks into the volume store; direct count edits return the rule to
+  a custom state.
+- Volume seeds support inversion and the shared none, random, directional,
+  diagonal, and radial age-stamp semantics. Seed edits remain non-mutating until
+  Apply, while explicit reroll actions update reproducibility values and apply.
+- A random age stamp makes an otherwise deterministic seed configuration
+  stochastic, so its editable seed value and reroll action remain available.
+- The age presenter uses the shared compiled-gradient model and normalized
+  phase contract. Age length and looping update future simulation passes while
+  gradient stop edits update presentation without resetting live volume state.
+- The volume panel now provides direct controls, summaries, quick actions,
+  shortcuts, help, disabled states, and narrow-screen behavior for every
+  capability supported in the current phase.
+- Consolidated browser verification covers both neighbourhood and lineage
+  shader variants, all native seeds, 64-cubed recreation, seed/age controls,
+  transport, shortcuts, responsive layout, and 2D/3D recreation without
+  browser or WebGL warnings.

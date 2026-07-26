@@ -6,7 +6,7 @@ import './PhaseLengthControl.css';
 
 export type PhaseLengthControlProps = {
   label: string;
-  lockTarget: RandomizerLockSection;
+  lockTarget?: RandomizerLockSection;
   max: number;
   value: number;
   onChange: (value: number) => void;
@@ -21,7 +21,9 @@ export function PhaseLengthControl({
 }: PhaseLengthControlProps) {
   return (
     <ControlRow className="phase-length-control">
-      <ControlLockLabel label={label} target={lockTarget} />
+      {lockTarget
+        ? <ControlLockLabel label={label} target={lockTarget} />
+        : <span>{label}</span>}
       <NumericInput
         aria-label={label}
         max={max}

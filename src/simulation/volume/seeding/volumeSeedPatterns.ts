@@ -1,6 +1,7 @@
 import type {
   SeedParameterValues,
 } from '../../seeding/seedTypes';
+import type { SeedAgeStampMode } from '../../../constants/seedOptions';
 import {
   clampSeedParameterValues,
   getDefaultSeedParameterValues,
@@ -51,6 +52,16 @@ export function getVolumeSeedPattern(
   patternId: VolumeSeedPatternId | string,
 ) {
   return getVolumeSeedPatternModule(patternId).definition;
+}
+
+export function isVolumeSeedStochastic(
+  patternId: VolumeSeedPatternId,
+  ageStampMode: SeedAgeStampMode,
+) {
+  return (
+    getVolumeSeedPattern(patternId).stochastic
+    || ageStampMode === 'random'
+  );
 }
 
 export function getDefaultVolumeSeedParameters(

@@ -1,8 +1,7 @@
 import { MOORE8_RULE_PRESETS } from '../../constants/rulePresets';
 import { matchesRule } from '../../simulation/rules/moore8Rule';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
-import { Select } from './Select';
-import './RulePresetSelect.css';
+import { SummarySelect } from './SummarySelect';
 
 const RULE_PRESET_OPTIONS = MOORE8_RULE_PRESETS.map((preset) => ({
   label: preset.name,
@@ -21,9 +20,8 @@ export function RulePresetSelect({ ruleName }: RulePresetSelectProps) {
   );
 
   return (
-    <Select
+    <SummarySelect
       ariaLabel="Rule preset"
-      className="rule-preset-select"
       options={RULE_PRESET_OPTIONS}
       triggerLabel={ruleName}
       value={matchingPreset?.id ?? rule.id}

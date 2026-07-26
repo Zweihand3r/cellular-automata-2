@@ -6,9 +6,10 @@ import {
   Play,
   RotateCcw,
   Sprout,
+  StepForward,
   X,
 } from 'lucide-react';
-import { getVolumeSeedPattern } from '../simulation/volume/seeding/volumeSeedPatterns';
+import { isVolumeSeedStochastic } from '../simulation/volume/seeding/volumeSeedPatterns';
 import { useInstrumentModeStore } from '../state/useInstrumentModeStore';
 import { useUiStore } from '../state/useUiStore';
 import { useVolumeInstrumentStore } from '../state/useVolumeInstrumentStore';
@@ -29,6 +30,9 @@ export function VolumePanelToolbar({
   const seedPatternId = useVolumeInstrumentStore(
     (state) => state.seedPatternId,
   );
+  const seedAgeStampMode = useVolumeInstrumentStore(
+    (state) => state.seedAgeStampMode,
+  );
   const applySeed = useVolumeInstrumentStore((state) => state.applySeed);
   const clearVolume = useVolumeInstrumentStore(
     (state) => state.clearVolume,
@@ -37,6 +41,7 @@ export function VolumePanelToolbar({
     (state) => state.reseedVolume,
   );
   const resetCamera = useVolumeInstrumentStore((state) => state.resetCamera);
+  const stepOnce = useVolumeInstrumentStore((state) => state.stepOnce);
   const togglePlaying = useVolumeInstrumentStore(
     (state) => state.togglePlaying,
   );
@@ -47,7 +52,10 @@ export function VolumePanelToolbar({
     (state) => state.toggleControlPanelDocked,
   );
   const PlayStateIcon = isPlaying ? Pause : Play;
-  const isStochasticSeed = getVolumeSeedPattern(seedPatternId).stochastic;
+  const isStochasticSeed = isVolumeSeedStochastic(
+    seedPatternId,
+    seedAgeStampMode,
+  );
   const sproutVolume = isStochasticSeed ? reseedVolume : applySeed;
 
   return (
@@ -63,6 +71,16 @@ export function VolumePanelToolbar({
             onClick={togglePlaying}
           >
             <PlayStateIcon size={18} strokeWidth={2.25} />
+          </ToolbarButton>
+        </div>
+
+        <div className="toolbar-button-slot">
+          <ToolbarButton
+            disabled={isPlaying}
+            label="Advance volume by one step"
+            onClick={stepOnce}
+          >
+            <StepForward size={18} strokeWidth={2.25} />
           </ToolbarButton>
         </div>
 

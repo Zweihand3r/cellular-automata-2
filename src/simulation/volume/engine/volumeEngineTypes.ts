@@ -3,11 +3,15 @@ import type {
   VolumeGridDimensions,
   VolumeNeighborhoodId,
 } from '../../../state/volume/volumeTypes';
+import type { SeedAgeStampMode } from '../../../constants/seedOptions';
+import type { CompiledAgeGradient } from '../../../constants/visualPresets';
 import type { LineageMutation } from '../../lineageEncoding';
 import type { SeedParameterValues } from '../../seeding/seedTypes';
 import type { VolumeSeedPatternId } from '../seeding/volumeSeedTypes';
 
 export type VolumeEngineSettings = {
+  ageGradient: CompiledAgeGradient;
+  ageLoop: boolean;
   autoRotate: boolean;
   backgroundColor: string;
   birth: number[];
@@ -24,6 +28,8 @@ export type VolumeEngineSettings = {
   seedPatternId: VolumeSeedPatternId;
   seedValue: string;
   selectedLineageId: number;
+  seedAgeStampMode: SeedAgeStampMode;
+  seedInverted: boolean;
   survival: number[];
   wrapVolume: boolean;
 };

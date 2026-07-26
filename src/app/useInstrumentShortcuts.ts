@@ -2,11 +2,15 @@ import { useEffect } from 'react';
 import { MAX_BRUSH_SIZE_CELLS } from '../constants/defaults';
 import type { ShadingMode } from '../constants/visualPresets';
 import type { BrushShape } from '../simulation/brush/brushTypes';
+import type {
+  VolumeColorMode,
+  VolumeNeighborhoodId,
+} from '../state/volume/volumeTypes';
 import {
   getAdjacentRuleNeighborhood,
   type RuleNeighborhoodId,
 } from '../simulation/rules/ruleNeighborhood';
-import { getVolumeSeedPattern } from '../simulation/volume/seeding/volumeSeedPatterns';
+import { isVolumeSeedStochastic } from '../simulation/volume/seeding/volumeSeedPatterns';
 import { useInstrumentModeStore } from '../state/useInstrumentModeStore';
 import { useInstrumentStore } from '../state/useInstrumentStore';
 import { useVolumeInstrumentStore } from '../state/useVolumeInstrumentStore';
@@ -41,6 +45,17 @@ const BRUSH_SHAPE_SHORTCUTS: Record<number, BrushShape> = {
   2: 'diamond',
   3: 'circle',
   4: 'custom',
+};
+const VOLUME_COLOR_MODE_SHORTCUTS: Record<number, VolumeColorMode> = {
+  1: 'mono',
+  2: 'age',
+};
+const VOLUME_NEIGHBORHOOD_SHORTCUTS: Record<
+  number,
+  VolumeNeighborhoodId
+> = {
+  1: 'von-neumann-6',
+  2: 'moore-26',
 };
 
 export function useInstrumentShortcuts() {
@@ -181,11 +196,24 @@ export function useInstrumentShortcuts() {
 }
 
 function handleVolumeShortcut(event: KeyboardEvent) {
-  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+  if (event.altKey || event.ctrlKey || event.metaKey) {
     return;
   }
 
   const state = useVolumeInstrumentStore.getState();
+
+  if (event.shiftKey) {
+    const digit = getDigitShortcut(event);
+    const neighborhoodId = digit === null
+      ? undefined
+      : VOLUME_NEIGHBORHOOD_SHORTCUTS[digit];
+
+    if (neighborhoodId) {
+      event.preventDefault();
+      state.setNeighborhoodId(neighborhoodId);
+    }
+    return;
+  }
 
   if (event.code === 'Space') {
     event.preventDefault();
@@ -201,6 +229,28 @@ function handleVolumeShortcut(event: KeyboardEvent) {
     return;
   }
 
+  if (event.code === 'BracketLeft' || event.code === 'BracketRight') {
+    event.preventDefault();
+    state.setSpeed(clamp(
+      state.speed + (event.code === 'BracketRight' ? 1 : -1),
+      MIN_SPEED_STEPS_PER_SECOND,
+      MAX_SPEED_STEPS_PER_SECOND,
+    ));
+    return;
+  }
+
+  const digit = getDigitShortcut(event);
+
+  if (digit !== null) {
+    const colorMode = VOLUME_COLOR_MODE_SHORTCUTS[digit];
+
+    if (colorMode) {
+      event.preventDefault();
+      state.setColorMode(colorMode);
+    }
+    return;
+  }
+
   const key = event.key.toLowerCase();
 
   if (key === 'c') {
@@ -209,11 +259,20 @@ function handleVolumeShortcut(event: KeyboardEvent) {
   } else if (key === 't') {
     event.preventDefault();
 
-    if (getVolumeSeedPattern(state.seedPatternId).stochastic) {
+    if (isVolumeSeedStochastic(
+      state.seedPatternId,
+      state.seedAgeStampMode,
+    )) {
       state.reseedVolume();
     } else {
       state.applySeed();
     }
+  } else if (key === 'v') {
+    event.preventDefault();
+    state.resetCamera();
+  } else if (key === 'w') {
+    event.preventDefault();
+    state.setWrapVolume(!state.wrapVolume);
   }
 }
 

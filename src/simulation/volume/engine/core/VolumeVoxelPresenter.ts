@@ -14,6 +14,10 @@ import {
   Vector3,
 } from 'three';
 import { MAX_LINEAGES } from '../../../../constants/lineages';
+import {
+  MAX_AGE_GRADIENT_STOPS,
+  type CompiledAgeGradient,
+} from '../../../../constants/visualPresets';
 import type { VolumeAtlasLayout } from '../../atlas/volumeAtlasLayout';
 import { createVolumeVoxelFragmentShader } from '../../shaders/volumeVoxelFragment';
 import { createVolumeVoxelVertexShader } from '../../shaders/volumeVoxelVertex';
@@ -69,6 +73,12 @@ export class VolumeVoxelPresenter {
 
       this.mesh.material.uniforms.colorMode.value =
         settings.colorMode === 'mono' ? 0 : 1;
+      this.mesh.material.uniforms.ageColors.value =
+        createVolumeAgeColorUniforms(settings.ageGradient);
+      this.mesh.material.uniforms.agePositions.value =
+        createVolumeAgePositionUniforms(settings.ageGradient);
+      this.mesh.material.uniforms.ageStopCount.value =
+        settings.ageGradient.colors.length;
       this.mesh.material.uniforms.lineageColors.value =
         createVolumeLineageColorUniforms(settings.lineageColors);
       this.mesh.material.uniforms.lineageMixAmount.value =
@@ -108,6 +118,13 @@ export class VolumeVoxelPresenter {
       ),
       glslVersion: GLSL3,
       uniforms: {
+        ageColors: {
+          value: createVolumeAgeColorUniforms(settings.ageGradient),
+        },
+        agePositions: {
+          value: createVolumeAgePositionUniforms(settings.ageGradient),
+        },
+        ageStopCount: { value: settings.ageGradient.colors.length },
         atlasTiles: {
           value: new Vector2(layout.tileColumns, layout.tileRows),
         },
@@ -206,5 +223,28 @@ function hasVolumeLineageColors(settings: VolumeEngineSettings) {
 function createVolumeLineageColorUniforms(colors: readonly string[]) {
   return Array.from({ length: MAX_LINEAGES }, (_, index) =>
     new Color(colors[index] ?? colors[0] ?? '#ffffff'),
+  );
+}
+
+function createVolumeAgeColorUniforms(
+  gradient: CompiledAgeGradient,
+) {
+  return Array.from(
+    { length: MAX_AGE_GRADIENT_STOPS },
+    (_, index) => {
+      const [red, green, blue] =
+        gradient.colors[index] ?? [1, 1, 1];
+
+      return new Color(red, green, blue).convertSRGBToLinear();
+    },
+  );
+}
+
+function createVolumeAgePositionUniforms(
+  gradient: CompiledAgeGradient,
+) {
+  return Array.from(
+    { length: MAX_AGE_GRADIENT_STOPS },
+    (_, index) => gradient.positions[index] ?? 1,
   );
 }

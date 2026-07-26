@@ -6,7 +6,7 @@ scope, phase boundaries, important decisions, and immediate next work clear.
 
 ## Current Epic: 3D Cellular Automata
 
-Status: **Phase 3 in progress**
+Status: **Phase 3 complete — Phase 4 pending**
 
 Goal: add a true volumetric cellular automata instrument alongside the primary
 2D Moore-8 instrument. The 3D instrument should reuse the project's mature
@@ -27,7 +27,7 @@ Point sprites are not the intended renderer.
   components where they fit. Do not branch the 2D engine into a volume engine.
 - Projected 2D heightfields and history stacks are a separate future presenter,
   not part of this epic.
-- Phase 4 completes the core epic. Phase 5 is optional parity and exploration.
+- Phase 5 completes the core epic. Phase 6 is optional parity and exploration.
 
 ### Intended Technical Baseline
 
@@ -130,12 +130,14 @@ A user can seed, run, pause, step, clear, and reseed a lit 48³ or 64³ voxel CA
 using either native 3D neighbourhood, with stable resource recreation and no
 dependency on the 2D live engine.
 
-## Phase 3: Instrument Identity
+## Phase 3: Control Surface Parity
 
-Status: **In progress — lineage and modular seed foundations complete**
+Status: **Complete**
 
-Purpose: bring the generative identity of the existing instrument into the 3D
-mode rather than leaving it as a technical CA demo.
+Purpose: make the supported 3D instrument capabilities feel like a coherent
+counterpart to the 2D control surface. Match its organization, interaction
+patterns, summaries, and direct editing affordances without requiring identical
+features or screen counts.
 
 - [x] Add indexed lineages, deterministic all/selected seed assignment, and
   3D neighbour-based lineage inheritance.
@@ -144,30 +146,79 @@ mode rather than leaving it as a technical CA demo.
   lineage-free.
 - [x] Add native modular 3D seed sources—noise, sphere, plane bands, lattice,
   and box shell—and reusable seeded RNG pathways.
-- [ ] Generalize rule-archetype generation around maximum neighbour count so it
-  can serve both 6- and 26-neighbour volume rules.
-- [ ] Add 3D-aware rule archetypes and presets where normalized 2D behavior does
-  not translate well.
-- [ ] Add seed randomizers and visual randomizers.
-- [ ] Add composable 3D instrument presets.
-- [ ] Add complete 3D transport, grid, rule, seed, lineage, visual, and settings
-  control sections.
-- [ ] Keep 3D actions and randomization in the volume store while reusing shared
-  utilities and control components.
+- [x] Establish dedicated Simulation, Volume, Rule, Seed, Lineage, Visual, and
+  Settings sections backed only by the volume store.
+- [x] Reuse the shared panel shell, collapsible sections, parameter controls,
+  color controls, settings, docking behavior, and explicit action conventions.
+- [x] Add a small named rule-preset set for both native 3D neighbourhoods while
+  preserving direct birth/survival mask editing.
+- [x] Add seed inversion and supported seed age-stamp controls using the shared
+  seed semantics and explicit Apply behavior.
+- [x] Add direct age-length, age-loop, and age-gradient controls for the current
+  age presentation without pulling decay/lifecycle rendering into this phase.
+- [x] Finish supported toolbar actions, shortcut coverage, help text, summaries,
+  responsive layout, and disabled states to the standard of the 2D panel.
+- [x] Keep every 3D action in the volume store while reusing small shared
+  components and utilities where behavior genuinely matches.
 
-Next increment: generalize rule-archetype generation around maximum neighbour
-count, then add the first 3D-aware archetypes for both volume neighbourhoods.
+Control parity means parity of intent for supported 3D capabilities. Draw,
+Snapshots, image seeding, decay/lifecycle presentation, and other systems
+scheduled for later phases are not Phase 3 blockers.
 
-Browser completion checks are deferred until the end of Phase 3. Interim
-increments use lint, build, diff checks, and focused user smoke testing.
+### Completion Checks
+
+- [x] `npm run lint`, `npm run build`, and `git diff --check` pass.
+- [x] Confirm named presets and direct custom masks for both Moore-26 and Von
+  Neumann-6.
+- [x] Confirm non-mutating seed edits, inversion, all shared age-stamp modes,
+  editable/rerollable stochastic seed values, and explicit Apply behavior.
+- [x] Confirm Plane Bands, 3D Lattice, and Box Shell at 64-cubed.
+- [x] Confirm age-gradient editing, timing presets, length changes, looping,
+  mono/age shortcuts, and live playback.
+- [x] Confirm lineage and lineage-free shader variants, selected-lineage
+  stamping, deletion, and 2D/3D engine recreation.
+- [x] Confirm toolbar and keyboard actions, shortcut help, disabled manual-step
+  states, and the 360px responsive layout.
+- [x] Confirm browser and WebGL diagnostics remain clean throughout.
 
 ### Exit Condition
 
-The 3D mode behaves like this project's instrument: it has reproducible
-randomization, recognizable rule and seed families, lineage behavior, visual
-variation, presets, and a coherent dedicated control surface.
+The 3D home panel provides a coherent direct-control counterpart for every
+currently supported volume capability: transport, volume/camera, rules, seeds,
+lineages, visuals, settings, toolbar actions, and shortcuts.
 
-## Phase 4: Persistence And Interaction
+Next phase: Phase 4 restores volume randomization and composable instrument
+presets on top of these direct store actions.
+
+## Phase 4: Randomization And Instrument Presets
+
+Status: **Pending**
+
+Purpose: restore the generative exploration workflow after the direct 3D
+instrument controls are complete.
+
+- [ ] Generalize rule-archetype generation around maximum neighbour count so it
+  can serve both 6- and 26-neighbour volume rules.
+- [ ] Add 3D-aware rule archetypes where normalized 2D behavior does not
+  translate well.
+- [ ] Add volume rule, seed, lineage, and visual randomizers.
+- [ ] Add full-instrument randomization with volume-specific lock behavior.
+- [ ] Add composable 3D instrument presets that reuse the same direct store
+  actions as the control sections.
+- [ ] Add a dedicated volume randomizer section/screen only where the 2D
+  interaction model transfers cleanly.
+- [ ] Keep randomizer state and actions isolated from the 2D instrument while
+  sharing generators and lock utilities where their semantics match.
+- [ ] Preserve editable seed values and resolved volume dimensions as
+  reproducibility metadata.
+
+### Exit Condition
+
+The 3D mode can create reproducible, recognizable variations through native
+rule, seed, lineage, visual, and full-instrument randomization without coupling
+its live state to the 2D instrument.
+
+## Phase 5: Persistence And Interaction
 
 Status: **Pending**
 
@@ -191,7 +242,7 @@ robust across supported hardware.
 Users can save, restore, transfer, and directly edit supported volume states,
 and the app reports or gracefully handles hardware and performance limits.
 
-## Phase 5: Optional Parity And Exploration
+## Phase 6: Optional Parity And Exploration
 
 Status: **Optional**
 

@@ -13,12 +13,12 @@ import { Slider } from '../../components/Slider';
 import './GradientStopEditor.css';
 
 export type GradientStopEditorProps = {
-  colorRandomizeLabel: string;
+  colorRandomizeLabel?: string;
   stops: AgeGradientStop[];
   title: string;
   addStop: () => void;
   applyTimingPreset: (timingPresetId: GradientTimingPresetId) => void;
-  randomizeStopColors: () => void;
+  randomizeStopColors?: () => void;
   removeStop: (index: number) => void;
   updateStop: (index: number, stop: Partial<AgeGradientStop>) => void;
 };
@@ -41,13 +41,15 @@ export function GradientStopEditor({
       <div className="gradient-editor-header">
         <span>{title}</span>
         <div className="gradient-editor-actions">
-          <Button
-            aria-label={colorRandomizeLabel}
-            icon={<Shuffle size={16} strokeWidth={2.25} />}
-            onClick={randomizeStopColors}
-          >
-            Colors
-          </Button>
+          {randomizeStopColors && colorRandomizeLabel && (
+            <Button
+              aria-label={colorRandomizeLabel}
+              icon={<Shuffle size={16} strokeWidth={2.25} />}
+              onClick={randomizeStopColors}
+            >
+              Colors
+            </Button>
+          )}
           <Button
             disabled={!canAddStop}
             onClick={addStop}

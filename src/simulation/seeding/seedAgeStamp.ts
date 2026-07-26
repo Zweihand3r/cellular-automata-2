@@ -51,6 +51,13 @@ export function evaluateSeedAgeStamp({
       progress = 0;
   }
 
+  return phaseFromSeedAgeProgress(ageStep, progress);
+}
+
+export function phaseFromSeedAgeProgress(
+  ageStep: number,
+  progress: number,
+) {
   return lerp(ageStep, 1, clamp(progress, 0, 1));
 }
 

@@ -1,4 +1,5 @@
 import { createLineageColorShader } from '../../shaders/lineageColor';
+import { gradientColorShader } from '../../shaders/gradientColor';
 
 export function createVolumeVoxelFragmentShader(
   lineageColorsEnabled: boolean,
@@ -42,6 +43,9 @@ in vec3 vLightDirection;
 
 uniform vec3 liveColor;
 uniform int colorMode;
+uniform vec3 ageColors[12];
+uniform float agePositions[12];
+uniform int ageStopCount;
 ${lineageColorsEnabled ? 'uniform float lineageMixAmount;' : ''}
 
 out vec4 outputColor;
@@ -61,21 +65,7 @@ vec3 linearToSrgb(vec3 color) {
   );
 }
 
-vec3 colorForAge(float age) {
-  vec3 youngColor = mix(
-    vec3(0.015, 0.028, 0.055),
-    liveColor,
-    0.16
-  );
-  vec3 matureColor = mix(
-    youngColor,
-    liveColor,
-    smoothstep(0.0, 0.72, age)
-  );
-  float highlight = smoothstep(0.82, 1.0, age) * 0.24;
-
-  return mix(matureColor, vec3(1.0), highlight);
-}
+${gradientColorShader}
 
 ${lineageLuminanceFunction}
 
@@ -91,7 +81,12 @@ void main() {
   float illumination = 0.28 + diffuse * 0.72;
   vec3 baseColor = colorMode == 0
     ? liveColor
-    : colorForAge(vAge);
+    : colorForGradient(
+        vAge,
+        ageColors,
+        agePositions,
+        ageStopCount
+      );
 ${lineageMix}
   vec3 litColor = baseColor * illumination;
 

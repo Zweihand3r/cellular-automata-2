@@ -1,5 +1,13 @@
 import type { Lineage } from '../../constants/lineages';
-import type { SeedLineageStampMode } from '../../constants/seedOptions';
+import type {
+  SeedAgeStampMode,
+  SeedLineageStampMode,
+} from '../../constants/seedOptions';
+import type { VolumeRulePreset } from '../../constants/volumeRulePresets';
+import type {
+  AgeGradientStop,
+  GradientTimingPresetId,
+} from '../../constants/visualPresets';
 import type { LineageMutation } from '../../simulation/lineageEncoding';
 import type {
   SeedParameterValue,
@@ -17,6 +25,9 @@ export type VolumeNeighborhoodId = 'von-neumann-6' | 'moore-26';
 export type VolumeColorMode = 'mono' | 'age';
 
 export type VolumeInstrumentState = {
+  ageGradientStops: AgeGradientStop[];
+  ageLength: number;
+  ageLoop: boolean;
   autoRotate: boolean;
   backgroundColor: string;
   birth: number[];
@@ -34,6 +45,8 @@ export type VolumeInstrumentState = {
   neighborhoodId: VolumeNeighborhoodId;
   selectedLineageId: number;
   seedApplyToken: number;
+  seedAgeStampMode: SeedAgeStampMode;
+  seedInverted: boolean;
   seedLineageStampMode: SeedLineageStampMode;
   seedParameters: SeedParameterValues;
   seedPatternId: VolumeSeedPatternId;
@@ -45,13 +58,21 @@ export type VolumeInstrumentState = {
 };
 
 export type VolumeInstrumentActions = {
+  addAgeGradientStop: () => void;
   applySeed: () => void;
+  applyAgeGradientTimingPreset: (
+    timingPresetId: GradientTimingPresetId,
+  ) => void;
   clearVolume: () => void;
   createLineage: () => void;
   deleteLineage: (lineageId: number) => void;
   reseedVolume: () => void;
   resetCamera: () => void;
+  removeAgeGradientStop: (index: number) => void;
+  selectRulePreset: (preset: VolumeRulePreset) => void;
   selectLineage: (lineageId: number) => void;
+  setAgeLength: (ageLength: number) => void;
+  setAgeLoop: (ageLoop: boolean) => void;
   setAutoRotate: (autoRotate: boolean) => void;
   setBackgroundColor: (backgroundColor: string) => void;
   setColorMode: (colorMode: VolumeColorMode) => void;
@@ -61,6 +82,8 @@ export type VolumeInstrumentActions = {
   setLineageMixAmount: (lineageMixAmount: number) => void;
   setLiveColor: (liveColor: string) => void;
   setNeighborhoodId: (neighborhoodId: VolumeNeighborhoodId) => void;
+  setSeedAgeStampMode: (seedAgeStampMode: SeedAgeStampMode) => void;
+  setSeedInverted: (seedInverted: boolean) => void;
   setSeedLineageStampMode: (
     seedLineageStampMode: SeedLineageStampMode,
   ) => void;
@@ -69,12 +92,17 @@ export type VolumeInstrumentActions = {
     value: SeedParameterValue,
   ) => void;
   selectSeedPattern: (seedPatternId: VolumeSeedPatternId) => void;
+  setSeedValue: (seedValue: string) => void;
   setSpeed: (speed: number) => void;
   setWrapVolume: (wrapVolume: boolean) => void;
   stepOnce: () => void;
   toggleBirthCount: (count: number) => void;
   togglePlaying: () => void;
   toggleSurvivalCount: (count: number) => void;
+  updateAgeGradientStop: (
+    index: number,
+    stop: Partial<AgeGradientStop>,
+  ) => void;
 };
 
 export type VolumeInstrumentStore =

@@ -1,4 +1,4 @@
-.custom-select.rule-preset-select {
+.custom-select.summary-select {
   width: auto;
   max-width: 100%;
   min-width: 0;
@@ -17,16 +17,16 @@
   line-height: inherit;
 }
 
-.custom-select.rule-preset-select:hover,
-.custom-select.rule-preset-select:focus-visible,
-.custom-select.rule-preset-select.is-open {
+.custom-select.summary-select:hover,
+.custom-select.summary-select:focus-visible,
+.custom-select.summary-select.is-open {
   border: 0;
   background: var(--transparent);
   box-shadow: none;
   color: var(--control-primary-hover);
 }
 
-.custom-select.rule-preset-select .custom-select-chevron,
-.custom-select.rule-preset-select.is-open .custom-select-chevron {
+.custom-select.summary-select .custom-select-chevron,
+.custom-select.summary-select.is-open .custom-select-chevron {
   color: inherit;
 }

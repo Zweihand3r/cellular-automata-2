@@ -36,6 +36,7 @@ uniform ivec2 atlasTiles;
 uniform bool wrapVolume;
 uniform float birthMask[27];
 uniform float survivalMask[27];
+uniform bool ageLoop;
 uniform float ageStep;
 ${lineageShader.uniforms}
 
@@ -125,8 +126,9 @@ ${createNeighborSamplingBlock(offsets)}
   }
 
   float previousAge = unpackPhase(previousCell.gb);
+  float aged = previousAge + ageStep;
   float nextAge =
-    survives * min(previousAge + ageStep, 1.0) +
+    survives * (ageLoop ? fract(aged) : min(aged, 1.0)) +
     born * ageStep;
 ${lineageShader.transition}
 

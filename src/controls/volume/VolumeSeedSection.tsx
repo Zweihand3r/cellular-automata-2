@@ -1,6 +1,11 @@
 import { RefreshCw, Sprout } from 'lucide-react';
 import {
+  SEED_AGE_STAMP_OPTIONS,
+  type SeedAgeStampMode,
+} from '../../constants/seedOptions';
+import {
   getVolumeSeedPattern,
+  isVolumeSeedStochastic,
   VOLUME_SEED_PATTERN_OPTIONS,
 } from '../../simulation/volume/seeding/volumeSeedPatterns';
 import type { VolumeSeedPatternId } from '../../simulation/volume/seeding/volumeSeedTypes';
@@ -8,8 +13,11 @@ import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
 import { Button } from '../components/Button';
 import { CollapsibleSection } from '../components/CollapsibleSection';
 import { ControlFieldRow } from '../components/ControlFieldRow';
+import { ControlSummary } from '../components/ControlSummary';
 import { SeedParameterControls } from '../components/SeedParameterControls';
+import { SeedValueControl } from '../components/SeedValueControl';
 import { Select } from '../components/Select';
+import { Switch } from '../components/Switch';
 
 export function VolumeSeedSection() {
   const gridDimensions = useVolumeInstrumentStore(
@@ -17,6 +25,12 @@ export function VolumeSeedSection() {
   );
   const seedParameters = useVolumeInstrumentStore(
     (state) => state.seedParameters,
+  );
+  const seedAgeStampMode = useVolumeInstrumentStore(
+    (state) => state.seedAgeStampMode,
+  );
+  const seedInverted = useVolumeInstrumentStore(
+    (state) => state.seedInverted,
   );
   const seedPatternId = useVolumeInstrumentStore(
     (state) => state.seedPatternId,
@@ -32,8 +46,20 @@ export function VolumeSeedSection() {
   const setSeedParameter = useVolumeInstrumentStore(
     (state) => state.setSeedParameter,
   );
+  const setSeedAgeStampMode = useVolumeInstrumentStore(
+    (state) => state.setSeedAgeStampMode,
+  );
+  const setSeedInverted = useVolumeInstrumentStore(
+    (state) => state.setSeedInverted,
+  );
+  const setSeedValue = useVolumeInstrumentStore(
+    (state) => state.setSeedValue,
+  );
   const seedPattern = getVolumeSeedPattern(seedPatternId);
-  const isStochastic = seedPattern.stochastic;
+  const isStochastic = isVolumeSeedStochastic(
+    seedPatternId,
+    seedAgeStampMode,
+  );
   const handleSprout = isStochastic ? reseedVolume : applySeed;
 
   return (
@@ -59,12 +85,19 @@ export function VolumeSeedSection() {
         />
       </ControlFieldRow>
 
+      <ControlSummary
+        detail={`${seedPattern.description} Changes wait for Apply.`}
+        title={seedPattern.name}
+      />
+
       {isStochastic && (
-        <ControlFieldRow label="Seed">
-          <span className="volume-seed-value" title={seedValue}>
-            {seedValue}
-          </span>
-        </ControlFieldRow>
+        <SeedValueControl
+          actionIcon={<RefreshCw size={15} strokeWidth={2.25} />}
+          actionLabel="Reroll volume seed value"
+          value={seedValue}
+          onChange={setSeedValue}
+          onReroll={reseedVolume}
+        />
       )}
 
       <SeedParameterControls
@@ -72,6 +105,23 @@ export function VolumeSeedSection() {
         parameters={seedParameters}
         onParameterChange={setSeedParameter}
       />
+
+      <Switch
+        checked={seedInverted}
+        label="Invert seed"
+        onChange={setSeedInverted}
+      />
+
+      <ControlFieldRow label="Age stamp">
+        <Select
+          ariaLabel="Volume seed age stamp"
+          options={SEED_AGE_STAMP_OPTIONS}
+          value={seedAgeStampMode}
+          onChange={(value) => (
+            setSeedAgeStampMode(value as SeedAgeStampMode)
+          )}
+        />
+      </ControlFieldRow>
 
       <div className="volume-action-row is-two-column">
         <Button

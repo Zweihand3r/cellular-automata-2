@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { MAX_LINEAGES } from '../constants/lineages';
+import { compileAgeGradient } from '../constants/visualPresets';
 import { useVolumeAutomataEngine } from '../simulation/volume/engine/react/useVolumeAutomataEngine';
 import type {
   VolumeEngineCommandTokens,
@@ -10,6 +11,11 @@ import { useVolumeInstrumentStore } from '../state/useVolumeInstrumentStore';
 import './VolumeAutomataCanvas.css';
 
 export function VolumeAutomataCanvas() {
+  const ageGradientStops = useVolumeInstrumentStore(
+    (state) => state.ageGradientStops,
+  );
+  const ageLength = useVolumeInstrumentStore((state) => state.ageLength);
+  const ageLoop = useVolumeInstrumentStore((state) => state.ageLoop);
   const autoRotate = useVolumeInstrumentStore((state) => state.autoRotate);
   const backgroundColor = useVolumeInstrumentStore(
     (state) => state.backgroundColor,
@@ -44,6 +50,12 @@ export function VolumeAutomataCanvas() {
   const seedApplyToken = useVolumeInstrumentStore(
     (state) => state.seedApplyToken,
   );
+  const seedAgeStampMode = useVolumeInstrumentStore(
+    (state) => state.seedAgeStampMode,
+  );
+  const seedInverted = useVolumeInstrumentStore(
+    (state) => state.seedInverted,
+  );
   const seedLineageStampMode = useVolumeInstrumentStore(
     (state) => state.seedLineageStampMode,
   );
@@ -75,6 +87,8 @@ export function VolumeAutomataCanvas() {
   }, [lineages, seedLineageStampMode, selectedLineageId]);
   const engineSettings = useMemo<VolumeEngineSettings>(
     () => ({
+      ageGradient: compileAgeGradient(ageGradientStops, ageLength),
+      ageLoop,
       autoRotate,
       backgroundColor,
       birth,
@@ -94,6 +108,8 @@ export function VolumeAutomataCanvas() {
       liveColor,
       neighborhoodId,
       seedLineageIds,
+      seedAgeStampMode,
+      seedInverted,
       seedParameters,
       seedPatternId,
       seedValue,
@@ -102,6 +118,9 @@ export function VolumeAutomataCanvas() {
       wrapVolume,
     }),
     [
+      ageGradientStops,
+      ageLength,
+      ageLoop,
       autoRotate,
       backgroundColor,
       birth,
@@ -113,6 +132,8 @@ export function VolumeAutomataCanvas() {
       liveColor,
       neighborhoodId,
       seedLineageIds,
+      seedAgeStampMode,
+      seedInverted,
       seedParameters,
       seedPatternId,
       seedValue,

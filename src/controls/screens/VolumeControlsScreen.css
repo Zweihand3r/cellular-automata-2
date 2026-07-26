@@ -1,38 +1,9 @@
 .volume-controls-screen-content {
   gap: var(--control-gap-lg);
+  padding-right: 6px;
+  padding-bottom: 8px;
 }
 
-.volume-control-reference-group {
-  display: grid;
-  gap: var(--control-gap-md);
-}
-
-.volume-control-reference-group h2 {
-  margin: 0;
-  color: var(--text-primary);
-  font-size: 0.78rem;
-}
-
-.volume-control-reference-group dl {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-}
-
-.volume-control-reference-group dl > div {
-  display: grid;
-  grid-template-columns: 54px minmax(0, 1fr);
-  gap: var(--control-gap-md);
-  align-items: center;
-}
-
-.volume-control-reference-group dt {
-  color: var(--text-primary);
-  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 0.68rem;
-}
-
-.volume-control-reference-group dd,
 .volume-controls-note {
   margin: 0;
   color: var(--text-secondary);

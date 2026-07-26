@@ -4,8 +4,20 @@ import {
   hasMultipleLineages,
   INACTIVE_LINEAGE_COLOR,
 } from '../constants/lineages';
-import { DEFAULT_SEED_LINEAGE_STAMP_MODE } from '../constants/seedOptions';
 import {
+  DEFAULT_SEED_AGE_STAMP_MODE,
+  DEFAULT_SEED_LINEAGE_STAMP_MODE,
+} from '../constants/seedOptions';
+import {
+  applyGradientTimingPreset,
+  clampPosition,
+  MAX_AGE_GRADIENT_STOPS,
+  MAX_PHASE_LENGTH_STEPS,
+} from '../constants/visualPresets';
+import {
+  DEFAULT_VOLUME_AGE_GRADIENT_STOPS,
+  DEFAULT_VOLUME_AGE_LENGTH,
+  DEFAULT_VOLUME_AGE_LOOP,
   DEFAULT_VOLUME_COLOR_MODE,
   DEFAULT_VOLUME_BACKGROUND_COLOR,
   DEFAULT_VOLUME_LINEAGE_MIX_AMOUNT,
@@ -25,6 +37,7 @@ import {
   DEFAULT_VOLUME_SEED_PATTERN_ID,
   getDefaultVolumeSeedParameters,
   getVolumeSeedPattern,
+  isVolumeSeedStochastic,
 } from '../simulation/volume/seeding/volumeSeedPatterns';
 import { clamp, clampInteger } from '../utilities/numberUtils';
 import type {
@@ -42,6 +55,11 @@ const initialVolumeGridDimensions = createCubicDimensions(
 );
 
 export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => ({
+  ageGradientStops: DEFAULT_VOLUME_AGE_GRADIENT_STOPS.map(
+    (stop) => ({ ...stop }),
+  ),
+  ageLength: DEFAULT_VOLUME_AGE_LENGTH,
+  ageLoop: DEFAULT_VOLUME_AGE_LOOP,
   autoRotate: false,
   backgroundColor: DEFAULT_VOLUME_BACKGROUND_COLOR,
   birth: [...DEFAULT_VOLUME_RULES[DEFAULT_VOLUME_NEIGHBORHOOD].birth],
@@ -59,6 +77,8 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   neighborhoodId: DEFAULT_VOLUME_NEIGHBORHOOD,
   selectedLineageId: 0,
   seedApplyToken: 0,
+  seedAgeStampMode: DEFAULT_SEED_AGE_STAMP_MODE,
+  seedInverted: false,
   seedLineageStampMode: DEFAULT_SEED_LINEAGE_STAMP_MODE,
   seedParameters: getDefaultVolumeSeedParameters(
     DEFAULT_VOLUME_SEED_PATTERN_ID,
@@ -70,11 +90,40 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   stepToken: 0,
   survival: [...DEFAULT_VOLUME_RULES[DEFAULT_VOLUME_NEIGHBORHOOD].survival],
   wrapVolume: false,
+  addAgeGradientStop: () => {
+    set((state) => {
+      if (state.ageGradientStops.length >= MAX_AGE_GRADIENT_STOPS) {
+        return state;
+      }
+
+      const lastStop =
+        state.ageGradientStops[state.ageGradientStops.length - 1];
+
+      return {
+        ageGradientStops: [
+          ...state.ageGradientStops,
+          {
+            color: lastStop?.color ?? DEFAULT_VOLUME_LIVE_COLOR,
+            position: 100,
+          },
+        ],
+      };
+    });
+  },
   applySeed: () => {
     set((state) => ({ seedApplyToken: state.seedApplyToken + 1 }));
   },
   clearVolume: () => {
     set((state) => ({ clearToken: state.clearToken + 1 }));
+  },
+  applyAgeGradientTimingPreset: (timingPresetId) => {
+    set((state) => ({
+      ageGradientStops: applyGradientTimingPreset(
+        state.ageGradientStops,
+        timingPresetId,
+      ),
+      colorMode: 'age',
+    }));
   },
   createLineage: () => {
     set((state) => {
@@ -127,7 +176,10 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   reseedVolume: () => {
     set((state) => ({
       seedApplyToken: state.seedApplyToken + 1,
-      seedValue: getVolumeSeedPattern(state.seedPatternId).stochastic
+      seedValue: isVolumeSeedStochastic(
+        state.seedPatternId,
+        state.seedAgeStampMode,
+      )
         ? createSeedValue()
         : state.seedValue,
     }));
@@ -136,6 +188,24 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
     set((state) => ({
       cameraResetToken: state.cameraResetToken + 1,
     }));
+  },
+  removeAgeGradientStop: (index) => {
+    set((state) => (
+      state.ageGradientStops.length <= 2
+        ? state
+        : {
+            ageGradientStops: state.ageGradientStops.filter(
+              (_, stopIndex) => stopIndex !== index,
+            ),
+          }
+    ));
+  },
+  selectRulePreset: (preset) => {
+    set({
+      birth: [...preset.birth],
+      neighborhoodId: preset.neighborhoodId,
+      survival: [...preset.survival],
+    });
   },
   selectLineage: (lineageId) => {
     set((state) => (
@@ -146,6 +216,18 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   },
   setAutoRotate: (autoRotate) => {
     set({ autoRotate });
+  },
+  setAgeLength: (ageLength) => {
+    set({
+      ageLength: clampInteger(
+        ageLength,
+        1,
+        MAX_PHASE_LENGTH_STEPS,
+      ),
+    });
+  },
+  setAgeLoop: (ageLoop) => {
+    set({ ageLoop });
   },
   setBackgroundColor: (backgroundColor) => {
     set({ backgroundColor });
@@ -203,6 +285,12 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
       survival: [...DEFAULT_VOLUME_RULES[neighborhoodId].survival],
     });
   },
+  setSeedAgeStampMode: (seedAgeStampMode) => {
+    set({ seedAgeStampMode });
+  },
+  setSeedInverted: (seedInverted) => {
+    set({ seedInverted });
+  },
   setSeedLineageStampMode: (seedLineageStampMode) => {
     set({ seedLineageStampMode });
   },
@@ -229,6 +317,9 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
         ? createSeedValue()
         : state.seedValue,
     }));
+  },
+  setSeedValue: (seedValue) => {
+    set({ seedValue });
   },
   setSpeed: (speed) => {
     set({
@@ -261,6 +352,23 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
         state.survival,
         count,
         state.neighborhoodId,
+      ),
+    }));
+  },
+  updateAgeGradientStop: (index, nextStop) => {
+    set((state) => ({
+      ageGradientStops: state.ageGradientStops.map(
+        (stop, stopIndex) => (
+          stopIndex === index
+            ? {
+                ...stop,
+                ...nextStop,
+                position: nextStop.position === undefined
+                  ? stop.position
+                  : clampPosition(nextStop.position),
+              }
+            : stop
+        ),
       ),
     }));
   },

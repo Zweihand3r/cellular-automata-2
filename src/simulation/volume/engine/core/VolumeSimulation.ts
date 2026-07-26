@@ -15,7 +15,6 @@ import {
   type WebGLRenderer,
   type WebGLRenderTarget,
 } from 'three';
-import { DEFAULT_VOLUME_AGE_LENGTH } from '../../../../constants/volumeDefaults';
 import {
   resolveLineageRuleStrategy,
   type LineageMutation,
@@ -78,7 +77,8 @@ export class VolumeSimulation {
       ),
       glslVersion: GLSL3,
       uniforms: {
-        ageStep: { value: 1 / DEFAULT_VOLUME_AGE_LENGTH },
+        ageLoop: { value: settings.ageLoop },
+        ageStep: { value: settings.ageGradient.ageStep },
         atlasTiles: {
           value: new Vector2(
             this.layout.tileColumns,
@@ -129,6 +129,9 @@ export class VolumeSimulation {
 
     this.simulationMaterial.uniforms.birthMask.value =
       createRuleMask(settings.birth);
+    this.simulationMaterial.uniforms.ageLoop.value = settings.ageLoop;
+    this.simulationMaterial.uniforms.ageStep.value =
+      settings.ageGradient.ageStep;
     this.simulationMaterial.uniforms.survivalMask.value =
       createRuleMask(settings.survival);
     this.simulationMaterial.uniforms.selectedLineageId.value =

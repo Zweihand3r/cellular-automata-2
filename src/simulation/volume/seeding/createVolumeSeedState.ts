@@ -1,4 +1,4 @@
-import { DEFAULT_VOLUME_AGE_LENGTH } from '../../../constants/volumeDefaults';
+import type { SeedAgeStampMode } from '../../../constants/seedOptions';
 import type { VolumeGridDimensions } from '../../../state/volume/volumeTypes';
 import { CELL_STATE_ALIVE_BYTE } from '../../cellState';
 import { normalizeSeedLineageIds } from '../../seeding/seedLineages';
@@ -12,19 +12,28 @@ import {
   evaluateVolumeSeedCell,
   evaluateVolumeSeedLineageSlot,
 } from './volumeSeedPatterns';
+import { evaluateVolumeSeedAgeStamp } from './volumeSeedAgeStamp';
 import type {
   VolumeSeedCellContext,
   VolumeSeedPatternId,
 } from './volumeSeedTypes';
 
 export function createVolumeSeedState({
+  ageGradient,
   gridDimensions,
+  seedAgeStampMode,
+  seedInverted,
   seedLineageIds,
   seedParameters,
   seedPatternId,
   seedValue,
 }: {
+  ageGradient: {
+    ageStep: number;
+  };
   gridDimensions: VolumeGridDimensions;
+  seedAgeStampMode: SeedAgeStampMode;
+  seedInverted: boolean;
   seedLineageIds: readonly number[];
   seedParameters: SeedParameterValues;
   seedPatternId: VolumeSeedPatternId;
@@ -38,9 +47,6 @@ export function createVolumeSeedState({
   );
   const { width, height, depth } = layout.dimensions;
   const safeLineageIds = normalizeSeedLineageIds(seedLineageIds);
-  const [highByte, lowByte] = packSeedPhase(
-    1 / DEFAULT_VOLUME_AGE_LENGTH,
-  );
 
   for (let z = 0; z < depth; z += 1) {
     for (let y = 0; y < height; y += 1) {
@@ -56,11 +62,29 @@ export function createVolumeSeedState({
           z,
         });
 
-        if (!evaluateVolumeSeedCell(seedPatternId, context)) {
+        const patternAlive = evaluateVolumeSeedCell(
+          seedPatternId,
+          context,
+        );
+        const alive = seedInverted ? !patternAlive : patternAlive;
+
+        if (!alive) {
           continue;
         }
 
         const dataIndex = getVolumeAtlasDataIndex(layout, x, y, z);
+        const phase = evaluateVolumeSeedAgeStamp({
+          ageStep: ageGradient.ageStep,
+          depth,
+          height,
+          mode: seedAgeStampMode,
+          seedValue,
+          width,
+          x,
+          y,
+          z,
+        });
+        const [highByte, lowByte] = packSeedPhase(phase);
         const lineageSlot = evaluateVolumeSeedLineageSlot(
           seedPatternId,
           context,
