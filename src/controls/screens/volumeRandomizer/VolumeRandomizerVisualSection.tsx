@@ -9,10 +9,10 @@ import {
 } from '../../../state/useVolumeRandomizerStore';
 import {
   RandomizerGradientRow,
-} from '../../components/RandomizerGradientRow';
+} from '../../components/domain/randomizer/RandomizerGradientRow';
 import {
-  RandomizerTargetSection,
-} from '../../components/RandomizerTargetSection';
+  RandomizerSectionShell,
+} from '../../components/domain/randomizer/RandomizerSectionShell';
 import {
   VolumeRandomizerFieldLock,
 } from '../../volume/VolumeRandomizerFieldLock';
@@ -50,7 +50,7 @@ export function VolumeRandomizerVisualSection() {
   );
 
   return (
-    <RandomizerTargetSection
+    <RandomizerSectionShell
       isLocked={isLocked}
       randomizeLabel="Randomize volume visual"
       sectionId="volume-randomizer-visual"
@@ -87,6 +87,6 @@ export function VolumeRandomizerVisualSection() {
           setRandomizerArchetype('ageGradient', archetype)}
         onRandomize={randomizeAgeGradient}
       />
-    </RandomizerTargetSection>
+    </RandomizerSectionShell>
   );
 }

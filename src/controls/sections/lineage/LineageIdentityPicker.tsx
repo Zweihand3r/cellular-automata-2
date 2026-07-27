@@ -4,9 +4,9 @@ import {
   DEFAULT_LINEAGE_IDENTITIES,
   findDefaultLineageIdentity,
 } from '../../../constants/lineages';
-import { Button } from '../../components/Button';
-import { ColorSwatchButton } from '../../components/color-picker/ColorSwatches';
-import { PopoverSurface } from '../../components/PopoverSurface';
+import { Button } from '../../components/ui/Button';
+import { ColorSwatchButton } from '../../components/ui/color-picker/ColorSwatches';
+import { PopoverSurface } from '../../components/ui/PopoverSurface';
 import { useAnchoredPopover } from '../../hooks/useAnchoredPopover';
 import './LineageIdentityPicker.css';
 

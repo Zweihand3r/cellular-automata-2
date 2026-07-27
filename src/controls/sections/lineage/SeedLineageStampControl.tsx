@@ -2,7 +2,7 @@ import {
   selectHasMultipleLineages,
   useInstrumentStore,
 } from '../../../state/useInstrumentStore';
-import { ButtonGroup, ButtonGroupToggle } from '../../components/ButtonGroup';
+import { ButtonGroup, ButtonGroupToggle } from '../../components/ui/ButtonGroup';
 import './SeedLineageStampControl.css';
 
 export type SeedLineageStampControlProps = {

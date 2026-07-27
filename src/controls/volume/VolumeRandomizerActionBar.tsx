@@ -4,7 +4,7 @@ import {
 } from '../../state/useVolumeRandomizerStore';
 import {
   RandomizerActionBarView,
-} from '../components/RandomizerActionBar';
+} from '../components/domain/randomizer/RandomizerActionBar';
 
 export function VolumeRandomizerActionBar({
   onConfigure,

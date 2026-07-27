@@ -1,10 +1,10 @@
 import { Keyboard } from 'lucide-react';
 import { PRIMARY_COLOR_PRESETS } from '../../constants/themePresets';
 import { useUiStore } from '../../state/useUiStore';
-import { Button } from '../components/Button';
-import { Switch } from '../components/Switch';
-import { CollapsibleSection } from '../components/CollapsibleSection';
-import { ColorPicker } from '../components/ColorPicker';
+import { Button } from '../components/ui/Button';
+import { Switch } from '../components/ui/Switch';
+import { CollapsibleSection } from '../components/layout/CollapsibleSection';
+import { ColorPicker } from '../components/ui/color-picker/ColorPicker';
 import './SettingsSection.css';
 
 export type SettingsSectionProps = {

@@ -1,7 +1,8 @@
 import { MAX_PHASE_LENGTH_STEPS } from '../../../constants/visualPresets';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
-import { Switch } from '../../components/Switch';
+import { Switch } from '../../components/ui/Switch';
+import { LockToggle } from '../../components/domain/randomizer/LockToggle';
 import { CompactGradientSummary } from './CompactGradientSummary';
 import { CompactPhaseTimingControl } from './CompactPhaseTimingControl';
 import { GradientStopEditor } from './GradientStopEditor';
@@ -56,7 +57,7 @@ export function AgeVisualControls({
       <Switch
         checked={ageLoop}
         label="Age loop"
-        lockTarget="ageLoop"
+        lockControl={<LockToggle target="ageLoop" />}
         onChange={setAgeLoop}
       />
 

@@ -7,10 +7,10 @@ import {
   useInstrumentStore,
 } from '../../state/useInstrumentStore';
 import { getPerceivedBrightness, parseHexColor } from '../../utilities/colorUtils';
-import { Button } from '../components/Button';
-import { Switch } from '../components/Switch';
-import { CollapsibleSection } from '../components/CollapsibleSection';
-import { Toggle } from '../components/Toggle';
+import { Button } from '../components/ui/Button';
+import { Switch } from '../components/ui/Switch';
+import { CollapsibleSection } from '../components/layout/CollapsibleSection';
+import { Toggle } from '../components/ui/Toggle';
 import { HueSaturationLineageControls } from './lineage/HueSaturationLineageControls';
 import { LineageIdentityPicker } from './lineage/LineageIdentityPicker';
 import { LineageStrengthControl } from './lineage/LineageStrengthControl';

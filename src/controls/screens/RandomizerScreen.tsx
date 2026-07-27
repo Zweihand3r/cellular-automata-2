@@ -1,9 +1,9 @@
-import { PanelScreenHeader } from '../components/PanelScreenHeader';
-import { PanelScreen, PanelScreenContent } from '../components/PanelScreen';
-import { CollapseSectionsButton } from '../components/CollapseSectionsButton';
+import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
+import { PanelScreen, PanelScreenContent } from '../components/layout/PanelScreen';
+import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
 import type { ControlSectionId } from '../../state/useUiStore';
 import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
-import { RandomizerActionBar } from '../components/RandomizerActionBar';
+import { RandomizerActionBar } from '../components/domain/randomizer/RandomizerActionBar';
 import { RandomizerLineagesSection } from './randomizer/RandomizerLineagesSection';
 import { RandomizerRuleSection } from './randomizer/RandomizerRuleSection';
 import { RandomizerSeedSection } from './randomizer/RandomizerSeedSection';

@@ -1,7 +1,7 @@
 import { useRandomizerStore, type RandomizerLockSection } from '../../../state/useRandomizerStore';
 import {
   RandomizerFieldLockControl,
-} from '../../components/RandomizerFieldLockControl';
+} from '../../components/domain/randomizer/RandomizerFieldLockControl';
 
 type RandomizerFieldLockProps = {
   lockTarget: RandomizerLockSection;

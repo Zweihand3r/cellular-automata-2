@@ -76,9 +76,15 @@ The app has moved past the initial living-canvas milestone. It now includes a sh
 ```txt
 src/
   app/
-  components/
   constants/
   controls/
+    components/
+      ui/
+      layout/
+      domain/
+    screens/
+    sections/
+    volume/
   simulation/
     engine/
     shaders/
@@ -100,6 +106,13 @@ This structure can evolve, but new code should keep clear boundaries between UI,
 - Keep shader source isolated in dedicated modules.
 - Keep React components focused on UI composition, event handling, and passing user-facing state.
 - Keep grouped UI controls in `src/controls` as the control surface grows.
+- Organize shared control components by responsibility: generic widgets in
+  `components/ui`, panel structure in `components/layout`, and feature-aware
+  controls in `components/domain/<feature>`. Generic UI must not import domain
+  state.
+- Name complete store-free sections `XSectionView`, store-connected wrappers
+  `XSection` or `VolumeXSection`, container-free content `XControls`, and
+  arbitrary-content section containers `XSectionShell`.
 - Split multi-screen controls into screen components and smaller section components before a panel becomes hard to scan.
 - Keep persistent control-panel chrome, such as toolbar navigation and close controls, in the panel shell rather than individual screens.
 - Let control sections and screens subscribe to shared Zustand state directly instead of passing broad state/action bags through panel components.

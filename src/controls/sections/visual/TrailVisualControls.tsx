@@ -1,6 +1,6 @@
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
-import { ControlRow } from '../../components/ControlRow';
-import { Slider } from '../../components/Slider';
+import { ControlRow } from '../../components/layout/ControlRow';
+import { Slider } from '../../components/ui/Slider';
 
 export function TrailVisualControls() {
   const trailAmount = useInstrumentStore((state) => state.trailAmount);

@@ -6,11 +6,11 @@ import {
 import { PLANET_ATMOSPHERE_OPTIONS, PLANET_DETAIL_OPTIONS } from '../../constants/options';
 import type { PlanetAtmosphereMode } from '../../simulation/engine/engineTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
-import { CollapsibleSection } from '../components/CollapsibleSection';
-import { ControlRow } from '../components/ControlRow';
-import { Select } from '../components/Select';
-import { Slider } from '../components/Slider';
-import { Toggle } from '../components/Toggle';
+import { CollapsibleSection } from '../components/layout/CollapsibleSection';
+import { ControlRow } from '../components/layout/ControlRow';
+import { Select } from '../components/ui/Select';
+import { Slider } from '../components/ui/Slider';
+import { Toggle } from '../components/ui/Toggle';
 import './PlanetSection.css';
 
 export function PlanetSection() {

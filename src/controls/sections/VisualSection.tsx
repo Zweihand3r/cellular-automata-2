@@ -7,10 +7,10 @@ import {
 } from '../../constants/visualPresets';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
-import { CollapsibleSection } from '../components/CollapsibleSection';
-import { ColorPicker } from '../components/ColorPicker';
-import { ControlFieldRow } from '../components/ControlFieldRow';
-import { ControlLockLabel } from '../components/ControlLockLabel';
+import { CollapsibleSection } from '../components/layout/CollapsibleSection';
+import { ColorPicker } from '../components/ui/color-picker/ColorPicker';
+import { ControlFieldRow } from '../components/layout/ControlFieldRow';
+import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
 import { AgeVisualControls } from './visual/AgeVisualControls';
 import { DecayVisualControls } from './visual/DecayVisualControls';
 import { MonoVisualControls } from './visual/MonoVisualControls';

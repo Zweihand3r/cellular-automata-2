@@ -1,8 +1,8 @@
 import type { ReactNode, RefCallback, UIEventHandler } from 'react';
 import type { ControlSectionId } from '../../state/useUiStore';
-import { CollapseSectionsButton } from '../components/CollapseSectionsButton';
-import { PanelScreen, PanelScreenContent } from '../components/PanelScreen';
-import { PanelScreenHeader } from '../components/PanelScreenHeader';
+import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
+import { PanelScreen, PanelScreenContent } from '../components/layout/PanelScreen';
+import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
 import { SettingsSection } from '../sections/SettingsSection';
 import { VolumeGridSection } from '../volume/VolumeGridSection';
 import { VolumeLineageSection } from '../volume/VolumeLineageSection';

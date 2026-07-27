@@ -1,7 +1,7 @@
 import { createPortal } from 'react-dom';
 import { MAX_PHASE_LENGTH_STEPS } from '../../../constants/visualPresets';
 import { clamp } from '../../../utilities/numberUtils';
-import { Slider } from '../../components/Slider';
+import { Slider } from '../../components/ui/Slider';
 import { useAnchoredPopover } from '../../hooks/useAnchoredPopover';
 import './CompactPhaseTimingControl.css';
 

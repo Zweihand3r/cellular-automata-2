@@ -2,6 +2,31 @@
 
 The control panel uses plain CSS with component-owned styles.
 
+## Component organization
+
+Shared control components are grouped by what they know about:
+
+- `components/ui` contains reusable interaction and display widgets. These
+  components must not depend on instrument, randomizer, seed, rule, or snapshot
+  state. UI-owned state, such as the color-picker store, is allowed.
+- `components/layout` contains panel, section, and control-row structure. It
+  may depend on UI state used to manage that structure.
+- `components/domain` contains reusable controls that understand instrument
+  concepts. Group these by the matching domain, such as `rules`, `seeding`,
+  `simulation`, or `snapshots`.
+
+Screens and store-connected sections compose these shared layers. Dependency
+flow should remain `screens/sections -> domain -> layout/ui`; generic UI must
+not import from `domain`.
+
+Use these names for reusable section boundaries:
+
+- `XSectionView` is a complete, store-free reusable section.
+- `XSection` and `VolumeXSection` are store-connected wrappers.
+- `XControls` is reusable content that does not render the section container.
+- `XSectionShell` provides a header or container and accepts arbitrary section
+  contents.
+
 ## Style ownership
 
 - A component that introduces class names owns them in a matching

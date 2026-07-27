@@ -2,7 +2,7 @@ import { Dices, Shuffle } from 'lucide-react';
 import {
   useVolumeRandomizerStore,
 } from '../../state/useVolumeRandomizerStore';
-import { CollapsibleSection } from '../components/CollapsibleSection';
+import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { VolumeRandomizerActionBar } from './VolumeRandomizerActionBar';
 import './VolumeRandomizerSection.css';
 

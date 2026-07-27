@@ -1,13 +1,13 @@
 import { Camera, Trash2 } from 'lucide-react';
 import { useSnapshotStore } from '../../state/useSnapshotStore';
-import { Switch } from '../components/Switch';
-import { CollapsibleSection } from '../components/CollapsibleSection';
-import { CollapseSectionsButton } from '../components/CollapseSectionsButton';
-import { PanelScreenHeader } from '../components/PanelScreenHeader';
-import { PanelScreen, PanelScreenContent } from '../components/PanelScreen';
-import { SnapshotClipboardActions } from '../components/SnapshotClipboardActions';
-import { SnapshotList } from '../components/SnapshotList';
-import { SnapshotSaveForm } from '../components/SnapshotSaveForm';
+import { Switch } from '../components/ui/Switch';
+import { CollapsibleSection } from '../components/layout/CollapsibleSection';
+import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
+import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
+import { PanelScreen, PanelScreenContent } from '../components/layout/PanelScreen';
+import { SnapshotClipboardActions } from '../components/domain/snapshots/SnapshotClipboardActions';
+import { SnapshotList } from '../components/domain/snapshots/SnapshotList';
+import { SnapshotSaveForm } from '../components/domain/snapshots/SnapshotSaveForm';
 import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import './SnapshotsScreen.css';
 

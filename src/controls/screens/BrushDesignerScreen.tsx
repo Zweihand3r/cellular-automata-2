@@ -20,15 +20,15 @@ import type {
   SeedParameterValues,
 } from '../../simulation/seeding/seedTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
-import { ControlFieldRow } from '../components/ControlFieldRow';
-import { ControlRow } from '../components/ControlRow';
-import { SeedParameterControls } from '../components/SeedParameterControls';
-import { Switch } from '../components/Switch';
-import { PanelScreenHeader } from '../components/PanelScreenHeader';
-import { PanelScreen, PanelScreenContent } from '../components/PanelScreen';
-import { Select } from '../components/Select';
-import { SeedValueControl } from '../components/SeedValueControl';
-import { Slider } from '../components/Slider';
+import { ControlFieldRow } from '../components/layout/ControlFieldRow';
+import { ControlRow } from '../components/layout/ControlRow';
+import { SeedParameterControls } from '../components/domain/seeding/SeedParameterControls';
+import { Switch } from '../components/ui/Switch';
+import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
+import { PanelScreen, PanelScreenContent } from '../components/layout/PanelScreen';
+import { Select } from '../components/ui/Select';
+import { SeedValueControl } from '../components/domain/seeding/SeedValueControl';
+import { Slider } from '../components/ui/Slider';
 import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import './BrushDesignerScreen.css';
 

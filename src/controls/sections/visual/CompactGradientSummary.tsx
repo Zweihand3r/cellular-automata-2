@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { AgeGradientStop } from '../../../constants/visualPresets';
-import { Button } from '../../components/Button';
-import { ControlSummary } from '../../components/ControlSummary';
+import { Button } from '../../components/ui/Button';
+import { ControlSummary } from '../../components/layout/ControlSummary';
 import { GradientPreview } from './GradientStopEditor';
 import './CompactGradientSummary.css';
 

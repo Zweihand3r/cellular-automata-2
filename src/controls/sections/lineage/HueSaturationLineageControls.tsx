@@ -4,8 +4,8 @@ import {
   HUE_SATURATION_SATURATION_LEVEL_COUNT,
 } from '../../../simulation/lineageEncoding';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
-import { Button } from '../../components/Button';
-import { ControlOverrideNote } from '../../components/ControlOverrideNote';
+import { Button } from '../../components/ui/Button';
+import { ControlOverrideNote } from '../../components/layout/ControlOverrideNote';
 import './HueSaturationLineageControls.css';
 
 export function HueSaturationLineageControls() {

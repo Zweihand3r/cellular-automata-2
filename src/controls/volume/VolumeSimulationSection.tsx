@@ -1,7 +1,7 @@
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
 import {
   SimulationSectionView,
-} from '../components/SimulationSectionView';
+} from '../components/domain/simulation/SimulationSectionView';
 
 export function VolumeSimulationSection() {
   const burstSteps = useVolumeInstrumentStore((state) => state.burstSteps);

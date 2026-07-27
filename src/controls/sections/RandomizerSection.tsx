@@ -1,7 +1,7 @@
 import { Dices, Shuffle } from 'lucide-react';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
-import { CollapsibleSection } from '../components/CollapsibleSection';
-import { RandomizerActionBar } from '../components/RandomizerActionBar';
+import { CollapsibleSection } from '../components/layout/CollapsibleSection';
+import { RandomizerActionBar } from '../components/domain/randomizer/RandomizerActionBar';
 import './RandomizerSection.css';
 
 export type RandomizerSectionProps = {

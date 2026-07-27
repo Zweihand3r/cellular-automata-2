@@ -15,8 +15,8 @@ import { useInstrumentModeStore } from '../state/useInstrumentModeStore';
 import { useUiStore } from '../state/useUiStore';
 import { useVolumeInstrumentStore } from '../state/useVolumeInstrumentStore';
 import { useVolumeRandomizerStore } from '../state/useVolumeRandomizerStore';
-import { ToolbarButton } from './components/ToolbarButton';
-import { ToolbarToggle } from './components/ToolbarToggle';
+import { ToolbarButton } from './components/ui/ToolbarButton';
+import { ToolbarToggle } from './components/ui/ToolbarToggle';
 import './PanelToolbar.css';
 
 type VolumePanelToolbarProps = {

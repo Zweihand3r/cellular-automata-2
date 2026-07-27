@@ -3,17 +3,17 @@ import type {
 } from '../../state/useUiStore';
 import {
   CollapseSectionsButton,
-} from '../components/CollapseSectionsButton';
+} from '../components/layout/CollapseSectionsButton';
 import {
   CollapsibleSection,
-} from '../components/CollapsibleSection';
+} from '../components/layout/CollapsibleSection';
 import {
   PanelScreen,
   PanelScreenContent,
-} from '../components/PanelScreen';
+} from '../components/layout/PanelScreen';
 import {
   PanelScreenHeader,
-} from '../components/PanelScreenHeader';
+} from '../components/layout/PanelScreenHeader';
 import {
   VolumeInstrumentPresetList,
 } from '../volume/VolumeInstrumentPresetList';

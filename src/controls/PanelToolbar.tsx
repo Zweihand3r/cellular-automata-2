@@ -4,8 +4,8 @@ import { useInstrumentStore } from '../state/useInstrumentStore';
 import { useRandomizerStore } from '../state/useRandomizerStore';
 import { useSnapshotStore } from '../state/useSnapshotStore';
 import { useUiStore } from '../state/useUiStore';
-import { ToolbarButton } from './components/ToolbarButton';
-import { ToolbarToggle } from './components/ToolbarToggle';
+import { ToolbarButton } from './components/ui/ToolbarButton';
+import { ToolbarToggle } from './components/ui/ToolbarToggle';
 import './PanelToolbar.css';
 
 type PanelToolbarProps = {

@@ -9,10 +9,10 @@ import {
   useInstrumentStore,
 } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
-import { ControlOverrideNote } from '../../components/ControlOverrideNote';
+import { ControlOverrideNote } from '../../components/layout/ControlOverrideNote';
 import { RandomizerFieldLock } from './RandomizerFieldLock';
-import { RandomizerGradientRow } from '../../components/RandomizerGradientRow';
-import { RandomizerTargetSection } from '../../components/RandomizerTargetSection';
+import { RandomizerGradientRow } from '../../components/domain/randomizer/RandomizerGradientRow';
+import { RandomizerSectionShell } from '../../components/domain/randomizer/RandomizerSectionShell';
 import './RandomizerVisualSection.css';
 
 export function RandomizerVisualSection() {
@@ -50,7 +50,7 @@ export function RandomizerVisualSection() {
   const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
 
   return (
-    <RandomizerTargetSection
+    <RandomizerSectionShell
       isLocked={isLocked}
       randomizeLabel="Randomize visual"
       sectionId="randomizer-visual"
@@ -121,7 +121,7 @@ export function RandomizerVisualSection() {
         onChange={(archetype) => setRandomizerArchetype('lifecycleGradient', archetype)}
         onRandomize={randomizeLifecycleGradient}
       />
-    </RandomizerTargetSection>
+    </RandomizerSectionShell>
   );
 }
 

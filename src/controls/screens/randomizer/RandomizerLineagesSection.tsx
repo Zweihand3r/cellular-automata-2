@@ -5,10 +5,10 @@ import {
 } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
 import { TONAL_GRADIENT_ARCHETYPES } from '../../../visual/tonalGradientGenerator';
-import { ControlOverrideNote } from '../../components/ControlOverrideNote';
-import { Switch } from '../../components/Switch';
-import { CollapsibleSection } from '../../components/CollapsibleSection';
-import { RandomizerGradientRow } from '../../components/RandomizerGradientRow';
+import { ControlOverrideNote } from '../../components/layout/ControlOverrideNote';
+import { Switch } from '../../components/ui/Switch';
+import { RandomizerGradientRow } from '../../components/domain/randomizer/RandomizerGradientRow';
+import { RandomizerSectionShell } from '../../components/domain/randomizer/RandomizerSectionShell';
 
 export function RandomizerLineagesSection() {
   const lineageFeaturesAvailable = useInstrumentStore(
@@ -32,8 +32,7 @@ export function RandomizerLineagesSection() {
   );
 
   return (
-    <CollapsibleSection
-      className="randomizer-target-section"
+    <RandomizerSectionShell
       sectionId="randomizer-lineages"
       title="Lineages"
     >
@@ -59,6 +58,6 @@ export function RandomizerLineagesSection() {
           setRandomizerArchetype('tonalGradient', archetype)}
         onRandomize={generateLineageTonalGradient}
       />
-    </CollapsibleSection>
+    </RandomizerSectionShell>
   );
 }

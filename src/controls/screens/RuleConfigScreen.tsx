@@ -1,12 +1,12 @@
-import { CollapsibleSection } from '../components/CollapsibleSection';
-import { CollapseSectionsButton } from '../components/CollapseSectionsButton';
-import { RuleCountControls } from '../components/RuleCountControls';
-import { RuleNeighborhoodSelect } from '../components/RuleNeighborhoodSelect';
-import { RulePresetList } from '../components/RulePresetList';
-import { RuleRandomizerControls } from '../components/RuleRandomizerControls';
-import { PanelScreenHeader } from '../components/PanelScreenHeader';
-import { PanelScreen, PanelScreenContent } from '../components/PanelScreen';
-import { RandomizerLockToolbarButton } from '../components/RandomizerLockToolbarButton';
+import { CollapsibleSection } from '../components/layout/CollapsibleSection';
+import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
+import { RuleCountControls } from '../components/domain/rules/RuleCountControls';
+import { RuleNeighborhoodSelect } from '../components/domain/rules/RuleNeighborhoodSelect';
+import { RulePresetList } from '../components/domain/rules/RulePresetList';
+import { RuleRandomizerControls } from '../components/domain/rules/RuleRandomizerControls';
+import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
+import { PanelScreen, PanelScreenContent } from '../components/layout/PanelScreen';
+import { RandomizerLockToolbarButton } from '../components/domain/randomizer/RandomizerLockToolbarButton';
 import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import './RuleConfigScreen.css';
 

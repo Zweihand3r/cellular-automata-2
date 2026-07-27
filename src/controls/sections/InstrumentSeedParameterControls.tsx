@@ -8,8 +8,8 @@ import type {
   SeedPatternId,
 } from '../../simulation/seeding/seedTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
-import { ControlLockLabel } from '../components/ControlLockLabel';
-import { SeedParameterControls } from '../components/SeedParameterControls';
+import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
+import { SeedParameterControls } from '../components/domain/seeding/SeedParameterControls';
 
 export type InstrumentSeedParameterControlsProps = {
   gridMetrics: GridMetrics;

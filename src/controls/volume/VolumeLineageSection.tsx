@@ -10,15 +10,15 @@ import {
   getPerceivedBrightness,
   parseHexColor,
 } from '../../utilities/colorUtils';
-import { Button } from '../components/Button';
+import { Button } from '../components/ui/Button';
 import {
   ButtonGroup,
   ButtonGroupToggle,
-} from '../components/ButtonGroup';
-import { CollapsibleSection } from '../components/CollapsibleSection';
-import { ControlRow } from '../components/ControlRow';
-import { Slider } from '../components/Slider';
-import { Toggle } from '../components/Toggle';
+} from '../components/ui/ButtonGroup';
+import { CollapsibleSection } from '../components/layout/CollapsibleSection';
+import { ControlRow } from '../components/layout/ControlRow';
+import { Slider } from '../components/ui/Slider';
+import { Toggle } from '../components/ui/Toggle';
 import { LineageIdentityPicker } from '../sections/lineage/LineageIdentityPicker';
 import './VolumeLineageSection.css';
 

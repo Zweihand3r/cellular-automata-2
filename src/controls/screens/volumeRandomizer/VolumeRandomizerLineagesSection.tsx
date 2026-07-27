@@ -5,11 +5,11 @@ import {
   useVolumeRandomizerStore,
 } from '../../../state/useVolumeRandomizerStore';
 import {
-  RandomizerTargetSection,
-} from '../../components/RandomizerTargetSection';
+  RandomizerSectionShell,
+} from '../../components/domain/randomizer/RandomizerSectionShell';
 import {
   ControlSummary,
-} from '../../components/ControlSummary';
+} from '../../components/layout/ControlSummary';
 
 export function VolumeRandomizerLineagesSection() {
   const lineageColorEnabled = useVolumeInstrumentStore(
@@ -35,7 +35,7 @@ export function VolumeRandomizerLineagesSection() {
   );
 
   return (
-    <RandomizerTargetSection
+    <RandomizerSectionShell
       isLocked={isLocked}
       randomizeLabel="Randomize volume lineages"
       sectionId="volume-randomizer-lineages"
@@ -53,6 +53,6 @@ export function VolumeRandomizerLineagesSection() {
           ? `${lineages.length} indexed lineages`
           : 'Single neutral lineage'}
       />
-    </RandomizerTargetSection>
+    </RandomizerSectionShell>
   );
 }

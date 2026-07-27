@@ -1,13 +1,13 @@
 import { Settings2 } from 'lucide-react';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
-import { Button } from '../components/Button';
-import { CollapsibleSection } from '../components/CollapsibleSection';
-import { ControlSummary } from '../components/ControlSummary';
-import { RuleCountControls } from '../components/RuleCountControls';
-import { RuleNeighborhoodSelect } from '../components/RuleNeighborhoodSelect';
-import { RulePresetSelect } from '../components/RulePresetSelect';
-import { RuleRandomizerControls } from '../components/RuleRandomizerControls';
+import { Button } from '../components/ui/Button';
+import { CollapsibleSection } from '../components/layout/CollapsibleSection';
+import { ControlSummary } from '../components/layout/ControlSummary';
+import { RuleCountControls } from '../components/domain/rules/RuleCountControls';
+import { RuleNeighborhoodSelect } from '../components/domain/rules/RuleNeighborhoodSelect';
+import { RulePresetSelect } from '../components/domain/rules/RulePresetSelect';
+import { RuleRandomizerControls } from '../components/domain/rules/RuleRandomizerControls';
 import './RuleSection.css';
 
 export type RuleSectionProps = {

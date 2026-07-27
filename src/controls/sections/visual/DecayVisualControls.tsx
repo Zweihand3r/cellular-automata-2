@@ -1,7 +1,8 @@
 import { MAX_PHASE_LENGTH_STEPS } from '../../../constants/visualPresets';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
-import { Switch } from '../../components/Switch';
+import { Switch } from '../../components/ui/Switch';
+import { LockToggle } from '../../components/domain/randomizer/LockToggle';
 import { CompactGradientSummary } from './CompactGradientSummary';
 import { CompactPhaseTimingControl } from './CompactPhaseTimingControl';
 import { GradientStopEditor } from './GradientStopEditor';
@@ -56,7 +57,7 @@ export function DecayVisualControls({
       <Switch
         checked={decayLoop}
         label="Decay loop"
-        lockTarget="decayLoop"
+        lockControl={<LockToggle target="decayLoop" />}
         onChange={setDecayLoop}
       />
 

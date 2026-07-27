@@ -1,11 +1,11 @@
 import { Camera, Redo, Settings2, Undo } from 'lucide-react';
 import { useSnapshotStore } from '../../state/useSnapshotStore';
-import { Button } from '../components/Button';
-import { Switch } from '../components/Switch';
-import { CollapsibleSection } from '../components/CollapsibleSection';
-import { SnapshotClipboardActions } from '../components/SnapshotClipboardActions';
-import { SnapshotList } from '../components/SnapshotList';
-import { SnapshotSaveForm } from '../components/SnapshotSaveForm';
+import { Button } from '../components/ui/Button';
+import { Switch } from '../components/ui/Switch';
+import { CollapsibleSection } from '../components/layout/CollapsibleSection';
+import { SnapshotClipboardActions } from '../components/domain/snapshots/SnapshotClipboardActions';
+import { SnapshotList } from '../components/domain/snapshots/SnapshotList';
+import { SnapshotSaveForm } from '../components/domain/snapshots/SnapshotSaveForm';
 
 export type SnapshotsSectionProps = {
   onSnapshotsOpen: () => void;

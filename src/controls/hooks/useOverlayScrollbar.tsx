@@ -1,5 +1,5 @@
 import { useCallback, useState, type ReactNode, type RefCallback } from 'react';
-import { OverlayScrollbar } from '../components/OverlayScrollbar';
+import { OverlayScrollbar } from '../components/layout/OverlayScrollbar';
 
 type UseOverlayScrollbarResult<T extends HTMLElement> = {
   scrollbar: ReactNode;

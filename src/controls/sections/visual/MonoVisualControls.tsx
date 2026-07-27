@@ -1,6 +1,6 @@
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
-import { ColorPicker } from '../../components/ColorPicker';
-import { ControlFieldRow } from '../../components/ControlFieldRow';
+import { ColorPicker } from '../../components/ui/color-picker/ColorPicker';
+import { ControlFieldRow } from '../../components/layout/ControlFieldRow';
 
 export function MonoVisualControls() {
   const monoColor = useInstrumentStore((state) => state.monoColor);

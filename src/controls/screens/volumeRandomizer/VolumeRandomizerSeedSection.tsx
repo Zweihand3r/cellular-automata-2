@@ -11,8 +11,8 @@ import {
   useVolumeRandomizerStore,
 } from '../../../state/useVolumeRandomizerStore';
 import {
-  RandomizerTargetSection,
-} from '../../components/RandomizerTargetSection';
+  RandomizerSectionShell,
+} from '../../components/domain/randomizer/RandomizerSectionShell';
 import {
   VolumeRandomizerFieldLock,
 } from '../../volume/VolumeRandomizerFieldLock';
@@ -44,7 +44,7 @@ export function VolumeRandomizerSeedSection() {
   )?.label ?? seedAgeStampMode;
 
   return (
-    <RandomizerTargetSection
+    <RandomizerSectionShell
       isLocked={isLocked}
       randomizeLabel="Randomize volume seed"
       sectionId="volume-randomizer-seed"
@@ -68,6 +68,6 @@ export function VolumeRandomizerSeedSection() {
         value={seedInverted ? 'Inverted' : 'Normal'}
       />
       <VolumeSeedLockBehaviorControl />
-    </RandomizerTargetSection>
+    </RandomizerSectionShell>
   );
 }

@@ -1,7 +1,7 @@
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import {
   SimulationSectionView,
-} from '../components/SimulationSectionView';
+} from '../components/domain/simulation/SimulationSectionView';
 
 export function SimulationSection() {
   const isPlaying = useInstrumentStore((state) => state.isPlaying);

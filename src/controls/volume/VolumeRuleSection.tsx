@@ -4,11 +4,11 @@ import {
 } from '../../constants/volumeDefaults';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
 import { useVolumeRandomizerStore } from '../../state/useVolumeRandomizerStore';
-import { CollapsibleSection } from '../components/CollapsibleSection';
-import { ControlFieldRow } from '../components/ControlFieldRow';
-import { ControlSummary } from '../components/ControlSummary';
-import { Select } from '../components/Select';
-import { Toggle } from '../components/Toggle';
+import { CollapsibleSection } from '../components/layout/CollapsibleSection';
+import { ControlFieldRow } from '../components/layout/ControlFieldRow';
+import { ControlSummary } from '../components/layout/ControlSummary';
+import { Select } from '../components/ui/Select';
+import { Toggle } from '../components/ui/Toggle';
 import { VolumeRulePresetSelect } from './VolumeRulePresetSelect';
 import { VolumeControlLockLabel } from './VolumeControlLockLabel';
 

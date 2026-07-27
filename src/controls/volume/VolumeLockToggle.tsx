@@ -3,7 +3,7 @@ import {
   useVolumeRandomizerStore,
   type VolumeRandomizerLockSection,
 } from '../../state/useVolumeRandomizerStore';
-import { InlineIconToggle } from '../components/InlineIconToggle';
+import { InlineIconToggle } from '../components/ui/InlineIconToggle';
 
 export function VolumeLockToggle({
   className,

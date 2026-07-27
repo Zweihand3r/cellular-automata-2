@@ -1,7 +1,7 @@
 import type {
   VolumeRandomizerLockSection,
 } from '../../state/useVolumeRandomizerStore';
-import { ControlLockLabelView } from '../components/ControlLockLabel';
+import { ControlLockLabelView } from '../components/domain/randomizer/ControlLockLabel';
 import { VolumeLockToggle } from './VolumeLockToggle';
 
 export function VolumeControlLockLabel({

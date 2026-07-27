@@ -1,12 +1,12 @@
 import {
   ControlReferenceGroup,
-} from '../components/ControlReference';
+} from '../components/domain/reference/ControlReference';
 import {
   createKeyCombo,
   type ControlReferenceItem,
-} from '../components/controlReferenceModel';
-import { PanelScreen, PanelScreenContent } from '../components/PanelScreen';
-import { PanelScreenHeader } from '../components/PanelScreenHeader';
+} from '../components/domain/reference/controlReferenceModel';
+import { PanelScreen, PanelScreenContent } from '../components/layout/PanelScreen';
+import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
 import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import './VolumeControlsScreen.css';
 

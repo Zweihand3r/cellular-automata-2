@@ -5,8 +5,8 @@ import {
   useVolumeRandomizerStore,
 } from '../../../state/useVolumeRandomizerStore';
 import {
-  RandomizerTargetSection,
-} from '../../components/RandomizerTargetSection';
+  RandomizerSectionShell,
+} from '../../components/domain/randomizer/RandomizerSectionShell';
 import {
   VolumeRandomizerFieldLock,
 } from '../../volume/VolumeRandomizerFieldLock';
@@ -29,7 +29,7 @@ export function VolumeRandomizerVolumeSection() {
   );
 
   return (
-    <RandomizerTargetSection
+    <RandomizerSectionShell
       isLocked={isLocked}
       randomizeLabel="Randomize volume settings"
       sectionId="volume-randomizer-volume"
@@ -47,6 +47,6 @@ export function VolumeRandomizerVolumeSection() {
         title="World Wrap"
         value={wrapVolume ? 'Wrapped' : 'Bounded'}
       />
-    </RandomizerTargetSection>
+    </RandomizerSectionShell>
   );
 }

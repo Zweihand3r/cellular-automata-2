@@ -3,9 +3,9 @@ import type { ReactNode } from 'react';
 import {
   ControlLockLabel,
   ControlLockLabelView,
-} from '../../components/ControlLockLabel';
-import { ControlRow } from '../../components/ControlRow';
-import { NumericInput } from '../../components/NumericInput';
+} from '../../components/domain/randomizer/ControlLockLabel';
+import { ControlRow } from '../../components/layout/ControlRow';
+import { NumericInput } from '../../components/ui/NumericInput';
 import './PhaseLengthControl.css';
 
 export type PhaseLengthControlProps = {

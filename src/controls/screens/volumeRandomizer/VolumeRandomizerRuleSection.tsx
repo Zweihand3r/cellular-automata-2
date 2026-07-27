@@ -12,10 +12,10 @@ import {
 } from '../../../state/useVolumeRandomizerStore';
 import {
   RandomizerGradientRow,
-} from '../../components/RandomizerGradientRow';
+} from '../../components/domain/randomizer/RandomizerGradientRow';
 import {
-  RandomizerTargetSection,
-} from '../../components/RandomizerTargetSection';
+  RandomizerSectionShell,
+} from '../../components/domain/randomizer/RandomizerSectionShell';
 import {
   VolumeRandomizerFieldLock,
 } from '../../volume/VolumeRandomizerFieldLock';
@@ -48,7 +48,7 @@ export function VolumeRandomizerRuleSection() {
   )?.label ?? neighborhoodId;
 
   return (
-    <RandomizerTargetSection
+    <RandomizerSectionShell
       isLocked={isLocked}
       randomizeLabel="Randomize volume rule"
       sectionId="volume-randomizer-rule"
@@ -70,6 +70,6 @@ export function VolumeRandomizerRuleSection() {
           setRandomizerArchetype('rule', archetype)}
         onRandomize={randomizeRuleForCurrentNeighborhood}
       />
-    </RandomizerTargetSection>
+    </RandomizerSectionShell>
   );
 }

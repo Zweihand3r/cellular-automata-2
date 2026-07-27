@@ -14,14 +14,14 @@ import {
   useInstrumentStore,
 } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
-import { ToolbarButton } from '../components/ToolbarButton';
-import { CollapseSectionsButton } from '../components/CollapseSectionsButton';
-import { CollapsibleSection } from '../components/CollapsibleSection';
-import { ColorPicker } from '../components/ColorPicker';
-import { ControlLockLabel } from '../components/ControlLockLabel';
-import { PanelScreen, PanelScreenContent } from '../components/PanelScreen';
-import { PanelScreenHeader } from '../components/PanelScreenHeader';
-import { RandomizerLockToolbarButton } from '../components/RandomizerLockToolbarButton';
+import { ToolbarButton } from '../components/ui/ToolbarButton';
+import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
+import { CollapsibleSection } from '../components/layout/CollapsibleSection';
+import { ColorPicker } from '../components/ui/color-picker/ColorPicker';
+import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
+import { PanelScreen, PanelScreenContent } from '../components/layout/PanelScreen';
+import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
+import { RandomizerLockToolbarButton } from '../components/domain/randomizer/RandomizerLockToolbarButton';
 import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import { LineageStrengthControl } from '../sections/lineage/LineageStrengthControl';
 import { AgeVisualControls } from '../sections/visual/AgeVisualControls';

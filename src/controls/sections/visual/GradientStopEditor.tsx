@@ -5,11 +5,11 @@ import {
   type AgeGradientStop,
   type GradientTimingPresetId,
 } from '../../../constants/visualPresets';
-import { Button } from '../../components/Button';
-import { ColorPicker } from '../../components/ColorPicker';
-import { ControlFieldRow } from '../../components/ControlFieldRow';
-import { Select } from '../../components/Select';
-import { Slider } from '../../components/Slider';
+import { Button } from '../../components/ui/Button';
+import { ColorPicker } from '../../components/ui/color-picker/ColorPicker';
+import { ControlFieldRow } from '../../components/layout/ControlFieldRow';
+import { Select } from '../../components/ui/Select';
+import { Slider } from '../../components/ui/Slider';
 import './GradientStopEditor.css';
 
 export type GradientStopEditorProps = {

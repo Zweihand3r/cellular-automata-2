@@ -4,7 +4,7 @@ import {
 } from '../../state/useVolumeRandomizerStore';
 import {
   RandomizerFieldLockControl,
-} from '../components/RandomizerFieldLockControl';
+} from '../components/domain/randomizer/RandomizerFieldLockControl';
 
 export function VolumeRandomizerFieldLock({
   detail,

@@ -2,14 +2,14 @@ import { Repeat2, X } from 'lucide-react';
 import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
 import type { GridResolutionMode } from '../../simulation/engine/engineTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
-import { CellSizeControl } from '../components/CellSizeControl';
-import { ControlFieldRow } from '../components/ControlFieldRow';
-import { ControlRow } from '../components/ControlRow';
-import { Switch } from '../components/Switch';
-import { CollapsibleSection } from '../components/CollapsibleSection';
-import { NumericInput } from '../components/NumericInput';
-import { Select } from '../components/Select';
-import { Slider } from '../components/Slider';
+import { CellSizeControl } from '../components/domain/grid/CellSizeControl';
+import { ControlFieldRow } from '../components/layout/ControlFieldRow';
+import { ControlRow } from '../components/layout/ControlRow';
+import { Switch } from '../components/ui/Switch';
+import { CollapsibleSection } from '../components/layout/CollapsibleSection';
+import { NumericInput } from '../components/ui/NumericInput';
+import { Select } from '../components/ui/Select';
+import { Slider } from '../components/ui/Slider';
 import './GridSection.css';
 
 export function GridSection() {

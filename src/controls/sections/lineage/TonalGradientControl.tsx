@@ -1,9 +1,9 @@
 import { Link2, Shuffle, Unlink2 } from 'lucide-react';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
 import { TONAL_GRADIENT_ARCHETYPES } from '../../../visual/tonalGradientGenerator';
-import { Button } from '../../components/Button';
-import { InlineIconToggle } from '../../components/InlineIconToggle';
-import { Select } from '../../components/Select';
+import { Button } from '../../components/ui/Button';
+import { InlineIconToggle } from '../../components/ui/InlineIconToggle';
+import { Select } from '../../components/ui/Select';
 import './TonalGradientControl.css';
 
 const TONAL_GRADIENT_OPTIONS = [

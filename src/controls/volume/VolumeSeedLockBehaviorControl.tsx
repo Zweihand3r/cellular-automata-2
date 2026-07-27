@@ -3,7 +3,7 @@ import {
 } from '../../state/useVolumeRandomizerStore';
 import {
   SeedLockBehaviorControlView,
-} from '../components/SeedLockBehaviorControl';
+} from '../components/domain/randomizer/SeedLockBehaviorControl';
 
 export function VolumeSeedLockBehaviorControl() {
   const seedLockBehavior = useVolumeRandomizerStore(

@@ -11,14 +11,14 @@ import {
 import type { VolumeSeedPatternId } from '../../simulation/volume/seeding/volumeSeedTypes';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
 import { useVolumeRandomizerStore } from '../../state/useVolumeRandomizerStore';
-import { Button } from '../components/Button';
-import { CollapsibleSection } from '../components/CollapsibleSection';
-import { ControlFieldRow } from '../components/ControlFieldRow';
-import { ControlSummary } from '../components/ControlSummary';
-import { SeedParameterControls } from '../components/SeedParameterControls';
-import { SeedValueControl } from '../components/SeedValueControl';
-import { Select } from '../components/Select';
-import { Switch } from '../components/Switch';
+import { Button } from '../components/ui/Button';
+import { CollapsibleSection } from '../components/layout/CollapsibleSection';
+import { ControlFieldRow } from '../components/layout/ControlFieldRow';
+import { ControlSummary } from '../components/layout/ControlSummary';
+import { SeedParameterControls } from '../components/domain/seeding/SeedParameterControls';
+import { SeedValueControl } from '../components/domain/seeding/SeedValueControl';
+import { Select } from '../components/ui/Select';
+import { Switch } from '../components/ui/Switch';
 import { VolumeControlLockLabel } from './VolumeControlLockLabel';
 import { VolumeLockToggle } from './VolumeLockToggle';
 

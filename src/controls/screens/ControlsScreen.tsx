@@ -1,14 +1,14 @@
-import { PanelScreenHeader } from '../components/PanelScreenHeader';
-import { PanelScreen, PanelScreenContent } from '../components/PanelScreen';
+import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
+import { PanelScreen, PanelScreenContent } from '../components/layout/PanelScreen';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import {
   ControlReferenceGroup,
-} from '../components/ControlReference';
+} from '../components/domain/reference/ControlReference';
 import {
   createControlCombo,
   createKeyCombo,
   type ControlReferenceItem,
-} from '../components/controlReferenceModel';
+} from '../components/domain/reference/controlReferenceModel';
 import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import './ControlsScreen.css';
 

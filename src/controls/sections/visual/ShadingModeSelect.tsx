@@ -1,8 +1,8 @@
 import { type ShadingMode } from '../../../constants/visualPresets';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
-import { ControlFieldRow } from '../../components/ControlFieldRow';
-import { ControlLockLabel } from '../../components/ControlLockLabel';
-import { Select } from '../../components/Select';
+import { ControlFieldRow } from '../../components/layout/ControlFieldRow';
+import { ControlLockLabel } from '../../components/domain/randomizer/ControlLockLabel';
+import { Select } from '../../components/ui/Select';
 
 export function ShadingModeSelect() {
   const shadingMode = useInstrumentStore((state) => state.shadingMode);

@@ -1,13 +1,13 @@
 import { Brush, Eye, EyeOff } from 'lucide-react';
 import { MAX_BRUSH_SIZE_CELLS } from '../../constants/defaults';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
-import { Button } from '../components/Button';
-import { ControlFieldRow } from '../components/ControlFieldRow';
-import { ControlRow } from '../components/ControlRow';
-import { Switch } from '../components/Switch';
-import { CollapsibleSection } from '../components/CollapsibleSection';
-import { Select } from '../components/Select';
-import { Slider } from '../components/Slider';
+import { Button } from '../components/ui/Button';
+import { ControlFieldRow } from '../components/layout/ControlFieldRow';
+import { ControlRow } from '../components/layout/ControlRow';
+import { Switch } from '../components/ui/Switch';
+import { CollapsibleSection } from '../components/layout/CollapsibleSection';
+import { Select } from '../components/ui/Select';
+import { Slider } from '../components/ui/Slider';
 import './DrawSection.css';
 
 export type DrawSectionProps = {

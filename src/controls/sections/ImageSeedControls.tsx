@@ -7,14 +7,14 @@ import type {
   ImageSeedMaskSource,
 } from '../../simulation/seeding/seedTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
-import { Button } from '../components/Button';
-import { CellSizeControl } from '../components/CellSizeControl';
-import { ControlFieldRow } from '../components/ControlFieldRow';
-import { ControlRow } from '../components/ControlRow';
-import { ControlSummary } from '../components/ControlSummary';
-import { Select } from '../components/Select';
-import { Slider } from '../components/Slider';
-import { Switch } from '../components/Switch';
+import { Button } from '../components/ui/Button';
+import { CellSizeControl } from '../components/domain/grid/CellSizeControl';
+import { ControlFieldRow } from '../components/layout/ControlFieldRow';
+import { ControlRow } from '../components/layout/ControlRow';
+import { ControlSummary } from '../components/layout/ControlSummary';
+import { Select } from '../components/ui/Select';
+import { Slider } from '../components/ui/Slider';
+import { Switch } from '../components/ui/Switch';
 import './ImageSeedControls.css';
 
 const IMAGE_INTERPRETATION_OPTIONS = [

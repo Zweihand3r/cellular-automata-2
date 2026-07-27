@@ -2,9 +2,9 @@ import { SEED_AGE_STAMP_OPTIONS } from '../../../constants/seedOptions';
 import { getSeedPattern } from '../../../simulation/seeding/seedPatterns';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
-import { SeedLockBehaviorControl } from '../../components/SeedLockBehaviorControl';
+import { SeedLockBehaviorControl } from '../../components/domain/randomizer/SeedLockBehaviorControl';
 import { RandomizerFieldLock } from './RandomizerFieldLock';
-import { RandomizerTargetSection } from '../../components/RandomizerTargetSection';
+import { RandomizerSectionShell } from '../../components/domain/randomizer/RandomizerSectionShell';
 
 export function RandomizerSeedSection() {
   const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
@@ -33,7 +33,7 @@ export function RandomizerSeedSection() {
   )?.label ?? seedAgeStampMode;
 
   return (
-    <RandomizerTargetSection
+    <RandomizerSectionShell
       isLocked={isLocked}
       randomizeLabel="Randomize seed"
       sectionId="randomizer-seed"
@@ -60,6 +60,6 @@ export function RandomizerSeedSection() {
         value={isImageMode ? 'N/A' : ageStampLabel}
       />
       <SeedLockBehaviorControl />
-    </RandomizerTargetSection>
+    </RandomizerSectionShell>
   );
 }
