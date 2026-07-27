@@ -1,5 +1,4 @@
-import { Box, Brush, Grid2x2X, PanelRight, Pause, Play, Shuffle, Sprout, Undo, X } from 'lucide-react';
-import { useInstrumentModeStore } from '../state/useInstrumentModeStore';
+import { Brush, Grid2x2X, PanelRight, Pause, Play, Shuffle, Sprout, Undo, X } from 'lucide-react';
 import { useInstrumentStore } from '../state/useInstrumentStore';
 import { useRandomizerStore } from '../state/useRandomizerStore';
 import { useSnapshotStore } from '../state/useSnapshotStore';
@@ -22,9 +21,6 @@ export function PanelToolbar({ isDocked, onClose }: PanelToolbarProps) {
   const brushEnabled = useInstrumentStore((state) => state.brushEnabled);
   const toggleBrush = useInstrumentStore((state) => state.toggleBrush);
   const clearCanvas = useInstrumentStore((state) => state.clearCanvas);
-  const setInstrumentMode = useInstrumentModeStore(
-    (state) => state.setInstrumentMode,
-  );
   const activeSnapshotId = useSnapshotStore((state) => state.activeSnapshotId);
   const snapshotItems = useSnapshotStore((state) => state.snapshotItems);
   const applyPreviousSnapshot = useSnapshotStore((state) => state.applyPreviousSnapshot);
@@ -105,15 +101,6 @@ export function PanelToolbar({ isDocked, onClose }: PanelToolbarProps) {
       </div>
 
       <div className="panel-toolbar-cluster">
-        <div className="toolbar-button-slot">
-          <ToolbarButton
-            label="Switch to 3D instrument"
-            onClick={() => setInstrumentMode('3d')}
-          >
-            <Box size={18} strokeWidth={2.25} />
-          </ToolbarButton>
-        </div>
-
         <div className="toolbar-button-slot">
           <ToolbarToggle
             label="Dock controls"

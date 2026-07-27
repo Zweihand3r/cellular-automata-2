@@ -1,0 +1,7 @@
+.instrument-mode-control {
+  width: 168px;
+}
+
+.instrument-mode-control > .control-button {
+  min-width: 0;
+}

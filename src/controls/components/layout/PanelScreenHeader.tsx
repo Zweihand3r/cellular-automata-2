@@ -35,14 +35,20 @@ export function PanelScreenHeader({
     <div className={headerClassName}>
       <div className={headingClassName}>
         {onBack && <ScreenBackButton onBack={onBack} />}
-        <div className={titleClassNames}>
-          <span>{title}</span>
+        <motion.div
+          className={titleClassNames}
+          layout
+          transition={actionTransition}
+        >
+          <div className="panel-screen-title-content">
+            {title}
+          </div>
           {subtitle && (
             <span className="panel-screen-subtitle">
               {subtitle}
             </span>
           )}
-        </div>
+        </motion.div>
       </div>
       <motion.div className="panel-screen-actions" layout transition={actionTransition}>
         <AnimatePresence initial={false} mode="popLayout">

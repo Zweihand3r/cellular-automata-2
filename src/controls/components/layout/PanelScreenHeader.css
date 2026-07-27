@@ -6,6 +6,10 @@
   font-weight: var(--control-strong-weight);
 }
 
+.panel-screen-title-content {
+  min-width: 0;
+}
+
 .panel-screen-subtitle {
   min-width: 0;
   overflow: hidden;

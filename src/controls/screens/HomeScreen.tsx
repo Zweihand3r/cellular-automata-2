@@ -1,11 +1,6 @@
-import type { ReactNode, RefCallback, UIEventHandler } from 'react';
 import { MOORE8_RULE_PRESETS } from '../../constants/rulePresets';
 import { formatRule, matchesRule } from '../../simulation/rules/moore8Rule';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
-import type { ControlSectionId } from '../../state/useUiStore';
-import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
-import { PanelScreen, PanelScreenContent } from '../components/layout/PanelScreen';
-import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
 import { DrawSection } from '../sections/DrawSection';
 import { GridSection } from '../sections/GridSection';
 import { LineagesSection } from '../sections/LineagesSection';
@@ -17,27 +12,8 @@ import { SettingsSection } from '../sections/SettingsSection';
 import { SimulationSection } from '../sections/SimulationSection';
 import { SnapshotsSection } from '../sections/SnapshotsSection';
 import { VisualSection } from '../sections/VisualSection';
-import './HomeScreen.css';
-
-const homeSectionIds: ControlSectionId[] = [
-  'simulation',
-  'randomizer',
-  'grid',
-  'planet',
-  'rule',
-  'seed',
-  'visual',
-  'lineages',
-  'draw',
-  'snapshots',
-  'settings',
-];
-
-export type HomeScreenProps = {
-  scrollbar: ReactNode;
-  scrollRef: RefCallback<HTMLDivElement>;
+export type HomeScreenSectionsProps = {
   onBrushDesignerOpen: () => void;
-  onContentScroll: UIEventHandler<HTMLDivElement>;
   onControlsOpen: () => void;
   onRandomizerOpen: () => void;
   onRuleConfigOpen: () => void;
@@ -46,18 +22,15 @@ export type HomeScreenProps = {
   onVisualCustomizationOpen: () => void;
 };
 
-export function HomeScreen({
-  scrollbar,
-  scrollRef,
+export function HomeScreenSections({
   onBrushDesignerOpen,
-  onContentScroll,
   onControlsOpen,
   onRandomizerOpen,
   onRuleConfigOpen,
   onSeedDesignerOpen,
   onSnapshotsOpen,
   onVisualCustomizationOpen,
-}: HomeScreenProps) {
+}: HomeScreenSectionsProps) {
   const rule = useInstrumentStore((state) => state.rule);
   const displayMode = useInstrumentStore((state) => state.displayMode);
   const matchingPreset = MOORE8_RULE_PRESETS.find((preset) => matchesRule(rule, preset));
@@ -65,19 +38,7 @@ export function HomeScreen({
   const ruleSummary = formatRule(rule);
 
   return (
-    <PanelScreen>
-      <PanelScreenHeader
-        actions={(
-          <CollapseSectionsButton sectionIds={homeSectionIds} />
-        )}
-        title="Controls"
-      />
-
-      <PanelScreenContent
-        className="home-panel-content"
-        ref={scrollRef}
-        onScroll={onContentScroll}
-      >
+    <>
         <SimulationSection />
 
         <RandomizerSection onRandomizerOpen={onRandomizerOpen} />
@@ -111,8 +72,6 @@ export function HomeScreen({
         <SettingsSection
           onControlsOpen={onControlsOpen}
         />
-      </PanelScreenContent>
-      {scrollbar}
-    </PanelScreen>
+    </>
   );
 }

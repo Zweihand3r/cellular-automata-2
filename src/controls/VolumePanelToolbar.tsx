@@ -1,17 +1,14 @@
 import {
   Grid2x2X,
-  Grid3X3,
   PanelRight,
   Pause,
   Play,
   RotateCcw,
   Shuffle,
   Sprout,
-  StepForward,
   X,
 } from 'lucide-react';
 import { isVolumeSeedStochastic } from '../simulation/volume/seeding/volumeSeedPatterns';
-import { useInstrumentModeStore } from '../state/useInstrumentModeStore';
 import { useUiStore } from '../state/useUiStore';
 import { useVolumeInstrumentStore } from '../state/useVolumeInstrumentStore';
 import { useVolumeRandomizerStore } from '../state/useVolumeRandomizerStore';
@@ -43,15 +40,11 @@ export function VolumePanelToolbar({
     (state) => state.reseedVolume,
   );
   const resetCamera = useVolumeInstrumentStore((state) => state.resetCamera);
-  const stepOnce = useVolumeInstrumentStore((state) => state.stepOnce);
   const togglePlaying = useVolumeInstrumentStore(
     (state) => state.togglePlaying,
   );
   const randomizeInstrument = useVolumeRandomizerStore(
     (state) => state.randomizeInstrument,
-  );
-  const setInstrumentMode = useInstrumentModeStore(
-    (state) => state.setInstrumentMode,
   );
   const toggleControlPanelDocked = useUiStore(
     (state) => state.toggleControlPanelDocked,
@@ -72,7 +65,7 @@ export function VolumePanelToolbar({
       <div className="panel-toolbar-cluster">
         <div className="toolbar-button-slot">
           <ToolbarButton
-            label={isPlaying ? 'Pause volume simulation' : 'Play volume simulation'}
+            label={isPlaying ? 'Pause simulation' : 'Play simulation'}
             onClick={togglePlaying}
           >
             <PlayStateIcon size={18} strokeWidth={2.25} />
@@ -81,19 +74,16 @@ export function VolumePanelToolbar({
 
         <div className="toolbar-button-slot">
           <ToolbarButton
-            disabled={isPlaying}
-            label="Advance volume by one step"
-            onClick={stepOnce}
+            label="Randomize instrument"
+            onClick={randomizeInstrument}
           >
-            <StepForward size={18} strokeWidth={2.25} />
+            <Shuffle size={18} strokeWidth={2.25} />
           </ToolbarButton>
         </div>
 
         <div className="toolbar-button-slot">
           <ToolbarButton
-            label={isStochasticSeed
-              ? 'Reroll and apply volume seed'
-              : 'Reapply volume seed'}
+            label="Re-seed volume"
             onClick={sproutVolume}
           >
             <Sprout size={18} strokeWidth={2.25} />
@@ -101,11 +91,8 @@ export function VolumePanelToolbar({
         </div>
 
         <div className="toolbar-button-slot">
-          <ToolbarButton
-            label="Randomize unlocked volume controls"
-            onClick={randomizeInstrument}
-          >
-            <Shuffle size={18} strokeWidth={2.25} />
+          <ToolbarButton label="Reset volume camera" onClick={resetCamera}>
+            <RotateCcw size={18} strokeWidth={2.25} />
           </ToolbarButton>
         </div>
 
@@ -115,23 +102,13 @@ export function VolumePanelToolbar({
           </ToolbarButton>
         </div>
 
-        <div className="toolbar-button-slot">
-          <ToolbarButton label="Reset volume camera" onClick={resetCamera}>
-            <RotateCcw size={18} strokeWidth={2.25} />
-          </ToolbarButton>
-        </div>
+        <div
+          aria-hidden="true"
+          className="toolbar-button-slot"
+        />
       </div>
 
       <div className="panel-toolbar-cluster">
-        <div className="toolbar-button-slot">
-          <ToolbarButton
-            label="Return to 2D instrument"
-            onClick={() => setInstrumentMode('2d')}
-          >
-            <Grid3X3 size={18} strokeWidth={2.25} />
-          </ToolbarButton>
-        </div>
-
         <div className="toolbar-button-slot">
           <ToolbarToggle
             label="Dock controls"

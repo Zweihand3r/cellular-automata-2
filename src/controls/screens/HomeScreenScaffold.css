@@ -1,0 +1,13 @@
+.home-screen-scaffold-content {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0 4px 2px 0;
+}
+
+.home-screen-scaffold-sections {
+  grid-area: 1 / 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--control-gap-lg);
+}

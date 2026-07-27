@@ -14,14 +14,13 @@ import { usePanelScreenScroll } from './hooks/usePanelScreenScroll';
 import { PanelToolbar } from './PanelToolbar';
 import { BrushDesignerScreen } from './screens/BrushDesignerScreen';
 import { ControlsScreen } from './screens/ControlsScreen';
-import { HomeScreen } from './screens/HomeScreen';
+import { HomeScreenScaffold } from './screens/HomeScreenScaffold';
 import { RandomizerScreen } from './screens/RandomizerScreen';
 import { RuleConfigScreen } from './screens/RuleConfigScreen';
 import { SeedDesignerScreen } from './screens/SeedDesignerScreen';
 import { SnapshotsScreen } from './screens/SnapshotsScreen';
 import { VisualCustomizationScreen } from './screens/VisualCustomizationScreen';
 import { VolumeControlsScreen } from './screens/VolumeControlsScreen';
-import { VolumeHomeScreen } from './screens/VolumeHomeScreen';
 import { VolumeRandomizerScreen } from './screens/VolumeRandomizerScreen';
 import { VolumePanelToolbar } from './VolumePanelToolbar';
 import './ControlPanel.css';
@@ -126,6 +125,9 @@ export function ControlPanel() {
 
   useEffect(() => {
     homeScrollTopRef.current = 0;
+    if (homeScrollElementRef.current) {
+      homeScrollElementRef.current.scrollTop = 0;
+    }
     setActivePanelScreen('home');
   }, [instrumentMode, setActivePanelScreen]);
 
@@ -310,7 +312,7 @@ export function ControlPanel() {
             >
               <AnimatePresence initial={false} custom={screenDirection} mode="popLayout">
                 <motion.div
-                  key={`${instrumentMode}-${renderedScreen}`}
+                  key={renderedScreen}
                   layout
                   className={`control-panel-content screen-${renderedScreen} has-inner-overlay-scrollbar`}
                   custom={screenDirection}
@@ -320,8 +322,8 @@ export function ControlPanel() {
                   exit="exit"
                   transition={activeScreenTransition}
                 >
-                  {instrumentMode === '2d' && renderedScreen === 'home' && (
-                    <HomeScreen
+                  {renderedScreen === 'home' && (
+                    <HomeScreenScaffold
                       scrollbar={homeScrollbar}
                       scrollRef={setHomeScrollElementWithScrollbar}
                       onBrushDesignerOpen={openBrushDesigner}
@@ -332,15 +334,6 @@ export function ControlPanel() {
                       onRuleConfigOpen={openRuleConfig}
                       onControlsOpen={openControls}
                       onSnapshotsOpen={openSnapshots}
-                    />
-                  )}
-                  {instrumentMode === '3d' && renderedScreen === 'home' && (
-                    <VolumeHomeScreen
-                      scrollbar={homeScrollbar}
-                      scrollRef={setHomeScrollElementWithScrollbar}
-                      onContentScroll={rememberHomeScrollTop}
-                      onControlsOpen={openControls}
-                      onRandomizerOpen={openRandomizer}
                     />
                   )}
                   {instrumentMode === '2d' && renderedScreen === 'randomizer' && (
