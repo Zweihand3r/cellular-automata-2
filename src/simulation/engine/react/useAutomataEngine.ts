@@ -16,7 +16,7 @@ import type {
   PlanetViewSettings,
 } from '../engineTypes';
 import type { LineageMutation } from '../../lineageEncoding';
-import { runBurstCommand } from './engineCommands';
+import { runBurstCommand } from '../../playback/runBurstCommand';
 import type { BrushApplicationMode, BrushCell } from './engineHookTypes';
 import { startEnginePlaybackLoop } from './enginePlayback';
 import { attachEnginePointerInput } from './enginePointerInput';

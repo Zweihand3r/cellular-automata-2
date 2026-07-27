@@ -1,5 +1,8 @@
 export const DEFAULT_IS_PLAYING = true;
 export const DEFAULT_SPEED_STEPS_PER_SECOND = 30;
+export const DEFAULT_BURST_STEPS = 25;
+export const MIN_BURST_STEPS = 1;
+export const MAX_BURST_STEPS = 500;
 export const DEFAULT_CELL_SIZE = 5;
 export const DEFAULT_GRID_RESOLUTION_MODE = 'auto-odd';
 export const DEFAULT_WRAP_GRID = false;

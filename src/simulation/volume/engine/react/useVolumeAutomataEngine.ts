@@ -1,4 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react';
+import { MAX_STEPS_PER_FRAME } from '../../../../constants/defaults';
+import { runBurstCommand } from '../../../playback/runBurstCommand';
 import { VolumeAutomataEngine } from '../VolumeAutomataEngine';
 import type {
   VolumeEngineCommandTokens,
@@ -15,6 +17,8 @@ export function useVolumeAutomataEngine(
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<VolumeAutomataEngine | null>(null);
   const frameRef = useRef<number | null>(null);
+  const burstFrameRef = useRef<number | null>(null);
+  const burstStepsRef = useRef(commandTokens.burstSteps);
   const initialSettingsRef = useRef(settings);
   const playbackRef = useRef(playback);
   const handledCommandTokensRef = useRef({ ...commandTokens });
@@ -59,6 +63,33 @@ export function useVolumeAutomataEngine(
   useEffect(() => {
     playbackRef.current = playback;
   }, [playback]);
+
+  useEffect(() => {
+    burstStepsRef.current = commandTokens.burstSteps;
+  }, [commandTokens.burstSteps]);
+
+  useEffect(() => {
+    const engine = engineRef.current;
+    const handledTokens = handledCommandTokensRef.current;
+
+    if (
+      !engine ||
+      commandTokens.burst === handledTokens.burst ||
+      playbackRef.current.isPlaying
+    ) {
+      return undefined;
+    }
+
+    handledTokens.burst = commandTokens.burst;
+
+    return runBurstCommand({
+      burstFrameRef,
+      burstStepsRef,
+      controlsRef: playbackRef,
+      engineRef,
+      stepsPerFrame: MAX_STEPS_PER_FRAME,
+    });
+  }, [commandTokens.burst]);
 
   useEffect(() => {
     const engine = engineRef.current;

@@ -5,6 +5,7 @@ import {
   DEFAULT_SHADING_MODE,
 } from '../../constants/visualPresets';
 import {
+  DEFAULT_BURST_STEPS,
   DEFAULT_PLANET_ATMOSPHERE_MODE,
   DEFAULT_PLANET_MAP_WIDTH,
   DEFAULT_PLANET_PROJECTION,
@@ -42,7 +43,7 @@ export const DEFAULT_INSTRUMENT_SNAPSHOT: InstrumentSnapshot = {
   version: INSTRUMENT_SNAPSHOT_VERSION,
   state: {
     speed: DEFAULT_SPEED_STEPS_PER_SECOND,
-    burstSteps: 25,
+    burstSteps: DEFAULT_BURST_STEPS,
     brushEnabled: false,
     previewVisible: true,
     brushApplicationMode: 'stroke',

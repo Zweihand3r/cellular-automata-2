@@ -40,6 +40,8 @@ export type VolumePlaybackSettings = {
 };
 
 export type VolumeEngineCommandTokens = {
+  burst: number;
+  burstSteps: number;
   cameraReset: number;
   clear: number;
   lineageMutation: LineageMutation | null;

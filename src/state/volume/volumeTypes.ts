@@ -34,6 +34,8 @@ export type VolumeInstrumentState = {
   autoRotate: boolean;
   backgroundColor: string;
   birth: number[];
+  burstSteps: number;
+  burstToken: number;
   cameraResetToken: number;
   clearToken: number;
   colorMode: VolumeColorMode;
@@ -66,6 +68,7 @@ export type VolumeInstrumentActions = {
   applyAgeGradientTimingPreset: (
     timingPresetId: GradientTimingPresetId,
   ) => void;
+  burst: () => void;
   clearVolume: () => void;
   createLineage: () => void;
   deleteLineage: (lineageId: number) => void;
@@ -79,6 +82,7 @@ export type VolumeInstrumentActions = {
   setAgeLoop: (ageLoop: boolean) => void;
   setAutoRotate: (autoRotate: boolean) => void;
   setBackgroundColor: (backgroundColor: string) => void;
+  setBurstSteps: (burstSteps: number) => void;
   setColorMode: (colorMode: VolumeColorMode) => void;
   setCubicResolution: (resolution: number) => void;
   setLineageColorEnabled: (lineageColorEnabled: boolean) => void;

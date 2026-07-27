@@ -21,6 +21,8 @@ export function VolumeAutomataCanvas() {
     (state) => state.backgroundColor,
   );
   const birth = useVolumeInstrumentStore((state) => state.birth);
+  const burstSteps = useVolumeInstrumentStore((state) => state.burstSteps);
+  const burstToken = useVolumeInstrumentStore((state) => state.burstToken);
   const cameraResetToken = useVolumeInstrumentStore(
     (state) => state.cameraResetToken,
   );
@@ -148,6 +150,8 @@ export function VolumeAutomataCanvas() {
   );
   const commandTokens = useMemo<VolumeEngineCommandTokens>(
     () => ({
+      burst: burstToken,
+      burstSteps,
       cameraReset: cameraResetToken,
       clear: clearToken,
       lineageMutation,
@@ -156,6 +160,8 @@ export function VolumeAutomataCanvas() {
       step: stepToken,
     }),
     [
+      burstSteps,
+      burstToken,
       cameraResetToken,
       clearToken,
       lineageMutation,

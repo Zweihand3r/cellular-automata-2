@@ -1,6 +1,9 @@
 import {
+  DEFAULT_BURST_STEPS,
   DEFAULT_IS_PLAYING,
   DEFAULT_SPEED_STEPS_PER_SECOND,
+  MAX_BURST_STEPS,
+  MIN_BURST_STEPS,
 } from '../../constants/defaults';
 import { clampInteger } from '../../utilities/numberUtils';
 import type {
@@ -15,7 +18,7 @@ export const createTransportSlice: InstrumentSliceCreator<TransportSlice> = (
   speed: DEFAULT_SPEED_STEPS_PER_SECOND,
   stepToken: 0,
   burstToken: 0,
-  burstSteps: 25,
+  burstSteps: DEFAULT_BURST_STEPS,
   togglePlaying: () => {
     set((state) => {
       if (state.seedDesignerPreviewActive) {
@@ -52,5 +55,5 @@ export const createTransportSlice: InstrumentSliceCreator<TransportSlice> = (
 });
 
 function clampBurstSteps(steps: number) {
-  return clampInteger(steps, 1, 500);
+  return clampInteger(steps, MIN_BURST_STEPS, MAX_BURST_STEPS);
 }

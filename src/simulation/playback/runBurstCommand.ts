@@ -1,25 +1,32 @@
-import type { EngineControlsSnapshot, EngineRef, MutableValueRef } from './engineHookTypes';
+const DEFAULT_BURST_STEPS_PER_FRAME = 20;
 
-const BURST_STEPS_PER_FRAME = 20;
-
-export type RunBurstCommandOptions = {
-  engineRef: EngineRef;
-  controlsRef: MutableValueRef<EngineControlsSnapshot>;
-  burstStepsRef: MutableValueRef<number>;
-  burstFrameRef: MutableValueRef<number | null>;
+type MutableValueRef<T> = {
+  current: T;
 };
 
-export function runBurstCommand({
-  engineRef,
-  controlsRef,
-  burstStepsRef,
+type BurstStepper = {
+  step: () => void;
+};
+
+export function runBurstCommand<TEngine extends BurstStepper>({
   burstFrameRef,
-}: RunBurstCommandOptions) {
+  burstStepsRef,
+  controlsRef,
+  engineRef,
+  stepsPerFrame = DEFAULT_BURST_STEPS_PER_FRAME,
+}: {
+  burstFrameRef: MutableValueRef<number | null>;
+  burstStepsRef: MutableValueRef<number>;
+  controlsRef: MutableValueRef<{ isPlaying: boolean }>;
+  engineRef: MutableValueRef<TEngine | null>;
+  stepsPerFrame?: number;
+}) {
   if (burstFrameRef.current !== null) {
     cancelAnimationFrame(burstFrameRef.current);
   }
 
   let remainingSteps = burstStepsRef.current;
+  const safeStepsPerFrame = Math.max(1, Math.floor(stepsPerFrame));
 
   const runBurstChunk = () => {
     const engine = engineRef.current;
@@ -29,7 +36,10 @@ export function runBurstCommand({
       return;
     }
 
-    const stepsThisFrame = Math.min(BURST_STEPS_PER_FRAME, remainingSteps);
+    const stepsThisFrame = Math.min(
+      safeStepsPerFrame,
+      remainingSteps,
+    );
 
     for (let step = 0; step < stepsThisFrame; step += 1) {
       engine.step();

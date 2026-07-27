@@ -30,7 +30,8 @@ two-dimensional `AutomataEngine`.
   command-token actions independently of the 2D store.
 - Playback uses a requestAnimationFrame accumulator capped at four automata
   passes per rendered frame. Pausing clears elapsed time; a manual step maps to
-  exactly one pass.
+  exactly one pass. Bursts reuse the shared exact-step runner but use the same
+  four-pass frame cap to keep high-resolution volumes responsive.
 
 ## Phase 1 decisions
 

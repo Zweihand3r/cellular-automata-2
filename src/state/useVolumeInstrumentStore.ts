@@ -1,5 +1,10 @@
 import { create } from 'zustand';
 import {
+  DEFAULT_BURST_STEPS,
+  MAX_BURST_STEPS,
+  MIN_BURST_STEPS,
+} from '../constants/defaults';
+import {
   DEFAULT_LINEAGES,
   hasMultipleLineages,
   INACTIVE_LINEAGE_COLOR,
@@ -64,6 +69,8 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   autoRotate: false,
   backgroundColor: DEFAULT_VOLUME_BACKGROUND_COLOR,
   birth: [...DEFAULT_VOLUME_RULES[DEFAULT_VOLUME_NEIGHBORHOOD].birth],
+  burstSteps: DEFAULT_BURST_STEPS,
+  burstToken: 0,
   cameraResetToken: 0,
   clearToken: 0,
   colorMode: DEFAULT_VOLUME_COLOR_MODE,
@@ -113,6 +120,11 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   },
   applySeed: () => {
     set((state) => ({ seedApplyToken: state.seedApplyToken + 1 }));
+  },
+  burst: () => {
+    set((state) => state.isPlaying
+      ? state
+      : { burstToken: state.burstToken + 1 });
   },
   clearVolume: () => {
     set((state) => ({ clearToken: state.clearToken + 1 }));
@@ -282,6 +294,15 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   },
   setBackgroundColor: (backgroundColor) => {
     set({ backgroundColor });
+  },
+  setBurstSteps: (burstSteps) => {
+    set({
+      burstSteps: clampInteger(
+        burstSteps,
+        MIN_BURST_STEPS,
+        MAX_BURST_STEPS,
+      ),
+    });
   },
   setColorMode: (colorMode) => {
     set({ colorMode });
