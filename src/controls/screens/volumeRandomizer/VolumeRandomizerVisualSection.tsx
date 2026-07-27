@@ -11,6 +11,9 @@ import {
   RandomizerGradientRow,
 } from '../../components/domain/randomizer/RandomizerGradientRow';
 import {
+  RandomizerControlGroupGap,
+} from '../../components/domain/randomizer/RandomizerControlGroupGap';
+import {
   RandomizerSectionShell,
 } from '../../components/domain/randomizer/RandomizerSectionShell';
 import {
@@ -52,7 +55,7 @@ export function VolumeRandomizerVisualSection() {
   return (
     <RandomizerSectionShell
       isLocked={isLocked}
-      randomizeLabel="Randomize volume visual"
+      randomizeLabel="Randomize visual"
       sectionId="volume-randomizer-visual"
       title="Visual"
       onLockToggle={() => toggleRandomizerLock('visual')}
@@ -65,9 +68,10 @@ export function VolumeRandomizerVisualSection() {
       />
       <VolumeRandomizerFieldLock
         lockTarget="colorMode"
-        title="Color Mode"
-        value={colorMode === 'age' ? 'Age Gradient' : 'Mono'}
+        title="Shading Mode"
+        value={colorMode === 'age' ? 'Age' : 'Mono'}
       />
+      <RandomizerControlGroupGap />
       <VolumeRandomizerFieldLock
         lockTarget="ageLoop"
         title="Age Loop"

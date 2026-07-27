@@ -24,9 +24,6 @@ export function VolumeRandomizerSeedSection() {
   const seedAgeStampMode = useVolumeInstrumentStore(
     (state) => state.seedAgeStampMode,
   );
-  const seedInverted = useVolumeInstrumentStore(
-    (state) => state.seedInverted,
-  );
   const seedPatternId = useVolumeInstrumentStore(
     (state) => state.seedPatternId,
   );
@@ -46,7 +43,7 @@ export function VolumeRandomizerSeedSection() {
   return (
     <RandomizerSectionShell
       isLocked={isLocked}
-      randomizeLabel="Randomize volume seed"
+      randomizeLabel="Randomize seed"
       sectionId="volume-randomizer-seed"
       title="Seed"
       onLockToggle={() => toggleRandomizerLock('seed')}
@@ -61,11 +58,6 @@ export function VolumeRandomizerSeedSection() {
         lockTarget="seedAgeStamp"
         title="Age Stamp"
         value={ageStampLabel}
-      />
-      <VolumeRandomizerFieldLock
-        lockTarget="seedInverted"
-        title="Inversion"
-        value={seedInverted ? 'Inverted' : 'Normal'}
       />
       <VolumeSeedLockBehaviorControl />
     </RandomizerSectionShell>

@@ -4,13 +4,7 @@ import {
   createRandomBackgroundColor,
 } from '../../visual/ageGradientRandomizer';
 import { createRandomMonoColor } from '../../visual/monoColorRandomizer';
-import {
-  pickWeighted,
-} from '../../utilities/randomUtils';
-import type {
-  VolumeColorMode,
-  VolumeInstrumentState,
-} from '../volume/volumeTypes';
+import type { VolumeInstrumentState } from '../volume/volumeTypes';
 import type {
   VolumeAgeGradientArchetypeSelection,
   VolumeInstrumentArchetypeSelection,
@@ -35,7 +29,7 @@ export function createRandomVolumeVisualPatch(
   return {
     ...(!locks.backgroundColor ? { backgroundColor } : {}),
     ...(!locks.colorMode
-      ? { colorMode: pickColorMode(instrumentArchetype) }
+      ? { colorMode: 'age' as const }
       : {}),
     ageGradientStops,
     ...(!locks.ageLength ? { ageLength: visual.ageLength } : {}),
@@ -62,17 +56,4 @@ export function createRandomVolumeAgeGradientStopColorsPatch(
       stops: state.ageGradientStops,
     }),
   };
-}
-
-function pickColorMode(
-  instrumentArchetype: VolumeInstrumentArchetypeSelection,
-) {
-  if (instrumentArchetype === 'structured') {
-    return 'age' as const;
-  }
-
-  return pickWeighted<VolumeColorMode>([
-    { value: 'age', weight: 0.82 },
-    { value: 'mono', weight: 0.18 },
-  ]);
 }

@@ -10,17 +10,12 @@ export type VolumeRandomizerLockSection =
   | 'ageLoop'
   | 'backgroundColor'
   | 'colorMode'
-  | 'lineages'
   | 'rule'
   | 'ruleNeighborhood'
   | 'seed'
   | 'seedAgeStamp'
-  | 'seedInverted'
   | 'seedMode'
-  | 'visual'
-  | 'volume'
-  | 'volumeResolution'
-  | 'worldWrap';
+  | 'visual';
 
 export type VolumeRandomizerLocks =
   Record<VolumeRandomizerLockSection, boolean>;
@@ -53,12 +48,10 @@ export type VolumeRandomizerActions = {
   randomizeAgeGradientStopColors: () => void;
   randomizeAllInstrument: () => void;
   randomizeInstrument: () => void;
-  randomizeLineageSection: () => void;
   randomizeRuleForCurrentNeighborhood: () => void;
   randomizeRuleSection: () => void;
   randomizeSeedSection: () => void;
   randomizeVisualSection: () => void;
-  randomizeVolumeSection: () => void;
   resetRandomizerArchetypes: () => void;
   resetRandomizerLocks: () => void;
   setRandomizerArchetype: <

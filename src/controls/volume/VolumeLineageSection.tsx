@@ -5,7 +5,6 @@ import {
   MAX_LINEAGES,
 } from '../../constants/lineages';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
-import { useVolumeRandomizerStore } from '../../state/useVolumeRandomizerStore';
 import {
   getPerceivedBrightness,
   parseHexColor,
@@ -57,15 +56,6 @@ export function VolumeLineageSection() {
   const setSeedLineageStampMode = useVolumeInstrumentStore(
     (state) => state.setSeedLineageStampMode,
   );
-  const isRandomizerLocked = useVolumeRandomizerStore(
-    (state) => state.locks.lineages,
-  );
-  const randomizeLineageSection = useVolumeRandomizerStore(
-    (state) => state.randomizeLineageSection,
-  );
-  const toggleRandomizerLock = useVolumeRandomizerStore(
-    (state) => state.toggleRandomizerLock,
-  );
   const lineageFeaturesAvailable = hasMultipleLineages(lineages);
   const selectedLineage =
     lineages.find((lineage) => lineage.id === selectedLineageId) ??
@@ -91,15 +81,6 @@ export function VolumeLineageSection() {
           ]
         : undefined}
       className="volume-lineages-section"
-      lock={{
-        isLocked: isRandomizerLocked,
-        label: 'volume lineage randomizer',
-        onToggle: () => toggleRandomizerLock('lineages'),
-      }}
-      randomize={{
-        label: 'Randomize volume lineages',
-        onClick: randomizeLineageSection,
-      }}
       sectionId="volume-lineages"
       title={lineageFeaturesAvailable ? 'Lineages' : 'Enable Lineages'}
       titleAction={lineageFeaturesAvailable

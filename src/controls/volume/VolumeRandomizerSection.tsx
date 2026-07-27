@@ -1,10 +1,8 @@
-import { Dices, Shuffle } from 'lucide-react';
 import {
   useVolumeRandomizerStore,
 } from '../../state/useVolumeRandomizerStore';
-import { CollapsibleSection } from '../components/layout/CollapsibleSection';
+import { RandomizerSectionView } from '../components/domain/randomizer/RandomizerSectionView';
 import { VolumeRandomizerActionBar } from './VolumeRandomizerActionBar';
-import './VolumeRandomizerSection.css';
 
 export function VolumeRandomizerSection({
   onRandomizerOpen,
@@ -19,31 +17,17 @@ export function VolumeRandomizerSection({
   );
 
   return (
-    <CollapsibleSection
-      buttons={[
-        {
-          icon: Dices,
-          label: 'Randomize all volume controls',
-          onClick: randomizeAllInstrument,
-        },
-        {
-          icon: Shuffle,
-          label: 'Randomize unlocked volume controls',
-          onClick: randomizeInstrument,
-        },
-      ]}
-      className="volume-randomizer-section"
+    <RandomizerSectionView
+      actionBar={(
+        <VolumeRandomizerActionBar
+          onConfigure={onRandomizerOpen}
+          showResetActions={false}
+        />
+      )}
+      onConfigure={onRandomizerOpen}
+      onRandomize={randomizeInstrument}
+      onRandomizeAll={randomizeAllInstrument}
       sectionId="volume-randomizer"
-      titleContextAction={{
-        label: 'Open volume randomizer controls',
-        onClick: onRandomizerOpen,
-      }}
-      title="Randomizer"
-    >
-      <VolumeRandomizerActionBar
-        onConfigure={onRandomizerOpen}
-        showResetActions={false}
-      />
-    </CollapsibleSection>
+    />
   );
 }

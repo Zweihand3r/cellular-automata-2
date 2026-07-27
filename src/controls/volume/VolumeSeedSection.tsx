@@ -20,7 +20,6 @@ import { SeedValueControl } from '../components/domain/seeding/SeedValueControl'
 import { Select } from '../components/ui/Select';
 import { Switch } from '../components/ui/Switch';
 import { VolumeControlLockLabel } from './VolumeControlLockLabel';
-import { VolumeLockToggle } from './VolumeLockToggle';
 
 export function VolumeSeedSection() {
   const gridDimensions = useVolumeInstrumentStore(
@@ -85,11 +84,11 @@ export function VolumeSeedSection() {
       ]}
       lock={{
         isLocked: isRandomizerLocked,
-        label: 'volume seed randomizer',
+        label: 'Seed randomizer',
         onToggle: () => toggleRandomizerLock('seed'),
       }}
       randomize={{
-        label: 'Randomize volume seed',
+        label: 'Randomize seed',
         onClick: randomizeSeedSection,
       }}
       sectionId="volume-seed"
@@ -137,7 +136,6 @@ export function VolumeSeedSection() {
       <Switch
         checked={seedInverted}
         label="Invert seed"
-        lockControl={<VolumeLockToggle target="seedInverted" />}
         onChange={setSeedInverted}
       />
 

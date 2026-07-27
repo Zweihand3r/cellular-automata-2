@@ -146,26 +146,25 @@ successfully.
   transport, shortcuts, responsive layout, and 2D/3D recreation without
   browser or WebGL warnings.
 
-## Phase 4 randomization and presets
+## Phase 4 randomization parity
 
-- `useVolumeRandomizerStore` owns persisted volume locks, archetype choices,
-  seed-lock behavior, and section/full-instrument randomizer actions. It is
-  independent of the 2D randomizer store.
+- `useVolumeRandomizerStore` owns persisted rule, seed, and visual locks,
+  archetype choices, seed-lock behavior, and section/full-instrument
+  randomizer actions. It is independent of the 2D randomizer store.
 - Shared rule generation now accepts an explicit maximum neighbour count.
   Native rule families remain available, while Crystal, Filament, and Cloud
   provide volume-aware profiles for both 6- and 26-neighbour rules.
-- Volume, rule, seed, lineage, and visual randomizers write through the direct
-  volume instrument state path. Resolution and rule neighbourhood are locked by
-  default; Randomize All explicitly overrides every lock.
+- Rule, seed, and visual randomizers write through the direct volume instrument
+  state path. Full-instrument randomization uses the same three-domain boundary
+  as the 2D instrument.
+- Resolution, wrapping, lineage configuration, and seed inversion remain
+  manual controls. Neither Randomize nor Randomize All mutates them.
+- Randomize respects the supported locks. Randomize All ignores those locks
+  without expanding the set of randomized domains.
 - A locked seed may keep the current live volume or reapply its reproducible
   configuration after other randomized changes.
-- Native volume presets carry explicit cubic resolution, rule masks,
-  neighbourhood, seed parameters and seed value, lineage identities, age
-  presentation, background, and wrapping configuration.
-- The home panel, dedicated 3D randomizer screen, toolbar Shuffle action, and
-  `R` shortcut expose the same randomizer operations without routing through
-  the 2D store.
-- Browser verification covers presets, native and volume-aware archetypes,
-  default and forced lock behavior, both lineage shader paths, live playback,
-  narrow layout, and the existing 2D randomizer without browser or WebGL
-  warnings.
+- The dedicated 3D randomizer matches the 2D action bar and Rule, Seed, Visual
+  section structure while presenting the volume instrument's native
+  neighbourhoods, seed modes, and age shading.
+- The home panel, dedicated screen, toolbar Shuffle action, and `R` shortcut
+  expose the same randomizer operations without routing through the 2D store.

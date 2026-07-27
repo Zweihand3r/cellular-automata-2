@@ -35,11 +35,8 @@ export type ControlSectionId =
   | 'visual-lifecycle-decay'
   | 'volume'
   | 'volume-randomizer'
-  | 'volume-randomizer-presets'
-  | 'volume-randomizer-volume'
   | 'volume-randomizer-rule'
   | 'volume-randomizer-seed'
-  | 'volume-randomizer-lineages'
   | 'volume-randomizer-visual'
   | 'volume-simulation'
   | 'volume-grid'
@@ -96,11 +93,8 @@ const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   'visual-lifecycle-decay': false,
   volume: false,
   'volume-randomizer': true,
-  'volume-randomizer-presets': false,
-  'volume-randomizer-volume': false,
   'volume-randomizer-rule': false,
   'volume-randomizer-seed': false,
-  'volume-randomizer-lineages': false,
   'volume-randomizer-visual': false,
   'volume-simulation': false,
   'volume-grid': false,
@@ -215,8 +209,9 @@ export const useUiStore = create<UiState>()(
           ...persistedUiState,
           pendingPanelScrollRestores: {},
           collapsedSections: {
-            ...initialCollapsedSections,
-            ...persistedCurrentCollapsedSections,
+            ...normalizeCollapsedSections(
+              persistedCurrentCollapsedSections,
+            ),
             simulation:
               persistedCollapsedSections?.simulation ??
               legacySimulationCollapsed ??
@@ -233,6 +228,23 @@ function createCollapsedSections(isCollapsed: boolean): Record<ControlSectionId,
     (Object.keys(initialCollapsedSections) as ControlSectionId[]).map((sectionId) => [
       sectionId,
       isCollapsed,
+    ]),
+  ) as Record<ControlSectionId, boolean>;
+}
+
+function normalizeCollapsedSections(
+  collapsedSections:
+    | Partial<Record<ControlSectionId, boolean>>
+    | undefined,
+): Record<ControlSectionId, boolean> {
+  return Object.fromEntries(
+    (
+      Object.keys(initialCollapsedSections) as ControlSectionId[]
+    ).map((sectionId) => [
+      sectionId,
+      typeof collapsedSections?.[sectionId] === 'boolean'
+        ? collapsedSections[sectionId]
+        : initialCollapsedSections[sectionId],
     ]),
   ) as Record<ControlSectionId, boolean>;
 }

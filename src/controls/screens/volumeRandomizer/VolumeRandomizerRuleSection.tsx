@@ -2,23 +2,20 @@ import {
   VOLUME_NEIGHBORHOOD_OPTIONS,
 } from '../../../constants/volumeDefaults';
 import {
-  VOLUME_RULE_ARCHETYPES,
-} from '../../../simulation/volume/rules/volumeRuleRandomizer';
-import {
   useVolumeInstrumentStore,
 } from '../../../state/useVolumeInstrumentStore';
 import {
   useVolumeRandomizerStore,
 } from '../../../state/useVolumeRandomizerStore';
 import {
-  RandomizerGradientRow,
-} from '../../components/domain/randomizer/RandomizerGradientRow';
-import {
   RandomizerSectionShell,
 } from '../../components/domain/randomizer/RandomizerSectionShell';
 import {
   VolumeRandomizerFieldLock,
 } from '../../volume/VolumeRandomizerFieldLock';
+import {
+  VolumeRuleRandomizerControls,
+} from '../../volume/VolumeRuleRandomizerControls';
 
 export function VolumeRandomizerRuleSection() {
   const neighborhoodId = useVolumeInstrumentStore(
@@ -27,19 +24,10 @@ export function VolumeRandomizerRuleSection() {
   const isLocked = useVolumeRandomizerStore(
     (state) => state.locks.rule,
   );
-  const selectedRuleArchetype = useVolumeRandomizerStore(
-    (state) => state.archetypes.rule,
-  );
   const randomizeRuleForCurrentNeighborhood =
     useVolumeRandomizerStore(
       (state) => state.randomizeRuleForCurrentNeighborhood,
     );
-  const randomizeRuleSection = useVolumeRandomizerStore(
-    (state) => state.randomizeRuleSection,
-  );
-  const setRandomizerArchetype = useVolumeRandomizerStore(
-    (state) => state.setRandomizerArchetype,
-  );
   const toggleRandomizerLock = useVolumeRandomizerStore(
     (state) => state.toggleRandomizerLock,
   );
@@ -50,26 +38,18 @@ export function VolumeRandomizerRuleSection() {
   return (
     <RandomizerSectionShell
       isLocked={isLocked}
-      randomizeLabel="Randomize volume rule"
+      randomizeLabel="Randomize rule"
       sectionId="volume-randomizer-rule"
       title="Rule"
       onLockToggle={() => toggleRandomizerLock('rule')}
-      onRandomize={randomizeRuleSection}
+      onRandomize={randomizeRuleForCurrentNeighborhood}
     >
       <VolumeRandomizerFieldLock
         lockTarget="ruleNeighborhood"
         title="Neighborhood"
         value={neighborhoodLabel}
       />
-      <RandomizerGradientRow
-        ariaLabel="Volume rule randomizer archetype"
-        label="Rule Archetype"
-        options={VOLUME_RULE_ARCHETYPES}
-        value={selectedRuleArchetype}
-        onChange={(archetype) =>
-          setRandomizerArchetype('rule', archetype)}
-        onRandomize={randomizeRuleForCurrentNeighborhood}
-      />
+      <VolumeRuleRandomizerControls />
     </RandomizerSectionShell>
   );
 }

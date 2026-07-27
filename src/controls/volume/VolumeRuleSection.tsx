@@ -11,6 +11,7 @@ import { Select } from '../components/ui/Select';
 import { Toggle } from '../components/ui/Toggle';
 import { VolumeRulePresetSelect } from './VolumeRulePresetSelect';
 import { VolumeControlLockLabel } from './VolumeControlLockLabel';
+import { VolumeRuleRandomizerControls } from './VolumeRuleRandomizerControls';
 
 export function VolumeRuleSection() {
   const birth = useVolumeInstrumentStore((state) => state.birth);
@@ -30,10 +31,9 @@ export function VolumeRuleSection() {
   const isRandomizerLocked = useVolumeRandomizerStore(
     (state) => state.locks.rule,
   );
-  const randomizeRuleForCurrentNeighborhood =
-    useVolumeRandomizerStore(
-      (state) => state.randomizeRuleForCurrentNeighborhood,
-    );
+  const randomizeRuleSection = useVolumeRandomizerStore(
+    (state) => state.randomizeRuleSection,
+  );
   const toggleRandomizerLock = useVolumeRandomizerStore(
     (state) => state.toggleRandomizerLock,
   );
@@ -47,12 +47,12 @@ export function VolumeRuleSection() {
     <CollapsibleSection
       lock={{
         isLocked: isRandomizerLocked,
-        label: 'volume rule randomizer',
+        label: 'Rule randomizer',
         onToggle: () => toggleRandomizerLock('rule'),
       }}
       randomize={{
-        label: 'Randomize volume rule',
-        onClick: randomizeRuleForCurrentNeighborhood,
+        label: 'Randomize rule',
+        onClick: randomizeRuleSection,
       }}
       sectionId="volume-rule"
       title="Rule"
@@ -81,6 +81,8 @@ export function VolumeRuleSection() {
         }`}
         title={<VolumeRulePresetSelect />}
       />
+
+      <VolumeRuleRandomizerControls />
 
       <VolumeRuleCountRow
         activeCounts={birth}

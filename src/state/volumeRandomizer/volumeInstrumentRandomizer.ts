@@ -1,15 +1,11 @@
 import type {
   VolumeInstrumentState,
 } from '../volume/volumeTypes';
-import { createRandomVolumeLineagePatch } from './volumeLineageRandomizer';
 import { createRandomVolumeRulePatch } from './volumeRuleRandomizer';
 import {
   createLockedVolumeSeedPatch,
   createRandomVolumeSeedPatch,
 } from './volumeSeedRandomizer';
-import {
-  createRandomVolumeSettingsPatch,
-} from './volumeSettingsRandomizer';
 import type {
   VolumeRandomizerArchetypes,
   VolumeRandomizerLocks,
@@ -34,14 +30,6 @@ export function createRandomVolumeInstrumentPatch(
     workingState = { ...workingState, ...sectionPatch };
   };
 
-  if (!locks.volume) {
-    applyPatch(createRandomVolumeSettingsPatch(
-      workingState,
-      locks,
-      archetypes.instrument,
-    ));
-  }
-
   if (!locks.rule) {
     applyPatch(createRandomVolumeRulePatch(
       workingState,
@@ -61,14 +49,6 @@ export function createRandomVolumeInstrumentPatch(
       workingState,
       locks,
       archetypes.instrument,
-    ));
-  }
-
-  if (!locks.lineages) {
-    applyPatch(createRandomVolumeLineagePatch(
-      workingState,
-      archetypes.instrument,
-      false,
     ));
   }
 

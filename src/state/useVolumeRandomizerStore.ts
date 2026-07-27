@@ -11,9 +11,6 @@ import {
   createRandomVolumeInstrumentPatch,
 } from './volumeRandomizer/volumeInstrumentRandomizer';
 import {
-  createRandomVolumeLineagePatch,
-} from './volumeRandomizer/volumeLineageRandomizer';
-import {
   toggleVolumeRandomizerLock,
 } from './volumeRandomizer/volumeRandomizerLockPolicy';
 import {
@@ -29,9 +26,6 @@ import {
 import {
   createRandomVolumeSeedPatch,
 } from './volumeRandomizer/volumeSeedRandomizer';
-import {
-  createRandomVolumeSettingsPatch,
-} from './volumeRandomizer/volumeSettingsRandomizer';
 import {
   createRandomVolumeAgeGradientStopColorsPatch,
   createRandomVolumeVisualPatch,
@@ -105,16 +99,6 @@ create<VolumeRandomizerStore>()(
           ),
         );
       },
-      randomizeLineageSection: () => {
-        const { archetypes } = get();
-
-        applyVolumeInstrumentPatch((state) =>
-          createRandomVolumeLineagePatch(
-            state,
-            archetypes.instrument,
-          ),
-        );
-      },
       randomizeRuleForCurrentNeighborhood: () => {
         const { archetypes } = get();
 
@@ -155,17 +139,6 @@ create<VolumeRandomizerStore>()(
             state,
             locks,
             archetypes.ageGradient,
-            archetypes.instrument,
-          ),
-        );
-      },
-      randomizeVolumeSection: () => {
-        const { archetypes, locks } = get();
-
-        applyVolumeInstrumentPatch((state) =>
-          createRandomVolumeSettingsPatch(
-            state,
-            locks,
             archetypes.instrument,
           ),
         );

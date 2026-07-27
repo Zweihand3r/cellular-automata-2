@@ -7,10 +7,17 @@ import type {
 export function normalizeVolumeRandomizerLocks(
   locks: Partial<VolumeRandomizerLocks> | undefined,
 ): VolumeRandomizerLocks {
-  return {
-    ...initialVolumeRandomizerLocks,
-    ...locks,
-  };
+  return Object.fromEntries(
+    (
+      Object.keys(initialVolumeRandomizerLocks) as
+      VolumeRandomizerLockSection[]
+    ).map((section) => [
+      section,
+      typeof locks?.[section] === 'boolean'
+        ? locks[section]
+        : initialVolumeRandomizerLocks[section],
+    ]),
+  ) as VolumeRandomizerLocks;
 }
 
 export function toggleVolumeRandomizerLock(

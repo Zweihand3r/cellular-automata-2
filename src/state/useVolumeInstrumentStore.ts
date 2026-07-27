@@ -213,56 +213,6 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
           }
     ));
   },
-  selectInstrumentPreset: (preset) => {
-    set((state) => {
-      const resolution = normalizeVolumeResolution(
-        preset.cubicResolution,
-      );
-      const gridDimensions = createCubicDimensions(resolution);
-      const lineages = preset.lineages.map((lineage) => ({
-        ...lineage,
-      }));
-
-      return {
-        ageGradientStops: preset.ageGradientStops.map(
-          (stop) => ({ ...stop }),
-        ),
-        ageLength: clampInteger(
-          preset.ageLength,
-          1,
-          MAX_PHASE_LENGTH_STEPS,
-        ),
-        ageLoop: preset.ageLoop,
-        backgroundColor: preset.backgroundColor,
-        birth: [...preset.birth],
-        colorMode: preset.colorMode,
-        gridDimensions,
-        lineageColorEnabled:
-          hasMultipleLineages(lineages) &&
-          preset.lineageColorEnabled,
-        lineageMixAmount: clamp(preset.lineageMixAmount, 0, 1),
-        lineageMutation: { type: 'reset-to-indexed' as const },
-        lineageMutationToken: state.lineageMutationToken + 1,
-        lineages,
-        liveColor: preset.liveColor,
-        neighborhoodId: preset.neighborhoodId,
-        seedAgeStampMode: preset.seedAgeStampMode,
-        seedApplyToken: state.seedApplyToken + 1,
-        seedInverted: preset.seedInverted,
-        seedLineageStampMode: 'all',
-        seedParameters: clampVolumeSeedParameters(
-          preset.seedPatternId,
-          preset.seedParameters,
-          gridDimensions,
-        ),
-        seedPatternId: preset.seedPatternId,
-        seedValue: preset.seedValue,
-        selectedLineageId: lineages[0]?.id ?? 0,
-        survival: [...preset.survival],
-        wrapVolume: preset.wrapVolume,
-      };
-    });
-  },
   selectRulePreset: (preset) => {
     set({
       birth: [...preset.birth],

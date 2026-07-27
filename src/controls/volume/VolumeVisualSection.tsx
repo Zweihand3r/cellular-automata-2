@@ -1,5 +1,8 @@
 import { VOLUME_COLOR_MODE_OPTIONS } from '../../constants/volumeDefaults';
-import { MAX_PHASE_LENGTH_STEPS } from '../../constants/visualPresets';
+import {
+  AGE_GRADIENT_ARCHETYPES,
+  MAX_PHASE_LENGTH_STEPS,
+} from '../../constants/visualPresets';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
 import { useVolumeRandomizerStore } from '../../state/useVolumeRandomizerStore';
 import type { VolumeColorMode } from '../../state/volume/volumeTypes';
@@ -11,6 +14,7 @@ import { Select } from '../components/ui/Select';
 import { Switch } from '../components/ui/Switch';
 import { GradientStopEditor } from '../sections/visual/GradientStopEditor';
 import { PhaseLengthControl } from '../sections/visual/PhaseLengthControl';
+import { VisualRandomizerControls } from '../sections/visual/VisualRandomizerControls';
 import { VolumeControlLockLabel } from './VolumeControlLockLabel';
 import { VolumeLockToggle } from './VolumeLockToggle';
 
@@ -59,8 +63,17 @@ export function VolumeVisualSection() {
     useVolumeRandomizerStore(
       (state) => state.randomizeAgeGradientStopColors,
     );
+  const randomizeAgeGradient = useVolumeRandomizerStore(
+    (state) => state.randomizeAgeGradient,
+  );
   const randomizeVisualSection = useVolumeRandomizerStore(
     (state) => state.randomizeVisualSection,
+  );
+  const selectedAgeArchetype = useVolumeRandomizerStore(
+    (state) => state.archetypes.ageGradient,
+  );
+  const setRandomizerArchetype = useVolumeRandomizerStore(
+    (state) => state.setRandomizerArchetype,
   );
   const toggleRandomizerLock = useVolumeRandomizerStore(
     (state) => state.toggleRandomizerLock,
@@ -70,11 +83,11 @@ export function VolumeVisualSection() {
     <CollapsibleSection
       lock={{
         isLocked: isRandomizerLocked,
-        label: 'volume visual randomizer',
+        label: 'Visual randomizer',
         onToggle: () => toggleRandomizerLock('visual'),
       }}
       randomize={{
-        label: 'Randomize volume visual',
+        label: 'Randomize visual',
         onClick: randomizeVisualSection,
       }}
       sectionId="volume-visual"
@@ -83,7 +96,7 @@ export function VolumeVisualSection() {
       <ControlFieldRow
         label={(
           <VolumeControlLockLabel
-            label="Color mode"
+            label="Shading mode"
             target="colorMode"
           />
         )}
@@ -115,6 +128,16 @@ export function VolumeVisualSection() {
         </ControlFieldRow>
       ) : (
         <>
+          <VisualRandomizerControls
+            ariaLabel="Age randomizer archetype"
+            buttonLabel="Randomize age gradient"
+            options={AGE_GRADIENT_ARCHETYPES}
+            value={selectedAgeArchetype}
+            onChange={(value) =>
+              setRandomizerArchetype('ageGradient', value)}
+            onRandomize={randomizeAgeGradient}
+          />
+
           <Switch
             checked={ageLoop}
             label="Age loop"

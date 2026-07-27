@@ -10,10 +10,10 @@ import {
 } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
 import { ControlOverrideNote } from '../../components/layout/ControlOverrideNote';
+import { RandomizerControlGroupGap } from '../../components/domain/randomizer/RandomizerControlGroupGap';
 import { RandomizerFieldLock } from './RandomizerFieldLock';
 import { RandomizerGradientRow } from '../../components/domain/randomizer/RandomizerGradientRow';
 import { RandomizerSectionShell } from '../../components/domain/randomizer/RandomizerSectionShell';
-import './RandomizerVisualSection.css';
 
 export function RandomizerVisualSection() {
   const ageLength = useInstrumentStore((state) => state.ageLength);
@@ -74,7 +74,7 @@ export function RandomizerVisualSection() {
         title="Shading Mode"
         value={formatShadingMode(shadingMode)}
       />
-      <div className="randomizer-visual-group-gap" aria-hidden="true" />
+      <RandomizerControlGroupGap />
       <RandomizerFieldLock
         lockTarget="ageLoop"
         title="Age Loop"
@@ -93,7 +93,7 @@ export function RandomizerVisualSection() {
         onChange={(archetype) => setRandomizerArchetype('ageGradient', archetype)}
         onRandomize={randomizeAgeGradient}
       />
-      <div className="randomizer-visual-group-gap" aria-hidden="true" />
+      <RandomizerControlGroupGap />
       <RandomizerFieldLock
         lockTarget="decayLoop"
         title="Decay Loop"
@@ -112,7 +112,7 @@ export function RandomizerVisualSection() {
         onChange={(archetype) => setRandomizerArchetype('decayGradient', archetype)}
         onRandomize={randomizeDecayGradient}
       />
-      <div className="randomizer-visual-group-gap" aria-hidden="true" />
+      <RandomizerControlGroupGap />
       <RandomizerGradientRow
         ariaLabel="Lifecycle randomizer archetype"
         label="Lifecycle Gradient"

@@ -18,7 +18,6 @@ import {
   choose,
   pickWeighted,
   randomInteger,
-  rollChance,
 } from '../../utilities/randomUtils';
 import type {
   VolumeInstrumentState,
@@ -47,9 +46,6 @@ export function createRandomVolumeSeedPatch(
   const seedAgeStampMode = locks.seedAgeStamp
     ? state.seedAgeStampMode
     : pickSeedAgeStampMode(instrumentArchetype);
-  const seedInverted = locks.seedInverted
-    ? state.seedInverted
-    : rollChance(instrumentArchetype === 'structured' ? 0.08 : 0.2);
   const seedParameters = createRandomSeedParameters(
     seedPatternId,
     state,
@@ -58,7 +54,6 @@ export function createRandomVolumeSeedPatch(
   return {
     seedAgeStampMode,
     seedApplyToken: state.seedApplyToken + 1,
-    seedInverted,
     seedParameters,
     seedPatternId,
     seedValue: createSeedValue(),

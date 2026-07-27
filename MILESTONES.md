@@ -10,7 +10,7 @@ Status: **Phase 4 complete — Phase 5 pending**
 
 Goal: add a true volumetric cellular automata instrument alongside the primary
 2D Moore-8 instrument. The 3D instrument should reuse the project's mature
-rule, seed, lineage, randomization, visual, preset, and control concepts without
+rule, seed, lineage, randomization, visual, and control concepts without
 coupling its simulation engine or live state to the 2D engine.
 
 The target presentation is a lit voxel volume: living cells render as solid
@@ -187,43 +187,44 @@ The 3D home panel provides a coherent direct-control counterpart for every
 currently supported volume capability: transport, volume/camera, rules, seeds,
 lineages, visuals, settings, toolbar actions, and shortcuts.
 
-Next phase: Phase 4 restores volume randomization and composable instrument
-presets on top of these direct store actions.
+Next phase: Phase 4 brings the supported 3D randomizer workflow in line with
+the 2D instrument.
 
-## Phase 4: Randomization And Instrument Presets
+## Phase 4: Randomization Parity
 
 Status: **Complete**
 
-Purpose: restore the generative exploration workflow after the direct 3D
-instrument controls are complete.
+Purpose: match the 2D generative exploration workflow for capabilities already
+supported by the 3D instrument. Volume-only configuration stays under direct
+manual control.
 
 - [x] Generalize rule-archetype generation around maximum neighbour count so it
   can serve both 6- and 26-neighbour volume rules.
 - [x] Add 3D-aware rule archetypes where normalized 2D behavior does not
   translate well.
-- [x] Add volume rule, seed, lineage, and visual randomizers.
-- [x] Add full-instrument randomization with volume-specific lock behavior.
-- [x] Add composable 3D instrument presets that reuse the same direct store
-  actions as the control sections.
-- [x] Add a dedicated volume randomizer section/screen only where the 2D
-  interaction model transfers cleanly.
+- [x] Add volume rule, seed, and visual randomizers.
+- [x] Match the 2D full-instrument mutation boundary: randomize only rule, seed,
+  and visual state.
+- [x] Match the 2D action bar, focus controls, section order, lock controls,
+  reset actions, and Randomize/Randomize All behavior.
+- [x] Keep volume resolution, wrapping, lineage configuration, and seed
+  inversion outside randomization.
+- [x] Add a dedicated volume randomizer screen using the shared 2D
+  presentation components where behavior matches.
 - [x] Keep randomizer state and actions isolated from the 2D instrument while
   sharing generators and lock utilities where their semantics match.
-- [x] Preserve editable seed values and resolved volume dimensions as
-  reproducibility metadata.
+- [x] Preserve editable seed values and locked-seed keep/reapply behavior.
 
 ### Completion Checks
 
 - [x] `npm run lint`, `npm run build`, and `git diff --check` pass.
 - [x] Confirm native and volume-specific rule archetypes produce valid masks
   for both Moore-26 and Von Neumann-6.
-- [x] Confirm section and full-instrument randomizers, persisted locks, default
-  resolution/neighbourhood locks, and the explicit Randomize All override.
+- [x] Confirm section and full-instrument randomizers, persisted rule/seed/visual
+  locks, and the explicit Randomize All override.
+- [x] Confirm neither Randomize nor Randomize All changes resolution, wrapping,
+  lineage configuration, or seed inversion.
 - [x] Confirm locked-seed keep-volume and reapply-seed behavior.
-- [x] Confirm presets restore explicit cubic resolution, rule, seed value and
-  parameters, lineage configuration, and visual configuration.
-- [x] Confirm multi-lineage and lineage-free shader variants after preset and
-  randomizer transitions.
 - [x] Confirm the dedicated randomizer screen, toolbar action, `R` shortcut,
   shortcut help, and 360px responsive layout.
 - [x] Confirm the shared presentational controls do not regress the 2D
@@ -232,8 +233,8 @@ instrument controls are complete.
 ### Exit Condition
 
 The 3D mode can create reproducible, recognizable variations through native
-rule, seed, lineage, visual, and full-instrument randomization without coupling
-its live state to the 2D instrument.
+rule, seed, visual, and full-instrument randomization without coupling its live
+state to the 2D instrument or mutating volume-only manual configuration.
 
 Next phase: Phase 5 adds volume persistence, import/export, slice editing,
 brushes, capability reporting, and performance tuning.

@@ -1,8 +1,6 @@
-import { Dices, Shuffle } from 'lucide-react';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
-import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { RandomizerActionBar } from '../components/domain/randomizer/RandomizerActionBar';
-import './RandomizerSection.css';
+import { RandomizerSectionView } from '../components/domain/randomizer/RandomizerSectionView';
 
 export type RandomizerSectionProps = {
   onRandomizerOpen: () => void;
@@ -14,31 +12,17 @@ export function RandomizerSection({ onRandomizerOpen }: RandomizerSectionProps) 
     (state) => state.randomizeAllInstrument,
   );
   return (
-    <CollapsibleSection
-      buttons={[
-        {
-          icon: Dices,
-          label: 'Randomize all',
-          onClick: randomizeAllInstrument,
-        },
-        {
-          icon: Shuffle,
-          label: 'Randomize instrument',
-          onClick: randomizeInstrument,
-        },
-      ]}
-      className="randomizer-section"
+    <RandomizerSectionView
+      actionBar={(
+        <RandomizerActionBar
+          onConfigure={onRandomizerOpen}
+          showResetActions={false}
+        />
+      )}
+      onConfigure={onRandomizerOpen}
+      onRandomize={randomizeInstrument}
+      onRandomizeAll={randomizeAllInstrument}
       sectionId="randomizer"
-      titleContextAction={{
-        label: 'Open randomizer controls',
-        onClick: onRandomizerOpen,
-      }}
-      title="Randomizer"
-    >
-      <RandomizerActionBar
-        onConfigure={onRandomizerOpen}
-        showResetActions={false}
-      />
-    </CollapsibleSection>
+    />
   );
 }
