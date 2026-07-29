@@ -31,10 +31,17 @@ import {
   DEFAULT_VOLUME_RESOLUTION,
   DEFAULT_VOLUME_RULES,
   DEFAULT_VOLUME_SPEED,
+  DEFAULT_VOLUME_VOXEL_AGE_SIZING_MODE,
+  DEFAULT_VOLUME_VOXEL_FILL,
+  DEFAULT_VOLUME_VOXEL_MIN_FILL,
+  DEFAULT_VOLUME_WORLD_SHAPE,
   getVolumeMaxNeighborCount,
+  MAX_VOLUME_RESOLUTION,
   MAX_VOLUME_SPEED,
+  MAX_VOLUME_VOXEL_FILL,
+  MIN_VOLUME_RESOLUTION,
   MIN_VOLUME_SPEED,
-  VOLUME_RESOLUTION_OPTIONS,
+  MIN_VOLUME_VOXEL_FILL,
 } from '../constants/volumeDefaults';
 import { createSeedValue } from '../simulation/seeding/seedRandom';
 import {
@@ -68,6 +75,7 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   ageLoop: DEFAULT_VOLUME_AGE_LOOP,
   autoRotate: false,
   backgroundColor: DEFAULT_VOLUME_BACKGROUND_COLOR,
+  boundsVisible: true,
   birth: [...DEFAULT_VOLUME_RULES[DEFAULT_VOLUME_NEIGHBORHOOD].birth],
   burstSteps: DEFAULT_BURST_STEPS,
   burstToken: 0,
@@ -97,6 +105,10 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   speed: DEFAULT_VOLUME_SPEED,
   stepToken: 0,
   survival: [...DEFAULT_VOLUME_RULES[DEFAULT_VOLUME_NEIGHBORHOOD].survival],
+  voxelAgeSizingMode: DEFAULT_VOLUME_VOXEL_AGE_SIZING_MODE,
+  voxelFill: DEFAULT_VOLUME_VOXEL_FILL,
+  voxelMinFill: DEFAULT_VOLUME_VOXEL_MIN_FILL,
+  worldShape: DEFAULT_VOLUME_WORLD_SHAPE,
   wrapVolume: false,
   addAgeGradientStop: () => {
     set((state) => {
@@ -245,6 +257,9 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   setBackgroundColor: (backgroundColor) => {
     set({ backgroundColor });
   },
+  setBoundsVisible: (boundsVisible) => {
+    set({ boundsVisible });
+  },
   setBurstSteps: (burstSteps) => {
     set({
       burstSteps: clampInteger(
@@ -348,8 +363,45 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
       speed: clampInteger(speed, MIN_VOLUME_SPEED, MAX_VOLUME_SPEED),
     });
   },
+  setVoxelAgeSizingMode: (voxelAgeSizingMode) => {
+    set({ voxelAgeSizingMode });
+  },
+  setVoxelFill: (voxelFill) => {
+    set((state) => {
+      const nextVoxelFill = clamp(
+        voxelFill,
+        MIN_VOLUME_VOXEL_FILL,
+        MAX_VOLUME_VOXEL_FILL,
+      );
+
+      return {
+        voxelFill: nextVoxelFill,
+        voxelMinFill: Math.min(
+          state.voxelMinFill,
+          nextVoxelFill,
+        ),
+      };
+    });
+  },
+  setVoxelMinFill: (voxelMinFill) => {
+    set((state) => ({
+      voxelMinFill: clamp(
+        voxelMinFill,
+        MIN_VOLUME_VOXEL_FILL,
+        state.voxelFill,
+      ),
+    }));
+  },
+  setWorldShape: (worldShape) => {
+    set((state) => ({
+      worldShape,
+      wrapVolume: worldShape === 'sphere' ? false : state.wrapVolume,
+    }));
+  },
   setWrapVolume: (wrapVolume) => {
-    set({ wrapVolume });
+    set((state) => ({
+      wrapVolume: state.worldShape === 'cube' && wrapVolume,
+    }));
   },
   stepOnce: () => {
     set((state) => state.isPlaying
@@ -417,10 +469,10 @@ function normalizeVolumeResolution(resolution: number) {
     return DEFAULT_VOLUME_RESOLUTION;
   }
 
-  return VOLUME_RESOLUTION_OPTIONS.reduce((closestOption, option) =>
-    Math.abs(option - resolution) < Math.abs(closestOption - resolution)
-      ? option
-      : closestOption,
+  return clampInteger(
+    resolution,
+    MIN_VOLUME_RESOLUTION,
+    MAX_VOLUME_RESOLUTION,
   );
 }
 

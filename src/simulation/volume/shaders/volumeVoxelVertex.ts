@@ -19,6 +19,9 @@ uniform sampler2D stateTexture;
 uniform ivec3 volumeSize;
 uniform ivec2 atlasTiles;
 uniform float cellScale;
+uniform float voxelAgeSizingMode;
+uniform float voxelFill;
+uniform float voxelMinFill;
 uniform vec3 lightDirection;
 uniform mat4 modelViewMatrix;
 uniform mat4 projectionMatrix;
@@ -59,18 +62,50 @@ float unpackPhase(vec2 packed) {
   return (bytes.x * 256.0 + bytes.y) / PHASE_SCALE;
 }
 
+float smoothUnit(float value) {
+  float normalizedValue = clamp(value, 0.0, 1.0);
+
+  return normalizedValue * normalizedValue * (
+    3.0 - 2.0 * normalizedValue
+  );
+}
+
+float ageSizeFactor(float age) {
+  if (voxelAgeSizingMode < 0.5) {
+    return 1.0;
+  }
+
+  if (voxelAgeSizingMode < 1.5) {
+    return smoothUnit(age);
+  }
+
+  if (voxelAgeSizingMode < 2.5) {
+    return 1.0 - smoothUnit(age);
+  }
+
+  float pulse = 1.0 - abs(2.0 * clamp(age, 0.0, 1.0) - 1.0);
+
+  return smoothUnit(pulse);
+}
+
 void main() {
   ivec3 cell = cellForInstance(gl_InstanceID);
   vec4 state = texelFetch(stateTexture, atlasTexelFor(cell), 0);
   float alive = step(0.5, state.r);
+  float age = unpackPhase(state.gb);
+  float ageVoxelFill = mix(
+    voxelMinFill,
+    voxelFill,
+    ageSizeFactor(age)
+  );
   vec3 centeredCell =
     vec3(cell) + vec3(0.5) - vec3(volumeSize) * 0.5;
   vec3 voxelPosition =
     centeredCell * cellScale +
-    position * cellScale;
+    position * cellScale * ageVoxelFill;
 
   vAlive = alive;
-  vAge = unpackPhase(state.gb);
+  vAge = age;
 ${lineageAssignment}
   vNormal = normalize(normalMatrix * normal);
   vLightDirection = normalize(mat3(viewMatrix) * lightDirection);

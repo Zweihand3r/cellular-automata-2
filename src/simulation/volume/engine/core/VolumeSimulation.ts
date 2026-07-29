@@ -24,11 +24,13 @@ import {
   createVolumeAtlasLayout,
   type VolumeAtlasLayout,
 } from '../../atlas/volumeAtlasLayout';
+import { getVolumeWorldShapeValue } from '../../domain/volumeWorldDomain';
 import { createVolumeSeedState } from '../../seeding/createVolumeSeedState';
 import { volumeCopyFragmentShader } from '../../shaders/volumeCopyFragment';
 import { volumeFullscreenVertexShader } from '../../shaders/volumeFullscreenVertex';
 import { volumeLineageMutationFragmentShader } from '../../shaders/volumeLineageMutationFragment';
 import { createVolumeSimulationFragmentShader } from '../../shaders/volumeSimulationFragment';
+import { volumeWorldMaskFragmentShader } from '../../shaders/volumeWorldMaskFragment';
 import type { VolumeEngineSettings } from '../volumeEngineTypes';
 import { VolumeSimulationTargets } from './VolumeSimulationTargets';
 
@@ -42,6 +44,7 @@ export class VolumeSimulation {
   private readonly copyMaterial: RawShaderMaterial;
   private readonly lineageMutationMaterial: RawShaderMaterial;
   private readonly simulationMaterial: RawShaderMaterial;
+  private readonly worldMaskMaterial: RawShaderMaterial;
   private readonly targets: VolumeSimulationTargets;
   private neighborhoodId: VolumeEngineSettings['neighborhoodId'];
   private lineageRuleStrategy: LineageRuleStrategy;
@@ -67,6 +70,30 @@ export class VolumeSimulation {
         lineageId: { value: 0 },
         mutationMode: { value: 0 },
         stateTexture: { value: this.targets.readTarget.texture },
+      },
+      vertexShader: volumeFullscreenVertexShader,
+    });
+    this.worldMaskMaterial = new RawShaderMaterial({
+      fragmentShader: volumeWorldMaskFragmentShader,
+      glslVersion: GLSL3,
+      uniforms: {
+        atlasTiles: {
+          value: new Vector2(
+            this.layout.tileColumns,
+            this.layout.tileRows,
+          ),
+        },
+        stateTexture: { value: this.targets.readTarget.texture },
+        volumeSize: {
+          value: new Vector3(
+            this.layout.dimensions.width,
+            this.layout.dimensions.height,
+            this.layout.dimensions.depth,
+          ),
+        },
+        worldShape: {
+          value: getVolumeWorldShapeValue(settings.worldShape),
+        },
       },
       vertexShader: volumeFullscreenVertexShader,
     });
@@ -96,7 +123,12 @@ export class VolumeSimulation {
             this.layout.dimensions.depth,
           ),
         },
-        wrapVolume: { value: settings.wrapVolume },
+        worldShape: {
+          value: getVolumeWorldShapeValue(settings.worldShape),
+        },
+        wrapVolume: {
+          value: settings.worldShape === 'cube' && settings.wrapVolume,
+        },
       },
       vertexShader: volumeFullscreenVertexShader,
     });
@@ -136,7 +168,12 @@ export class VolumeSimulation {
       createRuleMask(settings.survival);
     this.simulationMaterial.uniforms.selectedLineageId.value =
       settings.selectedLineageId;
-    this.simulationMaterial.uniforms.wrapVolume.value = settings.wrapVolume;
+    this.simulationMaterial.uniforms.worldShape.value =
+      getVolumeWorldShapeValue(settings.worldShape);
+    this.simulationMaterial.uniforms.wrapVolume.value =
+      settings.worldShape === 'cube' && settings.wrapVolume;
+    this.worldMaskMaterial.uniforms.worldShape.value =
+      getVolumeWorldShapeValue(settings.worldShape);
   }
 
   step() {
@@ -177,6 +214,17 @@ export class VolumeSimulation {
     this.renderer.setRenderTarget(null);
   }
 
+  applyWorldShapeMask() {
+    this.worldMaskMaterial.uniforms.stateTexture.value =
+      this.targets.readTarget.texture;
+    this.renderMaterial(
+      this.worldMaskMaterial,
+      this.targets.writeTarget,
+    );
+    this.targets.swap();
+    this.renderer.setRenderTarget(null);
+  }
+
   applySeed(settings: VolumeEngineSettings) {
     const { data } = createVolumeSeedState(settings);
     const seedTexture = new DataTexture(
@@ -203,6 +251,7 @@ export class VolumeSimulation {
     this.copyMaterial.dispose();
     this.lineageMutationMaterial.dispose();
     this.simulationMaterial.dispose();
+    this.worldMaskMaterial.dispose();
     this.geometry.dispose();
   }
 

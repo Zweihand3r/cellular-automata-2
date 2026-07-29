@@ -1,7 +1,9 @@
 import {
   BoxGeometry,
+  BufferGeometry,
   Color,
   EdgesGeometry,
+  Float32BufferAttribute,
   GLSL3,
   InstancedBufferGeometry,
   LineBasicMaterial,
@@ -28,9 +30,10 @@ const LIGHT_DIRECTION = new Vector3(0.55, 0.9, 0.4).normalize();
 export class VolumeVoxelPresenter {
   private readonly scene: Scene;
   private mesh: Mesh<InstancedBufferGeometry, RawShaderMaterial> | null = null;
-  private bounds: LineSegments<EdgesGeometry, LineBasicMaterial> | null = null;
+  private bounds: LineSegments<BufferGeometry, LineBasicMaterial> | null = null;
   private lineageColorsEnabled = false;
-  private stateKey = '';
+  private volumeKey = '';
+  private boundsKey = '';
 
   constructor(scene: Scene) {
     this.scene = scene;
@@ -41,11 +44,18 @@ export class VolumeVoxelPresenter {
     stateTexture: Texture,
     settings: VolumeEngineSettings,
   ) {
-    const stateKey = createStateKey(layout);
+    const volumeKey = createVolumeKey(layout);
 
-    if (stateKey !== this.stateKey) {
-      this.replaceVolume(layout, stateTexture, settings);
-      this.stateKey = stateKey;
+    if (volumeKey !== this.volumeKey) {
+      this.replaceVoxelMesh(layout, stateTexture, settings);
+      this.volumeKey = volumeKey;
+    }
+
+    const boundsKey = createBoundsKey(layout, settings.worldShape);
+
+    if (boundsKey !== this.boundsKey) {
+      this.replaceBounds(layout, settings);
+      this.boundsKey = boundsKey;
     }
 
     this.setStateTexture(stateTexture);
@@ -83,22 +93,31 @@ export class VolumeVoxelPresenter {
         createVolumeLineageColorUniforms(settings.lineageColors);
       this.mesh.material.uniforms.lineageMixAmount.value =
         settings.lineageMixAmount;
+      this.mesh.material.uniforms.voxelAgeSizingMode.value =
+        getVoxelAgeSizingModeValue(settings.voxelAgeSizingMode);
+      this.mesh.material.uniforms.voxelFill.value = settings.voxelFill;
+      this.mesh.material.uniforms.voxelMinFill.value =
+        settings.voxelMinFill;
     }
 
     this.mesh?.material.uniforms.liveColor?.value.set(settings.liveColor);
-    this.bounds?.material.color.set(settings.liveColor);
+    if (this.bounds) {
+      this.bounds.material.color.set(settings.liveColor);
+      this.bounds.visible = settings.boundsVisible;
+    }
   }
 
   dispose() {
-    this.disposeVolume();
+    this.disposeVoxelMesh();
+    this.disposeBounds();
   }
 
-  private replaceVolume(
+  private replaceVoxelMesh(
     layout: VolumeAtlasLayout,
     stateTexture: Texture,
     settings: VolumeEngineSettings,
   ) {
-    this.disposeVolume();
+    this.disposeVoxelMesh();
 
     const maxDimension = Math.max(
       layout.dimensions.width,
@@ -137,6 +156,13 @@ export class VolumeVoxelPresenter {
         lineageMixAmount: { value: settings.lineageMixAmount },
         liveColor: { value: new Color(settings.liveColor) },
         stateTexture: { value: stateTexture },
+        voxelAgeSizingMode: {
+          value: getVoxelAgeSizingModeValue(
+            settings.voxelAgeSizingMode,
+          ),
+        },
+        voxelFill: { value: settings.voxelFill },
+        voxelMinFill: { value: settings.voxelMinFill },
         volumeSize: {
           value: new Vector3(
             layout.dimensions.width,
@@ -152,19 +178,24 @@ export class VolumeVoxelPresenter {
     this.mesh = new Mesh(geometry, material);
     this.mesh.frustumCulled = false;
     this.scene.add(this.mesh);
+  }
 
-    const volumeScale = {
-      x: layout.dimensions.width / maxDimension,
-      y: layout.dimensions.height / maxDimension,
-      z: layout.dimensions.depth / maxDimension,
-    };
-    const boundsSource = new BoxGeometry(
-      volumeScale.x * 2,
-      volumeScale.y * 2,
-      volumeScale.z * 2,
+  private replaceBounds(
+    layout: VolumeAtlasLayout,
+    settings: VolumeEngineSettings,
+  ) {
+    this.disposeBounds();
+
+    const maxDimension = Math.max(
+      layout.dimensions.width,
+      layout.dimensions.height,
+      layout.dimensions.depth,
     );
-    const boundsGeometry = new EdgesGeometry(boundsSource);
-    boundsSource.dispose();
+    const boundsGeometry = createBoundsGeometry(
+      layout,
+      settings.worldShape,
+      maxDimension,
+    );
     const boundsMaterial = new LineBasicMaterial({
       color: new Color(settings.liveColor),
       depthWrite: false,
@@ -175,14 +206,16 @@ export class VolumeVoxelPresenter {
     this.scene.add(this.bounds);
   }
 
-  private disposeVolume() {
+  private disposeVoxelMesh() {
     if (this.mesh) {
       this.scene.remove(this.mesh);
       this.mesh.geometry.dispose();
       this.mesh.material.dispose();
       this.mesh = null;
     }
+  }
 
+  private disposeBounds() {
     if (this.bounds) {
       this.scene.remove(this.bounds);
       this.bounds.geometry.dispose();
@@ -205,12 +238,94 @@ function createVoxelGeometry(instanceCount: number) {
   return geometry;
 }
 
-function createStateKey(layout: VolumeAtlasLayout) {
+function createVolumeKey(layout: VolumeAtlasLayout) {
   return [
     layout.dimensions.width,
     layout.dimensions.height,
     layout.dimensions.depth,
   ].join(':');
+}
+
+function createBoundsKey(
+  layout: VolumeAtlasLayout,
+  worldShape: VolumeEngineSettings['worldShape'],
+) {
+  return `${createVolumeKey(layout)}:${worldShape}`;
+}
+
+function createBoundsGeometry(
+  layout: VolumeAtlasLayout,
+  worldShape: VolumeEngineSettings['worldShape'],
+  maxDimension: number,
+) {
+  if (worldShape === 'sphere') {
+    const radius = Math.min(
+      layout.dimensions.width,
+      layout.dimensions.height,
+      layout.dimensions.depth,
+    ) / maxDimension;
+
+    return createSphereBoundsGeometry(radius);
+  }
+
+  const boundsSource = new BoxGeometry(
+    layout.dimensions.width / maxDimension * 2,
+    layout.dimensions.height / maxDimension * 2,
+    layout.dimensions.depth / maxDimension * 2,
+  );
+  const boundsGeometry = new EdgesGeometry(boundsSource);
+  boundsSource.dispose();
+
+  return boundsGeometry;
+}
+
+function createSphereBoundsGeometry(radius: number) {
+  const segmentCount = 96;
+  const positions: number[] = [];
+  const addRingSegment = (
+    startAngle: number,
+    endAngle: number,
+    plane: 'xy' | 'xz' | 'yz',
+  ) => {
+    const startCos = Math.cos(startAngle) * radius;
+    const startSin = Math.sin(startAngle) * radius;
+    const endCos = Math.cos(endAngle) * radius;
+    const endSin = Math.sin(endAngle) * radius;
+
+    if (plane === 'xy') {
+      positions.push(
+        startCos, startSin, 0,
+        endCos, endSin, 0,
+      );
+    } else if (plane === 'xz') {
+      positions.push(
+        startCos, 0, startSin,
+        endCos, 0, endSin,
+      );
+    } else {
+      positions.push(
+        0, startCos, startSin,
+        0, endCos, endSin,
+      );
+    }
+  };
+
+  for (let segment = 0; segment < segmentCount; segment += 1) {
+    const startAngle = segment / segmentCount * Math.PI * 2;
+    const endAngle = (segment + 1) / segmentCount * Math.PI * 2;
+
+    addRingSegment(startAngle, endAngle, 'xy');
+    addRingSegment(startAngle, endAngle, 'xz');
+    addRingSegment(startAngle, endAngle, 'yz');
+  }
+
+  const geometry = new BufferGeometry();
+  geometry.setAttribute(
+    'position',
+    new Float32BufferAttribute(positions, 3),
+  );
+
+  return geometry;
 }
 
 function hasVolumeLineageColors(settings: VolumeEngineSettings) {
@@ -247,4 +362,20 @@ function createVolumeAgePositionUniforms(
     { length: MAX_AGE_GRADIENT_STOPS },
     (_, index) => gradient.positions[index] ?? 1,
   );
+}
+
+function getVoxelAgeSizingModeValue(
+  mode: VolumeEngineSettings['voxelAgeSizingMode'],
+) {
+  const values: Record<
+    VolumeEngineSettings['voxelAgeSizingMode'],
+    number
+  > = {
+    constant: 0,
+    grow: 1,
+    shrink: 2,
+    pulse: 3,
+  };
+
+  return values[mode];
 }

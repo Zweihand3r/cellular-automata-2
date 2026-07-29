@@ -1,5 +1,8 @@
 import type { SeedAgeStampMode } from '../../../constants/seedOptions';
-import type { VolumeGridDimensions } from '../../../state/volume/volumeTypes';
+import type {
+  VolumeGridDimensions,
+  VolumeWorldShape,
+} from '../../../state/volume/volumeTypes';
 import { CELL_STATE_ALIVE_BYTE } from '../../cellState';
 import { normalizeSeedLineageIds } from '../../seeding/seedLineages';
 import { packSeedPhase } from '../../seeding/seedPhase';
@@ -8,6 +11,7 @@ import {
   createVolumeAtlasLayout,
   getVolumeAtlasDataIndex,
 } from '../atlas/volumeAtlasLayout';
+import { containsVolumeCell } from '../domain/volumeWorldDomain';
 import {
   evaluateVolumeSeedCell,
   evaluateVolumeSeedLineageSlot,
@@ -27,6 +31,7 @@ export function createVolumeSeedState({
   seedParameters,
   seedPatternId,
   seedValue,
+  worldShape,
 }: {
   ageGradient: {
     ageStep: number;
@@ -38,6 +43,7 @@ export function createVolumeSeedState({
   seedParameters: SeedParameterValues;
   seedPatternId: VolumeSeedPatternId;
   seedValue: string;
+  worldShape: VolumeWorldShape;
 }) {
   const layout = createVolumeAtlasLayout(gridDimensions);
   const data = new Uint8Array(
@@ -51,6 +57,16 @@ export function createVolumeSeedState({
   for (let z = 0; z < depth; z += 1) {
     for (let y = 0; y < height; y += 1) {
       for (let x = 0; x < width; x += 1) {
+        if (!containsVolumeCell(
+          worldShape,
+          layout.dimensions,
+          x,
+          y,
+          z,
+        )) {
+          continue;
+        }
+
         const context = createVolumeSeedCellContext({
           depth,
           height,

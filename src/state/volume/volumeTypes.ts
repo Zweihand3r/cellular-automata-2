@@ -23,6 +23,12 @@ export type VolumeGridDimensions = {
 
 export type VolumeNeighborhoodId = 'von-neumann-6' | 'moore-26';
 export type VolumeColorMode = 'mono' | 'age';
+export type VolumeWorldShape = 'cube' | 'sphere';
+export type VolumeVoxelAgeSizingMode =
+  | 'constant'
+  | 'grow'
+  | 'shrink'
+  | 'pulse';
 
 export type VolumeInstrumentState = {
   ageGradientStops: AgeGradientStop[];
@@ -30,6 +36,7 @@ export type VolumeInstrumentState = {
   ageLoop: boolean;
   autoRotate: boolean;
   backgroundColor: string;
+  boundsVisible: boolean;
   birth: number[];
   burstSteps: number;
   burstToken: number;
@@ -56,6 +63,10 @@ export type VolumeInstrumentState = {
   speed: number;
   stepToken: number;
   survival: number[];
+  voxelAgeSizingMode: VolumeVoxelAgeSizingMode;
+  voxelFill: number;
+  voxelMinFill: number;
+  worldShape: VolumeWorldShape;
   wrapVolume: boolean;
 };
 
@@ -78,6 +89,7 @@ export type VolumeInstrumentActions = {
   setAgeLoop: (ageLoop: boolean) => void;
   setAutoRotate: (autoRotate: boolean) => void;
   setBackgroundColor: (backgroundColor: string) => void;
+  setBoundsVisible: (boundsVisible: boolean) => void;
   setBurstSteps: (burstSteps: number) => void;
   setColorMode: (colorMode: VolumeColorMode) => void;
   setCubicResolution: (resolution: number) => void;
@@ -98,6 +110,12 @@ export type VolumeInstrumentActions = {
   selectSeedPattern: (seedPatternId: VolumeSeedPatternId) => void;
   setSeedValue: (seedValue: string) => void;
   setSpeed: (speed: number) => void;
+  setVoxelAgeSizingMode: (
+    voxelAgeSizingMode: VolumeVoxelAgeSizingMode,
+  ) => void;
+  setVoxelFill: (voxelFill: number) => void;
+  setVoxelMinFill: (voxelMinFill: number) => void;
+  setWorldShape: (worldShape: VolumeWorldShape) => void;
   setWrapVolume: (wrapVolume: boolean) => void;
   stepOnce: () => void;
   toggleBirthCount: (count: number) => void;

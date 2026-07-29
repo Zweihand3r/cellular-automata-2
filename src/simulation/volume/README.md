@@ -10,6 +10,9 @@ two-dimensional `AutomataEngine`.
   orbit controls, volume simulation, and disposable presentation resources.
 - `volumeAtlasLayout` maps explicit XYZ volume coordinates into tiled 2D atlas
   texels with one tile per Z slice.
+- Cube and sphere worlds share that cubic atlas. A common CPU/GPU domain test
+  clips seeds, excludes out-of-domain neighbours, and permanently masks removed
+  cells when the world shape changes. Wrapping remains cube-only.
 - `VolumeSimulation` owns two unsigned-byte RGBA render targets, a fullscreen
   seed-copy pass, and a generated fullscreen automata pass. The presenter never
   owns or mutates simulation state.
@@ -22,12 +25,16 @@ two-dimensional `AutomataEngine`.
   deterministic random living neighbour's lineage.
 - `VolumeVoxelPresenter` issues one instanced indexed-cube draw. Its WebGL2
   vertex shader derives XYZ and atlas coordinates from `gl_InstanceID`, samples
-  the active target directly, and collapses dead instances. The fragment shader
-  renders solid mono or age-toned cubes with ambient and directional lighting,
-  with an indexed-lineage color variant when lineage tinting is active.
-- `useVolumeInstrumentStore` owns volume transport, cubic resolution, native 3D
-  rule masks, wrapping, seed configuration, visual configuration, and
-  command-token actions independently of the 2D store.
+  the active target directly, collapses dead instances, and applies a live
+  per-cell voxel-fill scale without rebuilding geometry. Fixed, grow,
+  shrink, and pulse mappings can interpolate voxel fill from normalized age.
+  The fragment shader renders solid mono or age-toned cubes with ambient and
+  directional lighting, with an indexed-lineage color variant when lineage
+  tinting is active. The volume-edge indicator is a separate presentation
+  object whose visibility can be changed without rebuilding the volume.
+- `useVolumeInstrumentStore` owns volume transport, world shape, cubic
+  resolution, native 3D rule masks, wrapping, seed configuration, visual
+  configuration, and command-token actions independently of the 2D store.
 - Playback uses a requestAnimationFrame accumulator capped at four automata
   passes per rendered frame. Pausing clears elapsed time; a manual step maps to
   exactly one pass. Bursts reuse the shared exact-step runner but use the same
@@ -43,8 +50,9 @@ two-dimensional `AutomataEngine`.
 - Neighbour count is transient. The supplied prototype description does not use
   its stored neighbour count for rendering, while retaining it would displace
   lineage data.
-- Keep the initial supported volume choices at 32³, 48³, and 64³. Larger
-  volumes require explicit profiling.
+- Keep the supported cubic resolution range at 32³–64³. The live integer
+  control includes both odd and even dimensions; larger volumes require
+  explicit profiling.
 - Use a real voxel presenter. Point sprites and impostors are not the visual
   target.
 

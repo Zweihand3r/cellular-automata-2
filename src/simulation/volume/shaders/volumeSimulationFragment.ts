@@ -1,6 +1,7 @@
 import { MAX_LINEAGES } from '../../../constants/lineages';
 import type { VolumeNeighborhoodId } from '../../../state/volume/volumeTypes';
 import type { LineageRuleStrategy } from '../../lineageEncoding';
+import { volumeWorldDomainShader } from './volumeWorldDomainShader';
 
 type VolumeNeighborOffset = readonly [number, number, number];
 
@@ -34,6 +35,7 @@ uniform sampler2D stateTexture;
 uniform ivec3 volumeSize;
 uniform ivec2 atlasTiles;
 uniform bool wrapVolume;
+uniform int worldShape;
 uniform float birthMask[27];
 uniform float survivalMask[27];
 uniform bool ageLoop;
@@ -44,6 +46,8 @@ out vec4 outputColor;
 
 const float BYTE_SCALE = 255.0;
 const float PHASE_SCALE = 65535.0;
+
+${volumeWorldDomainShader}
 
 ivec2 atlasTexelFor(ivec3 cell) {
   ivec2 tile = ivec2(
@@ -58,7 +62,10 @@ vec4 sampleCell(ivec3 cell) {
   ivec3 samplePosition = cell;
   vec4 sampledState = vec4(0.0);
 
-  if (wrapVolume) {
+  if (
+    wrapVolume &&
+    worldShape == VOLUME_WORLD_SHAPE_CUBE
+  ) {
     samplePosition = ivec3(
       (samplePosition.x % volumeSize.x + volumeSize.x) % volumeSize.x,
       (samplePosition.y % volumeSize.y + volumeSize.y) % volumeSize.y,
@@ -71,7 +78,8 @@ vec4 sampleCell(ivec3 cell) {
     );
   } else if (
     all(greaterThanEqual(samplePosition, ivec3(0))) &&
-    all(lessThan(samplePosition, volumeSize))
+    all(lessThan(samplePosition, volumeSize)) &&
+    isCellInVolumeWorld(samplePosition, volumeSize, worldShape)
   ) {
     sampledState = texelFetch(
       stateTexture,
@@ -111,6 +119,12 @@ void main() {
   }
 
   ivec3 cell = ivec3(cellXY, z);
+
+  if (!isCellInVolumeWorld(cell, volumeSize, worldShape)) {
+    outputColor = vec4(0.0);
+    return;
+  }
+
   vec4 previousCell = texelFetch(stateTexture, atlasTexel, 0);
   float wasAlive = step(0.5, previousCell.r);
 ${createNeighborSamplingBlock(offsets)}

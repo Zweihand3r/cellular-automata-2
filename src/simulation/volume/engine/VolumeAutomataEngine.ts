@@ -79,6 +79,8 @@ export class VolumeAutomataEngine {
       this.settings.gridDimensions,
       settings.gridDimensions,
     );
+    const worldShapeChanged =
+      this.settings.worldShape !== settings.worldShape;
     this.settings = settings;
     this.renderer.setClearColor(settings.backgroundColor, 1);
     this.controls.autoRotate = settings.autoRotate;
@@ -96,7 +98,16 @@ export class VolumeAutomataEngine {
       this.stateInitialized = true;
     } else {
       this.simulation.setSettings(settings);
-      this.voxelPresenter.setPresentationSettings(settings);
+
+      if (worldShapeChanged) {
+        this.simulation.applyWorldShapeMask();
+      }
+
+      this.voxelPresenter.setVolume(
+        this.simulation.layout,
+        this.simulation.stateTexture,
+        settings,
+      );
     }
 
     this.render();

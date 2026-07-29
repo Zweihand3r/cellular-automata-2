@@ -1,12 +1,14 @@
 import type {
   VolumeColorMode,
   VolumeNeighborhoodId,
+  VolumeVoxelAgeSizingMode,
+  VolumeWorldShape,
 } from '../state/volume/volumeTypes';
 import type { AgeGradientStop } from './visualPresets';
 
-export const VOLUME_RESOLUTION_OPTIONS = [32, 48, 64] as const;
-
 export const DEFAULT_VOLUME_RESOLUTION = 48;
+export const MIN_VOLUME_RESOLUTION = 32;
+export const MAX_VOLUME_RESOLUTION = 64;
 export const DEFAULT_VOLUME_BACKGROUND_COLOR = '#06070a';
 export const DEFAULT_VOLUME_LIVE_COLOR = '#f4fbff';
 export const DEFAULT_VOLUME_COLOR_MODE: VolumeColorMode = 'age';
@@ -21,6 +23,13 @@ export const DEFAULT_VOLUME_AGE_GRADIENT_STOPS: AgeGradientStop[] = [
   { color: '#ffffff', position: 100 },
 ];
 export const DEFAULT_VOLUME_LINEAGE_MIX_AMOUNT = 0.7;
+export const DEFAULT_VOLUME_VOXEL_AGE_SIZING_MODE:
+  VolumeVoxelAgeSizingMode = 'constant';
+export const DEFAULT_VOLUME_VOXEL_FILL = 1;
+export const DEFAULT_VOLUME_VOXEL_MIN_FILL = 0.1;
+export const DEFAULT_VOLUME_WORLD_SHAPE: VolumeWorldShape = 'cube';
+export const MIN_VOLUME_VOXEL_FILL = 0.1;
+export const MAX_VOLUME_VOXEL_FILL = 1;
 export const DEFAULT_VOLUME_SPEED = 12;
 export const MIN_VOLUME_SPEED = 1;
 export const MAX_VOLUME_SPEED = 60;
@@ -39,6 +48,24 @@ export const VOLUME_COLOR_MODE_OPTIONS: readonly {
 }[] = [
   { label: 'Age gradient', value: 'age' },
   { label: 'Mono', value: 'mono' },
+];
+
+export const VOLUME_VOXEL_AGE_SIZING_OPTIONS: readonly {
+  label: string;
+  value: VolumeVoxelAgeSizingMode;
+}[] = [
+  { label: 'Fixed', value: 'constant' },
+  { label: 'Grow', value: 'grow' },
+  { label: 'Shrink', value: 'shrink' },
+  { label: 'Pulse', value: 'pulse' },
+];
+
+export const VOLUME_WORLD_SHAPE_OPTIONS: readonly {
+  label: string;
+  value: VolumeWorldShape;
+}[] = [
+  { label: 'Cube', value: 'cube' },
+  { label: 'Sphere', value: 'sphere' },
 ];
 
 export const DEFAULT_VOLUME_RULES: Record<

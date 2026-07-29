@@ -2,6 +2,8 @@ import type {
   VolumeColorMode,
   VolumeGridDimensions,
   VolumeNeighborhoodId,
+  VolumeVoxelAgeSizingMode,
+  VolumeWorldShape,
 } from '../../../state/volume/volumeTypes';
 import type { SeedAgeStampMode } from '../../../constants/seedOptions';
 import type { CompiledAgeGradient } from '../../../constants/visualPresets';
@@ -14,6 +16,7 @@ export type VolumeEngineSettings = {
   ageLoop: boolean;
   autoRotate: boolean;
   backgroundColor: string;
+  boundsVisible: boolean;
   birth: number[];
   colorMode: VolumeColorMode;
   gridDimensions: VolumeGridDimensions;
@@ -31,6 +34,10 @@ export type VolumeEngineSettings = {
   seedAgeStampMode: SeedAgeStampMode;
   seedInverted: boolean;
   survival: number[];
+  voxelAgeSizingMode: VolumeVoxelAgeSizingMode;
+  voxelFill: number;
+  voxelMinFill: number;
+  worldShape: VolumeWorldShape;
   wrapVolume: boolean;
 };
 

@@ -20,6 +20,9 @@ export function VolumeAutomataCanvas() {
   const backgroundColor = useVolumeInstrumentStore(
     (state) => state.backgroundColor,
   );
+  const boundsVisible = useVolumeInstrumentStore(
+    (state) => state.boundsVisible,
+  );
   const birth = useVolumeInstrumentStore((state) => state.birth);
   const burstSteps = useVolumeInstrumentStore((state) => state.burstSteps);
   const burstToken = useVolumeInstrumentStore((state) => state.burstToken);
@@ -71,6 +74,14 @@ export function VolumeAutomataCanvas() {
   const speed = useVolumeInstrumentStore((state) => state.speed);
   const stepToken = useVolumeInstrumentStore((state) => state.stepToken);
   const survival = useVolumeInstrumentStore((state) => state.survival);
+  const voxelAgeSizingMode = useVolumeInstrumentStore(
+    (state) => state.voxelAgeSizingMode,
+  );
+  const voxelFill = useVolumeInstrumentStore((state) => state.voxelFill);
+  const voxelMinFill = useVolumeInstrumentStore(
+    (state) => state.voxelMinFill,
+  );
+  const worldShape = useVolumeInstrumentStore((state) => state.worldShape);
   const wrapVolume = useVolumeInstrumentStore((state) => state.wrapVolume);
   const selectedLineageId = useVolumeInstrumentStore(
     (state) => state.selectedLineageId,
@@ -93,6 +104,7 @@ export function VolumeAutomataCanvas() {
       ageLoop,
       autoRotate,
       backgroundColor,
+      boundsVisible,
       birth,
       colorMode,
       gridDimensions,
@@ -117,6 +129,10 @@ export function VolumeAutomataCanvas() {
       seedValue,
       selectedLineageId,
       survival,
+      voxelAgeSizingMode,
+      voxelFill,
+      voxelMinFill,
+      worldShape,
       wrapVolume,
     }),
     [
@@ -125,6 +141,7 @@ export function VolumeAutomataCanvas() {
       ageLoop,
       autoRotate,
       backgroundColor,
+      boundsVisible,
       birth,
       colorMode,
       gridDimensions,
@@ -141,6 +158,10 @@ export function VolumeAutomataCanvas() {
       seedValue,
       selectedLineageId,
       survival,
+      voxelAgeSizingMode,
+      voxelFill,
+      voxelMinFill,
+      worldShape,
       wrapVolume,
     ],
   );
