@@ -38,8 +38,8 @@ export const VOLUME_NEIGHBORHOOD_OPTIONS: readonly {
   label: string;
   value: VolumeNeighborhoodId;
 }[] = [
-  { label: 'Moore 26', value: 'moore-26' },
   { label: 'Von Neumann 6', value: 'von-neumann-6' },
+  { label: 'Moore 26', value: 'moore-26' },
 ];
 
 export const VOLUME_COLOR_MODE_OPTIONS: readonly {

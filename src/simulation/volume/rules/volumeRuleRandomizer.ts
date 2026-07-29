@@ -1,6 +1,5 @@
 import {
   NATIVE_RULE_ARCHETYPES,
-  createRandomRuleForNeighborCount,
   type NativeRuleArchetypeId,
   type RuleRandomizerArchetypeHint,
   type VolumeRuleArchetypeId,
@@ -10,6 +9,9 @@ import type {
 } from '../../../state/volume/volumeTypes';
 import { getVolumeMaxNeighborCount } from '../../../constants/volumeDefaults';
 import { choose } from '../../../utilities/randomUtils';
+import {
+  createResearchCalibratedVolumeRule,
+} from './volumeRuleArchetypeGenerator';
 
 export type VolumeRuleArchetypeSelection =
   | 'any'
@@ -37,9 +39,10 @@ export function createRandomVolumeRule(
   const resolvedArchetype = archetype === 'any'
     ? choose(VOLUME_RULE_ARCHETYPES).id
     : archetype;
-  const rule = createRandomRuleForNeighborCount(
-    getVolumeMaxNeighborCount(neighborhoodId),
+  const rule = createResearchCalibratedVolumeRule(
+    neighborhoodId,
     resolvedArchetype,
+    getVolumeMaxNeighborCount(neighborhoodId),
   );
 
   return {

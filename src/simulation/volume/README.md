@@ -162,6 +162,11 @@ successfully.
 - Shared rule generation now accepts an explicit maximum neighbour count.
   Native rule families remain available, while Crystal, Filament, and Cloud
   provide volume-aware profiles for both 6- and 26-neighbour rules.
+- The volume rule generator keeps those procedural families but calibrates
+  them with neighborhood-specific preset anchors. Their original count shapes
+  are projected into the researched Moore-26 and Von Neumann-6 ranges, then
+  bounded jitter, additions, removals, and occasional exact presets preserve
+  variety without treating extrapolated rules as published presets.
 - Rule, seed, and visual randomizers write through the direct volume instrument
   state path. Full-instrument randomization uses the same three-domain boundary
   as the 2D instrument.

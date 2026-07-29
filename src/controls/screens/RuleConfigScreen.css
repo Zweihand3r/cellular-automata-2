@@ -5,7 +5,6 @@
 
 .rule-config-presets-section {
   min-width: 0;
-  min-height: 0;
   padding-top: 0;
 }
 
@@ -24,4 +23,10 @@
 
 .rule-config-presets-section .control-group-content {
   overflow: visible;
+}
+
+.volume-rule-config-content
+  .rule-config-presets-section
+  .control-group-content {
+  overflow: hidden;
 }

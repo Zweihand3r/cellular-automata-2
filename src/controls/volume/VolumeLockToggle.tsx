@@ -4,6 +4,7 @@ import {
   type VolumeRandomizerLockSection,
 } from '../../state/useVolumeRandomizerStore';
 import { InlineIconToggle } from '../components/ui/InlineIconToggle';
+import { VOLUME_LOCK_LABELS } from './volumeLockLabels';
 
 export function VolumeLockToggle({
   className,
@@ -35,17 +36,3 @@ export function VolumeLockToggle({
     />
   );
 }
-
-const VOLUME_LOCK_LABELS:
-Record<VolumeRandomizerLockSection, string> = {
-  ageLength: 'age length',
-  ageLoop: 'age loop',
-  backgroundColor: 'background color',
-  colorMode: 'shading mode',
-  rule: 'rule randomizer',
-  ruleNeighborhood: 'rule neighborhood',
-  seed: 'seed randomizer',
-  seedAgeStamp: 'seed age stamp',
-  seedMode: 'seed mode',
-  visual: 'visual randomizer',
-};

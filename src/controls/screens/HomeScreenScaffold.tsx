@@ -138,6 +138,7 @@ export function HomeScreenScaffold({
                   <VolumeHomeScreenSections
                     onControlsOpen={onControlsOpen}
                     onRandomizerOpen={onRandomizerOpen}
+                    onRuleConfigOpen={onRuleConfigOpen}
                   />
                 )}
           </motion.div>

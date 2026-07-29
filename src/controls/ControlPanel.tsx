@@ -22,6 +22,7 @@ import { SnapshotsScreen } from './screens/SnapshotsScreen';
 import { VisualCustomizationScreen } from './screens/VisualCustomizationScreen';
 import { VolumeControlsScreen } from './screens/VolumeControlsScreen';
 import { VolumeRandomizerScreen } from './screens/VolumeRandomizerScreen';
+import { VolumeRuleConfigScreen } from './screens/VolumeRuleConfigScreen';
 import { VolumePanelToolbar } from './VolumePanelToolbar';
 import './ControlPanel.css';
 
@@ -72,7 +73,8 @@ export function ControlPanel() {
     instrumentMode === '3d' &&
     screen !== 'home' &&
     screen !== 'controls' &&
-    screen !== 'randomizer'
+    screen !== 'randomizer' &&
+    screen !== 'rule-config'
       ? 'home'
       : screen;
 
@@ -362,6 +364,9 @@ export function ControlPanel() {
                   )}
                   {instrumentMode === '3d' && renderedScreen === 'randomizer' && (
                     <VolumeRandomizerScreen onBack={goBack} />
+                  )}
+                  {instrumentMode === '3d' && renderedScreen === 'rule-config' && (
+                    <VolumeRuleConfigScreen onBack={goBack} />
                   )}
                 </motion.div>
               </AnimatePresence>
