@@ -11,15 +11,6 @@ export type Moore8Rule = {
 
 const neighborCounts: Moore8NeighborCount[] = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 
-export function toggleRuleCount(
-  counts: RuleNeighborCount[],
-  count: RuleNeighborCount,
-) {
-  return counts.includes(count)
-    ? counts.filter((currentCount) => currentCount !== count)
-    : [...counts, count].sort((left, right) => left - right);
-}
-
 export function createCustomMoore8Rule(
   birth: RuleNeighborCount[],
   survival: RuleNeighborCount[],

@@ -1,0 +1,37 @@
+.rule-count-sticky-sentinel {
+  height: 1px;
+  margin-bottom: -1px;
+  pointer-events: none;
+}
+
+.rule-count-sticky-panel {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  gap: var(--control-gap-sm);
+  /* Cancel the extra screen-grid gap introduced by the marker sibling. */
+  margin-top: calc(-1 * var(--control-gap-lg));
+  margin-inline: -2px -6px;
+  padding: 2px 6px 8px 2px;
+  border-bottom: 1px solid var(--transparent);
+  background: var(--transparent);
+  box-shadow: none;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.rule-count-sticky-panel.is-stuck {
+  border-bottom-color: var(--panel-border);
+  background: var(--panel-bg);
+  box-shadow:
+    0 10px 18px color-mix(in srgb, var(--panel-bg) 80%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rule-count-sticky-panel {
+    transition: none;
+  }
+}

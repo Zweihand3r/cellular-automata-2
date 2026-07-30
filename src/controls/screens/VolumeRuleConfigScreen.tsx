@@ -4,6 +4,7 @@ import {
 } from '../../constants/volumeRulePresets';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
+import { RuleCountStickyPanel } from '../components/domain/rules/RuleCountStickyPanel';
 import {
   PanelScreen,
   PanelScreenContent,
@@ -28,7 +29,7 @@ export function VolumeRuleConfigScreen({
 }: {
   onBack: () => void;
 }) {
-  const { contentRef, scrollbar } = usePanelScreenScroll({
+  const { contentRef, scrollbar, scrollElement } = usePanelScreenScroll({
     screen: 'rule-config',
   });
 
@@ -58,10 +59,10 @@ export function VolumeRuleConfigScreen({
 
         <VolumeRuleRandomizerControls />
 
-        <div className="rule-config-sticky-counts">
+        <RuleCountStickyPanel scrollRoot={scrollElement}>
           <VolumeRuleCountControls />
           <VolumeRuleStateCountControl />
-        </div>
+        </RuleCountStickyPanel>
 
         <CollapsibleSection
           className="rule-config-presets-section"

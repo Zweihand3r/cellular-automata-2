@@ -109,9 +109,11 @@ export type VolumeInstrumentActions = {
     value: SeedParameterValue,
   ) => void;
   selectSeedPattern: (seedPatternId: VolumeSeedPatternId) => void;
+  setBirthCounts: (counts: number[]) => void;
   setSeedValue: (seedValue: string) => void;
   setSpeed: (speed: number) => void;
   setStateCount: (stateCount: number) => void;
+  setSurvivalCounts: (counts: number[]) => void;
   setVoxelAgeSizingMode: (
     voxelAgeSizingMode: VolumeVoxelAgeSizingMode,
   ) => void;
@@ -120,9 +122,7 @@ export type VolumeInstrumentActions = {
   setWorldShape: (worldShape: VolumeWorldShape) => void;
   setWrapVolume: (wrapVolume: boolean) => void;
   stepOnce: () => void;
-  toggleBirthCount: (count: number) => void;
   togglePlaying: () => void;
-  toggleSurvivalCount: (count: number) => void;
   updateAgeGradientStop: (
     index: number,
     stop: Partial<AgeGradientStop>,

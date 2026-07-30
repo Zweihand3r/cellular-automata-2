@@ -8,19 +8,6 @@
   padding-top: 0;
 }
 
-.rule-config-sticky-counts {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  display: grid;
-  gap: var(--control-gap-sm);
-  margin-inline: -2px -6px;
-  padding: 2px 6px 8px 2px;
-  border-bottom: 1px solid var(--panel-border);
-  background: var(--panel-bg);
-  box-shadow: 0 10px 18px color-mix(in srgb, var(--panel-bg) 80%, transparent);
-}
-
 .rule-config-presets-section .control-group-content {
   overflow: visible;
 }

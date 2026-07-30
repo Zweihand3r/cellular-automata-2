@@ -23,6 +23,5 @@
   border-radius: var(--control-radius);
   background: var(--control-secondary);
   color: var(--text-primary);
-  font: inherit;
   font-size: var(--control-font-size);
 }

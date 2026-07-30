@@ -115,8 +115,8 @@ export type RuleState = {
 };
 
 export type RuleActions = {
-  toggleBirthCount: (count: RuleNeighborCount) => void;
-  toggleSurvivalCount: (count: RuleNeighborCount) => void;
+  setBirthCounts: (counts: RuleNeighborCount[]) => void;
+  setSurvivalCounts: (counts: RuleNeighborCount[]) => void;
   selectRulePreset: (rule: Moore8Rule) => void;
   setRuleNeighborhood: (ruleNeighborhood: RuleNeighborhoodId) => void;
 };

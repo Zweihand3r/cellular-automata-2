@@ -1,0 +1,72 @@
+.rule-count-row {
+  display: grid;
+  gap: var(--control-gap-sm);
+  color: var(--text-control);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+}
+
+.rule-count-heading {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--control-gap-md);
+}
+
+.rule-count-actions {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--control-gap-md);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: var(--control-font-weight);
+}
+
+.rule-count-action {
+  width: auto;
+  min-width: 0;
+  height: auto;
+  min-height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--transparent);
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.rule-count-action:not(:disabled):hover,
+.rule-count-action:not(:disabled):focus-visible {
+  color: var(--control-primary-hover);
+  outline: 0;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 62%, transparent);
+  text-underline-offset: 2px;
+}
+
+.rule-count-action:disabled {
+  color: var(--text-muted);
+  cursor: default;
+  opacity: 0.5;
+}
+
+.rule-count-grid {
+  display: grid;
+  gap: 4px;
+  touch-action: none;
+  user-select: none;
+}
+
+.rule-count-toggle {
+  min-width: 0;
+  min-height: var(--control-height-small);
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}

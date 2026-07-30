@@ -1,6 +1,7 @@
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
 import { RuleCountControls } from '../components/domain/rules/RuleCountControls';
+import { RuleCountStickyPanel } from '../components/domain/rules/RuleCountStickyPanel';
 import { RuleNeighborhoodSelect } from '../components/domain/rules/RuleNeighborhoodSelect';
 import { RulePresetList } from '../components/domain/rules/RulePresetList';
 import { RuleRandomizerControls } from '../components/domain/rules/RuleRandomizerControls';
@@ -15,7 +16,7 @@ type RuleConfigScreenProps = {
 };
 
 export function RuleConfigScreen({ onBack }: RuleConfigScreenProps) {
-  const { contentRef, scrollbar } = usePanelScreenScroll({
+  const { contentRef, scrollbar, scrollElement } = usePanelScreenScroll({
     screen: 'rule-config',
   });
 
@@ -39,9 +40,9 @@ export function RuleConfigScreen({ onBack }: RuleConfigScreenProps) {
 
         <RuleRandomizerControls />
 
-        <div className="rule-config-sticky-counts">
+        <RuleCountStickyPanel scrollRoot={scrollElement}>
           <RuleCountControls />
-        </div>
+        </RuleCountStickyPanel>
 
         <CollapsibleSection
           className="rule-config-presets-section"

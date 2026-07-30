@@ -260,6 +260,11 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   setAgeLoop: (ageLoop) => {
     set({ ageLoop });
   },
+  setBirthCounts: (birth) => {
+    set((state) => ({
+      birth: normalizeVolumeRuleCounts(birth, state.neighborhoodId),
+    }));
+  },
   setBackgroundColor: (backgroundColor) => {
     set({ backgroundColor });
   },
@@ -373,6 +378,11 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   setStateCount: (stateCount) => {
     set({ stateCount: normalizeVolumeStateCount(stateCount) });
   },
+  setSurvivalCounts: (survival) => {
+    set((state) => ({
+      survival: normalizeVolumeRuleCounts(survival, state.neighborhoodId),
+    }));
+  },
   setVoxelAgeSizingMode: (voxelAgeSizingMode) => {
     set({ voxelAgeSizingMode });
   },
@@ -418,26 +428,8 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
       ? state
       : { stepToken: state.stepToken + 1 });
   },
-  toggleBirthCount: (count) => {
-    set((state) => ({
-      birth: toggleVolumeRuleCount(
-        state.birth,
-        count,
-        state.neighborhoodId,
-      ),
-    }));
-  },
   togglePlaying: () => {
     set((state) => ({ isPlaying: !state.isPlaying }));
-  },
-  toggleSurvivalCount: (count) => {
-    set((state) => ({
-      survival: toggleVolumeRuleCount(
-        state.survival,
-        count,
-        state.neighborhoodId,
-      ),
-    }));
   },
   updateAgeGradientStop: (index, nextStop) => {
     set((state) => ({
@@ -486,18 +478,19 @@ function normalizeVolumeResolution(resolution: number) {
   );
 }
 
-function toggleVolumeRuleCount(
-  counts: number[],
-  count: number,
+function normalizeVolumeRuleCounts(
+  counts: readonly number[],
   neighborhoodId: VolumeNeighborhoodId,
 ) {
-  const normalizedCount = clampInteger(
-    count,
-    0,
-    getVolumeMaxNeighborCount(neighborhoodId),
-  );
+  const maxNeighborCount = getVolumeMaxNeighborCount(neighborhoodId);
 
-  return counts.includes(normalizedCount)
-    ? counts.filter((currentCount) => currentCount !== normalizedCount)
-    : [...counts, normalizedCount].sort((left, right) => left - right);
+  return Array.from(
+    new Set(
+      counts
+        .filter(Number.isFinite)
+        .map((count) =>
+          clampInteger(count, 0, maxNeighborCount)
+        ),
+    ),
+  ).sort((left, right) => left - right);
 }
