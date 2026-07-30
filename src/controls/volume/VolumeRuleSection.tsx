@@ -1,5 +1,6 @@
 import { Settings2 } from 'lucide-react';
-import { formatVolumeRule } from '../../simulation/volume/rules/volumeRule';
+import { getVolumeNeighborhood } from '../../constants/volumeDefaults';
+import { formatRuleNotation } from '../../simulation/rules/ruleNotation';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
 import { useVolumeRandomizerStore } from '../../state/useVolumeRandomizerStore';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
@@ -9,6 +10,7 @@ import { VolumeRuleCountControls } from './VolumeRuleCountControls';
 import { VolumeRuleNeighborhoodSelect } from './VolumeRuleNeighborhoodSelect';
 import { VolumeRulePresetSelect } from './VolumeRulePresetSelect';
 import { VolumeRuleRandomizerControls } from './VolumeRuleRandomizerControls';
+import { VolumeRuleStateCountControl } from './VolumeRuleStateCountControl';
 
 export function VolumeRuleSection({
   onRuleConfigOpen,
@@ -19,6 +21,7 @@ export function VolumeRuleSection({
   const neighborhoodId = useVolumeInstrumentStore(
     (state) => state.neighborhoodId,
   );
+  const stateCount = useVolumeInstrumentStore((state) => state.stateCount);
   const survival = useVolumeInstrumentStore((state) => state.survival);
   const isRandomizerLocked = useVolumeRandomizerStore(
     (state) => state.locks.rule,
@@ -29,6 +32,7 @@ export function VolumeRuleSection({
   const toggleRandomizerLock = useVolumeRandomizerStore(
     (state) => state.toggleRandomizerLock,
   );
+  const neighborhood = getVolumeNeighborhood(neighborhoodId);
 
   return (
     <CollapsibleSection
@@ -51,11 +55,13 @@ export function VolumeRuleSection({
       <VolumeRuleNeighborhoodSelect />
 
       <ControlSummary
-        detail={`${formatVolumeRule(birth, survival)} · ${
-          neighborhoodId === 'moore-26'
-            ? '26 surrounding voxels'
-            : '6 face-sharing voxels'
-        }`}
+        detail={formatRuleNotation(
+          { birth, stateCount, survival },
+          {
+            maxNeighborCount: neighborhood.maxNeighborCount,
+            neighborhoodLabel: neighborhood.notationLabel,
+          },
+        )}
         title={<VolumeRulePresetSelect />}
       >
         <Button
@@ -68,6 +74,7 @@ export function VolumeRuleSection({
 
       <VolumeRuleRandomizerControls />
       <VolumeRuleCountControls />
+      <VolumeRuleStateCountControl />
     </CollapsibleSection>
   );
 }

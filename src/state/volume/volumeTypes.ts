@@ -61,6 +61,7 @@ export type VolumeInstrumentState = {
   seedPatternId: VolumeSeedPatternId;
   seedValue: string;
   speed: number;
+  stateCount: number;
   stepToken: number;
   survival: number[];
   voxelAgeSizingMode: VolumeVoxelAgeSizingMode;
@@ -110,6 +111,7 @@ export type VolumeInstrumentActions = {
   selectSeedPattern: (seedPatternId: VolumeSeedPatternId) => void;
   setSeedValue: (seedValue: string) => void;
   setSpeed: (speed: number) => void;
+  setStateCount: (stateCount: number) => void;
   setVoxelAgeSizingMode: (
     voxelAgeSizingMode: VolumeVoxelAgeSizingMode,
   ) => void;

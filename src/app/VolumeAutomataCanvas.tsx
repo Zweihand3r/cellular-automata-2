@@ -72,6 +72,7 @@ export function VolumeAutomataCanvas() {
   );
   const seedValue = useVolumeInstrumentStore((state) => state.seedValue);
   const speed = useVolumeInstrumentStore((state) => state.speed);
+  const stateCount = useVolumeInstrumentStore((state) => state.stateCount);
   const stepToken = useVolumeInstrumentStore((state) => state.stepToken);
   const survival = useVolumeInstrumentStore((state) => state.survival);
   const voxelAgeSizingMode = useVolumeInstrumentStore(
@@ -128,6 +129,7 @@ export function VolumeAutomataCanvas() {
       seedPatternId,
       seedValue,
       selectedLineageId,
+      stateCount,
       survival,
       voxelAgeSizingMode,
       voxelFill,
@@ -157,6 +159,7 @@ export function VolumeAutomataCanvas() {
       seedPatternId,
       seedValue,
       selectedLineageId,
+      stateCount,
       survival,
       voxelAgeSizingMode,
       voxelFill,

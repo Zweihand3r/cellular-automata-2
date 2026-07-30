@@ -15,11 +15,13 @@ export function VolumeRulePresetSelect() {
   const selectRulePreset = useVolumeInstrumentStore(
     (state) => state.selectRulePreset,
   );
+  const stateCount = useVolumeInstrumentStore((state) => state.stateCount);
   const survival = useVolumeInstrumentStore((state) => state.survival);
   const presets = getVolumeRulePresets(neighborhoodId);
   const matchingPreset = findMatchingVolumeRulePreset(
     neighborhoodId,
     birth,
+    stateCount,
     survival,
   );
   const options = [

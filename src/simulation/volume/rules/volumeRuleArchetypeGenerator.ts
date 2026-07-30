@@ -15,6 +15,10 @@ import {
 import {
   createRandomRuleForNeighborCount,
 } from '../../rules/neighborhoodRuleRandomizer';
+import {
+  normalizeVolumeStateCount,
+  type VolumeRule,
+} from './volumeRule';
 
 type CountBounds = readonly [min: number, max: number];
 type CountSizeRange = readonly [min: number, max: number];
@@ -35,8 +39,11 @@ type ResearchEnvelope = {
 
 type VolumeRuleCounts = {
   birth: number[];
+  stateCount: number;
   survival: number[];
 };
+
+const MULTISTATE_RULE_CHANCE = 0.38;
 
 const profiles: Record<
   VolumeRuleResearchArchetypeId,
@@ -111,10 +118,25 @@ export function createResearchCalibratedVolumeRule(
   archetype: VolumeRuleResearchArchetypeId,
   maxNeighborCount: number,
 ): VolumeRuleCounts {
-  const presets = getVolumeRulePresets(neighborhoodId);
+  const allPresets = getVolumeRulePresets(neighborhoodId);
+  const multistatePresets = allPresets.filter(
+    (preset) => preset.stateCount > 2,
+  );
+  const useMultistate =
+    multistatePresets.length > 0 &&
+    rollChance(MULTISTATE_RULE_CHANCE);
+  const presets = allPresets.filter((preset) =>
+    useMultistate
+      ? preset.stateCount > 2
+      : preset.stateCount === 2,
+  );
   const anchors = getVolumeRuleResearchAnchors(
     neighborhoodId,
     archetype,
+  ).filter((preset) =>
+    useMultistate
+      ? preset.stateCount > 2
+      : preset.stateCount === 2,
   );
   const anchor = choose(anchors.length > 0 ? anchors : presets);
   const profile = profiles[archetype];
@@ -161,6 +183,7 @@ export function createResearchCalibratedVolumeRule(
       profile.birthBandChance ?? 0,
       profile.spreadChance ?? 0,
     ),
+    stateCount: createGeneratedStateCount(anchor),
     survival: mutateCounts(
       anchor.survival,
       guide.survival,
@@ -177,6 +200,7 @@ function clonePresetRule(
 ): VolumeRuleCounts {
   return {
     birth: [...preset.birth],
+    stateCount: preset.stateCount,
     survival: [...preset.survival],
   };
 }
@@ -342,6 +366,7 @@ function createParityRule(
       profile.birthSize,
       anchor.birth,
     ),
+    stateCount: createGeneratedStateCount(anchor),
     survival: createWindowedParityCounts(
       envelope.survival,
       survivalParity,
@@ -382,7 +407,7 @@ function createWindowedParityCounts(
 
 function createPhoenixRule(
   anchor: VolumeRulePreset,
-  guide: VolumeRuleCounts,
+  guide: Pick<VolumeRuleCounts, 'birth' | 'survival'>,
   envelope: ResearchEnvelope,
   profile: RuleMutationProfile,
 ): VolumeRuleCounts {
@@ -398,6 +423,7 @@ function createPhoenixRule(
   if (rollChance(0.62)) {
     return {
       birth,
+      stateCount: createGeneratedStateCount(anchor),
       survival: [],
     };
   }
@@ -413,8 +439,24 @@ function createPhoenixRule(
 
   return {
     birth,
+    stateCount: createGeneratedStateCount(anchor),
     survival: [choose(survivalCandidates)],
   };
+}
+
+function createGeneratedStateCount(
+  anchor: Pick<VolumeRule, 'stateCount'>,
+) {
+  if (anchor.stateCount === 2 || rollChance(0.7)) {
+    return anchor.stateCount;
+  }
+
+  return Math.max(
+    3,
+    normalizeVolumeStateCount(
+      anchor.stateCount + randomInteger(-1, 1),
+    ),
+  );
 }
 
 function clampCount(

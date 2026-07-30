@@ -11,10 +11,6 @@ export type Moore8Rule = {
 
 const neighborCounts: Moore8NeighborCount[] = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 
-export function formatRule(rule: Moore8Rule) {
-  return `B${formatRuleCounts(rule.birth)}/S${formatRuleCounts(rule.survival)}`;
-}
-
 export function toggleRuleCount(
   counts: RuleNeighborCount[],
   count: RuleNeighborCount,
@@ -37,13 +33,16 @@ export function createCustomMoore8Rule(
 }
 
 export function matchesRule(left: Moore8Rule, right: Moore8Rule) {
-  return formatRule(left) === formatRule(right);
+  return matchesCounts(left.birth, right.birth)
+    && matchesCounts(left.survival, right.survival);
 }
 
 export { neighborCounts };
 
-function formatRuleCounts(counts: RuleNeighborCount[]) {
-  return counts.some((count) => count > 9)
-    ? counts.join(',')
-    : counts.join('');
+function matchesCounts(
+  leftCounts: readonly number[],
+  rightCounts: readonly number[],
+) {
+  return leftCounts.length === rightCounts.length
+    && leftCounts.every((count, index) => count === rightCounts[index]);
 }

@@ -4,6 +4,7 @@ import type {
   VolumeVoxelAgeSizingMode,
   VolumeWorldShape,
 } from '../state/volume/volumeTypes';
+import type { VolumeRule } from '../simulation/volume/rules/volumeRule';
 import type { AgeGradientStop } from './visualPresets';
 
 export const DEFAULT_VOLUME_RESOLUTION = 48;
@@ -36,10 +37,22 @@ export const MAX_VOLUME_SPEED = 60;
 
 export const VOLUME_NEIGHBORHOOD_OPTIONS: readonly {
   label: string;
+  maxNeighborCount: number;
+  notationLabel: string;
   value: VolumeNeighborhoodId;
 }[] = [
-  { label: 'Von Neumann 6', value: 'von-neumann-6' },
-  { label: 'Moore 26', value: 'moore-26' },
+  {
+    label: 'Von Neumann 6',
+    maxNeighborCount: 6,
+    notationLabel: 'VN6',
+    value: 'von-neumann-6',
+  },
+  {
+    label: 'Moore 26',
+    maxNeighborCount: 26,
+    notationLabel: 'M26',
+    value: 'moore-26',
+  },
 ];
 
 export const VOLUME_COLOR_MODE_OPTIONS: readonly {
@@ -70,17 +83,16 @@ export const VOLUME_WORLD_SHAPE_OPTIONS: readonly {
 
 export const DEFAULT_VOLUME_RULES: Record<
   VolumeNeighborhoodId,
-  {
-    birth: number[];
-    survival: number[];
-  }
+  VolumeRule
 > = {
   'von-neumann-6': {
     birth: [2],
+    stateCount: 2,
     survival: [2, 3],
   },
   'moore-26': {
     birth: [6],
+    stateCount: 2,
     survival: [5, 6, 7],
   },
 };
@@ -88,5 +100,15 @@ export const DEFAULT_VOLUME_RULES: Record<
 export function getVolumeMaxNeighborCount(
   neighborhoodId: VolumeNeighborhoodId,
 ) {
-  return neighborhoodId === 'von-neumann-6' ? 6 : 26;
+  return getVolumeNeighborhood(neighborhoodId).maxNeighborCount;
+}
+
+export function getVolumeNeighborhood(
+  neighborhoodId: VolumeNeighborhoodId,
+) {
+  return VOLUME_NEIGHBORHOOD_OPTIONS.find(
+    (neighborhood) => neighborhood.value === neighborhoodId,
+  ) ?? VOLUME_NEIGHBORHOOD_OPTIONS.find(
+    (neighborhood) => neighborhood.value === DEFAULT_VOLUME_NEIGHBORHOOD,
+  ) ?? VOLUME_NEIGHBORHOOD_OPTIONS[0];
 }

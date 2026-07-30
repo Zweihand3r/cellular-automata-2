@@ -13,6 +13,7 @@ export type RuleNeighborhoodOption = {
   id: RuleNeighborhoodId;
   label: string;
   maxNeighborCount: RuleNeighborCount;
+  notationLabel: string;
 };
 
 export type NeighborhoodRuleMasks = {
@@ -28,21 +29,25 @@ export const RULE_NEIGHBORHOODS: RuleNeighborhoodOption[] = [
     id: 'von-neumann4',
     label: 'Von Neumann 4',
     maxNeighborCount: 4,
+    notationLabel: 'VN4',
   },
   {
     id: 'moore8',
     label: 'Moore 8',
     maxNeighborCount: 8,
+    notationLabel: 'M8',
   },
   {
     id: 'von-neumann12',
     label: 'Von Neumann 12',
     maxNeighborCount: 12,
+    notationLabel: 'VN12',
   },
   {
     id: 'moore24',
     label: 'Moore 24',
     maxNeighborCount: 24,
+    notationLabel: 'M24',
   },
 ];
 

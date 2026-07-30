@@ -1,29 +1,32 @@
 import { MOORE8_RULE_PRESETS } from '../../../../constants/rulePresets';
-import { formatRule, matchesRule } from '../../../../simulation/rules/moore8Rule';
+import { matchesRule } from '../../../../simulation/rules/moore8Rule';
+import { getRuleNeighborhood } from '../../../../simulation/rules/ruleNeighborhood';
+import { formatRuleNotation } from '../../../../simulation/rules/ruleNotation';
 import { useInstrumentStore } from '../../../../state/useInstrumentStore';
-import './RulePresetList.css';
+import { RulePresetListView } from './RulePresetListView';
+
+const moore8Neighborhood = getRuleNeighborhood('moore8');
 
 export function RulePresetList() {
   const currentRule = useInstrumentStore((state) => state.rule);
   const selectRulePreset = useInstrumentStore((state) => state.selectRulePreset);
 
   return (
-    <div
-      aria-label="Rule presets"
-      className="preset-list"
-      role="group"
-    >
-      {MOORE8_RULE_PRESETS.map((preset) => (
-        <button
-          key={preset.id}
-          type="button"
-          className={`preset-item ${matchesRule(currentRule, preset) ? 'is-active' : ''}`}
-          onClick={() => selectRulePreset(preset)}
-        >
-          <span>{preset.name}</span>
-          <span>{formatRule(preset)}</span>
-        </button>
-      ))}
-    </div>
+    <RulePresetListView
+      ariaLabel="Rule presets"
+      items={MOORE8_RULE_PRESETS.map((preset) => {
+        const notation = formatRuleNotation(preset, {
+          maxNeighborCount: moore8Neighborhood.maxNeighborCount,
+        });
+
+        return {
+          id: preset.id,
+          isActive: matchesRule(currentRule, preset),
+          name: preset.name,
+          notation,
+          onSelect: () => selectRulePreset(preset),
+        };
+      })}
+    />
   );
 }

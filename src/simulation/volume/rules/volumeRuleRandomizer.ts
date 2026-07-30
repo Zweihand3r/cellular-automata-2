@@ -47,6 +47,7 @@ export function createRandomVolumeRule(
 
   return {
     birth: [...rule.birth],
+    stateCount: rule.stateCount,
     survival: [...rule.survival],
   };
 }

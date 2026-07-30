@@ -30,6 +30,7 @@ import { volumeCopyFragmentShader } from '../../shaders/volumeCopyFragment';
 import { volumeFullscreenVertexShader } from '../../shaders/volumeFullscreenVertex';
 import { volumeLineageMutationFragmentShader } from '../../shaders/volumeLineageMutationFragment';
 import { createVolumeSimulationFragmentShader } from '../../shaders/volumeSimulationFragment';
+import { volumeStateCountMutationFragmentShader } from '../../shaders/volumeStateCountMutationFragment';
 import { volumeWorldMaskFragmentShader } from '../../shaders/volumeWorldMaskFragment';
 import type { VolumeEngineSettings } from '../volumeEngineTypes';
 import { VolumeSimulationTargets } from './VolumeSimulationTargets';
@@ -44,10 +45,12 @@ export class VolumeSimulation {
   private readonly copyMaterial: RawShaderMaterial;
   private readonly lineageMutationMaterial: RawShaderMaterial;
   private readonly simulationMaterial: RawShaderMaterial;
+  private readonly stateCountMutationMaterial: RawShaderMaterial;
   private readonly worldMaskMaterial: RawShaderMaterial;
   private readonly targets: VolumeSimulationTargets;
   private neighborhoodId: VolumeEngineSettings['neighborhoodId'];
   private lineageRuleStrategy: LineageRuleStrategy;
+  private stateCount: number;
 
   constructor(renderer: WebGLRenderer, settings: VolumeEngineSettings) {
     this.renderer = renderer;
@@ -55,6 +58,7 @@ export class VolumeSimulation {
     this.targets = new VolumeSimulationTargets(this.layout);
     this.neighborhoodId = settings.neighborhoodId;
     this.lineageRuleStrategy = getVolumeLineageRuleStrategy(settings);
+    this.stateCount = settings.stateCount;
     this.copyMaterial = new RawShaderMaterial({
       fragmentShader: volumeCopyFragmentShader,
       glslVersion: GLSL3,
@@ -69,6 +73,15 @@ export class VolumeSimulation {
       uniforms: {
         lineageId: { value: 0 },
         mutationMode: { value: 0 },
+        stateTexture: { value: this.targets.readTarget.texture },
+      },
+      vertexShader: volumeFullscreenVertexShader,
+    });
+    this.stateCountMutationMaterial = new RawShaderMaterial({
+      fragmentShader: volumeStateCountMutationFragmentShader,
+      glslVersion: GLSL3,
+      uniforms: {
+        stateCount: { value: settings.stateCount },
         stateTexture: { value: this.targets.readTarget.texture },
       },
       vertexShader: volumeFullscreenVertexShader,
@@ -114,6 +127,7 @@ export class VolumeSimulation {
         },
         birthMask: { value: createRuleMask(settings.birth) },
         selectedLineageId: { value: settings.selectedLineageId },
+        stateCount: { value: settings.stateCount },
         stateTexture: { value: this.targets.readTarget.texture },
         survivalMask: { value: createRuleMask(settings.survival) },
         volumeSize: {
@@ -144,6 +158,7 @@ export class VolumeSimulation {
 
   setSettings(settings: VolumeEngineSettings) {
     const lineageRuleStrategy = getVolumeLineageRuleStrategy(settings);
+    const stateCountChanged = settings.stateCount !== this.stateCount;
 
     if (
       settings.neighborhoodId !== this.neighborhoodId ||
@@ -168,12 +183,19 @@ export class VolumeSimulation {
       createRuleMask(settings.survival);
     this.simulationMaterial.uniforms.selectedLineageId.value =
       settings.selectedLineageId;
+    this.simulationMaterial.uniforms.stateCount.value =
+      settings.stateCount;
     this.simulationMaterial.uniforms.worldShape.value =
       getVolumeWorldShapeValue(settings.worldShape);
     this.simulationMaterial.uniforms.wrapVolume.value =
       settings.worldShape === 'cube' && settings.wrapVolume;
     this.worldMaskMaterial.uniforms.worldShape.value =
       getVolumeWorldShapeValue(settings.worldShape);
+
+    if (stateCountChanged) {
+      this.normalizeStateCount(settings.stateCount);
+      this.stateCount = settings.stateCount;
+    }
   }
 
   step() {
@@ -251,6 +273,7 @@ export class VolumeSimulation {
     this.copyMaterial.dispose();
     this.lineageMutationMaterial.dispose();
     this.simulationMaterial.dispose();
+    this.stateCountMutationMaterial.dispose();
     this.worldMaskMaterial.dispose();
     this.geometry.dispose();
   }
@@ -262,6 +285,19 @@ export class VolumeSimulation {
     this.mesh.material = material;
     this.renderer.setRenderTarget(target);
     this.renderer.render(this.scene, this.camera);
+  }
+
+  private normalizeStateCount(stateCount: number) {
+    this.stateCountMutationMaterial.uniforms.stateCount.value =
+      stateCount;
+    this.stateCountMutationMaterial.uniforms.stateTexture.value =
+      this.targets.readTarget.texture;
+    this.renderMaterial(
+      this.stateCountMutationMaterial,
+      this.targets.writeTarget,
+    );
+    this.targets.swap();
+    this.renderer.setRenderTarget(null);
   }
 }
 

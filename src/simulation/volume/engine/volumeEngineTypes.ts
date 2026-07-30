@@ -33,6 +33,7 @@ export type VolumeEngineSettings = {
   selectedLineageId: number;
   seedAgeStampMode: SeedAgeStampMode;
   seedInverted: boolean;
+  stateCount: number;
   survival: number[];
   voxelAgeSizingMode: VolumeVoxelAgeSizingMode;
   voxelFill: number;

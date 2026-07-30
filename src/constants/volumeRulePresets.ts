@@ -1,22 +1,250 @@
 import type { VolumeNeighborhoodId } from '../state/volume/volumeTypes';
-import { matchesVolumeRuleCounts } from '../simulation/volume/rules/volumeRule';
+import {
+  matchesVolumeRule,
+  type VolumeRule,
+} from '../simulation/volume/rules/volumeRule';
 import type {
   NativeRuleArchetypeId,
   VolumeRuleArchetypeId,
 } from '../simulation/rules/neighborhoodRuleRandomizer';
 import { DEFAULT_VOLUME_RULES } from './volumeDefaults';
 
-export type VolumeRulePreset = {
+export type VolumeRulePreset = VolumeRule & {
   id: string;
   name: string;
   neighborhoodId: VolumeNeighborhoodId;
-  birth: readonly number[];
-  survival: readonly number[];
 };
 
-// Moore-26 Life rules follow Carter Bays' published survival/birth notation,
-// converted here to the instrument's birth/survival masks.
-export const MOORE26_VOLUME_RULE_PRESETS: readonly VolumeRulePreset[] = [
+// Softology lists survival/birth/state-count/neighborhood. These presets
+// preserve that published order while storing the instrument's birth mask
+// before its survival mask.
+// https://softologyblog.wordpress.com/2019/12/28/3d-cellular-automata-3/
+const SOFTOLOGY_MOORE26_VOLUME_RULE_PRESETS:
+  readonly VolumeRulePreset[] = [
+  createVolumeRulePreset(
+    'moore-26-generations-3d-brain',
+    '3D Brain',
+    'moore-26',
+    [4],
+    [],
+  ),
+  createVolumeRulePreset(
+    'moore-26-generations-445',
+    '445',
+    'moore-26',
+    [4],
+    [4],
+    5,
+  ),
+  createVolumeRulePreset(
+    'moore-26-generations-amoeba',
+    'Amoeba',
+    'moore-26',
+    [5, 6, 7, 12, 13, 15],
+    rangeCounts(9, 26),
+    5,
+  ),
+  createVolumeRulePreset(
+    'moore-26-generations-architecture',
+    'Architecture',
+    'moore-26',
+    [3],
+    rangeCounts(4, 6),
+  ),
+  createVolumeRulePreset(
+    'moore-26-generations-builder-1',
+    'Builder 1',
+    'moore-26',
+    [4, 6, 8, 9],
+    [2, 6, 9],
+    10,
+  ),
+  createVolumeRulePreset(
+    'moore-26-generations-builder-2',
+    'Builder 2',
+    'moore-26',
+    [1],
+    rangeCounts(5, 7),
+  ),
+  createVolumeRulePreset(
+    'moore-26-generations-clouds-1',
+    'Clouds 1',
+    'moore-26',
+    [13, 14, 17, 18, 19],
+    rangeCounts(13, 26),
+  ),
+  createVolumeRulePreset(
+    'moore-26-generations-clouds-2',
+    'Clouds 2',
+    'moore-26',
+    [13, 14],
+    rangeCounts(12, 26),
+  ),
+  createVolumeRulePreset(
+    'moore-26-generations-construction',
+    'Construction',
+    'moore-26',
+    [9, 10, 16, 23, 24],
+    [
+      ...rangeCounts(0, 2),
+      4,
+      ...rangeCounts(6, 11),
+      ...rangeCounts(13, 17),
+      ...rangeCounts(21, 26),
+    ],
+  ),
+  createVolumeRulePreset(
+    'moore-26-generations-coral',
+    'Coral',
+    'moore-26',
+    [6, 7, 9, 12],
+    rangeCounts(5, 8),
+    4,
+  ),
+  // The source renders a period between the two count lists; it is the
+  // missing survival/birth separator used by every other listed rule.
+  createVolumeRulePreset(
+    'moore-26-generations-expanding-shell',
+    'Expanding Shell',
+    'moore-26',
+    [
+      ...rangeCounts(6, 10),
+      13,
+      14,
+      16,
+      18,
+      19,
+      ...rangeCounts(22, 25),
+    ],
+    [6, 7, 8, 9, 11, 13, 15, 16, 18],
+    5,
+  ),
+  createVolumeRulePreset(
+    'moore-26-generations-more-structures',
+    'More Structures',
+    'moore-26',
+    [4],
+    rangeCounts(7, 26),
+    4,
+  ),
+  createVolumeRulePreset(
+    'moore-26-generations-pulse-waves',
+    'Pulse Waves',
+    'moore-26',
+    [1, 2, 3],
+    [3],
+    10,
+  ),
+  createVolumeRulePreset(
+    'moore-26-generations-pyroclastic',
+    'Pyroclastic',
+    'moore-26',
+    [6, 7, 8],
+    rangeCounts(4, 7),
+    10,
+  ),
+  createVolumeRulePreset(
+    'moore-26-generations-sample-1',
+    'Sample 1',
+    'moore-26',
+    [5, ...rangeCounts(8, 26)],
+    rangeCounts(10, 26),
+    4,
+  ),
+  createVolumeRulePreset(
+    'moore-26-generations-shells',
+    'Shells',
+    'moore-26',
+    [3, 6, 8, 9, 11, 14, 15, 16, 17, 19, 24],
+    [3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 24, 26],
+    7,
+  ),
+  createVolumeRulePreset(
+    'moore-26-generations-single-point-replication',
+    'Single Point Replication',
+    'moore-26',
+    [1],
+    [],
+  ),
+  createVolumeRulePreset(
+    'moore-26-generations-slow-decay-1',
+    'Slow Decay 1',
+    'moore-26',
+    rangeCounts(10, 26),
+    rangeCounts(13, 26),
+    3,
+  ),
+  createVolumeRulePreset(
+    'moore-26-generations-slow-decay-2',
+    'Slow Decay 2',
+    'moore-26',
+    rangeCounts(13, 26),
+    [1, 4, 8, 11, ...rangeCounts(13, 26)],
+    5,
+  ),
+  createVolumeRulePreset(
+    'moore-26-generations-spiky-growth',
+    'Spiky Growth',
+    'moore-26',
+    [13, 17, ...rangeCounts(20, 26)],
+    [
+      ...rangeCounts(0, 3),
+      ...rangeCounts(7, 9),
+      ...rangeCounts(11, 13),
+      18,
+      21,
+      22,
+      24,
+      26,
+    ],
+    4,
+  ),
+  createVolumeRulePreset(
+    'moore-26-generations-stable-structures',
+    'Stable Structures',
+    'moore-26',
+    rangeCounts(14, 19),
+    rangeCounts(13, 26),
+  ),
+  createVolumeRulePreset(
+    'moore-26-generations-symmetry',
+    'Symmetry',
+    'moore-26',
+    [2],
+    [],
+    10,
+  ),
+];
+
+// Additional distinct rules from Softology's earlier 2012 3D CA catalog.
+// https://softologyblog.wordpress.com/2012/05/14/3d-cellular-automata/
+const SOFTOLOGY_ARCHIVE_MOORE26_VOLUME_RULE_PRESETS:
+  readonly VolumeRulePreset[] = [
+  createVolumeRulePreset(
+    'moore-26-softology-2012-jasons-brain',
+    "Jason's Brain",
+    'moore-26',
+    [4, 8],
+    [4],
+    5,
+  ),
+  createVolumeRulePreset(
+    'moore-26-softology-2012-coral',
+    'Coral (2012)',
+    'moore-26',
+    [6, 7, 8, 20],
+    rangeCounts(4, 7),
+    4,
+  ),
+];
+
+// Carter Bays' published Moore-26 survival/birth rules, followed by distinct
+// rules collected from other working 3D CA demonstrations and local studies.
+// https://www.complex-systems.com/abstracts/v16_i04_a07/
+// https://rithmschool.github.io/game-of-life-3d/
+// https://iris.joshua-becker.com/lab/cellular-automaton-life-3d/
+const RESEARCH_MOORE26_VOLUME_RULE_PRESETS:
+  readonly VolumeRulePreset[] = [
   createVolumeRulePreset(
     'moore-26-life-4555',
     'Life 4555',
@@ -130,6 +358,34 @@ export const MOORE26_VOLUME_RULE_PRESETS: readonly VolumeRulePreset[] = [
     [5, 7],
   ),
   createVolumeRulePreset(
+    'moore-26-beacons',
+    'Beacons',
+    'moore-26',
+    [7],
+    [6, 7],
+  ),
+  createVolumeRulePreset(
+    'moore-26-stable-4-45',
+    'Stable 4/4-5',
+    'moore-26',
+    [4],
+    [4, 5],
+  ),
+  createVolumeRulePreset(
+    'moore-26-growth-5-67',
+    'Growth 5/6-7',
+    'moore-26',
+    [5],
+    [6, 7],
+  ),
+  createVolumeRulePreset(
+    'moore-26-complex-2-36',
+    'Complex 2/3-6',
+    'moore-26',
+    [2],
+    rangeCounts(3, 6),
+  ),
+  createVolumeRulePreset(
     'moore-26-light-speed-replicator',
     'Light-Speed Replicator',
     'moore-26',
@@ -173,37 +429,85 @@ export const MOORE26_VOLUME_RULE_PRESETS: readonly VolumeRulePreset[] = [
   ),
 ];
 
+const SOFTOLOGY_VON_NEUMANN6_VOLUME_RULE_PRESETS:
+  readonly VolumeRulePreset[] = [
+  createVolumeRulePreset(
+    'von-neumann-6-generations-crystal-growth-1',
+    'Crystal Growth 1',
+    'von-neumann-6',
+    [1, 3],
+    rangeCounts(0, 6),
+  ),
+  createVolumeRulePreset(
+    'von-neumann-6-generations-crystal-growth-2',
+    'Crystal Growth 2',
+    'von-neumann-6',
+    [1, 3],
+    [1, 2],
+    5,
+  ),
+  createVolumeRulePreset(
+    'von-neumann-6-generations-diamond-growth',
+    'Diamond Growth',
+    'von-neumann-6',
+    [1, 2, 3],
+    [5, 6],
+    7,
+  ),
+  createVolumeRulePreset(
+    'von-neumann-6-generations-builder',
+    'Von Neumann Builder',
+    'von-neumann-6',
+    [1, 4, 5],
+    [1, 2, 3],
+    5,
+  ),
+];
+
+const RESEARCH_VON_NEUMANN6_VOLUME_RULE_PRESETS:
+  readonly VolumeRulePreset[] = [
+  createVolumeRulePreset(
+    'von-neumann-6-face-life',
+    'Face Life',
+    'von-neumann-6',
+    DEFAULT_VOLUME_RULES['von-neumann-6'].birth,
+    DEFAULT_VOLUME_RULES['von-neumann-6'].survival,
+  ),
+  createVolumeRulePreset(
+    'von-neumann-6-crystal-growth',
+    'Crystal Growth',
+    'von-neumann-6',
+    [1],
+    [1, 2],
+  ),
+  createVolumeRulePreset(
+    'von-neumann-6-persistent',
+    'Persistent',
+    'von-neumann-6',
+    [2],
+    [2, 3, 4],
+  ),
+  createVolumeRulePreset(
+    'von-neumann-6-pulse',
+    'Pulse',
+    'von-neumann-6',
+    [2],
+    [1],
+  ),
+];
+
+export const MOORE26_VOLUME_RULE_PRESETS:
+  readonly VolumeRulePreset[] = [
+  ...SOFTOLOGY_MOORE26_VOLUME_RULE_PRESETS,
+  ...SOFTOLOGY_ARCHIVE_MOORE26_VOLUME_RULE_PRESETS,
+  ...RESEARCH_MOORE26_VOLUME_RULE_PRESETS,
+];
+
 export const VON_NEUMANN6_VOLUME_RULE_PRESETS:
   readonly VolumeRulePreset[] = [
-    createVolumeRulePreset(
-      'von-neumann-6-face-life',
-      'Face Life',
-      'von-neumann-6',
-      DEFAULT_VOLUME_RULES['von-neumann-6'].birth,
-      DEFAULT_VOLUME_RULES['von-neumann-6'].survival,
-    ),
-    createVolumeRulePreset(
-      'von-neumann-6-crystal-growth',
-      'Crystal Growth',
-      'von-neumann-6',
-      [1],
-      [1, 2],
-    ),
-    createVolumeRulePreset(
-      'von-neumann-6-persistent',
-      'Persistent',
-      'von-neumann-6',
-      [2],
-      [2, 3, 4],
-    ),
-    createVolumeRulePreset(
-      'von-neumann-6-pulse',
-      'Pulse',
-      'von-neumann-6',
-      [2],
-      [1],
-    ),
-  ];
+  ...SOFTOLOGY_VON_NEUMANN6_VOLUME_RULE_PRESETS,
+  ...RESEARCH_VON_NEUMANN6_VOLUME_RULE_PRESETS,
+];
 
 export const VOLUME_RULE_PRESETS: readonly VolumeRulePreset[] = [
   ...MOORE26_VOLUME_RULE_PRESETS,
@@ -215,7 +519,12 @@ export type VolumeRuleResearchArchetypeId =
   | VolumeRuleArchetypeId;
 
 const VOLUME_RULE_RESEARCH_TAGS:
-Partial<Record<string, readonly VolumeRuleResearchArchetypeId[]>> = {
+  Partial<Record<string, readonly VolumeRuleResearchArchetypeId[]>> = {
+  'moore-26-generations-3d-brain': [
+    'filament',
+    'parity',
+    'phoenix',
+  ],
   'moore-26-life-4555': ['balanced', 'crystal'],
   'moore-26-life-5655': ['balanced', 'crystal'],
   'moore-26-life-5766': ['balanced', 'crystal'],
@@ -232,6 +541,10 @@ Partial<Record<string, readonly VolumeRuleResearchArchetypeId[]>> = {
   'moore-26-life-58-5': ['filament', 'parity', 'sparse-geometry'],
   'moore-26-life-8-5': ['phoenix'],
   'moore-26-life-57-6': ['sparse-geometry'],
+  'moore-26-beacons': ['balanced', 'crystal', 'sparse-geometry'],
+  'moore-26-stable-4-45': ['balanced', 'crystal'],
+  'moore-26-growth-5-67': ['bloom', 'cloud', 'domain'],
+  'moore-26-complex-2-36': ['filament', 'maze'],
   'moore-26-light-speed-replicator': [
     'filament',
     'parity',
@@ -243,6 +556,69 @@ Partial<Record<string, readonly VolumeRuleResearchArchetypeId[]>> = {
   'moore-26-branching': ['bloom', 'crystal', 'maze'],
   'moore-26-persistent': ['bloom', 'cloud', 'domain', 'maze'],
   'moore-26-dense-bloom': ['bloom', 'cloud', 'domain'],
+  'moore-26-generations-445': ['balanced', 'crystal'],
+  'moore-26-generations-amoeba': ['bloom', 'cloud', 'domain'],
+  'moore-26-generations-architecture': [
+    'balanced',
+    'crystal',
+    'maze',
+  ],
+  'moore-26-generations-builder-1': [
+    'filament',
+    'maze',
+    'sparse-geometry',
+  ],
+  'moore-26-generations-builder-2': [
+    'filament',
+    'phoenix',
+    'sparse-geometry',
+  ],
+  'moore-26-generations-clouds-1': ['bloom', 'cloud', 'domain'],
+  'moore-26-generations-clouds-2': ['bloom', 'cloud', 'domain'],
+  'moore-26-generations-construction': ['bloom', 'domain', 'maze'],
+  'moore-26-generations-coral': ['balanced', 'crystal', 'filament'],
+  'moore-26-generations-expanding-shell': ['bloom', 'cloud', 'domain'],
+  'moore-26-generations-more-structures': ['bloom', 'domain', 'maze'],
+  'moore-26-generations-pulse-waves': [
+    'filament',
+    'parity',
+    'phoenix',
+  ],
+  'moore-26-generations-pyroclastic': ['bloom', 'cloud', 'domain'],
+  'moore-26-generations-sample-1': ['bloom', 'cloud', 'domain'],
+  'moore-26-generations-shells': [
+    'filament',
+    'maze',
+    'sparse-geometry',
+  ],
+  'moore-26-generations-single-point-replication': [
+    'parity',
+    'phoenix',
+    'sparse-geometry',
+  ],
+  'moore-26-generations-slow-decay-1': ['cloud', 'domain'],
+  'moore-26-generations-slow-decay-2': ['cloud', 'domain', 'maze'],
+  'moore-26-generations-spiky-growth': [
+    'bloom',
+    'filament',
+    'sparse-geometry',
+  ],
+  'moore-26-generations-stable-structures': [
+    'balanced',
+    'crystal',
+    'domain',
+  ],
+  'moore-26-generations-symmetry': ['parity', 'phoenix'],
+  'moore-26-softology-2012-jasons-brain': [
+    'filament',
+    'parity',
+    'phoenix',
+  ],
+  'moore-26-softology-2012-coral': [
+    'balanced',
+    'crystal',
+    'filament',
+  ],
   'von-neumann-6-face-life': [
     'balanced',
     'cloud',
@@ -273,6 +649,25 @@ Partial<Record<string, readonly VolumeRuleResearchArchetypeId[]>> = {
     'phoenix',
     'sparse-geometry',
   ],
+  'von-neumann-6-generations-crystal-growth-1': [
+    'bloom',
+    'crystal',
+    'filament',
+  ],
+  'von-neumann-6-generations-crystal-growth-2': [
+    'balanced',
+    'crystal',
+    'filament',
+  ],
+  'von-neumann-6-generations-diamond-growth': [
+    'crystal',
+    'sparse-geometry',
+  ],
+  'von-neumann-6-generations-builder': [
+    'bloom',
+    'domain',
+    'maze',
+  ],
 };
 
 export function getVolumeRulePresets(
@@ -295,15 +690,18 @@ export function getVolumeRuleResearchAnchors(
 export function findMatchingVolumeRulePreset(
   neighborhoodId: VolumeNeighborhoodId,
   birth: readonly number[],
+  stateCount: number,
   survival: readonly number[],
 ) {
   return getVolumeRulePresets(neighborhoodId).find(
     (preset) =>
-      matchesVolumeRuleCounts(
-        preset.birth,
-        preset.survival,
-        birth,
-        survival,
+      matchesVolumeRule(
+        preset,
+        {
+          birth,
+          stateCount,
+          survival,
+        },
       ),
   );
 }
@@ -314,12 +712,21 @@ function createVolumeRulePreset(
   neighborhoodId: VolumeNeighborhoodId,
   birth: readonly number[],
   survival: readonly number[],
+  stateCount = 2,
 ): VolumeRulePreset {
   return {
+    birth,
     id,
     name,
     neighborhoodId,
-    birth,
+    stateCount,
     survival,
   };
+}
+
+function rangeCounts(start: number, end: number) {
+  return Array.from(
+    { length: Math.max(0, end - start + 1) },
+    (_, index) => start + index,
+  );
 }

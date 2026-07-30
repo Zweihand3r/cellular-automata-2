@@ -51,6 +51,9 @@ import {
   getVolumeSeedPattern,
   isVolumeSeedStochastic,
 } from '../simulation/volume/seeding/volumeSeedPatterns';
+import {
+  normalizeVolumeStateCount,
+} from '../simulation/volume/rules/volumeRule';
 import { clamp, clampInteger } from '../utilities/numberUtils';
 import type {
   VolumeInstrumentState,
@@ -103,6 +106,8 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   seedPatternId: DEFAULT_VOLUME_SEED_PATTERN_ID,
   seedValue: createSeedValue(),
   speed: DEFAULT_VOLUME_SPEED,
+  stateCount:
+    DEFAULT_VOLUME_RULES[DEFAULT_VOLUME_NEIGHBORHOOD].stateCount,
   stepToken: 0,
   survival: [...DEFAULT_VOLUME_RULES[DEFAULT_VOLUME_NEIGHBORHOOD].survival],
   voxelAgeSizingMode: DEFAULT_VOLUME_VOXEL_AGE_SIZING_MODE,
@@ -229,6 +234,7 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
     set({
       birth: [...preset.birth],
       neighborhoodId: preset.neighborhoodId,
+      stateCount: preset.stateCount,
       survival: [...preset.survival],
     });
   },
@@ -319,6 +325,7 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
     set({
       neighborhoodId,
       birth: [...DEFAULT_VOLUME_RULES[neighborhoodId].birth],
+      stateCount: DEFAULT_VOLUME_RULES[neighborhoodId].stateCount,
       survival: [...DEFAULT_VOLUME_RULES[neighborhoodId].survival],
     });
   },
@@ -362,6 +369,9 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
     set({
       speed: clampInteger(speed, MIN_VOLUME_SPEED, MAX_VOLUME_SPEED),
     });
+  },
+  setStateCount: (stateCount) => {
+    set({ stateCount: normalizeVolumeStateCount(stateCount) });
   },
   setVoxelAgeSizingMode: (voxelAgeSizingMode) => {
     set({ voxelAgeSizingMode });

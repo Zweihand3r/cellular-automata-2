@@ -1,0 +1,4 @@
+.numeric-input.volume-rule-state-count-input {
+  flex: 0 1 176px;
+  width: min(176px, 100%);
+}

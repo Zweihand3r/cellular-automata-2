@@ -37,6 +37,7 @@ export function createRandomVolumeRulePatch(
   return {
     birth: rule.birth,
     neighborhoodId,
+    stateCount: rule.stateCount,
     survival: rule.survival,
   };
 }
@@ -52,6 +53,7 @@ export function createRandomVolumeRuleForCurrentNeighborhoodPatch(
 
   return {
     birth: rule.birth,
+    stateCount: rule.stateCount,
     survival: rule.survival,
   };
 }

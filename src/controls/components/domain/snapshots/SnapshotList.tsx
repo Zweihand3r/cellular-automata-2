@@ -6,7 +6,8 @@ import type {
   InstrumentSnapshotGradientStop,
   InstrumentSnapshotItem,
 } from '../../../../state/snapshots/snapshotTypes';
-import { formatRule } from '../../../../simulation/rules/moore8Rule';
+import { getRuleNeighborhood } from '../../../../simulation/rules/ruleNeighborhood';
+import { formatRuleNotation } from '../../../../simulation/rules/ruleNotation';
 import { getSeedPattern } from '../../../../simulation/seeding/seedPatterns';
 import { Button } from '../../ui/Button';
 import './SnapshotList.css';
@@ -139,7 +140,11 @@ function SnapshotVisualPreview({ snapshot }: SnapshotVisualPreviewProps) {
 }
 
 function createSnapshotDescriptor(snapshot: InstrumentSnapshot) {
-  const ruleLabel = formatRule(snapshot.state.rule);
+  const neighborhood = getRuleNeighborhood(snapshot.state.ruleNeighborhood);
+  const ruleLabel = formatRuleNotation(snapshot.state.rule, {
+    maxNeighborCount: neighborhood.maxNeighborCount,
+    neighborhoodLabel: neighborhood.notationLabel,
+  });
   const shadingLabel = shadingModeLabels[snapshot.state.shadingMode];
   const seedPattern = getSeedPattern(snapshot.state.seedPatternId);
 

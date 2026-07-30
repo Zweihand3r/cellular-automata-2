@@ -1,3 +1,5 @@
+import { CELL_STATE_ALIVE_BYTE } from '../../cellState';
+
 export function createVolumeVoxelVertexShader(
   lineageColorsEnabled: boolean,
 ) {
@@ -36,6 +38,7 @@ out vec3 vLightDirection;
 
 const float BYTE_SCALE = 255.0;
 const float PHASE_SCALE = 65535.0;
+const float ALIVE_STATE = ${CELL_STATE_ALIVE_BYTE}.0;
 
 ivec3 cellForInstance(int instanceId) {
   int sliceArea = volumeSize.x * volumeSize.y;
@@ -91,7 +94,11 @@ float ageSizeFactor(float age) {
 void main() {
   ivec3 cell = cellForInstance(gl_InstanceID);
   vec4 state = texelFetch(stateTexture, atlasTexelFor(cell), 0);
-  float alive = step(0.5, state.r);
+  float stateByte = floor(state.r * BYTE_SCALE + 0.5);
+  float alive = 1.0 - step(
+    0.5,
+    abs(stateByte - ALIVE_STATE)
+  );
   float age = unpackPhase(state.gb);
   float ageVoxelFill = mix(
     voxelMinFill,

@@ -44,8 +44,9 @@ two-dimensional `AutomataEngine`.
 
 - Use the project's unsigned-byte RGBA state semantics rather than carrying the
   prototype's half-float layout forward:
-  - `R`: dead `0`, decaying `1`, alive `255`
-  - `G+B`: one packed 16-bit age or decay phase
+  - `R`: empty `0`, alive `255`, and volume-rule refractory countdown states
+    `C - 2` through `1`
+  - `G+B`: one packed 16-bit live-age phase
   - `A`: lineage
 - Neighbour count is transient. The supplied prototype description does not use
   its stored neighbour count for rendering, while retaining it would displace
@@ -181,3 +182,19 @@ successfully.
   neighbourhoods, seed modes, and age shading.
 - The home panel, dedicated screen, toolbar Shuffle action, and `R` shortcut
   expose the same randomizer operations without routing through the 2D store.
+
+## Phase 5 state-based rules
+
+- Volume rules use `B…/S…/C…` notation with `C` limited to 2–256. Existing
+  presets remain two-state `C2` rules, alongside researched multistate presets
+  for Moore-26 and Von Neumann-6.
+- Living cells are byte `255`; failed survival starts the refractory countdown
+  at `C - 2`. Refractory cells decrement to `0`, cannot be born or survive, do
+  not count as neighbours, and do not contribute to lineage inheritance.
+- The presenter recognizes only byte `255` as alive, so refractory cells remain
+  collapsed while retaining lineage identity until they become empty.
+- Changing `C` immediately clamps live refractory states to the new range.
+  Seeds still write only alive or empty cells, and `G+B` remains dedicated to
+  live age.
+- The hybrid rule generator samples both two-state and multistate research
+  anchors while preserving the existing rule-archetype variety.

@@ -1,12 +1,11 @@
 import type {
   VolumeRulePreset,
 } from '../../constants/volumeRulePresets';
-import {
-  formatVolumeRule,
-  matchesVolumeRuleCounts,
-} from '../../simulation/volume/rules/volumeRule';
+import { getVolumeNeighborhood } from '../../constants/volumeDefaults';
+import { formatRuleNotation } from '../../simulation/rules/ruleNotation';
+import { matchesVolumeRule } from '../../simulation/volume/rules/volumeRule';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
-import '../components/domain/rules/RulePresetList.css';
+import { RulePresetListView } from '../components/domain/rules/RulePresetListView';
 
 export function VolumeRulePresetList({
   ariaLabel,
@@ -22,35 +21,31 @@ export function VolumeRulePresetList({
   const selectRulePreset = useVolumeInstrumentStore(
     (state) => state.selectRulePreset,
   );
+  const stateCount = useVolumeInstrumentStore((state) => state.stateCount);
   const survival = useVolumeInstrumentStore((state) => state.survival);
 
   return (
-    <div
-      aria-label={ariaLabel}
-      className="preset-list"
-      role="group"
-    >
-      {presets.map((preset) => {
+    <RulePresetListView
+      ariaLabel={ariaLabel}
+      items={presets.map((preset) => {
+        const neighborhood = getVolumeNeighborhood(preset.neighborhoodId);
+        const notation = formatRuleNotation(preset, {
+          maxNeighborCount: neighborhood.maxNeighborCount,
+        });
         const isActive = neighborhoodId === preset.neighborhoodId
-          && matchesVolumeRuleCounts(
-            birth,
-            survival,
-            preset.birth,
-            preset.survival,
+          && matchesVolumeRule(
+            { birth, stateCount, survival },
+            preset,
           );
 
-        return (
-          <button
-            key={preset.id}
-            type="button"
-            className={`preset-item ${isActive ? 'is-active' : ''}`}
-            onClick={() => selectRulePreset(preset)}
-          >
-            <span>{preset.name}</span>
-            <span>{formatVolumeRule(preset.birth, preset.survival)}</span>
-          </button>
-        );
+        return {
+          id: preset.id,
+          isActive,
+          name: preset.name,
+          notation,
+          onSelect: () => selectRulePreset(preset),
+        };
       })}
-    </div>
+    />
   );
 }

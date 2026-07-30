@@ -1,18 +1,33 @@
-export function formatVolumeRule(
-  birth: readonly number[],
-  survival: readonly number[],
-) {
-  return `B${birth.join(',')}/S${survival.join(',')}`;
+import { clampInteger } from '../../../utilities/numberUtils';
+
+export const MIN_VOLUME_STATE_COUNT = 2;
+export const MAX_VOLUME_STATE_COUNT = 256;
+
+export type VolumeRule = {
+  birth: readonly number[];
+  stateCount: number;
+  survival: readonly number[];
+};
+
+export function normalizeVolumeStateCount(stateCount: number) {
+  if (!Number.isFinite(stateCount)) {
+    return MIN_VOLUME_STATE_COUNT;
+  }
+
+  return clampInteger(
+    stateCount,
+    MIN_VOLUME_STATE_COUNT,
+    MAX_VOLUME_STATE_COUNT,
+  );
 }
 
-export function matchesVolumeRuleCounts(
-  leftBirth: readonly number[],
-  leftSurvival: readonly number[],
-  rightBirth: readonly number[],
-  rightSurvival: readonly number[],
+export function matchesVolumeRule(
+  leftRule: VolumeRule,
+  rightRule: VolumeRule,
 ) {
-  return matchesCounts(leftBirth, rightBirth)
-    && matchesCounts(leftSurvival, rightSurvival);
+  return leftRule.stateCount === rightRule.stateCount
+    && matchesCounts(leftRule.birth, rightRule.birth)
+    && matchesCounts(leftRule.survival, rightRule.survival);
 }
 
 function matchesCounts(

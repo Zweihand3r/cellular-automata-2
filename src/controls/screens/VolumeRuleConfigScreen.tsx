@@ -15,6 +15,7 @@ import { VolumeRuleCountControls } from '../volume/VolumeRuleCountControls';
 import { VolumeRuleNeighborhoodSelect } from '../volume/VolumeRuleNeighborhoodSelect';
 import { VolumeRulePresetList } from '../volume/VolumeRulePresetList';
 import { VolumeRuleRandomizerControls } from '../volume/VolumeRuleRandomizerControls';
+import { VolumeRuleStateCountControl } from '../volume/VolumeRuleStateCountControl';
 import './RuleConfigScreen.css';
 
 const presetSectionIds = [
@@ -59,6 +60,7 @@ export function VolumeRuleConfigScreen({
 
         <div className="rule-config-sticky-counts">
           <VolumeRuleCountControls />
+          <VolumeRuleStateCountControl />
         </div>
 
         <CollapsibleSection

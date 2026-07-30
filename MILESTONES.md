@@ -6,7 +6,7 @@ scope, phase boundaries, important decisions, and immediate next work clear.
 
 ## Current Epic: 3D Cellular Automata
 
-Status: **Phase 4 complete — Phase 5 pending**
+Status: **Phase 5 complete — Phase 6 pending**
 
 Goal: add a true volumetric cellular automata instrument alongside the primary
 2D Moore-8 instrument. The 3D instrument should reuse the project's mature
@@ -27,7 +27,7 @@ Point sprites are not the intended renderer.
   components where they fit. Do not branch the 2D engine into a volume engine.
 - Projected 2D heightfields and history stacks are a separate future presenter,
   not part of this epic.
-- Phase 5 completes the core epic. Phase 6 is optional parity and exploration.
+- Phase 6 completes the core epic. Phase 7 is optional parity and exploration.
 
 ### Intended Technical Baseline
 
@@ -39,10 +39,15 @@ Point sprites are not the intended renderer.
 - Use OrbitControls, depth-tested cubes, an age gradient, ambient illumination,
   and directional lighting.
 - Target 48³ and 64³ volumes initially. Larger volumes require profiling.
-- Prefer the project's unsigned-byte state contract:
-  - `R`: dead `0`, decaying `1`, alive `255`
-  - `G+B`: packed 16-bit age or decay phase
+- Use the project's unsigned-byte RGBA state targets with a volume-specific
+  Generations contract:
+  - `R`: empty `0`, alive `255`, and a refractory countdown from `C - 2`
+    through `1`
+  - `G+B`: packed 16-bit live age; 3D refractory state is rule data in `R`,
+    not the 2D visual decay phase
   - `A`: lineage
+- Only `R = 255` participates in neighbour counts. Only `R = 0` is eligible
+  for birth; refractory cells block birth until they return to empty.
 - Treat neighbour count as transient simulation data unless the prototype audit
   identifies an essential visualization that requires storing it.
 
@@ -236,17 +241,66 @@ The 3D mode can create reproducible, recognizable variations through native
 rule, seed, visual, and full-instrument randomization without coupling its live
 state to the 2D instrument or mutating volume-only manual configuration.
 
-Next phase: Phase 5 adds volume persistence, import/export, slice editing,
+Next phase: Phase 5 adds true multistate Generations rules while preserving the
+current two-state rule behavior.
+
+## Phase 5: 3D Generations And State-Based Rules
+
+Status: **Complete**
+
+Purpose: extend the volume rule model from two-state birth/survival automata to
+true Generations rules. Refractory states are simulation states that delay
+rebirth, not visual decay frames.
+
+Use conventional
+[Generations semantics](https://conwaylife.com/wiki/Generations) and
+[Softology's corrected 3D behavior](https://softologyblog.wordpress.com/2019/12/28/3d-cellular-automata-3/):
+only living cells count as neighbours or follow survival rules.
+
+- [x] Add state count `C` (`2–256`) to volume rules, presets, formatting, and
+  matching. Preserve all existing rules as `C2`.
+- [x] Encode `R` as empty `0`, alive `255`, and refractory countdown
+  `C - 2 → … → 1 → 0`.
+- [x] Allow birth only from empty cells, apply survival only to living cells,
+  and exclude refractory cells from neighbour counts and lineage inheritance.
+- [x] Keep `G+B` for live age and keep seed, clear, mutation, and lineage paths
+  aligned with the new R-channel states.
+- [x] Clamp existing refractory countdowns when `C` changes while preserving
+  living cells.
+- [x] Render only `R = 255` by default; keep refractory shading outside this
+  phase.
+- [x] Add a States control, `B…/S…/C…` formatting, and researched multistate
+  presets for Moore-26 and Von Neumann-6.
+- [x] Extend the hybrid rule generator to generate or preserve compatible
+  state counts while retaining two-state output.
+
+### Completion Checks
+
+- [x] `npm run lint`, `npm run build`, and `git diff --check` pass.
+- [x] Confirm `C2` behavior remains unchanged for both neighbourhoods.
+- [x] Confirm `C5` follows `255 → 3 → 2 → 1 → 0` after failed survival.
+- [x] Confirm refractory cells do not count, survive, or become reborn.
+- [x] Confirm state-count changes, presets, and generated rules remain valid.
+- [x] Confirm all shader variants compile cleanly and refractory cells remain
+  visually collapsed.
+
+### Exit Condition
+
+The 3D instrument can author, randomize, and run compatible two-state rules and
+true multistate Generations rules while rendering only living cells by default.
+
+Next phase: Phase 6 adds volume persistence, import/export, slice editing,
 brushes, capability reporting, and performance tuning.
 
-## Phase 5: Persistence And Interaction
+## Phase 6: Persistence And Interaction
 
 Status: **Pending**
 
 Purpose: make the volume instrument reproducible, editable, portable, and
 robust across supported hardware.
 
-- [ ] Add volume snapshots containing explicit width, height, and depth.
+- [ ] Add volume snapshots containing explicit width, height, depth, rule state
+  count, and the complete live/refractory state texture.
 - [ ] Add volume snapshot import and export with schema and capability
   validation.
 - [ ] Add editable slice-plane selection and slice-local cell mutation.
@@ -263,14 +317,15 @@ robust across supported hardware.
 Users can save, restore, transfer, and directly edit supported volume states,
 and the app reports or gracefully handles hardware and performance limits.
 
-## Phase 6: Optional Parity And Exploration
+## Phase 7: Optional Parity And Exploration
 
 Status: **Optional**
 
 These features are valuable follow-ups, not blockers for completing the core
 3D epic.
 
-- [ ] Render decay and lifecycle phases in the voxel presenter.
+- [ ] Add optional refractory-state inspection using slices, cutaways, or
+  state-aware shading while keeping alive-only rendering as the default.
 - [ ] Add death-lineage behavior.
 - [ ] Add image extrusion and other 2D-to-volume seed sources.
 - [ ] Add advanced procedural and local volume brushes.

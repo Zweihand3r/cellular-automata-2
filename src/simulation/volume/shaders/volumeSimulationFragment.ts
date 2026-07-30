@@ -1,5 +1,6 @@
 import { MAX_LINEAGES } from '../../../constants/lineages';
 import type { VolumeNeighborhoodId } from '../../../state/volume/volumeTypes';
+import { CELL_STATE_ALIVE_BYTE } from '../../cellState';
 import type { LineageRuleStrategy } from '../../lineageEncoding';
 import { volumeWorldDomainShader } from './volumeWorldDomainShader';
 
@@ -36,6 +37,7 @@ uniform ivec3 volumeSize;
 uniform ivec2 atlasTiles;
 uniform bool wrapVolume;
 uniform int worldShape;
+uniform int stateCount;
 uniform float birthMask[27];
 uniform float survivalMask[27];
 uniform bool ageLoop;
@@ -46,6 +48,7 @@ out vec4 outputColor;
 
 const float BYTE_SCALE = 255.0;
 const float PHASE_SCALE = 65535.0;
+const int ALIVE_STATE = ${CELL_STATE_ALIVE_BYTE};
 
 ${volumeWorldDomainShader}
 
@@ -105,6 +108,14 @@ vec2 packPhase(float phase) {
   return vec2(high, low) / BYTE_SCALE;
 }
 
+int decodeStateByte(float encodedState) {
+  return int(floor(encodedState * BYTE_SCALE + 0.5));
+}
+
+float isExactState(int state, int expectedState) {
+  return 1.0 - step(0.5, abs(float(state - expectedState)));
+}
+
 ${lineageShader.helpers}
 
 void main() {
@@ -126,16 +137,48 @@ void main() {
   }
 
   vec4 previousCell = texelFetch(stateTexture, atlasTexel, 0);
-  float wasAlive = step(0.5, previousCell.r);
+  int previousState = decodeStateByte(previousCell.r);
+  float wasAlive = isExactState(previousState, ALIVE_STATE);
+  float wasEmpty = isExactState(previousState, 0);
+
+  if (previousState > 0 && previousState < ALIVE_STATE) {
+    int maximumRefractoryState = max(stateCount - 2, 0);
+    int nextRefractoryState =
+      max(min(previousState, maximumRefractoryState) - 1, 0);
+
+    if (nextRefractoryState == 0) {
+      outputColor = vec4(0.0);
+    } else {
+      outputColor = vec4(
+        float(nextRefractoryState) / BYTE_SCALE,
+        0.0,
+        0.0,
+        previousCell.a
+      );
+    }
+
+    return;
+  }
+
 ${createNeighborSamplingBlock(offsets)}
   float neighbors = ${createNeighborSum(offsets.length)};
   int neighborCount = int(floor(neighbors + 0.5));
   float survives = wasAlive * survivalMask[neighborCount];
-  float born = (1.0 - wasAlive) * birthMask[neighborCount];
+  float born = wasEmpty * birthMask[neighborCount];
   float nextAlive = max(survives, born);
 
   if (nextAlive < 0.5) {
-    outputColor = vec4(0.0);
+    if (wasAlive > 0.5 && stateCount > 2) {
+      outputColor = vec4(
+        float(stateCount - 2) / BYTE_SCALE,
+        0.0,
+        0.0,
+        previousCell.a
+      );
+    } else {
+      outputColor = vec4(0.0);
+    }
+
     return;
   }
 
@@ -176,7 +219,10 @@ function createNeighborSamplingBlock(
     ([x, y, z], index) => `  vec4 neighbor${index} = sampleCell(
     cell + ivec3(${x}, ${y}, ${z})
   );
-  float aliveNeighbor${index} = step(0.5, neighbor${index}.r);`,
+  float aliveNeighbor${index} = isExactState(
+    decodeStateByte(neighbor${index}.r),
+    ALIVE_STATE
+  );`,
   ).join('\n');
 }
 
