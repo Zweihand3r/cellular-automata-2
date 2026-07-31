@@ -20,6 +20,7 @@ const lockTargetLabels: Record<RandomizerLockSection, string> = {
   seed: 'seed randomizer',
   seedAgeStamp: 'seed age stamp',
   seedMode: 'seed mode',
+  seedRegion: 'seed area',
   seedVariant: 'seed variant',
   shadingMode: 'shading mode',
   visual: 'visual randomizer',

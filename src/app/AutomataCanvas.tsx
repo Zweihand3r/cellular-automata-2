@@ -52,6 +52,7 @@ export function AutomataCanvas() {
   const seedModeId = useInstrumentStore((state) => state.seedModeId);
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
+  const seedRegion = useInstrumentStore((state) => state.seedRegion);
   const seedValue = useInstrumentStore((state) => state.seedValue);
   const seedAgeStampMode = useInstrumentStore((state) => state.seedAgeStampMode);
   const seedLineageStampMode = useInstrumentStore((state) => state.seedLineageStampMode);
@@ -118,9 +119,17 @@ export function AutomataCanvas() {
       inverted: seedInverted,
       patternId: seedPatternId,
       parameters: seedParameters,
+      region: seedRegion,
       seedValue,
     }),
-    [seedAgeStampMode, seedInverted, seedParameters, seedPatternId, seedValue],
+    [
+      seedAgeStampMode,
+      seedInverted,
+      seedParameters,
+      seedPatternId,
+      seedRegion,
+      seedValue,
+    ],
   );
   const seedSource = useMemo<SeedSource>(() => {
     if (seedModeId === 'image' && imageSeedAsset) {

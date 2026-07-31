@@ -4,6 +4,9 @@ import type {
 import type {
   SeedParameterValues,
 } from '../../seeding/seedTypes';
+import {
+  centeredLayerCount,
+} from '../../seeding/patterns/seedPatternMath';
 import type {
   VolumeSeedPreset,
 } from './volumeSeedTypes';
@@ -229,58 +232,20 @@ export const VOLUME_SEED_PRESETS: VolumeSeedPreset[] = [
     patternId: 'lattice',
   },
   {
-    id: 'volume-bounds-shell',
-    name: 'Volume Border',
+    id: 'volume-box-shell',
+    name: 'Box Shell',
     parameters: (dimensions) => shapeParameters(
-      dimensions,
       'box',
-      dimensions.width,
-      dimensions.height,
-      dimensions.depth,
       1,
       shapeGapMax(dimensions),
     ),
     patternId: 'shape',
   },
   {
-    id: 'volume-box-shell',
-    name: 'Box Shell',
-    parameters: (dimensions) => {
-      const size = scaledShapeSize(dimensions, 0.68);
-
-      return shapeParameters(
-        dimensions,
-        'box',
-        size,
-        size,
-        size,
-        1,
-        shapeGapMax(dimensions),
-      );
-    },
-    patternId: 'shape',
-  },
-  {
     id: 'volume-filled-box',
     name: 'Filled Box',
     parameters: (dimensions) => shapeParameters(
-      dimensions,
       'box',
-      clampPresetValue(
-        Math.floor(dimensions.width * 0.68),
-        2,
-        dimensions.width,
-      ),
-      clampPresetValue(
-        Math.floor(dimensions.height * 0.52),
-        2,
-        dimensions.height,
-      ),
-      clampPresetValue(
-        Math.floor(dimensions.depth * 0.6),
-        2,
-        dimensions.depth,
-      ),
       shapeGapMax(dimensions),
       shapeGapMax(dimensions),
     ),
@@ -289,135 +254,59 @@ export const VOLUME_SEED_PRESETS: VolumeSeedPreset[] = [
   {
     id: 'volume-nested-boxes',
     name: 'Nested Boxes',
-    parameters: (dimensions) => {
-      const size = scaledShapeSize(dimensions, 0.86);
-
-      return shapeParameters(
-        dimensions,
-        'box',
-        size,
-        size,
-        size,
-        1,
-        3,
-      );
-    },
+    parameters: () => shapeParameters('box', 1, 3),
     patternId: 'shape',
   },
   {
     id: 'volume-octahedron-shell',
     name: 'Octahedron Shell',
-    parameters: (dimensions) => {
-      const size = scaledShapeSize(dimensions, 0.76);
-
-      return shapeParameters(
-        dimensions,
-        'octahedron',
-        size,
-        size,
-        size,
-        1,
-        shapeGapMax(dimensions),
-      );
-    },
+    parameters: (dimensions) => shapeParameters(
+      'octahedron',
+      1,
+      shapeGapMax(dimensions),
+    ),
     patternId: 'shape',
   },
   {
     id: 'volume-filled-octahedron',
     name: 'Filled Octahedron',
-    parameters: (dimensions) => {
-      const size = scaledShapeSize(dimensions, 0.76);
-
-      return shapeParameters(
-        dimensions,
-        'octahedron',
-        size,
-        size,
-        size,
-        shapeGapMax(dimensions),
-        shapeGapMax(dimensions),
-      );
-    },
-    patternId: 'shape',
-  },
-  {
-    id: 'volume-nested-octahedra',
-    name: 'Nested Octahedra',
-    parameters: (dimensions) => {
-      const size = scaledShapeSize(dimensions, 0.86);
-
-      return shapeParameters(
-        dimensions,
-        'octahedron',
-        size,
-        size,
-        size,
-        1,
-        3,
-      );
-    },
-    patternId: 'shape',
-  },
-  {
-    id: 'volume-sphere-shell',
-    name: 'Sphere Shell',
-    parameters: (dimensions) => {
-      const size = scaledShapeSize(dimensions, 0.76);
-
-      return shapeParameters(
-        dimensions,
-        'ellipsoid',
-        size,
-        size,
-        size,
-        1,
-        shapeGapMax(dimensions),
-      );
-    },
-    patternId: 'shape',
-  },
-  {
-    id: 'volume-filled-ellipsoid',
-    name: 'Filled Ellipsoid',
     parameters: (dimensions) => shapeParameters(
-      dimensions,
-      'ellipsoid',
-      clampPresetValue(
-        Math.floor(dimensions.width * 0.7),
-        2,
-        dimensions.width,
-      ),
-      clampPresetValue(
-        Math.floor(dimensions.height * 0.56),
-        2,
-        dimensions.height,
-      ),
-      clampPresetValue(
-        Math.floor(dimensions.depth * 0.64),
-        2,
-        dimensions.depth,
-      ),
+      'octahedron',
       shapeGapMax(dimensions),
       shapeGapMax(dimensions),
     ),
     patternId: 'shape',
   },
   {
-    id: 'volume-concentric-spheres',
-    name: 'Concentric Spheres',
-    parameters: (dimensions) => {
-      const size = scaledShapeSize(dimensions, 0.86);
-
-      return shapeParameters(
-        dimensions,
-        'ellipsoid',
-        size,
-        size,
-        size,
-        1,
-        3,
-      );
-    },
+    id: 'volume-nested-octahedra',
+    name: 'Nested Octahedra',
+    parameters: () => shapeParameters('octahedron', 1, 3),
+    patternId: 'shape',
+  },
+  {
+    id: 'volume-ellipsoid-shell',
+    name: 'Ellipsoid Shell',
+    parameters: (dimensions) => shapeParameters(
+      'ellipsoid',
+      1,
+      shapeGapMax(dimensions),
+    ),
+    patternId: 'shape',
+  },
+  {
+    id: 'volume-filled-ellipsoid',
+    name: 'Filled Ellipsoid',
+    parameters: (dimensions) => shapeParameters(
+      'ellipsoid',
+      shapeGapMax(dimensions),
+      shapeGapMax(dimensions),
+    ),
+    patternId: 'shape',
+  },
+  {
+    id: 'volume-concentric-ellipsoids',
+    name: 'Concentric Ellipsoids',
+    parameters: () => shapeParameters('ellipsoid', 1, 3),
     patternId: 'shape',
   },
 ];
@@ -467,40 +356,19 @@ function repeatedAxisPlaneSpacing(
 }
 
 function shapeParameters(
-  dimensions: VolumeGridDimensions,
   shape: string,
-  width: number,
-  height: number,
-  depth: number,
   thickness: number,
   gap: number,
 ): SeedParameterValues {
   return {
-    depth: clampPresetValue(depth, 2, dimensions.depth),
     gap,
-    height: clampPresetValue(height, 2, dimensions.height),
     shape,
     thickness,
-    width: clampPresetValue(width, 2, dimensions.width),
-    xOffset: 0,
-    yOffset: 0,
-    zOffset: 0,
   };
 }
 
-function scaledShapeSize(
-  dimensions: VolumeGridDimensions,
-  scale: number,
-) {
-  return clampPresetValue(
-    Math.floor(minVolumeSide(dimensions) * scale),
-    2,
-    minVolumeSide(dimensions),
-  );
-}
-
 function shapeGapMax(dimensions: VolumeGridDimensions) {
-  return Math.max(1, Math.floor(minVolumeSide(dimensions) / 2));
+  return centeredLayerCount(minVolumeSide(dimensions));
 }
 
 function clampPresetValue(value: number, min: number, max: number) {

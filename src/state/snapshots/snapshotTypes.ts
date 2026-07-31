@@ -10,7 +10,11 @@ import type {
   SeedAgeStampMode,
   SeedLineageStampMode,
 } from '../../constants/seedOptions';
-import type { SeedParameterValues, SeedPatternId } from '../../simulation/seeding/seedTypes';
+import type {
+  SeedParameterValues,
+  SeedPatternId,
+  SeedRegion,
+} from '../../simulation/seeding/seedTypes';
 import type { Moore8Rule } from '../../simulation/rules/moore8Rule';
 import type { RuleNeighborhoodId } from '../../simulation/rules/ruleNeighborhood';
 import type { BrushApplicationMode } from '../useInstrumentStore';
@@ -62,6 +66,7 @@ export type InstrumentSnapshotState = {
   ruleNeighborhood: RuleNeighborhoodId;
   seedPatternId: SeedPatternId;
   seedParameters: SeedParameterValues;
+  seedRegion: SeedRegion;
   seedValue: string;
   seedAgeStampMode: SeedAgeStampMode;
   seedLineageStampMode: SeedLineageStampMode;
@@ -108,11 +113,13 @@ export type PartialInstrumentSnapshotState = Partial<
     | 'customBrushParameters'
     | 'rule'
     | 'seedParameters'
+    | 'seedRegion'
   >
 > & {
   customBrushParameters?: Partial<SeedParameterValues>;
   rule?: Partial<Moore8Rule>;
   seedParameters?: Partial<SeedParameterValues>;
+  seedRegion?: Partial<SeedRegion>;
 };
 
 export type InstrumentSnapshotItem = {

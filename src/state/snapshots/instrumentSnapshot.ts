@@ -8,6 +8,13 @@ import {
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import { DEFAULT_RULE_NEIGHBORHOOD } from '../../simulation/rules/ruleNeighborhood';
 import {
+  clampSeedParameters,
+} from '../../simulation/seeding/seedPatterns';
+import {
+  clampSeedRegion,
+  createSeedRegionGridMetrics,
+} from '../../simulation/seeding/seedRegion';
+import {
   INSTRUMENT_SNAPSHOT_VERSION,
   type InstrumentSnapshot,
   type InstrumentSnapshotGradientStop,
@@ -46,9 +53,28 @@ export function createInstrumentSnapshotPatch(
     gridMetrics?: GridMetrics;
   } = {},
 ) {
+  const targetGridMetrics = resolveSnapshotTargetGridMetrics(
+    snapshot,
+    options,
+  );
+  const seedRegion = targetGridMetrics
+    ? clampSeedRegion(snapshot.state.seedRegion, targetGridMetrics)
+    : snapshot.state.seedRegion;
+
   return {
     ...createInstrumentStatePatch(snapshot.state),
     ...createSnapshotGridPatch(snapshot, options),
+    seedRegion,
+    seedParameters: targetGridMetrics
+      ? clampSeedParameters(
+          snapshot.state.seedPatternId,
+          snapshot.state.seedParameters,
+          createSeedRegionGridMetrics(
+            seedRegion,
+            targetGridMetrics,
+          ),
+        )
+      : { ...snapshot.state.seedParameters },
     seedApplyToken: seedApplyToken + 1,
   };
 }
@@ -87,6 +113,7 @@ function cloneSnapshotState(state: InstrumentSnapshotInput): InstrumentSnapshotS
     ruleNeighborhood: state.ruleNeighborhood,
     seedPatternId: state.seedPatternId,
     seedParameters: { ...state.seedParameters },
+    seedRegion: { ...state.seedRegion },
     seedValue: state.seedValue,
     seedAgeStampMode: state.seedAgeStampMode ?? DEFAULT_SEED_AGE_STAMP_MODE,
     seedLineageStampMode:
@@ -147,6 +174,7 @@ function createInstrumentStatePatch(
     lineageEncoding: 'indexed' as const,
     seedPatternId: state.seedPatternId,
     seedParameters: { ...state.seedParameters },
+    seedRegion: { ...state.seedRegion },
     seedValue: state.seedValue,
     seedAgeStampMode: state.seedAgeStampMode ?? DEFAULT_SEED_AGE_STAMP_MODE,
     seedLineageStampMode:
@@ -191,6 +219,28 @@ function createSnapshotGridPatch(
     gridResolutionMode: 'manual' as const,
     manualGridColumns: snapshot.grid.columns,
     manualGridRows: snapshot.grid.rows,
+  };
+}
+
+function resolveSnapshotTargetGridMetrics(
+  snapshot: InstrumentSnapshot,
+  options: {
+    applyGrid?: boolean;
+    gridMetrics?: GridMetrics;
+  },
+) {
+  if (!options.applyGrid || !snapshot.grid) {
+    return options.gridMetrics;
+  }
+
+  return {
+    autoColumns: snapshot.grid.columns,
+    autoRows: snapshot.grid.rows,
+    cellSize: snapshot.grid.cellSize,
+    columns: snapshot.grid.columns,
+    maxColumns: snapshot.grid.columns,
+    maxRows: snapshot.grid.rows,
+    rows: snapshot.grid.rows,
   };
 }
 

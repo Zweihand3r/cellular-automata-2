@@ -21,6 +21,7 @@ import { Select } from '../components/ui/Select';
 import { Switch } from '../components/ui/Switch';
 import { VolumeControlLockLabel } from './VolumeControlLockLabel';
 import { VolumeSeedParameterControls } from './VolumeSeedParameterControls';
+import { VolumeSeedRegionControls } from './VolumeSeedRegionControls';
 import '../components/domain/seeding/SeedSectionLayout.css';
 
 export function VolumeSeedSection({
@@ -33,6 +34,9 @@ export function VolumeSeedSection({
   );
   const seedParameters = useVolumeInstrumentStore(
     (state) => state.seedParameters,
+  );
+  const seedRegion = useVolumeInstrumentStore(
+    (state) => state.seedRegion,
   );
   const seedAgeStampMode = useVolumeInstrumentStore(
     (state) => state.seedAgeStampMode,
@@ -126,6 +130,13 @@ export function VolumeSeedSection({
         dimensions={gridDimensions}
         parameters={seedParameters}
         patternId={seedPatternId}
+        region={seedRegion}
+        variant="compact"
+      />
+
+      <VolumeSeedRegionControls
+        dimensions={gridDimensions}
+        region={seedRegion}
         variant="compact"
       />
 

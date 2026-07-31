@@ -71,7 +71,11 @@ export function clampBrushParameters(
 export function createBrushMask(settings: CustomBrushSettings, brushSize: number): BrushMaskData {
   const size = Math.max(1, Math.floor(brushSize));
   const data = new Uint8Array(size * size);
-  const parameters = createBrushEvaluationParameters(settings.patternId, settings.parameters, size);
+  const parameters = clampBrushParameters(
+    settings.patternId,
+    settings.parameters,
+    size,
+  );
   const center = Math.floor(size / 2);
 
   for (let y = 0; y < size; y += 1) {
@@ -134,26 +138,6 @@ export function createPrimitiveBrushMask(
     height: size,
     data,
     key: `primitive|${shape}|${size}`,
-  };
-}
-
-function createBrushEvaluationParameters(
-  patternId: SeedPatternId,
-  parameters: SeedParameterValues,
-  brushSize: number,
-) {
-  const clamped = clampBrushParameters(patternId, parameters, brushSize);
-
-  if (patternId !== 'shape') {
-    return clamped;
-  }
-
-  return {
-    ...clamped,
-    width: brushSize,
-    height: brushSize,
-    xOffset: 0,
-    yOffset: 0,
   };
 }
 

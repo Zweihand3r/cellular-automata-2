@@ -1,13 +1,12 @@
 import type { SeedCellContext, SeedParameter } from '../seedTypes';
 import {
+  centeredLayerCount,
   lineageSlotFromProgress,
   minGridSide,
   modulo,
   normalizeRangeProgress,
   numberParameter,
   numberValue,
-  offsetMax,
-  offsetMin,
 } from './seedPatternMath';
 import type { SeedPatternModule } from './seedPatternModule';
 
@@ -19,16 +18,12 @@ export const shapePattern: SeedPatternModule = {
     stochastic: false,
     variantParameterId: 'shape',
     getParameters: (grid) => {
-      const gapMax = Math.max(1, Math.floor(minGridSide(grid) / 2));
+      const bandMax = centeredLayerCount(minGridSide(grid));
 
       return [
         shapeParameter(),
-        numberParameter('width', 'Width', grid.columns, 2, Math.max(2, grid.columns)),
-        numberParameter('height', 'Height', grid.rows, 2, Math.max(2, grid.rows)),
-        numberParameter('thickness', 'Thickness', 1, 1, Math.max(1, Math.floor(minGridSide(grid) / 2))),
-        numberParameter('gap', 'Gap', gapMax, 1, gapMax),
-        numberParameter('xOffset', 'X Offset', 0, offsetMin(grid.columns), offsetMax(grid.columns)),
-        numberParameter('yOffset', 'Y Offset', 0, offsetMin(grid.rows), offsetMax(grid.rows)),
+        numberParameter('thickness', 'Thickness', 1, 1, bandMax),
+        numberParameter('gap', 'Gap', bandMax, 1, bandMax),
       ];
     },
   },
@@ -183,7 +178,7 @@ type ShapeDistanceContext = Pick<
 
 type ShapeBoundsContext = Pick<
   SeedCellContext,
-  'boundsWidth' | 'boundsHeight' | 'parameters'
+  'boundsWidth' | 'boundsHeight'
 >;
 
 type ShapeBounds = {
@@ -302,20 +297,15 @@ function getShapeSignedInwardDistance(
 function getShapeBounds({
   boundsWidth,
   boundsHeight,
-  parameters,
-}: ShapeBoundsContext): ShapeBounds | null {
-  const width = Math.min(boundsWidth, Math.max(2, numberValue(parameters, 'width')));
-  const height = Math.min(boundsHeight, Math.max(2, numberValue(parameters, 'height')));
-  const left = Math.floor((boundsWidth - width) / 2 + numberValue(parameters, 'xOffset'));
-  const top = Math.floor((boundsHeight - height) / 2 + numberValue(parameters, 'yOffset'));
-  const right = left + width - 1;
-  const bottom = top + height - 1;
-
-  if (right < 0 || bottom < 0 || left >= boundsWidth || top >= boundsHeight) {
-    return null;
-  }
-
-  return { left, right, top, bottom, width, height };
+}: ShapeBoundsContext): ShapeBounds {
+  return {
+    bottom: boundsHeight - 1,
+    height: boundsHeight,
+    left: 0,
+    right: boundsWidth - 1,
+    top: 0,
+    width: boundsWidth,
+  };
 }
 
 function getNormalizedShapePoint(

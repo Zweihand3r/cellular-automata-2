@@ -4,12 +4,18 @@ import {
 } from '../../constants/seedOptions';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import { DEFAULT_IMAGE_SEED_SETTINGS } from '../../simulation/seeding/imageSeedData';
-import { resolveSeedPresetParameters } from '../../simulation/seeding/seedPresets';
+import {
+  resolveSeedPresetParameters,
+} from '../../simulation/seeding/seedPresets';
 import { createSeedValue } from '../../simulation/seeding/seedRandom';
 import {
   getImageSeedLineageEncoding,
   resolveConfiguredSeedLineageEncoding,
 } from '../../simulation/seeding/seedLineages';
+import {
+  clampSeedRegion,
+  createSeedRegionGridMetrics,
+} from '../../simulation/seeding/seedRegion';
 import {
   clampSeedParameters,
   DEFAULT_SEED_SETTINGS,
@@ -19,6 +25,7 @@ import {
 import type {
   ImageSeedInterpretation,
   SeedPreset,
+  SeedRegion,
   SeedSettings,
 } from '../../simulation/seeding/seedTypes';
 import { clamp } from '../../utilities/numberUtils';
@@ -39,6 +46,7 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
   seedModeId: DEFAULT_SEED_SETTINGS.patternId,
   seedPatternId: DEFAULT_SEED_SETTINGS.patternId,
   seedParameters: DEFAULT_SEED_SETTINGS.parameters,
+  seedRegion: DEFAULT_SEED_SETTINGS.region,
   seedValue: initialSeedValue,
   seedAgeStampMode: DEFAULT_SEED_SETTINGS.ageStampMode,
   seedLineageStampMode: DEFAULT_SEED_LINEAGE_STAMP_MODE,
@@ -104,7 +112,13 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
     set((state) => ({
       seedModeId: patternId,
       seedPatternId: patternId,
-      seedParameters: getDefaultSeedParameters(patternId, state.gridMetrics),
+      seedParameters: getDefaultSeedParameters(
+        patternId,
+        createSeedRegionGridMetrics(
+          state.seedRegion,
+          state.gridMetrics,
+        ),
+      ),
       seedValue: getSeedPattern(patternId).stochastic
         ? createSeedValue()
         : state.seedValue,
@@ -115,6 +129,7 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
     const settings = createSeedSettingsFromPreset(
       preset,
       state.gridMetrics,
+      state.seedRegion,
       state.seedAgeStampMode,
       state.seedInverted,
     );
@@ -130,6 +145,7 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
     const settings = createSeedSettingsFromPreset(
       preset,
       state.gridMetrics,
+      state.seedRegion,
       state.seedAgeStampMode,
       state.seedInverted,
     );
@@ -146,7 +162,10 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
           ...state.seedParameters,
           [id]: value,
         },
-        state.gridMetrics,
+        createSeedRegionGridMetrics(
+          state.seedRegion,
+          state.gridMetrics,
+        ),
       ),
     }));
   },
@@ -158,9 +177,18 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
           ...state.seedParameters,
           [id]: value,
         },
-        state.gridMetrics,
+        createSeedRegionGridMetrics(
+          state.seedRegion,
+          state.gridMetrics,
+        ),
       ),
     }));
+  },
+  setSeedRegion: (region) => {
+    set((state) => createSeedRegionPatch(state, region, true));
+  },
+  setSeedRegionPreview: (region) => {
+    set((state) => createSeedRegionPatch(state, region, false));
   },
   setSeedAgeStampMode: (seedAgeStampMode) => {
     set({ seedAgeStampMode });
@@ -297,18 +325,29 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
 function createSeedSettingsFromPreset(
   preset: SeedPreset,
   gridMetrics: GridMetrics,
+  currentRegion: SeedRegion,
   ageStampMode: SeedAgeStampMode,
   inverted: boolean,
 ): SeedSettings {
+  const region = clampSeedRegion(
+    currentRegion,
+    gridMetrics,
+  );
+  const regionGridMetrics = createSeedRegionGridMetrics(
+    region,
+    gridMetrics,
+  );
+
   return {
     ageStampMode,
     inverted,
     patternId: preset.patternId,
+    region,
     seedValue: preset.seedValue ?? createSeedValue(),
     parameters: clampSeedParameters(
       preset.patternId,
-      resolveSeedPresetParameters(preset, gridMetrics),
-      gridMetrics,
+      resolveSeedPresetParameters(preset, regionGridMetrics),
+      regionGridMetrics,
     ),
   };
 }
@@ -320,7 +359,35 @@ function createSeedStatePatch(settings: SeedSettings) {
     seedInverted: settings.inverted,
     seedPatternId: settings.patternId,
     seedParameters: settings.parameters,
+    seedRegion: settings.region,
     seedValue: settings.seedValue,
+  };
+}
+
+function createSeedRegionPatch(
+  state: InstrumentStore,
+  region: SeedSettings['region'],
+  appliesSeed: boolean,
+) {
+  const seedRegion = clampSeedRegion(region, state.gridMetrics);
+  const patternGrid = createSeedRegionGridMetrics(
+    seedRegion,
+    state.gridMetrics,
+  );
+
+  return {
+    ...(appliesSeed
+      ? {
+          lineageEncoding: 'indexed' as const,
+          seedApplyToken: state.seedApplyToken + 1,
+        }
+      : {}),
+    seedParameters: clampSeedParameters(
+      state.seedPatternId,
+      state.seedParameters,
+      patternGrid,
+    ),
+    seedRegion,
   };
 }
 

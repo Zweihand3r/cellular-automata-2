@@ -1,5 +1,9 @@
 import { SEED_AGE_STAMP_OPTIONS } from '../../../constants/seedOptions';
 import { getSeedPattern } from '../../../simulation/seeding/seedPatterns';
+import {
+  createSeedRegionGridMetrics,
+  seedRegionIsFull,
+} from '../../../simulation/seeding/seedRegion';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
 import { SeedLockBehaviorControl } from '../../components/domain/randomizer/SeedLockBehaviorControl';
@@ -12,6 +16,7 @@ export function RandomizerSeedSection() {
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
   const seedModeId = useInstrumentStore((state) => state.seedModeId);
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
+  const seedRegion = useInstrumentStore((state) => state.seedRegion);
   const isLocked = useRandomizerStore((state) => state.locks.seed);
   const randomizeSeedSection = useRandomizerStore((state) => state.randomizeSeedSection);
   const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
@@ -20,7 +25,7 @@ export function RandomizerSeedSection() {
   const variantControl = isImageMode
     ? undefined
     : pattern
-    .getParameters(gridMetrics)
+    .getParameters(createSeedRegionGridMetrics(seedRegion, gridMetrics))
     .find((parameter) => parameter.id === pattern.variantParameterId);
   const hasVariant = variantControl?.type === 'select';
   const variantValue = hasVariant
@@ -45,6 +50,22 @@ export function RandomizerSeedSection() {
         lockTarget="seedMode"
         title="Mode"
         value={isImageMode ? 'Image' : pattern.name}
+      />
+      <RandomizerFieldLock
+        disabled={isImageMode}
+        lockTarget="seedRegion"
+        title="Area"
+        value={isImageMode
+          ? 'N/A'
+          : seedRegionIsFull(seedRegion, gridMetrics)
+            ? 'Full grid'
+            : `${seedRegion.width} × ${seedRegion.height}`}
+        detail={
+          !isImageMode
+          && (seedRegion.xOffset !== 0 || seedRegion.yOffset !== 0)
+            ? `Offset ${seedRegion.xOffset}, ${seedRegion.yOffset}`
+            : undefined
+        }
       />
       <RandomizerFieldLock
         detail={hasVariant ? variantControl.label : undefined}

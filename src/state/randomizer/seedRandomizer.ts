@@ -29,6 +29,7 @@ export function createRandomSeedPatch(
     ageStampMode: resolveRandomSeedAgeStampMode(state, locks),
     gridMetrics: state.gridMetrics,
     inverted: state.seedInverted,
+    region: locks.seedRegion ? state.seedRegion : undefined,
     target: resolveSeedRandomizerTarget(state, locks),
   });
 
@@ -57,12 +58,11 @@ export function createStructuredSeedPatch(
   }
 
   const structuredPresetIds = new Set([
-    'canvas-border',
     'horizontal-bars',
-    'nested-boxes',
+    'nested-rectangles',
+    'rectangle-frame',
     'single-horizontal',
     'single-vertical',
-    'square-frame',
     'vertical-bars',
   ]);
   const structuredPresets = SEED_PRESETS.filter((preset) =>
@@ -74,6 +74,7 @@ export function createStructuredSeedPatch(
     ageStampMode: resolveRandomSeedAgeStampMode(state, locks),
     gridMetrics: state.gridMetrics,
     inverted: state.seedInverted,
+    region: locks.seedRegion ? state.seedRegion : undefined,
     presets: target ? SEED_PRESETS : structuredPresets,
     target,
   });
@@ -122,6 +123,7 @@ function createSeedStatePatch(settings: SeedSettings) {
     seedAgeStampMode: settings.ageStampMode,
     seedInverted: settings.inverted,
     seedPatternId: settings.patternId,
+    seedRegion: settings.region,
     seedParameters: settings.parameters,
     seedValue: settings.seedValue,
   };

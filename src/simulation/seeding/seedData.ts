@@ -6,6 +6,7 @@ import { evaluateSeedAgeStamp } from './seedAgeStamp';
 import { normalizeSeedLineageIds } from './seedLineages';
 import { evaluateSeedCell, evaluateSeedLineageSlot } from './seedPatterns';
 import { packSeedPhase } from './seedPhase';
+import { resolveSeedBounds } from './seedRegion';
 import type {
   SeedBounds,
   SeedCellContext,
@@ -89,12 +90,10 @@ export function createSeedData({
 
 export function createSeedSourceData({
   ageStep,
-  bounds,
   gridMetrics,
   source,
 }: {
   ageStep: number;
-  bounds: SeedBounds;
   gridMetrics: GridMetrics;
   source: SeedSource;
 }) {
@@ -110,7 +109,7 @@ export function createSeedSourceData({
 
   return createSeedData({
     ageStep,
-    bounds,
+    bounds: resolveSeedBounds(source.settings.region, gridMetrics),
     gridMetrics,
     lineageIds: source.lineageIds,
     settings: source.settings,

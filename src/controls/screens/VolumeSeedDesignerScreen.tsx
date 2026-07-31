@@ -43,6 +43,7 @@ import { VolumeControlLockLabel } from '../volume/VolumeControlLockLabel';
 import { VolumeSeedLineageStampControl } from '../volume/VolumeSeedLineageStampControl';
 import { VolumeSeedLockBehaviorControl } from '../volume/VolumeSeedLockBehaviorControl';
 import { VolumeSeedParameterControls } from '../volume/VolumeSeedParameterControls';
+import { VolumeSeedRegionControls } from '../volume/VolumeSeedRegionControls';
 import './SeedDesignerScreen.css';
 import './VolumeSeedDesignerScreen.css';
 
@@ -86,6 +87,9 @@ export function VolumeSeedDesignerScreen({
   );
   const seedParameters = useVolumeInstrumentStore(
     (state) => state.seedParameters,
+  );
+  const seedRegion = useVolumeInstrumentStore(
+    (state) => state.seedRegion,
   );
   const seedPatternId = useVolumeInstrumentStore(
     (state) => state.seedPatternId,
@@ -207,6 +211,13 @@ export function VolumeSeedDesignerScreen({
             liveApply={false}
             parameters={seedParameters}
             patternId={seedPatternId}
+            region={seedRegion}
+          />
+
+          <VolumeSeedRegionControls
+            dimensions={dimensions}
+            liveApply={false}
+            region={seedRegion}
           />
 
           <Switch
@@ -324,6 +335,13 @@ export function VolumeSeedDesignerScreen({
           sectionId="volume-seed-designer-presets"
           title="Presets"
         >
+          <VolumeSeedRegionControls
+            dimensions={dimensions}
+            liveApply={false}
+            region={seedRegion}
+            variant="compact"
+          />
+
           <Switch
             checked={showCurrentModeOnly}
             label="Current mode only"

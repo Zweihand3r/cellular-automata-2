@@ -12,6 +12,7 @@ import type { LineageMutation } from '../../simulation/lineageEncoding';
 import type {
   SeedParameterValue,
   SeedParameterValues,
+  VolumeSeedRegion,
 } from '../../simulation/seeding/seedTypes';
 import type {
   VolumeSeedPatternId,
@@ -72,6 +73,7 @@ export type VolumeInstrumentState = {
   seedLineageStampMode: SeedLineageStampMode;
   seedParameters: SeedParameterValues;
   seedPatternId: VolumeSeedPatternId;
+  seedRegion: VolumeSeedRegion;
   seedPreviewWasPlaying: boolean | null;
   seedValue: string;
   speed: number;
@@ -141,6 +143,8 @@ export type VolumeInstrumentActions = {
     parameterId: string,
     value: SeedParameterValue,
   ) => void;
+  setSeedRegion: (seedRegion: VolumeSeedRegion) => void;
+  setSeedRegionPreview: (seedRegion: VolumeSeedRegion) => void;
   selectSeedPattern: (seedPatternId: VolumeSeedPatternId) => void;
   setBirthCounts: (counts: number[]) => void;
   setSeedValue: (seedValue: string) => void;

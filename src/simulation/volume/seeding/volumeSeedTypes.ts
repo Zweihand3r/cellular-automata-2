@@ -4,6 +4,7 @@ import type {
 import type {
   SeedParameter,
   SeedParameterValues,
+  VolumeSeedRegion,
 } from '../../seeding/seedTypes';
 import type { VolumeGridDimensions } from '../../../state/volume/volumeTypes';
 
@@ -14,17 +15,23 @@ export type VolumeSeedPatternId =
   | 'shape';
 
 export type VolumeSeedCellContext = {
+  boundsDepth: number;
+  boundsHeight: number;
+  boundsWidth: number;
   centeredX: number;
   centeredY: number;
   centeredZ: number;
-  depth: number;
-  height: number;
+  gridDepth: number;
+  gridHeight: number;
+  gridWidth: number;
+  localX: number;
+  localY: number;
+  localZ: number;
   normalizedX: number;
   normalizedY: number;
   normalizedZ: number;
   parameters: SeedParameterValues;
   seedValue: string;
-  width: number;
   x: number;
   y: number;
   z: number;
@@ -69,5 +76,6 @@ export type VolumeSeedSettings = {
   inverted: boolean;
   parameters: SeedParameterValues;
   patternId: VolumeSeedPatternId;
+  region: VolumeSeedRegion;
   seedValue: string;
 };

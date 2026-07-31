@@ -223,6 +223,7 @@ function createSeedPreviewKey(settings: VolumeEngineSettings) {
     seedLineageIds: settings.seedLineageIds,
     seedParameters: settings.seedParameters,
     seedPatternId: settings.seedPatternId,
+    seedRegion: settings.seedRegion,
     seedValue: settings.seedValue,
     worldShape: settings.worldShape,
   });

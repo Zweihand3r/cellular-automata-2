@@ -15,8 +15,21 @@ export type SeedSettings = {
   ageStampMode: SeedAgeStampMode;
   inverted: boolean;
   patternId: SeedPatternId;
+  region: SeedRegion;
   seedValue: string;
   parameters: SeedParameterValues;
+};
+
+export type SeedRegion = {
+  height: number;
+  width: number;
+  xOffset: number;
+  yOffset: number;
+};
+
+export type VolumeSeedRegion = SeedRegion & {
+  depth: number;
+  zOffset: number;
 };
 
 export type ImageSeedInterpretation = 'binary' | 'brightness-age' | 'hue';

@@ -93,12 +93,6 @@ export class SeedPreviewPass {
     this.clearSeedTexture();
     const seed = createSeedSourceData({
       ageStep: visualSettings.ageGradient.ageStep,
-      bounds: {
-        x: 0,
-        y: 0,
-        width: this.targets.width,
-        height: this.targets.height,
-      },
       gridMetrics: {
         columns: this.targets.width,
         rows: this.targets.height,
@@ -179,6 +173,10 @@ function createSeedTextureKey({
     source.settings.ageStampMode,
     source.settings.inverted,
     source.settings.patternId,
+    source.settings.region.width,
+    source.settings.region.height,
+    source.settings.region.xOffset,
+    source.settings.region.yOffset,
     source.settings.seedValue,
     ...Object.entries(source.settings.parameters)
       .sort(([left], [right]) => left.localeCompare(right))

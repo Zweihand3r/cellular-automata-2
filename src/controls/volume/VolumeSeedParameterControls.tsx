@@ -1,6 +1,10 @@
 import type {
   SeedParameterValues,
+  VolumeSeedRegion,
 } from '../../simulation/seeding/seedTypes';
+import {
+  volumeSeedRegionDimensions,
+} from '../../simulation/seeding/seedRegion';
 import {
   getVisibleVolumeSeedParameters,
   getVolumeSeedPattern,
@@ -22,12 +26,14 @@ export function VolumeSeedParameterControls({
   liveApply = true,
   parameters,
   patternId,
+  region,
   variant = 'full',
 }: {
   dimensions: VolumeGridDimensions;
   liveApply?: boolean;
   parameters: SeedParameterValues;
   patternId: VolumeSeedPatternId;
+  region: VolumeSeedRegion;
   variant?: 'compact' | 'full';
 }) {
   const setSeedParameter = useVolumeInstrumentStore(
@@ -46,7 +52,9 @@ export function VolumeSeedParameterControls({
   const controls = getVisibleVolumeSeedParameters(
     patternId,
     parameters,
-    pattern.getParameters(dimensions),
+    pattern.getParameters(
+      volumeSeedRegionDimensions(region, dimensions),
+    ),
   );
 
   return (

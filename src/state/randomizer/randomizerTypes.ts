@@ -16,6 +16,7 @@ export type RandomizerLockSection =
   | 'seed'
   | 'seedAgeStamp'
   | 'seedMode'
+  | 'seedRegion'
   | 'seedVariant'
   | 'shadingMode'
   | 'visual'

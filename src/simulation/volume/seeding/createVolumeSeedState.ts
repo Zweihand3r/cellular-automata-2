@@ -6,7 +6,13 @@ import type {
 import { CELL_STATE_ALIVE_BYTE } from '../../cellState';
 import { normalizeSeedLineageIds } from '../../seeding/seedLineages';
 import { packSeedPhase } from '../../seeding/seedPhase';
-import type { SeedParameterValues } from '../../seeding/seedTypes';
+import {
+  resolveVolumeSeedBounds,
+} from '../../seeding/seedRegion';
+import type {
+  SeedParameterValues,
+  VolumeSeedRegion,
+} from '../../seeding/seedTypes';
 import {
   createVolumeAtlasLayout,
   getVolumeAtlasDataIndex,
@@ -30,6 +36,7 @@ export function createVolumeSeedState({
   seedLineageIds,
   seedParameters,
   seedPatternId,
+  seedRegion,
   seedValue,
   worldShape,
 }: {
@@ -42,6 +49,7 @@ export function createVolumeSeedState({
   seedLineageIds: readonly number[];
   seedParameters: SeedParameterValues;
   seedPatternId: VolumeSeedPatternId;
+  seedRegion: VolumeSeedRegion;
   seedValue: string;
   worldShape: VolumeWorldShape;
 }) {
@@ -53,10 +61,26 @@ export function createVolumeSeedState({
   );
   const { width, height, depth } = layout.dimensions;
   const safeLineageIds = normalizeSeedLineageIds(seedLineageIds);
+  const bounds = resolveVolumeSeedBounds(
+    seedRegion,
+    layout.dimensions,
+  );
 
-  for (let z = 0; z < depth; z += 1) {
-    for (let y = 0; y < height; y += 1) {
-      for (let x = 0; x < width; x += 1) {
+  for (
+    let z = bounds.startZ;
+    z < bounds.startZ + bounds.depth;
+    z += 1
+  ) {
+    for (
+      let y = bounds.startY;
+      y < bounds.startY + bounds.height;
+      y += 1
+    ) {
+      for (
+        let x = bounds.startX;
+        x < bounds.startX + bounds.width;
+        x += 1
+      ) {
         if (!containsVolumeCell(
           worldShape,
           layout.dimensions,
@@ -68,11 +92,12 @@ export function createVolumeSeedState({
         }
 
         const context = createVolumeSeedCellContext({
-          depth,
-          height,
+          bounds,
+          gridDepth: depth,
+          gridHeight: height,
+          gridWidth: width,
           seedParameters,
           seedValue,
-          width,
           x,
           y,
           z,
@@ -91,14 +116,14 @@ export function createVolumeSeedState({
         const dataIndex = getVolumeAtlasDataIndex(layout, x, y, z);
         const phase = evaluateVolumeSeedAgeStamp({
           ageStep: ageGradient.ageStep,
-          depth,
-          height,
+          depth: bounds.depth,
+          height: bounds.height,
           mode: seedAgeStampMode,
           seedValue,
-          width,
-          x,
-          y,
-          z,
+          width: bounds.width,
+          x: context.localX,
+          y: context.localY,
+          z: context.localZ,
         });
         const [highByte, lowByte] = packSeedPhase(phase);
         const lineageSlot = evaluateVolumeSeedLineageSlot(
@@ -121,36 +146,48 @@ export function createVolumeSeedState({
 }
 
 function createVolumeSeedCellContext({
-  depth,
-  height,
+  bounds,
+  gridDepth,
+  gridHeight,
+  gridWidth,
   seedParameters,
   seedValue,
-  width,
   x,
   y,
   z,
 }: {
-  depth: number;
-  height: number;
+  bounds: ReturnType<typeof resolveVolumeSeedBounds>;
+  gridDepth: number;
+  gridHeight: number;
+  gridWidth: number;
   seedParameters: SeedParameterValues;
   seedValue: string;
-  width: number;
   x: number;
   y: number;
   z: number;
 }): VolumeSeedCellContext {
+  const localX = x - bounds.startX;
+  const localY = y - bounds.startY;
+  const localZ = z - bounds.startZ;
+
   return {
-    centeredX: x - (width - 1) * 0.5,
-    centeredY: y - (height - 1) * 0.5,
-    centeredZ: z - (depth - 1) * 0.5,
-    depth,
-    height,
-    normalizedX: ((x + 0.5) / width) * 2 - 1,
-    normalizedY: ((y + 0.5) / height) * 2 - 1,
-    normalizedZ: ((z + 0.5) / depth) * 2 - 1,
+    boundsDepth: bounds.depth,
+    boundsHeight: bounds.height,
+    boundsWidth: bounds.width,
+    centeredX: localX - (bounds.width - 1) * 0.5,
+    centeredY: localY - (bounds.height - 1) * 0.5,
+    centeredZ: localZ - (bounds.depth - 1) * 0.5,
+    gridDepth,
+    gridHeight,
+    gridWidth,
+    localX,
+    localY,
+    localZ,
+    normalizedX: ((localX + 0.5) / bounds.width) * 2 - 1,
+    normalizedY: ((localY + 0.5) / bounds.height) * 2 - 1,
+    normalizedZ: ((localZ + 0.5) / bounds.depth) * 2 - 1,
     parameters: seedParameters,
     seedValue,
-    width,
     x,
     y,
     z,

@@ -6,6 +6,10 @@ import {
 } from '../../constants/defaults';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import { clampSeedParameters } from '../../simulation/seeding/seedPatterns';
+import {
+  createSeedRegionGridMetrics,
+  reconcileSeedRegion,
+} from '../../simulation/seeding/seedRegion';
 import { resolveConfiguredSeedLineageEncoding } from '../../simulation/seeding/seedLineages';
 import { clamp, clampInteger } from '../../utilities/numberUtils';
 import type {
@@ -83,6 +87,11 @@ export const createGridSlice: InstrumentSliceCreator<GridSlice> = (set) => ({
             modeId: state.seedModeId,
           })
         : null;
+      const seedRegion = reconcileSeedRegion(
+        state.seedRegion,
+        gridMetrics,
+        nextGridMetrics,
+      );
 
       return {
         gridMetrics: nextGridMetrics,
@@ -90,10 +99,14 @@ export const createGridSlice: InstrumentSliceCreator<GridSlice> = (set) => ({
         seedApplyToken: state.seedDesignerPreviewActive
           ? state.seedApplyToken
           : state.seedApplyToken + 1,
+        seedRegion,
         seedParameters: clampSeedParameters(
           state.seedPatternId,
           state.seedParameters,
-          nextGridMetrics,
+          createSeedRegionGridMetrics(
+            seedRegion,
+            nextGridMetrics,
+          ),
         ),
       };
     });

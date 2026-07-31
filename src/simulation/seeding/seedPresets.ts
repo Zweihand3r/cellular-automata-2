@@ -1,5 +1,11 @@
 import type { GridMetrics } from '../engine/engineTypes';
-import type { SeedParameterValues, SeedPreset } from './seedTypes';
+import {
+  centeredLayerCount,
+} from './patterns/seedPatternMath';
+import type {
+  SeedParameterValues,
+  SeedPreset,
+} from './seedTypes';
 
 export const SEED_PRESETS: SeedPreset[] = [
   {
@@ -283,36 +289,14 @@ export const SEED_PRESETS: SeedPreset[] = [
     }),
   },
   {
-    id: 'canvas-border',
-    name: 'Canvas Border',
+    id: 'rectangle-frame',
+    name: 'Rectangle Frame',
     patternId: 'shape',
     parameters: (grid) => ({
       shape: 'rectangle',
-      width: grid.columns,
-      height: grid.rows,
       thickness: 1,
       gap: shapeGapMax(grid),
-      xOffset: 0,
-      yOffset: 0,
     }),
-  },
-  {
-    id: 'square-frame',
-    name: 'Square Frame',
-    patternId: 'shape',
-    parameters: (grid) => {
-      const size = clampPresetValue(Math.floor(minGridSide(grid) * 0.62), 2, minGridSide(grid));
-
-      return {
-        shape: 'rectangle',
-        width: size,
-        height: size,
-        thickness: 1,
-        gap: shapeGapMax(grid),
-        xOffset: 0,
-        yOffset: 0,
-      };
-    },
   },
   {
     id: 'filled-rectangle',
@@ -320,99 +304,59 @@ export const SEED_PRESETS: SeedPreset[] = [
     patternId: 'shape',
     parameters: (grid) => ({
       shape: 'rectangle',
-      width: clampPresetValue(Math.floor(grid.columns * 0.68), 2, grid.columns),
-      height: clampPresetValue(Math.floor(grid.rows * 0.48), 2, grid.rows),
       thickness: shapeGapMax(grid),
       gap: shapeGapMax(grid),
-      xOffset: 0,
-      yOffset: 0,
     }),
   },
   {
-    id: 'nested-boxes',
-    name: 'Nested Boxes',
+    id: 'nested-rectangles',
+    name: 'Nested Rectangles',
     patternId: 'shape',
     parameters: (grid) => ({
       shape: 'rectangle',
-      width: clampPresetValue(Math.floor(grid.columns * 0.86), 2, grid.columns),
-      height: clampPresetValue(Math.floor(grid.rows * 0.86), 2, grid.rows),
       thickness: 1,
       gap: clampPresetValue(Math.floor(minGridSide(grid) / 20), 2, 8),
-      xOffset: 0,
-      yOffset: 0,
     }),
   },
   {
     id: 'diamond-frame',
     name: 'Diamond Frame',
     patternId: 'shape',
-    parameters: (grid) => {
-      const size = clampPresetValue(Math.floor(minGridSide(grid) * 0.72), 2, minGridSide(grid));
-
-      return {
-        shape: 'diamond',
-        width: size,
-        height: size,
-        thickness: 1,
-        gap: shapeGapMax(grid),
-        xOffset: 0,
-        yOffset: 0,
-      };
-    },
+    parameters: (grid) => ({
+      shape: 'diamond',
+      thickness: 1,
+      gap: shapeGapMax(grid),
+    }),
   },
   {
     id: 'filled-diamond',
     name: 'Filled Diamond',
     patternId: 'shape',
-    parameters: (grid) => {
-      const size = clampPresetValue(Math.floor(minGridSide(grid) * 0.76), 2, minGridSide(grid));
-
-      return {
-        shape: 'diamond',
-        width: size,
-        height: size,
-        thickness: shapeGapMax(grid),
-        gap: shapeGapMax(grid),
-        xOffset: 0,
-        yOffset: 0,
-      };
-    },
+    parameters: (grid) => ({
+      shape: 'diamond',
+      thickness: shapeGapMax(grid),
+      gap: shapeGapMax(grid),
+    }),
   },
   {
     id: 'nested-diamonds',
     name: 'Nested Diamonds',
     patternId: 'shape',
-    parameters: (grid) => {
-      const size = clampPresetValue(Math.floor(minGridSide(grid) * 0.86), 2, minGridSide(grid));
-
-      return {
-        shape: 'diamond',
-        width: size,
-        height: size,
-        thickness: 1,
-        gap: clampPresetValue(Math.floor(minGridSide(grid) / 20), 2, 8),
-        xOffset: 0,
-        yOffset: 0,
-      };
-    },
+    parameters: (grid) => ({
+      shape: 'diamond',
+      thickness: 1,
+      gap: clampPresetValue(Math.floor(minGridSide(grid) / 20), 2, 8),
+    }),
   },
   {
-    id: 'circle-frame',
-    name: 'Circle Frame',
+    id: 'ellipse-frame',
+    name: 'Ellipse Frame',
     patternId: 'shape',
-    parameters: (grid) => {
-      const size = clampPresetValue(Math.floor(minGridSide(grid) * 0.72), 2, minGridSide(grid));
-
-      return {
-        shape: 'ellipse',
-        width: size,
-        height: size,
-        thickness: 1,
-        gap: shapeGapMax(grid),
-        xOffset: 0,
-        yOffset: 0,
-      };
-    },
+    parameters: (grid) => ({
+      shape: 'ellipse',
+      thickness: 1,
+      gap: shapeGapMax(grid),
+    }),
   },
   {
     id: 'filled-ellipse',
@@ -420,31 +364,19 @@ export const SEED_PRESETS: SeedPreset[] = [
     patternId: 'shape',
     parameters: (grid) => ({
       shape: 'ellipse',
-      width: clampPresetValue(Math.floor(grid.columns * 0.62), 2, grid.columns),
-      height: clampPresetValue(Math.floor(grid.rows * 0.62), 2, grid.rows),
       thickness: shapeGapMax(grid),
       gap: shapeGapMax(grid),
-      xOffset: 0,
-      yOffset: 0,
     }),
   },
   {
     id: 'bullseye',
     name: 'Bullseye',
     patternId: 'shape',
-    parameters: (grid) => {
-      const size = clampPresetValue(Math.floor(minGridSide(grid) * 0.82), 2, minGridSide(grid));
-
-      return {
-        shape: 'ellipse',
-        width: size,
-        height: size,
-        thickness: 1,
-        gap: clampPresetValue(Math.floor(minGridSide(grid) / 18), 2, 8),
-        xOffset: 0,
-        yOffset: 0,
-      };
-    },
+    parameters: (grid) => ({
+      shape: 'ellipse',
+      thickness: 1,
+      gap: clampPresetValue(Math.floor(minGridSide(grid) / 18), 2, 8),
+    }),
   },
 ];
 
@@ -464,7 +396,7 @@ function lineSpacingMax(grid: GridMetrics) {
 }
 
 function shapeGapMax(grid: GridMetrics) {
-  return Math.max(1, Math.floor(minGridSide(grid) / 2));
+  return centeredLayerCount(minGridSide(grid));
 }
 
 function clampPresetValue(value: number, min: number, max: number) {

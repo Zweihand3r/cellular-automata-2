@@ -18,6 +18,7 @@ import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { Select } from '../components/ui/Select';
 import { ImageSeedControls } from './ImageSeedControls';
 import { InstrumentSeedParameterControls } from './InstrumentSeedParameterControls';
+import { InstrumentSeedRegionControls } from './InstrumentSeedRegionControls';
 import '../components/domain/seeding/SeedSectionLayout.css';
 
 export type SeedSectionProps = {
@@ -28,6 +29,7 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
   const seedModeId = useInstrumentStore((state) => state.seedModeId);
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
+  const seedRegion = useInstrumentStore((state) => state.seedRegion);
   const seedAgeStampMode = useInstrumentStore((state) => state.seedAgeStampMode);
   const seedInverted = useInstrumentStore((state) => state.seedInverted);
   const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
@@ -103,6 +105,13 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
             gridMetrics={gridMetrics}
             parameters={seedParameters}
             patternId={seedPatternId}
+            region={seedRegion}
+            variant="compact"
+          />
+
+          <InstrumentSeedRegionControls
+            gridMetrics={gridMetrics}
+            region={seedRegion}
             variant="compact"
           />
 

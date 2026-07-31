@@ -25,7 +25,6 @@ import type {
 } from './volumeRandomizerTypes';
 
 const STRUCTURED_VOLUME_SEED_PRESET_IDS = new Set([
-  'volume-bounds-shell',
   'volume-box-shell',
   'volume-depth-planes',
   'volume-horizontal-planes',
@@ -81,6 +80,7 @@ function createVolumeSeedPatch(
     dimensions: state.gridDimensions,
     inverted: state.seedInverted,
     presets,
+    region: locks.seedRegion ? state.seedRegion : undefined,
     target,
   });
 
@@ -90,6 +90,7 @@ function createVolumeSeedPatch(
     seedInverted: settings.inverted,
     seedParameters: settings.parameters,
     seedPatternId: settings.patternId,
+    seedRegion: settings.region,
     seedValue: settings.seedValue,
   };
 }

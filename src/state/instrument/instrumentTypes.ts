@@ -38,6 +38,7 @@ import type {
   ImageSeedMaskSource,
   SeedParameterValue,
   SeedParameterValues,
+  SeedRegion,
   SeedModeId,
   SeedPatternId,
   SeedPreset,
@@ -126,6 +127,7 @@ export type SeedState = {
   seedModeId: SeedModeId;
   seedPatternId: SeedPatternId;
   seedParameters: SeedParameterValues;
+  seedRegion: SeedRegion;
   seedValue: string;
   seedAgeStampMode: SeedAgeStampMode;
   seedLineageStampMode: SeedLineageStampMode;
@@ -150,6 +152,8 @@ export type SeedActions = {
   selectSeedPresetPreview: (preset: SeedPreset) => void;
   setSeedParameter: (id: string, value: SeedParameterValue) => void;
   setSeedParameterPreview: (id: string, value: SeedParameterValue) => void;
+  setSeedRegion: (region: SeedRegion) => void;
+  setSeedRegionPreview: (region: SeedRegion) => void;
   setSeedAgeStampMode: (seedAgeStampMode: SeedAgeStampMode) => void;
   setSeedLineageStampMode: (seedLineageStampMode: SeedLineageStampMode) => void;
   setSeedInverted: (seedInverted: boolean) => void;

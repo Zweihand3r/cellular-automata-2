@@ -26,6 +26,7 @@ import { Select } from '../components/ui/Select';
 import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import { ImageSeedControls } from '../sections/ImageSeedControls';
 import { InstrumentSeedParameterControls } from '../sections/InstrumentSeedParameterControls';
+import { InstrumentSeedRegionControls } from '../sections/InstrumentSeedRegionControls';
 import { SeedLineageStampControl } from '../sections/lineage/SeedLineageStampControl';
 import './SeedDesignerScreen.css';
 
@@ -41,6 +42,7 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
   const seedModeId = useInstrumentStore((state) => state.seedModeId);
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
+  const seedRegion = useInstrumentStore((state) => state.seedRegion);
   const seedAgeStampMode = useInstrumentStore((state) => state.seedAgeStampMode);
   const seedInverted = useInstrumentStore((state) => state.seedInverted);
   const imageSeedInterpretation = useInstrumentStore(
@@ -141,6 +143,13 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
                   liveApply={false}
                   parameters={seedParameters}
                   patternId={seedPatternId}
+                  region={seedRegion}
+                />
+
+                <InstrumentSeedRegionControls
+                  gridMetrics={gridMetrics}
+                  liveApply={false}
+                  region={seedRegion}
                 />
 
                 <Switch
@@ -198,6 +207,15 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
           sectionId="seed-designer-presets"
           title="Presets"
         >
+          {!isImageMode && (
+            <InstrumentSeedRegionControls
+              gridMetrics={gridMetrics}
+              liveApply={isPlanetMode}
+              region={seedRegion}
+              variant="compact"
+            />
+          )}
+
           <Switch
             checked={showCurrentModeOnly}
             label="Current mode only"

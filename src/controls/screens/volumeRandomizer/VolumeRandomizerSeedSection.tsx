@@ -5,6 +5,10 @@ import {
   getVolumeSeedPattern,
 } from '../../../simulation/volume/seeding/volumeSeedPatterns';
 import {
+  volumeSeedRegionDimensions,
+  volumeSeedRegionIsFull,
+} from '../../../simulation/seeding/seedRegion';
+import {
   useVolumeInstrumentStore,
 } from '../../../state/useVolumeInstrumentStore';
 import {
@@ -30,6 +34,9 @@ export function VolumeRandomizerSeedSection() {
   const seedParameters = useVolumeInstrumentStore(
     (state) => state.seedParameters,
   );
+  const seedRegion = useVolumeInstrumentStore(
+    (state) => state.seedRegion,
+  );
   const gridDimensions = useVolumeInstrumentStore(
     (state) => state.gridDimensions,
   );
@@ -47,7 +54,7 @@ export function VolumeRandomizerSeedSection() {
   )?.label ?? seedAgeStampMode;
   const pattern = getVolumeSeedPattern(seedPatternId);
   const variantControl = pattern
-    .getParameters(gridDimensions)
+    .getParameters(volumeSeedRegionDimensions(seedRegion, gridDimensions))
     .find(
       (parameter) => parameter.id === pattern.variantParameterId,
     );
@@ -76,6 +83,20 @@ export function VolumeRandomizerSeedSection() {
         lockTarget="seedMode"
         title="Mode"
         value={pattern.name}
+      />
+      <VolumeRandomizerFieldLock
+        lockTarget="seedRegion"
+        title="Area"
+        value={volumeSeedRegionIsFull(seedRegion, gridDimensions)
+          ? 'Full grid'
+          : `${seedRegion.width} × ${seedRegion.height} × ${seedRegion.depth}`}
+        detail={
+          seedRegion.xOffset !== 0
+          || seedRegion.yOffset !== 0
+          || seedRegion.zOffset !== 0
+            ? `Offset ${seedRegion.xOffset}, ${seedRegion.yOffset}, ${seedRegion.zOffset}`
+            : undefined
+        }
       />
       <VolumeRandomizerFieldLock
         detail={hasVariant ? variantControl.label : undefined}

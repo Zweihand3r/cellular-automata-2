@@ -6,7 +6,9 @@ import {
 import type {
   SeedParameterValues,
   SeedPatternId,
+  SeedRegion,
 } from '../../simulation/seeding/seedTypes';
+import { createSeedRegionGridMetrics } from '../../simulation/seeding/seedRegion';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
 import { SeedParameterControls } from '../components/domain/seeding/SeedParameterControls';
@@ -15,6 +17,7 @@ export type InstrumentSeedParameterControlsProps = {
   gridMetrics: GridMetrics;
   parameters: SeedParameterValues;
   patternId: SeedPatternId;
+  region: SeedRegion;
   variant?: 'compact' | 'full';
   liveApply?: boolean;
 };
@@ -24,6 +27,7 @@ export function InstrumentSeedParameterControls({
   liveApply = true,
   parameters,
   patternId,
+  region,
   variant = 'full',
 }: InstrumentSeedParameterControlsProps) {
   const setSeedParameter = useInstrumentStore((state) => state.setSeedParameter);
@@ -40,7 +44,9 @@ export function InstrumentSeedParameterControls({
   const controls = getVisibleSeedParameters(
     patternId,
     parameters,
-    pattern.getParameters(gridMetrics),
+    pattern.getParameters(
+      createSeedRegionGridMetrics(region, gridMetrics),
+    ),
   );
   const updateSeedParameter = liveApply
     ? setSeedParameter

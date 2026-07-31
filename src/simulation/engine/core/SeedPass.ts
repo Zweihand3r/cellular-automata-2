@@ -36,12 +36,6 @@ export class SeedPass {
     this.targets.clearStateTarget(this.resources, this.targets.writeTarget);
     const seed = createSeedSourceData({
       ageStep: visualSettings.ageGradient.ageStep,
-      bounds: {
-        x: 0,
-        y: 0,
-        width: this.targets.width,
-        height: this.targets.height,
-      },
       gridMetrics: {
         columns: this.targets.width,
         rows: this.targets.height,

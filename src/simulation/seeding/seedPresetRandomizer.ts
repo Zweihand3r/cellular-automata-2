@@ -1,13 +1,25 @@
 import type { SeedAgeStampMode } from '../../constants/seedOptions';
-import { choose, randomFloat, rollChance } from '../../utilities/randomUtils';
+import { choose, rollChance } from '../../utilities/randomUtils';
 import type { GridMetrics } from '../engine/engineTypes';
+import {
+  getVisibleCenteredBandIndexRange,
+} from './patterns/seedPatternMath';
 import { clampSeedParameters, getSeedPattern } from './seedPatterns';
-import { resolveSeedPresetParameters, SEED_PRESETS } from './seedPresets';
+import {
+  resolveSeedPresetParameters,
+  SEED_PRESETS,
+} from './seedPresets';
 import { createSeedValue } from './seedRandom';
+import {
+  clampSeedRegion,
+  createRandomSeedRegion,
+  createSeedRegionGridMetrics,
+} from './seedRegion';
 import type {
   SeedParameterValues,
   SeedPatternId,
   SeedPreset,
+  SeedRegion,
   SeedSettings,
 } from './seedTypes';
 import {
@@ -22,7 +34,6 @@ import {
 } from './seedRandomizerUtils';
 
 const DEFAULT_MUTATION_CHANCE = 0.5;
-const EQUAL_SHAPE_CHANCE = 0.5;
 
 export type SeedRandomizerTarget = {
   patternId?: SeedPatternId;
@@ -35,6 +46,7 @@ type RandomizedSeedSettingsOptions = {
   inverted: boolean;
   mutationChance?: number;
   presets?: readonly SeedPreset[];
+  region?: SeedRegion;
   target?: SeedRandomizerTarget;
 };
 
@@ -49,26 +61,48 @@ export function createRandomizedSeedSettings({
   inverted,
   mutationChance = DEFAULT_MUTATION_CHANCE,
   presets = SEED_PRESETS,
+  region: preservedRegion,
   target,
 }: RandomizedSeedSettingsOptions): SeedSettings {
   const resolvedPreset = chooseResolvedPreset(presets, gridMetrics, target);
   const { preset } = resolvedPreset;
-  let parameters = resolvedPreset.parameters;
+  const region = preservedRegion
+    ? clampSeedRegion(preservedRegion, gridMetrics)
+    : createRandomSeedRegion(gridMetrics);
+  const regionGrid = createSeedRegionGridMetrics(
+    region,
+    gridMetrics,
+  );
+  let parameters = clampSeedParameters(
+    preset.patternId,
+    resolveSeedPresetParameters(preset, regionGrid),
+    regionGrid,
+  );
 
-  if (preset.id !== 'canvas-border' && rollChance(mutationChance)) {
-    parameters = mutateSeedParameters(preset.patternId, parameters, gridMetrics);
+  if (rollChance(mutationChance)) {
+    parameters = mutateSeedParameters(
+      preset.patternId,
+      parameters,
+      regionGrid,
+    );
   }
-
-  if (preset.patternId === 'shape' && preset.id !== 'canvas-border') {
-    parameters = applyRandomShapeProportions(parameters, gridMetrics);
-  }
+  stabilizeSeedParameters(
+    preset.patternId,
+    parameters,
+    regionGrid,
+  );
 
   return {
     ageStampMode,
     inverted,
     patternId: preset.patternId,
+    region,
     seedValue: preset.seedValue ?? createSeedValue(),
-    parameters: clampSeedParameters(preset.patternId, parameters, gridMetrics),
+    parameters: clampSeedParameters(
+      preset.patternId,
+      parameters,
+      regionGrid,
+    ),
   };
 }
 
@@ -78,17 +112,31 @@ function chooseResolvedPreset(
   target?: SeedRandomizerTarget,
 ): ResolvedSeedPreset {
   const sourcePresets = presets.length > 0 ? presets : SEED_PRESETS;
-  const candidates = sourcePresets
-    .filter((preset) => target?.patternId === undefined || preset.patternId === target.patternId)
-    .map((preset) => resolvePreset(preset, gridMetrics))
-    .filter(({ preset, parameters }) => matchesVariant(preset, parameters, target?.variant));
+  const resolvedPresets = sourcePresets.map(
+    (preset) => resolvePreset(preset, gridMetrics),
+  );
+  const patternCandidates = resolvedPresets
+    .filter(({ preset }) => (
+      target?.patternId === undefined
+      || preset.patternId === target.patternId
+    ));
+  const candidates = patternCandidates.filter(
+    ({ preset, parameters }) => (
+      matchesVariant(preset, parameters, target?.variant)
+    ),
+  );
 
   return candidates.length > 0
     ? choose(candidates)
-    : choose(sourcePresets.map((preset) => resolvePreset(preset, gridMetrics)));
+    : patternCandidates.length > 0
+      ? choose(patternCandidates)
+      : choose(resolvedPresets);
 }
 
-function resolvePreset(preset: SeedPreset, gridMetrics: GridMetrics): ResolvedSeedPreset {
+function resolvePreset(
+  preset: SeedPreset,
+  gridMetrics: GridMetrics,
+): ResolvedSeedPreset {
   return {
     preset,
     parameters: clampSeedParameters(
@@ -131,7 +179,7 @@ function mutateSeedParameters(
       mutateLattice(nextParameters, gridMetrics);
       break;
     case 'shape':
-      mutateShape(nextParameters, gridMetrics);
+      mutateShape(nextParameters);
       break;
   }
 
@@ -174,7 +222,7 @@ function mutateLines(parameters: SeedParameterValues, gridMetrics: GridMetrics) 
   const thickness = numberValue(parameters, 'thickness');
   const offsetSpan = Math.max(
     1,
-    Math.floor(Math.min(maxGridSide(gridMetrics), spacing + thickness) / 2),
+    Math.floor(Math.min(minGridSide(gridMetrics), spacing + thickness) / 2),
   );
   const actions = [
     () => setNumber(
@@ -258,88 +306,90 @@ function mutateLattice(parameters: SeedParameterValues, gridMetrics: GridMetrics
   ]);
 }
 
-function mutateShape(parameters: SeedParameterValues, gridMetrics: GridMetrics) {
-  const gapMax = shapeGapMax(gridMetrics);
-  const thickness = numberValue(parameters, 'thickness');
-  const gap = numberValue(parameters, 'gap');
-  const offsetSpan = Math.max(1, Math.floor(minGridSide(gridMetrics) * 0.12));
+function mutateShape(parameters: SeedParameterValues) {
   const actions = [
-    () => scaleParameters(parameters, ['width', 'height'], 0.2),
-    () => {
-      const parameterId = rollChance(0.5) ? 'xOffset' : 'yOffset';
-      setNumber(
-        parameters,
-        parameterId,
-        jitterInteger(numberValue(parameters, parameterId), offsetSpan),
-      );
-    },
-  ];
-
-  if (gap < gapMax) {
-    actions.push(() => setNumber(parameters, 'gap', jitterByRatio(numberValue(parameters, 'gap'), 0.25)));
-  } else if (thickness < gapMax) {
-    actions.push(() => setNumber(
+    () => setNumber(
       parameters,
       'thickness',
-      jitterPositiveInteger(numberValue(parameters, 'thickness'), 0.4),
-    ));
-  }
+      jitterPositiveInteger(
+        numberValue(parameters, 'thickness'),
+        0.4,
+      ),
+    ),
+    () => setNumber(
+      parameters,
+      'gap',
+      jitterByRatio(numberValue(parameters, 'gap'), 0.25),
+    ),
+  ];
 
   runMutationActions(actions);
-}
-
-function applyRandomShapeProportions(
-  parameters: SeedParameterValues,
-  gridMetrics: GridMetrics,
-) {
-  const nextParameters = { ...parameters };
-  const width = Math.max(2, Math.round(numberValue(parameters, 'width')));
-  const height = Math.max(2, Math.round(numberValue(parameters, 'height')));
-
-  if (rollChance(EQUAL_SHAPE_CHANCE)) {
-    const size = Math.min(
-      minGridSide(gridMetrics),
-      Math.max(2, Math.round(Math.sqrt(width * height))),
-    );
-
-    nextParameters.width = size;
-    nextParameters.height = size;
-    return nextParameters;
-  }
-
-  if (width !== height) {
-    return nextParameters;
-  }
-
-  const reducedSize = Math.max(2, Math.round(width * randomFloat(0.6, 0.85)));
-
-  if (reducedSize !== width) {
-    if (rollChance(0.5)) {
-      nextParameters.width = reducedSize;
-    } else {
-      nextParameters.height = reducedSize;
-    }
-  } else if (gridMetrics.columns > width) {
-    nextParameters.width = width + 1;
-  } else if (gridMetrics.rows > height) {
-    nextParameters.height = height + 1;
-  }
-
-  return nextParameters;
 }
 
 function minGridSide(grid: GridMetrics) {
   return Math.max(1, Math.min(grid.columns, grid.rows));
 }
 
-function maxGridSide(grid: GridMetrics) {
-  return Math.max(1, Math.max(grid.columns, grid.rows));
-}
-
 function lineSpacingMax(grid: GridMetrics) {
   return Math.max(1, grid.columns + grid.rows);
 }
 
-function shapeGapMax(grid: GridMetrics) {
-  return Math.max(1, Math.floor(minGridSide(grid) / 2));
+function stabilizeSeedParameters(
+  patternId: SeedPatternId,
+  parameters: SeedParameterValues,
+  grid: GridMetrics,
+) {
+  if (patternId === 'noise') {
+    const scale = numberValue(parameters, 'scale');
+    // Larger smooth-noise scales expose fewer independent samples inside a
+    // bounded area, so keep randomized rolls from collapsing to an empty mask.
+    const minimumDensity = Math.min(
+      30,
+      Math.ceil(8 + 20 * scale / minGridSide(grid)),
+    );
+
+    setNumber(
+      parameters,
+      'density',
+      Math.max(
+        minimumDensity,
+        numberValue(parameters, 'density'),
+      ),
+    );
+    return;
+  }
+
+  if (
+    patternId !== 'lines'
+    || parameters.direction === 'wrapped'
+  ) {
+    return;
+  }
+
+  const direction = String(parameters.direction ?? 'vertical');
+  const halfWidth = (grid.columns - 1) * 0.5;
+  const halfHeight = (grid.rows - 1) * 0.5;
+  const extent = direction === 'horizontal'
+    ? halfHeight
+    : direction === 'diagonal'
+      ? halfWidth + halfHeight
+      : halfWidth;
+  const offset = numberValue(parameters, 'offset');
+  const thickness = Math.max(
+    1,
+    numberValue(parameters, 'thickness'),
+  );
+  const period = Math.max(
+    1,
+    numberValue(parameters, 'spacing') + thickness,
+  );
+
+  if (!getVisibleCenteredBandIndexRange(
+    -extent + offset,
+    extent + offset,
+    period,
+    thickness,
+  )) {
+    setNumber(parameters, 'offset', 0);
+  }
 }

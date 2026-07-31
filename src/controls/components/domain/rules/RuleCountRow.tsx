@@ -4,6 +4,10 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { Toggle } from '../../ui/Toggle';
+import {
+  InlineActionButton,
+  InlineActionGroup,
+} from '../../ui/InlineActionGroup';
 import './RuleCountRow.css';
 
 type PaintGesture<Count extends number> = {
@@ -109,40 +113,30 @@ export function RuleCountRow<Count extends number>({
     <div className="rule-count-row">
       <div className="rule-count-heading">
         <span>{label}</span>
-        <span
-          aria-label={`${label} count actions`}
-          className="rule-count-actions"
-          role="group"
-        >
-          <button
+        <InlineActionGroup ariaLabel={`${label} count actions`}>
+          <InlineActionButton
             aria-label={`Clear ${label.toLowerCase()} counts`}
-            type="button"
-            className="rule-count-action"
             disabled={activeCounts.length === 0}
             onClick={() => onChangeCounts([])}
           >
             Clear
-          </button>
-          <button
+          </InlineActionButton>
+          <InlineActionButton
             aria-label={`Select all ${label.toLowerCase()} counts`}
-            type="button"
-            className="rule-count-action"
             disabled={activeCounts.length === neighborCounts.length}
             onClick={() => onChangeCounts([...neighborCounts])}
           >
             All
-          </button>
-          <button
+          </InlineActionButton>
+          <InlineActionButton
             aria-label={`Invert ${label.toLowerCase()} counts`}
-            type="button"
-            className="rule-count-action"
             onClick={() => onChangeCounts(
               neighborCounts.filter((count) => !activeCounts.includes(count)),
             )}
           >
             Invert
-          </button>
-        </span>
+          </InlineActionButton>
+        </InlineActionGroup>
       </div>
       <div
         aria-label={`${label} neighbor counts`}

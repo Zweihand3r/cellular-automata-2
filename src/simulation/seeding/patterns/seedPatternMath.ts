@@ -30,6 +30,14 @@ export function minGridSide(grid: GridMetrics) {
   return Math.max(1, Math.min(grid.columns, grid.rows));
 }
 
+export function centeredLayerCount(size: number) {
+  const safeSize = Number.isFinite(size)
+    ? Math.max(1, Math.floor(size))
+    : 1;
+
+  return Math.ceil(safeSize / 2);
+}
+
 export function lineSpacingMax(grid: GridMetrics) {
   return Math.max(1, grid.columns + grid.rows);
 }

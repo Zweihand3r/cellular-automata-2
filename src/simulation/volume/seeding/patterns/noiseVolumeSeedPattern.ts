@@ -49,9 +49,9 @@ export const noiseVolumeSeedPattern: VolumeSeedPatternModule = {
     const value = scale === 1
       ? randomFromVolumeSeed(
           context.seedValue,
-          context.x,
-          context.y,
-          context.z,
+          context.localX,
+          context.localY,
+          context.localZ,
           LINEAGE_RANDOM_SALT,
         )
       : smoothVolumeNoise(
@@ -75,9 +75,9 @@ function noiseForCell(context: VolumeSeedCellContext) {
   if (scale === 1) {
     return randomFromVolumeSeed(
       context.seedValue,
-      context.x,
-      context.y,
-      context.z,
+      context.localX,
+      context.localY,
+      context.localZ,
     );
   }
 

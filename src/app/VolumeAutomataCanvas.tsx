@@ -82,6 +82,9 @@ export function VolumeAutomataCanvas() {
   const seedPatternId = useVolumeInstrumentStore(
     (state) => state.seedPatternId,
   );
+  const seedRegion = useVolumeInstrumentStore(
+    (state) => state.seedRegion,
+  );
   const seedValue = useVolumeInstrumentStore((state) => state.seedValue);
   const speed = useVolumeInstrumentStore((state) => state.speed);
   const stateCount = useVolumeInstrumentStore((state) => state.stateCount);
@@ -143,6 +146,7 @@ export function VolumeAutomataCanvas() {
       seedInspectionPosition,
       seedParameters,
       seedPatternId,
+      seedRegion,
       seedValue,
       selectedLineageId,
       stateCount,
@@ -177,6 +181,7 @@ export function VolumeAutomataCanvas() {
       seedInspectionPosition,
       seedParameters,
       seedPatternId,
+      seedRegion,
       seedValue,
       selectedLineageId,
       stateCount,

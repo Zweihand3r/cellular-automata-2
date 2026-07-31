@@ -39,8 +39,8 @@ export const latticePattern: SeedPatternModule = {
         numberParameter('ySpacing', 'Y Spacing', 8, 1, spacingMax),
         numberParameter('xThickness', 'X Thickness', 1, 1, spacingMax),
         numberParameter('yThickness', 'Y Thickness', 1, 1, spacingMax),
-        numberParameter('xOffset', 'X Offset', 0, offsetMin(grid.columns), offsetMax(grid.columns)),
-        numberParameter('yOffset', 'Y Offset', 0, offsetMin(grid.rows), offsetMax(grid.rows)),
+        numberParameter('xOffset', 'X Phase', 0, offsetMin(grid.columns), offsetMax(grid.columns)),
+        numberParameter('yOffset', 'Y Phase', 0, offsetMin(grid.rows), offsetMax(grid.rows)),
         numberParameter('cellWidth', 'Cell Width', 4, 1, Math.max(1, Math.floor(grid.columns / 2))),
         numberParameter('cellHeight', 'Cell Height', 4, 1, Math.max(1, Math.floor(grid.rows / 2))),
       ];

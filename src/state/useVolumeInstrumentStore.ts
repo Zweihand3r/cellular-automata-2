@@ -45,6 +45,12 @@ import {
 } from '../constants/volumeDefaults';
 import { createSeedValue } from '../simulation/seeding/seedRandom';
 import {
+  clampVolumeSeedRegion,
+  createFullVolumeSeedRegion,
+  reconcileVolumeSeedRegion,
+  volumeSeedRegionDimensions,
+} from '../simulation/seeding/seedRegion';
+import {
   clampVolumeSeedParameters,
   DEFAULT_VOLUME_SEED_PATTERN_ID,
   getDefaultVolumeSeedParameters,
@@ -116,6 +122,9 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   ),
   seedPatternId: DEFAULT_VOLUME_SEED_PATTERN_ID,
   seedPreviewWasPlaying: null,
+  seedRegion: createFullVolumeSeedRegion(
+    initialVolumeGridDimensions,
+  ),
   seedValue: createSeedValue(),
   speed: DEFAULT_VOLUME_SPEED,
   stateCount:
@@ -357,13 +366,19 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
       const gridDimensions = createCubicDimensions(
         normalizeVolumeResolution(resolution),
       );
+      const seedRegion = reconcileVolumeSeedRegion(
+        state.seedRegion,
+        state.gridDimensions,
+        gridDimensions,
+      );
 
       return {
         gridDimensions,
+        seedRegion,
         seedParameters: clampVolumeSeedParameters(
           state.seedPatternId,
           state.seedParameters,
-          gridDimensions,
+          volumeSeedRegionDimensions(seedRegion, gridDimensions),
         ),
       };
     });
@@ -432,7 +447,10 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
           ...state.seedParameters,
           [parameterId]: value,
         },
-        state.gridDimensions,
+        volumeSeedRegionDimensions(
+          state.seedRegion,
+          state.gridDimensions,
+        ),
       ),
     }));
   },
@@ -444,15 +462,35 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
           ...state.seedParameters,
           [parameterId]: value,
         },
-        state.gridDimensions,
+        volumeSeedRegionDimensions(
+          state.seedRegion,
+          state.gridDimensions,
+        ),
       ),
     }));
+  },
+  setSeedRegion: (seedRegion) => {
+    set((state) => createVolumeSeedRegionPatch(
+      state,
+      seedRegion,
+      true,
+    ));
+  },
+  setSeedRegionPreview: (seedRegion) => {
+    set((state) => createVolumeSeedRegionPatch(
+      state,
+      seedRegion,
+      false,
+    ));
   },
   selectSeedPattern: (seedPatternId) => {
     set((state) => ({
       seedParameters: getDefaultVolumeSeedParameters(
         seedPatternId,
-        state.gridDimensions,
+        volumeSeedRegionDimensions(
+          state.seedRegion,
+          state.gridDimensions,
+        ),
       ),
       seedPatternId,
       seedValue: getVolumeSeedPattern(seedPatternId).stochastic
@@ -549,17 +587,54 @@ function createVolumeSeedPresetPatch(
   preset: VolumeSeedPreset,
   state: VolumeInstrumentState,
 ) {
+  const seedRegion = clampVolumeSeedRegion(
+    state.seedRegion,
+    state.gridDimensions,
+  );
+  const regionDimensions = volumeSeedRegionDimensions(
+    seedRegion,
+    state.gridDimensions,
+  );
+
   return {
     seedParameters: clampVolumeSeedParameters(
       preset.patternId,
       resolveVolumeSeedPresetParameters(
         preset,
-        state.gridDimensions,
+        regionDimensions,
       ),
-      state.gridDimensions,
+      regionDimensions,
     ),
     seedPatternId: preset.patternId,
+    seedRegion,
     seedValue: preset.seedValue ?? createSeedValue(),
+  };
+}
+
+function createVolumeSeedRegionPatch(
+  state: VolumeInstrumentState,
+  region: VolumeInstrumentState['seedRegion'],
+  appliesSeed: boolean,
+) {
+  const seedRegion = clampVolumeSeedRegion(
+    region,
+    state.gridDimensions,
+  );
+  const regionDimensions = volumeSeedRegionDimensions(
+    seedRegion,
+    state.gridDimensions,
+  );
+
+  return {
+    ...(appliesSeed
+      ? { seedApplyToken: state.seedApplyToken + 1 }
+      : {}),
+    seedParameters: clampVolumeSeedParameters(
+      state.seedPatternId,
+      state.seedParameters,
+      regionDimensions,
+    ),
+    seedRegion,
   };
 }
 

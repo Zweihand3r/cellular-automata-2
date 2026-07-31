@@ -9,6 +9,7 @@ import {
   clampSeedParameterValues,
   getDefaultSeedParameterValues,
 } from './seedParameters';
+import { INITIAL_SEED_REGION } from './seedRegion';
 import type {
   SeedCellContext,
   SeedParameter,
@@ -33,6 +34,7 @@ export const DEFAULT_SEED_SETTINGS = {
   ageStampMode: DEFAULT_SEED_AGE_STAMP_MODE,
   inverted: false,
   patternId: 'noise' as SeedPatternId,
+  region: INITIAL_SEED_REGION,
   seedValue: 'origin',
   parameters: {
     density: 34,

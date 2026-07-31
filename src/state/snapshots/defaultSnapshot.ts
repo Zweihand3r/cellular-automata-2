@@ -19,6 +19,7 @@ import { DEFAULT_MOORE8_RULE } from '../../constants/rulePresets';
 import { DEFAULT_SEED_LINEAGE_STAMP_MODE } from '../../constants/seedOptions';
 import { DEFAULT_CUSTOM_BRUSH_SETTINGS } from '../../simulation/brush/brushMasks';
 import { DEFAULT_SEED_SETTINGS } from '../../simulation/seeding/seedPatterns';
+import { INITIAL_SEED_REGION } from '../../simulation/seeding/seedRegion';
 import type { SeedParameterValues } from '../../simulation/seeding/seedTypes';
 import { DEFAULT_RULE_NEIGHBORHOOD } from '../../simulation/rules/ruleNeighborhood';
 import {
@@ -70,6 +71,7 @@ export const DEFAULT_INSTRUMENT_SNAPSHOT: InstrumentSnapshot = {
     ruleNeighborhood: DEFAULT_RULE_NEIGHBORHOOD,
     seedPatternId: DEFAULT_SEED_SETTINGS.patternId,
     seedParameters: { ...DEFAULT_SEED_SETTINGS.parameters },
+    seedRegion: { ...INITIAL_SEED_REGION },
     seedValue: DEFAULT_SEED_SETTINGS.seedValue,
     seedAgeStampMode: DEFAULT_SEED_SETTINGS.ageStampMode,
     seedLineageStampMode: DEFAULT_SEED_LINEAGE_STAMP_MODE,
@@ -141,6 +143,10 @@ function mergeSnapshotState(
       defaultState.seedParameters,
       state.seedParameters,
     ),
+    seedRegion: {
+      ...defaultState.seedRegion,
+      ...state.seedRegion,
+    },
     ageGradientStops: (state.ageGradientStops ?? defaultState.ageGradientStops).map(
       ([color, position]): InstrumentSnapshotGradientStop => [color, position],
     ),

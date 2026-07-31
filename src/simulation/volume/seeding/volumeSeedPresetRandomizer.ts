@@ -5,11 +5,18 @@ import type {
   VolumeGridDimensions,
 } from '../../../state/volume/volumeTypes';
 import {
+  getVisibleCenteredBandIndexRange,
+} from '../../seeding/patterns/seedPatternMath';
+import {
   choose,
-  randomFloat,
   rollChance,
 } from '../../../utilities/randomUtils';
 import { createSeedValue } from '../../seeding/seedRandom';
+import {
+  clampVolumeSeedRegion,
+  createRandomVolumeSeedRegion,
+  volumeSeedRegionDimensions,
+} from '../../seeding/seedRegion';
 import {
   jitterPositiveSeedInteger,
   jitterSeedByRatio,
@@ -22,6 +29,7 @@ import {
 } from '../../seeding/seedRandomizerUtils';
 import type {
   SeedParameterValues,
+  VolumeSeedRegion,
 } from '../../seeding/seedTypes';
 import {
   minVolumeSide,
@@ -42,10 +50,6 @@ import type {
 } from './volumeSeedTypes';
 
 const DEFAULT_MUTATION_CHANCE = 0.5;
-const EQUAL_SHAPE_CHANCE = 0.5;
-// Trilinear value noise concentrates near 0.5, so lower randomized densities
-// can leave a 32-cubed volume empty. Manual controls keep their full range.
-const MIN_RANDOMIZED_CLUSTERED_NOISE_DENSITY_PERCENT = 8;
 
 export type VolumeSeedRandomizerTarget = {
   patternId?: VolumeSeedPatternId;
@@ -58,6 +62,7 @@ type RandomizedVolumeSeedSettingsOptions = {
   inverted: boolean;
   mutationChance?: number;
   presets?: readonly VolumeSeedPreset[];
+  region?: VolumeSeedRegion;
   target?: VolumeSeedRandomizerTarget;
 };
 
@@ -72,6 +77,7 @@ export function createRandomizedVolumeSeedSettings({
   inverted,
   mutationChance = DEFAULT_MUTATION_CHANCE,
   presets = VOLUME_SEED_PRESETS,
+  region: preservedRegion,
   target,
 }: RandomizedVolumeSeedSettingsOptions): VolumeSeedSettings {
   const resolvedPreset = chooseResolvedPreset(
@@ -80,28 +86,34 @@ export function createRandomizedVolumeSeedSettings({
     target,
   );
   const { preset } = resolvedPreset;
-  let parameters = resolvedPreset.parameters;
+  const region = preservedRegion
+    ? clampVolumeSeedRegion(preservedRegion, dimensions)
+    : createRandomVolumeSeedRegion(dimensions);
+  const regionDimensions = volumeSeedRegionDimensions(
+    region,
+    dimensions,
+  );
+  let parameters = clampVolumeSeedParameters(
+    preset.patternId,
+    resolveVolumeSeedPresetParameters(
+      preset,
+      regionDimensions,
+    ),
+    regionDimensions,
+  );
 
-  if (
-    preset.id !== 'volume-bounds-shell'
-    && rollChance(mutationChance)
-  ) {
+  if (rollChance(mutationChance)) {
     parameters = mutateVolumeSeedParameters(
       preset.patternId,
       parameters,
-      dimensions,
+      regionDimensions,
     );
   }
-
-  if (
-    preset.patternId === 'shape'
-    && preset.id !== 'volume-bounds-shell'
-  ) {
-    parameters = applyRandomShapeProportions(
-      parameters,
-      dimensions,
-    );
-  }
+  stabilizeVolumeSeedParameters(
+    preset.patternId,
+    parameters,
+    regionDimensions,
+  );
 
   return {
     ageStampMode,
@@ -109,9 +121,10 @@ export function createRandomizedVolumeSeedSettings({
     parameters: clampVolumeSeedParameters(
       preset.patternId,
       parameters,
-      dimensions,
+      regionDimensions,
     ),
     patternId: preset.patternId,
+    region,
     seedValue: preset.seedValue ?? createSeedValue(),
   };
 }
@@ -200,7 +213,7 @@ function mutateVolumeSeedParameters(
       mutateLattice(nextParameters, dimensions);
       break;
     case 'shape':
-      mutateShape(nextParameters, dimensions);
+      mutateShape(nextParameters);
       break;
   }
 
@@ -214,15 +227,10 @@ function mutateNoise(parameters: SeedParameterValues) {
         seedNumberValue(parameters, 'density'),
         8,
       );
-      const minimumDensity =
-        seedNumberValue(parameters, 'scale') > 1
-          ? MIN_RANDOMIZED_CLUSTERED_NOISE_DENSITY_PERCENT
-          : 1;
-
       setSeedNumber(
         parameters,
         'density',
-        Math.max(minimumDensity, density),
+        Math.max(1, density),
       );
     },
     () => {
@@ -234,16 +242,6 @@ function mutateNoise(parameters: SeedParameterValues) {
         scale <= 1 ? 2 : jitterSeedByRatio(scale, 0.3),
       );
 
-      if (scale <= 1) {
-        setSeedNumber(
-          parameters,
-          'density',
-          Math.max(
-            MIN_RANDOMIZED_CLUSTERED_NOISE_DENSITY_PERCENT,
-            seedNumberValue(parameters, 'density'),
-          ),
-        );
-      }
     },
   ]);
 }
@@ -258,7 +256,7 @@ function mutatePlanes(
     1,
     Math.floor(
       Math.min(
-        maxVolumeSide(dimensions),
+        minVolumeSide(dimensions),
         spacing + thickness,
       ) / 2,
     ),
@@ -360,45 +358,25 @@ function mutateLattice(
   ]);
 }
 
-function mutateShape(
-  parameters: SeedParameterValues,
-  dimensions: VolumeGridDimensions,
-) {
-  const gapMax = shapeGapMax(dimensions);
-  const thickness = seedNumberValue(parameters, 'thickness');
-  const gap = seedNumberValue(parameters, 'gap');
-  const offsetSpan = Math.max(
-    1,
-    Math.floor(minVolumeSide(dimensions) * 0.12),
-  );
+function mutateShape(parameters: SeedParameterValues) {
   const actions = [
-    () => scaleSeedParameters(
-      parameters,
-      ['width', 'height', 'depth'],
-      0.2,
-    ),
-    () => mutateOneAxisOffset(parameters, offsetSpan),
-  ];
-
-  if (gap < gapMax) {
-    actions.push(() => setSeedNumber(
-      parameters,
-      'gap',
-      jitterSeedByRatio(
-        seedNumberValue(parameters, 'gap'),
-        0.25,
-      ),
-    ));
-  } else if (thickness < gapMax) {
-    actions.push(() => setSeedNumber(
+    () => setSeedNumber(
       parameters,
       'thickness',
       jitterPositiveSeedInteger(
         seedNumberValue(parameters, 'thickness'),
         0.4,
       ),
-    ));
-  }
+    ),
+    () => setSeedNumber(
+      parameters,
+      'gap',
+      jitterSeedByRatio(
+        seedNumberValue(parameters, 'gap'),
+        0.25,
+      ),
+    ),
+  ];
 
   runSeedMutationActions(actions);
 }
@@ -423,86 +401,68 @@ function mutateOneAxisOffset(
   );
 }
 
-function applyRandomShapeProportions(
+function stabilizeVolumeSeedParameters(
+  patternId: VolumeSeedPatternId,
   parameters: SeedParameterValues,
   dimensions: VolumeGridDimensions,
 ) {
-  const nextParameters = { ...parameters };
-  const dimensionIds = ['width', 'height', 'depth'] as const;
-  const dimensionValues = dimensionIds.map(
-    (dimensionId) => Math.max(
-      2,
-      Math.round(seedNumberValue(parameters, dimensionId)),
-    ),
-  );
+  if (patternId === 'noise') {
+    const scale = seedNumberValue(parameters, 'scale');
 
-  if (rollChance(EQUAL_SHAPE_CHANCE)) {
-    const size = Math.min(
-      minVolumeSide(dimensions),
-      Math.max(
-        2,
-        Math.round(
-          Math.cbrt(
-            dimensionValues.reduce(
-              (product, value) => product * value,
-              1,
-            ),
-          ),
+    if (scale > 1) {
+      // Larger smooth-noise scales expose fewer independent samples inside a
+      // bounded volume, so keep randomized rolls from becoming empty.
+      const minimumDensity = Math.min(
+        30,
+        Math.ceil(
+          10
+          + 30 * scale / minVolumeSide(dimensions),
         ),
-      ),
-    );
+      );
 
-    dimensionIds.forEach((dimensionId) => {
-      nextParameters[dimensionId] = size;
-    });
-    return nextParameters;
+      setSeedNumber(
+        parameters,
+        'density',
+        Math.max(
+          minimumDensity,
+          seedNumberValue(parameters, 'density'),
+        ),
+      );
+    }
+    return;
   }
 
-  if (
-    !dimensionValues.every(
-      (value) => value === dimensionValues[0],
-    )
-  ) {
-    return nextParameters;
+  if (patternId !== 'plane-bands') {
+    return;
   }
 
-  const size = dimensionValues[0] ?? 2;
-  const reducedSize = Math.max(
-    2,
-    Math.round(size * randomFloat(0.6, 0.85)),
-  );
-  const reducedDimensionId = choose(dimensionIds);
-
-  if (reducedSize !== size) {
-    nextParameters[reducedDimensionId] = reducedSize;
-    return nextParameters;
-  }
-
-  const expandableDimensionIds = dimensionIds.filter(
-    (dimensionId) => (
-      size < dimensions[dimensionId]
-    ),
-  );
-
-  if (expandableDimensionIds.length > 0) {
-    nextParameters[choose(expandableDimensionIds)] = size + 1;
-  }
-
-  return nextParameters;
-}
-
-function maxVolumeSide(dimensions: VolumeGridDimensions) {
-  return Math.max(
+  const direction = String(parameters.direction ?? 'diagonal');
+  const halfWidth = (dimensions.width - 1) * 0.5;
+  const halfHeight = (dimensions.height - 1) * 0.5;
+  const halfDepth = (dimensions.depth - 1) * 0.5;
+  const extent = direction === 'horizontal'
+    ? halfHeight
+    : direction === 'vertical'
+      ? halfWidth
+      : direction === 'depth'
+        ? halfDepth
+        : halfWidth + halfHeight + halfDepth;
+  const offset = seedNumberValue(parameters, 'offset');
+  const thickness = Math.max(
     1,
-    dimensions.width,
-    dimensions.height,
-    dimensions.depth,
+    seedNumberValue(parameters, 'thickness'),
   );
-}
-
-function shapeGapMax(dimensions: VolumeGridDimensions) {
-  return Math.max(
+  const period = Math.max(
     1,
-    Math.floor(minVolumeSide(dimensions) / 2),
+    seedNumberValue(parameters, 'spacing') + thickness,
   );
+
+  if (!getVisibleCenteredBandIndexRange(
+    -extent + offset,
+    extent + offset,
+    period,
+    thickness,
+  )) {
+    setSeedNumber(parameters, 'offset', 0);
+  }
 }

@@ -51,7 +51,7 @@ export const planeBandsVolumeSeedPattern: VolumeSeedPatternModule = {
         ),
         numberParameter(
           'offset',
-          'Offset',
+          'Phase Offset',
           0,
           offsetMin(
             dimensions.width +

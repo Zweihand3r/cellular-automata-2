@@ -10,7 +10,10 @@ import type {
 import type { SeedAgeStampMode } from '../../../constants/seedOptions';
 import type { CompiledAgeGradient } from '../../../constants/visualPresets';
 import type { LineageMutation } from '../../lineageEncoding';
-import type { SeedParameterValues } from '../../seeding/seedTypes';
+import type {
+  SeedParameterValues,
+  VolumeSeedRegion,
+} from '../../seeding/seedTypes';
 import type { VolumeSeedPatternId } from '../seeding/volumeSeedTypes';
 
 export type VolumeEngineSettings = {
@@ -31,6 +34,7 @@ export type VolumeEngineSettings = {
   seedLineageIds: number[];
   seedParameters: SeedParameterValues;
   seedPatternId: VolumeSeedPatternId;
+  seedRegion: VolumeSeedRegion;
   seedValue: string;
   selectedLineageId: number;
   seedAgeStampMode: SeedAgeStampMode;

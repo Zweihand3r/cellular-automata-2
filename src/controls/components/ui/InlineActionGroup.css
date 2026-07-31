@@ -1,0 +1,42 @@
+.inline-action-group {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--control-gap-md);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: var(--control-font-weight);
+}
+
+.inline-action-button {
+  width: auto;
+  min-width: 0;
+  height: auto;
+  min-height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--transparent);
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.inline-action-button:not(:disabled):hover,
+.inline-action-button:not(:disabled):focus-visible {
+  color: var(--control-primary-hover);
+  outline: 0;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 62%, transparent);
+  text-underline-offset: 2px;
+}
+
+.inline-action-button:disabled {
+  color: var(--text-muted);
+  cursor: default;
+  opacity: 0.5;
+}

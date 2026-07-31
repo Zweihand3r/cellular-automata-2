@@ -1,9 +1,8 @@
 import {
+  centeredLayerCount,
   modulo,
   numberParameter,
   numberValue,
-  offsetMax,
-  offsetMin,
 } from '../../../seeding/patterns/seedPatternMath';
 import type {
   VolumeSeedCellContext,
@@ -22,7 +21,7 @@ export const shapeVolumeSeedPattern: VolumeSeedPatternModule = {
       'A centered geometric volume with adjustable shell thickness and gap.',
     getParameters: (dimensions) => {
       const minimumSide = minVolumeSide(dimensions);
-      const bandMax = Math.max(1, Math.floor(minimumSide / 2));
+      const bandMax = centeredLayerCount(minimumSide);
 
       return [
         {
@@ -37,27 +36,6 @@ export const shapeVolumeSeedPattern: VolumeSeedPatternModule = {
           type: 'select',
         },
         numberParameter(
-          'width',
-          'Width',
-          dimensions.width,
-          2,
-          Math.max(2, dimensions.width),
-        ),
-        numberParameter(
-          'height',
-          'Height',
-          dimensions.height,
-          2,
-          Math.max(2, dimensions.height),
-        ),
-        numberParameter(
-          'depth',
-          'Depth',
-          dimensions.depth,
-          2,
-          Math.max(2, dimensions.depth),
-        ),
-        numberParameter(
           'thickness',
           'Thickness',
           DEFAULT_THICKNESS,
@@ -65,27 +43,6 @@ export const shapeVolumeSeedPattern: VolumeSeedPatternModule = {
           bandMax,
         ),
         numberParameter('gap', 'Gap', bandMax, 1, bandMax),
-        numberParameter(
-          'xOffset',
-          'X Offset',
-          0,
-          offsetMin(dimensions.width),
-          offsetMax(dimensions.width),
-        ),
-        numberParameter(
-          'yOffset',
-          'Y Offset',
-          0,
-          offsetMin(dimensions.height),
-          offsetMax(dimensions.height),
-        ),
-        numberParameter(
-          'zOffset',
-          'Z Offset',
-          0,
-          offsetMin(dimensions.depth),
-          offsetMax(dimensions.depth),
-        ),
       ];
     },
     id: 'shape',
@@ -159,9 +116,9 @@ function getShapeInwardDistance(
   bounds: ShapeBounds,
 ) {
   const point = {
-    x: context.x - bounds.centerX,
-    y: context.y - bounds.centerY,
-    z: context.z - bounds.centerZ,
+    x: context.localX - bounds.centerX,
+    y: context.localY - bounds.centerY,
+    z: context.localZ - bounds.centerZ,
   };
   const shape = String(context.parameters.shape ?? 'box');
 
@@ -197,65 +154,36 @@ function getShapeInwardDistance(
   }
 
   if (
-    context.x < bounds.left ||
-    context.x > bounds.right ||
-    context.y < bounds.top ||
-    context.y > bounds.bottom ||
-    context.z < bounds.front ||
-    context.z > bounds.back
+    context.localX < bounds.left ||
+    context.localX > bounds.right ||
+    context.localY < bounds.top ||
+    context.localY > bounds.bottom ||
+    context.localZ < bounds.front ||
+    context.localZ > bounds.back
   ) {
     return null;
   }
 
   return Math.min(
-    context.x - bounds.left,
-    bounds.right - context.x,
-    context.y - bounds.top,
-    bounds.bottom - context.y,
-    context.z - bounds.front,
-    bounds.back - context.z,
+    context.localX - bounds.left,
+    bounds.right - context.localX,
+    context.localY - bounds.top,
+    bounds.bottom - context.localY,
+    context.localZ - bounds.front,
+    bounds.back - context.localZ,
   );
 }
 
-function getShapeBounds(context: VolumeSeedCellContext): ShapeBounds | null {
-  const width = Math.min(
-    context.width,
-    Math.max(2, numberValue(context.parameters, 'width')),
-  );
-  const height = Math.min(
-    context.height,
-    Math.max(2, numberValue(context.parameters, 'height')),
-  );
-  const depth = Math.min(
-    context.depth,
-    Math.max(2, numberValue(context.parameters, 'depth')),
-  );
-  const left = Math.floor(
-    (context.width - width) / 2 +
-    numberValue(context.parameters, 'xOffset'),
-  );
-  const top = Math.floor(
-    (context.height - height) / 2 +
-    numberValue(context.parameters, 'yOffset'),
-  );
-  const front = Math.floor(
-    (context.depth - depth) / 2 +
-    numberValue(context.parameters, 'zOffset'),
-  );
-  const right = left + width - 1;
-  const bottom = top + height - 1;
-  const back = front + depth - 1;
-
-  if (
-    right < 0 ||
-    bottom < 0 ||
-    back < 0 ||
-    left >= context.width ||
-    top >= context.height ||
-    front >= context.depth
-  ) {
-    return null;
-  }
+function getShapeBounds(context: VolumeSeedCellContext): ShapeBounds {
+  const width = context.boundsWidth;
+  const height = context.boundsHeight;
+  const depth = context.boundsDepth;
+  const left = 0;
+  const top = 0;
+  const front = 0;
+  const right = width - 1;
+  const bottom = height - 1;
+  const back = depth - 1;
 
   return {
     back,

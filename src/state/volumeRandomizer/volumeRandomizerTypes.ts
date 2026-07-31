@@ -15,6 +15,7 @@ export type VolumeRandomizerLockSection =
   | 'seed'
   | 'seedAgeStamp'
   | 'seedMode'
+  | 'seedRegion'
   | 'seedVariant'
   | 'visual';
 
