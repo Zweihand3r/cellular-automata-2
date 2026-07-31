@@ -106,6 +106,7 @@ export type VolumeInstrumentActions = {
   resetCamera: () => void;
   removeAgeGradientStop: (index: number) => void;
   selectRulePreset: (preset: VolumeRulePreset) => void;
+  selectSeedPreset: (preset: VolumeSeedPreset) => void;
   selectSeedPresetPreview: (preset: VolumeSeedPreset) => void;
   selectLineage: (lineageId: number) => void;
   setAgeLength: (ageLength: number) => void;

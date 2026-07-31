@@ -4,6 +4,7 @@ import {
   getSeedPattern,
   SEED_PATTERNS,
 } from '../../simulation/seeding/seedPatterns';
+import { SEED_PRESETS } from '../../simulation/seeding/seedPresets';
 import type {
   SeedModeId,
 } from '../../simulation/seeding/seedTypes';
@@ -13,6 +14,7 @@ import { Button } from '../components/ui/Button';
 import { ButtonGroup, ButtonGroupButton } from '../components/ui/ButtonGroup';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
+import { SeedPresetMenu } from '../components/domain/seeding/SeedPresetMenu';
 import { Switch } from '../components/ui/Switch';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { Select } from '../components/ui/Select';
@@ -36,6 +38,9 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
   const applyCurrentSeed = useInstrumentStore((state) => state.applyCurrentSeed);
   const rerollSeed = useInstrumentStore((state) => state.rerollSeed);
   const selectSeedMode = useInstrumentStore((state) => state.selectSeedMode);
+  const selectSeedPreset = useInstrumentStore(
+    (state) => state.selectSeedPreset,
+  );
   const setSeedAgeStampMode = useInstrumentStore((state) => state.setSeedAgeStampMode);
   const setSeedInverted = useInstrumentStore((state) => state.setSeedInverted);
   const isRandomizerLocked = useRandomizerStore((state) => state.locks.seed);
@@ -44,6 +49,9 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
   const pattern = getSeedPattern(seedPatternId);
   const isImageMode = seedModeId === 'image';
   const showsReroll = !isImageMode && pattern.stochastic;
+  const modePresets = SEED_PRESETS.filter(
+    (preset) => preset.patternId === seedPatternId,
+  );
 
   return (
     <CollapsibleSection
@@ -80,21 +88,30 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
       <ControlFieldRow
         label={<ControlLockLabel label="Mode" target="seedMode" />}
       >
-        <Select
-          ariaLabel="Seed mode"
-          value={seedModeId}
-          options={[
-            ...SEED_PATTERNS.map((seedPattern) => ({
-              value: seedPattern.id,
-              label: seedPattern.name,
-            })),
-            { value: 'image', label: 'Image' },
-          ]}
-          onChange={(nextModeId) => {
-            selectSeedMode(nextModeId as SeedModeId);
-            applyCurrentSeed();
-          }}
-        />
+        <div className="seed-mode-actions">
+          <Select
+            ariaLabel="Seed mode"
+            value={seedModeId}
+            options={[
+              ...SEED_PATTERNS.map((seedPattern) => ({
+                value: seedPattern.id,
+                label: seedPattern.name,
+              })),
+              { value: 'image', label: 'Image' },
+            ]}
+            onChange={(nextModeId) => {
+              selectSeedMode(nextModeId as SeedModeId);
+              applyCurrentSeed();
+            }}
+          />
+          {!isImageMode && (
+            <SeedPresetMenu
+              ariaLabel={`${pattern.name} seed presets`}
+              presets={modePresets}
+              onSelect={selectSeedPreset}
+            />
+          )}
+        </div>
       </ControlFieldRow>
 
       {isImageMode ? (

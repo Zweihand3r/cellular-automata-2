@@ -4,9 +4,13 @@ import {
   type SeedAgeStampMode,
 } from '../../constants/seedOptions';
 import {
+  getVolumeSeedPattern,
   isVolumeSeedStochastic,
   VOLUME_SEED_PATTERN_OPTIONS,
 } from '../../simulation/volume/seeding/volumeSeedPatterns';
+import {
+  VOLUME_SEED_PRESETS,
+} from '../../simulation/volume/seeding/volumeSeedPresets';
 import type { VolumeSeedPatternId } from '../../simulation/volume/seeding/volumeSeedTypes';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
 import { useVolumeRandomizerStore } from '../../state/useVolumeRandomizerStore';
@@ -17,6 +21,7 @@ import {
 } from '../components/ui/ButtonGroup';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
+import { SeedPresetMenu } from '../components/domain/seeding/SeedPresetMenu';
 import { Select } from '../components/ui/Select';
 import { Switch } from '../components/ui/Switch';
 import { VolumeControlLockLabel } from './VolumeControlLockLabel';
@@ -54,6 +59,9 @@ export function VolumeSeedSection({
   const selectSeedPattern = useVolumeInstrumentStore(
     (state) => state.selectSeedPattern,
   );
+  const selectSeedPreset = useVolumeInstrumentStore(
+    (state) => state.selectSeedPreset,
+  );
   const setSeedAgeStampMode = useVolumeInstrumentStore(
     (state) => state.setSeedAgeStampMode,
   );
@@ -72,6 +80,10 @@ export function VolumeSeedSection({
   const isStochastic = isVolumeSeedStochastic(
     seedPatternId,
     seedAgeStampMode,
+  );
+  const pattern = getVolumeSeedPattern(seedPatternId);
+  const modePresets = VOLUME_SEED_PRESETS.filter(
+    (preset) => preset.patternId === seedPatternId,
   );
   const showsReroll = isStochastic;
 
@@ -115,15 +127,22 @@ export function VolumeSeedSection({
           />
         )}
       >
-        <Select
-          ariaLabel="Volume seed mode"
-          options={VOLUME_SEED_PATTERN_OPTIONS}
-          value={seedPatternId}
-          onChange={(value) => {
-            selectSeedPattern(value as VolumeSeedPatternId);
-            applySeed();
-          }}
-        />
+        <div className="seed-mode-actions">
+          <Select
+            ariaLabel="Volume seed mode"
+            options={VOLUME_SEED_PATTERN_OPTIONS}
+            value={seedPatternId}
+            onChange={(value) => {
+              selectSeedPattern(value as VolumeSeedPatternId);
+              applySeed();
+            }}
+          />
+          <SeedPresetMenu
+            ariaLabel={`${pattern.name} 3D seed presets`}
+            presets={modePresets}
+            onSelect={selectSeedPreset}
+          />
+        </div>
       </ControlFieldRow>
 
       <VolumeSeedParameterControls

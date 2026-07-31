@@ -313,6 +313,12 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
       survival: [...preset.survival],
     });
   },
+  selectSeedPreset: (preset) => {
+    set((state) => ({
+      seedApplyToken: state.seedApplyToken + 1,
+      ...createVolumeSeedPresetPatch(preset, state),
+    }));
+  },
   selectSeedPresetPreview: (preset) => {
     set((state) => createVolumeSeedPresetPatch(preset, state));
   },

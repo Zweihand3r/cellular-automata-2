@@ -2,6 +2,17 @@
   gap: var(--control-gap-md);
 }
 
+.seed-mode-actions {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.seed-mode-actions > .custom-select {
+  flex: 0 1 auto;
+}
+
 .seed-actions {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
