@@ -10,6 +10,8 @@ export type SliderProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & 
     ariaLabel: string;
     onBlur?: () => void;
     onChange: (value: number) => void;
+    onInteractionEnd?: () => void;
+    onInteractionStart?: () => void;
     suffix?: string;
   };
 };
@@ -80,6 +82,8 @@ export function Slider({
           value={numericValue}
           onBlur={valueInput.onBlur}
           onChange={valueInput.onChange}
+          onInteractionEnd={valueInput.onInteractionEnd}
+          onInteractionStart={valueInput.onInteractionStart}
         />
       )}
     </span>

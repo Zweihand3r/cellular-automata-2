@@ -14,6 +14,7 @@ export const initialVolumeRandomizerLocks: VolumeRandomizerLocks = {
   seed: false,
   seedAgeStamp: false,
   seedMode: false,
+  seedVariant: false,
   visual: false,
 };
 
@@ -28,6 +29,7 @@ VolumeRandomizerLocks = {
   seed: false,
   seedAgeStamp: false,
   seedMode: false,
+  seedVariant: false,
   visual: false,
 };
 

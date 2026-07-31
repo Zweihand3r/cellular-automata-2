@@ -3,60 +3,94 @@ import {
   type SeedAgeStampMode,
 } from '../../constants/seedOptions';
 import {
-  clampVolumeSeedParameters,
+  createRandomizedVolumeSeedSettings,
+  type VolumeSeedRandomizerTarget,
+} from '../../simulation/volume/seeding/volumeSeedPresetRandomizer';
+import {
   getVolumeSeedPattern,
 } from '../../simulation/volume/seeding/volumeSeedPatterns';
-import type {
-  VolumeSeedPatternId,
-} from '../../simulation/volume/seeding/volumeSeedTypes';
-import { createSeedValue } from '../../simulation/seeding/seedRandom';
-import type {
-  SeedNumberParameter,
-  SeedParameterValues,
-} from '../../simulation/seeding/seedTypes';
 import {
-  choose,
-  pickWeighted,
-  randomInteger,
-} from '../../utilities/randomUtils';
+  VOLUME_SEED_PRESETS,
+} from '../../simulation/volume/seeding/volumeSeedPresets';
+import type {
+  VolumeSeedPreset,
+} from '../../simulation/volume/seeding/volumeSeedTypes';
+import { pickWeighted } from '../../utilities/randomUtils';
 import type {
   VolumeInstrumentState,
 } from '../volume/volumeTypes';
 import type {
-  VolumeInstrumentArchetypeSelection,
   VolumeRandomizerLocks,
   VolumeSeedLockBehavior,
 } from './volumeRandomizerTypes';
 
-const STRUCTURED_VOLUME_SEED_IDS = [
-  'sphere',
-  'plane-bands',
-  'lattice',
-  'box-shell',
-] as const satisfies readonly VolumeSeedPatternId[];
+const STRUCTURED_VOLUME_SEED_PRESET_IDS = new Set([
+  'volume-bounds-shell',
+  'volume-box-shell',
+  'volume-depth-planes',
+  'volume-horizontal-planes',
+  'volume-nested-boxes',
+  'volume-single-depth',
+  'volume-single-horizontal',
+  'volume-single-vertical',
+  'volume-vertical-planes',
+]);
+const STRUCTURED_VOLUME_SEED_PRESETS = VOLUME_SEED_PRESETS.filter(
+  (preset) => (
+    STRUCTURED_VOLUME_SEED_PRESET_IDS.has(preset.id)
+    || preset.patternId === 'lattice'
+  ),
+);
 
 export function createRandomVolumeSeedPatch(
   state: VolumeInstrumentState,
   locks: VolumeRandomizerLocks,
-  instrumentArchetype: VolumeInstrumentArchetypeSelection = 'any',
 ): Partial<VolumeInstrumentState> {
-  const seedPatternId = locks.seedMode
-    ? state.seedPatternId
-    : pickSeedPattern(instrumentArchetype);
-  const seedAgeStampMode = locks.seedAgeStamp
-    ? state.seedAgeStampMode
-    : pickSeedAgeStampMode(instrumentArchetype);
-  const seedParameters = createRandomSeedParameters(
-    seedPatternId,
+  return createVolumeSeedPatch(
     state,
+    locks,
+    VOLUME_SEED_PRESETS,
+    resolveVolumeSeedRandomizerTarget(state, locks),
   );
+}
+
+export function createStructuredVolumeSeedPatch(
+  state: VolumeInstrumentState,
+  locks: VolumeRandomizerLocks,
+): Partial<VolumeInstrumentState> {
+  const target = resolveVolumeSeedRandomizerTarget(state, locks);
+
+  return createVolumeSeedPatch(
+    state,
+    locks,
+    target
+      ? VOLUME_SEED_PRESETS
+      : STRUCTURED_VOLUME_SEED_PRESETS,
+    target,
+  );
+}
+
+function createVolumeSeedPatch(
+  state: VolumeInstrumentState,
+  locks: VolumeRandomizerLocks,
+  presets: readonly VolumeSeedPreset[],
+  target: VolumeSeedRandomizerTarget | undefined,
+) {
+  const settings = createRandomizedVolumeSeedSettings({
+    ageStampMode: resolveRandomSeedAgeStampMode(state, locks),
+    dimensions: state.gridDimensions,
+    inverted: state.seedInverted,
+    presets,
+    target,
+  });
 
   return {
-    seedAgeStampMode,
+    seedAgeStampMode: settings.ageStampMode,
     seedApplyToken: state.seedApplyToken + 1,
-    seedParameters,
-    seedPatternId,
-    seedValue: createSeedValue(),
+    seedInverted: settings.inverted,
+    seedParameters: settings.parameters,
+    seedPatternId: settings.patternId,
+    seedValue: settings.seedValue,
   };
 }
 
@@ -69,103 +103,44 @@ export function createLockedVolumeSeedPatch(
     : {};
 }
 
-function pickSeedPattern(
-  instrumentArchetype: VolumeInstrumentArchetypeSelection,
-): VolumeSeedPatternId {
-  if (instrumentArchetype === 'structured') {
-    return choose(STRUCTURED_VOLUME_SEED_IDS);
-  }
-
-  return pickWeighted<VolumeSeedPatternId>([
-    { value: 'noise', weight: 0.32 },
-    { value: 'lattice', weight: 0.2 },
-    { value: 'plane-bands', weight: 0.18 },
-    { value: 'sphere', weight: 0.16 },
-    { value: 'box-shell', weight: 0.14 },
-  ]);
+function resolveRandomSeedAgeStampMode(
+  state: VolumeInstrumentState,
+  locks: VolumeRandomizerLocks,
+) {
+  return locks.seedAgeStamp
+    ? state.seedAgeStampMode
+    : pickRandomSeedAgeStampMode();
 }
 
-function pickSeedAgeStampMode(
-  instrumentArchetype: VolumeInstrumentArchetypeSelection,
-) {
-  const noneWeight = instrumentArchetype === 'structured' ? 0.56 : 0.42;
-  const remainingWeight =
-    (1 - noneWeight) / (SEED_AGE_STAMP_OPTIONS.length - 1);
+function resolveVolumeSeedRandomizerTarget(
+  state: VolumeInstrumentState,
+  locks: VolumeRandomizerLocks,
+): VolumeSeedRandomizerTarget | undefined {
+  if (!locks.seedMode) {
+    return undefined;
+  }
 
+  const target: VolumeSeedRandomizerTarget = {
+    patternId: state.seedPatternId,
+  };
+  const variantParameterId = getVolumeSeedPattern(
+    state.seedPatternId,
+  ).variantParameterId;
+
+  if (locks.seedVariant && variantParameterId) {
+    target.variant = String(
+      state.seedParameters[variantParameterId],
+    );
+  }
+
+  return target;
+}
+
+function pickRandomSeedAgeStampMode() {
   return pickWeighted<SeedAgeStampMode>(
     SEED_AGE_STAMP_OPTIONS.map(({ value }) => ({
       value,
-      weight: value === 'none' ? noneWeight : remainingWeight,
+      weight: value === 'none' ? 0.5 : 0.1,
     })),
   );
-}
-
-function createRandomSeedParameters(
-  seedPatternId: VolumeSeedPatternId,
-  state: VolumeInstrumentState,
-) {
-  const pattern = getVolumeSeedPattern(seedPatternId);
-  const controls = pattern.getParameters(state.gridDimensions);
-  const parameters: SeedParameterValues = {};
-
-  controls.forEach((control) => {
-    if (control.type === 'select') {
-      parameters[control.id] = choose(control.options).value;
-      return;
-    }
-
-    parameters[control.id] = randomizeNumberParameter(
-      seedPatternId,
-      control,
-    );
-  });
-
-  return clampVolumeSeedParameters(
-    seedPatternId,
-    parameters,
-    state.gridDimensions,
-  );
-}
-
-function randomizeNumberParameter(
-  seedPatternId: VolumeSeedPatternId,
-  parameter: SeedNumberParameter,
-) {
-  const range = getPreferredRange(seedPatternId, parameter);
-  const min = Math.max(parameter.min, range?.[0] ?? parameter.min);
-  const max = Math.min(parameter.max, range?.[1] ?? parameter.max);
-  const step = parameter.step ?? 1;
-  const stepCount = Math.max(0, Math.floor((max - min) / step));
-
-  return min + randomInteger(0, stepCount) * step;
-}
-
-function getPreferredRange(
-  seedPatternId: VolumeSeedPatternId,
-  parameter: SeedNumberParameter,
-): readonly [number, number] | undefined {
-  const ranges: Partial<
-    Record<VolumeSeedPatternId, Record<string, readonly [number, number]>>
-  > = {
-    'box-shell': {
-      size: [42, 82],
-      thickness: [1, 3],
-    },
-    lattice: {
-      spacing: [3, 12],
-      thickness: [1, 2],
-    },
-    noise: {
-      density: [6, 28],
-    },
-    'plane-bands': {
-      spacing: [3, 12],
-      thickness: [1, 3],
-    },
-    sphere: {
-      radius: [28, 72],
-    },
-  };
-
-  return ranges[seedPatternId]?.[parameter.id];
 }

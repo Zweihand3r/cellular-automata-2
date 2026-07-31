@@ -121,13 +121,12 @@ create<VolumeRandomizerStore>()(
         );
       },
       randomizeSeedSection: () => {
-        const { archetypes, locks } = get();
+        const { locks } = get();
 
         applyVolumeInstrumentPatch((state) =>
           createRandomVolumeSeedPatch(
             state,
             locks,
-            archetypes.instrument,
           ),
         );
       },

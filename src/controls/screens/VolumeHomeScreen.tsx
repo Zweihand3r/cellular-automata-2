@@ -11,12 +11,14 @@ export type VolumeHomeScreenSectionsProps = {
   onControlsOpen: () => void;
   onRandomizerOpen: () => void;
   onRuleConfigOpen: () => void;
+  onSeedDesignerOpen: () => void;
 };
 
 export function VolumeHomeScreenSections({
   onControlsOpen,
   onRandomizerOpen,
   onRuleConfigOpen,
+  onSeedDesignerOpen,
 }: VolumeHomeScreenSectionsProps) {
   return (
     <>
@@ -26,7 +28,9 @@ export function VolumeHomeScreenSections({
         />
         <VolumeGridSection />
         <VolumeRuleSection onRuleConfigOpen={onRuleConfigOpen} />
-        <VolumeSeedSection />
+        <VolumeSeedSection
+          onSeedDesignerOpen={onSeedDesignerOpen}
+        />
         <VolumeLineageSection />
         <VolumeVisualSection />
         <SettingsSection onControlsOpen={onControlsOpen} />

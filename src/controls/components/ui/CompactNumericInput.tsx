@@ -19,6 +19,8 @@ export type CompactNumericInputProps = {
   value: number;
   onBlur?: () => void;
   onChange: (value: number) => void;
+  onInteractionEnd?: () => void;
+  onInteractionStart?: () => void;
 };
 
 export function CompactNumericInput({
@@ -30,6 +32,8 @@ export function CompactNumericInput({
   min,
   onBlur,
   onChange,
+  onInteractionEnd,
+  onInteractionStart,
   step = 1,
   suffix,
   value,
@@ -95,6 +99,8 @@ export function CompactNumericInput({
       <StepButton
         ariaLabel={`${ariaLabel} minus ${step}`}
         disabled={!canStepDown}
+        onInteractionEnd={onInteractionEnd}
+        onInteractionStart={onInteractionStart}
         onStep={() => stepValue(-step)}
       >
         <ChevronLeft size={13} strokeWidth={2.35} />
@@ -109,6 +115,7 @@ export function CompactNumericInput({
           step={step}
           type="number"
           value={value}
+          onFocus={onInteractionStart}
           onChange={(event) => {
             if (event.currentTarget.value.trim() === '') {
               return;
@@ -135,6 +142,8 @@ export function CompactNumericInput({
       <StepButton
         ariaLabel={`${ariaLabel} plus ${step}`}
         disabled={!canStepUp}
+        onInteractionEnd={onInteractionEnd}
+        onInteractionStart={onInteractionStart}
         onStep={() => stepValue(step)}
       >
         <ChevronRight size={13} strokeWidth={2.35} />
@@ -161,10 +170,19 @@ type StepButtonProps = {
   ariaLabel: string;
   children: ReactNode;
   disabled: boolean;
+  onInteractionEnd?: () => void;
+  onInteractionStart?: () => void;
   onStep: () => boolean;
 };
 
-function StepButton({ ariaLabel, children, disabled, onStep }: StepButtonProps) {
+function StepButton({
+  ariaLabel,
+  children,
+  disabled,
+  onInteractionEnd,
+  onInteractionStart,
+  onStep,
+}: StepButtonProps) {
   const [isHovered, setIsHovered] = useState(false);
   const repeatDelayRef = useRef<number | undefined>(undefined);
   const repeatIntervalRef = useRef<number | undefined>(undefined);
@@ -196,6 +214,7 @@ function StepButton({ ariaLabel, children, disabled, onStep }: StepButtonProps) 
     }
 
     event.currentTarget.setPointerCapture(event.pointerId);
+    onInteractionStart?.();
     suppressNextClickRef.current = true;
     clearRepeat();
     repeatStep();
@@ -210,17 +229,21 @@ function StepButton({ ariaLabel, children, disabled, onStep }: StepButtonProps) 
       return;
     }
 
+    onInteractionStart?.();
     onStep();
+    onInteractionEnd?.();
   };
 
   const handleBlur = () => {
     setIsHovered(false);
     clearRepeat();
+    onInteractionEnd?.();
   };
 
   const handlePointerCancel = () => {
     setIsHovered(false);
     clearRepeat();
+    onInteractionEnd?.();
   };
 
   const handlePointerLeave = () => {
@@ -237,12 +260,18 @@ function StepButton({ ariaLabel, children, disabled, onStep }: StepButtonProps) 
       type="button"
       onBlur={handleBlur}
       onClick={handleClick}
-      onLostPointerCapture={clearRepeat}
+      onLostPointerCapture={() => {
+        clearRepeat();
+        onInteractionEnd?.();
+      }}
       onPointerCancel={handlePointerCancel}
       onPointerDown={startRepeat}
       onPointerEnter={() => setIsHovered(true)}
       onPointerLeave={handlePointerLeave}
-      onPointerUp={clearRepeat}
+      onPointerUp={() => {
+        clearRepeat();
+        onInteractionEnd?.();
+      }}
     >
       {children}
     </button>

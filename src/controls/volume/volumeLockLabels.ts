@@ -13,5 +13,6 @@ Record<VolumeRandomizerLockSection, string> = {
   seed: 'seed randomizer',
   seedAgeStamp: 'seed age stamp',
   seedMode: 'seed mode',
+  seedVariant: 'seed variant',
   visual: 'visual randomizer',
 };

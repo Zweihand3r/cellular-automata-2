@@ -1,4 +1,5 @@
 import type {
+  SeedParameter,
   SeedParameterValues,
 } from '../../seeding/seedTypes';
 import type { SeedAgeStampMode } from '../../../constants/seedOptions';
@@ -7,11 +8,10 @@ import {
   getDefaultSeedParameterValues,
 } from '../../seeding/seedParameters';
 import type { VolumeGridDimensions } from '../../../state/volume/volumeTypes';
-import { boxShellVolumeSeedPattern } from './patterns/boxShellVolumeSeedPattern';
 import { latticeVolumeSeedPattern } from './patterns/latticeVolumeSeedPattern';
 import { noiseVolumeSeedPattern } from './patterns/noiseVolumeSeedPattern';
 import { planeBandsVolumeSeedPattern } from './patterns/planeBandsVolumeSeedPattern';
-import { sphereVolumeSeedPattern } from './patterns/sphereVolumeSeedPattern';
+import { shapeVolumeSeedPattern } from './patterns/shapeVolumeSeedPattern';
 import type {
   VolumeSeedCellContext,
   VolumeSeedPatternId,
@@ -20,17 +20,15 @@ import type {
 
 const VOLUME_SEED_PATTERN_ORDER = [
   'noise',
-  'sphere',
   'plane-bands',
   'lattice',
-  'box-shell',
+  'shape',
 ] as const satisfies readonly VolumeSeedPatternId[];
 const VOLUME_SEED_PATTERN_MODULES_BY_ID = {
-  'box-shell': boxShellVolumeSeedPattern,
   lattice: latticeVolumeSeedPattern,
   noise: noiseVolumeSeedPattern,
   'plane-bands': planeBandsVolumeSeedPattern,
-  sphere: sphereVolumeSeedPattern,
+  shape: shapeVolumeSeedPattern,
 } satisfies Record<VolumeSeedPatternId, VolumeSeedPatternModule>;
 const VOLUME_SEED_PATTERN_MODULES = VOLUME_SEED_PATTERN_ORDER.map(
   (patternId) => VOLUME_SEED_PATTERN_MODULES_BY_ID[patternId],
@@ -82,6 +80,15 @@ export function clampVolumeSeedParameters(
     parameters,
     getVolumeSeedPattern(patternId).getParameters(dimensions),
   );
+}
+
+export function getVisibleVolumeSeedParameters(
+  patternId: VolumeSeedPatternId,
+  parameters: SeedParameterValues,
+  controls: SeedParameter[],
+) {
+  return getVolumeSeedPatternModule(patternId)
+    .getVisibleParameters?.(parameters, controls) ?? controls;
 }
 
 export function evaluateVolumeSeedCell(

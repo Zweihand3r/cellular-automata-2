@@ -20,16 +20,20 @@ float luminanceFor(vec3 color) {
   const lineageMix = lineageColorsEnabled
     ? /* glsl */ `
   vec3 lineageColor = colorForLineage(vLineage);
-  vec3 tonalLineageColor =
-    lineageColor * luminanceFor(baseColor);
-  vec3 mixedLineageColor = colorMode == 0
-    ? lineageColor
-    : tonalLineageColor;
-  baseColor = mix(
-    baseColor,
-    mixedLineageColor,
-    lineageMixAmount
-  );`
+  if (seedPreviewActive) {
+    baseColor = lineageColor * previewLuminance;
+  } else {
+    vec3 tonalLineageColor =
+      lineageColor * luminanceFor(baseColor);
+    vec3 mixedLineageColor = colorMode == 0
+      ? lineageColor
+      : tonalLineageColor;
+    baseColor = mix(
+      baseColor,
+      mixedLineageColor,
+      lineageMixAmount
+    );
+  }`
     : '';
 
   return /* glsl */ `
@@ -43,6 +47,8 @@ in vec3 vLightDirection;
 
 uniform vec3 liveColor;
 uniform int colorMode;
+uniform bool seedPreviewActive;
+uniform bool seedPreviewShowsAgeStamp;
 uniform vec3 ageColors[12];
 uniform float agePositions[12];
 uniform int ageStopCount;
@@ -79,14 +85,19 @@ void main() {
     0.0
   );
   float illumination = 0.28 + diffuse * 0.72;
-  vec3 baseColor = colorMode == 0
-    ? liveColor
-    : colorForGradient(
-        vAge,
-        ageColors,
-        agePositions,
-        ageStopCount
-      );
+  float previewLuminance = seedPreviewShowsAgeStamp
+    ? mix(0.2, 1.0, vAge)
+    : 1.0;
+  vec3 baseColor = seedPreviewActive
+    ? vec3(previewLuminance)
+    : colorMode == 0
+      ? liveColor
+      : colorForGradient(
+          vAge,
+          ageColors,
+          agePositions,
+          ageStopCount
+        );
 ${lineageMix}
   vec3 litColor = baseColor * illumination;
 

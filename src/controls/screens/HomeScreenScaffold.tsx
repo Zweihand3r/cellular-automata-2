@@ -139,6 +139,7 @@ export function HomeScreenScaffold({
                     onControlsOpen={onControlsOpen}
                     onRandomizerOpen={onRandomizerOpen}
                     onRuleConfigOpen={onRuleConfigOpen}
+                    onSeedDesignerOpen={onSeedDesignerOpen}
                   />
                 )}
           </motion.div>

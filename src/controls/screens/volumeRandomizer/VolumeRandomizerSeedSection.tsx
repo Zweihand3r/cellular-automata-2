@@ -27,6 +27,12 @@ export function VolumeRandomizerSeedSection() {
   const seedPatternId = useVolumeInstrumentStore(
     (state) => state.seedPatternId,
   );
+  const seedParameters = useVolumeInstrumentStore(
+    (state) => state.seedParameters,
+  );
+  const gridDimensions = useVolumeInstrumentStore(
+    (state) => state.gridDimensions,
+  );
   const isLocked = useVolumeRandomizerStore(
     (state) => state.locks.seed,
   );
@@ -39,6 +45,23 @@ export function VolumeRandomizerSeedSection() {
   const ageStampLabel = SEED_AGE_STAMP_OPTIONS.find(
     (option) => option.value === seedAgeStampMode,
   )?.label ?? seedAgeStampMode;
+  const pattern = getVolumeSeedPattern(seedPatternId);
+  const variantControl = pattern
+    .getParameters(gridDimensions)
+    .find(
+      (parameter) => parameter.id === pattern.variantParameterId,
+    );
+  const hasVariant = variantControl?.type === 'select';
+  const variantValue = hasVariant
+    ? variantControl.options.find(
+        (option) => (
+          option.value === seedParameters[variantControl.id]
+        ),
+      )?.label ?? String(
+        seedParameters[variantControl.id] ??
+        variantControl.defaultValue,
+      )
+    : 'N/A';
 
   return (
     <RandomizerSectionShell
@@ -52,7 +75,14 @@ export function VolumeRandomizerSeedSection() {
       <VolumeRandomizerFieldLock
         lockTarget="seedMode"
         title="Mode"
-        value={getVolumeSeedPattern(seedPatternId).name}
+        value={pattern.name}
+      />
+      <VolumeRandomizerFieldLock
+        detail={hasVariant ? variantControl.label : undefined}
+        disabled={!hasVariant}
+        lockTarget="seedVariant"
+        title="Variant"
+        value={variantValue}
       />
       <VolumeRandomizerFieldLock
         lockTarget="seedAgeStamp"

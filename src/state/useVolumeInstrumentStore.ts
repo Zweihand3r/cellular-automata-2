@@ -52,6 +52,12 @@ import {
   isVolumeSeedStochastic,
 } from '../simulation/volume/seeding/volumeSeedPatterns';
 import {
+  resolveVolumeSeedPresetParameters,
+} from '../simulation/volume/seeding/volumeSeedPresets';
+import type {
+  VolumeSeedPreset,
+} from '../simulation/volume/seeding/volumeSeedTypes';
+import {
   normalizeVolumeStateCount,
 } from '../simulation/volume/rules/volumeRule';
 import { clamp, clampInteger } from '../utilities/numberUtils';
@@ -97,13 +103,19 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   selectedLineageId: 0,
   seedApplyToken: 0,
   seedAgeStampMode: DEFAULT_SEED_AGE_STAMP_MODE,
+  seedDesignerPreviewActive: false,
+  seedDesignerPreviewWasPlaying: null,
   seedInverted: false,
+  seedInspectionAxis: 'z',
+  seedInspectionMode: 'whole',
+  seedInspectionPosition: 0.5,
   seedLineageStampMode: DEFAULT_SEED_LINEAGE_STAMP_MODE,
   seedParameters: getDefaultVolumeSeedParameters(
     DEFAULT_VOLUME_SEED_PATTERN_ID,
     initialVolumeGridDimensions,
   ),
   seedPatternId: DEFAULT_VOLUME_SEED_PATTERN_ID,
+  seedPreviewWasPlaying: null,
   seedValue: createSeedValue(),
   speed: DEFAULT_VOLUME_SPEED,
   stateCount:
@@ -138,8 +150,33 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   applySeed: () => {
     set((state) => ({ seedApplyToken: state.seedApplyToken + 1 }));
   },
+  beginSeedDesignerPreview: () => {
+    set((state) => {
+      if (state.seedDesignerPreviewActive) {
+        return state;
+      }
+
+      return {
+        isPlaying: false,
+        seedDesignerPreviewActive: true,
+        seedDesignerPreviewWasPlaying: state.isPlaying,
+      };
+    });
+  },
+  beginSeedParameterPreview: () => {
+    set((state) => {
+      if (state.seedPreviewWasPlaying !== null) {
+        return state;
+      }
+
+      return {
+        isPlaying: false,
+        seedPreviewWasPlaying: state.isPlaying,
+      };
+    });
+  },
   burst: () => {
-    set((state) => state.isPlaying
+    set((state) => state.isPlaying || state.seedDesignerPreviewActive
       ? state
       : { burstToken: state.burstToken + 1 });
   },
@@ -203,6 +240,32 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
       };
     });
   },
+  endSeedDesignerPreview: () => {
+    set((state) => {
+      if (!state.seedDesignerPreviewActive) {
+        return state;
+      }
+
+      return {
+        isPlaying:
+          state.seedDesignerPreviewWasPlaying ?? state.isPlaying,
+        seedDesignerPreviewActive: false,
+        seedDesignerPreviewWasPlaying: null,
+      };
+    });
+  },
+  endSeedParameterPreview: () => {
+    set((state) => {
+      if (state.seedPreviewWasPlaying === null) {
+        return state;
+      }
+
+      return {
+        isPlaying: state.seedPreviewWasPlaying,
+        seedPreviewWasPlaying: null,
+      };
+    });
+  },
   reseedVolume: () => {
     set((state) => ({
       seedApplyToken: state.seedApplyToken + 1,
@@ -213,6 +276,9 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
         ? createSeedValue()
         : state.seedValue,
     }));
+  },
+  randomizeSeedValue: () => {
+    set({ seedValue: createSeedValue() });
   },
   resetCamera: () => {
     set((state) => ({
@@ -237,6 +303,9 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
       stateCount: preset.stateCount,
       survival: [...preset.survival],
     });
+  },
+  selectSeedPresetPreview: (preset) => {
+    set((state) => createVolumeSeedPresetPatch(preset, state));
   },
   selectLineage: (lineageId) => {
     set((state) => (
@@ -340,10 +409,34 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   setSeedInverted: (seedInverted) => {
     set({ seedInverted });
   },
+  setSeedInspectionAxis: (seedInspectionAxis) => {
+    set({ seedInspectionAxis });
+  },
+  setSeedInspectionMode: (seedInspectionMode) => {
+    set({ seedInspectionMode });
+  },
+  setSeedInspectionPosition: (seedInspectionPosition) => {
+    set({
+      seedInspectionPosition: clamp(seedInspectionPosition, 0, 1),
+    });
+  },
   setSeedLineageStampMode: (seedLineageStampMode) => {
     set({ seedLineageStampMode });
   },
   setSeedParameter: (parameterId, value) => {
+    set((state) => ({
+      seedApplyToken: state.seedApplyToken + 1,
+      seedParameters: clampVolumeSeedParameters(
+        state.seedPatternId,
+        {
+          ...state.seedParameters,
+          [parameterId]: value,
+        },
+        state.gridDimensions,
+      ),
+    }));
+  },
+  setSeedParameterPreview: (parameterId, value) => {
     set((state) => ({
       seedParameters: clampVolumeSeedParameters(
         state.seedPatternId,
@@ -424,12 +517,14 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
     }));
   },
   stepOnce: () => {
-    set((state) => state.isPlaying
+    set((state) => state.isPlaying || state.seedDesignerPreviewActive
       ? state
       : { stepToken: state.stepToken + 1 });
   },
   togglePlaying: () => {
-    set((state) => ({ isPlaying: !state.isPlaying }));
+    set((state) => state.seedDesignerPreviewActive
+      ? state
+      : { isPlaying: !state.isPlaying });
   },
   updateAgeGradientStop: (index, nextStop) => {
     set((state) => ({
@@ -449,6 +544,24 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
     }));
   },
 }));
+
+function createVolumeSeedPresetPatch(
+  preset: VolumeSeedPreset,
+  state: VolumeInstrumentState,
+) {
+  return {
+    seedParameters: clampVolumeSeedParameters(
+      preset.patternId,
+      resolveVolumeSeedPresetParameters(
+        preset,
+        state.gridDimensions,
+      ),
+      state.gridDimensions,
+    ),
+    seedPatternId: preset.patternId,
+    seedValue: preset.seedValue ?? createSeedValue(),
+  };
+}
 
 export function applyVolumeInstrumentPatch(
   createPatch: (

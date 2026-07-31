@@ -26,6 +26,9 @@ export function VolumePanelToolbar({
   onClose,
 }: VolumePanelToolbarProps) {
   const isPlaying = useVolumeInstrumentStore((state) => state.isPlaying);
+  const seedDesignerPreviewActive = useVolumeInstrumentStore(
+    (state) => state.seedDesignerPreviewActive,
+  );
   const seedPatternId = useVolumeInstrumentStore(
     (state) => state.seedPatternId,
   );
@@ -65,6 +68,7 @@ export function VolumePanelToolbar({
       <div className="panel-toolbar-cluster">
         <div className="toolbar-button-slot">
           <ToolbarButton
+            disabled={seedDesignerPreviewActive}
             label={isPlaying ? 'Pause simulation' : 'Play simulation'}
             onClick={togglePlaying}
           >

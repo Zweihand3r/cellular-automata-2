@@ -15,7 +15,10 @@ export function minVolumeSide(dimensions: VolumeGridDimensions) {
 export function volumeSeedSpacingMax(
   dimensions: VolumeGridDimensions,
 ) {
-  return Math.max(1, Math.floor(minVolumeSide(dimensions) / 2));
+  return Math.max(
+    1,
+    dimensions.width + dimensions.height + dimensions.depth,
+  );
 }
 
 export function spatialVolumeLineageSlot(

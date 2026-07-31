@@ -6,11 +6,14 @@ import {
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { LineageMutation } from '../../lineageEncoding';
 import { VolumeSimulation } from './core/VolumeSimulation';
+import { VolumeSeedPreviewTexture } from './core/VolumeSeedPreviewTexture';
 import { VolumeVoxelPresenter } from './core/VolumeVoxelPresenter';
 import type {
   VolumeAutomataEngineOptions,
   VolumeEngineSettings,
 } from './volumeEngineTypes';
+
+const SEED_PREVIEW_BACKGROUND_COLOR = 0x000000;
 
 export class VolumeAutomataEngine {
   private readonly renderer: WebGLRenderer;
@@ -20,6 +23,8 @@ export class VolumeAutomataEngine {
   private readonly voxelPresenter: VolumeVoxelPresenter;
   private simulation: VolumeSimulation;
   private settings: VolumeEngineSettings;
+  private seedPreview: VolumeSeedPreviewTexture | null = null;
+  private seedPreviewKey = '';
   private stateInitialized = false;
 
   constructor({
@@ -33,7 +38,7 @@ export class VolumeAutomataEngine {
       antialias: true,
       powerPreference: 'high-performance',
     });
-    this.renderer.setClearColor(settings.backgroundColor, 1);
+    this.syncBackgroundColor(settings);
 
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enableDamping = true;
@@ -67,7 +72,7 @@ export class VolumeAutomataEngine {
 
     if (!this.stateInitialized) {
       this.simulation.applySeed(this.settings);
-      this.voxelPresenter.setStateTexture(this.simulation.stateTexture);
+      this.syncPresentedState(this.settings);
       this.stateInitialized = true;
     }
 
@@ -82,7 +87,7 @@ export class VolumeAutomataEngine {
     const worldShapeChanged =
       this.settings.worldShape !== settings.worldShape;
     this.settings = settings;
-    this.renderer.setClearColor(settings.backgroundColor, 1);
+    this.syncBackgroundColor(settings);
     this.controls.autoRotate = settings.autoRotate;
 
     if (dimensionsChanged) {
@@ -94,7 +99,6 @@ export class VolumeAutomataEngine {
         settings,
       );
       this.simulation.applySeed(settings);
-      this.voxelPresenter.setStateTexture(this.simulation.stateTexture);
       this.stateInitialized = true;
     } else {
       this.simulation.setSettings(settings);
@@ -110,23 +114,24 @@ export class VolumeAutomataEngine {
       );
     }
 
+    this.syncPresentedState(settings);
     this.render();
   }
 
   step() {
     this.simulation.step();
-    this.voxelPresenter.setStateTexture(this.simulation.stateTexture);
+    this.syncPresentedState(this.settings);
   }
 
   clear() {
     this.simulation.clear();
-    this.voxelPresenter.setStateTexture(this.simulation.stateTexture);
+    this.syncPresentedState(this.settings);
     this.render();
   }
 
   applyLineageMutation(mutation: LineageMutation) {
     this.simulation.applyLineageMutation(mutation);
-    this.voxelPresenter.setStateTexture(this.simulation.stateTexture);
+    this.syncPresentedState(this.settings);
     this.render();
   }
 
@@ -134,7 +139,7 @@ export class VolumeAutomataEngine {
     this.settings = settings;
     this.simulation.setSettings(settings);
     this.simulation.applySeed(settings);
-    this.voxelPresenter.setStateTexture(this.simulation.stateTexture);
+    this.syncPresentedState(settings);
     this.render();
   }
 
@@ -157,10 +162,44 @@ export class VolumeAutomataEngine {
   }
 
   dispose() {
+    this.disposeSeedPreview();
     this.simulation.dispose();
     this.voxelPresenter.dispose();
     this.controls.dispose();
     this.renderer.dispose();
+  }
+
+  private syncPresentedState(settings: VolumeEngineSettings) {
+    if (!settings.seedDesignerPreviewActive) {
+      this.disposeSeedPreview();
+      this.voxelPresenter.setStateTexture(this.simulation.stateTexture);
+      return;
+    }
+
+    const previewKey = createSeedPreviewKey(settings);
+
+    if (!this.seedPreview || previewKey !== this.seedPreviewKey) {
+      this.disposeSeedPreview();
+      this.seedPreview = new VolumeSeedPreviewTexture(settings);
+      this.seedPreviewKey = previewKey;
+    }
+
+    this.voxelPresenter.setStateTexture(this.seedPreview.texture);
+  }
+
+  private syncBackgroundColor(settings: VolumeEngineSettings) {
+    this.renderer.setClearColor(
+      settings.seedDesignerPreviewActive
+        ? SEED_PREVIEW_BACKGROUND_COLOR
+        : settings.backgroundColor,
+      1,
+    );
+  }
+
+  private disposeSeedPreview() {
+    this.seedPreview?.dispose();
+    this.seedPreview = null;
+    this.seedPreviewKey = '';
   }
 }
 
@@ -173,4 +212,18 @@ function dimensionsMatch(
     left.height === right.height &&
     left.depth === right.depth
   );
+}
+
+function createSeedPreviewKey(settings: VolumeEngineSettings) {
+  return JSON.stringify({
+    ageStep: settings.ageGradient.ageStep,
+    gridDimensions: settings.gridDimensions,
+    seedAgeStampMode: settings.seedAgeStampMode,
+    seedInverted: settings.seedInverted,
+    seedLineageIds: settings.seedLineageIds,
+    seedParameters: settings.seedParameters,
+    seedPatternId: settings.seedPatternId,
+    seedValue: settings.seedValue,
+    worldShape: settings.worldShape,
+  });
 }

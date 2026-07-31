@@ -94,10 +94,24 @@ export class VolumeVoxelPresenter {
       this.mesh.material.uniforms.lineageMixAmount.value =
         settings.lineageMixAmount;
       this.mesh.material.uniforms.voxelAgeSizingMode.value =
-        getVoxelAgeSizingModeValue(settings.voxelAgeSizingMode);
+        settings.seedDesignerPreviewActive
+          ? 0
+          : getVoxelAgeSizingModeValue(settings.voxelAgeSizingMode);
       this.mesh.material.uniforms.voxelFill.value = settings.voxelFill;
       this.mesh.material.uniforms.voxelMinFill.value =
         settings.voxelMinFill;
+      this.mesh.material.uniforms.seedInspectionAxis.value =
+        getSeedInspectionAxisValue(settings.seedInspectionAxis);
+      this.mesh.material.uniforms.seedInspectionMode.value =
+        settings.seedDesignerPreviewActive
+          ? getSeedInspectionModeValue(settings.seedInspectionMode)
+          : 0;
+      this.mesh.material.uniforms.seedInspectionPosition.value =
+        settings.seedInspectionPosition;
+      this.mesh.material.uniforms.seedPreviewActive.value =
+        settings.seedDesignerPreviewActive;
+      this.mesh.material.uniforms.seedPreviewShowsAgeStamp.value =
+        seedPreviewShowsAgeStamp(settings);
     }
 
     this.mesh?.material.uniforms.liveColor?.value.set(settings.liveColor);
@@ -156,10 +170,29 @@ export class VolumeVoxelPresenter {
         lineageMixAmount: { value: settings.lineageMixAmount },
         liveColor: { value: new Color(settings.liveColor) },
         stateTexture: { value: stateTexture },
-        voxelAgeSizingMode: {
-          value: getVoxelAgeSizingModeValue(
-            settings.voxelAgeSizingMode,
+        seedInspectionAxis: {
+          value: getSeedInspectionAxisValue(
+            settings.seedInspectionAxis,
           ),
+        },
+        seedInspectionMode: {
+          value: settings.seedDesignerPreviewActive
+            ? getSeedInspectionModeValue(settings.seedInspectionMode)
+            : 0,
+        },
+        seedInspectionPosition: {
+          value: settings.seedInspectionPosition,
+        },
+        seedPreviewActive: {
+          value: settings.seedDesignerPreviewActive,
+        },
+        seedPreviewShowsAgeStamp: {
+          value: seedPreviewShowsAgeStamp(settings),
+        },
+        voxelAgeSizingMode: {
+          value: settings.seedDesignerPreviewActive
+            ? 0
+            : getVoxelAgeSizingModeValue(settings.voxelAgeSizingMode),
         },
         voxelFill: { value: settings.voxelFill },
         voxelMinFill: { value: settings.voxelMinFill },
@@ -331,7 +364,10 @@ function createSphereBoundsGeometry(radius: number) {
 function hasVolumeLineageColors(settings: VolumeEngineSettings) {
   return (
     settings.indexedLineageCount > 1 &&
-    settings.lineageColorEnabled
+    (
+      settings.lineageColorEnabled ||
+      settings.seedDesignerPreviewActive
+    )
   );
 }
 
@@ -378,4 +414,23 @@ function getVoxelAgeSizingModeValue(
   };
 
   return values[mode];
+}
+
+function getSeedInspectionAxisValue(
+  axis: VolumeEngineSettings['seedInspectionAxis'],
+) {
+  return { x: 0, y: 1, z: 2 }[axis];
+}
+
+function getSeedInspectionModeValue(
+  mode: VolumeEngineSettings['seedInspectionMode'],
+) {
+  return { whole: 0, cutaway: 1, slice: 2 }[mode];
+}
+
+function seedPreviewShowsAgeStamp(settings: VolumeEngineSettings) {
+  return (
+    settings.seedDesignerPreviewActive &&
+    settings.seedAgeStampMode !== 'none'
+  );
 }

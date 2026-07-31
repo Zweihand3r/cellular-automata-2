@@ -24,6 +24,9 @@ uniform float cellScale;
 uniform float voxelAgeSizingMode;
 uniform float voxelFill;
 uniform float voxelMinFill;
+uniform int seedInspectionAxis;
+uniform int seedInspectionMode;
+uniform float seedInspectionPosition;
 uniform vec3 lightDirection;
 uniform mat4 modelViewMatrix;
 uniform mat4 projectionMatrix;
@@ -91,6 +94,33 @@ float ageSizeFactor(float age) {
   return smoothUnit(pulse);
 }
 
+float inspectionVisibility(ivec3 cell) {
+  if (seedInspectionMode == 0) {
+    return 1.0;
+  }
+
+  int coordinate = seedInspectionAxis == 0
+    ? cell.x
+    : seedInspectionAxis == 1
+      ? cell.y
+      : cell.z;
+  int axisSize = seedInspectionAxis == 0
+    ? volumeSize.x
+    : seedInspectionAxis == 1
+      ? volumeSize.y
+      : volumeSize.z;
+  int inspectionCell = int(round(
+    clamp(seedInspectionPosition, 0.0, 1.0) *
+    float(max(0, axisSize - 1))
+  ));
+
+  if (seedInspectionMode == 1) {
+    return coordinate <= inspectionCell ? 1.0 : 0.0;
+  }
+
+  return coordinate == inspectionCell ? 1.0 : 0.0;
+}
+
 void main() {
   ivec3 cell = cellForInstance(gl_InstanceID);
   vec4 state = texelFetch(stateTexture, atlasTexelFor(cell), 0);
@@ -99,6 +129,7 @@ void main() {
     0.5,
     abs(stateByte - ALIVE_STATE)
   );
+  alive *= inspectionVisibility(cell);
   float age = unpackPhase(state.gb);
   float ageVoxelFill = mix(
     voxelMinFill,

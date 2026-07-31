@@ -1,4 +1,7 @@
 import type {
+  SeedAgeStampMode,
+} from '../../../constants/seedOptions';
+import type {
   SeedParameter,
   SeedParameterValues,
 } from '../../seeding/seedTypes';
@@ -6,10 +9,9 @@ import type { VolumeGridDimensions } from '../../../state/volume/volumeTypes';
 
 export type VolumeSeedPatternId =
   | 'noise'
-  | 'sphere'
   | 'plane-bands'
   | 'lattice'
-  | 'box-shell';
+  | 'shape';
 
 export type VolumeSeedCellContext = {
   centeredX: number;
@@ -36,6 +38,7 @@ export type VolumeSeedPatternDefinition = {
   id: VolumeSeedPatternId;
   name: string;
   stochastic: boolean;
+  variantParameterId?: string;
 };
 
 export type VolumeSeedPatternModule = {
@@ -45,4 +48,26 @@ export type VolumeSeedPatternModule = {
     context: VolumeSeedCellContext,
     lineageCount: number,
   ) => number;
+  getVisibleParameters?: (
+    parameters: SeedParameterValues,
+    controls: SeedParameter[],
+  ) => SeedParameter[];
+};
+
+export type VolumeSeedPreset = {
+  id: string;
+  name: string;
+  parameters: (
+    dimensions: VolumeGridDimensions,
+  ) => SeedParameterValues;
+  patternId: VolumeSeedPatternId;
+  seedValue?: string;
+};
+
+export type VolumeSeedSettings = {
+  ageStampMode: SeedAgeStampMode;
+  inverted: boolean;
+  parameters: SeedParameterValues;
+  patternId: VolumeSeedPatternId;
+  seedValue: string;
 };

@@ -58,8 +58,20 @@ export function VolumeAutomataCanvas() {
   const seedAgeStampMode = useVolumeInstrumentStore(
     (state) => state.seedAgeStampMode,
   );
+  const seedDesignerPreviewActive = useVolumeInstrumentStore(
+    (state) => state.seedDesignerPreviewActive,
+  );
   const seedInverted = useVolumeInstrumentStore(
     (state) => state.seedInverted,
+  );
+  const seedInspectionAxis = useVolumeInstrumentStore(
+    (state) => state.seedInspectionAxis,
+  );
+  const seedInspectionMode = useVolumeInstrumentStore(
+    (state) => state.seedInspectionMode,
+  );
+  const seedInspectionPosition = useVolumeInstrumentStore(
+    (state) => state.seedInspectionPosition,
   );
   const seedLineageStampMode = useVolumeInstrumentStore(
     (state) => state.seedLineageStampMode,
@@ -124,7 +136,11 @@ export function VolumeAutomataCanvas() {
       neighborhoodId,
       seedLineageIds,
       seedAgeStampMode,
+      seedDesignerPreviewActive,
       seedInverted,
+      seedInspectionAxis,
+      seedInspectionMode,
+      seedInspectionPosition,
       seedParameters,
       seedPatternId,
       seedValue,
@@ -154,7 +170,11 @@ export function VolumeAutomataCanvas() {
       neighborhoodId,
       seedLineageIds,
       seedAgeStampMode,
+      seedDesignerPreviewActive,
       seedInverted,
+      seedInspectionAxis,
+      seedInspectionMode,
+      seedInspectionPosition,
       seedParameters,
       seedPatternId,
       seedValue,

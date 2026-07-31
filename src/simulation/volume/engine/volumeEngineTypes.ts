@@ -2,6 +2,8 @@ import type {
   VolumeColorMode,
   VolumeGridDimensions,
   VolumeNeighborhoodId,
+  VolumeSeedInspectionAxis,
+  VolumeSeedInspectionMode,
   VolumeVoxelAgeSizingMode,
   VolumeWorldShape,
 } from '../../../state/volume/volumeTypes';
@@ -32,7 +34,11 @@ export type VolumeEngineSettings = {
   seedValue: string;
   selectedLineageId: number;
   seedAgeStampMode: SeedAgeStampMode;
+  seedDesignerPreviewActive: boolean;
   seedInverted: boolean;
+  seedInspectionAxis: VolumeSeedInspectionAxis;
+  seedInspectionMode: VolumeSeedInspectionMode;
+  seedInspectionPosition: number;
   stateCount: number;
   survival: number[];
   voxelAgeSizingMode: VolumeVoxelAgeSizingMode;

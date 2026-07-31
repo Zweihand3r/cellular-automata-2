@@ -149,8 +149,8 @@ features or screen counts.
 - [x] Add lineage identity, selection, tint, and GPU-backed lineage-removal
   controls while keeping the default simulation and display shaders
   lineage-free.
-- [x] Add native modular 3D seed sources—noise, sphere, plane bands, lattice,
-  and box shell—and reusable seeded RNG pathways.
+- [x] Add modular 3D counterparts for noise, planes, lattice, and shape seeds,
+  plus reusable seeded RNG pathways.
 - [x] Establish dedicated Simulation, Volume, Rule, Seed, Lineage, Visual, and
   Settings sections backed only by the volume store.
 - [x] Reuse the shared panel shell, collapsible sections, parameter controls,
@@ -158,7 +158,7 @@ features or screen counts.
 - [x] Add a small named rule-preset set for both native 3D neighbourhoods while
   preserving direct birth/survival mask editing.
 - [x] Add seed inversion and supported seed age-stamp controls using the shared
-  seed semantics and explicit Apply behavior.
+  seed semantics, live compact editing, and explicit Designer Apply behavior.
 - [x] Add direct age-length, age-loop, and age-gradient controls for the current
   age presentation without pulling decay/lifecycle rendering into this phase.
 - [x] Finish supported toolbar actions, shortcut coverage, help text, summaries,
@@ -175,9 +175,9 @@ scheduled for later phases are not Phase 3 blockers.
 - [x] `npm run lint`, `npm run build`, and `git diff --check` pass.
 - [x] Confirm named presets and direct custom masks for both Moore-26 and Von
   Neumann-6.
-- [x] Confirm non-mutating seed edits, inversion, all shared age-stamp modes,
-  editable/rerollable stochastic seed values, and explicit Apply behavior.
-- [x] Confirm Plane Bands, 3D Lattice, and Box Shell at 64-cubed.
+- [x] Confirm live compact seed edits, non-mutating Designer previews,
+  inversion, shared age stamps, and stochastic rerolls.
+- [x] Confirm noise, planes, lattice, and shape seeds at 64-cubed.
 - [x] Confirm age-gradient editing, timing presets, length changes, looping,
   mono/age shortcuts, and live playback.
 - [x] Confirm lineage and lineage-free shader variants, selected-lineage

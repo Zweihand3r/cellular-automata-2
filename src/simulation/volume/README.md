@@ -17,9 +17,9 @@ two-dimensional `AutomataEngine`.
   seed-copy pass, and a generated fullscreen automata pass. The presenter never
   owns or mutates simulation state.
 - CPU-generated 3D seed modules describe their own parameters, cell
-  evaluation, lineage assignment, and stochastic behavior. Noise, sphere,
-  plane bands, lattice, and box shell are the current native modules; their
-  output is uploaded as a `DataTexture` and copied into both ping-pong targets.
+  evaluation, lineage assignment, and stochastic behavior. Noise, planes,
+  lattice, and shape are the native modules; their output is uploaded
+  as a `DataTexture` and copied into both ping-pong targets.
 - Indexed lineages reuse byte IDs `0–7`. Seed assignment can distribute all
   active lineages or stamp the selected lineage, while newborn cells inherit a
   deterministic random living neighbour's lineage.
@@ -122,17 +122,22 @@ successfully.
   seed hash, with an independent salt channel for distinct seeded uses.
 - Seed parameter defaulting and clamping are shared with the 2D seed system,
   and the volume panel reuses `SeedParameterControls`.
-- Selecting a seed module or editing its parameters does not mutate the live
-  volume. Apply is explicit; stochastic modules expose reroll behavior while
-  deterministic modules expose reapplication without an irrelevant seed field.
-- Plane Bands evaluates diagonal XYZ slabs, 3D Lattice forms axis-aligned rods
-  where two repeating bands intersect, and Box Shell creates a centered hollow
-  cube with resolution-aware size and thickness limits.
-- Browser verification covers generic noise and sphere controls, non-mutating
-  edits, stochastic rerolls, deterministic reapplication, toolbar behavior,
-  2D/3D engine recreation, and clean browser/WebGL diagnostics.
-- Plane Bands, 3D Lattice, and Box Shell render correctly at 64-cubed and pass
-  the consolidated Phase 3 browser completion pass.
+- Compact seed controls mirror the 2D instrument: direct changes apply
+  immediately, slider interactions pause and resume playback, and stochastic
+  configurations expose reroll behavior.
+- The 3D Seed Designer keeps parameter edits as a temporary preview until
+  Apply. It presents the draft through a disposable texture without mutating
+  the simulation targets, uses the same visual-independent white/grayscale
+  preview palette as 2D, and provides whole, cutaway, and slice inspection.
+- Noise supports independent cells and broad volumetric clusters. Planes
+  supports diagonal XYZ slabs and axis-aligned XZ, YZ, and XY layers. Lattice
+  supports rod scaffolds and checkered blocks, while Shape maps the 2D
+  thickness/gap model onto box, octahedron, and ellipsoid volumes.
+- Browser verification covers noise, planes, lattice, and shape controls; live
+  compact edits; non-mutating Designer previews; stochastic rerolls; preview
+  inspection; 2D parity; and clean browser/WebGL diagnostics.
+- Seed presets generate non-empty, non-full masks across the supported modes,
+  including filled, shell, and concentric shape configurations.
 
 ## Phase 3 control surface completion
 
@@ -140,8 +145,8 @@ successfully.
   copies its masks into the volume store; direct count edits return the rule to
   a custom state.
 - Volume seeds support inversion and the shared none, random, directional,
-  diagonal, and radial age-stamp semantics. Seed edits remain non-mutating until
-  Apply, while explicit reroll actions update reproducibility values and apply.
+  diagonal, and radial age-stamp semantics. Compact controls apply live while
+  the Designer retains draft changes until Apply.
 - A random age stamp makes an otherwise deterministic seed configuration
   stochastic, so its editable seed value and reroll action remain available.
 - The age presenter uses the shared compiled-gradient model and normalized
@@ -171,6 +176,9 @@ successfully.
 - Rule, seed, and visual randomizers write through the direct volume instrument
   state path. Full-instrument randomization uses the same three-domain boundary
   as the 2D instrument.
+- Seed rolls now mirror the 2D preset-anchor model: they start from native
+  presets, mutate only half of rolls, keep offsets centered unless one bounded
+  axis-offset mutation is selected, and use the same age-stamp weighting.
 - Resolution, wrapping, lineage configuration, and seed inversion remain
   manual controls. Neither Randomize nor Randomize All mutates them.
 - Randomize respects the supported locks. Randomize All ignores those locks

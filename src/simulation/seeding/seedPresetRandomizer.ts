@@ -1,5 +1,5 @@
 import type { SeedAgeStampMode } from '../../constants/seedOptions';
-import { choose, randomFloat, randomInteger, rollChance } from '../../utilities/randomUtils';
+import { choose, randomFloat, rollChance } from '../../utilities/randomUtils';
 import type { GridMetrics } from '../engine/engineTypes';
 import { clampSeedParameters, getSeedPattern } from './seedPatterns';
 import { resolveSeedPresetParameters, SEED_PRESETS } from './seedPresets';
@@ -10,6 +10,16 @@ import type {
   SeedPreset,
   SeedSettings,
 } from './seedTypes';
+import {
+  jitterPositiveSeedInteger as jitterPositiveInteger,
+  jitterSeedByRatio as jitterByRatio,
+  jitterSeedInteger as jitterInteger,
+  runSeedMutationActions as runMutationActions,
+  scaleSeedParameters as scaleParameters,
+  seedNumberValue as numberValue,
+  setSeedNumber as setNumber,
+  varyCoupledSeedParameters,
+} from './seedRandomizerUtils';
 
 const DEFAULT_MUTATION_CHANCE = 0.5;
 const EQUAL_SHAPE_CHANCE = 0.5;
@@ -193,7 +203,11 @@ function mutateLines(parameters: SeedParameterValues, gridMetrics: GridMetrics) 
 function mutateLattice(parameters: SeedParameterValues, gridMetrics: GridMetrics) {
   if (parameters.pattern === 'checkered') {
     runMutationActions([
-      () => varyCoupledPair(parameters, 'cellWidth', 'cellHeight', 0.25),
+      () => varyCoupledSeedParameters(
+        parameters,
+        ['cellWidth', 'cellHeight'],
+        0.25,
+      ),
     ]);
     return;
   }
@@ -223,8 +237,16 @@ function mutateLattice(parameters: SeedParameterValues, gridMetrics: GridMetrics
   }
 
   runMutationActions([
-    () => varyCoupledPair(parameters, 'xSpacing', 'ySpacing', 0.25),
-    () => varyCoupledPair(parameters, 'xThickness', 'yThickness', 0.35),
+    () => varyCoupledSeedParameters(
+      parameters,
+      ['xSpacing', 'ySpacing'],
+      0.25,
+    ),
+    () => varyCoupledSeedParameters(
+      parameters,
+      ['xThickness', 'yThickness'],
+      0.35,
+    ),
     () => {
       const parameterId = rollChance(0.5) ? 'xOffset' : 'yOffset';
       setNumber(
@@ -304,80 +326,6 @@ function applyRandomShapeProportions(
   }
 
   return nextParameters;
-}
-
-function runMutationActions(actions: Array<() => void>) {
-  const firstAction = choose(actions);
-  firstAction();
-
-  if (actions.length > 1 && rollChance(0.3)) {
-    const remainingActions = actions.filter((action) => action !== firstAction);
-    choose(remainingActions)();
-  }
-}
-
-function varyCoupledPair(
-  parameters: SeedParameterValues,
-  firstId: string,
-  secondId: string,
-  ratio: number,
-) {
-  const firstValue = numberValue(parameters, firstId);
-  const secondValue = numberValue(parameters, secondId);
-
-  if (firstValue === secondValue) {
-    const nextValue = jitterPositiveInteger(firstValue, ratio);
-    setNumber(parameters, firstId, nextValue);
-    setNumber(parameters, secondId, nextValue);
-    return;
-  }
-
-  scaleParameters(parameters, [firstId, secondId], ratio);
-}
-
-function scaleParameters(
-  parameters: SeedParameterValues,
-  parameterIds: string[],
-  ratio: number,
-) {
-  const factor = randomFloat(1 - ratio, 1 + ratio);
-  const currentValues = parameterIds.map((id) => numberValue(parameters, id));
-  const nextValues = currentValues.map((value) => Math.round(value * factor));
-
-  if (nextValues.every((value, index) => value === currentValues[index])) {
-    const direction = factor < 1 ? -1 : 1;
-    currentValues.forEach((value, index) => {
-      nextValues[index] = value <= 1 && direction < 0 ? value + 1 : value + direction;
-    });
-  }
-
-  parameterIds.forEach((id, index) => setNumber(parameters, id, nextValues[index]));
-}
-
-function jitterByRatio(value: number, ratio: number) {
-  return jitterPositiveInteger(value, ratio);
-}
-
-function jitterPositiveInteger(value: number, ratio: number) {
-  const amount = Math.max(1, Math.round(Math.abs(value) * ratio));
-
-  return value <= 1
-    ? value + randomInteger(1, amount)
-    : jitterInteger(value, amount);
-}
-
-function jitterInteger(value: number, amount: number) {
-  const magnitude = randomInteger(1, Math.max(1, Math.round(amount)));
-
-  return value + (rollChance(0.5) ? magnitude : -magnitude);
-}
-
-function setNumber(parameters: SeedParameterValues, id: string, value: number) {
-  parameters[id] = Math.round(value);
-}
-
-function numberValue(parameters: SeedParameterValues, id: string) {
-  return Number(parameters[id] ?? 0);
 }
 
 function minGridSide(grid: GridMetrics) {

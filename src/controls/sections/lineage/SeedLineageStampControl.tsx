@@ -2,8 +2,9 @@ import {
   selectHasMultipleLineages,
   useInstrumentStore,
 } from '../../../state/useInstrumentStore';
-import { ButtonGroup, ButtonGroupToggle } from '../../components/ui/ButtonGroup';
-import './SeedLineageStampControl.css';
+import {
+  SeedLineageStampControlView,
+} from '../../components/domain/seeding/SeedLineageStampControlView';
 
 export type SeedLineageStampControlProps = {
   hideWhenSingleLineage?: boolean;
@@ -28,27 +29,11 @@ export function SeedLineageStampControl({
   }
 
   return (
-    <div className="seed-lineage-stamp-control">
-      <span>{label}</span>
-      <ButtonGroup
-        ariaLabel={`${label} options`}
-        sizing="content"
-      >
-        <ButtonGroupToggle
-          disabled={disabled}
-          pressed={seedLineageStampMode === 'all'}
-          onToggle={() => setSeedLineageStampMode('all')}
-        >
-          All
-        </ButtonGroupToggle>
-        <ButtonGroupToggle
-          disabled={disabled}
-          pressed={seedLineageStampMode === 'selected'}
-          onToggle={() => setSeedLineageStampMode('selected')}
-        >
-          Selected
-        </ButtonGroupToggle>
-      </ButtonGroup>
-    </div>
+    <SeedLineageStampControlView
+      disabled={disabled}
+      label={label}
+      mode={seedLineageStampMode}
+      onModeChange={setSeedLineageStampMode}
+    />
   );
 }

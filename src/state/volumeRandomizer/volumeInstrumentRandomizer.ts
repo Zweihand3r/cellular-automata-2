@@ -5,6 +5,7 @@ import { createRandomVolumeRulePatch } from './volumeRuleRandomizer';
 import {
   createLockedVolumeSeedPatch,
   createRandomVolumeSeedPatch,
+  createStructuredVolumeSeedPatch,
 } from './volumeSeedRandomizer';
 import type {
   VolumeRandomizerArchetypes,
@@ -45,11 +46,17 @@ export function createRandomVolumeInstrumentPatch(
       seedLockBehavior,
     ));
   } else {
-    applyPatch(createRandomVolumeSeedPatch(
-      workingState,
-      locks,
-      archetypes.instrument,
-    ));
+    applyPatch(
+      archetypes.instrument === 'structured'
+        ? createStructuredVolumeSeedPatch(
+            workingState,
+            locks,
+          )
+        : createRandomVolumeSeedPatch(
+            workingState,
+            locks,
+          ),
+    );
   }
 
   if (!locks.visual) {

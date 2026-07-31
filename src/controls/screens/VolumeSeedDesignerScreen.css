@@ -1,0 +1,4 @@
+.volume-seed-inspection {
+  display: grid;
+  gap: var(--control-gap-md);
+}

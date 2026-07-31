@@ -13,7 +13,10 @@ import type {
   SeedParameterValue,
   SeedParameterValues,
 } from '../../simulation/seeding/seedTypes';
-import type { VolumeSeedPatternId } from '../../simulation/volume/seeding/volumeSeedTypes';
+import type {
+  VolumeSeedPatternId,
+  VolumeSeedPreset,
+} from '../../simulation/volume/seeding/volumeSeedTypes';
 
 export type VolumeGridDimensions = {
   width: number;
@@ -29,6 +32,11 @@ export type VolumeVoxelAgeSizingMode =
   | 'grow'
   | 'shrink'
   | 'pulse';
+export type VolumeSeedInspectionMode =
+  | 'whole'
+  | 'cutaway'
+  | 'slice';
+export type VolumeSeedInspectionAxis = 'x' | 'y' | 'z';
 
 export type VolumeInstrumentState = {
   ageGradientStops: AgeGradientStop[];
@@ -55,10 +63,16 @@ export type VolumeInstrumentState = {
   selectedLineageId: number;
   seedApplyToken: number;
   seedAgeStampMode: SeedAgeStampMode;
+  seedDesignerPreviewActive: boolean;
+  seedDesignerPreviewWasPlaying: boolean | null;
   seedInverted: boolean;
+  seedInspectionAxis: VolumeSeedInspectionAxis;
+  seedInspectionMode: VolumeSeedInspectionMode;
+  seedInspectionPosition: number;
   seedLineageStampMode: SeedLineageStampMode;
   seedParameters: SeedParameterValues;
   seedPatternId: VolumeSeedPatternId;
+  seedPreviewWasPlaying: boolean | null;
   seedValue: string;
   speed: number;
   stateCount: number;
@@ -78,13 +92,19 @@ export type VolumeInstrumentActions = {
     timingPresetId: GradientTimingPresetId,
   ) => void;
   burst: () => void;
+  beginSeedDesignerPreview: () => void;
+  beginSeedParameterPreview: () => void;
   clearVolume: () => void;
   createLineage: () => void;
   deleteLineage: (lineageId: number) => void;
+  endSeedDesignerPreview: () => void;
+  endSeedParameterPreview: () => void;
   reseedVolume: () => void;
+  randomizeSeedValue: () => void;
   resetCamera: () => void;
   removeAgeGradientStop: (index: number) => void;
   selectRulePreset: (preset: VolumeRulePreset) => void;
+  selectSeedPresetPreview: (preset: VolumeSeedPreset) => void;
   selectLineage: (lineageId: number) => void;
   setAgeLength: (ageLength: number) => void;
   setAgeLoop: (ageLoop: boolean) => void;
@@ -101,10 +121,23 @@ export type VolumeInstrumentActions = {
   setNeighborhoodId: (neighborhoodId: VolumeNeighborhoodId) => void;
   setSeedAgeStampMode: (seedAgeStampMode: SeedAgeStampMode) => void;
   setSeedInverted: (seedInverted: boolean) => void;
+  setSeedInspectionAxis: (
+    seedInspectionAxis: VolumeSeedInspectionAxis,
+  ) => void;
+  setSeedInspectionMode: (
+    seedInspectionMode: VolumeSeedInspectionMode,
+  ) => void;
+  setSeedInspectionPosition: (
+    seedInspectionPosition: number,
+  ) => void;
   setSeedLineageStampMode: (
     seedLineageStampMode: SeedLineageStampMode,
   ) => void;
   setSeedParameter: (
+    parameterId: string,
+    value: SeedParameterValue,
+  ) => void;
+  setSeedParameterPreview: (
     parameterId: string,
     value: SeedParameterValue,
   ) => void;

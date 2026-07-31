@@ -18,7 +18,7 @@ import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { Select } from '../components/ui/Select';
 import { ImageSeedControls } from './ImageSeedControls';
 import { InstrumentSeedParameterControls } from './InstrumentSeedParameterControls';
-import './SeedSection.css';
+import '../components/domain/seeding/SeedSectionLayout.css';
 
 export type SeedSectionProps = {
   onSeedDesignerOpen: () => void;

@@ -76,9 +76,12 @@ export function SeedParameterControls({
                 ariaLabel: `${control.label} value`,
                 onBlur: onNumberInteractionEnd,
                 onChange: updateValue,
+                onInteractionEnd: onNumberInteractionEnd,
+                onInteractionStart: onNumberInteractionStart,
                 suffix: control.unit,
               }}
               onBlur={onNumberInteractionEnd}
+              onKeyUp={onNumberInteractionEnd}
               onPointerCancel={onNumberInteractionEnd}
               onPointerDown={onNumberInteractionStart}
               onPointerUp={onNumberInteractionEnd}
