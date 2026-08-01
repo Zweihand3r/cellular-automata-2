@@ -55,14 +55,6 @@ export const VOLUME_NEIGHBORHOOD_OPTIONS: readonly {
   },
 ];
 
-export const VOLUME_COLOR_MODE_OPTIONS: readonly {
-  label: string;
-  value: VolumeColorMode;
-}[] = [
-  { label: 'Age gradient', value: 'age' },
-  { label: 'Mono', value: 'mono' },
-];
-
 export const VOLUME_VOXEL_AGE_SIZING_OPTIONS: readonly {
   label: string;
   value: VolumeVoxelAgeSizingMode;

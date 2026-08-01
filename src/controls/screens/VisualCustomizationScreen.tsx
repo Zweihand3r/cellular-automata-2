@@ -1,13 +1,8 @@
 import { ArrowUp } from 'lucide-react';
 import {
   AGE_GRADIENT_ARCHETYPES,
-  AGE_GRADIENT_PRESETS,
   DECAY_GRADIENT_ARCHETYPES,
-  DECAY_GRADIENT_PRESETS,
   LIFECYCLE_GRADIENT_ARCHETYPES,
-  type AgeGradientPreset,
-  type AgeGradientStop,
-  type DecayGradientPreset,
 } from '../../constants/visualPresets';
 import {
   selectLineageColorsActive,
@@ -22,6 +17,10 @@ import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLab
 import { PanelScreen, PanelScreenContent } from '../components/layout/PanelScreen';
 import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
 import { RandomizerLockToolbarButton } from '../components/domain/randomizer/RandomizerLockToolbarButton';
+import {
+  AgeGradientPresetList,
+  DecayGradientPresetList,
+} from '../components/domain/visual/GradientPresetList';
 import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import { LineageStrengthControl } from '../sections/lineage/LineageStrengthControl';
 import { AgeVisualControls } from '../sections/visual/AgeVisualControls';
@@ -215,12 +214,12 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
         </div>
 
         {shadingMode === 'age' && (
-          <AgePresetList
+          <AgeGradientPresetList
             onSelectPreset={selectAgeGradientPreset}
           />
         )}
         {shadingMode === 'decay' && (
-          <DecayPresetList
+          <DecayGradientPresetList
             onSelectPreset={selectDecayGradientPreset}
           />
         )}
@@ -236,109 +235,4 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
       {scrollbar}
     </PanelScreen>
   );
-}
-
-type AgePresetListProps = {
-  onSelectPreset: (preset: AgeGradientPreset) => void;
-};
-
-function AgePresetList({
-  onSelectPreset,
-}: AgePresetListProps) {
-  return (
-    <div
-      aria-label="Age gradient presets"
-      className="age-preset-list"
-      role="group"
-    >
-      {AGE_GRADIENT_PRESETS.map((preset) => (
-        <button
-          key={preset.id}
-          type="button"
-          className="age-preset-item"
-          onClick={() => onSelectPreset(preset)}
-        >
-          <span className="age-preset-main">
-            <span>{preset.name}</span>
-            <span>
-              <span
-                className="age-preset-background-swatch"
-                aria-hidden="true"
-                style={{ backgroundColor: preset.backgroundColor }}
-              />
-              {formatAgePresetMeta(preset)}
-            </span>
-          </span>
-          <span
-            className="age-preset-strip"
-            style={{ background: createGradientPreview(preset.stops) }}
-          />
-        </button>
-      ))}
-    </div>
-  );
-}
-
-type DecayPresetListProps = {
-  onSelectPreset: (preset: DecayGradientPreset) => void;
-};
-
-function DecayPresetList({
-  onSelectPreset,
-}: DecayPresetListProps) {
-  return (
-    <div
-      aria-label="Decay gradient presets"
-      className="age-preset-list"
-      role="group"
-    >
-      {DECAY_GRADIENT_PRESETS.map((preset) => (
-        <button
-          key={preset.id}
-          type="button"
-          className="age-preset-item"
-          onClick={() => onSelectPreset(preset)}
-        >
-          <span className="age-preset-main">
-            <span>{preset.name}</span>
-            <span>
-              <span
-                className="age-preset-background-swatch"
-                aria-hidden="true"
-                style={{ backgroundColor: preset.backgroundColor }}
-              />
-              <span
-                className="age-preset-background-swatch"
-                aria-hidden="true"
-                style={{ backgroundColor: preset.aliveColor }}
-              />
-              {formatDecayPresetMeta(preset)}
-            </span>
-          </span>
-          <span
-            className="age-preset-strip"
-            style={{ background: createGradientPreview(preset.stops) }}
-          />
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function formatAgePresetMeta(preset: AgeGradientPreset) {
-  return `${preset.ageLength} steps / ${preset.ageLoop ? 'loop' : 'hold'}`;
-}
-
-function formatDecayPresetMeta(preset: DecayGradientPreset) {
-  return `${preset.decayLength} steps / ${preset.decayLoop ? 'loop' : 'hold'}`;
-}
-
-function createGradientPreview(stops: AgeGradientStop[]) {
-  const gradientStops = stops
-    .slice()
-    .sort((left, right) => left.position - right.position)
-    .map((stop) => `${stop.color} ${stop.position}%`)
-    .join(', ');
-
-  return `linear-gradient(90deg, ${gradientStops})`;
 }

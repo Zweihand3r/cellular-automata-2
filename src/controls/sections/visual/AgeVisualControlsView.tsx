@@ -1,0 +1,98 @@
+import type { ReactNode } from 'react';
+import {
+  MAX_PHASE_LENGTH_STEPS,
+  type AgeGradientStop,
+  type GradientTimingPresetId,
+} from '../../../constants/visualPresets';
+import { Switch } from '../../components/ui/Switch';
+import { CompactGradientSummary } from './CompactGradientSummary';
+import { CompactPhaseTimingControl } from './CompactPhaseTimingControl';
+import { GradientStopEditor } from './GradientStopEditor';
+import { PhaseLengthControl } from './PhaseLengthControl';
+
+export type AgeVisualControlsViewProps = {
+  addStop: () => void;
+  applyTimingPreset: (presetId: GradientTimingPresetId) => void;
+  length: number;
+  lengthLockControl?: ReactNode;
+  loop: boolean;
+  loopLockControl?: ReactNode;
+  onCustomizeOpen?: () => void;
+  randomizeStopColors: () => void;
+  removeStop: (index: number) => void;
+  setLength: (length: number) => void;
+  setLoop: (loop: boolean) => void;
+  stops: AgeGradientStop[];
+  updateStop: (
+    index: number,
+    stop: Partial<AgeGradientStop>,
+  ) => void;
+  variant?: 'compact' | 'editor';
+};
+
+export function AgeVisualControlsView({
+  addStop,
+  applyTimingPreset,
+  length,
+  lengthLockControl,
+  loop,
+  loopLockControl,
+  onCustomizeOpen,
+  randomizeStopColors,
+  removeStop,
+  setLength,
+  setLoop,
+  stops,
+  updateStop,
+  variant = 'editor',
+}: AgeVisualControlsViewProps) {
+  if (variant === 'compact') {
+    return (
+      <CompactGradientSummary
+        detail={(
+          <CompactPhaseTimingControl
+            length={length}
+            loop={loop}
+            phaseName="Age"
+            stopCount={stops.length}
+            onLengthChange={setLength}
+            onLoopChange={setLoop}
+          />
+        )}
+        stops={stops}
+        title="Age gradient"
+        onCustomize={onCustomizeOpen}
+      />
+    );
+  }
+
+  return (
+    <>
+      <Switch
+        checked={loop}
+        label="Age loop"
+        lockControl={loopLockControl}
+        onChange={setLoop}
+      />
+
+      <PhaseLengthControl
+        label="Age length"
+        lockControl={lengthLockControl}
+        max={MAX_PHASE_LENGTH_STEPS}
+        value={length}
+        onChange={setLength}
+      />
+
+      <GradientStopEditor
+        addStop={addStop}
+        applyTimingPreset={applyTimingPreset}
+        colorRandomizeLabel="Randomize age stop colors"
+        randomizeStopColors={randomizeStopColors}
+        removeStop={removeStop}
+        stops={stops}
+        title="Age stops"
+        updateStop={updateStop}
+      />
+    </>
+  );
+}

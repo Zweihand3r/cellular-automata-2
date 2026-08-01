@@ -5,6 +5,7 @@ import type {
 } from '../../constants/seedOptions';
 import type { VolumeRulePreset } from '../../constants/volumeRulePresets';
 import type {
+  AgeGradientPreset,
   AgeGradientStop,
   GradientTimingPresetId,
 } from '../../constants/visualPresets';
@@ -105,6 +106,7 @@ export type VolumeInstrumentActions = {
   randomizeSeedValue: () => void;
   resetCamera: () => void;
   removeAgeGradientStop: (index: number) => void;
+  selectAgeGradientPreset: (preset: AgeGradientPreset) => void;
   selectRulePreset: (preset: VolumeRulePreset) => void;
   selectSeedPreset: (preset: VolumeSeedPreset) => void;
   selectSeedPresetPreview: (preset: VolumeSeedPreset) => void;

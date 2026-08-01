@@ -305,6 +305,15 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
           }
     ));
   },
+  selectAgeGradientPreset: (preset) => {
+    set({
+      ageGradientStops: preset.stops.map((stop) => ({ ...stop })),
+      ageLength: preset.ageLength,
+      ageLoop: preset.ageLoop,
+      backgroundColor: preset.backgroundColor,
+      colorMode: 'age',
+    });
+  },
   selectRulePreset: (preset) => {
     set({
       birth: [...preset.birth],

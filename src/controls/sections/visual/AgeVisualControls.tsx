@@ -1,12 +1,7 @@
-import { MAX_PHASE_LENGTH_STEPS } from '../../../constants/visualPresets';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
-import { Switch } from '../../components/ui/Switch';
 import { LockToggle } from '../../components/domain/randomizer/LockToggle';
-import { CompactGradientSummary } from './CompactGradientSummary';
-import { CompactPhaseTimingControl } from './CompactPhaseTimingControl';
-import { GradientStopEditor } from './GradientStopEditor';
-import { PhaseLengthControl } from './PhaseLengthControl';
+import { AgeVisualControlsView } from './AgeVisualControlsView';
 
 export type AgeVisualControlsProps = {
   onCustomizeOpen?: () => void;
@@ -32,53 +27,22 @@ export function AgeVisualControls({
   const setAgeLoop = useInstrumentStore((state) => state.setAgeLoop);
   const updateAgeGradientStop = useInstrumentStore((state) => state.updateAgeGradientStop);
 
-  if (variant === 'compact') {
-    return (
-      <CompactGradientSummary
-        detail={(
-          <CompactPhaseTimingControl
-            length={ageLength}
-            loop={ageLoop}
-            phaseName="Age"
-            stopCount={ageGradientStops.length}
-            onLengthChange={setAgeLength}
-            onLoopChange={setAgeLoop}
-          />
-        )}
-        stops={ageGradientStops}
-        title="Age gradient"
-        onCustomize={onCustomizeOpen}
-      />
-    );
-  }
-
   return (
-    <>
-      <Switch
-        checked={ageLoop}
-        label="Age loop"
-        lockControl={<LockToggle target="ageLoop" />}
-        onChange={setAgeLoop}
-      />
-
-      <PhaseLengthControl
-        label="Age length"
-        lockTarget="ageLength"
-        max={MAX_PHASE_LENGTH_STEPS}
-        value={ageLength}
-        onChange={setAgeLength}
-      />
-
-      <GradientStopEditor
-        addStop={addAgeGradientStop}
-        applyTimingPreset={applyAgeGradientTimingPreset}
-        colorRandomizeLabel="Randomize age stop colors"
-        randomizeStopColors={randomizeAgeGradientStopColors}
-        removeStop={removeAgeGradientStop}
-        stops={ageGradientStops}
-        title="Age stops"
-        updateStop={updateAgeGradientStop}
-      />
-    </>
+    <AgeVisualControlsView
+      addStop={addAgeGradientStop}
+      applyTimingPreset={applyAgeGradientTimingPreset}
+      length={ageLength}
+      lengthLockControl={<LockToggle target="ageLength" />}
+      loop={ageLoop}
+      loopLockControl={<LockToggle target="ageLoop" />}
+      onCustomizeOpen={onCustomizeOpen}
+      randomizeStopColors={randomizeAgeGradientStopColors}
+      removeStop={removeAgeGradientStop}
+      setLength={setAgeLength}
+      setLoop={setAgeLoop}
+      stops={ageGradientStops}
+      updateStop={updateAgeGradientStop}
+      variant={variant}
+    />
   );
 }

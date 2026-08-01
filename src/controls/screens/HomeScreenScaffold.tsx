@@ -137,6 +137,7 @@ export function HomeScreenScaffold({
                         onRandomizerOpen={onRandomizerOpen}
                         onRuleConfigOpen={onRuleConfigOpen}
                         onSeedDesignerOpen={onSeedDesignerOpen}
+                        onVisualCustomizationOpen={onVisualCustomizationOpen}
                       />
                     )}
               </div>
