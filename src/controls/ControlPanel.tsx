@@ -8,6 +8,7 @@ import {
   type UIEvent,
 } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import type { InstrumentMode } from '../constants/instrumentModes';
 import { useInstrumentModeStore } from '../state/useInstrumentModeStore';
 import { useUiStore, type ControlPanelScreen } from '../state/useUiStore';
 import { usePanelScreenScroll } from './hooks/usePanelScreenScroll';
@@ -47,8 +48,14 @@ const screenVariants = {
 };
 
 export function ControlPanel() {
-  const homeScrollElementRef = useRef<HTMLDivElement | null>(null);
-  const homeScrollTopRef = useRef(0);
+  const homeScrollElementsRef = useRef<Record<InstrumentMode, HTMLDivElement | null>>({
+    '2d': null,
+    '3d': null,
+  });
+  const homeScrollTopsRef = useRef<Record<InstrumentMode, number>>({
+    '2d': 0,
+    '3d': 0,
+  });
   const [isRendered, setIsRendered] = useState(
     () =>
       useUiStore.getState().isControlPanelOpen ||
@@ -80,44 +87,81 @@ export function ControlPanel() {
       ? 'home'
       : screen;
 
-  const rememberHomeScrollTopValue = useCallback((scrollTop: number) => {
-    homeScrollTopRef.current = Math.max(0, scrollTop);
+  const {
+    contentRef: setActiveHomeScrollElement,
+    scrollbar: homeScrollbar,
+  } = usePanelScreenScroll();
+
+  const rememberHomeScrollTopValue = useCallback((
+    mode: InstrumentMode,
+    scrollTop: number,
+  ) => {
+    homeScrollTopsRef.current[mode] = Math.max(0, scrollTop);
   }, []);
 
   const captureHomeScrollTop = useCallback(() => {
-    const element = homeScrollElementRef.current;
+    const element = homeScrollElementsRef.current[instrumentMode];
     if (element) {
-      rememberHomeScrollTopValue(element.scrollTop);
+      rememberHomeScrollTopValue(instrumentMode, element.scrollTop);
     }
+  }, [instrumentMode, rememberHomeScrollTopValue]);
+
+  const setHomeScrollElement = useCallback((
+    mode: InstrumentMode,
+    element: HTMLDivElement | null,
+  ) => {
+    if (!element) {
+      return undefined;
+    }
+
+    homeScrollElementsRef.current[mode] = element;
+    element.scrollTop = homeScrollTopsRef.current[mode];
+
+    if (useInstrumentModeStore.getState().instrumentMode === mode) {
+      setActiveHomeScrollElement(element);
+    }
+
+    return () => {
+      if (homeScrollElementsRef.current[mode] !== element) {
+        return;
+      }
+
+      homeScrollElementsRef.current[mode] = null;
+
+      if (useInstrumentModeStore.getState().instrumentMode === mode) {
+        setActiveHomeScrollElement(null);
+      }
+    };
+  }, [setActiveHomeScrollElement]);
+
+  const set2dHomeScrollElement = useCallback((element: HTMLDivElement | null) => {
+    return setHomeScrollElement('2d', element);
+  }, [setHomeScrollElement]);
+
+  const set3dHomeScrollElement = useCallback((element: HTMLDivElement | null) => {
+    return setHomeScrollElement('3d', element);
+  }, [setHomeScrollElement]);
+
+  const remember2dHomeScrollTop = useCallback((event: UIEvent<HTMLDivElement>) => {
+    rememberHomeScrollTopValue('2d', event.currentTarget.scrollTop);
   }, [rememberHomeScrollTopValue]);
 
-  const setHomeScrollElement = useCallback((element: HTMLDivElement | null) => {
-    homeScrollElementRef.current = element;
-    if (element) {
-      element.scrollTop = homeScrollTopRef.current;
-    }
-  }, []);
-
-  const rememberHomeScrollTop = useCallback((event: UIEvent<HTMLDivElement>) => {
-    rememberHomeScrollTopValue(event.currentTarget.scrollTop);
+  const remember3dHomeScrollTop = useCallback((event: UIEvent<HTMLDivElement>) => {
+    rememberHomeScrollTopValue('3d', event.currentTarget.scrollTop);
   }, [rememberHomeScrollTopValue]);
-  const {
-    contentRef: setHomeScrollElementWithScrollbar,
-    scrollbar: homeScrollbar,
-  } = usePanelScreenScroll({ onElementChange: setHomeScrollElement });
 
   useLayoutEffect(() => {
     if (renderedScreen !== 'home') {
       return;
     }
 
-    const element = homeScrollElementRef.current;
+    const element = homeScrollElementsRef.current[instrumentMode];
 
     if (!element) {
       return;
     }
 
-    const scrollTop = homeScrollTopRef.current;
+    const scrollTop = homeScrollTopsRef.current[instrumentMode];
     element.scrollTop = scrollTop;
 
     const frame = requestAnimationFrame(() => {
@@ -125,13 +169,9 @@ export function ControlPanel() {
     });
 
     return () => cancelAnimationFrame(frame);
-  }, [renderedScreen]);
+  }, [instrumentMode, renderedScreen]);
 
   useEffect(() => {
-    homeScrollTopRef.current = 0;
-    if (homeScrollElementRef.current) {
-      homeScrollElementRef.current.scrollTop = 0;
-    }
     setActivePanelScreen('home');
   }, [instrumentMode, setActivePanelScreen]);
 
@@ -329,9 +369,13 @@ export function ControlPanel() {
                   {renderedScreen === 'home' && (
                     <HomeScreenScaffold
                       scrollbar={homeScrollbar}
-                      scrollRef={setHomeScrollElementWithScrollbar}
+                      scrollRef={instrumentMode === '2d'
+                        ? set2dHomeScrollElement
+                        : set3dHomeScrollElement}
                       onBrushDesignerOpen={openBrushDesigner}
-                      onContentScroll={rememberHomeScrollTop}
+                      onContentScroll={instrumentMode === '2d'
+                        ? remember2dHomeScrollTop
+                        : remember3dHomeScrollTop}
                       onSeedDesignerOpen={openSeedDesigner}
                       onVisualCustomizationOpen={openVisualCustomization}
                       onRandomizerOpen={openRandomizer}

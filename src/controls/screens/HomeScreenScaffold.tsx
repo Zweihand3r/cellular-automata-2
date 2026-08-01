@@ -4,10 +4,7 @@ import { useInstrumentModeStore } from '../../state/useInstrumentModeStore';
 import type { ControlSectionId } from '../../state/useUiStore';
 import { InstrumentModeControl } from '../components/domain/instrument/InstrumentModeControl';
 import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
-import {
-  PanelScreen,
-  PanelScreenContent,
-} from '../components/layout/PanelScreen';
+import { PanelScreen } from '../components/layout/PanelScreen';
 import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
 import {
   HomeScreenSections,
@@ -102,50 +99,52 @@ export function HomeScreenScaffold({
         title={<InstrumentModeControl />}
       />
 
-      <PanelScreenContent
-        className="home-screen-scaffold-content"
-        ref={scrollRef}
-        onScroll={onContentScroll}
-      >
-        <AnimatePresence
-          initial={false}
-          custom={direction}
-          mode="popLayout"
-        >
-          <motion.div
-            key={instrumentMode}
-            className="home-screen-scaffold-sections"
+      <div className="home-screen-scaffold-content-frame overlay-scrollbar-host">
+        <div className="home-screen-scaffold-content-stage">
+          <AnimatePresence
+            initial={false}
             custom={direction}
-            variants={instrumentVariants}
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            transition={transition}
+            mode="popLayout"
           >
-            {instrumentMode === '2d'
-              ? (
-                  <HomeScreenSections
-                    onBrushDesignerOpen={onBrushDesignerOpen}
-                    onControlsOpen={onControlsOpen}
-                    onRandomizerOpen={onRandomizerOpen}
-                    onRuleConfigOpen={onRuleConfigOpen}
-                    onSeedDesignerOpen={onSeedDesignerOpen}
-                    onSnapshotsOpen={onSnapshotsOpen}
-                    onVisualCustomizationOpen={onVisualCustomizationOpen}
-                  />
-                )
-              : (
-                  <VolumeHomeScreenSections
-                    onControlsOpen={onControlsOpen}
-                    onRandomizerOpen={onRandomizerOpen}
-                    onRuleConfigOpen={onRuleConfigOpen}
-                    onSeedDesignerOpen={onSeedDesignerOpen}
-                  />
-                )}
-          </motion.div>
-        </AnimatePresence>
-      </PanelScreenContent>
-      {scrollbar}
+            <motion.div
+              key={instrumentMode}
+              className="panel-screen-content home-screen-scaffold-content"
+              custom={direction}
+              ref={scrollRef}
+              variants={instrumentVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              transition={transition}
+              onScroll={onContentScroll}
+            >
+              <div className="home-screen-scaffold-sections">
+                {instrumentMode === '2d'
+                  ? (
+                      <HomeScreenSections
+                        onBrushDesignerOpen={onBrushDesignerOpen}
+                        onControlsOpen={onControlsOpen}
+                        onRandomizerOpen={onRandomizerOpen}
+                        onRuleConfigOpen={onRuleConfigOpen}
+                        onSeedDesignerOpen={onSeedDesignerOpen}
+                        onSnapshotsOpen={onSnapshotsOpen}
+                        onVisualCustomizationOpen={onVisualCustomizationOpen}
+                      />
+                    )
+                  : (
+                      <VolumeHomeScreenSections
+                        onControlsOpen={onControlsOpen}
+                        onRandomizerOpen={onRandomizerOpen}
+                        onRuleConfigOpen={onRuleConfigOpen}
+                        onSeedDesignerOpen={onSeedDesignerOpen}
+                      />
+                    )}
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+        {scrollbar}
+      </div>
     </PanelScreen>
   );
 }

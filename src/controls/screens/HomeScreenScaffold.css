@@ -1,7 +1,32 @@
+.home-screen-scaffold-content-frame {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.home-screen-scaffold-content-stage {
+  position: relative;
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .home-screen-scaffold-content {
   position: relative;
+  grid-area: 1 / 1;
+  width: 100%;
+  max-height: 100%;
   grid-template-columns: minmax(0, 1fr);
   padding: 0 4px 2px 0;
+  scrollbar-width: none;
+}
+
+.home-screen-scaffold-content::-webkit-scrollbar {
+  width: 0;
+  height: 0;
 }
 
 .home-screen-scaffold-sections {
