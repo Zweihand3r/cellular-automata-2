@@ -138,7 +138,6 @@ create<VolumeRandomizerStore>()(
             state,
             locks,
             archetypes.ageGradient,
-            archetypes.instrument,
           ),
         );
       },

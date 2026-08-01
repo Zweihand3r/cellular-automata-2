@@ -1,3 +1,5 @@
+import { STRUCTURED_VISUAL_AGE_LENGTH_RANGE } from '../../constants/visualPresets';
+import { randomInteger } from '../../utilities/randomUtils';
 import {
   createRandomAgeGradient,
   createRandomAgeGradientStopColors,
@@ -32,7 +34,13 @@ export function createRandomVolumeVisualPatch(
       ? { colorMode: 'age' as const }
       : {}),
     ageGradientStops,
-    ...(!locks.ageLength ? { ageLength: visual.ageLength } : {}),
+    ...(!locks.ageLength
+      ? {
+          ageLength: instrumentArchetype === 'structured'
+            ? randomInteger(...STRUCTURED_VISUAL_AGE_LENGTH_RANGE)
+            : visual.ageLength,
+        }
+      : {}),
     ...(!locks.ageLoop
       ? {
           ageLoop: instrumentArchetype === 'structured'

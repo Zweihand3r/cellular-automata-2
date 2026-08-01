@@ -92,6 +92,7 @@ export const MAX_PHASE_LENGTH_STEPS = 4096;
 export const DEFAULT_BACKGROUND_COLOR = '#000000';
 export const DEFAULT_MONO_COLOR = '#ffffff';
 export const DEFAULT_SHADING_MODE: ShadingMode = 'mono';
+export const STRUCTURED_VISUAL_AGE_LENGTH_RANGE = [6, 28] as const;
 export const DEFAULT_EXPERIMENTAL_GLOW_RADIUS = 16;
 export const MAX_EXPERIMENTAL_GLOW_RADIUS = 32;
 export const AGE_GRADIENT_ARCHETYPES: AgeGradientArchetypeOption[] = [

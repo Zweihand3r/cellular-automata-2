@@ -183,10 +183,8 @@ ${createNeighborSamplingBlock(offsets)}
   }
 
   float previousAge = unpackPhase(previousCell.gb);
-  float aged = previousAge + ageStep;
-  float nextAge =
-    survives * (ageLoop ? fract(aged) : min(aged, 1.0)) +
-    born * ageStep;
+  float aged = survives * (previousAge + ageStep) + born * ageStep;
+  float nextAge = ageLoop ? fract(aged) : min(aged, 1.0);
 ${lineageShader.transition}
 
   outputColor = vec4(1.0, packPhase(nextAge), nextLineage);

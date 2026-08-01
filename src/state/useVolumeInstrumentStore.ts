@@ -20,9 +20,6 @@ import {
   MAX_PHASE_LENGTH_STEPS,
 } from '../constants/visualPresets';
 import {
-  DEFAULT_VOLUME_AGE_GRADIENT_STOPS,
-  DEFAULT_VOLUME_AGE_LENGTH,
-  DEFAULT_VOLUME_AGE_LOOP,
   DEFAULT_VOLUME_COLOR_MODE,
   DEFAULT_VOLUME_BACKGROUND_COLOR,
   DEFAULT_VOLUME_LINEAGE_MIX_AMOUNT,
@@ -67,6 +64,7 @@ import {
   normalizeVolumeStateCount,
 } from '../simulation/volume/rules/volumeRule';
 import { clamp, clampInteger } from '../utilities/numberUtils';
+import { createRandomAgeGradient } from '../visual/ageGradientRandomizer';
 import type {
   VolumeInstrumentState,
   VolumeInstrumentStore,
@@ -81,13 +79,16 @@ import {
 const initialVolumeGridDimensions = createCubicDimensions(
   DEFAULT_VOLUME_RESOLUTION,
 );
+const initialVolumeAgeVisual = createRandomAgeGradient({
+  backgroundColor: DEFAULT_VOLUME_BACKGROUND_COLOR,
+});
 
 export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => ({
-  ageGradientStops: DEFAULT_VOLUME_AGE_GRADIENT_STOPS.map(
+  ageGradientStops: initialVolumeAgeVisual.ageGradientStops.map(
     (stop) => ({ ...stop }),
   ),
-  ageLength: DEFAULT_VOLUME_AGE_LENGTH,
-  ageLoop: DEFAULT_VOLUME_AGE_LOOP,
+  ageLength: initialVolumeAgeVisual.ageLength,
+  ageLoop: initialVolumeAgeVisual.ageLoop,
   autoRotate: false,
   backgroundColor: DEFAULT_VOLUME_BACKGROUND_COLOR,
   boundsVisible: true,

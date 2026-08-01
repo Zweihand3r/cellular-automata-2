@@ -5,24 +5,18 @@ import type {
   VolumeWorldShape,
 } from '../state/volume/volumeTypes';
 import type { VolumeRule } from '../simulation/volume/rules/volumeRule';
-import type { AgeGradientStop } from './visualPresets';
+import {
+  DEFAULT_BACKGROUND_COLOR,
+  DEFAULT_MONO_COLOR,
+} from './visualPresets';
 
 export const DEFAULT_VOLUME_RESOLUTION = 48;
 export const MIN_VOLUME_RESOLUTION = 32;
 export const MAX_VOLUME_RESOLUTION = 64;
-export const DEFAULT_VOLUME_BACKGROUND_COLOR = '#06070a';
-export const DEFAULT_VOLUME_LIVE_COLOR = '#f4fbff';
-export const DEFAULT_VOLUME_COLOR_MODE: VolumeColorMode = 'age';
+export const DEFAULT_VOLUME_BACKGROUND_COLOR = DEFAULT_BACKGROUND_COLOR;
+export const DEFAULT_VOLUME_LIVE_COLOR = DEFAULT_MONO_COLOR;
+export const DEFAULT_VOLUME_COLOR_MODE: VolumeColorMode = 'mono';
 export const DEFAULT_VOLUME_NEIGHBORHOOD: VolumeNeighborhoodId = 'moore-26';
-export const DEFAULT_VOLUME_AGE_LENGTH = 72;
-export const DEFAULT_VOLUME_AGE_LOOP = false;
-export const DEFAULT_VOLUME_AGE_GRADIENT_STOPS: AgeGradientStop[] = [
-  { color: '#252c3a', position: 0 },
-  { color: '#40566b', position: 30 },
-  { color: '#7ca6b8', position: 64 },
-  { color: '#f4fbff', position: 88 },
-  { color: '#ffffff', position: 100 },
-];
 export const DEFAULT_VOLUME_LINEAGE_MIX_AMOUNT = 0.7;
 export const DEFAULT_VOLUME_VOXEL_AGE_SIZING_MODE:
   VolumeVoxelAgeSizingMode = 'constant';

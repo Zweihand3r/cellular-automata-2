@@ -1,4 +1,7 @@
-import type { ShadingMode } from '../../constants/visualPresets';
+import {
+  STRUCTURED_VISUAL_AGE_LENGTH_RANGE,
+  type ShadingMode,
+} from '../../constants/visualPresets';
 import { choose, randomInteger } from '../../utilities/randomUtils';
 import {
   createRandomAgeGradient,
@@ -40,7 +43,7 @@ const ANY_GLOBAL_VISUAL_PROFILE: GlobalVisualRandomizerProfile = {
 
 const STRUCTURED_GLOBAL_VISUAL_PROFILE: GlobalVisualRandomizerProfile = {
   shadingModes: ['age', 'lifecycle'],
-  ageLengthRange: [6, 28],
+  ageLengthRange: STRUCTURED_VISUAL_AGE_LENGTH_RANGE,
   ageLoop: false,
 };
 
