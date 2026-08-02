@@ -1,6 +1,9 @@
 import { useMemo } from 'react';
 import { MAX_LINEAGES } from '../constants/lineages';
-import { compileAgeGradient } from '../constants/visualPresets';
+import {
+  compileAgeGradient,
+  compileGradient,
+} from '../constants/visualPresets';
 import { useVolumeAutomataEngine } from '../simulation/volume/engine/react/useVolumeAutomataEngine';
 import type {
   VolumeEngineCommandTokens,
@@ -51,6 +54,12 @@ export function VolumeAutomataCanvas() {
   const liveColor = useVolumeInstrumentStore((state) => state.liveColor);
   const neighborhoodId = useVolumeInstrumentStore(
     (state) => state.neighborhoodId,
+  );
+  const refractoryAliveColor = useVolumeInstrumentStore(
+    (state) => state.refractoryAliveColor,
+  );
+  const refractoryGradientStops = useVolumeInstrumentStore(
+    (state) => state.refractoryGradientStops,
   );
   const seedApplyToken = useVolumeInstrumentStore(
     (state) => state.seedApplyToken,
@@ -137,6 +146,8 @@ export function VolumeAutomataCanvas() {
       lineageMixAmount,
       liveColor,
       neighborhoodId,
+      refractoryAliveColor,
+      refractoryGradient: compileGradient(refractoryGradientStops),
       seedLineageIds,
       seedAgeStampMode,
       seedDesignerPreviewActive,
@@ -172,6 +183,8 @@ export function VolumeAutomataCanvas() {
       lineages,
       liveColor,
       neighborhoodId,
+      refractoryAliveColor,
+      refractoryGradientStops,
       seedLineageIds,
       seedAgeStampMode,
       seedDesignerPreviewActive,

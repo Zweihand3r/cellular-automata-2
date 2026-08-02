@@ -1,6 +1,10 @@
 import {
   AGE_GRADIENT_ARCHETYPES,
+  LIFECYCLE_GRADIENT_ARCHETYPES,
 } from '../../constants/visualPresets';
+import {
+  REFRACTORY_GRADIENT_ARCHETYPES,
+} from '../../constants/volumeVisualPresets';
 import {
   VOLUME_RULE_ARCHETYPES,
 } from '../../simulation/volume/rules/volumeRuleRandomizer';
@@ -14,8 +18,10 @@ import {
 import type {
   VolumeAgeGradientArchetypeSelection,
   VolumeInstrumentArchetypeSelection,
+  VolumeLifecycleGradientArchetypeSelection,
   VolumeRandomizerState,
   VolumeRandomizerStore,
+  VolumeRefractoryGradientArchetypeSelection,
   VolumeSeedLockBehavior,
 } from './volumeRandomizerTypes';
 import type {
@@ -38,6 +44,12 @@ export function mergePersistedVolumeRandomizerState(
       ),
       instrument: normalizeInstrumentArchetype(
         persisted?.archetypes?.instrument,
+      ),
+      lifecycleGradient: normalizeLifecycleGradientArchetype(
+        persisted?.archetypes?.lifecycleGradient,
+      ),
+      refractoryGradient: normalizeRefractoryGradientArchetype(
+        persisted?.archetypes?.refractoryGradient,
       ),
       rule: normalizeRuleArchetype(
         persisted?.archetypes?.rule,
@@ -92,6 +104,42 @@ function normalizeAgeGradientArchetype(
   }
 
   return initialVolumeRandomizerArchetypes.ageGradient;
+}
+
+function normalizeRefractoryGradientArchetype(
+  archetype: VolumeRefractoryGradientArchetypeSelection | undefined,
+): VolumeRefractoryGradientArchetypeSelection {
+  if (
+    archetype !== undefined &&
+    (
+      archetype === 'any' ||
+      REFRACTORY_GRADIENT_ARCHETYPES.some(
+        (option) => option.id === archetype,
+      )
+    )
+  ) {
+    return archetype;
+  }
+
+  return initialVolumeRandomizerArchetypes.refractoryGradient;
+}
+
+function normalizeLifecycleGradientArchetype(
+  archetype: VolumeLifecycleGradientArchetypeSelection | undefined,
+): VolumeLifecycleGradientArchetypeSelection {
+  if (
+    archetype !== undefined &&
+    (
+      archetype === 'any' ||
+      LIFECYCLE_GRADIENT_ARCHETYPES.some(
+        (option) => option.id === archetype,
+      )
+    )
+  ) {
+    return archetype;
+  }
+
+  return initialVolumeRandomizerArchetypes.lifecycleGradient;
 }
 
 function normalizeSeedLockBehavior(

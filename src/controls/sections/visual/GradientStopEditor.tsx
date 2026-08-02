@@ -14,6 +14,7 @@ import './GradientStopEditor.css';
 
 export type GradientStopEditorProps = {
   colorRandomizeLabel?: string;
+  positionPresetLabel?: string;
   stops: AgeGradientStop[];
   title: string;
   addStop: () => void;
@@ -27,6 +28,7 @@ export function GradientStopEditor({
   addStop,
   applyTimingPreset,
   colorRandomizeLabel,
+  positionPresetLabel = 'Timing',
   randomizeStopColors,
   removeStop,
   stops,
@@ -88,9 +90,9 @@ export function GradientStopEditor({
         </div>
       ))}
 
-      <ControlFieldRow label="Timing">
+      <ControlFieldRow label={positionPresetLabel}>
         <Select
-          ariaLabel={`${title} timing`}
+          ariaLabel={`${title} ${positionPresetLabel.toLowerCase()}`}
           value="custom"
           options={[
             { value: 'custom', label: 'Custom' },

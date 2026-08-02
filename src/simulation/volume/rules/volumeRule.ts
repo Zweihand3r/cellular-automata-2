@@ -21,6 +21,10 @@ export function normalizeVolumeStateCount(stateCount: number) {
   );
 }
 
+export function getVolumeRefractoryStateCount(stateCount: number) {
+  return Math.max(0, normalizeVolumeStateCount(stateCount) - 2);
+}
+
 export function matchesVolumeRule(
   leftRule: VolumeRule,
   rightRule: VolumeRule,

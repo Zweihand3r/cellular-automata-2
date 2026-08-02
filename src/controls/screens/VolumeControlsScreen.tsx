@@ -69,6 +69,14 @@ const volumeConfigurationControls: ControlReferenceItem[] = [
   },
   { control: { type: 'key', label: '1' }, action: 'Mono voxel color' },
   { control: { type: 'key', label: '2' }, action: 'Age gradient color' },
+  {
+    control: { type: 'key', label: '3' },
+    action: 'Lifecycle state color',
+  },
+  {
+    control: { type: 'key', label: '4' },
+    action: 'Refractory state color',
+  },
   { control: { type: 'key', label: 'W' }, action: 'Toggle world wrapping' },
   { control: { type: 'key', label: 'Ctrl' }, action: 'Open/close panel' },
 ];

@@ -65,6 +65,9 @@ import {
 } from '../simulation/volume/rules/volumeRule';
 import { clamp, clampInteger } from '../utilities/numberUtils';
 import { createRandomAgeGradient } from '../visual/ageGradientRandomizer';
+import {
+  createRandomRefractoryGradient,
+} from '../visual/refractoryGradientRandomizer';
 import type {
   VolumeInstrumentState,
   VolumeInstrumentStore,
@@ -81,6 +84,11 @@ const initialVolumeGridDimensions = createCubicDimensions(
 );
 const initialVolumeAgeVisual = createRandomAgeGradient({
   backgroundColor: DEFAULT_VOLUME_BACKGROUND_COLOR,
+});
+const initialVolumeRefractoryVisual = createRandomRefractoryGradient({
+  backgroundColor: DEFAULT_VOLUME_BACKGROUND_COLOR,
+  stateCount:
+    DEFAULT_VOLUME_RULES[DEFAULT_VOLUME_NEIGHBORHOOD].stateCount,
 });
 
 export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => ({
@@ -107,6 +115,12 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   lineages: DEFAULT_LINEAGES.map((lineage) => ({ ...lineage })),
   liveColor: DEFAULT_VOLUME_LIVE_COLOR,
   neighborhoodId: DEFAULT_VOLUME_NEIGHBORHOOD,
+  refractoryAliveColor:
+    initialVolumeRefractoryVisual.refractoryAliveColor,
+  refractoryGradientStops:
+    initialVolumeRefractoryVisual.refractoryGradientStops.map(
+      (stop) => ({ ...stop }),
+    ),
   selectedLineageId: 0,
   seedApplyToken: 0,
   seedAgeStampMode: DEFAULT_SEED_AGE_STAMP_MODE,
@@ -157,6 +171,30 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
       };
     });
   },
+  addRefractoryGradientStop: () => {
+    set((state) => {
+      if (
+        state.refractoryGradientStops.length >=
+        MAX_AGE_GRADIENT_STOPS
+      ) {
+        return state;
+      }
+
+      const lastStop = state.refractoryGradientStops[
+        state.refractoryGradientStops.length - 1
+      ];
+
+      return {
+        refractoryGradientStops: [
+          ...state.refractoryGradientStops,
+          {
+            color: lastStop?.color ?? DEFAULT_VOLUME_LIVE_COLOR,
+            position: 100,
+          },
+        ],
+      };
+    });
+  },
   applySeed: () => {
     set((state) => ({ seedApplyToken: state.seedApplyToken + 1 }));
   },
@@ -199,7 +237,14 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
         state.ageGradientStops,
         timingPresetId,
       ),
-      colorMode: 'age',
+    }));
+  },
+  applyRefractoryGradientDistributionPreset: (timingPresetId) => {
+    set((state) => ({
+      refractoryGradientStops: applyGradientTimingPreset(
+        state.refractoryGradientStops,
+        timingPresetId,
+      ),
     }));
   },
   createLineage: () => {
@@ -306,6 +351,18 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
           }
     ));
   },
+  removeRefractoryGradientStop: (index) => {
+    set((state) => (
+      state.refractoryGradientStops.length <= 2
+        ? state
+        : {
+            refractoryGradientStops:
+              state.refractoryGradientStops.filter(
+                (_, stopIndex) => stopIndex !== index,
+              ),
+          }
+    ));
+  },
   selectAgeGradientPreset: (preset) => {
     set({
       ageGradientStops: preset.stops.map((stop) => ({ ...stop })),
@@ -313,6 +370,16 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
       ageLoop: preset.ageLoop,
       backgroundColor: preset.backgroundColor,
       colorMode: 'age',
+    });
+  },
+  selectRefractoryGradientPreset: (preset) => {
+    set({
+      backgroundColor: preset.backgroundColor,
+      colorMode: 'refractory',
+      refractoryAliveColor: preset.aliveColor,
+      refractoryGradientStops: preset.stops.map(
+        (stop) => ({ ...stop }),
+      ),
     });
   },
   selectRulePreset: (preset) => {
@@ -433,6 +500,9 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
       stateCount: DEFAULT_VOLUME_RULES[neighborhoodId].stateCount,
       survival: [...DEFAULT_VOLUME_RULES[neighborhoodId].survival],
     });
+  },
+  setRefractoryAliveColor: (refractoryAliveColor) => {
+    set({ refractoryAliveColor });
   },
   setSeedAgeStampMode: (seedAgeStampMode) => {
     set({ seedAgeStampMode });
@@ -583,6 +653,23 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   updateAgeGradientStop: (index, nextStop) => {
     set((state) => ({
       ageGradientStops: state.ageGradientStops.map(
+        (stop, stopIndex) => (
+          stopIndex === index
+            ? {
+                ...stop,
+                ...nextStop,
+                position: nextStop.position === undefined
+                  ? stop.position
+                  : clampPosition(nextStop.position),
+              }
+            : stop
+        ),
+      ),
+    }));
+  },
+  updateRefractoryGradientStop: (index, nextStop) => {
+    set((state) => ({
+      refractoryGradientStops: state.refractoryGradientStops.map(
         (stop, stopIndex) => (
           stopIndex === index
             ? {

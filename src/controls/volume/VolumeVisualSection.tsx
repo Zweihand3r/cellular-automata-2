@@ -1,5 +1,11 @@
 import { RefreshCw } from 'lucide-react';
-import { AGE_GRADIENT_ARCHETYPES } from '../../constants/visualPresets';
+import {
+  AGE_GRADIENT_ARCHETYPES,
+  LIFECYCLE_GRADIENT_ARCHETYPES,
+} from '../../constants/visualPresets';
+import {
+  REFRACTORY_GRADIENT_ARCHETYPES,
+} from '../../constants/volumeVisualPresets';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
 import { useVolumeRandomizerStore } from '../../state/useVolumeRandomizerStore';
 import type { VolumeColorMode } from '../../state/volume/volumeTypes';
@@ -10,10 +16,16 @@ import { VisualRandomizerControls } from '../sections/visual/VisualRandomizerCon
 import { VolumeAgeVisualControls } from './VolumeAgeVisualControls';
 import { VolumeControlLockLabel } from './VolumeControlLockLabel';
 import { VolumeMonoVisualControls } from './VolumeMonoVisualControls';
+import { VolumeRefractoryVisualControls } from './VolumeRefractoryVisualControls';
 import { VolumeShadingModeSelect } from './VolumeShadingModeSelect';
 import './VolumeVisualSection.css';
 
-const VISUAL_MODE_SEQUENCE: VolumeColorMode[] = ['mono', 'age'];
+const VISUAL_MODE_SEQUENCE: VolumeColorMode[] = [
+  'mono',
+  'age',
+  'lifecycle',
+  'refractory',
+];
 
 export function VolumeVisualSection({
   onVisualCustomizationOpen,
@@ -36,11 +48,23 @@ export function VolumeVisualSection({
   const randomizeAgeGradient = useVolumeRandomizerStore(
     (state) => state.randomizeAgeGradient,
   );
+  const randomizeLifecycleGradient = useVolumeRandomizerStore(
+    (state) => state.randomizeLifecycleGradient,
+  );
+  const randomizeRefractoryGradient = useVolumeRandomizerStore(
+    (state) => state.randomizeRefractoryGradient,
+  );
   const randomizeVisualSection = useVolumeRandomizerStore(
     (state) => state.randomizeVisualSection,
   );
   const selectedAgeArchetype = useVolumeRandomizerStore(
     (state) => state.archetypes.ageGradient,
+  );
+  const selectedLifecycleArchetype = useVolumeRandomizerStore(
+    (state) => state.archetypes.lifecycleGradient,
+  );
+  const selectedRefractoryArchetype = useVolumeRandomizerStore(
+    (state) => state.archetypes.refractoryGradient,
   );
   const setRandomizerArchetype = useVolumeRandomizerStore(
     (state) => state.setRandomizerArchetype,
@@ -122,10 +146,52 @@ export function VolumeVisualSection({
           onRandomize={randomizeAgeGradient}
         />
       )}
+      {colorMode === 'refractory' && (
+        <VisualRandomizerControls
+          ariaLabel="Refractory randomizer archetype"
+          buttonLabel="Randomize refractory gradient"
+          options={REFRACTORY_GRADIENT_ARCHETYPES}
+          value={selectedRefractoryArchetype}
+          onChange={(value) => (
+            setRandomizerArchetype('refractoryGradient', value)
+          )}
+          onRandomize={randomizeRefractoryGradient}
+        />
+      )}
+      {colorMode === 'lifecycle' && (
+        <VisualRandomizerControls
+          ariaLabel="Lifecycle randomizer archetype"
+          buttonLabel="Randomize lifecycle gradients"
+          options={LIFECYCLE_GRADIENT_ARCHETYPES}
+          value={selectedLifecycleArchetype}
+          onChange={(value) => (
+            setRandomizerArchetype('lifecycleGradient', value)
+          )}
+          onRandomize={randomizeLifecycleGradient}
+        />
+      )}
 
       {colorMode === 'mono' && <VolumeMonoVisualControls />}
       {colorMode === 'age' && (
         <VolumeAgeVisualControls
+          onCustomizeOpen={onVisualCustomizationOpen}
+          variant="compact"
+        />
+      )}
+      {colorMode === 'lifecycle' && (
+        <>
+          <VolumeAgeVisualControls
+            onCustomizeOpen={onVisualCustomizationOpen}
+            variant="compact"
+          />
+          <VolumeRefractoryVisualControls
+            onCustomizeOpen={onVisualCustomizationOpen}
+            variant="compact"
+          />
+        </>
+      )}
+      {colorMode === 'refractory' && (
+        <VolumeRefractoryVisualControls
           onCustomizeOpen={onVisualCustomizationOpen}
           variant="compact"
         />

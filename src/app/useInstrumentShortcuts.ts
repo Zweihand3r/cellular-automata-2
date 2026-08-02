@@ -50,6 +50,8 @@ const BRUSH_SHAPE_SHORTCUTS: Record<number, BrushShape> = {
 const VOLUME_COLOR_MODE_SHORTCUTS: Record<number, VolumeColorMode> = {
   1: 'mono',
   2: 'age',
+  3: 'lifecycle',
+  4: 'refractory',
 };
 const VOLUME_NEIGHBORHOOD_SHORTCUTS: Record<
   number,

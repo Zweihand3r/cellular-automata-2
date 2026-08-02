@@ -24,6 +24,8 @@ uniform float cellScale;
 uniform float voxelAgeSizingMode;
 uniform float voxelFill;
 uniform float voxelMinFill;
+uniform int stateCount;
+uniform bool showRefractory;
 uniform int seedInspectionAxis;
 uniform int seedInspectionMode;
 uniform float seedInspectionPosition;
@@ -33,15 +35,17 @@ uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;
 uniform mat3 normalMatrix;
 
-flat out float vAlive;
+flat out float vVisible;
 flat out float vAge;
+flat out float vRefractory;
+flat out float vRefractoryProgress;
 ${lineageOutput}
 out vec3 vNormal;
 out vec3 vLightDirection;
 
 const float BYTE_SCALE = 255.0;
 const float PHASE_SCALE = 65535.0;
-const float ALIVE_STATE = ${CELL_STATE_ALIVE_BYTE}.0;
+const int ALIVE_STATE = ${CELL_STATE_ALIVE_BYTE};
 
 ivec3 cellForInstance(int instanceId) {
   int sliceArea = volumeSize.x * volumeSize.y;
@@ -124,32 +128,54 @@ float inspectionVisibility(ivec3 cell) {
 void main() {
   ivec3 cell = cellForInstance(gl_InstanceID);
   vec4 state = texelFetch(stateTexture, atlasTexelFor(cell), 0);
-  float stateByte = floor(state.r * BYTE_SCALE + 0.5);
+  int stateByte = int(floor(state.r * BYTE_SCALE + 0.5));
   float alive = 1.0 - step(
     0.5,
-    abs(stateByte - ALIVE_STATE)
+    abs(float(stateByte - ALIVE_STATE))
   );
-  alive *= inspectionVisibility(cell);
+  int maximumRefractoryState = max(stateCount - 2, 0);
+  float refractory = (
+    stateByte > 0 &&
+    stateByte < ALIVE_STATE &&
+    stateByte <= maximumRefractoryState
+  ) ? 1.0 : 0.0;
+  float visible = max(
+    alive,
+    refractory * (showRefractory ? 1.0 : 0.0)
+  ) * inspectionVisibility(cell);
   float age = unpackPhase(state.gb);
   float ageVoxelFill = mix(
     voxelMinFill,
     voxelFill,
     ageSizeFactor(age)
   );
+  float instanceVoxelFill = mix(
+    voxelFill,
+    ageVoxelFill,
+    alive
+  );
+  // Span the full gradient from the first refractory state to state 1.
+  // C3 has one refractory state, so it samples the terminal color.
+  float refractoryProgress = maximumRefractoryState <= 1
+    ? 1.0
+    : float(maximumRefractoryState - stateByte) /
+      float(maximumRefractoryState - 1);
   vec3 centeredCell =
     vec3(cell) + vec3(0.5) - vec3(volumeSize) * 0.5;
   vec3 voxelPosition =
     centeredCell * cellScale +
-    position * cellScale * ageVoxelFill;
+    position * cellScale * instanceVoxelFill;
 
-  vAlive = alive;
+  vVisible = visible;
   vAge = age;
+  vRefractory = refractory;
+  vRefractoryProgress = clamp(refractoryProgress, 0.0, 1.0);
 ${lineageAssignment}
   vNormal = normalize(normalMatrix * normal);
   vLightDirection = normalize(mat3(viewMatrix) * lightDirection);
 
   gl_Position = projectionMatrix * modelViewMatrix * vec4(
-    voxelPosition * alive,
+    voxelPosition * visible,
     1.0
   );
 }

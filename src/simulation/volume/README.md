@@ -25,10 +25,11 @@ two-dimensional `AutomataEngine`.
   deterministic random living neighbour's lineage.
 - `VolumeVoxelPresenter` issues one instanced indexed-cube draw. Its WebGL2
   vertex shader derives XYZ and atlas coordinates from `gl_InstanceID`, samples
-  the active target directly, collapses dead instances, and applies a live
-  per-cell voxel-fill scale without rebuilding geometry. Fixed, grow,
-  shrink, and pulse mappings can interpolate voxel fill from normalized age.
-  The fragment shader renders solid mono or age-toned cubes with ambient and
+  the active target directly, and classifies alive, refractory, and empty
+  states without rebuilding geometry. Fixed, grow, shrink, and pulse mappings
+  can interpolate living voxel fill from normalized age. Refractory voxels use
+  the normal voxel fill without state-driven resizing. The fragment shader
+  renders solid Mono, Age, Lifecycle, or Refractory cubes with ambient and
   directional lighting, with an indexed-lineage color variant when lineage
   tinting is active. The volume-edge indicator is a separate presentation
   object whose visibility can be changed without rebuilding the volume.
@@ -199,10 +200,31 @@ successfully.
 - Living cells are byte `255`; failed survival starts the refractory countdown
   at `C - 2`. Refractory cells decrement to `0`, cannot be born or survive, do
   not count as neighbours, and do not contribute to lineage inheritance.
-- The presenter recognizes only byte `255` as alive, so refractory cells remain
-  collapsed while retaining lineage identity until they become empty.
+- Mono and Age presentation recognize only byte `255` as visible. Lifecycle
+  and Refractory presentation also expose countdown bytes `C - 2` through `1`
+  as full-size opaque voxels, normalized across a dedicated refractory
+  gradient. Refractory cells retain lineage identity until they become empty.
 - Changing `C` immediately clamps live refractory states to the new range.
   Seeds still write only alive or empty cells, and `G+B` remains dedicated to
   live age.
 - The hybrid rule generator samples both two-state and multistate research
   anchors while preserving the existing rule-archetype variety.
+
+## State-based visual presentation
+
+- Refractory duration belongs exclusively to rule state count `C`; the visual
+  system has no independent length or loop setting.
+- Lifecycle colors living cells with the age gradient and refractory cells
+  with the state gradient. Refractory uses a fixed alive color plus the same
+  state gradient. Mono and Age preserve the original alive-only presentation.
+- `C2` keeps Lifecycle and Refractory configurable but has no intermediate
+  states to draw. Lifecycle therefore matches Age, while Refractory draws only
+  its alive color until a `C3+` rule is selected.
+- Gradient stops are control points distributed over the available refractory
+  states. The first countdown state samples the gradient start and state `1`
+  samples its end; the single refractory state in `C3` samples the end.
+- Standalone Refractory randomization uses state-aware Flow, Echo, and Stain
+  structures. Their internal palette choices stay relative to the background,
+  keep every sampled state visible, and coordinate the live color with the
+  first refractory state. Lifecycle generation remains independently paired.
+- Seed Designer preview remains visual-mode-independent and alive-only.

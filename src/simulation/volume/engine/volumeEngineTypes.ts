@@ -8,7 +8,10 @@ import type {
   VolumeWorldShape,
 } from '../../../state/volume/volumeTypes';
 import type { SeedAgeStampMode } from '../../../constants/seedOptions';
-import type { CompiledAgeGradient } from '../../../constants/visualPresets';
+import type {
+  CompiledAgeGradient,
+  CompiledGradient,
+} from '../../../constants/visualPresets';
 import type { LineageMutation } from '../../lineageEncoding';
 import type {
   SeedParameterValues,
@@ -31,6 +34,8 @@ export type VolumeEngineSettings = {
   lineageMixAmount: number;
   liveColor: string;
   neighborhoodId: VolumeNeighborhoodId;
+  refractoryAliveColor: string;
+  refractoryGradient: CompiledGradient;
   seedLineageIds: number[];
   seedParameters: SeedParameterValues;
   seedPatternId: VolumeSeedPatternId;

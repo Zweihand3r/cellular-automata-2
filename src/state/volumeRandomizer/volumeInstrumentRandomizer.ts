@@ -63,7 +63,7 @@ export function createRandomVolumeInstrumentPatch(
     applyPatch(createRandomVolumeVisualPatch(
       workingState,
       locks,
-      archetypes.ageGradient,
+      archetypes,
       archetypes.instrument,
     ));
   }

@@ -27,13 +27,18 @@ import {
   createRandomVolumeSeedPatch,
 } from './volumeRandomizer/volumeSeedRandomizer';
 import {
+  createRandomVolumeAgeGradientPatch,
   createRandomVolumeAgeGradientStopColorsPatch,
+  createRandomVolumeLifecycleGradientPatch,
+  createRandomVolumeRefractoryGradientPatch,
+  createRandomVolumeRefractoryGradientStopColorsPatch,
   createRandomVolumeVisualPatch,
 } from './volumeRandomizer/volumeVisualRandomizer';
 
 export type {
   VolumeAgeGradientArchetypeSelection,
   VolumeInstrumentArchetypeSelection,
+  VolumeLifecycleGradientArchetypeSelection,
   VolumeRandomizerActions,
   VolumeRandomizerArchetypes,
   VolumeRandomizerArchetypeTarget,
@@ -41,6 +46,7 @@ export type {
   VolumeRandomizerLockSection,
   VolumeRandomizerState,
   VolumeRandomizerStore,
+  VolumeRefractoryGradientArchetypeSelection,
   VolumeSeedLockBehavior,
 } from './volumeRandomizer/volumeRandomizerTypes';
 
@@ -55,13 +61,9 @@ create<VolumeRandomizerStore>()(
         const { archetypes, locks } = get();
 
         applyVolumeInstrumentPatch((state) =>
-          createRandomVolumeVisualPatch(
+          createRandomVolumeAgeGradientPatch(
             state,
-            {
-              ...locks,
-              backgroundColor: true,
-              colorMode: true,
-            },
+            locks,
             archetypes.ageGradient,
           ),
         );
@@ -97,6 +99,32 @@ create<VolumeRandomizerStore>()(
             archetypes,
             seedLockBehavior,
           ),
+        );
+      },
+      randomizeLifecycleGradient: () => {
+        const { archetypes, locks } = get();
+
+        applyVolumeInstrumentPatch((state) =>
+          createRandomVolumeLifecycleGradientPatch(
+            state,
+            locks,
+            archetypes.lifecycleGradient,
+          ),
+        );
+      },
+      randomizeRefractoryGradient: () => {
+        const { archetypes } = get();
+
+        applyVolumeInstrumentPatch((state) =>
+          createRandomVolumeRefractoryGradientPatch(
+            state,
+            archetypes.refractoryGradient,
+          ),
+        );
+      },
+      randomizeRefractoryGradientStopColors: () => {
+        applyVolumeInstrumentPatch(
+          createRandomVolumeRefractoryGradientStopColorsPatch,
         );
       },
       randomizeRuleForCurrentNeighborhood: () => {
@@ -137,7 +165,7 @@ create<VolumeRandomizerStore>()(
           createRandomVolumeVisualPatch(
             state,
             locks,
-            archetypes.ageGradient,
+            archetypes,
           ),
         );
       },

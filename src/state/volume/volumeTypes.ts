@@ -5,6 +5,9 @@ import type {
 } from '../../constants/seedOptions';
 import type { VolumeRulePreset } from '../../constants/volumeRulePresets';
 import type {
+  RefractoryGradientPreset,
+} from '../../constants/volumeVisualPresets';
+import type {
   AgeGradientPreset,
   AgeGradientStop,
   GradientTimingPresetId,
@@ -27,7 +30,11 @@ export type VolumeGridDimensions = {
 };
 
 export type VolumeNeighborhoodId = 'von-neumann-6' | 'moore-26';
-export type VolumeColorMode = 'mono' | 'age';
+export type VolumeColorMode =
+  | 'mono'
+  | 'age'
+  | 'lifecycle'
+  | 'refractory';
 export type VolumeWorldShape = 'cube' | 'sphere';
 export type VolumeVoxelAgeSizingMode =
   | 'constant'
@@ -62,6 +69,8 @@ export type VolumeInstrumentState = {
   lineages: Lineage[];
   liveColor: string;
   neighborhoodId: VolumeNeighborhoodId;
+  refractoryAliveColor: string;
+  refractoryGradientStops: AgeGradientStop[];
   selectedLineageId: number;
   seedApplyToken: number;
   seedAgeStampMode: SeedAgeStampMode;
@@ -90,8 +99,12 @@ export type VolumeInstrumentState = {
 
 export type VolumeInstrumentActions = {
   addAgeGradientStop: () => void;
+  addRefractoryGradientStop: () => void;
   applySeed: () => void;
   applyAgeGradientTimingPreset: (
+    timingPresetId: GradientTimingPresetId,
+  ) => void;
+  applyRefractoryGradientDistributionPreset: (
     timingPresetId: GradientTimingPresetId,
   ) => void;
   burst: () => void;
@@ -106,7 +119,11 @@ export type VolumeInstrumentActions = {
   randomizeSeedValue: () => void;
   resetCamera: () => void;
   removeAgeGradientStop: (index: number) => void;
+  removeRefractoryGradientStop: (index: number) => void;
   selectAgeGradientPreset: (preset: AgeGradientPreset) => void;
+  selectRefractoryGradientPreset: (
+    preset: RefractoryGradientPreset,
+  ) => void;
   selectRulePreset: (preset: VolumeRulePreset) => void;
   selectSeedPreset: (preset: VolumeSeedPreset) => void;
   selectSeedPresetPreview: (preset: VolumeSeedPreset) => void;
@@ -124,6 +141,7 @@ export type VolumeInstrumentActions = {
   setLineageMixAmount: (lineageMixAmount: number) => void;
   setLiveColor: (liveColor: string) => void;
   setNeighborhoodId: (neighborhoodId: VolumeNeighborhoodId) => void;
+  setRefractoryAliveColor: (refractoryAliveColor: string) => void;
   setSeedAgeStampMode: (seedAgeStampMode: SeedAgeStampMode) => void;
   setSeedInverted: (seedInverted: boolean) => void;
   setSeedInspectionAxis: (
@@ -164,6 +182,10 @@ export type VolumeInstrumentActions = {
   stepOnce: () => void;
   togglePlaying: () => void;
   updateAgeGradientStop: (
+    index: number,
+    stop: Partial<AgeGradientStop>,
+  ) => void;
+  updateRefractoryGradientStop: (
     index: number,
     stop: Partial<AgeGradientStop>,
   ) => void;

@@ -81,9 +81,12 @@ export type LifecycleGradientArchetypeOption = {
   label: string;
 };
 
-export type CompiledAgeGradient = {
+export type CompiledGradient = {
   colors: [number, number, number][];
   positions: number[];
+};
+
+export type CompiledAgeGradient = CompiledGradient & {
   ageStep: number;
 };
 
@@ -527,6 +530,15 @@ export function compileAgeGradient(
   stops: AgeGradientStop[],
   ageLength: number,
 ): CompiledAgeGradient {
+  return {
+    ...compileGradient(stops),
+    ageStep: 1 / Math.max(1, Math.floor(ageLength)),
+  };
+}
+
+export function compileGradient(
+  stops: AgeGradientStop[],
+): CompiledGradient {
   const safeStops = stops
     .slice(0, MAX_AGE_GRADIENT_STOPS)
     .map((stop) => ({
@@ -538,7 +550,6 @@ export function compileAgeGradient(
   return {
     colors: safeStops.map((stop) => hexToRgb(stop.color)),
     positions: safeStops.map((stop) => stop.position / 100),
-    ageStep: 1 / Math.max(1, Math.floor(ageLength)),
   };
 }
 

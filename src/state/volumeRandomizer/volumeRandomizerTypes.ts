@@ -1,6 +1,10 @@
 import type {
   AgeGradientArchetypeId,
+  LifecycleGradientArchetypeId,
 } from '../../constants/visualPresets';
+import type {
+  RefractoryGradientArchetypeId,
+} from '../../constants/volumeVisualPresets';
 import type {
   VolumeRuleArchetypeSelection,
 } from '../../simulation/volume/rules/volumeRuleRandomizer';
@@ -28,11 +32,19 @@ export type VolumeInstrumentArchetypeSelection =
 export type VolumeAgeGradientArchetypeSelection =
   | 'any'
   | AgeGradientArchetypeId;
+export type VolumeRefractoryGradientArchetypeSelection =
+  | 'any'
+  | RefractoryGradientArchetypeId;
+export type VolumeLifecycleGradientArchetypeSelection =
+  | 'any'
+  | LifecycleGradientArchetypeId;
 export type VolumeSeedLockBehavior = 'keep-volume' | 'reapply';
 
 export type VolumeRandomizerArchetypes = {
   ageGradient: VolumeAgeGradientArchetypeSelection;
   instrument: VolumeInstrumentArchetypeSelection;
+  lifecycleGradient: VolumeLifecycleGradientArchetypeSelection;
+  refractoryGradient: VolumeRefractoryGradientArchetypeSelection;
   rule: VolumeRuleArchetypeSelection;
 };
 
@@ -50,6 +62,9 @@ export type VolumeRandomizerActions = {
   randomizeAgeGradientStopColors: () => void;
   randomizeAllInstrument: () => void;
   randomizeInstrument: () => void;
+  randomizeLifecycleGradient: () => void;
+  randomizeRefractoryGradient: () => void;
+  randomizeRefractoryGradientStopColors: () => void;
   randomizeRuleForCurrentNeighborhood: () => void;
   randomizeRuleSection: () => void;
   randomizeSeedSection: () => void;

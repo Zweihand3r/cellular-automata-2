@@ -1,6 +1,14 @@
 import {
   AGE_GRADIENT_ARCHETYPES,
+  LIFECYCLE_GRADIENT_ARCHETYPES,
 } from '../../../constants/visualPresets';
+import {
+  REFRACTORY_GRADIENT_ARCHETYPES,
+} from '../../../constants/volumeVisualPresets';
+import type { VolumeColorMode } from '../../../state/volume/volumeTypes';
+import {
+  getVolumeRefractoryStateCount,
+} from '../../../simulation/volume/rules/volumeRule';
 import {
   useVolumeInstrumentStore,
 } from '../../../state/useVolumeInstrumentStore';
@@ -10,6 +18,7 @@ import {
 import {
   RandomizerGradientRow,
 } from '../../components/domain/randomizer/RandomizerGradientRow';
+import { ControlSummary } from '../../components/layout/ControlSummary';
 import {
   RandomizerControlGroupGap,
 } from '../../components/domain/randomizer/RandomizerControlGroupGap';
@@ -33,14 +42,29 @@ export function VolumeRandomizerVisualSection() {
   const colorMode = useVolumeInstrumentStore(
     (state) => state.colorMode,
   );
+  const stateCount = useVolumeInstrumentStore(
+    (state) => state.stateCount,
+  );
   const isLocked = useVolumeRandomizerStore(
     (state) => state.locks.visual,
   );
   const selectedAgeArchetype = useVolumeRandomizerStore(
     (state) => state.archetypes.ageGradient,
   );
+  const selectedLifecycleArchetype = useVolumeRandomizerStore(
+    (state) => state.archetypes.lifecycleGradient,
+  );
+  const selectedRefractoryArchetype = useVolumeRandomizerStore(
+    (state) => state.archetypes.refractoryGradient,
+  );
   const randomizeAgeGradient = useVolumeRandomizerStore(
     (state) => state.randomizeAgeGradient,
+  );
+  const randomizeLifecycleGradient = useVolumeRandomizerStore(
+    (state) => state.randomizeLifecycleGradient,
+  );
+  const randomizeRefractoryGradient = useVolumeRandomizerStore(
+    (state) => state.randomizeRefractoryGradient,
   );
   const randomizeVisualSection = useVolumeRandomizerStore(
     (state) => state.randomizeVisualSection,
@@ -69,7 +93,7 @@ export function VolumeRandomizerVisualSection() {
       <VolumeRandomizerFieldLock
         lockTarget="colorMode"
         title="Shading Mode"
-        value={colorMode === 'age' ? 'Age' : 'Mono'}
+        value={formatColorMode(colorMode)}
       />
       <RandomizerControlGroupGap />
       <VolumeRandomizerFieldLock
@@ -91,6 +115,43 @@ export function VolumeRandomizerVisualSection() {
           setRandomizerArchetype('ageGradient', archetype)}
         onRandomize={randomizeAgeGradient}
       />
+      <RandomizerControlGroupGap />
+      <ControlSummary
+        detail={`${getVolumeRefractoryStateCount(stateCount)} refractory`}
+        title="Rule States"
+      >
+        <output>C{stateCount}</output>
+      </ControlSummary>
+      <RandomizerGradientRow
+        ariaLabel="Volume refractory gradient randomizer archetype"
+        label="Refractory Gradient"
+        options={REFRACTORY_GRADIENT_ARCHETYPES}
+        value={selectedRefractoryArchetype}
+        onChange={(archetype) =>
+          setRandomizerArchetype('refractoryGradient', archetype)}
+        onRandomize={randomizeRefractoryGradient}
+      />
+      <RandomizerControlGroupGap />
+      <RandomizerGradientRow
+        ariaLabel="Volume lifecycle gradient randomizer archetype"
+        label="Lifecycle Gradient"
+        options={LIFECYCLE_GRADIENT_ARCHETYPES}
+        value={selectedLifecycleArchetype}
+        onChange={(archetype) =>
+          setRandomizerArchetype('lifecycleGradient', archetype)}
+        onRandomize={randomizeLifecycleGradient}
+      />
     </RandomizerSectionShell>
   );
+}
+
+function formatColorMode(colorMode: VolumeColorMode) {
+  const labels: Record<VolumeColorMode, string> = {
+    age: 'Age',
+    lifecycle: 'Lifecycle',
+    mono: 'Mono',
+    refractory: 'Refractory',
+  };
+
+  return labels[colorMode];
 }

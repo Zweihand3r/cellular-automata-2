@@ -45,6 +45,8 @@ export type ControlSectionId =
   | 'volume-seed'
   | 'volume-lineages'
   | 'volume-visual'
+  | 'volume-visual-lifecycle-age'
+  | 'volume-visual-lifecycle-refractory'
   | 'volume-rule-config-moore-presets'
   | 'volume-rule-config-von-neumann-presets'
   | 'rule'
@@ -106,6 +108,8 @@ const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   'volume-seed': false,
   'volume-lineages': false,
   'volume-visual': false,
+  'volume-visual-lifecycle-age': false,
+  'volume-visual-lifecycle-refractory': false,
   'volume-rule-config-moore-presets': false,
   'volume-rule-config-von-neumann-presets': false,
   rule: false,

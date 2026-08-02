@@ -5,6 +5,10 @@ import {
   type AgeGradientStop,
   type DecayGradientPreset,
 } from '../../../../constants/visualPresets';
+import {
+  REFRACTORY_GRADIENT_PRESETS,
+  type RefractoryGradientPreset,
+} from '../../../../constants/volumeVisualPresets';
 import './GradientPresetList.css';
 
 export function AgeGradientPresetList({
@@ -41,6 +45,25 @@ export function DecayGradientPresetList({
       getMeta={(preset) => (
         `${preset.decayLength} steps / ${preset.decayLoop ? 'loop' : 'hold'}`
       )}
+      onSelectPreset={onSelectPreset}
+    />
+  );
+}
+
+export function RefractoryGradientPresetList({
+  onSelectPreset,
+}: {
+  onSelectPreset: (preset: RefractoryGradientPreset) => void;
+}) {
+  return (
+    <GradientPresetList
+      ariaLabel="Refractory gradient presets"
+      presets={REFRACTORY_GRADIENT_PRESETS}
+      getBackgroundColors={(preset) => [
+        preset.backgroundColor,
+        preset.aliveColor,
+      ]}
+      getMeta={(preset) => `${preset.stops.length} stops`}
       onSelectPreset={onSelectPreset}
     />
   );

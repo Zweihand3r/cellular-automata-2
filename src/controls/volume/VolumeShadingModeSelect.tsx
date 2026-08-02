@@ -5,6 +5,8 @@ import { VolumeControlLockLabel } from './VolumeControlLockLabel';
 const VOLUME_SHADING_MODE_OPTIONS = [
   { label: 'Mono', value: 'mono' },
   { label: 'Age', value: 'age' },
+  { label: 'Lifecycle', value: 'lifecycle' },
+  { label: 'Refractory', value: 'refractory' },
 ] as const;
 
 export function VolumeShadingModeSelect() {

@@ -25,9 +25,9 @@ float luminanceFor(vec3 color) {
   } else {
     vec3 tonalLineageColor =
       lineageColor * luminanceFor(baseColor);
-    vec3 mixedLineageColor = colorMode == 0
-      ? lineageColor
-      : tonalLineageColor;
+    vec3 mixedLineageColor = usesTonalLineageColor
+      ? tonalLineageColor
+      : lineageColor;
     baseColor = mix(
       baseColor,
       mixedLineageColor,
@@ -39,19 +39,27 @@ float luminanceFor(vec3 color) {
   return /* glsl */ `
 precision highp float;
 
-flat in float vAlive;
+flat in float vVisible;
 flat in float vAge;
+flat in float vRefractory;
+flat in float vRefractoryProgress;
 ${lineageInput}
 in vec3 vNormal;
 in vec3 vLightDirection;
 
 uniform vec3 liveColor;
-uniform int colorMode;
+uniform vec3 refractoryAliveColor;
 uniform bool seedPreviewActive;
 uniform bool seedPreviewShowsAgeStamp;
+uniform bool usesAgeAliveColor;
+uniform bool usesRefractoryAliveColor;
+uniform bool usesTonalLineageColor;
 uniform vec3 ageColors[12];
 uniform float agePositions[12];
 uniform int ageStopCount;
+uniform vec3 refractoryColors[12];
+uniform float refractoryPositions[12];
+uniform int refractoryStopCount;
 ${lineageColorsEnabled ? 'uniform float lineageMixAmount;' : ''}
 
 out vec4 outputColor;
@@ -76,7 +84,7 @@ ${gradientColorShader}
 ${lineageLuminanceFunction}
 
 void main() {
-  if (vAlive < 0.5) {
+  if (vVisible < 0.5) {
     discard;
   }
 
@@ -88,16 +96,31 @@ void main() {
   float previewLuminance = seedPreviewShowsAgeStamp
     ? mix(0.2, 1.0, vAge)
     : 1.0;
-  vec3 baseColor = seedPreviewActive
-    ? vec3(previewLuminance)
-    : colorMode == 0
-      ? liveColor
-      : colorForGradient(
-          vAge,
-          ageColors,
-          agePositions,
-          ageStopCount
-        );
+  vec3 ageColor = colorForGradient(
+    vAge,
+    ageColors,
+    agePositions,
+    ageStopCount
+  );
+  vec3 refractoryColor = colorForGradient(
+    vRefractoryProgress,
+    refractoryColors,
+    refractoryPositions,
+    refractoryStopCount
+  );
+  vec3 baseColor;
+
+  if (seedPreviewActive) {
+    baseColor = vec3(previewLuminance);
+  } else if (vRefractory > 0.5) {
+    baseColor = refractoryColor;
+  } else if (usesRefractoryAliveColor) {
+    baseColor = refractoryAliveColor;
+  } else if (usesAgeAliveColor) {
+    baseColor = ageColor;
+  } else {
+    baseColor = liveColor;
+  }
 ${lineageMix}
   vec3 litColor = baseColor * illumination;
 

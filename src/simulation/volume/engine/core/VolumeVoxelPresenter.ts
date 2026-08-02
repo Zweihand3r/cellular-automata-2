@@ -18,7 +18,7 @@ import {
 import { MAX_LINEAGES } from '../../../../constants/lineages';
 import {
   MAX_AGE_GRADIENT_STOPS,
-  type CompiledAgeGradient,
+  type CompiledGradient,
 } from '../../../../constants/visualPresets';
 import type { VolumeAtlasLayout } from '../../atlas/volumeAtlasLayout';
 import { createVolumeVoxelFragmentShader } from '../../shaders/volumeVoxelFragment';
@@ -81,14 +81,31 @@ export class VolumeVoxelPresenter {
         this.mesh.material.needsUpdate = true;
       }
 
-      this.mesh.material.uniforms.colorMode.value =
-        settings.colorMode === 'mono' ? 0 : 1;
+      this.mesh.material.uniforms.showRefractory.value =
+        showsRefractory(settings.colorMode);
+      this.mesh.material.uniforms.usesAgeAliveColor.value =
+        usesAgeAliveColor(settings.colorMode);
+      this.mesh.material.uniforms.usesRefractoryAliveColor.value =
+        settings.colorMode === 'refractory';
+      this.mesh.material.uniforms.usesTonalLineageColor.value =
+        settings.colorMode !== 'mono';
       this.mesh.material.uniforms.ageColors.value =
-        createVolumeAgeColorUniforms(settings.ageGradient);
+        createVolumeGradientColorUniforms(settings.ageGradient);
       this.mesh.material.uniforms.agePositions.value =
-        createVolumeAgePositionUniforms(settings.ageGradient);
+        createVolumeGradientPositionUniforms(settings.ageGradient);
       this.mesh.material.uniforms.ageStopCount.value =
         settings.ageGradient.colors.length;
+      this.mesh.material.uniforms.refractoryColors.value =
+        createVolumeGradientColorUniforms(
+          settings.refractoryGradient,
+        );
+      this.mesh.material.uniforms.refractoryPositions.value =
+        createVolumeGradientPositionUniforms(
+          settings.refractoryGradient,
+        );
+      this.mesh.material.uniforms.refractoryStopCount.value =
+        settings.refractoryGradient.colors.length;
+      this.mesh.material.uniforms.stateCount.value = settings.stateCount;
       this.mesh.material.uniforms.lineageColors.value =
         createVolumeLineageColorUniforms(settings.lineageColors);
       this.mesh.material.uniforms.lineageMixAmount.value =
@@ -115,8 +132,15 @@ export class VolumeVoxelPresenter {
     }
 
     this.mesh?.material.uniforms.liveColor?.value.set(settings.liveColor);
+    this.mesh?.material.uniforms.refractoryAliveColor?.value.set(
+      settings.refractoryAliveColor,
+    );
     if (this.bounds) {
-      this.bounds.material.color.set(settings.liveColor);
+      this.bounds.material.color.set(
+        settings.colorMode === 'refractory'
+          ? settings.refractoryAliveColor
+          : settings.liveColor,
+      );
       this.bounds.visible = settings.boundsVisible;
     }
   }
@@ -152,24 +176,44 @@ export class VolumeVoxelPresenter {
       glslVersion: GLSL3,
       uniforms: {
         ageColors: {
-          value: createVolumeAgeColorUniforms(settings.ageGradient),
+          value: createVolumeGradientColorUniforms(
+            settings.ageGradient,
+          ),
         },
         agePositions: {
-          value: createVolumeAgePositionUniforms(settings.ageGradient),
+          value: createVolumeGradientPositionUniforms(
+            settings.ageGradient,
+          ),
         },
         ageStopCount: { value: settings.ageGradient.colors.length },
         atlasTiles: {
           value: new Vector2(layout.tileColumns, layout.tileRows),
         },
         cellScale: { value: cellScale },
-        colorMode: { value: settings.colorMode === 'mono' ? 0 : 1 },
         lightDirection: { value: LIGHT_DIRECTION.clone() },
         lineageColors: {
           value: createVolumeLineageColorUniforms(settings.lineageColors),
         },
         lineageMixAmount: { value: settings.lineageMixAmount },
         liveColor: { value: new Color(settings.liveColor) },
+        refractoryAliveColor: {
+          value: new Color(settings.refractoryAliveColor),
+        },
+        refractoryColors: {
+          value: createVolumeGradientColorUniforms(
+            settings.refractoryGradient,
+          ),
+        },
+        refractoryPositions: {
+          value: createVolumeGradientPositionUniforms(
+            settings.refractoryGradient,
+          ),
+        },
+        refractoryStopCount: {
+          value: settings.refractoryGradient.colors.length,
+        },
         stateTexture: { value: stateTexture },
+        stateCount: { value: settings.stateCount },
         seedInspectionAxis: {
           value: getSeedInspectionAxisValue(
             settings.seedInspectionAxis,
@@ -188,6 +232,18 @@ export class VolumeVoxelPresenter {
         },
         seedPreviewShowsAgeStamp: {
           value: seedPreviewShowsAgeStamp(settings),
+        },
+        showRefractory: {
+          value: showsRefractory(settings.colorMode),
+        },
+        usesAgeAliveColor: {
+          value: usesAgeAliveColor(settings.colorMode),
+        },
+        usesRefractoryAliveColor: {
+          value: settings.colorMode === 'refractory',
+        },
+        usesTonalLineageColor: {
+          value: settings.colorMode !== 'mono',
         },
         voxelAgeSizingMode: {
           value: settings.seedDesignerPreviewActive
@@ -377,8 +433,8 @@ function createVolumeLineageColorUniforms(colors: readonly string[]) {
   );
 }
 
-function createVolumeAgeColorUniforms(
-  gradient: CompiledAgeGradient,
+function createVolumeGradientColorUniforms(
+  gradient: CompiledGradient,
 ) {
   return Array.from(
     { length: MAX_AGE_GRADIENT_STOPS },
@@ -391,13 +447,21 @@ function createVolumeAgeColorUniforms(
   );
 }
 
-function createVolumeAgePositionUniforms(
-  gradient: CompiledAgeGradient,
+function createVolumeGradientPositionUniforms(
+  gradient: CompiledGradient,
 ) {
   return Array.from(
     { length: MAX_AGE_GRADIENT_STOPS },
     (_, index) => gradient.positions[index] ?? 1,
   );
+}
+
+function showsRefractory(mode: VolumeEngineSettings['colorMode']) {
+  return mode === 'lifecycle' || mode === 'refractory';
+}
+
+function usesAgeAliveColor(mode: VolumeEngineSettings['colorMode']) {
+  return mode === 'age' || mode === 'lifecycle';
 }
 
 function getVoxelAgeSizingModeValue(

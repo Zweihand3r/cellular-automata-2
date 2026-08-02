@@ -39,6 +39,8 @@ export const initialVolumeRandomizerArchetypes:
 VolumeRandomizerArchetypes = {
   ageGradient: 'any',
   instrument: 'any',
+  lifecycleGradient: 'any',
+  refractoryGradient: 'any',
   rule: 'any',
 };
 
