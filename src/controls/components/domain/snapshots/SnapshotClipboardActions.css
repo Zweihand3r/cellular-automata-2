@@ -23,7 +23,7 @@
 }
 
 .snapshot-clipboard-status.is-error {
-  color: var(--danger, #ff5c7a);
+  color: var(--danger);
 }
 
 @media (max-width: 760px) {

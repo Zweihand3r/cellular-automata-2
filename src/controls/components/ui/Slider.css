@@ -1,6 +1,7 @@
 .control-slider {
-  --slider-fill: color-mix(in srgb, var(--surface-control) 76%, var(--control-primary) 24%);
-  --slider-fill-hover: color-mix(in srgb, var(--surface-control-hover) 70%, var(--control-primary) 30%);
+  --slider-primary: var(--control-primary);
+  --slider-fill: color-mix(in srgb, var(--surface-control) 76%, var(--slider-primary) 24%);
+  --slider-fill-hover: color-mix(in srgb, var(--surface-control-hover) 70%, var(--slider-primary) 30%);
   --slider-fill-height: 10px;
   display: block;
   width: 100%;
@@ -67,7 +68,7 @@
   margin: 0;
   padding: 0;
   background: var(--transparent);
-  accent-color: var(--control-primary);
+  accent-color: var(--slider-primary);
   appearance: none;
 }
 
@@ -85,9 +86,9 @@
   width: 10px;
   height: 10px;
   margin-top: 2px;
-  border: 1px solid color-mix(in srgb, var(--control-primary) 60%, var(--panel-bg));
+  border: 1px solid color-mix(in srgb, var(--slider-primary) 60%, var(--panel-bg));
   border-radius: 3px;
-  background: var(--control-primary);
+  background: var(--slider-primary);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--panel-bg) 86%, transparent);
   appearance: none;
 }
@@ -105,9 +106,9 @@
 .control-slider-input::-moz-range-thumb {
   width: 10px;
   height: 10px;
-  border: 1px solid color-mix(in srgb, var(--control-primary) 60%, var(--panel-bg));
+  border: 1px solid color-mix(in srgb, var(--slider-primary) 60%, var(--panel-bg));
   border-radius: 3px;
-  background: var(--control-primary);
+  background: var(--slider-primary);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--panel-bg) 86%, transparent);
 }
 

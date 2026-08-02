@@ -107,7 +107,7 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   clearToken: 0,
   colorMode: DEFAULT_VOLUME_COLOR_MODE,
   gridDimensions: initialVolumeGridDimensions,
-  isPlaying: false,
+  isPlaying: true,
   lineageColorEnabled: false,
   lineageMixAmount: DEFAULT_VOLUME_LINEAGE_MIX_AMOUNT,
   lineageMutation: null,
@@ -446,9 +446,17 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   },
   setCubicResolution: (resolution) => {
     set((state) => {
-      const gridDimensions = createCubicDimensions(
-        normalizeVolumeResolution(resolution),
-      );
+      const normalizedResolution = normalizeVolumeResolution(resolution);
+
+      if (
+        state.gridDimensions.width === normalizedResolution
+        && state.gridDimensions.height === normalizedResolution
+        && state.gridDimensions.depth === normalizedResolution
+      ) {
+        return state;
+      }
+
+      const gridDimensions = createCubicDimensions(normalizedResolution);
       const seedRegion = reconcileVolumeSeedRegion(
         state.seedRegion,
         state.gridDimensions,

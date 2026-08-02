@@ -248,14 +248,6 @@ export function VolumeAutomataCanvas() {
         className="volume-automata-canvas"
         aria-label="Three-dimensional voxel cellular automata"
       />
-      <div className="volume-skeleton-badge">
-        <span>Voxel CA · {gridDimensions.width}³</span>
-        <small>
-          {isPlaying ? `${speed} steps/s` : 'Paused'} · {
-            neighborhoodId === 'moore-26' ? 'Moore 26' : 'Von Neumann 6'
-          }
-        </small>
-      </div>
     </section>
   );
 }

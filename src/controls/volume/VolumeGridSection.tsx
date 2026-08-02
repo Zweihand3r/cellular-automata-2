@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { Orbit, Repeat2, RotateCcw } from 'lucide-react';
 import {
   MAX_VOLUME_RESOLUTION,
   MAX_VOLUME_VOXEL_FILL,
   MIN_VOLUME_RESOLUTION,
   MIN_VOLUME_VOXEL_FILL,
+  VOLUME_RESOLUTION_WARNING_THRESHOLD,
   VOLUME_VOXEL_AGE_SIZING_OPTIONS,
   VOLUME_WORLD_SHAPE_OPTIONS,
 } from '../../constants/volumeDefaults';
@@ -20,6 +22,7 @@ import { Select } from '../components/ui/Select';
 import { Slider } from '../components/ui/Slider';
 import { Switch } from '../components/ui/Switch';
 import { Toggle } from '../components/ui/Toggle';
+import './VolumeGridSection.css';
 
 export function VolumeGridSection() {
   const autoRotate = useVolumeInstrumentStore((state) => state.autoRotate);
@@ -64,6 +67,16 @@ export function VolumeGridSection() {
     (state) => state.setWorldShape,
   );
   const resolution = gridDimensions.width;
+  const [draftResolution, setDraftResolution] = useState<number | null>(null);
+  const displayedResolution = draftResolution ?? resolution;
+
+  const commitResolution = (nextResolution = displayedResolution) => {
+    if (nextResolution !== resolution) {
+      setCubicResolution(nextResolution);
+    }
+
+    setDraftResolution(null);
+  };
 
   return (
     <CollapsibleSection
@@ -94,13 +107,28 @@ export function VolumeGridSection() {
         <span>Resolution</span>
         <Slider
           aria-label="Volume resolution"
+          className={displayedResolution > VOLUME_RESOLUTION_WARNING_THRESHOLD
+            ? 'volume-resolution-slider is-warning'
+            : 'volume-resolution-slider'}
           max={MAX_VOLUME_RESOLUTION}
           min={MIN_VOLUME_RESOLUTION}
           step={1}
-          value={resolution}
+          value={displayedResolution}
+          onBlur={() => commitResolution()}
+          onKeyUp={(event) => {
+            commitResolution(Number(event.currentTarget.value));
+          }}
+          onPointerCancel={() => {
+            setDraftResolution(null);
+          }}
+          onPointerUp={(event) => {
+            commitResolution(Number(event.currentTarget.value));
+          }}
           valueInput={{
             ariaLabel: 'Volume resolution value',
-            onChange: setCubicResolution,
+            onBlur: commitResolution,
+            onChange: setDraftResolution,
+            onInteractionEnd: commitResolution,
             suffix: '³',
           }}
         />

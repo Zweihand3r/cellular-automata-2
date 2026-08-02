@@ -12,7 +12,8 @@ import {
 
 export const DEFAULT_VOLUME_RESOLUTION = 48;
 export const MIN_VOLUME_RESOLUTION = 32;
-export const MAX_VOLUME_RESOLUTION = 64;
+export const MAX_VOLUME_RESOLUTION = 128;
+export const VOLUME_RESOLUTION_WARNING_THRESHOLD = 80;
 export const DEFAULT_VOLUME_BACKGROUND_COLOR = DEFAULT_BACKGROUND_COLOR;
 export const DEFAULT_VOLUME_LIVE_COLOR = DEFAULT_MONO_COLOR;
 export const DEFAULT_VOLUME_COLOR_MODE: VolumeColorMode = 'mono';
@@ -25,7 +26,7 @@ export const DEFAULT_VOLUME_VOXEL_MIN_FILL = 0.1;
 export const DEFAULT_VOLUME_WORLD_SHAPE: VolumeWorldShape = 'cube';
 export const MIN_VOLUME_VOXEL_FILL = 0.1;
 export const MAX_VOLUME_VOXEL_FILL = 1;
-export const DEFAULT_VOLUME_SPEED = 12;
+export const DEFAULT_VOLUME_SPEED = 30;
 export const MIN_VOLUME_SPEED = 1;
 export const MAX_VOLUME_SPEED = 60;
 
