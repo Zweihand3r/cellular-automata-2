@@ -1,6 +1,9 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { DEFAULT_PRIMARY_COLOR } from '../constants/themePresets';
+import {
+  DEFAULT_PRIMARY_COLOR,
+  normalizePrimaryColor,
+} from '../constants/themePresets';
 
 export type ControlPanelScreen =
   | 'home'
@@ -158,7 +161,9 @@ export const useUiStore = create<UiState>()(
             [screen]: Number.isFinite(scrollTop) ? Math.max(0, scrollTop) : 0,
           },
         })),
-      setPrimaryColor: (primaryColor) => set({ primaryColor }),
+      setPrimaryColor: (primaryColor) => set({
+        primaryColor: normalizePrimaryColor(primaryColor),
+      }),
       collapseAllSections: () =>
         set({
           collapsedSections: createCollapsedSections(true),
@@ -217,6 +222,7 @@ export const useUiStore = create<UiState>()(
         return {
           ...currentState,
           ...persistedUiState,
+          primaryColor: normalizePrimaryColor(persistedUiState?.primaryColor),
           pendingPanelScrollRestores: {},
           collapsedSections: {
             ...normalizeCollapsedSections(

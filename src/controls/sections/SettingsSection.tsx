@@ -1,10 +1,10 @@
 import { Keyboard } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import { PRIMARY_COLOR_PRESETS } from '../../constants/themePresets';
 import { useUiStore } from '../../state/useUiStore';
 import { Button } from '../components/ui/Button';
 import { Switch } from '../components/ui/Switch';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
-import { ColorPicker } from '../components/ui/color-picker/ColorPicker';
 import './SettingsSection.css';
 
 export type SettingsSectionProps = {
@@ -30,6 +30,40 @@ export function SettingsSection({ onControlsOpen }: SettingsSectionProps) {
       sectionId="settings"
       title="Settings"
     >
+      <Switch
+        checked={isFpsCounterVisible}
+        label="Show FPS"
+        onChange={setFpsCounterVisible}
+      />
+
+      <div className="settings-accent-row">
+        <span>Accent</span>
+        <div
+          aria-label="Accent color"
+          className="accent-color-presets"
+          role="group"
+        >
+          {PRIMARY_COLOR_PRESETS.map((preset) => {
+            const isSelected = preset.color === primaryColor;
+
+            return (
+              <button
+                key={preset.color}
+                type="button"
+                aria-label={`Use ${preset.label} accent`}
+                aria-pressed={isSelected}
+                className={`theme-swatch${isSelected ? ' is-selected' : ''}`}
+                style={{
+                  '--theme-swatch-color': preset.color,
+                } as CSSProperties}
+                title={preset.label}
+                onClick={() => setPrimaryColor(preset.color)}
+              />
+            );
+          })}
+        </div>
+      </div>
+
       <Button
         className="settings-controls-button"
         fullWidth
@@ -38,39 +72,6 @@ export function SettingsSection({ onControlsOpen }: SettingsSectionProps) {
       >
         View Shortcuts
       </Button>
-
-      <Switch
-        checked={isFpsCounterVisible}
-        label="Show FPS"
-        onChange={setFpsCounterVisible}
-      />
-
-      <div className="settings-color-row">
-        <span>Primary color</span>
-        <ColorPicker
-          aria-label="Primary color"
-          value={primaryColor}
-          onChange={setPrimaryColor}
-        />
-      </div>
-
-      <div
-        aria-label="Primary color presets"
-        className="primary-color-presets"
-        role="group"
-      >
-        {PRIMARY_COLOR_PRESETS.map((preset) => (
-          <button
-            key={preset.color}
-            type="button"
-            className="theme-swatch"
-            aria-label={`Use ${preset.label} primary color`}
-            style={{ backgroundColor: preset.color }}
-            title={preset.label}
-            onClick={() => setPrimaryColor(preset.color)}
-          />
-        ))}
-      </div>
     </CollapsibleSection>
   );
 }
