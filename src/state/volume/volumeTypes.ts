@@ -30,6 +30,7 @@ export type VolumeGridDimensions = {
 };
 
 export type VolumeNeighborhoodId = 'von-neumann-6' | 'moore-26';
+export type VolumeCameraMode = 'orbit' | 'fly';
 export type VolumeColorMode =
   | 'mono'
   | 'age'
@@ -58,9 +59,13 @@ export type VolumeInstrumentState = {
   burstSteps: number;
   burstToken: number;
   cameraResetToken: number;
+  cameraMode: VolumeCameraMode;
   clearToken: number;
   colorMode: VolumeColorMode;
   gridDimensions: VolumeGridDimensions;
+  flyCameraAcceleration: number;
+  flyCameraBraking: number;
+  flyCameraSpeed: number;
   isPlaying: boolean;
   lineageColorEnabled: boolean;
   lineageMixAmount: number;
@@ -136,6 +141,10 @@ export type VolumeInstrumentActions = {
   setBurstSteps: (burstSteps: number) => void;
   setColorMode: (colorMode: VolumeColorMode) => void;
   setCubicResolution: (resolution: number) => void;
+  setCameraMode: (cameraMode: VolumeCameraMode) => void;
+  setFlyCameraAcceleration: (flyCameraAcceleration: number) => void;
+  setFlyCameraBraking: (flyCameraBraking: number) => void;
+  setFlyCameraSpeed: (flyCameraSpeed: number) => void;
   setLineageColorEnabled: (lineageColorEnabled: boolean) => void;
   setLineageIdentityColor: (lineageId: number, color: string) => void;
   setLineageMixAmount: (lineageMixAmount: number) => void;
@@ -180,6 +189,7 @@ export type VolumeInstrumentActions = {
   setWorldShape: (worldShape: VolumeWorldShape) => void;
   setWrapVolume: (wrapVolume: boolean) => void;
   stepOnce: () => void;
+  toggleCameraMode: () => void;
   togglePlaying: () => void;
   updateAgeGradientStop: (
     index: number,

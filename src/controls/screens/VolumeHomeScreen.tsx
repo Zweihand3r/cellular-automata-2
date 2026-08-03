@@ -1,5 +1,6 @@
 import { SettingsSection } from '../sections/SettingsSection';
 import { VolumeGridSection } from '../volume/VolumeGridSection';
+import { VolumeCameraSection } from '../volume/VolumeCameraSection';
 import { VolumeLineageSection } from '../volume/VolumeLineageSection';
 import { VolumeRuleSection } from '../volume/VolumeRuleSection';
 import { VolumeRandomizerSection } from '../volume/VolumeRandomizerSection';
@@ -32,6 +33,7 @@ export function VolumeHomeScreenSections({
           onRandomizerOpen={onRandomizerOpen}
         />
         <VolumeGridSection />
+        <VolumeCameraSection />
         <VolumeRuleSection onRuleConfigOpen={onRuleConfigOpen} />
         <VolumeSeedSection
           onSeedDesignerOpen={onSeedDesignerOpen}

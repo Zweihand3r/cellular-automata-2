@@ -1,6 +1,7 @@
 import {
   PerspectiveCamera,
   Scene,
+  Vector3,
   WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -8,6 +9,7 @@ import type { LineageMutation } from '../../lineageEncoding';
 import { VolumeSimulation } from './core/VolumeSimulation';
 import { VolumeSeedPreviewTexture } from './core/VolumeSeedPreviewTexture';
 import { VolumeVoxelPresenter } from './core/VolumeVoxelPresenter';
+import { VolumeFlyCameraController } from './controls/VolumeFlyCameraController';
 import type {
   VolumeAutomataEngineOptions,
   VolumeEngineSettings,
@@ -20,6 +22,8 @@ export class VolumeAutomataEngine {
   private readonly scene = new Scene();
   private readonly camera = new PerspectiveCamera(42, 1, 0.01, 100);
   private readonly controls: OrbitControls;
+  private readonly flyCameraController: VolumeFlyCameraController;
+  private readonly cameraDirection = new Vector3();
   private readonly voxelPresenter: VolumeVoxelPresenter;
   private simulation: VolumeSimulation;
   private settings: VolumeEngineSettings;
@@ -48,6 +52,11 @@ export class VolumeAutomataEngine {
     this.controls.rotateSpeed = 0.55;
     this.controls.zoomSpeed = 0.75;
     this.controls.autoRotateSpeed = 0.5;
+    this.flyCameraController = new VolumeFlyCameraController(
+      this.camera,
+      canvas,
+      getFlyCameraSettings(settings),
+    );
     this.voxelPresenter = new VolumeVoxelPresenter(this.scene);
     this.simulation = new VolumeSimulation(this.renderer, settings);
     this.voxelPresenter.setVolume(
@@ -57,6 +66,8 @@ export class VolumeAutomataEngine {
     );
 
     this.resetCamera();
+    this.controls.enabled = settings.cameraMode === 'orbit';
+    this.flyCameraController.setEnabled(settings.cameraMode === 'fly');
     this.setSettings(settings);
   }
 
@@ -80,6 +91,7 @@ export class VolumeAutomataEngine {
   }
 
   setSettings(settings: VolumeEngineSettings) {
+    const cameraModeChanged = this.settings.cameraMode !== settings.cameraMode;
     const dimensionsChanged = !dimensionsMatch(
       this.settings.gridDimensions,
       settings.gridDimensions,
@@ -88,7 +100,13 @@ export class VolumeAutomataEngine {
       this.settings.worldShape !== settings.worldShape;
     this.settings = settings;
     this.syncBackgroundColor(settings);
-    this.controls.autoRotate = settings.autoRotate;
+    this.flyCameraController.setSettings(getFlyCameraSettings(settings));
+    this.controls.autoRotate =
+      settings.cameraMode === 'orbit' && settings.autoRotate;
+
+    if (cameraModeChanged) {
+      this.setCameraMode(settings.cameraMode);
+    }
 
     if (dimensionsChanged) {
       this.simulation.dispose();
@@ -144,6 +162,7 @@ export class VolumeAutomataEngine {
   }
 
   resetCamera() {
+    this.flyCameraController.resetMotion();
     const dampingEnabled = this.controls.enableDamping;
 
     this.controls.enableDamping = false;
@@ -156,15 +175,24 @@ export class VolumeAutomataEngine {
   }
 
   render() {
-    this.controls.update();
     this.renderer.setRenderTarget(null);
     this.renderer.render(this.scene, this.camera);
+  }
+
+  updateCamera(deltaSeconds: number) {
+    if (this.settings.cameraMode === 'fly') {
+      this.flyCameraController.update(deltaSeconds);
+      return;
+    }
+
+    this.controls.update(deltaSeconds);
   }
 
   dispose() {
     this.disposeSeedPreview();
     this.simulation.dispose();
     this.voxelPresenter.dispose();
+    this.flyCameraController.dispose();
     this.controls.dispose();
     this.renderer.dispose();
   }
@@ -187,6 +215,23 @@ export class VolumeAutomataEngine {
     this.voxelPresenter.setStateTexture(this.seedPreview.texture);
   }
 
+  private setCameraMode(cameraMode: VolumeEngineSettings['cameraMode']) {
+    const isFlyCamera = cameraMode === 'fly';
+
+    if (isFlyCamera) {
+      this.controls.enabled = false;
+      this.flyCameraController.setEnabled(true);
+      return;
+    }
+
+    this.flyCameraController.setEnabled(false);
+    this.controls.target
+      .copy(this.camera.position)
+      .addScaledVector(this.camera.getWorldDirection(this.cameraDirection), 3);
+    this.controls.enabled = true;
+    this.controls.update();
+  }
+
   private syncBackgroundColor(settings: VolumeEngineSettings) {
     this.renderer.setClearColor(
       settings.seedDesignerPreviewActive
@@ -201,6 +246,14 @@ export class VolumeAutomataEngine {
     this.seedPreview = null;
     this.seedPreviewKey = '';
   }
+}
+
+function getFlyCameraSettings(settings: VolumeEngineSettings) {
+  return {
+    acceleration: settings.flyCameraAcceleration,
+    braking: settings.flyCameraBraking,
+    speed: settings.flyCameraSpeed,
+  };
 }
 
 function dimensionsMatch(

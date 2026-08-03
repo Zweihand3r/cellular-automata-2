@@ -289,33 +289,33 @@ only living cells count as neighbours or follow survival rules.
 The 3D instrument can author, randomize, and run compatible two-state rules and
 true multistate Generations rules while rendering only living cells by default.
 
-Next phase: Phase 6 adds volume persistence, import/export, slice editing,
-brushes, capability reporting, and performance tuning.
+Next phase: Phase 6 adds volume persistence, alternate camera navigation, and
+focused performance tuning.
 
 ## Phase 6: Persistence And Interaction
 
 Status: **In Progress**
 
-Purpose: make the volume instrument reproducible, editable, portable, and
-robust across supported hardware.
+Purpose: make the volume instrument reproducible, portable, comfortable to
+explore, and responsive at practical volume sizes.
 
 - [x] Add typed 2D and 3D instrument snapshots with optional resolved grid
   dimensions. Keep live cell and voxel textures outside the snapshot schema.
 - [x] Add validated clipboard and console import/export with automatic
   instrument switching.
-- [ ] Add editable slice-plane selection and slice-local cell mutation.
-- [ ] Add basic cube and sphere brushes.
-- [ ] Reuse preview infrastructure for slice and brush previews where practical.
-- [ ] Serialize grid-local volume geometry in voxel coordinates.
-- [ ] Report relevant WebGL and volume-size capabilities in the UI.
-- [ ] Profile simulation and rendering separately at 48³ and 64³.
+- [x] Add a dedicated Camera section and move the existing orbit-camera
+  controls out of Grid.
+- [x] Add a toggleable first-person fly camera with pointer look, keyboard
+  movement, and compact speed and acceleration controls.
+- [x] Keep Orbit and Fly mode transitions predictable and expose the active
+  mode through the Camera section and a toolbar toggle.
 - [ ] Tune instance geometry, atlas sampling, pixel ratio, and update timing
-  without weakening correctness.
+  using lightweight before-and-after checks at representative resolutions.
 
 ### Exit Condition
 
-Users can save, restore, transfer, and directly edit supported volume states,
-and the app reports or gracefully handles hardware and performance limits.
+Users can save, restore, and transfer volume configurations, explore them with
+either orbit or fly navigation, and run practical volume sizes responsively.
 
 ## Phase 7: Optional Parity And Exploration
 
@@ -328,10 +328,11 @@ These features are valuable follow-ups, not blockers for completing the core
   state-aware shading while keeping alive-only rendering as the default.
 - [ ] Add death-lineage behavior.
 - [ ] Add image extrusion and other 2D-to-volume seed sources.
-- [ ] Add advanced procedural and local volume brushes.
+- [ ] Add slice-local or camera-directed volume brushes and advanced
+  procedural stamps.
 - [ ] Add cutaways, clipping planes, and opacity controls.
 - [ ] Explore richer voxel render modes, lighting, and shadows.
-- [ ] Revisit volumes larger than 64³ only after profiling.
+- [ ] Reassess the experimental upper resolution range after focused tuning.
 
 ## Tracker Workflow
 

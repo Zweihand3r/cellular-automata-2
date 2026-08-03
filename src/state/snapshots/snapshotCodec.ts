@@ -282,6 +282,7 @@ function validateVolumeEnums(value: unknown) {
   }
 
   assertEnum(value, 'worldShape', ['cube', 'sphere']);
+  assertEnum(value, 'cameraMode', ['orbit', 'fly']);
   assertEnum(value, 'ruleNeighborhood', ['von-neumann-6', 'moore-26']);
   assertEnum(value, 'seedPatternId', [
     'noise',

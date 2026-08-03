@@ -1,3 +1,4 @@
+import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
 import {
   ControlReferenceGroup,
 } from '../components/domain/reference/ControlReference';
@@ -14,7 +15,7 @@ type VolumeControlsScreenProps = {
   onBack: () => void;
 };
 
-const volumeViewControls: ControlReferenceItem[] = [
+const orbitViewControls: ControlReferenceItem[] = [
   {
     control: { type: 'mouse-button', button: 'left', label: 'LMB' },
     action: 'Orbit camera',
@@ -27,6 +28,26 @@ const volumeViewControls: ControlReferenceItem[] = [
     control: { type: 'mouse-button', button: 'right', label: 'RMB' },
     action: 'Pan camera',
   },
+];
+
+const flyViewControls: ControlReferenceItem[] = [
+  {
+    control: { type: 'key', label: 'WASD' },
+    action: 'Fly forward, left, back, and right',
+  },
+  {
+    control: { type: 'key', label: 'Q / E' },
+    action: 'Fly down and up',
+  },
+  {
+    control: { type: 'mouse-button', button: 'left', label: 'LMB' },
+    action: 'Capture mouse look',
+  },
+  { control: { type: 'key', label: 'Esc' }, action: 'Release mouse look' },
+];
+
+const commonViewControls: ControlReferenceItem[] = [
+  { control: { type: 'key', label: 'F' }, action: 'Toggle orbit/fly camera' },
   { control: { type: 'key', label: 'V' }, action: 'Reset camera' },
 ];
 
@@ -77,7 +98,6 @@ const volumeConfigurationControls: ControlReferenceItem[] = [
     control: { type: 'key', label: '4' },
     action: 'Refractory state color',
   },
-  { control: { type: 'key', label: 'W' }, action: 'Toggle world wrapping' },
   { control: { type: 'key', label: 'Ctrl' }, action: 'Open/close panel' },
 ];
 
@@ -87,6 +107,11 @@ export function VolumeControlsScreen({
   const { contentRef, scrollbar } = usePanelScreenScroll({
     screen: 'controls',
   });
+  const cameraMode = useVolumeInstrumentStore((state) => state.cameraMode);
+  const volumeViewControls = [
+    ...(cameraMode === 'fly' ? flyViewControls : orbitViewControls),
+    ...commonViewControls,
+  ];
 
   return (
     <PanelScreen>
@@ -110,6 +135,9 @@ export function VolumeControlsScreen({
         />
 
         <p className="volume-controls-note">
+          {cameraMode === 'fly'
+            ? 'Fly movement works while mouse look is captured. '
+            : ''}
           Seed settings wait for Apply or T. Rule and visual changes affect
           the current volume without rebuilding its live state.
         </p>

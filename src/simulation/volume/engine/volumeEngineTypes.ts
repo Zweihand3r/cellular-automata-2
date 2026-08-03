@@ -1,5 +1,6 @@
 import type {
   VolumeColorMode,
+  VolumeCameraMode,
   VolumeGridDimensions,
   VolumeNeighborhoodId,
   VolumeSeedInspectionAxis,
@@ -23,6 +24,10 @@ export type VolumeEngineSettings = {
   ageGradient: CompiledAgeGradient;
   ageLoop: boolean;
   autoRotate: boolean;
+  cameraMode: VolumeCameraMode;
+  flyCameraAcceleration: number;
+  flyCameraBraking: number;
+  flyCameraSpeed: number;
   backgroundColor: string;
   boundsVisible: boolean;
   birth: number[];

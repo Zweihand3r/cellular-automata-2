@@ -21,8 +21,12 @@ import {
 } from '../constants/visualPresets';
 import {
   DEFAULT_VOLUME_COLOR_MODE,
+  DEFAULT_VOLUME_CAMERA_MODE,
   DEFAULT_VOLUME_BACKGROUND_COLOR,
   DEFAULT_VOLUME_LINEAGE_MIX_AMOUNT,
+  DEFAULT_VOLUME_FLY_CAMERA_ACCELERATION,
+  DEFAULT_VOLUME_FLY_CAMERA_BRAKING,
+  DEFAULT_VOLUME_FLY_CAMERA_SPEED,
   DEFAULT_VOLUME_NEIGHBORHOOD,
   DEFAULT_VOLUME_LIVE_COLOR,
   DEFAULT_VOLUME_RESOLUTION,
@@ -34,9 +38,15 @@ import {
   DEFAULT_VOLUME_WORLD_SHAPE,
   getVolumeMaxNeighborCount,
   MAX_VOLUME_RESOLUTION,
+  MAX_VOLUME_FLY_CAMERA_ACCELERATION,
+  MAX_VOLUME_FLY_CAMERA_BRAKING,
+  MAX_VOLUME_FLY_CAMERA_SPEED,
   MAX_VOLUME_SPEED,
   MAX_VOLUME_VOXEL_FILL,
   MIN_VOLUME_RESOLUTION,
+  MIN_VOLUME_FLY_CAMERA_ACCELERATION,
+  MIN_VOLUME_FLY_CAMERA_BRAKING,
+  MIN_VOLUME_FLY_CAMERA_SPEED,
   MIN_VOLUME_SPEED,
   MIN_VOLUME_VOXEL_FILL,
 } from '../constants/volumeDefaults';
@@ -106,9 +116,13 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   burstSteps: DEFAULT_BURST_STEPS,
   burstToken: 0,
   cameraResetToken: 0,
+  cameraMode: DEFAULT_VOLUME_CAMERA_MODE,
   clearToken: 0,
   colorMode: DEFAULT_VOLUME_COLOR_MODE,
   gridDimensions: initialVolumeGridDimensions,
+  flyCameraAcceleration: DEFAULT_VOLUME_FLY_CAMERA_ACCELERATION,
+  flyCameraBraking: DEFAULT_VOLUME_FLY_CAMERA_BRAKING,
+  flyCameraSpeed: DEFAULT_VOLUME_FLY_CAMERA_SPEED,
   isPlaying: true,
   lineageColorEnabled: false,
   lineageMixAmount: DEFAULT_VOLUME_LINEAGE_MIX_AMOUNT,
@@ -477,6 +491,36 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
       };
     });
   },
+  setCameraMode: (cameraMode) => {
+    set({ cameraMode });
+  },
+  setFlyCameraAcceleration: (flyCameraAcceleration) => {
+    set({
+      flyCameraAcceleration: clamp(
+        flyCameraAcceleration,
+        MIN_VOLUME_FLY_CAMERA_ACCELERATION,
+        MAX_VOLUME_FLY_CAMERA_ACCELERATION,
+      ),
+    });
+  },
+  setFlyCameraBraking: (flyCameraBraking) => {
+    set({
+      flyCameraBraking: clamp(
+        flyCameraBraking,
+        MIN_VOLUME_FLY_CAMERA_BRAKING,
+        MAX_VOLUME_FLY_CAMERA_BRAKING,
+      ),
+    });
+  },
+  setFlyCameraSpeed: (flyCameraSpeed) => {
+    set({
+      flyCameraSpeed: clamp(
+        flyCameraSpeed,
+        MIN_VOLUME_FLY_CAMERA_SPEED,
+        MAX_VOLUME_FLY_CAMERA_SPEED,
+      ),
+    });
+  },
   setLineageColorEnabled: (lineageColorEnabled) => {
     set((state) => ({
       lineageColorEnabled:
@@ -655,6 +699,11 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
     set((state) => state.isPlaying || state.seedDesignerPreviewActive
       ? state
       : { stepToken: state.stepToken + 1 });
+  },
+  toggleCameraMode: () => {
+    set((state) => ({
+      cameraMode: state.cameraMode === 'fly' ? 'orbit' : 'fly',
+    }));
   },
   togglePlaying: () => {
     set((state) => state.seedDesignerPreviewActive

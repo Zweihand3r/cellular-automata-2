@@ -3,7 +3,7 @@ import {
   PanelRight,
   Pause,
   Play,
-  RotateCcw,
+  Rocket,
   Shuffle,
   Sprout,
   Undo,
@@ -44,7 +44,10 @@ export function VolumePanelToolbar({
   const reseedVolume = useVolumeInstrumentStore(
     (state) => state.reseedVolume,
   );
-  const resetCamera = useVolumeInstrumentStore((state) => state.resetCamera);
+  const cameraMode = useVolumeInstrumentStore((state) => state.cameraMode);
+  const toggleCameraMode = useVolumeInstrumentStore(
+    (state) => state.toggleCameraMode,
+  );
   const togglePlaying = useVolumeInstrumentStore(
     (state) => state.togglePlaying,
   );
@@ -110,9 +113,14 @@ export function VolumePanelToolbar({
         </div>
 
         <div className="toolbar-button-slot">
-          <ToolbarButton label="Reset volume camera" onClick={resetCamera}>
-            <RotateCcw size={18} strokeWidth={2.25} />
-          </ToolbarButton>
+          <ToolbarToggle
+            label="Enable fly camera"
+            pressed={cameraMode === 'fly'}
+            pressedLabel="Use orbit camera"
+            onToggle={toggleCameraMode}
+          >
+            <Rocket size={18} strokeWidth={2.25} />
+          </ToolbarToggle>
         </div>
 
         <div className="toolbar-button-slot">

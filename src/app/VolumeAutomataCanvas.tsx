@@ -32,10 +32,20 @@ export function VolumeAutomataCanvas() {
   const cameraResetToken = useVolumeInstrumentStore(
     (state) => state.cameraResetToken,
   );
+  const cameraMode = useVolumeInstrumentStore((state) => state.cameraMode);
   const clearToken = useVolumeInstrumentStore((state) => state.clearToken);
   const colorMode = useVolumeInstrumentStore((state) => state.colorMode);
   const gridDimensions = useVolumeInstrumentStore(
     (state) => state.gridDimensions,
+  );
+  const flyCameraAcceleration = useVolumeInstrumentStore(
+    (state) => state.flyCameraAcceleration,
+  );
+  const flyCameraBraking = useVolumeInstrumentStore(
+    (state) => state.flyCameraBraking,
+  );
+  const flyCameraSpeed = useVolumeInstrumentStore(
+    (state) => state.flyCameraSpeed,
   );
   const isPlaying = useVolumeInstrumentStore((state) => state.isPlaying);
   const lineageColorEnabled = useVolumeInstrumentStore(
@@ -128,11 +138,15 @@ export function VolumeAutomataCanvas() {
       ageGradient: compileAgeGradient(ageGradientStops, ageLength),
       ageLoop,
       autoRotate,
+      cameraMode,
       backgroundColor,
       boundsVisible,
       birth,
       colorMode,
       gridDimensions,
+      flyCameraAcceleration,
+      flyCameraBraking,
+      flyCameraSpeed,
       indexedLineageCount: lineages.length,
       lineageColorEnabled,
       lineageColors: Array.from(
@@ -173,11 +187,15 @@ export function VolumeAutomataCanvas() {
       ageLength,
       ageLoop,
       autoRotate,
+      cameraMode,
       backgroundColor,
       boundsVisible,
       birth,
       colorMode,
       gridDimensions,
+      flyCameraAcceleration,
+      flyCameraBraking,
+      flyCameraSpeed,
       lineageColorEnabled,
       lineageMixAmount,
       lineages,
@@ -245,7 +263,9 @@ export function VolumeAutomataCanvas() {
     >
       <canvas
         ref={canvasRef}
-        className="volume-automata-canvas"
+        className={cameraMode === 'fly'
+          ? 'volume-automata-canvas is-fly-camera'
+          : 'volume-automata-canvas'}
         aria-label="Three-dimensional voxel cellular automata"
       />
     </section>

@@ -7,7 +7,9 @@ two-dimensional `AutomataEngine`.
 ## Current vertical slice
 
 - `VolumeAutomataEngine` owns a separate Three.js renderer, perspective camera,
-  orbit controls, volume simulation, and disposable presentation resources.
+  orbit and pointer-lock fly controls, volume simulation, and disposable
+  presentation resources. Fly velocity remains world-space while pointer look
+  changes the direction of new thrust.
 - `volumeAtlasLayout` maps explicit XYZ volume coordinates into tiled 2D atlas
   texels with one tile per Z slice.
 - Cube and sphere worlds share that cubic atlas. A common CPU/GPU domain test
@@ -34,8 +36,10 @@ two-dimensional `AutomataEngine`.
   tinting is active. The volume-edge indicator is a separate presentation
   object whose visibility can be changed without rebuilding the volume.
 - `useVolumeInstrumentStore` owns volume transport, world shape, cubic
-  resolution, native 3D rule masks, wrapping, seed configuration, visual
-  configuration, and command-token actions independently of the 2D store.
+  resolution, native 3D rule masks, wrapping, seed configuration, visual and
+  camera configuration, and command-token actions independently of the 2D
+  store. Snapshots retain the camera mode and tuning, but not transient pose,
+  velocity, held keys, or pointer-lock state.
 - Playback uses a requestAnimationFrame accumulator capped at four automata
   passes per rendered frame. Pausing clears elapsed time; a manual step maps to
   exactly one pass. Bursts reuse the shared exact-step runner but use the same
@@ -52,9 +56,9 @@ two-dimensional `AutomataEngine`.
 - Neighbour count is transient. The supplied prototype description does not use
   its stored neighbour count for rendering, while retaining it would displace
   lineage data.
-- Keep the supported cubic resolution range at 32³–64³. The live integer
-  control includes both odd and even dimensions; larger volumes require
-  explicit profiling.
+- Keep the cubic resolution range at 32³–128³. The live integer control
+  includes both odd and even dimensions and warns above 80³; the upper range
+  remains experimental until focused tuning is complete.
 - Use a real voxel presenter. Point sprites and impostors are not the visual
   target.
 

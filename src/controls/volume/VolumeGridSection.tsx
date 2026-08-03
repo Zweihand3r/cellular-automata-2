@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Orbit, Repeat2, RotateCcw } from 'lucide-react';
+import { Repeat2 } from 'lucide-react';
 import {
   MAX_VOLUME_RESOLUTION,
   MAX_VOLUME_VOXEL_FILL,
@@ -14,18 +14,15 @@ import type {
   VolumeVoxelAgeSizingMode,
   VolumeWorldShape,
 } from '../../state/volume/volumeTypes';
-import { Button } from '../components/ui/Button';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlRow } from '../components/layout/ControlRow';
 import { Select } from '../components/ui/Select';
 import { Slider } from '../components/ui/Slider';
 import { Switch } from '../components/ui/Switch';
-import { Toggle } from '../components/ui/Toggle';
 import './VolumeGridSection.css';
 
 export function VolumeGridSection() {
-  const autoRotate = useVolumeInstrumentStore((state) => state.autoRotate);
   const boundsVisible = useVolumeInstrumentStore(
     (state) => state.boundsVisible,
   );
@@ -41,10 +38,6 @@ export function VolumeGridSection() {
   );
   const worldShape = useVolumeInstrumentStore((state) => state.worldShape);
   const wrapVolume = useVolumeInstrumentStore((state) => state.wrapVolume);
-  const resetCamera = useVolumeInstrumentStore((state) => state.resetCamera);
-  const setAutoRotate = useVolumeInstrumentStore(
-    (state) => state.setAutoRotate,
-  );
   const setBoundsVisible = useVolumeInstrumentStore(
     (state) => state.setBoundsVisible,
   );
@@ -200,21 +193,6 @@ export function VolumeGridSection() {
         onChange={setBoundsVisible}
       />
 
-      <div className="volume-action-row is-two-column">
-        <Toggle
-          icon={<Orbit size={15} strokeWidth={2.25} />}
-          onToggle={() => setAutoRotate(!autoRotate)}
-          pressed={autoRotate}
-        >
-          Auto rotate
-        </Toggle>
-        <Button
-          icon={<RotateCcw size={15} strokeWidth={2.25} />}
-          onClick={resetCamera}
-        >
-          Reset view
-        </Button>
-      </div>
     </CollapsibleSection>
   );
 }

@@ -276,9 +276,9 @@ function handleVolumeShortcut(event: KeyboardEvent) {
   } else if (key === 'v') {
     event.preventDefault();
     state.resetCamera();
-  } else if (key === 'w') {
+  } else if (key === 'f') {
     event.preventDefault();
-    state.setWrapVolume(!state.wrapVolume);
+    state.toggleCameraMode();
   }
 }
 

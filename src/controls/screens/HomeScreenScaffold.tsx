@@ -34,6 +34,7 @@ const volumeHomeSectionIds: ControlSectionId[] = [
   'volume-simulation',
   'volume-randomizer',
   'volume-grid',
+  'volume-camera',
   'volume-rule',
   'volume-seed',
   'volume-lineages',

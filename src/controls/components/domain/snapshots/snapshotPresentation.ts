@@ -55,6 +55,9 @@ export function createSnapshotStateDetails(
       label: snapshot.type === '3d' ? 'Volume' : 'Grid',
       value: createGridLabel(snapshot),
     },
+    ...(snapshot.type === '3d'
+      ? [{ label: 'Camera', value: createVolumeCameraLabel(snapshot) }]
+      : []),
     { label: 'Visual', value: createSnapshotVisualLabel(snapshot) },
     ...createVisualStateDetails(snapshot),
     {
@@ -64,6 +67,21 @@ export function createSnapshotStateDetails(
         : `${state.lineages.length} enabled`,
     },
   ];
+}
+
+function createVolumeCameraLabel(
+  snapshot: Extract<InstrumentSnapshot, { type: '3d' }>,
+) {
+  if (snapshot.state.cameraMode === 'orbit') {
+    return snapshot.state.autoRotate ? 'Orbit · auto rotate' : 'Orbit';
+  }
+
+  return [
+    'Fly',
+    `${snapshot.state.flyCameraSpeed} u/s`,
+    `${snapshot.state.flyCameraAcceleration}× accel`,
+    `${snapshot.state.flyCameraBraking}× brake`,
+  ].join(' · ');
 }
 
 function createSnapshotRuleLabel(snapshot: InstrumentSnapshot) {

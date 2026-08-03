@@ -43,6 +43,7 @@ export function startVolumeEnginePlaybackLoop({
       elapsed = 0;
     }
 
+    engine.updateCamera(delta / 1000);
     engine.render();
     frameRef.current = requestAnimationFrame(tick);
   };

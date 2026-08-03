@@ -20,6 +20,7 @@ import type { Moore8Rule } from '../../simulation/rules/moore8Rule';
 import type { RuleNeighborhoodId } from '../../simulation/rules/ruleNeighborhood';
 import type { BrushApplicationMode } from '../useInstrumentStore';
 import type {
+  VolumeCameraMode,
   VolumeColorMode,
   VolumeGridDimensions,
   VolumeNeighborhoodId,
@@ -138,6 +139,10 @@ export type VolumeInstrumentSnapshotState = {
   speed: number;
   burstSteps: number;
   autoRotate: boolean;
+  cameraMode: VolumeCameraMode;
+  flyCameraAcceleration: number;
+  flyCameraBraking: number;
+  flyCameraSpeed: number;
   boundsVisible: boolean;
   worldShape: VolumeWorldShape;
   wrapVolume: boolean;
