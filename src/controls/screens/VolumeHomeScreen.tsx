@@ -33,15 +33,15 @@ export function VolumeHomeScreenSections({
           onRandomizerOpen={onRandomizerOpen}
         />
         <VolumeGridSection />
-        <VolumeCameraSection />
         <VolumeRuleSection onRuleConfigOpen={onRuleConfigOpen} />
         <VolumeSeedSection
           onSeedDesignerOpen={onSeedDesignerOpen}
         />
-        <VolumeLineageSection />
         <VolumeVisualSection
           onVisualCustomizationOpen={onVisualCustomizationOpen}
         />
+        <VolumeLineageSection />
+        <VolumeCameraSection />
         <SnapshotsSection onSnapshotsOpen={onSnapshotsOpen} />
         <SettingsSection onControlsOpen={onControlsOpen} />
     </>

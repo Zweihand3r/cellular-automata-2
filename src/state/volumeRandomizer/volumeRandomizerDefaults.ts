@@ -10,7 +10,7 @@ export const initialVolumeRandomizerLocks: VolumeRandomizerLocks = {
   backgroundColor: false,
   colorMode: false,
   rule: false,
-  ruleNeighborhood: true,
+  ruleNeighborhood: false,
   seed: false,
   seedAgeStamp: false,
   seedMode: false,
