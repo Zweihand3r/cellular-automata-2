@@ -1,23 +1,17 @@
-import type { CSSProperties } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 import { Trash2 } from 'lucide-react';
-import type { ShadingMode } from '../../../../constants/visualPresets';
 import type {
   InstrumentSnapshot,
   InstrumentSnapshotGradientStop,
   InstrumentSnapshotItem,
 } from '../../../../state/snapshots/snapshotTypes';
-import { getRuleNeighborhood } from '../../../../simulation/rules/ruleNeighborhood';
-import { formatRuleNotation } from '../../../../simulation/rules/ruleNotation';
-import { getSeedPattern } from '../../../../simulation/seeding/seedPatterns';
 import { Button } from '../../ui/Button';
+import { FloatingTooltip } from '../../ui/FloatingTooltip';
+import { createSnapshotDescriptor } from './snapshotPresentation';
+import { SnapshotStateTooltip } from './SnapshotStateTooltip';
 import './SnapshotList.css';
 
-const shadingModeLabels: Record<ShadingMode, string> = {
-  age: 'Age',
-  decay: 'Decay',
-  lifecycle: 'Lifecycle',
-  mono: 'Mono',
-};
+const TOOLTIP_DELAY_MS = 350;
 
 export type SnapshotListProps = {
   activeSnapshotId: string | null;
@@ -66,6 +60,8 @@ function SnapshotListItem({
   onApply,
   onDelete,
 }: SnapshotListItemProps) {
+  const contentRef = useRef<HTMLButtonElement>(null);
+  const [isTooltipVisible, setIsTooltipVisible] = useState(false);
   const { snapshot } = item;
   const descriptor = createSnapshotDescriptor(snapshot);
   const isManualSnapshot = item.source === 'saved';
@@ -76,37 +72,51 @@ function SnapshotListItem({
   });
 
   return (
-    <article className={`snapshot-list-item ${isActive ? 'is-active' : ''}`}>
-      <button
-        type="button"
-        className="snapshot-list-item-content"
-        aria-current={isActive ? 'true' : undefined}
-        onClick={() => {
-          if (!isActive) {
-            onApply(item.id);
-          }
-        }}
-      >
-        <div className="snapshot-list-item-text">
-          <span className="snapshot-list-item-title">
-            <span>{title}</span>
-          </span>
-          <span>{meta}</span>
-        </div>
-        <SnapshotVisualPreview snapshot={snapshot} />
-      </button>
+    <>
+      <article className={`snapshot-list-item ${isActive ? 'is-active' : ''}`}>
+        <button
+          ref={contentRef}
+          type="button"
+          className="snapshot-list-item-content"
+          aria-current={isActive ? 'true' : undefined}
+          onBlur={() => setIsTooltipVisible(false)}
+          onClick={() => {
+            setIsTooltipVisible(false);
+            if (!isActive) {
+              onApply(item.id);
+            }
+          }}
+          onFocus={() => setIsTooltipVisible(true)}
+          onPointerEnter={() => setIsTooltipVisible(true)}
+          onPointerLeave={() => setIsTooltipVisible(false)}
+        >
+          <div className="snapshot-list-item-text">
+            <span className="snapshot-list-item-title">
+              <span>{title}</span>
+            </span>
+            <span>{meta}</span>
+          </div>
+          <SnapshotVisualPreview snapshot={snapshot} />
+        </button>
 
-      {onDelete && (
-        <div className="snapshot-list-item-actions">
-          <Button
-            aria-label="Delete snapshot"
-            className="snapshot-delete-button"
-            icon={<Trash2 size={14} strokeWidth={2.4} />}
-            onClick={() => onDelete(item.id)}
-          />
-        </div>
-      )}
-    </article>
+        {onDelete && (
+          <div className="snapshot-list-item-actions">
+            <Button
+              aria-label="Delete snapshot"
+              className="snapshot-delete-button"
+              icon={<Trash2 size={14} strokeWidth={2.4} />}
+              onClick={() => onDelete(item.id)}
+            />
+          </div>
+        )}
+      </article>
+      <FloatingTooltip
+        anchorRef={contentRef}
+        delay={TOOLTIP_DELAY_MS}
+        label={<SnapshotStateTooltip snapshot={snapshot} />}
+        visible={isTooltipVisible}
+      />
+    </>
   );
 }
 
@@ -115,22 +125,21 @@ type SnapshotVisualPreviewProps = {
 };
 
 function SnapshotVisualPreview({ snapshot }: SnapshotVisualPreviewProps) {
-  const backgroundColor = snapshot.state.backgroundColor;
-  const isLifecycle = snapshot.state.shadingMode === 'lifecycle';
+  const visual = createSnapshotVisual(snapshot);
   const previewStyle = {
-    '--snapshot-preview-bg': backgroundColor,
-    '--snapshot-preview-strip': createSnapshotPreviewBackground(snapshot),
-    '--snapshot-preview-age-strip': createGradientBackground(snapshot.state.ageGradientStops),
-    '--snapshot-preview-decay-strip': createGradientBackground(snapshot.state.decayGradientStops),
+    '--snapshot-preview-bg': visual.backgroundColor,
+    '--snapshot-preview-strip': visual.primary,
+    '--snapshot-preview-age-strip': visual.age,
+    '--snapshot-preview-secondary-strip': visual.secondary,
   } as CSSProperties;
 
   return (
     <div className="snapshot-visual-preview" style={previewStyle} aria-hidden="true">
       <span className="snapshot-background-swatch" />
-      {isLifecycle ? (
+      {visual.isLifecycle ? (
         <span className="snapshot-lifecycle-strips">
           <span className="snapshot-gradient-strip snapshot-age-strip" />
-          <span className="snapshot-gradient-strip snapshot-decay-strip" />
+          <span className="snapshot-gradient-strip snapshot-secondary-strip" />
         </span>
       ) : (
         <span className="snapshot-gradient-strip" />
@@ -139,19 +148,34 @@ function SnapshotVisualPreview({ snapshot }: SnapshotVisualPreviewProps) {
   );
 }
 
-function createSnapshotDescriptor(snapshot: InstrumentSnapshot) {
-  const neighborhood = getRuleNeighborhood(snapshot.state.ruleNeighborhood);
-  const ruleLabel = formatRuleNotation(snapshot.state.rule, {
-    maxNeighborCount: neighborhood.maxNeighborCount,
-    neighborhoodLabel: neighborhood.notationLabel,
-  });
-  const shadingLabel = shadingModeLabels[snapshot.state.shadingMode];
-  const seedPattern = getSeedPattern(snapshot.state.seedPatternId);
+function createSnapshotVisual(snapshot: InstrumentSnapshot) {
+  if (snapshot.type === '3d') {
+    const age = createGradientBackground(snapshot.state.ageGradientStops);
+    const refractory = createGradientBackground(
+      snapshot.state.refractoryGradientStops,
+    );
 
-  return [ruleLabel, seedPattern.name, shadingLabel].join(' • ');
+    return {
+      age,
+      backgroundColor: snapshot.state.backgroundColor,
+      isLifecycle: snapshot.state.colorMode === 'lifecycle',
+      primary: createVolumeSnapshotPreviewBackground(snapshot),
+      secondary: refractory,
+    };
+  }
+
+  return {
+    age: createGradientBackground(snapshot.state.ageGradientStops),
+    backgroundColor: snapshot.state.backgroundColor,
+    isLifecycle: snapshot.state.shadingMode === 'lifecycle',
+    primary: createFlatSnapshotPreviewBackground(snapshot),
+    secondary: createGradientBackground(snapshot.state.decayGradientStops),
+  };
 }
 
-function createSnapshotPreviewBackground(snapshot: InstrumentSnapshot) {
+function createFlatSnapshotPreviewBackground(
+  snapshot: Extract<InstrumentSnapshot, { type: '2d' }>,
+) {
   switch (snapshot.state.shadingMode) {
     case 'age':
       return createGradientBackground(snapshot.state.ageGradientStops);
@@ -162,6 +186,22 @@ function createSnapshotPreviewBackground(snapshot: InstrumentSnapshot) {
     case 'mono':
     default:
       return snapshot.state.monoColor;
+  }
+}
+
+function createVolumeSnapshotPreviewBackground(
+  snapshot: Extract<InstrumentSnapshot, { type: '3d' }>,
+) {
+  switch (snapshot.state.colorMode) {
+    case 'age':
+      return createGradientBackground(snapshot.state.ageGradientStops);
+    case 'lifecycle':
+      return 'transparent';
+    case 'refractory':
+      return createGradientBackground(snapshot.state.refractoryGradientStops);
+    case 'mono':
+    default:
+      return snapshot.state.liveColor;
   }
 }
 

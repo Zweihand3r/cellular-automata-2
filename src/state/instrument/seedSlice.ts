@@ -83,7 +83,7 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
         ? createSeedValue()
         : state.seedValue,
     }));
-    notifyInstrumentSnapshotCaptured('seed-reroll');
+    notifyInstrumentSnapshotCaptured('2d', 'seed-reroll');
   },
   reseedCanvas: () => {
     const state = get();

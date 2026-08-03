@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { applyVolumeInstrumentPatch } from './useVolumeInstrumentStore';
+import {
+  applyVolumeInstrumentRandomizerPatch,
+} from './useVolumeInstrumentStore';
 import {
   forceUnlockedVolumeRandomizerLocks,
   initialVolumeRandomizerArchetypes,
@@ -60,7 +62,7 @@ create<VolumeRandomizerStore>()(
       randomizeAgeGradient: () => {
         const { archetypes, locks } = get();
 
-        applyVolumeInstrumentPatch((state) =>
+        applyVolumeInstrumentRandomizerPatch('visual-randomizer', (state) =>
           createRandomVolumeAgeGradientPatch(
             state,
             locks,
@@ -69,14 +71,15 @@ create<VolumeRandomizerStore>()(
         );
       },
       randomizeAgeGradientStopColors: () => {
-        applyVolumeInstrumentPatch(
+        applyVolumeInstrumentRandomizerPatch(
+          'visual-randomizer',
           createRandomVolumeAgeGradientStopColorsPatch,
         );
       },
       randomizeAllInstrument: () => {
         const { archetypes } = get();
 
-        applyVolumeInstrumentPatch((state) =>
+        applyVolumeInstrumentRandomizerPatch('instrument-randomizer', (state) =>
           createRandomVolumeInstrumentPatch(
             state,
             forceUnlockedVolumeRandomizerLocks,
@@ -92,7 +95,7 @@ create<VolumeRandomizerStore>()(
           seedLockBehavior,
         } = get();
 
-        applyVolumeInstrumentPatch((state) =>
+        applyVolumeInstrumentRandomizerPatch('instrument-randomizer', (state) =>
           createRandomVolumeInstrumentPatch(
             state,
             locks,
@@ -104,7 +107,7 @@ create<VolumeRandomizerStore>()(
       randomizeLifecycleGradient: () => {
         const { archetypes, locks } = get();
 
-        applyVolumeInstrumentPatch((state) =>
+        applyVolumeInstrumentRandomizerPatch('visual-randomizer', (state) =>
           createRandomVolumeLifecycleGradientPatch(
             state,
             locks,
@@ -115,7 +118,7 @@ create<VolumeRandomizerStore>()(
       randomizeRefractoryGradient: () => {
         const { archetypes } = get();
 
-        applyVolumeInstrumentPatch((state) =>
+        applyVolumeInstrumentRandomizerPatch('visual-randomizer', (state) =>
           createRandomVolumeRefractoryGradientPatch(
             state,
             archetypes.refractoryGradient,
@@ -123,14 +126,15 @@ create<VolumeRandomizerStore>()(
         );
       },
       randomizeRefractoryGradientStopColors: () => {
-        applyVolumeInstrumentPatch(
+        applyVolumeInstrumentRandomizerPatch(
+          'visual-randomizer',
           createRandomVolumeRefractoryGradientStopColorsPatch,
         );
       },
       randomizeRuleForCurrentNeighborhood: () => {
         const { archetypes } = get();
 
-        applyVolumeInstrumentPatch((state) =>
+        applyVolumeInstrumentRandomizerPatch('rule-randomizer', (state) =>
           createRandomVolumeRuleForCurrentNeighborhoodPatch(
             state,
             archetypes.rule,
@@ -140,7 +144,7 @@ create<VolumeRandomizerStore>()(
       randomizeRuleSection: () => {
         const { archetypes, locks } = get();
 
-        applyVolumeInstrumentPatch((state) =>
+        applyVolumeInstrumentRandomizerPatch('rule-randomizer', (state) =>
           createRandomVolumeRulePatch(
             state,
             locks,
@@ -151,7 +155,7 @@ create<VolumeRandomizerStore>()(
       randomizeSeedSection: () => {
         const { locks } = get();
 
-        applyVolumeInstrumentPatch((state) =>
+        applyVolumeInstrumentRandomizerPatch('seed-randomizer', (state) =>
           createRandomVolumeSeedPatch(
             state,
             locks,
@@ -161,7 +165,7 @@ create<VolumeRandomizerStore>()(
       randomizeVisualSection: () => {
         const { archetypes, locks } = get();
 
-        applyVolumeInstrumentPatch((state) =>
+        applyVolumeInstrumentRandomizerPatch('visual-randomizer', (state) =>
           createRandomVolumeVisualPatch(
             state,
             locks,

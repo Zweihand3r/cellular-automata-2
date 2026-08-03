@@ -6,7 +6,7 @@ scope, phase boundaries, important decisions, and immediate next work clear.
 
 ## Current Epic: 3D Cellular Automata
 
-Status: **Phase 5 complete — Phase 6 pending**
+Status: **Phase 6 in progress**
 
 Goal: add a true volumetric cellular automata instrument alongside the primary
 2D Moore-8 instrument. The 3D instrument should reuse the project's mature
@@ -294,15 +294,15 @@ brushes, capability reporting, and performance tuning.
 
 ## Phase 6: Persistence And Interaction
 
-Status: **Pending**
+Status: **In Progress**
 
 Purpose: make the volume instrument reproducible, editable, portable, and
 robust across supported hardware.
 
-- [ ] Add volume snapshots containing explicit width, height, depth, rule state
-  count, and the complete live/refractory state texture.
-- [ ] Add volume snapshot import and export with schema and capability
-  validation.
+- [x] Add typed 2D and 3D instrument snapshots with optional resolved grid
+  dimensions. Keep live cell and voxel textures outside the snapshot schema.
+- [x] Add validated clipboard and console import/export with automatic
+  instrument switching.
 - [ ] Add editable slice-plane selection and slice-local cell mutation.
 - [ ] Add basic cube and sphere brushes.
 - [ ] Reuse preview infrastructure for slice and brush previews where practical.

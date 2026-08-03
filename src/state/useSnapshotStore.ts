@@ -1,11 +1,15 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { MAX_RANDOMIZER_SNAPSHOTS } from '../constants/snapshots';
+import type { InstrumentMode } from '../constants/instrumentModes';
 import {
-  createInstrumentSnapshot,
-  createInstrumentSnapshotPatch,
+  createInstrumentSnapshotFromUnknown,
   getInstrumentSnapshotKey,
-} from './snapshots/instrumentSnapshot';
+} from './snapshots/snapshotCodec';
+import {
+  applyInstrumentSnapshot,
+  captureInstrumentSnapshot,
+} from './snapshots/snapshotApplication';
 import type {
   InstrumentSnapshot,
   InstrumentSnapshotItem,
@@ -13,10 +17,10 @@ import type {
 } from './snapshots/snapshotTypes';
 import {
   setInstrumentSnapshotCaptureListener,
-  useInstrumentStore,
-} from './useInstrumentStore';
+} from './instrument/snapshotCapture';
+import { useInstrumentModeStore } from './useInstrumentModeStore';
 
-const SAVED_SNAPSHOT_STORAGE_KEY = 'ca2-saved-snapshots-v1';
+const SAVED_SNAPSHOT_STORAGE_KEY = 'ca2-saved-snapshots-v2';
 
 export type SnapshotState = {
   activeSnapshotId: string | null;
@@ -33,7 +37,10 @@ export type SnapshotActions = {
   applyNextSnapshot: () => void;
   applyPreviousSnapshot: () => void;
   applySnapshot: (snapshotId: string) => void;
-  captureSnapshot: (source?: InstrumentSessionSnapshotSource) => void;
+  captureSnapshot: (
+    source?: InstrumentSessionSnapshotSource,
+    instrumentMode?: InstrumentMode,
+  ) => void;
   clearRandomizerSnapshots: () => void;
   deleteSnapshot: (snapshotId: string) => void;
   saveSnapshot: (name: string) => SaveSnapshotResult;
@@ -88,10 +95,13 @@ export const useSnapshotStore = create<SnapshotStore>()(
           applySnapshotItem(item);
         }
       },
-      captureSnapshot: (source = 'quick') => {
-        const instrumentState = useInstrumentStore.getState();
+      captureSnapshot: (
+        source = 'quick',
+        instrumentMode = useInstrumentModeStore.getState().instrumentMode,
+      ) => {
+        const snapshot = captureInstrumentSnapshot(instrumentMode);
 
-        set((state) => addSnapshotItem(state, source, instrumentState));
+        set((state) => addSnapshotItem(state, source, snapshot));
       },
       clearRandomizerSnapshots: () => {
         set((state) => ({
@@ -116,8 +126,9 @@ export const useSnapshotStore = create<SnapshotStore>()(
         }));
       },
       saveSnapshot: (name) => {
-        const instrumentState = useInstrumentStore.getState();
-        const result = createSavedSnapshotUpdate(get(), name, instrumentState);
+        const instrumentMode = useInstrumentModeStore.getState().instrumentMode;
+        const snapshot = captureInstrumentSnapshot(instrumentMode);
+        const result = createSavedSnapshotUpdate(get(), name, snapshot);
 
         if (!result.ok) {
           return result;
@@ -148,16 +159,15 @@ export const useSnapshotStore = create<SnapshotStore>()(
   ),
 );
 
-setInstrumentSnapshotCaptureListener((source) => {
-  useSnapshotStore.getState().captureSnapshot(source);
+setInstrumentSnapshotCaptureListener((instrumentMode, source) => {
+  useSnapshotStore.getState().captureSnapshot(source, instrumentMode);
 });
 
 function addSnapshotItem(
   state: SnapshotStore,
   source: InstrumentSessionSnapshotSource,
-  instrumentState: ReturnType<typeof useInstrumentStore.getState>,
+  snapshot: InstrumentSnapshot,
 ): Partial<SnapshotState> {
-  const snapshot = createInstrumentSnapshot(instrumentState);
   const snapshotId = createSnapshotId();
   const createdAt = Date.now();
 
@@ -200,7 +210,7 @@ function addSnapshotItem(
 function createSavedSnapshotUpdate(
   state: SnapshotStore,
   name: string,
-  instrumentState: ReturnType<typeof useInstrumentStore.getState>,
+  snapshot: InstrumentSnapshot,
 ):
   | { ok: true; patch: Partial<SnapshotState> }
   | { ok: false; reason: 'duplicate-name' | 'empty-name' } {
@@ -210,7 +220,6 @@ function createSavedSnapshotUpdate(
     return { ok: false, reason: 'empty-name' };
   }
 
-  const snapshot = createInstrumentSnapshot(instrumentState);
   const snapshotKey = getInstrumentSnapshotKey(snapshot);
   const createdAt = Date.now();
   const matchingSnapshotItem = state.snapshotItems.find(
@@ -256,12 +265,7 @@ function applySnapshotItem(item: InstrumentSnapshotItem) {
 function applySnapshotToInstrument(snapshot: InstrumentSnapshot) {
   const { applySnapshotGrid } = useSnapshotStore.getState();
 
-  useInstrumentStore.setState((state) =>
-    createInstrumentSnapshotPatch(snapshot, state.seedApplyToken, {
-      applyGrid: applySnapshotGrid,
-      gridMetrics: state.gridMetrics,
-    }),
-  );
+  applyInstrumentSnapshot(snapshot, { applyGrid: applySnapshotGrid });
 }
 
 function getActiveSnapshotIndex(state: SnapshotState) {
@@ -305,22 +309,36 @@ function sanitizeSavedSnapshotItems(value: unknown): InstrumentSnapshotItem[] {
     return [];
   }
 
-  return value.filter(isSavedSnapshotItem);
+  return value.flatMap((item) => {
+    if (!isSavedSnapshotItemEnvelope(item)) {
+      return [];
+    }
+
+    try {
+      return [{
+        ...item,
+        snapshot: createInstrumentSnapshotFromUnknown(item.snapshot),
+      }];
+    } catch {
+      return [];
+    }
+  });
 }
 
-function isSavedSnapshotItem(value: unknown): value is InstrumentSnapshotItem {
+function isSavedSnapshotItemEnvelope(
+  value: unknown,
+): value is Omit<InstrumentSnapshotItem, 'snapshot'> & { snapshot: unknown } {
   if (!value || typeof value !== 'object') {
     return false;
   }
 
-  const item = value as Partial<InstrumentSnapshotItem>;
+  const item = value as Record<string, unknown>;
 
   return (
     typeof item.id === 'string' &&
     typeof item.createdAt === 'number' &&
     typeof item.name === 'string' &&
     item.source === 'saved' &&
-    Boolean(item.snapshot) &&
-    typeof item.snapshot === 'object'
+    Boolean(item.snapshot)
   );
 }

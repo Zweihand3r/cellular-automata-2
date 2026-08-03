@@ -38,6 +38,7 @@ const volumeHomeSectionIds: ControlSectionId[] = [
   'volume-seed',
   'volume-lineages',
   'volume-visual',
+  'snapshots',
   'settings',
 ];
 
@@ -137,6 +138,7 @@ export function HomeScreenScaffold({
                         onRandomizerOpen={onRandomizerOpen}
                         onRuleConfigOpen={onRuleConfigOpen}
                         onSeedDesignerOpen={onSeedDesignerOpen}
+                        onSnapshotsOpen={onSnapshotsOpen}
                         onVisualCustomizationOpen={onVisualCustomizationOpen}
                       />
                     )}

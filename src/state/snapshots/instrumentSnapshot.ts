@@ -16,13 +16,13 @@ import {
 } from '../../simulation/seeding/seedRegion';
 import {
   INSTRUMENT_SNAPSHOT_VERSION,
-  type InstrumentSnapshot,
+  type FlatInstrumentSnapshot,
+  type FlatInstrumentSnapshotState,
   type InstrumentSnapshotGradientStop,
-  type InstrumentSnapshotState,
 } from './snapshotTypes';
 
 export type InstrumentSnapshotInput = Omit<
-  InstrumentSnapshotState,
+  FlatInstrumentSnapshotState,
   'ageGradientStops' | 'decayGradientStops'
 > & {
   ageGradientStops: AgeGradientStop[];
@@ -33,20 +33,40 @@ export type InstrumentSnapshotInput = Omit<
 
 export function createInstrumentSnapshot(
   state: InstrumentSnapshotInput,
-): InstrumentSnapshot {
+): FlatInstrumentSnapshot {
+  const grid = createResolvedSnapshotGrid(state);
+
   return {
     version: INSTRUMENT_SNAPSHOT_VERSION,
-    grid: {
-      cellSize: state.cellSize,
-      columns: state.gridMetrics.columns,
-      rows: state.gridMetrics.rows,
-    },
+    type: '2d',
+    ...(grid ? { grid } : {}),
     state: cloneSnapshotState(state),
   };
 }
 
+function createResolvedSnapshotGrid(state: InstrumentSnapshotInput) {
+  const { columns, rows } = state.gridMetrics;
+
+  if (
+    !Number.isFinite(state.cellSize)
+    || state.cellSize <= 0
+    || !Number.isInteger(columns)
+    || columns <= 0
+    || !Number.isInteger(rows)
+    || rows <= 0
+  ) {
+    return undefined;
+  }
+
+  return {
+    cellSize: state.cellSize,
+    columns,
+    rows,
+  };
+}
+
 export function createInstrumentSnapshotPatch(
-  snapshot: InstrumentSnapshot,
+  snapshot: FlatInstrumentSnapshot,
   seedApplyToken: number,
   options: {
     applyGrid?: boolean;
@@ -79,11 +99,9 @@ export function createInstrumentSnapshotPatch(
   };
 }
 
-export function getInstrumentSnapshotKey(snapshot: InstrumentSnapshot) {
-  return JSON.stringify(snapshot);
-}
-
-function cloneSnapshotState(state: InstrumentSnapshotInput): InstrumentSnapshotState {
+function cloneSnapshotState(
+  state: InstrumentSnapshotInput,
+): FlatInstrumentSnapshotState {
   return {
     speed: state.speed,
     burstSteps: state.burstSteps,
@@ -139,7 +157,7 @@ function cloneSnapshotState(state: InstrumentSnapshotInput): InstrumentSnapshotS
 }
 
 function createInstrumentStatePatch(
-  state: InstrumentSnapshotState,
+  state: FlatInstrumentSnapshotState,
 ) {
   const lineageFeaturesAvailable = hasMultipleLineages(state.lineages);
 
@@ -202,7 +220,7 @@ function createInstrumentStatePatch(
 }
 
 function createSnapshotGridPatch(
-  snapshot: InstrumentSnapshot,
+  snapshot: FlatInstrumentSnapshot,
   options: {
     applyGrid?: boolean;
     gridMetrics?: GridMetrics;
@@ -223,7 +241,7 @@ function createSnapshotGridPatch(
 }
 
 function resolveSnapshotTargetGridMetrics(
-  snapshot: InstrumentSnapshot,
+  snapshot: FlatInstrumentSnapshot,
   options: {
     applyGrid?: boolean;
     gridMetrics?: GridMetrics;
@@ -245,7 +263,7 @@ function resolveSnapshotTargetGridMetrics(
 }
 
 function selectSnapshotCellSize(
-  grid: NonNullable<InstrumentSnapshot['grid']>,
+  grid: NonNullable<FlatInstrumentSnapshot['grid']>,
   gridMetrics?: GridMetrics,
 ) {
   const snapshotCellSize = normalizeCellSize(grid.cellSize);
@@ -272,7 +290,7 @@ function normalizeCellSize(cellSize: number) {
 }
 
 function canSupportGrid(
-  grid: NonNullable<InstrumentSnapshot['grid']>,
+  grid: NonNullable<FlatInstrumentSnapshot['grid']>,
   cellSize: number,
   gridMetrics: GridMetrics,
 ) {

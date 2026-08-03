@@ -1,0 +1,526 @@
+import {
+  getVolumeMaxNeighborCount,
+  MAX_VOLUME_RESOLUTION,
+  MIN_VOLUME_RESOLUTION,
+} from '../../constants/volumeDefaults';
+import { MAX_LINEAGES } from '../../constants/lineages';
+import { MAX_AGE_GRADIENT_STOPS } from '../../constants/visualPresets';
+import {
+  MAX_VOLUME_STATE_COUNT,
+  MIN_VOLUME_STATE_COUNT,
+} from '../../simulation/volume/rules/volumeRule';
+import {
+  DEFAULT_RULE_NEIGHBORHOOD,
+  getRuleNeighborhood,
+  RULE_NEIGHBORHOODS,
+  type RuleNeighborhoodId,
+} from '../../simulation/rules/ruleNeighborhood';
+import { DEFAULT_INSTRUMENT_SNAPSHOT, createSnapshotFromPartial } from './defaultSnapshot';
+import {
+  INSTRUMENT_SNAPSHOT_VERSION,
+  type InstrumentSnapshot,
+  type PartialFlatInstrumentSnapshot,
+  type PartialInstrumentSnapshot,
+  type PartialVolumeInstrumentSnapshot,
+} from './snapshotTypes';
+import {
+  DEFAULT_VOLUME_INSTRUMENT_SNAPSHOT,
+  createVolumeSnapshotFromPartial,
+} from './volumeInstrumentSnapshot';
+
+const ENVELOPE_KEYS = new Set(['grid', 'state', 'type', 'version']);
+const DYNAMIC_PARAMETER_PATHS = new Set([
+  'state.customBrushParameters',
+  'state.seedParameters',
+]);
+
+export function parseInstrumentSnapshotJson(value: string) {
+  let parsedValue: unknown;
+
+  try {
+    parsedValue = JSON.parse(value);
+  } catch {
+    throw new Error('Snapshot JSON could not be parsed.');
+  }
+
+  return createInstrumentSnapshotFromUnknown(parsedValue);
+}
+
+export function createInstrumentSnapshotFromUnknown(
+  value: unknown,
+): InstrumentSnapshot {
+  const partialSnapshot = validatePartialInstrumentSnapshot(value);
+
+  return partialSnapshot.type === '3d'
+    ? createVolumeSnapshotFromPartial(partialSnapshot)
+    : createSnapshotFromPartial(partialSnapshot);
+}
+
+export function getInstrumentSnapshotKey(snapshot: InstrumentSnapshot) {
+  return JSON.stringify(snapshot);
+}
+
+function validatePartialInstrumentSnapshot(
+  value: unknown,
+): PartialInstrumentSnapshot {
+  if (!isRecord(value)) {
+    throw new Error('Snapshot must be a JSON object.');
+  }
+
+  assertKnownKeys(value, ENVELOPE_KEYS, 'snapshot');
+
+  if (value.type !== '2d' && value.type !== '3d') {
+    throw new Error('Snapshot type must be "2d" or "3d".');
+  }
+
+  if (
+    value.version !== undefined
+    && value.version !== INSTRUMENT_SNAPSHOT_VERSION
+  ) {
+    throw new Error(
+      `Snapshot version ${String(value.version)} is not supported.`,
+    );
+  }
+
+  if (value.state !== undefined && !isRecord(value.state)) {
+    throw new Error('Snapshot state must be an object when provided.');
+  }
+
+  if (value.grid !== undefined && !isRecord(value.grid)) {
+    throw new Error('Snapshot grid must be an object when provided.');
+  }
+
+  if (value.type === '3d') {
+    validateVolumeGrid(value.grid);
+    validatePartialRecord(
+      value.state,
+      DEFAULT_VOLUME_INSTRUMENT_SNAPSHOT.state,
+      'state',
+    );
+    validateVolumeEnums(value.state);
+    validateSnapshotCollections(value.state, '3d');
+
+    return value as PartialVolumeInstrumentSnapshot;
+  }
+
+  validateFlatGrid(value.grid);
+  validatePartialRecord(
+    value.state,
+    DEFAULT_INSTRUMENT_SNAPSHOT.state,
+    'state',
+  );
+  validateFlatEnums(value.state);
+  validateSnapshotCollections(value.state, '2d');
+
+  return value as PartialFlatInstrumentSnapshot;
+}
+
+function validateFlatGrid(value: unknown) {
+  if (value === undefined) {
+    return;
+  }
+
+  const grid = value as Record<string, unknown>;
+  assertKnownKeys(
+    grid,
+    new Set(['cellSize', 'columns', 'rows']),
+    'grid',
+  );
+
+  if (!Number.isFinite(grid.cellSize) || Number(grid.cellSize) <= 0) {
+    throw new Error('Snapshot grid.cellSize must be a positive number.');
+  }
+
+  for (const key of ['columns', 'rows']) {
+    if (!Number.isInteger(grid[key]) || Number(grid[key]) <= 0) {
+      throw new Error(`Snapshot grid.${key} must be a positive whole number.`);
+    }
+  }
+}
+
+function validateVolumeGrid(value: unknown) {
+  if (value === undefined) {
+    return;
+  }
+
+  const grid = value as Record<string, unknown>;
+  assertKnownKeys(
+    grid,
+    new Set(['depth', 'height', 'width']),
+    'grid',
+  );
+  const dimensions = ['width', 'height', 'depth'].map((key) => grid[key]);
+
+  if (!dimensions.every(Number.isInteger)) {
+    throw new Error('3D snapshot dimensions must be whole numbers.');
+  }
+
+  const [width, height, depth] = dimensions as number[];
+
+  if (width !== height || width !== depth) {
+    throw new Error('Only cubic 3D snapshot dimensions are currently supported.');
+  }
+
+  if (width < MIN_VOLUME_RESOLUTION || width > MAX_VOLUME_RESOLUTION) {
+    throw new Error(
+      `3D snapshot resolution must be between ${MIN_VOLUME_RESOLUTION} and ${MAX_VOLUME_RESOLUTION}.`,
+    );
+  }
+}
+
+function validatePartialRecord(
+  value: unknown,
+  template: Record<string, unknown>,
+  path: string,
+) {
+  if (value === undefined) {
+    return;
+  }
+
+  if (!isRecord(value)) {
+    throw new Error(`Snapshot ${path} must be an object.`);
+  }
+
+  assertKnownKeys(value, new Set(Object.keys(template)), path);
+
+  for (const [key, fieldValue] of Object.entries(value)) {
+    const fieldPath = `${path}.${key}`;
+    const templateValue = template[key];
+
+    if (DYNAMIC_PARAMETER_PATHS.has(fieldPath)) {
+      validateParameterRecord(fieldValue, fieldPath);
+      continue;
+    }
+
+    validatePartialValue(fieldValue, templateValue, fieldPath);
+  }
+}
+
+function validatePartialValue(
+  value: unknown,
+  template: unknown,
+  path: string,
+) {
+  if (Array.isArray(template)) {
+    if (!Array.isArray(value)) {
+      throw new Error(`Snapshot ${path} must be an array.`);
+    }
+
+    if (isTupleTemplate(template)) {
+      if (value.length !== template.length) {
+        throw new Error(
+          `Snapshot ${path} must contain ${template.length} values.`,
+        );
+      }
+
+      value.forEach((item, index) => {
+        validatePartialValue(item, template[index], `${path}[${index}]`);
+      });
+      return;
+    }
+
+    const itemTemplate = template[0];
+
+    if (itemTemplate !== undefined) {
+      value.forEach((item, index) => {
+        validatePartialValue(item, itemTemplate, `${path}[${index}]`);
+      });
+    }
+    return;
+  }
+
+  if (isRecord(template)) {
+    validatePartialRecord(value, template, path);
+    return;
+  }
+
+  if (typeof value !== typeof template) {
+    throw new Error(
+      `Snapshot ${path} must be ${typeof template}.`,
+    );
+  }
+
+  if (typeof value === 'number' && !Number.isFinite(value)) {
+    throw new Error(`Snapshot ${path} must be a finite number.`);
+  }
+}
+
+function isTupleTemplate(template: unknown[]) {
+  return template.length > 1
+    && new Set(template.map(getValueCategory)).size > 1;
+}
+
+function getValueCategory(value: unknown) {
+  if (Array.isArray(value)) {
+    return 'array';
+  }
+
+  if (isRecord(value)) {
+    return 'record';
+  }
+
+  return typeof value;
+}
+
+function validateParameterRecord(value: unknown, path: string) {
+  if (!isRecord(value)) {
+    throw new Error(`Snapshot ${path} must be an object.`);
+  }
+
+  for (const [key, parameter] of Object.entries(value)) {
+    if (typeof parameter !== 'number' && typeof parameter !== 'string') {
+      throw new Error(
+        `Snapshot ${path}.${key} must be a number or string.`,
+      );
+    }
+  }
+}
+
+function validateVolumeEnums(value: unknown) {
+  if (!isRecord(value)) {
+    return;
+  }
+
+  assertEnum(value, 'worldShape', ['cube', 'sphere']);
+  assertEnum(value, 'ruleNeighborhood', ['von-neumann-6', 'moore-26']);
+  assertEnum(value, 'seedPatternId', [
+    'noise',
+    'plane-bands',
+    'lattice',
+    'shape',
+  ]);
+  assertEnum(value, 'seedAgeStampMode', [
+    'none',
+    'random',
+    'horizontal',
+    'vertical',
+    'diagonal',
+    'radial',
+  ]);
+  assertEnum(value, 'seedLineageStampMode', ['all', 'selected']);
+  assertEnum(value, 'colorMode', [
+    'mono',
+    'age',
+    'lifecycle',
+    'refractory',
+  ]);
+  assertEnum(value, 'voxelAgeSizingMode', [
+    'constant',
+    'grow',
+    'shrink',
+    'pulse',
+  ]);
+}
+
+function validateFlatEnums(value: unknown) {
+  if (!isRecord(value)) {
+    return;
+  }
+
+  assertEnum(value, 'displayMode', ['flat', 'planet']);
+  assertEnum(
+    value,
+    'ruleNeighborhood',
+    RULE_NEIGHBORHOODS.map((neighborhood) => neighborhood.id),
+  );
+  assertEnum(value, 'seedPatternId', ['noise', 'lines', 'lattice', 'shape']);
+  assertEnum(value, 'customBrushPatternId', [
+    'noise',
+    'lines',
+    'lattice',
+    'shape',
+  ]);
+  assertEnum(value, 'seedAgeStampMode', [
+    'none',
+    'random',
+    'horizontal',
+    'vertical',
+    'diagonal',
+    'radial',
+  ]);
+  assertEnum(value, 'seedLineageStampMode', ['all', 'selected']);
+  assertEnum(value, 'shadingMode', ['age', 'decay', 'lifecycle', 'mono']);
+  assertEnum(value, 'brushApplicationMode', ['stroke', 'continuous']);
+  assertEnum(value, 'brushShape', ['square', 'diamond', 'circle', 'custom']);
+  assertEnum(value, 'planetAtmosphereMode', ['none', 'rim', 'haze', 'bulb']);
+  assertEnum(value, 'planetProjection', ['sphere', 'plane']);
+}
+
+function validateSnapshotCollections(
+  value: unknown,
+  type: '2d' | '3d',
+) {
+  if (!isRecord(value)) {
+    return;
+  }
+
+  let lineageIds = (
+    type === '3d'
+      ? DEFAULT_VOLUME_INSTRUMENT_SNAPSHOT.state.lineages
+      : DEFAULT_INSTRUMENT_SNAPSHOT.state.lineages
+  ).map((lineage) => lineage.id);
+
+  if (Array.isArray(value.lineages)) {
+    if (value.lineages.length < 1 || value.lineages.length > MAX_LINEAGES) {
+      throw new Error(
+        `Snapshot state.lineages must contain 1–${MAX_LINEAGES} entries.`,
+      );
+    }
+
+    lineageIds = value.lineages.map((lineage) => (
+      Number(isRecord(lineage) ? lineage.id : Number.NaN)
+    ));
+
+    if (
+      lineageIds.some((id) => (
+        !Number.isInteger(id)
+        || Number(id) < 0
+        || Number(id) >= MAX_LINEAGES
+      ))
+      || new Set(lineageIds).size !== lineageIds.length
+    ) {
+      throw new Error(
+        'Snapshot lineage IDs must be unique non-negative whole numbers.',
+      );
+    }
+  }
+
+  if (
+    value.selectedLineageId !== undefined
+    && (
+      !Number.isInteger(value.selectedLineageId)
+      || !lineageIds.includes(Number(value.selectedLineageId))
+    )
+  ) {
+    throw new Error(
+      'Snapshot state.selectedLineageId must match an available lineage.',
+    );
+  }
+
+  const gradientKeys = type === '3d'
+    ? ['ageGradientStops', 'refractoryGradientStops']
+    : ['ageGradientStops', 'decayGradientStops'];
+
+  for (const key of gradientKeys) {
+    const stops = value[key];
+
+    if (
+      Array.isArray(stops)
+      && (stops.length < 2 || stops.length > MAX_AGE_GRADIENT_STOPS)
+    ) {
+      throw new Error(
+        `Snapshot state.${key} must contain 2–${MAX_AGE_GRADIENT_STOPS} stops.`,
+      );
+    }
+
+    if (
+      Array.isArray(stops)
+      && stops.some((stop) => (
+        Array.isArray(stop)
+        && (
+          Number(stop[1]) < 0
+          || Number(stop[1]) > 100
+        )
+      ))
+    ) {
+      throw new Error(
+        `Snapshot state.${key} positions must be between 0 and 100.`,
+      );
+    }
+  }
+
+  if (!isRecord(value.rule)) {
+    return;
+  }
+
+  if (type === '3d') {
+    const stateCount = value.rule.stateCount;
+
+    if (
+      stateCount !== undefined
+      && (
+        !Number.isInteger(stateCount)
+        || Number(stateCount) < MIN_VOLUME_STATE_COUNT
+        || Number(stateCount) > MAX_VOLUME_STATE_COUNT
+      )
+    ) {
+      throw new Error(
+        `Snapshot state.rule.stateCount must be between ${MIN_VOLUME_STATE_COUNT} and ${MAX_VOLUME_STATE_COUNT}.`,
+      );
+    }
+
+    validateRuleCounts(
+      value.rule,
+      getVolumeMaxNeighborCount(
+        value.ruleNeighborhood === 'von-neumann-6'
+          ? 'von-neumann-6'
+          : 'moore-26',
+      ),
+    );
+    return;
+  }
+
+  const neighborhoodId = typeof value.ruleNeighborhood === 'string'
+    ? value.ruleNeighborhood as RuleNeighborhoodId
+    : DEFAULT_RULE_NEIGHBORHOOD;
+  validateRuleCounts(
+    value.rule,
+    getRuleNeighborhood(neighborhoodId).maxNeighborCount,
+  );
+}
+
+function validateRuleCounts(
+  rule: Record<string, unknown>,
+  maxNeighborCount: number,
+) {
+  for (const key of ['birth', 'survival']) {
+    const counts = rule[key];
+
+    if (
+      Array.isArray(counts)
+      && counts.some((count) => (
+        !Number.isInteger(count)
+        || Number(count) < 0
+        || Number(count) > maxNeighborCount
+      ))
+    ) {
+      throw new Error(
+        `Snapshot state.rule.${key} must contain whole numbers between 0 and ${maxNeighborCount}.`,
+      );
+    }
+  }
+}
+
+function assertEnum(
+  record: Record<string, unknown>,
+  key: string,
+  allowedValues: readonly string[],
+) {
+  if (
+    key in record
+    && (
+      typeof record[key] !== 'string'
+      || !allowedValues.includes(record[key])
+    )
+  ) {
+    throw new Error(
+      `Snapshot state.${key} must be one of: ${allowedValues.join(', ')}.`,
+    );
+  }
+}
+
+function assertKnownKeys(
+  value: Record<string, unknown>,
+  allowedKeys: ReadonlySet<string>,
+  path: string,
+) {
+  const unknownKey = Object.keys(value).find((key) => !allowedKeys.has(key));
+
+  if (unknownKey) {
+    throw new Error(`Snapshot ${path}.${unknownKey} is not supported.`);
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}

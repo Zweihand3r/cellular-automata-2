@@ -6,11 +6,13 @@ import {
 import { useSnapshotStore } from '../../state/useSnapshotStore';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import {
-  createInstrumentSnapshot,
-  createInstrumentSnapshotPatch,
-} from '../../state/snapshots/instrumentSnapshot';
-import { createSnapshotFromPartial } from '../../state/snapshots/defaultSnapshot';
-import type { PartialInstrumentSnapshot } from '../../state/snapshots/snapshotTypes';
+  applyInstrumentSnapshot,
+  captureInstrumentSnapshot,
+} from '../../state/snapshots/snapshotApplication';
+import {
+  parseInstrumentSnapshotJson,
+} from '../../state/snapshots/snapshotCodec';
+import { useInstrumentModeStore } from '../../state/useInstrumentModeStore';
 import {
   getCaConsoleCommands,
   registerCaConsoleCommand,
@@ -126,10 +128,11 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
     {
       id: 'snapshot',
       category: 'snapshot',
-      description: 'Print the current full instrument snapshot JSON.',
+      description: 'Print the current typed instrument snapshot JSON.',
       usage: 'snapshot',
       execute: (context) => {
-        const snapshot = createInstrumentSnapshot(useInstrumentStore.getState());
+        const instrumentMode = useInstrumentModeStore.getState().instrumentMode;
+        const snapshot = captureInstrumentSnapshot(instrumentMode);
 
         context.log(
           'Current snapshot',
@@ -140,7 +143,7 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
     {
       id: 'snapshot.set',
       category: 'snapshot',
-      description: 'Apply a full or partial instrument snapshot JSON object.',
+      description: 'Apply a full or partial typed instrument snapshot JSON object.',
       usage: 'snapshot.set <json>',
       historyMode: 'session',
       inputMode: 'raw',
@@ -151,17 +154,15 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
           throw new Error('Snapshot JSON is required.');
         }
 
-        const snapshot = createSnapshotFromPartial(parseSnapshotJson(rawSnapshot));
+        const snapshot = parseInstrumentSnapshotJson(rawSnapshot);
         const applySnapshotGrid = useSnapshotStore.getState().applySnapshotGrid;
 
-        useInstrumentStore.setState((state) => ({
-          ...createInstrumentSnapshotPatch(snapshot, state.seedApplyToken, {
-            applyGrid: applySnapshotGrid,
-            gridMetrics: state.gridMetrics,
-          }),
-        }));
+        applyInstrumentSnapshot(snapshot, { applyGrid: applySnapshotGrid });
         useSnapshotStore.setState({ activeSnapshotId: null });
-        context.log('Snapshot applied', { version: snapshot.version });
+        context.log('Snapshot applied', {
+          type: snapshot.type,
+          version: snapshot.version,
+        });
       },
     },
     {
@@ -313,30 +314,6 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
       },
     },
   ];
-}
-
-function parseSnapshotJson(value: string): PartialInstrumentSnapshot {
-  let parsedValue: unknown;
-
-  try {
-    parsedValue = JSON.parse(value);
-  } catch {
-    throw new Error('Snapshot JSON could not be parsed.');
-  }
-
-  if (!isRecord(parsedValue)) {
-    throw new Error('Snapshot must be a JSON object.');
-  }
-
-  if ('state' in parsedValue && !isRecord(parsedValue.state)) {
-    throw new Error('Snapshot state must be an object when provided.');
-  }
-
-  return parsedValue as PartialInstrumentSnapshot;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
 }
 
 function isColorSwatchQueue(value: string): value is ColorSwatchQueue {

@@ -49,5 +49,5 @@ export function applyInstrumentRandomizerPatch(
   createPatch: (state: InstrumentState) => Partial<InstrumentState>,
 ) {
   useInstrumentStore.setState((state) => createPatch(state));
-  notifyInstrumentSnapshotCaptured(source);
+  notifyInstrumentSnapshotCaptured('2d', source);
 }

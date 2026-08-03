@@ -24,10 +24,10 @@ import type { SeedParameterValues } from '../../simulation/seeding/seedTypes';
 import { DEFAULT_RULE_NEIGHBORHOOD } from '../../simulation/rules/ruleNeighborhood';
 import {
   INSTRUMENT_SNAPSHOT_VERSION,
-  type InstrumentSnapshot,
+  type FlatInstrumentSnapshot,
   type InstrumentSnapshotGradientStop,
-  type PartialInstrumentSnapshot,
-  type PartialInstrumentSnapshotState,
+  type PartialFlatInstrumentSnapshot,
+  type PartialFlatInstrumentSnapshotState,
 } from './snapshotTypes';
 
 const DEFAULT_AGE_GRADIENT_STOPS: InstrumentSnapshotGradientStop[] = [
@@ -40,8 +40,9 @@ const DEFAULT_DECAY_GRADIENT_STOPS: InstrumentSnapshotGradientStop[] = [
   [DEFAULT_BACKGROUND_COLOR, 100],
 ];
 
-export const DEFAULT_INSTRUMENT_SNAPSHOT: InstrumentSnapshot = {
+export const DEFAULT_INSTRUMENT_SNAPSHOT: FlatInstrumentSnapshot = {
   version: INSTRUMENT_SNAPSHOT_VERSION,
+  type: '2d',
   state: {
     speed: DEFAULT_SPEED_STEPS_PER_SECOND,
     burstSteps: DEFAULT_BURST_STEPS,
@@ -100,23 +101,22 @@ export const DEFAULT_INSTRUMENT_SNAPSHOT: InstrumentSnapshot = {
 };
 
 export function createSnapshotFromPartial(
-  snapshot: PartialInstrumentSnapshot,
-): InstrumentSnapshot {
+  snapshot: PartialFlatInstrumentSnapshot,
+): FlatInstrumentSnapshot {
   const state = mergeSnapshotState(snapshot.state);
-  const grid = snapshot.grid && isCompleteSnapshotGrid(snapshot.grid)
-    ? { ...snapshot.grid }
-    : undefined;
+  const grid = snapshot.grid ? { ...snapshot.grid } : undefined;
 
   return {
     version: INSTRUMENT_SNAPSHOT_VERSION,
+    type: '2d',
     ...(grid ? { grid } : {}),
     state,
   };
 }
 
 function mergeSnapshotState(
-  state: PartialInstrumentSnapshotState = {},
-): InstrumentSnapshot['state'] {
+  state: PartialFlatInstrumentSnapshotState = {},
+): FlatInstrumentSnapshot['state'] {
   const defaultState = DEFAULT_INSTRUMENT_SNAPSHOT.state;
 
   return {
@@ -169,14 +169,4 @@ function mergeParameterValues(
   }
 
   return parameters;
-}
-
-function isCompleteSnapshotGrid(
-  grid: Partial<NonNullable<InstrumentSnapshot['grid']>>,
-): grid is NonNullable<InstrumentSnapshot['grid']> {
-  return (
-    typeof grid.cellSize === 'number' &&
-    typeof grid.columns === 'number' &&
-    typeof grid.rows === 'number'
-  );
 }

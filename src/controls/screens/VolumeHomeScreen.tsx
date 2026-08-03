@@ -7,11 +7,13 @@ import { VolumeSeedSection } from '../volume/VolumeSeedSection';
 import '../volume/VolumeSections.css';
 import { VolumeSimulationSection } from '../volume/VolumeSimulationSection';
 import { VolumeVisualSection } from '../volume/VolumeVisualSection';
+import { SnapshotsSection } from '../sections/SnapshotsSection';
 export type VolumeHomeScreenSectionsProps = {
   onControlsOpen: () => void;
   onRandomizerOpen: () => void;
   onRuleConfigOpen: () => void;
   onSeedDesignerOpen: () => void;
+  onSnapshotsOpen: () => void;
   onVisualCustomizationOpen: () => void;
 };
 
@@ -20,6 +22,7 @@ export function VolumeHomeScreenSections({
   onRandomizerOpen,
   onRuleConfigOpen,
   onSeedDesignerOpen,
+  onSnapshotsOpen,
   onVisualCustomizationOpen,
 }: VolumeHomeScreenSectionsProps) {
   return (
@@ -37,6 +40,7 @@ export function VolumeHomeScreenSections({
         <VolumeVisualSection
           onVisualCustomizationOpen={onVisualCustomizationOpen}
         />
+        <SnapshotsSection onSnapshotsOpen={onSnapshotsOpen} />
         <SettingsSection onControlsOpen={onControlsOpen} />
     </>
   );

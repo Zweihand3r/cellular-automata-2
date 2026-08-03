@@ -1,0 +1,287 @@
+import type { ShadingMode } from '../../../../constants/visualPresets';
+import {
+  getVolumeMaxNeighborCount,
+  VOLUME_NEIGHBORHOOD_OPTIONS,
+} from '../../../../constants/volumeDefaults';
+import { getRuleNeighborhood } from '../../../../simulation/rules/ruleNeighborhood';
+import { formatRuleNotation } from '../../../../simulation/rules/ruleNotation';
+import { getSeedPattern } from '../../../../simulation/seeding/seedPatterns';
+import type {
+  SeedParameter,
+  SeedParameterValues,
+} from '../../../../simulation/seeding/seedTypes';
+import { getVolumeSeedPattern } from '../../../../simulation/volume/seeding/volumeSeedPatterns';
+import { getVolumeRefractoryStateCount } from '../../../../simulation/volume/rules/volumeRule';
+import type { InstrumentSnapshot } from '../../../../state/snapshots/snapshotTypes';
+
+const shadingModeLabels: Record<ShadingMode, string> = {
+  age: 'Age',
+  decay: 'Decay',
+  lifecycle: 'Lifecycle',
+  mono: 'Mono',
+};
+
+const volumeColorModeLabels = {
+  age: 'Age',
+  lifecycle: 'Lifecycle',
+  mono: 'Mono',
+  refractory: 'Refractory',
+} as const;
+
+export type SnapshotStateDetail = {
+  label: string;
+  value: string;
+};
+
+export function createSnapshotDescriptor(snapshot: InstrumentSnapshot) {
+  return [
+    snapshot.type === '3d' ? '3D' : '2D',
+    createSnapshotRuleLabel(snapshot),
+    createSnapshotSeedLabel(snapshot),
+    createSnapshotVisualLabel(snapshot),
+  ].join(' · ');
+}
+
+export function createSnapshotStateDetails(
+  snapshot: InstrumentSnapshot,
+): SnapshotStateDetail[] {
+  const state = snapshot.state;
+
+  return [
+    { label: 'Rule', value: createSnapshotRuleLabel(snapshot) },
+    { label: 'Seed', value: createSnapshotSeedLabel(snapshot) },
+    { label: 'Seed area', value: createSeedAreaLabel(snapshot) },
+    {
+      label: snapshot.type === '3d' ? 'Volume' : 'Grid',
+      value: createGridLabel(snapshot),
+    },
+    { label: 'Visual', value: createSnapshotVisualLabel(snapshot) },
+    ...createVisualStateDetails(snapshot),
+    {
+      label: 'Lineages',
+      value: state.lineages.length <= 1
+        ? 'Disabled'
+        : `${state.lineages.length} enabled`,
+    },
+  ];
+}
+
+function createSnapshotRuleLabel(snapshot: InstrumentSnapshot) {
+  if (snapshot.type === '3d') {
+    const neighborhood = VOLUME_NEIGHBORHOOD_OPTIONS.find(
+      (option) => option.value === snapshot.state.ruleNeighborhood,
+    );
+
+    return formatRuleNotation(snapshot.state.rule, {
+      maxNeighborCount: getVolumeMaxNeighborCount(
+        snapshot.state.ruleNeighborhood,
+      ),
+      neighborhoodLabel: neighborhood?.notationLabel,
+    });
+  }
+
+  const neighborhood = getRuleNeighborhood(snapshot.state.ruleNeighborhood);
+
+  return formatRuleNotation(snapshot.state.rule, {
+    maxNeighborCount: neighborhood.maxNeighborCount,
+    neighborhoodLabel: neighborhood.notationLabel,
+  });
+}
+
+function createSnapshotSeedLabel(snapshot: InstrumentSnapshot) {
+  if (snapshot.type === '3d') {
+    const pattern = getVolumeSeedPattern(snapshot.state.seedPatternId);
+    const dimensions = snapshot.grid ?? {
+      width: snapshot.state.seedRegion.width,
+      height: snapshot.state.seedRegion.height,
+      depth: snapshot.state.seedRegion.depth,
+    };
+    const variant = resolveSeedVariantLabel(
+      pattern.variantParameterId,
+      snapshot.state.seedParameters,
+      pattern.getParameters(dimensions),
+    );
+
+    return variant ? `${pattern.name} · ${variant}` : pattern.name;
+  }
+
+  const pattern = getSeedPattern(snapshot.state.seedPatternId);
+  const columns = snapshot.grid?.columns ?? snapshot.state.seedRegion.width;
+  const rows = snapshot.grid?.rows ?? snapshot.state.seedRegion.height;
+  const gridMetrics = {
+    autoColumns: columns,
+    autoRows: rows,
+    cellSize: snapshot.grid?.cellSize ?? 1,
+    columns,
+    maxColumns: columns,
+    maxRows: rows,
+    rows,
+  };
+  const variant = resolveSeedVariantLabel(
+    pattern.variantParameterId,
+    snapshot.state.seedParameters,
+    pattern.getParameters(gridMetrics),
+  );
+
+  return variant ? `${pattern.name} · ${variant}` : pattern.name;
+}
+
+function createSnapshotVisualLabel(snapshot: InstrumentSnapshot) {
+  return snapshot.type === '3d'
+    ? volumeColorModeLabels[snapshot.state.colorMode]
+    : shadingModeLabels[snapshot.state.shadingMode];
+}
+
+function createVisualStateDetails(
+  snapshot: InstrumentSnapshot,
+): SnapshotStateDetail[] {
+  if (snapshot.type === '3d') {
+    const details: SnapshotStateDetail[] = [];
+
+    if (
+      snapshot.state.colorMode === 'age'
+      || snapshot.state.colorMode === 'lifecycle'
+    ) {
+      details.push({
+        label: 'Age',
+        value: formatPhaseDetails(
+          snapshot.state.ageLength,
+          snapshot.state.ageLoop,
+          snapshot.state.ageGradientStops.length,
+        ),
+      });
+    }
+
+    if (
+      snapshot.state.colorMode === 'refractory'
+      || snapshot.state.colorMode === 'lifecycle'
+    ) {
+      const stateCount = getVolumeRefractoryStateCount(
+        snapshot.state.rule.stateCount,
+      );
+
+      details.push({
+        label: 'Refractory',
+        value: `${stateCount} ${stateCount === 1 ? 'state' : 'states'} · ${formatStopCount(snapshot.state.refractoryGradientStops.length)}`,
+      });
+    }
+
+    return details;
+  }
+
+  const details: SnapshotStateDetail[] = [];
+
+  if (
+    snapshot.state.shadingMode === 'age'
+    || snapshot.state.shadingMode === 'lifecycle'
+  ) {
+    details.push({
+      label: 'Age',
+      value: formatPhaseDetails(
+        snapshot.state.ageLength,
+        snapshot.state.ageLoop,
+        snapshot.state.ageGradientStops.length,
+      ),
+    });
+  }
+
+  if (
+    snapshot.state.shadingMode === 'decay'
+    || snapshot.state.shadingMode === 'lifecycle'
+  ) {
+    details.push({
+      label: 'Decay',
+      value: formatPhaseDetails(
+        snapshot.state.decayLength,
+        snapshot.state.decayLoop,
+        snapshot.state.decayGradientStops.length,
+      ),
+    });
+  }
+
+  return details;
+}
+
+function resolveSeedVariantLabel(
+  variantParameterId: string | undefined,
+  parameterValues: SeedParameterValues,
+  parameters: SeedParameter[],
+) {
+  if (!variantParameterId) {
+    return null;
+  }
+
+  const value = parameterValues[variantParameterId];
+  const parameter = parameters.find(
+    (candidate) => candidate.id === variantParameterId,
+  );
+
+  if (value === undefined) {
+    return null;
+  }
+
+  if (parameter?.type === 'select') {
+    return parameter.options.find(
+      (option) => String(option.value) === String(value),
+    )?.label ?? String(value);
+  }
+
+  return String(value);
+}
+
+function formatPhaseDetails(
+  length: number,
+  loop: boolean,
+  stopCount: number,
+) {
+  return `${length} steps · ${loop ? 'loop' : 'hold'} · ${formatStopCount(stopCount)}`;
+}
+
+function formatStopCount(stopCount: number) {
+  return `${stopCount} ${stopCount === 1 ? 'stop' : 'stops'}`;
+}
+
+function createSeedAreaLabel(snapshot: InstrumentSnapshot) {
+  if (snapshot.type === '3d') {
+    const { seedRegion } = snapshot.state;
+    const isCentered = [
+      seedRegion.xOffset,
+      seedRegion.yOffset,
+      seedRegion.zOffset,
+    ].every((offset) => offset === 0);
+
+    return [
+      `${seedRegion.width} × ${seedRegion.height} × ${seedRegion.depth}`,
+      isCentered ? 'centered' : 'offset',
+    ].join(' · ');
+  }
+
+  const { seedRegion } = snapshot.state;
+  const isCentered = [seedRegion.xOffset, seedRegion.yOffset]
+    .every((offset) => offset === 0);
+
+  return [
+    `${seedRegion.width} × ${seedRegion.height}`,
+    isCentered ? 'centered' : 'offset',
+  ].join(' · ');
+}
+
+function createGridLabel(snapshot: InstrumentSnapshot) {
+  if (snapshot.type === '3d') {
+    const dimensions = snapshot.grid
+      ? `${snapshot.grid.width} × ${snapshot.grid.height} × ${snapshot.grid.depth}`
+      : 'Current size';
+    const shape = snapshot.state.worldShape === 'sphere' ? 'Sphere' : 'Cube';
+    const boundary = snapshot.state.wrapVolume ? 'wrap' : 'bounded';
+
+    return `${dimensions} · ${shape} · ${boundary}`;
+  }
+
+  const dimensions = snapshot.grid
+    ? `${snapshot.grid.columns} × ${snapshot.grid.rows}`
+    : 'Current size';
+  const display = snapshot.state.displayMode === 'planet' ? 'Planet' : 'Flat';
+  const boundary = snapshot.state.wrapGrid ? 'wrap' : 'bounded';
+
+  return `${dimensions} · ${display} · ${boundary}`;
+}

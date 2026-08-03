@@ -85,6 +85,7 @@ export function ControlPanel() {
     screen !== 'randomizer' &&
     screen !== 'rule-config' &&
     screen !== 'seed-designer' &&
+    screen !== 'snapshots' &&
     screen !== 'visual-customization'
       ? 'home'
       : screen;
@@ -174,7 +175,9 @@ export function ControlPanel() {
   }, [instrumentMode, renderedScreen]);
 
   useEffect(() => {
-    setActivePanelScreen('home');
+    if (useUiStore.getState().activePanelScreen !== 'snapshots') {
+      setActivePanelScreen('home');
+    }
   }, [instrumentMode, setActivePanelScreen]);
 
   const navigateToScreen = useCallback((nextScreen: ControlPanelScreen, direction: ScreenDirection) => {
@@ -398,7 +401,7 @@ export function ControlPanel() {
                   {instrumentMode === '2d' && renderedScreen === 'brush-designer' && (
                     <BrushDesignerScreen onBack={goBack} />
                   )}
-                  {instrumentMode === '2d' && renderedScreen === 'snapshots' && (
+                  {renderedScreen === 'snapshots' && (
                     <SnapshotsScreen onBack={goBack} />
                   )}
                   {instrumentMode === '2d' && renderedScreen === 'visual-customization' && (

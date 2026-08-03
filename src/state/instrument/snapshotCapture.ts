@@ -1,6 +1,8 @@
+import type { InstrumentMode } from '../../constants/instrumentModes';
 import type { InstrumentSessionSnapshotSource } from '../snapshots/snapshotTypes';
 
 type InstrumentSnapshotCaptureListener = (
+  instrumentMode: InstrumentMode,
   source: InstrumentSessionSnapshotSource,
 ) => void;
 
@@ -13,7 +15,8 @@ export function setInstrumentSnapshotCaptureListener(
 }
 
 export function notifyInstrumentSnapshotCaptured(
+  instrumentMode: InstrumentMode,
   source: InstrumentSessionSnapshotSource,
 ) {
-  snapshotCaptureListener?.(source);
+  snapshotCaptureListener?.(instrumentMode, source);
 }

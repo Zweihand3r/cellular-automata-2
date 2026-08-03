@@ -78,6 +78,8 @@ import {
   removeVolumeLineage,
   swapVolumeLineageIdentity,
 } from './volume/volumeLineages';
+import { notifyInstrumentSnapshotCaptured } from './instrument/snapshotCapture';
+import type { InstrumentSessionSnapshotSource } from './snapshots/snapshotTypes';
 
 const initialVolumeGridDimensions = createCubicDimensions(
   DEFAULT_VOLUME_RESOLUTION,
@@ -331,6 +333,7 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
         ? createSeedValue()
         : state.seedValue,
     }));
+    notifyInstrumentSnapshotCaptured('3d', 'seed-reroll');
   },
   randomizeSeedValue: () => {
     set({ seedValue: createSeedValue() });
@@ -749,12 +752,14 @@ function createVolumeSeedRegionPatch(
   };
 }
 
-export function applyVolumeInstrumentPatch(
+export function applyVolumeInstrumentRandomizerPatch(
+  source: InstrumentSessionSnapshotSource,
   createPatch: (
     state: VolumeInstrumentState,
   ) => Partial<VolumeInstrumentState>,
 ) {
   useVolumeInstrumentStore.setState((state) => createPatch(state));
+  notifyInstrumentSnapshotCaptured('3d', source);
 }
 
 function createCubicDimensions(resolution: number) {

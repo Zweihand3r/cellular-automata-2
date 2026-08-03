@@ -6,12 +6,14 @@ import {
   RotateCcw,
   Shuffle,
   Sprout,
+  Undo,
   X,
 } from 'lucide-react';
 import { isVolumeSeedStochastic } from '../simulation/volume/seeding/volumeSeedPatterns';
 import { useUiStore } from '../state/useUiStore';
 import { useVolumeInstrumentStore } from '../state/useVolumeInstrumentStore';
 import { useVolumeRandomizerStore } from '../state/useVolumeRandomizerStore';
+import { useSnapshotStore } from '../state/useSnapshotStore';
 import { ToolbarButton } from './components/ui/ToolbarButton';
 import { ToolbarToggle } from './components/ui/ToolbarToggle';
 import './PanelToolbar.css';
@@ -52,12 +54,25 @@ export function VolumePanelToolbar({
   const toggleControlPanelDocked = useUiStore(
     (state) => state.toggleControlPanelDocked,
   );
+  const activeSnapshotId = useSnapshotStore(
+    (state) => state.activeSnapshotId,
+  );
+  const snapshotItems = useSnapshotStore((state) => state.snapshotItems);
+  const applyPreviousSnapshot = useSnapshotStore(
+    (state) => state.applyPreviousSnapshot,
+  );
   const PlayStateIcon = isPlaying ? Pause : Play;
   const isStochasticSeed = isVolumeSeedStochastic(
     seedPatternId,
     seedAgeStampMode,
   );
   const sproutVolume = isStochasticSeed ? reseedVolume : applySeed;
+  const activeSnapshotIndex = activeSnapshotId
+    ? snapshotItems.findIndex((item) => item.id === activeSnapshotId)
+    : -1;
+  const canApplyPreviousSnapshot = activeSnapshotIndex === -1
+    ? snapshotItems.length > 0
+    : activeSnapshotIndex < snapshotItems.length - 1;
 
   return (
     <div
@@ -106,10 +121,15 @@ export function VolumePanelToolbar({
           </ToolbarButton>
         </div>
 
-        <div
-          aria-hidden="true"
-          className="toolbar-button-slot"
-        />
+        <div className="toolbar-button-slot">
+          <ToolbarButton
+            disabled={!canApplyPreviousSnapshot}
+            label="Previous snapshot"
+            onClick={applyPreviousSnapshot}
+          >
+            <Undo size={18} strokeWidth={2.25} />
+          </ToolbarButton>
+        </div>
       </div>
 
       <div className="panel-toolbar-cluster">

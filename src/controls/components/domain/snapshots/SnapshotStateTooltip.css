@@ -1,0 +1,35 @@
+.snapshot-state-tooltip {
+  width: min(220px, calc(100vw - 32px));
+  display: grid;
+  gap: 6px;
+  text-align: left;
+}
+
+.snapshot-state-tooltip-heading {
+  color: var(--text-primary);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+  line-height: 1.2;
+}
+
+.snapshot-state-tooltip-grid {
+  display: grid;
+  gap: 3px;
+}
+
+.snapshot-state-tooltip-row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: var(--control-gap-sm);
+  align-items: baseline;
+}
+
+.snapshot-state-tooltip-row > span:first-child {
+  color: var(--text-secondary);
+}
+
+.snapshot-state-tooltip-row > span:last-child {
+  min-width: 0;
+  color: var(--text-control);
+  overflow-wrap: anywhere;
+}

@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { ClipboardCopy, ClipboardPaste } from 'lucide-react';
-import { createSnapshotFromPartial } from '../../../../state/snapshots/defaultSnapshot';
-import { createInstrumentSnapshot } from '../../../../state/snapshots/instrumentSnapshot';
-import type { PartialInstrumentSnapshot } from '../../../../state/snapshots/snapshotTypes';
-import { useInstrumentStore } from '../../../../state/useInstrumentStore';
+import {
+  captureInstrumentSnapshot,
+} from '../../../../state/snapshots/snapshotApplication';
+import {
+  parseInstrumentSnapshotJson,
+} from '../../../../state/snapshots/snapshotCodec';
+import { useInstrumentModeStore } from '../../../../state/useInstrumentModeStore';
 import { useSnapshotStore } from '../../../../state/useSnapshotStore';
 import { Button } from '../../ui/Button';
 import './SnapshotClipboardActions.css';
@@ -43,7 +46,8 @@ export function SnapshotClipboardActions() {
     }
 
     try {
-      const snapshot = createInstrumentSnapshot(useInstrumentStore.getState());
+      const instrumentMode = useInstrumentModeStore.getState().instrumentMode;
+      const snapshot = captureInstrumentSnapshot(instrumentMode);
 
       await navigator.clipboard.writeText(JSON.stringify(snapshot, null, 2));
       showStatus({ tone: 'success', message: 'Copied snapshot.' });
@@ -66,12 +70,17 @@ export function SnapshotClipboardActions() {
         return;
       }
 
-      const snapshot = createSnapshotFromPartial(parseSnapshotJson(clipboardText));
+      const snapshot = parseInstrumentSnapshotJson(clipboardText);
 
       addClipboardSnapshot(snapshot);
       showStatus({ tone: 'success', message: 'Applied clipboard snapshot.' });
-    } catch {
-      showStatus({ tone: 'error', message: 'Clipboard JSON is invalid.' });
+    } catch (error) {
+      showStatus({
+        tone: 'error',
+        message: error instanceof Error
+          ? error.message
+          : 'Clipboard JSON is invalid.',
+      });
     }
   };
 
@@ -105,22 +114,4 @@ export function SnapshotClipboardActions() {
       )}
     </div>
   );
-}
-
-function parseSnapshotJson(value: string): PartialInstrumentSnapshot {
-  const parsedValue: unknown = JSON.parse(value);
-
-  if (!isRecord(parsedValue)) {
-    throw new Error('Snapshot must be a JSON object.');
-  }
-
-  if ('state' in parsedValue && !isRecord(parsedValue.state)) {
-    throw new Error('Snapshot state must be an object when provided.');
-  }
-
-  return parsedValue as PartialInstrumentSnapshot;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
 }
