@@ -1,4 +1,3 @@
-import { RefreshCw } from 'lucide-react';
 import {
   AGE_GRADIENT_ARCHETYPES,
   LIFECYCLE_GRADIENT_ARCHETYPES,
@@ -8,10 +7,11 @@ import {
 } from '../../constants/volumeVisualPresets';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
 import { useVolumeRandomizerStore } from '../../state/useVolumeRandomizerStore';
-import type { VolumeColorMode } from '../../state/volume/volumeTypes';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
+import { VOLUME_SHADING_MODE_OPTIONS } from '../components/domain/visual/visualModeOptions';
 import { ColorPicker } from '../components/ui/color-picker/ColorPicker';
+import { ToolbarSelect } from '../components/ui/ToolbarSelect';
 import { VisualRandomizerControls } from '../sections/visual/VisualRandomizerControls';
 import { VolumeAgeVisualControls } from './VolumeAgeVisualControls';
 import { VolumeControlLockLabel } from './VolumeControlLockLabel';
@@ -19,13 +19,6 @@ import { VolumeMonoVisualControls } from './VolumeMonoVisualControls';
 import { VolumeRefractoryVisualControls } from './VolumeRefractoryVisualControls';
 import { VolumeShadingModeSelect } from './VolumeShadingModeSelect';
 import './VolumeVisualSection.css';
-
-const VISUAL_MODE_SEQUENCE: VolumeColorMode[] = [
-  'mono',
-  'age',
-  'lifecycle',
-  'refractory',
-];
 
 export function VolumeVisualSection({
   onVisualCustomizationOpen,
@@ -73,31 +66,20 @@ export function VolumeVisualSection({
     (state) => state.toggleRandomizerLock,
   );
 
-  const cycleVisualMode = (direction: 1 | -1) => {
-    const currentIndex = VISUAL_MODE_SEQUENCE.indexOf(colorMode);
-    const nextIndex = currentIndex === -1
-      ? 0
-      : (
-          currentIndex
-          + direction
-          + VISUAL_MODE_SEQUENCE.length
-        ) % VISUAL_MODE_SEQUENCE.length;
-
-    setColorMode(VISUAL_MODE_SEQUENCE[nextIndex]);
-  };
-
   return (
     <CollapsibleSection
       controls={[
         {
-          icon: RefreshCw,
-          label: 'Cycle visual mode',
-          tooltipActions: [
-            { input: 'lmb', label: 'Cycle visual mode' },
-            { input: 'rmb', label: 'Cycle visual mode backward' },
-          ],
-          onClick: () => cycleVisualMode(1),
-          onContextMenu: () => cycleVisualMode(-1),
+          id: 'volume-visual-mode',
+          content: (
+            <ToolbarSelect
+              ariaLabel="Volume shading mode"
+              maxWidth={72}
+              options={VOLUME_SHADING_MODE_OPTIONS}
+              value={colorMode}
+              onChange={setColorMode}
+            />
+          ),
         },
       ]}
       className={`volume-visual-section is-${colorMode}`}

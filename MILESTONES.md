@@ -2,7 +2,7 @@
 
 ## Epic: Collapsed Section Shortcuts
 
-Status: **In progress; Phase 1-4 complete**
+Status: **In progress; Phase 5 awaiting manual validation**
 
 Goal: make the most important instrument controls usable from collapsed section
 headers while keeping expanded sections as the complete editors. Support both
@@ -101,20 +101,18 @@ Manual check:
 
 ## Phase 5: Visual Shortcuts
 
-- [ ] Replace the cycle-mode button with a compact text mode select.
-- [ ] 2D modes: `Mono`, `Age`, `Lifecycle`, and `Decay`.
-- [ ] 3D modes: `Mono`, `Age`, `Lifecycle`, and `Refractory`.
-- [ ] Add one quick-settings icon popover when phase timing applies. Show Age
-  length/loop in Age, Decay length/loop in Decay, and both in 2D Lifecycle.
-  Show Age length/loop in 3D Age and Lifecycle.
-- [ ] Keep background and color pickers expanded to avoid nested popovers in
+- [x] Replace the cycle-mode button with a compact text mode select.
+- [x] 2D modes: `Mono`, `Age`, `Lifecycle`, and `Decay`.
+- [x] 3D modes: `Mono`, `Age`, `Lifecycle`, and `Refractory`.
+- [x] Defer Age/Decay length and loop shortcuts. These are global instrument
+  configuration and will move into a dedicated section in a later milestone.
+- [x] Keep background and color pickers expanded to avoid nested popovers in
   this pass. Keep Randomize and Lock.
 
 Manual check:
 
 - Mode selection works collapsed and preserves live phase continuity.
-- Timing sliders and loop toggles affect only their named phase.
-- Timing control visibility matches every 2D and 3D visual mode.
+- Expanded visual controls remain unchanged.
 
 ## Phase 6: Lineages And Draw
 

@@ -1,16 +1,16 @@
-import { RefreshCw } from 'lucide-react';
 import {
   AGE_GRADIENT_ARCHETYPES,
   DECAY_GRADIENT_ARCHETYPES,
   LIFECYCLE_GRADIENT_ARCHETYPES,
-  type ShadingMode,
 } from '../../constants/visualPresets';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ColorPicker } from '../components/ui/color-picker/ColorPicker';
+import { ToolbarSelect } from '../components/ui/ToolbarSelect';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
+import { SHADING_MODE_OPTIONS } from '../components/domain/visual/visualModeOptions';
 import { AgeVisualControls } from './visual/AgeVisualControls';
 import { DecayVisualControls } from './visual/DecayVisualControls';
 import { MonoVisualControls } from './visual/MonoVisualControls';
@@ -18,8 +18,6 @@ import { ShadingModeSelect } from './visual/ShadingModeSelect';
 import { TrailVisualControls } from './visual/TrailVisualControls';
 import { VisualRandomizerControls } from './visual/VisualRandomizerControls';
 import './VisualSection.css';
-
-const VISUAL_MODE_SEQUENCE: ShadingMode[] = ['mono', 'age', 'lifecycle', 'decay'];
 
 export type VisualSectionProps = {
   onVisualCustomizationOpen: () => void;
@@ -63,29 +61,22 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
     randomizeLifecycleGradient();
   };
 
-  const cycleVisualMode = (direction: 1 | -1) => {
-    const currentIndex = VISUAL_MODE_SEQUENCE.indexOf(shadingMode);
-    const nextIndex = currentIndex === -1
-      ? 0
-      : (currentIndex + direction + VISUAL_MODE_SEQUENCE.length) % VISUAL_MODE_SEQUENCE.length;
-
-    setShadingMode(VISUAL_MODE_SEQUENCE[nextIndex]);
-  };
-
   const showsTrailControls = shadingMode !== 'decay' && shadingMode !== 'lifecycle';
 
   return (
     <CollapsibleSection
       controls={[
         {
-          icon: RefreshCw,
-          label: 'Cycle visual mode',
-          tooltipActions: [
-            { input: 'lmb', label: 'Cycle visual mode' },
-            { input: 'rmb', label: 'Cycle visual mode backward' },
-          ],
-          onClick: () => cycleVisualMode(1),
-          onContextMenu: () => cycleVisualMode(-1),
+          id: 'visual-mode',
+          content: (
+            <ToolbarSelect
+              ariaLabel="Shading mode"
+              maxWidth={66}
+              options={SHADING_MODE_OPTIONS}
+              value={shadingMode}
+              onChange={setShadingMode}
+            />
+          ),
         },
       ]}
       className={`visual-section is-${shadingMode}`}
