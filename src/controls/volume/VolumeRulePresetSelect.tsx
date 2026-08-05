@@ -4,8 +4,10 @@ import {
 } from '../../constants/volumeRulePresets';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
 import { SummarySelect } from '../components/ui/SummarySelect';
-
-const CUSTOM_RULE_VALUE = 'custom';
+import {
+  CUSTOM_VOLUME_RULE_PRESET_VALUE,
+  getVolumeRulePresetOptions,
+} from './volumeRuleControlOptions';
 
 export function VolumeRulePresetSelect() {
   const birth = useVolumeInstrumentStore((state) => state.birth);
@@ -24,24 +26,14 @@ export function VolumeRulePresetSelect() {
     stateCount,
     survival,
   );
-  const options = [
-    ...presets.map((preset) => ({
-      label: preset.name,
-      value: preset.id,
-    })),
-    {
-      disabled: true,
-      label: 'Custom',
-      value: CUSTOM_RULE_VALUE,
-    },
-  ];
+  const options = getVolumeRulePresetOptions(neighborhoodId);
 
   return (
     <SummarySelect
       ariaLabel="Volume rule preset"
       options={options}
       triggerLabel={matchingPreset?.name ?? 'Custom'}
-      value={matchingPreset?.id ?? CUSTOM_RULE_VALUE}
+      value={matchingPreset?.id ?? CUSTOM_VOLUME_RULE_PRESET_VALUE}
       onChange={(presetId) => {
         const preset = presets.find((candidate) => candidate.id === presetId);
 

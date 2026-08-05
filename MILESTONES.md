@@ -2,7 +2,7 @@
 
 ## Epic: Collapsed Section Shortcuts
 
-Status: **In progress; Phase 1-2 complete**
+Status: **In progress; Phase 1-3 complete**
 
 Goal: make the most important instrument controls usable from collapsed section
 headers while keeping expanded sections as the complete editors. Support both
@@ -62,19 +62,19 @@ Manual check:
 
 ## Phase 3: Rule Shortcuts
 
-- [ ] Rule 2D: add the current-neighborhood preset select where presets apply.
-- [ ] Rule 2D: add a short neighborhood select using `VN4`, `M8`, `VN12`, and
+- [x] Rule 2D: add the current-neighborhood preset select where presets apply.
+- [x] Rule 2D: add a short neighborhood select using `VN4`, `M8`, `VN12`, and
   `M24`; reuse existing pinning and archetype-reset behavior.
-- [ ] Rule 3D: add the current-neighborhood preset select and `VN6` / `M26`
+- [x] Rule 3D: add the current-neighborhood preset select and `VN6` / `M26`
   neighborhood select.
-- [ ] Rule 3D: add a compact `C#` state-count popover using the existing state
-  count limits and mutation path.
-- [ ] Keep Randomize and Lock actions in both headers. Show `Custom` when no
+- [x] Keep 3D state count in the expanded Rule editor; changing `C` alone is
+  not valuable enough to justify permanent header width.
+- [x] Keep Randomize and Lock actions in both headers. Show `Custom` when no
   preset matches and cap arbitrary preset-name width.
 
 Manual check:
 
-- Preset, neighborhood, and 3D `C` changes work while collapsed.
+- Preset and neighborhood changes work while collapsed.
 - Structured randomizer pinning still disables or governs neighborhood edits.
 - Both Rule headers remain one line with Randomize and Lock visible.
 

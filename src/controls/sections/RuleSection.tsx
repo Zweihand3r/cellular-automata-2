@@ -8,6 +8,18 @@ import { RuleCountControls } from '../components/domain/rules/RuleCountControls'
 import { RuleNeighborhoodSelect } from '../components/domain/rules/RuleNeighborhoodSelect';
 import { RulePresetSelect } from '../components/domain/rules/RulePresetSelect';
 import { RuleRandomizerControls } from '../components/domain/rules/RuleRandomizerControls';
+import {
+  CUSTOM_RULE_PRESET_VALUE,
+  findMatchingRulePreset,
+  getRulePreset,
+  RULE_NEIGHBORHOOD_OPTIONS,
+  RULE_NEIGHBORHOOD_SHORT_LABELS,
+  RULE_PRESET_OPTIONS,
+} from '../components/domain/rules/ruleControlOptions';
+import {
+  useRuleNeighborhoodControl,
+} from '../components/domain/rules/useRuleNeighborhoodControl';
+import { ToolbarSelect } from '../components/ui/ToolbarSelect';
 import './RuleSection.css';
 
 export type RuleSectionProps = {
@@ -21,13 +33,61 @@ export function RuleSection({
   ruleSummary,
   onRuleConfigOpen,
 }: RuleSectionProps) {
-  const ruleNeighborhood = useInstrumentStore((state) => state.ruleNeighborhood);
+  const rule = useInstrumentStore((state) => state.rule);
+  const selectRulePreset = useInstrumentStore(
+    (state) => state.selectRulePreset,
+  );
   const isRandomizerLocked = useRandomizerStore((state) => state.locks.rule);
   const randomizeRuleSection = useRandomizerStore((state) => state.randomizeRuleSection);
   const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
+  const {
+    isPinnedByInstrumentArchetype,
+    ruleNeighborhood,
+    selectNeighborhood,
+  } = useRuleNeighborhoodControl();
+  const matchingPreset = findMatchingRulePreset(rule);
 
   return (
     <CollapsibleSection
+      controls={[
+        {
+          hidden: ruleNeighborhood !== 'moore8',
+          id: 'rule-preset',
+          content: (
+            <ToolbarSelect
+              ariaLabel="Rule preset"
+              maxWidth={62}
+              options={RULE_PRESET_OPTIONS}
+              triggerLabel={matchingPreset?.name ?? 'Custom'}
+              value={matchingPreset?.id ?? CUSTOM_RULE_PRESET_VALUE}
+              onChange={(presetId) => {
+                const preset = getRulePreset(presetId);
+
+                if (preset) {
+                  selectRulePreset(preset);
+                }
+              }}
+            />
+          ),
+        },
+        {
+          id: 'rule-neighborhood',
+          content: (
+            <ToolbarSelect
+              ariaLabel="Rule neighborhood"
+              disabled={isPinnedByInstrumentArchetype}
+              maxWidth={48}
+              options={RULE_NEIGHBORHOOD_OPTIONS}
+              title={isPinnedByInstrumentArchetype
+                ? 'Neighborhood pinned by instrument archetype'
+                : undefined}
+              triggerLabel={RULE_NEIGHBORHOOD_SHORT_LABELS[ruleNeighborhood]}
+              value={ruleNeighborhood}
+              onChange={selectNeighborhood}
+            />
+          ),
+        },
+      ]}
       sectionId="rule"
       randomize={{
         label: 'Randomize rule',

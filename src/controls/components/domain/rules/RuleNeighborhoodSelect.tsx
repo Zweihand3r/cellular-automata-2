@@ -1,29 +1,16 @@
-import {
-  RULE_NEIGHBORHOODS,
-  type RuleNeighborhoodId,
-} from '../../../../simulation/rules/ruleNeighborhood';
-import { useInstrumentStore } from '../../../../state/useInstrumentStore';
-import {
-  resetRuleArchetypeToAny,
-  useRandomizerStore,
-} from '../../../../state/useRandomizerStore';
 import { ControlLockLabel } from '../randomizer/ControlLockLabel';
 import { Select } from '../../ui/Select';
+import { RULE_NEIGHBORHOOD_OPTIONS } from './ruleControlOptions';
+import { useRuleNeighborhoodControl } from './useRuleNeighborhoodControl';
 import './RuleNeighborhoodSelect.css';
 
 export function RuleNeighborhoodSelect() {
-  const ruleNeighborhood = useInstrumentStore((state) => state.ruleNeighborhood);
-  const setRuleNeighborhood = useInstrumentStore((state) => state.setRuleNeighborhood);
-  const selectedInstrumentArchetype = useRandomizerStore(
-    (state) => state.archetypes.instrument,
-  );
-  const setRandomizerArchetype = useRandomizerStore(
-    (state) => state.setRandomizerArchetype,
-  );
-  const isPinnedByInstrumentArchetype = selectedInstrumentArchetype !== 'any';
-  const enableNeighborhoodSelect = () => {
-    setRandomizerArchetype('instrument', 'any');
-  };
+  const {
+    enableNeighborhoodSelect,
+    isPinnedByInstrumentArchetype,
+    ruleNeighborhood,
+    selectNeighborhood,
+  } = useRuleNeighborhoodControl();
 
   return (
     <div className="rule-neighborhood-field">
@@ -37,19 +24,8 @@ export function RuleNeighborhoodSelect() {
           className="rule-neighborhood-select"
           value={ruleNeighborhood}
           disabled={isPinnedByInstrumentArchetype}
-          options={RULE_NEIGHBORHOODS.map((neighborhood) => ({
-            value: neighborhood.id,
-            label: neighborhood.label,
-          }))}
-          onChange={(nextNeighborhood) => {
-            const nextRuleNeighborhood = nextNeighborhood as RuleNeighborhoodId;
-
-            setRuleNeighborhood(nextRuleNeighborhood);
-
-            if (nextRuleNeighborhood !== ruleNeighborhood) {
-              resetRuleArchetypeToAny();
-            }
-          }}
+          options={RULE_NEIGHBORHOOD_OPTIONS}
+          onChange={selectNeighborhood}
         />
       </div>
       {isPinnedByInstrumentArchetype ? (

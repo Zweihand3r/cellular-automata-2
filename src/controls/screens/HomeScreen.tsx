@@ -1,8 +1,9 @@
-import { MOORE8_RULE_PRESETS } from '../../constants/rulePresets';
-import { matchesRule } from '../../simulation/rules/moore8Rule';
 import { getRuleNeighborhood } from '../../simulation/rules/ruleNeighborhood';
 import { formatRuleNotation } from '../../simulation/rules/ruleNotation';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import {
+  findMatchingRulePreset,
+} from '../components/domain/rules/ruleControlOptions';
 import { DrawSection } from '../sections/DrawSection';
 import { GridSection } from '../sections/GridSection';
 import { LineagesSection } from '../sections/LineagesSection';
@@ -36,7 +37,7 @@ export function HomeScreenSections({
   const rule = useInstrumentStore((state) => state.rule);
   const ruleNeighborhood = useInstrumentStore((state) => state.ruleNeighborhood);
   const displayMode = useInstrumentStore((state) => state.displayMode);
-  const matchingPreset = MOORE8_RULE_PRESETS.find((preset) => matchesRule(rule, preset));
+  const matchingPreset = findMatchingRulePreset(rule);
   const ruleName = matchingPreset?.name ?? rule.name;
   const neighborhood = getRuleNeighborhood(ruleNeighborhood);
   const ruleSummary = formatRuleNotation(rule, {
