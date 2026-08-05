@@ -12,6 +12,7 @@
 
 .section-heading-title {
   display: inline-flex;
+  flex: 1 1 auto;
   min-width: 0;
   align-items: center;
   gap: var(--control-gap-xs);
@@ -69,7 +70,7 @@
   color: currentColor;
 }
 
-.section-heading-actions {
+.section-heading-controls {
   position: relative;
   display: inline-flex;
   flex: 0 0 auto;
@@ -77,7 +78,7 @@
   gap: var(--control-gap-xs);
 }
 
-.section-heading-action-slot {
+.section-heading-control-slot {
   display: inline-grid;
   flex: 0 0 auto;
   place-items: center;

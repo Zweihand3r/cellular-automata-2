@@ -76,7 +76,7 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
 
   return (
     <CollapsibleSection
-      buttons={[
+      controls={[
         {
           icon: RefreshCw,
           label: 'Cycle visual mode',

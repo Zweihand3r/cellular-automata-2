@@ -46,6 +46,15 @@ export type SectionHeadingAction =
   | SectionHeadingClickAction
   | SectionHeadingToggleAction;
 
+export type SectionHeadingCustomControl = {
+  content: ReactNode;
+  id: string;
+};
+
+export type SectionHeadingControl =
+  | SectionHeadingAction
+  | SectionHeadingCustomControl;
+
 export type SectionHeadingContextAction = {
   label: string;
   onClick: () => void;
@@ -72,11 +81,11 @@ export type SectionHeadingTitleControl =
 export type SectionHeadingProps = {
   title: string;
   titleControl: SectionHeadingTitleControl;
-  actions?: readonly SectionHeadingAction[];
+  controls?: readonly SectionHeadingControl[];
 };
 
 export function SectionHeading({
-  actions = [],
+  controls = [],
   title,
   titleControl,
 }: SectionHeadingProps) {
@@ -92,8 +101,8 @@ export function SectionHeading({
         title={title}
         titleControl={titleControl}
       />
-      <SectionHeadingActions
-        actions={actions}
+      <SectionHeadingControls
+        controls={controls}
         transition={actionTransition}
       />
     </h2>
@@ -219,56 +228,60 @@ function createTitleTooltipActions(
   ];
 }
 
-type SectionHeadingActionsProps = {
-  actions: readonly SectionHeadingAction[];
+type SectionHeadingControlsProps = {
+  controls: readonly SectionHeadingControl[];
   transition: { duration: number; ease?: 'easeOut' };
 };
 
-function SectionHeadingActions({
-  actions,
+function SectionHeadingControls({
+  controls,
   transition,
-}: SectionHeadingActionsProps) {
-  if (actions.length === 0) {
+}: SectionHeadingControlsProps) {
+  if (controls.length === 0) {
     return null;
   }
 
   return (
     <motion.span
-      className="section-heading-actions"
+      className="section-heading-controls"
       layout
       transition={transition}
     >
       <AnimatePresence initial={false} mode="popLayout">
-        {actions.map((action) => (
-          <SectionHeadingActionSlot
-            key={action.id ?? action.label}
+        {controls.map((control) => (
+          <SectionHeadingControlSlot
+            key={getControlKey(control)}
             transition={transition}
           >
-            <SectionHeadingActionControl
-              action={action}
-              iconSize={ACTION_ICON_SIZE}
-              size={ACTION_BUTTON_SIZE}
-            />
-          </SectionHeadingActionSlot>
+            {isCustomControl(control)
+              ? control.content
+              : (
+                  <SectionHeadingActionControl
+                    action={control}
+                    iconSize={ACTION_ICON_SIZE}
+                    size={ACTION_BUTTON_SIZE}
+                  />
+                )}
+          </SectionHeadingControlSlot>
         ))}
       </AnimatePresence>
     </motion.span>
   );
 }
 
-type SectionHeadingActionSlotProps = {
+type SectionHeadingControlSlotProps = {
   children: ReactNode;
   transition: { duration: number; ease?: 'easeOut' };
 };
 
-const SectionHeadingActionSlot = forwardRef<
+const SectionHeadingControlSlot = forwardRef<
   HTMLSpanElement,
-  SectionHeadingActionSlotProps
->(function SectionHeadingActionSlot({ children, transition }, ref) {
+  SectionHeadingControlSlotProps
+>(function SectionHeadingControlSlot({ children, transition }, ref) {
   return (
     <motion.span
       ref={ref}
-      className="section-heading-action-slot"
+      className="section-heading-control-slot"
       layout
       initial={{ opacity: 0, scale: 0.72 }}
       animate={{ opacity: 1, scale: 1 }}
@@ -334,4 +347,16 @@ function isToggleAction(
   action: SectionHeadingAction,
 ): action is SectionHeadingToggleAction {
   return typeof action.pressed === 'boolean';
+}
+
+function isCustomControl(
+  control: SectionHeadingControl,
+): control is SectionHeadingCustomControl {
+  return 'content' in control;
+}
+
+function getControlKey(control: SectionHeadingControl) {
+  return isCustomControl(control)
+    ? control.id
+    : control.id ?? control.label;
 }

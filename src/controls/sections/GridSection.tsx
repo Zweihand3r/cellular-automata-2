@@ -1,5 +1,6 @@
-import { Repeat2, X } from 'lucide-react';
+import { Grid3x3, Repeat2, X } from 'lucide-react';
 import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
+import { CELL_SIZE_OPTIONS } from '../../constants/options';
 import type { GridResolutionMode } from '../../simulation/engine/engineTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { CellSizeControl } from '../components/domain/grid/CellSizeControl';
@@ -10,15 +11,31 @@ import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { NumericInput } from '../components/ui/NumericInput';
 import { Select } from '../components/ui/Select';
 import { Slider } from '../components/ui/Slider';
+import { ToolbarSelect } from '../components/ui/ToolbarSelect';
+import { ToolbarSliderPopover } from '../components/ui/ToolbarSliderPopover';
 import './GridSection.css';
 
+const GRID_RESOLUTION_OPTIONS = [
+  { value: 'manual', label: 'Manual' },
+  { value: 'auto-odd', label: 'Auto odd' },
+  { value: 'auto-even', label: 'Auto even' },
+] as const;
+
+const GRID_RESOLUTION_SHORT_LABELS: Record<GridResolutionMode, string> = {
+  manual: 'Manual',
+  'auto-odd': 'Odd',
+  'auto-even': 'Even',
+};
+
 export function GridSection() {
+  const cellSize = useInstrumentStore((state) => state.cellSize);
   const gridResolutionMode = useInstrumentStore((state) => state.gridResolutionMode);
   const manualGridColumns = useInstrumentStore((state) => state.manualGridColumns);
   const manualGridRows = useInstrumentStore((state) => state.manualGridRows);
   const wrapGrid = useInstrumentStore((state) => state.wrapGrid);
   const viewportZoom = useInstrumentStore((state) => state.viewportZoom);
   const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
+  const setCellSize = useInstrumentStore((state) => state.setCellSize);
   const setGridResolutionMode = useInstrumentStore((state) => state.setGridResolutionMode);
   const setManualGridColumns = useInstrumentStore((state) => state.setManualGridColumns);
   const setManualGridRows = useInstrumentStore((state) => state.setManualGridRows);
@@ -42,7 +59,38 @@ export function GridSection() {
 
   return (
     <CollapsibleSection
-      buttons={[
+      controls={[
+        {
+          id: 'grid-resolution-mode',
+          content: (
+            <ToolbarSelect
+              ariaLabel="Grid resolution mode"
+              maxWidth={62}
+              options={GRID_RESOLUTION_OPTIONS}
+              triggerLabel={GRID_RESOLUTION_SHORT_LABELS[gridResolutionMode]}
+              value={gridResolutionMode}
+              onChange={(nextMode) => setGridResolutionMode(
+                nextMode as GridResolutionMode,
+              )}
+            />
+          ),
+        },
+        {
+          id: 'grid-cell-size',
+          content: (
+            <ToolbarSliderPopover
+              ariaValueText={`${cellSize}px cells`}
+              icon={Grid3x3}
+              label={`Adjust cell size, ${cellSize}px`}
+              max={CELL_SIZE_OPTIONS.length - 1}
+              min={0}
+              output={`${cellSize}px`}
+              popoverLabel="Cell size"
+              value={Math.max(0, CELL_SIZE_OPTIONS.indexOf(cellSize))}
+              onChange={(index) => setCellSize(CELL_SIZE_OPTIONS[index])}
+            />
+          ),
+        },
         {
           icon: Repeat2,
           label: 'Enable wrap grid',
@@ -59,11 +107,7 @@ export function GridSection() {
         <Select
           ariaLabel="Grid size mode"
           value={gridResolutionMode}
-          options={[
-            { value: 'manual', label: 'Manual' },
-            { value: 'auto-odd', label: 'Auto odd' },
-            { value: 'auto-even', label: 'Auto even' },
-          ]}
+          options={GRID_RESOLUTION_OPTIONS}
           onChange={(nextMode) => setGridResolutionMode(nextMode as GridResolutionMode)}
         />
       </ControlFieldRow>

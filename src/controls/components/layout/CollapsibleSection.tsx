@@ -4,14 +4,14 @@ import { useId, type ReactNode } from 'react';
 import { useUiStore, type ControlSectionId } from '../../../state/useUiStore';
 import {
   SectionHeading,
-  type SectionHeadingAction,
+  type SectionHeadingControl,
   type SectionHeadingContextAction,
   type SectionHeadingTitleAction,
   type SectionHeadingTitleControl,
 } from './SectionHeading';
 import './CollapsibleSection.css';
 
-type CollapsibleSectionButton = SectionHeadingAction & {
+type CollapsibleSectionControl = SectionHeadingControl & {
   hidden?: boolean;
 };
 
@@ -19,8 +19,8 @@ export type CollapsibleSectionProps = {
   children: ReactNode;
   sectionId: ControlSectionId;
   title: string;
-  buttons?: readonly CollapsibleSectionButton[];
   className?: string;
+  controls?: readonly CollapsibleSectionControl[];
   lock?: {
     isLocked: boolean;
     label: string;
@@ -36,8 +36,8 @@ export type CollapsibleSectionProps = {
 
 export function CollapsibleSection({
   children,
-  buttons,
   className,
+  controls,
   lock,
   randomize,
   sectionId,
@@ -70,7 +70,7 @@ export function CollapsibleSection({
         onToggle: () => toggleSectionCollapsed(sectionId),
       };
   const showsContent = titleControl.type === 'collapse' && !isCollapsed;
-  const actions = createHeadingActions(buttons, randomize, lock);
+  const headingControls = createHeadingControls(controls, randomize, lock);
   const classes = [
     'control-group',
     className,
@@ -86,7 +86,7 @@ export function CollapsibleSection({
       transition={layoutTransition}
     >
       <SectionHeading
-        actions={actions}
+        controls={headingControls}
         title={title}
         titleControl={titleControl}
       />
@@ -109,17 +109,17 @@ export function CollapsibleSection({
   );
 }
 
-function createHeadingActions(
-  buttons: readonly CollapsibleSectionButton[] | undefined,
+function createHeadingControls(
+  controls: readonly CollapsibleSectionControl[] | undefined,
   randomize: CollapsibleSectionProps['randomize'],
   lock: CollapsibleSectionProps['lock'],
-): SectionHeadingAction[] {
-  const actions: SectionHeadingAction[] = (buttons ?? []).filter(
-    (button) => !button.hidden,
+): SectionHeadingControl[] {
+  const headingControls: SectionHeadingControl[] = (controls ?? []).filter(
+    (control) => !control.hidden,
   );
 
   if (randomize) {
-    actions.push({
+    headingControls.push({
       icon: Shuffle,
       id: 'section-randomize',
       label: randomize.label,
@@ -128,7 +128,7 @@ function createHeadingActions(
   }
 
   if (lock) {
-    actions.push({
+    headingControls.push({
       icon: Unlock,
       id: 'section-lock',
       label: `Lock ${lock.label}`,
@@ -139,5 +139,5 @@ function createHeadingActions(
     });
   }
 
-  return actions;
+  return headingControls;
 }

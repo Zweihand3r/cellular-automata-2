@@ -40,7 +40,7 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
 
   return (
     <CollapsibleSection
-      buttons={[
+      controls={[
         {
           icon: Brush,
           label: 'Enable brush',

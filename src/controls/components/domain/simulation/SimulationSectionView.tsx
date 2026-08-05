@@ -1,4 +1,4 @@
-import { Pause, Play, StepForward } from 'lucide-react';
+import { Gauge, Pause, Play, StepForward } from 'lucide-react';
 import {
   MAX_BURST_STEPS,
   MIN_BURST_STEPS,
@@ -9,7 +9,11 @@ import { CollapsibleSection } from '../../layout/CollapsibleSection';
 import { ControlRow } from '../../layout/ControlRow';
 import { NumericInput } from '../../ui/NumericInput';
 import { Slider } from '../../ui/Slider';
+import { ToolbarSliderPopover } from '../../ui/ToolbarSliderPopover';
 import './SimulationSectionView.css';
+
+const MIN_SPEED_STEPS_PER_SECOND = 1;
+const MAX_SPEED_STEPS_PER_SECOND = 60;
 
 export function SimulationSectionView({
   burstSteps,
@@ -39,7 +43,23 @@ export function SimulationSectionView({
 
   return (
     <CollapsibleSection
-      buttons={[
+      controls={[
+        {
+          id: 'simulation-speed',
+          content: (
+            <ToolbarSliderPopover
+              ariaValueText={`${speed} steps per second`}
+              icon={Gauge}
+              label={`Adjust simulation speed, ${speed} steps per second`}
+              max={MAX_SPEED_STEPS_PER_SECOND}
+              min={MIN_SPEED_STEPS_PER_SECOND}
+              output={`${speed} steps/s`}
+              popoverLabel="Simulation speed"
+              value={speed}
+              onChange={onSpeedChange}
+            />
+          ),
+        },
         {
           disabled: controlsDisabled,
           icon: PlayStateIcon,
@@ -97,8 +117,8 @@ export function SimulationSectionView({
       <ControlRow as="label">
         <span>Speed</span>
         <Slider
-          min="1"
-          max="60"
+          min={MIN_SPEED_STEPS_PER_SECOND}
+          max={MAX_SPEED_STEPS_PER_SECOND}
           value={speed}
           onChange={(event) =>
             onSpeedChange(Number(event.currentTarget.value))}

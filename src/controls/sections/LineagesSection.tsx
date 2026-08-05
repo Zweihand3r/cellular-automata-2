@@ -67,7 +67,7 @@ function IndexedLineagesSection({
   return (
     <CollapsibleSection
       className="lineages-section"
-      buttons={lineageFeaturesAvailable
+      controls={lineageFeaturesAvailable
         ? [
             {
               icon: EyeOff,

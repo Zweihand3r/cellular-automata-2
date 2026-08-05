@@ -55,7 +55,7 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
 
   return (
     <CollapsibleSection
-      buttons={[
+      controls={[
         {
           icon: Grid2x2Check,
           label: 'Apply current seed',

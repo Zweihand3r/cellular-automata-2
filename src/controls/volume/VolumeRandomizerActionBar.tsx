@@ -1,7 +1,4 @@
-import {
-  useVolumeRandomizerStore,
-  type VolumeInstrumentArchetypeSelection,
-} from '../../state/useVolumeRandomizerStore';
+import { useVolumeRandomizerStore } from '../../state/useVolumeRandomizerStore';
 import {
   RandomizerActionBarView,
 } from '../components/domain/randomizer/RandomizerActionBar';
@@ -36,10 +33,7 @@ export function VolumeRandomizerActionBar({
     <RandomizerActionBarView
       onConfigure={onConfigure}
       onInstrumentFocusChange={(focus) =>
-        setRandomizerArchetype(
-          'instrument',
-          focus as VolumeInstrumentArchetypeSelection,
-        )}
+        setRandomizerArchetype('instrument', focus)}
       onRandomize={randomizeInstrument}
       onRandomizeAll={randomizeAllInstrument}
       onResetArchetypes={resetRandomizerArchetypes}

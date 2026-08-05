@@ -32,7 +32,7 @@ export function SnapshotsSection({ onSnapshotsOpen }: SnapshotsSectionProps) {
 
   return (
     <CollapsibleSection
-      buttons={[
+      controls={[
         {
           icon: Undo,
           label: 'Previous snapshot',

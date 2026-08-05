@@ -89,7 +89,7 @@ export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
           className="snapshot-list-section"
           sectionId="snapshots-quick"
           title="Quick Snapshots"
-          buttons={[
+          controls={[
             {
               icon: Camera,
               label: 'Take quick snapshot',
@@ -126,7 +126,7 @@ export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
           className="snapshot-list-section"
           sectionId="snapshots-randomizer"
           title="Randomizer Snapshots"
-          buttons={[
+          controls={[
             {
               icon: Trash2,
               label: 'Clear randomizer snapshots',

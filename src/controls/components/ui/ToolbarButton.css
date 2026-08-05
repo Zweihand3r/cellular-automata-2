@@ -34,11 +34,19 @@
 }
 
 .toolbar-button:hover,
-.toolbar-button:focus-visible {
+.toolbar-button:focus-visible,
+.toolbar-button[aria-expanded='true'] {
   border-color: var(--border-control-hover);
   background: var(--surface-control-hover);
   color: var(--text-primary);
   transform: translateY(-1px);
+}
+
+.toolbar-button[aria-expanded='true'] {
+  border-color: var(--border-primary-hover);
+  background: var(--surface-control-active);
+  color: var(--control-primary-hover);
+  transform: none;
 }
 
 .toolbar-button:focus-visible {

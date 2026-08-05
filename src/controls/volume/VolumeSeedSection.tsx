@@ -89,7 +89,7 @@ export function VolumeSeedSection({
 
   return (
     <CollapsibleSection
-      buttons={[
+      controls={[
         {
           icon: Grid2x2Check,
           label: 'Apply current volume seed',

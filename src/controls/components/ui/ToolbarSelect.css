@@ -1,0 +1,32 @@
+.toolbar-select-shell {
+  display: inline-flex;
+  max-width: var(--toolbar-select-max-width);
+  min-width: 0;
+}
+
+.custom-select.toolbar-select {
+  width: auto;
+  max-width: var(--toolbar-select-max-width);
+  min-width: 0;
+  min-height: var(--control-toolbar-size);
+  height: var(--control-toolbar-size);
+  gap: 2px;
+  padding: 0 5px 0 7px;
+  border-color: var(--border-control-muted);
+  border-radius: calc(var(--control-toolbar-size) / 2);
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.custom-select.toolbar-select:not(:disabled):hover,
+.custom-select.toolbar-select:not(:disabled):focus-visible,
+.custom-select.toolbar-select.is-open {
+  border-color: var(--border-control-hover);
+  background: var(--surface-control-hover);
+  color: var(--text-primary);
+}
+
+.custom-select.toolbar-select .custom-select-chevron {
+  width: 11px;
+  height: 11px;
+}

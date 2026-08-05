@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Repeat2 } from 'lucide-react';
+import { Boxes, Repeat2 } from 'lucide-react';
 import {
   MAX_VOLUME_RESOLUTION,
   MAX_VOLUME_VOXEL_FILL,
@@ -20,6 +20,8 @@ import { ControlRow } from '../components/layout/ControlRow';
 import { Select } from '../components/ui/Select';
 import { Slider } from '../components/ui/Slider';
 import { Switch } from '../components/ui/Switch';
+import { ToolbarSelect } from '../components/ui/ToolbarSelect';
+import { ToolbarSliderPopover } from '../components/ui/ToolbarSliderPopover';
 import './VolumeGridSection.css';
 
 export function VolumeGridSection() {
@@ -73,7 +75,37 @@ export function VolumeGridSection() {
 
   return (
     <CollapsibleSection
-      buttons={[
+      controls={[
+        {
+          id: 'volume-grid-world-shape',
+          content: (
+            <ToolbarSelect
+              ariaLabel="Volume world shape"
+              maxWidth={64}
+              options={VOLUME_WORLD_SHAPE_OPTIONS}
+              value={worldShape}
+              onChange={(value) => setWorldShape(value as VolumeWorldShape)}
+            />
+          ),
+        },
+        {
+          id: 'volume-grid-resolution',
+          content: (
+            <ToolbarSliderPopover
+              ariaValueText={`${displayedResolution} cubed`}
+              icon={Boxes}
+              label={`Adjust volume resolution, ${displayedResolution} cubed`}
+              max={MAX_VOLUME_RESOLUTION}
+              min={MIN_VOLUME_RESOLUTION}
+              output={`${displayedResolution}³`}
+              popoverLabel="Volume resolution"
+              value={displayedResolution}
+              onCancel={() => setDraftResolution(null)}
+              onChange={setDraftResolution}
+              onCommit={commitResolution}
+            />
+          ),
+        },
         {
           disabled: worldShape === 'sphere',
           icon: Repeat2,

@@ -1,0 +1,20 @@
+.popover-surface.toolbar-slider-popover {
+  width: min(240px, calc(100vw - 16px));
+}
+
+.toolbar-slider-popover-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--control-gap-md);
+  color: var(--text-control);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+}
+
+.toolbar-slider-popover-heading output {
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: var(--control-font-weight);
+  font-variant-numeric: tabular-nums;
+}

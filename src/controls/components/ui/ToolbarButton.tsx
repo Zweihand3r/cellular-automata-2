@@ -1,14 +1,25 @@
-import { useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import {
+  forwardRef,
+  useCallback,
+  useRef,
+  useState,
+  type AriaAttributes,
+  type CSSProperties,
+  type MouseEvent,
+  type MouseEventHandler,
+  type ReactNode,
+} from 'react';
 import { FloatingTooltip, type TooltipAction } from './FloatingTooltip';
 import './ToolbarButton.css';
 
 export type ToolbarButtonProps = {
   children: ReactNode;
   label: string;
-  onClick: () => void;
+  onClick: MouseEventHandler<HTMLButtonElement>;
   onContextMenu?: () => void;
   ariaControls?: string;
   ariaExpanded?: boolean;
+  ariaHasPopup?: AriaAttributes['aria-haspopup'];
   ariaPressed?: boolean;
   className?: string;
   disabled?: boolean;
@@ -17,9 +28,11 @@ export type ToolbarButtonProps = {
   tooltipActions?: TooltipAction[];
 };
 
-export function ToolbarButton({
+export const ToolbarButton = forwardRef<HTMLButtonElement, ToolbarButtonProps>(
+function ToolbarButton({
   ariaControls,
   ariaExpanded,
+  ariaHasPopup,
   ariaPressed,
   children,
   className,
@@ -30,7 +43,7 @@ export function ToolbarButton({
   size,
   title = label,
   tooltipActions,
-}: ToolbarButtonProps) {
+}: ToolbarButtonProps, forwardedRef) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [isTooltipVisible, setIsTooltipVisible] = useState(false);
   const style = size === undefined
@@ -49,22 +62,35 @@ export function ToolbarButton({
 
   const hideTooltip = () => setIsTooltipVisible(false);
   const showTooltip = () => setIsTooltipVisible(true);
+  const setButtonRef = useCallback((button: HTMLButtonElement | null) => {
+    buttonRef.current = button;
+
+    if (typeof forwardedRef === 'function') {
+      forwardedRef(button);
+    } else if (forwardedRef) {
+      forwardedRef.current = button;
+    }
+  }, [forwardedRef]);
 
   return (
     <>
       <button
-        ref={buttonRef}
+        ref={setButtonRef}
         type="button"
         className={className ? `toolbar-button ${className}` : 'toolbar-button'}
         aria-controls={ariaControls}
         aria-expanded={ariaExpanded}
+        aria-haspopup={ariaHasPopup}
         aria-label={label}
         aria-pressed={ariaPressed}
         disabled={disabled}
         style={style}
         title={tooltipActions?.length ? undefined : title}
         onBlur={hideTooltip}
-        onClick={onClick}
+        onClick={(event) => {
+          hideTooltip();
+          onClick(event);
+        }}
         onContextMenu={handleContextMenu}
         onFocus={showTooltip}
         onPointerEnter={showTooltip}
@@ -80,4 +106,4 @@ export function ToolbarButton({
       />
     </>
   );
-}
+});

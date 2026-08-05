@@ -4,6 +4,10 @@ import {
 } from '../../../../state/useRandomizerStore';
 import { Button } from '../../ui/Button';
 import { Select } from '../../ui/Select';
+import {
+  RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS,
+  type RandomizerInstrumentFocus,
+} from './randomizerControlOptions';
 import './RandomizerActionBar.css';
 
 export type RandomizerActionBarProps = {
@@ -23,8 +27,6 @@ export type RandomizerActionBarViewProps = {
   selectedInstrumentFocus: RandomizerInstrumentFocus;
   showResetActions?: boolean;
 };
-
-export type RandomizerInstrumentFocus = 'any' | 'structured';
 
 export function RandomizerActionBar({
   onConfigure,
@@ -81,14 +83,8 @@ export function RandomizerActionBarView({
             ariaLabel="Instrument randomizer focus"
             className="randomizer-focus-select"
             value={selectedInstrumentFocus}
-            options={[
-              { value: 'any', label: 'Any' },
-              { value: 'structured', label: 'Structured' },
-            ]}
-            onChange={(nextArchetype) =>
-              onInstrumentFocusChange(
-                nextArchetype as RandomizerInstrumentFocus,
-              )}
+            options={RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS}
+            onChange={onInstrumentFocusChange}
           />
           {onConfigure && (
             <Button

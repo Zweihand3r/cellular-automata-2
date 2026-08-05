@@ -19,7 +19,7 @@ export function SettingsSection({ onControlsOpen }: SettingsSectionProps) {
 
   return (
     <CollapsibleSection
-      buttons={[
+      controls={[
         {
           icon: Keyboard,
           label: 'Open shortcuts',

@@ -6,14 +6,13 @@ import {
   useCallback,
   useEffect,
   useId,
-  useLayoutEffect,
   useMemo,
-  useRef,
   useState,
   type CSSProperties,
   type KeyboardEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { useAnchoredPopover } from '../../hooks/useAnchoredPopover';
 import './Select.css';
 
 export type SelectValue = string | number;
@@ -29,15 +28,10 @@ export type SelectProps<TValue extends SelectValue = SelectValue> = {
   className?: string;
   disabled?: boolean;
   options: readonly SelectOption<TValue>[];
+  title?: string;
   triggerLabel?: string;
   value: TValue;
   onChange: (value: TValue) => void;
-};
-
-type MenuPosition = {
-  right: number;
-  top: number;
-  triggerWidth: number;
 };
 
 export function Select<TValue extends SelectValue>({
@@ -45,15 +39,22 @@ export function Select<TValue extends SelectValue>({
   className,
   disabled = false,
   options,
+  title,
   triggerLabel,
   value,
   onChange,
 }: SelectProps<TValue>) {
-  const buttonRef = useRef<HTMLButtonElement | null>(null);
   const listboxId = useId();
-  const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [menuPosition, setMenuPosition] = useState<MenuPosition | null>(null);
+  const [menuTriggerWidth, setMenuTriggerWidth] = useState(0);
+  const {
+    closePopover,
+    isOpen,
+    openPopover,
+    popoverRef,
+    position,
+    triggerRef,
+  } = useAnchoredPopover<HTMLButtonElement, HTMLDivElement>({ gap: 4 });
   const selectedIndex = Math.max(0, options.findIndex((option) => option.value === value));
   const selectedOption = options[selectedIndex] ?? options[0];
   const enabledIndexes = useMemo(
@@ -71,34 +72,27 @@ export function Select<TValue extends SelectValue>({
     .filter(Boolean)
     .join(' ');
 
-  const updateMenuPosition = useCallback(() => {
-    const button = buttonRef.current;
-
-    if (!button) {
-      return;
-    }
-
-    const rect = button.getBoundingClientRect();
-
-    setMenuPosition({
-      right: Math.max(8, window.innerWidth - rect.right),
-      top: rect.bottom + 4,
-      triggerWidth: rect.width,
-    });
-  }, []);
-
   const openMenu = useCallback((nextActiveIndex = selectedIndex) => {
     if (disabled || options.length === 0) {
       return;
     }
 
     setActiveIndex(getEnabledIndex(options, nextActiveIndex, 1));
-    setIsOpen(true);
-  }, [disabled, options, selectedIndex]);
+    setMenuTriggerWidth(
+      triggerRef.current?.getBoundingClientRect().width ?? 0,
+    );
+    openPopover();
+  }, [disabled, openPopover, options, selectedIndex, triggerRef]);
 
   const closeMenu = useCallback(() => {
-    setIsOpen(false);
-  }, []);
+    closePopover();
+  }, [closePopover]);
+
+  useEffect(() => {
+    if (isOpen && (disabled || options.length === 0)) {
+      closePopover({ restoreFocus: false });
+    }
+  }, [closePopover, disabled, isOpen, options.length]);
 
   const selectOption = useCallback((optionIndex: number) => {
     const option = options[optionIndex];
@@ -109,63 +103,7 @@ export function Select<TValue extends SelectValue>({
 
     onChange(option.value);
     closeMenu();
-    buttonRef.current?.focus();
   }, [closeMenu, onChange, options]);
-
-  useLayoutEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
-    updateMenuPosition();
-  }, [isOpen, updateMenuPosition]);
-
-  useEffect(() => {
-    if (!isOpen) {
-      return undefined;
-    }
-
-    const isSelectTarget = (target: Node) => {
-      if (buttonRef.current?.contains(target)) {
-        return true;
-      }
-
-      if (target instanceof Element && target.closest(`[data-select-listbox="${listboxId}"]`)) {
-        return true;
-      }
-
-      return false;
-    };
-    const handleFocusIn = (event: FocusEvent) => {
-      const target = event.target;
-
-      if (target instanceof Node && !isSelectTarget(target)) {
-        closeMenu();
-      }
-    };
-    const handlePointerDown = (event: PointerEvent) => {
-      const target = event.target;
-
-      if (!(target instanceof Node) || isSelectTarget(target)) {
-        return;
-      }
-
-      closeMenu();
-    };
-    const handleLayoutChange = () => updateMenuPosition();
-
-    document.addEventListener('focusin', handleFocusIn);
-    document.addEventListener('pointerdown', handlePointerDown);
-    window.addEventListener('resize', handleLayoutChange);
-    window.addEventListener('scroll', handleLayoutChange, true);
-
-    return () => {
-      document.removeEventListener('focusin', handleFocusIn);
-      document.removeEventListener('pointerdown', handlePointerDown);
-      window.removeEventListener('resize', handleLayoutChange);
-      window.removeEventListener('scroll', handleLayoutChange, true);
-    };
-  }, [closeMenu, isOpen, listboxId, updateMenuPosition]);
 
   const moveActiveOption = (direction: 1 | -1) => {
     setActiveIndex((currentIndex) => getEnabledIndex(options, currentIndex + direction, direction));
@@ -229,7 +167,7 @@ export function Select<TValue extends SelectValue>({
   return (
     <>
       <button
-        ref={buttonRef}
+        ref={triggerRef}
         type="button"
         aria-activedescendant={isOpen ? `${listboxId}-${activeIndex}` : undefined}
         aria-controls={isOpen ? listboxId : undefined}
@@ -238,6 +176,7 @@ export function Select<TValue extends SelectValue>({
         aria-label={ariaLabel}
         className={classes}
         disabled={disabled}
+        title={title}
         onClick={() => {
           if (isOpen) {
             closeMenu();
@@ -254,16 +193,17 @@ export function Select<TValue extends SelectValue>({
         <ChevronDown className="custom-select-chevron" size={14} strokeWidth={2.25} />
       </button>
 
-      {isOpen && menuPosition && createPortal(
+      {isOpen && createPortal(
         <div
+          ref={popoverRef}
           data-select-listbox={listboxId}
           id={listboxId}
           className="custom-select-menu"
           role="listbox"
           style={{
-            '--select-menu-right': `${menuPosition.right}px`,
-            '--select-menu-top': `${menuPosition.top}px`,
-            '--select-menu-trigger-width': `${menuPosition.triggerWidth}px`,
+            '--select-menu-trigger-width': `${menuTriggerWidth}px`,
+            left: position.left,
+            top: position.top,
           } as CSSProperties}
         >
           {options.map((option, index) => {

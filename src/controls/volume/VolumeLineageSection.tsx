@@ -66,7 +66,7 @@ export function VolumeLineageSection() {
 
   return (
     <CollapsibleSection
-      buttons={lineageFeaturesAvailable
+      controls={lineageFeaturesAvailable
         ? [
             {
               icon: EyeOff,

@@ -77,6 +77,11 @@ UI changes.
 
 - Anchored portal popovers use `useAnchoredPopover` for positioning,
   dismissal, Escape handling, and focus restoration.
+- Order section-header controls with compact selects or other non-icon triggers
+  first, followed by one contiguous group of icon popover triggers, action
+  buttons, and toggles whenever conditional visibility allows.
+- Give every conditional or custom section-header control a stable, descriptive
+  ID so layout animations preserve control identity across state changes.
 - Panel screens use `usePanelScreenScroll` for closed-panel scroll memory and
   the overlay scrollbar. The home screen may provide its own retained-position
   callback through the same hook.

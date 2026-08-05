@@ -88,7 +88,7 @@ export function VolumeVisualSection({
 
   return (
     <CollapsibleSection
-      buttons={[
+      controls={[
         {
           icon: RefreshCw,
           label: 'Cycle visual mode',

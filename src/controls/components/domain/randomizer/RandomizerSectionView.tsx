@@ -2,6 +2,11 @@ import { Dices, Shuffle } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { ControlSectionId } from '../../../../state/useUiStore';
 import { CollapsibleSection } from '../../layout/CollapsibleSection';
+import { ToolbarSelect } from '../../ui/ToolbarSelect';
+import {
+  RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS,
+  type RandomizerInstrumentFocus,
+} from './randomizerControlOptions';
 import './RandomizerSectionView.css';
 
 export function RandomizerSectionView({
@@ -9,17 +14,33 @@ export function RandomizerSectionView({
   onConfigure,
   onRandomize,
   onRandomizeAll,
+  selectedInstrumentFocus,
   sectionId,
+  onInstrumentFocusChange,
 }: {
   actionBar: ReactNode;
   onConfigure: () => void;
+  onInstrumentFocusChange: (focus: RandomizerInstrumentFocus) => void;
   onRandomize: () => void;
   onRandomizeAll: () => void;
+  selectedInstrumentFocus: RandomizerInstrumentFocus;
   sectionId: ControlSectionId;
 }) {
   return (
     <CollapsibleSection
-      buttons={[
+      controls={[
+        {
+          id: 'randomizer-focus',
+          content: (
+            <ToolbarSelect
+              ariaLabel="Instrument randomizer focus"
+              maxWidth={76}
+              options={RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS}
+              value={selectedInstrumentFocus}
+              onChange={onInstrumentFocusChange}
+            />
+          ),
+        },
         {
           icon: Dices,
           label: 'Randomize all',
