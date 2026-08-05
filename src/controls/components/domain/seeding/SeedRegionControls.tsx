@@ -10,24 +10,30 @@ import { ControlRow } from '../../layout/ControlRow';
 import { ControlFieldRow } from '../../layout/ControlFieldRow';
 import { Button } from '../../ui/Button';
 import {
-  ButtonGroup,
-  ButtonGroupToggle,
-} from '../../ui/ButtonGroup';
-import {
   InlineActionButton,
   InlineActionGroup,
 } from '../../ui/InlineActionGroup';
 import { Slider } from '../../ui/Slider';
 import { PopoverSurface } from '../../ui/PopoverSurface';
 import { useAnchoredPopover } from '../../../hooks/useAnchoredPopover';
+import { SeedRegionShortcutControls } from './SeedRegionShortcutControls';
+import {
+  axisGridSize,
+  centerRegion,
+  createFullRegion,
+  createProportionalRegion,
+  equalizeRegion,
+  getRegionAspect,
+  getRegionAxes,
+  getRegionScalePercent,
+  regionHasEqualSides,
+  regionIsCentered,
+  regionMatchesGrid,
+  type RegionAxis,
+  type RegionDimensions,
+} from './seedRegionGeometry';
 import './SeedParameterControls.css';
 import './SeedRegionControls.css';
-
-type RegionDimensions = {
-  depth?: number;
-  height: number;
-  width: number;
-};
 
 type SeedRegionControlsProps = {
   dimensions: RegionDimensions;
@@ -39,27 +45,6 @@ type SeedRegionControlsProps = {
   variant?: 'compact' | 'full';
 };
 
-const AXES = [
-  {
-    dimension: 'width',
-    label: 'Width',
-    offset: 'xOffset',
-    offsetLabel: 'X Offset',
-  },
-  {
-    dimension: 'height',
-    label: 'Height',
-    offset: 'yOffset',
-    offsetLabel: 'Y Offset',
-  },
-  {
-    dimension: 'depth',
-    label: 'Depth',
-    offset: 'zOffset',
-    offsetLabel: 'Z Offset',
-  },
-] as const;
-
 export function SeedRegionControls({
   dimensions,
   label,
@@ -70,9 +55,7 @@ export function SeedRegionControls({
   variant = 'full',
 }: SeedRegionControlsProps) {
   const keyedRegion = region as VolumeSeedRegion;
-  const axes = AXES.filter(({ dimension }) => (
-    dimensions[dimension] !== undefined
-  ));
+  const axes = getRegionAxes(dimensions);
   const isFull = regionMatchesGrid(axes, dimensions, keyedRegion);
   const isCentered = regionIsCentered(axes, keyedRegion);
   const isEqual = regionHasEqualSides(axes, keyedRegion);
@@ -139,8 +122,6 @@ export function SeedRegionControls({
   );
 }
 
-type RegionAxis = (typeof AXES)[number];
-
 function CompactSeedRegionControls({
   axes,
   dimensions,
@@ -162,12 +143,6 @@ function CompactSeedRegionControls({
     triggerRef,
   } = useAnchoredPopover();
   const aspect = getRegionAspect(axes, dimensions, keyedRegion);
-  const isFull = isMaximumRegion(
-    axes,
-    dimensions,
-    keyedRegion,
-    aspect,
-  );
   const scale = getRegionScalePercent(
     axes,
     dimensions,
@@ -187,41 +162,7 @@ function CompactSeedRegionControls({
     onInteractionStart?.();
     onChange(nextRegion);
   };
-  const applyShortcut = (
-    size: 'full' | 'inset',
-    nextAspect: 'equal' | 'fit',
-  ) => {
-    const nextScale = size === 'full' ? 100 : scale === 100 ? 60 : scale;
-
-    onChange(createProportionalRegion(
-      region,
-      axes,
-      dimensions,
-      nextAspect,
-      nextScale,
-    ));
-  };
   const effectiveAspect = aspect ?? 'fit';
-  const effectiveSize = isFull ? 'full' : 'inset';
-  const isVolume = dimensions.depth !== undefined;
-  const applySizeShortcut = (size: 'full' | 'inset') => {
-    if (!isVolume) {
-      applyShortcut(size, effectiveAspect);
-      return;
-    }
-
-    onChange(
-      size === 'full'
-        ? createFullRegion(region, dimensions)
-        : createProportionalRegion(
-            region,
-            axes,
-            dimensions,
-            'equal',
-            scale === 100 ? 60 : scale,
-          ),
-    );
-  };
 
   return (
     <>
@@ -230,46 +171,11 @@ function CompactSeedRegionControls({
         label={label}
       >
         <div className="compact-seed-region-actions">
-          <ButtonGroup ariaLabel="Seed area size" sizing="content">
-            <ButtonGroupToggle
-              pressed={isFull}
-              onToggle={() => applySizeShortcut('full')}
-            >
-              Full
-            </ButtonGroupToggle>
-            <ButtonGroupToggle
-              pressed={!isFull}
-              onToggle={() => applySizeShortcut('inset')}
-            >
-              Inset
-            </ButtonGroupToggle>
-          </ButtonGroup>
-
-          {isVolume ? (
-            <Button
-              aria-label="Equalize seed area dimensions"
-              className="compact-seed-region-equalize"
-              disabled={regionHasEqualSides(axes, keyedRegion)}
-              onClick={() => onChange(equalizeRegion(region, axes))}
-            >
-              Equalize
-            </Button>
-          ) : (
-            <ButtonGroup ariaLabel="Seed area aspect" sizing="content">
-              <ButtonGroupToggle
-                pressed={aspect === 'fit'}
-                onToggle={() => applyShortcut(effectiveSize, 'fit')}
-              >
-                Fit
-              </ButtonGroupToggle>
-              <ButtonGroupToggle
-                pressed={aspect === 'equal'}
-                onToggle={() => applyShortcut(effectiveSize, 'equal')}
-              >
-                Equal
-              </ButtonGroupToggle>
-            </ButtonGroup>
-          )}
+          <SeedRegionShortcutControls
+            dimensions={dimensions}
+            region={region}
+            onChange={onChange}
+          />
 
           <Button
             ref={triggerRef}
@@ -412,212 +318,6 @@ function SeedRegionSliders({
       })}
     </>
   );
-}
-
-function getRegionAspect(
-  axes: readonly RegionAxis[],
-  dimensions: RegionDimensions,
-  region: VolumeSeedRegion,
-): 'equal' | 'fit' | null {
-  const isGridSized = axes.every((axis) => (
-    region[axis.dimension] === axisGridSize(dimensions, axis)
-  ));
-
-  if (isGridSized) {
-    return 'fit';
-  }
-
-  const firstSize = region[axes[0].dimension];
-
-  if (axes.every((axis) => region[axis.dimension] === firstSize)) {
-    return 'equal';
-  }
-
-  const scale = getFitScale(axes, dimensions, region);
-  const isFit = axes.every((axis) => (
-    Math.abs(
-      region[axis.dimension]
-      - scaledDimension(axisGridSize(dimensions, axis), scale),
-    ) <= 1
-  ));
-
-  return isFit ? 'fit' : null;
-}
-
-function isMaximumRegion(
-  axes: readonly RegionAxis[],
-  dimensions: RegionDimensions,
-  region: VolumeSeedRegion,
-  aspect: 'equal' | 'fit' | null,
-) {
-  if (aspect === 'equal') {
-    const shortestSide = Math.min(
-      ...axes.map((axis) => axisGridSize(dimensions, axis)),
-    );
-
-    return axes.every((axis) => (
-      region[axis.dimension] === shortestSide
-    ));
-  }
-
-  return aspect === 'fit' && axes.every((axis) => (
-    region[axis.dimension] === axisGridSize(dimensions, axis)
-  ));
-}
-
-function getRegionScalePercent(
-  axes: readonly RegionAxis[],
-  dimensions: RegionDimensions,
-  region: VolumeSeedRegion,
-  aspect: 'equal' | 'fit' | null,
-) {
-  if (aspect === 'equal') {
-    const shortestSide = Math.min(
-      ...axes.map((axis) => axisGridSize(dimensions, axis)),
-    );
-
-    return clampScalePercent(
-      region[axes[0].dimension] / shortestSide * 100,
-    );
-  }
-
-  return clampScalePercent(
-    getFitScale(axes, dimensions, region) * 100,
-  );
-}
-
-function getFitScale(
-  axes: readonly RegionAxis[],
-  dimensions: RegionDimensions,
-  region: VolumeSeedRegion,
-) {
-  return Math.min(
-    ...axes.map((axis) => (
-      region[axis.dimension] / axisGridSize(dimensions, axis)
-    )),
-  );
-}
-
-function createProportionalRegion(
-  region: SeedRegion | VolumeSeedRegion,
-  axes: readonly RegionAxis[],
-  dimensions: RegionDimensions,
-  aspect: 'equal' | 'fit',
-  scalePercent: number,
-): SeedRegion | VolumeSeedRegion {
-  const scale = Math.min(100, Math.max(1, scalePercent)) / 100;
-  const shortestSide = Math.min(
-    ...axes.map((axis) => axisGridSize(dimensions, axis)),
-  );
-  const nextRegion = { ...region } as VolumeSeedRegion;
-
-  for (const axis of axes) {
-    nextRegion[axis.dimension] = aspect === 'equal'
-      ? scaledDimension(shortestSide, scale)
-      : scaledDimension(axisGridSize(dimensions, axis), scale);
-    nextRegion[axis.offset] = 0;
-  }
-
-  return nextRegion;
-}
-
-function scaledDimension(dimension: number, scale: number) {
-  return Math.max(1, Math.round(dimension * scale));
-}
-
-function regionMatchesGrid(
-  axes: readonly RegionAxis[],
-  dimensions: RegionDimensions,
-  region: VolumeSeedRegion,
-) {
-  return axes.every((axis) => (
-    region[axis.dimension] === axisGridSize(dimensions, axis)
-    && region[axis.offset] === 0
-  ));
-}
-
-function regionIsCentered(
-  axes: readonly RegionAxis[],
-  region: VolumeSeedRegion,
-) {
-  return axes.every((axis) => region[axis.offset] === 0);
-}
-
-function regionHasEqualSides(
-  axes: readonly RegionAxis[],
-  region: VolumeSeedRegion,
-) {
-  const firstSize = region[axes[0].dimension];
-
-  return axes.every((axis) => region[axis.dimension] === firstSize);
-}
-
-function equalizeRegion(
-  region: SeedRegion | VolumeSeedRegion,
-  axes: readonly RegionAxis[],
-): SeedRegion | VolumeSeedRegion {
-  const keyedRegion = region as VolumeSeedRegion;
-  const size = Math.min(
-    ...axes.map((axis) => keyedRegion[axis.dimension]),
-  );
-  const nextRegion = { ...region } as VolumeSeedRegion;
-
-  for (const axis of axes) {
-    nextRegion[axis.dimension] = size;
-  }
-
-  return nextRegion;
-}
-
-function clampScalePercent(value: number) {
-  const safeValue = Number.isFinite(value) ? Math.round(value) : 100;
-
-  return Math.min(100, Math.max(1, safeValue));
-}
-
-function axisGridSize(
-  dimensions: RegionDimensions,
-  axis: RegionAxis,
-) {
-  return Math.max(1, dimensions[axis.dimension] ?? 1);
-}
-
-function createFullRegion(
-  region: SeedRegion | VolumeSeedRegion,
-  dimensions: RegionDimensions,
-): SeedRegion | VolumeSeedRegion {
-  const fullRegion = {
-    ...region,
-    height: Math.max(1, dimensions.height),
-    width: Math.max(1, dimensions.width),
-    xOffset: 0,
-    yOffset: 0,
-  };
-
-  return dimensions.depth === undefined
-    ? fullRegion
-    : {
-        ...fullRegion,
-        depth: Math.max(1, dimensions.depth),
-        zOffset: 0,
-      };
-}
-
-function centerRegion(
-  region: SeedRegion | VolumeSeedRegion,
-): SeedRegion | VolumeSeedRegion {
-  return 'depth' in region
-    ? {
-        ...region,
-        xOffset: 0,
-        yOffset: 0,
-        zOffset: 0,
-      }
-    : {
-        ...region,
-        xOffset: 0,
-        yOffset: 0,
-      };
 }
 
 function RegionSlider({

@@ -25,7 +25,7 @@ type OpenPopoverOptions = {
   focusPopover?: boolean;
 };
 
-type ClosePopoverOptions = {
+export type AnchoredPopoverCloseOptions = {
   restoreFocus?: boolean;
 };
 
@@ -46,7 +46,7 @@ export function useAnchoredPopover<
 
   const closePopover = useCallback(({
     restoreFocus = true,
-  }: ClosePopoverOptions = {}) => {
+  }: AnchoredPopoverCloseOptions = {}) => {
     if (!isOpenRef.current) {
       return;
     }

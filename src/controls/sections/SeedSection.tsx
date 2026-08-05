@@ -7,6 +7,7 @@ import {
 import { SEED_PRESETS } from '../../simulation/seeding/seedPresets';
 import type {
   SeedModeId,
+  SeedRegion,
 } from '../../simulation/seeding/seedTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
@@ -14,10 +15,13 @@ import { Button } from '../components/ui/Button';
 import { ButtonGroup, ButtonGroupButton } from '../components/ui/ButtonGroup';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
+import { SeedRegionShortcutControls } from '../components/domain/seeding/SeedRegionShortcutControls';
 import { SeedPresetMenu } from '../components/domain/seeding/SeedPresetMenu';
+import { ToolbarSeedPresetMenu } from '../components/domain/seeding/ToolbarSeedPresetMenu';
 import { Switch } from '../components/ui/Switch';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { Select } from '../components/ui/Select';
+import { ToolbarSelect } from '../components/ui/ToolbarSelect';
 import { ImageSeedControls } from './ImageSeedControls';
 import { InstrumentSeedParameterControls } from './InstrumentSeedParameterControls';
 import { InstrumentSeedRegionControls } from './InstrumentSeedRegionControls';
@@ -26,6 +30,14 @@ import '../components/domain/seeding/SeedSectionLayout.css';
 export type SeedSectionProps = {
   onSeedDesignerOpen: () => void;
 };
+
+const SEED_MODE_OPTIONS = [
+  ...SEED_PATTERNS.map((seedPattern) => ({
+    value: seedPattern.id,
+    label: seedPattern.name,
+  })),
+  { value: 'image', label: 'Image' },
+];
 
 export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
   const seedModeId = useInstrumentStore((state) => state.seedModeId);
@@ -36,6 +48,7 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
   const seedInverted = useInstrumentStore((state) => state.seedInverted);
   const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
   const applyCurrentSeed = useInstrumentStore((state) => state.applyCurrentSeed);
+  const reseedCanvas = useInstrumentStore((state) => state.reseedCanvas);
   const rerollSeed = useInstrumentStore((state) => state.rerollSeed);
   const selectSeedMode = useInstrumentStore((state) => state.selectSeedMode);
   const selectSeedPreset = useInstrumentStore(
@@ -43,6 +56,7 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
   );
   const setSeedAgeStampMode = useInstrumentStore((state) => state.setSeedAgeStampMode);
   const setSeedInverted = useInstrumentStore((state) => state.setSeedInverted);
+  const setSeedRegion = useInstrumentStore((state) => state.setSeedRegion);
   const isRandomizerLocked = useRandomizerStore((state) => state.locks.seed);
   const randomizeSeedSection = useRandomizerStore((state) => state.randomizeSeedSection);
   const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
@@ -57,15 +71,48 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
     <CollapsibleSection
       controls={[
         {
-          icon: Grid2x2Check,
-          label: 'Apply current seed',
-          onClick: applyCurrentSeed,
+          id: 'seed-mode',
+          content: (
+            <ToolbarSelect
+              ariaLabel="Seed mode"
+              maxWidth={60}
+              options={SEED_MODE_OPTIONS}
+              value={seedModeId}
+              onChange={(nextModeId) => {
+                selectSeedMode(nextModeId as SeedModeId);
+                applyCurrentSeed();
+              }}
+            />
+          ),
         },
         {
-          hidden: !showsReroll,
+          id: 'seed-presets',
+          hidden: isImageMode || modePresets.length === 0,
+          content: (
+            <ToolbarSeedPresetMenu
+              areaControls={(
+                <SeedRegionShortcutControls
+                  dimensions={{
+                    height: gridMetrics.rows,
+                    width: gridMetrics.columns,
+                  }}
+                  region={seedRegion}
+                  onChange={(nextRegion) => (
+                    setSeedRegion(nextRegion as SeedRegion)
+                  )}
+                />
+              )}
+              ariaLabel={`${pattern.name} seed presets`}
+              presets={modePresets}
+              onSelect={selectSeedPreset}
+            />
+          ),
+        },
+        {
+          id: 'seed-sprout',
           icon: Sprout,
-          label: 'Reroll seed',
-          onClick: rerollSeed,
+          label: showsReroll ? 'Reroll seed' : 'Apply current seed',
+          onClick: reseedCanvas,
         },
       ]}
       className="seed-section"
@@ -92,13 +139,7 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
           <Select
             ariaLabel="Seed mode"
             value={seedModeId}
-            options={[
-              ...SEED_PATTERNS.map((seedPattern) => ({
-                value: seedPattern.id,
-                label: seedPattern.name,
-              })),
-              { value: 'image', label: 'Image' },
-            ]}
+            options={SEED_MODE_OPTIONS}
             onChange={(nextModeId) => {
               selectSeedMode(nextModeId as SeedModeId);
               applyCurrentSeed();

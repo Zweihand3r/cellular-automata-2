@@ -10,13 +10,6 @@
   gap: 4px;
 }
 
-.compact-seed-region-actions .control-button {
-  min-width: 0;
-  min-height: var(--control-height-small);
-  padding-inline: 7px;
-  font-size: 11px;
-}
-
 .compact-seed-region-settings.control-button {
   width: var(--control-height-small);
   min-width: var(--control-height-small);

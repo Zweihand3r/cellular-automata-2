@@ -2,7 +2,7 @@
 
 ## Epic: Collapsed Section Shortcuts
 
-Status: **In progress; Phase 1-3 complete**
+Status: **In progress; Phase 1-4 complete**
 
 Goal: make the most important instrument controls usable from collapsed section
 headers while keeping expanded sections as the complete editors. Support both
@@ -80,22 +80,24 @@ Manual check:
 
 ## Phase 4: Seed Shortcuts
 
-- [ ] Replace separate Apply and Reroll header buttons with one Sprout action.
+- [x] Replace separate Apply and Reroll header buttons with one Sprout action.
   Reroll stochastic seeds; reapply deterministic seeds. Use the same named
   behavior as the global toolbar and expose the active behavior in its label.
-- [ ] Add a compact seed-pattern select for Noise, Lines/Planes, Lattice,
+- [x] Add a compact seed-pattern select for Noise, Lines/Planes, Lattice,
   Shape, and Image where supported.
-- [ ] Reuse the preset-library popover beside the mode select, showing presets
-  only for the current pattern. Do not flatten every pattern and preset into
-  one menu.
-- [ ] Preserve immediate apply behavior for compact pattern and preset changes.
-- [ ] Hide the preset button where no presets apply. Keep Randomize and Lock.
+- [x] Add a toolbar-only preset dialog beside the mode select. Show area
+  shortcuts first and only the current pattern's presets below them. Area
+  changes keep the dialog open; choosing a preset closes it and restores focus
+  for keyboard activation.
+- [x] Preserve immediate apply behavior for compact pattern and preset changes.
+- [x] Hide the preset button where no presets apply. Keep Randomize and Lock.
 
 Manual check:
 
 - Deterministic Sprout reapplies; stochastic Sprout produces a new seed.
 - Pattern and preset changes immediately update the 2D grid or 3D volume.
 - Image mode and conditional preset visibility remain correct.
+- Area shortcuts apply without closing the preset dialog; a preset closes it.
 
 ## Phase 5: Visual Shortcuts
 

@@ -1,0 +1,14 @@
+.seed-region-shortcut-controls {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.seed-region-shortcut-controls .control-button {
+  min-width: 0;
+  min-height: var(--control-height-small);
+  padding-inline: 7px;
+  font-size: 11px;
+}

@@ -1,12 +1,19 @@
 import { createPortal } from 'react-dom';
 import { useEffect, useId, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { useAnchoredPopover } from '../../hooks/useAnchoredPopover';
+import {
+  useAnchoredPopover,
+  type AnchoredPopoverCloseOptions,
+} from '../../hooks/useAnchoredPopover';
 import { PopoverSurface } from './PopoverSurface';
 import { ToolbarButton } from './ToolbarButton';
 
+export type ToolbarPopoverButtonRenderProps = {
+  closePopover: (options?: AnchoredPopoverCloseOptions) => void;
+};
+
 export type ToolbarPopoverButtonProps = {
-  children: ReactNode;
+  children: ReactNode | ((props: ToolbarPopoverButtonRenderProps) => ReactNode);
   className?: string;
   disabled?: boolean;
   icon: LucideIcon;
@@ -72,7 +79,9 @@ export function ToolbarPopoverButton({
           style={position}
           tabIndex={-1}
         >
-          {children}
+          {typeof children === 'function'
+            ? children({ closePopover })
+            : children}
         </PopoverSurface>,
         document.body,
       )}

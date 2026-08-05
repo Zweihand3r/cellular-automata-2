@@ -12,6 +12,7 @@ import {
   VOLUME_SEED_PRESETS,
 } from '../../simulation/volume/seeding/volumeSeedPresets';
 import type { VolumeSeedPatternId } from '../../simulation/volume/seeding/volumeSeedTypes';
+import type { VolumeSeedRegion } from '../../simulation/seeding/seedTypes';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
 import { useVolumeRandomizerStore } from '../../state/useVolumeRandomizerStore';
 import { Button } from '../components/ui/Button';
@@ -21,13 +22,23 @@ import {
 } from '../components/ui/ButtonGroup';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
+import { SeedRegionShortcutControls } from '../components/domain/seeding/SeedRegionShortcutControls';
 import { SeedPresetMenu } from '../components/domain/seeding/SeedPresetMenu';
+import { ToolbarSeedPresetMenu } from '../components/domain/seeding/ToolbarSeedPresetMenu';
 import { Select } from '../components/ui/Select';
 import { Switch } from '../components/ui/Switch';
+import { ToolbarSelect } from '../components/ui/ToolbarSelect';
 import { VolumeControlLockLabel } from './VolumeControlLockLabel';
 import { VolumeSeedParameterControls } from './VolumeSeedParameterControls';
 import { VolumeSeedRegionControls } from './VolumeSeedRegionControls';
 import '../components/domain/seeding/SeedSectionLayout.css';
+
+const VOLUME_SEED_PATTERN_SHORT_OPTIONS = VOLUME_SEED_PATTERN_OPTIONS.map(
+  (option) => ({
+    ...option,
+    label: option.value === 'plane-bands' ? 'Planes' : option.label,
+  }),
+);
 
 export function VolumeSeedSection({
   onSeedDesignerOpen,
@@ -68,6 +79,9 @@ export function VolumeSeedSection({
   const setSeedInverted = useVolumeInstrumentStore(
     (state) => state.setSeedInverted,
   );
+  const setSeedRegion = useVolumeInstrumentStore(
+    (state) => state.setSeedRegion,
+  );
   const isRandomizerLocked = useVolumeRandomizerStore(
     (state) => state.locks.seed,
   );
@@ -91,15 +105,47 @@ export function VolumeSeedSection({
     <CollapsibleSection
       controls={[
         {
-          icon: Grid2x2Check,
-          label: 'Apply current volume seed',
-          onClick: applySeed,
+          id: 'volume-seed-mode',
+          content: (
+            <ToolbarSelect
+              ariaLabel="Volume seed mode"
+              maxWidth={60}
+              options={VOLUME_SEED_PATTERN_SHORT_OPTIONS}
+              value={seedPatternId}
+              onChange={(value) => {
+                selectSeedPattern(value as VolumeSeedPatternId);
+                applySeed();
+              }}
+            />
+          ),
         },
         {
-          hidden: !showsReroll,
+          id: 'volume-seed-presets',
+          hidden: modePresets.length === 0,
+          content: (
+            <ToolbarSeedPresetMenu
+              areaControls={(
+                <SeedRegionShortcutControls
+                  dimensions={gridDimensions}
+                  region={seedRegion}
+                  onChange={(nextRegion) => (
+                    setSeedRegion(nextRegion as VolumeSeedRegion)
+                  )}
+                />
+              )}
+              ariaLabel={`${pattern.name} 3D seed presets`}
+              presets={modePresets}
+              onSelect={selectSeedPreset}
+            />
+          ),
+        },
+        {
+          id: 'volume-seed-sprout',
           icon: Sprout,
-          label: 'Reroll volume seed',
-          onClick: reseedVolume,
+          label: showsReroll
+            ? 'Reroll volume seed'
+            : 'Apply current volume seed',
+          onClick: showsReroll ? reseedVolume : applySeed,
         },
       ]}
       className="seed-section"
