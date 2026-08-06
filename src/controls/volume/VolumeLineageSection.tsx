@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
+import { Blend, Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import {
   hasMultipleLineages,
@@ -15,8 +15,10 @@ import {
   ButtonGroupToggle,
 } from '../components/ui/ButtonGroup';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
+import { ToolbarLineageMenu } from '../components/domain/lineage/ToolbarLineageMenu';
 import { ControlRow } from '../components/layout/ControlRow';
 import { Slider } from '../components/ui/Slider';
+import { ToolbarSliderPopover } from '../components/ui/ToolbarSliderPopover';
 import { Toggle } from '../components/ui/Toggle';
 import { LineageIdentityPicker } from '../sections/lineage/LineageIdentityPicker';
 import './VolumeLineageSection.css';
@@ -68,6 +70,34 @@ export function VolumeLineageSection() {
     <CollapsibleSection
       controls={lineageFeaturesAvailable
         ? [
+            {
+              id: 'selected-volume-lineage',
+              content: (
+                <ToolbarLineageMenu
+                  lineages={lineages}
+                  selectedLineageId={selectedLineageId}
+                  onSelect={selectLineage}
+                />
+              ),
+            },
+            {
+              id: 'volume-lineage-tint-strength',
+              content: (
+                <ToolbarSliderPopover
+                  ariaValueText={`${Math.round(lineageMixAmount * 100)}% tint`}
+                  disabled={!lineageColorEnabled}
+                  icon={Blend}
+                  label={`Adjust volume lineage tint strength, ${Math.round(lineageMixAmount * 100)}%`}
+                  max={1}
+                  min={0}
+                  output={`${Math.round(lineageMixAmount * 100)}%`}
+                  popoverLabel="Tint strength"
+                  step={0.01}
+                  value={lineageMixAmount}
+                  onChange={setLineageMixAmount}
+                />
+              ),
+            },
             {
               icon: EyeOff,
               label: 'Show volume lineage colors',

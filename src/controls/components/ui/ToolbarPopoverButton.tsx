@@ -12,15 +12,21 @@ export type ToolbarPopoverButtonRenderProps = {
   closePopover: (options?: AnchoredPopoverCloseOptions) => void;
 };
 
-export type ToolbarPopoverButtonProps = {
+type ToolbarPopoverButtonBaseProps = {
   children: ReactNode | ((props: ToolbarPopoverButtonRenderProps) => ReactNode);
   className?: string;
   disabled?: boolean;
-  icon: LucideIcon;
   label: string;
   popoverClassName?: string;
   popoverLabel?: string;
 };
+
+type ToolbarPopoverButtonTrigger =
+  | { icon: LucideIcon; triggerContent?: never }
+  | { icon?: never; triggerContent: ReactNode };
+
+export type ToolbarPopoverButtonProps = ToolbarPopoverButtonBaseProps
+  & ToolbarPopoverButtonTrigger;
 
 export function ToolbarPopoverButton({
   children,
@@ -30,6 +36,7 @@ export function ToolbarPopoverButton({
   label,
   popoverClassName,
   popoverLabel = label,
+  triggerContent,
 }: ToolbarPopoverButtonProps) {
   const popoverId = useId();
   const {
@@ -66,7 +73,9 @@ export function ToolbarPopoverButton({
           openPopover({ focusPopover: event.detail === 0 });
         }}
       >
-        <Icon aria-hidden="true" size={14} strokeWidth={2.4} />
+        {triggerContent ?? (
+          Icon && <Icon aria-hidden="true" size={14} strokeWidth={2.4} />
+        )}
       </ToolbarButton>
 
       {isOpen && createPortal(

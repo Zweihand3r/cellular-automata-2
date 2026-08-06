@@ -1,5 +1,6 @@
-import { Brush, Eye, EyeOff } from 'lucide-react';
+import { Brush, Radius, Spline, Waves } from 'lucide-react';
 import { MAX_BRUSH_SIZE_CELLS } from '../../constants/defaults';
+import type { BrushShape } from '../../simulation/brush/brushTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Button } from '../components/ui/Button';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
@@ -8,7 +9,16 @@ import { Switch } from '../components/ui/Switch';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { Select } from '../components/ui/Select';
 import { Slider } from '../components/ui/Slider';
+import { ToolbarSelect } from '../components/ui/ToolbarSelect';
+import { ToolbarSliderPopover } from '../components/ui/ToolbarSliderPopover';
 import './DrawSection.css';
+
+const BRUSH_SHAPE_OPTIONS = [
+  { value: 'square', label: 'Square' },
+  { value: 'diamond', label: 'Diamond' },
+  { value: 'circle', label: 'Circle' },
+  { value: 'custom', label: 'Custom' },
+] as const;
 
 export type DrawSectionProps = {
   onBrushDesignerOpen: () => void;
@@ -28,7 +38,7 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
   const setBrushSize = useInstrumentStore((state) => state.setBrushSize);
   const activateCustomBrush = useInstrumentStore((state) => state.useCustomBrush);
 
-  const handleShapeChange = (nextShape: typeof brushShape) => {
+  const handleShapeChange = (nextShape: BrushShape) => {
     if (nextShape === 'custom') {
       activateCustomBrush();
       onBrushDesignerOpen();
@@ -42,6 +52,20 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
     <CollapsibleSection
       controls={[
         {
+          id: 'brush-shape',
+          content: (
+            <ToolbarSelect
+              ariaLabel="Brush shape"
+              maxWidth={62}
+              options={BRUSH_SHAPE_OPTIONS}
+              value={brushShape}
+              onChange={(nextShape) => handleShapeChange(
+                nextShape as BrushShape,
+              )}
+            />
+          ),
+        },
+        {
           icon: Brush,
           label: 'Enable brush',
           pressed: brushEnabled,
@@ -49,12 +73,32 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
           onToggle: () => toggleBrush(),
         },
         {
-          icon: EyeOff,
-          label: 'Show brush preview',
-          pressed: previewVisible,
-          pressedIcon: Eye,
-          pressedLabel: 'Hide brush preview',
-          onToggle: () => setPreviewVisible(!previewVisible),
+          id: 'brush-size',
+          content: (
+            <ToolbarSliderPopover
+              ariaValueText={`${brushSize} cells`}
+              icon={Radius}
+              label={`Adjust brush size, ${brushSize} cells`}
+              max={MAX_BRUSH_SIZE_CELLS}
+              min={1}
+              output={`${brushSize} cells`}
+              popoverLabel="Brush size"
+              value={brushSize}
+              onChange={setBrushSize}
+            />
+          ),
+        },
+        {
+          icon: Spline,
+          label: 'Use continuous brush application',
+          pressed: brushApplicationMode === 'continuous',
+          pressedIcon: Waves,
+          pressedLabel: 'Use stroke brush application',
+          onToggle: () => setBrushApplicationMode(
+            brushApplicationMode === 'continuous'
+              ? 'stroke'
+              : 'continuous',
+          ),
         },
       ]}
       sectionId="draw"
@@ -82,13 +126,8 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
           <Select
             ariaLabel="Brush shape"
             value={brushShape}
-            options={[
-              { value: 'square', label: 'Square' },
-              { value: 'diamond', label: 'Diamond' },
-              { value: 'circle', label: 'Circle' },
-              { value: 'custom', label: 'Custom' },
-            ]}
-            onChange={(nextShape) => handleShapeChange(nextShape as typeof brushShape)}
+            options={BRUSH_SHAPE_OPTIONS}
+            onChange={(nextShape) => handleShapeChange(nextShape as BrushShape)}
           />
         </ControlFieldRow>
 

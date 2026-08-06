@@ -1,17 +1,27 @@
-import { Globe2, Map } from 'lucide-react';
+import { Globe2, Map, Rotate3D } from 'lucide-react';
 import {
   MAX_PLANET_SPIN_RPM,
   MIN_PLANET_SPIN_RPM,
 } from '../../constants/defaults';
 import { PLANET_ATMOSPHERE_OPTIONS, PLANET_DETAIL_OPTIONS } from '../../constants/options';
-import type { PlanetAtmosphereMode } from '../../simulation/engine/engineTypes';
+import type {
+  PlanetAtmosphereMode,
+  PlanetProjectionMode,
+} from '../../simulation/engine/engineTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ControlRow } from '../components/layout/ControlRow';
 import { Select } from '../components/ui/Select';
 import { Slider } from '../components/ui/Slider';
+import { ToolbarSelect } from '../components/ui/ToolbarSelect';
+import { ToolbarSliderPopover } from '../components/ui/ToolbarSliderPopover';
 import { Toggle } from '../components/ui/Toggle';
 import './PlanetSection.css';
+
+const PLANET_PROJECTION_OPTIONS = [
+  { value: 'sphere', label: 'Sphere' },
+  { value: 'plane', label: 'Map' },
+] as const;
 
 export function PlanetSection() {
   const planetAtmosphereMode = useInstrumentStore((state) => state.planetAtmosphereMode);
@@ -24,7 +34,43 @@ export function PlanetSection() {
   const setPlanetSpinRpm = useInstrumentStore((state) => state.setPlanetSpinRpm);
 
   return (
-    <CollapsibleSection sectionId="planet" title="Planet">
+    <CollapsibleSection
+      controls={[
+        {
+          id: 'planet-projection',
+          content: (
+            <ToolbarSelect
+              ariaLabel="Planet projection"
+              maxWidth={60}
+              options={PLANET_PROJECTION_OPTIONS}
+              value={planetProjection}
+              onChange={(nextProjection) => setPlanetProjection(
+                nextProjection as PlanetProjectionMode,
+              )}
+            />
+          ),
+        },
+        {
+          id: 'planet-spin',
+          content: (
+            <ToolbarSliderPopover
+              ariaValueText={`${planetSpinRpm.toFixed(1)} revolutions per minute`}
+              icon={Rotate3D}
+              label={`Adjust planet spin, ${planetSpinRpm.toFixed(1)} rpm`}
+              max={MAX_PLANET_SPIN_RPM}
+              min={MIN_PLANET_SPIN_RPM}
+              output={`${planetSpinRpm.toFixed(1)} rpm`}
+              popoverLabel="Spin"
+              step={0.1}
+              value={planetSpinRpm}
+              onChange={setPlanetSpinRpm}
+            />
+          ),
+        },
+      ]}
+      sectionId="planet"
+      title="Planet"
+    >
       <div className="planet-projection-row">
         <span>Projection</span>
         <div className="planet-projection-controls" role="group" aria-label="Planet projection">

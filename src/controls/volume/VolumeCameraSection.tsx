@@ -1,4 +1,4 @@
-import { RotateCcw } from 'lucide-react';
+import { Gauge, Orbit, RotateCcw } from 'lucide-react';
 import {
   MAX_VOLUME_FLY_CAMERA_ACCELERATION,
   MAX_VOLUME_FLY_CAMERA_BRAKING,
@@ -13,6 +13,7 @@ import { ControlRow } from '../components/layout/ControlRow';
 import { Button } from '../components/ui/Button';
 import { Slider } from '../components/ui/Slider';
 import { Switch } from '../components/ui/Switch';
+import { ToolbarSliderPopover } from '../components/ui/ToolbarSliderPopover';
 import './VolumeCameraSection.css';
 
 export function VolumeCameraSection() {
@@ -46,7 +47,42 @@ export function VolumeCameraSection() {
   const isFlyCamera = cameraMode === 'fly';
 
   return (
-    <CollapsibleSection sectionId="volume-camera" title="Camera">
+    <CollapsibleSection
+      controls={[
+        isFlyCamera
+          ? {
+              id: 'fly-camera-speed',
+              content: (
+                <ToolbarSliderPopover
+                  ariaValueText={`${flyCameraSpeed.toFixed(1)} units per second`}
+                  icon={Gauge}
+                  label={`Adjust fly camera speed, ${flyCameraSpeed.toFixed(1)} units per second`}
+                  max={MAX_VOLUME_FLY_CAMERA_SPEED}
+                  min={MIN_VOLUME_FLY_CAMERA_SPEED}
+                  output={`${flyCameraSpeed.toFixed(1)} u/s`}
+                  popoverLabel="Fly speed"
+                  step={0.1}
+                  value={flyCameraSpeed}
+                  onChange={setFlyCameraSpeed}
+                />
+              ),
+            }
+          : {
+              icon: Orbit,
+              label: 'Enable camera auto rotate',
+              pressed: autoRotate,
+              pressedLabel: 'Disable camera auto rotate',
+              onToggle: () => setAutoRotate(!autoRotate),
+            },
+        {
+          icon: RotateCcw,
+          label: 'Reset camera view',
+          onClick: resetCamera,
+        },
+      ]}
+      sectionId="volume-camera"
+      title="Camera"
+    >
       <Switch
         checked={isFlyCamera}
         label="Fly camera"

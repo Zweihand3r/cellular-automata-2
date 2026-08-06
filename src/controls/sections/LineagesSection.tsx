@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Plus, Skull, Trash2 } from 'lucide-react';
+import { Blend, Eye, EyeOff, Plus, Skull, Trash2 } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { MAX_LINEAGES } from '../../constants/lineages';
 import {
@@ -8,9 +8,11 @@ import {
 } from '../../state/useInstrumentStore';
 import { getPerceivedBrightness, parseHexColor } from '../../utilities/colorUtils';
 import { Button } from '../components/ui/Button';
+import { ToolbarSliderPopover } from '../components/ui/ToolbarSliderPopover';
 import { Switch } from '../components/ui/Switch';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { Toggle } from '../components/ui/Toggle';
+import { ToolbarLineageMenu } from '../components/domain/lineage/ToolbarLineageMenu';
 import { HueSaturationLineageControls } from './lineage/HueSaturationLineageControls';
 import { LineageIdentityPicker } from './lineage/LineageIdentityPicker';
 import { LineageStrengthControl } from './lineage/LineageStrengthControl';
@@ -48,12 +50,16 @@ function IndexedLineagesSection({
   const lineages = useInstrumentStore((state) => state.lineages);
   const selectedLineageId = useInstrumentStore((state) => state.selectedLineageId);
   const lineageColorsActive = useInstrumentStore(selectLineageColorsActive);
+  const lineageMixAmount = useInstrumentStore((state) => state.lineageMixAmount);
   const deathLineagesEnabled = useInstrumentStore((state) => state.deathLineagesEnabled);
   const createLineage = useInstrumentStore((state) => state.createLineage);
   const deleteLineage = useInstrumentStore((state) => state.deleteLineage);
   const selectLineage = useInstrumentStore((state) => state.selectLineage);
   const setLineageIdentityColor = useInstrumentStore(
     (state) => state.setLineageIdentityColor,
+  );
+  const setLineageMixAmount = useInstrumentStore(
+    (state) => state.setLineageMixAmount,
   );
   const toggleLineageColor = useInstrumentStore((state) => state.toggleLineageColor);
   const setDeathLineagesEnabled = useInstrumentStore((state) => state.setDeathLineagesEnabled);
@@ -69,6 +75,34 @@ function IndexedLineagesSection({
       className="lineages-section"
       controls={lineageFeaturesAvailable
         ? [
+            {
+              id: 'selected-lineage',
+              content: (
+                <ToolbarLineageMenu
+                  lineages={lineages}
+                  selectedLineageId={selectedLineageId}
+                  onSelect={selectLineage}
+                />
+              ),
+            },
+            {
+              id: 'lineage-tint-strength',
+              content: (
+                <ToolbarSliderPopover
+                  ariaValueText={`${Math.round(lineageMixAmount * 100)}% tint`}
+                  disabled={!lineageColorsActive}
+                  icon={Blend}
+                  label={`Adjust lineage tint strength, ${Math.round(lineageMixAmount * 100)}%`}
+                  max={1}
+                  min={0}
+                  output={`${Math.round(lineageMixAmount * 100)}%`}
+                  popoverLabel="Tint strength"
+                  step={0.01}
+                  value={lineageMixAmount}
+                  onChange={setLineageMixAmount}
+                />
+              ),
+            },
             {
               icon: EyeOff,
               label: 'Show lineage color',
