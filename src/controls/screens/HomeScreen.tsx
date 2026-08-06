@@ -67,7 +67,7 @@ export function HomeScreenSections({
           onVisualCustomizationOpen={onVisualCustomizationOpen}
         />
 
-        {displayMode === 'flat' && <LineagesSection />}
+        <LineagesSection />
 
         {displayMode === 'flat' && (
           <DrawSection
