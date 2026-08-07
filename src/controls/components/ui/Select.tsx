@@ -6,7 +6,9 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   type CSSProperties,
   type KeyboardEvent,
@@ -46,7 +48,9 @@ export function Select<TValue extends SelectValue>({
 }: SelectProps<TValue>) {
   const listboxId = useId();
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isValueOverflowing, setIsValueOverflowing] = useState(false);
   const [menuTriggerWidth, setMenuTriggerWidth] = useState(0);
+  const valueRef = useRef<HTMLSpanElement>(null);
   const {
     closePopover,
     isOpen,
@@ -71,6 +75,32 @@ export function Select<TValue extends SelectValue>({
   ]
     .filter(Boolean)
     .join(' ');
+  const valueClasses = [
+    'custom-select-value',
+    isValueOverflowing ? 'is-overflowing' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  useLayoutEffect(() => {
+    const valueElement = valueRef.current;
+
+    if (!valueElement) {
+      return undefined;
+    }
+
+    const updateOverflow = () => {
+      setIsValueOverflowing(
+        valueElement.scrollWidth > valueElement.clientWidth,
+      );
+    };
+    const resizeObserver = new ResizeObserver(updateOverflow);
+
+    updateOverflow();
+    resizeObserver.observe(valueElement);
+
+    return () => resizeObserver.disconnect();
+  }, [selectedOption?.label, triggerLabel]);
 
   const openMenu = useCallback((nextActiveIndex = selectedIndex) => {
     if (disabled || options.length === 0) {
@@ -187,7 +217,7 @@ export function Select<TValue extends SelectValue>({
         }}
         onKeyDown={handleKeyDown}
       >
-        <span className="custom-select-value">
+        <span ref={valueRef} className={valueClasses}>
           {triggerLabel ?? selectedOption?.label ?? ''}
         </span>
         <ChevronDown className="custom-select-chevron" size={14} strokeWidth={2.25} />
