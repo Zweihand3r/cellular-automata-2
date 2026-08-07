@@ -28,10 +28,10 @@ export function VolumeRandomizerScreen({
 }) {
   return (
     <RandomizerScreenScaffold
+      actionBar={<VolumeRandomizerActionBar />}
       onBack={onBack}
       sectionIds={volumeRandomizerSectionIds}
     >
-      <VolumeRandomizerActionBar />
       <VolumeRandomizerRuleSection />
       <VolumeRandomizerSeedSection />
       <VolumeRandomizerVisualSection />

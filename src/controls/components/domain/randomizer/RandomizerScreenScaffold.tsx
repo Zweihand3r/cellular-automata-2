@@ -2,18 +2,22 @@ import type { ReactNode } from 'react';
 import type { ControlSectionId } from '../../../../state/useUiStore';
 import { usePanelScreenScroll } from '../../../hooks/usePanelScreenScroll';
 import { CollapseSectionsButton } from '../../layout/CollapseSectionsButton';
+import { CollapsibleSectionStack } from '../../layout/CollapsibleSection';
 import {
   PanelScreen,
   PanelScreenContent,
+  PanelScreenInset,
 } from '../../layout/PanelScreen';
 import { PanelScreenHeader } from '../../layout/PanelScreenHeader';
 import './RandomizerScreenScaffold.css';
 
 export function RandomizerScreenScaffold({
+  actionBar,
   children,
   onBack,
   sectionIds,
 }: {
+  actionBar: ReactNode;
   children: ReactNode;
   onBack: () => void;
   sectionIds: ControlSectionId[];
@@ -34,7 +38,12 @@ export function RandomizerScreenScaffold({
         className="randomizer-screen-scaffold-content"
         ref={contentRef}
       >
-        {children}
+        <PanelScreenInset>
+          {actionBar}
+        </PanelScreenInset>
+        <CollapsibleSectionStack>
+          {children}
+        </CollapsibleSectionStack>
       </PanelScreenContent>
       {scrollbar}
     </PanelScreen>

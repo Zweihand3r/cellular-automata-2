@@ -6,6 +6,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--control-gap-md);
+  padding-top: var(--panel-toolbar-padding-top);
   padding-bottom: 8px;
   border-bottom: 1px solid var(--panel-border);
 }

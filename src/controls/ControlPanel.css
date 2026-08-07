@@ -44,11 +44,15 @@
 }
 
 .control-panel {
-  --control-panel-frame-padding-top: 8px;
-  --control-panel-frame-padding-right: 6px;
-  --control-panel-frame-padding-bottom: 12px;
-  --control-panel-frame-padding-left: 10px;
-  --panel-toolbar-reserved-height: calc(var(--control-toolbar-size) + 9px);
+  --panel-toolbar-padding-top: 8px;
+  --control-panel-toolbar-inset-right: 6px;
+  --control-panel-toolbar-inset-left: 10px;
+  --control-panel-content-inset-right: 10px;
+  --control-panel-content-inset-left: 14px;
+  --overlay-scrollbar-right: 1px;
+  --panel-toolbar-reserved-height: calc(
+    var(--control-toolbar-size) + var(--panel-toolbar-padding-top) + 9px
+  );
   position: fixed;
   z-index: 4;
   top: 16px;
@@ -69,12 +73,6 @@
   max-height: calc(100svh - 32px);
   display: flex;
   flex-direction: column;
-  gap: var(--control-gap-md);
-  padding:
-    var(--control-panel-frame-padding-top)
-    var(--control-panel-frame-padding-right)
-    var(--control-panel-frame-padding-bottom)
-    var(--control-panel-frame-padding-left);
   border: 1px solid var(--panel-border);
   border-radius: 12px;
   background: var(--panel-bg);
@@ -112,9 +110,9 @@
 .panel-toolbar-overlay {
   position: absolute;
   z-index: 3;
-  top: var(--control-panel-frame-padding-top);
-  right: var(--control-panel-frame-padding-right);
-  left: var(--control-panel-frame-padding-left);
+  top: 0;
+  right: var(--control-panel-toolbar-inset-right);
+  left: var(--control-panel-toolbar-inset-left);
 }
 
 .panel-toolbar-spacer {
@@ -142,10 +140,9 @@
   display: flex;
   min-height: 0;
   flex-direction: column;
-  gap: var(--control-gap-lg);
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 6px 4px 2px;
+  padding: 0 0 2px;
 }
 
 .control-panel-content.screen-visual-customization,

@@ -26,12 +26,16 @@ import type {
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
 import { Button } from '../components/ui/Button';
 import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
-import { CollapsibleSection } from '../components/layout/CollapsibleSection';
+import {
+  CollapsibleSection,
+  CollapsibleSectionStack,
+} from '../components/layout/CollapsibleSection';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlRow } from '../components/layout/ControlRow';
 import {
   PanelScreen,
   PanelScreenContent,
+  PanelScreenInset,
 } from '../components/layout/PanelScreen';
 import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
 import { SeedValueControl } from '../components/domain/seeding/SeedValueControl';
@@ -177,7 +181,7 @@ export function VolumeSeedDesignerScreen({
         className="seed-designer-content"
         ref={contentRef}
       >
-        <div className="seed-designer-editor">
+        <PanelScreenInset className="seed-designer-editor">
           <ControlFieldRow
             label={(
               <VolumeControlLockLabel
@@ -329,45 +333,47 @@ export function VolumeSeedDesignerScreen({
           <div className="seed-designer-divider" />
 
           <VolumeSeedLockBehaviorControl />
-        </div>
+        </PanelScreenInset>
 
-        <CollapsibleSection
-          sectionId="volume-seed-designer-presets"
-          title="Presets"
-        >
-          <VolumeSeedRegionControls
-            dimensions={dimensions}
-            liveApply={false}
-            region={seedRegion}
-            variant="compact"
-          />
-
-          <Switch
-            checked={showCurrentModeOnly}
-            label="Current mode only"
-            onChange={setShowCurrentModeOnly}
-          />
-
-          <div
-            aria-label="3D seed presets"
-            className="seed-preset-list"
-            role="group"
+        <CollapsibleSectionStack>
+          <CollapsibleSection
+            sectionId="volume-seed-designer-presets"
+            title="Presets"
           >
-            {visiblePresets.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                className="seed-preset-item"
-                onClick={() => selectSeedPresetPreview(preset)}
-              >
-                <span>{preset.name}</span>
-                <span>
-                  {getVolumeSeedPattern(preset.patternId).name}
-                </span>
-              </button>
-            ))}
-          </div>
-        </CollapsibleSection>
+            <VolumeSeedRegionControls
+              dimensions={dimensions}
+              liveApply={false}
+              region={seedRegion}
+              variant="compact"
+            />
+
+            <Switch
+              checked={showCurrentModeOnly}
+              label="Current mode only"
+              onChange={setShowCurrentModeOnly}
+            />
+
+            <div
+              aria-label="3D seed presets"
+              className="seed-preset-list"
+              role="group"
+            >
+              {visiblePresets.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className="seed-preset-item"
+                  onClick={() => selectSeedPresetPreview(preset)}
+                >
+                  <span>{preset.name}</span>
+                  <span>
+                    {getVolumeSeedPattern(preset.patternId).name}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </CollapsibleSection>
+        </CollapsibleSectionStack>
       </PanelScreenContent>
       {scrollbar}
     </PanelScreen>

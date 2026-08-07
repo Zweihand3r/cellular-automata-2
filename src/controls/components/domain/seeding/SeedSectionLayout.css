@@ -1,7 +1,3 @@
-.seed-section {
-  gap: var(--control-gap-md);
-}
-
 .seed-mode-actions {
   min-width: 0;
   display: flex;

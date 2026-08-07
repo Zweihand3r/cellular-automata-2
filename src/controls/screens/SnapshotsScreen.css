@@ -1,9 +1,7 @@
 .snapshots-screen-content {
   gap: var(--control-gap-lg);
-  padding-right: 6px;
 }
 
 .snapshot-list-section {
   min-width: 0;
-  padding-top: 0;
 }

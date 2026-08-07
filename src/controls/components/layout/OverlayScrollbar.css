@@ -16,7 +16,7 @@
   --overlay-scrollbar-thumb-hover-width: 8px;
   position: absolute;
   z-index: 4;
-  right: -7px;
+  right: var(--overlay-scrollbar-right, -7px);
   width: 8px;
   border-radius: 999px;
   pointer-events: auto;

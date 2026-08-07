@@ -4,7 +4,6 @@
 
 .visual-customization-content {
   gap: var(--control-gap-lg);
-  padding-right: 6px;
 }
 
 .visual-customization-editor {
@@ -20,8 +19,6 @@
 }
 
 .lifecycle-gradient-sections {
-  display: grid;
-  gap: var(--control-gap-md);
   min-width: 0;
 }
 

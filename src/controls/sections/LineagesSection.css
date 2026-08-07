@@ -1,7 +1,3 @@
-.lineages-section {
-  gap: var(--control-gap-md);
-}
-
 .lineage-button-grid {
   min-width: 0;
 }

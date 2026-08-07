@@ -12,8 +12,11 @@
   gap: var(--control-gap-sm);
   /* Cancel the extra screen-grid gap introduced by the marker sibling. */
   margin-top: calc(-1 * var(--control-gap-lg));
-  margin-inline: -2px -6px;
-  padding: 2px 6px 8px 2px;
+  padding:
+    2px
+    var(--control-panel-content-inset-right)
+    8px
+    var(--control-panel-content-inset-left);
   border-bottom: 1px solid var(--transparent);
   background: var(--transparent);
   box-shadow: none;

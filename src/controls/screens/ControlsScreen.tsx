@@ -82,6 +82,7 @@ export function ControlsScreen({ onBack }: ControlsScreenProps) {
 
       <PanelScreenContent
         className="controls-screen-content"
+        inset
         ref={contentRef}
       >
         {displayMode === 'flat' && (

@@ -1,6 +1,10 @@
 import { Lock, Shuffle, Unlock } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useId, type ReactNode } from 'react';
+import {
+  useId,
+  type ComponentPropsWithoutRef,
+  type ReactNode,
+} from 'react';
 import { useUiStore, type ControlSectionId } from '../../../state/useUiStore';
 import {
   SectionHeading,
@@ -33,6 +37,26 @@ export type CollapsibleSectionProps = {
   titleAction?: SectionHeadingTitleAction;
   titleContextAction?: SectionHeadingContextAction;
 };
+
+type CollapsibleSectionStackProps = ComponentPropsWithoutRef<'div'> & {
+  variant?: 'panel' | 'nested';
+};
+
+export function CollapsibleSectionStack({
+  className,
+  variant = 'panel',
+  ...props
+}: CollapsibleSectionStackProps) {
+  const classes = [
+    'collapsible-section-stack',
+    variant === 'nested' ? 'is-nested' : '',
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  return <div className={classes} {...props} />;
+}
 
 export function CollapsibleSection({
   children,
@@ -85,11 +109,13 @@ export function CollapsibleSection({
       className={classes}
       transition={layoutTransition}
     >
-      <SectionHeading
-        controls={headingControls}
-        title={title}
-        titleControl={titleControl}
-      />
+      <div className="section-heading-surface">
+        <SectionHeading
+          controls={headingControls}
+          title={title}
+          titleControl={titleControl}
+        />
+      </div>
 
       <AnimatePresence initial={false}>
         {showsContent && (
@@ -101,7 +127,9 @@ export function CollapsibleSection({
             exit={{ height: 0, opacity: 0, y: -4 }}
             transition={contentTransition}
           >
-            {children}
+            <div className="control-group-content-inner">
+              {children}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

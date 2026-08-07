@@ -11,7 +11,10 @@ import {
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { ToolbarButton } from '../components/ui/ToolbarButton';
 import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
-import { CollapsibleSection } from '../components/layout/CollapsibleSection';
+import {
+  CollapsibleSection,
+  CollapsibleSectionStack,
+} from '../components/layout/CollapsibleSection';
 import { ColorPicker } from '../components/ui/color-picker/ColorPicker';
 import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
 import { PanelScreen, PanelScreenContent } from '../components/layout/PanelScreen';
@@ -115,6 +118,7 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
 
       <PanelScreenContent
         className="visual-customization-content"
+        inset
         ref={contentRef}
       >
         <div className="visual-customization-editor">
@@ -194,7 +198,10 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
           )}
           {shadingMode === 'lifecycle' && (
             <>
-              <div className="lifecycle-gradient-sections">
+              <CollapsibleSectionStack
+                className="lifecycle-gradient-sections"
+                variant="nested"
+              >
                 <CollapsibleSection
                   sectionId="visual-lifecycle-age"
                   title="Age Gradient"
@@ -207,7 +214,7 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
                 >
                   <DecayVisualControls />
                 </CollapsibleSection>
-              </div>
+              </CollapsibleSectionStack>
               {showsLineageStrength && <LineageStrengthControl />}
             </>
           )}

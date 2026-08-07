@@ -17,8 +17,15 @@ import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
 import { Switch } from '../components/ui/Switch';
 import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
-import { CollapsibleSection } from '../components/layout/CollapsibleSection';
-import { PanelScreen, PanelScreenContent } from '../components/layout/PanelScreen';
+import {
+  CollapsibleSection,
+  CollapsibleSectionStack,
+} from '../components/layout/CollapsibleSection';
+import {
+  PanelScreen,
+  PanelScreenContent,
+  PanelScreenInset,
+} from '../components/layout/PanelScreen';
 import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
 import { SeedLockBehaviorControl } from '../components/domain/randomizer/SeedLockBehaviorControl';
 import { SeedValueControl } from '../components/domain/seeding/SeedValueControl';
@@ -102,7 +109,7 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
         ref={contentRef}
       >
         {!isPlanetMode && (
-          <div className="seed-designer-editor">
+          <PanelScreenInset className="seed-designer-editor">
             <ControlFieldRow
               label={<ControlLockLabel label="Mode" target="seedMode" />}
             >
@@ -200,53 +207,55 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
             <div className="seed-designer-divider" />
 
             <SeedLockBehaviorControl />
-          </div>
+          </PanelScreenInset>
         )}
 
-        <CollapsibleSection
-          sectionId="seed-designer-presets"
-          title="Presets"
-        >
-          {!isImageMode && (
-            <InstrumentSeedRegionControls
-              gridMetrics={gridMetrics}
-              liveApply={isPlanetMode}
-              region={seedRegion}
-              variant="compact"
-            />
-          )}
-
-          <Switch
-            checked={showCurrentModeOnly}
-            label="Current mode only"
-            onChange={setShowCurrentModeOnly}
-          />
-
-          <div
-            aria-label="Seed presets"
-            className="seed-preset-list"
-            role="group"
+        <CollapsibleSectionStack>
+          <CollapsibleSection
+            sectionId="seed-designer-presets"
+            title="Presets"
           >
-            {visiblePresets.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                className="seed-preset-item"
-                onClick={() => {
-                  if (isPlanetMode) {
-                    selectSeedPreset(preset);
-                    return;
-                  }
+            {!isImageMode && (
+              <InstrumentSeedRegionControls
+                gridMetrics={gridMetrics}
+                liveApply={isPlanetMode}
+                region={seedRegion}
+                variant="compact"
+              />
+            )}
 
-                  selectSeedPresetPreview(preset);
-                }}
-              >
-                <span>{preset.name}</span>
-                <span>{getSeedPattern(preset.patternId).name}</span>
-              </button>
-            ))}
-          </div>
-        </CollapsibleSection>
+            <Switch
+              checked={showCurrentModeOnly}
+              label="Current mode only"
+              onChange={setShowCurrentModeOnly}
+            />
+
+            <div
+              aria-label="Seed presets"
+              className="seed-preset-list"
+              role="group"
+            >
+              {visiblePresets.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className="seed-preset-item"
+                  onClick={() => {
+                    if (isPlanetMode) {
+                      selectSeedPreset(preset);
+                      return;
+                    }
+
+                    selectSeedPresetPreview(preset);
+                  }}
+                >
+                  <span>{preset.name}</span>
+                  <span>{getSeedPattern(preset.patternId).name}</span>
+                </button>
+              ))}
+            </div>
+          </CollapsibleSection>
+        </CollapsibleSectionStack>
       </PanelScreenContent>
       {scrollbar}
     </PanelScreen>

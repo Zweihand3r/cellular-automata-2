@@ -2,12 +2,16 @@ import {
   MOORE26_VOLUME_RULE_PRESETS,
   VON_NEUMANN6_VOLUME_RULE_PRESETS,
 } from '../../constants/volumeRulePresets';
-import { CollapsibleSection } from '../components/layout/CollapsibleSection';
+import {
+  CollapsibleSection,
+  CollapsibleSectionStack,
+} from '../components/layout/CollapsibleSection';
 import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
 import { RuleCountStickyPanel } from '../components/domain/rules/RuleCountStickyPanel';
 import {
   PanelScreen,
   PanelScreenContent,
+  PanelScreenInset,
 } from '../components/layout/PanelScreen';
 import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
 import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
@@ -55,36 +59,42 @@ export function VolumeRuleConfigScreen({
         className="rule-config-content volume-rule-config-content"
         ref={contentRef}
       >
-        <VolumeRuleNeighborhoodSelect />
+        <PanelScreenInset>
+          <VolumeRuleNeighborhoodSelect />
+        </PanelScreenInset>
 
-        <VolumeRuleRandomizerControls />
+        <PanelScreenInset>
+          <VolumeRuleRandomizerControls />
+        </PanelScreenInset>
 
         <RuleCountStickyPanel scrollRoot={scrollElement}>
           <VolumeRuleCountControls />
           <VolumeRuleStateCountControl />
         </RuleCountStickyPanel>
 
-        <CollapsibleSection
-          className="rule-config-presets-section"
-          sectionId="volume-rule-config-moore-presets"
-          title="Moore 26 Presets"
-        >
-          <VolumeRulePresetList
-            ariaLabel="Moore 26 rule presets"
-            presets={MOORE26_VOLUME_RULE_PRESETS}
-          />
-        </CollapsibleSection>
+        <CollapsibleSectionStack>
+          <CollapsibleSection
+            className="rule-config-presets-section"
+            sectionId="volume-rule-config-moore-presets"
+            title="Moore 26 Presets"
+          >
+            <VolumeRulePresetList
+              ariaLabel="Moore 26 rule presets"
+              presets={MOORE26_VOLUME_RULE_PRESETS}
+            />
+          </CollapsibleSection>
 
-        <CollapsibleSection
-          className="rule-config-presets-section"
-          sectionId="volume-rule-config-von-neumann-presets"
-          title="Von Neumann 6 Presets"
-        >
-          <VolumeRulePresetList
-            ariaLabel="Von Neumann 6 rule presets"
-            presets={VON_NEUMANN6_VOLUME_RULE_PRESETS}
-          />
-        </CollapsibleSection>
+          <CollapsibleSection
+            className="rule-config-presets-section"
+            sectionId="volume-rule-config-von-neumann-presets"
+            title="Von Neumann 6 Presets"
+          >
+            <VolumeRulePresetList
+              ariaLabel="Von Neumann 6 rule presets"
+              presets={VON_NEUMANN6_VOLUME_RULE_PRESETS}
+            />
+          </CollapsibleSection>
+        </CollapsibleSectionStack>
       </PanelScreenContent>
       {scrollbar}
     </PanelScreen>

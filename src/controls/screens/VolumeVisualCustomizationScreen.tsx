@@ -14,7 +14,10 @@ import {
   RefractoryGradientPresetList,
 } from '../components/domain/visual/GradientPresetList';
 import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
-import { CollapsibleSection } from '../components/layout/CollapsibleSection';
+import {
+  CollapsibleSection,
+  CollapsibleSectionStack,
+} from '../components/layout/CollapsibleSection';
 import { PanelScreen, PanelScreenContent } from '../components/layout/PanelScreen';
 import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
 import { ToolbarButton } from '../components/ui/ToolbarButton';
@@ -123,6 +126,7 @@ export function VolumeVisualCustomizationScreen({
 
       <PanelScreenContent
         className="visual-customization-content"
+        inset
         ref={contentRef}
       >
         <div className="visual-customization-editor">
@@ -205,7 +209,10 @@ export function VolumeVisualCustomizationScreen({
           )}
           {colorMode === 'lifecycle' && (
             <>
-              <div className="lifecycle-gradient-sections">
+              <CollapsibleSectionStack
+                className="lifecycle-gradient-sections"
+                variant="nested"
+              >
                 <CollapsibleSection
                   sectionId="volume-visual-lifecycle-age"
                   title="Age Gradient"
@@ -218,7 +225,7 @@ export function VolumeVisualCustomizationScreen({
                 >
                   <VolumeRefractoryVisualControls />
                 </CollapsibleSection>
-              </div>
+              </CollapsibleSectionStack>
               {showsLineageStrength && <VolumeLineageStrengthControl />}
             </>
           )}

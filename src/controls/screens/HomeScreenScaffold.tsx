@@ -4,6 +4,7 @@ import { useInstrumentModeStore } from '../../state/useInstrumentModeStore';
 import type { ControlSectionId } from '../../state/useUiStore';
 import { InstrumentModeControl } from '../components/domain/instrument/InstrumentModeControl';
 import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
+import { CollapsibleSectionStack } from '../components/layout/CollapsibleSection';
 import { PanelScreen } from '../components/layout/PanelScreen';
 import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
 import {
@@ -120,7 +121,7 @@ export function HomeScreenScaffold({
               transition={transition}
               onScroll={onContentScroll}
             >
-              <div className="home-screen-scaffold-sections">
+              <CollapsibleSectionStack className="home-screen-scaffold-sections">
                 {instrumentMode === '2d'
                   ? (
                       <HomeScreenSections
@@ -143,7 +144,7 @@ export function HomeScreenScaffold({
                         onVisualCustomizationOpen={onVisualCustomizationOpen}
                       />
                     )}
-              </div>
+              </CollapsibleSectionStack>
             </motion.div>
           </AnimatePresence>
         </div>

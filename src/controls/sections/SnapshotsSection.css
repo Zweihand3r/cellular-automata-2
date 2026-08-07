@@ -1,7 +1,3 @@
-.snapshots-section {
-  gap: var(--control-gap-md);
-}
-
 .snapshots-open-button {
   width: 100%;
   display: inline-flex;

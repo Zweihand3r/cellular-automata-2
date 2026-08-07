@@ -18,13 +18,32 @@ export function PanelScreen({ children, className }: PanelScreenProps) {
   return <div className={classes}>{children}</div>;
 }
 
-type PanelScreenContentProps = ComponentPropsWithoutRef<'div'>;
+type PanelScreenContentProps = ComponentPropsWithoutRef<'div'> & {
+  inset?: boolean;
+};
+
+type PanelScreenInsetProps = ComponentPropsWithoutRef<'div'>;
 
 export const PanelScreenContent = forwardRef<
   HTMLDivElement,
   PanelScreenContentProps
->(function PanelScreenContent({ className, ...props }, ref) {
-  const classes = ['panel-screen-content', className].filter(Boolean).join(' ');
+>(function PanelScreenContent({ className, inset = false, ...props }, ref) {
+  const classes = [
+    'panel-screen-content',
+    inset ? 'is-inset' : '',
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return <div ref={ref} className={classes} {...props} />;
 });
+
+export function PanelScreenInset({
+  className,
+  ...props
+}: PanelScreenInsetProps) {
+  const classes = ['panel-screen-inset', className].filter(Boolean).join(' ');
+
+  return <div className={classes} {...props} />;
+}

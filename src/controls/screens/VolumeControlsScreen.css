@@ -1,6 +1,5 @@
 .volume-controls-screen-content {
   gap: var(--control-gap-lg);
-  padding-right: 6px;
   padding-bottom: 8px;
 }
 

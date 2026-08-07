@@ -1,7 +1,3 @@
-.visual-section {
-  gap: var(--control-gap-md);
-}
-
 .visual-section.is-age .trail-controls,
 .visual-section.is-decay .trail-controls {
   margin-top: var(--control-gap-sm);

@@ -119,6 +119,7 @@ export function VolumeControlsScreen({
 
       <PanelScreenContent
         className="volume-controls-screen-content"
+        inset
         ref={contentRef}
       >
         <ControlReferenceGroup

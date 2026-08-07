@@ -39,6 +39,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--control-gap-md);
+  padding-right: var(--control-panel-content-inset-right);
+  padding-left: var(--control-panel-content-inset-left);
 }
 
 .panel-screen-actions {

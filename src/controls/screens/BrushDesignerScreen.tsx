@@ -98,6 +98,7 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
 
       <PanelScreenContent
         className="brush-designer-content"
+        inset
         ref={contentRef}
       >
         <div className="brush-designer-editor">

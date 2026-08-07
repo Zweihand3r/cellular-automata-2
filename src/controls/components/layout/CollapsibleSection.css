@@ -1,12 +1,131 @@
-.control-group {
+.collapsible-section-stack {
+  --collapsible-section-inset-right: var(--control-panel-content-inset-right);
+  --collapsible-section-inset-left: var(--control-panel-content-inset-left);
+  --collapsible-section-divider-accent: color-mix(
+    in srgb,
+    var(--border-primary-hover) 38%,
+    var(--panel-border)
+  );
+  --collapsible-section-content-end-tint: color-mix(
+    in srgb,
+    var(--control-primary-muted) 9%,
+    transparent
+  );
+  --collapsible-section-content-end-fade-max: 240px;
   display: grid;
+  min-width: 0;
+  align-content: start;
+}
+
+.collapsible-section-stack.is-nested {
+  --collapsible-section-inset-right: 0px;
+  --collapsible-section-inset-left: 0px;
+}
+
+.control-group {
+  position: relative;
+  display: grid;
+  min-width: 0;
   gap: var(--control-gap-md);
-  padding-top: 10px;
-  border-top: 1px solid var(--panel-border);
+}
+
+.control-group::before,
+.control-group::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  height: 1px;
+  pointer-events: none;
+}
+
+.control-group::before {
+  right: var(--collapsible-section-inset-right, 0px);
+  left: var(--collapsible-section-inset-left, 0px);
+  background: var(--panel-border);
+  opacity: 1;
+  transition: opacity 160ms ease;
+}
+
+.control-group::after {
+  right: 0;
+  left: 0;
+  background: linear-gradient(
+    to right,
+    var(--transparent),
+    var(--collapsible-section-divider-accent)
+      calc(
+        var(--collapsible-section-inset-left, 0px) + var(--control-gap-lg)
+      ),
+    var(--collapsible-section-divider-accent)
+      calc(
+        100% - var(--collapsible-section-inset-right, 0px) -
+          var(--control-gap-lg)
+      ),
+    var(--transparent)
+  );
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.collapsible-section-stack
+  > .control-group:not(.is-collapsed)
+  + .control-group.is-collapsed::before {
+  opacity: 0;
+}
+
+.collapsible-section-stack
+  > .control-group:not(.is-collapsed)
+  + .control-group.is-collapsed::after {
+  opacity: 1;
+}
+
+.section-heading-surface {
+  min-width: 0;
+  padding:
+    var(--control-gap-lg)
+    var(--collapsible-section-inset-right, 0px)
+    var(--control-gap-lg)
+    var(--collapsible-section-inset-left, 0px);
+  background: var(--transparent);
+  box-shadow: inset 2px 0 0 var(--transparent);
+  transition:
+    background 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.control-group:not(.is-collapsed) > .section-heading-surface {
+  background: var(--surface-control-active);
+  box-shadow: inset 2px 0 0 var(--control-primary-muted);
 }
 
 .control-group-content {
-  display: grid;
-  gap: var(--control-gap-md);
+  min-width: 0;
+  padding-right: var(--collapsible-section-inset-right, 0px);
+  padding-left: var(--collapsible-section-inset-left, 0px);
+  background: linear-gradient(
+    to bottom,
+    var(--transparent)
+      max(
+        0px,
+        calc(100% - var(--collapsible-section-content-end-fade-max))
+      ),
+    var(--collapsible-section-content-end-tint)
+  );
   overflow: hidden;
+}
+
+.control-group-content-inner {
+  display: grid;
+  min-width: 0;
+  gap: var(--control-gap-md);
+  padding-bottom: var(--control-gap-lg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control-group::before,
+  .control-group::after,
+  .section-heading-surface {
+    transition: none;
+  }
 }

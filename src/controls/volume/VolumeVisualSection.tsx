@@ -18,7 +18,6 @@ import { VolumeControlLockLabel } from './VolumeControlLockLabel';
 import { VolumeMonoVisualControls } from './VolumeMonoVisualControls';
 import { VolumeRefractoryVisualControls } from './VolumeRefractoryVisualControls';
 import { VolumeShadingModeSelect } from './VolumeShadingModeSelect';
-import './VolumeVisualSection.css';
 
 export function VolumeVisualSection({
   onVisualCustomizationOpen,

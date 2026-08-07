@@ -1,7 +1,3 @@
-.volume-lineages-section {
-  gap: var(--control-gap-md);
-}
-
 .volume-lineage-button-list {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));

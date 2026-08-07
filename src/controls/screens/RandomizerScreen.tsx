@@ -20,10 +20,10 @@ const randomizerSectionIds: ControlSectionId[] = [
 export function RandomizerScreen({ onBack }: RandomizerScreenProps) {
   return (
     <RandomizerScreenScaffold
+      actionBar={<RandomizerActionBar />}
       onBack={onBack}
       sectionIds={randomizerSectionIds}
     >
-      <RandomizerActionBar />
       <RandomizerRuleSection />
       <RandomizerSeedSection />
       <RandomizerVisualSection />
