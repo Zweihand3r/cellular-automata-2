@@ -40,8 +40,8 @@ import type {
 } from './engineTypes';
 import {
   areColorsEqual,
-  createAgeColorUniforms,
-  createAgePositionUniforms,
+  createGradientColorUniforms,
+  createGradientPositionUniforms,
   createLineageColorUniforms,
   createVector,
 } from './core/engineUniforms';
@@ -198,6 +198,7 @@ export class AutomataEngine {
     if (stateCountChanged) {
       this.stateCountMutationPass.normalize(ruleMasks.stateCount);
       this.stateCount = ruleMasks.stateCount;
+      this.materials.display.uniforms.stateCount.value = ruleMasks.stateCount;
       this.render();
     }
   }
@@ -221,23 +222,35 @@ export class AutomataEngine {
     this.materials.display.uniforms.decayAliveColor.value.copy(
       createVector(visualSettings.decayAliveColor),
     );
+    this.materials.display.uniforms.refractoryAliveColor.value.copy(
+      createVector(visualSettings.refractoryAliveColor),
+    );
+    this.materials.display.uniforms.stateCount.value = visualSettings.stateCount;
     this.materials.display.uniforms.monoColor.value.copy(createVector(visualSettings.monoColor));
-    this.materials.display.uniforms.ageColors.value = createAgeColorUniforms(
+    this.materials.display.uniforms.ageColors.value = createGradientColorUniforms(
       visualSettings.ageGradient,
     );
-    this.materials.display.uniforms.agePositions.value = createAgePositionUniforms(
+    this.materials.display.uniforms.agePositions.value = createGradientPositionUniforms(
       visualSettings.ageGradient,
     );
     this.materials.display.uniforms.ageStopCount.value =
       visualSettings.ageGradient.colors.length;
-    this.materials.display.uniforms.decayColors.value = createAgeColorUniforms(
+    this.materials.display.uniforms.decayColors.value = createGradientColorUniforms(
       visualSettings.decayGradient,
     );
-    this.materials.display.uniforms.decayPositions.value = createAgePositionUniforms(
+    this.materials.display.uniforms.decayPositions.value = createGradientPositionUniforms(
       visualSettings.decayGradient,
     );
     this.materials.display.uniforms.decayStopCount.value =
       visualSettings.decayGradient.colors.length;
+    this.materials.display.uniforms.refractoryColors.value = createGradientColorUniforms(
+      visualSettings.refractoryGradient,
+    );
+    this.materials.display.uniforms.refractoryPositions.value = createGradientPositionUniforms(
+      visualSettings.refractoryGradient,
+    );
+    this.materials.display.uniforms.refractoryStopCount.value =
+      visualSettings.refractoryGradient.colors.length;
     this.materials.glow.uniforms.backgroundColor.value.copy(
       createVector(visualSettings.backgroundColor),
     );

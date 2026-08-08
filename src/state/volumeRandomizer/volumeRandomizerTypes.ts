@@ -1,10 +1,8 @@
 import type {
   AgeGradientArchetypeId,
   LifecycleGradientArchetypeId,
-} from '../../constants/visualPresets';
-import type {
   RefractoryGradientArchetypeId,
-} from '../../constants/volumeVisualPresets';
+} from '../../constants/visualPresets';
 import type {
   VolumeRuleArchetypeSelection,
 } from '../../simulation/volume/rules/volumeRuleRandomizer';

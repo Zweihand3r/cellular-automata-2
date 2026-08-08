@@ -4,6 +4,7 @@ import {
   VOLUME_NEIGHBORHOOD_OPTIONS,
 } from '../../../../constants/volumeDefaults';
 import { getRuleNeighborhood } from '../../../../simulation/rules/ruleNeighborhood';
+import { getRefractoryStateCount } from '../../../../simulation/rules/ruleStateCount';
 import { formatRuleNotation } from '../../../../simulation/rules/ruleNotation';
 import { getSeedPattern } from '../../../../simulation/seeding/seedPatterns';
 import type {
@@ -19,6 +20,7 @@ const shadingModeLabels: Record<ShadingMode, string> = {
   decay: 'Decay',
   lifecycle: 'Lifecycle',
   mono: 'Mono',
+  refractory: 'Refractory',
 };
 
 const volumeColorModeLabels = {
@@ -200,6 +202,17 @@ function createVisualStateDetails(
         snapshot.state.ageLoop,
         snapshot.state.ageGradientStops.length,
       ),
+    });
+  }
+
+  if (snapshot.state.shadingMode === 'refractory') {
+    const stateCount = getRefractoryStateCount(
+      snapshot.state.rule.stateCount,
+    );
+
+    details.push({
+      label: 'Refractory',
+      value: `${stateCount} ${stateCount === 1 ? 'state' : 'states'} · ${formatStopCount(snapshot.state.refractoryGradientStops.length)}`,
     });
   }
 

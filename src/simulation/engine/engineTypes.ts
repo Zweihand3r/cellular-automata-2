@@ -1,4 +1,7 @@
-import type { CompiledAgeGradient } from '../../constants/visualPresets';
+import type {
+  CompiledAgeGradient,
+  CompiledGradient,
+} from '../../constants/visualPresets';
 import type { DisplayMode } from '../../constants/displayModes';
 import type { BrushMaskData, BrushShape } from '../brush/brushTypes';
 import type { NeighborhoodRuleMasks } from '../rules/ruleNeighborhood';
@@ -33,6 +36,9 @@ export type EngineVisualSettings = {
   ageLoop: boolean;
   decayGradient: CompiledAgeGradient;
   decayLoop: boolean;
+  refractoryAliveColor: [number, number, number];
+  refractoryGradient: CompiledGradient;
+  stateCount: number;
   experimentalGlowEnabled: boolean;
   experimentalGlowRadius: number;
   trailAmount: number;

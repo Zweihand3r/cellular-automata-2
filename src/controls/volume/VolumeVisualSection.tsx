@@ -1,10 +1,8 @@
 import {
   AGE_GRADIENT_ARCHETYPES,
   LIFECYCLE_GRADIENT_ARCHETYPES,
-} from '../../constants/visualPresets';
-import {
   REFRACTORY_GRADIENT_ARCHETYPES,
-} from '../../constants/volumeVisualPresets';
+} from '../../constants/visualPresets';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
 import { useVolumeRandomizerStore } from '../../state/useVolumeRandomizerStore';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
@@ -28,11 +26,17 @@ export function VolumeVisualSection({
     (state) => state.backgroundColor,
   );
   const colorMode = useVolumeInstrumentStore((state) => state.colorMode);
+  const refractoryAliveColor = useVolumeInstrumentStore(
+    (state) => state.refractoryAliveColor,
+  );
   const setBackgroundColor = useVolumeInstrumentStore(
     (state) => state.setBackgroundColor,
   );
   const setColorMode = useVolumeInstrumentStore(
     (state) => state.setColorMode,
+  );
+  const setRefractoryAliveColor = useVolumeInstrumentStore(
+    (state) => state.setRefractoryAliveColor,
   );
   const isRandomizerLocked = useVolumeRandomizerStore(
     (state) => state.locks.visual,
@@ -131,7 +135,7 @@ export function VolumeVisualSection({
       {colorMode === 'refractory' && (
         <VisualRandomizerControls
           ariaLabel="Refractory randomizer archetype"
-          buttonLabel="Randomize refractory gradient"
+          buttonLabel="Generate refractory visual"
           options={REFRACTORY_GRADIENT_ARCHETYPES}
           value={selectedRefractoryArchetype}
           onChange={(value) => (
@@ -173,10 +177,19 @@ export function VolumeVisualSection({
         </>
       )}
       {colorMode === 'refractory' && (
-        <VolumeRefractoryVisualControls
-          onCustomizeOpen={onVisualCustomizationOpen}
-          variant="compact"
-        />
+        <>
+          <ControlFieldRow label="Alive color">
+            <ColorPicker
+              aria-label="Refractory alive color"
+              value={refractoryAliveColor}
+              onChange={setRefractoryAliveColor}
+            />
+          </ControlFieldRow>
+          <VolumeRefractoryVisualControls
+            onCustomizeOpen={onVisualCustomizationOpen}
+            variant="compact"
+          />
+        </>
       )}
     </CollapsibleSection>
   );

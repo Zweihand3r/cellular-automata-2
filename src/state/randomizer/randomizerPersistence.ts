@@ -1,4 +1,7 @@
 import {
+  REFRACTORY_GRADIENT_ARCHETYPES,
+} from '../../constants/visualPresets';
+import {
   MOORE8_RULE_ARCHETYPES,
 } from '../../constants/rulePresets';
 import {
@@ -19,6 +22,7 @@ import type {
   RandomizerState,
   RandomizerStore,
   RuleArchetypeSelection,
+  RefractoryGradientArchetypeSelection,
   SeedLockBehavior,
   VisualRandomizerOverride,
 } from './randomizerTypes';
@@ -44,6 +48,9 @@ export function mergePersistedRandomizerState(
       rule: normalizeRuleArchetype(
         persistedRandomizerState?.archetypes?.rule,
       ),
+      refractoryGradient: normalizeRefractoryGradientArchetype(
+        persistedRandomizerState?.archetypes?.refractoryGradient,
+      ),
       tonalGradient: normalizeTonalGradientArchetype(
         persistedRandomizerState?.archetypes?.tonalGradient,
       ),
@@ -57,6 +64,24 @@ export function mergePersistedRandomizerState(
         )
       : initialVisualRandomizerOverride,
   };
+}
+
+function normalizeRefractoryGradientArchetype(
+  archetype: RefractoryGradientArchetypeSelection | undefined,
+): RefractoryGradientArchetypeSelection {
+  if (
+    archetype !== undefined
+    && (
+      archetype === 'any'
+      || REFRACTORY_GRADIENT_ARCHETYPES.some(
+        (option) => option.id === archetype,
+      )
+    )
+  ) {
+    return archetype;
+  }
+
+  return initialRandomizerArchetypes.refractoryGradient;
 }
 
 function normalizeInstrumentArchetype(

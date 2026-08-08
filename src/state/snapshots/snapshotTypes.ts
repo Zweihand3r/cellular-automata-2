@@ -95,6 +95,8 @@ export type FlatInstrumentSnapshotState = {
   decayGradientStops: InstrumentSnapshotGradientStop[];
   decayLength: number;
   decayLoop: boolean;
+  refractoryAliveColor: string;
+  refractoryGradientStops: InstrumentSnapshotGradientStop[];
   experimentalGlowEnabled: boolean;
   experimentalGlowRadius: number;
   trailAmount: number;

@@ -10,6 +10,7 @@ import type {
   AgeGradientStop,
   DecayGradientPreset,
   GradientTimingPresetId,
+  RefractoryGradientPreset,
   ShadingMode,
 } from '../../constants/visualPresets';
 import type { BrushShape } from '../../simulation/brush/brushTypes';
@@ -247,6 +248,8 @@ export type VisualState = {
   decayGradientStops: AgeGradientStop[];
   decayLength: number;
   decayLoop: boolean;
+  refractoryAliveColor: string;
+  refractoryGradientStops: AgeGradientStop[];
   experimentalGlowEnabled: boolean;
   experimentalGlowRadius: number;
   trailAmount: number;
@@ -261,6 +264,7 @@ export type VisualActions = {
   setAgeLength: (ageLength: number) => void;
   setDecayLoop: (decayLoop: boolean) => void;
   setDecayLength: (decayLength: number) => void;
+  setRefractoryAliveColor: (refractoryAliveColor: string) => void;
   setExperimentalGlowEnabled: (experimentalGlowEnabled: boolean) => void;
   setExperimentalGlowRadius: (experimentalGlowRadius: number) => void;
   setTrailAmount: (trailAmount: number) => void;
@@ -274,6 +278,18 @@ export type VisualActions = {
   removeDecayGradientStop: (index: number) => void;
   applyDecayGradientTimingPreset: (timingPresetId: GradientTimingPresetId) => void;
   selectDecayGradientPreset: (preset: DecayGradientPreset) => void;
+  selectRefractoryGradientPreset: (
+    preset: RefractoryGradientPreset,
+  ) => void;
+  updateRefractoryGradientStop: (
+    index: number,
+    stop: Partial<AgeGradientStop>,
+  ) => void;
+  addRefractoryGradientStop: () => void;
+  removeRefractoryGradientStop: (index: number) => void;
+  applyRefractoryGradientDistributionPreset: (
+    timingPresetId: GradientTimingPresetId,
+  ) => void;
 };
 
 export type TransportSlice = TransportState & TransportActions;

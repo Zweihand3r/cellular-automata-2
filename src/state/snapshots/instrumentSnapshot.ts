@@ -24,11 +24,12 @@ import {
 
 export type InstrumentSnapshotInput = Omit<
   FlatInstrumentSnapshotState,
-  'ageGradientStops' | 'decayGradientStops'
+  'ageGradientStops' | 'decayGradientStops' | 'refractoryGradientStops'
 > & {
   ageGradientStops: AgeGradientStop[];
   cellSize: number;
   decayGradientStops: AgeGradientStop[];
+  refractoryGradientStops: AgeGradientStop[];
   gridMetrics: GridMetrics;
 };
 
@@ -152,6 +153,10 @@ function cloneSnapshotState(
     decayGradientStops: encodeGradientStops(state.decayGradientStops),
     decayLength: state.decayLength,
     decayLoop: state.decayLoop,
+    refractoryAliveColor: state.refractoryAliveColor,
+    refractoryGradientStops: encodeGradientStops(
+      state.refractoryGradientStops,
+    ),
     experimentalGlowEnabled: state.experimentalGlowEnabled,
     experimentalGlowRadius: state.experimentalGlowRadius,
     trailAmount: state.trailAmount,
@@ -216,6 +221,10 @@ function createInstrumentStatePatch(
     decayGradientStops: decodeGradientStops(state.decayGradientStops),
     decayLength: state.decayLength,
     decayLoop: state.decayLoop,
+    refractoryAliveColor: state.refractoryAliveColor,
+    refractoryGradientStops: decodeGradientStops(
+      state.refractoryGradientStops,
+    ),
     experimentalGlowEnabled: state.experimentalGlowEnabled,
     experimentalGlowRadius: state.experimentalGlowRadius,
     trailAmount: state.trailAmount,

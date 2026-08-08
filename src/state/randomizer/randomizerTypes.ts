@@ -3,6 +3,7 @@ import type {
   AgeGradientArchetypeId,
   DecayGradientArchetypeId,
   LifecycleGradientArchetypeId,
+  RefractoryGradientArchetypeId,
 } from '../../constants/visualPresets';
 import type { NativeRuleArchetypeId } from '../../simulation/rules/neighborhoodRuleRandomizer';
 import type { TonalGradientArchetypeSelection } from '../../visual/tonalGradientGenerator';
@@ -31,6 +32,9 @@ export type DecayGradientArchetypeSelection = 'any' | DecayGradientArchetypeId;
 export type LifecycleGradientArchetypeSelection =
   | 'any'
   | LifecycleGradientArchetypeId;
+export type RefractoryGradientArchetypeSelection =
+  | 'any'
+  | RefractoryGradientArchetypeId;
 export type RuleArchetypeSelection =
   | 'any'
   | RuleArchetypeId
@@ -44,6 +48,7 @@ export type RandomizerArchetypeTarget =
   | 'ageGradient'
   | 'decayGradient'
   | 'lifecycleGradient'
+  | 'refractoryGradient'
   | 'tonalGradient';
 
 export type RandomizerArchetypes = {
@@ -52,6 +57,7 @@ export type RandomizerArchetypes = {
   ageGradient: AgeGradientArchetypeSelection;
   decayGradient: DecayGradientArchetypeSelection;
   lifecycleGradient: LifecycleGradientArchetypeSelection;
+  refractoryGradient: RefractoryGradientArchetypeSelection;
   tonalGradient: TonalGradientArchetypeSelection;
 };
 
@@ -74,6 +80,8 @@ export type RandomizerActions = {
   randomizeDecayGradient: () => void;
   randomizeDecayGradientStopColors: () => void;
   randomizeLifecycleGradient: () => void;
+  randomizeRefractoryGradient: () => void;
+  randomizeRefractoryGradientStopColors: () => void;
   generateLineageTonalGradient: () => void;
   setRandomizerArchetype: <TTarget extends RandomizerArchetypeTarget>(
     target: TTarget,

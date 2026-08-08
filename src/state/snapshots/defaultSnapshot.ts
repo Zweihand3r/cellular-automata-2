@@ -2,6 +2,8 @@ import {
   DEFAULT_BACKGROUND_COLOR,
   DEFAULT_EXPERIMENTAL_GLOW_RADIUS,
   DEFAULT_MONO_COLOR,
+  DEFAULT_REFRACTORY_ALIVE_COLOR,
+  DEFAULT_REFRACTORY_GRADIENT_STOPS,
   DEFAULT_SHADING_MODE,
 } from '../../constants/visualPresets';
 import {
@@ -95,6 +97,10 @@ export const DEFAULT_INSTRUMENT_SNAPSHOT: FlatInstrumentSnapshot = {
     ),
     decayLength: 640,
     decayLoop: false,
+    refractoryAliveColor: DEFAULT_REFRACTORY_ALIVE_COLOR,
+    refractoryGradientStops: DEFAULT_REFRACTORY_GRADIENT_STOPS.map(
+      ({ color, position }): InstrumentSnapshotGradientStop => [color, position],
+    ),
     experimentalGlowEnabled: false,
     experimentalGlowRadius: DEFAULT_EXPERIMENTAL_GLOW_RADIUS,
     trailAmount: 0,
@@ -153,6 +159,11 @@ function mergeSnapshotState(
       ([color, position]): InstrumentSnapshotGradientStop => [color, position],
     ),
     decayGradientStops: (state.decayGradientStops ?? defaultState.decayGradientStops).map(
+      ([color, position]): InstrumentSnapshotGradientStop => [color, position],
+    ),
+    refractoryGradientStops: (
+      state.refractoryGradientStops ?? defaultState.refractoryGradientStops
+    ).map(
       ([color, position]): InstrumentSnapshotGradientStop => [color, position],
     ),
   };

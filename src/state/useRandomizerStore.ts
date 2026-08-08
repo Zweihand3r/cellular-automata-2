@@ -8,9 +8,12 @@ import {
   createRandomDecayGradientPatch,
   createRandomDecayGradientStopColorsPatch,
   createRandomLifecycleGradientPatch,
+  createRandomRefractoryGradientPatch,
+  createRandomRefractoryGradientStopColorsPatch,
   resolveAgeArchetype,
   resolveDecayArchetype,
   resolveLifecycleArchetype,
+  resolveRefractoryArchetype,
 } from './randomizer/gradientRandomizer';
 import { toggleLockWithDependencies } from './randomizer/lockPolicy';
 import {
@@ -47,6 +50,7 @@ export type {
   DecayGradientArchetypeSelection,
   InstrumentArchetypeSelection,
   LifecycleGradientArchetypeSelection,
+  RefractoryGradientArchetypeSelection,
   RandomizerActions,
   RandomizerArchetypes,
   RandomizerArchetypeTarget,
@@ -175,6 +179,22 @@ export const useRandomizerStore = create<RandomizerStore>()(
             locks,
             resolveLifecycleArchetype(archetypes),
           ),
+        );
+      },
+      randomizeRefractoryGradient: () => {
+        const { archetypes } = get();
+
+        applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
+          createRandomRefractoryGradientPatch(
+            state,
+            resolveRefractoryArchetype(archetypes),
+          ),
+        );
+      },
+      randomizeRefractoryGradientStopColors: () => {
+        applyInstrumentRandomizerPatch(
+          'visual-randomizer',
+          createRandomRefractoryGradientStopColorsPatch,
         );
       },
       generateLineageTonalGradient: () => {

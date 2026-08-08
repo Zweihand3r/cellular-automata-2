@@ -139,6 +139,7 @@ function formatShadingMode(shadingMode: ShadingMode) {
     decay: 'Decay',
     lifecycle: 'Lifecycle',
     mono: 'Mono',
+    refractory: 'Refractory',
   };
 
   return labels[shadingMode];

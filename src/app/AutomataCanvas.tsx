@@ -1,7 +1,11 @@
 import { useMemo } from 'react';
 import { DEFAULT_PLANET_DISTANCE, DEFAULT_PLANET_TILT } from '../constants/defaults';
 import { MAX_LINEAGES } from '../constants/lineages';
-import { compileAgeGradient, hexToRgb } from '../constants/visualPresets';
+import {
+  compileAgeGradient,
+  compileGradient,
+  hexToRgb,
+} from '../constants/visualPresets';
 import { createBrushMask } from '../simulation/brush/brushMasks';
 import { useAutomataEngine } from '../simulation/engine/useAutomataEngine';
 import { createNeighborhoodRuleMasks } from '../simulation/rules/ruleNeighborhood';
@@ -82,6 +86,12 @@ export function AutomataCanvas() {
   const decayGradientStops = useInstrumentStore((state) => state.decayGradientStops);
   const decayLength = useInstrumentStore((state) => state.decayLength);
   const decayLoop = useInstrumentStore((state) => state.decayLoop);
+  const refractoryAliveColor = useInstrumentStore(
+    (state) => state.refractoryAliveColor,
+  );
+  const refractoryGradientStops = useInstrumentStore(
+    (state) => state.refractoryGradientStops,
+  );
   const experimentalGlowEnabled = useInstrumentStore((state) => state.experimentalGlowEnabled);
   const experimentalGlowRadius = useInstrumentStore((state) => state.experimentalGlowRadius);
   const trailAmount = useInstrumentStore((state) => state.trailAmount);
@@ -198,7 +208,11 @@ export function AutomataCanvas() {
   );
   const visualSettings = useMemo(
     () => {
-      const disablesTrails = shadingMode === 'decay' || shadingMode === 'lifecycle';
+      const disablesTrails = [
+        'decay',
+        'lifecycle',
+        'refractory',
+      ].includes(shadingMode);
 
       return {
         ageGradient: compileAgeGradient(ageGradientStops, ageLength),
@@ -218,6 +232,9 @@ export function AutomataCanvas() {
         decayAliveColor: hexToRgb(
           shadingMode === 'lifecycle' ? backgroundColor : decayAliveColor,
         ),
+        refractoryAliveColor: hexToRgb(refractoryAliveColor),
+        refractoryGradient: compileGradient(refractoryGradientStops),
+        stateCount: rule.stateCount,
         experimentalGlowEnabled: experimentalGlowEnabled && shadingMode !== 'decay',
         experimentalGlowRadius,
         monoColor: hexToRgb(monoColor),
@@ -231,7 +248,9 @@ export function AutomataCanvas() {
                 ? 2
                 : shadingMode === 'decay'
                   ? 3
-                  : 0,
+                  : shadingMode === 'refractory'
+                    ? 4
+                    : 0,
       };
     },
     [
@@ -250,6 +269,9 @@ export function AutomataCanvas() {
       lineageColorEnabled,
       lineageMixAmount,
       monoColor,
+      refractoryAliveColor,
+      refractoryGradientStops,
+      rule.stateCount,
       shadingMode,
       trailAmount,
     ],

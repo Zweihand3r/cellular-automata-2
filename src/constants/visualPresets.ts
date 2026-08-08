@@ -10,7 +10,8 @@ export type ShadingMode =
   | 'mono'
   | 'age'
   | 'lifecycle'
-  | 'decay';
+  | 'decay'
+  | 'refractory';
 
 export type AgeGradientStop = {
   color: string;
@@ -51,6 +52,14 @@ export type DecayGradientPreset = {
   stops: AgeGradientStop[];
 };
 
+export type RefractoryGradientPreset = {
+  aliveColor: string;
+  backgroundColor: string;
+  id: string;
+  name: string;
+  stops: AgeGradientStop[];
+};
+
 export type AgeGradientArchetypeId = 'pulse' | 'flow' | 'rise' | 'flare';
 
 export type AgeGradientArchetypeOption = {
@@ -81,6 +90,16 @@ export type LifecycleGradientArchetypeOption = {
   label: string;
 };
 
+export type RefractoryGradientArchetypeId =
+  | 'flow'
+  | 'echo'
+  | 'stain';
+
+export type RefractoryGradientArchetypeOption = {
+  id: RefractoryGradientArchetypeId;
+  label: string;
+};
+
 export type CompiledGradient = {
   colors: [number, number, number][];
   positions: number[];
@@ -94,6 +113,11 @@ export const MAX_AGE_GRADIENT_STOPS = 12;
 export const MAX_PHASE_LENGTH_STEPS = 4096;
 export const DEFAULT_BACKGROUND_COLOR = '#000000';
 export const DEFAULT_MONO_COLOR = '#ffffff';
+export const DEFAULT_REFRACTORY_ALIVE_COLOR = '#ffffff';
+export const DEFAULT_REFRACTORY_GRADIENT_STOPS: AgeGradientStop[] = [
+  { color: '#ff9a00', position: 0 },
+  { color: '#a80000', position: 100 },
+];
 export const DEFAULT_SHADING_MODE: ShadingMode = 'mono';
 export const STRUCTURED_VISUAL_AGE_LENGTH_RANGE = [6, 28] as const;
 export const DEFAULT_EXPERIMENTAL_GLOW_RADIUS = 16;
@@ -122,6 +146,13 @@ export const LIFECYCLE_GRADIENT_ARCHETYPES: LifecycleGradientArchetypeOption[] =
   { id: 'heatmap', label: 'Heatmap' },
   { id: 'plasma', label: 'Plasma' },
 ];
+
+export const REFRACTORY_GRADIENT_ARCHETYPES:
+  RefractoryGradientArchetypeOption[] = [
+    { id: 'flow', label: 'Flow' },
+    { id: 'echo', label: 'Echo' },
+    { id: 'stain', label: 'Stain' },
+  ];
 
 export const GRADIENT_TIMING_PRESETS: GradientTimingPresetOption[] = [
   { id: 'even', label: 'Even' },
@@ -525,6 +556,30 @@ export const DECAY_GRADIENT_PRESETS: DecayGradientPreset[] = [
     ],
   },
 ];
+
+const STATE_HEAT_REFRACTORY_PRESET: RefractoryGradientPreset = {
+  aliveColor: '#ffff00',
+  backgroundColor: '#000000',
+  id: 'state-heat',
+  name: 'State Heat',
+  stops: [
+    { color: '#ff9a00', position: 0 },
+    { color: '#ff3d00', position: 50 },
+    { color: '#a80000', position: 100 },
+  ],
+};
+
+export const REFRACTORY_GRADIENT_PRESETS:
+  readonly RefractoryGradientPreset[] = [
+    STATE_HEAT_REFRACTORY_PRESET,
+    ...DECAY_GRADIENT_PRESETS.map((preset) => ({
+      aliveColor: preset.aliveColor,
+      backgroundColor: preset.backgroundColor,
+      id: `refractory-${preset.id}`,
+      name: preset.name,
+      stops: preset.stops,
+    })),
+  ];
 
 export function compileAgeGradient(
   stops: AgeGradientStop[],

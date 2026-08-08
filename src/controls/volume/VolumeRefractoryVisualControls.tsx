@@ -65,7 +65,7 @@ export function VolumeRefractoryVisualControls({
       <GradientStopEditor
         addStop={addStop}
         applyTimingPreset={applyDistributionPreset}
-        colorRandomizeLabel="Randomize refractory stop colors"
+        colorRandomizeLabel="Reroll refractory stop colors"
         positionPresetLabel="Distribution"
         randomizeStopColors={randomizeStopColors}
         removeStop={removeStop}

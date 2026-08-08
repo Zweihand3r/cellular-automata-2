@@ -2,7 +2,7 @@
 
 ## Epic: Multistate 2D Rules Without Losing Visual Decay
 
-Status: **In progress**
+Status: **Complete**
 
 Goal: add Generations-style state count `C` to the existing 2D rule system
 while preserving independent age and visual-decay behavior. Free the
@@ -317,7 +317,7 @@ multistate 2D rules through the existing Rule and Snapshot workflows.
 
 ## Phase 4: Experimental Refractory Visual Mode And Final Regression
 
-Status: **Ready**
+Status: **Complete**
 
 Purpose: add a fifth, deliberately lightweight Refractory visual mode for
 manual tuning, then close the epic with regression coverage across simulation,
@@ -326,75 +326,79 @@ must not force the later terminology and visual-architecture overhaul.
 
 ### Implementation
 
-- [ ] Extend the 2D shading-mode type and manual Visual controls with
+- [x] Extend the 2D shading-mode type and manual Visual controls with
   `refractory`, presented after the existing four modes.
-- [ ] Give Refractory mode one manually editable alive color and refractory
+- [x] Give Refractory mode one manually editable alive color and refractory
   gradient. Reuse the existing store-free gradient controls where practical.
-- [ ] Reuse the existing 3D refractory-gradient archetypes and generation
+- [x] Reuse the existing 3D refractory-gradient archetypes and generation
   logic for a dedicated Refractory gradient generator. Refactor the generator
   to use the shared refractory-state-count helper and accept each instrument's
   state count and background context; do not copy the archetype or
   color-sequence implementation into a parallel 2D module.
-- [ ] Add explicit Refractory controls for selecting an archetype, generating
+- [x] Add explicit Refractory controls for selecting an archetype, generating
   the complete refractory visual, and rerolling stop colors. These actions may
   change the Refractory alive color and gradient but must not change `C`, the
   applied rule, or the active seed.
-- [ ] Keep the States control on the full Rule screen. In Refractory visual
-  controls, show only a concise note when `C2` provides no refractory states;
-  do not duplicate the rule control there.
-- [ ] Update the 2D display shader so Refractory mode renders alive cells with
+- [x] Keep the States control on the full Rule screen and mirror it in the
+  full Refractory visual editor for 2D/3D parity. At `C2`, show the same
+  concise note explaining why the gradient is not yet visible.
+- [x] Update the 2D display shader so Refractory mode renders alive cells with
   its alive color, maps `R = C - 2` through `R = 1` across the refractory
   gradient in countdown order, and renders rule-empty cells as background even
   when tagged visual afterlife remains active.
-- [ ] Preserve existing lineage semantics in Refractory mode: live lineage
+- [x] Preserve existing lineage semantics in Refractory mode: live lineage
   affects alive cells, and retained death lineage affects refractory cells
   only when the current lineage configuration permits it.
-- [ ] Add Refractory settings to default instrument state, snapshot capture,
+- [x] Add Refractory settings to default instrument state, snapshot capture,
   compatible snapshot decoding, application, clipboard round trips, and
   snapshot presentation. Missing fields must receive stable defaults.
-- [ ] Keep global, Visual, and full-instrument randomizers unaware of the
+- [x] Reuse the 3D Refractory preset catalog in the 2D full visual editor and
+  apply presets through the same background, alive-color, and stop behavior.
+- [x] Add the fifth 2D visual-mode keyboard shortcut as `5 = Refractory` and
+  keep the shortcut reference aligned with the runtime mapping.
+- [x] Keep global, Visual, and full-instrument randomizers unaware of the
   experimental mode: they must neither select Refractory nor generate or
   mutate its manually tuned colors and stops. Only the dedicated Refractory
   actions may invoke its shared archetype generator.
-- [ ] Audit CPU and GPU phase constants for duplicate legacy 65535-based 2D
+- [x] Audit CPU and GPU phase constants for duplicate legacy 65535-based 2D
   packing after all features are integrated. Leave intentional 3D full-range
   packing untouched.
-- [ ] Update durable architecture notes, including `AGENTS.md` state-channel
+- [x] Update durable architecture notes, including `AGENTS.md` state-channel
   documentation, only after the implementation contract is verified.
-- [ ] Perform representative performance checks before and after the change at
+- [x] Perform representative performance checks before and after the change at
   Moore-8 and Moore-24 grids. Treat the added phase-tag arithmetic as
   acceptable only if no meaningful regression appears in normal use.
 
 ### Completion Checks
 
-- [ ] `npm run lint`, `npm run build`, and `git diff --check` pass.
-- [ ] Refractory appears as the fifth manual 2D visual mode, remains selectable
+- [x] `npm run lint`, `npm run build`, and `git diff --check` pass.
+- [x] Refractory appears as the fifth manual 2D visual mode, remains selectable
   at `C2`, and clearly explains why its gradient is inactive until `C3+`.
-- [ ] For `C3`, the one refractory state samples the terminal gradient color;
+- [x] For `C3`, the one refractory state samples the terminal gradient color;
   for larger C values, the complete countdown spans the gradient in the same
   direction as the 3D Refractory mode.
-- [ ] Refractory mode hides tagged visual afterlife after `R` reaches zero,
+- [x] Refractory mode hides tagged visual afterlife after `R` reaches zero,
   while switching back to Lifecycle or Decay proves that its phase was still
   advancing and was not cleared.
-- [ ] Manual Refractory colors and stops survive visual-mode switches and
+- [x] Manual Refractory colors and stops survive visual-mode switches and
   snapshot, quick-snapshot, and clipboard round trips.
-- [ ] Each shared refractory archetype can generate a valid 2D gradient, and
+- [x] Each shared refractory archetype can generate a valid 2D gradient, and
   repeated dedicated rerolls preserve the rule, `C`, seed, and unrelated
   visual settings.
-- [ ] A gradient generated while the rule is `C2` remains stored and becomes
+- [x] A gradient generated while the rule is `C2` remains stored and becomes
   visible after manually changing the rule to `C3+`.
-- [ ] Global, Visual, and full-instrument randomizers never select Refractory
+- [x] Global, Visual, and full-instrument randomizers never select Refractory
   and leave its manually tuned settings untouched.
-- [ ] Reset behavior, preset matching, and snapshot capture remain coherent for
+- [x] Reset behavior, preset matching, and snapshot capture remain coherent for
   both C2 and multistate rules.
-- [ ] Long-running looped age and decay remain stable through repeated deaths,
+- [x] Long-running looped age and decay remain stable through repeated deaths,
   refractory countdowns, rebirths, visual-mode changes, and rule changes.
-- [ ] Seeds, image seeds, age stamps, brush strokes, erasing, inversion, grid
+- [x] Seeds, image seeds, age stamps, brush strokes, erasing, inversion, grid
   transforms, lineage mutation, glow, trails, and Planet presentation show no
   format regressions.
-- [ ] Both instruments can be entered, run, reset, and recreated repeatedly
+- [x] Both instruments can be entered, run, reset, and recreated repeatedly
   without stale state, shader errors, or WebGL warnings.
-- [ ] Representative Moore-8 and Moore-24 runs show no noticeable performance
+- [x] Representative Moore-8 and Moore-24 runs show no noticeable performance
   regression attributable to the tagged decode and refractory arithmetic.
 
 ### Exit Condition

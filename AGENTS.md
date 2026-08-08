@@ -37,8 +37,12 @@ The app has moved past the initial living-canvas milestone. It now includes a sh
 ## Current Architecture Context
 
 - The simulation uses unsigned-byte RGBA render targets and ping-pong state textures.
-- `R` stores explicit cell state as unsigned bytes: dead `0`, decaying `1`, alive `255`. Dead and decaying cells are both rule-dead; only decaying cells carry an active decay phase.
-- `G+B` pack one shared 16-bit normalized phase value: age while alive, decay while decaying.
+- `R` stores exact rule state as unsigned bytes: empty `0`, refractory
+  countdown `1–254`, and alive `255`. Only alive cells count as neighbours;
+  only empty cells are eligible for birth.
+- `G+B` pack one tagged 16-bit lifecycle value. Codes `0–32767` carry a
+  15-bit age payload and codes `32768–65535` carry a 15-bit visual-decay
+  payload, so decay remains identifiable when its normalized phase is zero.
 - `A` stores lineage data. Indexed grids use bytes `0–7` as lineage IDs.
   Hue-saturation image grids reserve byte `0` for neutral cells and use bytes
   `1–240` for 24 hue bands across 10 saturation levels. Bytes `241–255` are
@@ -47,6 +51,10 @@ The app has moved past the initial living-canvas milestone. It now includes a sh
   and color decoding belong in generated shader variants selected by the
   applied lineage strategy and encoding.
 - Preserve age/decay phase continuity across visual-mode switches unless deliberately changing the state format.
+- Refractory shading is a 2D presentation mode independent of visual decay.
+  It colors `R = C - 2 ... 1` in countdown order and hides tagged decay once
+  `R` reaches zero. Its manually tuned colors are changed only by its dedicated
+  controls, not by global or Visual randomization.
 - The spare ping-pong target may be used as previous-state memory between passes, but do not read from and write to the same render target in a single pass.
 - Brush-added live cells should start with one age step packed into `G+B`; erased cells should clear to dead/zero phase.
 - Keep seed, brush, and direct grid mutation behavior aligned with phase packing.

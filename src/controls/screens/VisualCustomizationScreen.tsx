@@ -23,12 +23,14 @@ import { RandomizerLockToolbarButton } from '../components/domain/randomizer/Ran
 import {
   AgeGradientPresetList,
   DecayGradientPresetList,
+  RefractoryGradientPresetList,
 } from '../components/domain/visual/GradientPresetList';
 import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import { LineageStrengthControl } from '../sections/lineage/LineageStrengthControl';
 import { AgeVisualControls } from '../sections/visual/AgeVisualControls';
 import { DecayVisualControls } from '../sections/visual/DecayVisualControls';
 import { MonoVisualControls } from '../sections/visual/MonoVisualControls';
+import { RefractoryVisualControls } from '../sections/visual/RefractoryVisualControls';
 import { ShadingModeSelect } from '../sections/visual/ShadingModeSelect';
 import { TrailVisualControls } from '../sections/visual/TrailVisualControls';
 import { VisualRandomizerControls } from '../sections/visual/VisualRandomizerControls';
@@ -53,6 +55,9 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
   const selectAgeGradientPreset = useInstrumentStore((state) => state.selectAgeGradientPreset);
   const selectDecayGradientPreset = useInstrumentStore(
     (state) => state.selectDecayGradientPreset,
+  );
+  const selectRefractoryGradientPreset = useInstrumentStore(
+    (state) => state.selectRefractoryGradientPreset,
   );
   const setBackgroundColor = useInstrumentStore((state) => state.setBackgroundColor);
   const setDecayAliveColor = useInstrumentStore((state) => state.setDecayAliveColor);
@@ -166,6 +171,12 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
               onRandomize={handleLifecycleRandomize}
             />
           )}
+          {shadingMode === 'refractory' && (
+            <>
+              <RefractoryVisualControls />
+              {showsLineageStrength && <LineageStrengthControl />}
+            </>
+          )}
 
           {shadingMode === 'mono' && (
             <>
@@ -228,6 +239,11 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
         {shadingMode === 'decay' && (
           <DecayGradientPresetList
             onSelectPreset={selectDecayGradientPreset}
+          />
+        )}
+        {shadingMode === 'refractory' && (
+          <RefractoryGradientPresetList
+            onSelectPreset={selectRefractoryGradientPreset}
           />
         )}
       </PanelScreenContent>

@@ -7,6 +7,7 @@ export const SHADING_MODE_OPTIONS = [
   { value: 'age', label: 'Age' },
   { value: 'lifecycle', label: 'Lifecycle' },
   { value: 'decay', label: 'Decay' },
+  { value: 'refractory', label: 'Refractory' },
 ] as const satisfies readonly SelectOption<ShadingMode>[];
 
 export const VOLUME_SHADING_MODE_OPTIONS = [

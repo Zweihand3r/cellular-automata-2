@@ -14,6 +14,7 @@ import { SHADING_MODE_OPTIONS } from '../components/domain/visual/visualModeOpti
 import { AgeVisualControls } from './visual/AgeVisualControls';
 import { DecayVisualControls } from './visual/DecayVisualControls';
 import { MonoVisualControls } from './visual/MonoVisualControls';
+import { RefractoryVisualControls } from './visual/RefractoryVisualControls';
 import { ShadingModeSelect } from './visual/ShadingModeSelect';
 import { TrailVisualControls } from './visual/TrailVisualControls';
 import { VisualRandomizerControls } from './visual/VisualRandomizerControls';
@@ -61,7 +62,11 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
     randomizeLifecycleGradient();
   };
 
-  const showsTrailControls = shadingMode !== 'decay' && shadingMode !== 'lifecycle';
+  const showsTrailControls = ![
+    'decay',
+    'lifecycle',
+    'refractory',
+  ].includes(shadingMode);
 
   return (
     <CollapsibleSection
@@ -127,6 +132,12 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
           value={selectedDecayArchetype}
           onChange={(value) => setRandomizerArchetype('decayGradient', value)}
           onRandomize={handleDecayRandomize}
+        />
+      )}
+      {shadingMode === 'refractory' && (
+        <RefractoryVisualControls
+          onCustomizeOpen={onVisualCustomizationOpen}
+          variant="compact"
         />
       )}
       {shadingMode === 'lifecycle' && (

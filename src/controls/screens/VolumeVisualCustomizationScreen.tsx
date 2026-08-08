@@ -3,10 +3,8 @@ import { hasMultipleLineages } from '../../constants/lineages';
 import {
   AGE_GRADIENT_ARCHETYPES,
   LIFECYCLE_GRADIENT_ARCHETYPES,
-} from '../../constants/visualPresets';
-import {
   REFRACTORY_GRADIENT_ARCHETYPES,
-} from '../../constants/volumeVisualPresets';
+} from '../../constants/visualPresets';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
 import { useVolumeRandomizerStore } from '../../state/useVolumeRandomizerStore';
 import {
@@ -159,7 +157,7 @@ export function VolumeVisualCustomizationScreen({
           {colorMode === 'refractory' && (
             <VisualRandomizerControls
               ariaLabel="Refractory randomizer archetype"
-              buttonLabel="Randomize refractory gradient"
+              buttonLabel="Generate refractory visual"
               options={REFRACTORY_GRADIENT_ARCHETYPES}
               value={selectedRefractoryArchetype}
               onChange={(value) => (

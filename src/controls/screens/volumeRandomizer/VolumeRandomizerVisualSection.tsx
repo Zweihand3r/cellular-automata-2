@@ -1,10 +1,8 @@
 import {
   AGE_GRADIENT_ARCHETYPES,
   LIFECYCLE_GRADIENT_ARCHETYPES,
-} from '../../../constants/visualPresets';
-import {
   REFRACTORY_GRADIENT_ARCHETYPES,
-} from '../../../constants/volumeVisualPresets';
+} from '../../../constants/visualPresets';
 import type { VolumeColorMode } from '../../../state/volume/volumeTypes';
 import {
   getVolumeRefractoryStateCount,

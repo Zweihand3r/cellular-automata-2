@@ -1,13 +1,11 @@
 import type {
   AgeGradientStop,
   LifecycleGradientArchetypeId,
-} from '../constants/visualPresets';
-import type {
   RefractoryGradientArchetypeId,
-} from '../constants/volumeVisualPresets';
+} from '../constants/visualPresets';
 import {
-  getVolumeRefractoryStateCount,
-} from '../simulation/volume/rules/volumeRule';
+  getRefractoryStateCount,
+} from '../simulation/rules/ruleStateCount';
 import {
   getContrastRatio,
   getRelativeLuminance,
@@ -90,7 +88,7 @@ export function createRandomRefractoryGradient({
   stateCount: number;
 }): RandomRefractoryGradient {
   const background = createColorContext(backgroundColor);
-  const refractoryStateCount = getVolumeRefractoryStateCount(
+  const refractoryStateCount = getRefractoryStateCount(
     stateCount,
   );
   const structuralStateCount = refractoryStateCount > 0
@@ -149,7 +147,7 @@ export function createRandomRefractoryGradientStopColors({
   stops: AgeGradientStop[];
 }) {
   const background = createColorContext(backgroundColor);
-  const refractoryStateCount = getVolumeRefractoryStateCount(
+  const refractoryStateCount = getRefractoryStateCount(
     stateCount,
   );
   const colors = createRefractorySequence({

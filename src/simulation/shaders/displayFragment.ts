@@ -57,6 +57,8 @@ uniform int visualMode;
 ${lineageUniforms}
 uniform vec3 backgroundColor;
 uniform vec3 decayAliveColor;
+uniform vec3 refractoryAliveColor;
+uniform float stateCount;
 uniform vec3 monoColor;
 uniform vec3 ageColors[12];
 uniform float agePositions[12];
@@ -64,6 +66,9 @@ uniform int ageStopCount;
 uniform vec3 decayColors[12];
 uniform float decayPositions[12];
 uniform int decayStopCount;
+uniform vec3 refractoryColors[12];
+uniform float refractoryPositions[12];
+uniform int refractoryStopCount;
 varying vec2 vUv;
 
 ${cellStateShader}
@@ -93,11 +98,39 @@ vec3 colorForDecay(float decay) {
   );
 }
 
+vec3 colorForRefractory(float progress) {
+  return colorForGradient(
+    progress,
+    refractoryColors,
+    refractoryPositions,
+    refractoryStopCount
+  );
+}
+
 ${lineageFunctions}
 
 void main() {
   vec4 cell = texture2D(stateTexture, vUv);
   float alive = isAliveCellState(cell.r);
+  float refractory = 0.0;
+  float refractoryProgress = 0.0;
+
+  if (visualMode == 4) {
+    float stateByte = unpackCellStateByte(cell.r);
+    float maximumRefractoryState = max(
+      floor(stateCount + 0.5) - 2.0,
+      0.0
+    );
+    refractory =
+      step(0.5, maximumRefractoryState) *
+      isRuleDeadCellStateByte(stateByte) *
+      (1.0 - isEmptyCellStateByte(stateByte));
+    refractoryProgress = maximumRefractoryState <= 1.0
+      ? 1.0
+      : (maximumRefractoryState - min(stateByte, maximumRefractoryState)) /
+        (maximumRefractoryState - 1.0);
+  }
+
   float phaseCode = unpackCellPhaseCode(cell.gb);
   float decaying =
     isRuleDeadCellState(cell.r) * isDecayCellPhase(phaseCode);
@@ -110,14 +143,22 @@ ${applyValueLineage}
   } else if (visualMode == 3) {
     liveColor = decayAliveColor;
 ${applyValueLineage}
+  } else if (visualMode == 4) {
+    liveColor = refractoryAliveColor;
+${applyValueLineage}
   } else {
 ${applyMonoLineage}
   }
 
   float showsDecay =
     (visualMode == 2 || visualMode == 3) ? decaying : 0.0;
-  vec3 deadColor =
-    showsDecay > 0.5 ? colorForDecay(phase) : backgroundColor;
+  float showsRefractory = visualMode == 4 ? refractory : 0.0;
+  float showsDeathLineage = max(showsDecay, showsRefractory);
+  vec3 deadColor = showsRefractory > 0.5
+    ? colorForRefractory(clamp(refractoryProgress, 0.0, 1.0))
+    : showsDecay > 0.5
+      ? colorForDecay(phase)
+      : backgroundColor;
 ${applyDeathLineage}
 
   vec3 glowColor = liveColor * 0.18;
@@ -184,14 +225,14 @@ function createDeathLineageStatement(
 ) {
   if (lineageDisplayStrategy === 'indexed') {
     return `
-  if (showsDecay > 0.5 && deathLineagesEnabled) {
+  if (showsDeathLineage > 0.5 && deathLineagesEnabled) {
     deadColor = applyLineageValueColor(deadColor, cell.a);
   }`;
   }
 
   return lineageDisplayStrategy === 'hue-saturation'
     ? `
-  if (showsDecay > 0.5) {
+  if (showsDeathLineage > 0.5) {
     deadColor = applyLineageValueColor(deadColor, cell.a);
   }`
     : '';

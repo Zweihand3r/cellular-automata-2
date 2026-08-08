@@ -340,7 +340,13 @@ function validateFlatEnums(value: unknown) {
     'radial',
   ]);
   assertEnum(value, 'seedLineageStampMode', ['all', 'selected']);
-  assertEnum(value, 'shadingMode', ['age', 'decay', 'lifecycle', 'mono']);
+  assertEnum(value, 'shadingMode', [
+    'age',
+    'decay',
+    'lifecycle',
+    'mono',
+    'refractory',
+  ]);
   assertEnum(value, 'brushApplicationMode', ['stroke', 'continuous']);
   assertEnum(value, 'brushShape', ['square', 'diamond', 'circle', 'custom']);
   assertEnum(value, 'planetAtmosphereMode', ['none', 'rim', 'haze', 'bulb']);
@@ -400,7 +406,11 @@ function validateSnapshotCollections(
 
   const gradientKeys = type === '3d'
     ? ['ageGradientStops', 'refractoryGradientStops']
-    : ['ageGradientStops', 'decayGradientStops'];
+    : [
+        'ageGradientStops',
+        'decayGradientStops',
+        'refractoryGradientStops',
+      ];
 
   for (const key of gradientKeys) {
     const stops = value[key];

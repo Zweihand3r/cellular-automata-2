@@ -45,6 +45,7 @@ export const initialRandomizerArchetypes: RandomizerArchetypes = {
   ageGradient: 'any',
   decayGradient: 'any',
   lifecycleGradient: 'any',
+  refractoryGradient: 'any',
   tonalGradient: 'any',
 };
 

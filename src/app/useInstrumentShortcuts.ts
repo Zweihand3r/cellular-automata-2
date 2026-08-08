@@ -28,6 +28,7 @@ const SHADING_MODE_SHORTCUTS: Record<string, ShadingMode> = {
   '2': 'age',
   '3': 'lifecycle',
   '4': 'decay',
+  '5': 'refractory',
 };
 const ACTION_SHORTCUTS: Record<string, () => void> = {
   b: () => useInstrumentStore.getState().toggleBrush(),

@@ -17,8 +17,8 @@ import { trailFragmentShader } from '../../shaders/trailFragment';
 import type { EngineTargets } from './EngineTargets';
 import type { EngineVisualSettings } from '../engineTypes';
 import {
-  createAgeColorUniforms,
-  createAgePositionUniforms,
+  createGradientColorUniforms,
+  createGradientPositionUniforms,
   createLineageColorUniforms,
   createVector,
 } from './engineUniforms';
@@ -101,13 +101,26 @@ export class EngineMaterials {
         backgroundColor: { value: createVector(visualSettings.backgroundColor) },
         lineageColors: { value: createLineageColorUniforms(visualSettings.lineageColors) },
         decayAliveColor: { value: createVector(visualSettings.decayAliveColor) },
+        refractoryAliveColor: {
+          value: createVector(visualSettings.refractoryAliveColor),
+        },
+        stateCount: { value: visualSettings.stateCount },
         monoColor: { value: createVector(visualSettings.monoColor) },
-        ageColors: { value: createAgeColorUniforms(visualSettings.ageGradient) },
-        agePositions: { value: createAgePositionUniforms(visualSettings.ageGradient) },
+        ageColors: { value: createGradientColorUniforms(visualSettings.ageGradient) },
+        agePositions: { value: createGradientPositionUniforms(visualSettings.ageGradient) },
         ageStopCount: { value: visualSettings.ageGradient.colors.length },
-        decayColors: { value: createAgeColorUniforms(visualSettings.decayGradient) },
-        decayPositions: { value: createAgePositionUniforms(visualSettings.decayGradient) },
+        decayColors: { value: createGradientColorUniforms(visualSettings.decayGradient) },
+        decayPositions: { value: createGradientPositionUniforms(visualSettings.decayGradient) },
         decayStopCount: { value: visualSettings.decayGradient.colors.length },
+        refractoryColors: {
+          value: createGradientColorUniforms(visualSettings.refractoryGradient),
+        },
+        refractoryPositions: {
+          value: createGradientPositionUniforms(visualSettings.refractoryGradient),
+        },
+        refractoryStopCount: {
+          value: visualSettings.refractoryGradient.colors.length,
+        },
       },
     });
     this.brush = new ShaderMaterial({

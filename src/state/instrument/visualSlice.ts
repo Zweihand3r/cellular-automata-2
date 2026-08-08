@@ -2,6 +2,8 @@ import {
   DEFAULT_BACKGROUND_COLOR,
   DEFAULT_EXPERIMENTAL_GLOW_RADIUS,
   DEFAULT_MONO_COLOR,
+  DEFAULT_REFRACTORY_ALIVE_COLOR,
+  DEFAULT_REFRACTORY_GRADIENT_STOPS,
   DEFAULT_SHADING_MODE,
   MAX_AGE_GRADIENT_STOPS,
   MAX_EXPERIMENTAL_GLOW_RADIUS,
@@ -34,6 +36,10 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
   decayGradientStops: initialDecayVisual.decayGradientStops,
   decayLength: initialDecayVisual.decayLength,
   decayLoop: initialDecayVisual.decayLoop,
+  refractoryAliveColor: DEFAULT_REFRACTORY_ALIVE_COLOR,
+  refractoryGradientStops: DEFAULT_REFRACTORY_GRADIENT_STOPS.map(
+    (stop) => ({ ...stop }),
+  ),
   experimentalGlowEnabled: false,
   experimentalGlowRadius: DEFAULT_EXPERIMENTAL_GLOW_RADIUS,
   trailAmount: 0,
@@ -60,6 +66,9 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
   },
   setDecayLength: (decayLength) => {
     set({ decayLength: clampPhaseLength(decayLength) });
+  },
+  setRefractoryAliveColor: (refractoryAliveColor) => {
+    set({ refractoryAliveColor });
   },
   setExperimentalGlowEnabled: (experimentalGlowEnabled) => {
     set({ experimentalGlowEnabled });
@@ -207,6 +216,65 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
       decayLoop: preset.decayLoop,
       shadingMode: 'decay',
     });
+  },
+  selectRefractoryGradientPreset: (preset) => {
+    set({
+      backgroundColor: preset.backgroundColor,
+      refractoryAliveColor: preset.aliveColor,
+      refractoryGradientStops: preset.stops.map((stop) => ({ ...stop })),
+      shadingMode: 'refractory',
+    });
+  },
+  updateRefractoryGradientStop: (index, nextStop) => {
+    set((state) => ({
+      refractoryGradientStops: state.refractoryGradientStops.map(
+        (stop, stopIndex) => stopIndex === index
+          ? {
+              ...stop,
+              ...nextStop,
+              position: nextStop.position === undefined
+                ? stop.position
+                : clamp(Math.round(nextStop.position), 0, 100),
+            }
+          : stop,
+      ),
+    }));
+  },
+  addRefractoryGradientStop: () => {
+    set((state) => {
+      if (state.refractoryGradientStops.length >= MAX_AGE_GRADIENT_STOPS) {
+        return state;
+      }
+
+      const lastStop = state.refractoryGradientStops.at(-1);
+
+      return {
+        refractoryGradientStops: [
+          ...state.refractoryGradientStops,
+          {
+            color: lastStop?.color ?? DEFAULT_MONO_COLOR,
+            position: 100,
+          },
+        ],
+      };
+    });
+  },
+  removeRefractoryGradientStop: (index) => {
+    set((state) => state.refractoryGradientStops.length <= 2
+      ? state
+      : {
+          refractoryGradientStops: state.refractoryGradientStops.filter(
+            (_, stopIndex) => stopIndex !== index,
+          ),
+        });
+  },
+  applyRefractoryGradientDistributionPreset: (timingPresetId) => {
+    set((state) => ({
+      refractoryGradientStops: applyGradientTimingPreset(
+        state.refractoryGradientStops,
+        timingPresetId,
+      ),
+    }));
   },
 });
 

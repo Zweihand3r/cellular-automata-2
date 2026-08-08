@@ -183,6 +183,8 @@ function createFlatSnapshotPreviewBackground(
       return 'transparent';
     case 'decay':
       return createGradientBackground(snapshot.state.decayGradientStops);
+    case 'refractory':
+      return createGradientBackground(snapshot.state.refractoryGradientStops);
     case 'mono':
     default:
       return snapshot.state.monoColor;

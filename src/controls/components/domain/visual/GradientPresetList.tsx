@@ -1,14 +1,12 @@
 import {
   AGE_GRADIENT_PRESETS,
   DECAY_GRADIENT_PRESETS,
+  REFRACTORY_GRADIENT_PRESETS,
   type AgeGradientPreset,
   type AgeGradientStop,
   type DecayGradientPreset,
-} from '../../../../constants/visualPresets';
-import {
-  REFRACTORY_GRADIENT_PRESETS,
   type RefractoryGradientPreset,
-} from '../../../../constants/volumeVisualPresets';
+} from '../../../../constants/visualPresets';
 import './GradientPresetList.css';
 
 export function AgeGradientPresetList({

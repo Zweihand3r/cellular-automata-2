@@ -5,12 +5,10 @@ import type {
 } from '../../constants/seedOptions';
 import type { VolumeRulePreset } from '../../constants/volumeRulePresets';
 import type {
-  RefractoryGradientPreset,
-} from '../../constants/volumeVisualPresets';
-import type {
   AgeGradientPreset,
   AgeGradientStop,
   GradientTimingPresetId,
+  RefractoryGradientPreset,
 } from '../../constants/visualPresets';
 import type { LineageMutation } from '../../simulation/lineageEncoding';
 import type {

@@ -2,6 +2,7 @@ import type {
   AgeGradientArchetypeId,
   DecayGradientArchetypeId,
   LifecycleGradientArchetypeId,
+  RefractoryGradientArchetypeId,
 } from '../../constants/visualPresets';
 import {
   createRandomAgeGradient,
@@ -13,6 +14,10 @@ import {
 } from '../../visual/decayGradientRandomizer';
 import { createRandomLifecycleGradient } from '../../visual/lifecycleGradientRandomizer';
 import { createRandomMonoColor } from '../../visual/monoColorRandomizer';
+import {
+  createRandomRefractoryGradient,
+  createRandomRefractoryGradientStopColors,
+} from '../../visual/refractoryGradientRandomizer';
 import type { InstrumentState } from '../instrument/instrumentTypes';
 import type {
   RandomizerArchetypes,
@@ -105,6 +110,30 @@ export function createRandomLifecycleGradientPatch(
   };
 }
 
+export function createRandomRefractoryGradientPatch(
+  state: InstrumentState,
+  archetype?: RefractoryGradientArchetypeId,
+): Partial<InstrumentState> {
+  return createRandomRefractoryGradient({
+    archetype,
+    backgroundColor: state.backgroundColor,
+    stateCount: state.rule.stateCount,
+  });
+}
+
+export function createRandomRefractoryGradientStopColorsPatch(
+  state: InstrumentState,
+): Partial<InstrumentState> {
+  return {
+    refractoryGradientStops: createRandomRefractoryGradientStopColors({
+      aliveColor: state.refractoryAliveColor,
+      backgroundColor: state.backgroundColor,
+      stateCount: state.rule.stateCount,
+      stops: state.refractoryGradientStops,
+    }),
+  };
+}
+
 export function resolveAgeArchetype(archetypes: RandomizerArchetypes) {
   return archetypes.ageGradient === 'any'
     ? undefined
@@ -121,4 +150,10 @@ export function resolveLifecycleArchetype(archetypes: RandomizerArchetypes) {
   return archetypes.lifecycleGradient === 'any'
     ? undefined
     : archetypes.lifecycleGradient;
+}
+
+export function resolveRefractoryArchetype(archetypes: RandomizerArchetypes) {
+  return archetypes.refractoryGradient === 'any'
+    ? undefined
+    : archetypes.refractoryGradient;
 }
