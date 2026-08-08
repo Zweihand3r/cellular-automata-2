@@ -1,6 +1,6 @@
 export type RuleNotationRule = {
   birth: readonly number[];
-  stateCount?: number;
+  stateCount: number;
   survival: readonly number[];
 };
 
@@ -16,8 +16,8 @@ export function formatRuleNotation(
   const notation = [
     `B${formatRuleCounts(rule.birth, context.maxNeighborCount)}`,
     `S${formatRuleCounts(rule.survival, context.maxNeighborCount)}`,
-    rule.stateCount === undefined ? null : `C${rule.stateCount}`,
-  ].filter((part): part is string => part !== null).join('/');
+    `C${rule.stateCount}`,
+  ].join('/');
 
   return context.neighborhoodLabel
     ? `${context.neighborhoodLabel} · ${notation}`

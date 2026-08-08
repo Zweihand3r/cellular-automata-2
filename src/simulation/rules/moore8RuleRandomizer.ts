@@ -1,6 +1,6 @@
 import {
+  MOORE8_C2_RULE_PRESETS,
   MOORE8_RULE_TAGS,
-  MOORE8_RULE_PRESETS,
   type RuleArchetypeId,
   type RuleBehaviorTag,
 } from '../../constants/rulePresets';
@@ -32,9 +32,9 @@ const tagsByPresetId: Partial<Record<string, RuleBehaviorTag[]>> = MOORE8_RULE_T
 export function createRandomMoore8Rule(archetype?: RuleArchetypeId): Moore8Rule {
   const presets = archetype
     ? getPresetsForArchetype(archetype)
-    : MOORE8_RULE_PRESETS;
+    : MOORE8_C2_RULE_PRESETS;
 
-  return choose(presets.length > 0 ? presets : MOORE8_RULE_PRESETS) ?? MOORE8_RULE_PRESETS[0];
+  return chooseC2Preset(presets);
 }
 
 export function createRandomStructuredMoore8Rule(): Moore8Rule {
@@ -50,21 +50,21 @@ export function createRandomStructuredMoore8Rule(): Moore8Rule {
     ],
   });
 
-  return choose(presets.length > 0 ? presets : MOORE8_RULE_PRESETS) ?? MOORE8_RULE_PRESETS[0];
+  return chooseC2Preset(presets);
 }
 
 function getPresetsForArchetype(archetype: RuleArchetypeId) {
   const query = archetypeQueries[archetype];
 
   if (!query) {
-    return MOORE8_RULE_PRESETS;
+    return MOORE8_C2_RULE_PRESETS;
   }
 
   return getPresetsForTagQuery(query);
 }
 
 function getPresetsForTagQuery(query: RuleTagQuery) {
-  return MOORE8_RULE_PRESETS.filter((preset) => matchesTagQuery(preset, query));
+  return MOORE8_C2_RULE_PRESETS.filter((preset) => matchesTagQuery(preset, query));
 }
 
 function matchesTagQuery(preset: Moore8Rule, query: RuleTagQuery) {
@@ -74,4 +74,12 @@ function matchesTagQuery(preset: Moore8Rule, query: RuleTagQuery) {
   const excludesAny = query.excludeAny?.some((tag) => tags.includes(tag)) ?? false;
 
   return includesAny && !excludesAny;
+}
+
+function chooseC2Preset(presets: Moore8Rule[]) {
+  const candidates = presets.length > 0
+    ? presets
+    : MOORE8_C2_RULE_PRESETS;
+
+  return choose(candidates) ?? MOORE8_C2_RULE_PRESETS[0];
 }

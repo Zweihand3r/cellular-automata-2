@@ -78,7 +78,7 @@ function createGlobalRulePatch(
         { randomizeNeighborhood: !context.locks.ruleNeighborhood },
       );
     case 'structured':
-      return createStructuredRulePatch();
+      return createStructuredRulePatch(state);
   }
 }
 

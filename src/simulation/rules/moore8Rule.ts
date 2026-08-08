@@ -10,7 +10,7 @@ export type Moore8Rule = {
   id: string;
   name: string;
   birth: RuleNeighborCount[];
-  stateCount?: number;
+  stateCount: number;
   survival: RuleNeighborCount[];
 };
 
@@ -27,9 +27,7 @@ export function createCustomMoore8Rule(
     id: 'custom',
     name: 'Custom',
     birth,
-    ...(normalizedStateCount === MIN_RULE_STATE_COUNT
-      ? {}
-      : { stateCount: normalizedStateCount }),
+    stateCount: normalizedStateCount,
     survival,
   };
 }

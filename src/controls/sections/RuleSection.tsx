@@ -8,6 +8,7 @@ import { RuleCountControls } from '../components/domain/rules/RuleCountControls'
 import { RuleNeighborhoodSelect } from '../components/domain/rules/RuleNeighborhoodSelect';
 import { RulePresetSelect } from '../components/domain/rules/RulePresetSelect';
 import { RuleRandomizerControls } from '../components/domain/rules/RuleRandomizerControls';
+import { RuleStateCountControl } from '../components/domain/rules/RuleStateCountControl';
 import {
   CUSTOM_RULE_PRESET_VALUE,
   findMatchingRulePreset,
@@ -125,6 +126,7 @@ export function RuleSection({
 
       <RuleRandomizerControls />
       <RuleCountControls />
+      <RuleStateCountControl />
     </CollapsibleSection>
   );
 }

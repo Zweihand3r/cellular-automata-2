@@ -14,6 +14,13 @@ age applies while a cell is alive, decay can remain visible and loop after the
 cell becomes rule-dead, lineage may remain visible through decay, and visual
 mode changes do not reset either phase.
 
+In this milestone, **refractory** means the rule-enforced Generations states
+that temporarily prevent rebirth. The existing 2D **Decay** feature is an
+independent post-death visual history and is closer to an "afterlife" effect.
+Keep the current public terminology during this experiment; renaming and
+reorganizing the broader visual system is a separate follow-up informed by
+what proves useful here.
+
 ## Why The State Format Must Change
 
 The current 2D texture uses `R = 0` for empty, `R = 1` for decaying, and
@@ -95,7 +102,12 @@ running. A later birth replaces that decay with a new live age.
 - Preserve all existing 2D rules as `C2` unless a new multistate preset is
   explicitly added.
 - Keep the existing Mono, Age, Lifecycle, and Decay modes behaving as they do
-  now. Refractory-specific 2D shading is a separate future visual feature.
+  now. Add one deliberately minimal Refractory mode for manual experimentation
+  without treating it as the final visual architecture.
+- Treat Generations as an opt-in workflow in this milestone. Global, Visual,
+  and full-instrument randomization must not select or mutate state count or
+  Refractory shading, but the Refractory controls may provide their own
+  explicit gradient-generation actions.
 - Do not copy the volume shader wholesale. Reuse its exact-state and state-count
   semantics while retaining the 2D engine's independent visual decay.
 - Do not migrate an in-memory texture created by older application code. Live
@@ -244,84 +256,106 @@ independent of the refractory countdown.
 
 ## Phase 3: Rule Authoring, Presets, And Persistence
 
-Status: **Ready**
+Status: **Complete**
 
-Purpose: expose state count as a coherent part of the 2D rule workflow and make
-multistate configurations reproducible without changing established control
-organization.
+Purpose: expose state count as a coherent, opt-in part of the 2D Rule workflow
+and make multistate configurations reproducible through both the full Rule
+screen and its home-section control.
 
 ### Implementation
 
-- [ ] Add a 2D States control to the expanded Rule editor. Keep C out of the
-  collapsed header, matching the existing 3D shortcut decision.
-- [ ] Reuse or extract a store-free rule-state-count view so 2D and 3D wrappers
+- [x] Add the 2D States input to both the full Rule screen and the expanded
+  home Rule section. Keep C out of the collapsed header, toolbar, and other
+  shortcut surfaces.
+- [x] Reuse or extract a store-free rule-state-count view so 2D and 3D wrappers
   share validation and presentation without importing one instrument store
   into the other.
-- [ ] Include `C` in 2D `B.../S.../C...` summaries, preset lists, snapshot
-  presentation, and the home Rule section.
-- [ ] Mark every existing 2D preset explicitly as `C2`; selecting one must
+- [x] Include `C` in full `B.../S.../C...` rule notation, preset lists,
+  snapshot presentation, and console surfaces that claim to show the complete
+  applied rule. Include the applied value alongside the home-section input.
+- [x] Mark every existing 2D preset explicitly as `C2`; selecting one must
   replace the complete rule, including state count.
-- [ ] Add a small researched Moore-8 Generations preset set with source notes.
+- [x] Add a small researched Moore-8 Generations preset set with source notes.
   Keep presets scoped to compatible neighborhoods rather than projecting
   counts into unrelated neighborhoods.
-- [ ] Ensure direct birth/survival edits create a custom rule while preserving
+- [x] Ensure direct birth/survival edits create a custom rule while preserving
   C. Direct C edits likewise create or identify the correct custom rule.
-- [ ] Extend snapshot capture and application with state count. Decode missing
+- [x] Extend snapshot capture and application with state count. Decode missing
   2D state count as `C2`, validate the supported range, and preserve existing
   snapshot imports. Do not bump the snapshot version solely for a compatible
   optional decode path unless codec constraints require it.
-- [ ] Update default snapshots, quick snapshots, clipboard round trips, and CA
+- [x] Update default snapshots, quick snapshots, clipboard round trips, and CA
   console rule output/input where they expose the complete applied rule.
-- [ ] Ensure preset matching includes state count so a multistate rule cannot
+- [x] Ensure preset matching includes state count so a multistate rule cannot
   be mislabeled as an otherwise identical C2 preset.
-- [ ] Update accessible labels, control summaries, and help text to explain
-  that C controls rule-dead refractory states while Decay remains an
-  independent visual lifecycle.
+- [x] Update accessible labels and two-line control summaries so both Rule
+  authoring surfaces show the applied C value and refractory state count.
 
 ### Completion Checks
 
-- [ ] `npm run lint`, `npm run build`, and `git diff --check` pass.
-- [ ] The States control edits `C2..C256` and the visible rule notation updates
-  immediately.
-- [ ] Existing preset selection always restores C2; multistate preset selection
+- [x] `npm run lint`, `npm run build`, and `git diff --check` pass.
+- [x] The full-screen and home-section States inputs stay synchronized, edit
+  `C2..C256` through the same validated action, and update complete rule
+  notation immediately.
+- [x] Existing preset selection always restores C2; multistate preset selection
   applies its authored C value.
-- [ ] Birth, survival, and state-count edits preserve the other two parts of the
+- [x] Birth, survival, and state-count edits preserve the other two parts of the
   custom rule.
-- [ ] Old 2D snapshots without state count restore as C2.
-- [ ] New saved, quick, and clipboard snapshots round-trip multistate rules and
+- [x] Old 2D snapshots without state count restore as C2.
+- [x] New saved, quick, and clipboard snapshots round-trip multistate rules and
   resolved grid metadata without changing seed, visual, or lineage state.
-- [ ] Snapshot lists, tooltips, Rule summaries, and console output distinguish
+- [x] Snapshot lists, tooltips, Rule summaries, and console output distinguish
   rules that differ only by C.
-- [ ] Compact, expanded, keyboard, and narrow-screen Rule controls remain
-  usable and consistent with the 3D instrument.
+- [x] The full Rule screen remains usable with keyboard and narrow-screen
+  layouts. The home Rule section exposes the same validated state-count action,
+  while collapsed shortcuts remain unchanged.
 
 ### Exit Condition
 
 Users can author, select, inspect, save, restore, and transfer two-state and
 multistate 2D rules through the existing Rule and Snapshot workflows.
 
-## Phase 4: Randomization And Final Regression
+## Phase 4: Experimental Refractory Visual Mode And Final Regression
 
-Status: **Blocked by Phase 3**
+Status: **Ready**
 
-Purpose: integrate state count into generative exploration and close the epic
-with complete regression coverage across simulation, visuals, mutations, and
-instrument switching.
+Purpose: add a fifth, deliberately lightweight Refractory visual mode for
+manual tuning, then close the epic with regression coverage across simulation,
+visuals, mutations, persistence, and instrument switching. This experiment
+must not force the later terminology and visual-architecture overhaul.
 
 ### Implementation
 
-- [ ] Define the 2D rule randomizer's C policy explicitly: preserve C for
-  two-state-only archetypes where appropriate, sample researched multistate
-  anchors for Generations rolls, and keep C within `2..256`.
-- [ ] Extend generated-rule construction so every result carries an explicit
-  state count and remains compatible with its selected neighborhood.
-- [ ] Keep structured and existing C2 randomizer output behavior stable unless
-  a deliberately multistate anchor is selected.
-- [ ] Ensure Rule randomizer locks cover the complete applied rule, including
-  C, and that Randomize All follows the established lock semantics.
-- [ ] Verify quick randomization, the dedicated Randomizer screen, collapsed
-  Rule actions, toolbar Shuffle, and the `R` shortcut all use the same rule
-  state pathway.
+- [ ] Extend the 2D shading-mode type and manual Visual controls with
+  `refractory`, presented after the existing four modes.
+- [ ] Give Refractory mode one manually editable alive color and refractory
+  gradient. Reuse the existing store-free gradient controls where practical.
+- [ ] Reuse the existing 3D refractory-gradient archetypes and generation
+  logic for a dedicated Refractory gradient generator. Refactor the generator
+  to use the shared refractory-state-count helper and accept each instrument's
+  state count and background context; do not copy the archetype or
+  color-sequence implementation into a parallel 2D module.
+- [ ] Add explicit Refractory controls for selecting an archetype, generating
+  the complete refractory visual, and rerolling stop colors. These actions may
+  change the Refractory alive color and gradient but must not change `C`, the
+  applied rule, or the active seed.
+- [ ] Keep the States control on the full Rule screen. In Refractory visual
+  controls, show only a concise note when `C2` provides no refractory states;
+  do not duplicate the rule control there.
+- [ ] Update the 2D display shader so Refractory mode renders alive cells with
+  its alive color, maps `R = C - 2` through `R = 1` across the refractory
+  gradient in countdown order, and renders rule-empty cells as background even
+  when tagged visual afterlife remains active.
+- [ ] Preserve existing lineage semantics in Refractory mode: live lineage
+  affects alive cells, and retained death lineage affects refractory cells
+  only when the current lineage configuration permits it.
+- [ ] Add Refractory settings to default instrument state, snapshot capture,
+  compatible snapshot decoding, application, clipboard round trips, and
+  snapshot presentation. Missing fields must receive stable defaults.
+- [ ] Keep global, Visual, and full-instrument randomizers unaware of the
+  experimental mode: they must neither select Refractory nor generate or
+  mutate its manually tuned colors and stops. Only the dedicated Refractory
+  actions may invoke its shared archetype generator.
 - [ ] Audit CPU and GPU phase constants for duplicate legacy 65535-based 2D
   packing after all features are integrated. Leave intentional 3D full-range
   packing untouched.
@@ -334,33 +368,52 @@ instrument switching.
 ### Completion Checks
 
 - [ ] `npm run lint`, `npm run build`, and `git diff --check` pass.
-- [ ] Rule and full-instrument randomization can produce valid C2 and
-  multistate rules without invalid masks or state counts.
-- [ ] Rule locks, reset behavior, preset matching, and snapshot capture remain
-  coherent after randomization.
+- [ ] Refractory appears as the fifth manual 2D visual mode, remains selectable
+  at `C2`, and clearly explains why its gradient is inactive until `C3+`.
+- [ ] For `C3`, the one refractory state samples the terminal gradient color;
+  for larger C values, the complete countdown spans the gradient in the same
+  direction as the 3D Refractory mode.
+- [ ] Refractory mode hides tagged visual afterlife after `R` reaches zero,
+  while switching back to Lifecycle or Decay proves that its phase was still
+  advancing and was not cleared.
+- [ ] Manual Refractory colors and stops survive visual-mode switches and
+  snapshot, quick-snapshot, and clipboard round trips.
+- [ ] Each shared refractory archetype can generate a valid 2D gradient, and
+  repeated dedicated rerolls preserve the rule, `C`, seed, and unrelated
+  visual settings.
+- [ ] A gradient generated while the rule is `C2` remains stored and becomes
+  visible after manually changing the rule to `C3+`.
+- [ ] Global, Visual, and full-instrument randomizers never select Refractory
+  and leave its manually tuned settings untouched.
+- [ ] Reset behavior, preset matching, and snapshot capture remain coherent for
+  both C2 and multistate rules.
 - [ ] Long-running looped age and decay remain stable through repeated deaths,
   refractory countdowns, rebirths, visual-mode changes, and rule changes.
 - [ ] Seeds, image seeds, age stamps, brush strokes, erasing, inversion, grid
   transforms, lineage mutation, glow, trails, and Planet presentation show no
   format regressions.
-- [ ] Both instruments can be entered, run, randomized, reset, and recreated
-  repeatedly without stale state, shader errors, or WebGL warnings.
+- [ ] Both instruments can be entered, run, reset, and recreated repeatedly
+  without stale state, shader errors, or WebGL warnings.
 - [ ] Representative Moore-8 and Moore-24 runs show no noticeable performance
   regression attributable to the tagged decode and refractory arithmetic.
 
 ### Exit Condition
 
-The complete 2D instrument can author, randomize, persist, and render
-Generations rules while retaining reliable independent age and decay. Existing
-C2 workflows remain compatible, and the 3D instrument retains its current
-state format and behavior.
+The complete 2D instrument can author, persist, and render Generations rules
+while retaining reliable independent age and visual afterlife. Refractory
+shading is available as a manually tuned experiment, existing C2 workflows
+remain compatible, and the 3D instrument retains its current state format and
+behavior.
 
 ## Deferred Follow-Ups
 
 These are intentionally outside this epic:
 
-- Add a 2D Refractory visual mode or blend refractory-state color with the
-  existing decay gradient.
+- Rename or reorganize the existing Decay feature around its more accurate
+  visual-afterlife semantics after the Refractory experiment informs the
+  broader visual overhaul.
+- Integrate Generations state count or automatic Refractory-mode selection into
+  global, Visual, or full-instrument randomizers.
 - Add state-count shortcuts to collapsed headers or the global toolbar.
 - Serialize live GPU cell state in snapshots.
 - Share one packed-phase format between 2D and 3D; their current needs differ.

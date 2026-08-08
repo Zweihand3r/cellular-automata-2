@@ -22,6 +22,7 @@ import { DEFAULT_SEED_SETTINGS } from '../../simulation/seeding/seedPatterns';
 import { INITIAL_SEED_REGION } from '../../simulation/seeding/seedRegion';
 import type { SeedParameterValues } from '../../simulation/seeding/seedTypes';
 import { DEFAULT_RULE_NEIGHBORHOOD } from '../../simulation/rules/ruleNeighborhood';
+import { normalizeRuleStateCount } from '../../simulation/rules/ruleStateCount';
 import {
   INSTRUMENT_SNAPSHOT_VERSION,
   type FlatInstrumentSnapshot,
@@ -135,6 +136,7 @@ function mergeSnapshotState(
       birth: state.rule?.birth
         ? [...state.rule.birth]
         : [...defaultState.rule.birth],
+      stateCount: normalizeRuleStateCount(state.rule?.stateCount),
       survival: state.rule?.survival
         ? [...state.rule.survival]
         : [...defaultState.rule.survival],

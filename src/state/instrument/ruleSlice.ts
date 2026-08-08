@@ -20,6 +20,15 @@ export const createRuleSlice: InstrumentSliceCreator<RuleSlice> = (set) => ({
       ),
     }));
   },
+  setRuleStateCount: (stateCount) => {
+    set((state) => ({
+      rule: createCustomMoore8Rule(
+        state.rule.birth,
+        state.rule.survival,
+        stateCount,
+      ),
+    }));
+  },
   setSurvivalCounts: (survival) => {
     set((state) => ({
       rule: createCustomMoore8Rule(

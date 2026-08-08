@@ -7,6 +7,7 @@ import {
 } from '../../constants/seedOptions';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import { DEFAULT_RULE_NEIGHBORHOOD } from '../../simulation/rules/ruleNeighborhood';
+import { normalizeRuleStateCount } from '../../simulation/rules/ruleStateCount';
 import {
   clampSeedParameters,
 } from '../../simulation/seeding/seedPatterns';
@@ -126,6 +127,7 @@ function cloneSnapshotState(
     rule: {
       ...state.rule,
       birth: [...state.rule.birth],
+      stateCount: normalizeRuleStateCount(state.rule.stateCount),
       survival: [...state.rule.survival],
     },
     ruleNeighborhood: state.ruleNeighborhood,
@@ -185,6 +187,7 @@ function createInstrumentStatePatch(
     rule: {
       ...state.rule,
       birth: [...state.rule.birth],
+      stateCount: normalizeRuleStateCount(state.rule.stateCount),
       survival: [...state.rule.survival],
     },
     ruleNeighborhood: state.ruleNeighborhood ?? DEFAULT_RULE_NEIGHBORHOOD,

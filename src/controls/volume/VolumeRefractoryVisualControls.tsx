@@ -60,7 +60,7 @@ export function VolumeRefractoryVisualControls({
     <>
       {refractoryStateCount === 0 && <RefractoryUnavailableNote />}
 
-      <VolumeRuleStateCountControl context="visual" />
+      <VolumeRuleStateCountControl />
 
       <GradientStopEditor
         addStop={addStop}

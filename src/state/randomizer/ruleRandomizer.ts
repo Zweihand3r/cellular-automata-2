@@ -3,6 +3,10 @@ import {
   type RuleArchetypeId,
 } from '../../constants/rulePresets';
 import {
+  createCustomMoore8Rule,
+  type Moore8Rule,
+} from '../../simulation/rules/moore8Rule';
+import {
   createRandomMoore8Rule,
   createRandomStructuredMoore8Rule,
 } from '../../simulation/rules/moore8RuleRandomizer';
@@ -41,15 +45,23 @@ export function createRandomRulePatch(
   );
 
   return {
-    rule: createRandomRuleForNeighborhood(ruleNeighborhood, targetArchetype),
+    rule: preserveRuleStateCount(
+      createRandomRuleForNeighborhood(ruleNeighborhood, targetArchetype),
+      state.rule.stateCount,
+    ),
     ruleNeighborhood,
   };
 }
 
-export function createStructuredRulePatch(): Partial<InstrumentState> {
+export function createStructuredRulePatch(
+  state: InstrumentState,
+): Partial<InstrumentState> {
   return {
     ruleNeighborhood: DEFAULT_RULE_NEIGHBORHOOD,
-    rule: createRandomStructuredMoore8Rule(),
+    rule: preserveRuleStateCount(
+      createRandomStructuredMoore8Rule(),
+      state.rule.stateCount,
+    ),
   };
 }
 
@@ -116,4 +128,16 @@ function isNativeRuleArchetype(
 
 function pickRandomRuleNeighborhood() {
   return choose(RULE_NEIGHBORHOODS).id;
+}
+
+function preserveRuleStateCount(rule: Moore8Rule, stateCount: number) {
+  if (rule.stateCount === stateCount) {
+    return rule;
+  }
+
+  return createCustomMoore8Rule(
+    [...rule.birth],
+    [...rule.survival],
+    stateCount,
+  );
 }

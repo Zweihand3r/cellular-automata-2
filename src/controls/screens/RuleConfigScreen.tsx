@@ -8,6 +8,7 @@ import { RuleCountStickyPanel } from '../components/domain/rules/RuleCountSticky
 import { RuleNeighborhoodSelect } from '../components/domain/rules/RuleNeighborhoodSelect';
 import { RulePresetList } from '../components/domain/rules/RulePresetList';
 import { RuleRandomizerControls } from '../components/domain/rules/RuleRandomizerControls';
+import { RuleStateCountControl } from '../components/domain/rules/RuleStateCountControl';
 import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
 import {
   PanelScreen,
@@ -53,6 +54,7 @@ export function RuleConfigScreen({ onBack }: RuleConfigScreenProps) {
 
         <RuleCountStickyPanel scrollRoot={scrollElement}>
           <RuleCountControls />
+          <RuleStateCountControl />
         </RuleCountStickyPanel>
 
         <CollapsibleSectionStack>

@@ -6,15 +6,15 @@ import {
 import { MAX_LINEAGES } from '../../constants/lineages';
 import { MAX_AGE_GRADIENT_STOPS } from '../../constants/visualPresets';
 import {
-  MAX_VOLUME_STATE_COUNT,
-  MIN_VOLUME_STATE_COUNT,
-} from '../../simulation/volume/rules/volumeRule';
-import {
   DEFAULT_RULE_NEIGHBORHOOD,
   getRuleNeighborhood,
   RULE_NEIGHBORHOODS,
   type RuleNeighborhoodId,
 } from '../../simulation/rules/ruleNeighborhood';
+import {
+  MAX_RULE_STATE_COUNT,
+  MIN_RULE_STATE_COUNT,
+} from '../../simulation/rules/ruleStateCount';
 import { DEFAULT_INSTRUMENT_SNAPSHOT, createSnapshotFromPartial } from './defaultSnapshot';
 import {
   INSTRUMENT_SNAPSHOT_VERSION,
@@ -434,22 +434,9 @@ function validateSnapshotCollections(
     return;
   }
 
+  validateRuleStateCount(value.rule.stateCount);
+
   if (type === '3d') {
-    const stateCount = value.rule.stateCount;
-
-    if (
-      stateCount !== undefined
-      && (
-        !Number.isInteger(stateCount)
-        || Number(stateCount) < MIN_VOLUME_STATE_COUNT
-        || Number(stateCount) > MAX_VOLUME_STATE_COUNT
-      )
-    ) {
-      throw new Error(
-        `Snapshot state.rule.stateCount must be between ${MIN_VOLUME_STATE_COUNT} and ${MAX_VOLUME_STATE_COUNT}.`,
-      );
-    }
-
     validateRuleCounts(
       value.rule,
       getVolumeMaxNeighborCount(
@@ -468,6 +455,21 @@ function validateSnapshotCollections(
     value.rule,
     getRuleNeighborhood(neighborhoodId).maxNeighborCount,
   );
+}
+
+function validateRuleStateCount(stateCount: unknown) {
+  if (
+    stateCount !== undefined
+    && (
+      !Number.isInteger(stateCount)
+      || Number(stateCount) < MIN_RULE_STATE_COUNT
+      || Number(stateCount) > MAX_RULE_STATE_COUNT
+    )
+  ) {
+    throw new Error(
+      `Snapshot state.rule.stateCount must be between ${MIN_RULE_STATE_COUNT} and ${MAX_RULE_STATE_COUNT}.`,
+    );
+  }
 }
 
 function validateRuleCounts(

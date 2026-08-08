@@ -1,0 +1,8 @@
+.numeric-input.rule-state-count-input {
+  flex: 0 1 140px;
+  width: min(140px, 100%);
+}
+
+.rule-count-row + .rule-state-count-summary {
+  margin-top: var(--control-gap-xs);
+}
