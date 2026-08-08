@@ -10,13 +10,35 @@ const float CELL_STATE_DEAD = 0.0;
 const float CELL_STATE_ALIVE = 1.0;
 const float CELL_STATE_BYTE_SCALE = 255.0;
 
-float isAliveCellState(float state) {
-  float stateByte = floor(state * CELL_STATE_BYTE_SCALE + 0.5);
+float unpackCellStateByte(float state) {
+  return floor(state * CELL_STATE_BYTE_SCALE + 0.5);
+}
 
-  return 1.0 - step(0.5, abs(stateByte - 255.0));
+float isExactCellStateByte(float stateByte, float expectedStateByte) {
+  return 1.0 - step(0.5, abs(stateByte - expectedStateByte));
+}
+
+float isAliveCellStateByte(float stateByte) {
+  return isExactCellStateByte(stateByte, 255.0);
+}
+
+float isEmptyCellStateByte(float stateByte) {
+  return isExactCellStateByte(stateByte, 0.0);
+}
+
+float isRuleDeadCellStateByte(float stateByte) {
+  return 1.0 - isAliveCellStateByte(stateByte);
+}
+
+float isAliveCellState(float state) {
+  return isAliveCellStateByte(unpackCellStateByte(state));
+}
+
+float isEmptyCellState(float state) {
+  return isEmptyCellStateByte(unpackCellStateByte(state));
 }
 
 float isRuleDeadCellState(float state) {
-  return 1.0 - isAliveCellState(state);
+  return isRuleDeadCellStateByte(unpackCellStateByte(state));
 }
 `;

@@ -34,6 +34,7 @@ uniform float ageStep;
 uniform bool ageLoop;
 uniform float decayStep;
 uniform bool decayLoop;
+uniform float stateCount;
 ${lineageShader.uniforms}
 varying vec2 vUv;
 
@@ -70,18 +71,22 @@ void main() {
 ${createNeighborSampleBlock(neighbors)}
   float neighbors = ${createNeighborSumExpression(neighbors)};
   vec4 previousCell = texture2D(stateTexture, vUv);
-  float alive = isAliveCellState(previousCell.r);
+  float previousState = unpackCellStateByte(previousCell.r);
+  float alive = isAliveCellStateByte(previousState);
+  float empty = isEmptyCellStateByte(previousState);
+  float ruleDead = isRuleDeadCellStateByte(previousState);
+  float refractory = ruleDead * (1.0 - empty);
   float previousPhaseCode = unpackCellPhaseCode(previousCell.gb);
   float decaying =
-    isRuleDeadCellState(previousCell.r) *
+    ruleDead *
     isDecayCellPhase(previousPhaseCode);
   float previousPhase = unpackCellPhase(previousPhaseCode);
   float survives = alive * enabledFor(neighbors, survivalMask);
-  float born = isRuleDeadCellState(previousCell.r) * enabledFor(neighbors, birthMask);
+  float born = empty * enabledFor(neighbors, birthMask);
   float nextState = max(survives, born);
   float aged = survives * (previousPhase + ageStep) + born * ageStep;
   float nextAge = ageLoop ? fract(aged) : min(aged, 1.0);
-  float justDied = alive * (1.0 - nextState);
+  float justDied = alive * (1.0 - survives);
   float continuesDecay = decaying * (1.0 - nextState);
   float hasDecay = max(justDied, continuesDecay);
   float decayed = justDied * decayStep + continuesDecay * (previousPhase + decayStep);
@@ -90,7 +95,13 @@ ${createNeighborSampleBlock(neighbors)}
     nextState * packAgeCellPhase(nextAge) +
     hasDecay * packDecayCellPhase(nextDecay);
 ${lineageShader.transition}
-  float nextCellState = nextState * CELL_STATE_ALIVE;
+  float maximumRefractoryState = max(floor(stateCount + 0.5) - 2.0, 0.0);
+  float nextRefractoryState =
+    justDied * maximumRefractoryState +
+    refractory * max(min(previousState, maximumRefractoryState) - 1.0, 0.0);
+  float nextCellState =
+    nextState * CELL_STATE_ALIVE +
+    nextRefractoryState / CELL_STATE_BYTE_SCALE;
 
   gl_FragColor = vec4(nextCellState, packedPhase, nextLineage);
 }

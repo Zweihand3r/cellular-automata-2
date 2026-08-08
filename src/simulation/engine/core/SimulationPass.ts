@@ -40,6 +40,7 @@ export class SimulationPass {
     this.neighborhoodId = ruleMasks.neighborhoodId;
     this.syncFragmentShader();
     this.materials.step.uniforms.birthMask.value = ruleMasks.birth;
+    this.materials.step.uniforms.stateCount.value = ruleMasks.stateCount;
     this.materials.step.uniforms.survivalMask.value = ruleMasks.survival;
   }
 

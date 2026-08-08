@@ -24,6 +24,7 @@ import { PreviewPass } from './core/PreviewPass';
 import { SeedPass } from './core/SeedPass';
 import { SeedPreviewPass } from './core/SeedPreviewPass';
 import { SimulationPass } from './core/SimulationPass';
+import { StateCountMutationPass } from './core/StateCountMutationPass';
 import { ViewportController } from './core/ViewportController';
 import { createMaskTexture } from './core/engineTextures';
 import type {
@@ -50,6 +51,7 @@ export class AutomataEngine {
   private readonly targets = new EngineTargets(MINIMUM_GRID_CELLS, MINIMUM_GRID_CELLS);
   private readonly materials: EngineMaterials;
   private readonly simulationPass: SimulationPass;
+  private readonly stateCountMutationPass: StateCountMutationPass;
   private readonly seedPass: SeedPass;
   private readonly brushPass: BrushPass;
   private readonly gridMutationPass: GridMutationPass;
@@ -70,6 +72,7 @@ export class AutomataEngine {
   private seedSource: SeedSource;
   private selectedLineageId: number;
   private lineageEncoding: LineageEncoding = 'indexed';
+  private stateCount: number;
   private latestOutputTexture: Texture | null = null;
 
   constructor({
@@ -93,6 +96,7 @@ export class AutomataEngine {
     this.visualSettings = visualSettings;
     this.seedSource = seedSource;
     this.selectedLineageId = selectedLineageId;
+    this.stateCount = ruleMasks.stateCount;
     this.onGridMetricsChange = onGridMetricsChange;
     this.onViewportZoomChange = onViewportZoomChange;
     this.viewport = new ViewportController();
@@ -124,6 +128,11 @@ export class AutomataEngine {
       ruleMasks.neighborhoodId,
     );
     this.simulationPass.setSelectedLineageId(this.selectedLineageId);
+    this.stateCountMutationPass = new StateCountMutationPass(
+      this.resources,
+      this.targets,
+      this.materials,
+    );
     this.seedPass = new SeedPass(this.resources, this.targets, this.materials, this.cellSize);
     this.brushPass = new BrushPass(
       this.resources,
@@ -182,7 +191,15 @@ export class AutomataEngine {
   }
 
   setRuleMasks(ruleMasks: NeighborhoodRuleMasks) {
+    const stateCountChanged = ruleMasks.stateCount !== this.stateCount;
+
     this.simulationPass.setRuleMasks(ruleMasks);
+
+    if (stateCountChanged) {
+      this.stateCountMutationPass.normalize(ruleMasks.stateCount);
+      this.stateCount = ruleMasks.stateCount;
+      this.render();
+    }
   }
 
   setVisualSettings(visualSettings: EngineVisualSettings) {

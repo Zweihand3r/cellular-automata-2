@@ -13,12 +13,20 @@ export const createRuleSlice: InstrumentSliceCreator<RuleSlice> = (set) => ({
   ruleNeighborhood: DEFAULT_RULE_NEIGHBORHOOD,
   setBirthCounts: (birth) => {
     set((state) => ({
-      rule: createCustomMoore8Rule([...birth], state.rule.survival),
+      rule: createCustomMoore8Rule(
+        [...birth],
+        state.rule.survival,
+        state.rule.stateCount,
+      ),
     }));
   },
   setSurvivalCounts: (survival) => {
     set((state) => ({
-      rule: createCustomMoore8Rule(state.rule.birth, [...survival]),
+      rule: createCustomMoore8Rule(
+        state.rule.birth,
+        [...survival],
+        state.rule.stateCount,
+      ),
     }));
   },
   selectRulePreset: (rule) => {

@@ -120,7 +120,7 @@ running. A later birth replaces that decay with a new live age.
 
 ## Phase 1: Tagged Lifecycle Encoding Under C2
 
-Status: **Implementation complete; runtime validation pending**
+Status: **Complete**
 
 Purpose: replace the explicit `R = 1` decay marker with the `G+B` lifecycle tag
 without changing rule behavior, controls, presets, or visual output. This phase
@@ -167,7 +167,7 @@ isolates the render-state migration from Generations logic.
 - [x] Non-looped decay still reaches and holds its endpoint.
 - [x] Existing C2 presets produce the same births, survivals, and immediate
   rebirth eligibility as before the migration.
-- [ ] Seeds, age stamps, brush add/erase, inversion, clear, grid transforms,
+- [x] Seeds, age stamps, brush add/erase, inversion, clear, grid transforms,
   lineage deletion, glow, trails, and all four 2D visual modes remain correct.
 - [x] Indexed and hue-saturation lineage shader variants compile and retain
   their current live/death behavior.
@@ -183,7 +183,7 @@ new format.
 
 ## Phase 2: Generations Simulation Core
 
-Status: **Blocked by Phase 1**
+Status: **Complete**
 
 Purpose: use the freed intermediate `R` bytes for correct Generations
 refractory behavior while keeping the existing presentation driven by tagged
@@ -191,49 +191,49 @@ age and decay.
 
 ### Implementation
 
-- [ ] Add a normalized 2D rule state count with supported range `C2..C256`.
+- [x] Add a normalized 2D rule state count with supported range `C2..C256`.
   Extract a small shared state-count helper from the volume implementation only
   where two-dimensional and volume semantics genuinely match.
-- [ ] Extend the 2D rule model with `stateCount`. Ensure custom birth/survival
+- [x] Extend the 2D rule model with `stateCount`. Ensure custom birth/survival
   edits preserve the applied C value and rule matching compares it.
-- [ ] Carry state count through the applied neighborhood rule data and engine
+- [x] Carry state count through the applied neighborhood rule data and engine
   update path to a simulation uniform.
-- [ ] Replace all threshold-based neighbour classification in generated 2D
+- [x] Replace all threshold-based neighbour classification in generated 2D
   rule shaders with exact `R = 255` classification.
-- [ ] Implement the full transition table above for every supported 2D
+- [x] Implement the full transition table above for every supported 2D
   neighborhood and every lineage shader variant.
-- [ ] Advance tagged decay on refractory and rule-empty decaying cells. Do not
+- [x] Advance tagged decay on refractory and rule-empty decaying cells. Do not
   use the volume shader's refractory early return if it would freeze or clear
   2D decay.
-- [ ] Exclude refractory cells from birth, survival, neighbour counts, and
+- [x] Exclude refractory cells from birth, survival, neighbour counts, and
   lineage inheritance.
-- [ ] Preserve death lineage through refractory and later rule-empty decay only
+- [x] Preserve death lineage through refractory and later rule-empty decay only
   when the current death-lineage contract requests it.
-- [ ] Add an isolated state-count mutation pass, following the existing volume
+- [x] Add an isolated state-count mutation pass, following the existing volume
   pattern, so changing C while paused immediately clamps `R` into the new
   `0..C-2` range without clearing tagged decay or valid lineage.
-- [ ] Define inversion over refractory cells explicitly. Treat every non-alive
+- [x] Define inversion over refractory cells explicitly. Treat every non-alive
   cell selected by inversion as a fresh birth, replacing refractory/decay data
   with `R = 255`, tagged initial age, and the selected lineage.
-- [ ] Keep clear, erase, and seed application authoritative: they replace any
+- [x] Keep clear, erase, and seed application authoritative: they replace any
   refractory state rather than attempting to merge with it.
 
 ### Completion Checks
 
-- [ ] `npm run lint`, `npm run build`, and `git diff --check` pass.
-- [ ] `C2` remains behaviorally equivalent to Phase 1 for every 2D
+- [x] `npm run lint`, `npm run build`, and `git diff --check` pass.
+- [x] `C2` remains behaviorally equivalent to Phase 1 for every 2D
   neighborhood and lineage configuration.
-- [ ] A `C5` failed survivor follows `255 -> 3 -> 2 -> 1 -> 0` while its tagged
+- [x] A `C5` failed survivor follows `255 -> 3 -> 2 -> 1 -> 0` while its tagged
   decay advances every step.
-- [ ] Refractory cells never count as living neighbours, satisfy survival, or
+- [x] Refractory cells never count as living neighbours, satisfy survival, or
   become born before reaching `R = 0`.
-- [ ] A rule-empty cell with active decay can be born; the birth atomically
+- [x] A rule-empty cell with active decay can be born; the birth atomically
   replaces decay with tagged age.
-- [ ] Increasing and decreasing C while paused clamps live refractory state
+- [x] Increasing and decreasing C while paused clamps live refractory state
   immediately without resetting alive age, decay phase, or valid lineage.
-- [ ] Looped decay continues across multiple refractory countdowns and after
+- [x] Looped decay continues across multiple refractory countdowns and after
   the cell reaches rule-empty.
-- [ ] All four neighborhood shaders and their lineage-free, indexed-lineage,
+- [x] All four neighborhood shaders and their lineage-free, indexed-lineage,
   and hue-saturation variants compile without WebGL warnings.
 
 ### Exit Condition
@@ -244,7 +244,7 @@ independent of the refractory countdown.
 
 ## Phase 3: Rule Authoring, Presets, And Persistence
 
-Status: **Blocked by Phase 2**
+Status: **Ready**
 
 Purpose: expose state count as a coherent part of the 2D rule workflow and make
 multistate configurations reproducible without changing established control

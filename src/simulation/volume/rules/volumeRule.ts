@@ -1,7 +1,12 @@
-import { clampInteger } from '../../../utilities/numberUtils';
+import {
+  getRefractoryStateCount,
+  MAX_RULE_STATE_COUNT,
+  MIN_RULE_STATE_COUNT,
+  normalizeRuleStateCount,
+} from '../../rules/ruleStateCount';
 
-export const MIN_VOLUME_STATE_COUNT = 2;
-export const MAX_VOLUME_STATE_COUNT = 256;
+export const MIN_VOLUME_STATE_COUNT = MIN_RULE_STATE_COUNT;
+export const MAX_VOLUME_STATE_COUNT = MAX_RULE_STATE_COUNT;
 
 export type VolumeRule = {
   birth: readonly number[];
@@ -10,19 +15,11 @@ export type VolumeRule = {
 };
 
 export function normalizeVolumeStateCount(stateCount: number) {
-  if (!Number.isFinite(stateCount)) {
-    return MIN_VOLUME_STATE_COUNT;
-  }
-
-  return clampInteger(
-    stateCount,
-    MIN_VOLUME_STATE_COUNT,
-    MAX_VOLUME_STATE_COUNT,
-  );
+  return normalizeRuleStateCount(stateCount);
 }
 
 export function getVolumeRefractoryStateCount(stateCount: number) {
-  return Math.max(0, normalizeVolumeStateCount(stateCount) - 2);
+  return getRefractoryStateCount(stateCount);
 }
 
 export function matchesVolumeRule(

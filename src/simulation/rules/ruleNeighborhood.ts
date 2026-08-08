@@ -1,4 +1,5 @@
 import type { Moore8Rule, Moore8NeighborCount } from './moore8Rule';
+import { normalizeRuleStateCount } from './ruleStateCount';
 import type { RuleNeighborCount } from './ruleTypes';
 
 export type { RuleNeighborCount } from './ruleTypes';
@@ -19,6 +20,7 @@ export type RuleNeighborhoodOption = {
 export type NeighborhoodRuleMasks = {
   birth: number[];
   neighborhoodId: RuleNeighborhoodId;
+  stateCount: number;
   survival: number[];
 };
 
@@ -91,6 +93,7 @@ export function createNeighborhoodRuleMasks(
   return {
     birth: createMask(rule.birth, maskSize),
     neighborhoodId,
+    stateCount: normalizeRuleStateCount(rule.stateCount),
     survival: createMask(rule.survival, maskSize),
   };
 }

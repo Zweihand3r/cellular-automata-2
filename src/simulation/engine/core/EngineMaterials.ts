@@ -9,6 +9,7 @@ import { fullscreenVertexShader } from '../../shaders/fullscreenVertex';
 import { glowFragmentShader } from '../../shaders/glowFragment';
 import { lineageMutationFragmentShader } from '../../shaders/lineageMutationFragment';
 import { previewOverlayFragmentShader } from '../../shaders/previewOverlayFragment';
+import { stateCountMutationFragmentShader } from '../../shaders/stateCountMutationFragment';
 import { getSeedPreviewFragmentShader } from '../../shaders/seedPreviewFragment';
 import { getRuleStepFragmentShader } from '../../shaders/rules';
 import { textureFragmentShader } from '../../shaders/textureFragment';
@@ -40,6 +41,7 @@ export class EngineMaterials {
   readonly display: ShaderMaterial;
   readonly brush: ShaderMaterial;
   readonly canvasTransform: ShaderMaterial;
+  readonly stateCountMutation: ShaderMaterial;
   readonly lineageMutation: ShaderMaterial;
   readonly previewOverlay: ShaderMaterial;
   readonly seedPreview: ShaderMaterial;
@@ -83,6 +85,7 @@ export class EngineMaterials {
         ageLoop: { value: visualSettings.ageLoop },
         decayStep: { value: visualSettings.decayGradient.ageStep },
         decayLoop: { value: visualSettings.decayLoop },
+        stateCount: { value: ruleMasks.stateCount },
         deathLineagesEnabled: { value: visualSettings.deathLineagesEnabled },
         selectedLineageId: { value: 0 },
       },
@@ -132,6 +135,14 @@ export class EngineMaterials {
         agePhase: { value: visualSettings.ageGradient.ageStep },
         lineageId: { value: 0 },
         transformType: { value: 0 },
+      },
+    });
+    this.stateCountMutation = new ShaderMaterial({
+      vertexShader: fullscreenVertexShader,
+      fragmentShader: stateCountMutationFragmentShader,
+      uniforms: {
+        stateTexture: { value: targets.readTarget.texture },
+        stateCount: { value: ruleMasks.stateCount },
       },
     });
     this.lineageMutation = new ShaderMaterial({
@@ -234,6 +245,7 @@ export class EngineMaterials {
     this.display.dispose();
     this.brush.dispose();
     this.canvasTransform.dispose();
+    this.stateCountMutation.dispose();
     this.lineageMutation.dispose();
     this.previewOverlay.dispose();
     this.seedPreview.dispose();
