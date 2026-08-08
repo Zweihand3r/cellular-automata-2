@@ -106,6 +106,7 @@ export function VolumeSeedSection({
       controls={[
         {
           id: 'volume-seed-mode',
+          visibility: 'collapsed',
           content: (
             <ToolbarSelect
               ariaLabel="Volume seed mode"
@@ -122,6 +123,7 @@ export function VolumeSeedSection({
         {
           id: 'volume-seed-presets',
           hidden: modePresets.length === 0,
+          visibility: 'collapsed',
           content: (
             <ToolbarSeedPresetMenu
               areaControls={(
@@ -145,6 +147,7 @@ export function VolumeSeedSection({
           label: showsReroll
             ? 'Reroll volume seed'
             : 'Apply current volume seed',
+          visibility: 'collapsed',
           onClick: showsReroll ? reseedVolume : applySeed,
         },
       ]}

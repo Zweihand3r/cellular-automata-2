@@ -31,6 +31,7 @@ export function RandomizerSectionView({
       controls={[
         {
           id: 'randomizer-focus',
+          visibility: 'collapsed',
           content: (
             <ToolbarSelect
               ariaLabel="Instrument randomizer focus"
@@ -44,11 +45,13 @@ export function RandomizerSectionView({
         {
           icon: Dices,
           label: 'Randomize all',
+          visibility: 'collapsed',
           onClick: onRandomizeAll,
         },
         {
           icon: Shuffle,
           label: 'Randomize instrument',
+          visibility: 'collapsed',
           onClick: onRandomize,
         },
       ]}

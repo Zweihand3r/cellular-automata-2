@@ -38,6 +38,7 @@ export function PlanetSection() {
       controls={[
         {
           id: 'planet-projection',
+          visibility: 'collapsed',
           content: (
             <ToolbarSelect
               ariaLabel="Planet projection"
@@ -52,6 +53,7 @@ export function PlanetSection() {
         },
         {
           id: 'planet-spin',
+          visibility: 'collapsed',
           content: (
             <ToolbarSliderPopover
               ariaValueText={`${planetSpinRpm.toFixed(1)} revolutions per minute`}

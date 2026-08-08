@@ -53,6 +53,7 @@ export function RuleSection({
         {
           hidden: ruleNeighborhood !== 'moore8',
           id: 'rule-preset',
+          visibility: 'collapsed',
           content: (
             <ToolbarSelect
               ariaLabel="Rule preset"
@@ -72,6 +73,7 @@ export function RuleSection({
         },
         {
           id: 'rule-neighborhood',
+          visibility: 'collapsed',
           content: (
             <ToolbarSelect
               ariaLabel="Rule neighborhood"

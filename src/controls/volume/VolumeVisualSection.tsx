@@ -70,6 +70,7 @@ export function VolumeVisualSection({
       controls={[
         {
           id: 'volume-visual-mode',
+          visibility: 'collapsed',
           content: (
             <ToolbarSelect
               ariaLabel="Volume shading mode"

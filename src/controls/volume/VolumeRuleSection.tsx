@@ -65,6 +65,7 @@ export function VolumeRuleSection({
       controls={[
         {
           id: 'volume-rule-preset',
+          visibility: 'collapsed',
           content: (
             <ToolbarSelect
               ariaLabel="Volume rule preset"
@@ -86,6 +87,7 @@ export function VolumeRuleSection({
         },
         {
           id: 'volume-rule-neighborhood',
+          visibility: 'collapsed',
           content: (
             <ToolbarSelect
               ariaLabel="Volume rule neighborhood"

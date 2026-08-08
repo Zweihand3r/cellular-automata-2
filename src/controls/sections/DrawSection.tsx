@@ -53,6 +53,7 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
       controls={[
         {
           id: 'brush-shape',
+          visibility: 'collapsed',
           content: (
             <ToolbarSelect
               ariaLabel="Brush shape"
@@ -70,10 +71,12 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
           label: 'Enable brush',
           pressed: brushEnabled,
           pressedLabel: 'Disable brush',
+          visibility: 'collapsed',
           onToggle: () => toggleBrush(),
         },
         {
           id: 'brush-size',
+          visibility: 'collapsed',
           content: (
             <ToolbarSliderPopover
               ariaValueText={`${brushSize} cells`}
@@ -94,6 +97,7 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
           pressed: brushApplicationMode === 'continuous',
           pressedIcon: Waves,
           pressedLabel: 'Use stroke brush application',
+          visibility: 'collapsed',
           onToggle: () => setBrushApplicationMode(
             brushApplicationMode === 'continuous'
               ? 'stroke'

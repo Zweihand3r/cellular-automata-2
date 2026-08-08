@@ -72,6 +72,7 @@ export function VolumeLineageSection() {
         ? [
             {
               id: 'selected-volume-lineage',
+              visibility: 'collapsed',
               content: (
                 <ToolbarLineageMenu
                   lineages={lineages}
@@ -82,6 +83,7 @@ export function VolumeLineageSection() {
             },
             {
               id: 'volume-lineage-tint-strength',
+              visibility: 'collapsed',
               content: (
                 <ToolbarSliderPopover
                   ariaValueText={`${Math.round(lineageMixAmount * 100)}% tint`}

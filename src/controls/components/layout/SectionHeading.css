@@ -78,6 +78,10 @@
   gap: var(--control-gap-xs);
 }
 
+.section-heading-controls:empty {
+  display: none;
+}
+
 .section-heading-control-slot {
   display: inline-grid;
   flex: 0 0 auto;

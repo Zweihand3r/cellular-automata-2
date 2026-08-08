@@ -78,6 +78,7 @@ export function VolumeGridSection() {
       controls={[
         {
           id: 'volume-grid-world-shape',
+          visibility: 'collapsed',
           content: (
             <ToolbarSelect
               ariaLabel="Volume world shape"
@@ -90,6 +91,7 @@ export function VolumeGridSection() {
         },
         {
           id: 'volume-grid-resolution',
+          visibility: 'collapsed',
           content: (
             <ToolbarSliderPopover
               ariaValueText={`${displayedResolution} cubed`}
@@ -112,6 +114,7 @@ export function VolumeGridSection() {
           label: 'Enable wrap world',
           pressed: wrapVolume,
           pressedLabel: 'Disable wrap world',
+          visibility: 'collapsed',
           onToggle: () => setWrapVolume(!wrapVolume),
         },
       ]}

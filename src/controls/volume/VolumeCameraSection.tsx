@@ -52,6 +52,7 @@ export function VolumeCameraSection() {
         isFlyCamera
           ? {
               id: 'fly-camera-speed',
+              visibility: 'collapsed',
               content: (
                 <ToolbarSliderPopover
                   ariaValueText={`${flyCameraSpeed.toFixed(1)} units per second`}
@@ -72,11 +73,13 @@ export function VolumeCameraSection() {
               label: 'Enable camera auto rotate',
               pressed: autoRotate,
               pressedLabel: 'Disable camera auto rotate',
+              visibility: 'collapsed',
               onToggle: () => setAutoRotate(!autoRotate),
             },
         {
           icon: RotateCcw,
           label: 'Reset camera view',
+          visibility: 'collapsed',
           onClick: resetCamera,
         },
       ]}

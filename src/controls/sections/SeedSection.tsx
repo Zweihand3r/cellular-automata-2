@@ -72,6 +72,7 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
       controls={[
         {
           id: 'seed-mode',
+          visibility: 'collapsed',
           content: (
             <ToolbarSelect
               ariaLabel="Seed mode"
@@ -88,6 +89,7 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
         {
           id: 'seed-presets',
           hidden: isImageMode || modePresets.length === 0,
+          visibility: 'collapsed',
           content: (
             <ToolbarSeedPresetMenu
               areaControls={(
@@ -112,6 +114,7 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
           id: 'seed-sprout',
           icon: Sprout,
           label: showsReroll ? 'Reroll seed' : 'Apply current seed',
+          visibility: 'collapsed',
           onClick: reseedCanvas,
         },
       ]}

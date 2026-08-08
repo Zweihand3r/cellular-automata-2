@@ -237,17 +237,9 @@ function SectionHeadingControls({
   controls,
   transition,
 }: SectionHeadingControlsProps) {
-  if (controls.length === 0) {
-    return null;
-  }
-
   return (
-    <motion.span
-      className="section-heading-controls"
-      layout
-      transition={transition}
-    >
-      <AnimatePresence initial={false} mode="popLayout">
+    <span className="section-heading-controls">
+      <AnimatePresence initial={false} mode="sync">
         {controls.map((control) => (
           <SectionHeadingControlSlot
             key={getControlKey(control)}
@@ -265,7 +257,7 @@ function SectionHeadingControls({
           </SectionHeadingControlSlot>
         ))}
       </AnimatePresence>
-    </motion.span>
+    </span>
   );
 }
 

@@ -17,6 +17,7 @@ import './CollapsibleSection.css';
 
 type CollapsibleSectionControl = SectionHeadingControl & {
   hidden?: boolean;
+  visibility?: 'always' | 'collapsed';
 };
 
 export type CollapsibleSectionProps = {
@@ -94,7 +95,12 @@ export function CollapsibleSection({
         onToggle: () => toggleSectionCollapsed(sectionId),
       };
   const showsContent = titleControl.type === 'collapse' && !isCollapsed;
-  const headingControls = createHeadingControls(controls, randomize, lock);
+  const headingControls = createHeadingControls(
+    controls,
+    randomize,
+    lock,
+    showsContent,
+  );
   const classes = [
     'control-group',
     className,
@@ -141,9 +147,13 @@ function createHeadingControls(
   controls: readonly CollapsibleSectionControl[] | undefined,
   randomize: CollapsibleSectionProps['randomize'],
   lock: CollapsibleSectionProps['lock'],
+  isExpanded: boolean,
 ): SectionHeadingControl[] {
   const headingControls: SectionHeadingControl[] = (controls ?? []).filter(
-    (control) => !control.hidden,
+    (control) => (
+      !control.hidden &&
+      (control.visibility !== 'collapsed' || !isExpanded)
+    ),
   );
 
   if (randomize) {

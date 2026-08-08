@@ -46,6 +46,7 @@ export function SimulationSectionView({
       controls={[
         {
           id: 'simulation-speed',
+          visibility: 'collapsed',
           content: (
             <ToolbarSliderPopover
               ariaValueText={`${speed} steps per second`}
@@ -65,6 +66,7 @@ export function SimulationSectionView({
           icon: PlayStateIcon,
           id: 'simulation-play',
           label: isPlaying ? 'Pause simulation' : 'Play simulation',
+          visibility: 'collapsed',
           onClick: onTogglePlaying,
         },
         {
@@ -72,6 +74,7 @@ export function SimulationSectionView({
           icon: StepForward,
           id: 'simulation-step',
           label: 'Next step',
+          visibility: 'collapsed',
           onClick: onStep,
         },
       ]}

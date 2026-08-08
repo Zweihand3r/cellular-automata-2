@@ -62,6 +62,7 @@ export function GridSection() {
       controls={[
         {
           id: 'grid-resolution-mode',
+          visibility: 'collapsed',
           content: (
             <ToolbarSelect
               ariaLabel="Grid resolution mode"
@@ -77,6 +78,7 @@ export function GridSection() {
         },
         {
           id: 'grid-cell-size',
+          visibility: 'collapsed',
           content: (
             <ToolbarSliderPopover
               ariaValueText={`${cellSize}px cells`}
@@ -96,6 +98,7 @@ export function GridSection() {
           label: 'Enable wrap grid',
           pressed: wrapGrid,
           pressedLabel: 'Disable wrap grid',
+          visibility: 'collapsed',
           onToggle: () => setWrapGrid(!wrapGrid),
         },
       ]}

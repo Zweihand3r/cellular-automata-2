@@ -77,6 +77,7 @@ function IndexedLineagesSection({
         ? [
             {
               id: 'selected-lineage',
+              visibility: 'collapsed',
               content: (
                 <ToolbarLineageMenu
                   lineages={lineages}
@@ -87,6 +88,7 @@ function IndexedLineagesSection({
             },
             {
               id: 'lineage-tint-strength',
+              visibility: 'collapsed',
               content: (
                 <ToolbarSliderPopover
                   ariaValueText={`${Math.round(lineageMixAmount * 100)}% tint`}
@@ -117,6 +119,7 @@ function IndexedLineagesSection({
               onToggle: toggleDeathLineages,
               pressed: deathLineagesEnabled,
               pressedLabel: 'Clear death lineages',
+              visibility: 'collapsed',
             },
           ]
         : undefined}

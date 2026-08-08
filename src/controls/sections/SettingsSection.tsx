@@ -23,6 +23,7 @@ export function SettingsSection({ onControlsOpen }: SettingsSectionProps) {
         {
           icon: Keyboard,
           label: 'Open shortcuts',
+          visibility: 'collapsed',
           onClick: onControlsOpen,
         },
       ]}

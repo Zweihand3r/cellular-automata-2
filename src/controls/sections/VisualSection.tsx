@@ -68,6 +68,7 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
       controls={[
         {
           id: 'visual-mode',
+          visibility: 'collapsed',
           content: (
             <ToolbarSelect
               ariaLabel="Shading mode"
