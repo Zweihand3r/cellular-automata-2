@@ -1,4 +1,5 @@
 import { cellStateShader } from '../../cellState';
+import { cellPhaseShader } from '../../cellPhase';
 import type {
   LineageEncoding,
   LineageRuleStrategy,
@@ -37,23 +38,9 @@ ${lineageShader.uniforms}
 varying vec2 vUv;
 
 ${cellStateShader}
+${cellPhaseShader}
 
-const float PHASE_SCALE = 65535.0;
 const float BYTE_SCALE = 255.0;
-
-float unpackPhase(vec2 packed) {
-  vec2 bytes = floor(packed * BYTE_SCALE + 0.5);
-
-  return (bytes.x * 256.0 + bytes.y) / PHASE_SCALE;
-}
-
-vec2 packPhase(float phase) {
-  float encoded = floor(clamp(phase, 0.0, 1.0) * PHASE_SCALE + 0.5);
-  float high = floor(encoded / 256.0);
-  float low = encoded - high * 256.0;
-
-  return vec2(high, low) / BYTE_SCALE;
-}
 
 vec4 sampleCell(vec2 offset) {
   vec2 sampleUv = vUv + offset / gridSize;
@@ -84,8 +71,11 @@ ${createNeighborSampleBlock(neighbors)}
   float neighbors = ${createNeighborSumExpression(neighbors)};
   vec4 previousCell = texture2D(stateTexture, vUv);
   float alive = isAliveCellState(previousCell.r);
-  float decaying = isDecayingCellState(previousCell.r);
-  float previousPhase = unpackPhase(previousCell.gb);
+  float previousPhaseCode = unpackCellPhaseCode(previousCell.gb);
+  float decaying =
+    isRuleDeadCellState(previousCell.r) *
+    isDecayCellPhase(previousPhaseCode);
+  float previousPhase = unpackCellPhase(previousPhaseCode);
   float survives = alive * enabledFor(neighbors, survivalMask);
   float born = isRuleDeadCellState(previousCell.r) * enabledFor(neighbors, birthMask);
   float nextState = max(survives, born);
@@ -96,12 +86,11 @@ ${createNeighborSampleBlock(neighbors)}
   float hasDecay = max(justDied, continuesDecay);
   float decayed = justDied * decayStep + continuesDecay * (previousPhase + decayStep);
   float nextDecay = decayLoop ? fract(decayed) : min(decayed, 1.0);
-  float nextPhase = nextState * nextAge + hasDecay * nextDecay;
-  vec2 packedPhase = packPhase(nextPhase);
+  vec2 packedPhase =
+    nextState * packAgeCellPhase(nextAge) +
+    hasDecay * packDecayCellPhase(nextDecay);
 ${lineageShader.transition}
-  float nextCellState =
-    nextState * CELL_STATE_ALIVE +
-    hasDecay * CELL_STATE_DECAYING;
+  float nextCellState = nextState * CELL_STATE_ALIVE;
 
   gl_FragColor = vec4(nextCellState, packedPhase, nextLineage);
 }

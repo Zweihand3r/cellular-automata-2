@@ -1,4 +1,5 @@
 import type { LineageEncoding } from '../lineageEncoding';
+import { cellPhaseShader } from '../cellPhase';
 import { createLineageColorShader } from './lineageColor';
 
 const seedPreviewFragmentShaderCache = new Map<
@@ -35,19 +36,10 @@ uniform float baseDim;
 uniform bool showAgeStamp;
 varying vec2 vUv;
 
-const float PHASE_BYTE_BASE = 256.0;
-const float PHASE_SCALE = 65535.0;
 const float BYTE_SCALE = 255.0;
 
 ${createLineageColorShader(lineageEncoding)}
-
-float unpackPhase(vec2 packedPhase) {
-  vec2 bytes = floor(packedPhase * BYTE_SCALE + 0.5);
-
-  return (
-    bytes.x * PHASE_BYTE_BASE + bytes.y
-  ) / PHASE_SCALE;
-}
+${cellPhaseShader}
 
 void main() {
   vec2 offset = (vec2(1.0) - fittedScale) * 0.5;
@@ -67,7 +59,7 @@ void main() {
   vec4 baseColor = texture2D(sourceTexture, worldUv);
   vec4 seedCell = texture2D(seedTexture, worldUv);
   float previewMask = step(0.5, seedCell.r);
-  float agePhase = unpackPhase(seedCell.gb);
+  float agePhase = unpackCellPhase(unpackCellPhaseCode(seedCell.gb));
   float ageLuminance = mix(0.2, 1.0, agePhase);
   float previewLuminance =
     showAgeStamp ? ageLuminance : 1.0;

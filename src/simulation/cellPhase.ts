@@ -1,0 +1,59 @@
+import { clamp } from '../utilities/numberUtils';
+
+export const CELL_PHASE_PAYLOAD_MAX = 32767;
+export const CELL_PHASE_DECAY_OFFSET = 32768;
+
+// The upper-half tag keeps looped decay explicit when its payload wraps to zero.
+export function packAgePhase(phase: number): [number, number] {
+  const encoded = Math.round(
+    clamp(phase, 0, 1) * CELL_PHASE_PAYLOAD_MAX,
+  );
+  const highByte = Math.floor(encoded / 256);
+  const lowByte = encoded - highByte * 256;
+
+  return [highByte, lowByte];
+}
+
+export const cellPhaseShader = /* glsl */ `
+const float CELL_PHASE_BYTE_BASE = 256.0;
+const float CELL_PHASE_BYTE_SCALE = 255.0;
+const float CELL_PHASE_PAYLOAD_SCALE = ${CELL_PHASE_PAYLOAD_MAX}.0;
+const float CELL_PHASE_DECAY_OFFSET = ${CELL_PHASE_DECAY_OFFSET}.0;
+
+float unpackCellPhaseCode(vec2 packedPhase) {
+  vec2 bytes = floor(packedPhase * CELL_PHASE_BYTE_SCALE + 0.5);
+
+  return bytes.x * CELL_PHASE_BYTE_BASE + bytes.y;
+}
+
+float isDecayCellPhase(float phaseCode) {
+  return step(CELL_PHASE_DECAY_OFFSET, phaseCode);
+}
+
+float unpackCellPhase(float phaseCode) {
+  float decayTag = isDecayCellPhase(phaseCode);
+  float payload = phaseCode - decayTag * CELL_PHASE_DECAY_OFFSET;
+
+  return payload / CELL_PHASE_PAYLOAD_SCALE;
+}
+
+vec2 packCellPhase(float phase, float decayTag) {
+  float payload = floor(
+    clamp(phase, 0.0, 1.0) * CELL_PHASE_PAYLOAD_SCALE + 0.5
+  );
+  float encoded =
+    payload + step(0.5, decayTag) * CELL_PHASE_DECAY_OFFSET;
+  float high = floor(encoded / CELL_PHASE_BYTE_BASE);
+  float low = encoded - high * CELL_PHASE_BYTE_BASE;
+
+  return vec2(high, low) / CELL_PHASE_BYTE_SCALE;
+}
+
+vec2 packAgeCellPhase(float phase) {
+  return packCellPhase(phase, 0.0);
+}
+
+vec2 packDecayCellPhase(float phase) {
+  return packCellPhase(phase, 1.0);
+}
+`;

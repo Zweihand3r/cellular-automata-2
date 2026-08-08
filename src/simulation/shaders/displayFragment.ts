@@ -1,4 +1,5 @@
 import { cellStateShader } from '../cellState';
+import { cellPhaseShader } from '../cellPhase';
 import type { LineageDisplayStrategy } from '../lineageEncoding';
 import { gradientColorShader } from './gradientColor';
 import { createLineageColorShader } from './lineageColor';
@@ -66,17 +67,11 @@ uniform int decayStopCount;
 varying vec2 vUv;
 
 ${cellStateShader}
+${cellPhaseShader}
 
-const float PHASE_SCALE = 65535.0;
 const float BYTE_SCALE = 255.0;
 
 ${lineageColorShader}
-
-float unpackPhase(vec2 packed) {
-  vec2 bytes = floor(packed * BYTE_SCALE + 0.5);
-
-  return (bytes.x * 256.0 + bytes.y) / PHASE_SCALE;
-}
 
 ${gradientColorShader}
 
@@ -103,8 +98,10 @@ ${lineageFunctions}
 void main() {
   vec4 cell = texture2D(stateTexture, vUv);
   float alive = isAliveCellState(cell.r);
-  float decaying = isDecayingCellState(cell.r);
-  float phase = unpackPhase(cell.gb);
+  float phaseCode = unpackCellPhaseCode(cell.gb);
+  float decaying =
+    isRuleDeadCellState(cell.r) * isDecayCellPhase(phaseCode);
+  float phase = unpackCellPhase(phaseCode);
   vec3 liveColor = monoColor;
 
   if (visualMode == 1 || visualMode == 2) {
