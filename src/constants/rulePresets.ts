@@ -1,4 +1,11 @@
 import type { Moore8Rule, Moore8NeighborCount } from '../simulation/rules/moore8Rule';
+import type { RuleNeighborhoodId } from '../simulation/rules/ruleNeighborhood';
+import {
+  createRuleCatalogEntries,
+  findMatchingRuleCatalogEntry,
+  validateRuleCatalog,
+  type RuleCatalogEntry,
+} from '../simulation/rules/ruleCatalog';
 
 export type RuleArchetypeId =
   | 'balanced'
@@ -108,6 +115,10 @@ export const MOORE8_RULE_TAGS = {
   'walled-cities': ['compartmentalized', 'domain', 'maze'],
 } satisfies Record<string, RuleBehaviorTag[]>;
 
+const moore8TraitsByPresetId: Partial<
+  Record<string, readonly RuleBehaviorTag[]>
+> = MOORE8_RULE_TAGS;
+
 export const MOORE8_C2_RULE_PRESETS: Moore8Rule[] = [
   createC2RulePreset('conway', "Conway's Life", '3', '23'),
   createC2RulePreset('2x2', '2x2', '36', '125'),
@@ -168,6 +179,64 @@ export const MOORE8_RULE_PRESETS: Moore8Rule[] = [
 
 export const DEFAULT_MOORE8_RULE = MOORE8_C2_RULE_PRESETS[0];
 
+const MOORE8_C2_CATALOG_SEEDS = addMoore8Neighborhood(
+  MOORE8_C2_RULE_PRESETS,
+);
+const MOORE8_GENERATIONS_CATALOG_SEEDS = addMoore8Neighborhood(
+  MOORE8_GENERATIONS_RULE_PRESETS,
+);
+
+export const TWO_DIMENSIONAL_RULE_CATALOG: readonly RuleCatalogEntry<
+  '2d',
+  RuleNeighborhoodId
+>[] = validateRuleCatalog([
+  ...createRuleCatalogEntries(MOORE8_C2_CATALOG_SEEDS, {
+    getMaxNeighborCount: () => 8,
+    getTraits: (preset) => moore8TraitsByPresetId[preset.id],
+    instrumentId: '2d',
+    provenance: {
+      nameOrigin: 'documented',
+      sourceLabel: 'LifeWiki Life-like rule catalog',
+      sourceUrls: [
+        'https://conwaylife.com/wiki/List_of_Life-like_cellular_automata',
+      ],
+      tier: 'catalogued',
+    },
+  }),
+  ...createRuleCatalogEntries(MOORE8_GENERATIONS_CATALOG_SEEDS, {
+    getMaxNeighborCount: () => 8,
+    instrumentId: '2d',
+    provenance: {
+      nameOrigin: 'documented',
+      sourceLabel: 'Golly Generations examples',
+      sourceUrls: [
+        'https://golly.sourceforge.io/Help/Algorithms/Generations.html',
+      ],
+      tier: 'catalogued',
+    },
+  }),
+]);
+
+export function getTwoDimensionalRuleCatalogEntries(
+  neighborhoodId: RuleNeighborhoodId,
+) {
+  return TWO_DIMENSIONAL_RULE_CATALOG.filter(
+    (entry) => entry.neighborhoodId === neighborhoodId,
+  );
+}
+
+export function findMatchingTwoDimensionalRuleCatalogEntry(
+  neighborhoodId: RuleNeighborhoodId,
+  rule: Moore8Rule,
+) {
+  return findMatchingRuleCatalogEntry(
+    TWO_DIMENSIONAL_RULE_CATALOG,
+    '2d',
+    neighborhoodId,
+    rule,
+  );
+}
+
 function createC2RulePreset(
   id: string,
   name: string,
@@ -195,4 +264,11 @@ function createRulePreset(
 
 function parseNeighborCounts(counts: string): Moore8NeighborCount[] {
   return [...counts].map((count) => Number(count) as Moore8NeighborCount);
+}
+
+function addMoore8Neighborhood(presets: readonly Moore8Rule[]) {
+  return presets.map((preset) => ({
+    ...preset,
+    neighborhoodId: 'moore8' as const,
+  }));
 }

@@ -1,5 +1,12 @@
 import type { VolumeNeighborhoodId } from '../state/volume/volumeTypes';
 import {
+  createRuleCatalogEntries,
+  findMatchingRuleCatalogEntry,
+  validateRuleCatalog,
+  type RuleCatalogEntry,
+  type RulePresetProvenance,
+} from '../simulation/rules/ruleCatalog';
+import {
   matchesVolumeRule,
   type VolumeRule,
 } from '../simulation/volume/rules/volumeRule';
@@ -7,12 +14,44 @@ import type {
   NativeRuleArchetypeId,
   VolumeRuleArchetypeId,
 } from '../simulation/rules/neighborhoodRuleRandomizer';
-import { DEFAULT_VOLUME_RULES } from './volumeDefaults';
+import {
+  DEFAULT_VOLUME_RULES,
+  getVolumeMaxNeighborCount,
+} from './volumeDefaults';
 
 export type VolumeRulePreset = VolumeRule & {
   id: string;
   name: string;
   neighborhoodId: VolumeNeighborhoodId;
+};
+
+const SOFTOLOGY_VOLUME_PROVENANCE: RulePresetProvenance = {
+  nameOrigin: 'documented',
+  sourceLabel: 'Softology 3D cellular automata catalog',
+  sourceUrls: [
+    'https://softologyblog.wordpress.com/2019/12/28/3d-cellular-automata-3/',
+  ],
+  tier: 'catalogued',
+};
+
+const SOFTOLOGY_ARCHIVE_VOLUME_PROVENANCE: RulePresetProvenance = {
+  nameOrigin: 'documented',
+  sourceLabel: 'Softology 2012 3D cellular automata catalog',
+  sourceUrls: [
+    'https://softologyblog.wordpress.com/2012/05/14/3d-cellular-automata/',
+  ],
+  tier: 'catalogued',
+};
+
+const RESEARCH_VOLUME_PROVENANCE: RulePresetProvenance = {
+  nameOrigin: 'descriptive',
+  sourceLabel: 'Published and working 3D cellular automata studies',
+  sourceUrls: [
+    'https://www.complex-systems.com/abstracts/v16_i04_a07/',
+    'https://rithmschool.github.io/game-of-life-3d/',
+    'https://iris.joshua-becker.com/lab/cellular-automaton-life-3d/',
+  ],
+  tier: 'community',
 };
 
 // Softology lists survival/birth/state-count/neighborhood. These presets
@@ -670,6 +709,58 @@ const VOLUME_RULE_RESEARCH_TAGS:
   ],
 };
 
+export const VOLUME_RULE_CATALOG: readonly RuleCatalogEntry<
+  '3d',
+  VolumeNeighborhoodId
+>[] = validateRuleCatalog([
+  ...createVolumeRuleCatalogGroup(
+    SOFTOLOGY_MOORE26_VOLUME_RULE_PRESETS,
+    SOFTOLOGY_VOLUME_PROVENANCE,
+  ),
+  ...createVolumeRuleCatalogGroup(
+    SOFTOLOGY_ARCHIVE_MOORE26_VOLUME_RULE_PRESETS,
+    SOFTOLOGY_ARCHIVE_VOLUME_PROVENANCE,
+  ),
+  ...createVolumeRuleCatalogGroup(
+    RESEARCH_MOORE26_VOLUME_RULE_PRESETS,
+    RESEARCH_VOLUME_PROVENANCE,
+  ),
+  ...createVolumeRuleCatalogGroup(
+    SOFTOLOGY_VON_NEUMANN6_VOLUME_RULE_PRESETS,
+    SOFTOLOGY_VOLUME_PROVENANCE,
+  ),
+  ...createVolumeRuleCatalogGroup(
+    RESEARCH_VON_NEUMANN6_VOLUME_RULE_PRESETS,
+    RESEARCH_VOLUME_PROVENANCE,
+  ),
+]);
+
+export function getVolumeRuleCatalogEntries(
+  neighborhoodId: VolumeNeighborhoodId,
+) {
+  return VOLUME_RULE_CATALOG.filter(
+    (entry) => entry.neighborhoodId === neighborhoodId,
+  );
+}
+
+export function findMatchingVolumeRuleCatalogEntry(
+  neighborhoodId: VolumeNeighborhoodId,
+  birth: readonly number[],
+  stateCount: number,
+  survival: readonly number[],
+) {
+  return findMatchingRuleCatalogEntry(
+    VOLUME_RULE_CATALOG,
+    '3d',
+    neighborhoodId,
+    {
+      birth,
+      stateCount,
+      survival,
+    },
+  );
+}
+
 export function getVolumeRulePresets(
   neighborhoodId: VolumeNeighborhoodId,
 ) {
@@ -722,6 +813,18 @@ function createVolumeRulePreset(
     stateCount,
     survival,
   };
+}
+
+function createVolumeRuleCatalogGroup(
+  presets: readonly VolumeRulePreset[],
+  provenance: RulePresetProvenance,
+) {
+  return createRuleCatalogEntries(presets, {
+    getMaxNeighborCount: getVolumeMaxNeighborCount,
+    getTraits: (preset) => VOLUME_RULE_RESEARCH_TAGS[preset.id],
+    instrumentId: '3d',
+    provenance,
+  });
 }
 
 function rangeCounts(start: number, end: number) {
