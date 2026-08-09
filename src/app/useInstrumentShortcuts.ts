@@ -16,7 +16,6 @@ import { useInstrumentStore } from '../state/useInstrumentStore';
 import { useVolumeInstrumentStore } from '../state/useVolumeInstrumentStore';
 import { useVolumeRandomizerStore } from '../state/useVolumeRandomizerStore';
 import {
-  resetRuleArchetypeToAny,
   useRandomizerStore,
 } from '../state/useRandomizerStore';
 import { clamp } from '../utilities/numberUtils';
@@ -284,14 +283,7 @@ function handleVolumeShortcut(event: KeyboardEvent) {
 }
 
 function setRuleNeighborhoodFromShortcut(ruleNeighborhood: RuleNeighborhoodId) {
-  const state = useInstrumentStore.getState();
-  const previousRuleNeighborhood = state.ruleNeighborhood;
-
-  state.setRuleNeighborhood(ruleNeighborhood);
-
-  if (previousRuleNeighborhood !== ruleNeighborhood) {
-    resetRuleArchetypeToAny();
-  }
+  useInstrumentStore.getState().setRuleNeighborhood(ruleNeighborhood);
 }
 
 function getDigitShortcut(event: KeyboardEvent) {

@@ -1,11 +1,12 @@
-import type { RuleArchetypeId } from '../../constants/rulePresets';
 import type {
   AgeGradientArchetypeId,
   DecayGradientArchetypeId,
   LifecycleGradientArchetypeId,
   RefractoryGradientArchetypeId,
 } from '../../constants/visualPresets';
-import type { NativeRuleArchetypeId } from '../../simulation/rules/neighborhoodRuleRandomizer';
+import type {
+  RuleRandomizerMode,
+} from '../../simulation/rules/ruleRandomizerContract';
 import type { TonalGradientArchetypeSelection } from '../../visual/tonalGradientGenerator';
 
 export type RandomizerLockSection =
@@ -35,16 +36,11 @@ export type LifecycleGradientArchetypeSelection =
 export type RefractoryGradientArchetypeSelection =
   | 'any'
   | RefractoryGradientArchetypeId;
-export type RuleArchetypeSelection =
-  | 'any'
-  | RuleArchetypeId
-  | NativeRuleArchetypeId;
 export type InstrumentArchetypeSelection = 'any' | 'structured';
 export type VisualRandomizerOverride = 'none' | 'lineage-tonal';
 
 export type RandomizerArchetypeTarget =
   | 'instrument'
-  | 'rule'
   | 'ageGradient'
   | 'decayGradient'
   | 'lifecycleGradient'
@@ -53,7 +49,6 @@ export type RandomizerArchetypeTarget =
 
 export type RandomizerArchetypes = {
   instrument: InstrumentArchetypeSelection;
-  rule: RuleArchetypeSelection;
   ageGradient: AgeGradientArchetypeSelection;
   decayGradient: DecayGradientArchetypeSelection;
   lifecycleGradient: LifecycleGradientArchetypeSelection;
@@ -64,6 +59,7 @@ export type RandomizerArchetypes = {
 export type RandomizerState = {
   locks: RandomizerLocks;
   archetypes: RandomizerArchetypes;
+  ruleMode: RuleRandomizerMode;
   seedLockBehavior: SeedLockBehavior;
   visualRandomizerOverride: VisualRandomizerOverride;
 };
@@ -87,8 +83,9 @@ export type RandomizerActions = {
     target: TTarget,
     archetype: RandomizerArchetypes[TTarget],
   ) => void;
-  resetRandomizerArchetypes: () => void;
+  resetRandomizerSelections: () => void;
   resetRandomizerLocks: () => void;
+  setRuleRandomizerMode: (mode: RuleRandomizerMode) => void;
   setSeedLockBehavior: (behavior: SeedLockBehavior) => void;
   setVisualRandomizerOverride: (override: VisualRandomizerOverride) => void;
   toggleRandomizerLock: (section: RandomizerLockSection) => void;

@@ -1,82 +1,84 @@
 import { Shuffle } from 'lucide-react';
-import { MOORE8_RULE_ARCHETYPES } from '../../../../constants/rulePresets';
-import { NATIVE_RULE_ARCHETYPES } from '../../../../simulation/rules/neighborhoodRuleRandomizer';
-import { useInstrumentStore } from '../../../../state/useInstrumentStore';
+import {
+  getTwoDimensionalRuleCatalogEntries,
+} from '../../../../constants/rulePresets';
+import {
+  RULE_RANDOMIZER_MODE_OPTIONS,
+  type RuleRandomizerMode,
+} from '../../../../simulation/rules/ruleRandomizerContract';
 import {
   useRandomizerStore,
-  type RuleArchetypeSelection,
 } from '../../../../state/useRandomizerStore';
+import { useInstrumentStore } from '../../../../state/useInstrumentStore';
 import { Button } from '../../ui/Button';
 import { Select } from '../../ui/Select';
 import './RuleRandomizerControls.css';
 
 export function RuleRandomizerControls() {
-  const ruleNeighborhood = useInstrumentStore((state) => state.ruleNeighborhood);
-  const selectedRuleArchetype = useRandomizerStore(
-    (state) => state.archetypes.rule,
+  const neighborhoodId = useInstrumentStore(
+    (state) => state.ruleNeighborhood,
   );
+  const mode = useRandomizerStore((state) => state.ruleMode);
   const randomizeRuleForCurrentNeighborhood = useRandomizerStore(
     (state) => state.randomizeRuleForCurrentNeighborhood,
   );
-  const setRandomizerArchetype = useRandomizerStore(
-    (state) => state.setRandomizerArchetype,
+  const setRuleRandomizerMode = useRandomizerStore(
+    (state) => state.setRuleRandomizerMode,
   );
-  const archetypeOptions = ruleNeighborhood === 'moore8'
-    ? MOORE8_RULE_ARCHETYPES
-    : NATIVE_RULE_ARCHETYPES;
-  const selectedValue = selectedRuleArchetype === 'any' ||
-    archetypeOptions.some((archetype) => archetype.id === selectedRuleArchetype)
-    ? selectedRuleArchetype
-    : 'any';
+  const requiresCatalog = mode === 'curated' || mode === 'variations';
+  const hasCatalog = getTwoDimensionalRuleCatalogEntries(
+    neighborhoodId,
+  ).length > 0;
+  const isRandomizeDisabled = requiresCatalog && !hasCatalog;
 
   return (
     <RuleRandomizerControlsView
-      ariaLabel="Rule randomizer archetype"
-      options={archetypeOptions}
-      value={selectedValue}
-      onChange={(nextArchetype) =>
-        setRandomizerArchetype(
-          'rule',
-          nextArchetype as RuleArchetypeSelection,
-        )}
+      ariaLabel="Rule randomizer mode"
+      mode={mode}
+      isRandomizeDisabled={isRandomizeDisabled}
+      onModeChange={setRuleRandomizerMode}
       onRandomize={randomizeRuleForCurrentNeighborhood}
+      randomizeTitle={isRandomizeDisabled
+        ? 'No curated presets are available for this neighborhood yet'
+        : undefined}
     />
   );
 }
 
 export function RuleRandomizerControlsView({
   ariaLabel,
-  options,
-  value,
-  onChange,
+  isRandomizeDisabled = false,
+  mode,
+  onModeChange,
   onRandomize,
+  randomizeTitle,
 }: {
   ariaLabel: string;
-  options: readonly { id: string; label: string }[];
-  value: string;
-  onChange: (value: string) => void;
+  isRandomizeDisabled?: boolean;
+  mode: RuleRandomizerMode;
+  onModeChange: (mode: RuleRandomizerMode) => void;
   onRandomize: () => void;
+  randomizeTitle?: string;
 }) {
   return (
     <div className="rule-randomizer-row">
-      <span>Randomize</span>
+      <span>Mode</span>
       <div className="rule-randomizer-controls">
         <Select
           ariaLabel={ariaLabel}
-          className="rule-archetype-select"
-          value={value}
-          options={[
-            { value: 'any', label: 'Any' },
-            ...options.map((option) => ({
-              value: option.id,
-              label: option.label,
-            })),
-          ]}
-          onChange={(nextValue) => onChange(String(nextValue))}
+          className="rule-mode-select"
+          value={mode}
+          options={RULE_RANDOMIZER_MODE_OPTIONS.map((option) => ({
+            value: option.id,
+            label: option.label,
+          }))}
+          onChange={onModeChange}
         />
         <Button
           aria-label="Randomize rule"
+          disabled={isRandomizeDisabled}
           icon={<Shuffle size={18} strokeWidth={2.25} />}
+          title={randomizeTitle}
           onClick={onRandomize}
         />
       </div>

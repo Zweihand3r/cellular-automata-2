@@ -1,9 +1,10 @@
 import type { InstrumentState } from '../instrument/instrumentTypes';
 import {
   createRandomRulePatch,
-  createStructuredRulePatch,
-  resolveRuleArchetype,
 } from './ruleRandomizer';
+import type {
+  RuleRandomizerMode,
+} from '../../simulation/rules/ruleRandomizerContract';
 import {
   createLockedSeedPatch,
   createRandomSeedPatch,
@@ -21,6 +22,7 @@ import { createGlobalVisualPatch } from './visualRandomizer';
 type GlobalRandomizerContext = {
   instrumentArchetype: InstrumentArchetypeSelection;
   locks: RandomizerLocks;
+  ruleMode: RuleRandomizerMode;
   archetypes: RandomizerArchetypes;
   seedLockBehavior: SeedLockBehavior;
   visualRandomizerOverride: VisualRandomizerOverride;
@@ -30,12 +32,14 @@ export function createRandomInstrumentPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
   archetypes: RandomizerArchetypes,
+  ruleMode: RuleRandomizerMode,
   seedLockBehavior: SeedLockBehavior,
   visualRandomizerOverride: VisualRandomizerOverride,
 ): Partial<InstrumentState> {
   const context: GlobalRandomizerContext = {
     instrumentArchetype: archetypes.instrument,
     locks,
+    ruleMode,
     archetypes,
     seedLockBehavior,
     visualRandomizerOverride,
@@ -70,16 +74,14 @@ function createGlobalRulePatch(
   state: InstrumentState,
   context: GlobalRandomizerContext,
 ): Partial<InstrumentState> {
-  switch (context.instrumentArchetype) {
-    case 'any':
-      return createRandomRulePatch(
-        state,
-        resolveRuleArchetype(context.archetypes),
-        { randomizeNeighborhood: !context.locks.ruleNeighborhood },
-      );
-    case 'structured':
-      return createStructuredRulePatch(state);
-  }
+  return createRandomRulePatch(
+    state,
+    context.ruleMode,
+    {
+      randomizeNeighborhood: !context.locks.ruleNeighborhood,
+      structured: context.instrumentArchetype === 'structured',
+    },
+  );
 }
 
 function createGlobalSeedPatch(

@@ -4,7 +4,6 @@ import type {
 } from '../../../../simulation/rules/ruleNeighborhood';
 import { useInstrumentStore } from '../../../../state/useInstrumentStore';
 import {
-  resetRuleArchetypeToAny,
   useRandomizerStore,
 } from '../../../../state/useRandomizerStore';
 
@@ -30,11 +29,7 @@ export function useRuleNeighborhoodControl() {
     nextRuleNeighborhood: RuleNeighborhoodId,
   ) => {
     setRuleNeighborhood(nextRuleNeighborhood);
-
-    if (nextRuleNeighborhood !== ruleNeighborhood) {
-      resetRuleArchetypeToAny();
-    }
-  }, [ruleNeighborhood, setRuleNeighborhood]);
+  }, [setRuleNeighborhood]);
 
   return {
     enableNeighborhoodSelect,

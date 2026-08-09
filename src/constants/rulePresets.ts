@@ -4,27 +4,9 @@ import {
   createRuleCatalogEntries,
   findMatchingRuleCatalogEntry,
   validateRuleCatalog,
+  type OuterTotalisticRule,
   type RuleCatalogEntry,
 } from '../simulation/rules/ruleCatalog';
-
-export type RuleArchetypeId =
-  | 'balanced'
-  | 'expanding'
-  | 'maze'
-  | 'dense'
-  | 'organic'
-  | 'replicative'
-  | 'explosive'
-  | 'geometric'
-  | 'settling'
-  | 'mobile'
-  | 'complement'
-  | 'domain';
-
-export type RuleArchetypeOption = {
-  id: RuleArchetypeId;
-  label: string;
-};
 
 export type RuleBehaviorTag =
   | 'balanced'
@@ -56,21 +38,6 @@ export type RuleBehaviorTag =
   | 'spaceship-rich'
   | 'strobing'
   | 'structured';
-
-export const MOORE8_RULE_ARCHETYPES: RuleArchetypeOption[] = [
-  { id: 'balanced', label: 'Balanced' },
-  { id: 'expanding', label: 'Expanding' },
-  { id: 'maze', label: 'Maze' },
-  { id: 'dense', label: 'Dense' },
-  { id: 'organic', label: 'Organic' },
-  { id: 'replicative', label: 'Replicating' },
-  { id: 'explosive', label: 'Explosive' },
-  { id: 'geometric', label: 'Geometric' },
-  { id: 'settling', label: 'Settling' },
-  { id: 'mobile', label: 'Mobile' },
-  { id: 'complement', label: 'Complement' },
-  { id: 'domain', label: 'Domains' },
-];
 
 export const MOORE8_RULE_TAGS = {
   conway: ['balanced', 'life-like'],
@@ -227,7 +194,7 @@ export function getTwoDimensionalRuleCatalogEntries(
 
 export function findMatchingTwoDimensionalRuleCatalogEntry(
   neighborhoodId: RuleNeighborhoodId,
-  rule: Moore8Rule,
+  rule: OuterTotalisticRule,
 ) {
   return findMatchingRuleCatalogEntry(
     TWO_DIMENSIONAL_RULE_CATALOG,

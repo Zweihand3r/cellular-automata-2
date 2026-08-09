@@ -4,10 +4,11 @@ import {
   REFRACTORY_GRADIENT_ARCHETYPES,
 } from '../../constants/visualPresets';
 import {
-  VOLUME_RULE_ARCHETYPES,
-} from '../../simulation/volume/rules/volumeRuleRandomizer';
+  isRuleRandomizerMode,
+} from '../../simulation/rules/ruleRandomizerContract';
 import {
   initialVolumeRandomizerArchetypes,
+  initialVolumeRuleRandomizerMode,
   initialVolumeSeedLockBehavior,
 } from './volumeRandomizerDefaults';
 import {
@@ -22,9 +23,6 @@ import type {
   VolumeRefractoryGradientArchetypeSelection,
   VolumeSeedLockBehavior,
 } from './volumeRandomizerTypes';
-import type {
-  VolumeRuleArchetypeSelection,
-} from '../../simulation/volume/rules/volumeRuleRandomizer';
 
 export function mergePersistedVolumeRandomizerState(
   persistedState: unknown,
@@ -49,11 +47,9 @@ export function mergePersistedVolumeRandomizerState(
       refractoryGradient: normalizeRefractoryGradientArchetype(
         persisted?.archetypes?.refractoryGradient,
       ),
-      rule: normalizeRuleArchetype(
-        persisted?.archetypes?.rule,
-      ),
     },
     locks: normalizeVolumeRandomizerLocks(persisted?.locks),
+    ruleMode: normalizeRuleMode(persisted?.ruleMode),
     seedLockBehavior: normalizeSeedLockBehavior(
       persisted?.seedLockBehavior,
     ),
@@ -68,22 +64,10 @@ function normalizeInstrumentArchetype(
     : initialVolumeRandomizerArchetypes.instrument;
 }
 
-function normalizeRuleArchetype(
-  archetype: VolumeRuleArchetypeSelection | undefined,
-): VolumeRuleArchetypeSelection {
-  if (
-    archetype !== undefined &&
-    (
-      archetype === 'any' ||
-      VOLUME_RULE_ARCHETYPES.some(
-        (option) => option.id === archetype,
-      )
-    )
-  ) {
-    return archetype;
-  }
-
-  return initialVolumeRandomizerArchetypes.rule;
+function normalizeRuleMode(value: unknown) {
+  return isRuleRandomizerMode(value)
+    ? value
+    : initialVolumeRuleRandomizerMode;
 }
 
 function normalizeAgeGradientArchetype(

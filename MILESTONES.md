@@ -53,30 +53,32 @@ Status: **Complete**
 
 ### Phase 2: 2D And 3D Randomizer Migration
 
-- [ ] Replace the separate Moore-8 and native archetype menus with the shared
+Status: **Complete**
+
+- [x] Replace the separate Moore-8 and native archetype menus with the shared
   `Curated / Variations / Procedural / Mixed` control in both instruments.
-- [ ] Remove the Moore-8 tag-query randomizer and route both instruments through
+- [x] Remove the Moore-8 tag-query randomizer and route both instruments through
   the shared mode boundary. Reuse existing generators and research-calibrated
   mutation logic rather than creating parallel implementations.
-- [ ] Migrate persisted archetype selections safely to the new default and keep
+- [x] Migrate persisted archetype selections safely to the new default and keep
   rule/neighborhood locks, section randomization, full-instrument randomization,
   Randomize All, and snapshot history behavior coherent.
-- [ ] Preserve the current 3D preset catalog during this epic; only its data and
+- [x] Preserve the current 3D preset catalog during this epic; only its data and
   randomizer integration may change.
-- [ ] Verify exact preset application, custom variation identity, procedural
+- [x] Verify exact preset application, custom variation identity, procedural
   validity, mode persistence, locked/unlocked neighborhoods, and both C2 and
   Generations outcomes in 2D and 3D.
 
 #### Phase 2 Completion Checks
 
-- [ ] `npm run lint`, `npm run build`, and `git diff --check` pass.
-- [ ] All four modes work in both instruments: Curated applies exact `B/S/C`,
+- [x] `npm run lint`, `npm run build`, and `git diff --check` pass.
+- [x] All four modes work in both instruments: Curated applies exact `B/S/C`,
   while Variations and Procedural return Custom with accurate origin data.
-- [ ] Rule and neighborhood locks remain correct for section randomization,
+- [x] Rule and neighborhood locks remain correct for section randomization,
   full-instrument randomization, and Randomize All.
-- [ ] Old persisted archetype state migrates safely, and switching mode,
+- [x] Old persisted archetype state migrates safely, and switching mode,
   neighborhood, or instrument never leaves an invalid selection.
-- [ ] The 3D preset catalog is unchanged, and browser console/WebGL diagnostics
+- [x] The 3D preset catalog is unchanged, and browser console/WebGL diagnostics
   remain clean through representative 2D and 3D runs.
 
 ### Phase 3: Researched 2D Preset Expansion

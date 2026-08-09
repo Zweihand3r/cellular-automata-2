@@ -11,8 +11,8 @@ import {
   type VolumeRule,
 } from '../simulation/volume/rules/volumeRule';
 import type {
-  NativeRuleArchetypeId,
-  VolumeRuleArchetypeId,
+  NativeRuleProfileId,
+  VolumeRuleProfileId,
 } from '../simulation/rules/neighborhoodRuleRandomizer';
 import {
   DEFAULT_VOLUME_RULES,
@@ -553,12 +553,12 @@ export const VOLUME_RULE_PRESETS: readonly VolumeRulePreset[] = [
   ...VON_NEUMANN6_VOLUME_RULE_PRESETS,
 ];
 
-export type VolumeRuleResearchArchetypeId =
-  | NativeRuleArchetypeId
-  | VolumeRuleArchetypeId;
+export type VolumeRuleResearchProfileId =
+  | NativeRuleProfileId
+  | VolumeRuleProfileId;
 
-const VOLUME_RULE_RESEARCH_TAGS:
-  Partial<Record<string, readonly VolumeRuleResearchArchetypeId[]>> = {
+const VOLUME_RULE_RESEARCH_PROFILES:
+  Partial<Record<string, readonly VolumeRuleResearchProfileId[]>> = {
   'moore-26-generations-3d-brain': [
     'filament',
     'parity',
@@ -769,13 +769,10 @@ export function getVolumeRulePresets(
   );
 }
 
-export function getVolumeRuleResearchAnchors(
-  neighborhoodId: VolumeNeighborhoodId,
-  archetypeId: VolumeRuleResearchArchetypeId,
+export function getVolumeRuleResearchProfiles(
+  presetId: string,
 ) {
-  return getVolumeRulePresets(neighborhoodId).filter((preset) =>
-    VOLUME_RULE_RESEARCH_TAGS[preset.id]?.includes(archetypeId),
-  );
+  return VOLUME_RULE_RESEARCH_PROFILES[presetId] ?? [];
 }
 
 export function findMatchingVolumeRulePreset(
@@ -821,7 +818,7 @@ function createVolumeRuleCatalogGroup(
 ) {
   return createRuleCatalogEntries(presets, {
     getMaxNeighborCount: getVolumeMaxNeighborCount,
-    getTraits: (preset) => VOLUME_RULE_RESEARCH_TAGS[preset.id],
+    getTraits: (preset) => VOLUME_RULE_RESEARCH_PROFILES[preset.id],
     instrumentId: '3d',
     provenance,
   });

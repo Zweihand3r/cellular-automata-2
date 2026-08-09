@@ -1,12 +1,8 @@
 import {
   getVolumeRulePresets,
-  getVolumeRuleResearchAnchors,
   type VolumeRulePreset,
-  type VolumeRuleResearchArchetypeId,
+  type VolumeRuleResearchProfileId,
 } from '../../../constants/volumeRulePresets';
-import type {
-  VolumeNeighborhoodId,
-} from '../../../state/volume/volumeTypes';
 import {
   choose,
   randomInteger,
@@ -16,6 +12,7 @@ import {
   createRandomRuleForNeighborCount,
 } from '../../rules/neighborhoodRuleRandomizer';
 import {
+  matchesVolumeRule,
   normalizeVolumeStateCount,
   type VolumeRule,
 } from './volumeRule';
@@ -26,7 +23,6 @@ type CountSizeRange = readonly [min: number, max: number];
 type RuleMutationProfile = {
   birthBandChance?: number;
   birthSize: CountSizeRange;
-  exactPresetChance: number;
   spreadChance?: number;
   survivalBandChance?: number;
   survivalSize: CountSizeRange;
@@ -43,107 +39,75 @@ type VolumeRuleCounts = {
   survival: number[];
 };
 
-const MULTISTATE_RULE_CHANCE = 0.38;
-
 const profiles: Record<
-  VolumeRuleResearchArchetypeId,
+  VolumeRuleResearchProfileId,
   RuleMutationProfile
 > = {
   balanced: {
     birthSize: [1, 2],
-    exactPresetChance: 0.18,
     survivalBandChance: 0.28,
     survivalSize: [2, 4],
   },
   bloom: {
     birthBandChance: 0.3,
     birthSize: [1, 3],
-    exactPresetChance: 0.1,
     survivalBandChance: 0.72,
     survivalSize: [3, 8],
   },
   cloud: {
     birthBandChance: 0.42,
     birthSize: [2, 3],
-    exactPresetChance: 0.1,
     survivalBandChance: 0.6,
     survivalSize: [3, 6],
   },
   crystal: {
     birthSize: [1, 1],
-    exactPresetChance: 0.2,
     survivalBandChance: 0.65,
     survivalSize: [2, 3],
   },
   domain: {
     birthBandChance: 0.85,
     birthSize: [2, 5],
-    exactPresetChance: 0.08,
     survivalBandChance: 0.9,
     survivalSize: [4, 9],
   },
   filament: {
     birthSize: [1, 2],
-    exactPresetChance: 0.1,
     spreadChance: 0.75,
     survivalSize: [2, 5],
   },
   maze: {
     birthSize: [1, 2],
-    exactPresetChance: 0.1,
     survivalBandChance: 0.82,
     survivalSize: [3, 7],
   },
   parity: {
     birthSize: [2, 4],
-    exactPresetChance: 0,
     survivalSize: [2, 5],
   },
   phoenix: {
     birthSize: [1, 3],
-    exactPresetChance: 0,
     spreadChance: 0.4,
     survivalSize: [0, 1],
   },
   'sparse-geometry': {
     birthSize: [1, 3],
-    exactPresetChance: 0.1,
     spreadChance: 0.86,
     survivalSize: [1, 3],
   },
 };
 
-export function createResearchCalibratedVolumeRule(
-  neighborhoodId: VolumeNeighborhoodId,
-  archetype: VolumeRuleResearchArchetypeId,
+export function createResearchCalibratedVolumeRuleVariation(
+  anchor: VolumeRulePreset,
+  profileId: VolumeRuleResearchProfileId,
   maxNeighborCount: number,
 ): VolumeRuleCounts {
-  const allPresets = getVolumeRulePresets(neighborhoodId);
-  const multistatePresets = allPresets.filter(
-    (preset) => preset.stateCount > 2,
-  );
-  const useMultistate =
-    multistatePresets.length > 0 &&
-    rollChance(MULTISTATE_RULE_CHANCE);
-  const presets = allPresets.filter((preset) =>
-    useMultistate
+  const presets = getVolumeRulePresets(anchor.neighborhoodId).filter(
+    (preset) => anchor.stateCount > 2
       ? preset.stateCount > 2
       : preset.stateCount === 2,
   );
-  const anchors = getVolumeRuleResearchAnchors(
-    neighborhoodId,
-    archetype,
-  ).filter((preset) =>
-    useMultistate
-      ? preset.stateCount > 2
-      : preset.stateCount === 2,
-  );
-  const anchor = choose(anchors.length > 0 ? anchors : presets);
-  const profile = profiles[archetype];
-
-  if (rollChance(profile.exactPresetChance)) {
-    return clonePresetRule(anchor);
-  }
+  const profile = profiles[profileId];
 
   const envelope = createResearchEnvelope(
     presets,
@@ -151,7 +115,7 @@ export function createResearchCalibratedVolumeRule(
   );
   const proceduralRule = createRandomRuleForNeighborCount(
     maxNeighborCount,
-    archetype,
+    profileId,
   );
   const guide = {
     birth: projectCountsIntoBounds(
@@ -166,42 +130,70 @@ export function createResearchCalibratedVolumeRule(
     ),
   };
 
-  if (archetype === 'parity') {
-    return createParityRule(anchor, envelope, profile);
+  if (profileId === 'parity') {
+    return finalizeGeneratedRule(
+      createParityRule(anchor, envelope, profile),
+      anchor,
+      maxNeighborCount,
+    );
   }
 
-  if (archetype === 'phoenix') {
-    return createPhoenixRule(anchor, guide, envelope, profile);
+  if (profileId === 'phoenix') {
+    return finalizeGeneratedRule(
+      createPhoenixRule(anchor, guide, envelope, profile),
+      anchor,
+      maxNeighborCount,
+    );
   }
 
-  return {
-    birth: mutateCounts(
-      anchor.birth,
-      guide.birth,
-      envelope.birth,
-      profile.birthSize,
-      profile.birthBandChance ?? 0,
-      profile.spreadChance ?? 0,
-    ),
-    stateCount: createGeneratedStateCount(anchor),
-    survival: mutateCounts(
-      anchor.survival,
-      guide.survival,
-      envelope.survival,
-      profile.survivalSize,
-      profile.survivalBandChance ?? 0,
-      profile.spreadChance ?? 0,
-    ),
-  };
+  return finalizeGeneratedRule(
+    {
+      birth: mutateCounts(
+        anchor.birth,
+        guide.birth,
+        envelope.birth,
+        profile.birthSize,
+        profile.birthBandChance ?? 0,
+        profile.spreadChance ?? 0,
+      ),
+      stateCount: createGeneratedStateCount(anchor),
+      survival: mutateCounts(
+        anchor.survival,
+        guide.survival,
+        envelope.survival,
+        profile.survivalSize,
+        profile.survivalBandChance ?? 0,
+        profile.spreadChance ?? 0,
+      ),
+    },
+    anchor,
+    maxNeighborCount,
+  );
 }
 
-function clonePresetRule(
-  preset: VolumeRulePreset,
-): VolumeRuleCounts {
+function finalizeGeneratedRule(
+  rule: VolumeRuleCounts,
+  anchor: VolumeRulePreset,
+  maxNeighborCount: number,
+) {
+  if (!matchesVolumeRule(rule, anchor)) {
+    return rule;
+  }
+
+  const birth = new Set(rule.birth);
+  const addableCount = rangeCounts(1, maxNeighborCount).find(
+    (count) => !birth.has(count),
+  );
+
+  if (addableCount !== undefined) {
+    birth.add(addableCount);
+  } else if (birth.size > 1) {
+    birth.delete([...birth][0]);
+  }
+
   return {
-    birth: [...preset.birth],
-    stateCount: preset.stateCount,
-    survival: [...preset.survival],
+    ...rule,
+    birth: [...birth].sort((left, right) => left - right),
   };
 }
 
@@ -228,6 +220,10 @@ function expandBounds(
   floor: number,
   ceiling: number,
 ): CountBounds {
+  if (counts.length === 0) {
+    return [floor, ceiling];
+  }
+
   return [
     Math.max(floor, Math.min(...counts) - 1),
     Math.min(ceiling, Math.max(...counts) + 1),

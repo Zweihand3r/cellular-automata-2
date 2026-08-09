@@ -6,7 +6,7 @@ import {
   type RuleNeighborhoodId,
 } from './ruleNeighborhood';
 
-export type NativeRuleArchetypeId =
+export type NativeRuleProfileId =
   | 'balanced'
   | 'bloom'
   | 'domain'
@@ -15,13 +15,13 @@ export type NativeRuleArchetypeId =
   | 'phoenix'
   | 'sparse-geometry';
 
-export type VolumeRuleArchetypeId =
+export type VolumeRuleProfileId =
   | 'cloud'
   | 'crystal'
   | 'filament';
 
-export type NativeRuleArchetypeOption = {
-  id: NativeRuleArchetypeId;
+export type NativeRuleProfileOption = {
+  id: NativeRuleProfileId;
   label: string;
 };
 
@@ -29,9 +29,9 @@ type NativeRuleContext = {
   maxNeighborCount: number;
 };
 
-type ResolvedRuleArchetypeId =
-  | NativeRuleArchetypeId
-  | VolumeRuleArchetypeId;
+type ResolvedRuleProfileId =
+  | NativeRuleProfileId
+  | VolumeRuleProfileId;
 
 type DensityRoundMode = 'ceil' | 'floor' | 'nearest';
 
@@ -48,7 +48,7 @@ type RandomDensityBandOptions = DensityBandOptions & {
   minDensitySpan?: number;
 };
 
-const nativeArchetypeWeights = [
+const nativeProfileWeights = [
   { value: 'balanced' as const, weight: 0.25 },
   { value: 'maze' as const, weight: 0.18 },
   { value: 'bloom' as const, weight: 0.15 },
@@ -58,7 +58,7 @@ const nativeArchetypeWeights = [
   { value: 'parity' as const, weight: 0.05 },
 ];
 
-export const NATIVE_RULE_ARCHETYPES: NativeRuleArchetypeOption[] = [
+export const NATIVE_RULE_PROFILES: NativeRuleProfileOption[] = [
   { id: 'balanced', label: 'Balanced' },
   { id: 'maze', label: 'Maze' },
   { id: 'bloom', label: 'Bloom' },
@@ -68,9 +68,9 @@ export const NATIVE_RULE_ARCHETYPES: NativeRuleArchetypeOption[] = [
   { id: 'parity', label: 'Parity' },
 ];
 
-export type RuleRandomizerArchetypeHint =
-  | NativeRuleArchetypeId
-  | VolumeRuleArchetypeId
+export type RuleGenerationProfileHint =
+  | NativeRuleProfileId
+  | VolumeRuleProfileId
   | 'complement'
   | 'dense'
   | 'expanding'
@@ -83,25 +83,25 @@ export type RuleRandomizerArchetypeHint =
 
 export function createRandomNeighborhoodRule(
   neighborhoodId: RuleNeighborhoodId,
-  archetype?: RuleRandomizerArchetypeHint,
+  profile?: RuleGenerationProfileHint,
 ): Moore8Rule {
   return createRandomRuleForNeighborCount(
     getRuleNeighborhood(neighborhoodId).maxNeighborCount,
-    archetype,
+    profile,
   );
 }
 
 export function createRandomRuleForNeighborCount(
   maxNeighborCount: number,
-  archetype?: RuleRandomizerArchetypeHint,
+  profile?: RuleGenerationProfileHint,
 ): Moore8Rule {
   const context = {
     maxNeighborCount: Math.max(1, Math.floor(maxNeighborCount)),
   };
-  const resolvedArchetype = resolveRuleArchetype(archetype);
+  const resolvedProfile = resolveRuleProfile(profile);
 
   return normalizeRule(
-    createRuleForArchetype(context, resolvedArchetype),
+    createRuleForProfile(context, resolvedProfile),
     context,
   );
 }
@@ -112,89 +112,89 @@ export function createRandomStructuredNeighborhoodRule(
   const context = {
     maxNeighborCount: getRuleNeighborhood(neighborhoodId).maxNeighborCount,
   };
-  const nativeArchetype = choose([
+  const nativeProfile = choose([
     'balanced',
     'maze',
     'sparse-geometry',
   ] as const);
 
   return normalizeRule(
-    createRuleForArchetype(context, nativeArchetype),
+    createRuleForProfile(context, nativeProfile),
     context,
   );
 }
 
-function resolveRuleArchetype(
-  archetype: RuleRandomizerArchetypeHint | undefined,
-): ResolvedRuleArchetypeId {
-  if (!archetype) {
-    return pickWeighted(nativeArchetypeWeights);
+function resolveRuleProfile(
+  profile: RuleGenerationProfileHint | undefined,
+): ResolvedRuleProfileId {
+  if (!profile) {
+    return pickWeighted(nativeProfileWeights);
   }
 
-  if (isVolumeRuleArchetype(archetype)) {
-    return archetype;
+  if (isVolumeRuleProfile(profile)) {
+    return profile;
   }
 
-  if (isNativeRuleArchetype(archetype)) {
-    return archetype;
+  if (isNativeRuleProfile(profile)) {
+    return profile;
   }
 
-  if (archetype === 'expanding') {
+  if (profile === 'expanding') {
     return 'bloom';
   }
 
-  if (archetype === 'dense' || archetype === 'organic') {
+  if (profile === 'dense' || profile === 'organic') {
     return 'domain';
   }
 
-  if (archetype === 'explosive') {
+  if (profile === 'explosive') {
     return 'phoenix';
   }
 
-  if (archetype === 'geometric' || archetype === 'replicative') {
+  if (profile === 'geometric' || profile === 'replicative') {
     return rollChance(0.55) ? 'sparse-geometry' : 'parity';
   }
 
   return 'balanced';
 }
 
-function createRuleForArchetype(
+function createRuleForProfile(
   context: NativeRuleContext,
-  archetype: ResolvedRuleArchetypeId,
+  profile: ResolvedRuleProfileId,
 ) {
-  if (archetype === 'crystal') {
+  if (profile === 'crystal') {
     return createCrystalRule(context);
   }
 
-  if (archetype === 'filament') {
+  if (profile === 'filament') {
     return createFilamentRule(context);
   }
 
-  if (archetype === 'cloud') {
+  if (profile === 'cloud') {
     return createCloudRule(context);
   }
 
-  if (archetype === 'maze') {
+  if (profile === 'maze') {
     return createMazeRule(context);
   }
 
-  if (archetype === 'bloom') {
+  if (profile === 'bloom') {
     return createBloomRule(context);
   }
 
-  if (archetype === 'domain') {
+  if (profile === 'domain') {
     return createDomainRule(context);
   }
 
-  if (archetype === 'phoenix') {
+  if (profile === 'phoenix') {
     return createPhoenixRule(context);
   }
 
-  if (archetype === 'parity') {
+  if (profile === 'parity') {
     return createParityRule(context);
   }
 
-  if (archetype === 'sparse-geometry') {
+  if (profile === 'sparse-geometry') {
     return createSparseGeometryRule(context);
   }
 
@@ -432,18 +432,18 @@ function createDensityThreshold(
   return rangeCounts(start, context.maxNeighborCount);
 }
 
-function isNativeRuleArchetype(
-  archetype: RuleRandomizerArchetypeHint,
-): archetype is NativeRuleArchetypeId {
-  return NATIVE_RULE_ARCHETYPES.some((option) => option.id === archetype);
+function isNativeRuleProfile(
+  profile: RuleGenerationProfileHint,
+): profile is NativeRuleProfileId {
+  return NATIVE_RULE_PROFILES.some((option) => option.id === profile);
 }
 
-function isVolumeRuleArchetype(
-  archetype: RuleRandomizerArchetypeHint,
-): archetype is VolumeRuleArchetypeId {
-  return archetype === 'cloud'
-    || archetype === 'crystal'
-    || archetype === 'filament';
+function isVolumeRuleProfile(
+  profile: RuleGenerationProfileHint,
+): profile is VolumeRuleProfileId {
+  return profile === 'cloud'
+    || profile === 'crystal'
+    || profile === 'filament';
 }
 
 function createParityCounts(

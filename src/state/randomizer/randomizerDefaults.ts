@@ -4,6 +4,9 @@ import type {
   SeedLockBehavior,
   VisualRandomizerOverride,
 } from './randomizerTypes';
+import {
+  DEFAULT_RULE_RANDOMIZER_MODE,
+} from '../../simulation/rules/ruleRandomizerContract';
 
 export const initialRandomizerLocks: RandomizerLocks = {
   ageLength: false,
@@ -41,7 +44,6 @@ export const forceUnlockedRandomizerLocks: RandomizerLocks = {
 
 export const initialRandomizerArchetypes: RandomizerArchetypes = {
   instrument: 'any',
-  rule: 'any',
   ageGradient: 'any',
   decayGradient: 'any',
   lifecycleGradient: 'any',
@@ -49,5 +51,6 @@ export const initialRandomizerArchetypes: RandomizerArchetypes = {
   tonalGradient: 'any',
 };
 
+export const initialRuleRandomizerMode = DEFAULT_RULE_RANDOMIZER_MODE;
 export const initialSeedLockBehavior: SeedLockBehavior = 'keep-grid';
 export const initialVisualRandomizerOverride: VisualRandomizerOverride = 'none';

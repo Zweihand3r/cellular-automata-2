@@ -76,7 +76,19 @@ export type RuleRandomizerResult<
   rule: OuterTotalisticRule;
 };
 
-type RandomSource = () => number;
+export type RandomSource = () => number;
+
+type RuleNeighborhoodSelectionRequest<
+  TNeighborhoodId extends string,
+> = {
+  neighborhoodIds: readonly TNeighborhoodId[];
+  neighborhoodWeights?: Partial<Record<TNeighborhoodId, number>>;
+};
+
+type RuleStateFamilySelectionRequest = {
+  stateFamilies?: readonly RuleStateFamily[];
+  stateFamilyWeights?: Partial<Record<RuleStateFamily, number>>;
+};
 
 type WeightedValue<T> = {
   value: T;
@@ -93,6 +105,8 @@ const MIXED_SOURCE_WEIGHTS: readonly WeightedValue<RuleRandomizerSource>[] = [
   { value: 'variation', weight: 0.3 },
   { value: 'procedural', weight: 0.15 },
 ];
+
+export const DEFAULT_RULE_RANDOMIZER_MODE: RuleRandomizerMode = 'curated';
 
 export const RULE_RANDOMIZER_MODE_OPTIONS = [
   { id: 'curated', label: 'Curated' },
@@ -113,6 +127,61 @@ export function resolveRuleRandomizerSource(
   }
 
   return mode === 'variations' ? 'variation' : mode;
+}
+
+export function isRuleRandomizerMode(
+  value: unknown,
+): value is RuleRandomizerMode {
+  return RULE_RANDOMIZER_MODE_OPTIONS.some(
+    (option) => option.id === value,
+  );
+}
+
+export function selectRuleRandomizerNeighborhood<
+  TNeighborhoodId extends string,
+>(
+  request: RuleNeighborhoodSelectionRequest<TNeighborhoodId>,
+  random: RandomSource = Math.random,
+) {
+  const availableNeighborhoods = Array.from(
+    new Set(request.neighborhoodIds),
+  );
+
+  if (availableNeighborhoods.length === 0) {
+    return undefined;
+  }
+
+  return chooseWeighted(
+    availableNeighborhoods.map((value) => ({
+      value,
+      weight: request.neighborhoodWeights?.[value] ?? 1,
+    })),
+    random,
+  );
+}
+
+export function selectRuleStateFamily(
+  request: RuleStateFamilySelectionRequest = {},
+  random: RandomSource = Math.random,
+) {
+  const availableFamilies = Array.from(
+    new Set<RuleStateFamily>(
+      request.stateFamilies ?? ['binary', 'generations'],
+    ),
+  );
+
+  if (availableFamilies.length === 0) {
+    return undefined;
+  }
+
+  return chooseWeighted(
+    availableFamilies.map((value) => ({
+      value,
+      weight: request.stateFamilyWeights?.[value]
+        ?? DEFAULT_STATE_FAMILY_WEIGHTS[value],
+    })),
+    random,
+  );
 }
 
 export function selectCuratedRulePreset<
@@ -146,13 +215,18 @@ export function selectCuratedRulePreset<
     return undefined;
   }
 
-  const neighborhoodId = chooseWeighted(
-    availableNeighborhoods.map((value) => ({
-      value,
-      weight: request.neighborhoodWeights?.[value] ?? 1,
-    })),
+  const neighborhoodId = selectRuleRandomizerNeighborhood(
+    {
+      neighborhoodIds: availableNeighborhoods,
+      neighborhoodWeights: request.neighborhoodWeights,
+    },
     random,
   );
+
+  if (neighborhoodId === undefined) {
+    return undefined;
+  }
+
   const neighborhoodCatalog = eligibleCatalog.filter(
     (entry) => entry.neighborhoodId === neighborhoodId,
   );
@@ -164,14 +238,17 @@ export function selectCuratedRulePreset<
     return undefined;
   }
 
-  const stateFamily = chooseWeighted(
-    availableFamilies.map((value) => ({
-      value,
-      weight: request.stateFamilyWeights?.[value]
-        ?? DEFAULT_STATE_FAMILY_WEIGHTS[value],
-    })),
+  const stateFamily = selectRuleStateFamily(
+    {
+      stateFamilies: availableFamilies,
+      stateFamilyWeights: request.stateFamilyWeights,
+    },
     random,
   );
+
+  if (stateFamily === undefined) {
+    return undefined;
+  }
   const familyCatalog = neighborhoodCatalog.filter(
     (entry) => entry.stateFamily === stateFamily,
   );

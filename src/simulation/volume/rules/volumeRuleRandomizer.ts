@@ -1,62 +1,74 @@
 import {
-  NATIVE_RULE_ARCHETYPES,
-  type NativeRuleArchetypeId,
-  type RuleRandomizerArchetypeHint,
-  type VolumeRuleArchetypeId,
+  getVolumeRuleResearchProfiles,
+  type VolumeRulePreset,
+  type VolumeRuleResearchProfileId,
+} from '../../../constants/volumeRulePresets';
+import { getVolumeMaxNeighborCount } from '../../../constants/volumeDefaults';
+import type { RuleStateFamily } from '../../rules/ruleCatalog';
+import {
+  NATIVE_RULE_PROFILES,
+  createRandomRuleForNeighborCount,
+  type RuleGenerationProfileHint,
 } from '../../rules/neighborhoodRuleRandomizer';
+import {
+  createRandomRuleStateCount,
+} from '../../rules/ruleStateCountRandomizer';
 import type {
   VolumeNeighborhoodId,
 } from '../../../state/volume/volumeTypes';
-import { getVolumeMaxNeighborCount } from '../../../constants/volumeDefaults';
 import { choose } from '../../../utilities/randomUtils';
 import {
-  createResearchCalibratedVolumeRule,
-} from './volumeRuleArchetypeGenerator';
+  createResearchCalibratedVolumeRuleVariation,
+} from './volumeRuleVariationGenerator';
 
-export type VolumeRuleArchetypeSelection =
-  | 'any'
-  | NativeRuleArchetypeId
-  | VolumeRuleArchetypeId;
+const VOLUME_RULE_PROFILE_IDS = [
+  ...NATIVE_RULE_PROFILES.map((option) => option.id),
+  'crystal',
+  'filament',
+  'cloud',
+] as const satisfies readonly VolumeRuleResearchProfileId[];
 
-export const VOLUME_RULE_ARCHETYPES = [
-  ...NATIVE_RULE_ARCHETYPES,
-  { id: 'crystal', label: 'Crystal' },
-  { id: 'filament', label: 'Filament' },
-  { id: 'cloud', label: 'Cloud' },
-] as const;
-
-const STRUCTURED_VOLUME_ARCHETYPES = [
+const STRUCTURED_VOLUME_PROFILES = [
   'balanced',
   'sparse-geometry',
   'crystal',
   'filament',
-] as const satisfies readonly RuleRandomizerArchetypeHint[];
+] as const satisfies readonly RuleGenerationProfileHint[];
 
-export function createRandomVolumeRule(
+export function createProceduralVolumeRule(
   neighborhoodId: VolumeNeighborhoodId,
-  archetype: VolumeRuleArchetypeSelection = 'any',
+  stateFamily: RuleStateFamily,
+  structured = false,
 ) {
-  const resolvedArchetype = archetype === 'any'
-    ? choose(VOLUME_RULE_ARCHETYPES).id
-    : archetype;
-  const rule = createResearchCalibratedVolumeRule(
-    neighborhoodId,
-    resolvedArchetype,
-    getVolumeMaxNeighborCount(neighborhoodId),
+  const maxNeighborCount = getVolumeMaxNeighborCount(neighborhoodId);
+  const profileId = structured
+    ? choose(STRUCTURED_VOLUME_PROFILES)
+    : choose(VOLUME_RULE_PROFILE_IDS);
+  const rule = createRandomRuleForNeighborCount(
+    maxNeighborCount,
+    profileId,
   );
 
   return {
     birth: [...rule.birth],
-    stateCount: rule.stateCount,
+    stateCount: createRandomRuleStateCount(stateFamily),
     survival: [...rule.survival],
   };
 }
 
-export function createStructuredVolumeRule(
-  neighborhoodId: VolumeNeighborhoodId,
+export function createVolumeRuleVariation(
+  anchor: VolumeRulePreset,
 ) {
-  return createRandomVolumeRule(
-    neighborhoodId,
-    choose(STRUCTURED_VOLUME_ARCHETYPES),
+  const matchingProfiles = getVolumeRuleResearchProfiles(anchor.id);
+  const profileId = choose(
+    matchingProfiles.length > 0
+      ? matchingProfiles
+      : VOLUME_RULE_PROFILE_IDS,
+  );
+
+  return createResearchCalibratedVolumeRuleVariation(
+    anchor,
+    profileId,
+    getVolumeMaxNeighborCount(anchor.neighborhoodId),
   );
 }

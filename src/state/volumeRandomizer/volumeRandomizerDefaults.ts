@@ -3,6 +3,9 @@ import type {
   VolumeRandomizerLocks,
   VolumeSeedLockBehavior,
 } from './volumeRandomizerTypes';
+import {
+  DEFAULT_RULE_RANDOMIZER_MODE,
+} from '../../simulation/rules/ruleRandomizerContract';
 
 export const initialVolumeRandomizerLocks: VolumeRandomizerLocks = {
   ageLength: false,
@@ -41,8 +44,9 @@ VolumeRandomizerArchetypes = {
   instrument: 'any',
   lifecycleGradient: 'any',
   refractoryGradient: 'any',
-  rule: 'any',
 };
 
+export const initialVolumeRuleRandomizerMode =
+  DEFAULT_RULE_RANDOMIZER_MODE;
 export const initialVolumeSeedLockBehavior:
 VolumeSeedLockBehavior = 'keep-volume';

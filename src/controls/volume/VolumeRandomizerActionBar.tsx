@@ -16,8 +16,8 @@ export function VolumeRandomizerActionBar({
   const randomizeInstrument = useVolumeRandomizerStore(
     (state) => state.randomizeInstrument,
   );
-  const resetRandomizerArchetypes = useVolumeRandomizerStore(
-    (state) => state.resetRandomizerArchetypes,
+  const resetRandomizerSelections = useVolumeRandomizerStore(
+    (state) => state.resetRandomizerSelections,
   );
   const resetRandomizerLocks = useVolumeRandomizerStore(
     (state) => state.resetRandomizerLocks,
@@ -36,7 +36,7 @@ export function VolumeRandomizerActionBar({
         setRandomizerArchetype('instrument', focus)}
       onRandomize={randomizeInstrument}
       onRandomizeAll={randomizeAllInstrument}
-      onResetArchetypes={resetRandomizerArchetypes}
+      onResetSelections={resetRandomizerSelections}
       onResetLocks={resetRandomizerLocks}
       selectedInstrumentFocus={selectedInstrumentFocus}
       showResetActions={showResetActions}

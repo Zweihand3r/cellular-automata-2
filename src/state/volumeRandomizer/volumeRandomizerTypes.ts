@@ -4,8 +4,8 @@ import type {
   RefractoryGradientArchetypeId,
 } from '../../constants/visualPresets';
 import type {
-  VolumeRuleArchetypeSelection,
-} from '../../simulation/volume/rules/volumeRuleRandomizer';
+  RuleRandomizerMode,
+} from '../../simulation/rules/ruleRandomizerContract';
 
 export type VolumeRandomizerLockSection =
   | 'ageLength'
@@ -43,7 +43,6 @@ export type VolumeRandomizerArchetypes = {
   instrument: VolumeInstrumentArchetypeSelection;
   lifecycleGradient: VolumeLifecycleGradientArchetypeSelection;
   refractoryGradient: VolumeRefractoryGradientArchetypeSelection;
-  rule: VolumeRuleArchetypeSelection;
 };
 
 export type VolumeRandomizerArchetypeTarget =
@@ -52,6 +51,7 @@ export type VolumeRandomizerArchetypeTarget =
 export type VolumeRandomizerState = {
   archetypes: VolumeRandomizerArchetypes;
   locks: VolumeRandomizerLocks;
+  ruleMode: RuleRandomizerMode;
   seedLockBehavior: VolumeSeedLockBehavior;
 };
 
@@ -67,7 +67,7 @@ export type VolumeRandomizerActions = {
   randomizeRuleSection: () => void;
   randomizeSeedSection: () => void;
   randomizeVisualSection: () => void;
-  resetRandomizerArchetypes: () => void;
+  resetRandomizerSelections: () => void;
   resetRandomizerLocks: () => void;
   setRandomizerArchetype: <
     TTarget extends VolumeRandomizerArchetypeTarget,
@@ -76,6 +76,7 @@ export type VolumeRandomizerActions = {
     archetype: VolumeRandomizerArchetypes[TTarget],
   ) => void;
   setSeedLockBehavior: (behavior: VolumeSeedLockBehavior) => void;
+  setRuleRandomizerMode: (mode: RuleRandomizerMode) => void;
   toggleRandomizerLock: (
     section: VolumeRandomizerLockSection,
   ) => void;

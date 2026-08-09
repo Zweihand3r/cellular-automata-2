@@ -2,11 +2,8 @@ import {
   REFRACTORY_GRADIENT_ARCHETYPES,
 } from '../../constants/visualPresets';
 import {
-  MOORE8_RULE_ARCHETYPES,
-} from '../../constants/rulePresets';
-import {
-  NATIVE_RULE_ARCHETYPES,
-} from '../../simulation/rules/neighborhoodRuleRandomizer';
+  isRuleRandomizerMode,
+} from '../../simulation/rules/ruleRandomizerContract';
 import {
   TONAL_GRADIENT_ARCHETYPES,
   type TonalGradientArchetypeSelection,
@@ -14,6 +11,7 @@ import {
 import { normalizeRandomizerLocks } from './lockPolicy';
 import {
   initialRandomizerArchetypes,
+  initialRuleRandomizerMode,
   initialSeedLockBehavior,
   initialVisualRandomizerOverride,
 } from './randomizerDefaults';
@@ -21,7 +19,6 @@ import type {
   InstrumentArchetypeSelection,
   RandomizerState,
   RandomizerStore,
-  RuleArchetypeSelection,
   RefractoryGradientArchetypeSelection,
   SeedLockBehavior,
   VisualRandomizerOverride,
@@ -34,27 +31,30 @@ export function mergePersistedRandomizerState(
 ): RandomizerStore {
   const persistedRandomizerState =
     persistedState as Partial<RandomizerState> | undefined;
+  const persistedArchetypes = persistedRandomizerState?.archetypes;
 
   return {
     ...currentState,
     ...persistedRandomizerState,
     locks: normalizeRandomizerLocks(persistedRandomizerState?.locks),
     archetypes: {
-      ...initialRandomizerArchetypes,
-      ...persistedRandomizerState?.archetypes,
+      ageGradient: persistedArchetypes?.ageGradient
+        ?? initialRandomizerArchetypes.ageGradient,
+      decayGradient: persistedArchetypes?.decayGradient
+        ?? initialRandomizerArchetypes.decayGradient,
       instrument: normalizeInstrumentArchetype(
-        persistedRandomizerState?.archetypes?.instrument,
+        persistedArchetypes?.instrument,
       ),
-      rule: normalizeRuleArchetype(
-        persistedRandomizerState?.archetypes?.rule,
-      ),
+      lifecycleGradient: persistedArchetypes?.lifecycleGradient
+        ?? initialRandomizerArchetypes.lifecycleGradient,
       refractoryGradient: normalizeRefractoryGradientArchetype(
-        persistedRandomizerState?.archetypes?.refractoryGradient,
+        persistedArchetypes?.refractoryGradient,
       ),
       tonalGradient: normalizeTonalGradientArchetype(
-        persistedRandomizerState?.archetypes?.tonalGradient,
+        persistedArchetypes?.tonalGradient,
       ),
     },
+    ruleMode: normalizeRuleMode(persistedRandomizerState?.ruleMode),
     seedLockBehavior: normalizeSeedLockBehavior(
       persistedRandomizerState?.seedLockBehavior,
     ),
@@ -92,19 +92,10 @@ function normalizeInstrumentArchetype(
     : initialRandomizerArchetypes.instrument;
 }
 
-function normalizeRuleArchetype(
-  archetype: RuleArchetypeSelection | undefined,
-): RuleArchetypeSelection {
-  if (
-    archetype !== undefined &&
-    (archetype === 'any' ||
-      MOORE8_RULE_ARCHETYPES.some((option) => option.id === archetype) ||
-      NATIVE_RULE_ARCHETYPES.some((option) => option.id === archetype))
-  ) {
-    return archetype;
-  }
-
-  return initialRandomizerArchetypes.rule;
+function normalizeRuleMode(value: unknown) {
+  return isRuleRandomizerMode(value)
+    ? value
+    : initialRuleRandomizerMode;
 }
 
 function normalizeTonalGradientArchetype(

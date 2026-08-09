@@ -20,13 +20,13 @@ import {
   forceUnlockedRandomizerLocks,
   initialRandomizerArchetypes,
   initialRandomizerLocks,
+  initialRuleRandomizerMode,
   initialSeedLockBehavior,
   initialVisualRandomizerOverride,
 } from './randomizer/randomizerDefaults';
 import { mergePersistedRandomizerState } from './randomizer/randomizerPersistence';
 import {
   createRandomRulePatch,
-  resolveRuleArchetype,
 } from './randomizer/ruleRandomizer';
 import { createRandomSeedPatch } from './randomizer/seedRandomizer';
 import type {
@@ -43,7 +43,6 @@ import {
   type InstrumentState,
   useInstrumentStore,
 } from './useInstrumentStore';
-import type { InstrumentSessionSnapshotSource } from './snapshots/snapshotTypes';
 
 export type {
   AgeGradientArchetypeSelection,
@@ -58,44 +57,50 @@ export type {
   RandomizerLockSection,
   RandomizerState,
   RandomizerStore,
-  RuleArchetypeSelection,
   SeedLockBehavior,
   VisualRandomizerOverride,
 } from './randomizer/randomizerTypes';
+export type {
+  RuleRandomizerMode,
+} from '../simulation/rules/ruleRandomizerContract';
 
 export const useRandomizerStore = create<RandomizerStore>()(
   persist(
     (set, get) => ({
       locks: initialRandomizerLocks,
       archetypes: initialRandomizerArchetypes,
+      ruleMode: initialRuleRandomizerMode,
       seedLockBehavior: initialSeedLockBehavior,
       visualRandomizerOverride: initialVisualRandomizerOverride,
       randomizeInstrument: () => {
         const {
           archetypes,
           locks,
+          ruleMode,
           seedLockBehavior,
           visualRandomizerOverride,
         } = get();
 
-        applyRuleNeighborhoodChangingPatch('instrument-randomizer', (state) =>
+        applyInstrumentRandomizerPatch('instrument-randomizer', (state) =>
           createRandomInstrumentPatch(
             state,
             locks,
             archetypes,
+            ruleMode,
             seedLockBehavior,
             visualRandomizerOverride,
           ),
         );
       },
       randomizeAllInstrument: () => {
-        const { archetypes, visualRandomizerOverride } = get();
+        const { archetypes, ruleMode, visualRandomizerOverride } = get();
 
-        applyRuleNeighborhoodChangingPatch('instrument-randomizer', (state) =>
+        applyInstrumentRandomizerPatch('instrument-randomizer', (state) =>
           createRandomInstrumentPatch(
             state,
             forceUnlockedRandomizerLocks,
             archetypes,
+            ruleMode,
             initialSeedLockBehavior,
             visualRandomizerOverride,
           ),
@@ -121,19 +126,19 @@ export const useRandomizerStore = create<RandomizerStore>()(
         );
       },
       randomizeRuleSection: () => {
-        const { archetypes, locks } = get();
+        const { locks, ruleMode } = get();
 
-        applyRuleNeighborhoodChangingPatch('rule-randomizer', (state) =>
-          createRandomRulePatch(state, resolveRuleArchetype(archetypes), {
+        applyRuleRandomizerPatch((state) =>
+          createRandomRulePatch(state, ruleMode, {
             randomizeNeighborhood: !locks.ruleNeighborhood,
           }),
         );
       },
       randomizeRuleForCurrentNeighborhood: () => {
-        const { archetypes } = get();
+        const { ruleMode } = get();
 
-        applyInstrumentRandomizerPatch('rule-randomizer', (state) =>
-          createRandomRulePatch(state, resolveRuleArchetype(archetypes), {
+        applyRuleRandomizerPatch((state) =>
+          createRandomRulePatch(state, ruleMode, {
             randomizeNeighborhood: false,
           }),
         );
@@ -228,14 +233,20 @@ export const useRandomizerStore = create<RandomizerStore>()(
           },
         }));
       },
-      resetRandomizerArchetypes: () => {
-        set({ archetypes: { ...initialRandomizerArchetypes } });
+      resetRandomizerSelections: () => {
+        set({
+          archetypes: { ...initialRandomizerArchetypes },
+          ruleMode: initialRuleRandomizerMode,
+        });
       },
       resetRandomizerLocks: () => {
         set({ locks: { ...initialRandomizerLocks } });
       },
       setSeedLockBehavior: (seedLockBehavior) => {
         set({ seedLockBehavior });
+      },
+      setRuleRandomizerMode: (ruleMode) => {
+        set({ ruleMode });
       },
       setVisualRandomizerOverride: (visualRandomizerOverride) => {
         set({
@@ -260,6 +271,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
       partialize: (state) => ({
         locks: state.locks,
         archetypes: state.archetypes,
+        ruleMode: state.ruleMode,
         seedLockBehavior: state.seedLockBehavior,
         visualRandomizerOverride: state.visualRandomizerOverride,
       }),
@@ -291,34 +303,16 @@ useInstrumentStore.subscribe((state) => {
   });
 });
 
-function applyRuleNeighborhoodChangingPatch(
-  source: InstrumentSessionSnapshotSource,
+function applyRuleRandomizerPatch(
   createPatch: (state: InstrumentState) => Partial<InstrumentState>,
 ) {
-  const previousRuleNeighborhood = useInstrumentStore.getState().ruleNeighborhood;
+  const patch = createPatch(useInstrumentStore.getState());
 
-  applyInstrumentRandomizerPatch(source, createPatch);
-
-  const nextRuleNeighborhood = useInstrumentStore.getState().ruleNeighborhood;
-
-  if (previousRuleNeighborhood !== nextRuleNeighborhood) {
-    resetRuleArchetypeToAny();
+  if (Object.keys(patch).length === 0) {
+    return;
   }
-}
 
-export function resetRuleArchetypeToAny() {
-  useRandomizerStore.setState((state) => {
-    if (state.archetypes.rule === 'any') {
-      return state;
-    }
-
-    return {
-      archetypes: {
-        ...state.archetypes,
-        rule: 'any',
-      },
-    };
-  });
+  applyInstrumentRandomizerPatch('rule-randomizer', () => patch);
 }
 
 function pinRuleNeighborhoodToDefault() {
@@ -326,6 +320,5 @@ function pinRuleNeighborhoodToDefault() {
 
   if (ruleNeighborhood !== DEFAULT_RULE_NEIGHBORHOOD) {
     setRuleNeighborhood(DEFAULT_RULE_NEIGHBORHOOD);
-    resetRuleArchetypeToAny();
   }
 }

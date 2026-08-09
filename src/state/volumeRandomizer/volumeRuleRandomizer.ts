@@ -1,18 +1,33 @@
 import {
-  createRandomVolumeRule,
-  createStructuredVolumeRule,
-  type VolumeRuleArchetypeSelection,
-} from '../../simulation/volume/rules/volumeRuleRandomizer';
+  findMatchingVolumeRuleCatalogEntry,
+  VOLUME_RULE_CATALOG,
+} from '../../constants/volumeRulePresets';
+import type { OuterTotalisticRule } from '../../simulation/rules/ruleCatalog';
 import {
-  choose,
-  pickWeighted,
-} from '../../utilities/randomUtils';
+  ensureCustomOuterTotalisticRule,
+} from '../../simulation/rules/ruleCustomization';
+import { getVolumeMaxNeighborCount } from '../../constants/volumeDefaults';
+import {
+  createCuratedRuleRandomizerResult,
+  createProceduralRuleRandomizerResult,
+  createVariationRuleRandomizerResult,
+  resolveRuleRandomizerSource,
+  selectCuratedRulePreset,
+  selectRuleRandomizerNeighborhood,
+  selectRuleStateFamily,
+  type RandomSource,
+  type RuleRandomizerMode,
+  type RuleRandomizerResult,
+} from '../../simulation/rules/ruleRandomizerContract';
+import {
+  createProceduralVolumeRule,
+  createVolumeRuleVariation,
+} from '../../simulation/volume/rules/volumeRuleRandomizer';
 import type {
   VolumeInstrumentState,
   VolumeNeighborhoodId,
 } from '../volume/volumeTypes';
 import type {
-  VolumeInstrumentArchetypeSelection,
   VolumeRandomizerLocks,
 } from './volumeRandomizerTypes';
 
@@ -21,52 +36,141 @@ const VOLUME_NEIGHBORHOODS = [
   'moore-26',
 ] as const satisfies readonly VolumeNeighborhoodId[];
 
+type VolumeRuleRandomizationOptions = {
+  structured?: boolean;
+};
+
 export function createRandomVolumeRulePatch(
   state: VolumeInstrumentState,
   locks: VolumeRandomizerLocks,
-  ruleArchetype: VolumeRuleArchetypeSelection,
-  instrumentArchetype: VolumeInstrumentArchetypeSelection = 'any',
+  mode: RuleRandomizerMode,
+  options: VolumeRuleRandomizationOptions = {},
 ): Partial<VolumeInstrumentState> {
-  const neighborhoodId = locks.ruleNeighborhood
-    ? state.neighborhoodId
-    : pickVolumeNeighborhood(instrumentArchetype);
-  const rule = instrumentArchetype === 'structured'
-    ? createStructuredVolumeRule(neighborhoodId)
-    : createRandomVolumeRule(neighborhoodId, ruleArchetype);
-
-  return {
-    birth: rule.birth,
-    neighborhoodId,
-    stateCount: rule.stateCount,
-    survival: rule.survival,
-  };
+  return createVolumeRulePatch(
+    createVolumeRuleRandomizerResult(
+      mode,
+      locks.ruleNeighborhood
+        ? [state.neighborhoodId]
+        : VOLUME_NEIGHBORHOODS,
+      options,
+    ),
+  );
 }
 
 export function createRandomVolumeRuleForCurrentNeighborhoodPatch(
   state: VolumeInstrumentState,
-  ruleArchetype: VolumeRuleArchetypeSelection,
+  mode: RuleRandomizerMode,
 ): Partial<VolumeInstrumentState> {
-  const rule = createRandomVolumeRule(
-    state.neighborhoodId,
-    ruleArchetype,
+  return createVolumeRulePatch(
+    createVolumeRuleRandomizerResult(
+      mode,
+      [state.neighborhoodId],
+    ),
   );
-
-  return {
-    birth: rule.birth,
-    stateCount: rule.stateCount,
-    survival: rule.survival,
-  };
 }
 
-function pickVolumeNeighborhood(
-  instrumentArchetype: VolumeInstrumentArchetypeSelection,
-) {
-  if (instrumentArchetype === 'structured') {
-    return choose(VOLUME_NEIGHBORHOODS);
+export function createVolumeRuleRandomizerResult(
+  mode: RuleRandomizerMode,
+  neighborhoodIds: readonly VolumeNeighborhoodId[],
+  options: VolumeRuleRandomizationOptions = {},
+  random: RandomSource = Math.random,
+): RuleRandomizerResult<'3d', VolumeNeighborhoodId> | undefined {
+  const source = resolveRuleRandomizerSource(mode, random);
+
+  if (source === 'curated' || source === 'variation') {
+    const anchor = selectCuratedRulePreset(
+      VOLUME_RULE_CATALOG,
+      {
+        instrumentId: '3d',
+        neighborhoodIds,
+      },
+      random,
+    );
+
+    if (anchor !== undefined) {
+      return source === 'curated'
+        ? createCuratedRuleRandomizerResult(anchor)
+        : createVariationRuleRandomizerResult(
+            ensureCustomVolumeRule(
+              createVolumeRuleVariation(anchor),
+              anchor.neighborhoodId,
+              anchor.maxNeighborCount,
+            ),
+            anchor,
+          );
+    }
+
+    if (mode !== 'mixed') {
+      return undefined;
+    }
   }
 
-  return pickWeighted<VolumeNeighborhoodId>([
-    { value: 'moore-26', weight: 0.68 },
-    { value: 'von-neumann-6', weight: 0.32 },
-  ]);
+  const neighborhoodId = selectRuleRandomizerNeighborhood(
+    { neighborhoodIds },
+    random,
+  );
+  const stateFamily = selectRuleStateFamily(
+    {},
+    random,
+  );
+
+  if (neighborhoodId === undefined || stateFamily === undefined) {
+    return undefined;
+  }
+
+  return createProceduralRuleRandomizerResult(
+    ensureCustomVolumeRule(
+      createProceduralVolumeRule(
+        neighborhoodId,
+        stateFamily,
+        options.structured,
+      ),
+      neighborhoodId,
+      getVolumeMaxNeighborCount(neighborhoodId),
+    ),
+    {
+      instrumentId: '3d',
+      maxNeighborCount: getVolumeMaxNeighborCount(neighborhoodId),
+      neighborhoodId,
+    },
+  );
+}
+
+function ensureCustomVolumeRule(
+  rule: OuterTotalisticRule,
+  neighborhoodId: VolumeNeighborhoodId,
+  maxNeighborCount: number,
+): OuterTotalisticRule {
+  return ensureCustomOuterTotalisticRule(
+    rule,
+    maxNeighborCount,
+    (candidate) => matchesNamedVolumeRule(candidate, neighborhoodId),
+  );
+}
+
+function matchesNamedVolumeRule(
+  rule: OuterTotalisticRule,
+  neighborhoodId: VolumeNeighborhoodId,
+) {
+  return findMatchingVolumeRuleCatalogEntry(
+    neighborhoodId,
+    rule.birth,
+    rule.stateCount,
+    rule.survival,
+  ) !== undefined;
+}
+
+function createVolumeRulePatch(
+  result: RuleRandomizerResult<'3d', VolumeNeighborhoodId> | undefined,
+): Partial<VolumeInstrumentState> {
+  if (result === undefined) {
+    return {};
+  }
+
+  return {
+    birth: [...result.rule.birth],
+    neighborhoodId: result.domain.neighborhoodId,
+    stateCount: result.rule.stateCount,
+    survival: [...result.rule.survival],
+  };
 }

@@ -15,7 +15,7 @@
   min-width: 0;
 }
 
-.rule-archetype-select {
+.rule-mode-select {
   min-height: var(--control-height);
   min-width: 0;
   padding: 0 7px;

@@ -1,6 +1,9 @@
 import type {
   VolumeInstrumentState,
 } from '../volume/volumeTypes';
+import type {
+  RuleRandomizerMode,
+} from '../../simulation/rules/ruleRandomizerContract';
 import { createRandomVolumeRulePatch } from './volumeRuleRandomizer';
 import {
   createLockedVolumeSeedPatch,
@@ -20,6 +23,7 @@ export function createRandomVolumeInstrumentPatch(
   state: VolumeInstrumentState,
   locks: VolumeRandomizerLocks,
   archetypes: VolumeRandomizerArchetypes,
+  ruleMode: RuleRandomizerMode,
   seedLockBehavior: VolumeSeedLockBehavior,
 ): Partial<VolumeInstrumentState> {
   const patch: Partial<VolumeInstrumentState> = {};
@@ -35,8 +39,8 @@ export function createRandomVolumeInstrumentPatch(
     applyPatch(createRandomVolumeRulePatch(
       workingState,
       locks,
-      archetypes.rule,
-      archetypes.instrument,
+      ruleMode,
+      { structured: archetypes.instrument === 'structured' },
     ));
   }
 

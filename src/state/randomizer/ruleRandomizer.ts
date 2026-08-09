@@ -1,143 +1,228 @@
 import {
-  MOORE8_RULE_ARCHETYPES,
-  type RuleArchetypeId,
+  findMatchingTwoDimensionalRuleCatalogEntry,
+  TWO_DIMENSIONAL_RULE_CATALOG,
 } from '../../constants/rulePresets';
+import type { Moore8Rule } from '../../simulation/rules/moore8Rule';
 import {
-  createCustomMoore8Rule,
-  type Moore8Rule,
-} from '../../simulation/rules/moore8Rule';
-import {
-  createRandomMoore8Rule,
-  createRandomStructuredMoore8Rule,
-} from '../../simulation/rules/moore8RuleRandomizer';
-import {
-  NATIVE_RULE_ARCHETYPES,
   createRandomNeighborhoodRule,
-  type NativeRuleArchetypeId,
+  createRandomStructuredNeighborhoodRule,
 } from '../../simulation/rules/neighborhoodRuleRandomizer';
+import type {
+  OuterTotalisticRule,
+  RuleCatalogEntry,
+} from '../../simulation/rules/ruleCatalog';
 import {
-  DEFAULT_RULE_NEIGHBORHOOD,
+  ensureCustomOuterTotalisticRule,
+} from '../../simulation/rules/ruleCustomization';
+import {
+  createCuratedRuleRandomizerResult,
+  createProceduralRuleRandomizerResult,
+  createVariationRuleRandomizerResult,
+  resolveRuleRandomizerSource,
+  selectCuratedRulePreset,
+  selectRuleRandomizerNeighborhood,
+  selectRuleStateFamily,
+  type RandomSource,
+  type RuleRandomizerMode,
+  type RuleRandomizerResult,
+} from '../../simulation/rules/ruleRandomizerContract';
+import {
   RULE_NEIGHBORHOODS,
+  getRuleNeighborhood,
+  type RuleNeighborCount,
   type RuleNeighborhoodId,
 } from '../../simulation/rules/ruleNeighborhood';
-import { choose } from '../../utilities/randomUtils';
+import {
+  createRandomRuleStateCount,
+} from '../../simulation/rules/ruleStateCountRandomizer';
 import type { InstrumentState } from '../instrument/instrumentTypes';
-import type {
-  RandomizerArchetypes,
-  RuleArchetypeSelection,
-} from './randomizerTypes';
+
+type RuleRandomizationOptions = {
+  randomizeNeighborhood: boolean;
+  structured?: boolean;
+};
 
 export function createRandomRulePatch(
   state: InstrumentState,
-  archetype: RuleArchetypeSelection | undefined,
-  options: { randomizeNeighborhood: boolean },
+  mode: RuleRandomizerMode,
+  options: RuleRandomizationOptions,
 ): Partial<InstrumentState> {
-  const currentArchetype = resolveRuleArchetypeForNeighborhood(
-    archetype,
-    state.ruleNeighborhood,
-  );
-  const ruleNeighborhood = options.randomizeNeighborhood
-    ? pickRandomRuleNeighborhood()
-    : state.ruleNeighborhood;
-  const targetArchetype = resolveRuleArchetypeForNeighborhood(
-    currentArchetype,
-    ruleNeighborhood,
+  const result = createTwoDimensionalRuleRandomizerResult(
+    state,
+    mode,
+    options,
   );
 
+  if (result === undefined) {
+    return {};
+  }
+
   return {
-    rule: preserveRuleStateCount(
-      createRandomRuleForNeighborhood(ruleNeighborhood, targetArchetype),
-      state.rule.stateCount,
-    ),
-    ruleNeighborhood,
+    rule: createInstrumentRule(result),
+    ruleNeighborhood: result.domain.neighborhoodId,
   };
 }
 
-export function createStructuredRulePatch(
+export function createTwoDimensionalRuleRandomizerResult(
   state: InstrumentState,
-): Partial<InstrumentState> {
+  mode: RuleRandomizerMode,
+  options: RuleRandomizationOptions,
+  random: RandomSource = Math.random,
+): RuleRandomizerResult<'2d', RuleNeighborhoodId> | undefined {
+  const neighborhoodIds = options.randomizeNeighborhood
+    ? RULE_NEIGHBORHOODS.map((neighborhood) => neighborhood.id)
+    : [state.ruleNeighborhood];
+  const source = resolveRuleRandomizerSource(mode, random);
+
+  if (source === 'curated' || source === 'variation') {
+    const anchor = selectCuratedRulePreset(
+      TWO_DIMENSIONAL_RULE_CATALOG,
+      {
+        instrumentId: '2d',
+        neighborhoodIds,
+      },
+      random,
+    );
+
+    if (anchor !== undefined) {
+      return source === 'curated'
+        ? createCuratedRuleRandomizerResult(anchor)
+        : createVariationRuleRandomizerResult(
+            ensureCustomRuleForNeighborhood(
+              createTwoDimensionalRuleVariation(anchor, random),
+              anchor.neighborhoodId,
+              anchor.maxNeighborCount,
+            ),
+            anchor,
+          );
+    }
+
+    if (mode !== 'mixed') {
+      return undefined;
+    }
+  }
+
+  const neighborhoodId = selectRuleRandomizerNeighborhood(
+    { neighborhoodIds },
+    random,
+  );
+  const stateFamily = selectRuleStateFamily(
+    {},
+    random,
+  );
+
+  if (neighborhoodId === undefined || stateFamily === undefined) {
+    return undefined;
+  }
+
+  const neighborhood = getRuleNeighborhood(neighborhoodId);
+  const generatedRule = options.structured
+    ? createRandomStructuredNeighborhoodRule(neighborhoodId)
+    : createRandomNeighborhoodRule(neighborhoodId);
+
+  return createProceduralRuleRandomizerResult(
+    ensureCustomRuleForNeighborhood({
+      birth: generatedRule.birth,
+      stateCount: createRandomRuleStateCount(stateFamily, random),
+      survival: generatedRule.survival,
+    }, neighborhoodId, neighborhood.maxNeighborCount),
+    {
+      instrumentId: '2d',
+      maxNeighborCount: neighborhood.maxNeighborCount,
+      neighborhoodId,
+    },
+  );
+}
+
+function ensureCustomRuleForNeighborhood(
+  rule: OuterTotalisticRule,
+  neighborhoodId: RuleNeighborhoodId,
+  maxNeighborCount: number,
+) {
+  return ensureCustomOuterTotalisticRule(
+    rule,
+    maxNeighborCount,
+    (candidate) => findMatchingTwoDimensionalRuleCatalogEntry(
+      neighborhoodId,
+      candidate,
+    ) !== undefined,
+  );
+}
+
+function createTwoDimensionalRuleVariation(
+  anchor: RuleCatalogEntry<'2d', RuleNeighborhoodId>,
+  random: RandomSource,
+): OuterTotalisticRule {
+  const mutateBirth = random() < 0.55;
+
   return {
-    ruleNeighborhood: DEFAULT_RULE_NEIGHBORHOOD,
-    rule: preserveRuleStateCount(
-      createRandomStructuredMoore8Rule(),
-      state.rule.stateCount,
-    ),
+    birth: mutateBirth
+      ? toggleNeighborCount(anchor.birth, 1, anchor.maxNeighborCount, true, random)
+      : [...anchor.birth],
+    stateCount: anchor.stateCount,
+    survival: mutateBirth
+      ? [...anchor.survival]
+      : toggleNeighborCount(
+          anchor.survival,
+          0,
+          anchor.maxNeighborCount,
+          false,
+          random,
+        ),
   };
 }
 
-export function resolveRuleArchetype(archetypes: RandomizerArchetypes) {
-  return archetypes.rule === 'any'
-    ? undefined
-    : archetypes.rule;
-}
-
-function createRandomRuleForNeighborhood(
-  ruleNeighborhood: RuleNeighborhoodId,
-  archetype?: RuleArchetypeSelection,
+function toggleNeighborCount(
+  counts: readonly number[],
+  minimum: number,
+  maximum: number,
+  requireOne: boolean,
+  random: RandomSource,
 ) {
-  return ruleNeighborhood === 'moore8'
-    ? createRandomMoore8Rule(resolveMoore8RuleArchetype(archetype))
-    : createRandomNeighborhoodRule(
-      ruleNeighborhood,
-      resolveNativeRuleArchetypeHint(archetype),
-    );
-}
+  const activeCounts = new Set(counts);
+  const addableCounts = rangeCounts(minimum, maximum).filter(
+    (count) => !activeCounts.has(count),
+  );
+  const removableCounts = !requireOne || counts.length > 1
+    ? [...counts]
+    : [];
+  const shouldRemove = removableCounts.length > 0
+    && (addableCounts.length === 0 || random() < 0.5);
+  const candidates = shouldRemove ? removableCounts : addableCounts;
+  const selectedIndex = Math.min(
+    candidates.length - 1,
+    Math.max(0, Math.floor(random() * candidates.length)),
+  );
+  const selectedCount = candidates[selectedIndex];
 
-function resolveMoore8RuleArchetype(
-  archetype: RuleArchetypeSelection | undefined,
-) {
-  return isMoore8RuleArchetype(archetype)
-    ? archetype
-    : undefined;
-}
-
-function resolveNativeRuleArchetypeHint(
-  archetype: RuleArchetypeSelection | undefined,
-): NativeRuleArchetypeId | undefined {
-  return isNativeRuleArchetype(archetype)
-    ? archetype
-    : undefined;
-}
-
-function resolveRuleArchetypeForNeighborhood(
-  archetype: RuleArchetypeSelection | undefined,
-  ruleNeighborhood: RuleNeighborhoodId,
-): RuleArchetypeSelection | undefined {
-  if (ruleNeighborhood === 'moore8') {
-    return resolveMoore8RuleArchetype(archetype);
+  if (selectedCount === undefined) {
+    return [...counts];
   }
 
-  return resolveNativeRuleArchetypeHint(archetype);
-}
-
-function isMoore8RuleArchetype(
-  archetype: RuleArchetypeSelection | undefined,
-): archetype is RuleArchetypeId {
-  return archetype !== undefined &&
-    archetype !== 'any' &&
-    MOORE8_RULE_ARCHETYPES.some((option) => option.id === archetype);
-}
-
-function isNativeRuleArchetype(
-  archetype: RuleArchetypeSelection | undefined,
-): archetype is NativeRuleArchetypeId {
-  return archetype !== undefined &&
-    archetype !== 'any' &&
-    NATIVE_RULE_ARCHETYPES.some((option) => option.id === archetype);
-}
-
-function pickRandomRuleNeighborhood() {
-  return choose(RULE_NEIGHBORHOODS).id;
-}
-
-function preserveRuleStateCount(rule: Moore8Rule, stateCount: number) {
-  if (rule.stateCount === stateCount) {
-    return rule;
+  if (shouldRemove) {
+    activeCounts.delete(selectedCount);
+  } else {
+    activeCounts.add(selectedCount);
   }
 
-  return createCustomMoore8Rule(
-    [...rule.birth],
-    [...rule.survival],
-    stateCount,
+  return [...activeCounts].sort((left, right) => left - right);
+}
+
+function createInstrumentRule(
+  result: RuleRandomizerResult<'2d', RuleNeighborhoodId>,
+): Moore8Rule {
+  return {
+    birth: [...result.rule.birth] as RuleNeighborCount[],
+    id: result.identity.id,
+    name: result.identity.name,
+    stateCount: result.rule.stateCount,
+    survival: [...result.rule.survival] as RuleNeighborCount[],
+  };
+}
+
+function rangeCounts(start: number, end: number) {
+  return Array.from(
+    { length: Math.max(0, end - start + 1) },
+    (_, index) => start + index,
   );
 }

@@ -22,7 +22,7 @@ export type RandomizerActionBarViewProps = {
   ) => void;
   onRandomize: () => void;
   onRandomizeAll: () => void;
-  onResetArchetypes: () => void;
+  onResetSelections: () => void;
   onResetLocks: () => void;
   selectedInstrumentFocus: RandomizerInstrumentFocus;
   showResetActions?: boolean;
@@ -36,8 +36,8 @@ export function RandomizerActionBar({
     (state) => state.randomizeAllInstrument,
   );
   const randomizeInstrument = useRandomizerStore((state) => state.randomizeInstrument);
-  const resetRandomizerArchetypes = useRandomizerStore(
-    (state) => state.resetRandomizerArchetypes,
+  const resetRandomizerSelections = useRandomizerStore(
+    (state) => state.resetRandomizerSelections,
   );
   const resetRandomizerLocks = useRandomizerStore(
     (state) => state.resetRandomizerLocks,
@@ -56,7 +56,7 @@ export function RandomizerActionBar({
         setRandomizerArchetype('instrument', nextArchetype)}
       onRandomize={randomizeInstrument}
       onRandomizeAll={randomizeAllInstrument}
-      onResetArchetypes={resetRandomizerArchetypes}
+      onResetSelections={resetRandomizerSelections}
       onResetLocks={resetRandomizerLocks}
       selectedInstrumentFocus={selectedInstrumentArchetype}
       showResetActions={showResetActions}
@@ -69,7 +69,7 @@ export function RandomizerActionBarView({
   onInstrumentFocusChange,
   onRandomize,
   onRandomizeAll,
-  onResetArchetypes,
+  onResetSelections,
   onResetLocks,
   selectedInstrumentFocus,
   showResetActions = true,
@@ -122,9 +122,9 @@ export function RandomizerActionBarView({
           </Button>
           <Button
             icon={<RotateCcw size={14} strokeWidth={2.4} />}
-            onClick={onResetArchetypes}
+            onClick={onResetSelections}
           >
-            Reset Archetypes
+            Reset Choices
           </Button>
         </div>
       )}
