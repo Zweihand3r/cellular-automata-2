@@ -1,7 +1,7 @@
 import {
   applyGradientTimingPreset,
   type AgeGradientStop,
-  type DecayGradientArchetypeId,
+  type DecayGradientStyleId,
   type GradientTimingPresetId,
 } from '../constants/visualPresets';
 import { hslToHex } from '../utilities/colorUtils';
@@ -17,7 +17,7 @@ export type RandomDecayGradient = {
 };
 
 export type RandomDecayGradientOptions = {
-  archetype?: DecayGradientArchetypeId;
+  style?: DecayGradientStyleId;
   backgroundColor: string;
 };
 
@@ -26,7 +26,7 @@ export type RandomDecayGradientStopColorsOptions = {
   stops: AgeGradientStop[];
 };
 
-const WEIGHTED_DECAY_ARCHETYPES: Array<WeightedOption<DecayGradientArchetypeId>> = [
+const WEIGHTED_DECAY_STYLES: Array<WeightedOption<DecayGradientStyleId>> = [
   { value: 'fade', weight: 0.5 },
   { value: 'echo', weight: 0.25 },
   { value: 'stain', weight: 0.25 },
@@ -39,12 +39,12 @@ const ECHO_TEMPLATES: Array<'banded' | 'sweep' | 'hybrid'> = [
 ];
 
 export function createRandomDecayGradient({
-  archetype = pickWeightedDecayArchetype(),
+  style = pickWeightedDecayStyle(),
   backgroundColor,
 }: RandomDecayGradientOptions): RandomDecayGradient {
   const background = createColorContext(backgroundColor);
 
-  switch (archetype) {
+  switch (style) {
     case 'echo':
       return createEchoDecay(background);
     case 'fade':
@@ -252,19 +252,19 @@ function createNearBackgroundColor(background: ColorContext) {
   );
 }
 
-function pickWeightedDecayArchetype() {
-  return pickWeighted(WEIGHTED_DECAY_ARCHETYPES);
+function pickWeightedDecayStyle() {
+  return pickWeighted(WEIGHTED_DECAY_STYLES);
 }
 
 function applyRandomTimingPreset(
   stops: AgeGradientStop[],
-  archetype: DecayGradientArchetypeId,
+  style: DecayGradientStyleId,
 ) {
-  return applyGradientTimingPreset(stops, pickTimingPreset(archetype));
+  return applyGradientTimingPreset(stops, pickTimingPreset(style));
 }
 
-function pickTimingPreset(archetype: DecayGradientArchetypeId) {
-  const timingsByArchetype: Record<DecayGradientArchetypeId, Array<WeightedOption<GradientTimingPresetId>>> = {
+function pickTimingPreset(style: DecayGradientStyleId) {
+  const timingsByStyle: Record<DecayGradientStyleId, Array<WeightedOption<GradientTimingPresetId>>> = {
     echo: [
       { value: 'pulse', weight: 0.32 },
       { value: 'snap', weight: 0.26 },
@@ -285,5 +285,5 @@ function pickTimingPreset(archetype: DecayGradientArchetypeId) {
     ],
   };
 
-  return pickWeighted(timingsByArchetype[archetype]);
+  return pickWeighted(timingsByStyle[style]);
 }

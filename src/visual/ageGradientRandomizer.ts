@@ -1,7 +1,7 @@
 import {
   MAX_AGE_GRADIENT_STOPS,
   applyGradientTimingPreset,
-  type AgeGradientArchetypeId,
+  type AgeGradientStyleId,
   type AgeGradientStop,
   type GradientTimingPresetId,
 } from '../constants/visualPresets';
@@ -18,7 +18,7 @@ export type RandomAgeGradient = {
 };
 
 export type RandomAgeGradientOptions = {
-  archetype?: AgeGradientArchetypeId;
+  style?: AgeGradientStyleId;
   backgroundColor: string;
 };
 
@@ -27,7 +27,7 @@ export type RandomAgeGradientStopColorsOptions = {
   stops: AgeGradientStop[];
 };
 
-const WEIGHTED_ARCHETYPES: Array<WeightedOption<AgeGradientArchetypeId>> = [
+const WEIGHTED_STYLES: Array<WeightedOption<AgeGradientStyleId>> = [
   { value: 'pulse', weight: 0.35 },
   { value: 'flow', weight: 0.25 },
   { value: 'rise', weight: 0.2 },
@@ -41,12 +41,12 @@ const PULSE_TEMPLATES: Array<'banded' | 'sweep' | 'hybrid'> = [
 ];
 
 export function createRandomAgeGradient({
-  archetype = pickWeightedArchetype(),
+  style = pickWeightedStyle(),
   backgroundColor,
 }: RandomAgeGradientOptions): RandomAgeGradient {
   const background = createColorContext(backgroundColor);
 
-  switch (archetype) {
+  switch (style) {
     case 'pulse':
       return createPulseGradient(background);
     case 'flow':
@@ -266,19 +266,19 @@ function pickPaletteHue(background: ColorContext, index: number) {
   return background.paletteHue + hueOffsets[index % hueOffsets.length] + randomInteger(-14, 14);
 }
 
-function pickWeightedArchetype() {
-  return pickWeighted(WEIGHTED_ARCHETYPES);
+function pickWeightedStyle() {
+  return pickWeighted(WEIGHTED_STYLES);
 }
 
 function applyRandomTimingPreset(
   stops: AgeGradientStop[],
-  archetype: AgeGradientArchetypeId,
+  style: AgeGradientStyleId,
 ) {
-  return applyGradientTimingPreset(stops, pickTimingPreset(archetype));
+  return applyGradientTimingPreset(stops, pickTimingPreset(style));
 }
 
-function pickTimingPreset(archetype: AgeGradientArchetypeId) {
-  const timingsByArchetype: Record<AgeGradientArchetypeId, Array<WeightedOption<GradientTimingPresetId>>> = {
+function pickTimingPreset(style: AgeGradientStyleId) {
+  const timingsByStyle: Record<AgeGradientStyleId, Array<WeightedOption<GradientTimingPresetId>>> = {
     pulse: [
       { value: 'pulse', weight: 0.34 },
       { value: 'snap', weight: 0.26 },
@@ -305,5 +305,5 @@ function pickTimingPreset(archetype: AgeGradientArchetypeId) {
     ],
   };
 
-  return pickWeighted(timingsByArchetype[archetype]);
+  return pickWeighted(timingsByStyle[style]);
 }

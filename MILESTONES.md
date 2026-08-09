@@ -4,7 +4,7 @@
 
 Status: **In Progress**
 
-Goal: replace the archetype-centered 2D/3D rule randomizers with one compact,
+Goal: replace the behavior-tag-centered 2D/3D rule randomizers with one compact,
 catalog-first workflow, then expand the 2D preset catalog with exact documented
 binary and Generations rules. Keep one user-facing mode control while allowing
 family-specific implementations behind a shared request/result contract.
@@ -55,16 +55,19 @@ Status: **Complete**
 
 Status: **Complete**
 
-- [x] Replace the separate Moore-8 and native archetype menus with the shared
+- [x] Replace the separate Moore-8 and native behavior menus with the shared
   `Curated / Variations / Procedural / Mixed` control in both instruments.
 - [x] Remove the Moore-8 tag-query randomizer and route both instruments through
   the shared mode boundary. Reuse existing generators and research-calibrated
   mutation logic rather than creating parallel implementations.
-- [x] Migrate persisted archetype selections safely to the new default and keep
+- [x] Migrate persisted legacy selections safely to the new default and keep
   rule/neighborhood locks, section randomization, full-instrument randomization,
   Randomize All, and snapshot history behavior coherent.
 - [x] Preserve the current 3D preset catalog during this epic; only its data and
   randomizer integration may change.
+- [x] Keep each instrument's user-selected randomization behavior in one typed
+  `strategies` object. Use domain-specific Rule modes, Instrument focus, and
+  Gradient styles beneath that shared semantic boundary.
 - [x] Verify exact preset application, custom variation identity, procedural
   validity, mode persistence, locked/unlocked neighborhoods, and both C2 and
   Generations outcomes in 2D and 3D.
@@ -76,7 +79,7 @@ Status: **Complete**
   while Variations and Procedural return Custom with accurate origin data.
 - [x] Rule and neighborhood locks remain correct for section randomization,
   full-instrument randomization, and Randomize All.
-- [x] Old persisted archetype state migrates safely, and switching mode,
+- [x] Old persisted randomizer state migrates safely, and switching mode,
   neighborhood, or instrument never leaves an invalid selection.
 - [x] The 3D preset catalog is unchanged, and browser console/WebGL diagnostics
   remain clean through representative 2D and 3D runs.

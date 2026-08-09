@@ -42,7 +42,7 @@ export function RuleSection({
   const randomizeRuleSection = useRandomizerStore((state) => state.randomizeRuleSection);
   const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
   const {
-    isPinnedByInstrumentArchetype,
+    isPinnedByInstrumentFocus,
     ruleNeighborhood,
     selectNeighborhood,
   } = useRuleNeighborhoodControl();
@@ -78,11 +78,11 @@ export function RuleSection({
           content: (
             <ToolbarSelect
               ariaLabel="Rule neighborhood"
-              disabled={isPinnedByInstrumentArchetype}
+              disabled={isPinnedByInstrumentFocus}
               maxWidth={48}
               options={RULE_NEIGHBORHOOD_OPTIONS}
-              title={isPinnedByInstrumentArchetype
-                ? 'Neighborhood pinned by instrument archetype'
+              title={isPinnedByInstrumentFocus
+                ? 'Neighborhood pinned by instrument focus'
                 : undefined}
               triggerLabel={RULE_NEIGHBORHOOD_SHORT_LABELS[ruleNeighborhood]}
               value={ruleNeighborhood}

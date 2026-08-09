@@ -4,7 +4,7 @@ import {
   useInstrumentStore,
 } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
-import { TONAL_GRADIENT_ARCHETYPES } from '../../../visual/tonalGradientGenerator';
+import { TONAL_GRADIENT_STYLES } from '../../../visual/tonalGradientGenerator';
 import { ControlOverrideNote } from '../../components/layout/ControlOverrideNote';
 import { Switch } from '../../components/ui/Switch';
 import { RandomizerGradientRow } from '../../components/domain/randomizer/RandomizerGradientRow';
@@ -18,11 +18,11 @@ export function RandomizerLineagesSection() {
   const generateLineageTonalGradient = useRandomizerStore(
     (state) => state.generateLineageTonalGradient,
   );
-  const selectedTonalArchetype = useRandomizerStore(
-    (state) => state.archetypes.tonalGradient,
+  const selectedTonalGradientStyle = useRandomizerStore(
+    (state) => state.strategies.tonalGradient,
   );
-  const setRandomizerArchetype = useRandomizerStore(
-    (state) => state.setRandomizerArchetype,
+  const setRandomizerStrategy = useRandomizerStore(
+    (state) => state.setRandomizerStrategy,
   );
   const setVisualRandomizerOverride = useRandomizerStore(
     (state) => state.setVisualRandomizerOverride,
@@ -49,13 +49,13 @@ export function RandomizerLineagesSection() {
           setVisualRandomizerOverride(enabled ? 'lineage-tonal' : 'none')}
       />
       <RandomizerGradientRow
-        ariaLabel="Tonal gradient randomizer archetype"
+        ariaLabel="Tonal gradient randomizer style"
         disabled={!lineageFeaturesAvailable}
         label="Tonal Gradient"
-        options={TONAL_GRADIENT_ARCHETYPES}
-        value={selectedTonalArchetype}
-        onChange={(archetype) =>
-          setRandomizerArchetype('tonalGradient', archetype)}
+        options={TONAL_GRADIENT_STYLES}
+        value={selectedTonalGradientStyle}
+        onChange={(style) =>
+          setRandomizerStrategy('tonalGradient', style)}
         onRandomize={generateLineageTonalGradient}
       />
     </RandomizerSectionShell>

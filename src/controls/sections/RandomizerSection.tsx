@@ -8,14 +8,14 @@ export type RandomizerSectionProps = {
 
 export function RandomizerSection({ onRandomizerOpen }: RandomizerSectionProps) {
   const selectedInstrumentFocus = useRandomizerStore(
-    (state) => state.archetypes.instrument,
+    (state) => state.strategies.instrument,
   );
   const randomizeInstrument = useRandomizerStore((state) => state.randomizeInstrument);
   const randomizeAllInstrument = useRandomizerStore(
     (state) => state.randomizeAllInstrument,
   );
-  const setRandomizerArchetype = useRandomizerStore(
-    (state) => state.setRandomizerArchetype,
+  const setRandomizerStrategy = useRandomizerStore(
+    (state) => state.setRandomizerStrategy,
   );
   return (
     <RandomizerSectionView
@@ -27,7 +27,7 @@ export function RandomizerSection({ onRandomizerOpen }: RandomizerSectionProps) 
       )}
       onConfigure={onRandomizerOpen}
       onInstrumentFocusChange={(focus) =>
-        setRandomizerArchetype('instrument', focus)}
+        setRandomizerStrategy('instrument', focus)}
       onRandomize={randomizeInstrument}
       onRandomizeAll={randomizeAllInstrument}
       selectedInstrumentFocus={selectedInstrumentFocus}

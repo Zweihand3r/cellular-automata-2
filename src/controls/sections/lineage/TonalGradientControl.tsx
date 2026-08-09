@@ -1,6 +1,6 @@
 import { Link2, Shuffle, Unlink2 } from 'lucide-react';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
-import { TONAL_GRADIENT_ARCHETYPES } from '../../../visual/tonalGradientGenerator';
+import { TONAL_GRADIENT_STYLES } from '../../../visual/tonalGradientGenerator';
 import { Button } from '../../components/ui/Button';
 import { InlineIconToggle } from '../../components/ui/InlineIconToggle';
 import { Select } from '../../components/ui/Select';
@@ -8,19 +8,19 @@ import './TonalGradientControl.css';
 
 const TONAL_GRADIENT_OPTIONS = [
   { label: 'Any', value: 'any' as const },
-  ...TONAL_GRADIENT_ARCHETYPES.map(({ id, label }) => ({
+  ...TONAL_GRADIENT_STYLES.map(({ id, label }) => ({
     label,
     value: id,
   })),
 ];
 
 export function TonalGradientControl() {
-  const archetype = useRandomizerStore((state) => state.archetypes.tonalGradient);
+  const style = useRandomizerStore((state) => state.strategies.tonalGradient);
   const generateLineageTonalGradient = useRandomizerStore(
     (state) => state.generateLineageTonalGradient,
   );
-  const setRandomizerArchetype = useRandomizerStore(
-    (state) => state.setRandomizerArchetype,
+  const setRandomizerStrategy = useRandomizerStore(
+    (state) => state.setRandomizerStrategy,
   );
   const setVisualRandomizerOverride = useRandomizerStore(
     (state) => state.setVisualRandomizerOverride,
@@ -49,12 +49,12 @@ export function TonalGradientControl() {
       </span>
       <div className="lineage-tonal-gradient-actions">
         <Select
-          ariaLabel="Tonal gradient archetype"
+          ariaLabel="Tonal gradient style"
           className="lineage-tonal-gradient-select"
           options={TONAL_GRADIENT_OPTIONS}
-          value={archetype}
-          onChange={(nextArchetype) =>
-            setRandomizerArchetype('tonalGradient', nextArchetype)
+          value={style}
+          onChange={(nextStyle) =>
+            setRandomizerStrategy('tonalGradient', nextStyle)
           }
         />
         <Button

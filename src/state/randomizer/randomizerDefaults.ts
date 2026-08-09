@@ -1,5 +1,5 @@
 import type {
-  RandomizerArchetypes,
+  RandomizerStrategies,
   RandomizerLocks,
   SeedLockBehavior,
   VisualRandomizerOverride,
@@ -42,15 +42,15 @@ export const forceUnlockedRandomizerLocks: RandomizerLocks = {
   visual: false,
 };
 
-export const initialRandomizerArchetypes: RandomizerArchetypes = {
-  instrument: 'any',
+export const initialRandomizerStrategies: RandomizerStrategies = {
   ageGradient: 'any',
   decayGradient: 'any',
+  instrument: 'any',
   lifecycleGradient: 'any',
   refractoryGradient: 'any',
+  rule: DEFAULT_RULE_RANDOMIZER_MODE,
   tonalGradient: 'any',
 };
 
-export const initialRuleRandomizerMode = DEFAULT_RULE_RANDOMIZER_MODE;
 export const initialSeedLockBehavior: SeedLockBehavior = 'keep-grid';
 export const initialVisualRandomizerOverride: VisualRandomizerOverride = 'none';

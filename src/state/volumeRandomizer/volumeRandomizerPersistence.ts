@@ -1,127 +1,85 @@
 import {
-  AGE_GRADIENT_ARCHETYPES,
-  LIFECYCLE_GRADIENT_ARCHETYPES,
-  REFRACTORY_GRADIENT_ARCHETYPES,
+  AGE_GRADIENT_STYLES,
+  LIFECYCLE_GRADIENT_STYLES,
+  REFRACTORY_GRADIENT_STYLES,
 } from '../../constants/visualPresets';
 import {
-  isRuleRandomizerMode,
-} from '../../simulation/rules/ruleRandomizerContract';
+  normalizeInstrumentRandomizerFocus,
+  normalizeRandomizerStyle,
+  normalizeRuleRandomizerStrategy,
+} from '../randomizer/randomizerStrategyPersistence';
 import {
-  initialVolumeRandomizerArchetypes,
-  initialVolumeRuleRandomizerMode,
+  initialVolumeRandomizerStrategies,
   initialVolumeSeedLockBehavior,
 } from './volumeRandomizerDefaults';
 import {
   normalizeVolumeRandomizerLocks,
 } from './volumeRandomizerLockPolicy';
 import type {
-  VolumeAgeGradientArchetypeSelection,
-  VolumeInstrumentArchetypeSelection,
-  VolumeLifecycleGradientArchetypeSelection,
   VolumeRandomizerState,
   VolumeRandomizerStore,
-  VolumeRefractoryGradientArchetypeSelection,
+  VolumeRandomizerStrategies,
   VolumeSeedLockBehavior,
 } from './volumeRandomizerTypes';
+
+type LegacyVolumeRandomizerSelections =
+  & Omit<Partial<VolumeRandomizerStrategies>, 'rule'>
+  & { rule?: unknown };
+
+type PersistedVolumeRandomizerState =
+  & Omit<Partial<VolumeRandomizerState>, 'strategies'>
+  & {
+    // Pre-v2 storage fields stay confined to this migration boundary.
+    archetypes?: LegacyVolumeRandomizerSelections;
+    ruleMode?: unknown;
+    strategies?: Partial<VolumeRandomizerStrategies>;
+  };
 
 export function mergePersistedVolumeRandomizerState(
   persistedState: unknown,
   currentState: VolumeRandomizerStore,
 ): VolumeRandomizerStore {
-  const persisted =
-    persistedState as Partial<VolumeRandomizerState> | undefined;
+  const persisted = persistedState as
+    PersistedVolumeRandomizerState | undefined;
+  const strategies = persisted?.strategies;
+  const legacySelections = persisted?.archetypes;
+  const readStrategy = <
+    TTarget extends keyof VolumeRandomizerStrategies,
+  >(
+    target: TTarget,
+  ) => strategies?.[target] ?? legacySelections?.[target];
 
   return {
     ...currentState,
-    ...persisted,
-    archetypes: {
-      ageGradient: normalizeAgeGradientArchetype(
-        persisted?.archetypes?.ageGradient,
+    locks: normalizeVolumeRandomizerLocks(persisted?.locks),
+    strategies: {
+      ageGradient: normalizeRandomizerStyle(
+        readStrategy('ageGradient'),
+        AGE_GRADIENT_STYLES,
+        initialVolumeRandomizerStrategies.ageGradient,
       ),
-      instrument: normalizeInstrumentArchetype(
-        persisted?.archetypes?.instrument,
+      instrument: normalizeInstrumentRandomizerFocus(
+        readStrategy('instrument'),
       ),
-      lifecycleGradient: normalizeLifecycleGradientArchetype(
-        persisted?.archetypes?.lifecycleGradient,
+      lifecycleGradient: normalizeRandomizerStyle(
+        readStrategy('lifecycleGradient'),
+        LIFECYCLE_GRADIENT_STYLES,
+        initialVolumeRandomizerStrategies.lifecycleGradient,
       ),
-      refractoryGradient: normalizeRefractoryGradientArchetype(
-        persisted?.archetypes?.refractoryGradient,
+      refractoryGradient: normalizeRandomizerStyle(
+        readStrategy('refractoryGradient'),
+        REFRACTORY_GRADIENT_STYLES,
+        initialVolumeRandomizerStrategies.refractoryGradient,
+      ),
+      rule: normalizeRuleRandomizerStrategy(
+        strategies?.rule ?? persisted?.ruleMode,
+        initialVolumeRandomizerStrategies.rule,
       ),
     },
-    locks: normalizeVolumeRandomizerLocks(persisted?.locks),
-    ruleMode: normalizeRuleMode(persisted?.ruleMode),
     seedLockBehavior: normalizeSeedLockBehavior(
       persisted?.seedLockBehavior,
     ),
   };
-}
-
-function normalizeInstrumentArchetype(
-  archetype: VolumeInstrumentArchetypeSelection | undefined,
-): VolumeInstrumentArchetypeSelection {
-  return archetype === 'structured'
-    ? archetype
-    : initialVolumeRandomizerArchetypes.instrument;
-}
-
-function normalizeRuleMode(value: unknown) {
-  return isRuleRandomizerMode(value)
-    ? value
-    : initialVolumeRuleRandomizerMode;
-}
-
-function normalizeAgeGradientArchetype(
-  archetype: VolumeAgeGradientArchetypeSelection | undefined,
-): VolumeAgeGradientArchetypeSelection {
-  if (
-    archetype !== undefined &&
-    (
-      archetype === 'any' ||
-      AGE_GRADIENT_ARCHETYPES.some(
-        (option) => option.id === archetype,
-      )
-    )
-  ) {
-    return archetype;
-  }
-
-  return initialVolumeRandomizerArchetypes.ageGradient;
-}
-
-function normalizeRefractoryGradientArchetype(
-  archetype: VolumeRefractoryGradientArchetypeSelection | undefined,
-): VolumeRefractoryGradientArchetypeSelection {
-  if (
-    archetype !== undefined &&
-    (
-      archetype === 'any' ||
-      REFRACTORY_GRADIENT_ARCHETYPES.some(
-        (option) => option.id === archetype,
-      )
-    )
-  ) {
-    return archetype;
-  }
-
-  return initialVolumeRandomizerArchetypes.refractoryGradient;
-}
-
-function normalizeLifecycleGradientArchetype(
-  archetype: VolumeLifecycleGradientArchetypeSelection | undefined,
-): VolumeLifecycleGradientArchetypeSelection {
-  if (
-    archetype !== undefined &&
-    (
-      archetype === 'any' ||
-      LIFECYCLE_GRADIENT_ARCHETYPES.some(
-        (option) => option.id === archetype,
-      )
-    )
-  ) {
-    return archetype;
-  }
-
-  return initialVolumeRandomizerArchetypes.lifecycleGradient;
 }
 
 function normalizeSeedLockBehavior(

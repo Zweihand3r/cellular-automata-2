@@ -1,5 +1,5 @@
 import type {
-  VolumeRandomizerArchetypes,
+  VolumeRandomizerStrategies,
   VolumeRandomizerLocks,
   VolumeSeedLockBehavior,
 } from './volumeRandomizerTypes';
@@ -38,15 +38,14 @@ VolumeRandomizerLocks = {
   visual: false,
 };
 
-export const initialVolumeRandomizerArchetypes:
-VolumeRandomizerArchetypes = {
+export const initialVolumeRandomizerStrategies:
+VolumeRandomizerStrategies = {
   ageGradient: 'any',
   instrument: 'any',
   lifecycleGradient: 'any',
   refractoryGradient: 'any',
+  rule: DEFAULT_RULE_RANDOMIZER_MODE,
 };
 
-export const initialVolumeRuleRandomizerMode =
-  DEFAULT_RULE_RANDOMIZER_MODE;
 export const initialVolumeSeedLockBehavior:
 VolumeSeedLockBehavior = 'keep-volume';

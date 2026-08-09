@@ -9,9 +9,8 @@ import type {
 } from './volume/volumeTypes';
 import {
   forceUnlockedVolumeRandomizerLocks,
-  initialVolumeRandomizerArchetypes,
+  initialVolumeRandomizerStrategies,
   initialVolumeRandomizerLocks,
-  initialVolumeRuleRandomizerMode,
   initialVolumeSeedLockBehavior,
 } from './volumeRandomizer/volumeRandomizerDefaults';
 import {
@@ -43,17 +42,17 @@ import {
 } from './volumeRandomizer/volumeVisualRandomizer';
 
 export type {
-  VolumeAgeGradientArchetypeSelection,
-  VolumeInstrumentArchetypeSelection,
-  VolumeLifecycleGradientArchetypeSelection,
+  AgeGradientStyleSelection,
+  InstrumentRandomizerFocus,
+  LifecycleGradientStyleSelection,
   VolumeRandomizerActions,
-  VolumeRandomizerArchetypes,
-  VolumeRandomizerArchetypeTarget,
+  VolumeRandomizerStrategies,
+  VolumeRandomizerStrategyTarget,
   VolumeRandomizerLocks,
   VolumeRandomizerLockSection,
   VolumeRandomizerState,
   VolumeRandomizerStore,
-  VolumeRefractoryGradientArchetypeSelection,
+  RefractoryGradientStyleSelection,
   VolumeSeedLockBehavior,
 } from './volumeRandomizer/volumeRandomizerTypes';
 export type {
@@ -64,18 +63,17 @@ export const useVolumeRandomizerStore =
 create<VolumeRandomizerStore>()(
   persist(
     (set, get) => ({
-      archetypes: { ...initialVolumeRandomizerArchetypes },
+      strategies: { ...initialVolumeRandomizerStrategies },
       locks: { ...initialVolumeRandomizerLocks },
-      ruleMode: initialVolumeRuleRandomizerMode,
       seedLockBehavior: initialVolumeSeedLockBehavior,
       randomizeAgeGradient: () => {
-        const { archetypes, locks } = get();
+        const { locks, strategies } = get();
 
         applyVolumeInstrumentRandomizerPatch('visual-randomizer', (state) =>
           createRandomVolumeAgeGradientPatch(
             state,
             locks,
-            archetypes.ageGradient,
+            strategies.ageGradient,
           ),
         );
       },
@@ -86,23 +84,21 @@ create<VolumeRandomizerStore>()(
         );
       },
       randomizeAllInstrument: () => {
-        const { archetypes, ruleMode } = get();
+        const { strategies } = get();
 
         applyVolumeInstrumentRandomizerPatch('instrument-randomizer', (state) =>
           createRandomVolumeInstrumentPatch(
             state,
             forceUnlockedVolumeRandomizerLocks,
-            archetypes,
-            ruleMode,
+            strategies,
             initialVolumeSeedLockBehavior,
           ),
         );
       },
       randomizeInstrument: () => {
         const {
-          archetypes,
+          strategies,
           locks,
-          ruleMode,
           seedLockBehavior,
         } = get();
 
@@ -110,30 +106,29 @@ create<VolumeRandomizerStore>()(
           createRandomVolumeInstrumentPatch(
             state,
             locks,
-            archetypes,
-            ruleMode,
+            strategies,
             seedLockBehavior,
           ),
         );
       },
       randomizeLifecycleGradient: () => {
-        const { archetypes, locks } = get();
+        const { locks, strategies } = get();
 
         applyVolumeInstrumentRandomizerPatch('visual-randomizer', (state) =>
           createRandomVolumeLifecycleGradientPatch(
             state,
             locks,
-            archetypes.lifecycleGradient,
+            strategies.lifecycleGradient,
           ),
         );
       },
       randomizeRefractoryGradient: () => {
-        const { archetypes } = get();
+        const { strategies } = get();
 
         applyVolumeInstrumentRandomizerPatch('visual-randomizer', (state) =>
           createRandomVolumeRefractoryGradientPatch(
             state,
-            archetypes.refractoryGradient,
+            strategies.refractoryGradient,
           ),
         );
       },
@@ -144,23 +139,23 @@ create<VolumeRandomizerStore>()(
         );
       },
       randomizeRuleForCurrentNeighborhood: () => {
-        const { ruleMode } = get();
+        const { strategies } = get();
 
         applyVolumeRuleRandomizerPatch((state) =>
           createRandomVolumeRuleForCurrentNeighborhoodPatch(
             state,
-            ruleMode,
+            strategies.rule,
           ),
         );
       },
       randomizeRuleSection: () => {
-        const { locks, ruleMode } = get();
+        const { locks, strategies } = get();
 
         applyVolumeRuleRandomizerPatch((state) =>
           createRandomVolumeRulePatch(
             state,
             locks,
-            ruleMode,
+            strategies.rule,
           ),
         );
       },
@@ -175,38 +170,34 @@ create<VolumeRandomizerStore>()(
         );
       },
       randomizeVisualSection: () => {
-        const { archetypes, locks } = get();
+        const { locks, strategies } = get();
 
         applyVolumeInstrumentRandomizerPatch('visual-randomizer', (state) =>
           createRandomVolumeVisualPatch(
             state,
             locks,
-            archetypes,
+            strategies,
           ),
         );
       },
-      resetRandomizerSelections: () => {
+      resetRandomizerStrategies: () => {
         set({
-          archetypes: { ...initialVolumeRandomizerArchetypes },
-          ruleMode: initialVolumeRuleRandomizerMode,
+          strategies: { ...initialVolumeRandomizerStrategies },
         });
       },
       resetRandomizerLocks: () => {
         set({ locks: { ...initialVolumeRandomizerLocks } });
       },
-      setRandomizerArchetype: (target, archetype) => {
+      setRandomizerStrategy: (target, strategy) => {
         set((state) => ({
-          archetypes: {
-            ...state.archetypes,
-            [target]: archetype,
+          strategies: {
+            ...state.strategies,
+            [target]: strategy,
           },
         }));
       },
       setSeedLockBehavior: (seedLockBehavior) => {
         set({ seedLockBehavior });
-      },
-      setRuleRandomizerMode: (ruleMode) => {
-        set({ ruleMode });
       },
       toggleRandomizerLock: (section) => {
         set((state) => ({
@@ -221,12 +212,14 @@ create<VolumeRandomizerStore>()(
       name: 'ca2-volume-randomizer-v1',
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
-        archetypes: state.archetypes,
+        strategies: state.strategies,
         locks: state.locks,
-        ruleMode: state.ruleMode,
         seedLockBehavior: state.seedLockBehavior,
       }),
       merge: mergePersistedVolumeRandomizerState,
+      // The custom merge owns legacy-shape migration and validation.
+      migrate: (persistedState) => persistedState,
+      version: 2,
     },
   ),
 );

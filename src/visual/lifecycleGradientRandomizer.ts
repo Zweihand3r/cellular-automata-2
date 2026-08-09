@@ -2,7 +2,7 @@ import {
   applyGradientTimingPreset,
   type AgeGradientStop,
   type GradientTimingPresetId,
-  type LifecycleGradientArchetypeId,
+  type LifecycleGradientStyleId,
 } from '../constants/visualPresets';
 import { hslToHex } from '../utilities/colorUtils';
 import { createJitteredPositions, stopsFromColors } from '../utilities/gradientUtils';
@@ -21,13 +21,13 @@ export type RandomLifecycleGradient = {
 };
 
 export type RandomLifecycleGradientOptions = {
-  archetype?: LifecycleGradientArchetypeId;
+  style?: LifecycleGradientStyleId;
   backgroundColor: string;
 };
 
 type LifecyclePatch = Omit<RandomLifecycleGradient, 'decayAliveColor'>;
 
-const WEIGHTED_LIFECYCLE_ARCHETYPES: Array<WeightedOption<LifecycleGradientArchetypeId>> = [
+const WEIGHTED_LIFECYCLE_STYLES: Array<WeightedOption<LifecycleGradientStyleId>> = [
   { value: 'cycle', weight: 0.14 },
   { value: 'rise-fall', weight: 0.16 },
   { value: 'flare-echo', weight: 0.13 },
@@ -40,12 +40,12 @@ const WEIGHTED_LIFECYCLE_ARCHETYPES: Array<WeightedOption<LifecycleGradientArche
 ];
 
 export function createRandomLifecycleGradient({
-  archetype = pickWeightedLifecycleArchetype(),
+  style = pickWeightedLifecycleStyle(),
   backgroundColor,
 }: RandomLifecycleGradientOptions): RandomLifecycleGradient {
   const background = createColorContext(backgroundColor);
 
-  switch (archetype) {
+  switch (style) {
     case 'burn-in':
       return createLifecycleResult(background, createBurnInLifecycle(background));
     case 'cycle':
@@ -467,6 +467,6 @@ function createNearBackgroundColor(background: ColorContext) {
   );
 }
 
-function pickWeightedLifecycleArchetype() {
-  return pickWeighted(WEIGHTED_LIFECYCLE_ARCHETYPES);
+function pickWeightedLifecycleStyle() {
+  return pickWeighted(WEIGHTED_LIFECYCLE_STYLES);
 }

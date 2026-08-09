@@ -60,21 +60,21 @@ export type RefractoryGradientPreset = {
   stops: AgeGradientStop[];
 };
 
-export type AgeGradientArchetypeId = 'pulse' | 'flow' | 'rise' | 'flare';
+export type AgeGradientStyleId = 'pulse' | 'flow' | 'rise' | 'flare';
 
-export type AgeGradientArchetypeOption = {
-  id: AgeGradientArchetypeId;
+export type AgeGradientStyleOption = {
+  id: AgeGradientStyleId;
   label: string;
 };
 
-export type DecayGradientArchetypeId = 'echo' | 'fade' | 'stain';
+export type DecayGradientStyleId = 'echo' | 'fade' | 'stain';
 
-export type DecayGradientArchetypeOption = {
-  id: DecayGradientArchetypeId;
+export type DecayGradientStyleOption = {
+  id: DecayGradientStyleId;
   label: string;
 };
 
-export type LifecycleGradientArchetypeId =
+export type LifecycleGradientStyleId =
   | 'cycle'
   | 'rise-fall'
   | 'flare-echo'
@@ -85,18 +85,18 @@ export type LifecycleGradientArchetypeId =
   | 'polarity'
   | 'heatmap';
 
-export type LifecycleGradientArchetypeOption = {
-  id: LifecycleGradientArchetypeId;
+export type LifecycleGradientStyleOption = {
+  id: LifecycleGradientStyleId;
   label: string;
 };
 
-export type RefractoryGradientArchetypeId =
+export type RefractoryGradientStyleId =
   | 'flow'
   | 'echo'
   | 'stain';
 
-export type RefractoryGradientArchetypeOption = {
-  id: RefractoryGradientArchetypeId;
+export type RefractoryGradientStyleOption = {
+  id: RefractoryGradientStyleId;
   label: string;
 };
 
@@ -122,20 +122,20 @@ export const DEFAULT_SHADING_MODE: ShadingMode = 'mono';
 export const STRUCTURED_VISUAL_AGE_LENGTH_RANGE = [6, 28] as const;
 export const DEFAULT_EXPERIMENTAL_GLOW_RADIUS = 16;
 export const MAX_EXPERIMENTAL_GLOW_RADIUS = 32;
-export const AGE_GRADIENT_ARCHETYPES: AgeGradientArchetypeOption[] = [
+export const AGE_GRADIENT_STYLES: AgeGradientStyleOption[] = [
   { id: 'pulse', label: 'Pulse' },
   { id: 'flow', label: 'Flow' },
   { id: 'rise', label: 'Rise' },
   { id: 'flare', label: 'Flare' },
 ];
 
-export const DECAY_GRADIENT_ARCHETYPES: DecayGradientArchetypeOption[] = [
+export const DECAY_GRADIENT_STYLES: DecayGradientStyleOption[] = [
   { id: 'echo', label: 'Echo' },
   { id: 'fade', label: 'Fade' },
   { id: 'stain', label: 'Stain' },
 ];
 
-export const LIFECYCLE_GRADIENT_ARCHETYPES: LifecycleGradientArchetypeOption[] = [
+export const LIFECYCLE_GRADIENT_STYLES: LifecycleGradientStyleOption[] = [
   { id: 'cycle', label: 'Cycle' },
   { id: 'rise-fall', label: 'Rise/Fall' },
   { id: 'flare-echo', label: 'Flare Echo' },
@@ -147,8 +147,8 @@ export const LIFECYCLE_GRADIENT_ARCHETYPES: LifecycleGradientArchetypeOption[] =
   { id: 'plasma', label: 'Plasma' },
 ];
 
-export const REFRACTORY_GRADIENT_ARCHETYPES:
-  RefractoryGradientArchetypeOption[] = [
+export const REFRACTORY_GRADIENT_STYLES:
+  RefractoryGradientStyleOption[] = [
     { id: 'flow', label: 'Flow' },
     { id: 'echo', label: 'Echo' },
     { id: 'stain', label: 'Stain' },

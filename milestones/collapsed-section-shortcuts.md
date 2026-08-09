@@ -68,7 +68,7 @@ Manual check:
 
 - [x] Rule 2D: add the current-neighborhood preset select where presets apply.
 - [x] Rule 2D: add a short neighborhood select using `VN4`, `M8`, `VN12`, and
-  `M24`; reuse existing pinning and archetype-reset behavior.
+  `M24`; reuse existing pinning and strategy-reset behavior.
 - [x] Rule 3D: add the current-neighborhood preset select and `VN6` / `M26`
   neighborhood select.
 - [x] Keep 3D state count in the expanded Rule editor; changing `C` alone is

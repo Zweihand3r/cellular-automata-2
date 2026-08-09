@@ -1,4 +1,4 @@
-import { REFRACTORY_GRADIENT_ARCHETYPES } from '../../../constants/visualPresets';
+import { REFRACTORY_GRADIENT_STYLES } from '../../../constants/visualPresets';
 import { getRefractoryStateCount } from '../../../simulation/rules/ruleStateCount';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
@@ -41,8 +41,8 @@ export function RefractoryVisualControls({
   const updateStop = useInstrumentStore(
     (state) => state.updateRefractoryGradientStop,
   );
-  const selectedArchetype = useRandomizerStore(
-    (state) => state.archetypes.refractoryGradient,
+  const selectedStyle = useRandomizerStore(
+    (state) => state.strategies.refractoryGradient,
   );
   const randomizeGradient = useRandomizerStore(
     (state) => state.randomizeRefractoryGradient,
@@ -50,20 +50,20 @@ export function RefractoryVisualControls({
   const randomizeStopColors = useRandomizerStore(
     (state) => state.randomizeRefractoryGradientStopColors,
   );
-  const setRandomizerArchetype = useRandomizerStore(
-    (state) => state.setRandomizerArchetype,
+  const setRandomizerStrategy = useRandomizerStore(
+    (state) => state.setRandomizerStrategy,
   );
   const refractoryStateCount = getRefractoryStateCount(stateCount);
 
   return (
     <>
       <VisualRandomizerControls
-        ariaLabel="Refractory randomizer archetype"
+        ariaLabel="Refractory randomizer style"
         buttonLabel="Generate refractory visual"
-        options={REFRACTORY_GRADIENT_ARCHETYPES}
-        value={selectedArchetype}
+        options={REFRACTORY_GRADIENT_STYLES}
+        value={selectedStyle}
         onChange={(value) => (
-          setRandomizerArchetype('refractoryGradient', value)
+          setRandomizerStrategy('refractoryGradient', value)
         )}
         onRandomize={randomizeGradient}
       />

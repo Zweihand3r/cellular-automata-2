@@ -1,7 +1,7 @@
 import {
-  AGE_GRADIENT_ARCHETYPES,
-  DECAY_GRADIENT_ARCHETYPES,
-  LIFECYCLE_GRADIENT_ARCHETYPES,
+  AGE_GRADIENT_STYLES,
+  DECAY_GRADIENT_STYLES,
+  LIFECYCLE_GRADIENT_STYLES,
 } from '../../constants/visualPresets';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
@@ -30,14 +30,14 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
   const setBackgroundColor = useInstrumentStore((state) => state.setBackgroundColor);
   const setShadingMode = useInstrumentStore((state) => state.setShadingMode);
   const isRandomizerLocked = useRandomizerStore((state) => state.locks.visual);
-  const selectedAgeArchetype = useRandomizerStore(
-    (state) => state.archetypes.ageGradient,
+  const selectedAgeGradientStyle = useRandomizerStore(
+    (state) => state.strategies.ageGradient,
   );
-  const selectedDecayArchetype = useRandomizerStore(
-    (state) => state.archetypes.decayGradient,
+  const selectedDecayGradientStyle = useRandomizerStore(
+    (state) => state.strategies.decayGradient,
   );
-  const selectedLifecycleArchetype = useRandomizerStore(
-    (state) => state.archetypes.lifecycleGradient,
+  const selectedLifecycleGradientStyle = useRandomizerStore(
+    (state) => state.strategies.lifecycleGradient,
   );
   const randomizeAgeGradient = useRandomizerStore((state) => state.randomizeAgeGradient);
   const randomizeDecayGradient = useRandomizerStore((state) => state.randomizeDecayGradient);
@@ -45,8 +45,8 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
     (state) => state.randomizeLifecycleGradient,
   );
   const randomizeVisualSection = useRandomizerStore((state) => state.randomizeVisualSection);
-  const setRandomizerArchetype = useRandomizerStore(
-    (state) => state.setRandomizerArchetype,
+  const setRandomizerStrategy = useRandomizerStore(
+    (state) => state.setRandomizerStrategy,
   );
   const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
 
@@ -116,21 +116,21 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
 
       {shadingMode === 'age' && (
         <VisualRandomizerControls
-          ariaLabel="Age randomizer archetype"
+          ariaLabel="Age randomizer style"
           buttonLabel="Randomize age gradient"
-          options={AGE_GRADIENT_ARCHETYPES}
-          value={selectedAgeArchetype}
-          onChange={(value) => setRandomizerArchetype('ageGradient', value)}
+          options={AGE_GRADIENT_STYLES}
+          value={selectedAgeGradientStyle}
+          onChange={(value) => setRandomizerStrategy('ageGradient', value)}
           onRandomize={handleAgeRandomize}
         />
       )}
       {shadingMode === 'decay' && (
         <VisualRandomizerControls
-          ariaLabel="Decay randomizer archetype"
+          ariaLabel="Decay randomizer style"
           buttonLabel="Randomize decay gradient"
-          options={DECAY_GRADIENT_ARCHETYPES}
-          value={selectedDecayArchetype}
-          onChange={(value) => setRandomizerArchetype('decayGradient', value)}
+          options={DECAY_GRADIENT_STYLES}
+          value={selectedDecayGradientStyle}
+          onChange={(value) => setRandomizerStrategy('decayGradient', value)}
           onRandomize={handleDecayRandomize}
         />
       )}
@@ -142,11 +142,11 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
       )}
       {shadingMode === 'lifecycle' && (
         <VisualRandomizerControls
-          ariaLabel="Lifecycle randomizer archetype"
+          ariaLabel="Lifecycle randomizer style"
           buttonLabel="Randomize lifecycle gradients"
-          options={LIFECYCLE_GRADIENT_ARCHETYPES}
-          value={selectedLifecycleArchetype}
-          onChange={(value) => setRandomizerArchetype('lifecycleGradient', value)}
+          options={LIFECYCLE_GRADIENT_STYLES}
+          value={selectedLifecycleGradientStyle}
+          onChange={(value) => setRandomizerStrategy('lifecycleGradient', value)}
           onRandomize={handleLifecycleRandomize}
         />
       )}

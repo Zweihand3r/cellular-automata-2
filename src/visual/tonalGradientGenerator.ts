@@ -9,7 +9,7 @@ import { createJitteredPositions } from '../utilities/gradientUtils';
 import { lerp } from '../utilities/numberUtils';
 import { choose, randomInteger, rollChance } from '../utilities/randomUtils';
 
-export type TonalGradientArchetypeId =
+export type TonalGradientStyleId =
   | 'contrast'
   | 'rise'
   | 'pulse'
@@ -20,11 +20,11 @@ export type TonalGradientArchetypeId =
   | 'flare-echo'
   | 'loop-fade';
 
-export type TonalGradientArchetypeSelection = 'any' | TonalGradientArchetypeId;
+export type TonalGradientStyleSelection = 'any' | TonalGradientStyleId;
 export type TonalGradientProfile = 'default' | 'structured';
 
-export type TonalGradientArchetypeOption = {
-  id: TonalGradientArchetypeId;
+export type TonalGradientStyleOption = {
+  id: TonalGradientStyleId;
   label: string;
   shadingMode: ShadingMode;
 };
@@ -46,7 +46,7 @@ export type TonalGradientVisual = {
 };
 
 export type TonalGradientOptions = {
-  archetype: TonalGradientArchetypeSelection;
+  style: TonalGradientStyleSelection;
   profile?: TonalGradientProfile;
   purpose: TonalGradientPurpose;
 };
@@ -62,14 +62,14 @@ type TonalPalette = {
 
 const TONAL_BACKGROUND_COLOR = '#000000';
 const TONAL_FOREGROUND_COLOR = '#ffffff';
-const STRUCTURED_TONAL_ARCHETYPES: readonly TonalGradientArchetypeId[] = [
+const STRUCTURED_TONAL_STYLES: readonly TonalGradientStyleId[] = [
   'contrast',
   'rise',
   'flare',
   'rise-fall',
 ];
 
-export const TONAL_GRADIENT_ARCHETYPES: readonly TonalGradientArchetypeOption[] = [
+export const TONAL_GRADIENT_STYLES: readonly TonalGradientStyleOption[] = [
   { id: 'contrast', label: 'Contrast', shadingMode: 'mono' },
   { id: 'rise', label: 'Rise', shadingMode: 'age' },
   { id: 'pulse', label: 'Pulse', shadingMode: 'age' },
@@ -82,46 +82,46 @@ export const TONAL_GRADIENT_ARCHETYPES: readonly TonalGradientArchetypeOption[] 
 ];
 
 export function createTonalGradientVisual({
-  archetype,
+  style,
   profile = 'default',
   purpose,
 }: TonalGradientOptions): TonalGradientVisual {
-  const resolvedArchetype = resolveTonalGradientArchetype(archetype, profile);
+  const resolvedStyle = resolveTonalGradientStyle(style, profile);
 
   switch (purpose) {
     case 'lineage': {
       const visual = createLineageTonalVisual(
-        resolvedArchetype,
+        resolvedStyle,
         createTonalPalette(),
       );
 
       return profile === 'structured'
-        ? applyStructuredTonalProfile(visual, resolvedArchetype)
+        ? applyStructuredTonalProfile(visual, resolvedStyle)
         : visual;
     }
   }
 }
 
-function resolveTonalGradientArchetype(
-  archetype: TonalGradientArchetypeSelection,
+function resolveTonalGradientStyle(
+  style: TonalGradientStyleSelection,
   profile: TonalGradientProfile,
-): TonalGradientArchetypeId {
-  if (archetype !== 'any') {
-    return archetype;
+): TonalGradientStyleId {
+  if (style !== 'any') {
+    return style;
   }
 
   if (profile === 'structured') {
-    return choose(STRUCTURED_TONAL_ARCHETYPES);
+    return choose(STRUCTURED_TONAL_STYLES);
   }
 
-  return choose(TONAL_GRADIENT_ARCHETYPES).id;
+  return choose(TONAL_GRADIENT_STYLES).id;
 }
 
 function applyStructuredTonalProfile(
   visual: TonalGradientVisual,
-  archetype: TonalGradientArchetypeId,
+  style: TonalGradientStyleId,
 ): TonalGradientVisual {
-  const hasLoopingAge = archetype === 'pulse' || archetype === 'loop-fade';
+  const hasLoopingAge = style === 'pulse' || style === 'loop-fade';
 
   return {
     ...visual,
@@ -133,10 +133,10 @@ function applyStructuredTonalProfile(
 }
 
 function createLineageTonalVisual(
-  archetype: TonalGradientArchetypeId,
+  style: TonalGradientStyleId,
   palette: TonalPalette,
 ): TonalGradientVisual {
-  switch (archetype) {
+  switch (style) {
     case 'contrast':
       return createVisual({
         palette,

@@ -5,7 +5,7 @@ import { CollapsibleSection } from '../../layout/CollapsibleSection';
 import { ToolbarSelect } from '../../ui/ToolbarSelect';
 import {
   RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS,
-  type RandomizerInstrumentFocus,
+  type InstrumentRandomizerFocus,
 } from './randomizerControlOptions';
 import './RandomizerSectionView.css';
 
@@ -20,10 +20,10 @@ export function RandomizerSectionView({
 }: {
   actionBar: ReactNode;
   onConfigure: () => void;
-  onInstrumentFocusChange: (focus: RandomizerInstrumentFocus) => void;
+  onInstrumentFocusChange: (focus: InstrumentRandomizerFocus) => void;
   onRandomize: () => void;
   onRandomizeAll: () => void;
-  selectedInstrumentFocus: RandomizerInstrumentFocus;
+  selectedInstrumentFocus: InstrumentRandomizerFocus;
   sectionId: ControlSectionId;
 }) {
   return (

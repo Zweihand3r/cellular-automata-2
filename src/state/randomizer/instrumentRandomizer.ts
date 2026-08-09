@@ -2,17 +2,14 @@ import type { InstrumentState } from '../instrument/instrumentTypes';
 import {
   createRandomRulePatch,
 } from './ruleRandomizer';
-import type {
-  RuleRandomizerMode,
-} from '../../simulation/rules/ruleRandomizerContract';
 import {
   createLockedSeedPatch,
   createRandomSeedPatch,
   createStructuredSeedPatch,
 } from './seedRandomizer';
 import type {
-  InstrumentArchetypeSelection,
-  RandomizerArchetypes,
+  InstrumentRandomizerFocus,
+  RandomizerStrategies,
   RandomizerLocks,
   SeedLockBehavior,
   VisualRandomizerOverride,
@@ -20,10 +17,9 @@ import type {
 import { createGlobalVisualPatch } from './visualRandomizer';
 
 type GlobalRandomizerContext = {
-  instrumentArchetype: InstrumentArchetypeSelection;
+  instrumentFocus: InstrumentRandomizerFocus;
   locks: RandomizerLocks;
-  ruleMode: RuleRandomizerMode;
-  archetypes: RandomizerArchetypes;
+  strategies: RandomizerStrategies;
   seedLockBehavior: SeedLockBehavior;
   visualRandomizerOverride: VisualRandomizerOverride;
 };
@@ -31,16 +27,14 @@ type GlobalRandomizerContext = {
 export function createRandomInstrumentPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
-  archetypes: RandomizerArchetypes,
-  ruleMode: RuleRandomizerMode,
+  strategies: RandomizerStrategies,
   seedLockBehavior: SeedLockBehavior,
   visualRandomizerOverride: VisualRandomizerOverride,
 ): Partial<InstrumentState> {
   const context: GlobalRandomizerContext = {
-    instrumentArchetype: archetypes.instrument,
+    instrumentFocus: strategies.instrument,
     locks,
-    ruleMode,
-    archetypes,
+    strategies,
     seedLockBehavior,
     visualRandomizerOverride,
   };
@@ -61,8 +55,8 @@ export function createRandomInstrumentPatch(
     applySectionPatch(createGlobalVisualPatch(
       workingState,
       context.locks,
-      context.archetypes,
-      context.instrumentArchetype,
+      context.strategies,
+      context.instrumentFocus,
       context.visualRandomizerOverride,
     ));
   }
@@ -76,10 +70,10 @@ function createGlobalRulePatch(
 ): Partial<InstrumentState> {
   return createRandomRulePatch(
     state,
-    context.ruleMode,
+    context.strategies.rule,
     {
       randomizeNeighborhood: !context.locks.ruleNeighborhood,
-      structured: context.instrumentArchetype === 'structured',
+      structured: context.instrumentFocus === 'structured',
     },
   );
 }
@@ -92,7 +86,7 @@ function createGlobalSeedPatch(
     return createLockedSeedPatch(state, context.seedLockBehavior);
   }
 
-  switch (context.instrumentArchetype) {
+  switch (context.instrumentFocus) {
     case 'any':
       return createRandomSeedPatch(state, context.locks);
     case 'structured':

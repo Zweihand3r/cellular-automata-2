@@ -14,10 +14,10 @@ export function VolumeRandomizerSection({
     (state) => state.randomizeInstrument,
   );
   const selectedInstrumentFocus = useVolumeRandomizerStore(
-    (state) => state.archetypes.instrument,
+    (state) => state.strategies.instrument,
   );
-  const setRandomizerArchetype = useVolumeRandomizerStore(
-    (state) => state.setRandomizerArchetype,
+  const setRandomizerStrategy = useVolumeRandomizerStore(
+    (state) => state.setRandomizerStrategy,
   );
 
   return (
@@ -30,7 +30,7 @@ export function VolumeRandomizerSection({
       )}
       onConfigure={onRandomizerOpen}
       onInstrumentFocusChange={(focus) =>
-        setRandomizerArchetype('instrument', focus)}
+        setRandomizerStrategy('instrument', focus)}
       onRandomize={randomizeInstrument}
       onRandomizeAll={randomizeAllInstrument}
       selectedInstrumentFocus={selectedInstrumentFocus}

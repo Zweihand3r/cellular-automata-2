@@ -10,17 +10,16 @@ import {
   createRandomLifecycleGradientPatch,
   createRandomRefractoryGradientPatch,
   createRandomRefractoryGradientStopColorsPatch,
-  resolveAgeArchetype,
-  resolveDecayArchetype,
-  resolveLifecycleArchetype,
-  resolveRefractoryArchetype,
+  resolveAgeGradientStyle,
+  resolveDecayGradientStyle,
+  resolveLifecycleGradientStyle,
+  resolveRefractoryGradientStyle,
 } from './randomizer/gradientRandomizer';
 import { toggleLockWithDependencies } from './randomizer/lockPolicy';
 import {
   forceUnlockedRandomizerLocks,
-  initialRandomizerArchetypes,
+  initialRandomizerStrategies,
   initialRandomizerLocks,
-  initialRuleRandomizerMode,
   initialSeedLockBehavior,
   initialVisualRandomizerOverride,
 } from './randomizer/randomizerDefaults';
@@ -45,14 +44,14 @@ import {
 } from './useInstrumentStore';
 
 export type {
-  AgeGradientArchetypeSelection,
-  DecayGradientArchetypeSelection,
-  InstrumentArchetypeSelection,
-  LifecycleGradientArchetypeSelection,
-  RefractoryGradientArchetypeSelection,
+  AgeGradientStyleSelection,
+  DecayGradientStyleSelection,
+  InstrumentRandomizerFocus,
+  LifecycleGradientStyleSelection,
+  RefractoryGradientStyleSelection,
   RandomizerActions,
-  RandomizerArchetypes,
-  RandomizerArchetypeTarget,
+  RandomizerStrategies,
+  RandomizerStrategyTarget,
   RandomizerLocks,
   RandomizerLockSection,
   RandomizerState,
@@ -68,15 +67,13 @@ export const useRandomizerStore = create<RandomizerStore>()(
   persist(
     (set, get) => ({
       locks: initialRandomizerLocks,
-      archetypes: initialRandomizerArchetypes,
-      ruleMode: initialRuleRandomizerMode,
+      strategies: initialRandomizerStrategies,
       seedLockBehavior: initialSeedLockBehavior,
       visualRandomizerOverride: initialVisualRandomizerOverride,
       randomizeInstrument: () => {
         const {
-          archetypes,
+          strategies,
           locks,
-          ruleMode,
           seedLockBehavior,
           visualRandomizerOverride,
         } = get();
@@ -85,22 +82,20 @@ export const useRandomizerStore = create<RandomizerStore>()(
           createRandomInstrumentPatch(
             state,
             locks,
-            archetypes,
-            ruleMode,
+            strategies,
             seedLockBehavior,
             visualRandomizerOverride,
           ),
         );
       },
       randomizeAllInstrument: () => {
-        const { archetypes, ruleMode, visualRandomizerOverride } = get();
+        const { strategies, visualRandomizerOverride } = get();
 
         applyInstrumentRandomizerPatch('instrument-randomizer', (state) =>
           createRandomInstrumentPatch(
             state,
             forceUnlockedRandomizerLocks,
-            archetypes,
-            ruleMode,
+            strategies,
             initialSeedLockBehavior,
             visualRandomizerOverride,
           ),
@@ -114,43 +109,43 @@ export const useRandomizerStore = create<RandomizerStore>()(
         );
       },
       randomizeVisualSection: () => {
-        const { archetypes, locks, visualRandomizerOverride } = get();
+        const { locks, strategies, visualRandomizerOverride } = get();
 
         applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
           createSectionVisualPatch(
             state,
             locks,
-            archetypes,
+            strategies,
             visualRandomizerOverride,
           ),
         );
       },
       randomizeRuleSection: () => {
-        const { locks, ruleMode } = get();
+        const { locks, strategies } = get();
 
         applyRuleRandomizerPatch((state) =>
-          createRandomRulePatch(state, ruleMode, {
+          createRandomRulePatch(state, strategies.rule, {
             randomizeNeighborhood: !locks.ruleNeighborhood,
           }),
         );
       },
       randomizeRuleForCurrentNeighborhood: () => {
-        const { ruleMode } = get();
+        const { strategies } = get();
 
         applyRuleRandomizerPatch((state) =>
-          createRandomRulePatch(state, ruleMode, {
+          createRandomRulePatch(state, strategies.rule, {
             randomizeNeighborhood: false,
           }),
         );
       },
       randomizeAgeGradient: () => {
-        const { archetypes, locks } = get();
+        const { locks, strategies } = get();
 
         applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
           createRandomAgeGradientPatch(
             state,
             locks,
-            resolveAgeArchetype(archetypes),
+            resolveAgeGradientStyle(strategies),
           ),
         );
       },
@@ -160,13 +155,13 @@ export const useRandomizerStore = create<RandomizerStore>()(
         );
       },
       randomizeDecayGradient: () => {
-        const { archetypes, locks } = get();
+        const { locks, strategies } = get();
 
         applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
           createRandomDecayGradientPatch(
             state,
             locks,
-            resolveDecayArchetype(archetypes),
+            resolveDecayGradientStyle(strategies),
           ),
         );
       },
@@ -176,23 +171,23 @@ export const useRandomizerStore = create<RandomizerStore>()(
         );
       },
       randomizeLifecycleGradient: () => {
-        const { archetypes, locks } = get();
+        const { locks, strategies } = get();
 
         applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
           createRandomLifecycleGradientPatch(
             state,
             locks,
-            resolveLifecycleArchetype(archetypes),
+            resolveLifecycleGradientStyle(strategies),
           ),
         );
       },
       randomizeRefractoryGradient: () => {
-        const { archetypes } = get();
+        const { strategies } = get();
 
         applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
           createRandomRefractoryGradientPatch(
             state,
-            resolveRefractoryArchetype(archetypes),
+            resolveRefractoryGradientStyle(strategies),
           ),
         );
       },
@@ -203,7 +198,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
         );
       },
       generateLineageTonalGradient: () => {
-        const { archetypes, locks } = get();
+        const { locks, strategies } = get();
 
         if (
           !selectIndexedLineageControlsAvailable(
@@ -217,26 +212,25 @@ export const useRandomizerStore = create<RandomizerStore>()(
           createLineageTonalGradientPatch(
             state,
             locks,
-            archetypes.tonalGradient,
+            strategies.tonalGradient,
           ),
         );
       },
-      setRandomizerArchetype: (target, archetype) => {
-        if (target === 'instrument' && archetype !== 'any') {
+      setRandomizerStrategy: (target, strategy) => {
+        if (target === 'instrument' && strategy !== 'any') {
           pinRuleNeighborhoodToDefault();
         }
 
         set((state) => ({
-          archetypes: {
-            ...state.archetypes,
-            [target]: archetype,
+          strategies: {
+            ...state.strategies,
+            [target]: strategy,
           },
         }));
       },
-      resetRandomizerSelections: () => {
+      resetRandomizerStrategies: () => {
         set({
-          archetypes: { ...initialRandomizerArchetypes },
-          ruleMode: initialRuleRandomizerMode,
+          strategies: { ...initialRandomizerStrategies },
         });
       },
       resetRandomizerLocks: () => {
@@ -244,9 +238,6 @@ export const useRandomizerStore = create<RandomizerStore>()(
       },
       setSeedLockBehavior: (seedLockBehavior) => {
         set({ seedLockBehavior });
-      },
-      setRuleRandomizerMode: (ruleMode) => {
-        set({ ruleMode });
       },
       setVisualRandomizerOverride: (visualRandomizerOverride) => {
         set({
@@ -270,8 +261,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
         locks: state.locks,
-        archetypes: state.archetypes,
-        ruleMode: state.ruleMode,
+        strategies: state.strategies,
         seedLockBehavior: state.seedLockBehavior,
         visualRandomizerOverride: state.visualRandomizerOverride,
       }),
@@ -281,11 +271,14 @@ export const useRandomizerStore = create<RandomizerStore>()(
           currentState,
           selectHasMultipleLineages(useInstrumentStore.getState()),
         ),
+      // The custom merge owns legacy-shape migration and validation.
+      migrate: (persistedState) => persistedState,
       onRehydrateStorage: () => (state) => {
-        if (state?.archetypes.instrument !== 'any') {
+        if (state?.strategies.instrument !== 'any') {
           pinRuleNeighborhoodToDefault();
         }
       },
+      version: 2,
     },
   ),
 );

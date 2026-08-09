@@ -1,7 +1,7 @@
 import {
-  AGE_GRADIENT_ARCHETYPES,
-  DECAY_GRADIENT_ARCHETYPES,
-  LIFECYCLE_GRADIENT_ARCHETYPES,
+  AGE_GRADIENT_STYLES,
+  DECAY_GRADIENT_STYLES,
+  LIFECYCLE_GRADIENT_STYLES,
   type ShadingMode,
 } from '../../../constants/visualPresets';
 import {
@@ -26,14 +26,14 @@ export function RandomizerVisualSection() {
     selectIndexedLineageControlsAvailable,
   );
   const isLocked = useRandomizerStore((state) => state.locks.visual);
-  const selectedAgeArchetype = useRandomizerStore(
-    (state) => state.archetypes.ageGradient,
+  const selectedAgeGradientStyle = useRandomizerStore(
+    (state) => state.strategies.ageGradient,
   );
-  const selectedDecayArchetype = useRandomizerStore(
-    (state) => state.archetypes.decayGradient,
+  const selectedDecayGradientStyle = useRandomizerStore(
+    (state) => state.strategies.decayGradient,
   );
-  const selectedLifecycleArchetype = useRandomizerStore(
-    (state) => state.archetypes.lifecycleGradient,
+  const selectedLifecycleGradientStyle = useRandomizerStore(
+    (state) => state.strategies.lifecycleGradient,
   );
   const visualRandomizerOverride = useRandomizerStore(
     (state) => state.visualRandomizerOverride,
@@ -44,8 +44,8 @@ export function RandomizerVisualSection() {
   const randomizeLifecycleGradient = useRandomizerStore(
     (state) => state.randomizeLifecycleGradient,
   );
-  const setRandomizerArchetype = useRandomizerStore(
-    (state) => state.setRandomizerArchetype,
+  const setRandomizerStrategy = useRandomizerStore(
+    (state) => state.setRandomizerStrategy,
   );
   const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
 
@@ -86,11 +86,11 @@ export function RandomizerVisualSection() {
         value={formatLength(ageLength)}
       />
       <RandomizerGradientRow
-        ariaLabel="Age randomizer archetype"
+        ariaLabel="Age randomizer style"
         label="Age Gradient"
-        options={AGE_GRADIENT_ARCHETYPES}
-        value={selectedAgeArchetype}
-        onChange={(archetype) => setRandomizerArchetype('ageGradient', archetype)}
+        options={AGE_GRADIENT_STYLES}
+        value={selectedAgeGradientStyle}
+        onChange={(style) => setRandomizerStrategy('ageGradient', style)}
         onRandomize={randomizeAgeGradient}
       />
       <RandomizerControlGroupGap />
@@ -105,20 +105,20 @@ export function RandomizerVisualSection() {
         value={formatLength(decayLength)}
       />
       <RandomizerGradientRow
-        ariaLabel="Decay randomizer archetype"
+        ariaLabel="Decay randomizer style"
         label="Decay Gradient"
-        options={DECAY_GRADIENT_ARCHETYPES}
-        value={selectedDecayArchetype}
-        onChange={(archetype) => setRandomizerArchetype('decayGradient', archetype)}
+        options={DECAY_GRADIENT_STYLES}
+        value={selectedDecayGradientStyle}
+        onChange={(style) => setRandomizerStrategy('decayGradient', style)}
         onRandomize={randomizeDecayGradient}
       />
       <RandomizerControlGroupGap />
       <RandomizerGradientRow
-        ariaLabel="Lifecycle randomizer archetype"
+        ariaLabel="Lifecycle randomizer style"
         label="Lifecycle Gradient"
-        options={LIFECYCLE_GRADIENT_ARCHETYPES}
-        value={selectedLifecycleArchetype}
-        onChange={(archetype) => setRandomizerArchetype('lifecycleGradient', archetype)}
+        options={LIFECYCLE_GRADIENT_STYLES}
+        value={selectedLifecycleGradientStyle}
+        onChange={(style) => setRandomizerStrategy('lifecycleGradient', style)}
         onRandomize={randomizeLifecycleGradient}
       />
     </RandomizerSectionShell>

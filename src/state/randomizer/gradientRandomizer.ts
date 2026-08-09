@@ -1,8 +1,8 @@
 import type {
-  AgeGradientArchetypeId,
-  DecayGradientArchetypeId,
-  LifecycleGradientArchetypeId,
-  RefractoryGradientArchetypeId,
+  AgeGradientStyleId,
+  DecayGradientStyleId,
+  LifecycleGradientStyleId,
+  RefractoryGradientStyleId,
 } from '../../constants/visualPresets';
 import {
   createRandomAgeGradient,
@@ -20,17 +20,17 @@ import {
 } from '../../visual/refractoryGradientRandomizer';
 import type { InstrumentState } from '../instrument/instrumentTypes';
 import type {
-  RandomizerArchetypes,
+  RandomizerStrategies,
   RandomizerLocks,
 } from './randomizerTypes';
 
 export function createRandomAgeGradientPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
-  archetype?: AgeGradientArchetypeId,
+  style?: AgeGradientStyleId,
 ): Partial<InstrumentState> {
   const visual = createRandomAgeGradient({
-    archetype,
+    style,
     backgroundColor: state.backgroundColor,
   });
 
@@ -59,10 +59,10 @@ export function createRandomAgeGradientStopColorsPatch(
 export function createRandomDecayGradientPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
-  archetype?: DecayGradientArchetypeId,
+  style?: DecayGradientStyleId,
 ): Partial<InstrumentState> {
   const visual = createRandomDecayGradient({
-    archetype,
+    style,
     backgroundColor: state.backgroundColor,
   });
 
@@ -88,10 +88,10 @@ export function createRandomDecayGradientStopColorsPatch(
 export function createRandomLifecycleGradientPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
-  archetype?: LifecycleGradientArchetypeId,
+  style?: LifecycleGradientStyleId,
 ): Partial<InstrumentState> {
   const visual = createRandomLifecycleGradient({
-    archetype,
+    style,
     backgroundColor: state.backgroundColor,
   });
 
@@ -112,10 +112,10 @@ export function createRandomLifecycleGradientPatch(
 
 export function createRandomRefractoryGradientPatch(
   state: InstrumentState,
-  archetype?: RefractoryGradientArchetypeId,
+  style?: RefractoryGradientStyleId,
 ): Partial<InstrumentState> {
   return createRandomRefractoryGradient({
-    archetype,
+    style,
     backgroundColor: state.backgroundColor,
     stateCount: state.rule.stateCount,
   });
@@ -134,26 +134,26 @@ export function createRandomRefractoryGradientStopColorsPatch(
   };
 }
 
-export function resolveAgeArchetype(archetypes: RandomizerArchetypes) {
-  return archetypes.ageGradient === 'any'
+export function resolveAgeGradientStyle(strategies: RandomizerStrategies) {
+  return strategies.ageGradient === 'any'
     ? undefined
-    : archetypes.ageGradient;
+    : strategies.ageGradient;
 }
 
-export function resolveDecayArchetype(archetypes: RandomizerArchetypes) {
-  return archetypes.decayGradient === 'any'
+export function resolveDecayGradientStyle(strategies: RandomizerStrategies) {
+  return strategies.decayGradient === 'any'
     ? undefined
-    : archetypes.decayGradient;
+    : strategies.decayGradient;
 }
 
-export function resolveLifecycleArchetype(archetypes: RandomizerArchetypes) {
-  return archetypes.lifecycleGradient === 'any'
+export function resolveLifecycleGradientStyle(strategies: RandomizerStrategies) {
+  return strategies.lifecycleGradient === 'any'
     ? undefined
-    : archetypes.lifecycleGradient;
+    : strategies.lifecycleGradient;
 }
 
-export function resolveRefractoryArchetype(archetypes: RandomizerArchetypes) {
-  return archetypes.refractoryGradient === 'any'
+export function resolveRefractoryGradientStyle(strategies: RandomizerStrategies) {
+  return strategies.refractoryGradient === 'any'
     ? undefined
-    : archetypes.refractoryGradient;
+    : strategies.refractoryGradient;
 }

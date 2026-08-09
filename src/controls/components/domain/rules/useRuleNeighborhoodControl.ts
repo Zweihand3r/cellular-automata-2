@@ -14,17 +14,17 @@ export function useRuleNeighborhoodControl() {
   const setRuleNeighborhood = useInstrumentStore(
     (state) => state.setRuleNeighborhood,
   );
-  const selectedInstrumentArchetype = useRandomizerStore(
-    (state) => state.archetypes.instrument,
+  const selectedInstrumentFocus = useRandomizerStore(
+    (state) => state.strategies.instrument,
   );
-  const setRandomizerArchetype = useRandomizerStore(
-    (state) => state.setRandomizerArchetype,
+  const setRandomizerStrategy = useRandomizerStore(
+    (state) => state.setRandomizerStrategy,
   );
-  const isPinnedByInstrumentArchetype =
-    selectedInstrumentArchetype !== 'any';
+  const isPinnedByInstrumentFocus =
+    selectedInstrumentFocus !== 'any';
   const enableNeighborhoodSelect = useCallback(() => {
-    setRandomizerArchetype('instrument', 'any');
-  }, [setRandomizerArchetype]);
+    setRandomizerStrategy('instrument', 'any');
+  }, [setRandomizerStrategy]);
   const selectNeighborhood = useCallback((
     nextRuleNeighborhood: RuleNeighborhoodId,
   ) => {
@@ -33,7 +33,7 @@ export function useRuleNeighborhoodControl() {
 
   return {
     enableNeighborhoodSelect,
-    isPinnedByInstrumentArchetype,
+    isPinnedByInstrumentFocus,
     ruleNeighborhood,
     selectNeighborhood,
   };

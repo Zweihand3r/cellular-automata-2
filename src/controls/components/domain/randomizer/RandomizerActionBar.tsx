@@ -6,7 +6,7 @@ import { Button } from '../../ui/Button';
 import { Select } from '../../ui/Select';
 import {
   RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS,
-  type RandomizerInstrumentFocus,
+  type InstrumentRandomizerFocus,
 } from './randomizerControlOptions';
 import './RandomizerActionBar.css';
 
@@ -18,13 +18,13 @@ export type RandomizerActionBarProps = {
 export type RandomizerActionBarViewProps = {
   onConfigure?: () => void;
   onInstrumentFocusChange: (
-    focus: RandomizerInstrumentFocus,
+    focus: InstrumentRandomizerFocus,
   ) => void;
   onRandomize: () => void;
   onRandomizeAll: () => void;
-  onResetSelections: () => void;
+  onResetStrategies: () => void;
   onResetLocks: () => void;
-  selectedInstrumentFocus: RandomizerInstrumentFocus;
+  selectedInstrumentFocus: InstrumentRandomizerFocus;
   showResetActions?: boolean;
 };
 
@@ -36,29 +36,29 @@ export function RandomizerActionBar({
     (state) => state.randomizeAllInstrument,
   );
   const randomizeInstrument = useRandomizerStore((state) => state.randomizeInstrument);
-  const resetRandomizerSelections = useRandomizerStore(
-    (state) => state.resetRandomizerSelections,
+  const resetRandomizerStrategies = useRandomizerStore(
+    (state) => state.resetRandomizerStrategies,
   );
   const resetRandomizerLocks = useRandomizerStore(
     (state) => state.resetRandomizerLocks,
   );
-  const selectedInstrumentArchetype = useRandomizerStore(
-    (state) => state.archetypes.instrument,
+  const selectedInstrumentFocus = useRandomizerStore(
+    (state) => state.strategies.instrument,
   );
-  const setRandomizerArchetype = useRandomizerStore(
-    (state) => state.setRandomizerArchetype,
+  const setRandomizerStrategy = useRandomizerStore(
+    (state) => state.setRandomizerStrategy,
   );
 
   return (
     <RandomizerActionBarView
       onConfigure={onConfigure}
-      onInstrumentFocusChange={(nextArchetype) =>
-        setRandomizerArchetype('instrument', nextArchetype)}
+      onInstrumentFocusChange={(nextFocus) =>
+        setRandomizerStrategy('instrument', nextFocus)}
       onRandomize={randomizeInstrument}
       onRandomizeAll={randomizeAllInstrument}
-      onResetSelections={resetRandomizerSelections}
+      onResetStrategies={resetRandomizerStrategies}
       onResetLocks={resetRandomizerLocks}
-      selectedInstrumentFocus={selectedInstrumentArchetype}
+      selectedInstrumentFocus={selectedInstrumentFocus}
       showResetActions={showResetActions}
     />
   );
@@ -69,7 +69,7 @@ export function RandomizerActionBarView({
   onInstrumentFocusChange,
   onRandomize,
   onRandomizeAll,
-  onResetSelections,
+  onResetStrategies,
   onResetLocks,
   selectedInstrumentFocus,
   showResetActions = true,
@@ -122,7 +122,7 @@ export function RandomizerActionBarView({
           </Button>
           <Button
             icon={<RotateCcw size={14} strokeWidth={2.4} />}
-            onClick={onResetSelections}
+            onClick={onResetStrategies}
           >
             Reset Choices
           </Button>

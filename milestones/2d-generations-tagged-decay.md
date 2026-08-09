@@ -330,12 +330,12 @@ must not force the later terminology and visual-architecture overhaul.
   `refractory`, presented after the existing four modes.
 - [x] Give Refractory mode one manually editable alive color and refractory
   gradient. Reuse the existing store-free gradient controls where practical.
-- [x] Reuse the existing 3D refractory-gradient archetypes and generation
+- [x] Reuse the existing 3D refractory-gradient styles and generation
   logic for a dedicated Refractory gradient generator. Refactor the generator
   to use the shared refractory-state-count helper and accept each instrument's
-  state count and background context; do not copy the archetype or
+  state count and background context; do not copy the style or
   color-sequence implementation into a parallel 2D module.
-- [x] Add explicit Refractory controls for selecting an archetype, generating
+- [x] Add explicit Refractory controls for selecting a style, generating
   the complete refractory visual, and rerolling stop colors. These actions may
   change the Refractory alive color and gradient but must not change `C`, the
   applied rule, or the active seed.
@@ -359,7 +359,7 @@ must not force the later terminology and visual-architecture overhaul.
 - [x] Keep global, Visual, and full-instrument randomizers unaware of the
   experimental mode: they must neither select Refractory nor generate or
   mutate its manually tuned colors and stops. Only the dedicated Refractory
-  actions may invoke its shared archetype generator.
+  actions may invoke its shared style generator.
 - [x] Audit CPU and GPU phase constants for duplicate legacy 65535-based 2D
   packing after all features are integrated. Leave intentional 3D full-range
   packing untouched.
@@ -382,7 +382,7 @@ must not force the later terminology and visual-architecture overhaul.
   advancing and was not cleared.
 - [x] Manual Refractory colors and stops survive visual-mode switches and
   snapshot, quick-snapshot, and clipboard round trips.
-- [x] Each shared refractory archetype can generate a valid 2D gradient, and
+- [x] Each shared refractory style can generate a valid 2D gradient, and
   repeated dedicated rerolls preserve the rule, `C`, seed, and unrelated
   visual settings.
 - [x] A gradient generated while the rule is `C2` remains stored and becomes

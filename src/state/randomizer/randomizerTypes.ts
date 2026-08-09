@@ -1,13 +1,10 @@
 import type {
-  AgeGradientArchetypeId,
-  DecayGradientArchetypeId,
-  LifecycleGradientArchetypeId,
-  RefractoryGradientArchetypeId,
+  DecayGradientStyleId,
 } from '../../constants/visualPresets';
+import type { TonalGradientStyleSelection } from '../../visual/tonalGradientGenerator';
 import type {
-  RuleRandomizerMode,
-} from '../../simulation/rules/ruleRandomizerContract';
-import type { TonalGradientArchetypeSelection } from '../../visual/tonalGradientGenerator';
+  SharedRandomizerStrategies,
+} from './randomizerStrategyTypes';
 
 export type RandomizerLockSection =
   | 'ageLength'
@@ -28,38 +25,19 @@ export type RandomizerLockSection =
 export type RandomizerLocks = Record<RandomizerLockSection, boolean>;
 export type SeedLockBehavior = 'keep-grid' | 'reapply';
 
-export type AgeGradientArchetypeSelection = 'any' | AgeGradientArchetypeId;
-export type DecayGradientArchetypeSelection = 'any' | DecayGradientArchetypeId;
-export type LifecycleGradientArchetypeSelection =
-  | 'any'
-  | LifecycleGradientArchetypeId;
-export type RefractoryGradientArchetypeSelection =
-  | 'any'
-  | RefractoryGradientArchetypeId;
-export type InstrumentArchetypeSelection = 'any' | 'structured';
+export type DecayGradientStyleSelection = 'any' | DecayGradientStyleId;
 export type VisualRandomizerOverride = 'none' | 'lineage-tonal';
 
-export type RandomizerArchetypeTarget =
-  | 'instrument'
-  | 'ageGradient'
-  | 'decayGradient'
-  | 'lifecycleGradient'
-  | 'refractoryGradient'
-  | 'tonalGradient';
-
-export type RandomizerArchetypes = {
-  instrument: InstrumentArchetypeSelection;
-  ageGradient: AgeGradientArchetypeSelection;
-  decayGradient: DecayGradientArchetypeSelection;
-  lifecycleGradient: LifecycleGradientArchetypeSelection;
-  refractoryGradient: RefractoryGradientArchetypeSelection;
-  tonalGradient: TonalGradientArchetypeSelection;
+export type RandomizerStrategies = SharedRandomizerStrategies & {
+  decayGradient: DecayGradientStyleSelection;
+  tonalGradient: TonalGradientStyleSelection;
 };
+
+export type RandomizerStrategyTarget = keyof RandomizerStrategies;
 
 export type RandomizerState = {
   locks: RandomizerLocks;
-  archetypes: RandomizerArchetypes;
-  ruleMode: RuleRandomizerMode;
+  strategies: RandomizerStrategies;
   seedLockBehavior: SeedLockBehavior;
   visualRandomizerOverride: VisualRandomizerOverride;
 };
@@ -79,16 +57,22 @@ export type RandomizerActions = {
   randomizeRefractoryGradient: () => void;
   randomizeRefractoryGradientStopColors: () => void;
   generateLineageTonalGradient: () => void;
-  setRandomizerArchetype: <TTarget extends RandomizerArchetypeTarget>(
+  setRandomizerStrategy: <TTarget extends RandomizerStrategyTarget>(
     target: TTarget,
-    archetype: RandomizerArchetypes[TTarget],
+    strategy: RandomizerStrategies[TTarget],
   ) => void;
-  resetRandomizerSelections: () => void;
+  resetRandomizerStrategies: () => void;
   resetRandomizerLocks: () => void;
-  setRuleRandomizerMode: (mode: RuleRandomizerMode) => void;
   setSeedLockBehavior: (behavior: SeedLockBehavior) => void;
   setVisualRandomizerOverride: (override: VisualRandomizerOverride) => void;
   toggleRandomizerLock: (section: RandomizerLockSection) => void;
 };
 
 export type RandomizerStore = RandomizerState & RandomizerActions;
+
+export type {
+  AgeGradientStyleSelection,
+  InstrumentRandomizerFocus,
+  LifecycleGradientStyleSelection,
+  RefractoryGradientStyleSelection,
+} from './randomizerStrategyTypes';

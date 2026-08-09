@@ -12,19 +12,19 @@ import { createRandomLifecycleGradient } from '../../visual/lifecycleGradientRan
 import { createRandomMonoColor } from '../../visual/monoColorRandomizer';
 import {
   createTonalGradientVisual,
-  type TonalGradientArchetypeSelection,
+  type TonalGradientStyleSelection,
   type TonalGradientProfile,
 } from '../../visual/tonalGradientGenerator';
 import type { InstrumentState } from '../instrument/instrumentTypes';
 import { selectIndexedLineageControlsAvailable } from '../instrument/selectors';
 import {
-  resolveAgeArchetype,
-  resolveDecayArchetype,
-  resolveLifecycleArchetype,
+  resolveAgeGradientStyle,
+  resolveDecayGradientStyle,
+  resolveLifecycleGradientStyle,
 } from './gradientRandomizer';
 import type {
-  InstrumentArchetypeSelection,
-  RandomizerArchetypes,
+  InstrumentRandomizerFocus,
+  RandomizerStrategies,
   RandomizerLocks,
   VisualRandomizerOverride,
 } from './randomizerTypes';
@@ -50,8 +50,8 @@ const STRUCTURED_GLOBAL_VISUAL_PROFILE: GlobalVisualRandomizerProfile = {
 export function createGlobalVisualPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
-  archetypes: RandomizerArchetypes,
-  instrumentArchetype: InstrumentArchetypeSelection,
+  strategies: RandomizerStrategies,
+  instrumentFocus: InstrumentRandomizerFocus,
   visualRandomizerOverride: VisualRandomizerOverride,
 ): Partial<InstrumentState> {
   if (
@@ -61,24 +61,24 @@ export function createGlobalVisualPatch(
     return createLineageTonalGradientPatch(
       state,
       locks,
-      archetypes.tonalGradient,
-      instrumentArchetype === 'structured' ? 'structured' : 'default',
+      strategies.tonalGradient,
+      instrumentFocus === 'structured' ? 'structured' : 'default',
     );
   }
 
-  switch (instrumentArchetype) {
+  switch (instrumentFocus) {
     case 'any':
       return createRandomVisualPatch(
         state,
         locks,
-        archetypes,
+        strategies,
         ANY_GLOBAL_VISUAL_PROFILE,
       );
     case 'structured':
       return createRandomVisualPatch(
         state,
         locks,
-        archetypes,
+        strategies,
         STRUCTURED_GLOBAL_VISUAL_PROFILE,
       );
   }
@@ -87,7 +87,7 @@ export function createGlobalVisualPatch(
 export function createSectionVisualPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
-  archetypes: RandomizerArchetypes,
+  strategies: RandomizerStrategies,
   visualRandomizerOverride: VisualRandomizerOverride,
 ): Partial<InstrumentState> {
   if (
@@ -97,21 +97,21 @@ export function createSectionVisualPatch(
     return createLineageTonalGradientPatch(
       state,
       locks,
-      archetypes.tonalGradient,
+      strategies.tonalGradient,
     );
   }
 
-  return createRandomVisualPatch(state, locks, archetypes);
+  return createRandomVisualPatch(state, locks, strategies);
 }
 
 export function createLineageTonalGradientPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
-  archetype: TonalGradientArchetypeSelection,
+  style: TonalGradientStyleSelection,
   profile: TonalGradientProfile = 'default',
 ): Partial<InstrumentState> {
   const visual = createTonalGradientVisual({
-    archetype,
+    style,
     profile,
     purpose: 'lineage',
   });
@@ -137,7 +137,7 @@ export function createLineageTonalGradientPatch(
 function createRandomVisualPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
-  archetypes: RandomizerArchetypes,
+  strategies: RandomizerStrategies,
   profile: GlobalVisualRandomizerProfile = ANY_GLOBAL_VISUAL_PROFILE,
 ): Partial<InstrumentState> {
   const backgroundColor = locks.backgroundColor
@@ -157,7 +157,7 @@ function createRandomVisualPatch(
     return createProfiledPatch(
       createRandomLifecycleVisualPatch(
         locks,
-        archetypes,
+        strategies,
         backgroundColor,
         includeBackgroundColor,
         !locks.shadingMode,
@@ -173,7 +173,7 @@ function createRandomVisualPatch(
   return createProfiledPatch(
     createRandomIndependentGradientVisualPatch(
       locks,
-      archetypes,
+      strategies,
       backgroundColor,
       includeBackgroundColor,
       nextShadingMode,
@@ -197,17 +197,17 @@ function createGlobalVisualProfilePatch(
 
 function createRandomIndependentGradientVisualPatch(
   locks: RandomizerLocks,
-  archetypes: RandomizerArchetypes,
+  strategies: RandomizerStrategies,
   backgroundColor: string,
   includeBackgroundColor: boolean,
   shadingMode?: Extract<ShadingMode, 'age' | 'decay'>,
 ): Partial<InstrumentState> {
   const ageVisual = createRandomAgeGradient({
-    archetype: resolveAgeArchetype(archetypes),
+    style: resolveAgeGradientStyle(strategies),
     backgroundColor,
   });
   const decayVisual = createRandomDecayGradient({
-    archetype: resolveDecayArchetype(archetypes),
+    style: resolveDecayGradientStyle(strategies),
     backgroundColor,
   });
 
@@ -230,13 +230,13 @@ function createRandomIndependentGradientVisualPatch(
 
 function createRandomLifecycleVisualPatch(
   locks: RandomizerLocks,
-  archetypes: RandomizerArchetypes,
+  strategies: RandomizerStrategies,
   backgroundColor: string,
   includeBackgroundColor: boolean,
   includeShadingMode: boolean,
 ): Partial<InstrumentState> {
   const visual = createRandomLifecycleGradient({
-    archetype: resolveLifecycleArchetype(archetypes),
+    style: resolveLifecycleGradientStyle(strategies),
     backgroundColor,
   });
 

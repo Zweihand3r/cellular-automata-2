@@ -204,9 +204,9 @@ Purpose: match the 2D generative exploration workflow for capabilities already
 supported by the 3D instrument. Volume-only configuration stays under direct
 manual control.
 
-- [x] Generalize rule-archetype generation around maximum neighbour count so it
+- [x] Generalize rule-profile generation around maximum neighbour count so it
   can serve both 6- and 26-neighbour volume rules.
-- [x] Add 3D-aware rule archetypes where normalized 2D behavior does not
+- [x] Add 3D-aware rule profiles where normalized 2D behavior does not
   translate well.
 - [x] Add volume rule, seed, and visual randomizers.
 - [x] Match the 2D full-instrument mutation boundary: randomize only rule, seed,
@@ -224,7 +224,7 @@ manual control.
 ### Completion Checks
 
 - [x] `npm run lint`, `npm run build`, and `git diff --check` pass.
-- [x] Confirm native and volume-specific rule archetypes produce valid masks
+- [x] Confirm native and volume-specific rule profiles produce valid masks
   for both Moore-26 and Von Neumann-6.
 - [x] Confirm section and full-instrument randomizers, persisted rule/seed/visual
   locks, and the explicit Randomize All override.

@@ -1,7 +1,7 @@
 import type {
   AgeGradientStop,
-  LifecycleGradientArchetypeId,
-  RefractoryGradientArchetypeId,
+  LifecycleGradientStyleId,
+  RefractoryGradientStyleId,
 } from '../constants/visualPresets';
 import {
   getRefractoryStateCount,
@@ -52,8 +52,8 @@ type StainVariant = 'bleed' | 'drift' | 'residue' | 'settle';
 const DEFAULT_PREFLIGHT_REFRACTORY_STATES = 4;
 const MAX_RANDOM_REFRACTORY_STOPS = 7;
 const MIN_CONTRAST_RATIO = 3;
-const WEIGHTED_REFRACTORY_ARCHETYPES: Array<
-  WeightedOption<RefractoryGradientArchetypeId>
+const WEIGHTED_REFRACTORY_STYLES: Array<
+  WeightedOption<RefractoryGradientStyleId>
 > = [
   { value: 'flow', weight: 0.45 },
   { value: 'echo', weight: 0.3 },
@@ -79,11 +79,11 @@ const STAIN_VARIANTS: StainVariant[] = [
 ];
 
 export function createRandomRefractoryGradient({
-  archetype = pickWeightedRefractoryArchetype(),
+  style = pickWeightedRefractoryStyle(),
   backgroundColor,
   stateCount,
 }: {
-  archetype?: RefractoryGradientArchetypeId;
+  style?: RefractoryGradientStyleId;
   backgroundColor: string;
   stateCount: number;
 }): RandomRefractoryGradient {
@@ -102,7 +102,7 @@ export function createRandomRefractoryGradient({
   );
   const colors = createRefractorySequence({
     actualStateCount: refractoryStateCount,
-    archetype,
+    style,
     background,
     aliveColor,
     colorCount: stopCount,
@@ -115,14 +115,14 @@ export function createRandomRefractoryGradient({
 }
 
 export function createRandomRefractoryLifecycleGradient({
-  archetype,
+  style,
   backgroundColor,
 }: {
-  archetype?: LifecycleGradientArchetypeId;
+  style?: LifecycleGradientStyleId;
   backgroundColor: string;
 }): RandomRefractoryLifecycleGradient {
   const visual = createRandomLifecycleGradient({
-    archetype,
+    style,
     backgroundColor,
   });
 
@@ -152,7 +152,7 @@ export function createRandomRefractoryGradientStopColors({
   );
   const colors = createRefractorySequence({
     actualStateCount: refractoryStateCount,
-    archetype: pickWeightedRefractoryArchetype(),
+    style: pickWeightedRefractoryStyle(),
     background,
     aliveColor: ensureContrastingColor(aliveColor, background),
     colorCount: stops.length,
@@ -166,13 +166,13 @@ export function createRandomRefractoryGradientStopColors({
 
 function createRefractorySequence({
   actualStateCount,
-  archetype,
+  style,
   background,
   aliveColor,
   colorCount,
 }: {
   actualStateCount: number;
-  archetype: RefractoryGradientArchetypeId;
+  style: RefractoryGradientStyleId;
   background: ColorContext;
   aliveColor: string;
   colorCount: number;
@@ -206,7 +206,7 @@ function createRefractorySequence({
     ));
   }
 
-  if (archetype === 'echo') {
+  if (style === 'echo') {
     return createEchoColors(
       background,
       headColor,
@@ -214,7 +214,7 @@ function createRefractorySequence({
     );
   }
 
-  if (archetype === 'stain') {
+  if (style === 'stain') {
     return createStainColors(
       background,
       headColor,
@@ -575,6 +575,6 @@ function interpolateHue(from: number, to: number, progress: number) {
   return from + delta * progress;
 }
 
-function pickWeightedRefractoryArchetype() {
-  return pickWeighted(WEIGHTED_REFRACTORY_ARCHETYPES);
+function pickWeightedRefractoryStyle() {
+  return pickWeighted(WEIGHTED_REFRACTORY_STYLES);
 }

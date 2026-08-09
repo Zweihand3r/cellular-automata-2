@@ -5,12 +5,13 @@ This folder is for randomizer controls, not regular instrument editing.
 Use this screen for:
 
 - section and field locks
-- the shared rule-randomizer mode and remaining archetype selectors
-- randomizer action rows
+- rule modes, instrument focus, and gradient styles
+- section and full-instrument randomization actions
 
-Rule randomization uses the same `Curated / Variations / Procedural / Mixed`
-selector in both instruments. Visual and instrument archetypes remain separate
-because they still describe those generators rather than rule-source identity.
+Both instruments keep their user-selected randomization behavior in one
+`strategies` object. Rule strategy uses the shared
+`Curated / Variations / Procedural / Mixed` modes, instrument strategy is shown
+as Focus, and visual generator strategies are shown as gradient Styles.
 
 Put the actual field editor where the instrument normally controls that value.
 

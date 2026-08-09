@@ -18,12 +18,12 @@ export function RuleRandomizerControls() {
   const neighborhoodId = useInstrumentStore(
     (state) => state.ruleNeighborhood,
   );
-  const mode = useRandomizerStore((state) => state.ruleMode);
+  const mode = useRandomizerStore((state) => state.strategies.rule);
   const randomizeRuleForCurrentNeighborhood = useRandomizerStore(
     (state) => state.randomizeRuleForCurrentNeighborhood,
   );
-  const setRuleRandomizerMode = useRandomizerStore(
-    (state) => state.setRuleRandomizerMode,
+  const setRandomizerStrategy = useRandomizerStore(
+    (state) => state.setRandomizerStrategy,
   );
   const requiresCatalog = mode === 'curated' || mode === 'variations';
   const hasCatalog = getTwoDimensionalRuleCatalogEntries(
@@ -36,7 +36,8 @@ export function RuleRandomizerControls() {
       ariaLabel="Rule randomizer mode"
       mode={mode}
       isRandomizeDisabled={isRandomizeDisabled}
-      onModeChange={setRuleRandomizerMode}
+      onModeChange={(nextMode) =>
+        setRandomizerStrategy('rule', nextMode)}
       onRandomize={randomizeRuleForCurrentNeighborhood}
       randomizeTitle={isRandomizeDisabled
         ? 'No curated presets are available for this neighborhood yet'

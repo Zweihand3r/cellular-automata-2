@@ -3,7 +3,7 @@ import { Button } from '../../ui/Button';
 import { Select } from '../../ui/Select';
 import './RandomizerGradientRow.css';
 
-type RandomizerGradientArchetypeOption<TValue extends string> = {
+type RandomizerGradientStyleOption<TValue extends string> = {
   id: TValue;
   label: string;
 };
@@ -12,11 +12,11 @@ type RandomizerGradientRowProps<TValue extends string> = {
   ariaLabel: string;
   disabled?: boolean;
   label: string;
-  options: readonly RandomizerGradientArchetypeOption<
+  options: readonly RandomizerGradientStyleOption<
     Exclude<TValue, 'any'>
   >[];
   value: TValue;
-  onChange: (archetype: TValue) => void;
+  onChange: (style: TValue) => void;
   onRandomize: () => void;
 };
 
@@ -43,9 +43,9 @@ export function RandomizerGradientRow<TValue extends string>({
           value={value}
           options={[
             { value: 'any' as TValue, label: 'Any' },
-            ...options.map((archetype) => ({
-              value: archetype.id as TValue,
-              label: archetype.label,
+            ...options.map((style) => ({
+              value: style.id as TValue,
+              label: style.label,
             })),
           ]}
           onChange={onChange}

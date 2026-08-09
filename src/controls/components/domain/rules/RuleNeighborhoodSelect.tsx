@@ -7,7 +7,7 @@ import './RuleNeighborhoodSelect.css';
 export function RuleNeighborhoodSelect() {
   const {
     enableNeighborhoodSelect,
-    isPinnedByInstrumentArchetype,
+    isPinnedByInstrumentFocus,
     ruleNeighborhood,
     selectNeighborhood,
   } = useRuleNeighborhoodControl();
@@ -23,15 +23,15 @@ export function RuleNeighborhoodSelect() {
           ariaLabel="Rule neighborhood"
           className="rule-neighborhood-select"
           value={ruleNeighborhood}
-          disabled={isPinnedByInstrumentArchetype}
+          disabled={isPinnedByInstrumentFocus}
           options={RULE_NEIGHBORHOOD_OPTIONS}
           onChange={selectNeighborhood}
         />
       </div>
-      {isPinnedByInstrumentArchetype ? (
+      {isPinnedByInstrumentFocus ? (
         <div className="rule-neighborhood-hint-row">
           <span className="rule-neighborhood-pin-hint">
-            Pinned by instrument archetype
+            Pinned by instrument focus
             <button
               type="button"
               className="rule-neighborhood-pin-action"

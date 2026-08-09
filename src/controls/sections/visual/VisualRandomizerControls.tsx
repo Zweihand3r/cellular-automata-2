@@ -35,9 +35,9 @@ export function VisualRandomizerControls<TValue extends string>({
           value={value}
           options={[
             { value: 'any' as TValue, label: 'Any' },
-            ...options.map((archetype) => ({
-              value: archetype.id as TValue,
-              label: archetype.label,
+            ...options.map((style) => ({
+              value: style.id as TValue,
+              label: style.label,
             })),
           ]}
           onChange={onChange}

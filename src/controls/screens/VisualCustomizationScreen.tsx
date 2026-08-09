@@ -1,8 +1,8 @@
 import { ArrowUp } from 'lucide-react';
 import {
-  AGE_GRADIENT_ARCHETYPES,
-  DECAY_GRADIENT_ARCHETYPES,
-  LIFECYCLE_GRADIENT_ARCHETYPES,
+  AGE_GRADIENT_STYLES,
+  DECAY_GRADIENT_STYLES,
+  LIFECYCLE_GRADIENT_STYLES,
 } from '../../constants/visualPresets';
 import {
   selectLineageColorsActive,
@@ -66,17 +66,17 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
   const randomizeLifecycleGradient = useRandomizerStore(
     (state) => state.randomizeLifecycleGradient,
   );
-  const selectedAgeArchetype = useRandomizerStore(
-    (state) => state.archetypes.ageGradient,
+  const selectedAgeGradientStyle = useRandomizerStore(
+    (state) => state.strategies.ageGradient,
   );
-  const selectedDecayArchetype = useRandomizerStore(
-    (state) => state.archetypes.decayGradient,
+  const selectedDecayGradientStyle = useRandomizerStore(
+    (state) => state.strategies.decayGradient,
   );
-  const selectedLifecycleArchetype = useRandomizerStore(
-    (state) => state.archetypes.lifecycleGradient,
+  const selectedLifecycleGradientStyle = useRandomizerStore(
+    (state) => state.strategies.lifecycleGradient,
   );
-  const setRandomizerArchetype = useRandomizerStore(
-    (state) => state.setRandomizerArchetype,
+  const setRandomizerStrategy = useRandomizerStore(
+    (state) => state.setRandomizerStrategy,
   );
 
   const scrollToTop = () => {
@@ -143,31 +143,31 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
 
           {shadingMode === 'age' && (
             <VisualRandomizerControls
-              ariaLabel="Age randomizer archetype"
+              ariaLabel="Age randomizer style"
               buttonLabel="Randomize age gradient"
-              options={AGE_GRADIENT_ARCHETYPES}
-              value={selectedAgeArchetype}
-              onChange={(value) => setRandomizerArchetype('ageGradient', value)}
+              options={AGE_GRADIENT_STYLES}
+              value={selectedAgeGradientStyle}
+              onChange={(value) => setRandomizerStrategy('ageGradient', value)}
               onRandomize={handleAgeRandomize}
             />
           )}
           {shadingMode === 'decay' && (
             <VisualRandomizerControls
-              ariaLabel="Decay randomizer archetype"
+              ariaLabel="Decay randomizer style"
               buttonLabel="Randomize decay gradient"
-              options={DECAY_GRADIENT_ARCHETYPES}
-              value={selectedDecayArchetype}
-              onChange={(value) => setRandomizerArchetype('decayGradient', value)}
+              options={DECAY_GRADIENT_STYLES}
+              value={selectedDecayGradientStyle}
+              onChange={(value) => setRandomizerStrategy('decayGradient', value)}
               onRandomize={handleDecayRandomize}
             />
           )}
           {shadingMode === 'lifecycle' && (
             <VisualRandomizerControls
-              ariaLabel="Lifecycle randomizer archetype"
+              ariaLabel="Lifecycle randomizer style"
               buttonLabel="Randomize lifecycle gradients"
-              options={LIFECYCLE_GRADIENT_ARCHETYPES}
-              value={selectedLifecycleArchetype}
-              onChange={(value) => setRandomizerArchetype('lifecycleGradient', value)}
+              options={LIFECYCLE_GRADIENT_STYLES}
+              value={selectedLifecycleGradientStyle}
+              onChange={(value) => setRandomizerStrategy('lifecycleGradient', value)}
               onRandomize={handleLifecycleRandomize}
             />
           )}
