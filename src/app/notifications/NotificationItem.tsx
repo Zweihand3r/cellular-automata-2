@@ -1,12 +1,16 @@
-import { CircleAlert } from 'lucide-react';
+import { CircleAlert, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   type FocusEvent,
 } from 'react';
-import type { InstrumentNotification } from '../../state/useNotificationStore';
+import type {
+  InstrumentNotification,
+  NotificationAction,
+} from '../../state/useNotificationStore';
 import './NotificationItem.css';
 
 const layoutTransition = {
@@ -37,6 +41,7 @@ export function NotificationItem({
   const isActive = notification.phase === 'active';
   const liveMode = notification.tone === 'error' ? 'assertive' : 'polite';
   const liveRole = notification.tone === 'error' ? 'alert' : 'status';
+  const positionerRef = useRef<HTMLDivElement>(null);
   const { pause, resume } = useNotificationTimer({
     durationMs: notification.durationMs,
     enabled: isActive,
@@ -49,6 +54,33 @@ export function NotificationItem({
     }
   }, [isActive, notification.id, onExitComplete, prefersReducedMotion]);
 
+  // Preserve an overflowed item's last flow position while it fades without
+  // making the remaining notifications wait for its exit animation.
+  useLayoutEffect(() => {
+    const positioner = positionerRef.current;
+
+    if (!positioner) {
+      return;
+    }
+
+    if (isActive) {
+      positioner.dataset.activeTop = String(positioner.offsetTop);
+      positioner.style.removeProperty('bottom');
+      positioner.style.removeProperty('top');
+      return;
+    }
+
+    if (notification.exitPlacement === 'overlay') {
+      const activeTop = positioner.dataset.activeTop;
+
+      if (activeTop === undefined) {
+        positioner.style.bottom = '0';
+      } else {
+        positioner.style.top = `${activeTop}px`;
+      }
+    }
+  });
+
   const positionerClassName = [
     'notification-item-positioner',
     isActive ? '' : 'is-exiting',
@@ -56,9 +88,9 @@ export function NotificationItem({
   ]
     .filter(Boolean)
     .join(' ');
-  const handleActionClick = () => {
+  const handleActionClick = (action: NotificationAction) => {
     try {
-      notification.action?.onClick();
+      action.onClick();
     } finally {
       onDismiss(notification.id);
     }
@@ -71,6 +103,7 @@ export function NotificationItem({
 
   return (
     <motion.div
+      ref={positionerRef}
       className={positionerClassName}
       layout={isActive ? 'position' : false}
       transition={prefersReducedMotion ? instantTransition : layoutTransition}
@@ -83,7 +116,13 @@ export function NotificationItem({
         aria-atomic={isActive ? 'true' : undefined}
         aria-hidden={!isActive || undefined}
         aria-live={isActive ? liveMode : undefined}
-        className={`notification-item is-${notification.tone}`}
+        className={[
+          'notification-item',
+          `is-${notification.tone}`,
+          notification.dismissible ? 'is-dismissible' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
         role={isActive ? liveRole : undefined}
         initial={prefersReducedMotion ? false : { opacity: 0, y: -10 }}
         animate={isActive
@@ -107,13 +146,28 @@ export function NotificationItem({
         <span className="notification-item-message">
           {notification.message}
         </span>
-        {isActive && notification.action && (
+        {isActive && notification.actions.length > 0 && (
+          <span className="notification-item-actions">
+            {notification.actions.map((action, index) => (
+              <button
+                key={`${notification.id}-action-${index}`}
+                className="notification-item-action"
+                type="button"
+                onClick={() => handleActionClick(action)}
+              >
+                {action.label}
+              </button>
+            ))}
+          </span>
+        )}
+        {isActive && notification.dismissible && (
           <button
-            className="notification-item-action"
+            aria-label="Dismiss notification"
+            className="notification-item-dismiss"
             type="button"
-            onClick={handleActionClick}
+            onClick={() => onDismiss(notification.id)}
           >
-            {notification.action.label}
+            <X aria-hidden="true" size={14} strokeWidth={2.2} />
           </button>
         )}
       </motion.div>

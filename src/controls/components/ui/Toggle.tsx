@@ -1,4 +1,8 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import {
+  forwardRef,
+  type ButtonHTMLAttributes,
+  type ReactNode,
+} from 'react';
 import { Button, type ButtonVariant } from './Button';
 import './Toggle.css';
 
@@ -12,7 +16,7 @@ export type ToggleProps = {
   onToggle: () => void;
 };
 
-export function Toggle({
+export const Toggle = forwardRef<HTMLButtonElement, ToggleProps>(function Toggle({
   children,
   className,
   icon,
@@ -21,7 +25,7 @@ export function Toggle({
   pressedIcon,
   variant = 'secondary',
   ...buttonProps
-}: ToggleProps) {
+}, ref) {
   const classes = [
     'control-toggle',
     pressed ? 'is-pressed' : '',
@@ -32,6 +36,7 @@ export function Toggle({
 
   return (
     <Button
+      ref={ref}
       {...buttonProps}
       aria-pressed={pressed}
       className={classes}
@@ -42,4 +47,4 @@ export function Toggle({
       {children}
     </Button>
   );
-}
+});

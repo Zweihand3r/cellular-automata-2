@@ -1,5 +1,9 @@
 import { getVolumeMaxNeighborCount } from '../../constants/volumeDefaults';
+import { hasZeroNeighborBirth } from '../../simulation/rules/ruleSafety';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
+import {
+  ZERO_NEIGHBOR_BIRTH_CAUTION,
+} from '../components/domain/rules/ruleCountCautions';
 import { RuleCountRow } from '../components/domain/rules/RuleCountRow';
 
 export function VolumeRuleCountControls() {
@@ -24,6 +28,10 @@ export function VolumeRuleCountControls() {
     <>
       <RuleCountRow
         activeCounts={birth}
+        caution={{
+          ...ZERO_NEIGHBOR_BIRTH_CAUTION,
+          active: hasZeroNeighborBirth({ birth }),
+        }}
         label="Birth"
         neighborCounts={neighborCounts}
         onChangeCounts={setBirthCounts}

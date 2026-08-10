@@ -24,13 +24,43 @@
   white-space: normal;
 }
 
-.floating-tooltip-actions {
+.floating-tooltip-input-hints {
   display: grid;
   gap: 5px;
   text-align: left;
 }
 
-.floating-tooltip-action {
+.floating-tooltip.is-error {
+  border-color: color-mix(
+    in srgb,
+    var(--danger) 42%,
+    var(--border-control-muted)
+  );
+}
+
+.floating-tooltip-content {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+}
+
+.floating-tooltip-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: var(--danger);
+}
+
+.floating-tooltip-icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+.floating-tooltip-body {
+  min-width: 0;
+}
+
+.floating-tooltip-input-hint {
   display: grid;
   grid-template-columns: 16px minmax(0, 1fr);
   gap: 6px;

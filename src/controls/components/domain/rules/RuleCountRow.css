@@ -27,3 +27,22 @@
   padding: 0;
   font-variant-numeric: tabular-nums;
 }
+
+.rule-count-toggle.has-caution:hover,
+.rule-count-toggle.has-caution:focus-visible {
+  border-color: color-mix(in srgb, var(--danger) 34%, var(--border-control));
+  color: var(--text-primary);
+}
+
+.rule-count-toggle.is-caution-selected {
+  border-color: color-mix(in srgb, var(--danger) 70%, var(--border-control));
+  background: color-mix(in srgb, var(--danger) 14%, var(--surface-control));
+  color: color-mix(in srgb, var(--danger) 68%, var(--text-control));
+}
+
+.rule-count-toggle.is-caution-selected:hover,
+.rule-count-toggle.is-caution-selected:focus-visible {
+  border-color: color-mix(in srgb, var(--danger) 82%, var(--border-control));
+  background: color-mix(in srgb, var(--surface-control) 72%, var(--danger) 28%);
+  color: var(--text-primary);
+}

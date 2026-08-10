@@ -1,4 +1,5 @@
 import { normalizeRuleStateCount } from './ruleStateCount';
+import { hasZeroNeighborBirth } from './ruleSafety';
 
 export type RuleInstrumentId = '2d' | '3d';
 export type RuleStateFamily = 'binary' | 'generations';
@@ -98,7 +99,7 @@ export function createRuleCatalogEntries<
     );
     const requestedSettings = options.getRandomizerSettings?.(definition);
     const caution = requestedSettings?.caution ?? (
-      rule.birth.includes(0) ? 'strobing' : undefined
+      hasZeroNeighborBirth(rule) ? 'strobing' : undefined
     );
     const traits = options.getTraits?.(definition);
 

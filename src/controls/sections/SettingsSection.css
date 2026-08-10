@@ -12,6 +12,18 @@
   font-weight: var(--control-label-weight);
 }
 
+.settings-safety-control {
+  display: grid;
+}
+
+.settings-safety-description {
+  margin: 0;
+  padding-right: calc(30px + var(--control-gap-md));
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
 .settings-controls-button {
   display: inline-flex;
   width: 100%;

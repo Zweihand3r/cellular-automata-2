@@ -60,6 +60,7 @@ export type ControlSectionId =
 export type UiState = {
   activePanelScreen: ControlPanelScreen;
   collapsedSections: Record<ControlSectionId, boolean>;
+  isB0SafetyPauseEnabled: boolean;
   isControlPanelDocked: boolean;
   isControlPanelOpen: boolean;
   isFpsCounterVisible: boolean;
@@ -67,6 +68,7 @@ export type UiState = {
   primaryColor: string;
   consumePendingPanelScrollRestore: (screen: ControlPanelScreen) => number | undefined;
   setActivePanelScreen: (screen: ControlPanelScreen) => void;
+  setB0SafetyPauseEnabled: (isEnabled: boolean) => void;
   setControlPanelDocked: (isDocked: boolean) => void;
   setControlPanelOpen: (isOpen: boolean) => void;
   setFpsCounterVisible: (isFpsCounterVisible: boolean) => void;
@@ -127,6 +129,7 @@ export const useUiStore = create<UiState>()(
     (set, get) => ({
       activePanelScreen: 'home',
       collapsedSections: initialCollapsedSections,
+      isB0SafetyPauseEnabled: true,
       isControlPanelDocked: false,
       isControlPanelOpen: false,
       isFpsCounterVisible: false,
@@ -149,6 +152,8 @@ export const useUiStore = create<UiState>()(
         return scrollTop;
       },
       setActivePanelScreen: (screen) => set({ activePanelScreen: screen }),
+      setB0SafetyPauseEnabled: (isB0SafetyPauseEnabled) =>
+        set({ isB0SafetyPauseEnabled }),
       setControlPanelDocked: (isDocked) =>
         set({
           isControlPanelDocked: isDocked,
@@ -206,6 +211,7 @@ export const useUiStore = create<UiState>()(
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
         collapsedSections: state.collapsedSections,
+        isB0SafetyPauseEnabled: state.isB0SafetyPauseEnabled,
         isFpsCounterVisible: state.isFpsCounterVisible,
         isControlPanelDocked: state.isControlPanelDocked,
         isControlPanelOpen: state.isControlPanelOpen,
@@ -224,6 +230,10 @@ export const useUiStore = create<UiState>()(
         return {
           ...currentState,
           ...persistedUiState,
+          isB0SafetyPauseEnabled:
+            typeof persistedUiState?.isB0SafetyPauseEnabled === 'boolean'
+              ? persistedUiState.isB0SafetyPauseEnabled
+              : currentState.isB0SafetyPauseEnabled,
           primaryColor: normalizePrimaryColor(persistedUiState?.primaryColor),
           pendingPanelScrollRestores: {},
           collapsedSections: {

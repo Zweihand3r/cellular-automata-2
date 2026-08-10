@@ -15,7 +15,6 @@
 .notification-item-positioner.is-overlay-exit {
   position: absolute;
   right: 0;
-  bottom: 0;
   left: 0;
   width: max-content;
   margin-inline: auto;
@@ -46,6 +45,10 @@
   border-color: color-mix(in srgb, var(--danger) 42%, var(--panel-border));
 }
 
+.notification-item.is-dismissible {
+  padding-right: var(--control-gap-sm);
+}
+
 .notification-item-icon {
   flex: 0 0 auto;
   color: var(--danger);
@@ -56,6 +59,12 @@
   overflow-wrap: anywhere;
 }
 
+.notification-item-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--control-gap-xs);
+}
+
 .notification-item-action {
   min-height: var(--control-height-small);
   flex: 0 0 auto;
@@ -64,7 +73,7 @@
   border-radius: 999px;
   background: var(--surface-control);
   box-shadow: var(--shadow-control);
-  color: var(--control-primary);
+  color: var(--text-control);
   font: inherit;
   font-weight: var(--control-strong-weight);
   cursor: pointer;
@@ -79,7 +88,7 @@
 .notification-item-action:focus-visible {
   border-color: var(--border-control-hover);
   background: var(--surface-control-hover);
-  color: var(--control-primary-hover);
+  color: var(--text-primary);
 }
 
 .notification-item-action:focus-visible {
@@ -94,8 +103,69 @@
   transform: scale(0.98);
 }
 
+.notification-item-dismiss {
+  width: var(--control-height-small);
+  min-width: var(--control-height-small);
+  height: var(--control-height-small);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--transparent);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.notification-item-dismiss:hover,
+.notification-item-dismiss:focus-visible {
+  background: var(--surface-control-hover);
+  color: var(--text-primary);
+}
+
+.notification-item-dismiss:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 1px var(--focus-primary-soft);
+}
+
+.notification-item-dismiss:active {
+  transform: scale(0.94);
+}
+
+.notification-item-actions + .notification-item-dismiss {
+  margin-left: calc(0px - var(--control-gap-xs));
+}
+
+@media (max-width: 520px) {
+  .notification-item {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .notification-item-message {
+    flex: 1 1 220px;
+  }
+
+  .notification-item-actions {
+    order: 2;
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+
+  .notification-item-actions + .notification-item-dismiss {
+    margin-left: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .notification-item-action {
+  .notification-item-action,
+  .notification-item-dismiss {
     transition: none;
   }
 }

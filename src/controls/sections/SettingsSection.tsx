@@ -12,8 +12,14 @@ export type SettingsSectionProps = {
 };
 
 export function SettingsSection({ onControlsOpen }: SettingsSectionProps) {
+  const isB0SafetyPauseEnabled = useUiStore(
+    (state) => state.isB0SafetyPauseEnabled,
+  );
   const isFpsCounterVisible = useUiStore((state) => state.isFpsCounterVisible);
   const primaryColor = useUiStore((state) => state.primaryColor);
+  const setB0SafetyPauseEnabled = useUiStore(
+    (state) => state.setB0SafetyPauseEnabled,
+  );
   const setFpsCounterVisible = useUiStore((state) => state.setFpsCounterVisible);
   const setPrimaryColor = useUiStore((state) => state.setPrimaryColor);
 
@@ -36,6 +42,17 @@ export function SettingsSection({ onControlsOpen }: SettingsSectionProps) {
         label="Show FPS"
         onChange={setFpsCounterVisible}
       />
+
+      <div className="settings-safety-control">
+        <Switch
+          checked={isB0SafetyPauseEnabled}
+          label="B0 safety pause"
+          onChange={setB0SafetyPauseEnabled}
+        />
+        <p className="settings-safety-description">
+          Pause playback and show a notification when entering a B0 rule.
+        </p>
+      </div>
 
       <div className="settings-accent-row">
         <span>Accent</span>

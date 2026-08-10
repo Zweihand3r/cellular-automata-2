@@ -13,18 +13,20 @@ import './FloatingTooltip.css';
 const TOOLTIP_GAP = 8;
 const VIEWPORT_PADDING = 8;
 
-export type TooltipInputHint = 'lmb' | 'rmb' | 'mmb' | 'wheel';
+export type TooltipInput = 'lmb' | 'rmb' | 'mmb' | 'wheel';
 
-export type TooltipAction = {
-  input: TooltipInputHint;
+export type TooltipInputHint = {
+  input: TooltipInput;
   label: string;
 };
 
 type FloatingTooltipProps = {
   anchorRef: RefObject<HTMLElement | null>;
   delay?: number;
-  label: ReactNode;
-  tooltipActions?: TooltipAction[];
+  icon?: ReactNode;
+  inputHints?: readonly TooltipInputHint[];
+  label?: ReactNode;
+  tone?: 'default' | 'error';
   visible: boolean;
 };
 
@@ -38,13 +40,15 @@ type TooltipPosition = {
 export function FloatingTooltip({
   anchorRef,
   delay = 0,
+  icon,
+  inputHints,
   label,
-  tooltipActions,
+  tone = 'default',
   visible,
 }: FloatingTooltipProps) {
-  const hasTooltipActions = Boolean(tooltipActions?.length);
+  const hasInputHints = Boolean(inputHints?.length);
 
-  if (!visible || (!label && !hasTooltipActions) || typeof document === 'undefined') {
+  if (!visible || (!label && !hasInputHints) || typeof document === 'undefined') {
     return null;
   }
 
@@ -52,8 +56,10 @@ export function FloatingTooltip({
     <VisibleFloatingTooltip
       anchorRef={anchorRef}
       delay={delay}
+      icon={icon}
+      inputHints={inputHints}
       label={label}
-      tooltipActions={tooltipActions}
+      tone={tone}
     />
   );
 }
@@ -63,11 +69,13 @@ type VisibleFloatingTooltipProps = Omit<FloatingTooltipProps, 'visible'>;
 function VisibleFloatingTooltip({
   anchorRef,
   delay = 0,
+  icon,
+  inputHints,
   label,
-  tooltipActions,
+  tone = 'default',
 }: VisibleFloatingTooltipProps) {
   const tooltipRef = useRef<HTMLSpanElement>(null);
-  const hasTooltipActions = Boolean(tooltipActions?.length);
+  const hasInputHints = Boolean(inputHints?.length);
   const [isOpen, setIsOpen] = useState(delay <= 0);
   const [position, setPosition] = useState<TooltipPosition>({
     left: 0,
@@ -140,16 +148,36 @@ function VisibleFloatingTooltip({
       window.removeEventListener('resize', updatePosition);
       window.removeEventListener('scroll', updatePosition, true);
     };
-  }, [isOpen, label, tooltipActions, updatePosition]);
+  }, [icon, inputHints, isOpen, label, updatePosition]);
 
   if (!isOpen) {
     return null;
   }
 
+  const body = hasInputHints ? (
+    <span className="floating-tooltip-input-hints">
+      {inputHints?.map((hint) => (
+        <span
+          key={`${hint.input}-${hint.label}`}
+          className="floating-tooltip-input-hint"
+        >
+          <TooltipInputGlyph input={hint.input} />
+          <span>{hint.label}</span>
+        </span>
+      ))}
+    </span>
+  ) : label;
+
   return createPortal(
     <span
       ref={tooltipRef}
-      className={`floating-tooltip ${position.ready ? 'is-ready' : ''}`}
+      className={[
+        'floating-tooltip',
+        `is-${tone}`,
+        position.ready ? 'is-ready' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
       data-placement={position.placement}
       role="tooltip"
       style={{
@@ -157,31 +185,25 @@ function VisibleFloatingTooltip({
         top: position.top,
       }}
     >
-      {hasTooltipActions ? (
-        <span className="floating-tooltip-actions">
-          {tooltipActions?.map((action) => (
-            <span key={`${action.input}-${action.label}`} className="floating-tooltip-action">
-              <TooltipInputGlyph input={action.input} />
-              <span>{action.label}</span>
-            </span>
-          ))}
+      {icon ? (
+        <span className="floating-tooltip-content">
+          <span className="floating-tooltip-icon">{icon}</span>
+          <span className="floating-tooltip-body">{body}</span>
         </span>
-      ) : (
-        label
-      )}
+      ) : body}
     </span>,
     document.body,
   );
 }
 
-const inputLabels: Record<TooltipInputHint, string> = {
+const inputLabels: Record<TooltipInput, string> = {
   lmb: 'Left mouse button',
   mmb: 'Middle mouse button',
   rmb: 'Right mouse button',
   wheel: 'Mouse wheel',
 };
 
-function TooltipInputGlyph({ input }: { input: TooltipInputHint }) {
+function TooltipInputGlyph({ input }: { input: TooltipInput }) {
   return (
     <span
       className={`floating-tooltip-input is-${input}`}

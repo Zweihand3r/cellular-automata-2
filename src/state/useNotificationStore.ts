@@ -5,6 +5,7 @@ export const MAX_VISIBLE_NOTIFICATIONS = 3;
 const DEFAULT_DURATION_MS = 3600;
 const ERROR_DURATION_MS = 5200;
 const ACTION_DURATION_MS = 6500;
+const MAX_NOTIFICATION_ACTIONS = 2;
 
 export type NotificationTone = 'default' | 'error';
 
@@ -14,14 +15,16 @@ export type NotificationAction = {
 };
 
 export type NotificationOptions = {
-  action?: NotificationAction;
+  actions?: readonly NotificationAction[];
+  dismissible?: boolean;
   durationMs?: number | null;
   tone?: NotificationTone;
 };
 
 export type InstrumentNotification = {
   id: string;
-  action?: NotificationAction;
+  actions: readonly NotificationAction[];
+  dismissible: boolean;
   durationMs: number | null;
   exitPlacement?: 'flow' | 'overlay';
   message: string;
@@ -66,7 +69,7 @@ export const useNotificationStore = create<NotificationState>()((set) => ({
       );
       const overflowNotification =
         activeNotifications.length >= MAX_VISIBLE_NOTIFICATIONS
-          ? activeNotifications[activeNotifications.length - 1]
+          ? findOverflowNotification(activeNotifications)
           : undefined;
 
       return {
@@ -124,7 +127,8 @@ function createNotification(
 
   return {
     id: `notification-${nextNotificationId}`,
-    action: options.action,
+    actions: options.actions?.slice(0, MAX_NOTIFICATION_ACTIONS) ?? [],
+    dismissible: options.dismissible ?? false,
     durationMs: resolveDurationMs(options, tone),
     message,
     phase: 'active',
@@ -144,9 +148,17 @@ function resolveDurationMs(
     return Math.max(0, options.durationMs);
   }
 
-  if (options.action) {
+  if (options.actions?.length) {
     return ACTION_DURATION_MS;
   }
 
   return tone === 'error' ? ERROR_DURATION_MS : DEFAULT_DURATION_MS;
+}
+
+function findOverflowNotification(
+  activeNotifications: InstrumentNotification[],
+) {
+  return activeNotifications.findLast(
+    (notification) => notification.durationMs !== null,
+  ) ?? activeNotifications[activeNotifications.length - 1];
 }

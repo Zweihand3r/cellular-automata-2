@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { TooltipAction } from './FloatingTooltip';
+import type { TooltipInputHint } from './FloatingTooltip';
 import { ToolbarButton } from './ToolbarButton';
 import './ToolbarToggle.css';
 
@@ -11,22 +11,22 @@ export type ToolbarToggleProps = {
   pressedLabel: string;
   className?: string;
   disabled?: boolean;
+  inputHints?: readonly TooltipInputHint[];
   pressedChildren?: ReactNode;
   size?: number | string;
-  tooltipActions?: TooltipAction[];
 };
 
 export function ToolbarToggle({
   children,
   className,
   disabled = false,
+  inputHints,
   label,
   onToggle,
   pressed,
   pressedChildren,
   pressedLabel,
   size,
-  tooltipActions,
 }: ToolbarToggleProps) {
   const activeLabel = pressed ? pressedLabel : label;
   const activeClassName = [
@@ -42,9 +42,9 @@ export function ToolbarToggle({
       ariaPressed={pressed}
       className={activeClassName}
       disabled={disabled}
+      inputHints={inputHints}
       label={activeLabel}
       size={size}
-      tooltipActions={tooltipActions}
       onClick={onToggle}
     >
       {pressed && pressedChildren ? pressedChildren : children}

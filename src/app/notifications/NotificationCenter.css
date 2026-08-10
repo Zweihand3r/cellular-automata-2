@@ -3,7 +3,7 @@
   z-index: 70;
   top: max(12px, env(safe-area-inset-top));
   left: 50%;
-  width: min(440px, calc(100vw - 24px));
+  width: min(640px, calc(100vw - 24px));
   transform: translateX(-50%);
   pointer-events: none;
 }

@@ -7,7 +7,10 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
-import { FloatingTooltip, type TooltipAction } from '../ui/FloatingTooltip';
+import {
+  FloatingTooltip,
+  type TooltipInputHint,
+} from '../ui/FloatingTooltip';
 import { ToolbarButton } from '../ui/ToolbarButton';
 import { ToolbarToggle } from '../ui/ToolbarToggle';
 import './SectionHeading.css';
@@ -22,8 +25,8 @@ type SectionHeadingBaseAction = {
   className?: string;
   disabled?: boolean;
   id?: string;
+  inputHints?: readonly TooltipInputHint[];
   title?: string;
-  tooltipActions?: TooltipAction[];
 };
 
 type SectionHeadingClickAction = SectionHeadingBaseAction & {
@@ -129,7 +132,7 @@ function SectionHeadingTitle({
   const label = isCollapseControl
     ? `${isCollapsed ? 'Expand' : 'Collapse'} ${title}`
     : titleControl.label;
-  const tooltipActions = createTitleTooltipActions(titleControl);
+  const inputHints = createTitleInputHints(titleControl);
   const classes = [
     'section-heading-title',
     !isCollapseControl ? 'is-action' : '',
@@ -201,17 +204,17 @@ function SectionHeadingTitle({
       <FloatingTooltip
         anchorRef={titleRef}
         delay={1000}
+        inputHints={inputHints}
         label={label}
-        tooltipActions={tooltipActions}
         visible={isTooltipVisible}
       />
     </>
   );
 }
 
-function createTitleTooltipActions(
+function createTitleInputHints(
   titleControl: SectionHeadingTitleControl,
-): TooltipAction[] | undefined {
+): TooltipInputHint[] | undefined {
   if (titleControl.type !== 'collapse' || !titleControl.contextAction) {
     return undefined;
   }
@@ -311,7 +314,7 @@ function SectionHeadingActionControl({
         pressedChildren={<PressedIcon size={iconSize} strokeWidth={2.4} />}
         pressedLabel={action.pressedLabel}
         size={size}
-        tooltipActions={action.tooltipActions}
+        inputHints={action.inputHints}
         onToggle={action.onToggle}
       >
         <Icon size={iconSize} strokeWidth={2.4} />
@@ -328,7 +331,7 @@ function SectionHeadingActionControl({
       title={action.title}
       onClick={action.onClick}
       onContextMenu={action.onContextMenu}
-      tooltipActions={action.tooltipActions}
+      inputHints={action.inputHints}
     >
       <Icon size={iconSize} strokeWidth={2.4} />
     </ToolbarButton>

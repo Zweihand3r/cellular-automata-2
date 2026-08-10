@@ -9,7 +9,10 @@ import {
   type MouseEventHandler,
   type ReactNode,
 } from 'react';
-import { FloatingTooltip, type TooltipAction } from './FloatingTooltip';
+import {
+  FloatingTooltip,
+  type TooltipInputHint,
+} from './FloatingTooltip';
 import './ToolbarButton.css';
 
 export type ToolbarButtonProps = {
@@ -23,9 +26,9 @@ export type ToolbarButtonProps = {
   ariaPressed?: boolean;
   className?: string;
   disabled?: boolean;
+  inputHints?: readonly TooltipInputHint[];
   size?: number | string;
   title?: string;
-  tooltipActions?: TooltipAction[];
 };
 
 export const ToolbarButton = forwardRef<HTMLButtonElement, ToolbarButtonProps>(
@@ -37,12 +40,12 @@ function ToolbarButton({
   children,
   className,
   disabled = false,
+  inputHints,
   label,
   onClick,
   onContextMenu,
   size,
   title = label,
-  tooltipActions,
 }: ToolbarButtonProps, forwardedRef) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [isTooltipVisible, setIsTooltipVisible] = useState(false);
@@ -85,7 +88,7 @@ function ToolbarButton({
         aria-pressed={ariaPressed}
         disabled={disabled}
         style={style}
-        title={tooltipActions?.length ? undefined : title}
+        title={inputHints?.length ? undefined : title}
         onBlur={hideTooltip}
         onClick={(event) => {
           hideTooltip();
@@ -100,8 +103,8 @@ function ToolbarButton({
       </button>
       <FloatingTooltip
         anchorRef={buttonRef}
+        inputHints={inputHints}
         label={title}
-        tooltipActions={tooltipActions}
         visible={isTooltipVisible}
       />
     </>

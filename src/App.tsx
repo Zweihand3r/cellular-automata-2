@@ -2,6 +2,7 @@ import { AutomataCanvas } from './app/AutomataCanvas';
 import { CaConsole } from './app/console/CaConsole';
 import { FpsCounter } from './app/FpsCounter';
 import { NotificationCenter } from './app/notifications/NotificationCenter';
+import { useRuleSafetyNotifications } from './app/notifications/useRuleSafetyNotifications';
 import { ThemeVariables } from './app/ThemeVariables';
 import { useInstrumentShortcuts } from './app/useInstrumentShortcuts';
 import { VolumeAutomataCanvas } from './app/VolumeAutomataCanvas';
@@ -12,6 +13,7 @@ import './App.css';
 
 function App() {
   useInstrumentShortcuts();
+  useRuleSafetyNotifications();
   const instrumentMode = useInstrumentModeStore(
     (state) => state.instrumentMode,
   );
