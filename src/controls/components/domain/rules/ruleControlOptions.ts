@@ -1,8 +1,13 @@
-import { MOORE8_RULE_PRESETS } from '../../../../constants/rulePresets';
 import {
-  matchesRule,
-  type Moore8Rule,
-} from '../../../../simulation/rules/moore8Rule';
+  findMatchingRuleCatalogEntry,
+  getRuleCatalogEntries,
+} from '../../../../constants/rulePresets';
+import type { Moore8Rule } from '../../../../simulation/rules/moore8Rule';
+import type {
+  RuleCatalogEntry,
+  RuleStateFamily,
+} from '../../../../simulation/rules/ruleCatalog';
+import type { RuleNeighborCount } from '../../../../simulation/rules/ruleTypes';
 import {
   RULE_NEIGHBORHOODS,
   type RuleNeighborhoodId,
@@ -10,17 +15,13 @@ import {
 
 export const CUSTOM_RULE_PRESET_VALUE = 'custom';
 
-export const RULE_PRESET_OPTIONS = [
-  ...MOORE8_RULE_PRESETS.map((preset) => ({
-    label: preset.name,
-    value: preset.id,
-  })),
-  {
-    disabled: true,
-    label: 'Custom',
-    value: CUSTOM_RULE_PRESET_VALUE,
-  },
-];
+export const RULE_PRESET_FAMILY_GROUPS = [
+  { id: 'binary', label: 'Binary' },
+  { id: 'generations', label: 'Generations' },
+] as const satisfies readonly {
+  id: RuleStateFamily;
+  label: string;
+}[];
 
 export const RULE_NEIGHBORHOOD_OPTIONS = RULE_NEIGHBORHOODS.map(
   (neighborhood) => ({
@@ -36,10 +37,66 @@ export const RULE_NEIGHBORHOOD_SHORT_LABELS = Object.fromEntries(
   ]),
 ) as Record<RuleNeighborhoodId, string>;
 
-export function findMatchingRulePreset(rule: Moore8Rule) {
-  return MOORE8_RULE_PRESETS.find((preset) => matchesRule(rule, preset));
+export function getRulePresetOptions(
+  neighborhoodId: RuleNeighborhoodId,
+) {
+  const entries = getRuleCatalogEntries(neighborhoodId);
+
+  return [
+    ...RULE_PRESET_FAMILY_GROUPS.flatMap((group) => {
+      const familyEntries = entries.filter(
+        (entry) => entry.stateFamily === group.id,
+      );
+
+      return familyEntries.length === 0
+        ? []
+        : [
+            {
+              disabled: true,
+              label: group.label,
+              value: `group-${group.id}`,
+            },
+            ...familyEntries.map((entry) => ({
+              label: entry.name,
+              value: entry.id,
+            })),
+          ];
+    }),
+    {
+      disabled: true,
+      label: 'Custom',
+      value: CUSTOM_RULE_PRESET_VALUE,
+    },
+  ];
 }
 
-export function getRulePreset(presetId: string) {
-  return MOORE8_RULE_PRESETS.find((preset) => preset.id === presetId);
+export function findMatchingRulePreset(
+  rule: Moore8Rule,
+  neighborhoodId: RuleNeighborhoodId,
+) {
+  return findMatchingRuleCatalogEntry(
+    neighborhoodId,
+    rule,
+  );
+}
+
+export function getRulePreset(
+  neighborhoodId: RuleNeighborhoodId,
+  presetId: string,
+) {
+  return getRuleCatalogEntries(neighborhoodId).find(
+    (entry) => entry.id === presetId,
+  );
+}
+
+export function createInstrumentRulePreset(
+  entry: RuleCatalogEntry<'2d', RuleNeighborhoodId>,
+): Moore8Rule {
+  return {
+    birth: [...entry.birth] as RuleNeighborCount[],
+    id: entry.id,
+    name: entry.name,
+    stateCount: entry.stateCount,
+    survival: [...entry.survival] as RuleNeighborCount[],
+  };
 }

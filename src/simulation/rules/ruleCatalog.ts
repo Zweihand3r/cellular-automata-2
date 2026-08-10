@@ -43,14 +43,16 @@ export type RuleCatalogEntry<
   provenance: RulePresetProvenance;
   randomizer: RulePresetRandomizerSettings;
   stateFamily: RuleStateFamily;
+  subtitle?: string;
   traits?: readonly string[];
 };
 
-export type RulePresetSeed<TNeighborhoodId extends string> =
+export type RulePresetDefinition<TNeighborhoodId extends string> =
   OuterTotalisticRule & {
     id: string;
     name: string;
     neighborhoodId: TNeighborhoodId;
+    subtitle?: string;
   };
 
 type RuleCatalogCreationOptions<
@@ -59,10 +61,10 @@ type RuleCatalogCreationOptions<
 > = {
   getMaxNeighborCount: (neighborhoodId: TNeighborhoodId) => number;
   getRandomizerSettings?: (
-    preset: RulePresetSeed<TNeighborhoodId>,
+    definition: RulePresetDefinition<TNeighborhoodId>,
   ) => Partial<RulePresetRandomizerSettings> | undefined;
   getTraits?: (
-    preset: RulePresetSeed<TNeighborhoodId>,
+    definition: RulePresetDefinition<TNeighborhoodId>,
   ) => readonly string[] | undefined;
   instrumentId: TInstrumentId;
   provenance: RulePresetProvenance;
@@ -74,36 +76,39 @@ export function createRuleCatalogEntries<
   TInstrumentId extends RuleInstrumentId,
   TNeighborhoodId extends string,
 >(
-  presets: readonly RulePresetSeed<TNeighborhoodId>[],
+  definitions: readonly RulePresetDefinition<TNeighborhoodId>[],
   options: RuleCatalogCreationOptions<TInstrumentId, TNeighborhoodId>,
 ): RuleCatalogEntry<TInstrumentId, TNeighborhoodId>[] {
   validateProvenance(options.provenance);
 
-  return presets.map((preset) => {
-    if (preset.id.trim().length === 0 || preset.name.trim().length === 0) {
+  return definitions.map((definition) => {
+    if (
+      definition.id.trim().length === 0
+      || definition.name.trim().length === 0
+    ) {
       throw new Error('Rule catalog entries require a non-empty id and name.');
     }
 
     const maxNeighborCount = options.getMaxNeighborCount(
-      preset.neighborhoodId,
+      definition.neighborhoodId,
     );
     const rule = normalizeOuterTotalisticRule(
-      preset,
+      definition,
       maxNeighborCount,
     );
-    const requestedSettings = options.getRandomizerSettings?.(preset);
+    const requestedSettings = options.getRandomizerSettings?.(definition);
     const caution = requestedSettings?.caution ?? (
       rule.birth.includes(0) ? 'strobing' : undefined
     );
-    const traits = options.getTraits?.(preset);
+    const traits = options.getTraits?.(definition);
 
     return {
       ...rule,
-      id: preset.id,
+      id: definition.id,
       instrumentId: options.instrumentId,
       maxNeighborCount,
-      name: preset.name,
-      neighborhoodId: preset.neighborhoodId,
+      name: definition.name,
+      neighborhoodId: definition.neighborhoodId,
       provenance: {
         ...options.provenance,
         sourceUrls: [...options.provenance.sourceUrls],
@@ -114,6 +119,7 @@ export function createRuleCatalogEntries<
         weight: normalizePresetWeight(requestedSettings?.weight),
       },
       stateFamily: getRuleStateFamily(rule.stateCount),
+      subtitle: normalizeOptionalText(definition.subtitle),
       traits: traits === undefined ? undefined : [...traits],
     };
   });
@@ -126,15 +132,39 @@ export function validateRuleCatalog<
   catalog: readonly RuleCatalogEntry<TInstrumentId, TNeighborhoodId>[],
 ) {
   const keys = new Set<string>();
+  const nameKeys = new Set<string>();
+  const ruleKeys = new Set<string>();
 
   for (const entry of catalog) {
     const key = getRuleCatalogEntryKey(entry);
+    const nameKey = [
+      entry.instrumentId,
+      entry.neighborhoodId,
+      entry.name.trim().toLowerCase(),
+    ].join(':');
+    const ruleKey = [
+      entry.instrumentId,
+      entry.neighborhoodId,
+      entry.stateCount,
+      entry.birth.join(','),
+      entry.survival.join(','),
+    ].join(':');
 
     if (keys.has(key)) {
       throw new Error(`Duplicate rule catalog entry: ${key}.`);
     }
 
+    if (nameKeys.has(nameKey)) {
+      throw new Error(`Duplicate rule catalog name: ${nameKey}.`);
+    }
+
+    if (ruleKeys.has(ruleKey)) {
+      throw new Error(`Duplicate rule catalog configuration: ${ruleKey}.`);
+    }
+
     keys.add(key);
+    nameKeys.add(nameKey);
+    ruleKeys.add(ruleKey);
   }
 
   return catalog;
@@ -266,6 +296,12 @@ function validateProvenance(provenance: RulePresetProvenance) {
       'Rule preset provenance requires a source label and at least one URL.',
     );
   }
+}
+
+function normalizeOptionalText(value: string | undefined) {
+  const normalizedValue = value?.trim();
+
+  return normalizedValue ? normalizedValue : undefined;
 }
 
 function matchesCounts(

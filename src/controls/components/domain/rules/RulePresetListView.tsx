@@ -5,7 +5,7 @@ import './RulePresetListView.css';
 export type RulePresetListItem =
   & Pick<
     RulePresetButtonProps,
-    'isActive' | 'name' | 'notation' | 'onSelect'
+    'isActive' | 'name' | 'notation' | 'onSelect' | 'subtitle'
   >
   & {
     id: string;

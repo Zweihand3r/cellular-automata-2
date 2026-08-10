@@ -1,9 +1,6 @@
 import { getRuleNeighborhood } from '../../simulation/rules/ruleNeighborhood';
 import { formatRuleNotation } from '../../simulation/rules/ruleNotation';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
-import {
-  findMatchingRulePreset,
-} from '../components/domain/rules/ruleControlOptions';
 import { DrawSection } from '../sections/DrawSection';
 import { GridSection } from '../sections/GridSection';
 import { LineagesSection } from '../sections/LineagesSection';
@@ -37,8 +34,6 @@ export function HomeScreenSections({
   const rule = useInstrumentStore((state) => state.rule);
   const ruleNeighborhood = useInstrumentStore((state) => state.ruleNeighborhood);
   const displayMode = useInstrumentStore((state) => state.displayMode);
-  const matchingPreset = findMatchingRulePreset(rule);
-  const ruleName = matchingPreset?.name ?? rule.name;
   const neighborhood = getRuleNeighborhood(ruleNeighborhood);
   const ruleSummary = formatRuleNotation(rule, {
     maxNeighborCount: neighborhood.maxNeighborCount,
@@ -55,7 +50,6 @@ export function HomeScreenSections({
 
         <RuleSection
           onRuleConfigOpen={onRuleConfigOpen}
-          ruleName={ruleName}
           ruleSummary={ruleSummary}
         />
 

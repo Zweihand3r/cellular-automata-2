@@ -1,32 +1,60 @@
-import { MOORE8_RULE_PRESETS } from '../../../../constants/rulePresets';
-import { matchesRule } from '../../../../simulation/rules/moore8Rule';
+import { getRuleCatalogEntries } from '../../../../constants/rulePresets';
+import { matchesRuleCatalogEntry } from '../../../../simulation/rules/ruleCatalog';
 import { getRuleNeighborhood } from '../../../../simulation/rules/ruleNeighborhood';
 import { formatRuleNotation } from '../../../../simulation/rules/ruleNotation';
 import { useInstrumentStore } from '../../../../state/useInstrumentStore';
+import {
+  createInstrumentRulePreset,
+  RULE_PRESET_FAMILY_GROUPS,
+} from './ruleControlOptions';
 import { RulePresetListView } from './RulePresetListView';
-
-const moore8Neighborhood = getRuleNeighborhood('moore8');
 
 export function RulePresetList() {
   const currentRule = useInstrumentStore((state) => state.rule);
+  const neighborhoodId = useInstrumentStore(
+    (state) => state.ruleNeighborhood,
+  );
   const selectRulePreset = useInstrumentStore((state) => state.selectRulePreset);
+  const neighborhood = getRuleNeighborhood(neighborhoodId);
+  const entries = getRuleCatalogEntries(neighborhoodId);
 
   return (
-    <RulePresetListView
-      ariaLabel="Rule presets"
-      items={MOORE8_RULE_PRESETS.map((preset) => {
-        const notation = formatRuleNotation(preset, {
-          maxNeighborCount: moore8Neighborhood.maxNeighborCount,
-        });
+    <div className="rule-preset-family-groups">
+      {RULE_PRESET_FAMILY_GROUPS.map((group) => {
+        const familyEntries = entries.filter(
+          (entry) => entry.stateFamily === group.id,
+        );
 
-        return {
-          id: preset.id,
-          isActive: matchesRule(currentRule, preset),
-          name: preset.name,
-          notation,
-          onSelect: () => selectRulePreset(preset),
-        };
+        if (familyEntries.length === 0) {
+          return null;
+        }
+
+        return (
+          <section className="rule-preset-family-group" key={group.id}>
+            <h3 className="rule-preset-family-title">{group.label}</h3>
+            <RulePresetListView
+              ariaLabel={`${group.label} rule presets`}
+              items={familyEntries.map((entry) => ({
+                id: entry.id,
+                isActive: matchesRuleCatalogEntry(
+                  entry,
+                  '2d',
+                  neighborhoodId,
+                  currentRule,
+                ),
+                name: entry.name,
+                notation: formatRuleNotation(entry, {
+                  maxNeighborCount: neighborhood.maxNeighborCount,
+                }),
+                onSelect: () => selectRulePreset(
+                  createInstrumentRulePreset(entry),
+                ),
+                subtitle: entry.subtitle,
+              }))}
+            />
+          </section>
+        );
       })}
-    />
+    </div>
   );
 }

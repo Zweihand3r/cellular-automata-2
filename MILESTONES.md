@@ -2,7 +2,7 @@
 
 ## Epic: Shared Rule Randomizer And 2D Preset Catalog
 
-Status: **In Progress**
+Status: **Complete**
 
 Goal: replace the behavior-tag-centered 2D/3D rule randomizers with one compact,
 catalog-first workflow, then expand the 2D preset catalog with exact documented
@@ -19,7 +19,7 @@ The Rule randomizer exposes one mode selector:
 - **Curated** — apply an exact preset, including neighborhood and `B/S/C`.
 - **Variations** — mutate a curated anchor and return a clearly custom rule.
 - **Procedural** — generate a rule without a preset anchor.
-- **Mixed** — choose among the three with curated results weighted highest.
+- **Any** — choose among the three with curated results weighted highest.
 
 Curated is the default. A result records whether it is an exact preset, a
 variation and its anchor, or procedural. Behavior tags may remain optional
@@ -56,7 +56,7 @@ Status: **Complete**
 Status: **Complete**
 
 - [x] Replace the separate Moore-8 and native behavior menus with the shared
-  `Curated / Variations / Procedural / Mixed` control in both instruments.
+  `Any / Curated / Variations / Procedural` control in both instruments.
 - [x] Remove the Moore-8 tag-query randomizer and route both instruments through
   the shared mode boundary. Reuse existing generators and research-calibrated
   mutation logic rather than creating parallel implementations.
@@ -84,42 +84,44 @@ Status: **Complete**
 - [x] The 3D preset catalog is unchanged, and browser console/WebGL diagnostics
   remain clean through representative 2D and 3D runs.
 
-### Phase 3: Researched 2D Preset Expansion
+### Phase 3: 2D Preset Catalog Expansion
 
-- [ ] Add high-confidence named Moore-8 C2 and Generations rules, preserving
+Status: **Complete**
+
+- [x] Add high-confidence named Moore-8 C2 and Generations rules, preserving
   their original neighborhood and state count.
-- [ ] Add the small exact von Neumann-4 catalog and the defensible named
+- [x] Add the small exact von Neumann-4 catalog and the defensible named
   Moore-24 rules.
-- [ ] Add selected exact-but-unnamed Moore-24 and von Neumann-12 rules as
+- [x] Add selected exact-but-unnamed Moore-24 and von Neumann-12 rules as
   documented experiments. Prefer notation-first names and descriptive
   subtitles; mark any app-authored label explicitly.
-- [ ] Group preset presentation by active neighborhood and C2/Generations, and
-  ensure matching compares neighborhood, birth, survival, and state count.
-- [ ] Record source tier and URL in data or adjacent source notes. Do not add
+- [x] Group preset presentation by active neighborhood and Binary/Generations,
+  and ensure matching compares neighborhood, birth, survival, and state count.
+- [x] Record source tier and URL in data or adjacent source notes. Do not add
   scaled Larger-than-Life rules, incompatible custom neighborhoods, reverse
   Generations, or unverified Softology-only leads.
 
 #### Phase 3 Completion Checks
 
-- [ ] `npm run lint`, `npm run build`, and `git diff --check` pass.
-- [ ] Every added rule matches its researched notation, state count,
+- [x] `npm run lint`, `npm run build`, and `git diff --check` pass.
+- [x] Every added rule matches its researched notation, state count,
   neighborhood, and provenance; duplicate names cannot collide across domains.
-- [ ] All four 2D neighborhoods have useful Curated pools, and C2/Generations
-  grouping, selection, and preset matching work correctly.
-- [ ] Documented and app-authored names remain distinguishable, and B0/strobing
+- [x] All four 2D neighborhoods have useful Curated pools, and
+  Binary/Generations grouping, selection, and preset matching work correctly.
+- [x] Documented and app-authored names remain distinguishable, and B0/strobing
   rules never enter default Curated randomization.
-- [ ] Existing snapshots continue restoring complete rule configurations, and
+- [x] Existing snapshots continue restoring complete rule configurations, and
   representative presets from every neighborhood run without console or WebGL
   errors.
 
 ### Completion Checks
 
-- [ ] Both instruments retain a one-selector rule-randomization workflow.
-- [ ] Curated mode always returns an exact preset; Variations and Procedural
+- [x] Both instruments retain a one-selector rule-randomization workflow.
+- [x] Curated mode always returns an exact preset; Variations and Procedural
   always return Custom with accurate origin information.
-- [ ] Randomization never mislabels a changed `B/S/C` tuple or projects a named
+- [x] Randomization never mislabels a changed `B/S/C` tuple or projects a named
   rule into another neighborhood.
-- [ ] Every supported 2D neighborhood has a useful curated pool, and no new 3D
+- [x] Every supported 2D neighborhood has a useful curated pool, and no new 3D
   presets have been added.
 
 ### Deferred

@@ -109,10 +109,10 @@ const MIXED_SOURCE_WEIGHTS: readonly WeightedValue<RuleRandomizerSource>[] = [
 export const DEFAULT_RULE_RANDOMIZER_MODE: RuleRandomizerMode = 'curated';
 
 export const RULE_RANDOMIZER_MODE_OPTIONS = [
+  { id: 'mixed', label: 'Any' },
   { id: 'curated', label: 'Curated' },
   { id: 'variations', label: 'Variations' },
   { id: 'procedural', label: 'Procedural' },
-  { id: 'mixed', label: 'Mixed' },
 ] as const satisfies readonly {
   id: RuleRandomizerMode;
   label: string;

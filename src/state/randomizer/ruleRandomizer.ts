@@ -1,6 +1,6 @@
 import {
-  findMatchingTwoDimensionalRuleCatalogEntry,
-  TWO_DIMENSIONAL_RULE_CATALOG,
+  findMatchingRuleCatalogEntry,
+  RULE_CATALOG,
 } from '../../constants/rulePresets';
 import type { Moore8Rule } from '../../simulation/rules/moore8Rule';
 import {
@@ -47,7 +47,7 @@ export function createRandomRulePatch(
   mode: RuleRandomizerMode,
   options: RuleRandomizationOptions,
 ): Partial<InstrumentState> {
-  const result = createTwoDimensionalRuleRandomizerResult(
+  const result = createRuleRandomizerResult(
     state,
     mode,
     options,
@@ -63,7 +63,7 @@ export function createRandomRulePatch(
   };
 }
 
-export function createTwoDimensionalRuleRandomizerResult(
+export function createRuleRandomizerResult(
   state: InstrumentState,
   mode: RuleRandomizerMode,
   options: RuleRandomizationOptions,
@@ -76,7 +76,7 @@ export function createTwoDimensionalRuleRandomizerResult(
 
   if (source === 'curated' || source === 'variation') {
     const anchor = selectCuratedRulePreset(
-      TWO_DIMENSIONAL_RULE_CATALOG,
+      RULE_CATALOG,
       {
         instrumentId: '2d',
         neighborhoodIds,
@@ -89,7 +89,7 @@ export function createTwoDimensionalRuleRandomizerResult(
         ? createCuratedRuleRandomizerResult(anchor)
         : createVariationRuleRandomizerResult(
             ensureCustomRuleForNeighborhood(
-              createTwoDimensionalRuleVariation(anchor, random),
+              createRuleVariation(anchor, random),
               anchor.neighborhoodId,
               anchor.maxNeighborCount,
             ),
@@ -142,14 +142,14 @@ function ensureCustomRuleForNeighborhood(
   return ensureCustomOuterTotalisticRule(
     rule,
     maxNeighborCount,
-    (candidate) => findMatchingTwoDimensionalRuleCatalogEntry(
+    (candidate) => findMatchingRuleCatalogEntry(
       neighborhoodId,
       candidate,
     ) !== undefined,
   );
 }
 
-function createTwoDimensionalRuleVariation(
+function createRuleVariation(
   anchor: RuleCatalogEntry<'2d', RuleNeighborhoodId>,
   random: RandomSource,
 ): OuterTotalisticRule {

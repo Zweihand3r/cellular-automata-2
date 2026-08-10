@@ -11,11 +11,12 @@ import { RuleRandomizerControls } from '../components/domain/rules/RuleRandomize
 import { RuleStateCountControl } from '../components/domain/rules/RuleStateCountControl';
 import {
   CUSTOM_RULE_PRESET_VALUE,
+  createInstrumentRulePreset,
   findMatchingRulePreset,
   getRulePreset,
+  getRulePresetOptions,
   RULE_NEIGHBORHOOD_OPTIONS,
   RULE_NEIGHBORHOOD_SHORT_LABELS,
-  RULE_PRESET_OPTIONS,
 } from '../components/domain/rules/ruleControlOptions';
 import {
   useRuleNeighborhoodControl,
@@ -24,13 +25,11 @@ import { ToolbarSelect } from '../components/ui/ToolbarSelect';
 import './RuleSection.css';
 
 export type RuleSectionProps = {
-  ruleName: string;
   ruleSummary: string;
   onRuleConfigOpen: () => void;
 };
 
 export function RuleSection({
-  ruleName,
   ruleSummary,
   onRuleConfigOpen,
 }: RuleSectionProps) {
@@ -46,27 +45,29 @@ export function RuleSection({
     ruleNeighborhood,
     selectNeighborhood,
   } = useRuleNeighborhoodControl();
-  const matchingPreset = findMatchingRulePreset(rule);
+  const matchingPreset = findMatchingRulePreset(rule, ruleNeighborhood);
 
   return (
     <CollapsibleSection
       controls={[
         {
-          hidden: ruleNeighborhood !== 'moore8',
           id: 'rule-preset',
           visibility: 'collapsed',
           content: (
             <ToolbarSelect
               ariaLabel="Rule preset"
               maxWidth={62}
-              options={RULE_PRESET_OPTIONS}
+              options={getRulePresetOptions(ruleNeighborhood)}
               triggerLabel={matchingPreset?.name ?? 'Custom'}
               value={matchingPreset?.id ?? CUSTOM_RULE_PRESET_VALUE}
               onChange={(presetId) => {
-                const preset = getRulePreset(presetId);
+                const preset = getRulePreset(
+                  ruleNeighborhood,
+                  presetId,
+                );
 
                 if (preset) {
-                  selectRulePreset(preset);
+                  selectRulePreset(createInstrumentRulePreset(preset));
                 }
               }}
             />
@@ -112,9 +113,7 @@ export function RuleSection({
       <ControlSummary
         className="rule-summary"
         detail={ruleSummary}
-        title={ruleNeighborhood === 'moore8'
-          ? <RulePresetSelect ruleName={ruleName} />
-          : ruleName}
+        title={<RulePresetSelect />}
       >
         <Button
           icon={<Settings2 size={16} strokeWidth={2.25} />}

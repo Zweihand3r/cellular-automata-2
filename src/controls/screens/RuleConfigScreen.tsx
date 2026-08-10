@@ -61,7 +61,7 @@ export function RuleConfigScreen({ onBack }: RuleConfigScreenProps) {
           <CollapsibleSection
             className="rule-config-presets-section"
             sectionId="rule-config-presets"
-            title="Moore 8 Presets"
+            title="Presets"
           >
             <RulePresetList />
           </CollapsibleSection>

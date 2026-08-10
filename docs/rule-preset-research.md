@@ -286,6 +286,6 @@ project's current standard `B/S/C` model.
 - Keep risky/strobing rules out of the default curated pool.
 - A mutated preset becomes Custom and may say “based on” its anchor; it must
   not retain the anchor's documented name.
-- Group the library by active neighborhood and C2/Generations. Matching must
+- Group the library by active neighborhood and Binary/Generations. Matching must
   include neighborhood, birth, survival, and state count.
 - The 3D catalog is out of scope for expansion in this epic.

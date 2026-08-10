@@ -1,7 +1,5 @@
 import { Shuffle } from 'lucide-react';
-import {
-  getTwoDimensionalRuleCatalogEntries,
-} from '../../../../constants/rulePresets';
+import { getRuleCatalogEntries } from '../../../../constants/rulePresets';
 import {
   RULE_RANDOMIZER_MODE_OPTIONS,
   type RuleRandomizerMode,
@@ -26,7 +24,7 @@ export function RuleRandomizerControls() {
     (state) => state.setRandomizerStrategy,
   );
   const requiresCatalog = mode === 'curated' || mode === 'variations';
-  const hasCatalog = getTwoDimensionalRuleCatalogEntries(
+  const hasCatalog = getRuleCatalogEntries(
     neighborhoodId,
   ).length > 0;
   const isRandomizeDisabled = requiresCatalog && !hasCatalog;

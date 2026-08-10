@@ -10,7 +10,7 @@ Use this screen for:
 
 Both instruments keep their user-selected randomization behavior in one
 `strategies` object. Rule strategy uses the shared
-`Curated / Variations / Procedural / Mixed` modes, instrument strategy is shown
+`Any / Curated / Variations / Procedural` modes, instrument strategy is shown
 as Focus, and visual generator strategies are shown as gradient Styles.
 
 Put the actual field editor where the instrument normally controls that value.
