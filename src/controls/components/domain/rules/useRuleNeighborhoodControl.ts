@@ -3,9 +3,6 @@ import type {
   RuleNeighborhoodId,
 } from '../../../../simulation/rules/ruleNeighborhood';
 import { useInstrumentStore } from '../../../../state/useInstrumentStore';
-import {
-  useRandomizerStore,
-} from '../../../../state/useRandomizerStore';
 
 export function useRuleNeighborhoodControl() {
   const ruleNeighborhood = useInstrumentStore(
@@ -14,17 +11,6 @@ export function useRuleNeighborhoodControl() {
   const setRuleNeighborhood = useInstrumentStore(
     (state) => state.setRuleNeighborhood,
   );
-  const selectedInstrumentFocus = useRandomizerStore(
-    (state) => state.strategies.instrument,
-  );
-  const setRandomizerStrategy = useRandomizerStore(
-    (state) => state.setRandomizerStrategy,
-  );
-  const isPinnedByInstrumentFocus =
-    selectedInstrumentFocus !== 'any';
-  const enableNeighborhoodSelect = useCallback(() => {
-    setRandomizerStrategy('instrument', 'any');
-  }, [setRandomizerStrategy]);
   const selectNeighborhood = useCallback((
     nextRuleNeighborhood: RuleNeighborhoodId,
   ) => {
@@ -32,8 +18,6 @@ export function useRuleNeighborhoodControl() {
   }, [setRuleNeighborhood]);
 
   return {
-    enableNeighborhoodSelect,
-    isPinnedByInstrumentFocus,
     ruleNeighborhood,
     selectNeighborhood,
   };

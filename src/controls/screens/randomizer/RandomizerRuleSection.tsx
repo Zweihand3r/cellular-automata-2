@@ -9,8 +9,8 @@ export function RandomizerRuleSection() {
   const ruleNeighborhood = useInstrumentStore((state) => state.ruleNeighborhood);
   const ruleNeighborhoodLabel = getRuleNeighborhood(ruleNeighborhood).label;
   const isLocked = useRandomizerStore((state) => state.locks.rule);
-  const randomizeRuleForCurrentNeighborhood = useRandomizerStore(
-    (state) => state.randomizeRuleForCurrentNeighborhood,
+  const randomizeRuleSection = useRandomizerStore(
+    (state) => state.randomizeRuleSection,
   );
   const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
 
@@ -21,7 +21,7 @@ export function RandomizerRuleSection() {
       sectionId="randomizer-rule"
       title="Rule"
       onLockToggle={() => toggleRandomizerLock('rule')}
-      onRandomize={randomizeRuleForCurrentNeighborhood}
+      onRandomize={randomizeRuleSection}
     >
       <RandomizerFieldLock
         lockTarget="ruleNeighborhood"

@@ -68,7 +68,7 @@ Manual check:
 
 - [x] Rule 2D: add the current-neighborhood preset select where presets apply.
 - [x] Rule 2D: add a short neighborhood select using `VN4`, `M8`, `VN12`, and
-  `M24`; reuse existing pinning and strategy-reset behavior.
+  `M24`; reuse the existing neighborhood-selection and rule-matching paths.
 - [x] Rule 3D: add the current-neighborhood preset select and `VN6` / `M26`
   neighborhood select.
 - [x] Keep 3D state count in the expanded Rule editor; changing `C` alone is
@@ -79,7 +79,7 @@ Manual check:
 Manual check:
 
 - Preset and neighborhood changes work while collapsed.
-- Structured randomizer pinning still disables or governs neighborhood edits.
+- Neighborhood edits remain independent of randomizer strategy choices.
 - Both Rule headers remain one line with Randomize and Lock visible.
 
 ## Phase 4: Seed Shortcuts

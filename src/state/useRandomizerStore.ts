@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { DEFAULT_RULE_NEIGHBORHOOD } from '../simulation/rules/ruleNeighborhood';
 import { createRandomInstrumentPatch } from './randomizer/instrumentRandomizer';
 import {
   createRandomAgeGradientPatch,
@@ -217,10 +216,6 @@ export const useRandomizerStore = create<RandomizerStore>()(
         );
       },
       setRandomizerStrategy: (target, strategy) => {
-        if (target === 'instrument' && strategy !== 'any') {
-          pinRuleNeighborhoodToDefault();
-        }
-
         set((state) => ({
           strategies: {
             ...state.strategies,
@@ -273,11 +268,6 @@ export const useRandomizerStore = create<RandomizerStore>()(
         ),
       // The custom merge owns legacy-shape migration and validation.
       migrate: (persistedState) => persistedState,
-      onRehydrateStorage: () => (state) => {
-        if (state?.strategies.instrument !== 'any') {
-          pinRuleNeighborhoodToDefault();
-        }
-      },
       version: 2,
     },
   ),
@@ -306,12 +296,4 @@ function applyRuleRandomizerPatch(
   }
 
   applyInstrumentRandomizerPatch('rule-randomizer', () => patch);
-}
-
-function pinRuleNeighborhoodToDefault() {
-  const { ruleNeighborhood, setRuleNeighborhood } = useInstrumentStore.getState();
-
-  if (ruleNeighborhood !== DEFAULT_RULE_NEIGHBORHOOD) {
-    setRuleNeighborhood(DEFAULT_RULE_NEIGHBORHOOD);
-  }
 }

@@ -15,50 +15,6 @@
   font-weight: var(--control-label-weight);
 }
 
-.rule-neighborhood-select:disabled {
-  cursor: default;
-  opacity: 0.62;
-}
-
 .rule-neighborhood-select {
   min-width: 0;
-}
-
-.rule-neighborhood-hint-row {
-  display: flex;
-  justify-content: flex-end;
-  min-width: 0;
-}
-
-.rule-neighborhood-pin-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--control-gap-sm);
-  max-width: 100%;
-  color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: var(--control-font-weight);
-  white-space: nowrap;
-}
-
-.rule-neighborhood-pin-action {
-  width: auto;
-  min-width: 0;
-  height: auto;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  line-height: inherit;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
-}
-
-.rule-neighborhood-pin-action:hover,
-.rule-neighborhood-pin-action:focus-visible {
-  color: var(--text-control);
 }
