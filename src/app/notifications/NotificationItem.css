@@ -1,0 +1,101 @@
+.notification-item-positioner {
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+  flex: 0 0 auto;
+  pointer-events: auto;
+  will-change: transform;
+}
+
+.notification-item-positioner.is-exiting {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.notification-item-positioner.is-overlay-exit {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: max-content;
+  margin-inline: auto;
+}
+
+.notification-item {
+  min-height: 40px;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--control-gap-md);
+  padding: 6px 14px;
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+  background: var(--panel-bg);
+  box-shadow:
+    inset 0 1px 0 var(--surface-panel-highlight),
+    0 12px 34px var(--shadow-overlay);
+  color: var(--text-primary);
+  font-size: var(--control-font-size);
+  font-weight: var(--control-font-weight);
+  line-height: 1.35;
+  backdrop-filter: blur(18px);
+  will-change: opacity, transform;
+}
+
+.notification-item.is-error {
+  border-color: color-mix(in srgb, var(--danger) 42%, var(--panel-border));
+}
+
+.notification-item-icon {
+  flex: 0 0 auto;
+  color: var(--danger);
+}
+
+.notification-item-message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.notification-item-action {
+  min-height: var(--control-height-small);
+  flex: 0 0 auto;
+  padding: 0 9px;
+  border: 1px solid var(--border-control);
+  border-radius: 999px;
+  background: var(--surface-control);
+  box-shadow: var(--shadow-control);
+  color: var(--control-primary);
+  font: inherit;
+  font-weight: var(--control-strong-weight);
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.notification-item-action:hover,
+.notification-item-action:focus-visible {
+  border-color: var(--border-control-hover);
+  background: var(--surface-control-hover);
+  color: var(--control-primary-hover);
+}
+
+.notification-item-action:focus-visible {
+  outline: 0;
+  box-shadow:
+    var(--shadow-control),
+    0 0 0 1px var(--focus-primary-soft);
+}
+
+.notification-item-action:active {
+  background: var(--surface-control-active);
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notification-item-action {
+    transition: none;
+  }
+}

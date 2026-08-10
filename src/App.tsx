@@ -1,6 +1,7 @@
 import { AutomataCanvas } from './app/AutomataCanvas';
 import { CaConsole } from './app/console/CaConsole';
 import { FpsCounter } from './app/FpsCounter';
+import { NotificationCenter } from './app/notifications/NotificationCenter';
 import { ThemeVariables } from './app/ThemeVariables';
 import { useInstrumentShortcuts } from './app/useInstrumentShortcuts';
 import { VolumeAutomataCanvas } from './app/VolumeAutomataCanvas';
@@ -25,6 +26,7 @@ function App() {
       <FpsCounter />
       <ControlPanel />
       <CaConsole />
+      <NotificationCenter />
     </main>
   );
 }

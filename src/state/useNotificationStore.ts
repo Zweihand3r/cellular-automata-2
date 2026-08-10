@@ -1,0 +1,152 @@
+import { create } from 'zustand';
+
+export const MAX_VISIBLE_NOTIFICATIONS = 3;
+
+const DEFAULT_DURATION_MS = 3600;
+const ERROR_DURATION_MS = 5200;
+const ACTION_DURATION_MS = 6500;
+
+export type NotificationTone = 'default' | 'error';
+
+export type NotificationAction = {
+  label: string;
+  onClick: () => void;
+};
+
+export type NotificationOptions = {
+  action?: NotificationAction;
+  durationMs?: number | null;
+  tone?: NotificationTone;
+};
+
+export type InstrumentNotification = {
+  id: string;
+  action?: NotificationAction;
+  durationMs: number | null;
+  exitPlacement?: 'flow' | 'overlay';
+  message: string;
+  phase: 'active' | 'exiting';
+  tone: NotificationTone;
+};
+
+type NotificationState = {
+  notifications: InstrumentNotification[];
+  dismissNotification: (notificationId?: string) => void;
+  enqueueNotification: (
+    message: string,
+    options?: NotificationOptions,
+  ) => string;
+  removeNotification: (notificationId: string) => void;
+};
+
+let nextNotificationId = 0;
+
+export const useNotificationStore = create<NotificationState>()((set) => ({
+  notifications: [],
+  dismissNotification: (notificationId) => {
+    set((state) => ({
+      notifications: state.notifications.map((notification) => (
+        notification.phase === 'active'
+        && (notificationId === undefined || notification.id === notificationId)
+          ? {
+              ...notification,
+              exitPlacement: 'flow',
+              phase: 'exiting',
+            }
+          : notification
+      )),
+    }));
+  },
+  enqueueNotification: (message, options = {}) => {
+    const notification = createNotification(message, options);
+
+    set((state) => {
+      const activeNotifications = state.notifications.filter(
+        (candidate) => candidate.phase === 'active',
+      );
+      const overflowNotification =
+        activeNotifications.length >= MAX_VISIBLE_NOTIFICATIONS
+          ? activeNotifications[activeNotifications.length - 1]
+          : undefined;
+
+      return {
+        notifications: [
+          notification,
+          ...state.notifications.map((candidate) => (
+            candidate.id === overflowNotification?.id
+              ? {
+                  ...candidate,
+                  exitPlacement: 'overlay' as const,
+                  phase: 'exiting' as const,
+                }
+              : candidate
+          )),
+        ],
+      };
+    });
+
+    return notification.id;
+  },
+  removeNotification: (notificationId) => {
+    set((state) => ({
+      notifications: state.notifications.filter(
+        (notification) => notification.id !== notificationId,
+      ),
+    }));
+  },
+}));
+
+export function notify(
+  message: string,
+  options?: NotificationOptions,
+) {
+  return useNotificationStore.getState().enqueueNotification(message, options);
+}
+
+export function notifyError(
+  message: string,
+  options?: Omit<NotificationOptions, 'tone'>,
+) {
+  return notify(message, { ...options, tone: 'error' });
+}
+
+export function dismissNotification(notificationId?: string) {
+  useNotificationStore.getState().dismissNotification(notificationId);
+}
+
+function createNotification(
+  message: string,
+  options: NotificationOptions,
+): InstrumentNotification {
+  const tone = options.tone ?? 'default';
+
+  nextNotificationId += 1;
+
+  return {
+    id: `notification-${nextNotificationId}`,
+    action: options.action,
+    durationMs: resolveDurationMs(options, tone),
+    message,
+    phase: 'active',
+    tone,
+  };
+}
+
+function resolveDurationMs(
+  options: NotificationOptions,
+  tone: NotificationTone,
+) {
+  if (options.durationMs === null) {
+    return null;
+  }
+
+  if (options.durationMs !== undefined) {
+    return Math.max(0, options.durationMs);
+  }
+
+  if (options.action) {
+    return ACTION_DURATION_MS;
+  }
+
+  return tone === 'error' ? ERROR_DURATION_MS : DEFAULT_DURATION_MS;
+}
