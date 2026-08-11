@@ -14,10 +14,33 @@ export type NotificationAction = {
   onClick: () => void;
 };
 
+export type NotificationOverflowAction = NotificationAction & {
+  dismissOnClick?: boolean;
+  variant?: 'action' | 'link';
+};
+
+export type NotificationOverflowSlider = {
+  ariaValueText?: (value: number) => string;
+  label: string;
+  max: number;
+  min: number;
+  output: (value: number) => string;
+  step?: number;
+  value: number;
+  onChange: (value: number) => void;
+};
+
+export type NotificationOverflow = {
+  actions: readonly NotificationOverflowAction[];
+  label: string;
+  slider?: NotificationOverflowSlider;
+};
+
 export type NotificationOptions = {
   actions?: readonly NotificationAction[];
   dismissible?: boolean;
   durationMs?: number | null;
+  overflow?: NotificationOverflow;
   tone?: NotificationTone;
 };
 
@@ -28,6 +51,7 @@ export type InstrumentNotification = {
   durationMs: number | null;
   exitPlacement?: 'flow' | 'overlay';
   message: string;
+  overflow?: NotificationOverflow;
   phase: 'active' | 'exiting';
   tone: NotificationTone;
 };
@@ -131,6 +155,7 @@ function createNotification(
     dismissible: options.dismissible ?? false,
     durationMs: resolveDurationMs(options, tone),
     message,
+    overflow: options.overflow,
     phase: 'active',
     tone,
   };
@@ -148,7 +173,7 @@ function resolveDurationMs(
     return Math.max(0, options.durationMs);
   }
 
-  if (options.actions?.length) {
+  if (options.actions?.length || options.overflow?.actions.length) {
     return ACTION_DURATION_MS;
   }
 

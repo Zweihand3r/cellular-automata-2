@@ -1,7 +1,9 @@
 import { Gauge, Pause, Play, StepForward } from 'lucide-react';
 import {
   MAX_BURST_STEPS,
+  MAX_SPEED_STEPS_PER_SECOND,
   MIN_BURST_STEPS,
+  MIN_SPEED_STEPS_PER_SECOND,
 } from '../../../../constants/defaults';
 import type { ControlSectionId } from '../../../../state/useUiStore';
 import { Button } from '../../ui/Button';
@@ -11,9 +13,6 @@ import { NumericInput } from '../../ui/NumericInput';
 import { Slider } from '../../ui/Slider';
 import { ToolbarSliderPopover } from '../../ui/ToolbarSliderPopover';
 import './SimulationSectionView.css';
-
-const MIN_SPEED_STEPS_PER_SECOND = 1;
-const MAX_SPEED_STEPS_PER_SECOND = 60;
 
 export function SimulationSectionView({
   burstSteps,

@@ -1,0 +1,123 @@
+.notification-overflow-trigger {
+  width: var(--control-height-small);
+  min-width: var(--control-height-small);
+  height: var(--control-height-small);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--transparent);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.notification-overflow-trigger:hover,
+.notification-overflow-trigger:focus-visible,
+.notification-overflow-trigger[aria-expanded='true'] {
+  background: var(--surface-control-hover);
+  color: var(--text-primary);
+}
+
+.notification-overflow-trigger:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 1px var(--focus-primary-soft);
+}
+
+.notification-overflow-trigger:active {
+  transform: scale(0.94);
+}
+
+.popover-surface.notification-overflow-popover {
+  z-index: 80;
+  width: min(260px, calc(100vw - 16px));
+  gap: var(--control-gap-sm);
+}
+
+.notification-overflow-speed {
+  display: grid;
+  gap: var(--control-gap-xs);
+  padding: 2px 2px 4px;
+}
+
+.notification-overflow-speed-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--control-gap-md);
+  color: var(--text-control);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+}
+
+.notification-overflow-speed-heading output {
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: var(--control-font-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.notification-overflow-actions {
+  display: grid;
+  gap: 2px;
+  padding-top: var(--control-gap-xs);
+  border-top: 1px solid var(--panel-border);
+}
+
+.notification-overflow-action {
+  min-height: var(--control-height-small);
+  display: flex;
+  align-items: center;
+  padding: 0 7px;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--transparent);
+  color: var(--text-control);
+  font: inherit;
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.notification-overflow-action:hover,
+.notification-overflow-action:focus-visible {
+  outline: 0;
+  background: var(--surface-control-hover);
+  color: var(--text-primary);
+}
+
+.notification-overflow-action:focus-visible {
+  box-shadow: 0 0 0 1px var(--focus-primary-soft);
+}
+
+.notification-overflow-action:active {
+  background: var(--surface-control-active);
+  transform: scale(0.99);
+}
+
+.notification-overflow-action.is-link {
+  justify-content: space-between;
+  color: var(--text-secondary);
+}
+
+.notification-overflow-action.is-link svg {
+  flex: 0 0 auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notification-overflow-trigger,
+  .notification-overflow-action {
+    transition: none;
+  }
+}

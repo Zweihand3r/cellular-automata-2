@@ -90,6 +90,21 @@ export function ControlPanel() {
       ? 'home'
       : screen;
 
+  useEffect(() => {
+    if (!isOpen || (isRendered && !isClosing)) {
+      return;
+    }
+
+    const frame = requestAnimationFrame(() => {
+      setIsClosing(false);
+      if (!isRendered) {
+        setIsRendered(true);
+      }
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [isClosing, isOpen, isRendered]);
+
   const {
     contentRef: setActiveHomeScrollElement,
     scrollbar: homeScrollbar,

@@ -11,6 +11,7 @@ import type {
   InstrumentNotification,
   NotificationAction,
 } from '../../state/useNotificationStore';
+import { NotificationOverflowMenu } from './NotificationOverflowMenu';
 import './NotificationItem.css';
 
 const layoutTransition = {
@@ -160,22 +161,42 @@ export function NotificationItem({
             ))}
           </span>
         )}
-        {isActive && notification.dismissible && (
-          <button
-            aria-label="Dismiss notification"
-            className="notification-item-dismiss"
-            type="button"
-            onClick={() => onDismiss(notification.id)}
-          >
-            <X aria-hidden="true" size={14} strokeWidth={2.2} />
-          </button>
+        {isActive && (notification.overflow || notification.dismissible) && (
+          <span className="notification-item-controls">
+            {notification.overflow && (
+              <NotificationOverflowMenu
+                overflow={notification.overflow}
+                onAction={(action) => {
+                  if (action.dismissOnClick === false) {
+                    action.onClick();
+                    return;
+                  }
+
+                  handleActionClick(action);
+                }}
+                onOpenChange={(isOpen) => (
+                  isOpen ? pause('popover') : resume('popover')
+                )}
+              />
+            )}
+            {notification.dismissible && (
+              <button
+                aria-label="Dismiss notification"
+                className="notification-item-dismiss"
+                type="button"
+                onClick={() => onDismiss(notification.id)}
+              >
+                <X aria-hidden="true" size={14} strokeWidth={2.2} />
+              </button>
+            )}
+          </span>
         )}
       </motion.div>
     </motion.div>
   );
 }
 
-type PauseReason = 'focus' | 'pointer';
+type PauseReason = 'focus' | 'pointer' | 'popover';
 
 type NotificationTimerOptions = {
   durationMs: number | null;

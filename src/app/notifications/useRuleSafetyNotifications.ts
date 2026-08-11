@@ -1,8 +1,17 @@
 import { useEffect } from 'react';
+import {
+  MAX_SPEED_STEPS_PER_SECOND,
+  MIN_SPEED_STEPS_PER_SECOND,
+} from '../../constants/defaults';
+import {
+  MAX_VOLUME_SPEED,
+  MIN_VOLUME_SPEED,
+} from '../../constants/volumeDefaults';
 import { hasZeroNeighborBirth } from '../../simulation/rules/ruleSafety';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import {
   dismissNotification,
+  notify,
   notifyError,
   type NotificationAction,
 } from '../../state/useNotificationStore';
@@ -21,6 +30,8 @@ export function useRuleSafetyNotifications() {
       getIsPlaying: (state) => state.isPlaying,
       getSpeed: (state) => state.speed,
       isEnabled: () => useUiStore.getState().isB0SafetyPauseEnabled,
+      maxSpeed: MAX_SPEED_STEPS_PER_SECOND,
+      minSpeed: MIN_SPEED_STEPS_PER_SECOND,
       onPause: () => useInstrumentStore.setState({ isPlaying: false }),
       onResume: () => {
         useInstrumentStore.setState({ isPlaying: true });
@@ -36,6 +47,9 @@ export function useRuleSafetyNotifications() {
           speed: Math.min(state.speed, B0_SLOW_SPEED_STEPS_PER_SECOND),
         }));
       },
+      onSetSpeed: (speed) => {
+        useInstrumentStore.getState().setSpeed(speed);
+      },
       subscribe: useInstrumentStore.subscribe,
     });
     const volumeSafety = subscribeToRuleSafety({
@@ -43,6 +57,8 @@ export function useRuleSafetyNotifications() {
       getIsPlaying: (state) => state.isPlaying,
       getSpeed: (state) => state.speed,
       isEnabled: () => useUiStore.getState().isB0SafetyPauseEnabled,
+      maxSpeed: MAX_VOLUME_SPEED,
+      minSpeed: MIN_VOLUME_SPEED,
       onPause: () => useVolumeInstrumentStore.setState({ isPlaying: false }),
       onResume: () => {
         useVolumeInstrumentStore.setState({ isPlaying: true });
@@ -57,6 +73,9 @@ export function useRuleSafetyNotifications() {
         useVolumeInstrumentStore.setState((state) => ({
           speed: Math.min(state.speed, B0_SLOW_SPEED_STEPS_PER_SECOND),
         }));
+      },
+      onSetSpeed: (speed) => {
+        useVolumeInstrumentStore.getState().setSpeed(speed);
       },
       subscribe: useVolumeInstrumentStore.subscribe,
     });
@@ -85,6 +104,8 @@ type RuleSafetySubscriptionOptions<State> = RuleSafetyWarningActions & {
   getIsPlaying: (state: State) => boolean;
   getSpeed: (state: State) => number;
   isEnabled: () => boolean;
+  maxSpeed: number;
+  minSpeed: number;
   onPause: () => void;
   subscribe: (
     listener: (state: State, previousState: State) => void,
@@ -96,9 +117,12 @@ function subscribeToRuleSafety<State>({
   getIsPlaying,
   getSpeed,
   isEnabled,
+  maxSpeed,
+  minSpeed,
   onPause,
   onResume,
   onRunSlowly,
+  onSetSpeed,
   onSetSlowSpeed,
   subscribe,
 }: RuleSafetySubscriptionOptions<State>) {
@@ -123,7 +147,8 @@ function subscribeToRuleSafety<State>({
       }
 
       const wasPlaying = getIsPlaying(state);
-      const showSlowAction = getSpeed(state) > B0_SLOW_SPEED_STEPS_PER_SECOND;
+      const speed = getSpeed(state);
+      const showSlowAction = speed > B0_SLOW_SPEED_STEPS_PER_SECOND;
 
       if (wasPlaying) {
         onPause();
@@ -131,8 +156,12 @@ function subscribeToRuleSafety<State>({
       warningId = notifyRuleSafetyWarning({
         onResume,
         onRunSlowly,
+        onSetSpeed,
         onSetSlowSpeed,
+        maxSpeed,
+        minSpeed,
         showSlowAction,
+        speed,
         wasPlaying,
       });
       return;
@@ -158,17 +187,25 @@ function subscribeToRuleSafety<State>({
 type RuleSafetyWarningActions = {
   onResume: () => void;
   onRunSlowly: () => void;
+  onSetSpeed: (speed: number) => void;
   onSetSlowSpeed: () => void;
 };
 
 function notifyRuleSafetyWarning({
   onResume,
   onRunSlowly,
+  onSetSpeed,
   onSetSlowSpeed,
+  maxSpeed,
+  minSpeed,
   showSlowAction,
+  speed,
   wasPlaying,
 }: RuleSafetyWarningActions & {
+  maxSpeed: number;
+  minSpeed: number;
   showSlowAction: boolean;
+  speed: number;
   wasPlaying: boolean;
 }) {
   const actions: NotificationAction[] = [];
@@ -193,6 +230,89 @@ function notifyRuleSafetyWarning({
       actions,
       dismissible: true,
       durationMs: null,
+      overflow: {
+        actions: [
+          {
+            label: "Don't pause for B0 rules",
+            onClick: () => {
+              useUiStore.getState().setB0SafetyPauseEnabled(false);
+
+              if (wasPlaying) {
+                onResume();
+              }
+
+              notify('B0 safety pause disabled.', {
+                actions: [
+                  {
+                    label: 'Undo',
+                    onClick: () => {
+                      useUiStore.getState().setB0SafetyPauseEnabled(true);
+                    },
+                  },
+                ],
+              });
+            },
+          },
+          {
+            dismissOnClick: false,
+            label: 'B0 warning settings',
+            variant: 'link',
+            onClick: openB0WarningSettings,
+          },
+        ],
+        label: 'More B0 warning options',
+        slider: {
+          ariaValueText: (value) => `${value} steps per second`,
+          label: 'Speed',
+          max: maxSpeed,
+          min: minSpeed,
+          output: (value) => `${value} steps/s`,
+          value: speed,
+          onChange: onSetSpeed,
+        },
+      },
     },
   );
+}
+
+function openB0WarningSettings() {
+  const uiState = useUiStore.getState();
+
+  uiState.setActivePanelScreen('home');
+  uiState.setSectionCollapsed('settings', false);
+  uiState.setControlPanelOpen(true);
+
+  revealB0WarningSettings();
+}
+
+function revealB0WarningSettings(remainingAttempts = 12) {
+  window.requestAnimationFrame(() => {
+    const setting = document.querySelector<HTMLElement>(
+      '[data-b0-warning-settings]',
+    );
+
+    if (!setting) {
+      if (remainingAttempts > 0) {
+        revealB0WarningSettings(remainingAttempts - 1);
+      }
+      return;
+    }
+
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'auto'
+      : 'smooth';
+
+    setting.scrollIntoView({ behavior, block: 'center' });
+    setting.querySelector<HTMLInputElement>('input')?.focus({
+      preventScroll: true,
+    });
+
+    if (behavior === 'smooth') {
+      window.setTimeout(() => {
+        if (setting.isConnected) {
+          setting.scrollIntoView({ behavior, block: 'center' });
+        }
+      }, 240);
+    }
+  });
 }

@@ -43,7 +43,10 @@ export function SettingsSection({ onControlsOpen }: SettingsSectionProps) {
         onChange={setFpsCounterVisible}
       />
 
-      <div className="settings-safety-control">
+      <div
+        className="settings-safety-control"
+        data-b0-warning-settings
+      >
         <Switch
           checked={isB0SafetyPauseEnabled}
           label="B0 safety pause"

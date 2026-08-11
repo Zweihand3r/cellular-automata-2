@@ -1,5 +1,7 @@
 export const DEFAULT_IS_PLAYING = true;
 export const DEFAULT_SPEED_STEPS_PER_SECOND = 30;
+export const MIN_SPEED_STEPS_PER_SECOND = 1;
+export const MAX_SPEED_STEPS_PER_SECOND = 60;
 export const DEFAULT_BURST_STEPS = 25;
 export const MIN_BURST_STEPS = 1;
 export const MAX_BURST_STEPS = 500;
