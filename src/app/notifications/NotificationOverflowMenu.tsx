@@ -1,30 +1,25 @@
-import { ChevronRight, Ellipsis } from 'lucide-react';
+import { Ellipsis } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import { useEffect, useId, useState } from 'react';
-import type {
-  NotificationOverflow,
-  NotificationOverflowAction,
-} from '../../state/useNotificationStore';
+import { useEffect, useId } from 'react';
+import type { NotificationOverflow } from '../../state/useNotificationStore';
 import { useAnchoredPopover } from '../../controls/hooks/useAnchoredPopover';
+import { ControlPopover } from '../../controls/components/ui/control-popover/ControlPopover';
+import type { ControlPopoverButtonItem } from '../../controls/components/ui/control-popover/controlPopoverTypes';
 import { PopoverSurface } from '../../controls/components/ui/PopoverSurface';
-import { Slider } from '../../controls/components/ui/Slider';
 import './NotificationOverflowMenu.css';
 
 type NotificationOverflowMenuProps = {
   overflow: NotificationOverflow;
-  onAction: (action: NotificationOverflowAction) => void;
+  onButtonSelected: (item: ControlPopoverButtonItem) => void;
   onOpenChange: (isOpen: boolean) => void;
 };
 
 export function NotificationOverflowMenu({
-  onAction,
+  onButtonSelected,
   onOpenChange,
   overflow,
 }: NotificationOverflowMenuProps) {
   const popoverId = useId();
-  const [sliderValue, setSliderValue] = useState(
-    overflow.slider?.value ?? 0,
-  );
   const {
     closePopover,
     isOpen,
@@ -43,8 +38,6 @@ export function NotificationOverflowMenu({
       }
     };
   }, [isOpen, onOpenChange]);
-
-  const slider = overflow.slider;
 
   return (
     <>
@@ -79,51 +72,11 @@ export function NotificationOverflowMenu({
           style={position}
           tabIndex={-1}
         >
-          {slider && (
-            <div className="notification-overflow-speed">
-              <div className="notification-overflow-speed-heading">
-                <span>{slider.label}</span>
-                <output>{slider.output(sliderValue)}</output>
-              </div>
-              <Slider
-                aria-label={slider.label}
-                aria-valuetext={slider.ariaValueText?.(sliderValue)}
-                max={slider.max}
-                min={slider.min}
-                step={slider.step ?? 1}
-                value={sliderValue}
-                onChange={(event) => {
-                  const value = Number(event.currentTarget.value);
-                  setSliderValue(value);
-                  slider.onChange(value);
-                }}
-              />
-            </div>
-          )}
-
-          {overflow.actions.length > 0 && (
-            <div className="notification-overflow-actions">
-              {overflow.actions.map((action, index) => (
-                <button
-                  key={`${action.label}-${index}`}
-                  className={[
-                    'notification-overflow-action',
-                    action.variant === 'link' ? 'is-link' : '',
-                  ].filter(Boolean).join(' ')}
-                  type="button"
-                  onClick={() => {
-                    closePopover({ restoreFocus: false });
-                    onAction(action);
-                  }}
-                >
-                  {action.label}
-                  {action.variant === 'link' && (
-                    <ChevronRight aria-hidden="true" size={14} strokeWidth={2.2} />
-                  )}
-                </button>
-              ))}
-            </div>
-          )}
+          <ControlPopover
+            groups={overflow.groups}
+            onButtonSelected={onButtonSelected}
+            onRequestClose={() => closePopover({ restoreFocus: false })}
+          />
         </PopoverSurface>,
         document.body,
       )}

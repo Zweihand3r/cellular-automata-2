@@ -50,6 +50,7 @@ export function useRuleSafetyNotifications() {
       onSetSpeed: (speed) => {
         useInstrumentStore.getState().setSpeed(speed);
       },
+      readSpeed: () => useInstrumentStore.getState().speed,
       subscribe: useInstrumentStore.subscribe,
     });
     const volumeSafety = subscribeToRuleSafety({
@@ -77,6 +78,7 @@ export function useRuleSafetyNotifications() {
       onSetSpeed: (speed) => {
         useVolumeInstrumentStore.getState().setSpeed(speed);
       },
+      readSpeed: () => useVolumeInstrumentStore.getState().speed,
       subscribe: useVolumeInstrumentStore.subscribe,
     });
     const unsubscribeSafetyPreference = useUiStore.subscribe(
@@ -124,6 +126,7 @@ function subscribeToRuleSafety<State>({
   onRunSlowly,
   onSetSpeed,
   onSetSlowSpeed,
+  readSpeed,
   subscribe,
 }: RuleSafetySubscriptionOptions<State>) {
   let warningId: string | null = null;
@@ -158,10 +161,10 @@ function subscribeToRuleSafety<State>({
         onRunSlowly,
         onSetSpeed,
         onSetSlowSpeed,
+        readSpeed,
         maxSpeed,
         minSpeed,
         showSlowAction,
-        speed,
         wasPlaying,
       });
       return;
@@ -189,6 +192,7 @@ type RuleSafetyWarningActions = {
   onRunSlowly: () => void;
   onSetSpeed: (speed: number) => void;
   onSetSlowSpeed: () => void;
+  readSpeed: () => number;
 };
 
 function notifyRuleSafetyWarning({
@@ -196,16 +200,15 @@ function notifyRuleSafetyWarning({
   onRunSlowly,
   onSetSpeed,
   onSetSlowSpeed,
+  readSpeed,
   maxSpeed,
   minSpeed,
   showSlowAction,
-  speed,
   wasPlaying,
 }: RuleSafetyWarningActions & {
   maxSpeed: number;
   minSpeed: number;
   showSlowAction: boolean;
-  speed: number;
   wasPlaying: boolean;
 }) {
   const actions: NotificationAction[] = [];
@@ -231,45 +234,61 @@ function notifyRuleSafetyWarning({
       dismissible: true,
       durationMs: null,
       overflow: {
-        actions: [
+        groups: [
           {
-            label: "Don't pause for B0 rules",
-            onClick: () => {
-              useUiStore.getState().setB0SafetyPauseEnabled(false);
-
-              if (wasPlaying) {
-                onResume();
-              }
-
-              notify('B0 safety pause disabled.', {
-                actions: [
-                  {
-                    label: 'Undo',
-                    onClick: () => {
-                      useUiStore.getState().setB0SafetyPauseEnabled(true);
-                    },
-                  },
-                ],
-              });
-            },
+            id: 'speed',
+            items: [
+              {
+                ariaValueText: (value) => `${value} steps per second`,
+                id: 'speed',
+                label: 'Speed',
+                max: maxSpeed,
+                min: minSpeed,
+                output: (value) => `${value} steps/s`,
+                readValue: readSpeed,
+                type: 'slider',
+                onChange: onSetSpeed,
+              },
+            ],
           },
           {
-            dismissOnClick: false,
-            label: 'B0 warning settings',
-            variant: 'link',
-            onClick: openB0WarningSettings,
+            id: 'preferences',
+            items: [
+              {
+                id: 'disable-b0-safety',
+                label: "Don't pause for B0 rules",
+                type: 'button',
+                onSelect: () => {
+                  useUiStore.getState().setB0SafetyPauseEnabled(false);
+
+                  if (wasPlaying) {
+                    onResume();
+                  }
+
+                  notify('B0 safety pause disabled.', {
+                    actions: [
+                      {
+                        label: 'Undo',
+                        onClick: () => {
+                          useUiStore.getState().setB0SafetyPauseEnabled(true);
+                        },
+                      },
+                    ],
+                  });
+                },
+              },
+              {
+                appearance: 'navigation',
+                id: 'open-b0-settings',
+                label: 'B0 warning settings',
+                type: 'button',
+                onSelect: openB0WarningSettings,
+              },
+            ],
           },
         ],
+        keepNotificationOpenFor: ['open-b0-settings'],
         label: 'More B0 warning options',
-        slider: {
-          ariaValueText: (value) => `${value} steps per second`,
-          label: 'Speed',
-          max: maxSpeed,
-          min: minSpeed,
-          output: (value) => `${value} steps/s`,
-          value: speed,
-          onChange: onSetSpeed,
-        },
       },
     },
   );

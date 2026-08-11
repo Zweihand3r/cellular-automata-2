@@ -1,19 +1,8 @@
-import type { KeyboardEvent, PointerEvent, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
-import { Slider } from './Slider';
+import { ControlPopover } from './control-popover/ControlPopover';
 import { ToolbarPopoverButton } from './ToolbarPopoverButton';
 import './ToolbarSliderPopover.css';
-
-const COMMIT_KEYS = new Set([
-  'ArrowDown',
-  'ArrowLeft',
-  'ArrowRight',
-  'ArrowUp',
-  'End',
-  'Home',
-  'PageDown',
-  'PageUp',
-]);
 
 export type ToolbarSliderPopoverProps = {
   ariaValueText?: string;
@@ -46,16 +35,6 @@ export function ToolbarSliderPopover({
   step = 1,
   value,
 }: ToolbarSliderPopoverProps) {
-  const commitValue = (nextValue: number) => onCommit?.(nextValue);
-  const handleKeyUp = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (COMMIT_KEYS.has(event.key)) {
-      commitValue(Number(event.currentTarget.value));
-    }
-  };
-  const handlePointerUp = (event: PointerEvent<HTMLInputElement>) => {
-    commitValue(Number(event.currentTarget.value));
-  };
-
   return (
     <ToolbarPopoverButton
       disabled={disabled}
@@ -64,23 +43,31 @@ export function ToolbarSliderPopover({
       popoverClassName="toolbar-slider-popover"
       popoverLabel={popoverLabel}
     >
-      <div className="toolbar-slider-popover-heading">
-        <span>{popoverLabel}</span>
-        <output>{output}</output>
-      </div>
-      <Slider
-        aria-label={popoverLabel}
-        aria-valuetext={ariaValueText}
-        disabled={disabled}
-        max={max}
-        min={min}
-        step={step}
-        value={value}
-        onBlur={(event) => commitValue(Number(event.currentTarget.value))}
-        onChange={(event) => onChange(Number(event.currentTarget.value))}
-        onKeyUp={handleKeyUp}
-        onPointerCancel={onCancel}
-        onPointerUp={handlePointerUp}
+      <ControlPopover
+        groups={[
+          {
+            id: 'slider',
+            items: [
+              {
+                ariaValueText: ariaValueText
+                  ? () => ariaValueText
+                  : undefined,
+                disabled,
+                id: 'slider',
+                label: popoverLabel,
+                max,
+                min,
+                output: () => output,
+                step,
+                type: 'slider',
+                value,
+                onCancel,
+                onChange,
+                onCommit,
+              },
+            ],
+          },
+        ]}
       />
     </ToolbarPopoverButton>
   );

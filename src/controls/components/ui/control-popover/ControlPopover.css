@@ -1,0 +1,14 @@
+.control-popover {
+  display: grid;
+  gap: var(--control-gap-sm);
+}
+
+.control-popover-group {
+  display: grid;
+  gap: 2px;
+}
+
+.control-popover-group + .control-popover-group {
+  padding-top: var(--control-gap-xs);
+  border-top: 1px solid var(--panel-border);
+}

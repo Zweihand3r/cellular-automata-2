@@ -166,13 +166,12 @@ export function NotificationItem({
             {notification.overflow && (
               <NotificationOverflowMenu
                 overflow={notification.overflow}
-                onAction={(action) => {
-                  if (action.dismissOnClick === false) {
-                    action.onClick();
-                    return;
+                onButtonSelected={(item) => {
+                  if (!notification.overflow?.keepNotificationOpenFor?.includes(
+                    item.id,
+                  )) {
+                    onDismiss(notification.id);
                   }
-
-                  handleActionClick(action);
                 }}
                 onOpenChange={(isOpen) => (
                   isOpen ? pause('popover') : resume('popover')

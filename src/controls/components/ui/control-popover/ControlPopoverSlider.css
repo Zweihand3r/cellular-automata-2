@@ -1,0 +1,22 @@
+.control-popover-slider {
+  display: grid;
+  gap: var(--control-gap-xs);
+  padding: 2px 2px 4px;
+}
+
+.control-popover-slider-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--control-gap-md);
+  color: var(--text-control);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+}
+
+.control-popover-slider-heading output {
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: var(--control-font-weight);
+  font-variant-numeric: tabular-nums;
+}

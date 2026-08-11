@@ -1,0 +1,60 @@
+.control-popover-button {
+  min-height: var(--control-height-small);
+  display: flex;
+  align-items: center;
+  padding: 0 7px;
+  border: 0;
+  border-radius: var(--control-radius);
+  background: var(--transparent);
+  color: var(--text-control);
+  font: inherit;
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.control-popover-button.is-navigation {
+  justify-content: space-between;
+  color: var(--text-secondary);
+}
+
+.control-popover-button.is-navigation svg {
+  flex: 0 0 auto;
+}
+
+.control-popover-button:hover,
+.control-popover-button:focus-visible {
+  outline: 0;
+  background: var(--surface-control-hover);
+  color: var(--text-primary);
+}
+
+.control-popover-button:focus-visible {
+  box-shadow: 0 0 0 1px var(--focus-primary-soft);
+}
+
+.control-popover-button:active {
+  background: var(--surface-control-active);
+  transform: scale(0.99);
+}
+
+.control-popover-button:disabled,
+.control-popover-button:disabled:hover,
+.control-popover-button:disabled:active {
+  cursor: not-allowed;
+  opacity: 0.42;
+  background: var(--transparent);
+  color: var(--text-muted);
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control-popover-button {
+    transition: none;
+  }
+}

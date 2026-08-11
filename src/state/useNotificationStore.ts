@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { ControlPopoverGroup } from '../controls/components/ui/control-popover/controlPopoverTypes';
 
 export const MAX_VISIBLE_NOTIFICATIONS = 3;
 
@@ -14,26 +15,10 @@ export type NotificationAction = {
   onClick: () => void;
 };
 
-export type NotificationOverflowAction = NotificationAction & {
-  dismissOnClick?: boolean;
-  variant?: 'action' | 'link';
-};
-
-export type NotificationOverflowSlider = {
-  ariaValueText?: (value: number) => string;
-  label: string;
-  max: number;
-  min: number;
-  output: (value: number) => string;
-  step?: number;
-  value: number;
-  onChange: (value: number) => void;
-};
-
 export type NotificationOverflow = {
-  actions: readonly NotificationOverflowAction[];
+  groups: readonly ControlPopoverGroup[];
+  keepNotificationOpenFor?: readonly string[];
   label: string;
-  slider?: NotificationOverflowSlider;
 };
 
 export type NotificationOptions = {
@@ -173,11 +158,17 @@ function resolveDurationMs(
     return Math.max(0, options.durationMs);
   }
 
-  if (options.actions?.length || options.overflow?.actions.length) {
+  if (options.actions?.length || hasOverflowButtons(options.overflow)) {
     return ACTION_DURATION_MS;
   }
 
   return tone === 'error' ? ERROR_DURATION_MS : DEFAULT_DURATION_MS;
+}
+
+function hasOverflowButtons(overflow: NotificationOverflow | undefined) {
+  return overflow?.groups.some((group) => (
+    group.items.some((item) => item.type === 'button')
+  )) ?? false;
 }
 
 function findOverflowNotification(
