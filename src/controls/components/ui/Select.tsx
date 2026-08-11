@@ -20,16 +20,27 @@ import './Select.css';
 export type SelectValue = string | number;
 
 export type SelectOption<TValue extends SelectValue = SelectValue> = {
+  kind?: 'option';
   label: string;
   value: TValue;
   disabled?: boolean;
 };
 
+export type SelectOptionGroup<TValue extends SelectValue = SelectValue> = {
+  kind: 'group';
+  label: string;
+  options: readonly SelectOption<TValue>[];
+};
+
+export type SelectItem<TValue extends SelectValue = SelectValue> =
+  | SelectOption<TValue>
+  | SelectOptionGroup<TValue>;
+
 export type SelectProps<TValue extends SelectValue = SelectValue> = {
   ariaLabel?: string;
   className?: string;
   disabled?: boolean;
-  options: readonly SelectOption<TValue>[];
+  options: readonly SelectItem<TValue>[];
   title?: string;
   triggerLabel?: string;
   value: TValue;
@@ -50,6 +61,8 @@ export function Select<TValue extends SelectValue>({
   const [activeIndex, setActiveIndex] = useState(0);
   const [isValueOverflowing, setIsValueOverflowing] = useState(false);
   const [menuTriggerWidth, setMenuTriggerWidth] = useState(0);
+  const didPositionInitialOptionRef = useRef(false);
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const valueRef = useRef<HTMLSpanElement>(null);
   const {
     closePopover,
@@ -59,14 +72,18 @@ export function Select<TValue extends SelectValue>({
     position,
     triggerRef,
   } = useAnchoredPopover<HTMLButtonElement, HTMLDivElement>({ gap: 4 });
-  const selectedIndex = Math.max(0, options.findIndex((option) => option.value === value));
-  const selectedOption = options[selectedIndex] ?? options[0];
+  const menu = useMemo(() => createSelectMenu(options), [options]);
+  const flatOptions = menu.options;
+  const selectedIndex = flatOptions.findIndex((option) => option.value === value);
+  const selectedOption = selectedIndex >= 0
+    ? flatOptions[selectedIndex]
+    : undefined;
   const enabledIndexes = useMemo(
     () =>
-      options
+      flatOptions
         .map((option, index) => (option.disabled ? -1 : index))
         .filter((index) => index >= 0),
-    [options],
+    [flatOptions],
   );
   const classes = [
     'custom-select',
@@ -102,30 +119,69 @@ export function Select<TValue extends SelectValue>({
     return () => resizeObserver.disconnect();
   }, [selectedOption?.label, triggerLabel]);
 
-  const openMenu = useCallback((nextActiveIndex = selectedIndex) => {
-    if (disabled || options.length === 0) {
+  const openMenu = useCallback((nextActiveIndex?: number) => {
+    if (disabled || flatOptions.length === 0) {
       return;
     }
 
-    setActiveIndex(getEnabledIndex(options, nextActiveIndex, 1));
+    const preferredIndex = nextActiveIndex ?? (
+      selectedIndex >= 0
+        ? selectedIndex
+        : enabledIndexes[0] ?? 0
+    );
+
+    setActiveIndex(getEnabledIndex(flatOptions, preferredIndex, 1));
     setMenuTriggerWidth(
       triggerRef.current?.getBoundingClientRect().width ?? 0,
     );
     openPopover();
-  }, [disabled, openPopover, options, selectedIndex, triggerRef]);
+  }, [
+    disabled,
+    enabledIndexes,
+    flatOptions,
+    openPopover,
+    selectedIndex,
+    triggerRef,
+  ]);
 
   const closeMenu = useCallback(() => {
     closePopover();
   }, [closePopover]);
 
   useEffect(() => {
-    if (isOpen && (disabled || options.length === 0)) {
+    if (isOpen && (disabled || flatOptions.length === 0)) {
       closePopover({ restoreFocus: false });
     }
-  }, [closePopover, disabled, isOpen, options.length]);
+  }, [closePopover, disabled, flatOptions.length, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      didPositionInitialOptionRef.current = false;
+    }
+  }, [isOpen]);
+
+  useLayoutEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const menuElement = popoverRef.current;
+    const optionElement = optionRefs.current[activeIndex];
+
+    if (!menuElement || !optionElement) {
+      return;
+    }
+
+    scrollMenuToOption(
+      menuElement,
+      optionElement,
+      didPositionInitialOptionRef.current ? 'nearest' : 'center',
+    );
+    didPositionInitialOptionRef.current = true;
+  }, [activeIndex, isOpen, popoverRef]);
 
   const selectOption = useCallback((optionIndex: number) => {
-    const option = options[optionIndex];
+    const option = flatOptions[optionIndex];
 
     if (!option || option.disabled) {
       return;
@@ -133,10 +189,12 @@ export function Select<TValue extends SelectValue>({
 
     onChange(option.value);
     closeMenu();
-  }, [closeMenu, onChange, options]);
+  }, [closeMenu, flatOptions, onChange]);
 
   const moveActiveOption = (direction: 1 | -1) => {
-    setActiveIndex((currentIndex) => getEnabledIndex(options, currentIndex + direction, direction));
+    setActiveIndex((currentIndex) => (
+      getEnabledIndex(flatOptions, currentIndex + direction, direction)
+    ));
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
@@ -144,7 +202,7 @@ export function Select<TValue extends SelectValue>({
       event.preventDefault();
 
       if (!isOpen) {
-        openMenu(selectedIndex);
+        openMenu();
         return;
       }
 
@@ -156,7 +214,7 @@ export function Select<TValue extends SelectValue>({
       event.preventDefault();
 
       if (!isOpen) {
-        openMenu(selectedIndex);
+        openMenu();
         return;
       }
 
@@ -186,7 +244,7 @@ export function Select<TValue extends SelectValue>({
       event.preventDefault();
 
       if (!isOpen) {
-        openMenu(selectedIndex);
+        openMenu();
         return;
       }
 
@@ -213,7 +271,7 @@ export function Select<TValue extends SelectValue>({
             return;
           }
 
-          openMenu(selectedIndex);
+          openMenu();
         }}
         onKeyDown={handleKeyDown}
       >
@@ -236,41 +294,72 @@ export function Select<TValue extends SelectValue>({
             top: position.top,
           } as CSSProperties}
         >
-          {options.map((option, index) => {
-            const isSelected = option.value === value;
-            const isActive = index === activeIndex;
+          {menu.entries.map((entry) => {
+            if (entry.kind === 'group') {
+              const groupLabelId = `${listboxId}-group-${entry.index}`;
 
-            return (
-              <button
-                key={String(option.value)}
-                id={`${listboxId}-${index}`}
-                type="button"
-                className={[
-                  'custom-select-option',
-                  isSelected ? 'is-selected' : '',
-                  isActive ? 'is-active' : '',
-                ].filter(Boolean).join(' ')}
-                disabled={option.disabled}
-                role="option"
-                aria-selected={isSelected}
-                tabIndex={-1}
-                onClick={() => selectOption(index)}
-                onPointerEnter={() => {
-                  if (!option.disabled) {
-                    setActiveIndex(index);
-                  }
-                }}
-              >
-                <span>{option.label}</span>
-                {isSelected && <Check size={13} strokeWidth={2.4} />}
-              </button>
-            );
+              return (
+                <div
+                  key={`group-${entry.index}`}
+                  aria-labelledby={groupLabelId}
+                  className="custom-select-option-group"
+                  role="group"
+                >
+                  <div
+                    id={groupLabelId}
+                    className="custom-select-option-group-label"
+                  >
+                    {entry.label}
+                  </div>
+                  {entry.options.map(renderOption)}
+                </div>
+              );
+            }
+
+            return renderOption(entry.option);
           })}
         </div>,
         document.body,
       )}
     </>
   );
+
+  function renderOption({
+    index,
+    option,
+  }: IndexedSelectOption<TValue>) {
+    const isSelected = option.value === value;
+    const isActive = index === activeIndex;
+
+    return (
+      <button
+        key={String(option.value)}
+        ref={(element) => {
+          optionRefs.current[index] = element;
+        }}
+        id={`${listboxId}-${index}`}
+        type="button"
+        className={[
+          'custom-select-option',
+          isSelected ? 'is-selected' : '',
+          isActive ? 'is-active' : '',
+        ].filter(Boolean).join(' ')}
+        disabled={option.disabled}
+        role="option"
+        aria-selected={isSelected}
+        tabIndex={-1}
+        onClick={() => selectOption(index)}
+        onPointerEnter={() => {
+          if (!option.disabled) {
+            setActiveIndex(index);
+          }
+        }}
+      >
+        <span>{option.label}</span>
+        {isSelected && <Check size={13} strokeWidth={2.4} />}
+      </button>
+    );
+  }
 }
 
 function getEnabledIndex<TValue extends SelectValue>(
@@ -293,6 +382,73 @@ function getEnabledIndex<TValue extends SelectValue>(
   }
 
   return 0;
+}
+
+type IndexedSelectOption<TValue extends SelectValue> = {
+  index: number;
+  option: SelectOption<TValue>;
+};
+
+type SelectMenuEntry<TValue extends SelectValue> =
+  | {
+      kind: 'group';
+      index: number;
+      label: string;
+      options: IndexedSelectOption<TValue>[];
+    }
+  | {
+      kind: 'option';
+      option: IndexedSelectOption<TValue>;
+    };
+
+function createSelectMenu<TValue extends SelectValue>(
+  items: readonly SelectItem<TValue>[],
+) {
+  const options: SelectOption<TValue>[] = [];
+  const entries: SelectMenuEntry<TValue>[] = items.map((item, entryIndex) => {
+    if (item.kind === 'group') {
+      return {
+        kind: 'group',
+        index: entryIndex,
+        label: item.label,
+        options: item.options.map((option) => {
+          const indexedOption = { index: options.length, option };
+          options.push(option);
+          return indexedOption;
+        }),
+      };
+    }
+
+    const indexedOption = { index: options.length, option: item };
+    options.push(item);
+
+    return {
+      kind: 'option',
+      option: indexedOption,
+    };
+  });
+
+  return { entries, options };
+}
+
+function scrollMenuToOption(
+  menu: HTMLDivElement,
+  option: HTMLButtonElement,
+  alignment: 'center' | 'nearest',
+) {
+  const optionTop = option.offsetTop;
+  const optionBottom = optionTop + option.offsetHeight;
+
+  if (alignment === 'center') {
+    menu.scrollTop = optionTop - (menu.clientHeight - option.offsetHeight) / 2;
+    return;
+  }
+
+  if (optionTop < menu.scrollTop) {
+    menu.scrollTop = optionTop;
+  } else if (optionBottom > menu.scrollTop + menu.clientHeight) {
+    menu.scrollTop = optionBottom - menu.clientHeight;
+  }
 }
 
 function wrapIndex(index: number, length: number) {

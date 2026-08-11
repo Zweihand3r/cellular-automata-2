@@ -52,21 +52,15 @@ export function getRulePresetOptions(
         ? []
         : [
             {
-              disabled: true,
+              kind: 'group' as const,
               label: group.label,
-              value: `group-${group.id}`,
+              options: familyEntries.map((entry) => ({
+                label: entry.name,
+                value: entry.id,
+              })),
             },
-            ...familyEntries.map((entry) => ({
-              label: entry.name,
-              value: entry.id,
-            })),
           ];
     }),
-    {
-      disabled: true,
-      label: 'Custom',
-      value: CUSTOM_RULE_PRESET_VALUE,
-    },
   ];
 }
 
