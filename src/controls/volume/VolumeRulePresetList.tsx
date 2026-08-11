@@ -3,8 +3,10 @@ import type {
 } from '../../constants/volumeRulePresets';
 import { getVolumeNeighborhood } from '../../constants/volumeDefaults';
 import { formatRuleNotation } from '../../simulation/rules/ruleNotation';
+import { hasZeroNeighborBirth } from '../../simulation/rules/ruleSafety';
 import { matchesVolumeRule } from '../../simulation/volume/rules/volumeRule';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
+import { ZERO_NEIGHBOR_BIRTH_CAUTION } from '../components/domain/rules/ruleCautions';
 import { RulePresetListView } from '../components/domain/rules/RulePresetListView';
 
 export function VolumeRulePresetList({
@@ -39,6 +41,9 @@ export function VolumeRulePresetList({
           );
 
         return {
+          cautionMessage: hasZeroNeighborBirth(preset)
+            ? ZERO_NEIGHBOR_BIRTH_CAUTION.message
+            : undefined,
           id: preset.id,
           isActive,
           name: preset.name,

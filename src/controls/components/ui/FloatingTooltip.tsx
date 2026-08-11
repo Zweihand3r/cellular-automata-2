@@ -1,3 +1,4 @@
+import { CircleAlert } from 'lucide-react';
 import {
   useCallback,
   useEffect,
@@ -23,11 +24,10 @@ export type TooltipInputHint = {
 type FloatingTooltipProps = {
   anchorRef: RefObject<HTMLElement | null>;
   delay?: number;
-  icon?: ReactNode;
   inputHints?: readonly TooltipInputHint[];
   label?: ReactNode;
-  tone?: 'default' | 'error';
   visible: boolean;
+  warning?: ReactNode;
 };
 
 type TooltipPosition = {
@@ -40,15 +40,16 @@ type TooltipPosition = {
 export function FloatingTooltip({
   anchorRef,
   delay = 0,
-  icon,
   inputHints,
   label,
-  tone = 'default',
   visible,
+  warning,
 }: FloatingTooltipProps) {
   const hasInputHints = Boolean(inputHints?.length);
+  const hasBody = Boolean(label) || hasInputHints;
+  const hasWarning = Boolean(warning);
 
-  if (!visible || (!label && !hasInputHints) || typeof document === 'undefined') {
+  if (!visible || (!hasWarning && !hasBody) || typeof document === 'undefined') {
     return null;
   }
 
@@ -56,10 +57,9 @@ export function FloatingTooltip({
     <VisibleFloatingTooltip
       anchorRef={anchorRef}
       delay={delay}
-      icon={icon}
       inputHints={inputHints}
       label={label}
-      tone={tone}
+      warning={warning}
     />
   );
 }
@@ -69,13 +69,14 @@ type VisibleFloatingTooltipProps = Omit<FloatingTooltipProps, 'visible'>;
 function VisibleFloatingTooltip({
   anchorRef,
   delay = 0,
-  icon,
   inputHints,
   label,
-  tone = 'default',
+  warning,
 }: VisibleFloatingTooltipProps) {
   const tooltipRef = useRef<HTMLSpanElement>(null);
   const hasInputHints = Boolean(inputHints?.length);
+  const hasBody = Boolean(label) || hasInputHints;
+  const hasWarning = Boolean(warning);
   const [isOpen, setIsOpen] = useState(delay <= 0);
   const [position, setPosition] = useState<TooltipPosition>({
     left: 0,
@@ -148,7 +149,7 @@ function VisibleFloatingTooltip({
       window.removeEventListener('resize', updatePosition);
       window.removeEventListener('scroll', updatePosition, true);
     };
-  }, [icon, inputHints, isOpen, label, updatePosition]);
+  }, [inputHints, isOpen, label, updatePosition, warning]);
 
   if (!isOpen) {
     return null;
@@ -173,7 +174,7 @@ function VisibleFloatingTooltip({
       ref={tooltipRef}
       className={[
         'floating-tooltip',
-        `is-${tone}`,
+        hasWarning ? 'has-warning' : '',
         position.ready ? 'is-ready' : '',
       ]
         .filter(Boolean)
@@ -185,10 +186,17 @@ function VisibleFloatingTooltip({
         top: position.top,
       }}
     >
-      {icon ? (
-        <span className="floating-tooltip-content">
-          <span className="floating-tooltip-icon">{icon}</span>
-          <span className="floating-tooltip-body">{body}</span>
+      {hasWarning ? (
+        <span className="floating-tooltip-warning-layout">
+          <span className="floating-tooltip-warning-icon">
+            <CircleAlert aria-hidden="true" strokeWidth={2.2} />
+          </span>
+          <span className="floating-tooltip-warning-message">
+            {warning}
+          </span>
+          {hasBody && (
+            <span className="floating-tooltip-warning-body">{body}</span>
+          )}
         </span>
       ) : body}
     </span>,

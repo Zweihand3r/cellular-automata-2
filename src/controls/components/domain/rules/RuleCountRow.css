@@ -30,19 +30,25 @@
 
 .rule-count-toggle.has-caution:hover,
 .rule-count-toggle.has-caution:focus-visible {
-  border-color: color-mix(in srgb, var(--danger) 34%, var(--border-control));
+  border-color: var(--border-danger-muted);
   color: var(--text-primary);
 }
 
+.rule-count-toggle.has-caution:focus-visible {
+  box-shadow:
+    var(--shadow-control),
+    0 0 0 1px var(--focus-danger-soft);
+}
+
 .rule-count-toggle.is-caution-selected {
-  border-color: color-mix(in srgb, var(--danger) 70%, var(--border-control));
-  background: color-mix(in srgb, var(--danger) 14%, var(--surface-control));
-  color: color-mix(in srgb, var(--danger) 68%, var(--text-control));
+  border-color: var(--border-danger-strong);
+  background: var(--surface-danger);
+  color: var(--text-danger-muted);
 }
 
 .rule-count-toggle.is-caution-selected:hover,
 .rule-count-toggle.is-caution-selected:focus-visible {
-  border-color: color-mix(in srgb, var(--danger) 82%, var(--border-control));
-  background: color-mix(in srgb, var(--surface-control) 72%, var(--danger) 28%);
+  border-color: var(--border-danger-strong);
+  background: var(--surface-danger-hover);
   color: var(--text-primary);
 }

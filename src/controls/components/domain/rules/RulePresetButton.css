@@ -50,5 +50,47 @@
 }
 
 .rule-preset-item.is-active .rule-preset-item-notation {
-  color: var(--text-on-primary-muted);
+  color: var(--text-control);
+}
+
+.rule-preset-item.has-caution:hover,
+.rule-preset-item.has-caution:focus-visible {
+  border-color: var(--border-danger-muted);
+  background: var(--surface-control-hover);
+  color: var(--text-primary);
+}
+
+.rule-preset-item.has-caution:hover .rule-preset-item-notation,
+.rule-preset-item.has-caution:focus-visible .rule-preset-item-notation {
+  color: var(--text-primary);
+}
+
+.rule-preset-item.has-caution:focus-visible {
+  outline-color: var(--focus-danger-soft);
+}
+
+.rule-preset-item.has-caution.is-active {
+  border-color: var(--border-danger-strong);
+  background: var(--surface-danger);
+  color: var(--text-danger-muted);
+}
+
+.rule-preset-item.has-caution.is-active .rule-preset-item-notation {
+  color: var(--text-danger-muted);
+}
+
+.rule-preset-item.has-caution.is-active:hover,
+.rule-preset-item.has-caution.is-active:focus-visible {
+  border-color: var(--border-danger-strong);
+  background: var(--surface-danger-hover);
+  color: var(--text-primary);
+}
+
+.rule-preset-item.has-caution.is-active:hover .rule-preset-item-notation,
+.rule-preset-item.has-caution.is-active:focus-visible .rule-preset-item-notation {
+  color: var(--text-primary);
+}
+
+.rule-preset-tooltip-detail {
+  color: var(--text-secondary);
 }

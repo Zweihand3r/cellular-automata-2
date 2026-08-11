@@ -1,3 +1,3 @@
 .volume-resolution-slider.is-warning {
-  --slider-primary: var(--danger);
+  --slider-primary: var(--control-danger);
 }

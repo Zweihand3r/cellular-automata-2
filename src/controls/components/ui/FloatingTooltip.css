@@ -30,33 +30,43 @@
   text-align: left;
 }
 
-.floating-tooltip.is-error {
-  border-color: color-mix(
-    in srgb,
-    var(--danger) 42%,
-    var(--border-control-muted)
-  );
+.floating-tooltip.has-warning {
+  max-width: min(340px, calc(100vw - 16px));
+  border-color: var(--border-danger);
 }
 
-.floating-tooltip-content {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.floating-tooltip-warning-layout {
+  display: grid;
+  grid-template-columns: 13px minmax(0, max-content);
+  column-gap: 6px;
+  row-gap: var(--control-gap-xs);
   text-align: left;
 }
 
-.floating-tooltip-icon {
+.floating-tooltip-warning-icon {
+  grid-column: 1;
+  grid-row: 1;
   display: inline-flex;
-  flex: 0 0 auto;
-  color: var(--danger);
+  align-self: start;
+  color: var(--text-danger);
 }
 
-.floating-tooltip-icon svg {
+.floating-tooltip-warning-icon svg {
   width: 13px;
   height: 13px;
 }
 
-.floating-tooltip-body {
+.floating-tooltip-warning-message {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.floating-tooltip-warning-body {
+  grid-column: 2;
+  grid-row: 2;
   min-width: 0;
 }
 

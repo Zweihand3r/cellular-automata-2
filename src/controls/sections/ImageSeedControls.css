@@ -13,6 +13,6 @@
 
 .image-seed-error {
   margin: 0;
-  color: #ff7d87;
+  color: var(--text-danger);
   font-size: 11px;
 }

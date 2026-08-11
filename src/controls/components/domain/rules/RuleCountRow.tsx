@@ -4,7 +4,6 @@ import {
   useState,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
-import { CircleAlert } from 'lucide-react';
 import { FloatingTooltip } from '../../ui/FloatingTooltip';
 import { Toggle } from '../../ui/Toggle';
 import {
@@ -280,10 +279,8 @@ function CautionedRuleCountToggle({
       </Toggle>
       <FloatingTooltip
         anchorRef={buttonRef}
-        icon={<CircleAlert aria-hidden="true" strokeWidth={2.2} />}
-        label={cautionMessage}
-        tone="error"
         visible={tooltipVisible}
+        warning={cautionMessage}
       />
     </>
   );

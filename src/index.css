@@ -6,13 +6,20 @@
   --text-muted: #879596;
   --text-control: #b4c0c1;
   --text-secondary: color-mix(in srgb, var(--text-muted) 65%, var(--text-control));
-  --danger: #ff3347;
+  --text-danger: #f1858f;
+  --text-danger-muted: color-mix(
+    in srgb,
+    var(--text-danger) 72%,
+    var(--text-control)
+  );
+  --text-on-danger: white;
   --text-on-primary: #10150f;
   --text-on-primary-muted: color-mix(
     in srgb,
     var(--control-primary) 42%,
     var(--text-on-primary) 58%
   );
+  --control-danger: #df4658;
   --control-primary: #93c5ff;
   --control-primary-hover: color-mix(
     in srgb,
@@ -25,6 +32,17 @@
   --control-primary-subtle-hover: color-mix(in srgb, var(--control-primary) 14%, transparent);
   --surface-control: rgba(233, 238, 240, 0.055);
   --surface-control-hover: rgba(233, 238, 240, 0.095);
+  --surface-danger: color-mix(
+    in srgb,
+    var(--control-danger) 12%,
+    var(--surface-control)
+  );
+  --surface-danger-hover: color-mix(
+    in srgb,
+    var(--control-danger) 26%,
+    var(--surface-control)
+  );
+  --surface-danger-strong: #b83245;
   --surface-control-active: color-mix(in srgb, var(--control-primary) 13%, transparent);
   --surface-control-pressed: color-mix(in srgb, var(--control-primary) 20%, transparent);
   --surface-control-sunken: rgba(0, 0, 0, 0.22);
@@ -36,9 +54,30 @@
   --border-control: rgba(188, 214, 211, 0.16);
   --border-control-muted: rgba(188, 214, 211, 0.1);
   --border-control-hover: rgba(188, 214, 211, 0.3);
+  --border-danger-muted: color-mix(
+    in srgb,
+    var(--control-danger) 30%,
+    var(--border-control)
+  );
+  --border-danger: color-mix(
+    in srgb,
+    var(--control-danger) 48%,
+    var(--border-control)
+  );
+  --border-danger-strong: color-mix(
+    in srgb,
+    var(--control-danger) 72%,
+    var(--border-control)
+  );
+  --border-danger-solid: color-mix(
+    in srgb,
+    var(--surface-danger-strong) 86%,
+    white
+  );
   --border-primary-muted: color-mix(in srgb, var(--control-primary) 18%, transparent);
   --border-primary-hover: color-mix(in srgb, var(--control-primary) 58%, transparent);
   --border-primary-strong: color-mix(in srgb, var(--control-primary) 78%, transparent);
+  --focus-danger-soft: color-mix(in srgb, var(--control-danger) 32%, transparent);
   --focus-primary-soft: color-mix(in srgb, var(--control-primary) 32%, transparent);
   --shadow-overlay: rgba(0, 0, 0, 0.42);
   --shadow-control: inset 0 1px 0 rgba(255, 255, 255, 0.035);

@@ -2,11 +2,13 @@ import { getRuleCatalogEntries } from '../../../../constants/rulePresets';
 import { matchesRuleCatalogEntry } from '../../../../simulation/rules/ruleCatalog';
 import { getRuleNeighborhood } from '../../../../simulation/rules/ruleNeighborhood';
 import { formatRuleNotation } from '../../../../simulation/rules/ruleNotation';
+import { hasZeroNeighborBirth } from '../../../../simulation/rules/ruleSafety';
 import { useInstrumentStore } from '../../../../state/useInstrumentStore';
 import {
   createInstrumentRulePreset,
   RULE_PRESET_FAMILY_GROUPS,
 } from './ruleControlOptions';
+import { ZERO_NEIGHBOR_BIRTH_CAUTION } from './ruleCautions';
 import { RulePresetListView } from './RulePresetListView';
 
 export function RulePresetList() {
@@ -35,6 +37,9 @@ export function RulePresetList() {
             <RulePresetListView
               ariaLabel={`${group.label} rule presets`}
               items={familyEntries.map((entry) => ({
+                cautionMessage: hasZeroNeighborBirth(entry)
+                  ? ZERO_NEIGHBOR_BIRTH_CAUTION.message
+                  : undefined,
                 id: entry.id,
                 isActive: matchesRuleCatalogEntry(
                   entry,

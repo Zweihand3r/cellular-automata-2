@@ -11,18 +11,22 @@ export type RulePresetButtonProps = {
   name: string;
   notation: string;
   onSelect: () => void;
+  cautionMessage?: string;
   subtitle?: string;
 };
 
 export function RulePresetButton({
+  cautionMessage,
   isActive,
   name,
   notation,
   onSelect,
   subtitle,
 }: RulePresetButtonProps) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const detailRef = useRef<HTMLSpanElement>(null);
   const [isTooltipVisible, setIsTooltipVisible] = useState(false);
+  const hasCaution = Boolean(cautionMessage);
 
   const hideTooltip = () => setIsTooltipVisible(false);
   const showTooltipIfNeeded = () => {
@@ -33,20 +37,35 @@ export function RulePresetButton({
         > detailElement.clientWidth + OVERFLOW_TOLERANCE_PX
     );
 
-    setIsTooltipVisible(subtitle !== undefined || isClipped);
+    setIsTooltipVisible(
+      hasCaution || subtitle !== undefined || isClipped,
+    );
   };
 
   const detail = subtitle ?? notation;
   const visibleDetail = subtitle?.startsWith(APP_DESCRIPTION_PREFIX)
     ? subtitle.slice(APP_DESCRIPTION_PREFIX.length)
     : detail;
+  const className = [
+    'rule-preset-item',
+    hasCaution ? 'has-caution' : '',
+    isActive ? 'is-active' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  const tooltipLabel = hasCaution
+    ? <span className="rule-preset-tooltip-detail">{visibleDetail}</span>
+    : detail;
 
   return (
     <>
       <button
+        ref={buttonRef}
         type="button"
-        aria-label={`${name}, ${detail}`}
-        className={`rule-preset-item ${isActive ? 'is-active' : ''}`}
+        aria-label={hasCaution
+          ? `${name}, ${detail}. ${cautionMessage}`
+          : `${name}, ${detail}`}
+        className={className}
         onBlur={hideTooltip}
         onClick={() => {
           hideTooltip();
@@ -62,10 +81,11 @@ export function RulePresetButton({
         </span>
       </button>
       <FloatingTooltip
-        anchorRef={detailRef}
-        delay={TOOLTIP_DELAY_MS}
-        label={detail}
+        anchorRef={hasCaution ? buttonRef : detailRef}
+        delay={hasCaution ? 0 : TOOLTIP_DELAY_MS}
+        label={tooltipLabel}
         visible={isTooltipVisible}
+        warning={cautionMessage}
       />
     </>
   );

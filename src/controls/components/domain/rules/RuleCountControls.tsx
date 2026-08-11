@@ -5,7 +5,7 @@ import { hasZeroNeighborBirth } from '../../../../simulation/rules/ruleSafety';
 import { useInstrumentStore } from '../../../../state/useInstrumentStore';
 import {
   ZERO_NEIGHBOR_BIRTH_CAUTION,
-} from './ruleCountCautions';
+} from './ruleCautions';
 import { RuleCountRow } from './RuleCountRow';
 
 export function RuleCountControls() {
