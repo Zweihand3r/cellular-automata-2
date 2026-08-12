@@ -1,0 +1,5 @@
+.extended-rule-preset-browser {
+  display: grid;
+  gap: var(--control-gap-md);
+  min-width: 0;
+}

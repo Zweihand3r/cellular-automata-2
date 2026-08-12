@@ -5,6 +5,7 @@ import {
 import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
 import { RuleCountControls } from '../components/domain/rules/RuleCountControls';
 import { RuleCountStickyPanel } from '../components/domain/rules/RuleCountStickyPanel';
+import { ExtendedRulePresetList } from '../components/domain/rules/ExtendedRulePresetList';
 import { RuleNeighborhoodSelect } from '../components/domain/rules/RuleNeighborhoodSelect';
 import { RuleNeighborhoodMask } from '../components/domain/rules/RuleNeighborhoodMask';
 import { RulePresetList } from '../components/domain/rules/RulePresetList';
@@ -34,7 +35,13 @@ export function RuleConfigScreen({ onBack }: RuleConfigScreenProps) {
       <PanelScreenHeader
         actions={[
           <RandomizerLockToolbarButton key="rule-lock" target="rule" />,
-          <CollapseSectionsButton key="collapse" sectionIds={['rule-config-presets']} />,
+          <CollapseSectionsButton
+            key="collapse"
+            sectionIds={[
+              'rule-config-presets',
+              'rule-config-extended-rules',
+            ]}
+          />,
         ]}
         title="Rule Configuration"
         titleClassName="rule-config-title"
@@ -69,6 +76,14 @@ export function RuleConfigScreen({ onBack }: RuleConfigScreenProps) {
             title="Presets"
           >
             <RulePresetList />
+          </CollapsibleSection>
+
+          <CollapsibleSection
+            className="rule-config-presets-section"
+            sectionId="rule-config-extended-rules"
+            title="Extended Rules"
+          >
+            <ExtendedRulePresetList />
           </CollapsibleSection>
         </CollapsibleSectionStack>
       </PanelScreenContent>

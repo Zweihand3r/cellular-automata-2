@@ -1,0 +1,19 @@
+.rule-preset-family-groups,
+.rule-preset-family-group {
+  display: grid;
+  gap: var(--control-gap-md);
+  min-width: 0;
+}
+
+.rule-preset-family-groups {
+  gap: var(--control-gap-lg);
+}
+
+.rule-preset-family-title {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}

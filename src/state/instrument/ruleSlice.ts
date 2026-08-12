@@ -1,12 +1,16 @@
 import { DEFAULT_MOORE8_RULE } from '../../constants/rulePresets';
 import { createCustomMoore8Rule } from '../../simulation/rules/moore8Rule';
-import { createRulePresetSource } from '../../simulation/rules/ruleCatalog';
+import {
+  createRulePresetSource,
+  normalizeOuterTotalisticRule,
+} from '../../simulation/rules/ruleCatalog';
 import {
   createRuleNeighborhoodMask,
   createRuleNeighborhoodPresetMask,
   DEFAULT_RULE_NEIGHBORHOOD,
   getRuleNeighborhoodId,
   isEditableRuleNeighborhoodOffset,
+  type RuleNeighborCount,
 } from '../../simulation/rules/ruleNeighborhood';
 import type {
   InstrumentSliceCreator,
@@ -24,6 +28,36 @@ export const createRuleSlice: InstrumentSliceCreator<RuleSlice> = (set) => ({
     name: DEFAULT_MOORE8_RULE.name,
     neighborhoodId: DEFAULT_RULE_NEIGHBORHOOD,
   }),
+  applyCustomRuleConfiguration: ({
+    birth,
+    neighborhoodOffsets,
+    stateCount,
+    survival,
+  }) => {
+    if (!neighborhoodOffsets.some(isEditableRuleNeighborhoodOffset)) {
+      return;
+    }
+
+    set((state) => {
+      const neighborhoodMask = createRuleNeighborhoodMask(
+        neighborhoodOffsets,
+      );
+      const normalizedRule = normalizeOuterTotalisticRule(
+        { birth, stateCount, survival },
+        neighborhoodMask.offsets.length,
+      );
+
+      return {
+        ...createNeighborhoodMaskUpdate(state, neighborhoodMask),
+        rule: createCustomMoore8Rule(
+          [...normalizedRule.birth] as RuleNeighborCount[],
+          [...normalizedRule.survival] as RuleNeighborCount[],
+          normalizedRule.stateCount,
+        ),
+        rulePresetSource: null,
+      };
+    });
+  },
   setBirthCounts: (birth) => {
     set((state) => ({
       rule: createCustomMoore8Rule(

@@ -81,10 +81,12 @@ export function getRulePresetOptions(
 }
 
 export function sortRulePresetEntries<
-  Entry extends Pick<RuleCatalogEntry, 'id' | 'name'>,
+  Entry extends Pick<RuleCatalogEntry, 'id' | 'name' | 'provenance'>,
 >(entries: readonly Entry[]) {
   return [...entries].sort((left, right) =>
-    RULE_PRESET_NAME_COLLATOR.compare(left.name, right.name)
+    Number(left.provenance.nameOrigin === 'notation')
+      - Number(right.provenance.nameOrigin === 'notation')
+    || RULE_PRESET_NAME_COLLATOR.compare(left.name, right.name)
     || left.id.localeCompare(right.id),
   );
 }

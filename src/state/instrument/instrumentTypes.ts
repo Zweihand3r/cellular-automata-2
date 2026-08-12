@@ -121,7 +121,17 @@ export type RuleState = {
   rulePresetSource: RulePresetSource<StandardRuleNeighborhoodId> | null;
 };
 
+export type CustomRuleConfiguration = {
+  birth: readonly RuleNeighborCount[];
+  neighborhoodOffsets: readonly RuleNeighborhoodOffset[];
+  stateCount: number;
+  survival: readonly RuleNeighborCount[];
+};
+
 export type RuleActions = {
+  applyCustomRuleConfiguration: (
+    configuration: CustomRuleConfiguration,
+  ) => void;
   setBirthCounts: (counts: RuleNeighborCount[]) => void;
   setRuleStateCount: (stateCount: number) => void;
   setSurvivalCounts: (counts: RuleNeighborCount[]) => void;

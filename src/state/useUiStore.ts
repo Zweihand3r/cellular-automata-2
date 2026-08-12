@@ -55,6 +55,7 @@ export type ControlSectionId =
   | 'volume-rule-config-von-neumann-presets'
   | 'rule'
   | 'rule-config-presets'
+  | 'rule-config-extended-rules'
   | 'settings';
 
 export type UiState = {
@@ -121,6 +122,7 @@ const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   'volume-rule-config-von-neumann-presets': false,
   rule: false,
   'rule-config-presets': false,
+  'rule-config-extended-rules': true,
   settings: true,
 };
 

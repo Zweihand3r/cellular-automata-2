@@ -20,7 +20,7 @@ import {
   sortRulePresetEntries,
 } from './ruleControlOptions';
 import { ZERO_NEIGHBOR_BIRTH_CAUTION } from './ruleCautions';
-import { RulePresetListView } from './RulePresetListView';
+import { RulePresetGroups } from './RulePresetGroups';
 import './RulePresetList.css';
 
 type RulePresetCatalogSource =
@@ -56,6 +56,53 @@ export function RulePresetList() {
   );
   const hasCustomCurrentSource = selectedSource === 'current'
     && !isStandardRuleNeighborhoodId(activeNeighborhoodId);
+  const presetGroups = RULE_PRESET_FAMILY_GROUPS.flatMap((group) => {
+    const familyEntries = sortRulePresetEntries(
+      entries.filter((entry) => entry.stateFamily === group.id),
+    );
+
+    return familyEntries.length === 0
+      ? []
+      : [{
+          id: group.id,
+          label: group.label,
+          items: familyEntries.map((entry) => {
+            const sourceNeighborhood = getRuleNeighborhood(
+              entry.neighborhoodId,
+            );
+            const hasMatchingSource = rulePresetSource?.id === entry.id
+              && rulePresetSource.neighborhoodId === entry.neighborhoodId;
+
+            return {
+              cautionMessage: hasZeroNeighborBirth(entry)
+                ? ZERO_NEIGHBOR_BIRTH_CAUTION.message
+                : undefined,
+              id: `${entry.neighborhoodId}:${entry.id}`,
+              isActive: hasMatchingSource && matchesRuleCatalogEntry(
+                entry,
+                '2d',
+                entry.neighborhoodId,
+                currentRule,
+              ),
+              name: entry.name,
+              notation: formatRuleNotation(entry, {
+                maxNeighborCount: sourceNeighborhood.maxNeighborCount,
+              }),
+              onSelect: () => selectRulePreset(
+                createInstrumentRulePreset(entry),
+                createInstrumentRulePresetSource(entry),
+              ),
+              prefixLabel: selectedSource !== 'current'
+                ? sourceNeighborhood.notationLabel
+                : undefined,
+              prefixTitle: selectedSource !== 'current'
+                ? `Documented for ${sourceNeighborhood.label}.`
+                : undefined,
+              subtitle: entry.subtitle,
+            };
+          }),
+        }];
+  });
 
   return (
     <div className="rule-preset-browser">
@@ -84,61 +131,7 @@ export function RulePresetList() {
         </ControlOverrideNote>
       )}
 
-      <div className="rule-preset-family-groups">
-        {RULE_PRESET_FAMILY_GROUPS.map((group) => {
-          const familyEntries = sortRulePresetEntries(
-            entries.filter((entry) => entry.stateFamily === group.id),
-          );
-
-          if (familyEntries.length === 0) {
-            return null;
-          }
-
-          return (
-            <section className="rule-preset-family-group" key={group.id}>
-              <h3 className="rule-preset-family-title">{group.label}</h3>
-              <RulePresetListView
-                ariaLabel={`${group.label} rule presets`}
-                items={familyEntries.map((entry) => {
-                  const sourceNeighborhood = getRuleNeighborhood(
-                    entry.neighborhoodId,
-                  );
-                  const hasMatchingSource = rulePresetSource?.id === entry.id
-                    && rulePresetSource.neighborhoodId === entry.neighborhoodId;
-
-                  return {
-                    cautionMessage: hasZeroNeighborBirth(entry)
-                      ? ZERO_NEIGHBOR_BIRTH_CAUTION.message
-                      : undefined,
-                    id: `${entry.neighborhoodId}:${entry.id}`,
-                    isActive: hasMatchingSource && matchesRuleCatalogEntry(
-                      entry,
-                      '2d',
-                      entry.neighborhoodId,
-                      currentRule,
-                    ),
-                    name: entry.name,
-                    notation: formatRuleNotation(entry, {
-                      maxNeighborCount: sourceNeighborhood.maxNeighborCount,
-                    }),
-                    onSelect: () => selectRulePreset(
-                      createInstrumentRulePreset(entry),
-                      createInstrumentRulePresetSource(entry),
-                    ),
-                    prefixLabel: selectedSource !== 'current'
-                      ? sourceNeighborhood.notationLabel
-                      : undefined,
-                    prefixTitle: selectedSource !== 'current'
-                      ? `Documented for ${sourceNeighborhood.label}.`
-                      : undefined,
-                    subtitle: entry.subtitle,
-                  };
-                })}
-              />
-            </section>
-          );
-        })}
-      </div>
+      <RulePresetGroups groups={presetGroups} />
     </div>
   );
 }

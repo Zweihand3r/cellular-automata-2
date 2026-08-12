@@ -100,7 +100,7 @@ const MOORE8_BINARY_LIFEWIKI_PROVENANCE: RulePresetProvenance = {
   nameOrigin: 'documented',
   sourceLabel: 'LifeWiki Life-like rule catalog',
   sourceUrls: [
-    'https://conwaylife.com/wiki/List_of_Life-like_cellular_automata',
+    'https://conwaylife.com/wiki/List_of_Life-like_rules',
   ],
   tier: 'catalogued',
 };
@@ -109,10 +109,21 @@ const MOORE8_BINARY_LIFEWIKI_MCELL_PROVENANCE: RulePresetProvenance = {
   nameOrigin: 'documented',
   sourceLabel: 'LifeWiki and MCell Life-like catalogs',
   sourceUrls: [
-    'https://conwaylife.com/wiki/List_of_Life-like_cellular_automata',
+    'https://conwaylife.com/wiki/List_of_Life-like_rules',
     'https://github.com/MiDevel/mcell-webapp/blob/main/data/rules.txt',
   ],
   tier: 'catalogued',
+};
+
+const MOORE8_BINARY_NOTATION_PROVENANCE: RulePresetProvenance = {
+  nameOrigin: 'notation',
+  sourceLabel: 'LifeWiki, Golly, and ConwayLife rule research',
+  sourceUrls: [
+    'https://conwaylife.com/wiki/List_of_Life-like_rules',
+    'https://github.com/AlephAlpha/golly/tree/34de86c7ae41b9d82badb6fba6517418ea79dc05/Patterns/Life-Like',
+    'https://conwaylife.com/forums/viewtopic.php?p=96710',
+  ],
+  tier: 'community',
 };
 
 const MOORE8_GENERATIONS_GOLLY_PROVENANCE: RulePresetProvenance = {
@@ -131,6 +142,15 @@ const MOORE8_GENERATIONS_MCELL_LIFEWIKI_PROVENANCE:
   sourceUrls: [
     'https://github.com/MiDevel/mcell-webapp/blob/main/data/rules.txt',
     'https://conwaylife.com/wiki/Generations',
+  ],
+  tier: 'catalogued',
+};
+
+const MOORE8_GENERATIONS_NOTATION_PROVENANCE: RulePresetProvenance = {
+  nameOrigin: 'notation',
+  sourceLabel: 'Golly Generations pattern collection',
+  sourceUrls: [
+    'https://github.com/AlephAlpha/golly/tree/34de86c7ae41b9d82badb6fba6517418ea79dc05/Patterns/Generations',
   ],
   tier: 'catalogued',
 };
@@ -280,10 +300,85 @@ const RULE_PRESET_GROUPS = [
       createMoore8BinaryDefinition('plow-world', 'Plow World', '378', '012345678'),
       createMoore8BinaryDefinition('pedestrian-life-without-death', 'Pedestrian Life without Death', '38', '012345678'),
       createMoore8BinaryDefinition('pedestrian-flock', 'Pedestrian Flock', '38', '12'),
-      createMoore8BinaryDefinition('honeyflock', 'HoneyFlock', '38', '238'),
       createMoore8BinaryDefinition('lifeguard-1', 'Lifeguard 1', '48', '234'),
     ],
     provenance: MOORE8_BINARY_LIFEWIKI_MCELL_PROVENANCE,
+  },
+  {
+    // Moore 8 · Binary · LifeWiki additions and HoneyLife correction
+    definitions: [
+      createMoore8BinaryDefinition('honeylife', 'HoneyLife', '38', '238'),
+      createMoore8BinaryDefinition('honeyflock', 'HoneyFlock', '38', '128'),
+      createMoore8BinaryDefinition('dryflock', 'DryFlock', '37', '12'),
+      createMoore8BinaryDefinition(
+        'lowflockdeath',
+        'LowFlockDeath',
+        '368',
+        '128',
+      ),
+      createMoore8BinaryDefinition(
+        'solid-islands-grow-amongst-static',
+        'Solid islands grow amongst static',
+        '12678',
+        '15678',
+      ),
+    ],
+    provenance: MOORE8_BINARY_LIFEWIKI_PROVENANCE,
+  },
+  {
+    // Moore 8 · Binary · Documented notation-first rules
+    definitions: [
+      createMoore8BinaryDefinition(
+        'b368-s12578',
+        'B368/S12578/C2',
+        '368',
+        '12578',
+        'App description · 4c/13 replicator, guns, and Rule 110 cells',
+      ),
+      createMoore8BinaryDefinition(
+        'b2-s13',
+        'B2/S13/C2',
+        '2',
+        '13',
+        'App description · Rare B2 replicator rule',
+      ),
+      createMoore8BinaryDefinition(
+        'b2-s2345',
+        'B2/S2345/C2',
+        '2',
+        '2345',
+        'App description · Barriers, single-use wires, and logic',
+      ),
+      createMoore8BinaryDefinition(
+        'b3-s2',
+        'B3/S2/C2',
+        '3',
+        '2',
+        'App description · Still lifes, common oscillators, and universality',
+      ),
+      createMoore8BinaryDefinition(
+        'b3678-s23',
+        'B3678/S23/C2',
+        '3678',
+        '23',
+        'App description · Black-and-white reversal of InverseLife',
+      ),
+      createMoore8BinaryDefinition(
+        'b378-s2458',
+        'B378/S2458/C2',
+        '378',
+        '2458',
+        'App description · Orthogonal spaceship and p7 oscillator',
+      ),
+      createMoore8BinaryDefinition(
+        'b3578-s23',
+        'B3578/S23/C2',
+        '3578',
+        '23',
+        'App description · Clean two-dimensional replicator',
+      ),
+    ],
+    provenance: MOORE8_BINARY_NOTATION_PROVENANCE,
   },
   {
     // Moore 8 · Binary · LifeWiki B0 catalog
@@ -352,6 +447,52 @@ const RULE_PRESET_GROUPS = [
       createMoore8GenerationsDefinition('xtasy', 'Xtasy', '2356', '1456', 16),
     ],
     provenance: MOORE8_GENERATIONS_MCELL_LIFEWIKI_PROVENANCE,
+  },
+  {
+    // Moore 8 · Generations · Golly notation-first additions
+    definitions: [
+      createMoore8GenerationsDefinition(
+        'b3-s23-c3',
+        'B3/S23/C3',
+        '3',
+        '23',
+        3,
+        'App description · Spaceship breeder rule',
+      ),
+      createMoore8GenerationsDefinition(
+        'b3456-s235678-c9',
+        'B3456/S235678/C9',
+        '3456',
+        '235678',
+        9,
+        'App description · p8009 gun emitting eight 3c/13 spaceships',
+      ),
+      createMoore8GenerationsDefinition(
+        'b37-s3458-c4',
+        'B37/S3458/C4',
+        '37',
+        '3458',
+        4,
+        'App description · Sawfish puffer engine',
+      ),
+      createMoore8GenerationsDefinition(
+        'b1-s1-c5',
+        'B1/S1/C5',
+        '1',
+        '1',
+        5,
+        'App description · Single-cell Flying Sierpinski growth',
+      ),
+      createMoore8GenerationsDefinition(
+        'b2-s34568-c10',
+        'B2/S34568/C10',
+        '2',
+        '34568',
+        10,
+        'App description · Block-seeded ruler growth',
+      ),
+    ],
+    provenance: MOORE8_GENERATIONS_NOTATION_PROVENANCE,
   },
   {
     // Von Neumann 4 · Binary
@@ -531,6 +672,7 @@ function createMoore8BinaryDefinition(
   name: string,
   birth: string,
   survival: string,
+  subtitle?: string,
 ) {
   return createPresetDefinition(
     id,
@@ -539,6 +681,7 @@ function createMoore8BinaryDefinition(
     birth,
     survival,
     2,
+    subtitle,
   );
 }
 
@@ -548,6 +691,7 @@ function createMoore8GenerationsDefinition(
   birth: string,
   survival: string,
   stateCount: number,
+  subtitle?: string,
 ) {
   return createPresetDefinition(
     id,
@@ -556,6 +700,7 @@ function createMoore8GenerationsDefinition(
     birth,
     survival,
     stateCount,
+    subtitle,
   );
 }
 
