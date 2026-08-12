@@ -1,0 +1,74 @@
+# Cellular Automata Rule and Pattern Research
+
+Research date: 2026-08-12
+
+This directory is the research reference for expanding the instrument's 2D
+neighborhood modes, rule presets, and fixed seed/brush patterns. It is limited
+to two-state outer-totalistic rules and standard Generations rules with range-1
+or range-2 neighborhoods. It is not an implementation specification.
+
+## Conclusions
+
+The current catalog contains 155 presets across four neighborhoods. Its rule
+values are internally valid and there are no duplicate complete
+`neighborhood + B/S/C` configurations. One naming error should be corrected:
+the current `B38/S238/C2` entry is **HoneyLife**, not HoneyFlock. The actual
+HoneyFlock rule is `B38/S128/C2` and is not in the catalog.
+
+The strongest neighborhood expansion is:
+
+1. **Range-2 checkerboard 12**. It has an unusually strong exact pattern
+   collection in `B3,8/S2-3/C5`: eight ships, five oscillators, a puffer, and a
+   rake, all compact.
+2. **Range-1 hexagonal 6 and range-2 hexagonal 18**. Both have documented
+   spaceships and oscillators. Hexagonal geometry is a real topology choice,
+   not merely another square-grid stencil.
+3. **Range-2 cross 8**. A compact CAViewer collection exists, but its best
+   documented rules use B0 and should be treated as strobing/risky.
+4. **Range-2 hash 16**. It has a named exact rule, Hash, but no comparably good
+   finite-object corpus was found.
+5. **Circular 20, aligned-checkerboard 12, saltire 8, and star 16** are
+   established Golly neighborhoods. They are legitimate mode-completeness
+   additions, but the exact range-2 rule-and-pattern evidence found in this
+   pass is much weaker.
+
+Far Corners 8 and Knight 8 are documented custom/isotropic neighborhoods, but
+they are not part of Golly's core named HROT neighborhood set. Far Corners has
+good compact spaceship evidence and is the stronger appendix candidate.
+
+Within the existing Moore-8 mode, the most valuable rule additions are the
+missing LifeWiki entries with actual object or computation evidence, four
+additional Golly pattern-backed C2 leads, and five standard Generations rules
+represented by shipped Golly patterns. The detailed candidate lists are in
+[Neighborhoods and rules](neighborhoods-and-rules.md).
+
+For fixed patterns, use three practical size bands based on the initial
+bounding box:
+
+- **Brush**: at most `64 x 64`.
+- **Seed**: at most `512 x 512`.
+- **Showcase**: at most `2048 x 2048`.
+
+The 2048 limit is per dimension, not total population. It admits several real
+breeders, including two `B3/S23/C3` breeders, while excluding a few patterns
+whose initial bounding boxes already exceed a 2K screen. Runtime growth is a
+separate concern.
+
+## Documents
+
+- [Neighborhoods and rules](neighborhoods-and-rules.md) defines the documented
+  range-1/range-2 neighborhood set and records recommended new rules.
+- [Existing preset audit](existing-preset-audit.md) checks every current preset
+  group, records the naming issue, and grades the range-2 evidence.
+- [Pattern catalog](pattern-catalog.md) lists exact, size-bounded pattern
+  candidates and the known coverage gaps.
+- [Method and sources](method-and-sources.md) records scope, evidence policy,
+  source snapshots, notation conversion, and validation limits.
+
+## Important Boundary
+
+A pattern belongs to the complete `neighborhood + B/S/C` configuration. A
+pattern discovered under one neighborhood, state count, or survival variant
+must not be silently reused under another. For Generations patterns, refractory
+states in the source phase are data; reducing a multistate RLE to a binary live
+mask can change or destroy the object.
