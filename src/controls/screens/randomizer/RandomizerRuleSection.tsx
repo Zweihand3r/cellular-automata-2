@@ -1,4 +1,7 @@
-import { getRuleNeighborhood } from '../../../simulation/rules/ruleNeighborhood';
+import {
+  getRuleNeighborhood,
+  getRuleNeighborhoodId,
+} from '../../../simulation/rules/ruleNeighborhood';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
 import { RuleRandomizerControls } from '../../components/domain/rules/RuleRandomizerControls';
@@ -6,7 +9,10 @@ import { RandomizerFieldLock } from './RandomizerFieldLock';
 import { RandomizerSectionShell } from '../../components/domain/randomizer/RandomizerSectionShell';
 
 export function RandomizerRuleSection() {
-  const ruleNeighborhood = useInstrumentStore((state) => state.ruleNeighborhood);
+  const ruleNeighborhoodMask = useInstrumentStore(
+    (state) => state.ruleNeighborhoodMask,
+  );
+  const ruleNeighborhood = getRuleNeighborhoodId(ruleNeighborhoodMask);
   const ruleNeighborhoodLabel = getRuleNeighborhood(ruleNeighborhood).label;
   const isLocked = useRandomizerStore((state) => state.locks.rule);
   const randomizeRuleSection = useRandomizerStore(

@@ -3,7 +3,7 @@ import { createCustomMoore8Rule, type Moore8Rule } from './moore8Rule';
 import {
   getRuleNeighborhood,
   type RuleNeighborCount,
-  type RuleNeighborhoodId,
+  type StandardRuleNeighborhoodId,
 } from './ruleNeighborhood';
 
 export type NativeRuleProfileId =
@@ -82,7 +82,7 @@ export type RuleGenerationProfileHint =
   | 'settling';
 
 export function createRandomNeighborhoodRule(
-  neighborhoodId: RuleNeighborhoodId,
+  neighborhoodId: StandardRuleNeighborhoodId,
   profile?: RuleGenerationProfileHint,
 ): Moore8Rule {
   return createRandomRuleForNeighborCount(
@@ -107,10 +107,18 @@ export function createRandomRuleForNeighborCount(
 }
 
 export function createRandomStructuredNeighborhoodRule(
-  neighborhoodId: RuleNeighborhoodId,
+  neighborhoodId: StandardRuleNeighborhoodId,
+): Moore8Rule {
+  return createRandomStructuredRuleForNeighborCount(
+    getRuleNeighborhood(neighborhoodId).maxNeighborCount,
+  );
+}
+
+export function createRandomStructuredRuleForNeighborCount(
+  maxNeighborCount: number,
 ): Moore8Rule {
   const context = {
-    maxNeighborCount: getRuleNeighborhood(neighborhoodId).maxNeighborCount,
+    maxNeighborCount: Math.max(1, Math.floor(maxNeighborCount)),
   };
   const nativeProfile = choose([
     'balanced',

@@ -1,12 +1,13 @@
 import { ControlLockLabel } from '../randomizer/ControlLockLabel';
 import { Select } from '../../ui/Select';
-import { RULE_NEIGHBORHOOD_OPTIONS } from './ruleControlOptions';
 import { useRuleNeighborhoodControl } from './useRuleNeighborhoodControl';
 import './RuleNeighborhoodSelect.css';
 
 export function RuleNeighborhoodSelect() {
   const {
+    neighborhoodOptions,
     ruleNeighborhood,
+    ruleNeighborhoodLabel,
     selectNeighborhood,
   } = useRuleNeighborhoodControl();
 
@@ -21,7 +22,8 @@ export function RuleNeighborhoodSelect() {
           ariaLabel="Rule neighborhood"
           className="rule-neighborhood-select"
           value={ruleNeighborhood}
-          options={RULE_NEIGHBORHOOD_OPTIONS}
+          options={neighborhoodOptions}
+          triggerLabel={ruleNeighborhoodLabel}
           onChange={selectNeighborhood}
         />
       </div>

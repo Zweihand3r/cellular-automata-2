@@ -15,7 +15,6 @@ import {
   findMatchingRulePreset,
   getRulePreset,
   getRulePresetOptions,
-  RULE_NEIGHBORHOOD_OPTIONS,
   RULE_NEIGHBORHOOD_SHORT_LABELS,
 } from '../components/domain/rules/ruleControlOptions';
 import {
@@ -41,17 +40,19 @@ export function RuleSection({
   const randomizeRuleSection = useRandomizerStore((state) => state.randomizeRuleSection);
   const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
   const {
+    neighborhoodOptions,
     ruleNeighborhood,
     selectNeighborhood,
   } = useRuleNeighborhoodControl();
   const matchingPreset = findMatchingRulePreset(rule, ruleNeighborhood);
+  const hasPresetControl = ruleNeighborhood !== 'custom';
 
   return (
     <CollapsibleSection
       controls={[
-        {
+        ...(hasPresetControl ? [{
           id: 'rule-preset',
-          visibility: 'collapsed',
+          visibility: 'collapsed' as const,
           content: (
             <ToolbarSelect
               ariaLabel="Rule preset"
@@ -71,7 +72,7 @@ export function RuleSection({
               }}
             />
           ),
-        },
+        }] : []),
         {
           id: 'rule-neighborhood',
           visibility: 'collapsed',
@@ -79,7 +80,7 @@ export function RuleSection({
             <ToolbarSelect
               ariaLabel="Rule neighborhood"
               maxWidth={48}
-              options={RULE_NEIGHBORHOOD_OPTIONS}
+              options={neighborhoodOptions}
               triggerLabel={RULE_NEIGHBORHOOD_SHORT_LABELS[ruleNeighborhood]}
               value={ruleNeighborhood}
               onChange={selectNeighborhood}

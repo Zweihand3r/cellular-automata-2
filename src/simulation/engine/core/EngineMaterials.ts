@@ -80,6 +80,7 @@ export class EngineMaterials {
         gridSize: { value: gridSize.clone() },
         wrapGrid: { value: wrapGrid },
         birthMask: { value: ruleMasks.birth },
+        customNeighborhoodMask: { value: ruleMasks.customNeighborhoodMask },
         survivalMask: { value: ruleMasks.survival },
         ageStep: { value: visualSettings.ageGradient.ageStep },
         ageLoop: { value: visualSettings.ageLoop },

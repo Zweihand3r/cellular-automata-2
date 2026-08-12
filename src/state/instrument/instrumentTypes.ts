@@ -30,7 +30,9 @@ import type {
 } from '../../simulation/rules/moore8Rule';
 import type {
   RuleNeighborCount,
-  RuleNeighborhoodId,
+  RuleNeighborhoodMask,
+  RuleNeighborhoodOffset,
+  StandardRuleNeighborhoodId,
 } from '../../simulation/rules/ruleNeighborhood';
 import type {
   ImageSeedAsset,
@@ -112,8 +114,9 @@ export type DisplayActions = {
 };
 
 export type RuleState = {
+  previousCustomRuleNeighborhoodMask: RuleNeighborhoodMask | null;
   rule: Moore8Rule;
-  ruleNeighborhood: RuleNeighborhoodId;
+  ruleNeighborhoodMask: RuleNeighborhoodMask;
 };
 
 export type RuleActions = {
@@ -121,7 +124,13 @@ export type RuleActions = {
   setRuleStateCount: (stateCount: number) => void;
   setSurvivalCounts: (counts: RuleNeighborCount[]) => void;
   selectRulePreset: (rule: Moore8Rule) => void;
-  setRuleNeighborhood: (ruleNeighborhood: RuleNeighborhoodId) => void;
+  applyRuleNeighborhoodPreset: (
+    ruleNeighborhood: StandardRuleNeighborhoodId,
+  ) => void;
+  restorePreviousCustomRuleNeighborhoodMask: () => void;
+  toggleRuleNeighborhoodMaskOffset: (
+    offset: RuleNeighborhoodOffset,
+  ) => void;
 };
 
 export type SeedState = {

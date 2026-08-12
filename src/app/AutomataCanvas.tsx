@@ -52,7 +52,9 @@ export function AutomataCanvas() {
   const planetProjection = useInstrumentStore((state) => state.planetProjection);
   const planetSpinRpm = useInstrumentStore((state) => state.planetSpinRpm);
   const rule = useInstrumentStore((state) => state.rule);
-  const ruleNeighborhood = useInstrumentStore((state) => state.ruleNeighborhood);
+  const ruleNeighborhoodMask = useInstrumentStore(
+    (state) => state.ruleNeighborhoodMask,
+  );
   const seedModeId = useInstrumentStore((state) => state.seedModeId);
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
@@ -112,8 +114,8 @@ export function AutomataCanvas() {
     ];
   }, [lineages, seedLineageStampMode, selectedLineageId]);
   const ruleMasks = useMemo(
-    () => createNeighborhoodRuleMasks(rule, ruleNeighborhood),
-    [rule, ruleNeighborhood],
+    () => createNeighborhoodRuleMasks(rule, ruleNeighborhoodMask),
+    [rule, ruleNeighborhoodMask],
   );
   const gridResolution = useMemo(
     () => ({

@@ -3,7 +3,11 @@ import {
   getVolumeMaxNeighborCount,
   VOLUME_NEIGHBORHOOD_OPTIONS,
 } from '../../../../constants/volumeDefaults';
-import { getRuleNeighborhood } from '../../../../simulation/rules/ruleNeighborhood';
+import {
+  getActiveRuleNeighborCount,
+  getRuleNeighborhood,
+  getRuleNeighborhoodId,
+} from '../../../../simulation/rules/ruleNeighborhood';
 import { getRefractoryStateCount } from '../../../../simulation/rules/ruleStateCount';
 import { formatRuleNotation } from '../../../../simulation/rules/ruleNotation';
 import { getSeedPattern } from '../../../../simulation/seeding/seedPatterns';
@@ -100,10 +104,17 @@ function createSnapshotRuleLabel(snapshot: InstrumentSnapshot) {
     });
   }
 
-  const neighborhood = getRuleNeighborhood(snapshot.state.ruleNeighborhood);
+  const neighborhood = getRuleNeighborhood(
+    getRuleNeighborhoodId(snapshot.state.ruleNeighborhoodMask),
+  );
+  const notationMaxNeighborCount = Math.max(
+    getActiveRuleNeighborCount(snapshot.state.ruleNeighborhoodMask),
+    ...snapshot.state.rule.birth,
+    ...snapshot.state.rule.survival,
+  );
 
   return formatRuleNotation(snapshot.state.rule, {
-    maxNeighborCount: neighborhood.maxNeighborCount,
+    maxNeighborCount: notationMaxNeighborCount,
     neighborhoodLabel: neighborhood.notationLabel,
   });
 }

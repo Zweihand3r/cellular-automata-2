@@ -3,6 +3,7 @@ import type {
   LineageRuleStrategy,
 } from '../../lineageEncoding';
 import type { RuleNeighborhoodId } from '../../rules/ruleNeighborhood';
+import { CUSTOM_NEIGHBORS } from './customNeighbors';
 import { MOORE24_NEIGHBORS } from './moore24Neighbors';
 import { MOORE8_NEIGHBORS } from './moore8Neighbors';
 import {
@@ -34,12 +35,14 @@ export function getRuleStepFragmentShader({
     return cachedShader;
   }
 
+  const usesCustomNeighborhoodMask = neighborhoodId === 'custom';
   const neighbors = getRuleStepNeighbors(neighborhoodId);
   const shader = createRuleStepFragmentShader(
     neighbors,
     neighbors.length,
     lineageRuleStrategy,
     lineageEncoding,
+    usesCustomNeighborhoodMask,
   );
   ruleStepFragmentShaderCache.set(cacheKey, shader);
 
@@ -50,6 +53,8 @@ function getRuleStepNeighbors(
   neighborhoodId: RuleNeighborhoodId,
 ): readonly RuleStepNeighbor[] {
   switch (neighborhoodId) {
+    case 'custom':
+      return CUSTOM_NEIGHBORS;
     case 'moore24':
       return MOORE24_NEIGHBORS;
     case 'von-neumann12':

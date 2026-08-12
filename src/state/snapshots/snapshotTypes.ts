@@ -17,7 +17,10 @@ import type {
   VolumeSeedRegion,
 } from '../../simulation/seeding/seedTypes';
 import type { Moore8Rule } from '../../simulation/rules/moore8Rule';
-import type { RuleNeighborhoodId } from '../../simulation/rules/ruleNeighborhood';
+import type {
+  RuleNeighborhoodId,
+  RuleNeighborhoodMask,
+} from '../../simulation/rules/ruleNeighborhood';
 import type { BrushApplicationMode } from '../useInstrumentStore';
 import type {
   VolumeCameraMode,
@@ -75,6 +78,7 @@ export type FlatInstrumentSnapshotState = {
   planetSpinRpm: number;
   rule: Moore8Rule;
   ruleNeighborhood: RuleNeighborhoodId;
+  ruleNeighborhoodMask: RuleNeighborhoodMask;
   seedPatternId: SeedPatternId;
   seedParameters: SeedParameterValues;
   seedRegion: SeedRegion;
@@ -131,6 +135,8 @@ export type PartialFlatInstrumentSnapshotState = Partial<
     | 'seedRegion'
   >
 > & {
+  /** Compatibility with snapshots saved during the initial custom-mask pass. */
+  customRuleNeighborhood?: RuleNeighborhoodMask | null;
   customBrushParameters?: Partial<SeedParameterValues>;
   rule?: Partial<Moore8Rule>;
   seedParameters?: Partial<SeedParameterValues>;

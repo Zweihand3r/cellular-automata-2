@@ -23,7 +23,13 @@ import { DEFAULT_CUSTOM_BRUSH_SETTINGS } from '../../simulation/brush/brushMasks
 import { DEFAULT_SEED_SETTINGS } from '../../simulation/seeding/seedPatterns';
 import { INITIAL_SEED_REGION } from '../../simulation/seeding/seedRegion';
 import type { SeedParameterValues } from '../../simulation/seeding/seedTypes';
-import { DEFAULT_RULE_NEIGHBORHOOD } from '../../simulation/rules/ruleNeighborhood';
+import {
+  createRuleNeighborhoodMask,
+  createRuleNeighborhoodPresetMask,
+  DEFAULT_RULE_NEIGHBORHOOD,
+  getRuleNeighborhoodId,
+  isStandardRuleNeighborhoodId,
+} from '../../simulation/rules/ruleNeighborhood';
 import { normalizeRuleStateCount } from '../../simulation/rules/ruleStateCount';
 import {
   INSTRUMENT_SNAPSHOT_VERSION,
@@ -73,6 +79,9 @@ export const DEFAULT_INSTRUMENT_SNAPSHOT: FlatInstrumentSnapshot = {
       survival: [...DEFAULT_MOORE8_RULE.survival],
     },
     ruleNeighborhood: DEFAULT_RULE_NEIGHBORHOOD,
+    ruleNeighborhoodMask: createRuleNeighborhoodPresetMask(
+      DEFAULT_RULE_NEIGHBORHOOD,
+    ),
     seedPatternId: DEFAULT_SEED_SETTINGS.patternId,
     seedParameters: { ...DEFAULT_SEED_SETTINGS.parameters },
     seedRegion: { ...INITIAL_SEED_REGION },
@@ -125,10 +134,23 @@ function mergeSnapshotState(
   state: PartialFlatInstrumentSnapshotState = {},
 ): FlatInstrumentSnapshot['state'] {
   const defaultState = DEFAULT_INSTRUMENT_SNAPSHOT.state;
+  const requestedRuleNeighborhood = state.ruleNeighborhood
+    ?? defaultState.ruleNeighborhood;
+  const ruleNeighborhoodMask = state.ruleNeighborhoodMask
+    ? createRuleNeighborhoodMask(state.ruleNeighborhoodMask.offsets)
+    : requestedRuleNeighborhood === 'custom' && state.customRuleNeighborhood
+      ? createRuleNeighborhoodMask(state.customRuleNeighborhood.offsets)
+      : isStandardRuleNeighborhoodId(requestedRuleNeighborhood)
+        ? createRuleNeighborhoodPresetMask(requestedRuleNeighborhood)
+        : createRuleNeighborhoodPresetMask(DEFAULT_RULE_NEIGHBORHOOD);
+  const ruleNeighborhood = getRuleNeighborhoodId(ruleNeighborhoodMask);
+  const nextState = { ...state };
+
+  delete nextState.customRuleNeighborhood;
 
   return {
     ...defaultState,
-    ...state,
+    ...nextState,
     customBrushParameters: mergeParameterValues(
       defaultState.customBrushParameters,
       state.customBrushParameters,
@@ -147,6 +169,8 @@ function mergeSnapshotState(
         ? [...state.rule.survival]
         : [...defaultState.rule.survival],
     },
+    ruleNeighborhood,
+    ruleNeighborhoodMask,
     seedParameters: mergeParameterValues(
       defaultState.seedParameters,
       state.seedParameters,

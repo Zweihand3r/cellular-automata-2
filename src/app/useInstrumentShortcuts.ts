@@ -8,7 +8,8 @@ import type {
 } from '../state/volume/volumeTypes';
 import {
   getAdjacentRuleNeighborhood,
-  type RuleNeighborhoodId,
+  getRuleNeighborhoodId,
+  type StandardRuleNeighborhoodId,
 } from '../simulation/rules/ruleNeighborhood';
 import { isVolumeSeedStochastic } from '../simulation/volume/seeding/volumeSeedPatterns';
 import { useInstrumentModeStore } from '../state/useInstrumentModeStore';
@@ -35,7 +36,7 @@ const ACTION_SHORTCUTS: Record<string, () => void> = {
   r: () => useRandomizerStore.getState().randomizeInstrument(),
   t: () => useInstrumentStore.getState().reseedCanvas(),
 };
-const RULE_NEIGHBORHOOD_SHORTCUTS: Record<number, RuleNeighborhoodId> = {
+const RULE_NEIGHBORHOOD_SHORTCUTS: Record<number, StandardRuleNeighborhoodId> = {
   1: 'von-neumann4',
   2: 'moore8',
   3: 'von-neumann12',
@@ -90,7 +91,10 @@ export function useInstrumentShortcuts() {
         if (!event.altKey && (key === 'q' || key === 'e')) {
           event.preventDefault();
           setRuleNeighborhoodFromShortcut(
-            getAdjacentRuleNeighborhood(state.ruleNeighborhood, key === 'q' ? -1 : 1),
+            getAdjacentRuleNeighborhood(
+              getRuleNeighborhoodId(state.ruleNeighborhoodMask),
+              key === 'q' ? -1 : 1,
+            ),
           );
           return;
         }
@@ -282,8 +286,10 @@ function handleVolumeShortcut(event: KeyboardEvent) {
   }
 }
 
-function setRuleNeighborhoodFromShortcut(ruleNeighborhood: RuleNeighborhoodId) {
-  useInstrumentStore.getState().setRuleNeighborhood(ruleNeighborhood);
+function setRuleNeighborhoodFromShortcut(
+  ruleNeighborhood: StandardRuleNeighborhoodId,
+) {
+  useInstrumentStore.getState().applyRuleNeighborhoodPreset(ruleNeighborhood);
 }
 
 function getDigitShortcut(event: KeyboardEvent) {

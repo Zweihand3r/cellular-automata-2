@@ -1,6 +1,10 @@
 import { Shuffle } from 'lucide-react';
 import { getRuleCatalogEntries } from '../../../../constants/rulePresets';
 import {
+  getRuleNeighborhoodId,
+  isStandardRuleNeighborhoodId,
+} from '../../../../simulation/rules/ruleNeighborhood';
+import {
   RULE_RANDOMIZER_MODE_OPTIONS,
   type RuleRandomizerMode,
 } from '../../../../simulation/rules/ruleRandomizerContract';
@@ -13,8 +17,8 @@ import { Select } from '../../ui/Select';
 import './RuleRandomizerControls.css';
 
 export function RuleRandomizerControls() {
-  const neighborhoodId = useInstrumentStore(
-    (state) => state.ruleNeighborhood,
+  const ruleNeighborhoodMask = useInstrumentStore(
+    (state) => state.ruleNeighborhoodMask,
   );
   const mode = useRandomizerStore((state) => state.strategies.rule);
   const randomizeRuleForCurrentNeighborhood = useRandomizerStore(
@@ -23,23 +27,29 @@ export function RuleRandomizerControls() {
   const setRandomizerStrategy = useRandomizerStore(
     (state) => state.setRandomizerStrategy,
   );
-  const requiresCatalog = mode === 'curated' || mode === 'variations';
-  const hasCatalog = getRuleCatalogEntries(
-    neighborhoodId,
-  ).length > 0;
+  const neighborhoodId = getRuleNeighborhoodId(ruleNeighborhoodMask);
+  const isCustomNeighborhood = neighborhoodId === 'custom';
+  const effectiveMode = isCustomNeighborhood ? 'procedural' : mode;
+  const requiresCatalog = effectiveMode === 'curated'
+    || effectiveMode === 'variations';
+  const hasCatalog = isStandardRuleNeighborhoodId(neighborhoodId)
+    && getRuleCatalogEntries(neighborhoodId).length > 0;
   const isRandomizeDisabled = requiresCatalog && !hasCatalog;
 
   return (
     <RuleRandomizerControlsView
       ariaLabel="Rule randomizer mode"
-      mode={mode}
+      mode={effectiveMode}
+      modeDisabled={isCustomNeighborhood}
       isRandomizeDisabled={isRandomizeDisabled}
       onModeChange={(nextMode) =>
         setRandomizerStrategy('rule', nextMode)}
       onRandomize={randomizeRuleForCurrentNeighborhood}
       randomizeTitle={isRandomizeDisabled
         ? 'No curated presets are available for this neighborhood yet'
-        : undefined}
+        : isCustomNeighborhood
+          ? 'Custom masks use procedural rule generation'
+          : undefined}
     />
   );
 }
@@ -48,6 +58,7 @@ export function RuleRandomizerControlsView({
   ariaLabel,
   isRandomizeDisabled = false,
   mode,
+  modeDisabled = false,
   onModeChange,
   onRandomize,
   randomizeTitle,
@@ -55,6 +66,7 @@ export function RuleRandomizerControlsView({
   ariaLabel: string;
   isRandomizeDisabled?: boolean;
   mode: RuleRandomizerMode;
+  modeDisabled?: boolean;
   onModeChange: (mode: RuleRandomizerMode) => void;
   onRandomize: () => void;
   randomizeTitle?: string;
@@ -66,6 +78,10 @@ export function RuleRandomizerControlsView({
         <Select
           ariaLabel={ariaLabel}
           className="rule-mode-select"
+          disabled={modeDisabled}
+          title={modeDisabled
+            ? 'Custom masks use procedural rule generation'
+            : undefined}
           value={mode}
           options={RULE_RANDOMIZER_MODE_OPTIONS.map((option) => ({
             value: option.id,

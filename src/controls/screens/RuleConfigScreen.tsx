@@ -6,6 +6,7 @@ import { CollapseSectionsButton } from '../components/layout/CollapseSectionsBut
 import { RuleCountControls } from '../components/domain/rules/RuleCountControls';
 import { RuleCountStickyPanel } from '../components/domain/rules/RuleCountStickyPanel';
 import { RuleNeighborhoodSelect } from '../components/domain/rules/RuleNeighborhoodSelect';
+import { RuleNeighborhoodMask } from '../components/domain/rules/RuleNeighborhoodMask';
 import { RulePresetList } from '../components/domain/rules/RulePresetList';
 import { RuleRandomizerControls } from '../components/domain/rules/RuleRandomizerControls';
 import { RuleStateCountControl } from '../components/domain/rules/RuleStateCountControl';
@@ -44,6 +45,10 @@ export function RuleConfigScreen({ onBack }: RuleConfigScreenProps) {
         className="rule-config-content"
         ref={contentRef}
       >
+        <PanelScreenInset>
+          <RuleNeighborhoodMask />
+        </PanelScreenInset>
+
         <PanelScreenInset>
           <RuleNeighborhoodSelect />
         </PanelScreenInset>

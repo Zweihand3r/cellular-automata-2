@@ -1,5 +1,6 @@
 import {
-  getNeighborCounts,
+  getActiveRuleNeighborCount,
+  type RuleNeighborCount,
 } from '../../../../simulation/rules/ruleNeighborhood';
 import { hasZeroNeighborBirth } from '../../../../simulation/rules/ruleSafety';
 import { useInstrumentStore } from '../../../../state/useInstrumentStore';
@@ -10,12 +11,16 @@ import { RuleCountRow } from './RuleCountRow';
 
 export function RuleCountControls() {
   const rule = useInstrumentStore((state) => state.rule);
-  const ruleNeighborhood = useInstrumentStore((state) => state.ruleNeighborhood);
+  const ruleNeighborhoodMask = useInstrumentStore(
+    (state) => state.ruleNeighborhoodMask,
+  );
   const setBirthCounts = useInstrumentStore((state) => state.setBirthCounts);
   const setSurvivalCounts = useInstrumentStore(
     (state) => state.setSurvivalCounts,
   );
-  const neighborCounts = getNeighborCounts(ruleNeighborhood);
+  const activeNeighborCount = getActiveRuleNeighborCount(
+    ruleNeighborhoodMask,
+  );
 
   return (
     <>
@@ -26,15 +31,35 @@ export function RuleCountControls() {
           active: hasZeroNeighborBirth(rule),
         }}
         label="Birth"
-        neighborCounts={neighborCounts}
+        maxActiveCount={activeNeighborCount}
+        neighborCounts={createVisibleRuleNeighborCounts(
+          activeNeighborCount,
+          rule.birth,
+        )}
         onChangeCounts={setBirthCounts}
       />
       <RuleCountRow
         activeCounts={rule.survival}
         label="Survival"
-        neighborCounts={neighborCounts}
+        maxActiveCount={activeNeighborCount}
+        neighborCounts={createVisibleRuleNeighborCounts(
+          activeNeighborCount,
+          rule.survival,
+        )}
         onChangeCounts={setSurvivalCounts}
       />
     </>
+  );
+}
+
+function createVisibleRuleNeighborCounts(
+  activeNeighborCount: number,
+  selectedCounts: readonly number[],
+) {
+  const highestSelectedCount = Math.max(0, ...selectedCounts);
+
+  return Array.from(
+    { length: Math.max(activeNeighborCount, highestSelectedCount) + 1 },
+    (_, count) => count as RuleNeighborCount,
   );
 }

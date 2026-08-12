@@ -10,7 +10,9 @@ import type {
 import type { RuleNeighborCount } from '../../../../simulation/rules/ruleTypes';
 import {
   RULE_NEIGHBORHOODS,
+  isStandardRuleNeighborhoodId,
   type RuleNeighborhoodId,
+  type StandardRuleNeighborhoodId,
 } from '../../../../simulation/rules/ruleNeighborhood';
 
 export const CUSTOM_RULE_PRESET_VALUE = 'custom';
@@ -31,15 +33,22 @@ export const RULE_NEIGHBORHOOD_OPTIONS = RULE_NEIGHBORHOODS.map(
 );
 
 export const RULE_NEIGHBORHOOD_SHORT_LABELS = Object.fromEntries(
-  RULE_NEIGHBORHOODS.map((neighborhood) => [
-    neighborhood.id,
-    neighborhood.notationLabel,
-  ]),
+  [
+    ...RULE_NEIGHBORHOODS.map((neighborhood) => [
+      neighborhood.id,
+      neighborhood.notationLabel,
+    ]),
+    ['custom', 'Custom'],
+  ],
 ) as Record<RuleNeighborhoodId, string>;
 
 export function getRulePresetOptions(
   neighborhoodId: RuleNeighborhoodId,
 ) {
+  if (!isStandardRuleNeighborhoodId(neighborhoodId)) {
+    return [];
+  }
+
   const entries = getRuleCatalogEntries(neighborhoodId);
 
   return [
@@ -68,6 +77,10 @@ export function findMatchingRulePreset(
   rule: Moore8Rule,
   neighborhoodId: RuleNeighborhoodId,
 ) {
+  if (!isStandardRuleNeighborhoodId(neighborhoodId)) {
+    return undefined;
+  }
+
   return findMatchingRuleCatalogEntry(
     neighborhoodId,
     rule,
@@ -78,13 +91,17 @@ export function getRulePreset(
   neighborhoodId: RuleNeighborhoodId,
   presetId: string,
 ) {
+  if (!isStandardRuleNeighborhoodId(neighborhoodId)) {
+    return undefined;
+  }
+
   return getRuleCatalogEntries(neighborhoodId).find(
     (entry) => entry.id === presetId,
   );
 }
 
 export function createInstrumentRulePreset(
-  entry: RuleCatalogEntry<'2d', RuleNeighborhoodId>,
+  entry: RuleCatalogEntry<'2d', StandardRuleNeighborhoodId>,
 ): Moore8Rule {
   return {
     birth: [...entry.birth] as RuleNeighborCount[],

@@ -14,6 +14,20 @@
   gap: var(--control-gap-md);
 }
 
+.rule-count-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--control-gap-sm);
+  min-width: 0;
+}
+
+.rule-count-inactive-summary {
+  color: var(--text-muted);
+  font-size: var(--control-font-size-small);
+  font-weight: var(--control-font-weight);
+  white-space: nowrap;
+}
+
 .rule-count-grid {
   display: grid;
   gap: 4px;
@@ -26,6 +40,16 @@
   min-height: var(--control-height-small);
   padding: 0;
   font-variant-numeric: tabular-nums;
+}
+
+.rule-count-toggle.is-inactive {
+  opacity: 0.5;
+  border-style: dashed;
+}
+
+.rule-count-toggle.is-inactive:hover,
+.rule-count-toggle.is-inactive:focus-visible {
+  opacity: 0.82;
 }
 
 .rule-count-toggle.has-caution:hover,

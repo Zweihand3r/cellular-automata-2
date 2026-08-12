@@ -1,6 +1,10 @@
 import { getRuleCatalogEntries } from '../../../../constants/rulePresets';
 import { matchesRuleCatalogEntry } from '../../../../simulation/rules/ruleCatalog';
-import { getRuleNeighborhood } from '../../../../simulation/rules/ruleNeighborhood';
+import {
+  getRuleNeighborhoodId,
+  getRuleNeighborhood,
+  isStandardRuleNeighborhoodId,
+} from '../../../../simulation/rules/ruleNeighborhood';
 import { formatRuleNotation } from '../../../../simulation/rules/ruleNotation';
 import { hasZeroNeighborBirth } from '../../../../simulation/rules/ruleSafety';
 import { useInstrumentStore } from '../../../../state/useInstrumentStore';
@@ -10,13 +14,25 @@ import {
 } from './ruleControlOptions';
 import { ZERO_NEIGHBOR_BIRTH_CAUTION } from './ruleCautions';
 import { RulePresetListView } from './RulePresetListView';
+import './RulePresetList.css';
 
 export function RulePresetList() {
   const currentRule = useInstrumentStore((state) => state.rule);
-  const neighborhoodId = useInstrumentStore(
-    (state) => state.ruleNeighborhood,
+  const ruleNeighborhoodMask = useInstrumentStore(
+    (state) => state.ruleNeighborhoodMask,
   );
   const selectRulePreset = useInstrumentStore((state) => state.selectRulePreset);
+  const neighborhoodId = getRuleNeighborhoodId(ruleNeighborhoodMask);
+
+  if (!isStandardRuleNeighborhoodId(neighborhoodId)) {
+    return (
+      <p className="rule-preset-empty-message">
+        Presets use fixed neighborhood geometry. Switch to a standard
+        neighborhood to browse them.
+      </p>
+    );
+  }
+
   const neighborhood = getRuleNeighborhood(neighborhoodId);
   const entries = getRuleCatalogEntries(neighborhoodId);
 

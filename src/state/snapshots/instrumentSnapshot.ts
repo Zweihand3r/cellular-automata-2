@@ -6,7 +6,10 @@ import {
   DEFAULT_SEED_LINEAGE_STAMP_MODE,
 } from '../../constants/seedOptions';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
-import { DEFAULT_RULE_NEIGHBORHOOD } from '../../simulation/rules/ruleNeighborhood';
+import {
+  createRuleNeighborhoodMask,
+  getRuleNeighborhoodId,
+} from '../../simulation/rules/ruleNeighborhood';
 import { normalizeRuleStateCount } from '../../simulation/rules/ruleStateCount';
 import {
   clampSeedParameters,
@@ -24,7 +27,10 @@ import {
 
 export type InstrumentSnapshotInput = Omit<
   FlatInstrumentSnapshotState,
-  'ageGradientStops' | 'decayGradientStops' | 'refractoryGradientStops'
+  | 'ageGradientStops'
+  | 'decayGradientStops'
+  | 'refractoryGradientStops'
+  | 'ruleNeighborhood'
 > & {
   ageGradientStops: AgeGradientStop[];
   cellSize: number;
@@ -131,7 +137,10 @@ function cloneSnapshotState(
       stateCount: normalizeRuleStateCount(state.rule.stateCount),
       survival: [...state.rule.survival],
     },
-    ruleNeighborhood: state.ruleNeighborhood,
+    ruleNeighborhood: getRuleNeighborhoodId(state.ruleNeighborhoodMask),
+    ruleNeighborhoodMask: createRuleNeighborhoodMask(
+      state.ruleNeighborhoodMask.offsets,
+    ),
     seedPatternId: state.seedPatternId,
     seedParameters: { ...state.seedParameters },
     seedRegion: { ...state.seedRegion },
@@ -195,7 +204,9 @@ function createInstrumentStatePatch(
       stateCount: normalizeRuleStateCount(state.rule.stateCount),
       survival: [...state.rule.survival],
     },
-    ruleNeighborhood: state.ruleNeighborhood ?? DEFAULT_RULE_NEIGHBORHOOD,
+    ruleNeighborhoodMask: createRuleNeighborhoodMask(
+      state.ruleNeighborhoodMask.offsets,
+    ),
     seedModeId: state.seedPatternId,
     lineageEncoding: 'indexed' as const,
     seedPatternId: state.seedPatternId,

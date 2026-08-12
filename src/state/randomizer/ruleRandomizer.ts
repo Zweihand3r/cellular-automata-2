@@ -5,7 +5,9 @@ import {
 import type { Moore8Rule } from '../../simulation/rules/moore8Rule';
 import {
   createRandomNeighborhoodRule,
+  createRandomRuleForNeighborCount,
   createRandomStructuredNeighborhoodRule,
+  createRandomStructuredRuleForNeighborCount,
 } from '../../simulation/rules/neighborhoodRuleRandomizer';
 import type {
   OuterTotalisticRule,
@@ -28,9 +30,15 @@ import {
 } from '../../simulation/rules/ruleRandomizerContract';
 import {
   RULE_NEIGHBORHOODS,
+  createRuleNeighborhoodMask,
+  createRuleNeighborhoodPresetMask,
+  getActiveRuleNeighborCount,
   getRuleNeighborhood,
+  getRuleNeighborhoodId,
+  isStandardRuleNeighborhoodId,
   type RuleNeighborCount,
   type RuleNeighborhoodId,
+  type StandardRuleNeighborhoodId,
 } from '../../simulation/rules/ruleNeighborhood';
 import {
   createRandomRuleStateCount,
@@ -57,9 +65,24 @@ export function createRandomRulePatch(
     return {};
   }
 
+  const nextNeighborhoodId = result.domain.neighborhoodId;
+  const currentNeighborhoodId = getRuleNeighborhoodId(
+    state.ruleNeighborhoodMask,
+  );
+
+  if (!isStandardRuleNeighborhoodId(nextNeighborhoodId)) {
+    return { rule: createInstrumentRule(result) };
+  }
+
   return {
     rule: createInstrumentRule(result),
-    ruleNeighborhood: result.domain.neighborhoodId,
+    previousCustomRuleNeighborhoodMask:
+      currentNeighborhoodId === 'custom'
+        ? createRuleNeighborhoodMask(state.ruleNeighborhoodMask.offsets)
+        : state.previousCustomRuleNeighborhoodMask,
+    ruleNeighborhoodMask: createRuleNeighborhoodPresetMask(
+      nextNeighborhoodId,
+    ),
   };
 }
 
@@ -69,9 +92,23 @@ export function createRuleRandomizerResult(
   options: RuleRandomizationOptions,
   random: RandomSource = Math.random,
 ): RuleRandomizerResult<'2d', RuleNeighborhoodId> | undefined {
+  const currentNeighborhoodId = getRuleNeighborhoodId(
+    state.ruleNeighborhoodMask,
+  );
+
+  if (!options.randomizeNeighborhood && currentNeighborhoodId === 'custom') {
+    return createCustomNeighborhoodRuleRandomizerResult(
+      state,
+      options,
+      random,
+    );
+  }
+
   const neighborhoodIds = options.randomizeNeighborhood
     ? RULE_NEIGHBORHOODS.map((neighborhood) => neighborhood.id)
-    : [state.ruleNeighborhood];
+    : currentNeighborhoodId === 'custom'
+      ? []
+      : [currentNeighborhoodId];
   const source = resolveRuleRandomizerSource(mode, random);
 
   if (source === 'curated' || source === 'variation') {
@@ -136,7 +173,7 @@ export function createRuleRandomizerResult(
 
 function ensureCustomRuleForNeighborhood(
   rule: OuterTotalisticRule,
-  neighborhoodId: RuleNeighborhoodId,
+  neighborhoodId: StandardRuleNeighborhoodId,
   maxNeighborCount: number,
 ) {
   return ensureCustomOuterTotalisticRule(
@@ -150,7 +187,7 @@ function ensureCustomRuleForNeighborhood(
 }
 
 function createRuleVariation(
-  anchor: RuleCatalogEntry<'2d', RuleNeighborhoodId>,
+  anchor: RuleCatalogEntry<'2d', StandardRuleNeighborhoodId>,
   random: RandomSource,
 ): OuterTotalisticRule {
   const mutateBirth = random() < 0.55;
@@ -170,6 +207,33 @@ function createRuleVariation(
           random,
         ),
   };
+}
+
+function createCustomNeighborhoodRuleRandomizerResult(
+  state: InstrumentState,
+  options: RuleRandomizationOptions,
+  random: RandomSource,
+): RuleRandomizerResult<'2d', 'custom'> {
+  const maxNeighborCount = getActiveRuleNeighborCount(
+    state.ruleNeighborhoodMask,
+  );
+  const stateFamily = selectRuleStateFamily({}, random) ?? 'binary';
+  const generatedRule = options.structured
+    ? createRandomStructuredRuleForNeighborCount(maxNeighborCount)
+    : createRandomRuleForNeighborCount(maxNeighborCount);
+
+  return createProceduralRuleRandomizerResult(
+    {
+      birth: generatedRule.birth,
+      stateCount: createRandomRuleStateCount(stateFamily, random),
+      survival: generatedRule.survival,
+    },
+    {
+      instrumentId: '2d',
+      maxNeighborCount,
+      neighborhoodId: 'custom',
+    },
+  );
 }
 
 function toggleNeighborCount(

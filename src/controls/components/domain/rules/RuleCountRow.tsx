@@ -29,6 +29,7 @@ export type RuleCountRowProps<Count extends number> = {
   activeCounts: readonly Count[];
   caution?: RuleCountCaution<Count>;
   label: string;
+  maxActiveCount?: number;
   neighborCounts: readonly Count[];
   onChangeCounts: (counts: Count[]) => void;
 };
@@ -37,11 +38,18 @@ export function RuleCountRow<Count extends number>({
   activeCounts,
   caution,
   label,
+  maxActiveCount,
   neighborCounts,
   onChangeCounts,
 }: RuleCountRowProps<Count>) {
   const gestureRef = useRef<PaintGesture<Count> | null>(null);
   const suppressClickRef = useRef(false);
+  const availableCounts = maxActiveCount === undefined
+    ? neighborCounts
+    : neighborCounts.filter((count) => count <= maxActiveCount);
+  const inactiveActiveCounts = maxActiveCount === undefined
+    ? []
+    : activeCounts.filter((count) => count > maxActiveCount);
 
   useEffect(() => {
     const finishGesture = (event: PointerEvent) => {
@@ -122,7 +130,17 @@ export function RuleCountRow<Count extends number>({
   return (
     <div className="rule-count-row">
       <div className="rule-count-heading">
-        <span>{label}</span>
+        <span className="rule-count-label">
+          <span>{label}</span>
+          {inactiveActiveCounts.length > 0 && (
+            <span
+              className="rule-count-inactive-summary"
+              title="These counts cannot occur with the current neighborhood mask"
+            >
+              {inactiveActiveCounts.length} inactive
+            </span>
+          )}
+        </span>
         <InlineActionGroup ariaLabel={`${label} count actions`}>
           <InlineActionButton
             aria-label={`Clear ${label.toLowerCase()} counts`}
@@ -133,16 +151,24 @@ export function RuleCountRow<Count extends number>({
           </InlineActionButton>
           <InlineActionButton
             aria-label={`Select all ${label.toLowerCase()} counts`}
-            disabled={activeCounts.length === neighborCounts.length}
-            onClick={() => onChangeCounts([...neighborCounts])}
+            disabled={availableCounts.every((count) => activeCounts.includes(count))}
+            onClick={() => onChangeCounts(sortCounts([
+              ...availableCounts,
+              ...inactiveActiveCounts,
+            ]))}
           >
             All
           </InlineActionButton>
           <InlineActionButton
             aria-label={`Invert ${label.toLowerCase()} counts`}
-            onClick={() => onChangeCounts(
-              neighborCounts.filter((count) => !activeCounts.includes(count)),
-            )}
+            onClick={() => onChangeCounts(sortCounts(
+              [
+                ...availableCounts.filter(
+                  (count) => !activeCounts.includes(count),
+                ),
+                ...inactiveActiveCounts,
+              ],
+            ))}
           >
             Invert
           </InlineActionButton>
@@ -159,6 +185,8 @@ export function RuleCountRow<Count extends number>({
       >
         {neighborCounts.map((count) => {
           const isActive = activeCounts.includes(count);
+          const isInactive = maxActiveCount !== undefined
+            && count > maxActiveCount;
           const isCautionedCount = caution?.count === count;
           const handlePointerDown = (
             event: ReactPointerEvent<HTMLButtonElement>,
@@ -182,8 +210,17 @@ export function RuleCountRow<Count extends number>({
             return (
               <Toggle
                 key={count}
-                className="rule-count-toggle"
+                aria-label={isInactive
+                  ? `${count}. Inactive with the current neighborhood mask.`
+                  : String(count)}
+                className={[
+                  'rule-count-toggle',
+                  isInactive ? 'is-inactive' : '',
+                ].filter(Boolean).join(' ')}
                 pressed={isActive}
+                title={isInactive
+                  ? 'Inactive with the current neighborhood mask'
+                  : undefined}
                 onPointerDown={handlePointerDown}
                 onPointerEnter={handlePointerEnter}
                 onToggle={handleToggle}
@@ -209,6 +246,10 @@ export function RuleCountRow<Count extends number>({
       </div>
     </div>
   );
+}
+
+function sortCounts<Count extends number>(counts: readonly Count[]) {
+  return [...counts].sort((left, right) => left - right);
 }
 
 type CautionedRuleCountToggleProps = {

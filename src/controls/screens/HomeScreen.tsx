@@ -1,4 +1,8 @@
-import { getRuleNeighborhood } from '../../simulation/rules/ruleNeighborhood';
+import {
+  getActiveRuleNeighborCount,
+  getRuleNeighborhood,
+  getRuleNeighborhoodId,
+} from '../../simulation/rules/ruleNeighborhood';
 import { formatRuleNotation } from '../../simulation/rules/ruleNotation';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { DrawSection } from '../sections/DrawSection';
@@ -32,11 +36,19 @@ export function HomeScreenSections({
   onVisualCustomizationOpen,
 }: HomeScreenSectionsProps) {
   const rule = useInstrumentStore((state) => state.rule);
-  const ruleNeighborhood = useInstrumentStore((state) => state.ruleNeighborhood);
+  const ruleNeighborhoodMask = useInstrumentStore(
+    (state) => state.ruleNeighborhoodMask,
+  );
   const displayMode = useInstrumentStore((state) => state.displayMode);
+  const ruleNeighborhood = getRuleNeighborhoodId(ruleNeighborhoodMask);
   const neighborhood = getRuleNeighborhood(ruleNeighborhood);
+  const notationMaxNeighborCount = Math.max(
+    getActiveRuleNeighborCount(ruleNeighborhoodMask),
+    ...rule.birth,
+    ...rule.survival,
+  );
   const ruleSummary = formatRuleNotation(rule, {
-    maxNeighborCount: neighborhood.maxNeighborCount,
+    maxNeighborCount: notationMaxNeighborCount,
     neighborhoodLabel: neighborhood.notationLabel,
   });
 

@@ -6,10 +6,10 @@ import {
 import { MAX_LINEAGES } from '../../constants/lineages';
 import { MAX_AGE_GRADIENT_STOPS } from '../../constants/visualPresets';
 import {
-  DEFAULT_RULE_NEIGHBORHOOD,
-  getRuleNeighborhood,
+  CUSTOM_RULE_NEIGHBORHOOD_ID,
+  isEditableRuleNeighborhoodOffset,
+  MAX_RULE_NEIGHBOR_COUNT,
   RULE_NEIGHBORHOODS,
-  type RuleNeighborhoodId,
 } from '../../simulation/rules/ruleNeighborhood';
 import {
   MAX_RULE_STATE_COUNT,
@@ -106,7 +106,10 @@ function validatePartialInstrumentSnapshot(
   validateFlatGrid(value.grid);
   validatePartialRecord(
     value.state,
-    DEFAULT_INSTRUMENT_SNAPSHOT.state,
+    {
+      ...DEFAULT_INSTRUMENT_SNAPSHOT.state,
+      customRuleNeighborhood: null,
+    },
     'state',
   );
   validateFlatEnums(value.state);
@@ -186,6 +189,16 @@ function validatePartialRecord(
   for (const [key, fieldValue] of Object.entries(value)) {
     const fieldPath = `${path}.${key}`;
     const templateValue = template[key];
+
+    if (fieldPath === 'state.ruleNeighborhoodMask') {
+      validateRuleNeighborhoodMask(fieldValue, fieldPath, false);
+      continue;
+    }
+
+    if (fieldPath === 'state.customRuleNeighborhood') {
+      validateRuleNeighborhoodMask(fieldValue, fieldPath, true);
+      continue;
+    }
 
     if (DYNAMIC_PARAMETER_PATHS.has(fieldPath)) {
       validateParameterRecord(fieldValue, fieldPath);
@@ -322,7 +335,10 @@ function validateFlatEnums(value: unknown) {
   assertEnum(
     value,
     'ruleNeighborhood',
-    RULE_NEIGHBORHOODS.map((neighborhood) => neighborhood.id),
+    [
+      ...RULE_NEIGHBORHOODS.map((neighborhood) => neighborhood.id),
+      CUSTOM_RULE_NEIGHBORHOOD_ID,
+    ],
   );
   assertEnum(value, 'seedPatternId', ['noise', 'lines', 'lattice', 'shape']);
   assertEnum(value, 'customBrushPatternId', [
@@ -458,13 +474,69 @@ function validateSnapshotCollections(
     return;
   }
 
-  const neighborhoodId = typeof value.ruleNeighborhood === 'string'
-    ? value.ruleNeighborhood as RuleNeighborhoodId
-    : DEFAULT_RULE_NEIGHBORHOOD;
   validateRuleCounts(
     value.rule,
-    getRuleNeighborhood(neighborhoodId).maxNeighborCount,
+    MAX_RULE_NEIGHBOR_COUNT,
   );
+}
+
+function validateRuleNeighborhoodMask(
+  value: unknown,
+  path: string,
+  allowNull: boolean,
+) {
+  if (allowNull && value === null) {
+    return;
+  }
+
+  if (!isRecord(value)) {
+    throw new Error(
+      `Snapshot ${path} must be an object${allowNull ? ' or null' : ''}.`,
+    );
+  }
+
+  assertKnownKeys(
+    value,
+    new Set(['offsets']),
+    path,
+  );
+
+  if (!Array.isArray(value.offsets)) {
+    throw new Error(
+      `Snapshot ${path}.offsets must be an array.`,
+    );
+  }
+
+  if (
+    value.offsets.length < 1
+    || value.offsets.length > MAX_RULE_NEIGHBOR_COUNT
+  ) {
+    throw new Error(
+      `Snapshot ${path}.offsets must contain 1–${MAX_RULE_NEIGHBOR_COUNT} offsets.`,
+    );
+  }
+
+  const offsetKeys = new Set<string>();
+
+  for (const offset of value.offsets) {
+    if (
+      !Array.isArray(offset)
+      || offset.length !== 2
+      || !isEditableRuleNeighborhoodOffset(offset)
+    ) {
+      throw new Error(
+        `Snapshot ${path} offsets must be unique [x, y] whole-number pairs between -2 and 2, excluding [0, 0].`,
+      );
+    }
+
+    const offsetKey = `${String(offset[0])},${String(offset[1])}`;
+
+    if (offsetKeys.has(offsetKey)) {
+      throw new Error(`Snapshot ${path} offsets must be unique.`);
+    }
+
+    offsetKeys.add(offsetKey);
+  }
 }
 
 function validateRuleStateCount(stateCount: unknown) {

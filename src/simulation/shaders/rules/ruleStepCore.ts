@@ -16,6 +16,7 @@ export function createRuleStepFragmentShader(
   maxNeighborCount: number,
   lineageRuleStrategy: LineageRuleStrategy,
   lineageEncoding: LineageEncoding,
+  usesCustomNeighborhoodMask = false,
 ) {
   const maskSize = maxNeighborCount + 1;
   const lineageShader = createRuleLineageShader({
@@ -29,7 +30,11 @@ uniform sampler2D stateTexture;
 uniform vec2 gridSize;
 uniform bool wrapGrid;
 uniform float birthMask[${maskSize}];
-uniform float survivalMask[${maskSize}];
+uniform float survivalMask[${maskSize}];${
+  usesCustomNeighborhoodMask
+    ? `\nuniform float customNeighborhoodMask[${neighbors.length}];`
+    : ''
+}
 uniform float ageStep;
 uniform bool ageLoop;
 uniform float decayStep;
@@ -68,7 +73,7 @@ ${createEnabledForTerms(maxNeighborCount)}
 ${lineageShader.helpers}
 
 void main() {
-${createNeighborSampleBlock(neighbors)}
+${createNeighborSampleBlock(neighbors, usesCustomNeighborhoodMask)}
   float neighbors = ${createNeighborSumExpression(neighbors)};
   vec4 previousCell = texture2D(stateTexture, vUv);
   float previousState = unpackCellStateByte(previousCell.r);
@@ -108,11 +113,16 @@ ${lineageShader.transition}
 `;
 }
 
-function createNeighborSampleBlock(neighbors: readonly RuleStepNeighbor[]) {
+function createNeighborSampleBlock(
+  neighbors: readonly RuleStepNeighbor[],
+  usesCustomNeighborhoodMask: boolean,
+) {
   return neighbors
     .map(
-      (neighbor) => `  vec4 neighbor${neighbor.id} = sampleCell(${neighbor.offset});
-  float alive${neighbor.id} = isAliveCellState(neighbor${neighbor.id}.r);`,
+      (neighbor, index) => `  vec4 neighbor${neighbor.id} = sampleCell(${neighbor.offset});
+  float alive${neighbor.id} = isAliveCellState(neighbor${neighbor.id}.r)${
+    usesCustomNeighborhoodMask ? ` * customNeighborhoodMask[${index}]` : ''
+  };`,
     )
     .join('\n');
 }

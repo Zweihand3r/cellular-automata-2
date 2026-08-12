@@ -1,7 +1,7 @@
 import type { Moore8Rule } from '../simulation/rules/moore8Rule';
 import {
   getRuleNeighborhood,
-  type RuleNeighborhoodId,
+  type StandardRuleNeighborhoodId,
 } from '../simulation/rules/ruleNeighborhood';
 import { parseRuleCounts } from '../simulation/rules/ruleNotation';
 import {
@@ -92,7 +92,7 @@ const MOORE8_RULE_TRAITS: Partial<
 };
 
 type RulePresetGroup = {
-  definitions: readonly RulePresetDefinition<RuleNeighborhoodId>[];
+  definitions: readonly RulePresetDefinition<StandardRuleNeighborhoodId>[];
   provenance: RulePresetProvenance;
 };
 
@@ -490,7 +490,7 @@ const RULE_PRESET_GROUPS = [
 
 export const RULE_CATALOG: readonly RuleCatalogEntry<
   '2d',
-  RuleNeighborhoodId
+  StandardRuleNeighborhoodId
 >[] = validateRuleCatalog(
   RULE_PRESET_GROUPS.flatMap((group) =>
     createRuleCatalogEntries(group.definitions, {
@@ -507,7 +507,7 @@ export const DEFAULT_MOORE8_RULE = toInstrumentRule(
 );
 
 export function getRuleCatalogEntries(
-  neighborhoodId: RuleNeighborhoodId,
+  neighborhoodId: StandardRuleNeighborhoodId,
 ) {
   return RULE_CATALOG.filter(
     (entry) => entry.neighborhoodId === neighborhoodId,
@@ -515,7 +515,7 @@ export function getRuleCatalogEntries(
 }
 
 export function findMatchingRuleCatalogEntry(
-  neighborhoodId: RuleNeighborhoodId,
+  neighborhoodId: StandardRuleNeighborhoodId,
   rule: OuterTotalisticRule,
 ) {
   return findCatalogEntry(
@@ -562,12 +562,12 @@ function createMoore8GenerationsDefinition(
 function createPresetDefinition(
   id: string,
   name: string,
-  neighborhoodId: RuleNeighborhoodId,
+  neighborhoodId: StandardRuleNeighborhoodId,
   birth: string,
   survival: string,
   stateCount: number,
   subtitle?: string,
-): RulePresetDefinition<RuleNeighborhoodId> {
+): RulePresetDefinition<StandardRuleNeighborhoodId> {
   const maxNeighborCount = getRuleMaxNeighborCount(
     neighborhoodId,
   );
@@ -584,7 +584,7 @@ function createPresetDefinition(
 }
 
 function getRulePresetTraits(
-  definition: RulePresetDefinition<RuleNeighborhoodId>,
+  definition: RulePresetDefinition<StandardRuleNeighborhoodId>,
 ) {
   return definition.neighborhoodId === 'moore8'
     ? MOORE8_RULE_TRAITS[definition.id]
@@ -592,7 +592,7 @@ function getRulePresetTraits(
 }
 
 function getRequiredRuleCatalogEntry(
-  neighborhoodId: RuleNeighborhoodId,
+  neighborhoodId: StandardRuleNeighborhoodId,
   presetId: string,
 ) {
   const entry = RULE_CATALOG.find(
@@ -610,13 +610,13 @@ function getRequiredRuleCatalogEntry(
 }
 
 function getRuleMaxNeighborCount(
-  neighborhoodId: RuleNeighborhoodId,
+  neighborhoodId: StandardRuleNeighborhoodId,
 ) {
   return getRuleNeighborhood(neighborhoodId).maxNeighborCount;
 }
 
 function toInstrumentRule(
-  entry: RuleCatalogEntry<'2d', RuleNeighborhoodId>,
+  entry: RuleCatalogEntry<'2d', StandardRuleNeighborhoodId>,
 ): Moore8Rule {
   return {
     birth: [...entry.birth] as RuleNeighborCount[],
