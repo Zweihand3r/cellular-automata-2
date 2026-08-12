@@ -141,6 +141,9 @@ function cloneSnapshotState(
     ruleNeighborhoodMask: createRuleNeighborhoodMask(
       state.ruleNeighborhoodMask.offsets,
     ),
+    rulePresetSource: state.rulePresetSource
+      ? { ...state.rulePresetSource }
+      : null,
     seedPatternId: state.seedPatternId,
     seedParameters: { ...state.seedParameters },
     seedRegion: { ...state.seedRegion },
@@ -207,6 +210,9 @@ function createInstrumentStatePatch(
     ruleNeighborhoodMask: createRuleNeighborhoodMask(
       state.ruleNeighborhoodMask.offsets,
     ),
+    rulePresetSource: state.rulePresetSource
+      ? { ...state.rulePresetSource }
+      : null,
     seedModeId: state.seedPatternId,
     lineageEncoding: 'indexed' as const,
     seedPatternId: state.seedPatternId,

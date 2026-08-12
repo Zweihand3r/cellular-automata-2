@@ -4,7 +4,8 @@ import { SummarySelect } from '../../ui/SummarySelect';
 import {
   CUSTOM_RULE_PRESET_VALUE,
   createInstrumentRulePreset,
-  findMatchingRulePreset,
+  createInstrumentRulePresetSource,
+  findDisplayedRulePreset,
   getRulePreset,
   getRulePresetOptions,
 } from './ruleControlOptions';
@@ -14,9 +15,16 @@ export function RulePresetSelect() {
   const ruleNeighborhoodMask = useInstrumentStore(
     (state) => state.ruleNeighborhoodMask,
   );
+  const rulePresetSource = useInstrumentStore(
+    (state) => state.rulePresetSource,
+  );
   const selectRulePreset = useInstrumentStore((state) => state.selectRulePreset);
   const ruleNeighborhood = getRuleNeighborhoodId(ruleNeighborhoodMask);
-  const matchingPreset = findMatchingRulePreset(rule, ruleNeighborhood);
+  const matchingPreset = findDisplayedRulePreset(
+    rule,
+    ruleNeighborhood,
+    rulePresetSource,
+  );
   const isCustomNeighborhood = ruleNeighborhood === 'custom';
 
   return (
@@ -32,7 +40,10 @@ export function RulePresetSelect() {
         const preset = getRulePreset(ruleNeighborhood, presetId);
 
         if (preset) {
-          selectRulePreset(createInstrumentRulePreset(preset));
+          selectRulePreset(
+            createInstrumentRulePreset(preset),
+            createInstrumentRulePresetSource(preset),
+          );
         }
       }}
     />

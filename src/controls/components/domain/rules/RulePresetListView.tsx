@@ -10,6 +10,8 @@ export type RulePresetListItem =
     | 'name'
     | 'notation'
     | 'onSelect'
+    | 'prefixLabel'
+    | 'prefixTitle'
     | 'subtitle'
   >
   & {

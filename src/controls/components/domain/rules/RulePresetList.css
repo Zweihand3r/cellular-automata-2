@@ -1,6 +1,19 @@
-.rule-preset-empty-message {
-  margin: 0;
-  color: var(--text-secondary);
+.rule-preset-browser {
+  display: grid;
+  gap: var(--control-gap-md);
+  min-width: 0;
+}
+
+.rule-preset-source-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 132px);
+  gap: var(--control-gap-md);
+  align-items: center;
+  color: var(--text-control);
   font-size: var(--control-label-size);
-  line-height: 1.45;
+  font-weight: var(--control-label-weight);
+}
+
+.rule-preset-source-select {
+  width: 100%;
 }

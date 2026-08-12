@@ -12,7 +12,8 @@ import { RuleStateCountControl } from '../components/domain/rules/RuleStateCount
 import {
   CUSTOM_RULE_PRESET_VALUE,
   createInstrumentRulePreset,
-  findMatchingRulePreset,
+  createInstrumentRulePresetSource,
+  findDisplayedRulePreset,
   getRulePreset,
   getRulePresetOptions,
   RULE_NEIGHBORHOOD_SHORT_LABELS,
@@ -33,6 +34,9 @@ export function RuleSection({
   onRuleConfigOpen,
 }: RuleSectionProps) {
   const rule = useInstrumentStore((state) => state.rule);
+  const rulePresetSource = useInstrumentStore(
+    (state) => state.rulePresetSource,
+  );
   const selectRulePreset = useInstrumentStore(
     (state) => state.selectRulePreset,
   );
@@ -44,7 +48,11 @@ export function RuleSection({
     ruleNeighborhood,
     selectNeighborhood,
   } = useRuleNeighborhoodControl();
-  const matchingPreset = findMatchingRulePreset(rule, ruleNeighborhood);
+  const matchingPreset = findDisplayedRulePreset(
+    rule,
+    ruleNeighborhood,
+    rulePresetSource,
+  );
   const hasPresetControl = ruleNeighborhood !== 'custom';
 
   return (
@@ -67,7 +75,10 @@ export function RuleSection({
                 );
 
                 if (preset) {
-                  selectRulePreset(createInstrumentRulePreset(preset));
+                  selectRulePreset(
+                    createInstrumentRulePreset(preset),
+                    createInstrumentRulePresetSource(preset),
+                  );
                 }
               }}
             />

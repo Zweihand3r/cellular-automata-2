@@ -1,9 +1,9 @@
 import {
-  useEffect,
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
+import { useTogglePaintGesture } from '../../../hooks/useTogglePaintGesture';
 import { FloatingTooltip } from '../../ui/FloatingTooltip';
 import { Toggle } from '../../ui/Toggle';
 import {
@@ -11,13 +11,6 @@ import {
   InlineActionGroup,
 } from '../../ui/InlineActionGroup';
 import './RuleCountRow.css';
-
-type PaintGesture<Count extends number> = {
-  counts: Set<Count>;
-  pointerId: number;
-  selected: boolean;
-  visited: Set<Count>;
-};
 
 export type RuleCountCaution<Count extends number> = {
   active: boolean;
@@ -42,8 +35,6 @@ export function RuleCountRow<Count extends number>({
   neighborCounts,
   onChangeCounts,
 }: RuleCountRowProps<Count>) {
-  const gestureRef = useRef<PaintGesture<Count> | null>(null);
-  const suppressClickRef = useRef(false);
   const availableCounts = maxActiveCount === undefined
     ? neighborCounts
     : neighborCounts.filter((count) => count <= maxActiveCount);
@@ -51,81 +42,15 @@ export function RuleCountRow<Count extends number>({
     ? []
     : activeCounts.filter((count) => count > maxActiveCount);
 
-  useEffect(() => {
-    const finishGesture = (event: PointerEvent) => {
-      if (gestureRef.current?.pointerId === event.pointerId) {
-        gestureRef.current = null;
-        window.setTimeout(() => {
-          suppressClickRef.current = false;
-        }, 0);
-      }
-    };
-
-    window.addEventListener('pointercancel', finishGesture);
-    window.addEventListener('pointerup', finishGesture);
-
-    return () => {
-      window.removeEventListener('pointercancel', finishGesture);
-      window.removeEventListener('pointerup', finishGesture);
-    };
-  }, []);
-
-  const applyGestureCount = (count: Count) => {
-    const gesture = gestureRef.current;
-
-    if (!gesture || gesture.visited.has(count)) {
-      return;
-    }
-
-    gesture.visited.add(count);
-
-    if (gesture.selected) {
-      gesture.counts.add(count);
-    } else {
-      gesture.counts.delete(count);
-    }
-
-    onChangeCounts(
-      neighborCounts.filter((neighborCount) =>
-        gesture.counts.has(neighborCount)
-      ),
-    );
-  };
-
-  const beginGesture = (
-    event: ReactPointerEvent<HTMLButtonElement>,
-    count: Count,
-    isActive: boolean,
-  ) => {
-    if (event.button !== 0 || !event.isPrimary) {
-      return;
-    }
-
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-
-    gestureRef.current = {
-      counts: new Set(activeCounts),
-      pointerId: event.pointerId,
-      selected: !isActive,
-      visited: new Set(),
-    };
-    suppressClickRef.current = true;
-    applyGestureCount(count);
-  };
-
-  const toggleCount = (count: Count) => {
-    const nextCounts = activeCounts.includes(count)
-      ? activeCounts.filter((activeCount) => activeCount !== count)
-      : [...activeCounts, count];
-
-    onChangeCounts(
-      neighborCounts.filter((neighborCount) =>
-        nextCounts.includes(neighborCount)
-      ),
-    );
-  };
+  const {
+    beginGesture,
+    continueGesture,
+    toggleItem,
+  } = useTogglePaintGesture({
+    activeItems: activeCounts,
+    items: neighborCounts,
+    onChangeItems: onChangeCounts,
+  });
 
   return (
     <div className="rule-count-row">
@@ -193,18 +118,8 @@ export function RuleCountRow<Count extends number>({
           ) => beginGesture(event, count, isActive);
           const handlePointerEnter = (
             event: ReactPointerEvent<HTMLButtonElement>,
-          ) => {
-            if (gestureRef.current?.pointerId === event.pointerId) {
-              applyGestureCount(count);
-            }
-          };
-          const handleToggle = () => {
-            if (suppressClickRef.current) {
-              suppressClickRef.current = false;
-            } else {
-              toggleCount(count);
-            }
-          };
+          ) => continueGesture(event, count);
+          const handleToggle = () => toggleItem(count);
 
           if (!isCautionedCount || !caution) {
             return (

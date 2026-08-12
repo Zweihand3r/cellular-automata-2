@@ -1,11 +1,11 @@
 import { DEFAULT_MOORE8_RULE } from '../../constants/rulePresets';
 import { createCustomMoore8Rule } from '../../simulation/rules/moore8Rule';
+import { createRulePresetSource } from '../../simulation/rules/ruleCatalog';
 import {
   createRuleNeighborhoodMask,
   createRuleNeighborhoodPresetMask,
   DEFAULT_RULE_NEIGHBORHOOD,
   getRuleNeighborhoodId,
-  getRuleNeighborhoodOffsetKey,
   isEditableRuleNeighborhoodOffset,
 } from '../../simulation/rules/ruleNeighborhood';
 import type {
@@ -19,6 +19,11 @@ export const createRuleSlice: InstrumentSliceCreator<RuleSlice> = (set) => ({
   ruleNeighborhoodMask: createRuleNeighborhoodPresetMask(
     DEFAULT_RULE_NEIGHBORHOOD,
   ),
+  rulePresetSource: createRulePresetSource({
+    id: DEFAULT_MOORE8_RULE.id,
+    name: DEFAULT_MOORE8_RULE.name,
+    neighborhoodId: DEFAULT_RULE_NEIGHBORHOOD,
+  }),
   setBirthCounts: (birth) => {
     set((state) => ({
       rule: createCustomMoore8Rule(
@@ -26,6 +31,7 @@ export const createRuleSlice: InstrumentSliceCreator<RuleSlice> = (set) => ({
         state.rule.survival,
         state.rule.stateCount,
       ),
+      rulePresetSource: null,
     }));
   },
   setRuleStateCount: (stateCount) => {
@@ -35,6 +41,7 @@ export const createRuleSlice: InstrumentSliceCreator<RuleSlice> = (set) => ({
         state.rule.survival,
         stateCount,
       ),
+      rulePresetSource: null,
     }));
   },
   setSurvivalCounts: (survival) => {
@@ -44,10 +51,11 @@ export const createRuleSlice: InstrumentSliceCreator<RuleSlice> = (set) => ({
         [...survival],
         state.rule.stateCount,
       ),
+      rulePresetSource: null,
     }));
   },
-  selectRulePreset: (rule) => {
-    set({ rule });
+  selectRulePreset: (rule, rulePresetSource) => {
+    set({ rule, rulePresetSource });
   },
   applyRuleNeighborhoodPreset: (ruleNeighborhood) => {
     set((state) => ({
@@ -73,45 +81,37 @@ export const createRuleSlice: InstrumentSliceCreator<RuleSlice> = (set) => ({
       };
     });
   },
-  toggleRuleNeighborhoodMaskOffset: (offset) => {
-    if (!isEditableRuleNeighborhoodOffset(offset)) {
+  setRuleNeighborhoodMaskOffsets: (offsets) => {
+    if (!offsets.some(isEditableRuleNeighborhoodOffset)) {
       return;
     }
 
-    set((state) => {
-      const offsetKey = getRuleNeighborhoodOffsetKey(offset);
-      const hasOffset = state.ruleNeighborhoodMask.offsets.some(
-        (candidate) => getRuleNeighborhoodOffsetKey(candidate) === offsetKey,
-      );
-
-      if (hasOffset && state.ruleNeighborhoodMask.offsets.length === 1) {
-        return state;
-      }
-
-      const nextMask = createRuleNeighborhoodMask(
-        hasOffset
-          ? state.ruleNeighborhoodMask.offsets.filter(
-              (candidate) =>
-                getRuleNeighborhoodOffsetKey(candidate) !== offsetKey,
-            )
-          : [...state.ruleNeighborhoodMask.offsets, offset],
-      );
-      const currentNeighborhoodId = getRuleNeighborhoodId(
-        state.ruleNeighborhoodMask,
-      );
-      const nextNeighborhoodId = getRuleNeighborhoodId(nextMask);
-
-      return {
-        previousCustomRuleNeighborhoodMask:
-          nextNeighborhoodId === 'custom'
-            ? createRuleNeighborhoodMask(nextMask.offsets)
-            : currentNeighborhoodId === 'custom'
-              ? createRuleNeighborhoodMask(
-                  state.ruleNeighborhoodMask.offsets,
-                )
-              : state.previousCustomRuleNeighborhoodMask,
-        ruleNeighborhoodMask: nextMask,
-      };
-    });
+    set((state) => createNeighborhoodMaskUpdate(
+      state,
+      createRuleNeighborhoodMask(offsets),
+    ));
   },
 });
+
+function createNeighborhoodMaskUpdate(
+  state: Pick<
+    RuleSlice,
+    'previousCustomRuleNeighborhoodMask' | 'ruleNeighborhoodMask'
+  >,
+  nextMask: RuleSlice['ruleNeighborhoodMask'],
+) {
+  const currentNeighborhoodId = getRuleNeighborhoodId(
+    state.ruleNeighborhoodMask,
+  );
+  const nextNeighborhoodId = getRuleNeighborhoodId(nextMask);
+
+  return {
+    previousCustomRuleNeighborhoodMask:
+      nextNeighborhoodId === 'custom'
+        ? createRuleNeighborhoodMask(nextMask.offsets)
+        : currentNeighborhoodId === 'custom'
+          ? createRuleNeighborhoodMask(state.ruleNeighborhoodMask.offsets)
+          : state.previousCustomRuleNeighborhoodMask,
+    ruleNeighborhoodMask: nextMask,
+  };
+}

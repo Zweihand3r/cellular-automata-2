@@ -28,6 +28,7 @@ import type {
 import type {
   Moore8Rule,
 } from '../../simulation/rules/moore8Rule';
+import type { RulePresetSource } from '../../simulation/rules/ruleCatalog';
 import type {
   RuleNeighborCount,
   RuleNeighborhoodMask,
@@ -117,19 +118,23 @@ export type RuleState = {
   previousCustomRuleNeighborhoodMask: RuleNeighborhoodMask | null;
   rule: Moore8Rule;
   ruleNeighborhoodMask: RuleNeighborhoodMask;
+  rulePresetSource: RulePresetSource<StandardRuleNeighborhoodId> | null;
 };
 
 export type RuleActions = {
   setBirthCounts: (counts: RuleNeighborCount[]) => void;
   setRuleStateCount: (stateCount: number) => void;
   setSurvivalCounts: (counts: RuleNeighborCount[]) => void;
-  selectRulePreset: (rule: Moore8Rule) => void;
+  selectRulePreset: (
+    rule: Moore8Rule,
+    source: RulePresetSource<StandardRuleNeighborhoodId>,
+  ) => void;
   applyRuleNeighborhoodPreset: (
     ruleNeighborhood: StandardRuleNeighborhoodId,
   ) => void;
   restorePreviousCustomRuleNeighborhoodMask: () => void;
-  toggleRuleNeighborhoodMaskOffset: (
-    offset: RuleNeighborhoodOffset,
+  setRuleNeighborhoodMaskOffsets: (
+    offsets: readonly RuleNeighborhoodOffset[],
   ) => void;
 };
 

@@ -31,6 +31,24 @@
   white-space: nowrap;
 }
 
+.rule-preset-item-title-row {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.rule-preset-item-prefix {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--control-font-size-small);
+  font-weight: var(--control-font-weight);
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
 .rule-preset-item-notation {
   min-width: 0;
   overflow: hidden;
@@ -51,6 +69,10 @@
 
 .rule-preset-item.is-active .rule-preset-item-notation {
   color: var(--text-control);
+}
+
+.rule-preset-item.is-active .rule-preset-item-prefix {
+  color: var(--text-secondary);
 }
 
 .rule-preset-item.has-caution:hover,

@@ -3,9 +3,11 @@ import {
   getRuleCatalogEntries,
 } from '../../../../constants/rulePresets';
 import type { Moore8Rule } from '../../../../simulation/rules/moore8Rule';
-import type {
-  RuleCatalogEntry,
-  RuleStateFamily,
+import {
+  createRulePresetSource,
+  type RuleCatalogEntry,
+  type RulePresetSource,
+  type RuleStateFamily,
 } from '../../../../simulation/rules/ruleCatalog';
 import type { RuleNeighborCount } from '../../../../simulation/rules/ruleTypes';
 import {
@@ -16,6 +18,11 @@ import {
 } from '../../../../simulation/rules/ruleNeighborhood';
 
 export const CUSTOM_RULE_PRESET_VALUE = 'custom';
+
+const RULE_PRESET_NAME_COLLATOR = new Intl.Collator(undefined, {
+  numeric: true,
+  sensitivity: 'base',
+});
 
 export const RULE_PRESET_FAMILY_GROUPS = [
   { id: 'binary', label: 'Binary' },
@@ -53,8 +60,8 @@ export function getRulePresetOptions(
 
   return [
     ...RULE_PRESET_FAMILY_GROUPS.flatMap((group) => {
-      const familyEntries = entries.filter(
-        (entry) => entry.stateFamily === group.id,
+      const familyEntries = sortRulePresetEntries(
+        entries.filter((entry) => entry.stateFamily === group.id),
       );
 
       return familyEntries.length === 0
@@ -73,6 +80,15 @@ export function getRulePresetOptions(
   ];
 }
 
+export function sortRulePresetEntries<
+  Entry extends Pick<RuleCatalogEntry, 'id' | 'name'>,
+>(entries: readonly Entry[]) {
+  return [...entries].sort((left, right) =>
+    RULE_PRESET_NAME_COLLATOR.compare(left.name, right.name)
+    || left.id.localeCompare(right.id),
+  );
+}
+
 export function findMatchingRulePreset(
   rule: Moore8Rule,
   neighborhoodId: RuleNeighborhoodId,
@@ -85,6 +101,23 @@ export function findMatchingRulePreset(
     neighborhoodId,
     rule,
   );
+}
+
+export function findDisplayedRulePreset(
+  rule: Moore8Rule,
+  neighborhoodId: RuleNeighborhoodId,
+  source: RulePresetSource<StandardRuleNeighborhoodId> | null,
+) {
+  const matchingPreset = findMatchingRulePreset(rule, neighborhoodId);
+
+  if (!source) {
+    return matchingPreset;
+  }
+
+  return source.neighborhoodId === neighborhoodId
+    && source.id === matchingPreset?.id
+    ? matchingPreset
+    : undefined;
 }
 
 export function getRulePreset(
@@ -110,4 +143,10 @@ export function createInstrumentRulePreset(
     stateCount: entry.stateCount,
     survival: [...entry.survival] as RuleNeighborCount[],
   };
+}
+
+export function createInstrumentRulePresetSource(
+  entry: RuleCatalogEntry<'2d', StandardRuleNeighborhoodId>,
+) {
+  return createRulePresetSource(entry);
 }

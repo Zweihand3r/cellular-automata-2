@@ -1,25 +1,50 @@
 import {
+  MOORE24_RULE_NEIGHBORHOOD_OFFSETS,
   getRuleNeighborhoodOffsetKey,
   getRuleNeighborhoodRange,
   type RuleNeighborhoodOffset,
 } from '../../../../simulation/rules/ruleNeighborhood';
 import { useInstrumentStore } from '../../../../state/useInstrumentStore';
+import { useTogglePaintGesture } from '../../../hooks/useTogglePaintGesture';
 import { Toggle } from '../../ui/Toggle';
 import './RuleNeighborhoodMask.css';
 
 const MASK_COORDINATES = [-2, -1, 0, 1, 2] as const;
+const MASK_OFFSET_BY_KEY = new Map(
+  MOORE24_RULE_NEIGHBORHOOD_OFFSETS.map((offset) => [
+    getRuleNeighborhoodOffsetKey(offset),
+    offset,
+  ]),
+);
+const MASK_OFFSET_KEYS = [...MASK_OFFSET_BY_KEY.keys()];
 
 export function RuleNeighborhoodMask() {
   const ruleNeighborhoodMask = useInstrumentStore(
     (state) => state.ruleNeighborhoodMask,
   );
-  const toggleOffset = useInstrumentStore(
-    (state) => state.toggleRuleNeighborhoodMaskOffset,
+  const setOffsets = useInstrumentStore(
+    (state) => state.setRuleNeighborhoodMaskOffsets,
   );
   const activeOffsetKeys = new Set(
     ruleNeighborhoodMask.offsets.map(getRuleNeighborhoodOffsetKey),
   );
   const range = getRuleNeighborhoodRange(ruleNeighborhoodMask);
+  const {
+    beginGesture,
+    continueGesture,
+    toggleItem,
+  } = useTogglePaintGesture({
+    activeItems: [...activeOffsetKeys],
+    items: MASK_OFFSET_KEYS,
+    minimumActiveItems: 1,
+    onChangeItems: (nextOffsetKeys) => setOffsets(
+      nextOffsetKeys.flatMap((key) => {
+        const offset = MASK_OFFSET_BY_KEY.get(key);
+
+        return offset ? [offset] : [];
+      }),
+    ),
+  });
 
   return (
     <section className="rule-neighborhood-mask">
@@ -64,6 +89,7 @@ export function RuleNeighborhoodMask() {
 
             const isOnlyActiveOffset = isActive
               && ruleNeighborhoodMask.offsets.length === 1;
+            const offsetKey = getRuleNeighborhoodOffsetKey(offset);
 
             return (
               <Toggle
@@ -72,7 +98,13 @@ export function RuleNeighborhoodMask() {
                 className="rule-neighborhood-mask-cell"
                 disabled={isOnlyActiveOffset}
                 pressed={isActive}
-                onToggle={() => toggleOffset(offset)}
+                onPointerDown={(event) => beginGesture(
+                  event,
+                  offsetKey,
+                  isActive,
+                )}
+                onPointerEnter={(event) => continueGesture(event, offsetKey)}
+                onToggle={() => toggleItem(offsetKey)}
               />
             );
           }),

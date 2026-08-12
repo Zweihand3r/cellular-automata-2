@@ -56,6 +56,12 @@ export type RulePresetDefinition<TNeighborhoodId extends string> =
     subtitle?: string;
   };
 
+export type RulePresetSource<TNeighborhoodId extends string = string> = {
+  id: string;
+  name: string;
+  neighborhoodId: TNeighborhoodId;
+};
+
 type RuleCatalogCreationOptions<
   TInstrumentId extends RuleInstrumentId,
   TNeighborhoodId extends string,
@@ -205,6 +211,19 @@ export function getRuleCatalogEntryKey(
   >,
 ) {
   return `${entry.instrumentId}:${entry.neighborhoodId}:${entry.id}`;
+}
+
+export function createRulePresetSource<TNeighborhoodId extends string>(
+  entry: Pick<
+    RuleCatalogEntry<RuleInstrumentId, TNeighborhoodId>,
+    'id' | 'name' | 'neighborhoodId'
+  >,
+): RulePresetSource<TNeighborhoodId> {
+  return {
+    id: entry.id,
+    name: entry.name,
+    neighborhoodId: entry.neighborhoodId,
+  };
 }
 
 export function matchesRuleCatalogEntry<

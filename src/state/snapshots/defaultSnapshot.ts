@@ -17,12 +17,16 @@ import {
 } from '../../constants/defaults';
 import { DEFAULT_DISPLAY_MODE } from '../../constants/displayModes';
 import { DEFAULT_LINEAGES } from '../../constants/lineages';
-import { DEFAULT_MOORE8_RULE } from '../../constants/rulePresets';
+import {
+  DEFAULT_MOORE8_RULE,
+  findMatchingRuleCatalogEntry,
+} from '../../constants/rulePresets';
 import { DEFAULT_SEED_LINEAGE_STAMP_MODE } from '../../constants/seedOptions';
 import { DEFAULT_CUSTOM_BRUSH_SETTINGS } from '../../simulation/brush/brushMasks';
 import { DEFAULT_SEED_SETTINGS } from '../../simulation/seeding/seedPatterns';
 import { INITIAL_SEED_REGION } from '../../simulation/seeding/seedRegion';
 import type { SeedParameterValues } from '../../simulation/seeding/seedTypes';
+import { createRulePresetSource } from '../../simulation/rules/ruleCatalog';
 import {
   createRuleNeighborhoodMask,
   createRuleNeighborhoodPresetMask,
@@ -82,6 +86,11 @@ export const DEFAULT_INSTRUMENT_SNAPSHOT: FlatInstrumentSnapshot = {
     ruleNeighborhoodMask: createRuleNeighborhoodPresetMask(
       DEFAULT_RULE_NEIGHBORHOOD,
     ),
+    rulePresetSource: createRulePresetSource({
+      id: DEFAULT_MOORE8_RULE.id,
+      name: DEFAULT_MOORE8_RULE.name,
+      neighborhoodId: DEFAULT_RULE_NEIGHBORHOOD,
+    }),
     seedPatternId: DEFAULT_SEED_SETTINGS.patternId,
     seedParameters: { ...DEFAULT_SEED_SETTINGS.parameters },
     seedRegion: { ...INITIAL_SEED_REGION },
@@ -144,6 +153,22 @@ function mergeSnapshotState(
         ? createRuleNeighborhoodPresetMask(requestedRuleNeighborhood)
         : createRuleNeighborhoodPresetMask(DEFAULT_RULE_NEIGHBORHOOD);
   const ruleNeighborhood = getRuleNeighborhoodId(ruleNeighborhoodMask);
+  const mergedRule = {
+    ...defaultState.rule,
+    ...state.rule,
+    birth: state.rule?.birth
+      ? [...state.rule.birth]
+      : [...defaultState.rule.birth],
+    stateCount: normalizeRuleStateCount(state.rule?.stateCount),
+    survival: state.rule?.survival
+      ? [...state.rule.survival]
+      : [...defaultState.rule.survival],
+  };
+  const rulePresetSource = state.rulePresetSource === undefined
+    ? inferLegacyRulePresetSource(mergedRule, ruleNeighborhood)
+    : state.rulePresetSource
+      ? { ...state.rulePresetSource }
+      : null;
   const nextState = { ...state };
 
   delete nextState.customRuleNeighborhood;
@@ -158,19 +183,10 @@ function mergeSnapshotState(
     lineages: (state.lineages ?? defaultState.lineages).map((lineage) => ({
       ...lineage,
     })),
-    rule: {
-      ...defaultState.rule,
-      ...state.rule,
-      birth: state.rule?.birth
-        ? [...state.rule.birth]
-        : [...defaultState.rule.birth],
-      stateCount: normalizeRuleStateCount(state.rule?.stateCount),
-      survival: state.rule?.survival
-        ? [...state.rule.survival]
-        : [...defaultState.rule.survival],
-    },
+    rule: mergedRule,
     ruleNeighborhood,
     ruleNeighborhoodMask,
+    rulePresetSource,
     seedParameters: mergeParameterValues(
       defaultState.seedParameters,
       state.seedParameters,
@@ -191,6 +207,22 @@ function mergeSnapshotState(
       ([color, position]): InstrumentSnapshotGradientStop => [color, position],
     ),
   };
+}
+
+function inferLegacyRulePresetSource(
+  rule: FlatInstrumentSnapshot['state']['rule'],
+  neighborhoodId: FlatInstrumentSnapshot['state']['ruleNeighborhood'],
+) {
+  if (!isStandardRuleNeighborhoodId(neighborhoodId)) {
+    return null;
+  }
+
+  const matchingPreset = findMatchingRuleCatalogEntry(
+    neighborhoodId,
+    rule,
+  );
+
+  return matchingPreset ? createRulePresetSource(matchingPreset) : null;
 }
 
 function mergeParameterValues(

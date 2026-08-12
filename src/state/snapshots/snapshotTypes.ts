@@ -17,9 +17,11 @@ import type {
   VolumeSeedRegion,
 } from '../../simulation/seeding/seedTypes';
 import type { Moore8Rule } from '../../simulation/rules/moore8Rule';
+import type { RulePresetSource } from '../../simulation/rules/ruleCatalog';
 import type {
   RuleNeighborhoodId,
   RuleNeighborhoodMask,
+  StandardRuleNeighborhoodId,
 } from '../../simulation/rules/ruleNeighborhood';
 import type { BrushApplicationMode } from '../useInstrumentStore';
 import type {
@@ -79,6 +81,7 @@ export type FlatInstrumentSnapshotState = {
   rule: Moore8Rule;
   ruleNeighborhood: RuleNeighborhoodId;
   ruleNeighborhoodMask: RuleNeighborhoodMask;
+  rulePresetSource: RulePresetSource<StandardRuleNeighborhoodId> | null;
   seedPatternId: SeedPatternId;
   seedParameters: SeedParameterValues;
   seedRegion: SeedRegion;

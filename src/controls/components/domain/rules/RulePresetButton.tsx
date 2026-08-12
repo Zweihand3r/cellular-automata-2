@@ -12,6 +12,8 @@ export type RulePresetButtonProps = {
   notation: string;
   onSelect: () => void;
   cautionMessage?: string;
+  prefixLabel?: string;
+  prefixTitle?: string;
   subtitle?: string;
 };
 
@@ -21,6 +23,8 @@ export function RulePresetButton({
   name,
   notation,
   onSelect,
+  prefixLabel,
+  prefixTitle,
   subtitle,
 }: RulePresetButtonProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -63,8 +67,8 @@ export function RulePresetButton({
         ref={buttonRef}
         type="button"
         aria-label={hasCaution
-          ? `${name}, ${detail}. ${cautionMessage}`
-          : `${name}, ${detail}`}
+          ? `${prefixLabel ? `${prefixLabel}, ` : ''}${name}, ${detail}. ${cautionMessage}`
+          : `${prefixLabel ? `${prefixLabel}, ` : ''}${name}, ${detail}`}
         className={className}
         onBlur={hideTooltip}
         onClick={() => {
@@ -75,7 +79,18 @@ export function RulePresetButton({
         onPointerEnter={showTooltipIfNeeded}
         onPointerLeave={hideTooltip}
       >
-        <span className="rule-preset-item-title">{name}</span>
+        <span className="rule-preset-item-title-row">
+          {prefixLabel && (
+            <span
+              className="rule-preset-item-prefix"
+              title={prefixTitle}
+            >
+              {prefixLabel}
+              {' ·'}
+            </span>
+          )}
+          <span className="rule-preset-item-title">{name}</span>
+        </span>
         <span ref={detailRef} className="rule-preset-item-notation">
           {visibleDetail}
         </span>

@@ -9,9 +9,10 @@ import {
   createRandomStructuredNeighborhoodRule,
   createRandomStructuredRuleForNeighborCount,
 } from '../../simulation/rules/neighborhoodRuleRandomizer';
-import type {
-  OuterTotalisticRule,
-  RuleCatalogEntry,
+import {
+  createRulePresetSource,
+  type OuterTotalisticRule,
+  type RuleCatalogEntry,
 } from '../../simulation/rules/ruleCatalog';
 import {
   ensureCustomOuterTotalisticRule,
@@ -71,11 +72,21 @@ export function createRandomRulePatch(
   );
 
   if (!isStandardRuleNeighborhoodId(nextNeighborhoodId)) {
-    return { rule: createInstrumentRule(result) };
+    return {
+      rule: createInstrumentRule(result),
+      rulePresetSource: null,
+    };
   }
 
   return {
     rule: createInstrumentRule(result),
+    rulePresetSource: result.origin.kind === 'curated'
+      ? createRulePresetSource({
+          id: result.origin.presetId,
+          name: result.origin.presetName,
+          neighborhoodId: nextNeighborhoodId,
+        })
+      : null,
     previousCustomRuleNeighborhoodMask:
       currentNeighborhoodId === 'custom'
         ? createRuleNeighborhoodMask(state.ruleNeighborhoodMask.offsets)

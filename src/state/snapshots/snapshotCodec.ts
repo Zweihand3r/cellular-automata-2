@@ -200,6 +200,11 @@ function validatePartialRecord(
       continue;
     }
 
+    if (fieldPath === 'state.rulePresetSource') {
+      validateRulePresetSource(fieldValue, fieldPath);
+      continue;
+    }
+
     if (DYNAMIC_PARAMETER_PATHS.has(fieldPath)) {
       validateParameterRecord(fieldValue, fieldPath);
       continue;
@@ -536,6 +541,39 @@ function validateRuleNeighborhoodMask(
     }
 
     offsetKeys.add(offsetKey);
+  }
+}
+
+function validateRulePresetSource(value: unknown, path: string) {
+  if (value === null) {
+    return;
+  }
+
+  if (!isRecord(value)) {
+    throw new Error(`Snapshot ${path} must be an object or null.`);
+  }
+
+  assertKnownKeys(
+    value,
+    new Set(['id', 'name', 'neighborhoodId']),
+    path,
+  );
+
+  if (
+    typeof value.id !== 'string'
+    || value.id.trim().length === 0
+    || typeof value.name !== 'string'
+    || value.name.trim().length === 0
+  ) {
+    throw new Error(`Snapshot ${path} requires a non-empty id and name.`);
+  }
+
+  if (!RULE_NEIGHBORHOODS.some(
+    (neighborhood) => neighborhood.id === value.neighborhoodId,
+  )) {
+    throw new Error(
+      `Snapshot ${path}.neighborhoodId must identify a standard neighborhood.`,
+    );
   }
 }
 
