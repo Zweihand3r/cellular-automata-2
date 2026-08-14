@@ -27,6 +27,7 @@ const homeSectionIds: ControlSectionId[] = [
   'visual',
   'lineages',
   'draw',
+  'patterns',
   'snapshots',
   'settings',
 ];
@@ -76,6 +77,7 @@ export function HomeScreenScaffold({
   onContentScroll,
   onControlsOpen,
   onRandomizerOpen,
+  onPatternCatalogueOpen,
   onRuleConfigOpen,
   onSeedDesignerOpen,
   onSnapshotsOpen,
@@ -128,6 +130,7 @@ export function HomeScreenScaffold({
                         onBrushDesignerOpen={onBrushDesignerOpen}
                         onControlsOpen={onControlsOpen}
                         onRandomizerOpen={onRandomizerOpen}
+                        onPatternCatalogueOpen={onPatternCatalogueOpen}
                         onRuleConfigOpen={onRuleConfigOpen}
                         onSeedDesignerOpen={onSeedDesignerOpen}
                         onSnapshotsOpen={onSnapshotsOpen}

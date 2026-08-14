@@ -1,10 +1,10 @@
 # Neighborhoods and Rules
 
 This document covers candidate neighborhoods and rules not already represented
-correctly in the current catalog. The complete current inventory is in
-[Existing preset audit](existing-preset-audit.md).
+correctly in the 2026-08-12 audited catalog snapshot. The complete snapshot is
+in [Existing preset audit](existing-preset-audit.md).
 
-## Current Baseline
+## Audited Baseline
 
 | Project mode | HROT neighborhood | Range | Neighbors |
 | --- | --- | ---: | ---: |
@@ -13,7 +13,7 @@ correctly in the current catalog. The complete current inventory is in
 | Moore 24 | `NM` | 2 | 24 |
 | von Neumann 12 | `NN` | 2 | 12 |
 
-The current custom mode can select any subset of the range-2 Moore box, but a
+The audited custom mode can select any subset of the range-2 Moore box, but a
 documented fixed neighborhood still deserves its own identity when its rule
 and pattern literature depends on that exact mask.
 

@@ -59,6 +59,15 @@ const CAVIEWER_PROVENANCE: RulePresetProvenance = {
   tier: 'community',
 };
 
+const GOLLY_PATTERN_PROVENANCE: RulePresetProvenance = {
+  nameOrigin: 'documented',
+  sourceLabel: 'Golly pattern collection',
+  sourceUrls: [
+    'https://github.com/AlephAlpha/golly/blob/34de86c7ae41b9d82badb6fba6517418ea79dc05/Patterns/Larger-than-Life/crystal-chaos.rle',
+  ],
+  tier: 'catalogued',
+};
+
 const CONWAYLIFE_COMMUNITY_PROVENANCE: RulePresetProvenance = {
   nameOrigin: 'notation',
   sourceLabel: 'ConwayLife HROT community research',
@@ -102,6 +111,14 @@ export const EXTENDED_RULE_PRESET_GROUPS = [
         },
         stateCount: 5,
         survival: '2-3',
+      },
+      {
+        birth: '4,11-12',
+        id: 'crystal-chaos',
+        name: 'Crystal Chaos',
+        provenance: GOLLY_PATTERN_PROVENANCE,
+        stateCount: 2,
+        survival: '4-7,9-12',
       },
     ],
   }),

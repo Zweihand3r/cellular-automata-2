@@ -1,0 +1,81 @@
+.pattern-definition-details {
+  display: grid;
+  gap: var(--control-gap-md);
+  min-width: 0;
+}
+
+.pattern-definition-details-grid {
+  display: grid;
+  gap: 3px;
+}
+
+.pattern-definition-details-row {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  gap: var(--control-gap-lg);
+  align-items: baseline;
+  font-size: 11px;
+  font-weight: var(--control-font-weight);
+  line-height: 1.2;
+}
+
+.pattern-definition-details-row > span:first-child {
+  color: var(--text-secondary);
+}
+
+.pattern-definition-details-row > span:last-child {
+  min-width: 0;
+  color: var(--text-control);
+  overflow-wrap: anywhere;
+}
+
+.pattern-definition-source {
+  display: grid;
+  gap: 3px;
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: var(--control-font-weight);
+  line-height: 1.25;
+}
+
+.pattern-definition-source a {
+  width: max-content;
+  color: var(--control-primary);
+  text-decoration: none;
+}
+
+.pattern-definition-source a:hover,
+.pattern-definition-source a:focus-visible {
+  color: var(--control-primary-hover);
+  text-decoration: underline;
+}
+
+.pattern-definition-actions {
+  display: grid;
+  grid-template-columns: auto;
+  gap: var(--control-gap-sm);
+  align-items: stretch;
+  width: max-content;
+  max-width: 100%;
+}
+
+.pattern-definition-actions.is-browse {
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  width: 100%;
+}
+
+.pattern-definition-actions.is-seed {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  width: 100%;
+}
+
+.pattern-definition-actions.is-seed-designer,
+.pattern-definition-actions.is-brush,
+.pattern-definition-actions.is-brush-designer {
+  grid-template-columns: auto minmax(0, 1fr);
+  width: 100%;
+}
+
+.pattern-definition-actions > .control-button {
+  min-width: var(--control-icon-size);
+}

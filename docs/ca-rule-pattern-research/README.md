@@ -9,11 +9,11 @@ or range-2 neighborhoods. It is not an implementation specification.
 
 ## Conclusions
 
-The current catalog contains 155 presets across four neighborhoods. Its rule
-values are internally valid and there are no duplicate complete
-`neighborhood + B/S/C` configurations. One naming error should be corrected:
-the current `B38/S238/C2` entry is **HoneyLife**, not HoneyFlock. The actual
-HoneyFlock rule is `B38/S128/C2` and is not in the catalog.
+The catalog snapshot audited on 2026-08-12 contained 155 presets across four
+neighborhoods. Its rule values were internally valid, with no duplicate
+complete `neighborhood + B/S/C` configurations. One naming error should be
+corrected: the audited `B38/S238/C2` entry is **HoneyLife**, not HoneyFlock.
+The actual HoneyFlock rule is `B38/S128/C2` and was not in that snapshot.
 
 The strongest neighborhood expansion is:
 
@@ -64,6 +64,24 @@ separate concern.
   candidates and the known coverage gaps.
 - [Method and sources](method-and-sources.md) records scope, evidence policy,
   source snapshots, notation conversion, and validation limits.
+
+## Research Storage Policy
+
+Runtime pattern data is authoritative in
+[patternDefinitions.ts](../../src/constants/patterns/patternDefinitions.ts),
+with shared corpus rights in
+[patternRights.ts](../../src/constants/patterns/patternRights.ts). The app must
+not read research documents or local research caches.
+
+These committed documents retain durable methodology, conclusions, candidate
+coverage, exclusions, pinned corpus revisions, provenance, and licensing
+caveats. They deliberately do not reproduce normalized RLE payloads or the
+runtime catalogue row by row.
+
+Bulk downloads, generated inventories, validation output, and intermediate
+import records may live in an optional untracked research cache. A cached
+finding becomes durable only after review and explicit promotion into either
+the TypeScript catalogue or these research documents.
 
 ## Important Boundary
 

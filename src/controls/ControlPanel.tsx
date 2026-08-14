@@ -16,6 +16,7 @@ import { PanelToolbar } from './PanelToolbar';
 import { BrushDesignerScreen } from './screens/BrushDesignerScreen';
 import { ControlsScreen } from './screens/ControlsScreen';
 import { HomeScreenScaffold } from './screens/HomeScreenScaffold';
+import { PatternCatalogueScreen } from './screens/PatternCatalogueScreen';
 import { RandomizerScreen } from './screens/RandomizerScreen';
 import { RuleConfigScreen } from './screens/RuleConfigScreen';
 import { SeedDesignerScreen } from './screens/SeedDesignerScreen';
@@ -330,6 +331,10 @@ export function ControlPanel() {
     navigateToScreen('snapshots', 'forward');
   };
 
+  const openPatternCatalogue = () => {
+    navigateToScreen('pattern-catalogue', 'forward');
+  };
+
   const goBack = () => {
     navigateToScreen('home', 'back');
   };
@@ -399,6 +404,7 @@ export function ControlPanel() {
                       onSeedDesignerOpen={openSeedDesigner}
                       onVisualCustomizationOpen={openVisualCustomization}
                       onRandomizerOpen={openRandomizer}
+                      onPatternCatalogueOpen={openPatternCatalogue}
                       onRuleConfigOpen={openRuleConfig}
                       onControlsOpen={openControls}
                       onSnapshotsOpen={openSnapshots}
@@ -415,6 +421,9 @@ export function ControlPanel() {
                   )}
                   {instrumentMode === '2d' && renderedScreen === 'brush-designer' && (
                     <BrushDesignerScreen onBack={goBack} />
+                  )}
+                  {instrumentMode === '2d' && renderedScreen === 'pattern-catalogue' && (
+                    <PatternCatalogueScreen onBack={goBack} />
                   )}
                   {renderedScreen === 'snapshots' && (
                     <SnapshotsScreen onBack={goBack} />

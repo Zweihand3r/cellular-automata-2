@@ -2,7 +2,9 @@
 
 ## Inventory Result
 
-The exported catalog contains 155 presets:
+This is a snapshot of the exported preset catalog inspected on 2026-08-12;
+later rule or pattern catalogue work is outside this audit. The snapshot
+contains 155 presets:
 
 | Neighborhood | C2 | Generations | Total |
 | --- | ---: | ---: | ---: |

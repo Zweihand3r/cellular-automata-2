@@ -10,6 +10,7 @@ export type ControlPanelScreen =
   | 'rule-config'
   | 'seed-designer'
   | 'brush-designer'
+  | 'pattern-catalogue'
   | 'snapshots'
   | 'randomizer'
   | 'visual-customization'
@@ -25,6 +26,7 @@ export type ControlSectionId =
   | 'grid'
   | 'planet'
   | 'draw'
+  | 'patterns'
   | 'lineages'
   | 'randomizer'
   | 'randomizer-rule'
@@ -92,6 +94,7 @@ const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   grid: true,
   planet: false,
   draw: true,
+  patterns: false,
   lineages: true,
   randomizer: true,
   'randomizer-rule': false,

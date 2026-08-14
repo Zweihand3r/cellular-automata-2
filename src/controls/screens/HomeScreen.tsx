@@ -9,6 +9,7 @@ import { DrawSection } from '../sections/DrawSection';
 import { GridSection } from '../sections/GridSection';
 import { LineagesSection } from '../sections/LineagesSection';
 import { PlanetSection } from '../sections/PlanetSection';
+import { PatternsSection } from '../sections/PatternsSection';
 import { RandomizerSection } from '../sections/RandomizerSection';
 import { RuleSection } from '../sections/RuleSection';
 import { SeedSection } from '../sections/SeedSection';
@@ -20,6 +21,7 @@ export type HomeScreenSectionsProps = {
   onBrushDesignerOpen: () => void;
   onControlsOpen: () => void;
   onRandomizerOpen: () => void;
+  onPatternCatalogueOpen: () => void;
   onRuleConfigOpen: () => void;
   onSeedDesignerOpen: () => void;
   onSnapshotsOpen: () => void;
@@ -30,6 +32,7 @@ export function HomeScreenSections({
   onBrushDesignerOpen,
   onControlsOpen,
   onRandomizerOpen,
+  onPatternCatalogueOpen,
   onRuleConfigOpen,
   onSeedDesignerOpen,
   onSnapshotsOpen,
@@ -80,6 +83,8 @@ export function HomeScreenSections({
             onBrushDesignerOpen={onBrushDesignerOpen}
           />
         )}
+
+        <PatternsSection onPatternCatalogueOpen={onPatternCatalogueOpen} />
 
         <SnapshotsSection onSnapshotsOpen={onSnapshotsOpen} />
 

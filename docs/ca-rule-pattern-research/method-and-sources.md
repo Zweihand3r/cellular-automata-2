@@ -51,20 +51,24 @@ notation is retained when the neighborhood must be explicit, for example
 
 `C0` and `C1` in LtL sources mean two states. These documents normalize them to
 `C2`. LtL rules that include the middle cell in their count are converted to
-outer-totalistic survival counts only where the conversion is exact. The
-range-1 von Neumann Gnarl conversion is the important example:
-`R1,C0,M1,S1..1,B1..1,NN` becomes `B1/S0/C2`.
+outer-totalistic survival counts only where the conversion is exact. For
+range-1 von Neumann Gnarl, the centered-count LtL form
+`R1,C0,M1,S1..1,B1..1,NN` and Golly's outer-count HROT form
+`R1,C2,S0,B1,NN` are equivalent; both normalize to `B1/S0/C2`.
 
 ## Repository Snapshots
 
 The file inventories and dimensions in this research were checked against
-these exact revisions:
+these exact revisions. The LifeWiki mirror is used only where a small Conway
+phase was not available as a standalone file or literal in the selected Golly
+sources.
 
 | Corpus | Revision | Relevant material |
 | --- | --- | --- |
 | [Golly mirror](https://github.com/AlephAlpha/golly/tree/34de86c7ae41b9d82badb6fba6517418ea79dc05) | `34de86c7ae41b9d82badb6fba6517418ea79dc05` | `Patterns/Life`, `Patterns/Life-Like`, `Patterns/Generations`, `gollybase/ltlalgo.cpp` |
 | [MCell webapp](https://github.com/MiDevel/mcell-webapp/tree/c06c27d62ccf8044fde41002aa0732bf4738f008) | `c06c27d62ccf8044fde41002aa0732bf4738f008` | `data/rules.txt`, `data/patterns/Life`, `data/patterns/Generations`, `data/patterns/Weighted Life` |
 | [CAViewer](https://github.com/jedlimlx/Cellular-Automaton-Viewer/tree/3b735a092181ca577142659dfa863fa3dc6344ad) | `3b735a092181ca577142659dfa863fa3dc6344ad` | `rules/HROT`, `rules/HROT Generations`, neighborhood support docs |
+| [LifeWiki pattern mirror](https://github.com/thomasdunn/cellular-automata-patterns/tree/da960825fd04aab401d040912d01ce1029172b18) | `da960825fd04aab401d040912d01ce1029172b18` | Pinned standalone RLEs for Toad, Diehard, and Gosper glider gun |
 
 ## Primary References
 
@@ -89,6 +93,26 @@ Discovery-thread links are kept beside the affected rule or pattern in the
 other documents because a generic forum index is not enough to support a
 specific object claim.
 
+## Licensing and Attribution Boundary
+
+Technical validation does not make a source-derived payload
+redistribution-cleared. The pinned Golly repository declares
+GPL-2.0-or-later, but its pattern files do not independently settle the status
+of every contributed mathematical configuration. Preserve repository notices
+and embedded author, discoverer, and arranger credits, and review scope before
+shipping extracted coordinates.
+
+The pinned LifeWiki mirror declares ISC in `package.json`, contains no license
+file at that revision, and identifies its files as an upstream archive
+snapshot. Confirm that the declaration covers any selected upstream file and
+retain both mirror and pattern-level provenance before redistribution.
+
+MCell is used in this research for source and format evidence. Its pinned
+license is MIT with an additional requirement for visible attribution to
+Mirek Wojtowicz and `https://mcell.ca` in both UI and documentation when its
+material is used. Pattern-level credit and corpus-level rights are separate
+obligations; neither should be inferred from the other.
+
 ## Checks Performed
 
 - Loaded the project's exported catalog and counted 155 entries.
@@ -104,6 +128,9 @@ specific object claim.
 - Read RLE headers for initial dimensions and rejected patterns with either
   dimension above 2048.
 
-The patterns were source-verified, not independently re-simulated in the app.
-An implementation pass should run each imported phase under the app's exact
-boundary conditions and state encoding before calling it validated.
+The broad candidate catalog was source-verified rather than exhaustively
+re-simulated. The first curated selection was independently parsed and checked
+for payload bounds, symbols, hashes, rule behavior, and square D4 transforms.
+Future promotions should repeat those checks with matching standard rule
+semantics, then run through the app's GPU engine under the chosen finite
+boundary conditions.

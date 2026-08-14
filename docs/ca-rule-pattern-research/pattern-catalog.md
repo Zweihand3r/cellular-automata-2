@@ -3,6 +3,10 @@
 This is a source catalog and curation recommendation, not a claim that every
 listed file has already been converted into the app's seed format.
 
+The labels *current* and *new* refer to the preset snapshot audited on
+2026-08-12. Later runtime catalogue work does not change the historical
+coverage result recorded here.
+
 ## Selection Rules
 
 | Band | Initial bounding box | Intended use |
@@ -19,37 +23,21 @@ Generations RLEs may use `A`, `B`, and later state letters; those refractory
 states are part of the phase and must be preserved. Binary-only storage is
 valid only for source phases that actually contain the live state alone.
 
-## Recommended Conway's Life Core
+## Conway Selection Baseline
 
 Conway's Life has far more documented objects than the rest of the catalog
-combined. A deliberately small, representative library is more useful than
-attempting to mirror LifeWiki.
+combined. The first curated baseline therefore favors breadth over archive
+coverage: five still lifes, five oscillators, four spaceships, three finite
+transients, one gun, and one puffer. This is enough to exercise stationary,
+periodic, translating, long-lived, emitting, and debris-producing behavior
+without attempting to mirror LifeWiki.
 
-| Pattern | Type | Initial box | Band |
-| --- | --- | ---: | --- |
-| Block | still life | `2 x 2` | Brush |
-| Beehive | still life | `4 x 3` | Brush |
-| Loaf | still life | `4 x 4` | Brush |
-| Boat | still life | `3 x 3` | Brush |
-| Tub | still life | `3 x 3` | Brush |
-| Blinker | p2 oscillator | `3 x 1` | Brush |
-| Toad | p2 oscillator | `4 x 2` | Brush |
-| Beacon | p2 oscillator | `4 x 4` | Brush |
-| Pulsar | p3 oscillator | `13 x 13` | Brush |
-| Pentadecathlon | p15 oscillator | `10 x 3` | Brush |
-| Glider | c/4 diagonal spaceship | `3 x 3` | Brush |
-| Lightweight spaceship | c/2 orthogonal spaceship | `5 x 4` | Brush |
-| Middleweight spaceship | c/2 orthogonal spaceship | `6 x 4` | Brush |
-| Heavyweight spaceship | c/2 orthogonal spaceship | `7 x 5` | Brush |
-| R-pentomino | methuselah | `3 x 3` | Brush |
-| Acorn | methuselah | `7 x 3` | Brush |
-| Diehard | methuselah | `8 x 3` | Brush |
-| Gosper glider gun | p30 gun | `36 x 9` | Brush |
-| Puffer train | puffer | `5 x 18` | Brush |
-
-Primary pattern facts and RLE links are available from each pattern's
-[LifeWiki](https://conwaylife.com/wiki/Main_Page) page. The Golly distribution
-also supplies larger verified Life constructions.
+The current selection, payloads, credits, and rule keys belong in
+[patternDefinitions.ts](../../src/constants/patterns/patternDefinitions.ts).
+This document instead retains the broader candidate pool and research gaps.
+Primary Conway object facts are available through
+[LifeWiki](https://conwaylife.com/wiki/Main_Page), while the pinned Golly
+distribution supplies larger verified constructions.
 
 ### Screen-fit Life growth patterns
 
@@ -341,12 +329,13 @@ Large patterns can be reconsidered only if a smaller equivalent phase or a
 meaningful sub-pattern is sourced. Cropping an RLE without proof generally
 changes the object.
 
-## Import Validation Checklist for a Later Pass
+## Catalogue Promotion Checklist
 
 1. Match exact neighborhood, B set, S set, and C before exposing a pattern.
 2. Preserve every source state in Generations RLEs.
 3. Record initial width and height after trimming dead margins.
-4. Verify period/displacement or growth class under the app's actual engine.
+4. Verify period/displacement or growth class under matching rule semantics,
+   then confirm the promoted phase in the app's actual engine.
 5. Test all offered rotations/reflections; hexagonal transforms are not square
    D4 transforms.
 6. Mark torus-dependent and B0-background-dependent patterns explicitly.
