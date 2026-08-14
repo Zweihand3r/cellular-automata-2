@@ -14,6 +14,10 @@ import type {
   ShadingMode,
 } from '../../constants/visualPresets';
 import type { BrushShape } from '../../simulation/brush/brushTypes';
+import type {
+  FixedPatternSelection,
+  FixedPatternSettings,
+} from '../../simulation/patterns/fixedPattern';
 import type { CanvasTransformType } from '../../simulation/canvasTransforms';
 import type {
   LineageEncoding,
@@ -149,6 +153,7 @@ export type RuleActions = {
 };
 
 export type SeedState = {
+  fixedSeedPattern: FixedPatternSettings;
   seedApplyToken: number;
   seedModeId: SeedModeId;
   seedPatternId: SeedPatternId;
@@ -220,6 +225,7 @@ export type BrushState = {
   customBrushPatternId: SeedPatternId;
   customBrushParameters: SeedParameterValues;
   customBrushSeedValue: string;
+  fixedBrushPattern: FixedPatternSelection;
 };
 
 export type BrushActions = {

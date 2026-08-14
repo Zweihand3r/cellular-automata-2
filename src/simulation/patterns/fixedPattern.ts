@@ -1,0 +1,307 @@
+import type { PatternId } from '../../constants/patterns/patternDefinitions';
+import { CELL_STATE_ALIVE_BYTE, CELL_STATE_DEAD_BYTE } from '../cellState';
+import { normalizeRuleStateCount } from '../rules/ruleStateCount';
+import {
+  DEFAULT_PATTERN_ID,
+  getDecodedPattern,
+  getPatternDefinition,
+  isPatternId,
+} from './patternCatalog';
+import {
+  DEFAULT_PATTERN_PLACEMENT,
+  normalizePatternPlacement,
+  type PatternPlacementSettings,
+} from './patternPlacement';
+import { getPatternDocumentedRule } from './patternRules';
+
+export type PatternRotation = 0 | 1 | 2 | 3;
+
+export type PatternTransform = {
+  reflected: boolean;
+  rotation: PatternRotation;
+};
+
+export type FixedPatternSelection = {
+  patternId: PatternId;
+  transform: PatternTransform;
+};
+
+export type FixedPatternSettings = FixedPatternSelection & {
+  placement: PatternPlacementSettings;
+};
+
+export type FixedPatternStateMask = {
+  data: Uint8Array;
+  height: number;
+  key: string;
+  width: number;
+};
+
+type TransformedSourcePattern = {
+  height: number;
+  sourceStates: Uint8Array;
+  width: number;
+};
+
+export const DEFAULT_PATTERN_TRANSFORM: PatternTransform = {
+  reflected: false,
+  rotation: 0,
+};
+
+export const DEFAULT_FIXED_PATTERN_SELECTION: FixedPatternSelection = {
+  patternId: DEFAULT_PATTERN_ID,
+  transform: DEFAULT_PATTERN_TRANSFORM,
+};
+
+export const DEFAULT_FIXED_PATTERN_SETTINGS: FixedPatternSettings = {
+  ...DEFAULT_FIXED_PATTERN_SELECTION,
+  placement: DEFAULT_PATTERN_PLACEMENT,
+};
+
+const transformedPatterns = new Map<string, TransformedSourcePattern>();
+const stateMasks = new Map<string, FixedPatternStateMask>();
+
+export function normalizeFixedPatternSelection(
+  selection: {
+    patternId?: unknown;
+    transform?: Partial<PatternTransform>;
+  } | undefined,
+): FixedPatternSelection {
+  return {
+    patternId: isPatternId(selection?.patternId)
+      ? selection.patternId
+      : DEFAULT_FIXED_PATTERN_SELECTION.patternId,
+    transform: normalizePatternTransform(selection?.transform),
+  };
+}
+
+export function normalizeFixedPatternSettings(
+  settings: {
+    patternId?: unknown;
+    placement?: Partial<PatternPlacementSettings>;
+    transform?: Partial<PatternTransform>;
+  } | undefined,
+): FixedPatternSettings {
+  return {
+    ...normalizeFixedPatternSelection(settings),
+    placement: normalizePatternPlacement(settings?.placement),
+  };
+}
+
+export function getFixedPatternFootprint(
+  selection: FixedPatternSelection,
+) {
+  const pattern = getTransformedSourcePattern(selection);
+
+  return {
+    height: pattern.height,
+    width: pattern.width,
+  };
+}
+
+export function createFixedPatternStateMask(
+  selection: FixedPatternSelection,
+  targetStateCount: number,
+): FixedPatternStateMask {
+  const normalized = normalizeFixedPatternSelection(selection);
+  const safeTargetStateCount = normalizeRuleStateCount(targetStateCount);
+  const key = createSelectionKey(normalized, safeTargetStateCount);
+  const cached = stateMasks.get(key);
+
+  if (cached) {
+    return cached;
+  }
+
+  const definition = getPatternDefinition(normalized.patternId);
+  const documentedRule = getPatternDocumentedRule(definition);
+  const pattern = getTransformedSourcePattern(normalized);
+
+  if (pattern.sourceStates.some(
+    (state) => state >= documentedRule.stateCount,
+  )) {
+    throw new Error(
+      `Pattern ${definition.name} contains a state outside its documented C${documentedRule.stateCount} rule.`,
+    );
+  }
+
+  const data = pattern.sourceStates.map((sourceState) => (
+    mapPatternSourceStateToEngine(
+      sourceState,
+      documentedRule.stateCount,
+      safeTargetStateCount,
+    )
+  ));
+  const mask = {
+    data,
+    height: pattern.height,
+    key,
+    width: pattern.width,
+  };
+
+  stateMasks.set(key, mask);
+  return mask;
+}
+
+export function mapPatternSourceStateToEngine(
+  sourceState: number,
+  documentedStateCount: number,
+  targetStateCount: number,
+) {
+  const safeSourceState = Math.max(0, Math.floor(sourceState));
+
+  if (safeSourceState === 0) {
+    return CELL_STATE_DEAD_BYTE;
+  }
+
+  if (safeSourceState === 1) {
+    return CELL_STATE_ALIVE_BYTE;
+  }
+
+  const sourceRefractoryCount = normalizeRuleStateCount(
+    documentedStateCount,
+  ) - 2;
+  const targetRefractoryCount = normalizeRuleStateCount(targetStateCount) - 2;
+
+  if (targetRefractoryCount <= 0) {
+    return CELL_STATE_DEAD_BYTE;
+  }
+
+  const sourceCountdown = documentedStateCount - safeSourceState;
+
+  if (sourceCountdown < 1 || sourceCountdown > sourceRefractoryCount) {
+    throw new Error(
+      `Pattern source state ${safeSourceState} is invalid for C${documentedStateCount}.`,
+    );
+  }
+
+  if (sourceRefractoryCount <= 1) {
+    return targetRefractoryCount;
+  }
+
+  const remainingProgress = (sourceCountdown - 1)
+    / (sourceRefractoryCount - 1);
+
+  return Math.round(
+    1 + remainingProgress * (targetRefractoryCount - 1),
+  );
+}
+
+function getTransformedSourcePattern(
+  selection: FixedPatternSelection,
+): TransformedSourcePattern {
+  const normalized = normalizeFixedPatternSelection(selection);
+  const key = createSelectionKey(normalized);
+  const cached = transformedPatterns.get(key);
+
+  if (cached) {
+    return cached;
+  }
+
+  const decoded = getDecodedPattern(normalized.patternId);
+  const reflectedStates = normalized.transform.reflected
+    ? reflectSourceStatesHorizontally(
+        decoded.sourceStates,
+        decoded.width,
+        decoded.height,
+      )
+    : decoded.sourceStates;
+  const transformed = rotateSourceStates(
+    reflectedStates,
+    decoded.width,
+    decoded.height,
+    normalized.transform.rotation,
+  );
+
+  transformedPatterns.set(key, transformed);
+  return transformed;
+}
+
+function reflectSourceStatesHorizontally(
+  sourceStates: Uint8Array,
+  width: number,
+  height: number,
+) {
+  const reflected = new Uint8Array(sourceStates.length);
+
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      reflected[y * width + (width - 1 - x)] = sourceStates[y * width + x];
+    }
+  }
+
+  return reflected;
+}
+
+function rotateSourceStates(
+  sourceStates: Uint8Array,
+  width: number,
+  height: number,
+  rotation: PatternRotation,
+): TransformedSourcePattern {
+  if (rotation === 0) {
+    return { height, sourceStates, width };
+  }
+
+  const transformedWidth = rotation % 2 === 0 ? width : height;
+  const transformedHeight = rotation % 2 === 0 ? height : width;
+  const transformedStates = new Uint8Array(sourceStates.length);
+
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const sourceState = sourceStates[y * width + x];
+      let transformedX: number;
+      let transformedY: number;
+
+      if (rotation === 1) {
+        transformedX = height - 1 - y;
+        transformedY = x;
+      } else if (rotation === 2) {
+        transformedX = width - 1 - x;
+        transformedY = height - 1 - y;
+      } else {
+        transformedX = y;
+        transformedY = width - 1 - x;
+      }
+
+      transformedStates[
+        transformedY * transformedWidth + transformedX
+      ] = sourceState;
+    }
+  }
+
+  return {
+    height: transformedHeight,
+    sourceStates: transformedStates,
+    width: transformedWidth,
+  };
+}
+
+function normalizePatternTransform(
+  transform: Partial<PatternTransform> | undefined,
+): PatternTransform {
+  const requestedRotation = Number(transform?.rotation);
+  const rotation = Number.isFinite(requestedRotation)
+    ? modulo(Math.round(requestedRotation), 4) as PatternRotation
+    : DEFAULT_PATTERN_TRANSFORM.rotation;
+
+  return {
+    reflected: transform?.reflected === true,
+    rotation,
+  };
+}
+
+function createSelectionKey(
+  selection: FixedPatternSelection,
+  stateCount?: number,
+) {
+  return [
+    selection.patternId,
+    selection.transform.rotation,
+    selection.transform.reflected ? 1 : 0,
+    stateCount,
+  ].filter((value) => value !== undefined).join('|');
+}
+
+function modulo(value: number, divisor: number) {
+  return ((value % divisor) + divisor) % divisor;
+}

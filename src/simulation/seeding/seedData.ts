@@ -2,6 +2,7 @@ import type { GridMetrics } from '../engine/engineTypes';
 import { clampInteger } from '../../utilities/numberUtils';
 import { CELL_STATE_ALIVE_BYTE, CELL_STATE_DEAD_BYTE } from '../cellState';
 import { createImageSeedData } from './imageSeedData';
+import { createFixedPatternSeedData } from './fixedPatternSeedData';
 import { evaluateSeedAgeStamp } from './seedAgeStamp';
 import { normalizeSeedLineageIds } from './seedLineages';
 import { evaluateSeedCell, evaluateSeedLineageSlot } from './seedPatterns';
@@ -92,10 +93,12 @@ export function createSeedSourceData({
   ageStep,
   gridMetrics,
   source,
+  stateCount,
 }: {
   ageStep: number;
   gridMetrics: GridMetrics;
   source: SeedSource;
+  stateCount: number;
 }) {
   if (source.type === 'image') {
     return createImageSeedData({
@@ -104,6 +107,16 @@ export function createSeedSourceData({
       gridMetrics,
       lineageIds: source.lineageIds,
       settings: source.settings,
+    });
+  }
+
+  if (source.type === 'fixed-pattern') {
+    return createFixedPatternSeedData({
+      ageStep,
+      gridMetrics,
+      lineageIds: source.lineageIds,
+      settings: source.settings,
+      stateCount,
     });
   }
 

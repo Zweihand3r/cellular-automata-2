@@ -1,5 +1,6 @@
 import type { GridMetrics } from '../engine/engineTypes';
 import type { SeedAgeStampMode } from '../../constants/seedOptions';
+import type { FixedPatternSettings } from '../patterns/fixedPattern';
 
 export type SeedPatternId =
   | 'noise'
@@ -52,6 +53,11 @@ export type ImageSeedSettings = {
   inverted: boolean;
 };
 
+export type FixedPatternSeedSettings = FixedPatternSettings & {
+  ageStampMode: SeedAgeStampMode;
+  seedValue: string;
+};
+
 export type SeedSource =
   | {
       type: 'pattern';
@@ -63,6 +69,11 @@ export type SeedSource =
       asset: ImageSeedAsset;
       lineageIds: readonly number[];
       settings: ImageSeedSettings;
+    }
+  | {
+      type: 'fixed-pattern';
+      lineageIds: readonly number[];
+      settings: FixedPatternSeedSettings;
     };
 
 export type SeedBounds = {

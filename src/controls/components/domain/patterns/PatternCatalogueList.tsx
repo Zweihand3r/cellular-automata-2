@@ -4,10 +4,10 @@ import {
   PATTERN_DEFINITIONS,
   type PatternDefinition,
 } from '../../../../constants/patterns/patternDefinitions';
+import { getDecodedPattern } from '../../../../simulation/patterns/patternCatalog';
 import { PatternDefinitionDetails } from './PatternDefinitionDetails';
 import { PatternPreview } from './PatternPreview';
 import { formatPatternSummary } from './patternPresentation';
-import { getDecodedPattern } from './patternPreviewData';
 import type { PatternCatalogueRole } from './patternCatalogueRoles';
 import './PatternCatalogueList.css';
 

@@ -83,10 +83,13 @@ void main() {
   vec4 baseColor = texture2D(sourceTexture, worldUv);
   vec2 cell = floor(worldUv * gridSize);
   float safeSize = max(1.0, floor(previewSize));
-  vec2 previewMin = previewCenter - floor((safeSize - 1.0) * 0.5);
-  vec2 previewMax = previewMin + safeSize - 1.0;
+  vec2 previewDimensions = previewUseMask > 0.5
+    ? previewMaskSize
+    : vec2(safeSize);
+  vec2 previewMin = previewCenter - floor((previewDimensions - 1.0) * 0.5);
+  vec2 previewMax = previewMin + previewDimensions - 1.0;
   float mask = previewUseMask > 0.5
-    ? customPreviewMask(cell, previewMin)
+    ? step(0.5, customPreviewMask(cell, previewMin) * 255.0)
     : previewMask(cell, previewMin, previewMax, safeSize);
   float innerSize = safeSize - 2.0;
   vec2 innerMin = previewCenter - floor((innerSize - 1.0) * 0.5);

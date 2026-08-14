@@ -46,6 +46,7 @@ export class SeedPass {
         maxRows: this.targets.height,
       },
       source: seedSource,
+      stateCount: visualSettings.stateCount,
     });
     const seedTexture = new DataTexture(
       seed,

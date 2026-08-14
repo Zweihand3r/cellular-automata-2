@@ -3,6 +3,10 @@ import {
   type SeedAgeStampMode,
 } from '../../constants/seedOptions';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
+import {
+  DEFAULT_FIXED_PATTERN_SETTINGS,
+  normalizeFixedPatternSettings,
+} from '../../simulation/patterns/fixedPattern';
 import { DEFAULT_IMAGE_SEED_SETTINGS } from '../../simulation/seeding/imageSeedData';
 import {
   resolveSeedPresetParameters,
@@ -42,6 +46,9 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
   set,
   get,
 ) => ({
+  fixedSeedPattern: normalizeFixedPatternSettings(
+    DEFAULT_FIXED_PATTERN_SETTINGS,
+  ),
   seedApplyToken: 0,
   seedModeId: DEFAULT_SEED_SETTINGS.patternId,
   seedPatternId: DEFAULT_SEED_SETTINGS.patternId,

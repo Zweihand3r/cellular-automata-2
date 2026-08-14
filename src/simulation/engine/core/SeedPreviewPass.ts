@@ -83,6 +83,7 @@ export class SeedPreviewPass {
       ageStep: visualSettings.ageGradient.ageStep,
       height: this.targets.height,
       source,
+      stateCount: visualSettings.stateCount,
       width: this.targets.width,
     });
 
@@ -103,6 +104,7 @@ export class SeedPreviewPass {
         maxRows: this.targets.height,
       },
       source,
+      stateCount: visualSettings.stateCount,
     });
     this.seedTexture = new DataTexture(
       seed,
@@ -143,11 +145,13 @@ function createSeedTextureKey({
   ageStep,
   height,
   source,
+  stateCount,
   width,
 }: {
   ageStep: number;
   height: number;
   source: NonNullable<SeedPreviewOverlay['source']>;
+  stateCount: number;
   width: number;
 }) {
   if (source.type === 'image') {
@@ -162,6 +166,28 @@ function createSeedTextureKey({
       source.settings.maskSource,
       source.settings.threshold,
       source.settings.inverted,
+    ].join('|');
+  }
+
+  if (source.type === 'fixed-pattern') {
+    return [
+      width,
+      height,
+      ageStep,
+      source.lineageIds.join(','),
+      source.settings.ageStampMode,
+      source.settings.seedValue,
+      source.settings.patternId,
+      stateCount,
+      source.settings.transform.rotation,
+      source.settings.transform.reflected ? 1 : 0,
+      source.settings.placement.mode,
+      source.settings.placement.xOffset,
+      source.settings.placement.yOffset,
+      source.settings.placement.tileAreaWidth,
+      source.settings.placement.tileAreaHeight,
+      source.settings.placement.gapX,
+      source.settings.placement.gapY,
     ].join('|');
   }
 

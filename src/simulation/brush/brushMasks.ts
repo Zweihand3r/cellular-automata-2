@@ -1,11 +1,16 @@
 import { evaluateSeedCell, getSeedPattern } from '../seeding/seedPatterns';
+import { createFixedPatternStateMask } from '../patterns/fixedPattern';
 import type {
   SeedParameter,
   SeedParameterValue,
   SeedParameterValues,
   SeedPatternId,
 } from '../seeding/seedTypes';
-import type { BrushMaskData, CustomBrushSettings } from './brushTypes';
+import type {
+  BrushMaskData,
+  CustomBrushSettings,
+  FixedPatternBrushSettings,
+} from './brushTypes';
 import type { BrushPrimitiveShape } from './brushTypes';
 
 export const DEFAULT_CUSTOM_BRUSH_SETTINGS: CustomBrushSettings = {
@@ -106,6 +111,20 @@ export function createBrushMask(settings: CustomBrushSettings, brushSize: number
     height: size,
     data,
     key: createBrushMaskKey(settings, parameters, size),
+  };
+}
+
+export function createFixedPatternBrushMask(
+  settings: FixedPatternBrushSettings,
+  stateCount: number,
+): BrushMaskData {
+  const pattern = createFixedPatternStateMask(settings, stateCount);
+
+  return {
+    data: pattern.data,
+    height: pattern.height,
+    key: `fixed|${pattern.key}`,
+    width: pattern.width,
   };
 }
 

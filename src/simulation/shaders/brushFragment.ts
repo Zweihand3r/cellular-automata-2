@@ -56,7 +56,7 @@ float brushMask(vec2 cell, vec2 brushMin, vec2 brushMax, float safeSize) {
   return circleMask(cell, shapeCenter, safeSize);
 }
 
-float customMask(vec2 cell, vec2 brushMin) {
+float customState(vec2 cell, vec2 brushMin) {
   vec2 local = cell - brushMin;
   float insideMask =
     step(0.0, local.x) *
@@ -77,11 +77,15 @@ void main() {
   vec4 previousCell = texture2D(stateTexture, vUv);
   vec2 cell = floor(vUv * gridSize);
   float safeSize = max(1.0, floor(brushSize));
-  vec2 brushMin = brushCenter - floor((safeSize - 1.0) * 0.5);
-  vec2 brushMax = brushMin + safeSize - 1.0;
-  float mask = brushUseMask > 0.5
-    ? customMask(cell, brushMin)
+  vec2 stampSize = brushUseMask > 0.5
+    ? brushMaskSize
+    : vec2(safeSize);
+  vec2 brushMin = brushCenter - floor((stampSize - 1.0) * 0.5);
+  vec2 brushMax = brushMin + stampSize - 1.0;
+  float stampState = brushUseMask > 0.5
+    ? customState(cell, brushMin)
     : brushMask(cell, brushMin, brushMax, safeSize);
+  float mask = step(0.5, stampState * BYTE_SCALE);
 
   if (mask > 0.5) {
     if (brushMode < 0.5) {
@@ -90,6 +94,16 @@ void main() {
     }
 
     float safeLineageId = clamp(floor(lineageId + 0.5), 0.0, MAX_LINEAGE_ID);
+
+    if (isAliveCellState(stampState) < 0.5) {
+      gl_FragColor = vec4(
+        stampState,
+        0.0,
+        0.0,
+        safeLineageId / BYTE_SCALE
+      );
+      return;
+    }
 
     gl_FragColor = vec4(
       CELL_STATE_ALIVE,

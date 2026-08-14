@@ -6,6 +6,10 @@ import {
 } from '../../simulation/brush/brushMasks';
 import { createSeedValue } from '../../simulation/seeding/seedRandom';
 import { getSeedPattern } from '../../simulation/seeding/seedPatterns';
+import {
+  DEFAULT_FIXED_PATTERN_SELECTION,
+  normalizeFixedPatternSelection,
+} from '../../simulation/patterns/fixedPattern';
 import { clampInteger } from '../../utilities/numberUtils';
 import type {
   BrushSlice,
@@ -23,6 +27,9 @@ export const createBrushSlice: InstrumentSliceCreator<BrushSlice> = (set) => ({
   customBrushPatternId: DEFAULT_CUSTOM_BRUSH_SETTINGS.patternId,
   customBrushParameters: DEFAULT_CUSTOM_BRUSH_SETTINGS.parameters,
   customBrushSeedValue: DEFAULT_CUSTOM_BRUSH_SETTINGS.seedValue,
+  fixedBrushPattern: normalizeFixedPatternSelection(
+    DEFAULT_FIXED_PATTERN_SELECTION,
+  ),
   toggleBrush: () => {
     set((state) => ({ brushEnabled: !state.brushEnabled }));
   },

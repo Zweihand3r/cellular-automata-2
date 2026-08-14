@@ -1,5 +1,6 @@
 export type DecodedPattern = {
   height: number;
+  maxSourceState: number;
   occupiedCellCount: number;
   // Source RLE state indices; stamping must map these to engine R-channel bytes.
   sourceStates: Uint8Array;
@@ -16,6 +17,7 @@ export function decodePatternRle(rle: string): DecodedPattern {
   const cells: PatternCell[] = [];
   let countText = '';
   let height = 1;
+  let maxSourceState = 0;
   let terminated = false;
   let width = 0;
   let x = 0;
@@ -58,6 +60,8 @@ export function decodePatternRle(rle: string): DecodedPattern {
     }
 
     if (sourceState > 0) {
+      maxSourceState = Math.max(maxSourceState, sourceState);
+
       for (let offset = 0; offset < count; offset += 1) {
         cells.push({ sourceState, x: x + offset, y });
       }
@@ -81,6 +85,7 @@ export function decodePatternRle(rle: string): DecodedPattern {
 
   return {
     height: normalizedHeight,
+    maxSourceState,
     occupiedCellCount: cells.length,
     sourceStates,
     width: normalizedWidth,

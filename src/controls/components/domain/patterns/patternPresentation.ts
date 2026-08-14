@@ -1,11 +1,8 @@
-import { EXTENDED_RULE_PRESET_GROUPS } from '../../../../constants/extendedRulePresets';
-import { RULE_CATALOG } from '../../../../constants/rulePresets';
 import type {
   PatternDefinition,
   PatternTag,
 } from '../../../../constants/patterns/patternDefinitions';
-import { getRuleCatalogEntryKey } from '../../../../simulation/rules/ruleCatalog';
-import { getRuleNeighborhood } from '../../../../simulation/rules/ruleNeighborhood';
+import { getPatternDocumentedRule } from '../../../../simulation/patterns/patternRules';
 import { formatRuleNotation } from '../../../../simulation/rules/ruleNotation';
 
 export type PatternRulePresentation = {
@@ -14,42 +11,17 @@ export type PatternRulePresentation = {
   notation: string;
 };
 
-const patternRules = new Map<string, PatternRulePresentation>([
-  ...RULE_CATALOG.map((entry) => {
-    const neighborhood = getRuleNeighborhood(entry.neighborhoodId);
-
-    return [
-      getRuleCatalogEntryKey(entry),
-      {
-        name: entry.name,
-        neighborhood: neighborhood.label,
-        notation: formatRuleNotation(entry, {
-          maxNeighborCount: entry.maxNeighborCount,
-        }),
-      },
-    ] as const;
-  }),
-  ...EXTENDED_RULE_PRESET_GROUPS.flatMap((group) => (
-    group.presets.map((preset) => [
-      `2d:${group.id}:${preset.id}`,
-      {
-        name: preset.name,
-        neighborhood: group.label,
-        notation: formatRuleNotation(preset, {
-          maxNeighborCount: group.neighborhoodOffsets.length,
-        }),
-      },
-    ] as const)
-  )),
-]);
-
 export function getPatternRulePresentation(
   definition: PatternDefinition,
 ): PatternRulePresentation {
-  return patternRules.get(definition.ruleKey) ?? {
-    name: 'Documented rule',
-    neighborhood: 'Documented neighborhood',
-    notation: definition.ruleKey,
+  const rule = getPatternDocumentedRule(definition);
+
+  return {
+    name: rule.name,
+    neighborhood: rule.neighborhoodLabel,
+    notation: formatRuleNotation(rule, {
+      maxNeighborCount: rule.maxNeighborCount,
+    }),
   };
 }
 

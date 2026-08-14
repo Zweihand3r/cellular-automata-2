@@ -265,3 +265,5 @@ export const PATTERN_DEFINITIONS = [
     tags: ['showcase'],
   },
 ] as const satisfies readonly PatternDefinition[];
+
+export type PatternId = (typeof PATTERN_DEFINITIONS)[number]['id'];
