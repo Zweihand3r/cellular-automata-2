@@ -1,5 +1,6 @@
 import { Ellipsis } from 'lucide-react';
 import {
+  useId,
   useRef,
   useState,
   type CSSProperties,
@@ -7,18 +8,37 @@ import {
 import { createPortal } from 'react-dom';
 import { useAnchoredPopover } from '../../../hooks/useAnchoredPopover';
 import { Button } from '../../ui/Button';
+import {
+  ControlPopover,
+  type ControlPopoverGroup,
+} from '../../ui/control-popover/ControlPopover';
 import { FloatingTooltip } from '../../ui/FloatingTooltip';
 import { PopoverSurface } from '../../ui/PopoverSurface';
 import './PatternDocumentedRuleAction.css';
 
 const RULE_ACTION_DETAIL = 'Sets the instrument rule and neighborhood.';
 const TOOLTIP_DELAY_MS = 350;
+const DOCUMENTED_RULE_GROUPS = [
+  {
+    id: 'documented-rule',
+    items: [
+      {
+        description: RULE_ACTION_DETAIL,
+        id: 'apply-documented-rule',
+        label: 'Apply documented rule',
+        type: 'button',
+        onSelect: () => undefined,
+      },
+    ],
+  },
+] as const satisfies readonly ControlPopoverGroup[];
 
 export function PatternDocumentedRuleOverflow({
   patternName,
 }: {
   patternName: string;
 }) {
+  const popoverId = useId();
   const {
     closePopover,
     isOpen,
@@ -33,8 +53,9 @@ export function PatternDocumentedRuleOverflow({
     <>
       <Button
         ref={triggerRef}
+        aria-controls={isOpen ? popoverId : undefined}
         aria-expanded={isOpen}
-        aria-haspopup="menu"
+        aria-haspopup="dialog"
         aria-label={ariaLabel}
         icon={<Ellipsis aria-hidden="true" size={15} strokeWidth={2.4} />}
         title={ariaLabel}
@@ -48,21 +69,17 @@ export function PatternDocumentedRuleOverflow({
       {isOpen && createPortal(
         <PopoverSurface
           ref={popoverRef}
+          id={popoverId}
           aria-label={ariaLabel}
           className="pattern-rule-menu"
-          role="menu"
+          role="dialog"
           style={position as CSSProperties}
           tabIndex={-1}
         >
-          <button
-            type="button"
-            className="pattern-rule-menu-item"
-            role="menuitem"
-            onClick={() => closePopover()}
-          >
-            <span>Apply documented rule</span>
-            <span>{RULE_ACTION_DETAIL}</span>
-          </button>
+          <ControlPopover
+            groups={DOCUMENTED_RULE_GROUPS}
+            onRequestClose={() => closePopover()}
+          />
         </PopoverSurface>,
         document.body,
       )}

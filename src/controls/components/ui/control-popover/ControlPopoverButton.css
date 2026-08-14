@@ -1,4 +1,5 @@
 .control-popover-button {
+  width: 100%;
   min-height: var(--control-height-small);
   display: flex;
   align-items: center;
@@ -16,6 +17,30 @@
     background 160ms ease,
     color 160ms ease,
     transform 160ms ease;
+}
+
+.control-popover-button.has-description {
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+
+.control-popover-button-copy {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.control-popover-button-label,
+.control-popover-button-description {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.control-popover-button-description {
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: var(--control-font-weight);
+  line-height: 1.2;
 }
 
 .control-popover-button.is-navigation {

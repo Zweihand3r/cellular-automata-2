@@ -19,6 +19,7 @@ export function ControlPopoverButton({
     <button
       className={[
         'control-popover-button',
+        item.description !== undefined ? 'has-description' : '',
         isNavigation ? 'is-navigation' : '',
       ].filter(Boolean).join(' ')}
       disabled={item.disabled}
@@ -35,7 +36,14 @@ export function ControlPopoverButton({
         }
       }}
     >
-      {item.label}
+      <span className="control-popover-button-copy">
+        <span className="control-popover-button-label">{item.label}</span>
+        {item.description !== undefined && (
+          <span className="control-popover-button-description">
+            {item.description}
+          </span>
+        )}
+      </span>
       {isNavigation && (
         <ChevronRight aria-hidden="true" size={14} strokeWidth={2.2} />
       )}
