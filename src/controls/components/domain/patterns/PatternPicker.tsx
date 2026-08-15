@@ -1,0 +1,79 @@
+import { useState } from 'react';
+import type { PatternId } from '../../../../constants/patterns/patternDefinitions';
+import { getPatternDefinition } from '../../../../simulation/patterns/patternCatalog';
+import { usePatternCatalogueStore } from '../../../../state/usePatternCatalogueStore';
+import { Picker } from '../../ui/Picker';
+import { PatternCollectionToggle } from './PatternCollectionToggle';
+import {
+  getFavoritePatternDefinitions,
+  getRecentPatternDefinitions,
+  resolvePatternCollection,
+  type PatternCollection,
+} from './patternCollections';
+
+export function PatternPicker({
+  onSelect,
+  patternId,
+}: {
+  onSelect: (patternId: PatternId) => void;
+  patternId: PatternId;
+}) {
+  const [requestedCollection, setRequestedCollection] =
+    useState<PatternCollection>('favorites');
+  const favoritePatternIds = usePatternCatalogueStore(
+    (state) => state.favoritePatternIds,
+  );
+  const recentPatternIds = usePatternCatalogueStore(
+    (state) => state.recentPatternIds,
+  );
+  const recordRecentPattern = usePatternCatalogueStore(
+    (state) => state.recordRecentPattern,
+  );
+  const favoritePatterns = getFavoritePatternDefinitions(favoritePatternIds);
+  const recentPatterns = getRecentPatternDefinitions(recentPatternIds);
+  const hasFavorites = favoritePatterns.length > 0;
+  const hasRecent = recentPatterns.length > 0;
+  const collection = resolvePatternCollection(
+    requestedCollection,
+    hasFavorites,
+    hasRecent,
+  );
+  const selectedPattern = getPatternDefinition(patternId);
+  const patterns = collection === 'favorites'
+    ? favoritePatterns
+    : recentPatterns;
+
+  if (!hasFavorites && !hasRecent) {
+    return selectedPattern.name;
+  }
+
+  const selectPattern = (nextPatternId: PatternId) => {
+    recordRecentPattern(nextPatternId);
+    onSelect(nextPatternId);
+  };
+
+  return (
+    <Picker<PatternId>
+      ariaLabel="Choose pattern"
+      controls={(
+        <PatternCollectionToggle
+          collection={collection}
+          compact
+          hasFavorites={hasFavorites}
+          hasRecent={hasRecent}
+          onChange={setRequestedCollection}
+        />
+      )}
+      emptyMessage={`No ${collection === 'favorites' ? 'favorite' : 'recent'} patterns.`}
+      options={patterns.map((pattern) => ({
+        label: pattern.name,
+        value: pattern.id,
+      }))}
+      title={selectedPattern.name}
+      triggerLabel={selectedPattern.name}
+      value={patternId}
+      variant="summary"
+      onChange={selectPattern}
+    />
+  );
+}

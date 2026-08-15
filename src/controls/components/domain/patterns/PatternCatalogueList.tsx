@@ -2,7 +2,8 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useState } from 'react';
 import {
   PATTERN_DEFINITIONS,
-  type PatternDefinition,
+  type PatternCatalogueDefinition,
+  type PatternId,
 } from '../../../../constants/patterns/patternDefinitions';
 import { getDecodedPattern } from '../../../../simulation/patterns/patternCatalog';
 import { PatternDefinitionDetails } from './PatternDefinitionDetails';
@@ -23,14 +24,14 @@ export function PatternCatalogueList({
   role,
   selectedPatternId,
 }: {
-  onPatternApply?: (patternId: string) => void;
-  onPatternSelect?: (patternId: string) => void;
+  onPatternApply?: (patternId: PatternId) => void;
+  onPatternSelect?: (patternId: PatternId) => void;
   query?: string;
   role: PatternCatalogueRole;
-  selectedPatternId?: string | null;
+  selectedPatternId?: PatternId | null;
 }) {
-  const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [internalSelectedId, setInternalSelectedId] = useState<string | null>(null);
+  const [expandedId, setExpandedId] = useState<PatternId | null>(null);
+  const [internalSelectedId, setInternalSelectedId] = useState<PatternId | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const transition = prefersReducedMotion ? { duration: 0 } : itemTransition;
   const selectedId = selectedPatternId === undefined
@@ -46,7 +47,7 @@ export function PatternCatalogueList({
         definition.ruleKey,
       ].some((value) => value?.toLocaleLowerCase().includes(normalizedQuery)));
 
-  const handleItemClick = (patternId: string) => {
+  const handleItemClick = (patternId: PatternId) => {
     if (selectedId !== patternId) {
       onPatternSelect?.(patternId);
     }
@@ -97,9 +98,9 @@ function PatternCatalogueItem({
   selected,
   transition,
 }: {
-  definition: PatternDefinition;
+  definition: PatternCatalogueDefinition;
   expanded: boolean;
-  onApply?: (patternId: string) => void;
+  onApply?: (patternId: PatternId) => void;
   onClick: () => void;
   role: PatternCatalogueRole;
   selected: boolean;
@@ -160,8 +161,8 @@ function PatternExpandedContent({
   onApply,
   role,
 }: {
-  definition: PatternDefinition;
-  onApply?: (patternId: string) => void;
+  definition: PatternCatalogueDefinition;
+  onApply?: (patternId: PatternId) => void;
   role: PatternCatalogueRole;
 }) {
   const pattern = getDecodedPattern(definition);

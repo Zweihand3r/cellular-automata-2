@@ -47,6 +47,7 @@ export type SelectProps<TValue extends SelectValue = SelectValue> = {
   onChange: (value: TValue) => void;
 };
 
+// Use Picker when the option surface needs search, filters, or other controls.
 export function Select<TValue extends SelectValue>({
   ariaLabel,
   className,

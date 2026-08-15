@@ -1,7 +1,11 @@
 import { Star } from 'lucide-react';
-import type { PatternDefinition } from '../../../../constants/patterns/patternDefinitions';
+import type {
+  PatternCatalogueDefinition,
+  PatternId,
+} from '../../../../constants/patterns/patternDefinitions';
 import { PATTERN_RIGHTS } from '../../../../constants/patterns/patternRights';
 import type { DecodedPattern } from '../../../../simulation/patterns/decodePatternRle';
+import { usePatternCatalogueStore } from '../../../../state/usePatternCatalogueStore';
 import { Button } from '../../ui/Button';
 import {
   ButtonGroup,
@@ -19,8 +23,8 @@ import {
 import './PatternDefinitionDetails.css';
 
 type PatternDefinitionDetailsProps = {
-  definition: PatternDefinition;
-  onApply?: (patternId: string) => void;
+  definition: PatternCatalogueDefinition;
+  onApply?: (patternId: PatternId) => void;
   pattern: DecodedPattern;
   role: PatternCatalogueRole;
 };
@@ -31,8 +35,15 @@ export function PatternDefinitionDetails({
   pattern,
   role,
 }: PatternDefinitionDetailsProps) {
+  const favoritePatternIds = usePatternCatalogueStore(
+    (state) => state.favoritePatternIds,
+  );
+  const togglePatternFavorite = usePatternCatalogueStore(
+    (state) => state.togglePatternFavorite,
+  );
   const rights = PATTERN_RIGHTS[definition.rights];
   const rule = getPatternRulePresentation(definition);
+  const isFavorite = favoritePatternIds.includes(definition.id);
   const details = [
     { label: 'Rule', value: `${rule.name} \u00b7 ${rule.notation}` },
     { label: 'Neighborhood', value: rule.neighborhood },
@@ -70,9 +81,20 @@ export function PatternDefinitionDetails({
 
       <div className={`pattern-definition-actions is-${role}`}>
         <Button
-          aria-label={`Favorite ${definition.name}`}
-          icon={<Star aria-hidden="true" size={14} strokeWidth={2.4} />}
-          title={`Favorite ${definition.name}`}
+          aria-label={`${isFavorite ? 'Remove' : 'Add'} ${definition.name} ${
+            isFavorite ? 'from' : 'to'
+          } favorites`}
+          aria-pressed={isFavorite}
+          icon={(
+            <Star
+              aria-hidden="true"
+              fill={isFavorite ? 'currentColor' : 'none'}
+              size={14}
+              strokeWidth={2.4}
+            />
+          )}
+          title={`${isFavorite ? 'Remove from' : 'Add to'} favorites`}
+          onClick={() => togglePatternFavorite(definition.id)}
         />
 
         {role === 'browse' && (

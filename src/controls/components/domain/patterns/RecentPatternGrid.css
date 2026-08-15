@@ -1,0 +1,27 @@
+.recent-pattern-shortcuts {
+  display: grid;
+  gap: var(--control-gap-sm);
+}
+
+.recent-pattern-shortcuts-label {
+  color: var(--text-control);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+}
+
+.recent-pattern-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--control-gap-sm);
+}
+
+.recent-pattern-grid-item.control-button {
+  min-width: 0;
+}
+
+.recent-pattern-grid-item.control-button span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -12,7 +12,9 @@ import {
 } from '../../simulation/seeding/seedPatterns';
 import type { SeedModeId } from '../../simulation/seeding/seedTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { PatternCollectionList } from '../components/domain/patterns/PatternCollectionList';
 import { Button } from '../components/ui/Button';
+import { CompactActionList } from '../components/ui/CompactActionList';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
 import { Switch } from '../components/ui/Switch';
@@ -62,11 +64,17 @@ export function SeedDesignerScreen({
   );
   const seedValue = useInstrumentStore((state) => state.seedValue);
   const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
+  const fixedSeedPatternId = useInstrumentStore(
+    (state) => state.fixedSeedPattern.patternId,
+  );
   const displayMode = useInstrumentStore((state) => state.displayMode);
   const applyCurrentSeed = useInstrumentStore((state) => state.applyCurrentSeed);
   const selectSeedMode = useInstrumentStore((state) => state.selectSeedMode);
   const selectSeedPreset = useInstrumentStore((state) => state.selectSeedPreset);
   const selectSeedPresetPreview = useInstrumentStore((state) => state.selectSeedPresetPreview);
+  const selectFixedSeedPatternPreview = useInstrumentStore(
+    (state) => state.selectFixedSeedPatternPreview,
+  );
   const setSeedValue = useInstrumentStore((state) => state.setSeedValue);
   const setSeedAgeStampMode = useInstrumentStore((state) => state.setSeedAgeStampMode);
   const setSeedInverted = useInstrumentStore((state) => state.setSeedInverted);
@@ -89,7 +97,14 @@ export function SeedDesignerScreen({
     <PanelScreen>
       <PanelScreenHeader
         actions={(
-          <CollapseSectionsButton sectionIds={['seed-designer-presets']} />
+          <CollapseSectionsButton
+            sectionIds={isPlanetMode
+              ? ['seed-designer-presets']
+              : [
+                  'seed-designer-patterns',
+                  'seed-designer-presets',
+                ]}
+          />
         )}
         title="Seed Designer"
         onBack={onBack}
@@ -211,6 +226,22 @@ export function SeedDesignerScreen({
         )}
 
         <CollapsibleSectionStack>
+          {!isPlanetMode && (
+            <CollapsibleSection
+              sectionId="seed-designer-patterns"
+              title="Patterns"
+            >
+              <PatternCollectionList
+                onBrowse={onPatternCatalogueOpen}
+                onSelect={(patternId) => {
+                  if (!isFixedMode || patternId !== fixedSeedPatternId) {
+                    selectFixedSeedPatternPreview(patternId);
+                  }
+                }}
+              />
+            </CollapsibleSection>
+          )}
+
           <CollapsibleSection
             sectionId="seed-designer-presets"
             title="Presets"
@@ -230,30 +261,22 @@ export function SeedDesignerScreen({
               onChange={setShowCurrentModeOnly}
             />
 
-            <div
-              aria-label="Seed presets"
-              className="seed-preset-list"
-              role="group"
-            >
-              {visiblePresets.map((preset) => (
-                <button
-                  key={preset.id}
-                  type="button"
-                  className="seed-preset-item"
-                  onClick={() => {
-                    if (isPlanetMode) {
-                      selectSeedPreset(preset);
-                      return;
-                    }
+            <CompactActionList
+              ariaLabel="Seed presets"
+              items={visiblePresets.map((preset) => ({
+                detail: getSeedPattern(preset.patternId).name,
+                id: preset.id,
+                label: preset.name,
+                onSelect: () => {
+                  if (isPlanetMode) {
+                    selectSeedPreset(preset);
+                    return;
+                  }
 
-                    selectSeedPresetPreview(preset);
-                  }}
-                >
-                  <span>{preset.name}</span>
-                  <span>{getSeedPattern(preset.patternId).name}</span>
-                </button>
-              ))}
-            </div>
+                  selectSeedPresetPreview(preset);
+                },
+              }))}
+            />
           </CollapsibleSection>
         </CollapsibleSectionStack>
       </PanelScreenContent>

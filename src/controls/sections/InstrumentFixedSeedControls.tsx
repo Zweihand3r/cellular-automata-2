@@ -22,6 +22,12 @@ export function InstrumentFixedSeedControls({
   const setFixedSeedPattern = useInstrumentStore(
     (state) => state.setFixedSeedPattern,
   );
+  const applyFixedSeedPattern = useInstrumentStore(
+    (state) => state.applyFixedSeedPattern,
+  );
+  const applyCurrentSeed = useInstrumentStore(
+    (state) => state.applyCurrentSeed,
+  );
   const beginPreview = useInstrumentStore(
     (state) => state.beginSeedParameterPreview,
   );
@@ -33,6 +39,14 @@ export function InstrumentFixedSeedControls({
     gridMetrics.columns,
     gridMetrics.rows,
   );
+  const selectPattern = (patternId: typeof settings.patternId) => {
+    if (patternId === settings.patternId) {
+      applyCurrentSeed();
+      return;
+    }
+
+    applyFixedSeedPattern(patternId);
+  };
 
   const updateOffset = (
     axis: 'xOffset' | 'yOffset',
@@ -52,8 +66,9 @@ export function InstrumentFixedSeedControls({
   return (
     <div className="instrument-fixed-seed-controls">
       <FixedPatternSummary
-        selection={settings}
         onPatternCatalogueOpen={onPatternCatalogueOpen}
+        onPatternSelect={selectPattern}
+        selection={settings}
       />
 
       <OffsetControl

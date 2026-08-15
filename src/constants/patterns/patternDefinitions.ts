@@ -267,3 +267,6 @@ export const PATTERN_DEFINITIONS = [
 ] as const satisfies readonly PatternDefinition[];
 
 export type PatternId = (typeof PATTERN_DEFINITIONS)[number]['id'];
+export type PatternCatalogueDefinition = PatternDefinition & {
+  id: PatternId;
+};

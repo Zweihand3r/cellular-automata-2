@@ -1,0 +1,124 @@
+.picker-trigger.control-button {
+  max-width: 100%;
+  min-width: 0;
+  display: inline-flex;
+}
+
+.picker-trigger-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.picker-trigger-chevron {
+  transition: transform 140ms ease;
+}
+
+.picker-trigger.is-open .picker-trigger-chevron {
+  transform: rotate(180deg);
+}
+
+.picker-trigger.is-summary.control-button {
+  width: auto;
+  min-height: 0;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--transparent);
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+}
+
+.picker-trigger.is-summary.control-button:hover,
+.picker-trigger.is-summary.control-button:focus-visible,
+.picker-trigger.is-summary.control-button.is-open {
+  border: 0;
+  background: var(--transparent);
+  box-shadow: none;
+  color: var(--control-primary-hover);
+}
+
+.picker-popover.popover-surface {
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  max-height: min(360px, calc(100svh - 16px));
+  gap: var(--control-gap-sm);
+  padding: 4px;
+  border-color: var(--border-control-hover);
+  border-radius: var(--control-radius);
+  background: var(--surface-select-option);
+  box-shadow:
+    var(--shadow-control),
+    0 12px 28px var(--shadow-overlay);
+  backdrop-filter: none;
+}
+
+.picker-options {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.picker-option {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-height-small);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--control-gap-sm);
+  align-items: center;
+  padding: 0 7px;
+  border: 0;
+  border-radius: calc(var(--control-radius) - 1px);
+  background: var(--transparent);
+  color: var(--text-control);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--control-font-size);
+  font-weight: var(--control-font-weight);
+  text-align: left;
+}
+
+.picker-option span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.picker-option:hover,
+.picker-option:focus-visible {
+  outline: 0;
+  background: var(--surface-control-hover);
+  color: var(--text-primary);
+}
+
+.picker-option[aria-selected="true"] {
+  background: color-mix(
+    in srgb,
+    var(--control-primary) 24%,
+    var(--surface-select-option)
+  );
+  color: var(--text-primary);
+}
+
+.picker-option svg {
+  color: var(--control-primary-hover);
+}
+
+.picker-option:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
+.picker-empty {
+  margin: 4px;
+  color: var(--text-secondary);
+  font-size: var(--control-font-size);
+  font-weight: var(--control-font-weight);
+  line-height: 1.35;
+}

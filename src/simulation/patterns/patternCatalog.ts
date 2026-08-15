@@ -1,5 +1,6 @@
 import {
   PATTERN_DEFINITIONS,
+  type PatternCatalogueDefinition,
   type PatternDefinition,
   type PatternId,
 } from '../../constants/patterns/patternDefinitions';
@@ -10,7 +11,7 @@ import {
 
 export const DEFAULT_PATTERN_ID: PatternId = 'life-b3s23-glider';
 
-const definitionsById = new Map<string, PatternDefinition>();
+const definitionsById = new Map<string, PatternCatalogueDefinition>();
 const decodedPatterns = new Map<string, DecodedPattern>();
 
 for (const definition of PATTERN_DEFINITIONS) {

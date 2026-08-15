@@ -1,0 +1,9 @@
+.pattern-collection-toggle.is-compact {
+  min-width: max-content;
+}
+
+.pattern-collection-toggle.is-compact > .control-button {
+  min-height: var(--control-height-small);
+  padding-inline: 11px;
+  font-size: var(--control-font-size);
+}

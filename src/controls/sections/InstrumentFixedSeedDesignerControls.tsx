@@ -4,9 +4,10 @@ import {
 } from '../../simulation/patterns/fixedPattern';
 import { patternHasRefractoryStates } from '../../simulation/patterns/patternCatalog';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
-import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { FixedPatternSummary } from '../components/domain/patterns/FixedPatternSummary';
 import { PatternTransformControls } from '../components/domain/patterns/PatternTransformControls';
+import { RecentPatternGrid } from '../components/domain/patterns/RecentPatternGrid';
+import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import {
   ButtonGroup,
   ButtonGroupToggle,
@@ -24,6 +25,9 @@ export function InstrumentFixedSeedDesignerControls({
   );
   const setFixedSeedPatternPreview = useInstrumentStore(
     (state) => state.setFixedSeedPatternPreview,
+  );
+  const selectFixedSeedPatternPreview = useInstrumentStore(
+    (state) => state.selectFixedSeedPatternPreview,
   );
   const setSeedPreviewInspectionMode = useInstrumentStore(
     (state) => state.setSeedPreviewInspectionMode,
@@ -54,6 +58,14 @@ export function InstrumentFixedSeedDesignerControls({
           onTransform={transformPattern}
         />
       </ControlFieldRow>
+
+      <RecentPatternGrid
+        onSelect={(patternId) => {
+          if (patternId !== settings.patternId) {
+            selectFixedSeedPatternPreview(patternId);
+          }
+        }}
+      />
 
       {hasRefractoryStates && (
         <ControlFieldRow label="Preview">

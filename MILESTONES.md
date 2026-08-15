@@ -52,6 +52,10 @@ practical, then `npm run lint`, `npm run build`, and `git diff --check`.
   Catalogue selection updates the draft preview only; the designer's existing
   Apply actions remain the live-grid commit point. Add D4 transforms and
   `Preview: Age | Refractory`, using a tonal refractory-state gradient.
+- [x] Add reusable favorites and a persisted recent-pattern history. Show
+  segmented Favorites/Recent choices in Fixed Seed and Seed Designer, plus
+  the newest twelve recents as designer shortcuts; keep the full catalogue as
+  the discovery and fallback surface.
 - [ ] Add designer-only `Single | Tile` placement with clearly separate
   read-only pattern size, tile-area width/height, offsets, and X/Y gaps. Reuse
   the placement layer for procedural modes after Fixed tiling is stable.
@@ -60,8 +64,8 @@ practical, then `npm run lint`, `npm run build`, and `git diff --check`.
   normal stroke/continuous/burst behavior plus right-button erase.
 - [ ] Replace the catalogue's temporary role selector with caller-provided
   Browse, Seed, Seed Designer, Brush, and Brush Designer contexts. Wire search,
-  filters, tags, favorites, lazy expanded previews, and the role-specific
-  actions; keep direct Browse neutral.
+  filters, tags, lazy expanded previews, and the role-specific actions; keep
+  direct Browse neutral.
 - [ ] Wire Apply documented rule with its rule/neighborhood detail and an undo
   notification. Ensure no catalogue action silently changes the documented
   rule, and remove any remaining presentation-only controls.
@@ -81,7 +85,7 @@ flow passes the final browser regression check.
 
 ### Deferred
 
-- Recent-pattern lists beyond the shared favorites surface.
+- Recent-pattern shortcuts in the Home Patterns section.
 - A pointer-position or radial brush transform menu; right-click remains erase.
 - Per-pattern reference links in the catalogue and the consolidated About
   section.

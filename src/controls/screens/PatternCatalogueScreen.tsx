@@ -1,10 +1,9 @@
 import { ListFilter, Search, Tags } from 'lucide-react';
 import { useState } from 'react';
-import {
-  getPatternDefinition,
-  isPatternId,
-} from '../../simulation/patterns/patternCatalog';
+import type { PatternId } from '../../constants/patterns/patternDefinitions';
+import { getPatternDefinition } from '../../simulation/patterns/patternCatalog';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { usePatternCatalogueStore } from '../../state/usePatternCatalogueStore';
 import { PatternCatalogueList } from '../components/domain/patterns/PatternCatalogueList';
 import {
   PATTERN_CATALOGUE_ROLE_OPTIONS,
@@ -46,25 +45,32 @@ export function PatternCatalogueScreen({
   const selectFixedSeedPatternPreview = useInstrumentStore(
     (state) => state.selectFixedSeedPatternPreview,
   );
+  const recordRecentPattern = usePatternCatalogueStore(
+    (state) => state.recordRecentPattern,
+  );
   const { contentRef, scrollbar } = usePanelScreenScroll({
     screen: 'pattern-catalogue',
   });
   const isSeedDesignerContext = role === 'seed-designer';
   const selectedPatternName = getPatternDefinition(fixedSeedPatternId).name;
-  const handlePatternSelect = (patternId: string) => {
-    if (role === 'seed' && isPatternId(patternId)) {
+  const handlePatternSelect = (patternId: PatternId) => {
+    if (role === 'seed') {
+      recordRecentPattern(patternId);
       applyFixedSeedPattern(patternId);
       return;
     }
 
-    if (role === 'seed-designer' && isPatternId(patternId)) {
+    if (role === 'seed-designer') {
+      recordRecentPattern(patternId);
       selectFixedSeedPatternPreview(patternId);
     }
   };
-  const handlePatternApply = (patternId: string) => {
-    if (role !== 'seed' || !isPatternId(patternId)) {
+  const handlePatternApply = (patternId: PatternId) => {
+    if (role !== 'seed') {
       return;
     }
+
+    recordRecentPattern(patternId);
 
     if (seedModeId === 'fixed' && fixedSeedPatternId === patternId) {
       applyCurrentSeed();

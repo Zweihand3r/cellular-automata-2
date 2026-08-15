@@ -84,3 +84,7 @@
 .pattern-definition-actions > .control-button {
   min-width: var(--control-icon-size);
 }
+
+.pattern-definition-actions > .control-button[aria-pressed="true"] {
+  color: var(--control-primary-hover);
+}

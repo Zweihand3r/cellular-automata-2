@@ -25,6 +25,7 @@ import type {
 } from '../../state/volume/volumeTypes';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
 import { Button } from '../components/ui/Button';
+import { CompactActionList } from '../components/ui/CompactActionList';
 import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
 import {
   CollapsibleSection,
@@ -353,25 +354,15 @@ export function VolumeSeedDesignerScreen({
               onChange={setShowCurrentModeOnly}
             />
 
-            <div
-              aria-label="3D seed presets"
-              className="seed-preset-list"
-              role="group"
-            >
-              {visiblePresets.map((preset) => (
-                <button
-                  key={preset.id}
-                  type="button"
-                  className="seed-preset-item"
-                  onClick={() => selectSeedPresetPreview(preset)}
-                >
-                  <span>{preset.name}</span>
-                  <span>
-                    {getVolumeSeedPattern(preset.patternId).name}
-                  </span>
-                </button>
-              ))}
-            </div>
+            <CompactActionList
+              ariaLabel="3D seed presets"
+              items={visiblePresets.map((preset) => ({
+                detail: getVolumeSeedPattern(preset.patternId).name,
+                id: preset.id,
+                label: preset.name,
+                onSelect: () => selectSeedPresetPreview(preset),
+              }))}
+            />
           </CollapsibleSection>
         </CollapsibleSectionStack>
       </PanelScreenContent>
