@@ -1,6 +1,7 @@
 import type { StateCreator } from 'zustand';
 import type { DisplayMode } from '../../constants/displayModes';
 import type { Lineage } from '../../constants/lineages';
+import type { PatternId } from '../../constants/patterns/patternDefinitions';
 import type {
   SeedAgeStampMode,
   SeedLineageStampMode,
@@ -174,6 +175,7 @@ export type SeedState = {
 };
 
 export type SeedActions = {
+  applyFixedSeedPattern: (patternId: PatternId) => void;
   applyCurrentSeed: () => void;
   rerollSeed: () => void;
   reseedCanvas: () => void;
@@ -185,6 +187,7 @@ export type SeedActions = {
   setSeedParameterPreview: (id: string, value: SeedParameterValue) => void;
   setSeedRegion: (region: SeedRegion) => void;
   setSeedRegionPreview: (region: SeedRegion) => void;
+  setFixedSeedPattern: (settings: FixedPatternSettings) => void;
   setSeedAgeStampMode: (seedAgeStampMode: SeedAgeStampMode) => void;
   setSeedLineageStampMode: (seedLineageStampMode: SeedLineageStampMode) => void;
   setSeedInverted: (seedInverted: boolean) => void;

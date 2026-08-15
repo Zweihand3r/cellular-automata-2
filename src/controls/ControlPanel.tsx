@@ -11,6 +11,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { InstrumentMode } from '../constants/instrumentModes';
 import { useInstrumentModeStore } from '../state/useInstrumentModeStore';
 import { useUiStore, type ControlPanelScreen } from '../state/useUiStore';
+import type { PatternCatalogueRole } from './components/domain/patterns/patternCatalogueRoles';
 import { usePanelScreenScroll } from './hooks/usePanelScreenScroll';
 import { PanelToolbar } from './PanelToolbar';
 import { BrushDesignerScreen } from './screens/BrushDesignerScreen';
@@ -65,6 +66,8 @@ export function ControlPanel() {
   );
   const [isClosing, setIsClosing] = useState(false);
   const [screenDirection, setScreenDirection] = useState<ScreenDirection>('forward');
+  const [patternCatalogueRole, setPatternCatalogueRole] =
+    useState<PatternCatalogueRole>('browse');
   const instrumentMode = useInstrumentModeStore(
     (state) => state.instrumentMode,
   );
@@ -332,6 +335,12 @@ export function ControlPanel() {
   };
 
   const openPatternCatalogue = () => {
+    setPatternCatalogueRole('browse');
+    navigateToScreen('pattern-catalogue', 'forward');
+  };
+
+  const openSeedPatternCatalogue = () => {
+    setPatternCatalogueRole('seed');
     navigateToScreen('pattern-catalogue', 'forward');
   };
 
@@ -405,6 +414,7 @@ export function ControlPanel() {
                       onVisualCustomizationOpen={openVisualCustomization}
                       onRandomizerOpen={openRandomizer}
                       onPatternCatalogueOpen={openPatternCatalogue}
+                      onSeedPatternCatalogueOpen={openSeedPatternCatalogue}
                       onRuleConfigOpen={openRuleConfig}
                       onControlsOpen={openControls}
                       onSnapshotsOpen={openSnapshots}
@@ -423,7 +433,10 @@ export function ControlPanel() {
                     <BrushDesignerScreen onBack={goBack} />
                   )}
                   {instrumentMode === '2d' && renderedScreen === 'pattern-catalogue' && (
-                    <PatternCatalogueScreen onBack={goBack} />
+                    <PatternCatalogueScreen
+                      initialRole={patternCatalogueRole}
+                      onBack={goBack}
+                    />
                   )}
                   {renderedScreen === 'snapshots' && (
                     <SnapshotsScreen onBack={goBack} />

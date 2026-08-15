@@ -21,8 +21,10 @@ export function createRandomSeedPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
 ): Partial<InstrumentState> {
-  if (state.seedModeId === 'image' && locks.seedMode) {
-    return createCurrentSeedReapplyPatch(state);
+  const retainedModePatch = resolveRetainedSeedModePatch(state, locks);
+
+  if (retainedModePatch) {
+    return retainedModePatch;
   }
 
   const seedSettings = createRandomizedSeedSettings({
@@ -53,8 +55,10 @@ export function createStructuredSeedPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
 ): Partial<InstrumentState> {
-  if (state.seedModeId === 'image' && locks.seedMode) {
-    return createCurrentSeedReapplyPatch(state);
+  const retainedModePatch = resolveRetainedSeedModePatch(state, locks);
+
+  if (retainedModePatch) {
+    return retainedModePatch;
   }
 
   const structuredPresetIds = new Set([
@@ -142,6 +146,35 @@ function createCurrentSeedReapplyPatch(
     ...(lineageEncoding ? { lineageEncoding } : {}),
     seedApplyToken: state.seedApplyToken + 1,
   };
+}
+
+function createFixedSeedRandomizerPatch(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+): Partial<InstrumentState> {
+  return {
+    ...createCurrentSeedReapplyPatch(state),
+    seedAgeStampMode: resolveRandomSeedAgeStampMode(state, locks),
+  };
+}
+
+function resolveRetainedSeedModePatch(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+): Partial<InstrumentState> | null {
+  if (!locks.seedMode) {
+    return null;
+  }
+
+  if (state.seedModeId === 'image') {
+    return createCurrentSeedReapplyPatch(state);
+  }
+
+  if (state.seedModeId === 'fixed') {
+    return createFixedSeedRandomizerPatch(state, locks);
+  }
+
+  return null;
 }
 
 function pickRandomSeedAgeStampMode() {

@@ -1,5 +1,7 @@
 import { ListFilter, Search, Tags } from 'lucide-react';
 import { useState } from 'react';
+import { isPatternId } from '../../simulation/patterns/patternCatalog';
+import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { PatternCatalogueList } from '../components/domain/patterns/PatternCatalogueList';
 import {
   PATTERN_CATALOGUE_ROLE_OPTIONS,
@@ -17,17 +19,46 @@ import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import './PatternCatalogueScreen.css';
 
 type PatternCatalogueScreenProps = {
+  initialRole?: PatternCatalogueRole;
   onBack: () => void;
 };
 
 export function PatternCatalogueScreen({
+  initialRole = 'browse',
   onBack,
 }: PatternCatalogueScreenProps) {
-  const [role, setRole] = useState<PatternCatalogueRole>('browse');
+  const [role, setRole] = useState<PatternCatalogueRole>(initialRole);
   const [query, setQuery] = useState('');
+  const fixedSeedPatternId = useInstrumentStore(
+    (state) => state.fixedSeedPattern.patternId,
+  );
+  const seedModeId = useInstrumentStore((state) => state.seedModeId);
+  const applyFixedSeedPattern = useInstrumentStore(
+    (state) => state.applyFixedSeedPattern,
+  );
+  const applyCurrentSeed = useInstrumentStore(
+    (state) => state.applyCurrentSeed,
+  );
   const { contentRef, scrollbar } = usePanelScreenScroll({
     screen: 'pattern-catalogue',
   });
+  const handlePatternSelect = (patternId: string) => {
+    if (role === 'seed' && isPatternId(patternId)) {
+      applyFixedSeedPattern(patternId);
+    }
+  };
+  const handlePatternApply = (patternId: string) => {
+    if (role !== 'seed' || !isPatternId(patternId)) {
+      return;
+    }
+
+    if (seedModeId === 'fixed' && fixedSeedPatternId === patternId) {
+      applyCurrentSeed();
+      return;
+    }
+
+    applyFixedSeedPattern(patternId);
+  };
 
   return (
     <PanelScreen>
@@ -73,7 +104,12 @@ export function PatternCatalogueScreen({
 
         <div ref={contentRef} className="pattern-catalogue-list-scroll">
           <PanelScreenInset>
-            <PatternCatalogueList query={query} role={role} />
+            <PatternCatalogueList
+              query={query}
+              role={role}
+              onPatternApply={handlePatternApply}
+              onPatternSelect={handlePatternSelect}
+            />
           </PanelScreenInset>
         </div>
       </PanelScreenContent>

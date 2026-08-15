@@ -22,6 +22,7 @@ export type HomeScreenSectionsProps = {
   onControlsOpen: () => void;
   onRandomizerOpen: () => void;
   onPatternCatalogueOpen: () => void;
+  onSeedPatternCatalogueOpen: () => void;
   onRuleConfigOpen: () => void;
   onSeedDesignerOpen: () => void;
   onSnapshotsOpen: () => void;
@@ -33,6 +34,7 @@ export function HomeScreenSections({
   onControlsOpen,
   onRandomizerOpen,
   onPatternCatalogueOpen,
+  onSeedPatternCatalogueOpen,
   onRuleConfigOpen,
   onSeedDesignerOpen,
   onSnapshotsOpen,
@@ -69,6 +71,7 @@ export function HomeScreenSections({
         />
 
         <SeedSection
+          onPatternCatalogueOpen={onSeedPatternCatalogueOpen}
           onSeedDesignerOpen={onSeedDesignerOpen}
         />
 

@@ -56,6 +56,7 @@ export function AutomataCanvas() {
     (state) => state.ruleNeighborhoodMask,
   );
   const seedModeId = useInstrumentStore((state) => state.seedModeId);
+  const fixedSeedPattern = useInstrumentStore((state) => state.fixedSeedPattern);
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
   const seedRegion = useInstrumentStore((state) => state.seedRegion);
@@ -159,12 +160,25 @@ export function AutomataCanvas() {
       };
     }
 
+    if (seedModeId === 'fixed') {
+      return {
+        type: 'fixed-pattern',
+        lineageIds: seedLineageIds,
+        settings: {
+          ...fixedSeedPattern,
+          ageStampMode: seedAgeStampMode,
+          seedValue,
+        },
+      };
+    }
+
     return {
       type: 'pattern',
       lineageIds: seedLineageIds,
       settings: patternSeedSettings,
     };
   }, [
+    fixedSeedPattern,
     imageSeedAsset,
     imageSeedFit,
     imageSeedInterpretation,
@@ -174,6 +188,8 @@ export function AutomataCanvas() {
     seedInverted,
     seedLineageIds,
     seedModeId,
+    seedAgeStampMode,
+    seedValue,
   ]);
   const seedSourceAvailable =
     seedModeId !== 'image' || imageSeedAsset !== null;

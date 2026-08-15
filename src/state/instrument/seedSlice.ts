@@ -4,6 +4,7 @@ import {
 } from '../../constants/seedOptions';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import {
+  clampFixedPatternOffsets,
   DEFAULT_FIXED_PATTERN_SETTINGS,
   normalizeFixedPatternSettings,
 } from '../../simulation/patterns/fixedPattern';
@@ -66,6 +67,26 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
   seedPreviewWasPlaying: null,
   seedDesignerPreviewActive: false,
   seedDesignerPreviewWasPlaying: null,
+  applyFixedSeedPattern: (patternId) => {
+    set((state) => ({
+      fixedSeedPattern: clampFixedPatternOffsets(
+        {
+          ...state.fixedSeedPattern,
+          patternId,
+          placement: {
+            ...state.fixedSeedPattern.placement,
+            xOffset: 0,
+            yOffset: 0,
+          },
+        },
+        state.gridMetrics.columns,
+        state.gridMetrics.rows,
+      ),
+      lineageEncoding: 'indexed',
+      seedApplyToken: state.seedApplyToken + 1,
+      seedModeId: 'fixed',
+    }));
+  },
   applyCurrentSeed: () => {
     set((state) => {
       if (state.seedModeId === 'image' && !state.imageSeedAsset) {
@@ -78,7 +99,10 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
   rerollSeed: () => {
     const currentState = get();
 
-    if (currentState.seedModeId === 'image') {
+    if (
+      currentState.seedModeId === 'image'
+      || currentState.seedModeId === 'fixed'
+    ) {
       currentState.applyCurrentSeed();
       return;
     }
@@ -95,7 +119,7 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
   reseedCanvas: () => {
     const state = get();
 
-    if (state.seedModeId === 'image') {
+    if (state.seedModeId === 'image' || state.seedModeId === 'fixed') {
       state.applyCurrentSeed();
       return;
     }
@@ -108,7 +132,7 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
     state.applyCurrentSeed();
   },
   selectSeedMode: (modeId) => {
-    if (modeId === 'image') {
+    if (modeId === 'image' || modeId === 'fixed') {
       set({ seedModeId: modeId });
       return;
     }
@@ -196,6 +220,17 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
   },
   setSeedRegionPreview: (region) => {
     set((state) => createSeedRegionPatch(state, region, false));
+  },
+  setFixedSeedPattern: (settings) => {
+    set((state) => ({
+      fixedSeedPattern: clampFixedPatternOffsets(
+        settings,
+        state.gridMetrics.columns,
+        state.gridMetrics.rows,
+      ),
+      lineageEncoding: 'indexed',
+      seedApplyToken: state.seedApplyToken + 1,
+    }));
   },
   setSeedAgeStampMode: (seedAgeStampMode) => {
     set({ seedAgeStampMode });

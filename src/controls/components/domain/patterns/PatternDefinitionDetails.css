@@ -69,6 +69,11 @@
   width: 100%;
 }
 
+.pattern-definition-actions.is-seed
+  .pattern-seed-action-group > .control-button {
+  flex: 1 1 auto;
+}
+
 .pattern-definition-actions.is-seed-designer,
 .pattern-definition-actions.is-brush,
 .pattern-definition-actions.is-brush-designer {

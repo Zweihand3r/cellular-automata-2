@@ -78,6 +78,7 @@ export function HomeScreenScaffold({
   onControlsOpen,
   onRandomizerOpen,
   onPatternCatalogueOpen,
+  onSeedPatternCatalogueOpen,
   onRuleConfigOpen,
   onSeedDesignerOpen,
   onSnapshotsOpen,
@@ -131,6 +132,7 @@ export function HomeScreenScaffold({
                         onControlsOpen={onControlsOpen}
                         onRandomizerOpen={onRandomizerOpen}
                         onPatternCatalogueOpen={onPatternCatalogueOpen}
+                        onSeedPatternCatalogueOpen={onSeedPatternCatalogueOpen}
                         onRuleConfigOpen={onRuleConfigOpen}
                         onSeedDesignerOpen={onSeedDesignerOpen}
                         onSnapshotsOpen={onSnapshotsOpen}

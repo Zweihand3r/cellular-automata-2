@@ -8,7 +8,7 @@ export type SeedPatternId =
   | 'lattice'
   | 'shape';
 
-export type SeedModeId = SeedPatternId | 'image';
+export type SeedModeId = SeedPatternId | 'fixed' | 'image';
 export type SeedParameterValue = number | string;
 export type SeedParameterValues = Record<string, SeedParameterValue>;
 

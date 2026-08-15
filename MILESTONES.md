@@ -44,11 +44,7 @@ practical, then `npm run lint`, `npm run build`, and `git diff --check`.
 
 ## Phase 2: Catalogue, Seed, And Brush Workflows
 
-- [ ] Replace the catalogue's temporary role selector with caller-provided
-  Browse, Seed, Seed Designer, Brush, and Brush Designer contexts. Wire search,
-  filters, tags, favorites, lazy expanded previews, and the role-specific
-  actions; keep direct Browse neutral.
-- [ ] Add `Fixed` to Seed. Show the selected pattern, transformed footprint,
+- [x] Add `Fixed` to Seed. Show the selected pattern, transformed footprint,
   age stamp, X/Y offset, and catalogue navigation while hiding irrelevant
   procedural and editable width/height controls. Switching to Fixed reapplies
   an existing selection; catalogue selection in Seed context applies it.
@@ -62,6 +58,10 @@ practical, then `npm run lint`, `npm run build`, and `git diff --check`.
 - [ ] Let catalogue and Brush Designer selections create fixed pattern
   brushes, share the same transforms and actual-cell preview, and preserve
   normal stroke/continuous/burst behavior plus right-button erase.
+- [ ] Replace the catalogue's temporary role selector with caller-provided
+  Browse, Seed, Seed Designer, Brush, and Brush Designer contexts. Wire search,
+  filters, tags, favorites, lazy expanded previews, and the role-specific
+  actions; keep direct Browse neutral.
 - [ ] Wire Apply documented rule with its rule/neighborhood detail and an undo
   notification. Ensure no catalogue action silently changes the documented
   rule, and remove any remaining presentation-only controls.

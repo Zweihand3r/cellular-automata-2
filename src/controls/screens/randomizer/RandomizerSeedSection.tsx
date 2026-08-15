@@ -1,4 +1,5 @@
 import { SEED_AGE_STAMP_OPTIONS } from '../../../constants/seedOptions';
+import { getPatternDefinition } from '../../../simulation/patterns/patternCatalog';
 import { getSeedPattern } from '../../../simulation/seeding/seedPatterns';
 import {
   createSeedRegionGridMetrics,
@@ -11,6 +12,7 @@ import { RandomizerFieldLock } from './RandomizerFieldLock';
 import { RandomizerSectionShell } from '../../components/domain/randomizer/RandomizerSectionShell';
 
 export function RandomizerSeedSection() {
+  const fixedSeedPattern = useInstrumentStore((state) => state.fixedSeedPattern);
   const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
   const seedAgeStampMode = useInstrumentStore((state) => state.seedAgeStampMode);
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
@@ -22,7 +24,11 @@ export function RandomizerSeedSection() {
   const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
   const pattern = getSeedPattern(seedPatternId);
   const isImageMode = seedModeId === 'image';
-  const variantControl = isImageMode
+  const isFixedMode = seedModeId === 'fixed';
+  const fixedPatternName = isFixedMode
+    ? getPatternDefinition(fixedSeedPattern.patternId).name
+    : undefined;
+  const variantControl = isImageMode || isFixedMode
     ? undefined
     : pattern
     .getParameters(createSeedRegionGridMetrics(seedRegion, gridMetrics))
@@ -47,21 +53,23 @@ export function RandomizerSeedSection() {
       onRandomize={randomizeSeedSection}
     >
       <RandomizerFieldLock
+        detail={fixedPatternName}
         lockTarget="seedMode"
         title="Mode"
-        value={isImageMode ? 'Image' : pattern.name}
+        value={isImageMode ? 'Image' : isFixedMode ? 'Fixed' : pattern.name}
       />
       <RandomizerFieldLock
-        disabled={isImageMode}
+        disabled={isImageMode || isFixedMode}
         lockTarget="seedRegion"
         title="Area"
-        value={isImageMode
+        value={isImageMode || isFixedMode
           ? 'N/A'
           : seedRegionIsFull(seedRegion, gridMetrics)
             ? 'Full grid'
             : `${seedRegion.width} × ${seedRegion.height}`}
         detail={
           !isImageMode
+          && !isFixedMode
           && (seedRegion.xOffset !== 0 || seedRegion.yOffset !== 0)
             ? `Offset ${seedRegion.xOffset}, ${seedRegion.yOffset}`
             : undefined

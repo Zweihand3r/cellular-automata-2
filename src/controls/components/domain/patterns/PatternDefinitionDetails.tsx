@@ -20,12 +20,14 @@ import './PatternDefinitionDetails.css';
 
 type PatternDefinitionDetailsProps = {
   definition: PatternDefinition;
+  onApply?: (patternId: string) => void;
   pattern: DecodedPattern;
   role: PatternCatalogueRole;
 };
 
 export function PatternDefinitionDetails({
   definition,
+  onApply,
   pattern,
   role,
 }: PatternDefinitionDetailsProps) {
@@ -99,12 +101,23 @@ export function PatternDefinitionDetails({
         )}
 
         {role === 'seed' && (
-          <Button
-            aria-label={`Open ${definition.name} in Seed Designer`}
+          <ButtonGroup
+            ariaLabel={`${definition.name} seed actions`}
+            className="pattern-seed-action-group"
             fullWidth
           >
-            Open in Designer
-          </Button>
+            <ButtonGroupButton
+              aria-label={`Apply ${definition.name} to the grid`}
+              onClick={() => onApply?.(definition.id)}
+            >
+              Apply
+            </ButtonGroupButton>
+            <ButtonGroupButton
+              aria-label={`Open ${definition.name} in Seed Designer`}
+            >
+              Open in Designer
+            </ButtonGroupButton>
+          </ButtonGroup>
         )}
 
         {(role === 'browse' || role === 'seed') && (

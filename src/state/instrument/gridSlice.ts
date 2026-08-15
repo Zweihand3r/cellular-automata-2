@@ -5,6 +5,7 @@ import {
   MINIMUM_GRID_CELLS,
 } from '../../constants/defaults';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
+import { clampFixedPatternOffsets } from '../../simulation/patterns/fixedPattern';
 import { clampSeedParameters } from '../../simulation/seeding/seedPatterns';
 import {
   createSeedRegionGridMetrics,
@@ -94,6 +95,11 @@ export const createGridSlice: InstrumentSliceCreator<GridSlice> = (set) => ({
       );
 
       return {
+        fixedSeedPattern: clampFixedPatternOffsets(
+          state.fixedSeedPattern,
+          nextGridMetrics.columns,
+          nextGridMetrics.rows,
+        ),
         gridMetrics: nextGridMetrics,
         lineageEncoding: nextLineageEncoding ?? state.lineageEncoding,
         seedApplyToken: state.seedDesignerPreviewActive

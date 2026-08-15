@@ -23,11 +23,13 @@ import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { Select } from '../components/ui/Select';
 import { ToolbarSelect } from '../components/ui/ToolbarSelect';
 import { ImageSeedControls } from './ImageSeedControls';
+import { InstrumentFixedSeedControls } from './InstrumentFixedSeedControls';
 import { InstrumentSeedParameterControls } from './InstrumentSeedParameterControls';
 import { InstrumentSeedRegionControls } from './InstrumentSeedRegionControls';
 import '../components/domain/seeding/SeedSectionLayout.css';
 
 export type SeedSectionProps = {
+  onPatternCatalogueOpen: () => void;
   onSeedDesignerOpen: () => void;
 };
 
@@ -36,10 +38,14 @@ const SEED_MODE_OPTIONS = [
     value: seedPattern.id,
     label: seedPattern.name,
   })),
+  { value: 'fixed', label: 'Fixed' },
   { value: 'image', label: 'Image' },
 ];
 
-export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
+export function SeedSection({
+  onPatternCatalogueOpen,
+  onSeedDesignerOpen,
+}: SeedSectionProps) {
   const seedModeId = useInstrumentStore((state) => state.seedModeId);
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
@@ -62,7 +68,8 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
   const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
   const pattern = getSeedPattern(seedPatternId);
   const isImageMode = seedModeId === 'image';
-  const showsReroll = !isImageMode && pattern.stochastic;
+  const isFixedMode = seedModeId === 'fixed';
+  const showsReroll = !isImageMode && !isFixedMode && pattern.stochastic;
   const modePresets = SEED_PRESETS.filter(
     (preset) => preset.patternId === seedPatternId,
   );
@@ -88,7 +95,7 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
         },
         {
           id: 'seed-presets',
-          hidden: isImageMode || modePresets.length === 0,
+          hidden: isImageMode || isFixedMode || modePresets.length === 0,
           visibility: 'collapsed',
           content: (
             <ToolbarSeedPresetMenu
@@ -129,10 +136,12 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
         label: 'Seed randomizer',
         onToggle: () => toggleRandomizerLock('seed'),
       }}
-      titleContextAction={{
-        label: 'Open seed designer',
-        onClick: onSeedDesignerOpen,
-      }}
+      titleContextAction={isFixedMode
+        ? undefined
+        : {
+            label: 'Open seed designer',
+            onClick: onSeedDesignerOpen,
+          }}
       title="Seed"
     >
       <ControlFieldRow
@@ -148,7 +157,7 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
               applyCurrentSeed();
             }}
           />
-          {!isImageMode && (
+          {!isImageMode && !isFixedMode && (
             <SeedPresetMenu
               ariaLabel={`${pattern.name} seed presets`}
               presets={modePresets}
@@ -162,28 +171,37 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
         <ImageSeedControls liveApply />
       ) : (
         <>
-          <InstrumentSeedParameterControls
-            gridMetrics={gridMetrics}
-            parameters={seedParameters}
-            patternId={seedPatternId}
-            region={seedRegion}
-            variant="compact"
-          />
+          {isFixedMode ? (
+            <InstrumentFixedSeedControls
+              gridMetrics={gridMetrics}
+              onPatternCatalogueOpen={onPatternCatalogueOpen}
+            />
+          ) : (
+            <>
+              <InstrumentSeedParameterControls
+                gridMetrics={gridMetrics}
+                parameters={seedParameters}
+                patternId={seedPatternId}
+                region={seedRegion}
+                variant="compact"
+              />
 
-          <InstrumentSeedRegionControls
-            gridMetrics={gridMetrics}
-            region={seedRegion}
-            variant="compact"
-          />
+              <InstrumentSeedRegionControls
+                gridMetrics={gridMetrics}
+                region={seedRegion}
+                variant="compact"
+              />
 
-          <Switch
-            checked={seedInverted}
-            label="Invert seed"
-            onChange={(inverted) => {
-              setSeedInverted(inverted);
-              applyCurrentSeed();
-            }}
-          />
+              <Switch
+                checked={seedInverted}
+                label="Invert seed"
+                onChange={(inverted) => {
+                  setSeedInverted(inverted);
+                  applyCurrentSeed();
+                }}
+              />
+            </>
+          )}
 
           <ControlFieldRow
             label={(
@@ -206,7 +224,9 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
         </>
       )}
 
-      <div className={`seed-actions ${showsReroll ? 'has-reroll' : ''}`}>
+      <div className={`seed-actions ${showsReroll ? 'has-reroll' : ''} ${
+        isFixedMode ? 'is-fixed' : ''
+      }`}>
         <ButtonGroup
           ariaLabel="Seed apply actions"
           fullWidth
@@ -226,9 +246,11 @@ export function SeedSection({ onSeedDesignerOpen }: SeedSectionProps) {
             </ButtonGroupButton>
           )}
         </ButtonGroup>
-        <Button onClick={onSeedDesignerOpen}>
-          Designer
-        </Button>
+        {!isFixedMode && (
+          <Button onClick={onSeedDesignerOpen}>
+            Designer
+          </Button>
+        )}
       </div>
     </CollapsibleSection>
   );

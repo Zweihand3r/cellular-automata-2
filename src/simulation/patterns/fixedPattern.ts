@@ -1,4 +1,5 @@
 import type { PatternId } from '../../constants/patterns/patternDefinitions';
+import { clampInteger } from '../../utilities/numberUtils';
 import { CELL_STATE_ALIVE_BYTE, CELL_STATE_DEAD_BYTE } from '../cellState';
 import { normalizeRuleStateCount } from '../rules/ruleStateCount';
 import {
@@ -35,6 +36,11 @@ export type FixedPatternStateMask = {
   height: number;
   key: string;
   width: number;
+};
+
+export type FixedPatternOffsetRanges = {
+  x: { min: number; max: number };
+  y: { min: number; max: number };
 };
 
 type TransformedSourcePattern = {
@@ -99,6 +105,54 @@ export function getFixedPatternFootprint(
   };
 }
 
+export function getFixedPatternOffsetRanges(
+  selection: FixedPatternSelection,
+  targetWidth: number,
+  targetHeight: number,
+): FixedPatternOffsetRanges {
+  const footprint = getFixedPatternFootprint(selection);
+
+  return {
+    x: getCenteredOffsetRange(footprint.width, targetWidth),
+    y: getCenteredOffsetRange(footprint.height, targetHeight),
+  };
+}
+
+export function clampFixedPatternOffsets(
+  settings: FixedPatternSettings,
+  targetWidth: number,
+  targetHeight: number,
+) {
+  const normalized = normalizeFixedPatternSettings(settings);
+
+  if (normalized.placement.mode !== 'single') {
+    return normalized;
+  }
+
+  const ranges = getFixedPatternOffsetRanges(
+    normalized,
+    targetWidth,
+    targetHeight,
+  );
+
+  return {
+    ...normalized,
+    placement: {
+      ...normalized.placement,
+      xOffset: clampInteger(
+        normalized.placement.xOffset,
+        ranges.x.min,
+        ranges.x.max,
+      ),
+      yOffset: clampInteger(
+        normalized.placement.yOffset,
+        ranges.y.min,
+        ranges.y.max,
+      ),
+    },
+  };
+}
+
 export function createFixedPatternStateMask(
   selection: FixedPatternSelection,
   targetStateCount: number,
@@ -124,13 +178,26 @@ export function createFixedPatternStateMask(
     );
   }
 
-  const data = pattern.sourceStates.map((sourceState) => (
-    mapPatternSourceStateToEngine(
-      sourceState,
-      documentedRule.stateCount,
-      safeTargetStateCount,
-    )
-  ));
+  const data = new Uint8Array(pattern.sourceStates.length);
+
+  // RLE rows are top-down, while data-texture row zero is sampled at the
+  // bottom of the grid. Keep transforms in RLE space and flip only when
+  // producing this engine-facing mask.
+  for (let engineY = 0; engineY < pattern.height; engineY += 1) {
+    const sourceY = pattern.height - 1 - engineY;
+
+    for (let x = 0; x < pattern.width; x += 1) {
+      const sourceState = pattern.sourceStates[
+        sourceY * pattern.width + x
+      ];
+
+      data[engineY * pattern.width + x] = mapPatternSourceStateToEngine(
+        sourceState,
+        documentedRule.stateCount,
+        safeTargetStateCount,
+      );
+    }
+  }
   const mask = {
     data,
     height: pattern.height,
@@ -304,4 +371,19 @@ function createSelectionKey(
 
 function modulo(value: number, divisor: number) {
   return ((value % divisor) + divisor) % divisor;
+}
+
+function getCenteredOffsetRange(patternSize: number, targetSize: number) {
+  const safePatternSize = Math.max(1, Math.floor(patternSize));
+  const safeTargetSize = Math.max(1, Math.floor(targetSize));
+  const centeredStart = Math.floor(
+    (safeTargetSize - safePatternSize) / 2,
+  );
+  const alignStart = -centeredStart;
+  const alignEnd = safeTargetSize - safePatternSize - centeredStart;
+
+  return {
+    min: Math.min(alignStart, alignEnd),
+    max: Math.max(alignStart, alignEnd),
+  };
 }

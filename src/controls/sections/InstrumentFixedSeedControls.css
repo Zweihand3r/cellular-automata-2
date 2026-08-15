@@ -1,0 +1,4 @@
+.instrument-fixed-seed-controls {
+  display: grid;
+  gap: var(--control-gap-md);
+}

@@ -17,9 +17,13 @@ const itemTransition = {
 };
 
 export function PatternCatalogueList({
+  onPatternApply,
+  onPatternSelect,
   query,
   role,
 }: {
+  onPatternApply?: (patternId: string) => void;
+  onPatternSelect?: (patternId: string) => void;
   query?: string;
   role: PatternCatalogueRole;
 }) {
@@ -38,6 +42,10 @@ export function PatternCatalogueList({
       ].some((value) => value?.toLocaleLowerCase().includes(normalizedQuery)));
 
   const handleItemClick = (patternId: string) => {
+    if (selectedId !== patternId) {
+      onPatternSelect?.(patternId);
+    }
+
     setSelectedId(patternId);
     setExpandedId((currentId) => (
       currentId === patternId ? null : patternId
@@ -60,6 +68,7 @@ export function PatternCatalogueList({
           selected={definition.id === selectedId}
           role={role}
           transition={transition}
+          onApply={onPatternApply}
           onClick={() => handleItemClick(definition.id)}
         />
       ))}
@@ -75,6 +84,7 @@ export function PatternCatalogueList({
 function PatternCatalogueItem({
   definition,
   expanded,
+  onApply,
   onClick,
   role,
   selected,
@@ -82,6 +92,7 @@ function PatternCatalogueItem({
 }: {
   definition: PatternDefinition;
   expanded: boolean;
+  onApply?: (patternId: string) => void;
   onClick: () => void;
   role: PatternCatalogueRole;
   selected: boolean;
@@ -125,7 +136,11 @@ function PatternCatalogueItem({
             exit={{ height: 0, opacity: 0 }}
             transition={transition}
           >
-            <PatternExpandedContent definition={definition} role={role} />
+            <PatternExpandedContent
+              definition={definition}
+              role={role}
+              onApply={onApply}
+            />
           </motion.div>
         )}
       </AnimatePresence>
@@ -135,9 +150,11 @@ function PatternCatalogueItem({
 
 function PatternExpandedContent({
   definition,
+  onApply,
   role,
 }: {
   definition: PatternDefinition;
+  onApply?: (patternId: string) => void;
   role: PatternCatalogueRole;
 }) {
   const pattern = getDecodedPattern(definition);
@@ -147,6 +164,7 @@ function PatternExpandedContent({
       <PatternPreview definition={definition} pattern={pattern} />
       <PatternDefinitionDetails
         definition={definition}
+        onApply={onApply}
         pattern={pattern}
         role={role}
       />
