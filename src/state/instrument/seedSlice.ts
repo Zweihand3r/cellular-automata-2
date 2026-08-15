@@ -2,6 +2,7 @@ import {
   DEFAULT_SEED_LINEAGE_STAMP_MODE,
   type SeedAgeStampMode,
 } from '../../constants/seedOptions';
+import type { PatternId } from '../../constants/patterns/patternDefinitions';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import {
   clampFixedPatternOffsets,
@@ -65,27 +66,15 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
   imageSeedMaskSource: DEFAULT_IMAGE_SEED_SETTINGS.maskSource,
   imageSeedThreshold: DEFAULT_IMAGE_SEED_SETTINGS.threshold,
   seedPreviewWasPlaying: null,
+  seedPreviewInspectionMode: 'age',
   seedDesignerPreviewActive: false,
   seedDesignerPreviewWasPlaying: null,
   applyFixedSeedPattern: (patternId) => {
-    set((state) => ({
-      fixedSeedPattern: clampFixedPatternOffsets(
-        {
-          ...state.fixedSeedPattern,
-          patternId,
-          placement: {
-            ...state.fixedSeedPattern.placement,
-            xOffset: 0,
-            yOffset: 0,
-          },
-        },
-        state.gridMetrics.columns,
-        state.gridMetrics.rows,
-      ),
-      lineageEncoding: 'indexed',
-      seedApplyToken: state.seedApplyToken + 1,
-      seedModeId: 'fixed',
-    }));
+    set((state) => createFixedPatternSelectionPatch(
+      state,
+      patternId,
+      true,
+    ));
   },
   applyCurrentSeed: () => {
     set((state) => {
@@ -183,6 +172,13 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
 
     set(createSeedStatePatch(settings));
   },
+  selectFixedSeedPatternPreview: (patternId) => {
+    set((state) => createFixedPatternSelectionPatch(
+      state,
+      patternId,
+      false,
+    ));
+  },
   setSeedParameter: (id, value) => {
     set((state) => ({
       lineageEncoding: 'indexed',
@@ -231,6 +227,18 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
       lineageEncoding: 'indexed',
       seedApplyToken: state.seedApplyToken + 1,
     }));
+  },
+  setFixedSeedPatternPreview: (settings) => {
+    set((state) => ({
+      fixedSeedPattern: clampFixedPatternOffsets(
+        settings,
+        state.gridMetrics.columns,
+        state.gridMetrics.rows,
+      ),
+    }));
+  },
+  setSeedPreviewInspectionMode: (seedPreviewInspectionMode) => {
+    set({ seedPreviewInspectionMode });
   },
   setSeedAgeStampMode: (seedAgeStampMode) => {
     set({ seedAgeStampMode });
@@ -403,6 +411,35 @@ function createSeedStatePatch(settings: SeedSettings) {
     seedParameters: settings.parameters,
     seedRegion: settings.region,
     seedValue: settings.seedValue,
+  };
+}
+
+function createFixedPatternSelectionPatch(
+  state: InstrumentStore,
+  patternId: PatternId,
+  appliesSeed: boolean,
+) {
+  return {
+    fixedSeedPattern: clampFixedPatternOffsets(
+      {
+        ...state.fixedSeedPattern,
+        patternId,
+        placement: {
+          ...state.fixedSeedPattern.placement,
+          xOffset: 0,
+          yOffset: 0,
+        },
+      },
+      state.gridMetrics.columns,
+      state.gridMetrics.rows,
+    ),
+    seedModeId: 'fixed' as const,
+    ...(appliesSeed
+      ? {
+          lineageEncoding: 'indexed' as const,
+          seedApplyToken: state.seedApplyToken + 1,
+        }
+      : {}),
   };
 }
 

@@ -22,6 +22,13 @@ export type PatternTransform = {
   rotation: PatternRotation;
 };
 
+export type PatternTransformOperation =
+  | 'rotate-clockwise'
+  | 'rotate-counterclockwise'
+  | 'flip-horizontal'
+  | 'flip-vertical'
+  | 'reset';
+
 export type FixedPatternSelection = {
   patternId: PatternId;
   transform: PatternTransform;
@@ -92,6 +99,38 @@ export function normalizeFixedPatternSettings(
     ...normalizeFixedPatternSelection(settings),
     placement: normalizePatternPlacement(settings?.placement),
   };
+}
+
+export function applyPatternTransformOperation(
+  transform: PatternTransform,
+  operation: PatternTransformOperation,
+): PatternTransform {
+  const normalized = normalizePatternTransform(transform);
+
+  switch (operation) {
+    case 'reset':
+      return { ...DEFAULT_PATTERN_TRANSFORM };
+    case 'rotate-clockwise':
+      return {
+        ...normalized,
+        rotation: modulo(normalized.rotation + 1, 4) as PatternRotation,
+      };
+    case 'rotate-counterclockwise':
+      return {
+        ...normalized,
+        rotation: modulo(normalized.rotation - 1, 4) as PatternRotation,
+      };
+    case 'flip-horizontal':
+      return {
+        reflected: !normalized.reflected,
+        rotation: modulo(-normalized.rotation, 4) as PatternRotation,
+      };
+    case 'flip-vertical':
+      return {
+        reflected: !normalized.reflected,
+        rotation: modulo(2 - normalized.rotation, 4) as PatternRotation,
+      };
+  }
 }
 
 export function getFixedPatternFootprint(

@@ -45,6 +45,7 @@ import type {
   ImageSeedFit,
   ImageSeedInterpretation,
   ImageSeedMaskSource,
+  SeedPreviewInspectionMode,
   SeedParameterValue,
   SeedParameterValues,
   SeedRegion,
@@ -170,6 +171,7 @@ export type SeedState = {
   imageSeedMaskSource: ImageSeedMaskSource;
   imageSeedThreshold: number;
   seedPreviewWasPlaying: boolean | null;
+  seedPreviewInspectionMode: SeedPreviewInspectionMode;
   seedDesignerPreviewActive: boolean;
   seedDesignerPreviewWasPlaying: boolean | null;
 };
@@ -183,11 +185,16 @@ export type SeedActions = {
   selectSeedPattern: (patternId: SeedPatternId) => void;
   selectSeedPreset: (preset: SeedPreset) => void;
   selectSeedPresetPreview: (preset: SeedPreset) => void;
+  selectFixedSeedPatternPreview: (patternId: PatternId) => void;
   setSeedParameter: (id: string, value: SeedParameterValue) => void;
   setSeedParameterPreview: (id: string, value: SeedParameterValue) => void;
   setSeedRegion: (region: SeedRegion) => void;
   setSeedRegionPreview: (region: SeedRegion) => void;
   setFixedSeedPattern: (settings: FixedPatternSettings) => void;
+  setFixedSeedPatternPreview: (settings: FixedPatternSettings) => void;
+  setSeedPreviewInspectionMode: (
+    mode: SeedPreviewInspectionMode,
+  ) => void;
   setSeedAgeStampMode: (seedAgeStampMode: SeedAgeStampMode) => void;
   setSeedLineageStampMode: (seedLineageStampMode: SeedLineageStampMode) => void;
   setSeedInverted: (seedInverted: boolean) => void;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   CornerDownLeft,
   Dices,
@@ -34,14 +34,19 @@ import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import { ImageSeedControls } from '../sections/ImageSeedControls';
 import { InstrumentSeedParameterControls } from '../sections/InstrumentSeedParameterControls';
 import { InstrumentSeedRegionControls } from '../sections/InstrumentSeedRegionControls';
+import { InstrumentFixedSeedDesignerControls } from '../sections/InstrumentFixedSeedDesignerControls';
 import { SeedLineageStampControl } from '../sections/lineage/SeedLineageStampControl';
 import './SeedDesignerScreen.css';
 
 type SeedDesignerScreenProps = {
   onBack: () => void;
+  onPatternCatalogueOpen: () => void;
 };
 
-export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
+export function SeedDesignerScreen({
+  onBack,
+  onPatternCatalogueOpen,
+}: SeedDesignerScreenProps) {
   const { contentRef, scrollbar } = usePanelScreenScroll({
     screen: 'seed-designer',
   });
@@ -59,8 +64,6 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
   const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
   const displayMode = useInstrumentStore((state) => state.displayMode);
   const applyCurrentSeed = useInstrumentStore((state) => state.applyCurrentSeed);
-  const beginSeedDesignerPreview = useInstrumentStore((state) => state.beginSeedDesignerPreview);
-  const endSeedDesignerPreview = useInstrumentStore((state) => state.endSeedDesignerPreview);
   const selectSeedMode = useInstrumentStore((state) => state.selectSeedMode);
   const selectSeedPreset = useInstrumentStore((state) => state.selectSeedPreset);
   const selectSeedPresetPreview = useInstrumentStore((state) => state.selectSeedPresetPreview);
@@ -70,9 +73,10 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
   const randomizeSeedValue = useInstrumentStore((state) => state.randomizeSeedValue);
   const pattern = getSeedPattern(seedPatternId);
   const isImageMode = seedModeId === 'image';
+  const isFixedMode = seedModeId === 'fixed';
   const isPlanetMode = displayMode === 'planet';
   const visiblePresets = showCurrentModeOnly
-    ? isImageMode
+    ? isImageMode || isFixedMode
       ? []
       : SEED_PRESETS.filter((preset) => preset.patternId === seedPatternId)
     : SEED_PRESETS;
@@ -80,19 +84,6 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
     applyCurrentSeed();
     onBack();
   };
-
-  useEffect(() => {
-    if (isPlanetMode) {
-      endSeedDesignerPreview();
-      return undefined;
-    }
-
-    beginSeedDesignerPreview();
-
-    return () => {
-      endSeedDesignerPreview();
-    };
-  }, [beginSeedDesignerPreview, endSeedDesignerPreview, isPlanetMode]);
 
   return (
     <PanelScreen>
@@ -121,6 +112,7 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
                     value: seedPattern.id,
                     label: seedPattern.name,
                   })),
+                  { value: 'fixed', label: 'Fixed' },
                   { value: 'image', label: 'Image' },
                 ]}
                 onChange={(nextModeId) =>
@@ -135,35 +127,43 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
               />
             ) : (
               <>
-                {pattern.stochastic && (
-                  <SeedValueControl
-                    actionIcon={<Dices size={18} strokeWidth={2.25} />}
-                    actionLabel="New seed value"
-                    value={seedValue}
-                    onChange={setSeedValue}
-                    onReroll={randomizeSeedValue}
+                {isFixedMode ? (
+                  <InstrumentFixedSeedDesignerControls
+                    onPatternCatalogueOpen={onPatternCatalogueOpen}
                   />
+                ) : (
+                  <>
+                    {pattern.stochastic && (
+                      <SeedValueControl
+                        actionIcon={<Dices size={18} strokeWidth={2.25} />}
+                        actionLabel="New seed value"
+                        value={seedValue}
+                        onChange={setSeedValue}
+                        onReroll={randomizeSeedValue}
+                      />
+                    )}
+
+                    <InstrumentSeedParameterControls
+                      gridMetrics={gridMetrics}
+                      liveApply={false}
+                      parameters={seedParameters}
+                      patternId={seedPatternId}
+                      region={seedRegion}
+                    />
+
+                    <InstrumentSeedRegionControls
+                      gridMetrics={gridMetrics}
+                      liveApply={false}
+                      region={seedRegion}
+                    />
+
+                    <Switch
+                      checked={seedInverted}
+                      label="Invert seed"
+                      onChange={setSeedInverted}
+                    />
+                  </>
                 )}
-
-                <InstrumentSeedParameterControls
-                  gridMetrics={gridMetrics}
-                  liveApply={false}
-                  parameters={seedParameters}
-                  patternId={seedPatternId}
-                  region={seedRegion}
-                />
-
-                <InstrumentSeedRegionControls
-                  gridMetrics={gridMetrics}
-                  liveApply={false}
-                  region={seedRegion}
-                />
-
-                <Switch
-                  checked={seedInverted}
-                  label="Invert seed"
-                  onChange={setSeedInverted}
-                />
 
                 <ControlFieldRow
                   label={(
@@ -215,7 +215,7 @@ export function SeedDesignerScreen({ onBack }: SeedDesignerScreenProps) {
             sectionId="seed-designer-presets"
             title="Presets"
           >
-            {!isImageMode && (
+            {!isImageMode && !isFixedMode && (
               <InstrumentSeedRegionControls
                 gridMetrics={gridMetrics}
                 liveApply={isPlanetMode}

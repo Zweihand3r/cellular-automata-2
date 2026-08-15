@@ -19,10 +19,6 @@
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
 }
 
-.seed-actions.is-fixed {
-  grid-template-columns: minmax(0, 1fr);
-}
-
 .seed-actions > .button-group,
 .seed-actions > .control-button {
   flex: 1 1 0;

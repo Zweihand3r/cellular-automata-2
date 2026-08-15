@@ -199,6 +199,8 @@ export class EngineMaterials {
         lineageColors: { value: createLineageColorUniforms(visualSettings.lineageColors) },
         baseDim: { value: 0.28 },
         showAgeStamp: { value: false },
+        showRefractoryStates: { value: false },
+        stateCount: { value: visualSettings.stateCount },
       },
     });
     this.glow = new ShaderMaterial({

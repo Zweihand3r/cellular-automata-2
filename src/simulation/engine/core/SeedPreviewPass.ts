@@ -8,6 +8,11 @@ import {
 import { createSeedSourceData } from '../../seeding/seedData';
 import { imageSeedUsesAge } from '../../seeding/imageSeedData';
 import { getSeedSourceLineageEncoding } from '../../seeding/seedLineages';
+import {
+  getPatternDefinition,
+  patternHasRefractoryStates,
+} from '../../patterns/patternCatalog';
+import { getPatternDocumentedRule } from '../../patterns/patternRules';
 import { getSeedPreviewFragmentShader } from '../../shaders/seedPreviewFragment';
 import type { EngineMaterials } from './EngineMaterials';
 import type { EngineResources } from './EngineResources';
@@ -22,6 +27,7 @@ export class SeedPreviewPass {
   private seedTexture: DataTexture | null = null;
   private seedTextureKey: string | null = null;
   private previewOverlay: SeedPreviewOverlay = {
+    inspectionMode: 'age',
     visible: false,
     source: null,
   };
@@ -40,6 +46,7 @@ export class SeedPreviewPass {
 
   setPreviewOverlay(previewOverlay: SeedPreviewOverlay) {
     this.previewOverlay = {
+      inspectionMode: previewOverlay.inspectionMode,
       visible: previewOverlay.visible,
       source: previewOverlay.source,
     };
@@ -54,15 +61,29 @@ export class SeedPreviewPass {
       return false;
     }
 
-    this.ensureSeedTexture(visualSettings);
+    const source = this.previewOverlay.source;
+    const inspectionMode = getEffectiveInspectionMode(
+      source,
+      this.previewOverlay.inspectionMode,
+    );
+    const previewStateCount = getPreviewStateCount(
+      source,
+      visualSettings.stateCount,
+      inspectionMode,
+    );
+    this.ensureSeedTexture(visualSettings, previewStateCount);
     this.materials.seedPreview.uniforms.sourceTexture.value = sourceTexture;
     this.materials.seedPreview.uniforms.seedTexture.value = this.seedTexture;
-    const source = this.previewOverlay.source;
     this.syncFragmentShader(source);
     this.materials.seedPreview.uniforms.showAgeStamp.value =
       source.type === 'image'
         ? imageSeedUsesAge(source.settings.interpretation)
         : source.settings.ageStampMode !== 'none';
+    this.materials.seedPreview.uniforms.showRefractoryStates.value =
+      source.type === 'fixed-pattern'
+      && inspectionMode === 'refractory';
+    this.materials.seedPreview.uniforms.stateCount.value =
+      previewStateCount;
     this.resources.renderMaterial(this.materials.seedPreview);
 
     return true;
@@ -72,7 +93,10 @@ export class SeedPreviewPass {
     this.clearSeedTexture();
   }
 
-  private ensureSeedTexture(visualSettings: EngineVisualSettings) {
+  private ensureSeedTexture(
+    visualSettings: EngineVisualSettings,
+    stateCount: number,
+  ) {
     const source = this.previewOverlay.source;
 
     if (!source) {
@@ -83,7 +107,7 @@ export class SeedPreviewPass {
       ageStep: visualSettings.ageGradient.ageStep,
       height: this.targets.height,
       source,
-      stateCount: visualSettings.stateCount,
+      stateCount,
       width: this.targets.width,
     });
 
@@ -104,7 +128,7 @@ export class SeedPreviewPass {
         maxRows: this.targets.height,
       },
       source,
-      stateCount: visualSettings.stateCount,
+      stateCount,
     });
     this.seedTexture = new DataTexture(
       seed,
@@ -139,6 +163,34 @@ export class SeedPreviewPass {
     this.materials.seedPreview.fragmentShader = fragmentShader;
     this.materials.seedPreview.needsUpdate = true;
   }
+}
+
+function getEffectiveInspectionMode(
+  source: NonNullable<SeedPreviewOverlay['source']>,
+  requestedMode: SeedPreviewOverlay['inspectionMode'],
+): SeedPreviewOverlay['inspectionMode'] {
+  return source.type === 'fixed-pattern'
+    && requestedMode === 'refractory'
+    && patternHasRefractoryStates(source.settings.patternId)
+    ? 'refractory'
+    : 'age';
+}
+
+function getPreviewStateCount(
+  source: NonNullable<SeedPreviewOverlay['source']>,
+  activeStateCount: number,
+  inspectionMode: SeedPreviewOverlay['inspectionMode'],
+) {
+  if (
+    source.type !== 'fixed-pattern'
+    || inspectionMode !== 'refractory'
+  ) {
+    return activeStateCount;
+  }
+
+  return getPatternDocumentedRule(
+    getPatternDefinition(source.settings.patternId),
+  ).stateCount;
 }
 
 function createSeedTextureKey({

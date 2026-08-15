@@ -76,6 +76,9 @@ export function AutomataCanvas() {
     (state) => state.imageSeedThreshold,
   );
   const seedDesignerPreviewActive = useInstrumentStore((state) => state.seedDesignerPreviewActive);
+  const seedPreviewInspectionMode = useInstrumentStore(
+    (state) => state.seedPreviewInspectionMode,
+  );
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const decayAliveColor = useInstrumentStore((state) => state.decayAliveColor);
   const monoColor = useInstrumentStore((state) => state.monoColor);
@@ -320,6 +323,7 @@ export function AutomataCanvas() {
     isPlaying,
     onGridMetricsChange: setGridMetrics,
     seedApplyToken,
+    seedPreviewInspectionMode,
     seedPreviewVisible:
       seedDesignerPreviewActive &&
       displayMode === 'flat' &&

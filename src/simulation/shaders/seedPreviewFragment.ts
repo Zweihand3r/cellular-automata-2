@@ -34,6 +34,8 @@ uniform vec2 fittedScale;
 uniform vec3 backgroundColor;
 uniform float baseDim;
 uniform bool showAgeStamp;
+uniform bool showRefractoryStates;
+uniform float stateCount;
 varying vec2 vUv;
 
 const float BYTE_SCALE = 255.0;
@@ -58,13 +60,32 @@ void main() {
   vec2 worldUv = viewportOrigin + fittedUv / viewportZoom;
   vec4 baseColor = texture2D(sourceTexture, worldUv);
   vec4 seedCell = texture2D(seedTexture, worldUv);
-  float previewMask = step(0.5, seedCell.r);
+  float stateByte = floor(seedCell.r * BYTE_SCALE + 0.5);
+  float aliveMask = step(BYTE_SCALE - 0.5, stateByte);
+  float occupiedMask = step(0.5, stateByte);
+  float refractoryMask = occupiedMask * (1.0 - aliveMask);
+  float previewMask = showRefractoryStates
+    ? occupiedMask
+    : aliveMask;
   float agePhase = unpackCellPhase(unpackCellPhaseCode(seedCell.gb));
   float ageLuminance = mix(0.2, 1.0, agePhase);
   float previewLuminance =
     showAgeStamp ? ageLuminance : 1.0;
-  vec3 previewColor =
+  vec3 agePreviewColor =
     colorForLineage(seedCell.a) * previewLuminance;
+  float refractoryCount = max(1.0, stateCount - 2.0);
+  float refractoryPhase = refractoryCount > 1.0
+    ? clamp((stateByte - 1.0) / (refractoryCount - 1.0), 0.0, 1.0)
+    : 0.5;
+  vec3 refractoryColor = vec3(mix(0.22, 0.78, refractoryPhase));
+  vec3 statePreviewColor = mix(
+    vec3(1.0),
+    refractoryColor,
+    refractoryMask
+  );
+  vec3 previewColor = showRefractoryStates
+    ? statePreviewColor
+    : agePreviewColor;
   vec3 dimmedBase = baseColor.rgb * baseDim;
 
   gl_FragColor = vec4(

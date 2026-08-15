@@ -21,16 +21,21 @@ export function PatternCatalogueList({
   onPatternSelect,
   query,
   role,
+  selectedPatternId,
 }: {
   onPatternApply?: (patternId: string) => void;
   onPatternSelect?: (patternId: string) => void;
   query?: string;
   role: PatternCatalogueRole;
+  selectedPatternId?: string | null;
 }) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [internalSelectedId, setInternalSelectedId] = useState<string | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const transition = prefersReducedMotion ? { duration: 0 } : itemTransition;
+  const selectedId = selectedPatternId === undefined
+    ? internalSelectedId
+    : selectedPatternId;
   const normalizedQuery = query?.trim().toLocaleLowerCase() ?? '';
   const definitions = normalizedQuery.length === 0
     ? PATTERN_DEFINITIONS
@@ -46,7 +51,9 @@ export function PatternCatalogueList({
       onPatternSelect?.(patternId);
     }
 
-    setSelectedId(patternId);
+    if (selectedPatternId === undefined) {
+      setInternalSelectedId(patternId);
+    }
     setExpandedId((currentId) => (
       currentId === patternId ? null : patternId
     ));

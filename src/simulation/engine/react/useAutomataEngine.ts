@@ -4,6 +4,7 @@ import type { DisplayMode } from '../../../constants/displayModes';
 import type { NeighborhoodRuleMasks } from '../../rules/ruleNeighborhood';
 import type {
   ImageSeedAsset,
+  SeedPreviewInspectionMode,
   SeedSource,
 } from '../../seeding/seedTypes';
 import { disposeImageSeedAsset } from '../../seeding/imageSeedAsset';
@@ -52,6 +53,7 @@ export type AutomataControls = {
   planetViewSettings: PlanetViewSettings;
   ruleMasks: NeighborhoodRuleMasks;
   visualSettings: EngineVisualSettings;
+  seedPreviewInspectionMode: SeedPreviewInspectionMode;
   seedPreviewVisible: boolean;
   onGridMetricsChange?: (metrics: GridMetrics) => void;
   onViewportZoomChange?: (viewportZoom: number) => void;
@@ -87,6 +89,7 @@ export function useAutomataEngine({
   planetViewSettings,
   ruleMasks,
   visualSettings,
+  seedPreviewInspectionMode,
   seedPreviewVisible,
   onGridMetricsChange,
   onViewportZoomChange,
@@ -115,6 +118,7 @@ export function useAutomataEngine({
   const wrapGridRef = useRef(wrapGrid);
   const ruleMasksRef = useRef(ruleMasks);
   const visualSettingsRef = useRef(visualSettings);
+  const seedPreviewInspectionModeRef = useRef(seedPreviewInspectionMode);
   const seedPreviewVisibleRef = useRef(seedPreviewVisible);
 
   useEffect(() => {
@@ -245,6 +249,7 @@ export function useAutomataEngine({
     const previousConfiguredSource = seedSourceRef.current;
     seedSourceRef.current = seedSource;
     engineRef.current?.setSeedPreviewOverlay({
+      inspectionMode: seedPreviewInspectionModeRef.current,
       visible: seedPreviewVisibleRef.current,
       source: seedPreviewVisibleRef.current ? seedSource : null,
     });
@@ -259,10 +264,20 @@ export function useAutomataEngine({
   useEffect(() => {
     seedPreviewVisibleRef.current = seedPreviewVisible;
     engineRef.current?.setSeedPreviewOverlay({
+      inspectionMode: seedPreviewInspectionModeRef.current,
       visible: seedPreviewVisible,
       source: seedPreviewVisible ? seedSourceRef.current : null,
     });
   }, [seedPreviewVisible]);
+
+  useEffect(() => {
+    seedPreviewInspectionModeRef.current = seedPreviewInspectionMode;
+    engineRef.current?.setSeedPreviewOverlay({
+      inspectionMode: seedPreviewInspectionMode,
+      visible: seedPreviewVisibleRef.current,
+      source: seedPreviewVisibleRef.current ? seedSourceRef.current : null,
+    });
+  }, [seedPreviewInspectionMode]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -290,6 +305,7 @@ export function useAutomataEngine({
     });
     engineRef.current = engine;
     engine.setSeedPreviewOverlay({
+      inspectionMode: seedPreviewInspectionModeRef.current,
       visible: seedPreviewVisibleRef.current,
       source: seedPreviewVisibleRef.current ? seedSourceRef.current : null,
     });
@@ -347,6 +363,7 @@ export function useAutomataEngine({
   useEffect(() => {
     engineRef.current?.setVisualSettings(visualSettings);
     engineRef.current?.setSeedPreviewOverlay({
+      inspectionMode: seedPreviewInspectionModeRef.current,
       visible: seedPreviewVisibleRef.current,
       source: seedPreviewVisibleRef.current ? seedSourceRef.current : null,
     });

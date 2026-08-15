@@ -5,7 +5,10 @@ import type {
 import type { DisplayMode } from '../../constants/displayModes';
 import type { BrushMaskData, BrushShape } from '../brush/brushTypes';
 import type { NeighborhoodRuleMasks } from '../rules/ruleNeighborhood';
-import type { SeedSource } from '../seeding/seedTypes';
+import type {
+  SeedPreviewInspectionMode,
+  SeedSource,
+} from '../seeding/seedTypes';
 
 export type AutomataEngineOptions = {
   canvas: HTMLCanvasElement;
@@ -101,6 +104,7 @@ export type PreviewOverlay = {
 };
 
 export type SeedPreviewOverlay = {
+  inspectionMode: SeedPreviewInspectionMode;
   visible: boolean;
   source: SeedSource | null;
 };

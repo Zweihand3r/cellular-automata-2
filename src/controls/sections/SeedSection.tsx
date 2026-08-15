@@ -136,12 +136,10 @@ export function SeedSection({
         label: 'Seed randomizer',
         onToggle: () => toggleRandomizerLock('seed'),
       }}
-      titleContextAction={isFixedMode
-        ? undefined
-        : {
-            label: 'Open seed designer',
-            onClick: onSeedDesignerOpen,
-          }}
+      titleContextAction={{
+        label: 'Open seed designer',
+        onClick: onSeedDesignerOpen,
+      }}
       title="Seed"
     >
       <ControlFieldRow
@@ -224,9 +222,7 @@ export function SeedSection({
         </>
       )}
 
-      <div className={`seed-actions ${showsReroll ? 'has-reroll' : ''} ${
-        isFixedMode ? 'is-fixed' : ''
-      }`}>
+      <div className={`seed-actions ${showsReroll ? 'has-reroll' : ''}`}>
         <ButtonGroup
           ariaLabel="Seed apply actions"
           fullWidth
@@ -246,11 +242,9 @@ export function SeedSection({
             </ButtonGroupButton>
           )}
         </ButtonGroup>
-        {!isFixedMode && (
-          <Button onClick={onSeedDesignerOpen}>
-            Designer
-          </Button>
-        )}
+        <Button onClick={onSeedDesignerOpen}>
+          Designer
+        </Button>
       </div>
     </CollapsibleSection>
   );

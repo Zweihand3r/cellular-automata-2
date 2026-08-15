@@ -1,15 +1,11 @@
-import { BookOpen } from 'lucide-react';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import {
-  getFixedPatternFootprint,
   getFixedPatternOffsetRanges,
 } from '../../simulation/patterns/fixedPattern';
-import { getPatternDefinition } from '../../simulation/patterns/patternCatalog';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { clampInteger } from '../../utilities/numberUtils';
+import { FixedPatternSummary } from '../components/domain/patterns/FixedPatternSummary';
 import { ControlRow } from '../components/layout/ControlRow';
-import { ControlSummary } from '../components/layout/ControlSummary';
-import { Button } from '../components/ui/Button';
 import { Slider } from '../components/ui/Slider';
 import './InstrumentFixedSeedControls.css';
 
@@ -32,8 +28,6 @@ export function InstrumentFixedSeedControls({
   const endPreview = useInstrumentStore(
     (state) => state.endSeedParameterPreview,
   );
-  const definition = getPatternDefinition(settings.patternId);
-  const footprint = getFixedPatternFootprint(settings);
   const ranges = getFixedPatternOffsetRanges(
     settings,
     gridMetrics.columns,
@@ -57,18 +51,10 @@ export function InstrumentFixedSeedControls({
 
   return (
     <div className="instrument-fixed-seed-controls">
-      <ControlSummary
-        detail={`${footprint.width} × ${footprint.height}`}
-        title={definition.name}
-      >
-        <Button
-          aria-label="Browse pattern catalog"
-          icon={<BookOpen aria-hidden="true" size={14} strokeWidth={2.4} />}
-          onClick={onPatternCatalogueOpen}
-        >
-          Browse
-        </Button>
-      </ControlSummary>
+      <FixedPatternSummary
+        selection={settings}
+        onPatternCatalogueOpen={onPatternCatalogueOpen}
+      />
 
       <OffsetControl
         axis="xOffset"
@@ -119,7 +105,7 @@ function OffsetControl({
   };
 
   return (
-    <ControlRow className="seed-parameter-row">
+    <ControlRow>
       <span>{label}</span>
       <Slider
         aria-label={`Pattern ${label.toLocaleLowerCase()}`}

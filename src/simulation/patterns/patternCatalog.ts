@@ -51,3 +51,9 @@ export function getDecodedPattern(
   decodedPatterns.set(definition.id, decoded);
   return decoded;
 }
+
+export function patternHasRefractoryStates(
+  pattern: PatternDefinition | PatternId,
+) {
+  return getDecodedPattern(pattern).maxSourceState > 1;
+}

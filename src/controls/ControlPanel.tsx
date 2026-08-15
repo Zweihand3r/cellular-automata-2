@@ -13,6 +13,7 @@ import { useInstrumentModeStore } from '../state/useInstrumentModeStore';
 import { useUiStore, type ControlPanelScreen } from '../state/useUiStore';
 import type { PatternCatalogueRole } from './components/domain/patterns/patternCatalogueRoles';
 import { usePanelScreenScroll } from './hooks/usePanelScreenScroll';
+import { useSeedDesignerPreviewSession } from './hooks/useSeedDesignerPreviewSession';
 import { PanelToolbar } from './PanelToolbar';
 import { BrushDesignerScreen } from './screens/BrushDesignerScreen';
 import { ControlsScreen } from './screens/ControlsScreen';
@@ -93,6 +94,18 @@ export function ControlPanel() {
     screen !== 'visual-customization'
       ? 'home'
       : screen;
+  const seedDesignerPreviewRequested =
+    isPanelVisible
+    && instrumentMode === '2d'
+    && (
+      renderedScreen === 'seed-designer'
+      || (
+        renderedScreen === 'pattern-catalogue'
+        && patternCatalogueRole === 'seed-designer'
+      )
+    );
+
+  useSeedDesignerPreviewSession(seedDesignerPreviewRequested);
 
   useEffect(() => {
     if (!isOpen || (isRendered && !isClosing)) {
@@ -344,8 +357,22 @@ export function ControlPanel() {
     navigateToScreen('pattern-catalogue', 'forward');
   };
 
+  const openSeedDesignerPatternCatalogue = () => {
+    setPatternCatalogueRole('seed-designer');
+    navigateToScreen('pattern-catalogue', 'forward');
+  };
+
   const goBack = () => {
     navigateToScreen('home', 'back');
+  };
+
+  const goBackFromPatternCatalogue = () => {
+    navigateToScreen(
+      patternCatalogueRole === 'seed-designer'
+        ? 'seed-designer'
+        : 'home',
+      'back',
+    );
   };
 
   const handlePanelTransitionEnd = (event: TransitionEvent<HTMLElement>) => {
@@ -427,15 +454,19 @@ export function ControlPanel() {
                     <RuleConfigScreen onBack={goBack} />
                   )}
                   {instrumentMode === '2d' && renderedScreen === 'seed-designer' && (
-                    <SeedDesignerScreen onBack={goBack} />
+                    <SeedDesignerScreen
+                      onBack={goBack}
+                      onPatternCatalogueOpen={openSeedDesignerPatternCatalogue}
+                    />
                   )}
                   {instrumentMode === '2d' && renderedScreen === 'brush-designer' && (
                     <BrushDesignerScreen onBack={goBack} />
                   )}
                   {instrumentMode === '2d' && renderedScreen === 'pattern-catalogue' && (
                     <PatternCatalogueScreen
-                      initialRole={patternCatalogueRole}
-                      onBack={goBack}
+                      onBack={goBackFromPatternCatalogue}
+                      role={patternCatalogueRole}
+                      onRoleChange={setPatternCatalogueRole}
                     />
                   )}
                   {renderedScreen === 'snapshots' && (

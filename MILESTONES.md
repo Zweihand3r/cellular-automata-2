@@ -48,7 +48,7 @@ practical, then `npm run lint`, `npm run build`, and `git diff --check`.
   age stamp, X/Y offset, and catalogue navigation while hiding irrelevant
   procedural and editable width/height controls. Switching to Fixed reapplies
   an existing selection; catalogue selection in Seed context applies it.
-- [ ] Add Fixed to Seed Designer without replacing its pause/preview session.
+- [x] Add Fixed to Seed Designer without replacing its pause/preview session.
   Catalogue selection updates the draft preview only; the designer's existing
   Apply actions remain the live-grid commit point. Add D4 transforms and
   `Preview: Age | Refractory`, using a tonal refractory-state gradient.

@@ -9,6 +9,7 @@ export type SeedPatternId =
   | 'shape';
 
 export type SeedModeId = SeedPatternId | 'fixed' | 'image';
+export type SeedPreviewInspectionMode = 'age' | 'refractory';
 export type SeedParameterValue = number | string;
 export type SeedParameterValues = Record<string, SeedParameterValue>;
 

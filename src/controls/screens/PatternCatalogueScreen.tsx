@@ -1,6 +1,9 @@
 import { ListFilter, Search, Tags } from 'lucide-react';
 import { useState } from 'react';
-import { isPatternId } from '../../simulation/patterns/patternCatalog';
+import {
+  getPatternDefinition,
+  isPatternId,
+} from '../../simulation/patterns/patternCatalog';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { PatternCatalogueList } from '../components/domain/patterns/PatternCatalogueList';
 import {
@@ -19,15 +22,16 @@ import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import './PatternCatalogueScreen.css';
 
 type PatternCatalogueScreenProps = {
-  initialRole?: PatternCatalogueRole;
   onBack: () => void;
+  onRoleChange: (role: PatternCatalogueRole) => void;
+  role: PatternCatalogueRole;
 };
 
 export function PatternCatalogueScreen({
-  initialRole = 'browse',
   onBack,
+  onRoleChange,
+  role,
 }: PatternCatalogueScreenProps) {
-  const [role, setRole] = useState<PatternCatalogueRole>(initialRole);
   const [query, setQuery] = useState('');
   const fixedSeedPatternId = useInstrumentStore(
     (state) => state.fixedSeedPattern.patternId,
@@ -39,12 +43,22 @@ export function PatternCatalogueScreen({
   const applyCurrentSeed = useInstrumentStore(
     (state) => state.applyCurrentSeed,
   );
+  const selectFixedSeedPatternPreview = useInstrumentStore(
+    (state) => state.selectFixedSeedPatternPreview,
+  );
   const { contentRef, scrollbar } = usePanelScreenScroll({
     screen: 'pattern-catalogue',
   });
+  const isSeedDesignerContext = role === 'seed-designer';
+  const selectedPatternName = getPatternDefinition(fixedSeedPatternId).name;
   const handlePatternSelect = (patternId: string) => {
     if (role === 'seed' && isPatternId(patternId)) {
       applyFixedSeedPattern(patternId);
+      return;
+    }
+
+    if (role === 'seed-designer' && isPatternId(patternId)) {
+      selectFixedSeedPatternPreview(patternId);
     }
   };
   const handlePatternApply = (patternId: string) => {
@@ -69,14 +83,21 @@ export function PatternCatalogueScreen({
             maxWidth={112}
             options={PATTERN_CATALOGUE_ROLE_OPTIONS}
             value={role}
-            onChange={(value) => setRole(value as PatternCatalogueRole)}
+            onChange={(value) => {
+              const nextRole = value as PatternCatalogueRole;
+              onRoleChange(nextRole);
+            }}
           />
         )}
-        title="Pattern Catalogue"
+        title={isSeedDesignerContext ? 'Choose Pattern' : 'Pattern Catalogue'}
         onBack={onBack}
       />
 
-      <PanelScreenContent className="pattern-catalogue-content">
+      <PanelScreenContent
+        className={`pattern-catalogue-content ${
+          isSeedDesignerContext ? 'has-selection-action' : ''
+        }`}
+      >
         <PanelScreenInset>
           <div className="pattern-catalogue-discovery-row">
             <label className="pattern-catalogue-search">
@@ -107,11 +128,33 @@ export function PatternCatalogueScreen({
             <PatternCatalogueList
               query={query}
               role={role}
+              selectedPatternId={isSeedDesignerContext
+                ? fixedSeedPatternId
+                : undefined}
               onPatternApply={handlePatternApply}
               onPatternSelect={handlePatternSelect}
             />
           </PanelScreenInset>
         </div>
+
+        {isSeedDesignerContext && (
+          <div className="pattern-catalogue-selection-footer">
+            <PanelScreenInset className="pattern-catalogue-selection-footer-inner">
+              <div
+                aria-live="polite"
+                className="pattern-catalogue-selection-summary"
+              >
+                <span>Selected pattern</span>
+                <strong title={selectedPatternName}>
+                  {selectedPatternName}
+                </strong>
+              </div>
+              <Button onClick={onBack}>
+                Return to Designer
+              </Button>
+            </PanelScreenInset>
+          </div>
+        )}
       </PanelScreenContent>
       {scrollbar}
     </PanelScreen>
