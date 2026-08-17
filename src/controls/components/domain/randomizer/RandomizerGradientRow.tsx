@@ -1,6 +1,6 @@
 import { Shuffle } from 'lucide-react';
 import { Button } from '../../ui/Button';
-import { Select } from '../../ui/Select';
+import { Select } from '../../ui/select/Select';
 import './RandomizerGradientRow.css';
 
 type RandomizerGradientStyleOption<TValue extends string> = {

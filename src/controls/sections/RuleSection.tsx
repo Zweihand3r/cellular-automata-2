@@ -21,7 +21,7 @@ import {
 import {
   useRuleNeighborhoodControl,
 } from '../components/domain/rules/useRuleNeighborhoodControl';
-import { ToolbarSelect } from '../components/ui/ToolbarSelect';
+import { ToolbarSelect } from '../components/ui/select/ToolbarSelect';
 import './RuleSection.css';
 
 export type RuleSectionProps = {

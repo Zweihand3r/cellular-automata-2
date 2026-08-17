@@ -13,7 +13,7 @@ import {
 } from '../../../../state/useRandomizerStore';
 import { useInstrumentStore } from '../../../../state/useInstrumentStore';
 import { Button } from '../../ui/Button';
-import { Select } from '../../ui/Select';
+import { Select } from '../../ui/select/Select';
 import './RuleRandomizerControls.css';
 
 export function RuleRandomizerControls() {

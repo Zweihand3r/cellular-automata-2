@@ -6,7 +6,7 @@ import type {
 } from '../../../../simulation/seeding/seedTypes';
 import { ControlFieldRow } from '../../layout/ControlFieldRow';
 import { ControlRow } from '../../layout/ControlRow';
-import { Select } from '../../ui/Select';
+import { Select } from '../../ui/select/Select';
 import { Slider } from '../../ui/Slider';
 import './SeedParameterControls.css';
 

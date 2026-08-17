@@ -12,7 +12,7 @@ import { CellSizeControl } from '../components/domain/grid/CellSizeControl';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlRow } from '../components/layout/ControlRow';
 import { ControlSummary } from '../components/layout/ControlSummary';
-import { Select } from '../components/ui/Select';
+import { Select } from '../components/ui/select/Select';
 import { Slider } from '../components/ui/Slider';
 import { Switch } from '../components/ui/Switch';
 import './ImageSeedControls.css';

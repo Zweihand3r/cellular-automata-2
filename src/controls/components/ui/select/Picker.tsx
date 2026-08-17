@@ -1,4 +1,4 @@
-import { Check, ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import {
   useEffect,
   useMemo,
@@ -9,10 +9,18 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { useAnchoredPopover } from '../../hooks/useAnchoredPopover';
-import { Button } from './Button';
-import { PopoverSurface } from './PopoverSurface';
-import type { SelectOption, SelectValue } from './Select';
+import { useAnchoredPopover } from '../../../hooks/useAnchoredPopover';
+import { Button } from '../Button';
+import { PopoverSurface } from '../PopoverSurface';
+import { SelectOptionList } from './SelectOptionList';
+import {
+  createSelectOptionModel,
+  getEnabledOptionIndex,
+  getEnabledOptionIndexes,
+  type SelectItem,
+  type SelectValue,
+} from './selectOptionModel';
+import { useActiveOptionScroll } from './useActiveOptionScroll';
 import './Picker.css';
 
 export type PickerProps<TValue extends SelectValue = SelectValue> = {
@@ -20,7 +28,7 @@ export type PickerProps<TValue extends SelectValue = SelectValue> = {
   className?: string;
   controls?: ReactNode;
   emptyMessage?: string;
-  options: readonly SelectOption<TValue>[];
+  options: readonly SelectItem<TValue>[];
   title?: string;
   triggerLabel: string;
   value: TValue;
@@ -43,6 +51,7 @@ export function Picker<TValue extends SelectValue = SelectValue>({
 }: PickerProps<TValue>) {
   const [activeIndex, setActiveIndex] = useState(0);
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const optionScrollRef = useRef<HTMLDivElement | null>(null);
   const {
     closePopover,
     isOpen,
@@ -51,21 +60,29 @@ export function Picker<TValue extends SelectValue = SelectValue>({
     position,
     triggerRef,
   } = useAnchoredPopover<HTMLButtonElement, HTMLDivElement>({ gap: 4 });
-  const enabledIndexes = useMemo(
-    () => options
-      .map((option, index) => (option.disabled ? -1 : index))
-      .filter((index) => index >= 0),
+  const optionModel = useMemo(
+    () => createSelectOptionModel(options),
     [options],
   );
-  const selectedIndex = options.findIndex((option) => option.value === value);
+  const flatOptions = optionModel.options;
+  const enabledIndexes = useMemo(
+    () => getEnabledOptionIndexes(flatOptions),
+    [flatOptions],
+  );
+  const selectedIndex = flatOptions.findIndex(
+    (option) => option.value === value,
+  );
   const preferredIndex = selectedIndex >= 0
-    && !options[selectedIndex]?.disabled
+    && !flatOptions[selectedIndex]?.disabled
     ? selectedIndex
     : enabledIndexes[0] ?? 0;
-  const effectiveActiveIndex = options[activeIndex]
-    && !options[activeIndex]?.disabled
+  const effectiveActiveIndex = flatOptions[activeIndex]
+    && !flatOptions[activeIndex]?.disabled
     ? activeIndex
     : preferredIndex;
+  const hasControls = controls !== undefined
+    && controls !== null
+    && controls !== false;
   const classes = [
     'picker-trigger',
     variant === 'summary' ? 'is-summary' : '',
@@ -74,13 +91,20 @@ export function Picker<TValue extends SelectValue = SelectValue>({
   ].filter(Boolean).join(' ');
 
   useEffect(() => {
-    if (isOpen && options.length === 0 && !controls) {
+    if (isOpen && flatOptions.length === 0 && !hasControls) {
       closePopover({ restoreFocus: false });
     }
-  }, [closePopover, controls, isOpen, options.length]);
+  }, [closePopover, flatOptions.length, hasControls, isOpen]);
+
+  useActiveOptionScroll({
+    activeIndex: effectiveActiveIndex,
+    isOpen,
+    optionRefs,
+    scrollRef: optionScrollRef,
+  });
 
   const openPicker = (focusPopover: boolean) => {
-    if (options.length === 0 && !controls) {
+    if (flatOptions.length === 0 && !hasControls) {
       return;
     }
 
@@ -89,7 +113,7 @@ export function Picker<TValue extends SelectValue = SelectValue>({
   };
 
   const selectOption = (optionIndex: number) => {
-    const option = options[optionIndex];
+    const option = flatOptions[optionIndex];
 
     if (!option || option.disabled) {
       return;
@@ -100,15 +124,15 @@ export function Picker<TValue extends SelectValue = SelectValue>({
   };
 
   const focusOption = (optionIndex: number) => {
-    const nextIndex = getEnabledIndex(options, optionIndex, 1);
+    const nextIndex = getEnabledOptionIndex(flatOptions, optionIndex, 1);
 
     setActiveIndex(nextIndex);
     optionRefs.current[nextIndex]?.focus();
   };
 
   const moveOptionFocus = (direction: 1 | -1) => {
-    const nextIndex = getEnabledIndex(
-      options,
+    const nextIndex = getEnabledOptionIndex(
+      flatOptions,
       effectiveActiveIndex + direction,
       direction,
     );
@@ -131,11 +155,11 @@ export function Picker<TValue extends SelectValue = SelectValue>({
 
     focusOption(event.key === 'ArrowDown'
       ? effectiveActiveIndex
-      : getEnabledIndex(options, effectiveActiveIndex, -1));
+      : getEnabledOptionIndex(flatOptions, effectiveActiveIndex, -1));
   };
 
   const handlePopoverKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.currentTarget !== event.target || options.length === 0) {
+    if (event.currentTarget !== event.target || flatOptions.length === 0) {
       return;
     }
 
@@ -144,7 +168,7 @@ export function Picker<TValue extends SelectValue = SelectValue>({
       focusOption(effectiveActiveIndex);
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
-      focusOption(getEnabledIndex(options, effectiveActiveIndex, -1));
+      focusOption(getEnabledOptionIndex(flatOptions, effectiveActiveIndex, -1));
     }
   };
 
@@ -204,75 +228,30 @@ export function Picker<TValue extends SelectValue = SelectValue>({
           tabIndex={-1}
           onKeyDown={handlePopoverKeyDown}
         >
-          {controls}
-
-          {options.length > 0 ? (
-            <div
-              aria-label={`${ariaLabel} options`}
-              className="picker-options"
-              role="listbox"
-            >
-              {options.map((option, index) => {
-                const isSelected = option.value === value;
-
-                return (
-                  <button
-                    key={String(option.value)}
-                    ref={(element) => {
-                      optionRefs.current[index] = element;
-                    }}
-                    type="button"
-                    aria-selected={isSelected}
-                    className="picker-option"
-                    disabled={option.disabled}
-                    role="option"
-                    tabIndex={index === effectiveActiveIndex ? 0 : -1}
-                    onClick={() => selectOption(index)}
-                    onFocus={() => setActiveIndex(index)}
-                    onKeyDown={handleOptionKeyDown}
-                    onPointerEnter={() => {
-                      if (!option.disabled) {
-                        setActiveIndex(index);
-                      }
-                    }}
-                  >
-                    <span>{option.label}</span>
-                    {isSelected && (
-                      <Check aria-hidden="true" size={13} strokeWidth={2.4} />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="picker-empty">{emptyMessage}</p>
+          {hasControls && (
+            <div className="picker-controls">{controls}</div>
           )}
+
+          <div ref={optionScrollRef} className="picker-option-scroll">
+            {flatOptions.length > 0 ? (
+              <SelectOptionList
+                activeIndex={effectiveActiveIndex}
+                ariaLabel={`${ariaLabel} options`}
+                focusMode="roving"
+                model={optionModel}
+                optionRefs={optionRefs}
+                value={value}
+                onActiveIndexChange={setActiveIndex}
+                onOptionKeyDown={handleOptionKeyDown}
+                onSelect={selectOption}
+              />
+            ) : (
+              <p className="picker-empty">{emptyMessage}</p>
+            )}
+          </div>
         </PopoverSurface>,
         document.body,
       )}
     </>
   );
-}
-
-function getEnabledIndex<TValue extends SelectValue>(
-  options: readonly SelectOption<TValue>[],
-  preferredIndex: number,
-  direction: 1 | -1,
-) {
-  if (options.length === 0) {
-    return 0;
-  }
-
-  let nextIndex = ((preferredIndex % options.length) + options.length)
-    % options.length;
-
-  for (let attempt = 0; attempt < options.length; attempt += 1) {
-    if (!options[nextIndex]?.disabled) {
-      return nextIndex;
-    }
-
-    nextIndex = (nextIndex + direction + options.length) % options.length;
-  }
-
-  return 0;
 }

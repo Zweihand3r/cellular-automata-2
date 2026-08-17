@@ -40,7 +40,7 @@ import {
 } from '../components/layout/PanelScreen';
 import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
 import { SeedValueControl } from '../components/domain/seeding/SeedValueControl';
-import { Select } from '../components/ui/Select';
+import { Select } from '../components/ui/select/Select';
 import { Slider } from '../components/ui/Slider';
 import { Switch } from '../components/ui/Switch';
 import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';

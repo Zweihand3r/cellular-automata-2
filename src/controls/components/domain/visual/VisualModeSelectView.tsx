@@ -3,7 +3,7 @@ import { ControlFieldRow } from '../../layout/ControlFieldRow';
 import {
   Select,
   type SelectOption,
-} from '../../ui/Select';
+} from '../../ui/select/Select';
 
 export function VisualModeSelectView<TMode extends string>({
   label,

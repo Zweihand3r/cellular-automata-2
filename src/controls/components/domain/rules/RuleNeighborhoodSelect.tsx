@@ -1,5 +1,5 @@
 import { ControlLockLabel } from '../randomizer/ControlLockLabel';
-import { Select } from '../../ui/Select';
+import { Select } from '../../ui/select/Select';
 import { useRuleNeighborhoodControl } from './useRuleNeighborhoodControl';
 import './RuleNeighborhoodSelect.css';
 

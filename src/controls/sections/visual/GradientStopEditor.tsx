@@ -8,7 +8,7 @@ import {
 import { Button } from '../../components/ui/Button';
 import { ColorPicker } from '../../components/ui/color-picker/ColorPicker';
 import { ControlFieldRow } from '../../components/layout/ControlFieldRow';
-import { Select } from '../../components/ui/Select';
+import { Select } from '../../components/ui/select/Select';
 import { Slider } from '../../components/ui/Slider';
 import './GradientStopEditor.css';
 

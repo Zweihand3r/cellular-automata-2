@@ -2,7 +2,7 @@ import { Dices, Shuffle } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { ControlSectionId } from '../../../../state/useUiStore';
 import { CollapsibleSection } from '../../layout/CollapsibleSection';
-import { ToolbarSelect } from '../../ui/ToolbarSelect';
+import { ToolbarSelect } from '../../ui/select/ToolbarSelect';
 import {
   RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS,
   type InstrumentRandomizerFocus,

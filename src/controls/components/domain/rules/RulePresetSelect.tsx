@@ -1,6 +1,6 @@
 import { useInstrumentStore } from '../../../../state/useInstrumentStore';
 import { getRuleNeighborhoodId } from '../../../../simulation/rules/ruleNeighborhood';
-import { SummarySelect } from '../../ui/SummarySelect';
+import { SummarySelect } from '../../ui/select/SummarySelect';
 import {
   CUSTOM_RULE_PRESET_VALUE,
   createInstrumentRulePreset,

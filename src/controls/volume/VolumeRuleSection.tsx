@@ -13,7 +13,7 @@ import { useVolumeRandomizerStore } from '../../state/useVolumeRandomizerStore';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ControlSummary } from '../components/layout/ControlSummary';
 import { Button } from '../components/ui/Button';
-import { ToolbarSelect } from '../components/ui/ToolbarSelect';
+import { ToolbarSelect } from '../components/ui/select/ToolbarSelect';
 import { VolumeRuleCountControls } from './VolumeRuleCountControls';
 import { VolumeRuleNeighborhoodSelect } from './VolumeRuleNeighborhoodSelect';
 import { VolumeRulePresetSelect } from './VolumeRulePresetSelect';

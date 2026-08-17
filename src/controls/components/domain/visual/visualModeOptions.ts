@@ -1,6 +1,6 @@
 import type { ShadingMode } from '../../../../constants/visualPresets';
 import type { VolumeColorMode } from '../../../../state/volume/volumeTypes';
-import type { SelectOption } from '../../ui/Select';
+import type { SelectOption } from '../../ui/select/Select';
 
 export const SHADING_MODE_OPTIONS = [
   { value: 'mono', label: 'Mono' },

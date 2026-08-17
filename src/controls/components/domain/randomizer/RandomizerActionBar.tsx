@@ -3,7 +3,7 @@ import {
   useRandomizerStore,
 } from '../../../../state/useRandomizerStore';
 import { Button } from '../../ui/Button';
-import { Select } from '../../ui/Select';
+import { Select } from '../../ui/select/Select';
 import {
   RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS,
   type InstrumentRandomizerFocus,

@@ -21,7 +21,7 @@ import {
 } from '../components/layout/PanelScreen';
 import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
 import { Button } from '../components/ui/Button';
-import { ToolbarSelect } from '../components/ui/ToolbarSelect';
+import { ToolbarSelect } from '../components/ui/select/ToolbarSelect';
 import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import './PatternCatalogueScreen.css';
 

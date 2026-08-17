@@ -9,7 +9,7 @@ import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { VOLUME_SHADING_MODE_OPTIONS } from '../components/domain/visual/visualModeOptions';
 import { ColorPicker } from '../components/ui/color-picker/ColorPicker';
-import { ToolbarSelect } from '../components/ui/ToolbarSelect';
+import { ToolbarSelect } from '../components/ui/select/ToolbarSelect';
 import { VisualRandomizerControls } from '../sections/visual/VisualRandomizerControls';
 import { VolumeAgeVisualControls } from './VolumeAgeVisualControls';
 import { VolumeControlLockLabel } from './VolumeControlLockLabel';

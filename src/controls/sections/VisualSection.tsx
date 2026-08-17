@@ -7,7 +7,7 @@ import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ColorPicker } from '../components/ui/color-picker/ColorPicker';
-import { ToolbarSelect } from '../components/ui/ToolbarSelect';
+import { ToolbarSelect } from '../components/ui/select/ToolbarSelect';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
 import { SHADING_MODE_OPTIONS } from '../components/domain/visual/visualModeOptions';

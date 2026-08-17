@@ -26,7 +26,7 @@ import { SeedParameterControls } from '../components/domain/seeding/SeedParamete
 import { Switch } from '../components/ui/Switch';
 import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
 import { PanelScreen, PanelScreenContent } from '../components/layout/PanelScreen';
-import { Select } from '../components/ui/Select';
+import { Select } from '../components/ui/select/Select';
 import { SeedValueControl } from '../components/domain/seeding/SeedValueControl';
 import { Slider } from '../components/ui/Slider';
 import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';

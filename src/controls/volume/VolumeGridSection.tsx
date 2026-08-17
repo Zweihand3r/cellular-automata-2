@@ -17,10 +17,10 @@ import type {
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlRow } from '../components/layout/ControlRow';
-import { Select } from '../components/ui/Select';
+import { Select } from '../components/ui/select/Select';
 import { Slider } from '../components/ui/Slider';
 import { Switch } from '../components/ui/Switch';
-import { ToolbarSelect } from '../components/ui/ToolbarSelect';
+import { ToolbarSelect } from '../components/ui/select/ToolbarSelect';
 import { ToolbarSliderPopover } from '../components/ui/ToolbarSliderPopover';
 import './VolumeGridSection.css';
 

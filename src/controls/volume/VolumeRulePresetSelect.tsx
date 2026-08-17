@@ -3,7 +3,7 @@ import {
   getVolumeRulePresets,
 } from '../../constants/volumeRulePresets';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
-import { SummarySelect } from '../components/ui/SummarySelect';
+import { SummarySelect } from '../components/ui/select/SummarySelect';
 import {
   CUSTOM_VOLUME_RULE_PRESET_VALUE,
   getVolumeRulePresetOptions,

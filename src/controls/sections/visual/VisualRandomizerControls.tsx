@@ -1,6 +1,6 @@
 import { Shuffle } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
-import { Select } from '../../components/ui/Select';
+import { Select } from '../../components/ui/select/Select';
 import './VisualRandomizerControls.css';
 
 export type VisualRandomizerOption = {

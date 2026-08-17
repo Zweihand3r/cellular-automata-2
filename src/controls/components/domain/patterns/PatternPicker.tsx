@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { PatternId } from '../../../../constants/patterns/patternDefinitions';
 import { getPatternDefinition } from '../../../../simulation/patterns/patternCatalog';
 import { usePatternCatalogueStore } from '../../../../state/usePatternCatalogueStore';
-import { Picker } from '../../ui/Picker';
+import { Picker } from '../../ui/select/Picker';
 import { PatternCollectionToggle } from './PatternCollectionToggle';
 import { PatternRulePolicySwitch } from './PatternRulePolicySwitch';
 import {

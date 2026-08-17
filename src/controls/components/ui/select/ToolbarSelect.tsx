@@ -1,11 +1,10 @@
 import type { CSSProperties } from 'react';
 import {
   Select,
-  type SelectItem,
-  type SelectOption,
   type SelectProps,
   type SelectValue,
 } from './Select';
+import { findSelectOption } from './selectOptionModel';
 import './ToolbarSelect.css';
 
 export type ToolbarSelectProps<TValue extends SelectValue = SelectValue> =
@@ -47,23 +46,4 @@ export function ToolbarSelect<TValue extends SelectValue = SelectValue>({
       />
     </span>
   );
-}
-
-function findSelectOption<TValue extends SelectValue>(
-  items: readonly SelectItem<TValue>[],
-  value: TValue,
-): SelectOption<TValue> | undefined {
-  for (const item of items) {
-    if (item.kind === 'group') {
-      const option = item.options.find((candidate) => candidate.value === value);
-
-      if (option) {
-        return option;
-      }
-    } else if (item.value === value) {
-      return item;
-    }
-  }
-
-  return undefined;
 }

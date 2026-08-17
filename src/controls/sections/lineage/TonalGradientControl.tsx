@@ -3,7 +3,7 @@ import { useRandomizerStore } from '../../../state/useRandomizerStore';
 import { TONAL_GRADIENT_STYLES } from '../../../visual/tonalGradientGenerator';
 import { Button } from '../../components/ui/Button';
 import { InlineIconToggle } from '../../components/ui/InlineIconToggle';
-import { Select } from '../../components/ui/Select';
+import { Select } from '../../components/ui/select/Select';
 import './TonalGradientControl.css';
 
 const TONAL_GRADIENT_OPTIONS = [

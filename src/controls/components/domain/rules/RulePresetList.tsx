@@ -12,7 +12,7 @@ import { formatRuleNotation } from '../../../../simulation/rules/ruleNotation';
 import { hasZeroNeighborBirth } from '../../../../simulation/rules/ruleSafety';
 import { useInstrumentStore } from '../../../../state/useInstrumentStore';
 import { ControlOverrideNote } from '../../layout/ControlOverrideNote';
-import { Select, type SelectOption } from '../../ui/Select';
+import { Select, type SelectOption } from '../../ui/select/Select';
 import {
   createInstrumentRulePreset,
   createInstrumentRulePresetSource,
