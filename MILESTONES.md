@@ -56,6 +56,9 @@ practical, then `npm run lint`, `npm run build`, and `git diff --check`.
   segmented Favorites/Recent choices in Fixed Seed and Seed Designer, plus
   the newest twelve recents as designer shortcuts; keep the full catalogue as
   the discovery and fallback surface.
+- [x] Wire an explicit pattern-rule policy with rule/neighborhood detail and an
+  undo notification. Ensure selection only changes the rule when that policy
+  is enabled, and remove any remaining presentation-only rule actions.
 - [ ] Add designer-only `Single | Tile` placement with clearly separate
   read-only pattern size, tile-area width/height, offsets, and X/Y gaps. Reuse
   the placement layer for procedural modes after Fixed tiling is stable.
@@ -66,9 +69,6 @@ practical, then `npm run lint`, `npm run build`, and `git diff --check`.
   Browse, Seed, Seed Designer, Brush, and Brush Designer contexts. Wire search,
   filters, tags, lazy expanded previews, and the role-specific actions; keep
   direct Browse neutral.
-- [ ] Wire Apply documented rule with its rule/neighborhood detail and an undo
-  notification. Ensure no catalogue action silently changes the documented
-  rule, and remove any remaining presentation-only controls.
 
 Phase check: run `npm run lint`, `npm run build`, and `git diff --check`, then
 perform one final browser pass covering all catalogue contexts, binary and

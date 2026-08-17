@@ -50,6 +50,14 @@
   text-decoration: underline;
 }
 
+.pattern-definition-rule-status {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: var(--control-font-weight);
+  line-height: 1.25;
+}
+
 .pattern-definition-actions {
   display: grid;
   grid-template-columns: auto;
@@ -60,25 +68,18 @@
 }
 
 .pattern-definition-actions.is-browse {
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-columns: auto auto minmax(0, 1fr);
   width: 100%;
 }
 
 .pattern-definition-actions.is-seed {
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   width: 100%;
 }
 
 .pattern-definition-actions.is-seed
   .pattern-seed-action-group > .control-button {
   flex: 1 1 auto;
-}
-
-.pattern-definition-actions.is-seed-designer,
-.pattern-definition-actions.is-brush,
-.pattern-definition-actions.is-brush-designer {
-  grid-template-columns: auto minmax(0, 1fr);
-  width: 100%;
 }
 
 .pattern-definition-actions > .control-button {

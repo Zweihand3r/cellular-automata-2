@@ -1,4 +1,5 @@
 import { Brush, Grid2x2X, PanelRight, Pause, Play, Shuffle, Sprout, Undo, X } from 'lucide-react';
+import { reseedCanvasWithPatternRulePolicy } from '../state/patternSeedActions';
 import { useInstrumentStore } from '../state/useInstrumentStore';
 import { useRandomizerStore } from '../state/useRandomizerStore';
 import { useSnapshotStore } from '../state/useSnapshotStore';
@@ -16,7 +17,6 @@ export function PanelToolbar({ isDocked, onClose }: PanelToolbarProps) {
   const isPlaying = useInstrumentStore((state) => state.isPlaying);
   const seedDesignerPreviewActive = useInstrumentStore((state) => state.seedDesignerPreviewActive);
   const togglePlaying = useInstrumentStore((state) => state.togglePlaying);
-  const reseedCanvas = useInstrumentStore((state) => state.reseedCanvas);
   const randomizeInstrument = useRandomizerStore((state) => state.randomizeInstrument);
   const brushEnabled = useInstrumentStore((state) => state.brushEnabled);
   const toggleBrush = useInstrumentStore((state) => state.toggleBrush);
@@ -63,7 +63,7 @@ export function PanelToolbar({ isDocked, onClose }: PanelToolbarProps) {
         <div className="toolbar-button-slot">
           <ToolbarButton
             label="Re-seed canvas"
-            onClick={reseedCanvas}
+            onClick={reseedCanvasWithPatternRulePolicy}
           >
             <Sprout size={18} strokeWidth={2.25} />
           </ToolbarButton>

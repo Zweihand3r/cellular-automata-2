@@ -4,12 +4,14 @@ import { getPatternDefinition } from '../../../../simulation/patterns/patternCat
 import { usePatternCatalogueStore } from '../../../../state/usePatternCatalogueStore';
 import { Picker } from '../../ui/Picker';
 import { PatternCollectionToggle } from './PatternCollectionToggle';
+import { PatternRulePolicySwitch } from './PatternRulePolicySwitch';
 import {
   getFavoritePatternDefinitions,
   getRecentPatternDefinitions,
   resolvePatternCollection,
   type PatternCollection,
 } from './patternCollections';
+import './PatternPicker.css';
 
 export function PatternPicker({
   onSelect,
@@ -56,13 +58,18 @@ export function PatternPicker({
     <Picker<PatternId>
       ariaLabel="Choose pattern"
       controls={(
-        <PatternCollectionToggle
-          collection={collection}
-          compact
-          hasFavorites={hasFavorites}
-          hasRecent={hasRecent}
-          onChange={setRequestedCollection}
-        />
+        <div className="pattern-picker-controls">
+          <div className="pattern-picker-rule-policy">
+            <PatternRulePolicySwitch />
+          </div>
+          <PatternCollectionToggle
+            collection={collection}
+            compact
+            hasFavorites={hasFavorites}
+            hasRecent={hasRecent}
+            onChange={setRequestedCollection}
+          />
+        </div>
       )}
       emptyMessage={`No ${collection === 'favorites' ? 'favorite' : 'recent'} patterns.`}
       options={patterns.map((pattern) => ({

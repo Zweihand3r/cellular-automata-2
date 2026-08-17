@@ -1,0 +1,8 @@
+.pattern-picker-controls {
+  display: grid;
+  gap: 2px;
+}
+
+.pattern-picker-rule-policy {
+  padding-inline: 7px;
+}

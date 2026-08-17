@@ -63,6 +63,11 @@
   align-items: center;
 }
 
+.pattern-catalogue-top-controls {
+  display: grid;
+  gap: var(--control-gap-md);
+}
+
 .pattern-catalogue-search {
   min-width: 0;
   min-height: var(--control-height);

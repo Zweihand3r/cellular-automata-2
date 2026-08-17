@@ -13,6 +13,7 @@ import {
 } from '../simulation/rules/ruleNeighborhood';
 import { isVolumeSeedStochastic } from '../simulation/volume/seeding/volumeSeedPatterns';
 import { useInstrumentModeStore } from '../state/useInstrumentModeStore';
+import { reseedCanvasWithPatternRulePolicy } from '../state/patternSeedActions';
 import { useInstrumentStore } from '../state/useInstrumentStore';
 import { useVolumeInstrumentStore } from '../state/useVolumeInstrumentStore';
 import { useVolumeRandomizerStore } from '../state/useVolumeRandomizerStore';
@@ -34,7 +35,7 @@ const ACTION_SHORTCUTS: Record<string, () => void> = {
   b: () => useInstrumentStore.getState().toggleBrush(),
   c: () => useInstrumentStore.getState().clearCanvas(),
   r: () => useRandomizerStore.getState().randomizeInstrument(),
-  t: () => useInstrumentStore.getState().reseedCanvas(),
+  t: reseedCanvasWithPatternRulePolicy,
 };
 const RULE_NEIGHBORHOOD_SHORTCUTS: Record<number, StandardRuleNeighborhoodId> = {
   1: 'von-neumann4',

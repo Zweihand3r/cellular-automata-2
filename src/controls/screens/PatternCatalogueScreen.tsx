@@ -2,9 +2,14 @@ import { ListFilter, Search, Tags } from 'lucide-react';
 import { useState } from 'react';
 import type { PatternId } from '../../constants/patterns/patternDefinitions';
 import { getPatternDefinition } from '../../simulation/patterns/patternCatalog';
+import {
+  applyCurrentSeedWithPatternRulePolicy,
+  applyFixedSeedPatternWithRulePolicy,
+} from '../../state/patternSeedActions';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { usePatternCatalogueStore } from '../../state/usePatternCatalogueStore';
 import { PatternCatalogueList } from '../components/domain/patterns/PatternCatalogueList';
+import { PatternRulePolicySwitch } from '../components/domain/patterns/PatternRulePolicySwitch';
 import {
   PATTERN_CATALOGUE_ROLE_OPTIONS,
   type PatternCatalogueRole,
@@ -36,12 +41,6 @@ export function PatternCatalogueScreen({
     (state) => state.fixedSeedPattern.patternId,
   );
   const seedModeId = useInstrumentStore((state) => state.seedModeId);
-  const applyFixedSeedPattern = useInstrumentStore(
-    (state) => state.applyFixedSeedPattern,
-  );
-  const applyCurrentSeed = useInstrumentStore(
-    (state) => state.applyCurrentSeed,
-  );
   const selectFixedSeedPatternPreview = useInstrumentStore(
     (state) => state.selectFixedSeedPatternPreview,
   );
@@ -56,7 +55,7 @@ export function PatternCatalogueScreen({
   const handlePatternSelect = (patternId: PatternId) => {
     if (role === 'seed') {
       recordRecentPattern(patternId);
-      applyFixedSeedPattern(patternId);
+      applyFixedSeedPatternWithRulePolicy(patternId);
       return;
     }
 
@@ -71,13 +70,12 @@ export function PatternCatalogueScreen({
     }
 
     recordRecentPattern(patternId);
-
     if (seedModeId === 'fixed' && fixedSeedPatternId === patternId) {
-      applyCurrentSeed();
+      applyCurrentSeedWithPatternRulePolicy();
       return;
     }
 
-    applyFixedSeedPattern(patternId);
+    applyFixedSeedPatternWithRulePolicy(patternId);
   };
 
   return (
@@ -105,27 +103,30 @@ export function PatternCatalogueScreen({
         }`}
       >
         <PanelScreenInset>
-          <div className="pattern-catalogue-discovery-row">
-            <label className="pattern-catalogue-search">
-              <Search aria-hidden="true" size={14} />
-              <span className="pattern-catalogue-sr-only">Search patterns</span>
-              <input
-                type="search"
-                value={query}
-                placeholder="Search patterns"
-                onChange={(event) => setQuery(event.currentTarget.value)}
+          <div className="pattern-catalogue-top-controls">
+            <PatternRulePolicySwitch />
+            <div className="pattern-catalogue-discovery-row">
+              <label className="pattern-catalogue-search">
+                <Search aria-hidden="true" size={14} />
+                <span className="pattern-catalogue-sr-only">Search patterns</span>
+                <input
+                  type="search"
+                  value={query}
+                  placeholder="Search patterns"
+                  onChange={(event) => setQuery(event.currentTarget.value)}
+                />
+              </label>
+              <Button
+                aria-label="Filter patterns"
+                icon={<ListFilter aria-hidden="true" />}
+                title="Filter patterns"
               />
-            </label>
-            <Button
-              aria-label="Filter patterns"
-              icon={<ListFilter aria-hidden="true" />}
-              title="Filter patterns"
-            />
-            <Button
-              aria-label="Filter patterns by tag"
-              icon={<Tags aria-hidden="true" />}
-              title="Filter patterns by tag"
-            />
+              <Button
+                aria-label="Filter patterns by tag"
+                icon={<Tags aria-hidden="true" />}
+                title="Filter patterns by tag"
+              />
+            </div>
           </div>
         </PanelScreenInset>
 

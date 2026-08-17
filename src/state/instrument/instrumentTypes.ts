@@ -127,6 +127,8 @@ export type RuleState = {
   rulePresetSource: RulePresetSource<StandardRuleNeighborhoodId> | null;
 };
 
+export type RestorableRuleConfiguration = RuleState;
+
 export type CustomRuleConfiguration = {
   birth: readonly RuleNeighborCount[];
   neighborhoodOffsets: readonly RuleNeighborhoodOffset[];
@@ -135,8 +137,14 @@ export type CustomRuleConfiguration = {
 };
 
 export type RuleActions = {
+  applyPatternDocumentedRule: (
+    patternId: PatternId,
+  ) => RestorableRuleConfiguration | null;
   applyCustomRuleConfiguration: (
     configuration: CustomRuleConfiguration,
+  ) => void;
+  restoreRuleConfiguration: (
+    configuration: RestorableRuleConfiguration,
   ) => void;
   setBirthCounts: (counts: RuleNeighborCount[]) => void;
   setRuleStateCount: (stateCount: number) => void;

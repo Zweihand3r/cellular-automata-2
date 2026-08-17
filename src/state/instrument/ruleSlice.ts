@@ -1,4 +1,9 @@
 import { DEFAULT_MOORE8_RULE } from '../../constants/rulePresets';
+import { getPatternDefinition } from '../../simulation/patterns/patternCatalog';
+import {
+  getPatternDocumentedRule,
+  matchesPatternDocumentedRule,
+} from '../../simulation/patterns/patternRules';
 import { createCustomMoore8Rule } from '../../simulation/rules/moore8Rule';
 import {
   createRulePresetSource,
@@ -14,10 +19,14 @@ import {
 } from '../../simulation/rules/ruleNeighborhood';
 import type {
   InstrumentSliceCreator,
+  RestorableRuleConfiguration,
   RuleSlice,
 } from './instrumentTypes';
 
-export const createRuleSlice: InstrumentSliceCreator<RuleSlice> = (set) => ({
+export const createRuleSlice: InstrumentSliceCreator<RuleSlice> = (
+  set,
+  get,
+) => ({
   previousCustomRuleNeighborhoodMask: null,
   rule: DEFAULT_MOORE8_RULE,
   ruleNeighborhoodMask: createRuleNeighborhoodPresetMask(
@@ -28,6 +37,47 @@ export const createRuleSlice: InstrumentSliceCreator<RuleSlice> = (set) => ({
     name: DEFAULT_MOORE8_RULE.name,
     neighborhoodId: DEFAULT_RULE_NEIGHBORHOOD,
   }),
+  applyPatternDocumentedRule: (patternId) => {
+    const state = get();
+    const definition = getPatternDefinition(patternId);
+
+    if (matchesPatternDocumentedRule(
+      definition,
+      state.rule,
+      state.ruleNeighborhoodMask,
+    )) {
+      return null;
+    }
+
+    const previousConfiguration = cloneRuleConfiguration(state);
+    const documentedRule = getPatternDocumentedRule(definition);
+    const neighborhoodMask = createRuleNeighborhoodMask(
+      documentedRule.neighborhoodOffsets,
+    );
+    const nextRule = documentedRule.presetSource
+      ? {
+          birth: [...documentedRule.birth] as RuleNeighborCount[],
+          id: documentedRule.presetSource.id,
+          name: documentedRule.name,
+          stateCount: documentedRule.stateCount,
+          survival: [...documentedRule.survival] as RuleNeighborCount[],
+        }
+      : createCustomMoore8Rule(
+          [...documentedRule.birth] as RuleNeighborCount[],
+          [...documentedRule.survival] as RuleNeighborCount[],
+          documentedRule.stateCount,
+        );
+
+    set((currentState) => ({
+      ...createNeighborhoodMaskUpdate(currentState, neighborhoodMask),
+      rule: nextRule,
+      rulePresetSource: documentedRule.presetSource
+        ? { ...documentedRule.presetSource }
+        : null,
+    }));
+
+    return previousConfiguration;
+  },
   applyCustomRuleConfiguration: ({
     birth,
     neighborhoodOffsets,
@@ -57,6 +107,9 @@ export const createRuleSlice: InstrumentSliceCreator<RuleSlice> = (set) => ({
         rulePresetSource: null,
       };
     });
+  },
+  restoreRuleConfiguration: (configuration) => {
+    set(cloneRuleConfiguration(configuration));
   },
   setBirthCounts: (birth) => {
     set((state) => ({
@@ -126,6 +179,30 @@ export const createRuleSlice: InstrumentSliceCreator<RuleSlice> = (set) => ({
     ));
   },
 });
+
+function cloneRuleConfiguration(
+  configuration: RestorableRuleConfiguration,
+): RestorableRuleConfiguration {
+  return {
+    previousCustomRuleNeighborhoodMask:
+      configuration.previousCustomRuleNeighborhoodMask
+        ? createRuleNeighborhoodMask(
+            configuration.previousCustomRuleNeighborhoodMask.offsets,
+          )
+        : null,
+    rule: {
+      ...configuration.rule,
+      birth: [...configuration.rule.birth],
+      survival: [...configuration.rule.survival],
+    },
+    ruleNeighborhoodMask: createRuleNeighborhoodMask(
+      configuration.ruleNeighborhoodMask.offsets,
+    ),
+    rulePresetSource: configuration.rulePresetSource
+      ? { ...configuration.rulePresetSource }
+      : null,
+  };
+}
 
 function createNeighborhoodMaskUpdate(
   state: Pick<

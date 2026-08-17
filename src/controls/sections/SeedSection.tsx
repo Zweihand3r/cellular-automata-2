@@ -9,6 +9,10 @@ import type {
   SeedModeId,
   SeedRegion,
 } from '../../simulation/seeding/seedTypes';
+import {
+  applyCurrentSeedWithPatternRulePolicy,
+  reseedCanvasWithPatternRulePolicy,
+} from '../../state/patternSeedActions';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { Button } from '../components/ui/Button';
@@ -53,8 +57,6 @@ export function SeedSection({
   const seedAgeStampMode = useInstrumentStore((state) => state.seedAgeStampMode);
   const seedInverted = useInstrumentStore((state) => state.seedInverted);
   const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
-  const applyCurrentSeed = useInstrumentStore((state) => state.applyCurrentSeed);
-  const reseedCanvas = useInstrumentStore((state) => state.reseedCanvas);
   const rerollSeed = useInstrumentStore((state) => state.rerollSeed);
   const selectSeedMode = useInstrumentStore((state) => state.selectSeedMode);
   const selectSeedPreset = useInstrumentStore(
@@ -88,7 +90,7 @@ export function SeedSection({
               value={seedModeId}
               onChange={(nextModeId) => {
                 selectSeedMode(nextModeId as SeedModeId);
-                applyCurrentSeed();
+                applyCurrentSeedWithPatternRulePolicy();
               }}
             />
           ),
@@ -122,7 +124,7 @@ export function SeedSection({
           icon: Sprout,
           label: showsReroll ? 'Reroll seed' : 'Apply current seed',
           visibility: 'collapsed',
-          onClick: reseedCanvas,
+          onClick: reseedCanvasWithPatternRulePolicy,
         },
       ]}
       className="seed-section"
@@ -152,7 +154,7 @@ export function SeedSection({
             options={SEED_MODE_OPTIONS}
             onChange={(nextModeId) => {
               selectSeedMode(nextModeId as SeedModeId);
-              applyCurrentSeed();
+              applyCurrentSeedWithPatternRulePolicy();
             }}
           />
           {!isImageMode && !isFixedMode && (
@@ -195,7 +197,7 @@ export function SeedSection({
                 label="Invert seed"
                 onChange={(inverted) => {
                   setSeedInverted(inverted);
-                  applyCurrentSeed();
+                  applyCurrentSeedWithPatternRulePolicy();
                 }}
               />
             </>
@@ -215,7 +217,7 @@ export function SeedSection({
               options={SEED_AGE_STAMP_OPTIONS}
               onChange={(nextAgeStampMode) => {
                 setSeedAgeStampMode(nextAgeStampMode as SeedAgeStampMode);
-                applyCurrentSeed();
+                applyCurrentSeedWithPatternRulePolicy();
               }}
             />
           </ControlFieldRow>
@@ -229,7 +231,7 @@ export function SeedSection({
         >
           <ButtonGroupButton
             icon={<Grid2x2Check size={14} strokeWidth={2.4} />}
-            onClick={applyCurrentSeed}
+            onClick={applyCurrentSeedWithPatternRulePolicy}
           >
             Apply
           </ButtonGroupButton>

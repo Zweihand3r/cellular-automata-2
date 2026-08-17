@@ -6,6 +6,7 @@ import { patternHasRefractoryStates } from '../../simulation/patterns/patternCat
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { FixedPatternSummary } from '../components/domain/patterns/FixedPatternSummary';
 import { PatternTransformControls } from '../components/domain/patterns/PatternTransformControls';
+import { PatternRulePolicySwitch } from '../components/domain/patterns/PatternRulePolicySwitch';
 import { RecentPatternGrid } from '../components/domain/patterns/RecentPatternGrid';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import {
@@ -51,6 +52,8 @@ export function InstrumentFixedSeedDesignerControls({
         selection={settings}
         onPatternCatalogueOpen={onPatternCatalogueOpen}
       />
+
+      <PatternRulePolicySwitch />
 
       <ControlFieldRow label="Transform">
         <PatternTransformControls

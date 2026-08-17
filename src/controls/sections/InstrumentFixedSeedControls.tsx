@@ -2,6 +2,11 @@ import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import {
   getFixedPatternOffsetRanges,
 } from '../../simulation/patterns/fixedPattern';
+import {
+  applyCurrentSeedWithPatternRulePolicy,
+  applyFixedSeedPatternWithRulePolicy,
+  setFixedSeedPatternWithRulePolicy,
+} from '../../state/patternSeedActions';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { clampInteger } from '../../utilities/numberUtils';
 import { FixedPatternSummary } from '../components/domain/patterns/FixedPatternSummary';
@@ -19,15 +24,6 @@ export function InstrumentFixedSeedControls({
   onPatternCatalogueOpen,
 }: InstrumentFixedSeedControlsProps) {
   const settings = useInstrumentStore((state) => state.fixedSeedPattern);
-  const setFixedSeedPattern = useInstrumentStore(
-    (state) => state.setFixedSeedPattern,
-  );
-  const applyFixedSeedPattern = useInstrumentStore(
-    (state) => state.applyFixedSeedPattern,
-  );
-  const applyCurrentSeed = useInstrumentStore(
-    (state) => state.applyCurrentSeed,
-  );
   const beginPreview = useInstrumentStore(
     (state) => state.beginSeedParameterPreview,
   );
@@ -41,11 +37,11 @@ export function InstrumentFixedSeedControls({
   );
   const selectPattern = (patternId: typeof settings.patternId) => {
     if (patternId === settings.patternId) {
-      applyCurrentSeed();
+      applyCurrentSeedWithPatternRulePolicy();
       return;
     }
 
-    applyFixedSeedPattern(patternId);
+    applyFixedSeedPatternWithRulePolicy(patternId);
   };
 
   const updateOffset = (
@@ -54,7 +50,7 @@ export function InstrumentFixedSeedControls({
   ) => {
     const range = axis === 'xOffset' ? ranges.x : ranges.y;
 
-    setFixedSeedPattern({
+    setFixedSeedPatternWithRulePolicy({
       ...settings,
       placement: {
         ...settings.placement,

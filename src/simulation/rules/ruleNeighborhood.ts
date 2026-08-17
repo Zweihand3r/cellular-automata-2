@@ -241,7 +241,7 @@ export function isMoore8NeighborCount(count: RuleNeighborCount): count is Moore8
   return count <= 8;
 }
 
-function matchesRuleNeighborhoodOffsets(
+export function matchesRuleNeighborhoodOffsets(
   left: readonly RuleNeighborhoodOffset[],
   right: readonly RuleNeighborhoodOffset[],
 ) {

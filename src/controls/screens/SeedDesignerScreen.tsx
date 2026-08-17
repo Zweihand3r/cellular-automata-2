@@ -11,6 +11,7 @@ import {
   SEED_PATTERNS,
 } from '../../simulation/seeding/seedPatterns';
 import type { SeedModeId } from '../../simulation/seeding/seedTypes';
+import { applyCurrentSeedWithPatternRulePolicy } from '../../state/patternSeedActions';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { PatternCollectionList } from '../components/domain/patterns/PatternCollectionList';
 import { Button } from '../components/ui/Button';
@@ -68,7 +69,6 @@ export function SeedDesignerScreen({
     (state) => state.fixedSeedPattern.patternId,
   );
   const displayMode = useInstrumentStore((state) => state.displayMode);
-  const applyCurrentSeed = useInstrumentStore((state) => state.applyCurrentSeed);
   const selectSeedMode = useInstrumentStore((state) => state.selectSeedMode);
   const selectSeedPreset = useInstrumentStore((state) => state.selectSeedPreset);
   const selectSeedPresetPreview = useInstrumentStore((state) => state.selectSeedPresetPreview);
@@ -88,8 +88,11 @@ export function SeedDesignerScreen({
       ? []
       : SEED_PRESETS.filter((preset) => preset.patternId === seedPatternId)
     : SEED_PRESETS;
+  const handleApply = () => {
+    applyCurrentSeedWithPatternRulePolicy();
+  };
   const handleApplyAndBack = () => {
-    applyCurrentSeed();
+    handleApply();
     onBack();
   };
 
@@ -207,7 +210,7 @@ export function SeedDesignerScreen({
             <div className="seed-designer-actions">
               <Button
                 icon={<Grid2x2Check size={14} strokeWidth={2.4} />}
-                onClick={applyCurrentSeed}
+                onClick={handleApply}
               >
                 Apply
               </Button>

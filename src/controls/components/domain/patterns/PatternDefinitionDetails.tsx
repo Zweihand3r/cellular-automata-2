@@ -5,16 +5,16 @@ import type {
 } from '../../../../constants/patterns/patternDefinitions';
 import { PATTERN_RIGHTS } from '../../../../constants/patterns/patternRights';
 import type { DecodedPattern } from '../../../../simulation/patterns/decodePatternRle';
+import {
+  matchesPatternDocumentedRule,
+} from '../../../../simulation/patterns/patternRules';
+import { useInstrumentStore } from '../../../../state/useInstrumentStore';
 import { usePatternCatalogueStore } from '../../../../state/usePatternCatalogueStore';
 import { Button } from '../../ui/Button';
 import {
   ButtonGroup,
   ButtonGroupButton,
 } from '../../ui/ButtonGroup';
-import {
-  PatternDocumentedRuleButton,
-  PatternDocumentedRuleOverflow,
-} from './PatternDocumentedRuleAction';
 import type { PatternCatalogueRole } from './patternCatalogueRoles';
 import {
   formatPatternTag,
@@ -38,12 +38,24 @@ export function PatternDefinitionDetails({
   const favoritePatternIds = usePatternCatalogueStore(
     (state) => state.favoritePatternIds,
   );
+  const activeRule = useInstrumentStore((state) => state.rule);
+  const activeNeighborhoodMask = useInstrumentStore(
+    (state) => state.ruleNeighborhoodMask,
+  );
   const togglePatternFavorite = usePatternCatalogueStore(
     (state) => state.togglePatternFavorite,
+  );
+  const patternRulePolicy = usePatternCatalogueStore(
+    (state) => state.patternRulePolicy,
   );
   const rights = PATTERN_RIGHTS[definition.rights];
   const rule = getPatternRulePresentation(definition);
   const isFavorite = favoritePatternIds.includes(definition.id);
+  const isDocumentedRuleActive = matchesPatternDocumentedRule(
+    definition,
+    activeRule,
+    activeNeighborhoodMask,
+  );
   const details = [
     { label: 'Rule', value: `${rule.name} \u00b7 ${rule.notation}` },
     { label: 'Neighborhood', value: rule.neighborhood },
@@ -78,6 +90,14 @@ export function PatternDefinitionDetails({
           Rights and license
         </a>
       </div>
+
+      {!isDocumentedRuleActive && (
+        <p className="pattern-definition-rule-status">
+          {patternRulePolicy === 'documented'
+            ? 'Pattern rule differs; it will be applied before use.'
+            : 'Pattern rule differs; the current rule will be kept.'}
+        </p>
+      )}
 
       <div className={`pattern-definition-actions is-${role}`}>
         <Button
@@ -140,16 +160,6 @@ export function PatternDefinitionDetails({
               Open in Designer
             </ButtonGroupButton>
           </ButtonGroup>
-        )}
-
-        {(role === 'browse' || role === 'seed') && (
-          <PatternDocumentedRuleOverflow patternName={definition.name} />
-        )}
-
-        {(role === 'seed-designer'
-          || role === 'brush'
-          || role === 'brush-designer') && (
-          <PatternDocumentedRuleButton patternName={definition.name} />
         )}
       </div>
     </div>
