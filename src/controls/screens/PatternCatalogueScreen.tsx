@@ -1,5 +1,5 @@
-import { Search } from 'lucide-react';
-import { useMemo } from 'react';
+import { Search, X } from 'lucide-react';
+import { useMemo, useRef } from 'react';
 import type { PatternId } from '../../constants/patterns/patternDefinitions';
 import { getPatternDefinition } from '../../simulation/patterns/patternCatalog';
 import {
@@ -23,6 +23,10 @@ import {
 } from '../components/layout/PanelScreen';
 import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
 import { Button } from '../components/ui/Button';
+import {
+  TextInput,
+  TextInputAction,
+} from '../components/ui/TextInput';
 import { ToolbarSelect } from '../components/ui/select/ToolbarSelect';
 import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import './PatternCatalogueScreen.css';
@@ -73,6 +77,7 @@ export function PatternCatalogueScreen({
     (state) => state.setSearchQuery,
   );
   const stateFilter = usePatternCatalogueStore((state) => state.stateFilter);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const { contentRef, scrollbar } = usePanelScreenScroll({
     screen: 'pattern-catalogue',
   });
@@ -110,6 +115,10 @@ export function PatternCatalogueScreen({
       recordRecentPattern(patternId);
       selectFixedSeedPatternPreview(patternId);
     }
+  };
+  const handleSearchClear = () => {
+    setSearchQuery('');
+    searchInputRef.current?.focus();
   };
   const handlePatternApply = (patternId: PatternId) => {
     if (role !== 'seed') {
@@ -153,16 +162,22 @@ export function PatternCatalogueScreen({
           <div className="pattern-catalogue-top-controls">
             <PatternRulePolicySwitch />
             <div className="pattern-catalogue-discovery-row">
-              <label className="pattern-catalogue-search">
-                <Search aria-hidden="true" size={14} />
-                <span className="pattern-catalogue-sr-only">Search patterns</span>
-                <input
-                  type="search"
-                  value={query}
-                  placeholder="Search patterns"
-                  onChange={(event) => setSearchQuery(event.currentTarget.value)}
-                />
-              </label>
+              <TextInput
+                ref={searchInputRef}
+                type="search"
+                aria-label="Search patterns"
+                icon={<Search />}
+                inlineAction={query ? (
+                  <TextInputAction
+                    aria-label="Clear search"
+                    icon={<X />}
+                    onClick={handleSearchClear}
+                  />
+                ) : undefined}
+                placeholder="Search patterns"
+                value={query}
+                onChange={(event) => setSearchQuery(event.currentTarget.value)}
+              />
               <PatternCatalogueFilterPopover />
             </div>
           </div>

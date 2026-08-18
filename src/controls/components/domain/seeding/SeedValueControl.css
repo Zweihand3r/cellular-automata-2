@@ -12,27 +12,3 @@
   font-size: var(--control-label-size);
   font-weight: var(--control-label-weight);
 }
-
-.seed-value-control input {
-  width: 100%;
-  min-width: 0;
-  min-height: var(--control-height);
-  padding: 0 7px;
-  border: 1px solid var(--border-control);
-  border-radius: var(--control-radius);
-  background: var(--surface-control-sunken);
-  box-shadow: var(--shadow-control);
-  color: var(--text-primary);
-  font: inherit;
-  font-weight: var(--control-font-weight);
-}
-
-.seed-value-control input:hover,
-.seed-value-control input:focus-visible {
-  border-color: var(--border-control-hover);
-}
-
-.seed-value-control input:focus-visible {
-  outline: 1px solid var(--focus-primary-soft);
-  outline-offset: 1px;
-}

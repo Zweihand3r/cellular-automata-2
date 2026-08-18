@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Button } from '../../ui/Button';
+import { TextInput } from '../../ui/TextInput';
 import './SeedValueControl.css';
 
 export type SeedValueControlProps = {
@@ -21,7 +22,7 @@ export function SeedValueControl({
     <div className="seed-value-control">
       <label>
         <span>Seed value</span>
-        <input
+        <TextInput
           type="text"
           value={value}
           onChange={(event) => onChange(event.currentTarget.value)}

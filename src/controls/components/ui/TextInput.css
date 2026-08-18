@@ -1,0 +1,164 @@
+.text-input {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-height);
+  overflow: hidden;
+  border: 1px solid var(--border-control);
+  border-radius: var(--control-radius);
+  background: var(--surface-control-sunken);
+  box-shadow: var(--shadow-control);
+  color: var(--text-primary);
+}
+
+.text-input:focus-within {
+  border-color: var(--border-primary-strong);
+  box-shadow:
+    var(--shadow-control),
+    0 0 0 1px var(--focus-primary-soft);
+}
+
+.text-input input {
+  width: 100%;
+  min-width: 0;
+  min-height: calc(var(--control-height) - 2px);
+  flex: 1 1 auto;
+  padding: 0 8px;
+  border: 0;
+  background: var(--transparent);
+  color: inherit;
+  font: inherit;
+  font-size: var(--control-font-size);
+  font-weight: var(--control-font-weight);
+  letter-spacing: 0;
+  outline: 0;
+}
+
+.text-input.has-icon input {
+  padding-left: 0;
+}
+
+.text-input.has-inline-action input {
+  padding-right: 2px;
+}
+
+.text-input input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.text-input input:focus-visible {
+  outline: 0;
+  box-shadow: none;
+}
+
+.text-input input[type='search'] {
+  appearance: none;
+}
+
+.text-input input[type='search']::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.text-input-icon {
+  display: inline-grid;
+  min-width: 0;
+  flex: 0 0 auto;
+  place-items: center;
+  padding-left: 8px;
+  padding-right: var(--control-gap-sm);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.text-input-icon svg,
+.text-input-action svg {
+  width: var(--control-glyph-size);
+  height: var(--control-glyph-size);
+  color: currentColor;
+}
+
+.text-input:focus-within > .text-input-icon {
+  color: var(--text-control);
+}
+
+.text-input-inline-action {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+}
+
+.text-input-action {
+  width: calc(var(--control-height) - 2px);
+  min-width: calc(var(--control-height) - 2px);
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: var(--transparent);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    color 140ms ease;
+}
+
+.text-input-action:hover,
+.text-input-action:focus-visible {
+  background: var(--surface-control-active);
+  color: var(--text-primary);
+}
+
+.text-input-action:focus-visible {
+  outline: 0;
+  box-shadow: none;
+}
+
+.text-input-action:active {
+  background: var(--surface-control-pressed);
+  color: var(--control-primary-hover);
+}
+
+.text-input-action:disabled,
+.text-input-action:disabled:hover,
+.text-input-action:disabled:active {
+  background: var(--transparent);
+  color: var(--text-muted);
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
+.text-input.is-disabled {
+  opacity: 0.52;
+}
+
+.text-input.is-disabled input {
+  cursor: not-allowed;
+}
+
+.text-input.is-read-only {
+  background: var(--surface-control);
+  color: var(--text-secondary);
+}
+
+.text-input.is-read-only input {
+  cursor: default;
+}
+
+.text-input.is-invalid {
+  border-color: var(--border-danger);
+}
+
+.text-input.is-invalid:focus-within {
+  border-color: var(--border-danger-strong);
+  box-shadow:
+    var(--shadow-control),
+    0 0 0 1px var(--focus-danger-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text-input-action {
+    transition: none;
+  }
+}

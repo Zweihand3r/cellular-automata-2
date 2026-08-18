@@ -11,47 +11,6 @@
   min-width: 0;
 }
 
-.snapshot-save-form input {
-  width: 100%;
-  min-width: 0;
-  min-height: var(--control-height);
-  padding: 0 8px;
-  border: 1px solid var(--border-control-muted);
-  border-radius: var(--control-radius);
-  background: var(--surface-control);
-  color: var(--text-primary);
-  font: inherit;
-  font-size: 13px;
-  font-weight: var(--control-font-weight);
-}
-
-.snapshot-save-form input:hover,
-.snapshot-save-form input:focus-visible {
-  border-color: var(--border-control-hover);
-}
-
-.snapshot-save-form input:focus-visible {
-  outline: 1px solid var(--focus-primary-soft);
-  outline-offset: 1px;
-}
-
-.snapshot-save-form input::placeholder {
-  color: var(--text-muted);
-}
-
-.snapshot-save-form input[aria-invalid='true'] {
-  border-color: var(--border-danger);
-}
-
-.snapshot-save-form input[aria-invalid='true']:hover,
-.snapshot-save-form input[aria-invalid='true']:focus-visible {
-  border-color: var(--border-danger-strong);
-}
-
-.snapshot-save-form input[aria-invalid='true']:focus-visible {
-  outline-color: var(--focus-danger-soft);
-}
-
 .snapshot-save-error {
   color: var(--text-danger);
   font-size: 11px;

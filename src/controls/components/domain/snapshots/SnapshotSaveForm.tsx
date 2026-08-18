@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Save } from 'lucide-react';
 import type { SaveSnapshotResult } from '../../../../state/useSnapshotStore';
 import { Button } from '../../ui/Button';
+import { TextInput } from '../../ui/TextInput';
 import './SnapshotSaveForm.css';
 
 export type SnapshotSaveFormProps = {
@@ -9,6 +10,7 @@ export type SnapshotSaveFormProps = {
 };
 
 export function SnapshotSaveForm({ onSave }: SnapshotSaveFormProps) {
+  const errorId = useId();
   const [snapshotName, setSnapshotName] = useState('');
   const [error, setError] = useState<string | null>(null);
   const trimmedName = snapshotName.trim();
@@ -32,11 +34,12 @@ export function SnapshotSaveForm({ onSave }: SnapshotSaveFormProps) {
   return (
     <div className="snapshot-save">
       <div className="snapshot-save-form">
-        <input
+        <TextInput
           type="text"
           value={snapshotName}
           placeholder="Snapshot name"
           aria-label="Snapshot name"
+          aria-describedby={error ? errorId : undefined}
           aria-invalid={error ? true : undefined}
           onChange={(event) => {
             setSnapshotName(event.currentTarget.value);
@@ -57,7 +60,11 @@ export function SnapshotSaveForm({ onSave }: SnapshotSaveFormProps) {
           Save snapshot
         </Button>
       </div>
-      {error && <div className="snapshot-save-error">{error}</div>}
+      {error && (
+        <div id={errorId} className="snapshot-save-error">
+          {error}
+        </div>
+      )}
     </div>
   );
 }
