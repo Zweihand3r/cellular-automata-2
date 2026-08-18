@@ -236,8 +236,8 @@ function createSeedTextureKey({
       source.settings.placement.mode,
       source.settings.placement.xOffset,
       source.settings.placement.yOffset,
-      source.settings.placement.tileAreaWidth,
-      source.settings.placement.tileAreaHeight,
+      source.settings.placement.columns,
+      source.settings.placement.rows,
       source.settings.placement.gapX,
       source.settings.placement.gapY,
     ].join('|');

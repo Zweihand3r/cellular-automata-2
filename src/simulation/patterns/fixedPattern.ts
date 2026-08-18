@@ -9,7 +9,10 @@ import {
   isPatternId,
 } from './patternCatalog';
 import {
+  clampPatternRepeatPlacement,
   DEFAULT_PATTERN_PLACEMENT,
+  getPatternPlacementOffsetRange,
+  getPatternRepeatFootprint,
   normalizePatternPlacement,
   type PatternPlacementSettings,
 } from './patternPlacement';
@@ -145,27 +148,41 @@ export function getFixedPatternFootprint(
 }
 
 export function getFixedPatternOffsetRanges(
-  selection: FixedPatternSelection,
+  settings: FixedPatternSettings,
   targetWidth: number,
   targetHeight: number,
 ): FixedPatternOffsetRanges {
-  const footprint = getFixedPatternFootprint(selection);
+  const footprint = getFixedPatternPlacementFootprint(
+    settings,
+    targetWidth,
+    targetHeight,
+  );
 
   return {
-    x: getCenteredOffsetRange(footprint.width, targetWidth),
-    y: getCenteredOffsetRange(footprint.height, targetHeight),
+    x: getPatternPlacementOffsetRange(footprint.width, targetWidth),
+    y: getPatternPlacementOffsetRange(footprint.height, targetHeight),
   };
 }
 
-export function clampFixedPatternOffsets(
+export function clampFixedPatternPlacement(
   settings: FixedPatternSettings,
   targetWidth: number,
   targetHeight: number,
 ) {
   const normalized = normalizeFixedPatternSettings(settings);
+  const footprint = getFixedPatternFootprint(normalized);
 
-  if (normalized.placement.mode !== 'single') {
-    return normalized;
+  if (normalized.placement.mode === 'repeat') {
+    return {
+      ...normalized,
+      placement: clampPatternRepeatPlacement({
+        patternHeight: footprint.height,
+        patternWidth: footprint.width,
+        placement: normalized.placement,
+        targetHeight,
+        targetWidth,
+      }),
+    };
   }
 
   const ranges = getFixedPatternOffsetRanges(
@@ -190,6 +207,36 @@ export function clampFixedPatternOffsets(
       ),
     },
   };
+}
+
+function getFixedPatternPlacementFootprint(
+  settings: FixedPatternSettings,
+  targetWidth: number,
+  targetHeight: number,
+) {
+  const normalized = normalizeFixedPatternSettings(settings);
+  const patternFootprint = getFixedPatternFootprint(normalized);
+
+  if (normalized.placement.mode === 'single') {
+    return patternFootprint;
+  }
+
+  const placement = clampPatternRepeatPlacement({
+    patternHeight: patternFootprint.height,
+    patternWidth: patternFootprint.width,
+    placement: normalized.placement,
+    targetHeight,
+    targetWidth,
+  });
+
+  return getPatternRepeatFootprint({
+    columns: placement.columns,
+    gapX: placement.gapX,
+    gapY: placement.gapY,
+    patternHeight: patternFootprint.height,
+    patternWidth: patternFootprint.width,
+    rows: placement.rows,
+  });
 }
 
 export function createFixedPatternStateMask(
@@ -410,19 +457,4 @@ function createSelectionKey(
 
 function modulo(value: number, divisor: number) {
   return ((value % divisor) + divisor) % divisor;
-}
-
-function getCenteredOffsetRange(patternSize: number, targetSize: number) {
-  const safePatternSize = Math.max(1, Math.floor(patternSize));
-  const safeTargetSize = Math.max(1, Math.floor(targetSize));
-  const centeredStart = Math.floor(
-    (safeTargetSize - safePatternSize) / 2,
-  );
-  const alignStart = -centeredStart;
-  const alignEnd = safeTargetSize - safePatternSize - centeredStart;
-
-  return {
-    min: Math.min(alignStart, alignEnd),
-    max: Math.max(alignStart, alignEnd),
-  };
 }

@@ -5,7 +5,7 @@ import {
 import type { PatternId } from '../../constants/patterns/patternDefinitions';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import {
-  clampFixedPatternOffsets,
+  clampFixedPatternPlacement,
   DEFAULT_FIXED_PATTERN_SETTINGS,
   normalizeFixedPatternSettings,
 } from '../../simulation/patterns/fixedPattern';
@@ -219,7 +219,7 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
   },
   setFixedSeedPattern: (settings) => {
     set((state) => ({
-      fixedSeedPattern: clampFixedPatternOffsets(
+      fixedSeedPattern: clampFixedPatternPlacement(
         settings,
         state.gridMetrics.columns,
         state.gridMetrics.rows,
@@ -230,7 +230,7 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
   },
   setFixedSeedPatternPreview: (settings) => {
     set((state) => ({
-      fixedSeedPattern: clampFixedPatternOffsets(
+      fixedSeedPattern: clampFixedPatternPlacement(
         settings,
         state.gridMetrics.columns,
         state.gridMetrics.rows,
@@ -420,7 +420,7 @@ function createFixedPatternSelectionPatch(
   appliesSeed: boolean,
 ) {
   return {
-    fixedSeedPattern: clampFixedPatternOffsets(
+    fixedSeedPattern: clampFixedPatternPlacement(
       {
         ...state.fixedSeedPattern,
         patternId,

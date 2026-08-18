@@ -1,10 +1,12 @@
 import {
   applyPatternTransformOperation,
+  getFixedPatternFootprint,
   type PatternTransformOperation,
 } from '../../simulation/patterns/fixedPattern';
 import { patternHasRefractoryStates } from '../../simulation/patterns/patternCatalog';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { FixedPatternSummary } from '../components/domain/patterns/FixedPatternSummary';
+import { PatternPlacementControls } from '../components/domain/patterns/PatternPlacementControls';
 import { PatternTransformControls } from '../components/domain/patterns/PatternTransformControls';
 import { PatternRulePolicySwitch } from '../components/domain/patterns/PatternRulePolicySwitch';
 import { RecentPatternGrid } from '../components/domain/patterns/RecentPatternGrid';
@@ -24,6 +26,7 @@ export function InstrumentFixedSeedDesignerControls({
   const previewInspectionMode = useInstrumentStore(
     (state) => state.seedPreviewInspectionMode,
   );
+  const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
   const setFixedSeedPatternPreview = useInstrumentStore(
     (state) => state.setFixedSeedPatternPreview,
   );
@@ -36,6 +39,7 @@ export function InstrumentFixedSeedDesignerControls({
   const hasRefractoryStates = patternHasRefractoryStates(
     settings.patternId,
   );
+  const footprint = getFixedPatternFootprint(settings);
   const transformPattern = (operation: PatternTransformOperation) => {
     setFixedSeedPatternPreview({
       ...settings,
@@ -68,6 +72,19 @@ export function InstrumentFixedSeedDesignerControls({
             selectFixedSeedPatternPreview(patternId);
           }
         }}
+      />
+
+      <PatternPlacementControls
+        dimensions={{
+          height: gridMetrics.rows,
+          width: gridMetrics.columns,
+        }}
+        footprint={footprint}
+        placement={settings.placement}
+        onChange={(placement) => setFixedSeedPatternPreview({
+          ...settings,
+          placement,
+        })}
       />
 
       {hasRefractoryStates && (

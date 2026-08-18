@@ -29,7 +29,7 @@ preview, placement, age, and lineage infrastructure where it fits.
 - [x] Move decoded-pattern lookup and caching out of catalogue presentation so
   simulation and UI consumers share one source.
 - [x] Add one fixed-pattern configuration containing pattern ID, canonical D4
-  transform, placement offset, and single/tiled placement settings. Derive the
+  transform, placement offset, and single/repeat placement settings. Derive the
   transformed footprint instead of storing editable pattern dimensions.
 - [x] Build one mask/placement path for RLE states, transforms, clipping, and
   tiling. Map live and refractory source states into the engine's `R` contract
@@ -59,9 +59,9 @@ practical, then `npm run lint`, `npm run build`, and `git diff --check`.
 - [x] Wire an explicit pattern-rule policy with rule/neighborhood detail and an
   undo notification. Ensure selection only changes the rule when that policy
   is enabled, and remove any remaining presentation-only rule actions.
-- [ ] Add designer-only `Single | Tile` placement with clearly separate
-  read-only pattern size, tile-area width/height, offsets, and X/Y gaps. Reuse
-  the placement layer for procedural modes after Fixed tiling is stable.
+- [x] Add designer-only `Single | Repeat` placement with read-only pattern
+  size, explicit columns/rows, X/Y gaps, and offsets. Keep complete Fixed
+  instances intact and retain area tiling for later procedural use.
 - [ ] Let catalogue and Brush Designer selections create fixed pattern
   brushes, share the same transforms and actual-cell preview, and preserve
   normal stroke/continuous/burst behavior plus right-button erase.
