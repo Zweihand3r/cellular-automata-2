@@ -1,5 +1,5 @@
-import { ListFilter, Search, Tags } from 'lucide-react';
-import { useState } from 'react';
+import { Search } from 'lucide-react';
+import { useMemo } from 'react';
 import type { PatternId } from '../../constants/patterns/patternDefinitions';
 import { getPatternDefinition } from '../../simulation/patterns/patternCatalog';
 import {
@@ -9,7 +9,9 @@ import {
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { usePatternCatalogueStore } from '../../state/usePatternCatalogueStore';
 import { PatternCatalogueList } from '../components/domain/patterns/PatternCatalogueList';
+import { PatternCatalogueFilterPopover } from '../components/domain/patterns/PatternCatalogueFilterPopover';
 import { PatternRulePolicySwitch } from '../components/domain/patterns/PatternRulePolicySwitch';
+import { filterPatternDefinitions } from '../components/domain/patterns/patternCatalogueFilters';
 import {
   PATTERN_CATALOGUE_ROLE_OPTIONS,
   type PatternCatalogueRole,
@@ -36,9 +38,12 @@ export function PatternCatalogueScreen({
   onRoleChange,
   role,
 }: PatternCatalogueScreenProps) {
-  const [query, setQuery] = useState('');
   const fixedSeedPatternId = useInstrumentStore(
     (state) => state.fixedSeedPattern.patternId,
+  );
+  const activeRule = useInstrumentStore((state) => state.rule);
+  const activeNeighborhoodMask = useInstrumentStore(
+    (state) => state.ruleNeighborhoodMask,
   );
   const seedModeId = useInstrumentStore((state) => state.seedModeId);
   const selectFixedSeedPatternPreview = useInstrumentStore(
@@ -47,11 +52,53 @@ export function PatternCatalogueScreen({
   const recordRecentPattern = usePatternCatalogueStore(
     (state) => state.recordRecentPattern,
   );
+  const categoryFilter = usePatternCatalogueStore(
+    (state) => state.categoryFilter,
+  );
+  const collectionFilter = usePatternCatalogueStore(
+    (state) => state.collectionFilter,
+  );
+  const favoritePatternIds = usePatternCatalogueStore(
+    (state) => state.favoritePatternIds,
+  );
+  const query = usePatternCatalogueStore((state) => state.searchQuery);
+  const recentPatternIds = usePatternCatalogueStore(
+    (state) => state.recentPatternIds,
+  );
+  const ruleFilter = usePatternCatalogueStore((state) => state.ruleFilter);
+  const selectedTagFilters = usePatternCatalogueStore(
+    (state) => state.selectedTagFilters,
+  );
+  const setSearchQuery = usePatternCatalogueStore(
+    (state) => state.setSearchQuery,
+  );
+  const stateFilter = usePatternCatalogueStore((state) => state.stateFilter);
   const { contentRef, scrollbar } = usePanelScreenScroll({
     screen: 'pattern-catalogue',
   });
   const isSeedDesignerContext = role === 'seed-designer';
   const selectedPatternName = getPatternDefinition(fixedSeedPatternId).name;
+  const filteredDefinitions = useMemo(() => filterPatternDefinitions({
+    category: categoryFilter,
+    collection: collectionFilter,
+    favoritePatternIds,
+    query,
+    recentPatternIds,
+    rule: ruleFilter,
+    selectedTags: selectedTagFilters,
+    states: stateFilter,
+  }, activeRule, activeNeighborhoodMask), [
+    activeNeighborhoodMask,
+    activeRule,
+    categoryFilter,
+    collectionFilter,
+    favoritePatternIds,
+    query,
+    recentPatternIds,
+    ruleFilter,
+    selectedTagFilters,
+    stateFilter,
+  ]);
   const handlePatternSelect = (patternId: PatternId) => {
     if (role === 'seed') {
       recordRecentPattern(patternId);
@@ -113,19 +160,10 @@ export function PatternCatalogueScreen({
                   type="search"
                   value={query}
                   placeholder="Search patterns"
-                  onChange={(event) => setQuery(event.currentTarget.value)}
+                  onChange={(event) => setSearchQuery(event.currentTarget.value)}
                 />
               </label>
-              <Button
-                aria-label="Filter patterns"
-                icon={<ListFilter aria-hidden="true" />}
-                title="Filter patterns"
-              />
-              <Button
-                aria-label="Filter patterns by tag"
-                icon={<Tags aria-hidden="true" />}
-                title="Filter patterns by tag"
-              />
+              <PatternCatalogueFilterPopover />
             </div>
           </div>
         </PanelScreenInset>
@@ -133,7 +171,7 @@ export function PatternCatalogueScreen({
         <div ref={contentRef} className="pattern-catalogue-list-scroll">
           <PanelScreenInset>
             <PatternCatalogueList
-              query={query}
+              definitions={filteredDefinitions}
               role={role}
               selectedPatternId={isSeedDesignerContext
                 ? fixedSeedPatternId

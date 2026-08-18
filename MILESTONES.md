@@ -1,13 +1,14 @@
 # Milestones
 
-## Epic: Pattern Catalogue, Fixed Seeds, And Brushes
+## Epic: Pattern Catalogue And Fixed Seeds
 
 Status: **Active**
 
 Goal: turn the runtime pattern catalogue into one reusable fixed-pattern
-source for discovery, whole-grid seeding, Seed Designer, brushes, and Brush
-Designer. Keep the existing procedural seed modes intact and reuse their
-preview, placement, age, and lineage infrastructure where it fits.
+source for discovery, whole-grid seeding, and Seed Designer. Keep the existing
+procedural seed modes intact and reuse their preview, placement, age, and
+lineage infrastructure where it fits. Fixed brushes will follow the Draw UI
+overhaul.
 
 ### Working Rules
 
@@ -42,7 +43,7 @@ preview, placement, age, and lineage infrastructure where it fits.
 Phase check: run focused deterministic pattern/transform checks where
 practical, then `npm run lint`, `npm run build`, and `git diff --check`.
 
-## Phase 2: Catalogue, Seed, And Brush Workflows
+## Phase 2: Catalogue And Seed Workflows
 
 - [x] Add `Fixed` to Seed. Show the selected pattern, transformed footprint,
   age stamp, X/Y offset, and catalogue navigation while hiding irrelevant
@@ -62,30 +63,30 @@ practical, then `npm run lint`, `npm run build`, and `git diff --check`.
 - [x] Add designer-only `Single | Repeat` placement with read-only pattern
   size, explicit columns/rows, X/Y gaps, and offsets. Keep complete Fixed
   instances intact and retain area tiling for later procedural use.
-- [ ] Let catalogue and Brush Designer selections create fixed pattern
-  brushes, share the same transforms and actual-cell preview, and preserve
-  normal stroke/continuous/burst behavior plus right-button erase.
-- [ ] Replace the catalogue's temporary role selector with caller-provided
-  Browse, Seed, Seed Designer, Brush, and Brush Designer contexts. Wire search,
-  filters, tags, lazy expanded previews, and the role-specific actions; keep
-  direct Browse neutral.
+- [x] Add category-first catalogue discovery with tokenized search and one
+  combined filter popover for collection, category, current rule, state count,
+  and multi-select tags. Keep discovery state session-only, the fixed controls
+  outside the scrolling list, and expanded previews lazy.
 
 Phase check: run `npm run lint`, `npm run build`, and `git diff --check`, then
-perform one final browser pass covering all catalogue contexts, binary and
-multistate previews, seed apply/designer draft behavior, transforms, tiling,
-brush stamping/erase, keyboard use, and narrow layouts.
+perform one final browser pass covering the implemented catalogue and seed
+contexts, binary and multistate previews, seed apply/designer draft behavior,
+transforms, tiling, keyboard use, and narrow layouts.
 
 ### Exit Condition
 
 All catalogue patterns can be discovered and used as reproducible fixed seeds
-or reusable brushes through shared generation and placement code. Seed and
-brush designers preview the same result they apply, documented rules remain
-explicit and undoable, procedural workflows remain intact, and the complete
-flow passes the final browser regression check.
+through shared generation and placement code. Seed Designer previews the same
+result it applies, documented rules remain explicit and undoable, procedural
+workflows remain intact, and the complete flow passes the final browser
+regression check.
 
 ### Deferred
 
 - Recent-pattern shortcuts in the Home Patterns section.
+- The Draw UI overhaul and fixed-pattern Brush/Brush Designer workflows,
+  including real brush catalogue contexts and removal of the temporary role
+  selector.
 - A pointer-position or radial brush transform menu; right-click remains erase.
 - Per-pattern reference links in the catalogue and the consolidated About
   section.

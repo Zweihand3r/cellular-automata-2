@@ -1,9 +1,8 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useState } from 'react';
-import {
-  PATTERN_DEFINITIONS,
-  type PatternCatalogueDefinition,
-  type PatternId,
+import type {
+  PatternCatalogueDefinition,
+  PatternId,
 } from '../../../../constants/patterns/patternDefinitions';
 import { getDecodedPattern } from '../../../../simulation/patterns/patternCatalog';
 import { PatternDefinitionDetails } from './PatternDefinitionDetails';
@@ -18,15 +17,15 @@ const itemTransition = {
 };
 
 export function PatternCatalogueList({
+  definitions,
   onPatternApply,
   onPatternSelect,
-  query,
   role,
   selectedPatternId,
 }: {
+  definitions: readonly PatternCatalogueDefinition[];
   onPatternApply?: (patternId: PatternId) => void;
   onPatternSelect?: (patternId: PatternId) => void;
-  query?: string;
   role: PatternCatalogueRole;
   selectedPatternId?: PatternId | null;
 }) {
@@ -37,16 +36,6 @@ export function PatternCatalogueList({
   const selectedId = selectedPatternId === undefined
     ? internalSelectedId
     : selectedPatternId;
-  const normalizedQuery = query?.trim().toLocaleLowerCase() ?? '';
-  const definitions = normalizedQuery.length === 0
-    ? PATTERN_DEFINITIONS
-    : PATTERN_DEFINITIONS.filter((definition) => [
-        definition.name,
-        'credit' in definition ? definition.credit : undefined,
-        formatPatternSummary(definition),
-        definition.ruleKey,
-      ].some((value) => value?.toLocaleLowerCase().includes(normalizedQuery)));
-
   const handleItemClick = (patternId: PatternId) => {
     if (selectedId !== patternId) {
       onPatternSelect?.(patternId);
@@ -82,7 +71,7 @@ export function PatternCatalogueList({
       ))}
       {definitions.length === 0 && (
         <p className="pattern-catalogue-empty">
-          No patterns match this search.
+          No patterns match the current search and filters.
         </p>
       )}
     </motion.div>
