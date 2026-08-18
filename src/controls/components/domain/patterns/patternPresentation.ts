@@ -1,4 +1,5 @@
 import type {
+  PatternCategory,
   PatternDefinition,
   PatternTag,
 } from '../../../../constants/patterns/patternDefinitions';
@@ -27,13 +28,22 @@ export function getPatternRulePresentation(
 
 export function formatPatternSummary(definition: PatternDefinition) {
   return [
-    definition.tags.map(formatPatternTag).join(', '),
+    formatPatternCategory(definition.category),
+    ...(definition.tags?.map(formatPatternTag) ?? []),
     definition.period === undefined ? undefined : `p${definition.period}`,
   ].filter(Boolean).join(' \u00b7 ');
 }
 
+export function formatPatternCategory(category: PatternCategory) {
+  return formatPatternTaxonomyLabel(category);
+}
+
 export function formatPatternTag(tag: PatternTag) {
-  return tag
+  return formatPatternTaxonomyLabel(tag);
+}
+
+function formatPatternTaxonomyLabel(value: string) {
+  return value
     .split('-')
     .map((part) => `${part.charAt(0).toUpperCase()}${part.slice(1)}`)
     .join(' ');

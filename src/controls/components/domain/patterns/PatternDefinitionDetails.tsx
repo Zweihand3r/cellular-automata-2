@@ -17,6 +17,7 @@ import {
 } from '../../ui/ButtonGroup';
 import type { PatternCatalogueRole } from './patternCatalogueRoles';
 import {
+  formatPatternCategory,
   formatPatternTag,
   getPatternRulePresentation,
 } from './patternPresentation';
@@ -59,12 +60,18 @@ export function PatternDefinitionDetails({
   const details = [
     { label: 'Rule', value: `${rule.name} \u00b7 ${rule.notation}` },
     { label: 'Neighborhood', value: rule.neighborhood },
+    {
+      label: 'Category',
+      value: formatPatternCategory(definition.category),
+    },
     { label: 'Size', value: `${pattern.width} \u00d7 ${pattern.height}` },
     { label: 'Occupied', value: String(pattern.occupiedCellCount) },
-    {
-      label: 'Behavior',
-      value: definition.tags.map(formatPatternTag).join(', '),
-    },
+    ...(definition.tags?.length
+      ? [{
+          label: 'Tags',
+          value: definition.tags.map(formatPatternTag).join(', '),
+        }]
+      : []),
     ...(definition.period === undefined
       ? []
       : [{ label: 'Period', value: String(definition.period) }]),

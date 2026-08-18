@@ -43,7 +43,7 @@ export function PatternCatalogueList({
     : PATTERN_DEFINITIONS.filter((definition) => [
         definition.name,
         'credit' in definition ? definition.credit : undefined,
-        definition.tags.join(' '),
+        formatPatternSummary(definition),
         definition.ruleKey,
       ].some((value) => value?.toLocaleLowerCase().includes(normalizedQuery)));
 
