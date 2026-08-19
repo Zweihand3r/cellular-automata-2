@@ -1,10 +1,21 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useState } from 'react';
+import { Info, Star } from 'lucide-react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type {
   PatternCatalogueDefinition,
   PatternId,
 } from '../../../../constants/patterns/patternDefinitions';
 import { getDecodedPattern } from '../../../../simulation/patterns/patternCatalog';
+import {
+  applyPatternTransformOperation,
+  DEFAULT_PATTERN_TRANSFORM,
+  getTransformedSourcePattern,
+  type FixedPatternSelection,
+  type PatternTransform,
+  type PatternTransformOperation,
+} from '../../../../simulation/patterns/fixedPattern';
+import { useInstrumentStore } from '../../../../state/useInstrumentStore';
+import { usePatternCatalogueStore } from '../../../../state/usePatternCatalogueStore';
 import { PatternDefinitionDetails } from './PatternDefinitionDetails';
 import { PatternPreview } from './PatternPreview';
 import { formatPatternSummary } from './patternPresentation';
@@ -19,31 +30,71 @@ const itemTransition = {
 export function PatternCatalogueList({
   definitions,
   onPatternApply,
+  onPatternOpenSeedDesigner,
+  onPatternSeed,
   onPatternSelect,
+  onPatternTransform,
   role,
   selectedPatternId,
 }: {
   definitions: readonly PatternCatalogueDefinition[];
-  onPatternApply?: (patternId: PatternId) => void;
+  onPatternApply?: (selection: FixedPatternSelection) => void;
+  onPatternOpenSeedDesigner?: (selection: FixedPatternSelection) => void;
+  onPatternSeed?: (selection: FixedPatternSelection) => void;
   onPatternSelect?: (patternId: PatternId) => void;
+  onPatternTransform?: (selection: FixedPatternSelection) => void;
   role: PatternCatalogueRole;
   selectedPatternId?: PatternId | null;
 }) {
   const [expandedId, setExpandedId] = useState<PatternId | null>(null);
   const [internalSelectedId, setInternalSelectedId] = useState<PatternId | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const hasAutoScrolledRef = useRef(false);
+  const favoritePatternIds = usePatternCatalogueStore(
+    (state) => state.favoritePatternIds,
+  );
   const prefersReducedMotion = useReducedMotion();
   const transition = prefersReducedMotion ? { duration: 0 } : itemTransition;
   const selectedId = selectedPatternId === undefined
     ? internalSelectedId
     : selectedPatternId;
-  const handleItemClick = (patternId: PatternId) => {
-    if (selectedId !== patternId) {
-      onPatternSelect?.(patternId);
+
+  useLayoutEffect(() => {
+    if (role === 'browse' || hasAutoScrolledRef.current || !selectedPatternId) {
+      return;
     }
+
+    const selectedItem = listRef.current?.querySelector<HTMLElement>(
+      '.pattern-catalogue-item.is-selected',
+    );
+
+    if (!selectedItem) {
+      return;
+    }
+
+    selectedItem.scrollIntoView({
+      behavior: 'auto',
+      block: 'center',
+      inline: 'nearest',
+    });
+    hasAutoScrolledRef.current = true;
+  }, [definitions, role, selectedPatternId]);
+
+  const handleItemSelect = (patternId: PatternId) => {
+    onPatternSelect?.(patternId);
 
     if (selectedPatternId === undefined) {
       setInternalSelectedId(patternId);
     }
+
+    if (role === 'browse') {
+      setExpandedId((currentId) => (
+        currentId === patternId ? null : patternId
+      ));
+    }
+  };
+
+  const handleExpansionToggle = (patternId: PatternId) => {
     setExpandedId((currentId) => (
       currentId === patternId ? null : patternId
     ));
@@ -51,6 +102,7 @@ export function PatternCatalogueList({
 
   return (
     <motion.div
+      ref={listRef}
       aria-label="Pattern catalogue"
       className="pattern-catalogue-list"
       layout
@@ -62,11 +114,16 @@ export function PatternCatalogueList({
           key={definition.id}
           definition={definition}
           expanded={definition.id === expandedId}
+          favorite={favoritePatternIds.includes(definition.id)}
           selected={definition.id === selectedId}
           role={role}
           transition={transition}
           onApply={onPatternApply}
-          onClick={() => handleItemClick(definition.id)}
+          onClick={() => handleItemSelect(definition.id)}
+          onOpenSeedDesigner={onPatternOpenSeedDesigner}
+          onSeed={onPatternSeed}
+          onToggleExpansion={() => handleExpansionToggle(definition.id)}
+          onTransform={onPatternTransform}
         />
       ))}
       {definitions.length === 0 && (
@@ -81,16 +138,26 @@ export function PatternCatalogueList({
 function PatternCatalogueItem({
   definition,
   expanded,
+  favorite,
   onApply,
   onClick,
+  onOpenSeedDesigner,
+  onSeed,
+  onToggleExpansion,
+  onTransform,
   role,
   selected,
   transition,
 }: {
   definition: PatternCatalogueDefinition;
   expanded: boolean;
-  onApply?: (patternId: PatternId) => void;
+  favorite: boolean;
+  onApply?: (selection: FixedPatternSelection) => void;
   onClick: () => void;
+  onOpenSeedDesigner?: (selection: FixedPatternSelection) => void;
+  onSeed?: (selection: FixedPatternSelection) => void;
+  onToggleExpansion: () => void;
+  onTransform?: (selection: FixedPatternSelection) => void;
   role: PatternCatalogueRole;
   selected: boolean;
   transition: { duration: number; ease?: 'easeOut' };
@@ -104,24 +171,59 @@ function PatternCatalogueItem({
         'pattern-catalogue-item',
         selected ? 'is-selected' : '',
         expanded ? 'is-expanded' : '',
+        `is-${role}`,
       ].filter(Boolean).join(' ')}
       layout="position"
       transition={transition}
     >
-      <button
-        type="button"
-        aria-controls={contentId}
-        aria-expanded={expanded}
-        className="pattern-catalogue-item-header"
-        onClick={onClick}
-      >
-        <span className="pattern-catalogue-item-title">
-          {definition.name}
-        </span>
-        <span className="pattern-catalogue-item-summary">
-          {summary}
-        </span>
-      </button>
+      <div className="pattern-catalogue-item-header">
+        <button
+          type="button"
+          {...(role === 'browse'
+            ? {
+                'aria-controls': contentId,
+                'aria-expanded': expanded,
+              }
+            : {})}
+          className="pattern-catalogue-item-select"
+          onClick={onClick}
+        >
+          <span className="pattern-catalogue-item-title">
+            <span>{definition.name}</span>
+            {favorite && (
+              <Star
+                aria-label="Favorite pattern"
+                className="pattern-catalogue-item-favorite"
+                fill="currentColor"
+                role="img"
+                size={11}
+                strokeWidth={2.2}
+              />
+            )}
+          </span>
+          <span className="pattern-catalogue-item-summary">
+            {summary}
+          </span>
+        </button>
+        {role !== 'browse' && (
+          <button
+            type="button"
+            aria-controls={contentId}
+            aria-expanded={expanded}
+            aria-label={`${expanded ? 'Hide' : 'Show'} details for ${
+              definition.name
+            }`}
+            className={[
+              'pattern-catalogue-item-info',
+              expanded ? 'is-active' : '',
+            ].filter(Boolean).join(' ')}
+            title={`${expanded ? 'Hide' : 'Show'} details`}
+            onClick={onToggleExpansion}
+          >
+            <Info aria-hidden="true" size={14} strokeWidth={2.2} />
+          </button>
+        )}
+      </div>
       <AnimatePresence initial={false}>
         {expanded && (
           <motion.div
@@ -137,6 +239,9 @@ function PatternCatalogueItem({
               definition={definition}
               role={role}
               onApply={onApply}
+              onOpenSeedDesigner={onOpenSeedDesigner}
+              onSeed={onSeed}
+              onTransform={onTransform}
             />
           </motion.div>
         )}
@@ -148,20 +253,60 @@ function PatternCatalogueItem({
 function PatternExpandedContent({
   definition,
   onApply,
+  onOpenSeedDesigner,
+  onSeed,
+  onTransform,
   role,
 }: {
   definition: PatternCatalogueDefinition;
-  onApply?: (patternId: PatternId) => void;
+  onApply?: (selection: FixedPatternSelection) => void;
+  onOpenSeedDesigner?: (selection: FixedPatternSelection) => void;
+  onSeed?: (selection: FixedPatternSelection) => void;
+  onTransform?: (selection: FixedPatternSelection) => void;
   role: PatternCatalogueRole;
 }) {
+  const fixedPattern = useInstrumentStore((state) => state.fixedSeedPattern);
+  const [localTransform, setLocalTransform] = useState<PatternTransform>(() => (
+    definition.id === fixedPattern.patternId
+      ? fixedPattern.transform
+      : DEFAULT_PATTERN_TRANSFORM
+  ));
+  const usesInstrumentTransform = (
+    role === 'seed' || role === 'seed-designer'
+  ) && definition.id === fixedPattern.patternId;
+  const transform = usesInstrumentTransform
+    ? fixedPattern.transform
+    : localTransform;
+  const selection = {
+    patternId: definition.id,
+    transform,
+  } satisfies FixedPatternSelection;
   const pattern = getDecodedPattern(definition);
+  const transformedPattern = getTransformedSourcePattern(selection);
+  const handleTransform = (operation: PatternTransformOperation) => {
+    const nextTransform = applyPatternTransformOperation(transform, operation);
+    const nextSelection = {
+      patternId: definition.id,
+      transform: nextTransform,
+    } satisfies FixedPatternSelection;
+
+    setLocalTransform(nextTransform);
+    onTransform?.(nextSelection);
+  };
 
   return (
     <div className="pattern-catalogue-item-content">
-      <PatternPreview definition={definition} pattern={pattern} />
+      <PatternPreview
+        definition={definition}
+        pattern={transformedPattern}
+        transform={transform}
+        onTransform={handleTransform}
+      />
       <PatternDefinitionDetails
         definition={definition}
-        onApply={onApply}
+        onApply={() => onApply?.(selection)}
+        onOpenSeedDesigner={() => onOpenSeedDesigner?.(selection)}
+        onSeed={() => onSeed?.(selection)}
         pattern={pattern}
         role={role}
       />

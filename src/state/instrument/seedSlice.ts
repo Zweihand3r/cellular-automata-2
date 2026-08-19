@@ -8,6 +8,8 @@ import {
   clampFixedPatternPlacement,
   DEFAULT_FIXED_PATTERN_SETTINGS,
   normalizeFixedPatternSettings,
+  replaceFixedPatternSelection,
+  type FixedPatternSelection,
 } from '../../simulation/patterns/fixedPattern';
 import { DEFAULT_IMAGE_SEED_SETTINGS } from '../../simulation/seeding/imageSeedData';
 import {
@@ -416,20 +418,22 @@ function createSeedStatePatch(settings: SeedSettings) {
 
 function createFixedPatternSelectionPatch(
   state: InstrumentStore,
-  patternId: PatternId,
+  selection: PatternId | FixedPatternSelection,
   appliesSeed: boolean,
 ) {
+  const nextSelection = typeof selection === 'string'
+    ? {
+        patternId: selection,
+        transform: state.fixedSeedPattern.transform,
+      }
+    : selection;
+
   return {
     fixedSeedPattern: clampFixedPatternPlacement(
-      {
-        ...state.fixedSeedPattern,
-        patternId,
-        placement: {
-          ...state.fixedSeedPattern.placement,
-          xOffset: 0,
-          yOffset: 0,
-        },
-      },
+      replaceFixedPatternSelection(
+        state.fixedSeedPattern,
+        nextSelection,
+      ),
       state.gridMetrics.columns,
       state.gridMetrics.rows,
     ),

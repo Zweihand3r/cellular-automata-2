@@ -8,6 +8,7 @@ import './Toggle.css';
 
 export type ToggleProps = {
   children?: ReactNode;
+  fullWidth?: boolean;
   icon?: ReactNode;
   pressed: boolean;
   pressedIcon?: ReactNode;
@@ -19,6 +20,7 @@ export type ToggleProps = {
 export const Toggle = forwardRef<HTMLButtonElement, ToggleProps>(function Toggle({
   children,
   className,
+  fullWidth = false,
   icon,
   onToggle,
   pressed,
@@ -40,6 +42,7 @@ export const Toggle = forwardRef<HTMLButtonElement, ToggleProps>(function Toggle
       {...buttonProps}
       aria-pressed={pressed}
       className={classes}
+      fullWidth={fullWidth}
       icon={pressed && pressedIcon ? pressedIcon : icon}
       variant={variant}
       onClick={onToggle}

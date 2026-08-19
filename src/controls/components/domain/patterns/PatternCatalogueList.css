@@ -54,6 +54,14 @@
   width: 100%;
   min-height: var(--pattern-catalogue-header-height);
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.pattern-catalogue-item-select {
+  min-width: 0;
+  min-height: var(--pattern-catalogue-header-height);
+  display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   gap: var(--control-gap-md);
   align-items: center;
@@ -68,24 +76,73 @@
   text-align: left;
 }
 
-.pattern-catalogue-item-header:hover,
-.pattern-catalogue-item-header:active {
+.pattern-catalogue-item:not(.is-browse) .pattern-catalogue-item-select {
+  padding-right: 0;
+}
+
+.pattern-catalogue-item-select:hover,
+.pattern-catalogue-item-select:active {
   background: transparent;
   color: inherit;
   transform: none;
 }
 
-.pattern-catalogue-item-header:focus-visible {
+.pattern-catalogue-item-select:focus-visible,
+.pattern-catalogue-item-info:focus-visible {
   outline: 1px solid var(--focus-primary-soft);
   outline-offset: -2px;
 }
 
-.pattern-catalogue-item-title,
+.pattern-catalogue-item-info {
+  width: auto;
+  min-width: 0;
+  height: var(--pattern-catalogue-header-height);
+  display: grid;
+  padding: 0 7px;
+  place-items: center;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.pattern-catalogue-item-info:hover,
+.pattern-catalogue-item-info:focus-visible {
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.pattern-catalogue-item-info.is-active {
+  background: transparent;
+  color: var(--control-primary-hover);
+}
+
 .pattern-catalogue-item-summary {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.pattern-catalogue-item-title {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.pattern-catalogue-item-title > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pattern-catalogue-item-favorite {
+  flex: 0 0 auto;
+  color: var(--control-primary-hover);
+  transform: translateY(1px);
 }
 
 .pattern-catalogue-item-summary {

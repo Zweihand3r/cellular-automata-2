@@ -1,8 +1,5 @@
 import { Star } from 'lucide-react';
-import type {
-  PatternCatalogueDefinition,
-  PatternId,
-} from '../../../../constants/patterns/patternDefinitions';
+import type { PatternCatalogueDefinition } from '../../../../constants/patterns/patternDefinitions';
 import { PATTERN_RIGHTS } from '../../../../constants/patterns/patternRights';
 import type { DecodedPattern } from '../../../../simulation/patterns/decodePatternRle';
 import {
@@ -15,6 +12,7 @@ import {
   ButtonGroup,
   ButtonGroupButton,
 } from '../../ui/ButtonGroup';
+import { Toggle } from '../../ui/Toggle';
 import type { PatternCatalogueRole } from './patternCatalogueRoles';
 import {
   formatPatternCategory,
@@ -25,7 +23,9 @@ import './PatternDefinitionDetails.css';
 
 type PatternDefinitionDetailsProps = {
   definition: PatternCatalogueDefinition;
-  onApply?: (patternId: PatternId) => void;
+  onApply?: () => void;
+  onOpenSeedDesigner?: () => void;
+  onSeed?: () => void;
   pattern: DecodedPattern;
   role: PatternCatalogueRole;
 };
@@ -33,6 +33,8 @@ type PatternDefinitionDetailsProps = {
 export function PatternDefinitionDetails({
   definition,
   onApply,
+  onOpenSeedDesigner,
+  onSeed,
   pattern,
   role,
 }: PatternDefinitionDetailsProps) {
@@ -52,6 +54,7 @@ export function PatternDefinitionDetails({
   const rights = PATTERN_RIGHTS[definition.rights];
   const rule = getPatternRulePresentation(definition);
   const isFavorite = favoritePatternIds.includes(definition.id);
+  const favoriteIsOnlyAction = role !== 'browse' && role !== 'seed';
   const isDocumentedRuleActive = matchesPatternDocumentedRule(
     definition,
     activeRule,
@@ -106,23 +109,40 @@ export function PatternDefinitionDetails({
         </p>
       )}
 
-      <div className={`pattern-definition-actions is-${role}`}>
-        <Button
+      <div className={[
+        'pattern-definition-actions',
+        `is-${role}`,
+        favoriteIsOnlyAction ? 'has-favorite-only' : '',
+      ].filter(Boolean).join(' ')}>
+        <Toggle
           aria-label={`${isFavorite ? 'Remove' : 'Add'} ${definition.name} ${
             isFavorite ? 'from' : 'to'
           } favorites`}
-          aria-pressed={isFavorite}
           icon={(
             <Star
               aria-hidden="true"
-              fill={isFavorite ? 'currentColor' : 'none'}
+              fill="none"
               size={14}
               strokeWidth={2.4}
             />
           )}
+          pressed={isFavorite}
+          pressedIcon={(
+            <Star
+              aria-hidden="true"
+              fill="currentColor"
+              size={14}
+              strokeWidth={2.4}
+            />
+          )}
+          fullWidth={favoriteIsOnlyAction}
           title={`${isFavorite ? 'Remove from' : 'Add to'} favorites`}
-          onClick={() => togglePatternFavorite(definition.id)}
-        />
+          onToggle={() => togglePatternFavorite(definition.id)}
+        >
+          {favoriteIsOnlyAction
+            ? `${isFavorite ? 'Remove from' : 'Add to'} Favorites`
+            : undefined}
+        </Toggle>
 
         {role === 'browse' && (
           <>
@@ -137,11 +157,13 @@ export function PatternDefinitionDetails({
             >
               <ButtonGroupButton
                 aria-label={`Seed ${definition.name} immediately`}
+                onClick={onSeed}
               >
                 Seed
               </ButtonGroupButton>
               <ButtonGroupButton
                 aria-label={`Open ${definition.name} in Seed Designer`}
+                onClick={onOpenSeedDesigner}
               >
                 Designer
               </ButtonGroupButton>
@@ -157,12 +179,13 @@ export function PatternDefinitionDetails({
           >
             <ButtonGroupButton
               aria-label={`Apply ${definition.name} to the grid`}
-              onClick={() => onApply?.(definition.id)}
+              onClick={onApply}
             >
               Apply
             </ButtonGroupButton>
             <ButtonGroupButton
               aria-label={`Open ${definition.name} in Seed Designer`}
+              onClick={onOpenSeedDesigner}
             >
               Open in Designer
             </ButtonGroupButton>

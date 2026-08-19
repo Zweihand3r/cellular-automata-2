@@ -33,6 +33,12 @@ import { VolumePanelToolbar } from './VolumePanelToolbar';
 import './ControlPanel.css';
 
 type ScreenDirection = 'forward' | 'back';
+type SeedDesignerReturnRoute =
+  | { screen: 'home' }
+  | {
+      role: PatternCatalogueRole;
+      screen: 'pattern-catalogue';
+    };
 
 const screenTransition = { duration: 0.2, ease: 'easeOut' as const };
 const panelLayoutTransition = { duration: 0.24, ease: 'easeOut' as const };
@@ -69,6 +75,8 @@ export function ControlPanel() {
   const [screenDirection, setScreenDirection] = useState<ScreenDirection>('forward');
   const [patternCatalogueRole, setPatternCatalogueRole] =
     useState<PatternCatalogueRole>('browse');
+  const [seedDesignerReturnRoute, setSeedDesignerReturnRoute] =
+    useState<SeedDesignerReturnRoute>({ screen: 'home' });
   const instrumentMode = useInstrumentModeStore(
     (state) => state.instrumentMode,
   );
@@ -328,6 +336,15 @@ export function ControlPanel() {
   };
 
   const openSeedDesigner = () => {
+    setSeedDesignerReturnRoute({ screen: 'home' });
+    navigateToScreen('seed-designer', 'forward');
+  };
+
+  const openSeedDesignerFromCatalogue = () => {
+    setSeedDesignerReturnRoute({
+      role: patternCatalogueRole,
+      screen: 'pattern-catalogue',
+    });
     navigateToScreen('seed-designer', 'forward');
   };
 
@@ -364,6 +381,14 @@ export function ControlPanel() {
 
   const goBack = () => {
     navigateToScreen('home', 'back');
+  };
+
+  const goBackFromSeedDesigner = () => {
+    if (seedDesignerReturnRoute.screen === 'pattern-catalogue') {
+      setPatternCatalogueRole(seedDesignerReturnRoute.role);
+    }
+
+    navigateToScreen(seedDesignerReturnRoute.screen, 'back');
   };
 
   const goBackFromPatternCatalogue = () => {
@@ -455,7 +480,7 @@ export function ControlPanel() {
                   )}
                   {instrumentMode === '2d' && renderedScreen === 'seed-designer' && (
                     <SeedDesignerScreen
-                      onBack={goBack}
+                      onBack={goBackFromSeedDesigner}
                       onPatternCatalogueOpen={openSeedDesignerPatternCatalogue}
                     />
                   )}
@@ -465,6 +490,7 @@ export function ControlPanel() {
                   {instrumentMode === '2d' && renderedScreen === 'pattern-catalogue' && (
                     <PatternCatalogueScreen
                       onBack={goBackFromPatternCatalogue}
+                      onSeedDesignerOpen={openSeedDesignerFromCatalogue}
                       role={patternCatalogueRole}
                       onRoleChange={setPatternCatalogueRole}
                     />

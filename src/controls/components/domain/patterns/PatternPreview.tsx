@@ -1,40 +1,64 @@
-import {
-  FlipHorizontal2,
-  FlipVertical2,
-  Maximize2,
-  Minus,
-  Plus,
-  RefreshCcw,
-  RotateCcw,
-  RotateCw,
-} from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { PatternDefinition } from '../../../../constants/patterns/patternDefinitions';
-import type { DecodedPattern } from '../../../../simulation/patterns/decodePatternRle';
-import {
-  ButtonGroup,
-  ButtonGroupButton,
-} from '../../ui/ButtonGroup';
+import type {
+  PatternTransform,
+  PatternTransformOperation,
+  TransformedSourcePattern,
+} from '../../../../simulation/patterns/fixedPattern';
+import { PatternTransformControls } from './PatternTransformControls';
 import './PatternPreview.css';
 
-const PREVIEW_MAX_HEIGHT = 166;
 const PREVIEW_MAX_SCALE = 16;
-const PREVIEW_MAX_WIDTH = 232;
 type PatternPreviewProps = {
   definition: PatternDefinition;
-  pattern: DecodedPattern;
+  pattern: TransformedSourcePattern;
+  transform: PatternTransform;
+  onTransform: (operation: PatternTransformOperation) => void;
 };
 
 export function PatternPreview({
   definition,
+  onTransform,
   pattern,
+  transform,
 }: PatternPreviewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [stageSize, setStageSize] = useState({ height: 0, width: 0 });
   const scale = Math.min(
     PREVIEW_MAX_SCALE,
-    PREVIEW_MAX_WIDTH / pattern.width,
-    PREVIEW_MAX_HEIGHT / pattern.height,
+    stageSize.width > 0 ? stageSize.width / pattern.width : 1,
+    stageSize.height > 0 ? stageSize.height / pattern.height : 1,
   );
+
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+
+    if (!stage) {
+      return undefined;
+    }
+
+    const updateStageSize = () => {
+      const nextSize = {
+        height: stage.clientHeight,
+        width: stage.clientWidth,
+      };
+
+      setStageSize((currentSize) => (
+        currentSize.height === nextSize.height
+          && currentSize.width === nextSize.width
+          ? currentSize
+          : nextSize
+      ));
+    };
+
+    updateStageSize();
+    const resizeObserver = new ResizeObserver(updateStageSize);
+
+    resizeObserver.observe(stage);
+
+    return () => resizeObserver.disconnect();
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -72,7 +96,7 @@ export function PatternPreview({
 
   return (
     <div className="pattern-preview">
-      <div className="pattern-preview-stage">
+      <div ref={stageRef} className="pattern-preview-stage">
         <canvas
           ref={canvasRef}
           aria-label={`${definition.name} pattern preview`}
@@ -89,60 +113,12 @@ export function PatternPreview({
         aria-label={`${definition.name} preview controls`}
         className="pattern-preview-control-rail"
       >
-        <ButtonGroup
+        <PatternTransformControls
           ariaLabel={`${definition.name} transform controls`}
           className="pattern-preview-control-group"
-          sizing="content"
-        >
-          <ButtonGroupButton
-            aria-label={`Rotate ${definition.name} counterclockwise`}
-            icon={<RotateCcw aria-hidden="true" />}
-            title="Rotate counterclockwise"
-          />
-          <ButtonGroupButton
-            aria-label={`Rotate ${definition.name} clockwise`}
-            icon={<RotateCw aria-hidden="true" />}
-            title="Rotate clockwise"
-          />
-          <ButtonGroupButton
-            aria-label={`Flip ${definition.name} horizontally`}
-            icon={<FlipHorizontal2 aria-hidden="true" />}
-            title="Flip horizontally"
-          />
-          <ButtonGroupButton
-            aria-label={`Flip ${definition.name} vertically`}
-            icon={<FlipVertical2 aria-hidden="true" />}
-            title="Flip vertically"
-          />
-          <ButtonGroupButton
-            aria-label={`Reset ${definition.name} transform`}
-            disabled
-            icon={<RefreshCcw aria-hidden="true" />}
-            title="Reset transform"
-          />
-        </ButtonGroup>
-        <span aria-hidden="true" className="pattern-preview-control-divider" />
-        <ButtonGroup
-          ariaLabel={`${definition.name} zoom controls`}
-          className="pattern-preview-control-group"
-          sizing="content"
-        >
-          <ButtonGroupButton
-            aria-label={`Zoom in on ${definition.name}`}
-            icon={<Plus aria-hidden="true" />}
-            title="Zoom in"
-          />
-          <ButtonGroupButton
-            aria-label={`Zoom out from ${definition.name}`}
-            icon={<Minus aria-hidden="true" />}
-            title="Zoom out"
-          />
-          <ButtonGroupButton
-            aria-label={`Fit ${definition.name} in preview`}
-            icon={<Maximize2 aria-hidden="true" />}
-            title="Fit preview"
-          />
-        </ButtonGroup>
+          transform={transform}
+          onTransform={onTransform}
+        />
       </aside>
     </div>
   );

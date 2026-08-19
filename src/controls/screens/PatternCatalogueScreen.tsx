@@ -2,9 +2,13 @@ import { Search, X } from 'lucide-react';
 import { useMemo, useRef } from 'react';
 import type { PatternId } from '../../constants/patterns/patternDefinitions';
 import { getPatternDefinition } from '../../simulation/patterns/patternCatalog';
+import type { FixedPatternSelection } from '../../simulation/patterns/fixedPattern';
 import {
   applyCurrentSeedWithPatternRulePolicy,
+  applyFixedSeedSelectionWithRulePolicy,
   applyFixedSeedPatternWithRulePolicy,
+  selectFixedSeedSelectionPreview,
+  setFixedSeedPatternWithRulePolicy,
 } from '../../state/patternSeedActions';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { usePatternCatalogueStore } from '../../state/usePatternCatalogueStore';
@@ -34,17 +38,17 @@ import './PatternCatalogueScreen.css';
 type PatternCatalogueScreenProps = {
   onBack: () => void;
   onRoleChange: (role: PatternCatalogueRole) => void;
+  onSeedDesignerOpen: () => void;
   role: PatternCatalogueRole;
 };
 
 export function PatternCatalogueScreen({
   onBack,
   onRoleChange,
+  onSeedDesignerOpen,
   role,
 }: PatternCatalogueScreenProps) {
-  const fixedSeedPatternId = useInstrumentStore(
-    (state) => state.fixedSeedPattern.patternId,
-  );
+  const fixedSeedPattern = useInstrumentStore((state) => state.fixedSeedPattern);
   const activeRule = useInstrumentStore((state) => state.rule);
   const activeNeighborhoodMask = useInstrumentStore(
     (state) => state.ruleNeighborhoodMask,
@@ -52,6 +56,9 @@ export function PatternCatalogueScreen({
   const seedModeId = useInstrumentStore((state) => state.seedModeId);
   const selectFixedSeedPatternPreview = useInstrumentStore(
     (state) => state.selectFixedSeedPatternPreview,
+  );
+  const setFixedSeedPatternPreview = useInstrumentStore(
+    (state) => state.setFixedSeedPatternPreview,
   );
   const recordRecentPattern = usePatternCatalogueStore(
     (state) => state.recordRecentPattern,
@@ -82,7 +89,9 @@ export function PatternCatalogueScreen({
     screen: 'pattern-catalogue',
   });
   const isSeedDesignerContext = role === 'seed-designer';
-  const selectedPatternName = getPatternDefinition(fixedSeedPatternId).name;
+  const selectedPatternName = getPatternDefinition(
+    fixedSeedPattern.patternId,
+  ).name;
   const filteredDefinitions = useMemo(() => filterPatternDefinitions({
     category: categoryFilter,
     collection: collectionFilter,
@@ -107,31 +116,88 @@ export function PatternCatalogueScreen({
   const handlePatternSelect = (patternId: PatternId) => {
     if (role === 'seed') {
       recordRecentPattern(patternId);
-      applyFixedSeedPatternWithRulePolicy(patternId);
+      if (seedModeId === 'fixed'
+        && fixedSeedPattern.patternId === patternId) {
+        applyCurrentSeedWithPatternRulePolicy();
+      } else {
+        applyFixedSeedPatternWithRulePolicy(patternId);
+      }
       return;
     }
 
     if (role === 'seed-designer') {
       recordRecentPattern(patternId);
-      selectFixedSeedPatternPreview(patternId);
+      if (seedModeId !== 'fixed'
+        || fixedSeedPattern.patternId !== patternId) {
+        selectFixedSeedPatternPreview(patternId);
+      }
     }
   };
   const handleSearchClear = () => {
     setSearchQuery('');
     searchInputRef.current?.focus();
   };
-  const handlePatternApply = (patternId: PatternId) => {
+  const handlePatternApply = (selection: FixedPatternSelection) => {
     if (role !== 'seed') {
       return;
     }
 
-    recordRecentPattern(patternId);
-    if (seedModeId === 'fixed' && fixedSeedPatternId === patternId) {
+    recordRecentPattern(selection.patternId);
+    if (seedModeId === 'fixed'
+      && matchesFixedPatternSelection(fixedSeedPattern, selection)) {
       applyCurrentSeedWithPatternRulePolicy();
       return;
     }
 
-    applyFixedSeedPatternWithRulePolicy(patternId);
+    applyFixedSeedSelectionWithRulePolicy(selection);
+  };
+  const handlePatternSeed = (selection: FixedPatternSelection) => {
+    recordRecentPattern(selection.patternId);
+    applyFixedSeedSelectionWithRulePolicy(selection);
+  };
+  const handlePatternOpenSeedDesigner = (
+    selection: FixedPatternSelection,
+  ) => {
+    recordRecentPattern(selection.patternId);
+
+    if (seedModeId !== 'fixed'
+      || !matchesFixedPatternSelection(fixedSeedPattern, selection)) {
+      selectFixedSeedSelectionPreview(selection);
+    }
+
+    onSeedDesignerOpen();
+  };
+  const handlePatternTransform = (selection: FixedPatternSelection) => {
+    if (role === 'seed') {
+      recordRecentPattern(selection.patternId);
+
+      if (seedModeId !== 'fixed'
+        || fixedSeedPattern.patternId !== selection.patternId) {
+        applyFixedSeedSelectionWithRulePolicy(selection);
+        return;
+      }
+
+      setFixedSeedPatternWithRulePolicy({
+        ...fixedSeedPattern,
+        transform: selection.transform,
+      });
+      return;
+    }
+
+    if (role === 'seed-designer') {
+      recordRecentPattern(selection.patternId);
+
+      if (seedModeId !== 'fixed'
+        || fixedSeedPattern.patternId !== selection.patternId) {
+        selectFixedSeedSelectionPreview(selection);
+        return;
+      }
+
+      setFixedSeedPatternPreview({
+        ...fixedSeedPattern,
+        transform: selection.transform,
+      });
+    }
   };
 
   return (
@@ -188,11 +254,14 @@ export function PatternCatalogueScreen({
             <PatternCatalogueList
               definitions={filteredDefinitions}
               role={role}
-              selectedPatternId={isSeedDesignerContext
-                ? fixedSeedPatternId
+              selectedPatternId={role === 'seed' || isSeedDesignerContext
+                ? fixedSeedPattern.patternId
                 : undefined}
               onPatternApply={handlePatternApply}
+              onPatternOpenSeedDesigner={handlePatternOpenSeedDesigner}
+              onPatternSeed={handlePatternSeed}
               onPatternSelect={handlePatternSelect}
+              onPatternTransform={handlePatternTransform}
             />
           </PanelScreenInset>
         </div>
@@ -219,4 +288,13 @@ export function PatternCatalogueScreen({
       {scrollbar}
     </PanelScreen>
   );
+}
+
+function matchesFixedPatternSelection(
+  current: FixedPatternSelection,
+  candidate: FixedPatternSelection,
+) {
+  return current.patternId === candidate.patternId
+    && current.transform.reflected === candidate.transform.reflected
+    && current.transform.rotation === candidate.transform.rotation;
 }

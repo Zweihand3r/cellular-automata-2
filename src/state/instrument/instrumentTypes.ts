@@ -185,7 +185,9 @@ export type SeedState = {
 };
 
 export type SeedActions = {
-  applyFixedSeedPattern: (patternId: PatternId) => void;
+  applyFixedSeedPattern: (
+    selection: PatternId | FixedPatternSelection,
+  ) => void;
   applyCurrentSeed: () => void;
   rerollSeed: () => void;
   reseedCanvas: () => void;
@@ -193,7 +195,9 @@ export type SeedActions = {
   selectSeedPattern: (patternId: SeedPatternId) => void;
   selectSeedPreset: (preset: SeedPreset) => void;
   selectSeedPresetPreview: (preset: SeedPreset) => void;
-  selectFixedSeedPatternPreview: (patternId: PatternId) => void;
+  selectFixedSeedPatternPreview: (
+    selection: PatternId | FixedPatternSelection,
+  ) => void;
   setSeedParameter: (id: string, value: SeedParameterValue) => void;
   setSeedParameterPreview: (id: string, value: SeedParameterValue) => void;
   setSeedRegion: (region: SeedRegion) => void;

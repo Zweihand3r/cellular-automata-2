@@ -53,7 +53,7 @@ export type FixedPatternOffsetRanges = {
   y: { min: number; max: number };
 };
 
-type TransformedSourcePattern = {
+export type TransformedSourcePattern = {
   height: number;
   sourceStates: Uint8Array;
   width: number;
@@ -134,6 +134,23 @@ export function applyPatternTransformOperation(
         rotation: modulo(2 - normalized.rotation, 4) as PatternRotation,
       };
   }
+}
+
+export function replaceFixedPatternSelection(
+  settings: FixedPatternSettings,
+  selection: FixedPatternSelection,
+): FixedPatternSettings {
+  const normalizedSettings = normalizeFixedPatternSettings(settings);
+
+  return {
+    ...normalizedSettings,
+    ...normalizeFixedPatternSelection(selection),
+    placement: {
+      ...normalizedSettings.placement,
+      xOffset: 0,
+      yOffset: 0,
+    },
+  };
 }
 
 export function getFixedPatternFootprint(
@@ -339,7 +356,7 @@ export function mapPatternSourceStateToEngine(
   );
 }
 
-function getTransformedSourcePattern(
+export function getTransformedSourcePattern(
   selection: FixedPatternSelection,
 ): TransformedSourcePattern {
   const normalized = normalizeFixedPatternSelection(selection);

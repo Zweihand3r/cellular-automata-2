@@ -1,5 +1,8 @@
 import type { PatternId } from '../constants/patterns/patternDefinitions';
-import type { FixedPatternSettings } from '../simulation/patterns/fixedPattern';
+import {
+  type FixedPatternSelection,
+  type FixedPatternSettings,
+} from '../simulation/patterns/fixedPattern';
 import { getPatternDefinition } from '../simulation/patterns/patternCatalog';
 import {
   getPatternDocumentedRule,
@@ -32,6 +35,19 @@ export function reseedCanvasWithPatternRulePolicy() {
 export function applyFixedSeedPatternWithRulePolicy(patternId: PatternId) {
   applyPatternRulePolicy(patternId);
   useInstrumentStore.getState().applyFixedSeedPattern(patternId);
+}
+
+export function applyFixedSeedSelectionWithRulePolicy(
+  selection: FixedPatternSelection,
+) {
+  applyPatternRulePolicy(selection.patternId);
+  useInstrumentStore.getState().applyFixedSeedPattern(selection);
+}
+
+export function selectFixedSeedSelectionPreview(
+  selection: FixedPatternSelection,
+) {
+  useInstrumentStore.getState().selectFixedSeedPatternPreview(selection);
 }
 
 export function setFixedSeedPatternWithRulePolicy(

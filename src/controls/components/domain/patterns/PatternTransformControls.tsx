@@ -48,9 +48,13 @@ const TRANSFORM_ACTIONS: readonly {
 ];
 
 export function PatternTransformControls({
+  ariaLabel = 'Pattern transform controls',
+  className,
   transform,
   onTransform,
 }: {
+  ariaLabel?: string;
+  className?: string;
   transform: PatternTransform;
   onTransform: (operation: PatternTransformOperation) => void;
 }) {
@@ -59,7 +63,11 @@ export function PatternTransformControls({
     && transform.reflected === DEFAULT_PATTERN_TRANSFORM.reflected;
 
   return (
-    <ButtonGroup ariaLabel="Pattern transform controls" sizing="content">
+    <ButtonGroup
+      ariaLabel={ariaLabel}
+      className={className}
+      sizing="content"
+    >
       {TRANSFORM_ACTIONS.map(({ icon: Icon, label, operation }) => (
         <ButtonGroupButton
           key={operation}
