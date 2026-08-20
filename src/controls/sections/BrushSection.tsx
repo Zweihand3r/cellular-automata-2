@@ -6,6 +6,7 @@ import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlRow } from '../components/layout/ControlRow';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
+import { BrushStampControls } from '../components/domain/brush/BrushStampControls';
 import { Button } from '../components/ui/Button';
 import { Select } from '../components/ui/select/Select';
 import { Slider } from '../components/ui/Slider';
@@ -137,6 +138,8 @@ export function BrushSection({ onBrushDesignerOpen }: BrushSectionProps) {
           {brushSizeOverride !== null ? ` (${brushSizeOverride} override)` : ''}
         </output>
       </ControlRow>
+
+      <BrushStampControls />
 
       <div className="brush-tip-row">
         <ControlFieldRow label="Tip">

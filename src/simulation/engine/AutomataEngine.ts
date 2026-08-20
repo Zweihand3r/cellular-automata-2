@@ -324,12 +324,7 @@ export class AutomataEngine {
   paintBrush(brushStamp: BrushStamp) {
     const lineageId = this.getDirectMutationLineageId(brushStamp.lineageId);
 
-    if (
-      this.brushPass.paintBrush(
-        { ...brushStamp, lineageId },
-        this.visualSettings,
-      )
-    ) {
+    if (this.brushPass.paintBrush({ ...brushStamp, lineageId })) {
       this.render();
       return true;
     }

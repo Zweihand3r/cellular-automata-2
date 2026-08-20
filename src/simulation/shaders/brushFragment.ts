@@ -8,9 +8,11 @@ uniform vec2 gridSize;
 uniform vec2 brushCenter;
 uniform vec2 brushMaskSize;
 uniform float brushSize;
-uniform float agePhase;
+uniform float brushStampMode;
+uniform float brushStampPhase;
+uniform float brushRefractoryState;
 uniform float lineageId;
-uniform float brushMode;
+uniform float brushOperation;
 uniform float brushShape;
 uniform float brushUseMask;
 varying vec2 vUv;
@@ -56,7 +58,7 @@ float brushMask(vec2 cell, vec2 brushMin, vec2 brushMax, float safeSize) {
   return circleMask(cell, shapeCenter, safeSize);
 }
 
-float customState(vec2 cell, vec2 brushMin) {
+float customMask(vec2 cell, vec2 brushMin) {
   vec2 local = cell - brushMin;
   float insideMask =
     step(0.0, local.x) *
@@ -82,32 +84,34 @@ void main() {
     : vec2(safeSize);
   vec2 brushMin = brushCenter - floor((stampSize - 1.0) * 0.5);
   vec2 brushMax = brushMin + stampSize - 1.0;
-  float stampState = brushUseMask > 0.5
-    ? customState(cell, brushMin)
+  float coverage = brushUseMask > 0.5
+    ? customMask(cell, brushMin)
     : brushMask(cell, brushMin, brushMax, safeSize);
-  float mask = step(0.5, stampState * BYTE_SCALE);
+  float mask = step(0.5, coverage * BYTE_SCALE);
 
   if (mask > 0.5) {
-    if (brushMode < 0.5) {
+    if (brushOperation < 0.5) {
       gl_FragColor = vec4(CELL_STATE_DEAD, 0.0, 0.0, 0.0);
       return;
     }
 
     float safeLineageId = clamp(floor(lineageId + 0.5), 0.0, MAX_LINEAGE_ID);
 
-    if (isAliveCellState(stampState) < 0.5) {
+    if (brushStampMode < 0.5) {
       gl_FragColor = vec4(
-        stampState,
-        0.0,
-        0.0,
+        CELL_STATE_ALIVE,
+        packAgeCellPhase(brushStampPhase),
         safeLineageId / BYTE_SCALE
       );
       return;
     }
 
+    float refractoryState = brushStampMode < 1.5
+      ? 0.0
+      : clamp(floor(brushRefractoryState + 0.5), 1.0, 254.0);
     gl_FragColor = vec4(
-      CELL_STATE_ALIVE,
-      packAgeCellPhase(agePhase),
+      refractoryState / BYTE_SCALE,
+      packDecayCellPhase(brushStampPhase),
       safeLineageId / BYTE_SCALE
     );
     return;

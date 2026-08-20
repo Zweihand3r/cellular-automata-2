@@ -1,5 +1,6 @@
 import type { DisplayMode } from '../../../constants/displayModes';
-import type { BrushMode, ViewportPoint } from '../engineTypes';
+import type { BrushStampPayload } from '../../brush/brushTypes';
+import type { BrushOperation, ViewportPoint } from '../engineTypes';
 import type {
   BrushCell,
   BrushStateRefs,
@@ -28,6 +29,7 @@ export function attachEnginePointerInput({
   viewportZoomRef,
   brushEnabledRef,
   brushApplicationModeRef,
+  brushStampPayloadRef,
   brushShapeRef,
   customBrushMaskRef,
   previewVisibleRef,
@@ -36,7 +38,7 @@ export function attachEnginePointerInput({
   hoveredBrushCellRef,
 }: AttachEnginePointerInputOptions): EnginePointerInputBinding {
   let lastPaintedCellKey: string | null = null;
-  let activeBrushMode: BrushMode = 'add';
+  let activeBrushOperation: BrushOperation = 'paint';
   let activeContinuousBrush: ContinuousBrushCell | null = null;
   let activePanPointerId: number | null = null;
   let lastPanPoint: { x: number; y: number } | null = null;
@@ -87,33 +89,57 @@ export function attachEnginePointerInput({
     );
   };
 
-  const paintBrushCell = (cell: BrushCell, mode: BrushMode, force = false) => {
+  const paintBrushCell = (
+    cell: BrushCell,
+    operation: BrushOperation,
+    force = false,
+  ) => {
     const engine = engineRef.current;
 
     if (!engine || !brushEnabledRef.current) {
       return false;
     }
 
+    const stampPayload = brushStampPayloadRef.current;
+
+    if (operation === 'paint' && !stampPayload) {
+      return false;
+    }
+
     const maskKey = brushShapeRef.current === 'custom'
       ? customBrushMaskRef.current?.key ?? 'none'
       : 'primitive';
-    const lineageId = mode === 'add' ? selectedLineageIdRef.current : 0;
-    const cellKey = `${cell.x}:${cell.y}:${brushSizeRef.current}:${brushShapeRef.current}:${maskKey}:${mode}:${lineageId}`;
+    const lineageId = operation === 'paint' ? selectedLineageIdRef.current : 0;
+    const payloadKey = operation === 'paint' && stampPayload
+      ? createStampPayloadKey(stampPayload)
+      : 'none';
+    const cellKey = `${cell.x}:${cell.y}:${brushSizeRef.current}:${brushShapeRef.current}:${maskKey}:${operation}:${lineageId}:${payloadKey}`;
 
     if (!force && cellKey === lastPaintedCellKey) {
       return false;
     }
 
     lastPaintedCellKey = cellKey;
-    return engine.paintBrush({
-      mode,
+    const stampBase = {
       lineageId,
       shape: brushShapeRef.current,
       mask: brushShapeRef.current === 'custom' ? customBrushMaskRef.current : null,
       x: cell.x,
       y: cell.y,
       size: brushSizeRef.current,
-    });
+    };
+
+    return operation === 'paint' && stampPayload
+      ? engine.paintBrush({
+          ...stampBase,
+          operation,
+          payload: stampPayload,
+        })
+      : engine.paintBrush({
+          ...stampBase,
+          operation: 'erase',
+          payload: null,
+        });
   };
 
   const applyContinuousBrush = () => {
@@ -121,7 +147,11 @@ export function attachEnginePointerInput({
       return false;
     }
 
-    return paintBrushCell(activeContinuousBrush, activeContinuousBrush.mode, true);
+    return paintBrushCell(
+      activeContinuousBrush,
+      activeContinuousBrush.operation,
+      true,
+    );
   };
 
   const startPan = (event: PointerEvent) => {
@@ -158,7 +188,7 @@ export function attachEnginePointerInput({
     }
 
     event.preventDefault();
-    activeBrushMode = event.button === 2 ? 'erase' : 'add';
+    activeBrushOperation = event.button === 2 ? 'erase' : 'paint';
     lastPaintedCellKey = null;
     canvas.setPointerCapture(event.pointerId);
     const cell = getBrushCellFromPointer(event);
@@ -171,9 +201,13 @@ export function attachEnginePointerInput({
 
     activeContinuousBrush = {
       ...cell,
-      mode: activeBrushMode,
+      operation: activeBrushOperation,
     };
-    paintBrushCell(cell, activeBrushMode, brushApplicationModeRef.current === 'continuous');
+    paintBrushCell(
+      cell,
+      activeBrushOperation,
+      brushApplicationModeRef.current === 'continuous',
+    );
   };
 
   const handlePointerMove = (event: PointerEvent) => {
@@ -217,9 +251,13 @@ export function attachEnginePointerInput({
 
     activeContinuousBrush = {
       ...cell,
-      mode: activeBrushMode,
+      operation: activeBrushOperation,
     };
-    paintBrushCell(cell, activeBrushMode, brushApplicationModeRef.current === 'continuous');
+    paintBrushCell(
+      cell,
+      activeBrushOperation,
+      brushApplicationModeRef.current === 'continuous',
+    );
   };
 
   const handlePointerEnd = (event: PointerEvent) => {
@@ -306,4 +344,10 @@ export function attachEnginePointerInput({
       canvas.classList.remove('is-view-panning');
     },
   };
+}
+
+function createStampPayloadKey(payload: BrushStampPayload) {
+  return payload.mode === 'refractory'
+    ? `${payload.mode}:${payload.phase}:${payload.refractoryState}`
+    : `${payload.mode}:${payload.phase}`;
 }

@@ -10,7 +10,10 @@ import {
   createRuleNeighborhoodMask,
   getRuleNeighborhoodId,
 } from '../../simulation/rules/ruleNeighborhood';
-import { normalizeRuleStateCount } from '../../simulation/rules/ruleStateCount';
+import {
+  getRefractoryStateCount,
+  normalizeRuleStateCount,
+} from '../../simulation/rules/ruleStateCount';
 import {
   clampSeedParameters,
 } from '../../simulation/seeding/seedPatterns';
@@ -18,6 +21,7 @@ import {
   clampSeedRegion,
   createSeedRegionGridMetrics,
 } from '../../simulation/seeding/seedRegion';
+import { clampInteger } from '../../utilities/numberUtils';
 import {
   INSTRUMENT_SNAPSHOT_VERSION,
   type FlatInstrumentSnapshot,
@@ -110,12 +114,22 @@ export function createInstrumentSnapshotPatch(
 function cloneSnapshotState(
   state: InstrumentSnapshotInput,
 ): FlatInstrumentSnapshotState {
+  const stateCount = normalizeRuleStateCount(state.rule.stateCount);
+
   return {
     speed: state.speed,
     burstSteps: state.burstSteps,
     brushEnabled: state.brushEnabled,
     previewVisible: state.previewVisible,
     brushApplicationMode: state.brushApplicationMode,
+    brushStampMode: state.brushStampMode,
+    brushAgeStep: clampInteger(state.brushAgeStep, 0, state.ageLength),
+    brushDecayStep: clampInteger(state.brushDecayStep, 0, state.decayLength),
+    brushRefractoryState: clampInteger(
+      state.brushRefractoryState,
+      1,
+      Math.max(1, getRefractoryStateCount(stateCount)),
+    ),
     brushShape: state.brushShape,
     brushSize: state.brushSize,
     customBrushAvailable: state.customBrushAvailable,
@@ -134,7 +148,7 @@ function cloneSnapshotState(
     rule: {
       ...state.rule,
       birth: [...state.rule.birth],
-      stateCount: normalizeRuleStateCount(state.rule.stateCount),
+      stateCount,
       survival: [...state.rule.survival],
     },
     ruleNeighborhood: getRuleNeighborhoodId(state.ruleNeighborhoodMask),
@@ -186,6 +200,10 @@ function createInstrumentStatePatch(
     brushEnabled: state.brushEnabled,
     previewVisible: state.previewVisible,
     brushApplicationMode: state.brushApplicationMode,
+    brushStampMode: state.brushStampMode,
+    brushAgeStep: state.brushAgeStep,
+    brushDecayStep: state.brushDecayStep,
+    brushRefractoryState: state.brushRefractoryState,
     brushShape: state.brushShape,
     brushSize: state.brushSize,
     customBrushAvailable: state.customBrushAvailable,

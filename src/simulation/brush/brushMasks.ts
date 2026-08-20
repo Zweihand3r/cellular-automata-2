@@ -119,9 +119,10 @@ export function createFixedPatternBrushMask(
   stateCount: number,
 ): BrushMaskData {
   const pattern = createFixedPatternStateMask(settings, stateCount);
+  const data = pattern.data.map((state) => state > 0 ? 255 : 0);
 
   return {
-    data: pattern.data,
+    data,
     height: pattern.height,
     key: `fixed|${pattern.key}`,
     width: pattern.width,

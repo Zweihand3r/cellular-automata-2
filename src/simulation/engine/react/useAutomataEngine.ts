@@ -1,5 +1,9 @@
 import { useEffect, useRef } from 'react';
-import type { BrushMaskData, BrushShape } from '../../brush/brushTypes';
+import type {
+  BrushMaskData,
+  BrushShape,
+  BrushStampPayload,
+} from '../../brush/brushTypes';
 import type { DisplayMode } from '../../../constants/displayModes';
 import type { NeighborhoodRuleMasks } from '../../rules/ruleNeighborhood';
 import type {
@@ -41,6 +45,7 @@ export type AutomataControls = {
   wrapGrid: boolean;
   brushEnabled: boolean;
   brushApplicationMode: BrushApplicationMode;
+  brushStampPayload: BrushStampPayload | null;
   brushShape: BrushShape;
   customBrushMask: BrushMaskData | null;
   previewVisible: boolean;
@@ -76,6 +81,7 @@ export function useAutomataEngine({
   wrapGrid,
   brushEnabled,
   brushApplicationMode,
+  brushStampPayload,
   brushShape,
   customBrushMask,
   previewVisible,
@@ -102,6 +108,7 @@ export function useAutomataEngine({
   const burstStepsRef = useRef(burstSteps);
   const brushEnabledRef = useRef(brushEnabled);
   const brushApplicationModeRef = useRef(brushApplicationMode);
+  const brushStampPayloadRef = useRef(brushStampPayload);
   const brushShapeRef = useRef(brushShape);
   const customBrushMaskRef = useRef(customBrushMask);
   const previewVisibleRef = useRef(previewVisible);
@@ -145,6 +152,10 @@ export function useAutomataEngine({
   useEffect(() => {
     brushApplicationModeRef.current = brushApplicationMode;
   }, [brushApplicationMode]);
+
+  useEffect(() => {
+    brushStampPayloadRef.current = brushStampPayload;
+  }, [brushStampPayload]);
 
   useEffect(() => {
     brushShapeRef.current = brushShape;
@@ -323,6 +334,7 @@ export function useAutomataEngine({
       viewportZoomRef,
       brushEnabledRef,
       brushApplicationModeRef,
+      brushStampPayloadRef,
       brushShapeRef,
       customBrushMaskRef,
       previewVisibleRef,

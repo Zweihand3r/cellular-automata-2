@@ -5,7 +5,10 @@ import type {
   PlanetAtmosphereMode,
   PlanetProjectionMode,
 } from '../../simulation/engine/engineTypes';
-import type { BrushShape } from '../../simulation/brush/brushTypes';
+import type {
+  BrushShape,
+  BrushStampMode,
+} from '../../simulation/brush/brushTypes';
 import type {
   SeedAgeStampMode,
   SeedLineageStampMode,
@@ -63,6 +66,10 @@ export type FlatInstrumentSnapshotState = {
   brushEnabled: boolean;
   previewVisible: boolean;
   brushApplicationMode: BrushApplicationMode;
+  brushStampMode: BrushStampMode;
+  brushAgeStep: number;
+  brushDecayStep: number;
+  brushRefractoryState: number;
   brushShape: BrushShape;
   brushSize: number;
   customBrushAvailable: boolean;

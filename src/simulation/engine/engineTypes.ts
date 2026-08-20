@@ -3,7 +3,11 @@ import type {
   CompiledGradient,
 } from '../../constants/visualPresets';
 import type { DisplayMode } from '../../constants/displayModes';
-import type { BrushMaskData, BrushShape } from '../brush/brushTypes';
+import type {
+  BrushMaskData,
+  BrushShape,
+  BrushStampPayload,
+} from '../brush/brushTypes';
 import type { NeighborhoodRuleMasks } from '../rules/ruleNeighborhood';
 import type {
   SeedPreviewInspectionMode,
@@ -82,17 +86,27 @@ export type ViewportPoint = {
   y: number;
 };
 
-export type BrushStamp = {
+type BrushStampBase = {
   shape: BrushShape;
   mask?: BrushMaskData | null;
-  mode: BrushMode;
   lineageId: number;
   x: number;
   y: number;
   size: number;
 };
 
-export type BrushMode = 'add' | 'erase';
+export type BrushStamp = BrushStampBase & (
+  | {
+      operation: 'paint';
+      payload: BrushStampPayload;
+    }
+  | {
+      operation: 'erase';
+      payload: null;
+    }
+);
+
+export type BrushOperation = BrushStamp['operation'];
 
 export type PreviewOverlay = {
   visible: boolean;

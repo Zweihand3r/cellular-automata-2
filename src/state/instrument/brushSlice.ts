@@ -1,5 +1,12 @@
 import { MAX_BRUSH_SIZE_CELLS } from '../../constants/defaults';
 import {
+  DEFAULT_BRUSH_AGE_STEP,
+  DEFAULT_BRUSH_DECAY_STEP,
+  DEFAULT_BRUSH_REFRACTORY_STATE,
+  DEFAULT_BRUSH_STAMP_MODE,
+} from '../../constants/brushOptions';
+import { MAX_PHASE_LENGTH_STEPS } from '../../constants/visualPresets';
+import {
   clampBrushParameters,
   DEFAULT_CUSTOM_BRUSH_SETTINGS,
   getDefaultBrushParameters,
@@ -11,6 +18,7 @@ import {
   normalizeFixedPatternSelection,
 } from '../../simulation/patterns/fixedPattern';
 import { clampInteger } from '../../utilities/numberUtils';
+import { MAX_RULE_STATE_COUNT } from '../../simulation/rules/ruleStateCount';
 import type {
   BrushSlice,
   InstrumentSliceCreator,
@@ -20,6 +28,10 @@ export const createBrushSlice: InstrumentSliceCreator<BrushSlice> = (set) => ({
   brushEnabled: false,
   previewVisible: true,
   brushApplicationMode: 'stroke',
+  brushStampMode: DEFAULT_BRUSH_STAMP_MODE,
+  brushAgeStep: DEFAULT_BRUSH_AGE_STEP,
+  brushDecayStep: DEFAULT_BRUSH_DECAY_STEP,
+  brushRefractoryState: DEFAULT_BRUSH_REFRACTORY_STATE,
   brushShape: 'square',
   brushSize: 3,
   brushSizeOverride: null,
@@ -35,6 +47,28 @@ export const createBrushSlice: InstrumentSliceCreator<BrushSlice> = (set) => ({
   },
   setBrushApplicationMode: (brushApplicationMode) => {
     set({ brushApplicationMode });
+  },
+  setBrushStampMode: (brushStampMode) => {
+    set({ brushStampMode });
+  },
+  setBrushAgeStep: (brushAgeStep) => {
+    set({
+      brushAgeStep: clampInteger(brushAgeStep, 0, MAX_PHASE_LENGTH_STEPS),
+    });
+  },
+  setBrushDecayStep: (brushDecayStep) => {
+    set({
+      brushDecayStep: clampInteger(brushDecayStep, 0, MAX_PHASE_LENGTH_STEPS),
+    });
+  },
+  setBrushRefractoryState: (brushRefractoryState) => {
+    set({
+      brushRefractoryState: clampInteger(
+        brushRefractoryState,
+        1,
+        MAX_RULE_STATE_COUNT - 2,
+      ),
+    });
   },
   setBrushShape: (brushShape) => {
     set({ brushShape });

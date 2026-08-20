@@ -6,6 +6,18 @@ import type { FixedPatternSelection } from '../patterns/fixedPattern';
 
 export type BrushPrimitiveShape = 'square' | 'diamond' | 'circle';
 export type BrushShape = BrushPrimitiveShape | 'custom';
+export type BrushStampMode = 'alive' | 'decay' | 'refractory';
+
+type BrushStampPhasePayload = {
+  phase: number;
+};
+
+export type BrushStampPayload =
+  | (BrushStampPhasePayload & { mode: 'alive' | 'decay' })
+  | (BrushStampPhasePayload & {
+      mode: 'refractory';
+      refractoryState: number;
+    });
 
 export type CustomBrushSettings = {
   patternId: SeedPatternId;
@@ -14,7 +26,7 @@ export type CustomBrushSettings = {
 };
 
 export type BrushMaskData = {
-  /** Engine R-channel bytes: 0 empty, 1-254 refractory, 255 alive. */
+  /** Binary coverage: zero is inactive and any nonzero byte is active. */
   width: number;
   height: number;
   data: Uint8Array;

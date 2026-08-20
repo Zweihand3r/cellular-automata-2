@@ -14,7 +14,10 @@ import type {
   RefractoryGradientPreset,
   ShadingMode,
 } from '../../constants/visualPresets';
-import type { BrushShape } from '../../simulation/brush/brushTypes';
+import type {
+  BrushShape,
+  BrushStampMode,
+} from '../../simulation/brush/brushTypes';
 import type {
   FixedPatternSelection,
   FixedPatternSettings,
@@ -240,6 +243,10 @@ export type BrushState = {
   brushEnabled: boolean;
   previewVisible: boolean;
   brushApplicationMode: BrushApplicationMode;
+  brushStampMode: BrushStampMode;
+  brushAgeStep: number;
+  brushDecayStep: number;
+  brushRefractoryState: number;
   brushShape: BrushShape;
   brushSize: number;
   brushSizeOverride: number | null;
@@ -253,6 +260,10 @@ export type BrushState = {
 export type BrushActions = {
   toggleBrush: () => void;
   setBrushApplicationMode: (brushApplicationMode: BrushApplicationMode) => void;
+  setBrushStampMode: (brushStampMode: BrushStampMode) => void;
+  setBrushAgeStep: (brushAgeStep: number) => void;
+  setBrushDecayStep: (brushDecayStep: number) => void;
+  setBrushRefractoryState: (brushRefractoryState: number) => void;
   setBrushShape: (brushShape: BrushShape) => void;
   setPreviewVisible: (previewVisible: boolean) => void;
   setBrushSize: (brushSize: number) => void;

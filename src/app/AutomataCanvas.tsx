@@ -7,6 +7,7 @@ import {
   hexToRgb,
 } from '../constants/visualPresets';
 import { createBrushMask } from '../simulation/brush/brushMasks';
+import { createBrushStampPayload } from '../simulation/brush/brushStamp';
 import { useAutomataEngine } from '../simulation/engine/useAutomataEngine';
 import { createNeighborhoodRuleMasks } from '../simulation/rules/ruleNeighborhood';
 import type { SeedSource } from '../simulation/seeding/seedTypes';
@@ -30,6 +31,12 @@ export function AutomataCanvas() {
   const lineageMutationToken = useInstrumentStore((state) => state.lineageMutationToken);
   const brushEnabled = useInstrumentStore((state) => state.brushEnabled);
   const brushApplicationMode = useInstrumentStore((state) => state.brushApplicationMode);
+  const brushStampMode = useInstrumentStore((state) => state.brushStampMode);
+  const brushAgeStep = useInstrumentStore((state) => state.brushAgeStep);
+  const brushDecayStep = useInstrumentStore((state) => state.brushDecayStep);
+  const brushRefractoryState = useInstrumentStore(
+    (state) => state.brushRefractoryState,
+  );
   const brushShape = useInstrumentStore((state) => state.brushShape);
   const customBrushAvailable = useInstrumentStore((state) => state.customBrushAvailable);
   const customBrushPatternId = useInstrumentStore((state) => state.customBrushPatternId);
@@ -227,6 +234,30 @@ export function AutomataCanvas() {
       customBrushSeedValue,
     ],
   );
+  const brushStampPayload = useMemo(
+    () => createBrushStampPayload({
+      ageLength,
+      decayLength,
+      settings: {
+        ageStep: brushAgeStep,
+        decayLoop,
+        decayStep: brushDecayStep,
+        mode: brushStampMode,
+        refractoryState: brushRefractoryState,
+      },
+      stateCount: rule.stateCount,
+    }),
+    [
+      ageLength,
+      brushAgeStep,
+      brushDecayStep,
+      brushRefractoryState,
+      brushStampMode,
+      decayLength,
+      decayLoop,
+      rule.stateCount,
+    ],
+  );
   const visualSettings = useMemo(
     () => {
       const disablesTrails = [
@@ -303,6 +334,7 @@ export function AutomataCanvas() {
     gridResolution,
     brushEnabled: effectiveBrushEnabled,
     brushApplicationMode,
+    brushStampPayload,
     brushShape,
     customBrushMask,
     previewVisible,

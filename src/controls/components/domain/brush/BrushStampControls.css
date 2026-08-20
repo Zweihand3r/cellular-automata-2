@@ -1,0 +1,51 @@
+.brush-stamp-state-control {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--control-gap-md);
+  align-items: center;
+}
+
+.brush-stamp-state-label {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-control);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+  white-space: nowrap;
+}
+
+.brush-stamp-state-options .control-button {
+  min-height: var(--control-height-small);
+  padding-right: 8px;
+  padding-left: 8px;
+  font-size: 11px;
+}
+
+.brush-stamp-state-options {
+  min-width: 0;
+  justify-self: end;
+}
+
+.brush-stamp-step-editor {
+  display: grid;
+  grid-column: 2 / -1;
+  grid-template-columns: minmax(82px, 1fr) 64px auto;
+  gap: var(--control-gap-sm);
+  align-items: center;
+  min-width: 0;
+}
+
+.brush-stamp-step-editor > .control-slider.has-value-input {
+  display: contents;
+}
+
+.brush-stamp-step-limit {
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: var(--control-font-weight);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}

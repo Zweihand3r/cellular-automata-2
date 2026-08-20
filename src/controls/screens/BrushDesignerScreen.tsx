@@ -27,6 +27,7 @@ import {
 } from '../../state/useInstrumentStore';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlRow } from '../components/layout/ControlRow';
+import { BrushStampControls } from '../components/domain/brush/BrushStampControls';
 import { SeedParameterControls } from '../components/domain/seeding/SeedParameterControls';
 import { Switch } from '../components/ui/Switch';
 import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
@@ -150,6 +151,8 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
               {brushSizeOverride !== null ? ` (${brushSizeOverride} override)` : ''}
             </output>
           </ControlRow>
+
+          <BrushStampControls showShadingShortcut />
 
           <BrushLineageControl />
 

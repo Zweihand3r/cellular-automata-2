@@ -16,6 +16,12 @@ import {
   DEFAULT_WRAP_GRID,
 } from '../../constants/defaults';
 import { DEFAULT_DISPLAY_MODE } from '../../constants/displayModes';
+import {
+  DEFAULT_BRUSH_AGE_STEP,
+  DEFAULT_BRUSH_DECAY_STEP,
+  DEFAULT_BRUSH_REFRACTORY_STATE,
+  DEFAULT_BRUSH_STAMP_MODE,
+} from '../../constants/brushOptions';
 import { DEFAULT_LINEAGES } from '../../constants/lineages';
 import {
   DEFAULT_MOORE8_RULE,
@@ -34,7 +40,11 @@ import {
   getRuleNeighborhoodId,
   isStandardRuleNeighborhoodId,
 } from '../../simulation/rules/ruleNeighborhood';
-import { normalizeRuleStateCount } from '../../simulation/rules/ruleStateCount';
+import {
+  getRefractoryStateCount,
+  normalizeRuleStateCount,
+} from '../../simulation/rules/ruleStateCount';
+import { clampInteger } from '../../utilities/numberUtils';
 import {
   INSTRUMENT_SNAPSHOT_VERSION,
   type FlatInstrumentSnapshot,
@@ -62,6 +72,10 @@ export const DEFAULT_INSTRUMENT_SNAPSHOT: FlatInstrumentSnapshot = {
     brushEnabled: false,
     previewVisible: true,
     brushApplicationMode: 'stroke',
+    brushStampMode: DEFAULT_BRUSH_STAMP_MODE,
+    brushAgeStep: DEFAULT_BRUSH_AGE_STEP,
+    brushDecayStep: DEFAULT_BRUSH_DECAY_STEP,
+    brushRefractoryState: DEFAULT_BRUSH_REFRACTORY_STATE,
     brushShape: 'square',
     brushSize: 3,
     customBrushAvailable: false,
@@ -169,6 +183,9 @@ function mergeSnapshotState(
     : state.rulePresetSource
       ? { ...state.rulePresetSource }
       : null;
+  const ageLength = state.ageLength ?? defaultState.ageLength;
+  const decayLength = state.decayLength ?? defaultState.decayLength;
+  const refractoryStateCount = getRefractoryStateCount(mergedRule.stateCount);
   const nextState = { ...state };
 
   delete nextState.customRuleNeighborhood;
@@ -179,6 +196,21 @@ function mergeSnapshotState(
     customBrushParameters: mergeParameterValues(
       defaultState.customBrushParameters,
       state.customBrushParameters,
+    ),
+    brushAgeStep: clampInteger(
+      state.brushAgeStep ?? defaultState.brushAgeStep,
+      0,
+      Math.max(1, Math.floor(ageLength)),
+    ),
+    brushDecayStep: clampInteger(
+      state.brushDecayStep ?? defaultState.brushDecayStep,
+      0,
+      Math.max(1, Math.floor(decayLength)),
+    ),
+    brushRefractoryState: clampInteger(
+      state.brushRefractoryState ?? defaultState.brushRefractoryState,
+      1,
+      Math.max(1, refractoryStateCount),
     ),
     lineages: (state.lineages ?? defaultState.lineages).map((lineage) => ({
       ...lineage,

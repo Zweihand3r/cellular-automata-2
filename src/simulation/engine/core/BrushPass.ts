@@ -1,9 +1,10 @@
 import type { DataTexture } from 'three';
+import type { BrushStampPayload } from '../../brush/brushTypes';
 import { brushShapeToUniform, createMaskTexture } from './engineTextures';
 import type { EngineMaterials } from './EngineMaterials';
 import type { EngineResources } from './EngineResources';
 import type { EngineTargets } from './EngineTargets';
-import type { BrushStamp, EngineVisualSettings } from '../engineTypes';
+import type { BrushStamp } from '../engineTypes';
 
 export class BrushPass {
   private readonly resources: EngineResources;
@@ -24,14 +25,17 @@ export class BrushPass {
   }
 
   paintBrush(
-    { shape, mask, mode, lineageId, x, y, size }: BrushStamp,
-    visualSettings: EngineVisualSettings,
+    { shape, mask, operation, payload, lineageId, x, y, size }: BrushStamp,
   ) {
     if (size <= 0) {
       return false;
     }
 
     if (shape === 'custom' && !mask) {
+      return false;
+    }
+
+    if (operation === 'paint' && !payload) {
       return false;
     }
 
@@ -46,9 +50,15 @@ export class BrushPass {
     this.materials.brush.uniforms.brushCenter.value.set(brushX, brushY);
     this.materials.brush.uniforms.brushMaskSize.value.set(mask?.width ?? 1, mask?.height ?? 1);
     this.materials.brush.uniforms.brushSize.value = Math.max(1, Math.floor(size));
-    this.materials.brush.uniforms.agePhase.value = visualSettings.ageGradient.ageStep;
+    this.materials.brush.uniforms.brushStampMode.value = stampModeToUniform(
+      payload?.mode ?? 'alive',
+    );
+    this.materials.brush.uniforms.brushStampPhase.value = payload?.phase ?? 0;
+    this.materials.brush.uniforms.brushRefractoryState.value =
+      payload?.mode === 'refractory' ? payload.refractoryState : 0;
     this.materials.brush.uniforms.lineageId.value = lineageId;
-    this.materials.brush.uniforms.brushMode.value = mode === 'erase' ? 0 : 1;
+    this.materials.brush.uniforms.brushOperation.value =
+      operation === 'erase' ? 0 : 1;
     this.materials.brush.uniforms.brushShape.value = brushShapeToUniform(shape);
     this.materials.brush.uniforms.brushUseMask.value = mask ? 1 : 0;
     this.resources.renderMaterial(this.materials.brush, this.targets.writeTarget);
@@ -57,5 +67,17 @@ export class BrushPass {
     this.targets.swapStateTargets();
 
     return true;
+  }
+}
+
+function stampModeToUniform(mode: BrushStampPayload['mode']) {
+  switch (mode) {
+    case 'decay':
+      return 1;
+    case 'refractory':
+      return 2;
+    case 'alive':
+    default:
+      return 0;
   }
 }

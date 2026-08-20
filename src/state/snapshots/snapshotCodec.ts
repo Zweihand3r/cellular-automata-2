@@ -369,6 +369,7 @@ function validateFlatEnums(value: unknown) {
     'refractory',
   ]);
   assertEnum(value, 'brushApplicationMode', ['stroke', 'continuous']);
+  assertEnum(value, 'brushStampMode', ['alive', 'decay', 'refractory']);
   assertEnum(value, 'brushShape', ['square', 'diamond', 'circle', 'custom']);
   assertEnum(value, 'planetAtmosphereMode', ['none', 'rim', 'haze', 'bulb']);
   assertEnum(value, 'planetProjection', ['sphere', 'plane']);

@@ -1,6 +1,10 @@
-import type { BrushMaskData, BrushShape } from '../../brush/brushTypes';
+import type {
+  BrushMaskData,
+  BrushShape,
+  BrushStampPayload,
+} from '../../brush/brushTypes';
 import type { AutomataEngine } from '../AutomataEngine';
-import type { BrushMode } from '../engineTypes';
+import type { BrushOperation } from '../engineTypes';
 
 export type BrushApplicationMode = 'stroke' | 'continuous';
 
@@ -10,7 +14,7 @@ export type BrushCell = {
 };
 
 export type ContinuousBrushCell = BrushCell & {
-  mode: BrushMode;
+  operation: BrushOperation;
 };
 
 export type EngineControlsSnapshot = {
@@ -27,6 +31,7 @@ export type EngineRef = MutableValueRef<AutomataEngine | null>;
 export type BrushStateRefs = {
   brushEnabledRef: MutableValueRef<boolean>;
   brushApplicationModeRef: MutableValueRef<BrushApplicationMode>;
+  brushStampPayloadRef: MutableValueRef<BrushStampPayload | null>;
   brushShapeRef: MutableValueRef<BrushShape>;
   customBrushMaskRef: MutableValueRef<BrushMaskData | null>;
   previewVisibleRef: MutableValueRef<boolean>;
