@@ -112,24 +112,27 @@ ${lineageFunctions}
 void main() {
   vec4 cell = texture2D(stateTexture, vUv);
   float alive = isAliveCellState(cell.r);
-  float refractory = 0.0;
-  float refractoryProgress = 0.0;
-
-  if (visualMode == 4) {
-    float stateByte = unpackCellStateByte(cell.r);
-    float maximumRefractoryState = max(
-      floor(stateCount + 0.5) - 2.0,
-      0.0
-    );
-    refractory =
-      step(0.5, maximumRefractoryState) *
-      isRuleDeadCellStateByte(stateByte) *
-      (1.0 - isEmptyCellStateByte(stateByte));
-    refractoryProgress = maximumRefractoryState <= 1.0
-      ? 1.0
-      : (maximumRefractoryState - min(stateByte, maximumRefractoryState)) /
-        (maximumRefractoryState - 1.0);
-  }
+  // Keep countdown values valid when consumed after the visual-mode branch.
+  float stateByte = unpackCellStateByte(cell.r);
+  float maximumRefractoryState = max(
+    floor(stateCount + 0.5) - 2.0,
+    0.0
+  );
+  float refractory =
+    step(0.5, maximumRefractoryState) *
+    isRuleDeadCellStateByte(stateByte) *
+    (1.0 - isEmptyCellStateByte(stateByte));
+  float refractoryProgress = clamp(
+    (maximumRefractoryState - min(stateByte, maximumRefractoryState)) /
+      max(maximumRefractoryState - 1.0, 1.0),
+    0.0,
+    1.0
+  );
+  refractoryProgress = mix(
+    refractoryProgress,
+    1.0,
+    1.0 - step(1.5, maximumRefractoryState)
+  );
 
   float phaseCode = unpackCellPhaseCode(cell.gb);
   float decaying =
@@ -155,7 +158,7 @@ ${applyMonoLineage}
   float showsRefractory = visualMode == 4 ? refractory : 0.0;
   float showsDeathLineage = max(showsDecay, showsRefractory);
   vec3 deadColor = showsRefractory > 0.5
-    ? colorForRefractory(clamp(refractoryProgress, 0.0, 1.0))
+    ? colorForRefractory(refractoryProgress)
     : showsDecay > 0.5
       ? colorForDecay(phase)
       : backgroundColor;
