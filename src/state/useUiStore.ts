@@ -25,7 +25,7 @@ export type ControlSectionId =
   | 'snapshots-randomizer'
   | 'grid'
   | 'planet'
-  | 'draw'
+  | 'brush'
   | 'patterns'
   | 'lineages'
   | 'randomizer'
@@ -94,7 +94,7 @@ const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   'snapshots-randomizer': false,
   grid: true,
   planet: false,
-  draw: true,
+  brush: true,
   patterns: false,
   lineages: true,
   randomizer: true,
@@ -227,9 +227,10 @@ export const useUiStore = create<UiState>()(
       merge: (persistedState, currentState) => {
         const persistedUiState = persistedState as Partial<UiState> | undefined;
         const persistedCollapsedSections = persistedUiState?.collapsedSections as
-          | Partial<Record<ControlSectionId | 'transport', boolean>>
+          | Partial<Record<ControlSectionId | 'draw' | 'transport', boolean>>
           | undefined;
         const {
+          draw: legacyBrushCollapsed,
           transport: legacySimulationCollapsed,
           ...persistedCurrentCollapsedSections
         } = persistedCollapsedSections ?? {};
@@ -247,6 +248,10 @@ export const useUiStore = create<UiState>()(
             ...normalizeCollapsedSections(
               persistedCurrentCollapsedSections,
             ),
+            brush:
+              persistedCollapsedSections?.brush ??
+              legacyBrushCollapsed ??
+              initialCollapsedSections.brush,
             simulation:
               persistedCollapsedSections?.simulation ??
               legacySimulationCollapsed ??

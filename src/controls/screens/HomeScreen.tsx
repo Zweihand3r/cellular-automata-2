@@ -5,7 +5,7 @@ import {
 } from '../../simulation/rules/ruleNeighborhood';
 import { formatRuleNotation } from '../../simulation/rules/ruleNotation';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
-import { DrawSection } from '../sections/DrawSection';
+import { BrushSection } from '../sections/BrushSection';
 import { GridSection } from '../sections/GridSection';
 import { LineagesSection } from '../sections/LineagesSection';
 import { PlanetSection } from '../sections/PlanetSection';
@@ -82,7 +82,7 @@ export function HomeScreenSections({
         <LineagesSection />
 
         {displayMode === 'flat' && (
-          <DrawSection
+          <BrushSection
             onBrushDesignerOpen={onBrushDesignerOpen}
           />
         )}

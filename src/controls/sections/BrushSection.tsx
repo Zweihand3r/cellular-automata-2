@@ -1,30 +1,24 @@
 import { Brush, Radius, Spline, Waves } from 'lucide-react';
+import { BRUSH_TIP_OPTIONS } from '../../constants/brushOptions';
 import { MAX_BRUSH_SIZE_CELLS } from '../../constants/defaults';
 import type { BrushShape } from '../../simulation/brush/brushTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
-import { Button } from '../components/ui/Button';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlRow } from '../components/layout/ControlRow';
-import { Switch } from '../components/ui/Switch';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
+import { Button } from '../components/ui/Button';
 import { Select } from '../components/ui/select/Select';
 import { Slider } from '../components/ui/Slider';
+import { Switch } from '../components/ui/Switch';
 import { ToolbarSelect } from '../components/ui/select/ToolbarSelect';
 import { ToolbarSliderPopover } from '../components/ui/ToolbarSliderPopover';
-import './DrawSection.css';
+import './BrushSection.css';
 
-const BRUSH_SHAPE_OPTIONS = [
-  { value: 'square', label: 'Square' },
-  { value: 'diamond', label: 'Diamond' },
-  { value: 'circle', label: 'Circle' },
-  { value: 'custom', label: 'Custom' },
-] as const;
-
-export type DrawSectionProps = {
+export type BrushSectionProps = {
   onBrushDesignerOpen: () => void;
 };
 
-export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
+export function BrushSection({ onBrushDesignerOpen }: BrushSectionProps) {
   const brushEnabled = useInstrumentStore((state) => state.brushEnabled);
   const brushApplicationMode = useInstrumentStore((state) => state.brushApplicationMode);
   const brushShape = useInstrumentStore((state) => state.brushShape);
@@ -36,33 +30,30 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
   const setPreviewVisible = useInstrumentStore((state) => state.setPreviewVisible);
   const toggleBrush = useInstrumentStore((state) => state.toggleBrush);
   const setBrushSize = useInstrumentStore((state) => state.setBrushSize);
-  const activateCustomBrush = useInstrumentStore((state) => state.useCustomBrush);
+  const activateProceduralBrush = useInstrumentStore((state) => state.useCustomBrush);
 
-  const handleShapeChange = (nextShape: BrushShape) => {
-    if (nextShape === 'custom') {
-      activateCustomBrush();
-      onBrushDesignerOpen();
+  const handleTipChange = (nextTip: BrushShape) => {
+    if (nextTip === 'custom') {
+      activateProceduralBrush();
       return;
     }
 
-    setBrushShape(nextShape);
+    setBrushShape(nextTip);
   };
 
   return (
     <CollapsibleSection
       controls={[
         {
-          id: 'brush-shape',
+          id: 'brush-tip',
           visibility: 'collapsed',
           content: (
             <ToolbarSelect
-              ariaLabel="Brush shape"
-              maxWidth={62}
-              options={BRUSH_SHAPE_OPTIONS}
+              ariaLabel="Brush tip"
+              maxWidth={72}
+              options={BRUSH_TIP_OPTIONS}
               value={brushShape}
-              onChange={(nextShape) => handleShapeChange(
-                nextShape as BrushShape,
-              )}
+              onChange={(nextTip) => handleTipChange(nextTip as BrushShape)}
             />
           ),
         },
@@ -105,56 +96,32 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
           ),
         },
       ]}
-      sectionId="draw"
+      sectionId="brush"
       titleContextAction={{
         label: 'Open brush designer',
         onClick: onBrushDesignerOpen,
       }}
-      title="Draw"
+      title="Brush"
     >
-
       <Switch
         checked={brushEnabled}
-        label="Brush mode"
+        label="Enabled"
         onChange={() => toggleBrush()}
       />
 
       <Switch
         checked={previewVisible}
-        label="Show preview"
+        label="Show brush cursor"
         onChange={setPreviewVisible}
       />
 
-      <div className="draw-shape-row">
-        <ControlFieldRow label="Shape">
-          <Select
-            ariaLabel="Brush shape"
-            value={brushShape}
-            options={BRUSH_SHAPE_OPTIONS}
-            onChange={(nextShape) => handleShapeChange(nextShape as BrushShape)}
-          />
-        </ControlFieldRow>
-
-        {brushShape === 'custom' && (
-          <Button onClick={onBrushDesignerOpen}>
-            Customize
-          </Button>
+      <Switch
+        checked={brushApplicationMode === 'continuous'}
+        label="Continuous application"
+        onChange={(continuous) => setBrushApplicationMode(
+          continuous ? 'continuous' : 'stroke',
         )}
-      </div>
-
-      <ControlFieldRow label="Application">
-        <Select
-          ariaLabel="Brush application mode"
-          value={brushApplicationMode}
-          options={[
-            { value: 'stroke', label: 'Stroke' },
-            { value: 'continuous', label: 'Continuous' },
-          ]}
-          onChange={(nextMode) =>
-            setBrushApplicationMode(nextMode as typeof brushApplicationMode)
-          }
-        />
-      </ControlFieldRow>
+      />
 
       <ControlRow as="label">
         <span>Size</span>
@@ -171,6 +138,20 @@ export function DrawSection({ onBrushDesignerOpen }: DrawSectionProps) {
         </output>
       </ControlRow>
 
+      <div className="brush-tip-row">
+        <ControlFieldRow label="Tip">
+          <Select
+            ariaLabel="Brush tip"
+            value={brushShape}
+            options={BRUSH_TIP_OPTIONS}
+            onChange={(nextTip) => handleTipChange(nextTip as BrushShape)}
+          />
+        </ControlFieldRow>
+
+        <Button onClick={onBrushDesignerOpen}>
+          Designer
+        </Button>
+      </div>
     </CollapsibleSection>
   );
 }

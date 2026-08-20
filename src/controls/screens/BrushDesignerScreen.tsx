@@ -1,6 +1,8 @@
-import { RefreshCcw } from 'lucide-react';
+import { Plus, RefreshCcw } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
+import { BRUSH_TIP_OPTIONS } from '../../constants/brushOptions';
 import { MAX_BRUSH_SIZE_CELLS } from '../../constants/defaults';
+import { MAX_LINEAGES } from '../../constants/lineages';
 import {
   createBrushMask,
   createPrimitiveBrushMask,
@@ -19,16 +21,25 @@ import {
 import type {
   SeedParameterValues,
 } from '../../simulation/seeding/seedTypes';
-import { useInstrumentStore } from '../../state/useInstrumentStore';
+import {
+  selectLineageMode,
+  useInstrumentStore,
+} from '../../state/useInstrumentStore';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlRow } from '../components/layout/ControlRow';
 import { SeedParameterControls } from '../components/domain/seeding/SeedParameterControls';
 import { Switch } from '../components/ui/Switch';
 import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
-import { PanelScreen, PanelScreenContent } from '../components/layout/PanelScreen';
+import {
+  PanelScreen,
+  PanelScreenContent,
+  PanelScreenInset,
+} from '../components/layout/PanelScreen';
 import { Select } from '../components/ui/select/Select';
 import { SeedValueControl } from '../components/domain/seeding/SeedValueControl';
 import { Slider } from '../components/ui/Slider';
+import { Button } from '../components/ui/Button';
+import { ColorSwatchButton } from '../components/ui/color-picker/ColorSwatches';
 import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import './BrushDesignerScreen.css';
 
@@ -57,7 +68,7 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
   const setCustomBrushSeedValue = useInstrumentStore((state) => state.setCustomBrushSeedValue);
   const setPreviewVisible = useInstrumentStore((state) => state.setPreviewVisible);
   const toggleBrush = useInstrumentStore((state) => state.toggleBrush);
-  const activateCustomBrush = useInstrumentStore((state) => state.useCustomBrush);
+  const activateProceduralBrush = useInstrumentStore((state) => state.useCustomBrush);
   const pattern = getSeedPattern(customBrushPatternId);
   const customBrushMask = useMemo(
     () =>
@@ -71,22 +82,22 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
       ),
     [brushSize, customBrushParameters, customBrushPatternId, customBrushSeedValue],
   );
-  const isCustomBrush = brushShape === 'custom';
+  const isProceduralBrush = brushShape === 'custom';
   const previewMask = useMemo(
     () =>
-      isCustomBrush
+      isProceduralBrush
         ? customBrushMask
         : createPrimitiveBrushMask(brushShape as BrushPrimitiveShape, brushSize),
-    [brushShape, brushSize, customBrushMask, isCustomBrush],
+    [brushShape, brushSize, customBrushMask, isProceduralBrush],
   );
 
-  const handleShapeChange = (nextShape: BrushShape) => {
-    if (nextShape === 'custom') {
-      activateCustomBrush();
+  const handleTipChange = (nextTip: BrushShape) => {
+    if (nextTip === 'custom') {
+      activateProceduralBrush();
       return;
     }
 
-    setBrushShape(nextShape);
+    setBrushShape(nextTip);
   };
 
   return (
@@ -96,51 +107,34 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
         onBack={onBack}
       />
 
+      <PanelScreenInset className="brush-designer-preview-frame">
+        <BrushMaskPreview mask={previewMask} />
+      </PanelScreenInset>
+
       <PanelScreenContent
-        className="brush-designer-content"
         inset
         ref={contentRef}
       >
         <div className="brush-designer-editor">
           <Switch
             checked={brushEnabled}
-            label="Brush mode"
+            label="Enabled"
             onChange={() => toggleBrush()}
           />
 
           <Switch
             checked={previewVisible}
-            label="Show preview"
+            label="Show brush cursor"
             onChange={setPreviewVisible}
           />
 
-          <ControlFieldRow label="Shape">
-            <Select
-              ariaLabel="Brush designer shape"
-              value={brushShape}
-              options={[
-                { value: 'square', label: 'Square' },
-                { value: 'diamond', label: 'Diamond' },
-                { value: 'circle', label: 'Circle' },
-                { value: 'custom', label: 'Custom' },
-              ]}
-              onChange={(nextShape) => handleShapeChange(nextShape as BrushShape)}
-            />
-          </ControlFieldRow>
-
-          <ControlFieldRow label="Application">
-            <Select
-              ariaLabel="Brush designer application mode"
-              value={brushApplicationMode}
-              options={[
-                { value: 'stroke', label: 'Stroke' },
-                { value: 'continuous', label: 'Continuous' },
-              ]}
-              onChange={(nextMode) =>
-                setBrushApplicationMode(nextMode as typeof brushApplicationMode)
-              }
-            />
-          </ControlFieldRow>
+          <Switch
+            checked={brushApplicationMode === 'continuous'}
+            label="Continuous application"
+            onChange={(continuous) => setBrushApplicationMode(
+              continuous ? 'continuous' : 'stroke',
+            )}
+          />
 
           <ControlRow as="label">
             <span>Size</span>
@@ -157,15 +151,24 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
             </output>
           </ControlRow>
 
+          <BrushLineageControl />
+
           <div className="brush-designer-divider" />
 
-          <BrushMaskPreview mask={previewMask} />
+          <ControlFieldRow label="Tip">
+            <Select
+              ariaLabel="Brush designer tip"
+              value={brushShape}
+              options={BRUSH_TIP_OPTIONS}
+              onChange={(nextTip) => handleTipChange(nextTip as BrushShape)}
+            />
+          </ControlFieldRow>
 
-          {isCustomBrush && (
+          {isProceduralBrush && (
             <>
-              <ControlFieldRow label="Mode">
+              <ControlFieldRow label="Generator">
                 <Select
-                  ariaLabel="Custom brush mode"
+                  ariaLabel="Procedural brush generator"
                   value={customBrushPatternId}
                   options={SEED_PATTERNS.map((seedPattern) => ({
                     value: seedPattern.id,
@@ -180,7 +183,7 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
               {pattern.stochastic && (
                 <SeedValueControl
                   actionIcon={<RefreshCcw size={18} strokeWidth={2.25} />}
-                  actionLabel="Reroll custom brush seed"
+                  actionLabel="Reroll procedural brush seed"
                   value={customBrushSeedValue}
                   onChange={setCustomBrushSeedValue}
                   onReroll={rerollCustomBrush}
@@ -198,6 +201,67 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
       </PanelScreenContent>
       {scrollbar}
     </PanelScreen>
+  );
+}
+
+function BrushLineageControl() {
+  const lineageMode = useInstrumentStore(selectLineageMode);
+  const lineages = useInstrumentStore((state) => state.lineages);
+  const selectedLineageId = useInstrumentStore((state) => state.selectedLineageId);
+  const createLineage = useInstrumentStore((state) => state.createLineage);
+  const selectLineage = useInstrumentStore((state) => state.selectLineage);
+  const useEditableLineages = useInstrumentStore((state) => state.useEditableLineages);
+
+  if (lineageMode === 'hue-saturation') {
+    return (
+      <ControlFieldRow label="Lineage">
+        <Button
+          className="brush-lineage-editable-button"
+          title="Convert image colors to editable lineages"
+          onClick={useEditableLineages}
+        >
+          Use editable
+        </Button>
+      </ControlFieldRow>
+    );
+  }
+
+  const canCreateLineage = lineages.length < MAX_LINEAGES;
+  const addLabel = lineageMode === 'disabled' ? 'Enable lineages' : 'Add lineage';
+
+  return (
+    <ControlFieldRow label="Lineage">
+      <div
+        aria-label="Select brush lineage"
+        className="brush-lineage-swatches"
+        role="group"
+      >
+        {lineages.map((lineage) => {
+          const isSelected = lineage.id === selectedLineageId;
+
+          return (
+            <ColorSwatchButton
+              key={lineage.id}
+              aria-label={`Select ${lineage.label}`}
+              aria-pressed={isSelected}
+              className={isSelected ? 'is-selected' : undefined}
+              color={lineage.color}
+              title={lineage.label}
+              onClick={() => selectLineage(lineage.id)}
+            />
+          );
+        })}
+        {canCreateLineage && (
+          <Button
+            aria-label={addLabel}
+            className="brush-lineage-add-button"
+            icon={<Plus aria-hidden="true" size={15} strokeWidth={2.4} />}
+            title={addLabel}
+            onClick={createLineage}
+          />
+        )}
+      </div>
+    </ControlFieldRow>
   );
 }
 
@@ -243,13 +307,18 @@ function BrushMaskPreview({ mask }: BrushMaskPreviewProps) {
   }, [mask]);
 
   return (
-    <canvas
-      ref={canvasRef}
+    <div
+      aria-label="Brush mask preview"
       className="brush-mask-preview"
-      width={mask.width}
-      height={mask.height}
-      aria-label="Custom brush mask preview"
-    />
+      role="img"
+    >
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        width={mask.width}
+        height={mask.height}
+      />
+    </div>
   );
 }
 

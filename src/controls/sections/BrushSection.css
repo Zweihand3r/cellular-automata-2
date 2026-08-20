@@ -1,13 +1,13 @@
-.draw-shape-row {
+.brush-tip-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--control-gap-sm);
 }
 
-.draw-shape-row .control-field-row {
+.brush-tip-row .control-field-row {
   min-width: 0;
 }
 
-.draw-shape-row button {
+.brush-tip-row button {
   min-width: 76px;
 }

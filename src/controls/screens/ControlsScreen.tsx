@@ -23,7 +23,7 @@ const brushControls: ControlReferenceItem[] = [
   { control: createKeyCombo('Shift', '1'), action: 'Square brush' },
   { control: createKeyCombo('Shift', '2'), action: 'Diamond brush' },
   { control: createKeyCombo('Shift', '3'), action: 'Circle brush' },
-  { control: createKeyCombo('Shift', '4'), action: 'Custom brush' },
+  { control: createKeyCombo('Shift', '4'), action: 'Procedural brush' },
 ];
 
 const generalControls: ControlReferenceItem[] = [
