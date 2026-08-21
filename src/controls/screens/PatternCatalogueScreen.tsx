@@ -19,10 +19,7 @@ import { PatternCatalogueList } from '../components/domain/patterns/PatternCatal
 import { PatternCatalogueFilterPopover } from '../components/domain/patterns/PatternCatalogueFilterPopover';
 import { PatternRulePolicySwitch } from '../components/domain/patterns/PatternRulePolicySwitch';
 import { filterPatternDefinitions } from '../components/domain/patterns/patternCatalogueFilters';
-import {
-  PATTERN_CATALOGUE_ROLE_OPTIONS,
-  type PatternCatalogueRole,
-} from '../components/domain/patterns/patternCatalogueRoles';
+import type { PatternCatalogueRole } from '../components/domain/patterns/patternCatalogueRoles';
 import {
   PanelScreen,
   PanelScreenContent,
@@ -34,20 +31,17 @@ import {
   TextInput,
   TextInputAction,
 } from '../components/ui/TextInput';
-import { ToolbarSelect } from '../components/ui/select/ToolbarSelect';
 import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import './PatternCatalogueScreen.css';
 
 type PatternCatalogueScreenProps = {
   onBack: () => void;
-  onRoleChange: (role: PatternCatalogueRole) => void;
   onSeedDesignerOpen: () => void;
   role: PatternCatalogueRole;
 };
 
 export function PatternCatalogueScreen({
   onBack,
-  onRoleChange,
   onSeedDesignerOpen,
   role,
 }: PatternCatalogueScreenProps) {
@@ -237,18 +231,6 @@ export function PatternCatalogueScreen({
   return (
     <PanelScreen>
       <PanelScreenHeader
-        actions={(
-          <ToolbarSelect
-            ariaLabel="Temporary catalogue role"
-            maxWidth={112}
-            options={PATTERN_CATALOGUE_ROLE_OPTIONS}
-            value={role}
-            onChange={(value) => {
-              const nextRole = value as PatternCatalogueRole;
-              onRoleChange(nextRole);
-            }}
-          />
-        )}
         title={isDesignerContext ? 'Choose Pattern' : 'Pattern Catalogue'}
         onBack={onBack}
       />

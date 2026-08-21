@@ -70,6 +70,21 @@
   color: currentColor;
 }
 
+.section-heading-title-icon-slot {
+  width: var(--control-heading-chevron-size);
+  height: var(--control-heading-chevron-size);
+  display: inline-grid;
+  flex: 0 0 var(--control-heading-chevron-size);
+  place-items: center;
+  color: currentColor;
+}
+
+.section-heading-title .section-heading-title-action-icon {
+  width: var(--control-heading-chevron-size);
+  height: var(--control-heading-chevron-size);
+  color: currentColor;
+}
+
 .section-heading-controls {
   position: relative;
   display: inline-flex;

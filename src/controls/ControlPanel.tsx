@@ -508,7 +508,6 @@ export function ControlPanel() {
                       onBack={goBackFromPatternCatalogue}
                       onSeedDesignerOpen={openSeedDesignerFromCatalogue}
                       role={patternCatalogueRole}
-                      onRoleChange={setPatternCatalogueRole}
                     />
                   )}
                   {renderedScreen === 'snapshots' && (

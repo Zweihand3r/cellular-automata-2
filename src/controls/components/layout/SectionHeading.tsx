@@ -65,6 +65,7 @@ export type SectionHeadingContextAction = {
 
 export type SectionHeadingTitleAction = {
   icon: LucideIcon;
+  iconSize?: number;
   label: string;
   onClick: () => void;
 };
@@ -191,12 +192,22 @@ function SectionHeadingTitle({
           />
         ) : (
           TitleActionIcon && (
-            <TitleActionIcon
-              className="section-heading-title-icon"
+            <i
               aria-hidden="true"
-              size={18}
-              strokeWidth={2.4}
-            />
+              className="section-heading-title-icon-slot"
+            >
+              <TitleActionIcon
+                className="section-heading-title-action-icon"
+                size={titleControl.iconSize ?? 18}
+                style={titleControl.iconSize === undefined
+                  ? undefined
+                  : {
+                      height: titleControl.iconSize,
+                      width: titleControl.iconSize,
+                    }}
+                strokeWidth={2.4}
+              />
+            </i>
           )
         )}
         <span>{title}</span>

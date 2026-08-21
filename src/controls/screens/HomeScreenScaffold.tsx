@@ -27,7 +27,6 @@ const homeSectionIds: ControlSectionId[] = [
   'visual',
   'lineages',
   'brush',
-  'patterns',
   'snapshots',
   'settings',
 ];
