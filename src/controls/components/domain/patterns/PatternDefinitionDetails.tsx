@@ -24,6 +24,7 @@ import './PatternDefinitionDetails.css';
 type PatternDefinitionDetailsProps = {
   definition: PatternCatalogueDefinition;
   onApply?: () => void;
+  onBrush?: () => void;
   onOpenSeedDesigner?: () => void;
   onSeed?: () => void;
   pattern: DecodedPattern;
@@ -33,6 +34,7 @@ type PatternDefinitionDetailsProps = {
 export function PatternDefinitionDetails({
   definition,
   onApply,
+  onBrush,
   onOpenSeedDesigner,
   onSeed,
   pattern,
@@ -148,6 +150,7 @@ export function PatternDefinitionDetails({
           <>
             <Button
               aria-label={`Use ${definition.name} as a brush`}
+              onClick={onBrush}
             >
               Brush
             </Button>

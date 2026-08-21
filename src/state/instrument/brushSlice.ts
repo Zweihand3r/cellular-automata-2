@@ -129,8 +129,26 @@ export const createBrushSlice: InstrumentSliceCreator<BrushSlice> = (set) => ({
         : state.customBrushSeedValue,
     }));
   },
+  selectFixedBrushPattern: (patternId) => {
+    set((state) => ({
+      brushShape: 'pattern',
+      fixedBrushPattern: normalizeFixedPatternSelection({
+        patternId,
+        transform: state.fixedBrushPattern.transform,
+      }),
+    }));
+  },
+  setFixedBrushPattern: (fixedBrushPattern) => {
+    set({
+      brushShape: 'pattern',
+      fixedBrushPattern: normalizeFixedPatternSelection(fixedBrushPattern),
+    });
+  },
   useCustomBrush: () => {
     set({ brushShape: 'custom', customBrushAvailable: true });
+  },
+  useFixedPatternBrush: () => {
+    set({ brushShape: 'pattern' });
   },
 });
 

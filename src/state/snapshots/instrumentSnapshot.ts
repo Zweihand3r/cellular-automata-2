@@ -136,6 +136,10 @@ function cloneSnapshotState(
     customBrushPatternId: state.customBrushPatternId,
     customBrushParameters: { ...state.customBrushParameters },
     customBrushSeedValue: state.customBrushSeedValue,
+    fixedBrushPattern: {
+      patternId: state.fixedBrushPattern.patternId,
+      transform: { ...state.fixedBrushPattern.transform },
+    },
     lineages: state.lineages.map((lineage) => ({ ...lineage })),
     selectedLineageId: state.selectedLineageId,
     displayMode: state.displayMode,
@@ -210,6 +214,10 @@ function createInstrumentStatePatch(
     customBrushPatternId: state.customBrushPatternId,
     customBrushParameters: { ...state.customBrushParameters },
     customBrushSeedValue: state.customBrushSeedValue,
+    fixedBrushPattern: {
+      patternId: state.fixedBrushPattern.patternId,
+      transform: { ...state.fixedBrushPattern.transform },
+    },
     lineages: state.lineages.map((lineage) => ({ ...lineage })),
     selectedLineageId: state.selectedLineageId,
     displayMode: state.displayMode,

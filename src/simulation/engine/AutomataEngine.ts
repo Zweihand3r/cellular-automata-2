@@ -506,6 +506,7 @@ export class AutomataEngine {
   dispose() {
     this.targets.dispose();
     this.materials.dispose();
+    this.brushPass.dispose();
     this.emptyMaskTexture.dispose();
     this.previewPass.dispose();
     this.seedPreviewPass.dispose();

@@ -19,6 +19,7 @@ import { SnapshotsSection } from '../sections/SnapshotsSection';
 import { VisualSection } from '../sections/VisualSection';
 export type HomeScreenSectionsProps = {
   onBrushDesignerOpen: () => void;
+  onBrushPatternCatalogueOpen: () => void;
   onControlsOpen: () => void;
   onRandomizerOpen: () => void;
   onPatternCatalogueOpen: () => void;
@@ -31,6 +32,7 @@ export type HomeScreenSectionsProps = {
 
 export function HomeScreenSections({
   onBrushDesignerOpen,
+  onBrushPatternCatalogueOpen,
   onControlsOpen,
   onRandomizerOpen,
   onPatternCatalogueOpen,
@@ -84,6 +86,7 @@ export function HomeScreenSections({
         {displayMode === 'flat' && (
           <BrushSection
             onBrushDesignerOpen={onBrushDesignerOpen}
+            onPatternCatalogueOpen={onBrushPatternCatalogueOpen}
           />
         )}
 

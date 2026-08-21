@@ -272,7 +272,10 @@ export type BrushActions = {
   setCustomBrushParameter: (id: string, value: SeedParameterValue) => void;
   setCustomBrushSeedValue: (seedValue: string) => void;
   rerollCustomBrush: () => void;
+  selectFixedBrushPattern: (patternId: PatternId) => void;
+  setFixedBrushPattern: (selection: FixedPatternSelection) => void;
   useCustomBrush: () => void;
+  useFixedPatternBrush: () => void;
 };
 
 export type LineageState = {

@@ -30,6 +30,7 @@ const itemTransition = {
 export function PatternCatalogueList({
   definitions,
   onPatternApply,
+  onPatternBrush,
   onPatternOpenSeedDesigner,
   onPatternSeed,
   onPatternSelect,
@@ -39,6 +40,7 @@ export function PatternCatalogueList({
 }: {
   definitions: readonly PatternCatalogueDefinition[];
   onPatternApply?: (selection: FixedPatternSelection) => void;
+  onPatternBrush?: (selection: FixedPatternSelection) => void;
   onPatternOpenSeedDesigner?: (selection: FixedPatternSelection) => void;
   onPatternSeed?: (selection: FixedPatternSelection) => void;
   onPatternSelect?: (patternId: PatternId) => void;
@@ -119,6 +121,7 @@ export function PatternCatalogueList({
           role={role}
           transition={transition}
           onApply={onPatternApply}
+          onBrush={onPatternBrush}
           onClick={() => handleItemSelect(definition.id)}
           onOpenSeedDesigner={onPatternOpenSeedDesigner}
           onSeed={onPatternSeed}
@@ -140,6 +143,7 @@ function PatternCatalogueItem({
   expanded,
   favorite,
   onApply,
+  onBrush,
   onClick,
   onOpenSeedDesigner,
   onSeed,
@@ -153,6 +157,7 @@ function PatternCatalogueItem({
   expanded: boolean;
   favorite: boolean;
   onApply?: (selection: FixedPatternSelection) => void;
+  onBrush?: (selection: FixedPatternSelection) => void;
   onClick: () => void;
   onOpenSeedDesigner?: (selection: FixedPatternSelection) => void;
   onSeed?: (selection: FixedPatternSelection) => void;
@@ -239,6 +244,7 @@ function PatternCatalogueItem({
               definition={definition}
               role={role}
               onApply={onApply}
+              onBrush={onBrush}
               onOpenSeedDesigner={onOpenSeedDesigner}
               onSeed={onSeed}
               onTransform={onTransform}
@@ -253,6 +259,7 @@ function PatternCatalogueItem({
 function PatternExpandedContent({
   definition,
   onApply,
+  onBrush,
   onOpenSeedDesigner,
   onSeed,
   onTransform,
@@ -260,19 +267,27 @@ function PatternExpandedContent({
 }: {
   definition: PatternCatalogueDefinition;
   onApply?: (selection: FixedPatternSelection) => void;
+  onBrush?: (selection: FixedPatternSelection) => void;
   onOpenSeedDesigner?: (selection: FixedPatternSelection) => void;
   onSeed?: (selection: FixedPatternSelection) => void;
   onTransform?: (selection: FixedPatternSelection) => void;
   role: PatternCatalogueRole;
 }) {
-  const fixedPattern = useInstrumentStore((state) => state.fixedSeedPattern);
+  const fixedSeedPattern = useInstrumentStore((state) => state.fixedSeedPattern);
+  const fixedBrushPattern = useInstrumentStore((state) => state.fixedBrushPattern);
+  const fixedPattern = role === 'brush' || role === 'brush-designer'
+    ? fixedBrushPattern
+    : fixedSeedPattern;
   const [localTransform, setLocalTransform] = useState<PatternTransform>(() => (
     definition.id === fixedPattern.patternId
       ? fixedPattern.transform
       : DEFAULT_PATTERN_TRANSFORM
   ));
   const usesInstrumentTransform = (
-    role === 'seed' || role === 'seed-designer'
+    role === 'seed'
+    || role === 'seed-designer'
+    || role === 'brush'
+    || role === 'brush-designer'
   ) && definition.id === fixedPattern.patternId;
   const transform = usesInstrumentTransform
     ? fixedPattern.transform
@@ -305,6 +320,7 @@ function PatternExpandedContent({
       <PatternDefinitionDetails
         definition={definition}
         onApply={() => onApply?.(selection)}
+        onBrush={() => onBrush?.(selection)}
         onOpenSeedDesigner={() => onOpenSeedDesigner?.(selection)}
         onSeed={() => onSeed?.(selection)}
         pattern={pattern}

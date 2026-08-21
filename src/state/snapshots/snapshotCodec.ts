@@ -5,6 +5,7 @@ import {
 } from '../../constants/volumeDefaults';
 import { MAX_LINEAGES } from '../../constants/lineages';
 import { MAX_AGE_GRADIENT_STOPS } from '../../constants/visualPresets';
+import { isPatternId } from '../../simulation/patterns/patternCatalog';
 import {
   CUSTOM_RULE_NEIGHBORHOOD_ID,
   isEditableRuleNeighborhoodOffset,
@@ -205,6 +206,11 @@ function validatePartialRecord(
       continue;
     }
 
+    if (fieldPath === 'state.fixedBrushPattern') {
+      validateFixedPatternSelection(fieldValue, fieldPath);
+      continue;
+    }
+
     if (DYNAMIC_PARAMETER_PATHS.has(fieldPath)) {
       validateParameterRecord(fieldValue, fieldPath);
       continue;
@@ -370,7 +376,13 @@ function validateFlatEnums(value: unknown) {
   ]);
   assertEnum(value, 'brushApplicationMode', ['stroke', 'continuous']);
   assertEnum(value, 'brushStampMode', ['alive', 'decay', 'refractory']);
-  assertEnum(value, 'brushShape', ['square', 'diamond', 'circle', 'custom']);
+  assertEnum(value, 'brushShape', [
+    'square',
+    'diamond',
+    'circle',
+    'custom',
+    'pattern',
+  ]);
   assertEnum(value, 'planetAtmosphereMode', ['none', 'rim', 'haze', 'bulb']);
   assertEnum(value, 'planetProjection', ['sphere', 'plane']);
 }
@@ -575,6 +587,49 @@ function validateRulePresetSource(value: unknown, path: string) {
     throw new Error(
       `Snapshot ${path}.neighborhoodId must identify a standard neighborhood.`,
     );
+  }
+}
+
+function validateFixedPatternSelection(value: unknown, path: string) {
+  if (!isRecord(value)) {
+    throw new Error(`Snapshot ${path} must be an object.`);
+  }
+
+  assertKnownKeys(value, new Set(['patternId', 'transform']), path);
+
+  if (value.patternId !== undefined && !isPatternId(value.patternId)) {
+    throw new Error(`Snapshot ${path}.patternId is not supported.`);
+  }
+
+  if (value.transform === undefined) {
+    return;
+  }
+
+  if (!isRecord(value.transform)) {
+    throw new Error(`Snapshot ${path}.transform must be an object.`);
+  }
+
+  assertKnownKeys(
+    value.transform,
+    new Set(['reflected', 'rotation']),
+    `${path}.transform`,
+  );
+
+  if (
+    value.transform.reflected !== undefined
+    && typeof value.transform.reflected !== 'boolean'
+  ) {
+    throw new Error(`Snapshot ${path}.transform.reflected must be boolean.`);
+  }
+
+  if (
+    value.transform.rotation !== undefined
+    && (
+      !Number.isInteger(value.transform.rotation)
+      || ![0, 1, 2, 3].includes(value.transform.rotation as number)
+    )
+  ) {
+    throw new Error(`Snapshot ${path}.transform.rotation must be 0, 1, 2, or 3.`);
   }
 }
 

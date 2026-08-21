@@ -28,6 +28,16 @@
   background: var(--surface-control-hover);
 }
 
+.compact-action-list-item.is-selected {
+  border-color: var(--border-primary-hover);
+  background: var(--surface-control-pressed);
+  color: var(--text-primary);
+}
+
+.compact-action-list-item.is-selected span:last-child {
+  color: var(--text-control);
+}
+
 .compact-action-list-item:focus-visible {
   outline: 1px solid var(--focus-primary-soft);
   outline-offset: 1px;

@@ -74,6 +74,7 @@ export function HomeScreenScaffold({
   scrollbar,
   scrollRef,
   onBrushDesignerOpen,
+  onBrushPatternCatalogueOpen,
   onContentScroll,
   onControlsOpen,
   onRandomizerOpen,
@@ -129,6 +130,7 @@ export function HomeScreenScaffold({
                   ? (
                       <HomeScreenSections
                         onBrushDesignerOpen={onBrushDesignerOpen}
+                        onBrushPatternCatalogueOpen={onBrushPatternCatalogueOpen}
                         onControlsOpen={onControlsOpen}
                         onRandomizerOpen={onRandomizerOpen}
                         onPatternCatalogueOpen={onPatternCatalogueOpen}

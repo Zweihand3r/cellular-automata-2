@@ -11,3 +11,7 @@
 .brush-tip-row button {
   min-width: 76px;
 }
+
+.popover-surface.brush-toolbar-bounds-popover {
+  width: min(220px, calc(100vw - 16px));
+}

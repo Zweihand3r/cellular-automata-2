@@ -33,7 +33,7 @@ export type BrushStateRefs = {
   brushApplicationModeRef: MutableValueRef<BrushApplicationMode>;
   brushStampPayloadRef: MutableValueRef<BrushStampPayload | null>;
   brushShapeRef: MutableValueRef<BrushShape>;
-  customBrushMaskRef: MutableValueRef<BrushMaskData | null>;
+  brushMaskRef: MutableValueRef<BrushMaskData | null>;
   previewVisibleRef: MutableValueRef<boolean>;
   brushSizeRef: MutableValueRef<number>;
   selectedLineageIdRef: MutableValueRef<number>;

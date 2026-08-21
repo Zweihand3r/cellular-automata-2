@@ -1,12 +1,20 @@
 .pattern-collection-list {
   display: grid;
   gap: var(--control-gap-md);
+  min-width: 0;
 }
 
 .pattern-collection-list-empty {
+  min-height: 34px;
+  display: grid;
+  place-items: center;
   margin: 0;
+  padding: 6px 8px;
+  border: 1px dashed var(--border-control-muted);
+  border-radius: var(--control-radius);
   color: var(--text-secondary);
-  font-size: var(--control-font-size);
+  font-size: 11px;
   font-weight: var(--control-font-weight);
   line-height: 1.35;
+  text-align: center;
 }

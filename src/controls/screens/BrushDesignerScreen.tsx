@@ -1,10 +1,11 @@
 import { Plus, RefreshCcw } from 'lucide-react';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { BRUSH_TIP_OPTIONS } from '../../constants/brushOptions';
 import { MAX_BRUSH_SIZE_CELLS } from '../../constants/defaults';
 import { MAX_LINEAGES } from '../../constants/lineages';
 import {
   createBrushMask,
+  createFixedPatternBrushMask,
   createPrimitiveBrushMask,
   getBrushParameters,
 } from '../../simulation/brush/brushMasks';
@@ -13,6 +14,11 @@ import type {
   BrushPrimitiveShape,
   BrushShape,
 } from '../../simulation/brush/brushTypes';
+import {
+  applyPatternTransformOperation,
+  getFixedPatternFootprint,
+  type PatternTransformOperation,
+} from '../../simulation/patterns/fixedPattern';
 import {
   getSeedPattern,
   getVisibleSeedParameters,
@@ -25,9 +31,19 @@ import {
   selectLineageMode,
   useInstrumentStore,
 } from '../../state/useInstrumentStore';
+import {
+  activateFixedBrushPatternWithRulePolicy,
+  applyCurrentBrushPatternRulePolicy,
+  selectFixedBrushPatternWithRulePolicy,
+} from '../../state/patternSeedActions';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlRow } from '../components/layout/ControlRow';
+import { ControlSummaryDetail } from '../components/layout/ControlSummary';
 import { BrushStampControls } from '../components/domain/brush/BrushStampControls';
+import { FixedPatternSummary } from '../components/domain/patterns/FixedPatternSummary';
+import { PatternCollectionList } from '../components/domain/patterns/PatternCollectionList';
+import { PatternRulePolicySwitch } from '../components/domain/patterns/PatternRulePolicySwitch';
+import { PatternTransformControls } from '../components/domain/patterns/PatternTransformControls';
 import { SeedParameterControls } from '../components/domain/seeding/SeedParameterControls';
 import { Switch } from '../components/ui/Switch';
 import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
@@ -46,9 +62,13 @@ import './BrushDesignerScreen.css';
 
 type BrushDesignerScreenProps = {
   onBack: () => void;
+  onPatternCatalogueOpen: () => void;
 };
 
-export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
+export function BrushDesignerScreen({
+  onBack,
+  onPatternCatalogueOpen,
+}: BrushDesignerScreenProps) {
   const { contentRef, scrollbar } = usePanelScreenScroll({
     screen: 'brush-designer',
   });
@@ -60,6 +80,7 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
   const customBrushPatternId = useInstrumentStore((state) => state.customBrushPatternId);
   const customBrushParameters = useInstrumentStore((state) => state.customBrushParameters);
   const customBrushSeedValue = useInstrumentStore((state) => state.customBrushSeedValue);
+  const fixedBrushPattern = useInstrumentStore((state) => state.fixedBrushPattern);
   const previewVisible = useInstrumentStore((state) => state.previewVisible);
   const rerollCustomBrush = useInstrumentStore((state) => state.rerollCustomBrush);
   const selectCustomBrushPattern = useInstrumentStore((state) => state.selectCustomBrushPattern);
@@ -67,6 +88,7 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
   const setBrushShape = useInstrumentStore((state) => state.setBrushShape);
   const setBrushSize = useInstrumentStore((state) => state.setBrushSize);
   const setCustomBrushSeedValue = useInstrumentStore((state) => state.setCustomBrushSeedValue);
+  const setFixedBrushPattern = useInstrumentStore((state) => state.setFixedBrushPattern);
   const setPreviewVisible = useInstrumentStore((state) => state.setPreviewVisible);
   const toggleBrush = useInstrumentStore((state) => state.toggleBrush);
   const activateProceduralBrush = useInstrumentStore((state) => state.useCustomBrush);
@@ -83,18 +105,38 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
       ),
     [brushSize, customBrushParameters, customBrushPatternId, customBrushSeedValue],
   );
+  const fixedPatternBrushMask = useMemo(
+    () => createFixedPatternBrushMask(fixedBrushPattern),
+    [fixedBrushPattern],
+  );
   const isProceduralBrush = brushShape === 'custom';
+  const isPatternBrush = brushShape === 'pattern';
+  const patternFootprint = getFixedPatternFootprint(fixedBrushPattern);
   const previewMask = useMemo(
     () =>
       isProceduralBrush
         ? customBrushMask
-        : createPrimitiveBrushMask(brushShape as BrushPrimitiveShape, brushSize),
-    [brushShape, brushSize, customBrushMask, isProceduralBrush],
+        : isPatternBrush
+          ? fixedPatternBrushMask
+          : createPrimitiveBrushMask(brushShape as BrushPrimitiveShape, brushSize),
+    [
+      brushShape,
+      brushSize,
+      customBrushMask,
+      fixedPatternBrushMask,
+      isPatternBrush,
+      isProceduralBrush,
+    ],
   );
 
   const handleTipChange = (nextTip: BrushShape) => {
     if (nextTip === 'custom') {
       activateProceduralBrush();
+      return;
+    }
+
+    if (nextTip === 'pattern') {
+      activateFixedBrushPatternWithRulePolicy();
       return;
     }
 
@@ -137,20 +179,28 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
             )}
           />
 
-          <ControlRow as="label">
-            <span>Size</span>
-            <Slider
-              min="1"
-              max={MAX_BRUSH_SIZE_CELLS}
-              step="1"
-              value={brushSize}
-              onChange={(event) => setBrushSize(Number(event.currentTarget.value))}
-            />
-            <output>
-              {brushSize} cells
-              {brushSizeOverride !== null ? ` (${brushSizeOverride} override)` : ''}
-            </output>
-          </ControlRow>
+          {isPatternBrush ? (
+            <ControlFieldRow label="Bounds">
+              <ControlSummaryDetail>
+                {patternFootprint.width} × {patternFootprint.height} cells
+              </ControlSummaryDetail>
+            </ControlFieldRow>
+          ) : (
+            <ControlRow as="label">
+              <span>Size</span>
+              <Slider
+                min="1"
+                max={MAX_BRUSH_SIZE_CELLS}
+                step="1"
+                value={brushSize}
+                onChange={(event) => setBrushSize(Number(event.currentTarget.value))}
+              />
+              <output>
+                {brushSize} cells
+                {brushSizeOverride !== null ? ` (${brushSizeOverride} override)` : ''}
+              </output>
+            </ControlRow>
+          )}
 
           <BrushStampControls showShadingShortcut />
 
@@ -166,6 +216,47 @@ export function BrushDesignerScreen({ onBack }: BrushDesignerScreenProps) {
               onChange={(nextTip) => handleTipChange(nextTip as BrushShape)}
             />
           </ControlFieldRow>
+
+          {isPatternBrush && (
+            <>
+              <FixedPatternSummary
+                detail="category"
+                selection={fixedBrushPattern}
+                onPatternCatalogueOpen={onPatternCatalogueOpen}
+              />
+
+              <PatternRulePolicySwitch
+                label="Apply pattern rule on selection"
+                onPolicyChange={(policy) => {
+                  if (policy === 'documented') {
+                    applyCurrentBrushPatternRulePolicy();
+                  }
+                }}
+              />
+
+              <ControlFieldRow label="Transform">
+                <PatternTransformControls
+                  transform={fixedBrushPattern.transform}
+                  onTransform={(operation: PatternTransformOperation) => {
+                    setFixedBrushPattern({
+                      ...fixedBrushPattern,
+                      transform: applyPatternTransformOperation(
+                        fixedBrushPattern.transform,
+                        operation,
+                      ),
+                    });
+                  }}
+                />
+              </ControlFieldRow>
+
+              <PatternCollectionList
+                selectedPatternId={fixedBrushPattern.patternId}
+                showBrowse={false}
+                onBrowse={onPatternCatalogueOpen}
+                onSelect={selectFixedBrushPatternWithRulePolicy}
+              />
+            </>
+          )}
 
           {isProceduralBrush && (
             <>
@@ -274,6 +365,41 @@ type BrushMaskPreviewProps = {
 
 function BrushMaskPreview({ mask }: BrushMaskPreviewProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const [stageSize, setStageSize] = useState({ height: 0, width: 0 });
+  const scale = Math.min(
+    stageSize.width > 0 ? stageSize.width / mask.width : 1,
+    stageSize.height > 0 ? stageSize.height / mask.height : 1,
+  );
+
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+
+    if (!stage) {
+      return undefined;
+    }
+
+    const updateStageSize = () => {
+      const nextSize = {
+        height: stage.clientHeight,
+        width: stage.clientWidth,
+      };
+
+      setStageSize((currentSize) => (
+        currentSize.height === nextSize.height
+          && currentSize.width === nextSize.width
+          ? currentSize
+          : nextSize
+      ));
+    };
+
+    updateStageSize();
+    const resizeObserver = new ResizeObserver(updateStageSize);
+
+    resizeObserver.observe(stage);
+
+    return () => resizeObserver.disconnect();
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -311,6 +437,7 @@ function BrushMaskPreview({ mask }: BrushMaskPreviewProps) {
 
   return (
     <div
+      ref={stageRef}
       aria-label="Brush mask preview"
       className="brush-mask-preview"
       role="img"
@@ -320,6 +447,10 @@ function BrushMaskPreview({ mask }: BrushMaskPreviewProps) {
         aria-hidden="true"
         width={mask.width}
         height={mask.height}
+        style={{
+          height: `${mask.height * scale}px`,
+          width: `${mask.width * scale}px`,
+        }}
       />
     </div>
   );

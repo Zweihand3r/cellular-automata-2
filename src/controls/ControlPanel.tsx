@@ -379,6 +379,16 @@ export function ControlPanel() {
     navigateToScreen('pattern-catalogue', 'forward');
   };
 
+  const openBrushPatternCatalogue = () => {
+    setPatternCatalogueRole('brush');
+    navigateToScreen('pattern-catalogue', 'forward');
+  };
+
+  const openBrushDesignerPatternCatalogue = () => {
+    setPatternCatalogueRole('brush-designer');
+    navigateToScreen('pattern-catalogue', 'forward');
+  };
+
   const goBack = () => {
     navigateToScreen('home', 'back');
   };
@@ -395,7 +405,9 @@ export function ControlPanel() {
     navigateToScreen(
       patternCatalogueRole === 'seed-designer'
         ? 'seed-designer'
-        : 'home',
+        : patternCatalogueRole === 'brush-designer'
+          ? 'brush-designer'
+          : 'home',
       'back',
     );
   };
@@ -459,6 +471,7 @@ export function ControlPanel() {
                         ? set2dHomeScrollElement
                         : set3dHomeScrollElement}
                       onBrushDesignerOpen={openBrushDesigner}
+                      onBrushPatternCatalogueOpen={openBrushPatternCatalogue}
                       onContentScroll={instrumentMode === '2d'
                         ? remember2dHomeScrollTop
                         : remember3dHomeScrollTop}
@@ -485,7 +498,10 @@ export function ControlPanel() {
                     />
                   )}
                   {instrumentMode === '2d' && renderedScreen === 'brush-designer' && (
-                    <BrushDesignerScreen onBack={goBack} />
+                    <BrushDesignerScreen
+                      onBack={goBack}
+                      onPatternCatalogueOpen={openBrushDesignerPatternCatalogue}
+                    />
                   )}
                   {instrumentMode === '2d' && renderedScreen === 'pattern-catalogue' && (
                     <PatternCatalogueScreen

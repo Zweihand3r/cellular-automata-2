@@ -6,6 +6,7 @@ export type CompactActionListItem = {
   id: string;
   label: ReactNode;
   onSelect: () => void;
+  selected?: boolean;
 };
 
 export function CompactActionList({
@@ -25,7 +26,8 @@ export function CompactActionList({
         <button
           key={item.id}
           type="button"
-          className="compact-action-list-item"
+          aria-pressed={item.selected}
+          className={`compact-action-list-item${item.selected ? ' is-selected' : ''}`}
           onClick={item.onSelect}
         >
           <span>{item.label}</span>

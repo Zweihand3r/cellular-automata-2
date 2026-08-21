@@ -10,6 +10,10 @@ import type {
   BrushStampMode,
 } from '../../simulation/brush/brushTypes';
 import type {
+  FixedPatternSelection,
+  PatternTransform,
+} from '../../simulation/patterns/fixedPattern';
+import type {
   SeedAgeStampMode,
   SeedLineageStampMode,
 } from '../../constants/seedOptions';
@@ -76,6 +80,7 @@ export type FlatInstrumentSnapshotState = {
   customBrushPatternId: SeedPatternId;
   customBrushParameters: SeedParameterValues;
   customBrushSeedValue: string;
+  fixedBrushPattern: FixedPatternSelection;
   lineages: Lineage[];
   selectedLineageId: number;
   displayMode: DisplayMode;
@@ -140,6 +145,7 @@ export type PartialFlatInstrumentSnapshotState = Partial<
   Omit<
     FlatInstrumentSnapshotState,
     | 'customBrushParameters'
+    | 'fixedBrushPattern'
     | 'rule'
     | 'seedParameters'
     | 'seedRegion'
@@ -148,6 +154,10 @@ export type PartialFlatInstrumentSnapshotState = Partial<
   /** Compatibility with snapshots saved during the initial custom-mask pass. */
   customRuleNeighborhood?: RuleNeighborhoodMask | null;
   customBrushParameters?: Partial<SeedParameterValues>;
+  fixedBrushPattern?: {
+    patternId?: FixedPatternSelection['patternId'];
+    transform?: Partial<PatternTransform>;
+  };
   rule?: Partial<Moore8Rule>;
   seedParameters?: Partial<SeedParameterValues>;
   seedRegion?: Partial<SeedRegion>;

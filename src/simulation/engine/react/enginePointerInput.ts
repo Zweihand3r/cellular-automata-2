@@ -31,7 +31,7 @@ export function attachEnginePointerInput({
   brushApplicationModeRef,
   brushStampPayloadRef,
   brushShapeRef,
-  customBrushMaskRef,
+  brushMaskRef,
   previewVisibleRef,
   brushSizeRef,
   selectedLineageIdRef,
@@ -85,7 +85,7 @@ export function attachEnginePointerInput({
       cell,
       brushSizeRef.current,
       brushShapeRef.current,
-      customBrushMaskRef.current,
+      brushMaskRef.current,
     );
   };
 
@@ -106,9 +106,7 @@ export function attachEnginePointerInput({
       return false;
     }
 
-    const maskKey = brushShapeRef.current === 'custom'
-      ? customBrushMaskRef.current?.key ?? 'none'
-      : 'primitive';
+    const maskKey = brushMaskRef.current?.key ?? 'primitive';
     const lineageId = operation === 'paint' ? selectedLineageIdRef.current : 0;
     const payloadKey = operation === 'paint' && stampPayload
       ? createStampPayloadKey(stampPayload)
@@ -123,7 +121,7 @@ export function attachEnginePointerInput({
     const stampBase = {
       lineageId,
       shape: brushShapeRef.current,
-      mask: brushShapeRef.current === 'custom' ? customBrushMaskRef.current : null,
+      mask: brushMaskRef.current,
       x: cell.x,
       y: cell.y,
       size: brushSizeRef.current,

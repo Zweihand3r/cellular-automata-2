@@ -29,6 +29,10 @@ import {
 } from '../../constants/rulePresets';
 import { DEFAULT_SEED_LINEAGE_STAMP_MODE } from '../../constants/seedOptions';
 import { DEFAULT_CUSTOM_BRUSH_SETTINGS } from '../../simulation/brush/brushMasks';
+import {
+  DEFAULT_FIXED_PATTERN_SELECTION,
+  normalizeFixedPatternSelection,
+} from '../../simulation/patterns/fixedPattern';
 import { DEFAULT_SEED_SETTINGS } from '../../simulation/seeding/seedPatterns';
 import { INITIAL_SEED_REGION } from '../../simulation/seeding/seedRegion';
 import type { SeedParameterValues } from '../../simulation/seeding/seedTypes';
@@ -82,6 +86,9 @@ export const DEFAULT_INSTRUMENT_SNAPSHOT: FlatInstrumentSnapshot = {
     customBrushPatternId: DEFAULT_CUSTOM_BRUSH_SETTINGS.patternId,
     customBrushParameters: { ...DEFAULT_CUSTOM_BRUSH_SETTINGS.parameters },
     customBrushSeedValue: DEFAULT_CUSTOM_BRUSH_SETTINGS.seedValue,
+    fixedBrushPattern: normalizeFixedPatternSelection(
+      DEFAULT_FIXED_PATTERN_SELECTION,
+    ),
     lineages: DEFAULT_LINEAGES.map((lineage) => ({ ...lineage })),
     selectedLineageId: 0,
     displayMode: DEFAULT_DISPLAY_MODE,
@@ -196,6 +203,9 @@ function mergeSnapshotState(
     customBrushParameters: mergeParameterValues(
       defaultState.customBrushParameters,
       state.customBrushParameters,
+    ),
+    fixedBrushPattern: normalizeFixedPatternSelection(
+      state.fixedBrushPattern ?? defaultState.fixedBrushPattern,
     ),
     brushAgeStep: clampInteger(
       state.brushAgeStep ?? defaultState.brushAgeStep,

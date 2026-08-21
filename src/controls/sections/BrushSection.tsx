@@ -1,41 +1,62 @@
 import { Brush, Radius, Spline, Waves } from 'lucide-react';
 import { BRUSH_TIP_OPTIONS } from '../../constants/brushOptions';
 import { MAX_BRUSH_SIZE_CELLS } from '../../constants/defaults';
+import { getFixedPatternFootprint } from '../../simulation/patterns/fixedPattern';
 import type { BrushShape } from '../../simulation/brush/brushTypes';
+import {
+  activateFixedBrushPatternWithRulePolicy,
+  applyCurrentBrushPatternRulePolicy,
+  selectFixedBrushPatternWithRulePolicy,
+} from '../../state/patternSeedActions';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlRow } from '../components/layout/ControlRow';
+import { ControlSummaryDetail } from '../components/layout/ControlSummary';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { BrushStampControls } from '../components/domain/brush/BrushStampControls';
+import { FixedPatternSummary } from '../components/domain/patterns/FixedPatternSummary';
 import { Button } from '../components/ui/Button';
 import { Select } from '../components/ui/select/Select';
 import { Slider } from '../components/ui/Slider';
 import { Switch } from '../components/ui/Switch';
+import { ToolbarPopoverButton } from '../components/ui/ToolbarPopoverButton';
 import { ToolbarSelect } from '../components/ui/select/ToolbarSelect';
 import { ToolbarSliderPopover } from '../components/ui/ToolbarSliderPopover';
 import './BrushSection.css';
 
 export type BrushSectionProps = {
   onBrushDesignerOpen: () => void;
+  onPatternCatalogueOpen: () => void;
 };
 
-export function BrushSection({ onBrushDesignerOpen }: BrushSectionProps) {
+export function BrushSection({
+  onBrushDesignerOpen,
+  onPatternCatalogueOpen,
+}: BrushSectionProps) {
   const brushEnabled = useInstrumentStore((state) => state.brushEnabled);
   const brushApplicationMode = useInstrumentStore((state) => state.brushApplicationMode);
   const brushShape = useInstrumentStore((state) => state.brushShape);
   const previewVisible = useInstrumentStore((state) => state.previewVisible);
   const brushSize = useInstrumentStore((state) => state.brushSize);
   const brushSizeOverride = useInstrumentStore((state) => state.brushSizeOverride);
+  const fixedBrushPattern = useInstrumentStore((state) => state.fixedBrushPattern);
   const setBrushApplicationMode = useInstrumentStore((state) => state.setBrushApplicationMode);
   const setBrushShape = useInstrumentStore((state) => state.setBrushShape);
   const setPreviewVisible = useInstrumentStore((state) => state.setPreviewVisible);
   const toggleBrush = useInstrumentStore((state) => state.toggleBrush);
   const setBrushSize = useInstrumentStore((state) => state.setBrushSize);
   const activateProceduralBrush = useInstrumentStore((state) => state.useCustomBrush);
+  const isPatternBrush = brushShape === 'pattern';
+  const patternFootprint = getFixedPatternFootprint(fixedBrushPattern);
 
   const handleTipChange = (nextTip: BrushShape) => {
     if (nextTip === 'custom') {
       activateProceduralBrush();
+      return;
+    }
+
+    if (nextTip === 'pattern') {
+      activateFixedBrushPatternWithRulePolicy();
       return;
     }
 
@@ -70,17 +91,32 @@ export function BrushSection({ onBrushDesignerOpen }: BrushSectionProps) {
           id: 'brush-size',
           visibility: 'collapsed',
           content: (
-            <ToolbarSliderPopover
-              ariaValueText={`${brushSize} cells`}
-              icon={Radius}
-              label={`Adjust brush size, ${brushSize} cells`}
-              max={MAX_BRUSH_SIZE_CELLS}
-              min={1}
-              output={`${brushSize} cells`}
-              popoverLabel="Brush size"
-              value={brushSize}
-              onChange={setBrushSize}
-            />
+            isPatternBrush ? (
+              <ToolbarPopoverButton
+                icon={Radius}
+                label={`View pattern bounds, ${patternFootprint.width} by ${patternFootprint.height} cells`}
+                popoverClassName="brush-toolbar-bounds-popover"
+                popoverLabel="Pattern bounds"
+              >
+                <ControlFieldRow label="Bounds">
+                  <ControlSummaryDetail>
+                    {patternFootprint.width} × {patternFootprint.height} cells
+                  </ControlSummaryDetail>
+                </ControlFieldRow>
+              </ToolbarPopoverButton>
+            ) : (
+              <ToolbarSliderPopover
+                ariaValueText={`${brushSize} cells`}
+                icon={Radius}
+                label={`Adjust brush size, ${brushSize} cells`}
+                max={MAX_BRUSH_SIZE_CELLS}
+                min={1}
+                output={`${brushSize} cells`}
+                popoverLabel="Brush size"
+                value={brushSize}
+                onChange={setBrushSize}
+              />
+            )
           ),
         },
         {
@@ -124,20 +160,28 @@ export function BrushSection({ onBrushDesignerOpen }: BrushSectionProps) {
         )}
       />
 
-      <ControlRow as="label">
-        <span>Size</span>
-        <Slider
-          min="1"
-          max={MAX_BRUSH_SIZE_CELLS}
-          step="1"
-          value={brushSize}
-          onChange={(event) => setBrushSize(Number(event.currentTarget.value))}
-        />
-        <output>
-          {brushSize} cells
-          {brushSizeOverride !== null ? ` (${brushSizeOverride} override)` : ''}
-        </output>
-      </ControlRow>
+      {isPatternBrush ? (
+        <ControlFieldRow label="Bounds">
+          <ControlSummaryDetail>
+            {patternFootprint.width} × {patternFootprint.height} cells
+          </ControlSummaryDetail>
+        </ControlFieldRow>
+      ) : (
+        <ControlRow as="label">
+          <span>Size</span>
+          <Slider
+            min="1"
+            max={MAX_BRUSH_SIZE_CELLS}
+            step="1"
+            value={brushSize}
+            onChange={(event) => setBrushSize(Number(event.currentTarget.value))}
+          />
+          <output>
+            {brushSize} cells
+            {brushSizeOverride !== null ? ` (${brushSizeOverride} override)` : ''}
+          </output>
+        </ControlRow>
+      )}
 
       <BrushStampControls />
 
@@ -155,6 +199,21 @@ export function BrushSection({ onBrushDesignerOpen }: BrushSectionProps) {
           Designer
         </Button>
       </div>
+
+      {isPatternBrush && (
+        <FixedPatternSummary
+          detail="category"
+          selection={fixedBrushPattern}
+          rulePolicyLabel="Apply pattern rule on selection"
+          onPatternCatalogueOpen={onPatternCatalogueOpen}
+          onPatternSelect={selectFixedBrushPatternWithRulePolicy}
+          onRulePolicyChange={(policy) => {
+            if (policy === 'documented') {
+              applyCurrentBrushPatternRulePolicy();
+            }
+          }}
+        />
+      )}
     </CollapsibleSection>
   );
 }

@@ -5,17 +5,25 @@ import {
   type FixedPatternSelection,
 } from '../../../../simulation/patterns/fixedPattern';
 import { getPatternDefinition } from '../../../../simulation/patterns/patternCatalog';
+import type { PatternRulePolicy } from '../../../../state/usePatternCatalogueStore';
 import { ControlSummary } from '../../layout/ControlSummary';
 import { Button } from '../../ui/Button';
 import { PatternPicker } from './PatternPicker';
+import { formatPatternCategory } from './patternPresentation';
 
 export function FixedPatternSummary({
+  detail = 'footprint',
   onPatternCatalogueOpen,
   onPatternSelect,
+  onRulePolicyChange,
+  rulePolicyLabel,
   selection,
 }: {
+  detail?: 'category' | 'footprint';
   onPatternCatalogueOpen: () => void;
   onPatternSelect?: (patternId: PatternId) => void;
+  onRulePolicyChange?: (policy: PatternRulePolicy) => void;
+  rulePolicyLabel?: string;
   selection: FixedPatternSelection;
 }) {
   const definition = getPatternDefinition(selection.patternId);
@@ -23,12 +31,16 @@ export function FixedPatternSummary({
 
   return (
     <ControlSummary
-      detail={`${footprint.width} × ${footprint.height}`}
+      detail={detail === 'category'
+        ? formatPatternCategory(definition.category)
+        : `${footprint.width} × ${footprint.height}`}
       title={onPatternSelect
         ? (
             <PatternPicker
               patternId={selection.patternId}
+              rulePolicyLabel={rulePolicyLabel}
               onSelect={onPatternSelect}
+              onRulePolicyChange={onRulePolicyChange}
             />
           )
         : definition.name}

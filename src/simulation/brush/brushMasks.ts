@@ -1,5 +1,8 @@
 import { evaluateSeedCell, getSeedPattern } from '../seeding/seedPatterns';
-import { createFixedPatternStateMask } from '../patterns/fixedPattern';
+import {
+  getTransformedSourcePattern,
+  type FixedPatternSelection,
+} from '../patterns/fixedPattern';
 import type {
   SeedParameter,
   SeedParameterValue,
@@ -9,7 +12,6 @@ import type {
 import type {
   BrushMaskData,
   CustomBrushSettings,
-  FixedPatternBrushSettings,
 } from './brushTypes';
 import type { BrushPrimitiveShape } from './brushTypes';
 
@@ -115,16 +117,30 @@ export function createBrushMask(settings: CustomBrushSettings, brushSize: number
 }
 
 export function createFixedPatternBrushMask(
-  settings: FixedPatternBrushSettings,
-  stateCount: number,
+  settings: FixedPatternSelection,
 ): BrushMaskData {
-  const pattern = createFixedPatternStateMask(settings, stateCount);
-  const data = pattern.data.map((state) => state > 0 ? 255 : 0);
+  const pattern = getTransformedSourcePattern(settings);
+  const data = new Uint8Array(pattern.sourceStates.length);
+
+  // Pattern RLE is top-down while brush textures are sampled bottom-up.
+  for (let engineY = 0; engineY < pattern.height; engineY += 1) {
+    const sourceY = pattern.height - 1 - engineY;
+
+    for (let x = 0; x < pattern.width; x += 1) {
+      data[engineY * pattern.width + x] =
+        pattern.sourceStates[sourceY * pattern.width + x] > 0 ? 255 : 0;
+    }
+  }
 
   return {
     data,
     height: pattern.height,
-    key: `fixed|${pattern.key}`,
+    key: [
+      'pattern',
+      settings.patternId,
+      settings.transform.rotation,
+      settings.transform.reflected ? 1 : 0,
+    ].join('|'),
     width: pattern.width,
   };
 }

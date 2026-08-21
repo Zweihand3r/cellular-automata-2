@@ -47,7 +47,7 @@ export type AutomataControls = {
   brushApplicationMode: BrushApplicationMode;
   brushStampPayload: BrushStampPayload | null;
   brushShape: BrushShape;
-  customBrushMask: BrushMaskData | null;
+  brushMask: BrushMaskData | null;
   previewVisible: boolean;
   brushSize: number;
   selectedLineageId: number;
@@ -83,7 +83,7 @@ export function useAutomataEngine({
   brushApplicationMode,
   brushStampPayload,
   brushShape,
-  customBrushMask,
+  brushMask,
   previewVisible,
   brushSize,
   selectedLineageId,
@@ -110,7 +110,7 @@ export function useAutomataEngine({
   const brushApplicationModeRef = useRef(brushApplicationMode);
   const brushStampPayloadRef = useRef(brushStampPayload);
   const brushShapeRef = useRef(brushShape);
-  const customBrushMaskRef = useRef(customBrushMask);
+  const brushMaskRef = useRef(brushMask);
   const previewVisibleRef = useRef(previewVisible);
   const brushSizeRef = useRef(brushSize);
   const selectedLineageIdRef = useRef(selectedLineageId);
@@ -145,7 +145,7 @@ export function useAutomataEngine({
       hoveredBrushCellRef.current,
       brushSizeRef.current,
       brushShapeRef.current,
-      customBrushMaskRef.current,
+      brushMaskRef.current,
     );
   }, [brushEnabled]);
 
@@ -166,12 +166,12 @@ export function useAutomataEngine({
       hoveredBrushCellRef.current,
       brushSizeRef.current,
       brushShape,
-      customBrushMaskRef.current,
+      brushMaskRef.current,
     );
   }, [brushShape]);
 
   useEffect(() => {
-    customBrushMaskRef.current = customBrushMask;
+    brushMaskRef.current = brushMask;
     updatePreviewOverlay(
       engineRef.current,
       brushEnabledRef.current,
@@ -179,9 +179,9 @@ export function useAutomataEngine({
       hoveredBrushCellRef.current,
       brushSizeRef.current,
       brushShapeRef.current,
-      customBrushMask,
+      brushMask,
     );
-  }, [customBrushMask]);
+  }, [brushMask]);
 
   useEffect(() => {
     previewVisibleRef.current = previewVisible;
@@ -192,7 +192,7 @@ export function useAutomataEngine({
       hoveredBrushCellRef.current,
       brushSizeRef.current,
       brushShapeRef.current,
-      customBrushMaskRef.current,
+      brushMaskRef.current,
     );
   }, [previewVisible]);
 
@@ -205,7 +205,7 @@ export function useAutomataEngine({
       hoveredBrushCellRef.current,
       brushSize,
       brushShapeRef.current,
-      customBrushMaskRef.current,
+      brushMaskRef.current,
     );
   }, [brushSize]);
 
@@ -336,7 +336,7 @@ export function useAutomataEngine({
       brushApplicationModeRef,
       brushStampPayloadRef,
       brushShapeRef,
-      customBrushMaskRef,
+      brushMaskRef,
       previewVisibleRef,
       brushSizeRef,
       selectedLineageIdRef,

@@ -6,7 +6,10 @@ import {
   compileGradient,
   hexToRgb,
 } from '../constants/visualPresets';
-import { createBrushMask } from '../simulation/brush/brushMasks';
+import {
+  createBrushMask,
+  createFixedPatternBrushMask,
+} from '../simulation/brush/brushMasks';
 import { createBrushStampPayload } from '../simulation/brush/brushStamp';
 import { useAutomataEngine } from '../simulation/engine/useAutomataEngine';
 import { createNeighborhoodRuleMasks } from '../simulation/rules/ruleNeighborhood';
@@ -42,6 +45,7 @@ export function AutomataCanvas() {
   const customBrushPatternId = useInstrumentStore((state) => state.customBrushPatternId);
   const customBrushParameters = useInstrumentStore((state) => state.customBrushParameters);
   const customBrushSeedValue = useInstrumentStore((state) => state.customBrushSeedValue);
+  const fixedBrushPattern = useInstrumentStore((state) => state.fixedBrushPattern);
   const previewVisible = useInstrumentStore((state) => state.previewVisible);
   const brushSize = useInstrumentStore((state) => state.brushSize);
   const brushSizeOverride = useInstrumentStore((state) => state.brushSizeOverride);
@@ -234,6 +238,15 @@ export function AutomataCanvas() {
       customBrushSeedValue,
     ],
   );
+  const fixedPatternBrushMask = useMemo(
+    () => createFixedPatternBrushMask(fixedBrushPattern),
+    [fixedBrushPattern],
+  );
+  const brushMask = brushShape === 'custom'
+    ? customBrushMask
+    : brushShape === 'pattern'
+      ? fixedPatternBrushMask
+      : null;
   const brushStampPayload = useMemo(
     () => createBrushStampPayload({
       ageLength,
@@ -336,7 +349,7 @@ export function AutomataCanvas() {
     brushApplicationMode,
     brushStampPayload,
     brushShape,
-    customBrushMask,
+    brushMask,
     previewVisible,
     brushSize: effectiveBrushSize,
     selectedLineageId,

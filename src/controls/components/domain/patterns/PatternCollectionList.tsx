@@ -17,9 +17,13 @@ import './PatternCollectionList.css';
 export function PatternCollectionList({
   onBrowse,
   onSelect,
+  selectedPatternId,
+  showBrowse = true,
 }: {
   onBrowse: () => void;
   onSelect: (patternId: PatternId) => void;
+  selectedPatternId?: PatternId;
+  showBrowse?: boolean;
 }) {
   const [requestedCollection, setRequestedCollection] =
     useState<PatternCollection>('favorites');
@@ -70,6 +74,9 @@ export function PatternCollectionList({
               id: pattern.id,
               label: pattern.name,
               onSelect: () => selectPattern(pattern.id),
+              ...(selectedPatternId === undefined
+                ? {}
+                : { selected: pattern.id === selectedPatternId }),
             };
           })}
         />
@@ -79,13 +86,15 @@ export function PatternCollectionList({
         </p>
       )}
 
-      <Button
-        fullWidth
-        icon={<BookOpen aria-hidden="true" size={14} strokeWidth={2.4} />}
-        onClick={onBrowse}
-      >
-        Browse Catalogue
-      </Button>
+      {showBrowse && (
+        <Button
+          fullWidth
+          icon={<BookOpen aria-hidden="true" size={14} strokeWidth={2.4} />}
+          onClick={onBrowse}
+        >
+          Browse Catalogue
+        </Button>
+      )}
     </div>
   );
 }

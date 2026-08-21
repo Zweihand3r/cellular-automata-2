@@ -9,7 +9,7 @@ export function updatePreviewOverlay(
   cell: BrushCell | null,
   brushSize: number,
   brushShape: BrushShape,
-  customBrushMask: BrushMaskData | null,
+  brushMask: BrushMaskData | null,
 ) {
   if (!engine) {
     return;
@@ -21,6 +21,6 @@ export function updatePreviewOverlay(
     y: cell?.y ?? 0,
     size: brushSize,
     shape: brushShape,
-    mask: brushShape === 'custom' ? customBrushMask : null,
+    mask: brushMask,
   });
 }

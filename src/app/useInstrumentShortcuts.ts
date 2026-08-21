@@ -13,7 +13,10 @@ import {
 } from '../simulation/rules/ruleNeighborhood';
 import { isVolumeSeedStochastic } from '../simulation/volume/seeding/volumeSeedPatterns';
 import { useInstrumentModeStore } from '../state/useInstrumentModeStore';
-import { reseedCanvasWithPatternRulePolicy } from '../state/patternSeedActions';
+import {
+  activateFixedBrushPatternWithRulePolicy,
+  reseedCanvasWithPatternRulePolicy,
+} from '../state/patternSeedActions';
 import { useInstrumentStore } from '../state/useInstrumentStore';
 import { useVolumeInstrumentStore } from '../state/useVolumeInstrumentStore';
 import { useVolumeRandomizerStore } from '../state/useVolumeRandomizerStore';
@@ -48,6 +51,7 @@ const BRUSH_SHAPE_SHORTCUTS: Record<number, BrushShape> = {
   2: 'diamond',
   3: 'circle',
   4: 'custom',
+  5: 'pattern',
 };
 const VOLUME_COLOR_MODE_SHORTCUTS: Record<number, VolumeColorMode> = {
   1: 'mono',
@@ -114,6 +118,11 @@ export function useInstrumentShortcuts() {
 
             if (brushShape === 'custom') {
               state.useCustomBrush();
+              return;
+            }
+
+            if (brushShape === 'pattern') {
+              activateFixedBrushPatternWithRulePolicy();
               return;
             }
 
@@ -188,6 +197,11 @@ export function useInstrumentShortcuts() {
 
       if (state.brushEnabled) {
         event.preventDefault();
+
+        if (state.brushShape === 'pattern') {
+          return;
+        }
+
         state.setBrushSize(clamp(state.brushSize + direction, 1, MAX_BRUSH_SIZE_CELLS));
         return;
       }

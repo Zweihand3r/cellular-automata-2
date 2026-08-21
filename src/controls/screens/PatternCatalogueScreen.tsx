@@ -4,10 +4,13 @@ import type { PatternId } from '../../constants/patterns/patternDefinitions';
 import { getPatternDefinition } from '../../simulation/patterns/patternCatalog';
 import type { FixedPatternSelection } from '../../simulation/patterns/fixedPattern';
 import {
+  applyCurrentBrushPatternRulePolicy,
   applyCurrentSeedWithPatternRulePolicy,
   applyFixedSeedSelectionWithRulePolicy,
   applyFixedSeedPatternWithRulePolicy,
+  selectFixedBrushPatternWithRulePolicy,
   selectFixedSeedSelectionPreview,
+  setFixedBrushPatternWithRulePolicy,
   setFixedSeedPatternWithRulePolicy,
 } from '../../state/patternSeedActions';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
@@ -49,6 +52,7 @@ export function PatternCatalogueScreen({
   role,
 }: PatternCatalogueScreenProps) {
   const fixedSeedPattern = useInstrumentStore((state) => state.fixedSeedPattern);
+  const fixedBrushPattern = useInstrumentStore((state) => state.fixedBrushPattern);
   const activeRule = useInstrumentStore((state) => state.rule);
   const activeNeighborhoodMask = useInstrumentStore(
     (state) => state.ruleNeighborhoodMask,
@@ -59,6 +63,9 @@ export function PatternCatalogueScreen({
   );
   const setFixedSeedPatternPreview = useInstrumentStore(
     (state) => state.setFixedSeedPatternPreview,
+  );
+  const setFixedBrushPattern = useInstrumentStore(
+    (state) => state.setFixedBrushPattern,
   );
   const recordRecentPattern = usePatternCatalogueStore(
     (state) => state.recordRecentPattern,
@@ -89,8 +96,13 @@ export function PatternCatalogueScreen({
     screen: 'pattern-catalogue',
   });
   const isSeedDesignerContext = role === 'seed-designer';
+  const isBrushDesignerContext = role === 'brush-designer';
+  const isDesignerContext = isSeedDesignerContext || isBrushDesignerContext;
+  const activePattern = role === 'brush' || role === 'brush-designer'
+    ? fixedBrushPattern
+    : fixedSeedPattern;
   const selectedPatternName = getPatternDefinition(
-    fixedSeedPattern.patternId,
+    activePattern.patternId,
   ).name;
   const filteredDefinitions = useMemo(() => filterPatternDefinitions({
     category: categoryFilter,
@@ -131,6 +143,12 @@ export function PatternCatalogueScreen({
         || fixedSeedPattern.patternId !== patternId) {
         selectFixedSeedPatternPreview(patternId);
       }
+      return;
+    }
+
+    if (role === 'brush' || role === 'brush-designer') {
+      recordRecentPattern(patternId);
+      selectFixedBrushPatternWithRulePolicy(patternId);
     }
   };
   const handleSearchClear = () => {
@@ -154,6 +172,10 @@ export function PatternCatalogueScreen({
   const handlePatternSeed = (selection: FixedPatternSelection) => {
     recordRecentPattern(selection.patternId);
     applyFixedSeedSelectionWithRulePolicy(selection);
+  };
+  const handlePatternBrush = (selection: FixedPatternSelection) => {
+    recordRecentPattern(selection.patternId);
+    setFixedBrushPatternWithRulePolicy(selection);
   };
   const handlePatternOpenSeedDesigner = (
     selection: FixedPatternSelection,
@@ -197,6 +219,18 @@ export function PatternCatalogueScreen({
         ...fixedSeedPattern,
         transform: selection.transform,
       });
+      return;
+    }
+
+    if (role === 'brush' || role === 'brush-designer') {
+      recordRecentPattern(selection.patternId);
+
+      if (fixedBrushPattern.patternId !== selection.patternId) {
+        setFixedBrushPatternWithRulePolicy(selection);
+        return;
+      }
+
+      setFixedBrushPattern(selection);
     }
   };
 
@@ -215,18 +249,30 @@ export function PatternCatalogueScreen({
             }}
           />
         )}
-        title={isSeedDesignerContext ? 'Choose Pattern' : 'Pattern Catalogue'}
+        title={isDesignerContext ? 'Choose Pattern' : 'Pattern Catalogue'}
         onBack={onBack}
       />
 
       <PanelScreenContent
         className={`pattern-catalogue-content ${
-          isSeedDesignerContext ? 'has-selection-action' : ''
+          isDesignerContext ? 'has-selection-action' : ''
         }`}
       >
         <PanelScreenInset>
           <div className="pattern-catalogue-top-controls">
-            <PatternRulePolicySwitch />
+            <PatternRulePolicySwitch
+              label={role === 'brush' || role === 'brush-designer'
+                ? 'Apply pattern rule on selection'
+                : undefined}
+              onPolicyChange={(policy) => {
+                if (
+                  policy === 'documented'
+                  && (role === 'brush' || role === 'brush-designer')
+                ) {
+                  applyCurrentBrushPatternRulePolicy();
+                }
+              }}
+            />
             <div className="pattern-catalogue-discovery-row">
               <TextInput
                 ref={searchInputRef}
@@ -254,10 +300,11 @@ export function PatternCatalogueScreen({
             <PatternCatalogueList
               definitions={filteredDefinitions}
               role={role}
-              selectedPatternId={role === 'seed' || isSeedDesignerContext
-                ? fixedSeedPattern.patternId
+              selectedPatternId={role !== 'browse'
+                ? activePattern.patternId
                 : undefined}
               onPatternApply={handlePatternApply}
+              onPatternBrush={handlePatternBrush}
               onPatternOpenSeedDesigner={handlePatternOpenSeedDesigner}
               onPatternSeed={handlePatternSeed}
               onPatternSelect={handlePatternSelect}
@@ -266,7 +313,7 @@ export function PatternCatalogueScreen({
           </PanelScreenInset>
         </div>
 
-        {isSeedDesignerContext && (
+        {isDesignerContext && (
           <div className="pattern-catalogue-selection-footer">
             <PanelScreenInset className="pattern-catalogue-selection-footer-inner">
               <div
@@ -279,7 +326,7 @@ export function PatternCatalogueScreen({
                 </strong>
               </div>
               <Button onClick={onBack}>
-                Return to Designer
+                Return to {isBrushDesignerContext ? 'Brush Designer' : 'Designer'}
               </Button>
             </PanelScreenInset>
           </div>

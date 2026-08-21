@@ -57,6 +57,33 @@ export function setFixedSeedPatternWithRulePolicy(
   useInstrumentStore.getState().setFixedSeedPattern(selection);
 }
 
+export function selectFixedBrushPatternWithRulePolicy(patternId: PatternId) {
+  applyPatternRulePolicy(patternId);
+  useInstrumentStore.getState().selectFixedBrushPattern(patternId);
+}
+
+export function setFixedBrushPatternWithRulePolicy(
+  selection: FixedPatternSelection,
+) {
+  applyPatternRulePolicy(selection.patternId);
+  useInstrumentStore.getState().setFixedBrushPattern(selection);
+}
+
+export function activateFixedBrushPatternWithRulePolicy() {
+  const state = useInstrumentStore.getState();
+
+  applyPatternRulePolicy(state.fixedBrushPattern.patternId);
+  state.useFixedPatternBrush();
+}
+
+export function applyCurrentBrushPatternRulePolicy() {
+  const state = useInstrumentStore.getState();
+
+  if (state.brushShape === 'pattern') {
+    applyPatternRulePolicy(state.fixedBrushPattern.patternId);
+  }
+}
+
 function applyPatternRulePolicy(patternId: PatternId) {
   if (
     usePatternCatalogueStore.getState().patternRulePolicy !== 'documented'

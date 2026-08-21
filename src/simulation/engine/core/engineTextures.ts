@@ -13,6 +13,7 @@ export function brushShapeToUniform(shape: BrushShape) {
     case 'circle':
       return 2;
     case 'custom':
+    case 'pattern':
       return 0;
     case 'square':
     default:

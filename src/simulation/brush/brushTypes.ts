@@ -2,10 +2,9 @@ import type {
   SeedParameterValues,
   SeedPatternId,
 } from '../seeding/seedTypes';
-import type { FixedPatternSelection } from '../patterns/fixedPattern';
 
 export type BrushPrimitiveShape = 'square' | 'diamond' | 'circle';
-export type BrushShape = BrushPrimitiveShape | 'custom';
+export type BrushShape = BrushPrimitiveShape | 'custom' | 'pattern';
 export type BrushStampMode = 'alive' | 'decay' | 'refractory';
 
 type BrushStampPhasePayload = {
@@ -32,5 +31,3 @@ export type BrushMaskData = {
   data: Uint8Array;
   key: string;
 };
-
-export type FixedPatternBrushSettings = FixedPatternSelection;

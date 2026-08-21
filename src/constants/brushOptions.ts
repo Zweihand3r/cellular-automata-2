@@ -5,6 +5,7 @@ export const BRUSH_TIP_OPTIONS = [
   { value: 'diamond', label: 'Diamond' },
   { value: 'circle', label: 'Circle' },
   { value: 'custom', label: 'Procedural' },
+  { value: 'pattern', label: 'Pattern' },
 ] as const;
 
 export const BRUSH_STAMP_MODE_OPTIONS: readonly {

@@ -11,6 +11,8 @@ export class BrushPass {
   private readonly targets: EngineTargets;
   private readonly materials: EngineMaterials;
   private readonly emptyMaskTexture: DataTexture;
+  private maskTexture: DataTexture | null = null;
+  private maskTextureKey: string | null = null;
 
   constructor(
     resources: EngineResources,
@@ -31,7 +33,7 @@ export class BrushPass {
       return false;
     }
 
-    if (shape === 'custom' && !mask) {
+    if ((shape === 'custom' || shape === 'pattern') && !mask) {
       return false;
     }
 
@@ -41,7 +43,7 @@ export class BrushPass {
 
     const brushX = Math.min(this.targets.width - 1, Math.max(0, Math.floor(x)));
     const brushY = Math.min(this.targets.height - 1, Math.max(0, Math.floor(y)));
-    const maskTexture = mask ? createMaskTexture(mask) : null;
+    const maskTexture = mask ? this.getMaskTexture(mask) : null;
 
     this.materials.brush.uniforms.stateTexture.value = this.targets.readTarget.texture;
     this.materials.brush.uniforms.brushMaskTexture.value =
@@ -63,10 +65,27 @@ export class BrushPass {
     this.materials.brush.uniforms.brushUseMask.value = mask ? 1 : 0;
     this.resources.renderMaterial(this.materials.brush, this.targets.writeTarget);
     this.resources.renderer.setRenderTarget(null);
-    maskTexture?.dispose();
     this.targets.swapStateTargets();
 
     return true;
+  }
+
+  dispose() {
+    this.maskTexture?.dispose();
+    this.maskTexture = null;
+    this.maskTextureKey = null;
+  }
+
+  private getMaskTexture(mask: NonNullable<BrushStamp['mask']>) {
+    if (this.maskTexture && this.maskTextureKey === mask.key) {
+      return this.maskTexture;
+    }
+
+    this.maskTexture?.dispose();
+    this.maskTexture = createMaskTexture(mask);
+    this.maskTextureKey = mask.key;
+
+    return this.maskTexture;
   }
 }
 

@@ -15,10 +15,14 @@ import './PatternPicker.css';
 
 export function PatternPicker({
   onSelect,
+  onRulePolicyChange,
   patternId,
+  rulePolicyLabel,
 }: {
   onSelect: (patternId: PatternId) => void;
+  onRulePolicyChange?: Parameters<typeof PatternRulePolicySwitch>[0]['onPolicyChange'];
   patternId: PatternId;
+  rulePolicyLabel?: string;
 }) {
   const [requestedCollection, setRequestedCollection] =
     useState<PatternCollection>('favorites');
@@ -45,10 +49,6 @@ export function PatternPicker({
     ? favoritePatterns
     : recentPatterns;
 
-  if (!hasFavorites && !hasRecent) {
-    return selectedPattern.name;
-  }
-
   const selectPattern = (nextPatternId: PatternId) => {
     recordRecentPattern(nextPatternId);
     onSelect(nextPatternId);
@@ -60,7 +60,10 @@ export function PatternPicker({
       controls={(
         <div className="pattern-picker-controls">
           <div className="pattern-picker-rule-policy">
-            <PatternRulePolicySwitch />
+            <PatternRulePolicySwitch
+              label={rulePolicyLabel}
+              onPolicyChange={onRulePolicyChange}
+            />
           </div>
           <PatternCollectionToggle
             collection={collection}
