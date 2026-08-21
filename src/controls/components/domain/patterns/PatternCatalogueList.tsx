@@ -27,6 +27,12 @@ const itemTransition = {
   ease: 'easeOut' as const,
 };
 
+function previewFollowsSelection(role: PatternCatalogueRole) {
+  return role === 'seed'
+    || role === 'brush'
+    || role === 'brush-designer';
+}
+
 export function PatternCatalogueList({
   definitions,
   onPatternApply,
@@ -92,6 +98,10 @@ export function PatternCatalogueList({
     if (role === 'browse') {
       setExpandedId((currentId) => (
         currentId === patternId ? null : patternId
+      ));
+    } else if (previewFollowsSelection(role)) {
+      setExpandedId((currentId) => (
+        currentId === patternId ? currentId : null
       ));
     }
   };
@@ -168,14 +178,22 @@ function PatternCatalogueItem({
   transition: { duration: number; ease?: 'easeOut' };
 }) {
   const summary = formatPatternSummary(definition);
-  const contentId = `pattern-details-${definition.id}`;
+  const contentId = `pattern-content-${definition.id}`;
+  const previewId = `pattern-preview-${definition.id}`;
+  const informationId = `pattern-information-${definition.id}`;
+  const hasSelectionPreview = previewFollowsSelection(role);
+  const hasHeaderInformation = role !== 'browse' && !hasSelectionPreview;
+  const previewVisible = hasSelectionPreview ? selected : expanded;
+  const informationVisible = expanded;
+  const contentVisible = previewVisible || informationVisible;
 
   return (
     <motion.article
       className={[
         'pattern-catalogue-item',
         selected ? 'is-selected' : '',
-        expanded ? 'is-expanded' : '',
+        contentVisible ? 'is-expanded' : '',
+        hasHeaderInformation ? 'has-header-information' : '',
         `is-${role}`,
       ].filter(Boolean).join(' ')}
       layout="position"
@@ -187,9 +205,17 @@ function PatternCatalogueItem({
           {...(role === 'browse'
             ? {
                 'aria-controls': contentId,
-                'aria-expanded': expanded,
+                'aria-expanded': contentVisible,
               }
-            : {})}
+            : {
+                'aria-pressed': selected,
+                ...(hasSelectionPreview
+                  ? {
+                      'aria-controls': previewId,
+                      'aria-expanded': previewVisible,
+                    }
+                  : {}),
+              })}
           className="pattern-catalogue-item-select"
           onClick={onClick}
         >
@@ -210,19 +236,19 @@ function PatternCatalogueItem({
             {summary}
           </span>
         </button>
-        {role !== 'browse' && (
+        {hasHeaderInformation && (
           <button
             type="button"
-            aria-controls={contentId}
-            aria-expanded={expanded}
-            aria-label={`${expanded ? 'Hide' : 'Show'} details for ${
+            aria-controls={informationId}
+            aria-expanded={informationVisible}
+            aria-label={`${informationVisible ? 'Hide' : 'Show'} information for ${
               definition.name
             }`}
             className={[
               'pattern-catalogue-item-info',
-              expanded ? 'is-active' : '',
+              informationVisible ? 'is-active' : '',
             ].filter(Boolean).join(' ')}
-            title={`${expanded ? 'Hide' : 'Show'} details`}
+            title={`${informationVisible ? 'Hide' : 'Show'} information`}
             onClick={onToggleExpansion}
           >
             <Info aria-hidden="true" size={14} strokeWidth={2.2} />
@@ -230,9 +256,9 @@ function PatternCatalogueItem({
         )}
       </div>
       <AnimatePresence initial={false}>
-        {expanded && (
+        {contentVisible && (
           <motion.div
-            key="details"
+            key="content"
             id={contentId}
             className="pattern-catalogue-item-reveal"
             initial={{ height: 0, opacity: 0 }}
@@ -242,6 +268,11 @@ function PatternCatalogueItem({
           >
             <PatternExpandedContent
               definition={definition}
+              informationId={informationId}
+              informationVisible={informationVisible}
+              onToggleInformation={onToggleExpansion}
+              previewId={previewId}
+              previewVisible={previewVisible}
               role={role}
               onApply={onApply}
               onBrush={onBrush}
@@ -258,19 +289,29 @@ function PatternCatalogueItem({
 
 function PatternExpandedContent({
   definition,
+  informationId,
+  informationVisible,
   onApply,
   onBrush,
   onOpenSeedDesigner,
   onSeed,
+  onToggleInformation,
   onTransform,
+  previewId,
+  previewVisible,
   role,
 }: {
   definition: PatternCatalogueDefinition;
+  informationId: string;
+  informationVisible: boolean;
   onApply?: (selection: FixedPatternSelection) => void;
   onBrush?: (selection: FixedPatternSelection) => void;
   onOpenSeedDesigner?: (selection: FixedPatternSelection) => void;
   onSeed?: (selection: FixedPatternSelection) => void;
+  onToggleInformation: () => void;
   onTransform?: (selection: FixedPatternSelection) => void;
+  previewId: string;
+  previewVisible: boolean;
   role: PatternCatalogueRole;
 }) {
   const fixedSeedPattern = useInstrumentStore((state) => state.fixedSeedPattern);
@@ -310,22 +351,47 @@ function PatternExpandedContent({
   };
 
   return (
-    <div className="pattern-catalogue-item-content">
-      <PatternPreview
-        definition={definition}
-        pattern={transformedPattern}
-        transform={transform}
-        onTransform={handleTransform}
-      />
-      <PatternDefinitionDetails
-        definition={definition}
-        onApply={() => onApply?.(selection)}
-        onBrush={() => onBrush?.(selection)}
-        onOpenSeedDesigner={() => onOpenSeedDesigner?.(selection)}
-        onSeed={() => onSeed?.(selection)}
-        pattern={pattern}
-        role={role}
-      />
+    <div className={[
+      'pattern-catalogue-item-content',
+      previewVisible ? 'has-preview' : '',
+    ].filter(Boolean).join(' ')}>
+      {previewVisible && (
+        <div id={previewId} className="pattern-catalogue-item-preview">
+          <PatternPreview
+            definition={definition}
+            mode={role === 'brush' || role === 'brush-designer'
+              ? 'coverage'
+              : 'states'}
+            pattern={transformedPattern}
+            secondaryAction={previewFollowsSelection(role)
+              ? {
+                  ariaControls: informationId,
+                  expanded: informationVisible,
+                  icon: <Info aria-hidden="true" size={14} strokeWidth={2.2} />,
+                  label: `${informationVisible ? 'Hide' : 'Show'} information for ${
+                    definition.name
+                  }`,
+                  onClick: onToggleInformation,
+                }
+              : undefined}
+            transform={transform}
+            onTransform={handleTransform}
+          />
+        </div>
+      )}
+      {informationVisible && (
+        <div id={informationId} className="pattern-catalogue-item-information">
+          <PatternDefinitionDetails
+            definition={definition}
+            onApply={() => onApply?.(selection)}
+            onBrush={() => onBrush?.(selection)}
+            onOpenSeedDesigner={() => onOpenSeedDesigner?.(selection)}
+            onSeed={() => onSeed?.(selection)}
+            pattern={pattern}
+            role={role}
+          />
+        </div>
+      )}
     </div>
   );
 }

@@ -9,6 +9,20 @@
   font-weight: var(--control-font-weight);
 }
 
+.inline-action-group.has-separators {
+  gap: var(--control-gap-xs);
+}
+
+.inline-action-group.is-compact .inline-action-button {
+  min-height: 0;
+}
+
+.inline-action-separator {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
 .inline-action-button {
   width: auto;
   min-width: 0;

@@ -1,7 +1,11 @@
 import { Brush, Radius, Spline, Waves } from 'lucide-react';
 import { BRUSH_TIP_OPTIONS } from '../../constants/brushOptions';
 import { MAX_BRUSH_SIZE_CELLS } from '../../constants/defaults';
-import { getFixedPatternFootprint } from '../../simulation/patterns/fixedPattern';
+import {
+  applyPatternTransformOperation,
+  getFixedPatternFootprint,
+  type PatternTransformOperation,
+} from '../../simulation/patterns/fixedPattern';
 import type { BrushShape } from '../../simulation/brush/brushTypes';
 import {
   activateFixedBrushPatternWithRulePolicy,
@@ -40,6 +44,7 @@ export function BrushSection({
   const brushSize = useInstrumentStore((state) => state.brushSize);
   const brushSizeOverride = useInstrumentStore((state) => state.brushSizeOverride);
   const fixedBrushPattern = useInstrumentStore((state) => state.fixedBrushPattern);
+  const setFixedBrushPattern = useInstrumentStore((state) => state.setFixedBrushPattern);
   const setBrushApplicationMode = useInstrumentStore((state) => state.setBrushApplicationMode);
   const setBrushShape = useInstrumentStore((state) => state.setBrushShape);
   const setPreviewVisible = useInstrumentStore((state) => state.setPreviewVisible);
@@ -61,6 +66,15 @@ export function BrushSection({
     }
 
     setBrushShape(nextTip);
+  };
+  const handlePatternTransform = (operation: PatternTransformOperation) => {
+    setFixedBrushPattern({
+      ...fixedBrushPattern,
+      transform: applyPatternTransformOperation(
+        fixedBrushPattern.transform,
+        operation,
+      ),
+    });
   };
 
   return (
@@ -207,6 +221,7 @@ export function BrushSection({
           rulePolicyLabel="Apply pattern rule on selection"
           onPatternCatalogueOpen={onPatternCatalogueOpen}
           onPatternSelect={selectFixedBrushPatternWithRulePolicy}
+          onTransform={handlePatternTransform}
           onRulePolicyChange={(policy) => {
             if (policy === 'documented') {
               applyCurrentBrushPatternRulePolicy();

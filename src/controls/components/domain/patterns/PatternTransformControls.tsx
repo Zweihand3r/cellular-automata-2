@@ -14,28 +14,37 @@ import {
   ButtonGroup,
   ButtonGroupButton,
 } from '../../ui/ButtonGroup';
+import {
+  InlineActionButton,
+  InlineActionGroup,
+} from '../../ui/InlineActionGroup';
 
 const TRANSFORM_ACTIONS: readonly {
+  compactLabel?: string;
   icon: typeof RotateCw;
   label: string;
   operation: PatternTransformOperation;
 }[] = [
   {
+    compactLabel: '−90°',
     icon: RotateCcw,
     label: 'Rotate counterclockwise',
     operation: 'rotate-counterclockwise',
   },
   {
+    compactLabel: '+90°',
     icon: RotateCw,
     label: 'Rotate clockwise',
     operation: 'rotate-clockwise',
   },
   {
+    compactLabel: 'Flip H',
     icon: FlipHorizontal2,
     label: 'Flip horizontally',
     operation: 'flip-horizontal',
   },
   {
+    compactLabel: 'Flip V',
     icon: FlipVertical2,
     label: 'Flip vertically',
     operation: 'flip-vertical',
@@ -50,14 +59,40 @@ const TRANSFORM_ACTIONS: readonly {
 export function PatternTransformControls({
   ariaLabel = 'Pattern transform controls',
   className,
+  compact = false,
   transform,
   onTransform,
 }: {
   ariaLabel?: string;
   className?: string;
+  compact?: boolean;
   transform: PatternTransform;
   onTransform: (operation: PatternTransformOperation) => void;
 }) {
+  if (compact) {
+    return (
+      <InlineActionGroup
+        ariaLabel={ariaLabel}
+        className={className}
+        compact
+        separator="·"
+      >
+        {TRANSFORM_ACTIONS.map(({ compactLabel, label, operation }) => (
+          compactLabel && (
+            <InlineActionButton
+              key={operation}
+              aria-label={label}
+              title={label}
+              onClick={() => onTransform(operation)}
+            >
+              {compactLabel}
+            </InlineActionButton>
+          )
+        ))}
+      </InlineActionGroup>
+    );
+  }
+
   const isDefault =
     transform.rotation === DEFAULT_PATTERN_TRANSFORM.rotation
     && transform.reflected === DEFAULT_PATTERN_TRANSFORM.reflected;

@@ -1,6 +1,8 @@
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import {
+  applyPatternTransformOperation,
   getFixedPatternOffsetRanges,
+  type PatternTransformOperation,
 } from '../../simulation/patterns/fixedPattern';
 import {
   applyCurrentSeedWithPatternRulePolicy,
@@ -58,12 +60,22 @@ export function InstrumentFixedSeedControls({
       },
     });
   };
+  const transformPattern = (operation: PatternTransformOperation) => {
+    setFixedSeedPatternWithRulePolicy({
+      ...settings,
+      transform: applyPatternTransformOperation(
+        settings.transform,
+        operation,
+      ),
+    });
+  };
 
   return (
     <div className="instrument-fixed-seed-controls">
       <FixedPatternSummary
         onPatternCatalogueOpen={onPatternCatalogueOpen}
         onPatternSelect={selectPattern}
+        onTransform={transformPattern}
         selection={settings}
       />
 

@@ -76,7 +76,7 @@
   text-align: left;
 }
 
-.pattern-catalogue-item:not(.is-browse) .pattern-catalogue-item-select {
+.pattern-catalogue-item.has-header-information .pattern-catalogue-item-select {
   padding-right: 0;
 }
 
@@ -170,4 +170,13 @@
   gap: var(--control-gap-md);
   margin: 0 8px;
   padding: 0 0 10px;
+}
+
+.pattern-catalogue-item-content:not(.has-preview) {
+  padding-top: 6px;
+}
+
+.pattern-catalogue-item-preview,
+.pattern-catalogue-item-information {
+  min-width: 0;
 }

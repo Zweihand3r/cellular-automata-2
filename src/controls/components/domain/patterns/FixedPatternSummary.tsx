@@ -3,12 +3,14 @@ import type { PatternId } from '../../../../constants/patterns/patternDefinition
 import {
   getFixedPatternFootprint,
   type FixedPatternSelection,
+  type PatternTransformOperation,
 } from '../../../../simulation/patterns/fixedPattern';
 import { getPatternDefinition } from '../../../../simulation/patterns/patternCatalog';
 import type { PatternRulePolicy } from '../../../../state/usePatternCatalogueStore';
 import { ControlSummary } from '../../layout/ControlSummary';
 import { Button } from '../../ui/Button';
 import { PatternPicker } from './PatternPicker';
+import { PatternTransformControls } from './PatternTransformControls';
 import { formatPatternCategory } from './patternPresentation';
 
 export function FixedPatternSummary({
@@ -16,6 +18,7 @@ export function FixedPatternSummary({
   onPatternCatalogueOpen,
   onPatternSelect,
   onRulePolicyChange,
+  onTransform,
   rulePolicyLabel,
   selection,
 }: {
@@ -23,27 +26,39 @@ export function FixedPatternSummary({
   onPatternCatalogueOpen: () => void;
   onPatternSelect?: (patternId: PatternId) => void;
   onRulePolicyChange?: (policy: PatternRulePolicy) => void;
+  onTransform?: (operation: PatternTransformOperation) => void;
   rulePolicyLabel?: string;
   selection: FixedPatternSelection;
 }) {
   const definition = getPatternDefinition(selection.patternId);
-  const footprint = getFixedPatternFootprint(selection);
+  const summary = onTransform
+    ? undefined
+    : detail === 'category'
+      ? formatPatternCategory(definition.category)
+      : formatPatternFootprint(selection);
+  const title = onPatternSelect
+    ? (
+        <PatternPicker
+          patternId={selection.patternId}
+          rulePolicyLabel={rulePolicyLabel}
+          onSelect={onPatternSelect}
+          onRulePolicyChange={onRulePolicyChange}
+        />
+      )
+    : definition.name;
 
   return (
     <ControlSummary
-      detail={detail === 'category'
-        ? formatPatternCategory(definition.category)
-        : `${footprint.width} × ${footprint.height}`}
-      title={onPatternSelect
+      detail={onTransform
         ? (
-            <PatternPicker
-              patternId={selection.patternId}
-              rulePolicyLabel={rulePolicyLabel}
-              onSelect={onPatternSelect}
-              onRulePolicyChange={onRulePolicyChange}
+            <PatternTransformControls
+              compact
+              transform={selection.transform}
+              onTransform={onTransform}
             />
           )
-        : definition.name}
+        : summary}
+      title={title}
     >
       <Button
         aria-label="Browse pattern catalogue"
@@ -54,4 +69,10 @@ export function FixedPatternSummary({
       </Button>
     </ControlSummary>
   );
+}
+
+function formatPatternFootprint(selection: FixedPatternSelection) {
+  const footprint = getFixedPatternFootprint(selection);
+
+  return `${footprint.width} × ${footprint.height}`;
 }
