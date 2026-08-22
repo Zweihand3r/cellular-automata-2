@@ -10,17 +10,19 @@ import {
   applyInstrumentSnapshot,
   captureInstrumentSnapshot,
 } from './snapshots/snapshotApplication';
-import type {
-  InstrumentSnapshot,
-  InstrumentSnapshotItem,
-  InstrumentSessionSnapshotSource,
+import {
+  INSTRUMENT_SNAPSHOT_VERSION,
+  type InstrumentSnapshot,
+  type InstrumentSnapshotItem,
+  type InstrumentSessionSnapshotSource,
 } from './snapshots/snapshotTypes';
 import {
   setInstrumentSnapshotCaptureListener,
 } from './instrument/snapshotCapture';
 import { useInstrumentModeStore } from './useInstrumentModeStore';
 
-const SAVED_SNAPSHOT_STORAGE_KEY = 'ca2-saved-snapshots-v2';
+const SAVED_SNAPSHOT_STORAGE_KEY =
+  `ca2-saved-snapshots-v${INSTRUMENT_SNAPSHOT_VERSION}`;
 
 export type SnapshotState = {
   activeSnapshotId: string | null;

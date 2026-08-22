@@ -18,6 +18,7 @@ import {
   registerCaConsoleCommand,
   type CaConsoleCommand,
 } from './caConsoleRegistry';
+import { visualLayersToLegacyShadingMode } from '../../visual/visualLayerCompatibility';
 
 export function registerCoreConsoleCommands() {
   const unregisterCommands = createCoreConsoleCommands().map((command) =>
@@ -143,7 +144,7 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
     {
       id: 'snapshot.set',
       category: 'snapshot',
-      description: 'Apply a full or partial typed instrument snapshot JSON object.',
+      description: 'Apply a complete or partial current-version instrument snapshot JSON object.',
       usage: 'snapshot.set <json>',
       historyMode: 'session',
       inputMode: 'raw',
@@ -346,17 +347,18 @@ function logGlowStatus(context: Parameters<CaConsoleCommand['execute']>[0]) {
 
 function createGlowStatusPayload() {
   const state = useInstrumentStore.getState();
-  const inactiveReason = state.experimentalGlowEnabled && state.shadingMode === 'decay'
-    ? 'Glow is inactive for decay shading.'
+  const shadingMode = visualLayersToLegacyShadingMode(state.visualLayers);
+  const inactiveReason = state.experimentalGlowEnabled && shadingMode === 'decay'
+    ? 'Glow is inactive for Trails shading.'
     : null;
 
   return {
     enabled: state.experimentalGlowEnabled,
     effective: state.experimentalGlowEnabled && inactiveReason === null,
     radius: state.experimentalGlowRadius,
-    overridesTrails: state.experimentalGlowEnabled && inactiveReason === null,
+    overridesPersistence: state.experimentalGlowEnabled && inactiveReason === null,
     inactiveReason,
-    shadingMode: state.shadingMode,
+    shadingMode,
   };
 }
 

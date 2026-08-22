@@ -4,25 +4,25 @@ import type { BrushStampMode, BrushStampPayload } from './brushTypes';
 
 export type BrushStampSettings = {
   ageStep: number;
-  decayLoop: boolean;
-  decayStep: number;
+  trailLoop: boolean;
+  trailStep: number;
   mode: BrushStampMode;
   refractoryState: number;
 };
 
 export function createBrushStampPayload({
   ageLength,
-  decayLength,
+  trailLength,
   settings,
   stateCount,
 }: {
   ageLength: number;
-  decayLength: number;
+  trailLength: number;
   settings: BrushStampSettings;
   stateCount: number;
 }): BrushStampPayload | null {
   const safeAgeLength = Math.max(1, Math.floor(ageLength));
-  const safeDecayLength = Math.max(1, Math.floor(decayLength));
+  const safeTrailLength = Math.max(1, Math.floor(trailLength));
 
   if (settings.mode === 'alive') {
     return {
@@ -31,10 +31,10 @@ export function createBrushStampPayload({
     };
   }
 
-  if (settings.mode === 'decay') {
+  if (settings.mode === 'trail') {
     return {
       mode: settings.mode,
-      phase: clampInteger(settings.decayStep, 0, safeDecayLength) / safeDecayLength,
+      phase: clampInteger(settings.trailStep, 0, safeTrailLength) / safeTrailLength,
     };
   }
 
@@ -49,10 +49,10 @@ export function createBrushStampPayload({
     1,
     refractoryStateCount,
   );
-  const elapsedDecaySteps = refractoryStateCount - refractoryState + 1;
-  const phase = settings.decayLoop
-    ? (elapsedDecaySteps % safeDecayLength) / safeDecayLength
-    : Math.min(elapsedDecaySteps / safeDecayLength, 1);
+  const elapsedTrailSteps = refractoryStateCount - refractoryState + 1;
+  const phase = settings.trailLoop
+    ? (elapsedTrailSteps % safeTrailLength) / safeTrailLength
+    : Math.min(elapsedTrailSteps / safeTrailLength, 1);
 
   return {
     mode: settings.mode,

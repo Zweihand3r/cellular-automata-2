@@ -111,7 +111,7 @@ void main() {
       : clamp(floor(brushRefractoryState + 0.5), 1.0, 254.0);
     gl_FragColor = vec4(
       refractoryState / BYTE_SCALE,
-      packDecayCellPhase(brushStampPhase),
+      packTrailCellPhase(brushStampPhase),
       safeLineageId / BYTE_SCALE
     );
     return;

@@ -10,7 +10,7 @@ const LENGTH_SLIDER_MAX = 1000;
 export type CompactPhaseTimingControlProps = {
   length: number;
   loop: boolean;
-  phaseName: 'Age' | 'Decay';
+  phaseName: 'Age' | 'Trails';
   stopCount: number;
   onLengthChange: (length: number) => void;
   onLoopChange: (loop: boolean) => void;

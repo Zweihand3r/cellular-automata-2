@@ -4,13 +4,13 @@ import { createRandomInstrumentPatch } from './randomizer/instrumentRandomizer';
 import {
   createRandomAgeGradientPatch,
   createRandomAgeGradientStopColorsPatch,
-  createRandomDecayGradientPatch,
-  createRandomDecayGradientStopColorsPatch,
+  createRandomTrailGradientPatch,
+  createRandomTrailGradientStopColorsPatch,
   createRandomLifecycleGradientPatch,
   createRandomRefractoryGradientPatch,
   createRandomRefractoryGradientStopColorsPatch,
   resolveAgeGradientStyle,
-  resolveDecayGradientStyle,
+  resolveTrailGradientStyle,
   resolveLifecycleGradientStyle,
   resolveRefractoryGradientStyle,
 } from './randomizer/gradientRandomizer';
@@ -44,7 +44,7 @@ import {
 
 export type {
   AgeGradientStyleSelection,
-  DecayGradientStyleSelection,
+  TrailGradientStyleSelection,
   InstrumentRandomizerFocus,
   LifecycleGradientStyleSelection,
   RefractoryGradientStyleSelection,
@@ -153,20 +153,20 @@ export const useRandomizerStore = create<RandomizerStore>()(
           createRandomAgeGradientStopColorsPatch(state),
         );
       },
-      randomizeDecayGradient: () => {
+      randomizeTrailGradient: () => {
         const { locks, strategies } = get();
 
         applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
-          createRandomDecayGradientPatch(
+          createRandomTrailGradientPatch(
             state,
             locks,
-            resolveDecayGradientStyle(strategies),
+            resolveTrailGradientStyle(strategies),
           ),
         );
       },
-      randomizeDecayGradientStopColors: () => {
+      randomizeTrailGradientStopColors: () => {
         applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
-          createRandomDecayGradientStopColorsPatch(state),
+          createRandomTrailGradientStopColorsPatch(state),
         );
       },
       randomizeLifecycleGradient: () => {

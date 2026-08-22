@@ -14,10 +14,10 @@ export type RandomLifecycleGradient = {
   ageGradientStops: AgeGradientStop[];
   ageLength: number;
   ageLoop: boolean;
-  decayAliveColor: string;
-  decayGradientStops: AgeGradientStop[];
-  decayLength: number;
-  decayLoop: boolean;
+  monoColor: string;
+  trailGradientStops: AgeGradientStop[];
+  trailLength: number;
+  trailLoop: boolean;
 };
 
 export type RandomLifecycleGradientOptions = {
@@ -25,7 +25,7 @@ export type RandomLifecycleGradientOptions = {
   backgroundColor: string;
 };
 
-type LifecyclePatch = Omit<RandomLifecycleGradient, 'decayAliveColor'>;
+type LifecyclePatch = Omit<RandomLifecycleGradient, 'monoColor'>;
 
 const WEIGHTED_LIFECYCLE_STYLES: Array<WeightedOption<LifecycleGradientStyleId>> = [
   { value: 'cycle', weight: 0.14 },
@@ -69,7 +69,7 @@ export function createRandomLifecycleGradient({
 
 function createCycleLifecycle(background: ColorContext): LifecyclePatch {
   const ageHue = background.paletteHue + randomInteger(-28, 28);
-  const decayHue = ageHue + choose([72, 132, 180, 224]);
+  const trailHue = ageHue + choose([72, 132, 180, 224]);
 
   return {
     ageGradientStops: applyTiming(
@@ -78,12 +78,12 @@ function createCycleLifecycle(background: ColorContext): LifecyclePatch {
     ),
     ageLength: randomInteger(52, 132),
     ageLoop: true,
-    decayGradientStops: applyTiming(
-      createBandedStops(background, decayHue, choose(['banded', 'sweep', 'hybrid'])),
+    trailGradientStops: applyTiming(
+      createBandedStops(background, trailHue, choose(['banded', 'sweep', 'hybrid'])),
       choose(['pulse', 'comet', 'even']),
     ),
-    decayLength: randomInteger(72, 180),
-    decayLoop: rollChance(0.38),
+    trailLength: randomInteger(72, 180),
+    trailLoop: rollChance(0.38),
   };
 }
 
@@ -98,7 +98,7 @@ function createRiseFallLifecycle(background: ColorContext): LifecyclePatch {
     ],
     [0, randomInteger(34, 54), 100],
   );
-  const decayStops = stopsFromColors(
+  const trailStops = stopsFromColors(
     [
       peakColor,
       createAccentColor(background, hue + choose([48, 84, 126]), 'mid'),
@@ -112,9 +112,9 @@ function createRiseFallLifecycle(background: ColorContext): LifecyclePatch {
     ageGradientStops: applyTiming(ageStops, choose(['bloom', 'hold-start', 'even'])),
     ageLength: randomInteger(150, 320),
     ageLoop: false,
-    decayGradientStops: applyTiming(decayStops, choose(['hold-end', 'comet', 'even'])),
-    decayLength: randomInteger(180, 380),
-    decayLoop: false,
+    trailGradientStops: applyTiming(trailStops, choose(['hold-end', 'comet', 'even'])),
+    trailLength: randomInteger(180, 380),
+    trailLoop: false,
   };
 }
 
@@ -138,12 +138,12 @@ function createFlareEchoLifecycle(background: ColorContext): LifecyclePatch {
     ),
     ageLength: randomInteger(48, 132),
     ageLoop: false,
-    decayGradientStops: applyTiming(
+    trailGradientStops: applyTiming(
       createBandedStops(background, echoHue, choose(['sweep', 'hybrid'])),
       choose(['pulse', 'comet', 'snap']),
     ),
-    decayLength: randomInteger(100, 230),
-    decayLoop: rollChance(0.16),
+    trailLength: randomInteger(100, 230),
+    trailLoop: rollChance(0.16),
   };
 }
 
@@ -156,7 +156,7 @@ function createLoopFadeLifecycle(background: ColorContext): LifecyclePatch {
     ageGradientStops: applyTiming(loopStops, choose(['pulse', 'comet', 'even'])),
     ageLength: randomInteger(88, 220),
     ageLoop: true,
-    decayGradientStops: applyTiming(
+    trailGradientStops: applyTiming(
       stopsFromColors(
         [
           createAccentColor(background, fadeHue, 'bright'),
@@ -168,8 +168,8 @@ function createLoopFadeLifecycle(background: ColorContext): LifecyclePatch {
       ),
       choose(['flash', 'hold-end', 'even']),
     ),
-    decayLength: randomInteger(140, 340),
-    decayLoop: false,
+    trailLength: randomInteger(140, 340),
+    trailLoop: false,
   };
 }
 
@@ -191,7 +191,7 @@ function createBurnInLifecycle(background: ColorContext): LifecyclePatch {
     ),
     ageLength: randomInteger(140, 320),
     ageLoop: rollChance(0.22),
-    decayGradientStops: applyTiming(
+    trailGradientStops: applyTiming(
       stopsFromColors(
         [
           background.hex,
@@ -203,14 +203,14 @@ function createBurnInLifecycle(background: ColorContext): LifecyclePatch {
       ),
       choose(['bloom', 'hold-start', 'even']),
     ),
-    decayLength: randomInteger(220, 620),
-    decayLoop: false,
+    trailLength: randomInteger(220, 620),
+    trailLoop: false,
   };
 }
 
 function createDivergenceLifecycle(background: ColorContext): LifecyclePatch {
   const ageHue = background.paletteHue + randomInteger(-32, 32);
-  const decayHue = ageHue + choose([92, 138, 186, 246]);
+  const trailHue = ageHue + choose([92, 138, 186, 246]);
 
   return {
     ageGradientStops: applyTiming(
@@ -227,21 +227,21 @@ function createDivergenceLifecycle(background: ColorContext): LifecyclePatch {
     ),
     ageLength: randomInteger(130, 280),
     ageLoop: false,
-    decayGradientStops: applyTiming(
+    trailGradientStops: applyTiming(
       stopsFromColors(
         [
           createNearBackgroundColor(background),
-          createAccentColor(background, decayHue, 'mid'),
-          createAccentColor(background, decayHue - 36, 'bright'),
-          createAccentColor(background, decayHue - 82, 'mid'),
+          createAccentColor(background, trailHue, 'mid'),
+          createAccentColor(background, trailHue - 36, 'bright'),
+          createAccentColor(background, trailHue - 82, 'mid'),
           background.hex,
         ],
         [0, randomInteger(18, 32), randomInteger(44, 58), randomInteger(72, 88), 100],
       ),
       choose(['comet', 'even', 'hold-end']),
     ),
-    decayLength: randomInteger(220, 520),
-    decayLoop: false,
+    trailLength: randomInteger(220, 520),
+    trailLoop: false,
   };
 }
 
@@ -249,7 +249,7 @@ function createPolarityLifecycle(background: ColorContext): LifecyclePatch {
   const length = randomInteger(160, 320);
   const positions = [0, 28, 64, 100];
   const liveHue = background.paletteHue + randomInteger(-24, 24);
-  const decayHue = liveHue + choose([150, 180, 210]);
+  const trailHue = liveHue + choose([150, 180, 210]);
 
   return {
     ageGradientStops: stopsFromColors(
@@ -263,17 +263,17 @@ function createPolarityLifecycle(background: ColorContext): LifecyclePatch {
     ),
     ageLength: length,
     ageLoop: false,
-    decayGradientStops: stopsFromColors(
+    trailGradientStops: stopsFromColors(
       [
-        hslToHex(decayHue, 54, background.isLight ? 22 : 14),
-        hslToHex(decayHue + 8, 68, background.isLight ? 30 : 30),
-        hslToHex(decayHue + 18, 84, background.isLight ? 42 : 50),
-        hslToHex(decayHue + 28, 94, background.isLight ? 52 : 68),
+        hslToHex(trailHue, 54, background.isLight ? 22 : 14),
+        hslToHex(trailHue + 8, 68, background.isLight ? 30 : 30),
+        hslToHex(trailHue + 18, 84, background.isLight ? 42 : 50),
+        hslToHex(trailHue + 28, 94, background.isLight ? 52 : 68),
       ],
       positions,
     ),
-    decayLength: length,
-    decayLoop: false,
+    trailLength: length,
+    trailLoop: false,
   };
 }
 
@@ -293,7 +293,7 @@ function createHeatmapLifecycle(background: ColorContext): LifecyclePatch {
     ),
     ageLength: length,
     ageLoop: false,
-    decayGradientStops: stopsFromColors(
+    trailGradientStops: stopsFromColors(
       [
         hslToHex(randomInteger(218, 244), 66, background.isLight ? 20 : 12),
         hslToHex(randomInteger(218, 236), 78, background.isLight ? 30 : 30),
@@ -302,8 +302,8 @@ function createHeatmapLifecycle(background: ColorContext): LifecyclePatch {
       ],
       positions,
     ),
-    decayLength: length,
-    decayLoop: false,
+    trailLength: length,
+    trailLoop: false,
   };
 }
 
@@ -326,7 +326,7 @@ function createPlasmaLifecycle(background: ColorContext): LifecyclePatch {
     ),
     ageLength: randomInteger(96, 220),
     ageLoop: true,
-    decayGradientStops: applyTiming(
+    trailGradientStops: applyTiming(
       stopsFromColors(
         [
           hslToHex(hue + 190, 96, background.isLight ? 36 : 54),
@@ -339,8 +339,8 @@ function createPlasmaLifecycle(background: ColorContext): LifecyclePatch {
       ),
       choose(['pulse', 'comet', 'even']),
     ),
-    decayLength: randomInteger(120, 300),
-    decayLoop: rollChance(0.32),
+    trailLength: randomInteger(120, 300),
+    trailLoop: rollChance(0.32),
   };
 }
 
@@ -350,7 +350,7 @@ function createLifecycleResult(
 ): RandomLifecycleGradient {
   return {
     ...patch,
-    decayAliveColor: background.hex,
+    monoColor: background.hex,
   };
 }
 

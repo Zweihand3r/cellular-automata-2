@@ -6,7 +6,7 @@ export const SHADING_MODE_OPTIONS = [
   { value: 'mono', label: 'Mono' },
   { value: 'age', label: 'Age' },
   { value: 'lifecycle', label: 'Lifecycle' },
-  { value: 'decay', label: 'Decay' },
+  { value: 'decay', label: 'Trails' },
   { value: 'refractory', label: 'Refractory' },
 ] as const satisfies readonly SelectOption<ShadingMode>[];
 

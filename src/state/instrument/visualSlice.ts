@@ -2,17 +2,20 @@ import {
   DEFAULT_BACKGROUND_COLOR,
   DEFAULT_EXPERIMENTAL_GLOW_RADIUS,
   DEFAULT_MONO_COLOR,
-  DEFAULT_REFRACTORY_ALIVE_COLOR,
   DEFAULT_REFRACTORY_GRADIENT_STOPS,
-  DEFAULT_SHADING_MODE,
   MAX_AGE_GRADIENT_STOPS,
   MAX_EXPERIMENTAL_GLOW_RADIUS,
   MAX_PHASE_LENGTH_STEPS,
   applyGradientTimingPreset,
 } from '../../constants/visualPresets';
+import {
+  DEFAULT_TRAIL_ONSET,
+  DEFAULT_VISUAL_LAYERS,
+} from '../../constants/visualLayers';
 import { clamp, clampInteger } from '../../utilities/numberUtils';
 import { createRandomAgeGradient } from '../../visual/ageGradientRandomizer';
-import { createRandomDecayGradient } from '../../visual/decayGradientRandomizer';
+import { createRandomTrailGradient } from '../../visual/trailGradientRandomizer';
+import { legacyShadingModeToVisualLayers } from '../../visual/visualLayerCompatibility';
 import type {
   InstrumentSliceCreator,
   VisualSlice,
@@ -21,39 +24,54 @@ import type {
 const initialAgeVisual = createRandomAgeGradient({
   backgroundColor: DEFAULT_BACKGROUND_COLOR,
 });
-const initialDecayVisual = createRandomDecayGradient({
+const initialTrailVisual = createRandomTrailGradient({
   backgroundColor: DEFAULT_BACKGROUND_COLOR,
 });
 
 export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => ({
   backgroundColor: DEFAULT_BACKGROUND_COLOR,
   monoColor: DEFAULT_MONO_COLOR,
-  decayAliveColor: initialDecayVisual.decayAliveColor,
-  shadingMode: DEFAULT_SHADING_MODE,
+  visualLayers: { ...DEFAULT_VISUAL_LAYERS },
+  trailOnset: DEFAULT_TRAIL_ONSET,
   ageGradientStops: initialAgeVisual.ageGradientStops,
   ageLength: initialAgeVisual.ageLength,
   ageLoop: initialAgeVisual.ageLoop,
-  decayGradientStops: initialDecayVisual.decayGradientStops,
-  decayLength: initialDecayVisual.decayLength,
-  decayLoop: initialDecayVisual.decayLoop,
-  refractoryAliveColor: DEFAULT_REFRACTORY_ALIVE_COLOR,
+  trailGradientStops: initialTrailVisual.trailGradientStops,
+  trailLength: initialTrailVisual.trailLength,
+  trailLoop: initialTrailVisual.trailLoop,
   refractoryGradientStops: DEFAULT_REFRACTORY_GRADIENT_STOPS.map(
     (stop) => ({ ...stop }),
   ),
   experimentalGlowEnabled: false,
   experimentalGlowRadius: DEFAULT_EXPERIMENTAL_GLOW_RADIUS,
-  trailAmount: 0,
+  persistenceAmount: 0,
   setBackgroundColor: (backgroundColor) => {
     set({ backgroundColor });
   },
   setMonoColor: (monoColor) => {
     set({ monoColor });
   },
-  setDecayAliveColor: (decayAliveColor) => {
-    set({ decayAliveColor });
+  setVisualLayers: (visualLayers) => {
+    set({ visualLayers: { ...visualLayers } });
   },
-  setShadingMode: (shadingMode) => {
-    set({ shadingMode });
+  setVisualLayerEnabled: (layer, enabled) => {
+    set((state) => ({
+      visualLayers: { ...state.visualLayers, [layer]: enabled },
+    }));
+  },
+  toggleVisualLayer: (layer) => {
+    set((state) => ({
+      visualLayers: {
+        ...state.visualLayers,
+        [layer]: !state.visualLayers[layer],
+      },
+    }));
+  },
+  setTrailOnset: (trailOnset) => {
+    set({ trailOnset });
+  },
+  applyLegacyShadingMode: (shadingMode) => {
+    set({ visualLayers: legacyShadingModeToVisualLayers(shadingMode) });
   },
   setAgeLoop: (ageLoop) => {
     set({ ageLoop });
@@ -61,14 +79,11 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
   setAgeLength: (ageLength) => {
     set({ ageLength: clampPhaseLength(ageLength) });
   },
-  setDecayLoop: (decayLoop) => {
-    set({ decayLoop });
+  setTrailLoop: (trailLoop) => {
+    set({ trailLoop });
   },
-  setDecayLength: (decayLength) => {
-    set({ decayLength: clampPhaseLength(decayLength) });
-  },
-  setRefractoryAliveColor: (refractoryAliveColor) => {
-    set({ refractoryAliveColor });
+  setTrailLength: (trailLength) => {
+    set({ trailLength: clampPhaseLength(trailLength) });
   },
   setExperimentalGlowEnabled: (experimentalGlowEnabled) => {
     set({ experimentalGlowEnabled });
@@ -80,8 +95,8 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
       ),
     });
   },
-  setTrailAmount: (trailAmount) => {
-    set({ trailAmount: clamp(trailAmount, 0, 1) });
+  setPersistenceAmount: (persistenceAmount) => {
+    set({ persistenceAmount: clamp(persistenceAmount, 0, 1) });
   },
   updateAgeGradientStop: (index, nextStop) => {
     set((state) => ({
@@ -137,7 +152,7 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
         state.ageGradientStops,
         timingPresetId,
       ),
-      shadingMode: 'age',
+      visualLayers: legacyShadingModeToVisualLayers('age'),
     }));
   },
   selectAgeGradientPreset: (preset) => {
@@ -146,12 +161,12 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
       ageGradientStops: preset.stops.map((stop) => ({ ...stop })),
       ageLength: preset.ageLength,
       ageLoop: preset.ageLoop,
-      shadingMode: 'age',
+      visualLayers: legacyShadingModeToVisualLayers('age'),
     });
   },
-  updateDecayGradientStop: (index, nextStop) => {
+  updateTrailGradientStop: (index, nextStop) => {
     set((state) => ({
-      decayGradientStops: state.decayGradientStops.map((stop, stopIndex) =>
+      trailGradientStops: state.trailGradientStops.map((stop, stopIndex) =>
         stopIndex === index
           ? {
               ...stop,
@@ -165,18 +180,18 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
       ),
     }));
   },
-  addDecayGradientStop: () => {
+  addTrailGradientStop: () => {
     set((state) => {
-      if (state.decayGradientStops.length >= MAX_AGE_GRADIENT_STOPS) {
+      if (state.trailGradientStops.length >= MAX_AGE_GRADIENT_STOPS) {
         return state;
       }
 
       const lastStop =
-        state.decayGradientStops[state.decayGradientStops.length - 1];
+        state.trailGradientStops[state.trailGradientStops.length - 1];
 
       return {
-        decayGradientStops: [
-          ...state.decayGradientStops,
+        trailGradientStops: [
+          ...state.trailGradientStops,
           {
             color: lastStop?.color ?? DEFAULT_MONO_COLOR,
             position: 100,
@@ -185,44 +200,44 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
       };
     });
   },
-  removeDecayGradientStop: (index) => {
+  removeTrailGradientStop: (index) => {
     set((state) => {
-      if (state.decayGradientStops.length <= 2) {
+      if (state.trailGradientStops.length <= 2) {
         return state;
       }
 
       return {
-        decayGradientStops: state.decayGradientStops.filter(
+        trailGradientStops: state.trailGradientStops.filter(
           (_, stopIndex) => stopIndex !== index,
         ),
       };
     });
   },
-  applyDecayGradientTimingPreset: (timingPresetId) => {
+  applyTrailGradientTimingPreset: (timingPresetId) => {
     set((state) => ({
-      decayGradientStops: applyGradientTimingPreset(
-        state.decayGradientStops,
+      trailGradientStops: applyGradientTimingPreset(
+        state.trailGradientStops,
         timingPresetId,
       ),
-      shadingMode: 'decay',
+      visualLayers: legacyShadingModeToVisualLayers('decay'),
     }));
   },
-  selectDecayGradientPreset: (preset) => {
+  selectTrailGradientPreset: (preset) => {
     set({
       backgroundColor: preset.backgroundColor,
-      decayAliveColor: preset.aliveColor,
-      decayGradientStops: preset.stops.map((stop) => ({ ...stop })),
-      decayLength: preset.decayLength,
-      decayLoop: preset.decayLoop,
-      shadingMode: 'decay',
+      monoColor: preset.monoColor,
+      trailGradientStops: preset.stops.map((stop) => ({ ...stop })),
+      trailLength: preset.trailLength,
+      trailLoop: preset.trailLoop,
+      visualLayers: legacyShadingModeToVisualLayers('decay'),
     });
   },
   selectRefractoryGradientPreset: (preset) => {
     set({
       backgroundColor: preset.backgroundColor,
-      refractoryAliveColor: preset.aliveColor,
+      monoColor: preset.aliveColor,
       refractoryGradientStops: preset.stops.map((stop) => ({ ...stop })),
-      shadingMode: 'refractory',
+      visualLayers: legacyShadingModeToVisualLayers('refractory'),
     });
   },
   updateRefractoryGradientStop: (index, nextStop) => {

@@ -1,9 +1,10 @@
 import {
   AGE_GRADIENT_STYLES,
-  DECAY_GRADIENT_STYLES,
+  TRAIL_GRADIENT_STYLES,
   LIFECYCLE_GRADIENT_STYLES,
   type ShadingMode,
 } from '../../../constants/visualPresets';
+import { visualLayersToLegacyShadingMode } from '../../../visual/visualLayerCompatibility';
 import {
   selectIndexedLineageControlsAvailable,
   useInstrumentStore,
@@ -19,9 +20,10 @@ export function RandomizerVisualSection() {
   const ageLength = useInstrumentStore((state) => state.ageLength);
   const ageLoop = useInstrumentStore((state) => state.ageLoop);
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
-  const decayLength = useInstrumentStore((state) => state.decayLength);
-  const decayLoop = useInstrumentStore((state) => state.decayLoop);
-  const shadingMode = useInstrumentStore((state) => state.shadingMode);
+  const trailLength = useInstrumentStore((state) => state.trailLength);
+  const trailLoop = useInstrumentStore((state) => state.trailLoop);
+  const visualLayers = useInstrumentStore((state) => state.visualLayers);
+  const shadingMode = visualLayersToLegacyShadingMode(visualLayers);
   const lineageFeaturesAvailable = useInstrumentStore(
     selectIndexedLineageControlsAvailable,
   );
@@ -29,8 +31,8 @@ export function RandomizerVisualSection() {
   const selectedAgeGradientStyle = useRandomizerStore(
     (state) => state.strategies.ageGradient,
   );
-  const selectedDecayGradientStyle = useRandomizerStore(
-    (state) => state.strategies.decayGradient,
+  const selectedTrailGradientStyle = useRandomizerStore(
+    (state) => state.strategies.trailGradient,
   );
   const selectedLifecycleGradientStyle = useRandomizerStore(
     (state) => state.strategies.lifecycleGradient,
@@ -40,7 +42,7 @@ export function RandomizerVisualSection() {
   );
   const randomizeVisualSection = useRandomizerStore((state) => state.randomizeVisualSection);
   const randomizeAgeGradient = useRandomizerStore((state) => state.randomizeAgeGradient);
-  const randomizeDecayGradient = useRandomizerStore((state) => state.randomizeDecayGradient);
+  const randomizeTrailGradient = useRandomizerStore((state) => state.randomizeTrailGradient);
   const randomizeLifecycleGradient = useRandomizerStore(
     (state) => state.randomizeLifecycleGradient,
   );
@@ -70,7 +72,7 @@ export function RandomizerVisualSection() {
         value={backgroundColor.toUpperCase()}
       />
       <RandomizerFieldLock
-        lockTarget="shadingMode"
+        lockTarget="composition"
         title="Shading Mode"
         value={formatShadingMode(shadingMode)}
       />
@@ -95,22 +97,22 @@ export function RandomizerVisualSection() {
       />
       <RandomizerControlGroupGap />
       <RandomizerFieldLock
-        lockTarget="decayLoop"
-        title="Decay Loop"
-        value={formatLoop(decayLoop)}
+        lockTarget="trailLoop"
+        title="Trails Loop"
+        value={formatLoop(trailLoop)}
       />
       <RandomizerFieldLock
-        lockTarget="decayLength"
-        title="Decay Length"
-        value={formatLength(decayLength)}
+        lockTarget="trailLength"
+        title="Trails Length"
+        value={formatLength(trailLength)}
       />
       <RandomizerGradientRow
-        ariaLabel="Decay randomizer style"
-        label="Decay Gradient"
-        options={DECAY_GRADIENT_STYLES}
-        value={selectedDecayGradientStyle}
-        onChange={(style) => setRandomizerStrategy('decayGradient', style)}
-        onRandomize={randomizeDecayGradient}
+        ariaLabel="Trails randomizer style"
+        label="Trails Gradient"
+        options={TRAIL_GRADIENT_STYLES}
+        value={selectedTrailGradientStyle}
+        onChange={(style) => setRandomizerStrategy('trailGradient', style)}
+        onRandomize={randomizeTrailGradient}
       />
       <RandomizerControlGroupGap />
       <RandomizerGradientRow
@@ -136,7 +138,7 @@ function formatLength(length: number) {
 function formatShadingMode(shadingMode: ShadingMode) {
   const labels: Record<ShadingMode, string> = {
     age: 'Age',
-    decay: 'Decay',
+    decay: 'Trails',
     lifecycle: 'Lifecycle',
     mono: 'Mono',
     refractory: 'Refractory',

@@ -42,6 +42,10 @@ import type {
   InstrumentStore,
   SeedSlice,
 } from './instrumentTypes';
+import {
+  legacyShadingModeToVisualLayers,
+  visualLayersToLegacyShadingMode,
+} from '../../visual/visualLayerCompatibility';
 import { notifyInstrumentSnapshotCaptured } from './snapshotCapture';
 
 const initialSeedValue = createSeedValue();
@@ -503,10 +507,12 @@ function createTonalVisualModePatch(
   state: InstrumentStore,
   imageSeedInterpretation: ImageSeedInterpretation,
 ) {
+  const shadingMode = visualLayersToLegacyShadingMode(state.visualLayers);
+
   return state.seedModeId === 'image' &&
     imageSeedInterpretation !== 'binary' &&
-    state.shadingMode !== 'age' &&
-    state.shadingMode !== 'lifecycle'
-    ? { shadingMode: 'age' as const }
+    shadingMode !== 'age' &&
+    shadingMode !== 'lifecycle'
+    ? { visualLayers: legacyShadingModeToVisualLayers('age') }
     : {};
 }

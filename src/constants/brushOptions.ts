@@ -13,11 +13,11 @@ export const BRUSH_STAMP_MODE_OPTIONS: readonly {
   value: BrushStampMode;
 }[] = [
   { value: 'alive', label: 'Alive' },
-  { value: 'decay', label: 'Decay' },
+  { value: 'trail', label: 'Trails' },
   { value: 'refractory', label: 'Refractory' },
 ];
 
 export const DEFAULT_BRUSH_STAMP_MODE: BrushStampMode = 'alive';
 export const DEFAULT_BRUSH_AGE_STEP = 1;
-export const DEFAULT_BRUSH_DECAY_STEP = 1;
+export const DEFAULT_BRUSH_TRAIL_STEP = 1;
 export const DEFAULT_BRUSH_REFRACTORY_STATE = 1;

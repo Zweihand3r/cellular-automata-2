@@ -1,7 +1,7 @@
 import {
   applyGradientTimingPreset,
   type AgeGradientStop,
-  type DecayGradientStyleId,
+  type TrailGradientStyleId,
   type GradientTimingPresetId,
 } from '../constants/visualPresets';
 import { hslToHex } from '../utilities/colorUtils';
@@ -9,24 +9,24 @@ import { clamp } from '../utilities/numberUtils';
 import { createColorContext, type ColorContext } from '../utilities/paletteUtils';
 import { choose, pickWeighted, randomInteger, rollChance, type WeightedOption } from '../utilities/randomUtils';
 
-export type RandomDecayGradient = {
-  decayAliveColor: string;
-  decayGradientStops: AgeGradientStop[];
-  decayLength: number;
-  decayLoop: boolean;
+export type RandomTrailGradient = {
+  monoColor: string;
+  trailGradientStops: AgeGradientStop[];
+  trailLength: number;
+  trailLoop: boolean;
 };
 
-export type RandomDecayGradientOptions = {
-  style?: DecayGradientStyleId;
+export type RandomTrailGradientOptions = {
+  style?: TrailGradientStyleId;
   backgroundColor: string;
 };
 
-export type RandomDecayGradientStopColorsOptions = {
+export type RandomTrailGradientStopColorsOptions = {
   backgroundColor: string;
   stops: AgeGradientStop[];
 };
 
-const WEIGHTED_DECAY_STYLES: Array<WeightedOption<DecayGradientStyleId>> = [
+const WEIGHTED_TRAIL_STYLES: Array<WeightedOption<TrailGradientStyleId>> = [
   { value: 'fade', weight: 0.5 },
   { value: 'echo', weight: 0.25 },
   { value: 'stain', weight: 0.25 },
@@ -38,26 +38,26 @@ const ECHO_TEMPLATES: Array<'banded' | 'sweep' | 'hybrid'> = [
   'hybrid',
 ];
 
-export function createRandomDecayGradient({
-  style = pickWeightedDecayStyle(),
+export function createRandomTrailGradient({
+  style = pickWeightedTrailStyle(),
   backgroundColor,
-}: RandomDecayGradientOptions): RandomDecayGradient {
+}: RandomTrailGradientOptions): RandomTrailGradient {
   const background = createColorContext(backgroundColor);
 
   switch (style) {
     case 'echo':
-      return createEchoDecay(background);
+      return createEchoTrail(background);
     case 'fade':
-      return createFadeDecay(background);
+      return createFadeTrail(background);
     case 'stain':
-      return createStainDecay(background);
+      return createStainTrail(background);
   }
 }
 
-export function createRandomDecayGradientStopColors({
+export function createRandomTrailGradientStopColors({
   backgroundColor,
   stops,
-}: RandomDecayGradientStopColorsOptions) {
+}: RandomTrailGradientStopColorsOptions) {
   const background = createColorContext(backgroundColor);
 
   return stops.map((stop, index) => {
@@ -73,22 +73,22 @@ export function createRandomDecayGradientStopColors({
       color:
         index === stops.length - 1
           ? createStainColor(background)
-          : createDecayAccent(background, index),
+          : createTrailAccent(background, index),
     };
   });
 }
 
-function createEchoDecay(background: ColorContext): RandomDecayGradient {
+function createEchoTrail(background: ColorContext): RandomTrailGradient {
   const template = choose(ECHO_TEMPLATES);
 
   return {
-    decayAliveColor: background.hex,
-    decayGradientStops: applyRandomTimingPreset(
+    monoColor: background.hex,
+    trailGradientStops: applyRandomTimingPreset(
       createEchoTemplateStops(template, background),
       'echo',
     ),
-    decayLength: randomInteger(80, 190),
-    decayLoop: rollChance(0.12),
+    trailLength: randomInteger(80, 190),
+    trailLoop: rollChance(0.12),
   };
 }
 
@@ -133,7 +133,7 @@ function createEchoTemplateStops(
   ];
 }
 
-function createFadeDecay(background: ColorContext): RandomDecayGradient {
+function createFadeTrail(background: ColorContext): RandomTrailGradient {
   const variant = choose(['ember', 'ash', 'ghost', 'electric', 'burnout'] as const);
   const hue =
     variant === 'ember' || variant === 'burnout'
@@ -159,8 +159,8 @@ function createFadeDecay(background: ColorContext): RandomDecayGradient {
       : createNearBackgroundColor(background);
 
   return {
-    decayAliveColor: aliveColor,
-    decayGradientStops: applyRandomTimingPreset(
+    monoColor: aliveColor,
+    trailGradientStops: applyRandomTimingPreset(
       [
         { color: aliveColor, position: 0 },
         { color: midColor, position: randomInteger(18, 38) },
@@ -169,20 +169,20 @@ function createFadeDecay(background: ColorContext): RandomDecayGradient {
       ],
       'fade',
     ),
-    decayLength: randomInteger(110, 255),
-    decayLoop: false,
+    trailLength: randomInteger(110, 255),
+    trailLoop: false,
   };
 }
 
-function createStainDecay(background: ColorContext): RandomDecayGradient {
+function createStainTrail(background: ColorContext): RandomTrailGradient {
   const stainHue = background.paletteHue + choose([-132, -72, -24, 48, 116, 180]);
   const aliveColor = createAccentColor(background, stainHue + choose([-36, 0, 42]), 'bright');
   const terminalColor = createStainColor(background, stainHue);
   const startsFromBackground = rollChance(0.5);
 
   return {
-    decayAliveColor: startsFromBackground ? background.hex : aliveColor,
-    decayGradientStops: applyRandomTimingPreset(
+    monoColor: startsFromBackground ? background.hex : aliveColor,
+    trailGradientStops: applyRandomTimingPreset(
       startsFromBackground
         ? [
             { color: background.hex, position: 0 },
@@ -196,12 +196,12 @@ function createStainDecay(background: ColorContext): RandomDecayGradient {
           ],
       'stain',
     ),
-    decayLength: randomInteger(160, 255),
-    decayLoop: false,
+    trailLength: randomInteger(160, 255),
+    trailLoop: false,
   };
 }
 
-function createDecayAccent(background: ColorContext, index: number) {
+function createTrailAccent(background: ColorContext, index: number) {
   if (index === 0) {
     return hslToHex(
       background.paletteHue + randomInteger(-24, 24),
@@ -252,19 +252,19 @@ function createNearBackgroundColor(background: ColorContext) {
   );
 }
 
-function pickWeightedDecayStyle() {
-  return pickWeighted(WEIGHTED_DECAY_STYLES);
+function pickWeightedTrailStyle() {
+  return pickWeighted(WEIGHTED_TRAIL_STYLES);
 }
 
 function applyRandomTimingPreset(
   stops: AgeGradientStop[],
-  style: DecayGradientStyleId,
+  style: TrailGradientStyleId,
 ) {
   return applyGradientTimingPreset(stops, pickTimingPreset(style));
 }
 
-function pickTimingPreset(style: DecayGradientStyleId) {
-  const timingsByStyle: Record<DecayGradientStyleId, Array<WeightedOption<GradientTimingPresetId>>> = {
+function pickTimingPreset(style: TrailGradientStyleId) {
+  const timingsByStyle: Record<TrailGradientStyleId, Array<WeightedOption<GradientTimingPresetId>>> = {
     echo: [
       { value: 'pulse', weight: 0.32 },
       { value: 'snap', weight: 0.26 },

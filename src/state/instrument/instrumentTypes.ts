@@ -9,11 +9,16 @@ import type {
 import type {
   AgeGradientPreset,
   AgeGradientStop,
-  DecayGradientPreset,
+  TrailGradientPreset,
   GradientTimingPresetId,
   RefractoryGradientPreset,
   ShadingMode,
 } from '../../constants/visualPresets';
+import type {
+  TrailOnset,
+  VisualLayerId,
+  VisualLayers,
+} from '../../constants/visualLayers';
 import type {
   BrushShape,
   BrushStampMode,
@@ -245,7 +250,7 @@ export type BrushState = {
   brushApplicationMode: BrushApplicationMode;
   brushStampMode: BrushStampMode;
   brushAgeStep: number;
-  brushDecayStep: number;
+  brushTrailStep: number;
   brushRefractoryState: number;
   brushShape: BrushShape;
   brushSize: number;
@@ -262,7 +267,7 @@ export type BrushActions = {
   setBrushApplicationMode: (brushApplicationMode: BrushApplicationMode) => void;
   setBrushStampMode: (brushStampMode: BrushStampMode) => void;
   setBrushAgeStep: (brushAgeStep: number) => void;
-  setBrushDecayStep: (brushDecayStep: number) => void;
+  setBrushTrailStep: (brushTrailStep: number) => void;
   setBrushRefractoryState: (brushRefractoryState: number) => void;
   setBrushShape: (brushShape: BrushShape) => void;
   setPreviewVisible: (previewVisible: boolean) => void;
@@ -306,44 +311,46 @@ export type LineageActions = {
 export type VisualState = {
   backgroundColor: string;
   monoColor: string;
-  decayAliveColor: string;
-  shadingMode: ShadingMode;
+  visualLayers: VisualLayers;
+  trailOnset: TrailOnset;
   ageGradientStops: AgeGradientStop[];
   ageLength: number;
   ageLoop: boolean;
-  decayGradientStops: AgeGradientStop[];
-  decayLength: number;
-  decayLoop: boolean;
-  refractoryAliveColor: string;
+  trailGradientStops: AgeGradientStop[];
+  trailLength: number;
+  trailLoop: boolean;
   refractoryGradientStops: AgeGradientStop[];
   experimentalGlowEnabled: boolean;
   experimentalGlowRadius: number;
-  trailAmount: number;
+  persistenceAmount: number;
 };
 
 export type VisualActions = {
   setBackgroundColor: (backgroundColor: string) => void;
   setMonoColor: (monoColor: string) => void;
-  setDecayAliveColor: (decayAliveColor: string) => void;
-  setShadingMode: (shadingMode: ShadingMode) => void;
+  setVisualLayers: (visualLayers: VisualLayers) => void;
+  setVisualLayerEnabled: (layer: VisualLayerId, enabled: boolean) => void;
+  toggleVisualLayer: (layer: VisualLayerId) => void;
+  setTrailOnset: (trailOnset: TrailOnset) => void;
+  /** Phase 3 compatibility action for old exclusive-mode controls. */
+  applyLegacyShadingMode: (shadingMode: ShadingMode) => void;
   setAgeLoop: (ageLoop: boolean) => void;
   setAgeLength: (ageLength: number) => void;
-  setDecayLoop: (decayLoop: boolean) => void;
-  setDecayLength: (decayLength: number) => void;
-  setRefractoryAliveColor: (refractoryAliveColor: string) => void;
+  setTrailLoop: (trailLoop: boolean) => void;
+  setTrailLength: (trailLength: number) => void;
   setExperimentalGlowEnabled: (experimentalGlowEnabled: boolean) => void;
   setExperimentalGlowRadius: (experimentalGlowRadius: number) => void;
-  setTrailAmount: (trailAmount: number) => void;
+  setPersistenceAmount: (persistenceAmount: number) => void;
   updateAgeGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
   addAgeGradientStop: () => void;
   removeAgeGradientStop: (index: number) => void;
   applyAgeGradientTimingPreset: (timingPresetId: GradientTimingPresetId) => void;
   selectAgeGradientPreset: (preset: AgeGradientPreset) => void;
-  updateDecayGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
-  addDecayGradientStop: () => void;
-  removeDecayGradientStop: (index: number) => void;
-  applyDecayGradientTimingPreset: (timingPresetId: GradientTimingPresetId) => void;
-  selectDecayGradientPreset: (preset: DecayGradientPreset) => void;
+  updateTrailGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
+  addTrailGradientStop: () => void;
+  removeTrailGradientStop: (index: number) => void;
+  applyTrailGradientTimingPreset: (timingPresetId: GradientTimingPresetId) => void;
+  selectTrailGradientPreset: (preset: TrailGradientPreset) => void;
   selectRefractoryGradientPreset: (
     preset: RefractoryGradientPreset,
   ) => void;

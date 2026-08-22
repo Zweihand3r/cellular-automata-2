@@ -91,7 +91,7 @@ export class BrushPass {
 
 function stampModeToUniform(mode: BrushStampPayload['mode']) {
   switch (mode) {
-    case 'decay':
+    case 'trail':
       return 1;
     case 'refractory':
       return 2;

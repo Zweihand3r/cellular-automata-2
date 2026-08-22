@@ -1,9 +1,10 @@
 import { ArrowUp } from 'lucide-react';
 import {
   AGE_GRADIENT_STYLES,
-  DECAY_GRADIENT_STYLES,
+  TRAIL_GRADIENT_STYLES,
   LIFECYCLE_GRADIENT_STYLES,
 } from '../../constants/visualPresets';
+import { visualLayersToLegacyShadingMode } from '../../visual/visualLayerCompatibility';
 import {
   selectLineageColorsActive,
   useInstrumentStore,
@@ -22,17 +23,17 @@ import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
 import { RandomizerLockToolbarButton } from '../components/domain/randomizer/RandomizerLockToolbarButton';
 import {
   AgeGradientPresetList,
-  DecayGradientPresetList,
+  TrailGradientPresetList,
   RefractoryGradientPresetList,
 } from '../components/domain/visual/GradientPresetList';
 import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import { LineageStrengthControl } from '../sections/lineage/LineageStrengthControl';
 import { AgeVisualControls } from '../sections/visual/AgeVisualControls';
-import { DecayVisualControls } from '../sections/visual/DecayVisualControls';
+import { TrailVisualControls } from '../sections/visual/TrailVisualControls';
 import { MonoVisualControls } from '../sections/visual/MonoVisualControls';
 import { RefractoryVisualControls } from '../sections/visual/RefractoryVisualControls';
 import { ShadingModeSelect } from '../sections/visual/ShadingModeSelect';
-import { TrailVisualControls } from '../sections/visual/TrailVisualControls';
+import { PersistenceVisualControls } from '../sections/visual/PersistenceVisualControls';
 import { VisualRandomizerControls } from '../sections/visual/VisualRandomizerControls';
 import './VisualCustomizationScreen.css';
 
@@ -49,28 +50,29 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
     screen: 'visual-customization',
   });
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
-  const shadingMode = useInstrumentStore((state) => state.shadingMode);
+  const visualLayers = useInstrumentStore((state) => state.visualLayers);
+  const shadingMode = visualLayersToLegacyShadingMode(visualLayers);
   const lineageColorsActive = useInstrumentStore(selectLineageColorsActive);
-  const decayAliveColor = useInstrumentStore((state) => state.decayAliveColor);
+  const monoColor = useInstrumentStore((state) => state.monoColor);
   const selectAgeGradientPreset = useInstrumentStore((state) => state.selectAgeGradientPreset);
-  const selectDecayGradientPreset = useInstrumentStore(
-    (state) => state.selectDecayGradientPreset,
+  const selectTrailGradientPreset = useInstrumentStore(
+    (state) => state.selectTrailGradientPreset,
   );
   const selectRefractoryGradientPreset = useInstrumentStore(
     (state) => state.selectRefractoryGradientPreset,
   );
   const setBackgroundColor = useInstrumentStore((state) => state.setBackgroundColor);
-  const setDecayAliveColor = useInstrumentStore((state) => state.setDecayAliveColor);
+  const setMonoColor = useInstrumentStore((state) => state.setMonoColor);
   const randomizeAgeGradient = useRandomizerStore((state) => state.randomizeAgeGradient);
-  const randomizeDecayGradient = useRandomizerStore((state) => state.randomizeDecayGradient);
+  const randomizeTrailGradient = useRandomizerStore((state) => state.randomizeTrailGradient);
   const randomizeLifecycleGradient = useRandomizerStore(
     (state) => state.randomizeLifecycleGradient,
   );
   const selectedAgeGradientStyle = useRandomizerStore(
     (state) => state.strategies.ageGradient,
   );
-  const selectedDecayGradientStyle = useRandomizerStore(
-    (state) => state.strategies.decayGradient,
+  const selectedTrailGradientStyle = useRandomizerStore(
+    (state) => state.strategies.trailGradient,
   );
   const selectedLifecycleGradientStyle = useRandomizerStore(
     (state) => state.strategies.lifecycleGradient,
@@ -90,8 +92,8 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
     randomizeAgeGradient();
   };
 
-  const handleDecayRandomize = () => {
-    randomizeDecayGradient();
+  const handleTrailRandomize = () => {
+    randomizeTrailGradient();
   };
 
   const handleLifecycleRandomize = () => {
@@ -111,7 +113,7 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
               key="collapse"
               sectionIds={[
                 'visual-lifecycle-age',
-                'visual-lifecycle-decay',
+                'visual-lifecycle-trails',
               ]}
             />
             )
@@ -153,12 +155,12 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
           )}
           {shadingMode === 'decay' && (
             <VisualRandomizerControls
-              ariaLabel="Decay randomizer style"
-              buttonLabel="Randomize decay gradient"
-              options={DECAY_GRADIENT_STYLES}
-              value={selectedDecayGradientStyle}
-              onChange={(value) => setRandomizerStrategy('decayGradient', value)}
-              onRandomize={handleDecayRandomize}
+              ariaLabel="Trails randomizer style"
+              buttonLabel="Randomize Trails gradient"
+              options={TRAIL_GRADIENT_STYLES}
+              value={selectedTrailGradientStyle}
+              onChange={(value) => setRandomizerStrategy('trailGradient', value)}
+              onRandomize={handleTrailRandomize}
             />
           )}
           {shadingMode === 'lifecycle' && (
@@ -182,14 +184,14 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
             <>
               <MonoVisualControls />
               {showsLineageStrength && <LineageStrengthControl />}
-              <TrailVisualControls />
+              <PersistenceVisualControls />
             </>
           )}
           {shadingMode === 'age' && (
             <>
               <AgeVisualControls />
               {showsLineageStrength && <LineageStrengthControl />}
-              <TrailVisualControls />
+              <PersistenceVisualControls />
             </>
           )}
           {shadingMode === 'decay' && (
@@ -198,12 +200,12 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
                 <span>Alive color</span>
                 <ColorPicker
                   aria-label="Alive color"
-                  value={decayAliveColor}
-                  onChange={setDecayAliveColor}
+                  value={monoColor}
+                  onChange={setMonoColor}
                 />
               </div>
 
-              <DecayVisualControls />
+              <TrailVisualControls />
               {showsLineageStrength && <LineageStrengthControl />}
             </>
           )}
@@ -220,10 +222,10 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
                   <AgeVisualControls />
                 </CollapsibleSection>
                 <CollapsibleSection
-                  sectionId="visual-lifecycle-decay"
-                  title="Decay Gradient"
+                  sectionId="visual-lifecycle-trails"
+                  title="Trails Gradient"
                 >
-                  <DecayVisualControls />
+                  <TrailVisualControls />
                 </CollapsibleSection>
               </CollapsibleSectionStack>
               {showsLineageStrength && <LineageStrengthControl />}
@@ -237,8 +239,8 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
           />
         )}
         {shadingMode === 'decay' && (
-          <DecayGradientPresetList
-            onSelectPreset={selectDecayGradientPreset}
+          <TrailGradientPresetList
+            onSelectPreset={selectTrailGradientPreset}
           />
         )}
         {shadingMode === 'refractory' && (

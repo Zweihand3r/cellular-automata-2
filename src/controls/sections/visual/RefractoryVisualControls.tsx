@@ -20,9 +20,7 @@ export function RefractoryVisualControls({
   variant = 'editor',
 }: RefractoryVisualControlsProps) {
   const stateCount = useInstrumentStore((state) => state.rule.stateCount);
-  const aliveColor = useInstrumentStore(
-    (state) => state.refractoryAliveColor,
-  );
+  const aliveColor = useInstrumentStore((state) => state.monoColor);
   const stops = useInstrumentStore(
     (state) => state.refractoryGradientStops,
   );
@@ -35,9 +33,7 @@ export function RefractoryVisualControls({
   const removeStop = useInstrumentStore(
     (state) => state.removeRefractoryGradientStop,
   );
-  const setAliveColor = useInstrumentStore(
-    (state) => state.setRefractoryAliveColor,
-  );
+  const setAliveColor = useInstrumentStore((state) => state.setMonoColor);
   const updateStop = useInstrumentStore(
     (state) => state.updateRefractoryGradientStop,
   );

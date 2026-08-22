@@ -1,4 +1,3 @@
-import type { ShadingMode } from '../../../../constants/visualPresets';
 import {
   getVolumeMaxNeighborCount,
   VOLUME_NEIGHBORHOOD_OPTIONS,
@@ -18,14 +17,6 @@ import type {
 import { getVolumeSeedPattern } from '../../../../simulation/volume/seeding/volumeSeedPatterns';
 import { getVolumeRefractoryStateCount } from '../../../../simulation/volume/rules/volumeRule';
 import type { InstrumentSnapshot } from '../../../../state/snapshots/snapshotTypes';
-
-const shadingModeLabels: Record<ShadingMode, string> = {
-  age: 'Age',
-  decay: 'Decay',
-  lifecycle: 'Lifecycle',
-  mono: 'Mono',
-  refractory: 'Refractory',
-};
 
 const volumeColorModeLabels = {
   age: 'Age',
@@ -160,7 +151,7 @@ function createSnapshotSeedLabel(snapshot: InstrumentSnapshot) {
 function createSnapshotVisualLabel(snapshot: InstrumentSnapshot) {
   return snapshot.type === '3d'
     ? volumeColorModeLabels[snapshot.state.colorMode]
-    : shadingModeLabels[snapshot.state.shadingMode];
+    : createFlatVisualLayerLabel(snapshot.state.visualLayers);
 }
 
 function createVisualStateDetails(
@@ -202,10 +193,7 @@ function createVisualStateDetails(
 
   const details: SnapshotStateDetail[] = [];
 
-  if (
-    snapshot.state.shadingMode === 'age'
-    || snapshot.state.shadingMode === 'lifecycle'
-  ) {
+  if (snapshot.state.visualLayers.age) {
     details.push({
       label: 'Age',
       value: formatPhaseDetails(
@@ -216,7 +204,7 @@ function createVisualStateDetails(
     });
   }
 
-  if (snapshot.state.shadingMode === 'refractory') {
+  if (snapshot.state.visualLayers.refractory) {
     const stateCount = getRefractoryStateCount(
       snapshot.state.rule.stateCount,
     );
@@ -227,21 +215,35 @@ function createVisualStateDetails(
     });
   }
 
-  if (
-    snapshot.state.shadingMode === 'decay'
-    || snapshot.state.shadingMode === 'lifecycle'
-  ) {
+  if (snapshot.state.visualLayers.trails) {
     details.push({
-      label: 'Decay',
-      value: formatPhaseDetails(
-        snapshot.state.decayLength,
-        snapshot.state.decayLoop,
-        snapshot.state.decayGradientStops.length,
-      ),
+      label: 'Trails',
+      value: [
+        formatPhaseDetails(
+          snapshot.state.trailLength,
+          snapshot.state.trailLoop,
+          snapshot.state.trailGradientStops.length,
+        ),
+        snapshot.state.trailOnset === 'after-refractory'
+          ? 'after refractory'
+          : 'at death',
+      ].join(' · '),
     });
   }
 
   return details;
+}
+
+function createFlatVisualLayerLabel(
+  layers: Extract<InstrumentSnapshot, { type: '2d' }>['state']['visualLayers'],
+) {
+  const enabledLayers = [
+    layers.age ? 'Age' : null,
+    layers.refractory ? 'Refractory' : null,
+    layers.trails ? 'Trails' : null,
+  ].filter((label): label is string => label !== null);
+
+  return enabledLayers.length > 0 ? enabledLayers.join(' + ') : 'Mono';
 }
 
 function resolveSeedVariantLabel(

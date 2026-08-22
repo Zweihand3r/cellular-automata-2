@@ -37,18 +37,16 @@ export type EngineVisualSettings = {
   lineageMixAmount: number;
   backgroundColor: [number, number, number];
   lineageColors: [number, number, number][];
-  decayAliveColor: [number, number, number];
   monoColor: [number, number, number];
   ageGradient: CompiledAgeGradient;
   ageLoop: boolean;
-  decayGradient: CompiledAgeGradient;
-  decayLoop: boolean;
-  refractoryAliveColor: [number, number, number];
+  trailGradient: CompiledAgeGradient;
+  trailLoop: boolean;
   refractoryGradient: CompiledGradient;
   stateCount: number;
   experimentalGlowEnabled: boolean;
   experimentalGlowRadius: number;
-  trailAmount: number;
+  persistenceAmount: number;
 };
 
 export type PlanetViewSettings = {

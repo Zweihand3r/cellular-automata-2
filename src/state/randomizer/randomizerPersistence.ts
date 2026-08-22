@@ -1,6 +1,6 @@
 import {
   AGE_GRADIENT_STYLES,
-  DECAY_GRADIENT_STYLES,
+  TRAIL_GRADIENT_STYLES,
   LIFECYCLE_GRADIENT_STYLES,
   REFRACTORY_GRADIENT_STYLES,
 } from '../../constants/visualPresets';
@@ -26,15 +26,22 @@ import type {
 
 type LegacyRandomizerSelections =
   & Omit<Partial<RandomizerStrategies>, 'rule'>
-  & { rule?: unknown };
+  & { decayGradient?: unknown; rule?: unknown };
+
+type LegacyRandomizerLocks = Partial<RandomizerState['locks']> & {
+  decayLength?: boolean;
+  decayLoop?: boolean;
+  shadingMode?: boolean;
+};
 
 type PersistedRandomizerState =
-  & Omit<Partial<RandomizerState>, 'strategies'>
+  & Omit<Partial<RandomizerState>, 'locks' | 'strategies'>
   & {
     // Pre-v2 storage fields stay confined to this migration boundary.
     archetypes?: LegacyRandomizerSelections;
     ruleMode?: unknown;
-    strategies?: Partial<RandomizerStrategies>;
+    locks?: LegacyRandomizerLocks;
+    strategies?: Partial<RandomizerStrategies> & { decayGradient?: unknown };
   };
 
 export function mergePersistedRandomizerState(
@@ -49,6 +56,11 @@ export function mergePersistedRandomizerState(
   const readStrategy = <TTarget extends keyof RandomizerStrategies>(
     target: TTarget,
   ) => strategies?.[target] ?? legacySelections?.[target];
+  const readTrailStrategy = () =>
+    strategies?.trailGradient
+    ?? strategies?.decayGradient
+    ?? legacySelections?.trailGradient
+    ?? legacySelections?.decayGradient;
 
   return {
     ...currentState,
@@ -59,10 +71,10 @@ export function mergePersistedRandomizerState(
         AGE_GRADIENT_STYLES,
         initialRandomizerStrategies.ageGradient,
       ),
-      decayGradient: normalizeRandomizerStyle(
-        readStrategy('decayGradient'),
-        DECAY_GRADIENT_STYLES,
-        initialRandomizerStrategies.decayGradient,
+      trailGradient: normalizeRandomizerStyle(
+        readTrailStrategy(),
+        TRAIL_GRADIENT_STYLES,
+        initialRandomizerStrategies.trailGradient,
       ),
       instrument: normalizeInstrumentRandomizerFocus(
         readStrategy('instrument'),

@@ -7,19 +7,22 @@ import {
   createRandomAgeGradient,
   createRandomBackgroundColor,
 } from '../../visual/ageGradientRandomizer';
-import { createRandomDecayGradient } from '../../visual/decayGradientRandomizer';
+import { createRandomTrailGradient } from '../../visual/trailGradientRandomizer';
 import { createRandomLifecycleGradient } from '../../visual/lifecycleGradientRandomizer';
-import { createRandomMonoColor } from '../../visual/monoColorRandomizer';
 import {
   createTonalGradientVisual,
   type TonalGradientStyleSelection,
   type TonalGradientProfile,
 } from '../../visual/tonalGradientGenerator';
 import type { InstrumentState } from '../instrument/instrumentTypes';
+import {
+  legacyShadingModeToVisualLayers,
+  visualLayersToLegacyShadingMode,
+} from '../../visual/visualLayerCompatibility';
 import { selectIndexedLineageControlsAvailable } from '../instrument/selectors';
 import {
   resolveAgeGradientStyle,
-  resolveDecayGradientStyle,
+  resolveTrailGradientStyle,
   resolveLifecycleGradientStyle,
 } from './gradientRandomizer';
 import type {
@@ -121,16 +124,15 @@ export function createLineageTonalGradientPatch(
       ? {}
       : { backgroundColor: visual.backgroundColor }),
     monoColor: visual.monoColor,
-    shadingMode: visual.shadingMode,
+    visualLayers: legacyShadingModeToVisualLayers(visual.shadingMode),
     lineageColorEnabled: true,
     lineageMixAmount: 1,
     ageGradientStops: visual.ageGradientStops,
     ...(locks.ageLength ? {} : { ageLength: visual.ageLength }),
     ...(locks.ageLoop ? {} : { ageLoop: visual.ageLoop }),
-    decayAliveColor: visual.decayAliveColor,
-    decayGradientStops: visual.decayGradientStops,
-    ...(locks.decayLength ? {} : { decayLength: visual.decayLength }),
-    ...(locks.decayLoop ? {} : { decayLoop: visual.decayLoop }),
+    trailGradientStops: visual.trailGradientStops,
+    ...(locks.trailLength ? {} : { trailLength: visual.trailLength }),
+    ...(locks.trailLoop ? {} : { trailLoop: visual.trailLoop }),
   };
 }
 
@@ -144,8 +146,8 @@ function createRandomVisualPatch(
     ? state.backgroundColor
     : createRandomBackgroundColor();
   const includeBackgroundColor = !locks.backgroundColor;
-  const shadingMode = locks.shadingMode
-    ? state.shadingMode
+  const shadingMode = locks.composition
+    ? visualLayersToLegacyShadingMode(state.visualLayers)
     : pickRandomGradientShadingMode(profile.shadingModes);
 
   const createProfiledPatch = (visualPatch: Partial<InstrumentState>) => ({
@@ -160,13 +162,13 @@ function createRandomVisualPatch(
         strategies,
         backgroundColor,
         includeBackgroundColor,
-        !locks.shadingMode,
+        !locks.composition,
       ),
     );
   }
 
   const nextShadingMode =
-    !locks.shadingMode && (shadingMode === 'age' || shadingMode === 'decay')
+    !locks.composition && (shadingMode === 'age' || shadingMode === 'decay')
       ? shadingMode
       : undefined;
 
@@ -206,25 +208,23 @@ function createRandomIndependentGradientVisualPatch(
     style: resolveAgeGradientStyle(strategies),
     backgroundColor,
   });
-  const decayVisual = createRandomDecayGradient({
-    style: resolveDecayGradientStyle(strategies),
+  const trailVisual = createRandomTrailGradient({
+    style: resolveTrailGradientStyle(strategies),
     backgroundColor,
   });
 
   return {
     ...(includeBackgroundColor ? { backgroundColor } : {}),
-    monoColor: createRandomMonoColor(
-      backgroundColor,
-      ageVisual.ageGradientStops,
-    ),
     ageGradientStops: ageVisual.ageGradientStops,
     ...(locks.ageLength ? {} : { ageLength: ageVisual.ageLength }),
     ...(locks.ageLoop ? {} : { ageLoop: ageVisual.ageLoop }),
-    decayAliveColor: decayVisual.decayAliveColor,
-    decayGradientStops: decayVisual.decayGradientStops,
-    ...(locks.decayLength ? {} : { decayLength: decayVisual.decayLength }),
-    ...(locks.decayLoop ? {} : { decayLoop: decayVisual.decayLoop }),
-    ...(shadingMode ? { shadingMode } : {}),
+    monoColor: trailVisual.monoColor,
+    trailGradientStops: trailVisual.trailGradientStops,
+    ...(locks.trailLength ? {} : { trailLength: trailVisual.trailLength }),
+    ...(locks.trailLoop ? {} : { trailLoop: trailVisual.trailLoop }),
+    ...(shadingMode
+      ? { visualLayers: legacyShadingModeToVisualLayers(shadingMode) }
+      : {}),
   };
 }
 
@@ -242,15 +242,16 @@ function createRandomLifecycleVisualPatch(
 
   return {
     ...(includeBackgroundColor ? { backgroundColor } : {}),
-    monoColor: createRandomMonoColor(backgroundColor, visual.ageGradientStops),
     ageGradientStops: visual.ageGradientStops,
     ...(locks.ageLength ? {} : { ageLength: visual.ageLength }),
     ...(locks.ageLoop ? {} : { ageLoop: visual.ageLoop }),
-    decayAliveColor: visual.decayAliveColor,
-    decayGradientStops: visual.decayGradientStops,
-    ...(locks.decayLength ? {} : { decayLength: visual.decayLength }),
-    ...(locks.decayLoop ? {} : { decayLoop: visual.decayLoop }),
-    ...(includeShadingMode ? { shadingMode: 'lifecycle' as const } : {}),
+    monoColor: visual.monoColor,
+    trailGradientStops: visual.trailGradientStops,
+    ...(locks.trailLength ? {} : { trailLength: visual.trailLength }),
+    ...(locks.trailLoop ? {} : { trailLoop: visual.trailLoop }),
+    ...(includeShadingMode
+      ? { visualLayers: legacyShadingModeToVisualLayers('lifecycle') }
+      : {}),
   };
 }
 

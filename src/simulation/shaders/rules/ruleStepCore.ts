@@ -37,8 +37,8 @@ uniform float survivalMask[${maskSize}];${
 }
 uniform float ageStep;
 uniform bool ageLoop;
-uniform float decayStep;
-uniform bool decayLoop;
+uniform float trailStep;
+uniform bool trailLoop;
 uniform float stateCount;
 ${lineageShader.uniforms}
 varying vec2 vUv;
@@ -82,9 +82,9 @@ ${createNeighborSampleBlock(neighbors, usesCustomNeighborhoodMask)}
   float ruleDead = isRuleDeadCellStateByte(previousState);
   float refractory = ruleDead * (1.0 - empty);
   float previousPhaseCode = unpackCellPhaseCode(previousCell.gb);
-  float decaying =
+  float trailing =
     ruleDead *
-    isDecayCellPhase(previousPhaseCode);
+    isTrailCellPhase(previousPhaseCode);
   float previousPhase = unpackCellPhase(previousPhaseCode);
   float survives = alive * enabledFor(neighbors, survivalMask);
   float born = empty * enabledFor(neighbors, birthMask);
@@ -92,13 +92,13 @@ ${createNeighborSampleBlock(neighbors, usesCustomNeighborhoodMask)}
   float aged = survives * (previousPhase + ageStep) + born * ageStep;
   float nextAge = ageLoop ? fract(aged) : min(aged, 1.0);
   float justDied = alive * (1.0 - survives);
-  float continuesDecay = decaying * (1.0 - nextState);
-  float hasDecay = max(justDied, continuesDecay);
-  float decayed = justDied * decayStep + continuesDecay * (previousPhase + decayStep);
-  float nextDecay = decayLoop ? fract(decayed) : min(decayed, 1.0);
+  float continuesTrail = trailing * (1.0 - nextState);
+  float hasTrail = max(justDied, continuesTrail);
+  float trailed = justDied * trailStep + continuesTrail * (previousPhase + trailStep);
+  float nextTrail = trailLoop ? fract(trailed) : min(trailed, 1.0);
   vec2 packedPhase =
     nextState * packAgeCellPhase(nextAge) +
-    hasDecay * packDecayCellPhase(nextDecay);
+    hasTrail * packTrailCellPhase(nextTrail);
 ${lineageShader.transition}
   float maximumRefractoryState = max(floor(stateCount + 0.5) - 2.0, 0.0);
   float nextRefractoryState =

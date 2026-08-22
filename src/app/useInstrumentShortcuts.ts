@@ -163,7 +163,7 @@ export function useInstrumentShortcuts() {
 
       if (shadingMode) {
         event.preventDefault();
-        state.setShadingMode(shadingMode);
+        state.applyLegacyShadingMode(shadingMode);
       }
     };
 

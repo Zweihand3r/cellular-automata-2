@@ -14,6 +14,9 @@ dist-ssr
 *.local
 .cache/pattern-research/
 
+# Local agent execution plans
+.agent-plans/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

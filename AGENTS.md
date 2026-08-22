@@ -16,6 +16,40 @@ The app has moved past the initial living-canvas milestone. It now includes a sh
 - Keep the user in the loop before broad refactors, state-model changes, render-state format changes, or dependency additions.
 - When uncertain, prefer the smallest useful change that keeps the project understandable.
 
+## Work Modes, Milestones, And Local Execution Plans
+
+- Direct prompting is the default work mode. Treat the user's current request
+  as the complete scope unless they explicitly invoke a milestone, phase, or
+  local execution plan.
+- Direct work may include fixes, experiments, fine-tuning, post-phase
+  adjustments, or edits to a milestone or plan itself. The presence of an
+  active milestone or plan does not make that document an automatic task queue.
+- Use milestone-guided work only when the user explicitly asks to work on a
+  milestone or phase. `MILESTONES.md` is the tracked, durable overview of its
+  goals, fixed decisions, phases, status, and deferred work.
+- Use plan-guided work only when the user explicitly asks to implement or
+  follow `.agent-plans/ACTIVE.md`. A request to discuss, review, or edit that
+  plan is documentation work and does not authorize its implementation.
+- Do not automatically read or execute `.agent-plans/ACTIVE.md` during direct
+  work. When it is invoked, read `AGENTS.md`, the active milestone, and the
+  complete plan before editing. Follow its checkpoints in order, keep its
+  checklist current, and keep the app runnable between them.
+- Keep `milestones/` for tracked summaries of completed milestones. Record
+  important outcomes and deviations there, not every implementation step.
+- Use the gitignored `.agent-plans/ACTIVE.md` for a detailed, disposable plan
+  covering one current phase. A handoff prompt should explicitly invoke it.
+- Never leave a durable product or architecture decision only in the ignored
+  execution plan. Promote it to `MILESTONES.md`, `AGENTS.md`, or the relevant
+  tracked module documentation before implementation depends on it.
+- Do not update milestone status or plan checklists for incidental direct work
+  unless the user asks. If direct work conflicts with a fixed milestone
+  decision, point out the conflict instead of silently rewriting the tracker.
+- Intervening direct work may make a local plan stale. Re-audit the plan against
+  the current code whenever it is invoked after other changes.
+- At completion of milestone- or plan-guided work, update the tracked milestone
+  with status, meaningful outcomes, and necessary deviations before retiring
+  or replacing the local execution plan.
+
 ## Reuse Existing Internals First
 
 - Before changing a subsystem, check whether its directory has a local `README.md` with usage, intent, or implementation notes. Treat it as the first stop for module-specific context, then inspect the code.
@@ -41,8 +75,8 @@ The app has moved past the initial living-canvas milestone. It now includes a sh
   countdown `1–254`, and alive `255`. Only alive cells count as neighbours;
   only empty cells are eligible for birth.
 - `G+B` pack one tagged 16-bit lifecycle value. Codes `0–32767` carry a
-  15-bit age payload and codes `32768–65535` carry a 15-bit visual-decay
-  payload, so decay remains identifiable when its normalized phase is zero.
+  15-bit age payload and codes `32768–65535` carry a 15-bit Trails payload,
+  so Trails remain identifiable when their normalized phase is zero.
 - `A` stores lineage data. Indexed grids use bytes `0–7` as lineage IDs.
   Hue-saturation image grids reserve byte `0` for neutral cells and use bytes
   `1–240` for 24 hue bands across 10 saturation levels. Bytes `241–255` are
@@ -50,11 +84,11 @@ The app has moved past the initial living-canvas milestone. It now includes a sh
 - Keep the default rule and display shaders lineage-free. Lineage inheritance
   and color decoding belong in generated shader variants selected by the
   applied lineage strategy and encoding.
-- Preserve age/decay phase continuity across visual-mode switches unless deliberately changing the state format.
-- Refractory shading is a 2D presentation mode independent of visual decay.
-  It colors `R = C - 2 ... 1` in countdown order and hides tagged decay once
-  `R` reaches zero. Its manually tuned colors are changed only by its dedicated
-  controls, not by global or Visual randomization.
+- Preserve Age/Trails phase continuity across visual-layer switches unless deliberately changing the state format.
+- The Refractory layer is independent of Trails. It colors
+  `R = C - 2 ... 1` in countdown order and takes visual priority over Trails
+  while `R > 0`; Trails onset controls whether their phase starts at death or
+  after the countdown. Keep Refractory colors in its dedicated gradient state.
 - The spare ping-pong target may be used as previous-state memory between passes, but do not read from and write to the same render target in a single pass.
 - Brush-added live cells should start with one age step packed into `G+B`; erased cells should clear to dead/zero phase.
 - Keep seed, brush, and direct grid mutation behavior aligned with phase packing.
@@ -74,6 +108,16 @@ The app has moved past the initial living-canvas milestone. It now includes a sh
 
 ## Snapshots, Presets, And Grid-Dependent State
 
+- Support only the current snapshot schema and version. Do not plan or
+  implement backward-compatible snapshot migrations or legacy field aliases.
+  When the schema changes, bump the version and reject older or mismatched
+  snapshots with a clear error.
+- Allow partial current-version clipboard and console imports. Require the
+  current version and instrument type, merge omitted top-level state fields
+  from that instrument's default snapshot, and validate the complete result.
+  Supplied nested objects must be complete, and arrays replace their defaults.
+  This is current-schema authoring convenience, not backward compatibility.
+- Keep captured and saved snapshots complete.
 - Snapshot and preset work should preserve the resolved grid dimensions that produced a pattern. Store the active grid width/height as reproducibility metadata rather than relying only on whether the grid was auto-derived or manually set.
 - Grid-dependent features should restore or validate against the resolved snapshot/preset grid before applying seeds, rules, or other pattern-sensitive state.
 - Future grid-local features such as custom rule zones should serialize their areas in cell coordinates when exact reproduction matters. Use normalized coordinates only when the feature is explicitly intended to scale across resolutions.

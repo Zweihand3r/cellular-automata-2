@@ -1,94 +1,126 @@
-# Milestones
-
-## Epic: Pattern Catalogue And Fixed Seeds
+# Milestone: Compositional Visual Profiles
 
 Status: **Active**
 
-Goal: turn the runtime pattern catalogue into one reusable fixed-pattern
-source for discovery, whole-grid seeding, and Seed Designer. Keep the existing
-procedural seed modes intact and reuse their preview, placement, age, and
-lineage infrastructure where it fits. Fixed brushes will follow the Draw UI
-overhaul.
+Goal: replace exclusive shading modes with coherent visual profiles composed
+from a base background/mono treatment and independently enabled Age,
+Refractory, and Trails layers. Complete and stabilize the system in 2D before
+porting the same composition and lifecycle to the Volume instrument.
 
-### Working Rules
+## Fixed Decisions
 
-- Keep the TypeScript pattern definitions authoritative at runtime. Research
-  docs and ignored cache data remain provenance and verification material.
-- Treat `Fixed` as a distinct, opt-in source, not another procedural pattern or
-  a replacement for the current procedural modes. Keep it out of random seed
-  selection until that policy is designed explicitly.
-- Include multistate patterns. Mapping to the documented rule must reproduce
-  their refractory phase; other active rules may adapt that phase to their
-  available state range.
-- Preserve explicit seed application and existing left-add/right-erase brush
-  behavior. Applying a documented rule remains an explicit, undoable action.
-- Run only relevant automated checks at each phase. Defer browser validation
-  until the complete milestone is wired.
+- Rename tagged post-death `Decay` to `Trails`; rename the existing frame
+  feedback `Trails` control to `Persistence`.
+- Compose 2D cells in this order: Background, Trails, Refractory, Mono, Age,
+  then lineage/glow. Refractory replaces Trails where both masks apply; Volume
+  adopts the same priority after the 2D behavior is pinned.
+- Keep Trails onset independent of layer visibility: `At death` preserves the
+  current overlap; `After refractory` produces Age -> Refractory -> Trails.
+- A composition lock freezes all layer toggles. Layer appearance locks protect
+  colors/gradients; timing locks remain separate. Disabled layers retain full
+  appearance data.
+- Global Visual randomization may update Refractory as part of one coherent
+  family; dedicated layer randomizers remain available.
+- Snapshots support only their current schema version. Schema changes reject
+  old snapshots instead of adding migrations or legacy aliases.
 
-## Phase 1: Shared Fixed-Pattern Foundation
+## Phase 1: State And Naming
 
-- [x] Move decoded-pattern lookup and caching out of catalogue presentation so
-  simulation and UI consumers share one source.
-- [x] Add one fixed-pattern configuration containing pattern ID, canonical D4
-  transform, placement offset, and single/repeat placement settings. Derive the
-  transformed footprint instead of storing editable pattern dimensions.
-- [x] Build one mask/placement path for RLE states, transforms, clipping, and
-  tiling. Map live and refractory source states into the engine's `R` contract
-  and stamp age/lineage without duplicating seed and brush generators.
-- [x] Support both whole-grid replacement for seeds and local additive stamps
-  for brushes. Keep placement reusable for later procedural tiling.
-- [x] Add dormant fixed-pattern store defaults for Seed and Brush so Phase 2
-  can activate the shared source without parallel state models.
+Implementation is complete and passes static and snapshot integration checks.
+Phase closure is pending the browser smoke pass because no browser-control
+surface was available during implementation or review.
 
-Phase check: run focused deterministic pattern/transform checks where
-practical, then `npm run lint`, `npm run build`, and `git diff --check`.
+- [x] Replace 2D `shadingMode` with explicit layer flags and add Trails onset.
+- [x] Rename decay-phase state, actions, constants, gradients, brush fields,
+  and UI copy to Trails without changing the packed `G+B` encoding.
+- [x] Rename screen-space trail state, controls, and shader terminology to
+  Persistence.
+- [x] Remove mode-specific living colors in favor of one Mono color plus the
+  optional Age layer.
 
-## Phase 2: Catalogue And Seed Workflows
+Snapshot schema v3 landed with Phase 1 because these state names are
+serialized. It rejects older schemas and materializes current-version partial
+imports from instrument defaults; Phase 5 still owns the broader persistence
+and presentation work.
 
-- [x] Add `Fixed` to Seed. Show the selected pattern, transformed footprint,
-  age stamp, X/Y offset, and catalogue navigation while hiding irrelevant
-  procedural and editable width/height controls. Switching to Fixed reapplies
-  an existing selection; catalogue selection in Seed context applies it.
-- [x] Add Fixed to Seed Designer without replacing its pause/preview session.
-  Catalogue selection updates the draft preview only; the designer's existing
-  Apply actions remain the live-grid commit point. Add D4 transforms and
-  `Preview: Age | Refractory`, using a tonal refractory-state gradient.
-- [x] Add reusable favorites and a persisted recent-pattern history. Show
-  segmented Favorites/Recent choices in Fixed Seed and Seed Designer, plus
-  the newest twelve recents as designer shortcuts; keep the full catalogue as
-  the discovery and fallback surface.
-- [x] Wire an explicit pattern-rule policy with rule/neighborhood detail and an
-  undo notification. Ensure selection only changes the rule when that policy
-  is enabled, and remove any remaining presentation-only rule actions.
-- [x] Add designer-only `Single | Repeat` placement with read-only pattern
-  size, explicit columns/rows, X/Y gaps, and offsets. Keep complete Fixed
-  instances intact and retain area tiling for later procedural use.
-- [x] Add category-first catalogue discovery with tokenized search and one
-  combined filter popover for collection, category, current rule, state count,
-  and multi-select tags. Keep discovery state session-only, the fixed controls
-  outside the scrolling list, and expanded previews lazy.
+## Phase 2: Simulation And Rendering
 
-Phase check: run `npm run lint`, `npm run build`, and `git diff --check`, then
-perform one final browser pass covering the implemented catalogue and seed
-contexts, binary and multistate previews, seed apply/designer draft behavior,
-transforms, tiling, keyboard use, and narrow layouts.
+- [ ] Support Trails advancing at death or only after `R` reaches zero. Keep
+  seeds, brushes, direct mutations, loops, and phase continuity aligned.
+- [ ] Replace the 2D display-mode branch with independent layer uniforms and
+  the fixed composition order. Preserve lineage, glow, planet, and preview
+  behavior.
+- [ ] Make Persistence a post-composition effect instead of disabling it for
+  particular layer combinations.
 
-### Exit Condition
+## Phase 3: Controls And Commands
 
-All catalogue patterns can be discovered and used as reproducible fixed seeds
-through shared generation and placement code. Seed Designer previews the same
-result it applies, documented rules remain explicit and undoable, procedural
-workflows remain intact, and the complete flow passes the final browser
-regression check.
+- [ ] Replace shading selectors with compact Age, Refractory, and Trails
+  toggles and matching customization sections. Keep Background and Mono as
+  base controls.
+- [ ] Make layer presets and brush/seed helpers enable only their target layer
+  without disabling other layers.
+- [ ] Change number shortcuts to toggle layers (`1` Age, `2` Refractory, `3`
+  Trails).
+- [ ] Update console output, snapshot summaries, labels, and accessibility
+  text to the new terminology.
 
-### Deferred
+## Phase 4: Families, Randomization, And Locks
 
-- Recent-pattern shortcuts in the Home Patterns section.
-- The Draw UI overhaul and fixed-pattern Brush/Brush Designer workflows,
-  including real brush catalogue contexts and removal of the temporary role
-  selector.
-- A pointer-position or radial brush transform menu; right-click remains erase.
-- Per-pattern reference links in the catalogue and the consolidated About
-  section.
-- Fixed-pattern snapshot persistence and snapshot-version migrations.
-- Persistent emitters, pattern editing, and 3D pattern integration.
+- [ ] Generate Background, Mono, Age, Refractory, and Trails from one visual
+  family, including disabled layers. Reuse the existing gradient generators
+  behind the family boundary.
+- [ ] Randomize layer composition independently, respect the composition lock,
+  and exclude unavailable Refractory results for C2 rules.
+- [ ] Add per-layer appearance locks and randomizers. Treat locked colors as
+  family anchors and retain the existing timing locks.
+- [ ] Preserve Any/Structured and lineage-tonal behavior.
+
+## Phase 5: 2D Persistence
+
+- [ ] Keep defaults, saved/clipboard snapshots, randomizer persistence, and
+  snapshot presentation aligned with profiles, locks, onset, and Persistence.
+- [ ] Bump the snapshot version for schema changes and reject older or
+  mismatched snapshots without migration.
+- [ ] Ensure live state and newly captured snapshots use only the
+  compositional model.
+
+## Phase 6: Volume Port
+
+- [ ] Replace `VolumeColorMode` with Age, Refractory, and Trails layer flags,
+  the shared composition lock, layer appearance locks, and matching shortcuts
+  and controls.
+- [ ] Convert Volume `G+B` to the tagged Age/Trails contract. Advance Trails
+  at death or after refractory release and align seed and mutation passes.
+- [ ] Extend voxel visibility and shading for Trails and the shared layer
+  priority. Completed non-looping Trails must not leave invisible occluding
+  voxels; preserve lineage, sizing, lighting, and seed preview behavior.
+- [ ] Reuse the visual-family and layer-randomization paths for all Volume
+  layers, including unavailable-Refractory handling for C2 rules.
+- [ ] Update Volume snapshots and randomizer persistence to layer compositions,
+  bumping their schema version without migrating older snapshots.
+
+## Phase 7: Verification And Cleanup
+
+- [ ] Verify all eight layer combinations, both Trails onsets, C2/C3+ rules,
+  shortcuts, randomizer locks, family coherence, and snapshot validation in
+  both instruments.
+- [ ] Regression-test 2D lineage/glow/Persistence/planet behavior and Volume
+  lineage/sizing/lighting/preview/voxel visibility.
+- [ ] Remove obsolete mode enums, selectors, branches, uniforms, mode-specific
+  living colors, visual-only Decay names, and superseded generators. Retain
+  old names only where they are real rule terminology.
+- [ ] Update visual architecture documentation, run `npm run lint`,
+  `npm run build`, `git diff --check`, and complete the final browser pass.
+
+## Exit Condition
+
+Every current visual can be reproduced through layers, complete coherent
+families survive layer toggling, randomization and locks work at composition
+and appearance levels, and both instruments support immediate and sequential
+Age/Refractory/Trails lifecycles without legacy mode paths.
+
+## Deferred
+
+- Blended Refractory/Trails composition and per-layer activation pins.
+- Simultaneous immediate and post-refractory trail clocks.

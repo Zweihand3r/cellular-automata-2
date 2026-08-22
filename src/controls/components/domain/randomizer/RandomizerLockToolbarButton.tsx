@@ -13,8 +13,8 @@ const lockTargetLabels: Record<RandomizerLockSection, string> = {
   ageLength: 'age length',
   ageLoop: 'age loop',
   backgroundColor: 'background color',
-  decayLength: 'decay length',
-  decayLoop: 'decay loop',
+  trailLength: 'Trails length',
+  trailLoop: 'Trails loop',
   rule: 'rule randomizer',
   ruleNeighborhood: 'rule neighborhood',
   seed: 'seed randomizer',
@@ -22,7 +22,7 @@ const lockTargetLabels: Record<RandomizerLockSection, string> = {
   seedMode: 'seed mode',
   seedRegion: 'seed area',
   seedVariant: 'seed variant',
-  shadingMode: 'shading mode',
+  composition: 'visual composition',
   visual: 'visual randomizer',
 };
 

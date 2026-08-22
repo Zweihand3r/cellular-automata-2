@@ -5,14 +5,14 @@ import type {
 
 export type BrushPrimitiveShape = 'square' | 'diamond' | 'circle';
 export type BrushShape = BrushPrimitiveShape | 'custom' | 'pattern';
-export type BrushStampMode = 'alive' | 'decay' | 'refractory';
+export type BrushStampMode = 'alive' | 'trail' | 'refractory';
 
 type BrushStampPhasePayload = {
   phase: number;
 };
 
 export type BrushStampPayload =
-  | (BrushStampPhasePayload & { mode: 'alive' | 'decay' })
+  | (BrushStampPhasePayload & { mode: 'alive' | 'trail' })
   | (BrushStampPhasePayload & {
       mode: 'refractory';
       refractoryState: number;

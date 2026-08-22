@@ -1,6 +1,6 @@
 import {
   AGE_GRADIENT_STYLES,
-  DECAY_GRADIENT_STYLES,
+  TRAIL_GRADIENT_STYLES,
   LIFECYCLE_GRADIENT_STYLES,
 } from '../../constants/visualPresets';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
@@ -12,13 +12,14 @@ import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
 import { SHADING_MODE_OPTIONS } from '../components/domain/visual/visualModeOptions';
 import { AgeVisualControls } from './visual/AgeVisualControls';
-import { DecayVisualControls } from './visual/DecayVisualControls';
+import { TrailVisualControls } from './visual/TrailVisualControls';
 import { MonoVisualControls } from './visual/MonoVisualControls';
 import { RefractoryVisualControls } from './visual/RefractoryVisualControls';
 import { ShadingModeSelect } from './visual/ShadingModeSelect';
-import { TrailVisualControls } from './visual/TrailVisualControls';
+import { PersistenceVisualControls } from './visual/PersistenceVisualControls';
 import { VisualRandomizerControls } from './visual/VisualRandomizerControls';
 import './VisualSection.css';
+import { visualLayersToLegacyShadingMode } from '../../visual/visualLayerCompatibility';
 
 export type VisualSectionProps = {
   onVisualCustomizationOpen: () => void;
@@ -26,21 +27,24 @@ export type VisualSectionProps = {
 
 export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps) {
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
-  const shadingMode = useInstrumentStore((state) => state.shadingMode);
+  const visualLayers = useInstrumentStore((state) => state.visualLayers);
+  const shadingMode = visualLayersToLegacyShadingMode(visualLayers);
   const setBackgroundColor = useInstrumentStore((state) => state.setBackgroundColor);
-  const setShadingMode = useInstrumentStore((state) => state.setShadingMode);
+  const applyLegacyShadingMode = useInstrumentStore(
+    (state) => state.applyLegacyShadingMode,
+  );
   const isRandomizerLocked = useRandomizerStore((state) => state.locks.visual);
   const selectedAgeGradientStyle = useRandomizerStore(
     (state) => state.strategies.ageGradient,
   );
-  const selectedDecayGradientStyle = useRandomizerStore(
-    (state) => state.strategies.decayGradient,
+  const selectedTrailGradientStyle = useRandomizerStore(
+    (state) => state.strategies.trailGradient,
   );
   const selectedLifecycleGradientStyle = useRandomizerStore(
     (state) => state.strategies.lifecycleGradient,
   );
   const randomizeAgeGradient = useRandomizerStore((state) => state.randomizeAgeGradient);
-  const randomizeDecayGradient = useRandomizerStore((state) => state.randomizeDecayGradient);
+  const randomizeTrailGradient = useRandomizerStore((state) => state.randomizeTrailGradient);
   const randomizeLifecycleGradient = useRandomizerStore(
     (state) => state.randomizeLifecycleGradient,
   );
@@ -54,15 +58,15 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
     randomizeAgeGradient();
   };
 
-  const handleDecayRandomize = () => {
-    randomizeDecayGradient();
+  const handleTrailRandomize = () => {
+    randomizeTrailGradient();
   };
 
   const handleLifecycleRandomize = () => {
     randomizeLifecycleGradient();
   };
 
-  const showsTrailControls = ![
+  const showsPersistenceControls = ![
     'decay',
     'lifecycle',
     'refractory',
@@ -80,7 +84,7 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
               maxWidth={66}
               options={SHADING_MODE_OPTIONS}
               value={shadingMode}
-              onChange={setShadingMode}
+              onChange={applyLegacyShadingMode}
             />
           ),
         },
@@ -126,12 +130,12 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
       )}
       {shadingMode === 'decay' && (
         <VisualRandomizerControls
-          ariaLabel="Decay randomizer style"
-          buttonLabel="Randomize decay gradient"
-          options={DECAY_GRADIENT_STYLES}
-          value={selectedDecayGradientStyle}
-          onChange={(value) => setRandomizerStrategy('decayGradient', value)}
-          onRandomize={handleDecayRandomize}
+          ariaLabel="Trails randomizer style"
+          buttonLabel="Randomize Trails gradient"
+          options={TRAIL_GRADIENT_STYLES}
+          value={selectedTrailGradientStyle}
+          onChange={(value) => setRandomizerStrategy('trailGradient', value)}
+          onRandomize={handleTrailRandomize}
         />
       )}
       {shadingMode === 'refractory' && (
@@ -164,20 +168,20 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
             onCustomizeOpen={onVisualCustomizationOpen}
             variant="compact"
           />
-          <DecayVisualControls
+          <TrailVisualControls
             onCustomizeOpen={onVisualCustomizationOpen}
             variant="compact"
           />
         </>
       )}
       {shadingMode === 'decay' && (
-        <DecayVisualControls
+        <TrailVisualControls
           onCustomizeOpen={onVisualCustomizationOpen}
           variant="compact"
         />
       )}
 
-      {showsTrailControls && <TrailVisualControls />}
+      {showsPersistenceControls && <PersistenceVisualControls />}
     </CollapsibleSection>
   );
 }

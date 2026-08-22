@@ -12,8 +12,8 @@ export const initialRandomizerLocks: RandomizerLocks = {
   ageLength: false,
   ageLoop: false,
   backgroundColor: false,
-  decayLength: false,
-  decayLoop: false,
+  trailLength: false,
+  trailLoop: false,
   rule: false,
   ruleNeighborhood: true,
   seed: false,
@@ -21,7 +21,7 @@ export const initialRandomizerLocks: RandomizerLocks = {
   seedMode: false,
   seedRegion: false,
   seedVariant: false,
-  shadingMode: false,
+  composition: false,
   visual: false,
 };
 
@@ -29,8 +29,8 @@ export const forceUnlockedRandomizerLocks: RandomizerLocks = {
   ageLength: false,
   ageLoop: false,
   backgroundColor: false,
-  decayLength: false,
-  decayLoop: false,
+  trailLength: false,
+  trailLoop: false,
   rule: false,
   ruleNeighborhood: false,
   seed: false,
@@ -38,13 +38,13 @@ export const forceUnlockedRandomizerLocks: RandomizerLocks = {
   seedMode: false,
   seedRegion: false,
   seedVariant: false,
-  shadingMode: false,
+  composition: false,
   visual: false,
 };
 
 export const initialRandomizerStrategies: RandomizerStrategies = {
   ageGradient: 'any',
-  decayGradient: 'any',
+  trailGradient: 'any',
   instrument: 'any',
   lifecycleGradient: 'any',
   refractoryGradient: 'any',

@@ -13,6 +13,7 @@ import {
 import { InlineIconToggle } from '../../ui/InlineIconToggle';
 import { Slider } from '../../ui/Slider';
 import './BrushStampControls.css';
+import { visualLayersToLegacyShadingMode } from '../../../../visual/visualLayerCompatibility';
 
 export type BrushStampControlsProps = {
   showShadingShortcut?: boolean;
@@ -23,16 +24,16 @@ export function BrushStampControls({
 }: BrushStampControlsProps) {
   const brushStampMode = useInstrumentStore((state) => state.brushStampMode);
   const brushAgeStep = useInstrumentStore((state) => state.brushAgeStep);
-  const brushDecayStep = useInstrumentStore((state) => state.brushDecayStep);
+  const brushTrailStep = useInstrumentStore((state) => state.brushTrailStep);
   const brushRefractoryState = useInstrumentStore(
     (state) => state.brushRefractoryState,
   );
   const ageLength = useInstrumentStore((state) => state.ageLength);
-  const decayLength = useInstrumentStore((state) => state.decayLength);
+  const trailLength = useInstrumentStore((state) => state.trailLength);
   const stateCount = useInstrumentStore((state) => state.rule.stateCount);
   const setBrushStampMode = useInstrumentStore((state) => state.setBrushStampMode);
   const setBrushAgeStep = useInstrumentStore((state) => state.setBrushAgeStep);
-  const setBrushDecayStep = useInstrumentStore((state) => state.setBrushDecayStep);
+  const setBrushTrailStep = useInstrumentStore((state) => state.setBrushTrailStep);
   const setBrushRefractoryState = useInstrumentStore(
     (state) => state.setBrushRefractoryState,
   );
@@ -81,13 +82,13 @@ export function BrushStampControls({
         />
       )}
 
-      {brushStampMode === 'decay' && (
+      {brushStampMode === 'trail' && (
         <BrushStampStepControl
-          label="Decay step"
-          length={decayLength}
-          mode="decay"
-          value={Math.min(brushDecayStep, decayLength)}
-          onChange={setBrushDecayStep}
+          label="Trails step"
+          length={trailLength}
+          mode="trail"
+          value={Math.min(brushTrailStep, trailLength)}
+          onChange={setBrushTrailStep}
         />
       )}
 
@@ -116,8 +117,11 @@ function BrushStampShadingShortcut({
 }: {
   stampMode: BrushStampMode;
 }) {
-  const shadingMode = useInstrumentStore((state) => state.shadingMode);
-  const setShadingMode = useInstrumentStore((state) => state.setShadingMode);
+  const visualLayers = useInstrumentStore((state) => state.visualLayers);
+  const shadingMode = visualLayersToLegacyShadingMode(visualLayers);
+  const applyLegacyShadingMode = useInstrumentStore(
+    (state) => state.applyLegacyShadingMode,
+  );
   const target = BRUSH_STAMP_SHADING_TARGETS[stampMode];
   const isActive = shadingMode === target.mode;
 
@@ -127,7 +131,7 @@ function BrushStampShadingShortcut({
       label={`Switch shading to ${target.label}`}
       pressed={isActive}
       pressedLabel={`${target.label} shading active`}
-      onToggle={() => setShadingMode(target.mode)}
+      onToggle={() => applyLegacyShadingMode(target.mode)}
     />
   );
 }
@@ -137,7 +141,7 @@ const BRUSH_STAMP_SHADING_TARGETS: Record<
   { label: string; mode: ShadingMode }
 > = {
   alive: { label: 'Age', mode: 'age' },
-  decay: { label: 'Decay', mode: 'decay' },
+  trail: { label: 'Trails', mode: 'decay' },
   refractory: { label: 'Refractory', mode: 'refractory' },
 };
 

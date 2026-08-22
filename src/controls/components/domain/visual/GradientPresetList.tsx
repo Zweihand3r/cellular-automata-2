@@ -1,10 +1,10 @@
 import {
   AGE_GRADIENT_PRESETS,
-  DECAY_GRADIENT_PRESETS,
+  TRAIL_GRADIENT_PRESETS,
   REFRACTORY_GRADIENT_PRESETS,
   type AgeGradientPreset,
   type AgeGradientStop,
-  type DecayGradientPreset,
+  type TrailGradientPreset,
   type RefractoryGradientPreset,
 } from '../../../../constants/visualPresets';
 import './GradientPresetList.css';
@@ -27,21 +27,21 @@ export function AgeGradientPresetList({
   );
 }
 
-export function DecayGradientPresetList({
+export function TrailGradientPresetList({
   onSelectPreset,
 }: {
-  onSelectPreset: (preset: DecayGradientPreset) => void;
+  onSelectPreset: (preset: TrailGradientPreset) => void;
 }) {
   return (
     <GradientPresetList
-      ariaLabel="Decay gradient presets"
-      presets={DECAY_GRADIENT_PRESETS}
+      ariaLabel="Trails gradient presets"
+      presets={TRAIL_GRADIENT_PRESETS}
       getBackgroundColors={(preset) => [
         preset.backgroundColor,
-        preset.aliveColor,
+        preset.monoColor,
       ]}
       getMeta={(preset) => (
-        `${preset.decayLength} steps / ${preset.decayLoop ? 'loop' : 'hold'}`
+        `${preset.trailLength} steps / ${preset.trailLoop ? 'loop' : 'hold'}`
       )}
       onSelectPreset={onSelectPreset}
     />

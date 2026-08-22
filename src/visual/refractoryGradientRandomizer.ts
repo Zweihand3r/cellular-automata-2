@@ -130,8 +130,8 @@ export function createRandomRefractoryLifecycleGradient({
     ageGradientStops: visual.ageGradientStops,
     ageLength: visual.ageLength,
     ageLoop: visual.ageLoop,
-    refractoryAliveColor: visual.decayAliveColor,
-    refractoryGradientStops: visual.decayGradientStops,
+    refractoryAliveColor: visual.monoColor,
+    refractoryGradientStops: visual.trailGradientStops,
   };
 }
 

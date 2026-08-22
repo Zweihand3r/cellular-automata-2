@@ -56,16 +56,14 @@ uniform sampler2D stateTexture;
 uniform int visualMode;
 ${lineageUniforms}
 uniform vec3 backgroundColor;
-uniform vec3 decayAliveColor;
-uniform vec3 refractoryAliveColor;
 uniform float stateCount;
 uniform vec3 monoColor;
 uniform vec3 ageColors[12];
 uniform float agePositions[12];
 uniform int ageStopCount;
-uniform vec3 decayColors[12];
-uniform float decayPositions[12];
-uniform int decayStopCount;
+uniform vec3 trailColors[12];
+uniform float trailPositions[12];
+uniform int trailStopCount;
 uniform vec3 refractoryColors[12];
 uniform float refractoryPositions[12];
 uniform int refractoryStopCount;
@@ -89,12 +87,12 @@ vec3 colorForAge(float age) {
   );
 }
 
-vec3 colorForDecay(float decay) {
+vec3 colorForTrail(float trail) {
   return colorForGradient(
-    decay,
-    decayColors,
-    decayPositions,
-    decayStopCount
+    trail,
+    trailColors,
+    trailPositions,
+    trailStopCount
   );
 }
 
@@ -135,8 +133,8 @@ void main() {
   );
 
   float phaseCode = unpackCellPhaseCode(cell.gb);
-  float decaying =
-    isRuleDeadCellState(cell.r) * isDecayCellPhase(phaseCode);
+  float trailing =
+    isRuleDeadCellState(cell.r) * isTrailCellPhase(phaseCode);
   float phase = unpackCellPhase(phaseCode);
   vec3 liveColor = monoColor;
 
@@ -144,23 +142,23 @@ void main() {
     liveColor = colorForAge(phase);
 ${applyValueLineage}
   } else if (visualMode == 3) {
-    liveColor = decayAliveColor;
+    liveColor = monoColor;
 ${applyValueLineage}
   } else if (visualMode == 4) {
-    liveColor = refractoryAliveColor;
+    liveColor = monoColor;
 ${applyValueLineage}
   } else {
 ${applyMonoLineage}
   }
 
-  float showsDecay =
-    (visualMode == 2 || visualMode == 3) ? decaying : 0.0;
+  float showsTrails =
+    (visualMode == 2 || visualMode == 3) ? trailing : 0.0;
   float showsRefractory = visualMode == 4 ? refractory : 0.0;
-  float showsDeathLineage = max(showsDecay, showsRefractory);
+  float showsDeathLineage = max(showsTrails, showsRefractory);
   vec3 deadColor = showsRefractory > 0.5
     ? colorForRefractory(refractoryProgress)
-    : showsDecay > 0.5
-      ? colorForDecay(phase)
+    : showsTrails > 0.5
+      ? colorForTrail(phase)
       : backgroundColor;
 ${applyDeathLineage}
 

@@ -42,13 +42,13 @@ export type AgeGradientPreset = {
   stops: AgeGradientStop[];
 };
 
-export type DecayGradientPreset = {
+export type TrailGradientPreset = {
   id: string;
   name: string;
   backgroundColor: string;
-  aliveColor: string;
-  decayLength: number;
-  decayLoop: boolean;
+  monoColor: string;
+  trailLength: number;
+  trailLoop: boolean;
   stops: AgeGradientStop[];
 };
 
@@ -67,10 +67,10 @@ export type AgeGradientStyleOption = {
   label: string;
 };
 
-export type DecayGradientStyleId = 'echo' | 'fade' | 'stain';
+export type TrailGradientStyleId = 'echo' | 'fade' | 'stain';
 
-export type DecayGradientStyleOption = {
-  id: DecayGradientStyleId;
+export type TrailGradientStyleOption = {
+  id: TrailGradientStyleId;
   label: string;
 };
 
@@ -113,12 +113,10 @@ export const MAX_AGE_GRADIENT_STOPS = 12;
 export const MAX_PHASE_LENGTH_STEPS = 4096;
 export const DEFAULT_BACKGROUND_COLOR = '#000000';
 export const DEFAULT_MONO_COLOR = '#ffffff';
-export const DEFAULT_REFRACTORY_ALIVE_COLOR = '#ffffff';
 export const DEFAULT_REFRACTORY_GRADIENT_STOPS: AgeGradientStop[] = [
   { color: '#ff9a00', position: 0 },
   { color: '#a80000', position: 100 },
 ];
-export const DEFAULT_SHADING_MODE: ShadingMode = 'mono';
 export const STRUCTURED_VISUAL_AGE_LENGTH_RANGE = [6, 28] as const;
 export const DEFAULT_EXPERIMENTAL_GLOW_RADIUS = 16;
 export const MAX_EXPERIMENTAL_GLOW_RADIUS = 32;
@@ -129,7 +127,7 @@ export const AGE_GRADIENT_STYLES: AgeGradientStyleOption[] = [
   { id: 'flare', label: 'Flare' },
 ];
 
-export const DECAY_GRADIENT_STYLES: DecayGradientStyleOption[] = [
+export const TRAIL_GRADIENT_STYLES: TrailGradientStyleOption[] = [
   { id: 'echo', label: 'Echo' },
   { id: 'fade', label: 'Fade' },
   { id: 'stain', label: 'Stain' },
@@ -352,14 +350,14 @@ export const AGE_GRADIENT_PRESETS: AgeGradientPreset[] = [
   },
 ];
 
-export const DECAY_GRADIENT_PRESETS: DecayGradientPreset[] = [
+export const TRAIL_GRADIENT_PRESETS: TrailGradientPreset[] = [
   {
     id: 'ember-afterglow',
     name: 'Ember Afterglow',
     backgroundColor: '#080201',
-    aliveColor: '#fff6d8',
-    decayLength: 640,
-    decayLoop: false,
+    monoColor: '#fff6d8',
+    trailLength: 640,
+    trailLoop: false,
     stops: [
       { color: '#fff0b8', position: 0 },
       { color: '#ff7a00', position: 8 },
@@ -372,9 +370,9 @@ export const DECAY_GRADIENT_PRESETS: DecayGradientPreset[] = [
     id: 'cold-ash',
     name: 'Cold Ash',
     backgroundColor: '#050607',
-    aliveColor: '#f8fbff',
-    decayLength: 760,
-    decayLoop: false,
+    monoColor: '#f8fbff',
+    trailLength: 760,
+    trailLoop: false,
     stops: [
       { color: '#f8fbff', position: 0 },
       { color: '#9aa7ad', position: 13 },
@@ -386,9 +384,9 @@ export const DECAY_GRADIENT_PRESETS: DecayGradientPreset[] = [
     id: 'paper-ash',
     name: 'Paper Ash',
     backgroundColor: '#f3eadb',
-    aliveColor: '#211915',
-    decayLength: 840,
-    decayLoop: false,
+    monoColor: '#211915',
+    trailLength: 840,
+    trailLoop: false,
     stops: [
       { color: '#211915', position: 0 },
       { color: '#7d6d60', position: 13 },
@@ -400,9 +398,9 @@ export const DECAY_GRADIENT_PRESETS: DecayGradientPreset[] = [
     id: 'ghost-residue',
     name: 'Ghost Residue',
     backgroundColor: '#00050a',
-    aliveColor: '#eaffff',
-    decayLength: 520,
-    decayLoop: false,
+    monoColor: '#eaffff',
+    trailLength: 520,
+    trailLoop: false,
     stops: [
       { color: '#eaffff', position: 0 },
       { color: '#69f0ff', position: 17 },
@@ -414,9 +412,9 @@ export const DECAY_GRADIENT_PRESETS: DecayGradientPreset[] = [
     id: 'electric-fade',
     name: 'Electric Fade',
     backgroundColor: '#010313',
-    aliveColor: '#f7fbff',
-    decayLength: 360,
-    decayLoop: false,
+    monoColor: '#f7fbff',
+    trailLength: 360,
+    trailLoop: false,
     stops: [
       { color: '#f7fbff', position: 0 },
       { color: '#00e5ff', position: 6 },
@@ -429,9 +427,9 @@ export const DECAY_GRADIENT_PRESETS: DecayGradientPreset[] = [
     id: 'acid-echo',
     name: 'Acid Echo',
     backgroundColor: '#020700',
-    aliveColor: '#020700',
-    decayLength: 300,
-    decayLoop: false,
+    monoColor: '#020700',
+    trailLength: 300,
+    trailLoop: false,
     stops: [
       { color: '#020700', position: 0 },
       { color: '#c6ff2e', position: 15 },
@@ -444,9 +442,9 @@ export const DECAY_GRADIENT_PRESETS: DecayGradientPreset[] = [
     id: 'neon-echo-bands',
     name: 'Neon Echo Bands',
     backgroundColor: '#030408',
-    aliveColor: '#030408',
-    decayLength: 220,
-    decayLoop: true,
+    monoColor: '#030408',
+    trailLength: 220,
+    trailLoop: true,
     stops: [
       { color: '#030408', position: 0 },
       { color: '#00f5ff', position: 4 },
@@ -461,9 +459,9 @@ export const DECAY_GRADIENT_PRESETS: DecayGradientPreset[] = [
     id: 'candy-echo',
     name: 'Candy Echo',
     backgroundColor: '#fff2f7',
-    aliveColor: '#fff2f7',
-    decayLength: 420,
-    decayLoop: false,
+    monoColor: '#fff2f7',
+    trailLength: 420,
+    trailLoop: false,
     stops: [
       { color: '#fff2f7', position: 0 },
       { color: '#f51b72', position: 15 },
@@ -476,9 +474,9 @@ export const DECAY_GRADIENT_PRESETS: DecayGradientPreset[] = [
     id: 'blue-signal-echo',
     name: 'Blue Signal Echo',
     backgroundColor: '#021026',
-    aliveColor: '#021026',
-    decayLength: 720,
-    decayLoop: false,
+    monoColor: '#021026',
+    trailLength: 720,
+    trailLoop: false,
     stops: [
       { color: '#021026', position: 0 },
       { color: '#178cff', position: 25 },
@@ -490,9 +488,9 @@ export const DECAY_GRADIENT_PRESETS: DecayGradientPreset[] = [
     id: 'violet-bruise',
     name: 'Violet Bruise',
     backgroundColor: '#110018',
-    aliveColor: '#ffd6ff',
-    decayLength: 1200,
-    decayLoop: false,
+    monoColor: '#ffd6ff',
+    trailLength: 1200,
+    trailLoop: false,
     stops: [
       { color: '#ffd6ff', position: 0 },
       { color: '#ff2bd6', position: 53 },
@@ -504,9 +502,9 @@ export const DECAY_GRADIENT_PRESETS: DecayGradientPreset[] = [
     id: 'ink-stain',
     name: 'Ink Stain',
     backgroundColor: '#f4efe3',
-    aliveColor: '#f4efe3',
-    decayLength: 4096,
-    decayLoop: false,
+    monoColor: '#f4efe3',
+    trailLength: 4096,
+    trailLoop: false,
     stops: [
       { color: '#f4efe3', position: 0 },
       { color: '#7d3f2a', position: 79 },
@@ -517,9 +515,9 @@ export const DECAY_GRADIENT_PRESETS: DecayGradientPreset[] = [
     id: 'copper-patina',
     name: 'Copper Patina',
     backgroundColor: '#1a0c06',
-    aliveColor: '#ffb066',
-    decayLength: 1800,
-    decayLoop: false,
+    monoColor: '#ffb066',
+    trailLength: 1800,
+    trailLoop: false,
     stops: [
       { color: '#ffb066', position: 0 },
       { color: '#a94a20', position: 53 },
@@ -531,9 +529,9 @@ export const DECAY_GRADIENT_PRESETS: DecayGradientPreset[] = [
     id: 'blueprint-scar',
     name: 'Blueprint Scar',
     backgroundColor: '#071a33',
-    aliveColor: '#071a33',
-    decayLength: 960,
-    decayLoop: false,
+    monoColor: '#071a33',
+    trailLength: 960,
+    trailLoop: false,
     stops: [
       { color: '#071a33', position: 0 },
       { color: '#2ee6ff', position: 25 },
@@ -545,9 +543,9 @@ export const DECAY_GRADIENT_PRESETS: DecayGradientPreset[] = [
     id: 'rust-wash',
     name: 'Rust Wash',
     backgroundColor: '#f3eadb',
-    aliveColor: '#2b1408',
-    decayLength: 1100,
-    decayLoop: false,
+    monoColor: '#2b1408',
+    trailLength: 1100,
+    trailLoop: false,
     stops: [
       { color: '#2b1408', position: 0 },
       { color: '#9e3f12', position: 13 },
@@ -572,8 +570,8 @@ const STATE_HEAT_REFRACTORY_PRESET: RefractoryGradientPreset = {
 export const REFRACTORY_GRADIENT_PRESETS:
   readonly RefractoryGradientPreset[] = [
     STATE_HEAT_REFRACTORY_PRESET,
-    ...DECAY_GRADIENT_PRESETS.map((preset) => ({
-      aliveColor: preset.aliveColor,
+    ...TRAIL_GRADIENT_PRESETS.map((preset) => ({
+      aliveColor: preset.monoColor,
       backgroundColor: preset.backgroundColor,
       id: `refractory-${preset.id}`,
       name: preset.name,

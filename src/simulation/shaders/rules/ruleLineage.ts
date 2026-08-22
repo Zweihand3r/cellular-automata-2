@@ -113,7 +113,7 @@ ${createLineageSelectionBlock(neighbors)}
     survives * previousLineage + born * inheritedLineage;
   float deathLineage = ${deathLineage};
   float nextLineage =
-    nextState * liveLineage + hasDecay * deathLineage;`;
+    nextState * liveLineage + hasTrail * deathLineage;`;
 }
 
 function createLineageSelectionBlock(

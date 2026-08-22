@@ -219,12 +219,6 @@ export class AutomataEngine {
     this.materials.seedPreview.uniforms.lineageColors.value = createLineageColorUniforms(
       visualSettings.lineageColors,
     );
-    this.materials.display.uniforms.decayAliveColor.value.copy(
-      createVector(visualSettings.decayAliveColor),
-    );
-    this.materials.display.uniforms.refractoryAliveColor.value.copy(
-      createVector(visualSettings.refractoryAliveColor),
-    );
     this.materials.display.uniforms.stateCount.value = visualSettings.stateCount;
     this.materials.display.uniforms.monoColor.value.copy(createVector(visualSettings.monoColor));
     this.materials.display.uniforms.ageColors.value = createGradientColorUniforms(
@@ -235,14 +229,14 @@ export class AutomataEngine {
     );
     this.materials.display.uniforms.ageStopCount.value =
       visualSettings.ageGradient.colors.length;
-    this.materials.display.uniforms.decayColors.value = createGradientColorUniforms(
-      visualSettings.decayGradient,
+    this.materials.display.uniforms.trailColors.value = createGradientColorUniforms(
+      visualSettings.trailGradient,
     );
-    this.materials.display.uniforms.decayPositions.value = createGradientPositionUniforms(
-      visualSettings.decayGradient,
+    this.materials.display.uniforms.trailPositions.value = createGradientPositionUniforms(
+      visualSettings.trailGradient,
     );
-    this.materials.display.uniforms.decayStopCount.value =
-      visualSettings.decayGradient.colors.length;
+    this.materials.display.uniforms.trailStopCount.value =
+      visualSettings.trailGradient.colors.length;
     this.materials.display.uniforms.refractoryColors.value = createGradientColorUniforms(
       visualSettings.refractoryGradient,
     );
@@ -255,18 +249,19 @@ export class AutomataEngine {
       createVector(visualSettings.backgroundColor),
     );
     this.materials.glow.uniforms.glowRadius.value = visualSettings.experimentalGlowRadius;
-    this.materials.trail.uniforms.trailAmount.value = visualSettings.trailAmount;
+    this.materials.persistence.uniforms.persistenceAmount.value =
+      visualSettings.persistenceAmount;
 
     if (
       !areColorsEqual(
-        this.materials.trail.uniforms.backgroundColor.value,
+        this.materials.persistence.uniforms.backgroundColor.value,
         visualSettings.backgroundColor,
       )
     ) {
-      this.targets.clearTrailTargets(this.resources, visualSettings.backgroundColor);
+      this.targets.clearPersistenceTargets(this.resources, visualSettings.backgroundColor);
     }
 
-    this.materials.trail.uniforms.backgroundColor.value.copy(
+    this.materials.persistence.uniforms.backgroundColor.value.copy(
       createVector(visualSettings.backgroundColor),
     );
     this.syncLineageShaderConfiguration();
@@ -317,7 +312,7 @@ export class AutomataEngine {
       this.seedSource,
       this.visualSettings,
     );
-    this.targets.clearTrailTargets(this.resources, this.visualSettings.backgroundColor);
+    this.targets.clearPersistenceTargets(this.resources, this.visualSettings.backgroundColor);
     this.render();
   }
 
@@ -354,7 +349,7 @@ export class AutomataEngine {
       this.syncLineageShaderConfiguration();
     }
 
-    this.targets.clearTrailTargets(this.resources, this.visualSettings.backgroundColor);
+    this.targets.clearPersistenceTargets(this.resources, this.visualSettings.backgroundColor);
     this.render();
   }
 
@@ -440,7 +435,7 @@ export class AutomataEngine {
   clear() {
     this.targets.clearStateTarget(this.resources, this.targets.readTarget);
     this.targets.clearStateTarget(this.resources, this.targets.writeTarget);
-    this.targets.clearTrailTargets(this.resources, this.visualSettings.backgroundColor);
+    this.targets.clearPersistenceTargets(this.resources, this.visualSettings.backgroundColor);
     this.render();
   }
 
@@ -454,7 +449,7 @@ export class AutomataEngine {
       this.visualSettings,
       this.getDirectMutationLineageId(this.selectedLineageId),
     );
-    this.targets.clearTrailTargets(this.resources, this.visualSettings.backgroundColor);
+    this.targets.clearPersistenceTargets(this.resources, this.visualSettings.backgroundColor);
     this.render();
   }
 
@@ -533,14 +528,18 @@ export class AutomataEngine {
     this.resources.renderMaterial(this.materials.display, this.targets.displayTarget);
   }
 
-  private renderTrailTarget() {
-    this.materials.trail.uniforms.currentTexture.value = this.targets.displayTarget.texture;
-    this.materials.trail.uniforms.previousTrailTexture.value =
-      this.targets.trailReadTarget.texture;
-    this.materials.trail.uniforms.stateTexture.value = this.targets.readTarget.texture;
-    this.resources.renderMaterial(this.materials.trail, this.targets.trailWriteTarget);
+  private renderPersistenceTarget() {
+    this.materials.persistence.uniforms.currentTexture.value =
+      this.targets.displayTarget.texture;
+    this.materials.persistence.uniforms.previousPersistenceTexture.value =
+      this.targets.persistenceReadTarget.texture;
+    this.materials.persistence.uniforms.stateTexture.value = this.targets.readTarget.texture;
+    this.resources.renderMaterial(
+      this.materials.persistence,
+      this.targets.persistenceWriteTarget,
+    );
     this.resources.renderer.setRenderTarget(null);
-    this.targets.swapTrailTargets();
+    this.targets.swapPersistenceTargets();
   }
 
   private renderOutputTexture(): Texture {
@@ -549,12 +548,12 @@ export class AutomataEngine {
       return this.targets.effectTarget.texture;
     }
 
-    if (this.visualSettings.trailAmount <= 0) {
+    if (this.visualSettings.persistenceAmount <= 0) {
       return this.targets.displayTarget.texture;
     }
 
-    this.renderTrailTarget();
-    return this.targets.trailReadTarget.texture;
+    this.renderPersistenceTarget();
+    return this.targets.persistenceReadTarget.texture;
   }
 
   private renderGlowTarget() {

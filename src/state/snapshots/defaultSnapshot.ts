@@ -2,10 +2,12 @@ import {
   DEFAULT_BACKGROUND_COLOR,
   DEFAULT_EXPERIMENTAL_GLOW_RADIUS,
   DEFAULT_MONO_COLOR,
-  DEFAULT_REFRACTORY_ALIVE_COLOR,
   DEFAULT_REFRACTORY_GRADIENT_STOPS,
-  DEFAULT_SHADING_MODE,
 } from '../../constants/visualPresets';
+import {
+  DEFAULT_TRAIL_ONSET,
+  DEFAULT_VISUAL_LAYERS,
+} from '../../constants/visualLayers';
 import {
   DEFAULT_BURST_STEPS,
   DEFAULT_PLANET_ATMOSPHERE_MODE,
@@ -18,15 +20,12 @@ import {
 import { DEFAULT_DISPLAY_MODE } from '../../constants/displayModes';
 import {
   DEFAULT_BRUSH_AGE_STEP,
-  DEFAULT_BRUSH_DECAY_STEP,
   DEFAULT_BRUSH_REFRACTORY_STATE,
   DEFAULT_BRUSH_STAMP_MODE,
+  DEFAULT_BRUSH_TRAIL_STEP,
 } from '../../constants/brushOptions';
 import { DEFAULT_LINEAGES } from '../../constants/lineages';
-import {
-  DEFAULT_MOORE8_RULE,
-  findMatchingRuleCatalogEntry,
-} from '../../constants/rulePresets';
+import { DEFAULT_MOORE8_RULE } from '../../constants/rulePresets';
 import { DEFAULT_SEED_LINEAGE_STAMP_MODE } from '../../constants/seedOptions';
 import { DEFAULT_CUSTOM_BRUSH_SETTINGS } from '../../simulation/brush/brushMasks';
 import {
@@ -35,26 +34,16 @@ import {
 } from '../../simulation/patterns/fixedPattern';
 import { DEFAULT_SEED_SETTINGS } from '../../simulation/seeding/seedPatterns';
 import { INITIAL_SEED_REGION } from '../../simulation/seeding/seedRegion';
-import type { SeedParameterValues } from '../../simulation/seeding/seedTypes';
 import { createRulePresetSource } from '../../simulation/rules/ruleCatalog';
 import {
-  createRuleNeighborhoodMask,
   createRuleNeighborhoodPresetMask,
   DEFAULT_RULE_NEIGHBORHOOD,
-  getRuleNeighborhoodId,
-  isStandardRuleNeighborhoodId,
 } from '../../simulation/rules/ruleNeighborhood';
-import {
-  getRefractoryStateCount,
-  normalizeRuleStateCount,
-} from '../../simulation/rules/ruleStateCount';
-import { clampInteger } from '../../utilities/numberUtils';
 import {
   INSTRUMENT_SNAPSHOT_VERSION,
   type FlatInstrumentSnapshot,
   type InstrumentSnapshotGradientStop,
   type PartialFlatInstrumentSnapshot,
-  type PartialFlatInstrumentSnapshotState,
 } from './snapshotTypes';
 
 const DEFAULT_AGE_GRADIENT_STOPS: InstrumentSnapshotGradientStop[] = [
@@ -62,7 +51,7 @@ const DEFAULT_AGE_GRADIENT_STOPS: InstrumentSnapshotGradientStop[] = [
   [DEFAULT_MONO_COLOR, 100],
 ];
 
-const DEFAULT_DECAY_GRADIENT_STOPS: InstrumentSnapshotGradientStop[] = [
+const DEFAULT_TRAIL_GRADIENT_STOPS: InstrumentSnapshotGradientStop[] = [
   [DEFAULT_MONO_COLOR, 0],
   [DEFAULT_BACKGROUND_COLOR, 100],
 ];
@@ -78,7 +67,7 @@ export const DEFAULT_INSTRUMENT_SNAPSHOT: FlatInstrumentSnapshot = {
     brushApplicationMode: 'stroke',
     brushStampMode: DEFAULT_BRUSH_STAMP_MODE,
     brushAgeStep: DEFAULT_BRUSH_AGE_STEP,
-    brushDecayStep: DEFAULT_BRUSH_DECAY_STEP,
+    brushTrailStep: DEFAULT_BRUSH_TRAIL_STEP,
     brushRefractoryState: DEFAULT_BRUSH_REFRACTORY_STATE,
     brushShape: 'square',
     brushSize: 3,
@@ -121,163 +110,77 @@ export const DEFAULT_INSTRUMENT_SNAPSHOT: FlatInstrumentSnapshot = {
     seedInverted: DEFAULT_SEED_SETTINGS.inverted,
     backgroundColor: DEFAULT_BACKGROUND_COLOR,
     monoColor: DEFAULT_MONO_COLOR,
-    decayAliveColor: DEFAULT_MONO_COLOR,
     lineageColorEnabled: false,
     deathLineagesEnabled: false,
     lineageMixAmount: 0.7,
-    shadingMode: DEFAULT_SHADING_MODE,
+    visualLayers: { ...DEFAULT_VISUAL_LAYERS },
+    trailOnset: DEFAULT_TRAIL_ONSET,
     ageGradientStops: DEFAULT_AGE_GRADIENT_STOPS.map(
       ([color, position]): InstrumentSnapshotGradientStop => [color, position],
     ),
     ageLength: 128,
     ageLoop: true,
-    decayGradientStops: DEFAULT_DECAY_GRADIENT_STOPS.map(
+    trailGradientStops: DEFAULT_TRAIL_GRADIENT_STOPS.map(
       ([color, position]): InstrumentSnapshotGradientStop => [color, position],
     ),
-    decayLength: 640,
-    decayLoop: false,
-    refractoryAliveColor: DEFAULT_REFRACTORY_ALIVE_COLOR,
+    trailLength: 640,
+    trailLoop: false,
     refractoryGradientStops: DEFAULT_REFRACTORY_GRADIENT_STOPS.map(
       ({ color, position }): InstrumentSnapshotGradientStop => [color, position],
     ),
     experimentalGlowEnabled: false,
     experimentalGlowRadius: DEFAULT_EXPERIMENTAL_GLOW_RADIUS,
-    trailAmount: 0,
+    persistenceAmount: 0,
   },
 };
 
 export function createSnapshotFromPartial(
   snapshot: PartialFlatInstrumentSnapshot,
 ): FlatInstrumentSnapshot {
-  const state = mergeSnapshotState(snapshot.state);
-  const grid = snapshot.grid ? { ...snapshot.grid } : undefined;
+  const state = {
+    ...DEFAULT_INSTRUMENT_SNAPSHOT.state,
+    ...snapshot.state,
+  };
 
   return {
     version: INSTRUMENT_SNAPSHOT_VERSION,
     type: '2d',
-    ...(grid ? { grid } : {}),
-    state,
-  };
-}
-
-function mergeSnapshotState(
-  state: PartialFlatInstrumentSnapshotState = {},
-): FlatInstrumentSnapshot['state'] {
-  const defaultState = DEFAULT_INSTRUMENT_SNAPSHOT.state;
-  const requestedRuleNeighborhood = state.ruleNeighborhood
-    ?? defaultState.ruleNeighborhood;
-  const ruleNeighborhoodMask = state.ruleNeighborhoodMask
-    ? createRuleNeighborhoodMask(state.ruleNeighborhoodMask.offsets)
-    : requestedRuleNeighborhood === 'custom' && state.customRuleNeighborhood
-      ? createRuleNeighborhoodMask(state.customRuleNeighborhood.offsets)
-      : isStandardRuleNeighborhoodId(requestedRuleNeighborhood)
-        ? createRuleNeighborhoodPresetMask(requestedRuleNeighborhood)
-        : createRuleNeighborhoodPresetMask(DEFAULT_RULE_NEIGHBORHOOD);
-  const ruleNeighborhood = getRuleNeighborhoodId(ruleNeighborhoodMask);
-  const mergedRule = {
-    ...defaultState.rule,
-    ...state.rule,
-    birth: state.rule?.birth
-      ? [...state.rule.birth]
-      : [...defaultState.rule.birth],
-    stateCount: normalizeRuleStateCount(state.rule?.stateCount),
-    survival: state.rule?.survival
-      ? [...state.rule.survival]
-      : [...defaultState.rule.survival],
-  };
-  const rulePresetSource = state.rulePresetSource === undefined
-    ? inferLegacyRulePresetSource(mergedRule, ruleNeighborhood)
-    : state.rulePresetSource
-      ? { ...state.rulePresetSource }
-      : null;
-  const ageLength = state.ageLength ?? defaultState.ageLength;
-  const decayLength = state.decayLength ?? defaultState.decayLength;
-  const refractoryStateCount = getRefractoryStateCount(mergedRule.stateCount);
-  const nextState = { ...state };
-
-  delete nextState.customRuleNeighborhood;
-
-  return {
-    ...defaultState,
-    ...nextState,
-    customBrushParameters: mergeParameterValues(
-      defaultState.customBrushParameters,
-      state.customBrushParameters,
-    ),
-    fixedBrushPattern: normalizeFixedPatternSelection(
-      state.fixedBrushPattern ?? defaultState.fixedBrushPattern,
-    ),
-    brushAgeStep: clampInteger(
-      state.brushAgeStep ?? defaultState.brushAgeStep,
-      0,
-      Math.max(1, Math.floor(ageLength)),
-    ),
-    brushDecayStep: clampInteger(
-      state.brushDecayStep ?? defaultState.brushDecayStep,
-      0,
-      Math.max(1, Math.floor(decayLength)),
-    ),
-    brushRefractoryState: clampInteger(
-      state.brushRefractoryState ?? defaultState.brushRefractoryState,
-      1,
-      Math.max(1, refractoryStateCount),
-    ),
-    lineages: (state.lineages ?? defaultState.lineages).map((lineage) => ({
-      ...lineage,
-    })),
-    rule: mergedRule,
-    ruleNeighborhood,
-    ruleNeighborhoodMask,
-    rulePresetSource,
-    seedParameters: mergeParameterValues(
-      defaultState.seedParameters,
-      state.seedParameters,
-    ),
-    seedRegion: {
-      ...defaultState.seedRegion,
-      ...state.seedRegion,
+    ...(snapshot.grid ? { grid: { ...snapshot.grid } } : {}),
+    state: {
+      ...state,
+      customBrushParameters: { ...state.customBrushParameters },
+      fixedBrushPattern: {
+        patternId: state.fixedBrushPattern.patternId,
+        transform: { ...state.fixedBrushPattern.transform },
+      },
+      lineages: state.lineages.map((lineage) => ({ ...lineage })),
+      rule: {
+        ...state.rule,
+        birth: [...state.rule.birth],
+        survival: [...state.rule.survival],
+      },
+      ruleNeighborhoodMask: {
+        offsets: state.ruleNeighborhoodMask.offsets.map(
+          ([x, y]) => [x, y] as const,
+        ),
+      },
+      rulePresetSource: state.rulePresetSource
+        ? { ...state.rulePresetSource }
+        : null,
+      seedParameters: { ...state.seedParameters },
+      seedRegion: { ...state.seedRegion },
+      visualLayers: { ...state.visualLayers },
+      ageGradientStops: cloneGradientStops(state.ageGradientStops),
+      trailGradientStops: cloneGradientStops(state.trailGradientStops),
+      refractoryGradientStops: cloneGradientStops(
+        state.refractoryGradientStops,
+      ),
     },
-    ageGradientStops: (state.ageGradientStops ?? defaultState.ageGradientStops).map(
-      ([color, position]): InstrumentSnapshotGradientStop => [color, position],
-    ),
-    decayGradientStops: (state.decayGradientStops ?? defaultState.decayGradientStops).map(
-      ([color, position]): InstrumentSnapshotGradientStop => [color, position],
-    ),
-    refractoryGradientStops: (
-      state.refractoryGradientStops ?? defaultState.refractoryGradientStops
-    ).map(
-      ([color, position]): InstrumentSnapshotGradientStop => [color, position],
-    ),
   };
 }
 
-function inferLegacyRulePresetSource(
-  rule: FlatInstrumentSnapshot['state']['rule'],
-  neighborhoodId: FlatInstrumentSnapshot['state']['ruleNeighborhood'],
-) {
-  if (!isStandardRuleNeighborhoodId(neighborhoodId)) {
-    return null;
-  }
-
-  const matchingPreset = findMatchingRuleCatalogEntry(
-    neighborhoodId,
-    rule,
+function cloneGradientStops(stops: InstrumentSnapshotGradientStop[]) {
+  return stops.map(
+    ([color, position]): InstrumentSnapshotGradientStop => [color, position],
   );
-
-  return matchingPreset ? createRulePresetSource(matchingPreset) : null;
-}
-
-function mergeParameterValues(
-  defaults: SeedParameterValues,
-  overrides: Partial<SeedParameterValues> | undefined,
-) {
-  const parameters = { ...defaults };
-
-  for (const [key, value] of Object.entries(overrides ?? {})) {
-    if (value !== undefined) {
-      parameters[key] = value;
-    }
-  }
-
-  return parameters;
 }

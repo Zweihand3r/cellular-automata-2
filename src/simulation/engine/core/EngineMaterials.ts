@@ -13,7 +13,7 @@ import { stateCountMutationFragmentShader } from '../../shaders/stateCountMutati
 import { getSeedPreviewFragmentShader } from '../../shaders/seedPreviewFragment';
 import { getRuleStepFragmentShader } from '../../shaders/rules';
 import { textureFragmentShader } from '../../shaders/textureFragment';
-import { trailFragmentShader } from '../../shaders/trailFragment';
+import { persistenceFragmentShader } from '../../shaders/persistenceFragment';
 import type { EngineTargets } from './EngineTargets';
 import type { EngineVisualSettings } from '../engineTypes';
 import {
@@ -46,7 +46,7 @@ export class EngineMaterials {
   readonly previewOverlay: ShaderMaterial;
   readonly seedPreview: ShaderMaterial;
   readonly glow: ShaderMaterial;
-  readonly trail: ShaderMaterial;
+  readonly persistence: ShaderMaterial;
   readonly texture: ShaderMaterial;
   readonly fittedTexture: ShaderMaterial;
 
@@ -84,8 +84,8 @@ export class EngineMaterials {
         survivalMask: { value: ruleMasks.survival },
         ageStep: { value: visualSettings.ageGradient.ageStep },
         ageLoop: { value: visualSettings.ageLoop },
-        decayStep: { value: visualSettings.decayGradient.ageStep },
-        decayLoop: { value: visualSettings.decayLoop },
+        trailStep: { value: visualSettings.trailGradient.ageStep },
+        trailLoop: { value: visualSettings.trailLoop },
         stateCount: { value: ruleMasks.stateCount },
         deathLineagesEnabled: { value: visualSettings.deathLineagesEnabled },
         selectedLineageId: { value: 0 },
@@ -101,18 +101,14 @@ export class EngineMaterials {
         lineageMixAmount: { value: visualSettings.lineageMixAmount },
         backgroundColor: { value: createVector(visualSettings.backgroundColor) },
         lineageColors: { value: createLineageColorUniforms(visualSettings.lineageColors) },
-        decayAliveColor: { value: createVector(visualSettings.decayAliveColor) },
-        refractoryAliveColor: {
-          value: createVector(visualSettings.refractoryAliveColor),
-        },
         stateCount: { value: visualSettings.stateCount },
         monoColor: { value: createVector(visualSettings.monoColor) },
         ageColors: { value: createGradientColorUniforms(visualSettings.ageGradient) },
         agePositions: { value: createGradientPositionUniforms(visualSettings.ageGradient) },
         ageStopCount: { value: visualSettings.ageGradient.colors.length },
-        decayColors: { value: createGradientColorUniforms(visualSettings.decayGradient) },
-        decayPositions: { value: createGradientPositionUniforms(visualSettings.decayGradient) },
-        decayStopCount: { value: visualSettings.decayGradient.colors.length },
+        trailColors: { value: createGradientColorUniforms(visualSettings.trailGradient) },
+        trailPositions: { value: createGradientPositionUniforms(visualSettings.trailGradient) },
+        trailStopCount: { value: visualSettings.trailGradient.colors.length },
         refractoryColors: {
           value: createGradientColorUniforms(visualSettings.refractoryGradient),
         },
@@ -174,7 +170,7 @@ export class EngineMaterials {
       vertexShader: fullscreenVertexShader,
       fragmentShader: previewOverlayFragmentShader,
       uniforms: {
-        sourceTexture: { value: targets.trailReadTarget.texture },
+        sourceTexture: { value: targets.persistenceReadTarget.texture },
         previewMaskTexture: { value: emptyMaskTexture },
         gridSize: { value: gridSize.clone() },
         previewCenter: { value: new Vector2(0, 0) },
@@ -192,7 +188,7 @@ export class EngineMaterials {
       vertexShader: fullscreenVertexShader,
       fragmentShader: getSeedPreviewFragmentShader('indexed'),
       uniforms: {
-        sourceTexture: { value: targets.trailReadTarget.texture },
+        sourceTexture: { value: targets.persistenceReadTarget.texture },
         seedTexture: { value: emptyMaskTexture },
         viewportOrigin: { value: viewportOrigin.clone() },
         viewportZoom: { value: viewportZoom },
@@ -217,22 +213,22 @@ export class EngineMaterials {
         glowRadius: { value: visualSettings.experimentalGlowRadius },
       },
     });
-    this.trail = new ShaderMaterial({
+    this.persistence = new ShaderMaterial({
       vertexShader: fullscreenVertexShader,
-      fragmentShader: trailFragmentShader,
+      fragmentShader: persistenceFragmentShader,
       uniforms: {
         currentTexture: { value: targets.displayTarget.texture },
-        previousTrailTexture: { value: targets.trailReadTarget.texture },
+        previousPersistenceTexture: { value: targets.persistenceReadTarget.texture },
         stateTexture: { value: targets.readTarget.texture },
         backgroundColor: { value: createVector(visualSettings.backgroundColor) },
-        trailAmount: { value: visualSettings.trailAmount },
+        persistenceAmount: { value: visualSettings.persistenceAmount },
       },
     });
     this.texture = new ShaderMaterial({
       vertexShader: fullscreenVertexShader,
       fragmentShader: textureFragmentShader,
       uniforms: {
-        sourceTexture: { value: targets.trailReadTarget.texture },
+        sourceTexture: { value: targets.persistenceReadTarget.texture },
         viewportOrigin: { value: viewportOrigin.clone() },
         viewportZoom: { value: viewportZoom },
         fittedScale: { value: new Vector2(1, 1) },
@@ -243,7 +239,7 @@ export class EngineMaterials {
       vertexShader: fullscreenVertexShader,
       fragmentShader: fitTextureFragmentShader,
       uniforms: {
-        sourceTexture: { value: targets.trailReadTarget.texture },
+        sourceTexture: { value: targets.persistenceReadTarget.texture },
         fittedScale: { value: new Vector2(1, 1) },
         backgroundColor: { value: createVector(CANVAS_BACKGROUND_COLOR) },
       },
@@ -268,7 +264,7 @@ export class EngineMaterials {
     this.previewOverlay.dispose();
     this.seedPreview.dispose();
     this.glow.dispose();
-    this.trail.dispose();
+    this.persistence.dispose();
     this.texture.dispose();
     this.fittedTexture.dispose();
   }

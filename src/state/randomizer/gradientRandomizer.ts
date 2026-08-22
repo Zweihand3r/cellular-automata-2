@@ -1,6 +1,6 @@
 import type {
   AgeGradientStyleId,
-  DecayGradientStyleId,
+  TrailGradientStyleId,
   LifecycleGradientStyleId,
   RefractoryGradientStyleId,
 } from '../../constants/visualPresets';
@@ -9,9 +9,9 @@ import {
   createRandomAgeGradientStopColors,
 } from '../../visual/ageGradientRandomizer';
 import {
-  createRandomDecayGradient,
-  createRandomDecayGradientStopColors,
-} from '../../visual/decayGradientRandomizer';
+  createRandomTrailGradient,
+  createRandomTrailGradientStopColors,
+} from '../../visual/trailGradientRandomizer';
 import { createRandomLifecycleGradient } from '../../visual/lifecycleGradientRandomizer';
 import { createRandomMonoColor } from '../../visual/monoColorRandomizer';
 import {
@@ -56,31 +56,31 @@ export function createRandomAgeGradientStopColorsPatch(
   };
 }
 
-export function createRandomDecayGradientPatch(
+export function createRandomTrailGradientPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
-  style?: DecayGradientStyleId,
+  style?: TrailGradientStyleId,
 ): Partial<InstrumentState> {
-  const visual = createRandomDecayGradient({
+  const visual = createRandomTrailGradient({
     style,
     backgroundColor: state.backgroundColor,
   });
 
   return {
-    decayAliveColor: visual.decayAliveColor,
-    decayGradientStops: visual.decayGradientStops,
-    ...(locks.decayLength ? {} : { decayLength: visual.decayLength }),
-    ...(locks.decayLoop ? {} : { decayLoop: visual.decayLoop }),
+    monoColor: visual.monoColor,
+    trailGradientStops: visual.trailGradientStops,
+    ...(locks.trailLength ? {} : { trailLength: visual.trailLength }),
+    ...(locks.trailLoop ? {} : { trailLoop: visual.trailLoop }),
   };
 }
 
-export function createRandomDecayGradientStopColorsPatch(
+export function createRandomTrailGradientStopColorsPatch(
   state: InstrumentState,
 ): Partial<InstrumentState> {
   return {
-    decayGradientStops: createRandomDecayGradientStopColors({
+    trailGradientStops: createRandomTrailGradientStopColors({
       backgroundColor: state.backgroundColor,
-      stops: state.decayGradientStops,
+      stops: state.trailGradientStops,
     }),
   };
 }
@@ -96,17 +96,13 @@ export function createRandomLifecycleGradientPatch(
   });
 
   return {
-    monoColor: createRandomMonoColor(
-      state.backgroundColor,
-      visual.ageGradientStops,
-    ),
     ageGradientStops: visual.ageGradientStops,
     ...(locks.ageLength ? {} : { ageLength: visual.ageLength }),
     ...(locks.ageLoop ? {} : { ageLoop: visual.ageLoop }),
-    decayAliveColor: visual.decayAliveColor,
-    decayGradientStops: visual.decayGradientStops,
-    ...(locks.decayLength ? {} : { decayLength: visual.decayLength }),
-    ...(locks.decayLoop ? {} : { decayLoop: visual.decayLoop }),
+    monoColor: visual.monoColor,
+    trailGradientStops: visual.trailGradientStops,
+    ...(locks.trailLength ? {} : { trailLength: visual.trailLength }),
+    ...(locks.trailLoop ? {} : { trailLoop: visual.trailLoop }),
   };
 }
 
@@ -114,11 +110,16 @@ export function createRandomRefractoryGradientPatch(
   state: InstrumentState,
   style?: RefractoryGradientStyleId,
 ): Partial<InstrumentState> {
-  return createRandomRefractoryGradient({
+  const visual = createRandomRefractoryGradient({
     style,
     backgroundColor: state.backgroundColor,
     stateCount: state.rule.stateCount,
   });
+
+  return {
+    monoColor: visual.refractoryAliveColor,
+    refractoryGradientStops: visual.refractoryGradientStops,
+  };
 }
 
 export function createRandomRefractoryGradientStopColorsPatch(
@@ -126,7 +127,7 @@ export function createRandomRefractoryGradientStopColorsPatch(
 ): Partial<InstrumentState> {
   return {
     refractoryGradientStops: createRandomRefractoryGradientStopColors({
-      aliveColor: state.refractoryAliveColor,
+      aliveColor: state.monoColor,
       backgroundColor: state.backgroundColor,
       stateCount: state.rule.stateCount,
       stops: state.refractoryGradientStops,
@@ -140,10 +141,10 @@ export function resolveAgeGradientStyle(strategies: RandomizerStrategies) {
     : strategies.ageGradient;
 }
 
-export function resolveDecayGradientStyle(strategies: RandomizerStrategies) {
-  return strategies.decayGradient === 'any'
+export function resolveTrailGradientStyle(strategies: RandomizerStrategies) {
+  return strategies.trailGradient === 'any'
     ? undefined
-    : strategies.decayGradient;
+    : strategies.trailGradient;
 }
 
 export function resolveLifecycleGradientStyle(strategies: RandomizerStrategies) {

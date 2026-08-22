@@ -6,6 +6,7 @@ import {
   compileGradient,
   hexToRgb,
 } from '../constants/visualPresets';
+import { visualLayersToLegacyShadingMode } from '../visual/visualLayerCompatibility';
 import {
   createBrushMask,
   createFixedPatternBrushMask,
@@ -36,7 +37,7 @@ export function AutomataCanvas() {
   const brushApplicationMode = useInstrumentStore((state) => state.brushApplicationMode);
   const brushStampMode = useInstrumentStore((state) => state.brushStampMode);
   const brushAgeStep = useInstrumentStore((state) => state.brushAgeStep);
-  const brushDecayStep = useInstrumentStore((state) => state.brushDecayStep);
+  const brushTrailStep = useInstrumentStore((state) => state.brushTrailStep);
   const brushRefractoryState = useInstrumentStore(
     (state) => state.brushRefractoryState,
   );
@@ -91,27 +92,24 @@ export function AutomataCanvas() {
     (state) => state.seedPreviewInspectionMode,
   );
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
-  const decayAliveColor = useInstrumentStore((state) => state.decayAliveColor);
   const monoColor = useInstrumentStore((state) => state.monoColor);
   const lineageColorEnabled = useInstrumentStore(selectLineageColorsActive);
   const deathLineagesEnabled = useInstrumentStore((state) => state.deathLineagesEnabled);
   const lineageMixAmount = useInstrumentStore((state) => state.lineageMixAmount);
-  const shadingMode = useInstrumentStore((state) => state.shadingMode);
+  const visualLayers = useInstrumentStore((state) => state.visualLayers);
+  const shadingMode = visualLayersToLegacyShadingMode(visualLayers);
   const ageGradientStops = useInstrumentStore((state) => state.ageGradientStops);
   const ageLength = useInstrumentStore((state) => state.ageLength);
   const ageLoop = useInstrumentStore((state) => state.ageLoop);
-  const decayGradientStops = useInstrumentStore((state) => state.decayGradientStops);
-  const decayLength = useInstrumentStore((state) => state.decayLength);
-  const decayLoop = useInstrumentStore((state) => state.decayLoop);
-  const refractoryAliveColor = useInstrumentStore(
-    (state) => state.refractoryAliveColor,
-  );
+  const trailGradientStops = useInstrumentStore((state) => state.trailGradientStops);
+  const trailLength = useInstrumentStore((state) => state.trailLength);
+  const trailLoop = useInstrumentStore((state) => state.trailLoop);
   const refractoryGradientStops = useInstrumentStore(
     (state) => state.refractoryGradientStops,
   );
   const experimentalGlowEnabled = useInstrumentStore((state) => state.experimentalGlowEnabled);
   const experimentalGlowRadius = useInstrumentStore((state) => state.experimentalGlowRadius);
-  const trailAmount = useInstrumentStore((state) => state.trailAmount);
+  const persistenceAmount = useInstrumentStore((state) => state.persistenceAmount);
   const setGridMetrics = useInstrumentStore((state) => state.setGridMetrics);
   const setViewportZoom = useInstrumentStore((state) => state.setViewportZoom);
   const effectiveBrushSize = brushSizeOverride ?? brushSize;
@@ -250,11 +248,11 @@ export function AutomataCanvas() {
   const brushStampPayload = useMemo(
     () => createBrushStampPayload({
       ageLength,
-      decayLength,
+      trailLength,
       settings: {
         ageStep: brushAgeStep,
-        decayLoop,
-        decayStep: brushDecayStep,
+        trailLoop,
+        trailStep: brushTrailStep,
         mode: brushStampMode,
         refractoryState: brushRefractoryState,
       },
@@ -263,17 +261,17 @@ export function AutomataCanvas() {
     [
       ageLength,
       brushAgeStep,
-      brushDecayStep,
+      brushTrailStep,
       brushRefractoryState,
       brushStampMode,
-      decayLength,
-      decayLoop,
+      trailLength,
+      trailLoop,
       rule.stateCount,
     ],
   );
   const visualSettings = useMemo(
     () => {
-      const disablesTrails = [
+      const disablesPersistence = [
         'decay',
         'lifecycle',
         'refractory',
@@ -292,18 +290,14 @@ export function AutomataCanvas() {
 
           return hexToRgb(lineage?.color ?? lineages[0]?.color ?? '#ffffff');
         }),
-        decayGradient: compileAgeGradient(decayGradientStops, decayLength),
-        decayLoop,
-        decayAliveColor: hexToRgb(
-          shadingMode === 'lifecycle' ? backgroundColor : decayAliveColor,
-        ),
-        refractoryAliveColor: hexToRgb(refractoryAliveColor),
+        trailGradient: compileAgeGradient(trailGradientStops, trailLength),
+        trailLoop,
         refractoryGradient: compileGradient(refractoryGradientStops),
         stateCount: rule.stateCount,
         experimentalGlowEnabled: experimentalGlowEnabled && shadingMode !== 'decay',
         experimentalGlowRadius,
         monoColor: hexToRgb(monoColor),
-        trailAmount: disablesTrails ? 0 : trailAmount,
+        persistenceAmount: disablesPersistence ? 0 : persistenceAmount,
         visualMode:
           shadingMode === 'mono'
             ? 0
@@ -323,10 +317,9 @@ export function AutomataCanvas() {
       ageLength,
       ageLoop,
       backgroundColor,
-      decayAliveColor,
-      decayGradientStops,
-      decayLength,
-      decayLoop,
+      trailGradientStops,
+      trailLength,
+      trailLoop,
       deathLineagesEnabled,
       experimentalGlowEnabled,
       experimentalGlowRadius,
@@ -334,11 +327,10 @@ export function AutomataCanvas() {
       lineageColorEnabled,
       lineageMixAmount,
       monoColor,
-      refractoryAliveColor,
       refractoryGradientStops,
       rule.stateCount,
       shadingMode,
-      trailAmount,
+      persistenceAmount,
     ],
   );
 

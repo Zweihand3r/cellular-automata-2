@@ -39,10 +39,9 @@ export type TonalGradientVisual = {
   ageGradientStops: AgeGradientStop[];
   ageLength: number;
   ageLoop: boolean;
-  decayAliveColor: string;
-  decayGradientStops: AgeGradientStop[];
-  decayLength: number;
-  decayLoop: boolean;
+  trailGradientStops: AgeGradientStop[];
+  trailLength: number;
+  trailLoop: boolean;
 };
 
 export type TonalGradientOptions = {
@@ -128,7 +127,7 @@ function applyStructuredTonalProfile(
     ageLength: hasLoopingAge
       ? randomInteger(12, 40)
       : randomInteger(6, 28),
-    decayLength: randomInteger(24, 72),
+    trailLength: randomInteger(24, 72),
   };
 }
 
@@ -144,9 +143,9 @@ function createLineageTonalVisual(
         ageGradientStops: createFlatStops(palette),
         ageLength: randomInteger(96, 180),
         ageLoop: false,
-        decayGradientStops: createFadeStops(palette),
-        decayLength: randomInteger(110, 220),
-        decayLoop: false,
+        trailGradientStops: createFadeStops(palette),
+        trailLength: randomInteger(110, 220),
+        trailLoop: false,
       });
     case 'rise':
       return createVisual({
@@ -158,12 +157,12 @@ function createLineageTonalVisual(
         ),
         ageLength: randomInteger(160, 255),
         ageLoop: false,
-        decayGradientStops: applyTiming(
+        trailGradientStops: applyTiming(
           createFadeStops(palette),
           choose(['hold-end', 'comet', 'even']),
         ),
-        decayLength: randomInteger(110, 255),
-        decayLoop: false,
+        trailLength: randomInteger(110, 255),
+        trailLoop: false,
       });
     case 'pulse':
       return createVisual({
@@ -175,12 +174,12 @@ function createLineageTonalVisual(
         ),
         ageLength: randomInteger(48, 140),
         ageLoop: true,
-        decayGradientStops: applyTiming(
+        trailGradientStops: applyTiming(
           createFadeStops(palette),
           choose(['hold-end', 'even']),
         ),
-        decayLength: randomInteger(110, 255),
-        decayLoop: false,
+        trailLength: randomInteger(110, 255),
+        trailLoop: false,
       });
     case 'flare':
       return createVisual({
@@ -192,12 +191,12 @@ function createLineageTonalVisual(
         ),
         ageLength: randomInteger(100, 255),
         ageLoop: false,
-        decayGradientStops: applyTiming(
+        trailGradientStops: applyTiming(
           createFadeStops(palette),
           choose(['hold-end', 'even']),
         ),
-        decayLength: randomInteger(110, 255),
-        decayLoop: false,
+        trailLength: randomInteger(110, 255),
+        trailLoop: false,
       });
     case 'fade':
       return createVisual({
@@ -206,12 +205,12 @@ function createLineageTonalVisual(
         ageGradientStops: createFlatStops(palette),
         ageLength: randomInteger(100, 220),
         ageLoop: false,
-        decayGradientStops: applyTiming(
+        trailGradientStops: applyTiming(
           createFadeStops(palette),
           choose(['hold-end', 'comet', 'even']),
         ),
-        decayLength: randomInteger(110, 255),
-        decayLoop: false,
+        trailLength: randomInteger(110, 255),
+        trailLoop: false,
       });
     case 'echo':
       return createVisual({
@@ -220,12 +219,12 @@ function createLineageTonalVisual(
         ageGradientStops: createFlatStops(palette),
         ageLength: randomInteger(100, 220),
         ageLoop: false,
-        decayGradientStops: applyTiming(
+        trailGradientStops: applyTiming(
           createPulseStops(palette),
           choose(['pulse', 'comet', 'snap']),
         ),
-        decayLength: randomInteger(80, 190),
-        decayLoop: rollChance(0.12),
+        trailLength: randomInteger(80, 190),
+        trailLoop: rollChance(0.12),
       });
     case 'rise-fall':
       return createVisual({
@@ -237,12 +236,12 @@ function createLineageTonalVisual(
         ),
         ageLength: randomInteger(150, 320),
         ageLoop: false,
-        decayGradientStops: applyTiming(
+        trailGradientStops: applyTiming(
           createFadeStops(palette),
           choose(['hold-end', 'comet', 'even']),
         ),
-        decayLength: randomInteger(180, 380),
-        decayLoop: false,
+        trailLength: randomInteger(180, 380),
+        trailLoop: false,
       });
     case 'flare-echo':
       return createVisual({
@@ -254,12 +253,12 @@ function createLineageTonalVisual(
         ),
         ageLength: randomInteger(48, 132),
         ageLoop: false,
-        decayGradientStops: applyTiming(
+        trailGradientStops: applyTiming(
           createPulseStops(palette),
           choose(['pulse', 'comet', 'snap']),
         ),
-        decayLength: randomInteger(100, 230),
-        decayLoop: rollChance(0.16),
+        trailLength: randomInteger(100, 230),
+        trailLoop: rollChance(0.16),
       });
     case 'loop-fade':
       return createVisual({
@@ -271,12 +270,12 @@ function createLineageTonalVisual(
         ),
         ageLength: randomInteger(88, 220),
         ageLoop: true,
-        decayGradientStops: applyTiming(
+        trailGradientStops: applyTiming(
           createFadeStops(palette),
           choose(['flash', 'hold-end', 'even']),
         ),
-        decayLength: randomInteger(140, 340),
-        decayLoop: false,
+        trailLength: randomInteger(140, 340),
+        trailLoop: false,
       });
   }
 }
@@ -287,18 +286,18 @@ function createVisual({
   ageGradientStops,
   ageLength,
   ageLoop,
-  decayGradientStops,
-  decayLength,
-  decayLoop,
+  trailGradientStops,
+  trailLength,
+  trailLoop,
 }: {
   palette: TonalPalette;
   shadingMode: ShadingMode;
   ageGradientStops: AgeGradientStop[];
   ageLength: number;
   ageLoop: boolean;
-  decayGradientStops: AgeGradientStop[];
-  decayLength: number;
-  decayLoop: boolean;
+  trailGradientStops: AgeGradientStop[];
+  trailLength: number;
+  trailLoop: boolean;
 }): TonalGradientVisual {
   return {
     backgroundColor: palette.background,
@@ -307,10 +306,9 @@ function createVisual({
     ageGradientStops,
     ageLength,
     ageLoop,
-    decayAliveColor: palette.foreground,
-    decayGradientStops,
-    decayLength,
-    decayLoop,
+    trailGradientStops,
+    trailLength,
+    trailLoop,
   };
 }
 

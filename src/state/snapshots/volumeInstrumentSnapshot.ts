@@ -66,9 +66,7 @@ import {
   INSTRUMENT_SNAPSHOT_VERSION,
   type InstrumentSnapshotGradientStop,
   type PartialVolumeInstrumentSnapshot,
-  type PartialVolumeInstrumentSnapshotState,
   type VolumeInstrumentSnapshot,
-  type VolumeInstrumentSnapshotState,
 } from './snapshotTypes';
 
 const DEFAULT_VOLUME_GRID = {
@@ -144,6 +142,36 @@ VolumeInstrumentSnapshot = {
   },
 };
 
+export function createVolumeSnapshotFromPartial(
+  snapshot: PartialVolumeInstrumentSnapshot,
+): VolumeInstrumentSnapshot {
+  const state = {
+    ...DEFAULT_VOLUME_INSTRUMENT_SNAPSHOT.state,
+    ...snapshot.state,
+  };
+
+  return {
+    version: INSTRUMENT_SNAPSHOT_VERSION,
+    type: '3d',
+    ...(snapshot.grid ? { grid: { ...snapshot.grid } } : {}),
+    state: {
+      ...state,
+      rule: {
+        ...state.rule,
+        birth: [...state.rule.birth],
+        survival: [...state.rule.survival],
+      },
+      seedParameters: { ...state.seedParameters },
+      seedRegion: { ...state.seedRegion },
+      lineages: state.lineages.map((lineage) => ({ ...lineage })),
+      ageGradientStops: cloneGradientStops(state.ageGradientStops),
+      refractoryGradientStops: cloneGradientStops(
+        state.refractoryGradientStops,
+      ),
+    },
+  };
+}
+
 export function createVolumeInstrumentSnapshot(
   state: VolumeInstrumentState,
 ): VolumeInstrumentSnapshot {
@@ -195,22 +223,6 @@ export function createVolumeInstrumentSnapshot(
       voxelFill: state.voxelFill,
       voxelMinFill: state.voxelMinFill,
     },
-  };
-}
-
-export function createVolumeSnapshotFromPartial(
-  snapshot: PartialVolumeInstrumentSnapshot,
-): VolumeInstrumentSnapshot {
-  const grid = snapshot.grid ? { ...snapshot.grid } : undefined;
-
-  return {
-    version: INSTRUMENT_SNAPSHOT_VERSION,
-    type: '3d',
-    ...(grid ? { grid } : {}),
-    state: mergeVolumeSnapshotState(
-      snapshot.state,
-      grid ?? DEFAULT_VOLUME_GRID,
-    ),
   };
 }
 
@@ -345,78 +357,10 @@ export function createVolumeInstrumentSnapshotPatch(
   };
 }
 
-function mergeVolumeSnapshotState(
-  state: PartialVolumeInstrumentSnapshotState = {},
-  gridDimensions = DEFAULT_VOLUME_GRID,
-): VolumeInstrumentSnapshotState {
-  const defaults = DEFAULT_VOLUME_INSTRUMENT_SNAPSHOT.state;
-  const ruleNeighborhood = state.ruleNeighborhood ?? defaults.ruleNeighborhood;
-  const defaultRule = DEFAULT_VOLUME_RULES[ruleNeighborhood];
-  const seedPatternId = state.seedPatternId ?? defaults.seedPatternId;
-  const seedRegion = clampVolumeSeedRegion(
-    {
-      ...createFullVolumeSeedRegion(gridDimensions),
-      ...state.seedRegion,
-    },
-    gridDimensions,
-  );
-  const seedDimensions = volumeSeedRegionDimensions(
-    seedRegion,
-    gridDimensions,
-  );
-
-  return {
-    ...defaults,
-    ...state,
-    rule: {
-      ...defaultRule,
-      ...state.rule,
-      birth: state.rule?.birth
-        ? [...state.rule.birth]
-        : [...defaultRule.birth],
-      survival: state.rule?.survival
-        ? [...state.rule.survival]
-        : [...defaultRule.survival],
-    },
-    ruleNeighborhood,
-    seedPatternId,
-    seedParameters: mergeParameterValues(
-      getDefaultVolumeSeedParameters(seedPatternId, seedDimensions),
-      state.seedParameters,
-    ),
-    seedRegion,
-    lineages: (state.lineages ?? defaults.lineages).map(
-      (lineage) => ({ ...lineage }),
-    ),
-    ageGradientStops: cloneGradientStops(
-      state.ageGradientStops ?? defaults.ageGradientStops,
-    ),
-    refractoryGradientStops: cloneGradientStops(
-      state.refractoryGradientStops ?? defaults.refractoryGradientStops,
-    ),
-  };
-}
-
 function cloneGradientStops(stops: InstrumentSnapshotGradientStop[]) {
   return stops.map(
     ([color, position]): InstrumentSnapshotGradientStop => [color, position],
   );
-}
-
-function mergeParameterValues(
-  defaults: VolumeInstrumentSnapshotState['seedParameters'],
-  overrides: Partial<VolumeInstrumentSnapshotState['seedParameters']>
-    | undefined,
-) {
-  const parameters = { ...defaults };
-
-  for (const [key, value] of Object.entries(overrides ?? {})) {
-    if (value !== undefined) {
-      parameters[key] = value;
-    }
-  }
-
-  return parameters;
 }
 
 function decodeGradientStops(stops: InstrumentSnapshotGradientStop[]) {

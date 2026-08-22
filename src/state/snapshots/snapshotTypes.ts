@@ -1,6 +1,9 @@
-import type { ShadingMode } from '../../constants/visualPresets';
 import type { DisplayMode } from '../../constants/displayModes';
 import type { Lineage } from '../../constants/lineages';
+import type {
+  TrailOnset,
+  VisualLayers,
+} from '../../constants/visualLayers';
 import type {
   PlanetAtmosphereMode,
   PlanetProjectionMode,
@@ -11,7 +14,6 @@ import type {
 } from '../../simulation/brush/brushTypes';
 import type {
   FixedPatternSelection,
-  PatternTransform,
 } from '../../simulation/patterns/fixedPattern';
 import type {
   SeedAgeStampMode,
@@ -42,7 +44,7 @@ import type {
 import type { VolumeRule } from '../../simulation/volume/rules/volumeRule';
 import type { VolumeSeedPatternId } from '../../simulation/volume/seeding/volumeSeedTypes';
 
-export const INSTRUMENT_SNAPSHOT_VERSION = 2;
+export const INSTRUMENT_SNAPSHOT_VERSION = 3;
 
 export type InstrumentSnapshotGradientStop = [
   color: string,
@@ -72,7 +74,7 @@ export type FlatInstrumentSnapshotState = {
   brushApplicationMode: BrushApplicationMode;
   brushStampMode: BrushStampMode;
   brushAgeStep: number;
-  brushDecayStep: number;
+  brushTrailStep: number;
   brushRefractoryState: number;
   brushShape: BrushShape;
   brushSize: number;
@@ -103,22 +105,21 @@ export type FlatInstrumentSnapshotState = {
   seedInverted: boolean;
   backgroundColor: string;
   monoColor: string;
-  decayAliveColor: string;
   lineageColorEnabled: boolean;
   deathLineagesEnabled: boolean;
   lineageMixAmount: number;
-  shadingMode: ShadingMode;
+  visualLayers: VisualLayers;
+  trailOnset: TrailOnset;
   ageGradientStops: InstrumentSnapshotGradientStop[];
   ageLength: number;
   ageLoop: boolean;
-  decayGradientStops: InstrumentSnapshotGradientStop[];
-  decayLength: number;
-  decayLoop: boolean;
-  refractoryAliveColor: string;
+  trailGradientStops: InstrumentSnapshotGradientStop[];
+  trailLength: number;
+  trailLoop: boolean;
   refractoryGradientStops: InstrumentSnapshotGradientStop[];
   experimentalGlowEnabled: boolean;
   experimentalGlowRadius: number;
-  trailAmount: number;
+  persistenceAmount: number;
 };
 
 export type FlatInstrumentSnapshot = {
@@ -128,39 +129,17 @@ export type FlatInstrumentSnapshot = {
   state: FlatInstrumentSnapshotState;
 };
 
+export type PartialFlatInstrumentSnapshot = {
+  version: typeof INSTRUMENT_SNAPSHOT_VERSION;
+  type: '2d';
+  grid?: FlatInstrumentSnapshotGrid;
+  state?: Partial<FlatInstrumentSnapshotState>;
+};
+
 export type FlatInstrumentSnapshotGrid = {
   cellSize: number;
   columns: number;
   rows: number;
-};
-
-export type PartialFlatInstrumentSnapshot = {
-  type: '2d';
-  version?: typeof INSTRUMENT_SNAPSHOT_VERSION;
-  grid?: FlatInstrumentSnapshotGrid;
-  state?: PartialFlatInstrumentSnapshotState;
-};
-
-export type PartialFlatInstrumentSnapshotState = Partial<
-  Omit<
-    FlatInstrumentSnapshotState,
-    | 'customBrushParameters'
-    | 'fixedBrushPattern'
-    | 'rule'
-    | 'seedParameters'
-    | 'seedRegion'
-  >
-> & {
-  /** Compatibility with snapshots saved during the initial custom-mask pass. */
-  customRuleNeighborhood?: RuleNeighborhoodMask | null;
-  customBrushParameters?: Partial<SeedParameterValues>;
-  fixedBrushPattern?: {
-    patternId?: FixedPatternSelection['patternId'];
-    transform?: Partial<PatternTransform>;
-  };
-  rule?: Partial<Moore8Rule>;
-  seedParameters?: Partial<SeedParameterValues>;
-  seedRegion?: Partial<SeedRegion>;
 };
 
 export type VolumeInstrumentSnapshotState = {
@@ -207,24 +186,11 @@ export type VolumeInstrumentSnapshot = {
   state: VolumeInstrumentSnapshotState;
 };
 
-export type PartialVolumeInstrumentSnapshotState = Partial<
-  Omit<
-    VolumeInstrumentSnapshotState,
-    | 'rule'
-    | 'seedParameters'
-    | 'seedRegion'
-  >
-> & {
-  rule?: Partial<VolumeRule>;
-  seedParameters?: Partial<SeedParameterValues>;
-  seedRegion?: Partial<VolumeSeedRegion>;
-};
-
 export type PartialVolumeInstrumentSnapshot = {
+  version: typeof INSTRUMENT_SNAPSHOT_VERSION;
   type: '3d';
-  version?: typeof INSTRUMENT_SNAPSHOT_VERSION;
   grid?: VolumeGridDimensions;
-  state?: PartialVolumeInstrumentSnapshotState;
+  state?: Partial<VolumeInstrumentSnapshotState>;
 };
 
 export type InstrumentSnapshot =

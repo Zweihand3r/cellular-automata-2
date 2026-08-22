@@ -1,5 +1,5 @@
 import type {
-  DecayGradientStyleId,
+  TrailGradientStyleId,
 } from '../../constants/visualPresets';
 import type { TonalGradientStyleSelection } from '../../visual/tonalGradientGenerator';
 import type {
@@ -10,14 +10,14 @@ export type RandomizerLockSection =
   | 'ageLength'
   | 'ageLoop'
   | 'backgroundColor'
-  | 'decayLength'
-  | 'decayLoop'
+  | 'trailLength'
+  | 'trailLoop'
   | 'seed'
   | 'seedAgeStamp'
   | 'seedMode'
   | 'seedRegion'
   | 'seedVariant'
-  | 'shadingMode'
+  | 'composition'
   | 'visual'
   | 'rule'
   | 'ruleNeighborhood';
@@ -25,11 +25,11 @@ export type RandomizerLockSection =
 export type RandomizerLocks = Record<RandomizerLockSection, boolean>;
 export type SeedLockBehavior = 'keep-grid' | 'reapply';
 
-export type DecayGradientStyleSelection = 'any' | DecayGradientStyleId;
+export type TrailGradientStyleSelection = 'any' | TrailGradientStyleId;
 export type VisualRandomizerOverride = 'none' | 'lineage-tonal';
 
 export type RandomizerStrategies = SharedRandomizerStrategies & {
-  decayGradient: DecayGradientStyleSelection;
+  trailGradient: TrailGradientStyleSelection;
   tonalGradient: TonalGradientStyleSelection;
 };
 
@@ -51,8 +51,8 @@ export type RandomizerActions = {
   randomizeRuleForCurrentNeighborhood: () => void;
   randomizeAgeGradient: () => void;
   randomizeAgeGradientStopColors: () => void;
-  randomizeDecayGradient: () => void;
-  randomizeDecayGradientStopColors: () => void;
+  randomizeTrailGradient: () => void;
+  randomizeTrailGradientStopColors: () => void;
   randomizeLifecycleGradient: () => void;
   randomizeRefractoryGradient: () => void;
   randomizeRefractoryGradientStopColors: () => void;

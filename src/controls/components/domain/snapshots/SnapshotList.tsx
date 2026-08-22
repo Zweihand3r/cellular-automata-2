@@ -167,28 +167,43 @@ function createSnapshotVisual(snapshot: InstrumentSnapshot) {
   return {
     age: createGradientBackground(snapshot.state.ageGradientStops),
     backgroundColor: snapshot.state.backgroundColor,
-    isLifecycle: snapshot.state.shadingMode === 'lifecycle',
+    isLifecycle:
+      snapshot.state.visualLayers.age
+      && (
+        snapshot.state.visualLayers.refractory
+        || snapshot.state.visualLayers.trails
+      ),
     primary: createFlatSnapshotPreviewBackground(snapshot),
-    secondary: createGradientBackground(snapshot.state.decayGradientStops),
+    secondary: createGradientBackground(
+      snapshot.state.visualLayers.refractory
+        ? snapshot.state.refractoryGradientStops
+        : snapshot.state.trailGradientStops,
+    ),
   };
 }
 
 function createFlatSnapshotPreviewBackground(
   snapshot: Extract<InstrumentSnapshot, { type: '2d' }>,
 ) {
-  switch (snapshot.state.shadingMode) {
-    case 'age':
-      return createGradientBackground(snapshot.state.ageGradientStops);
-    case 'lifecycle':
-      return 'transparent';
-    case 'decay':
-      return createGradientBackground(snapshot.state.decayGradientStops);
-    case 'refractory':
-      return createGradientBackground(snapshot.state.refractoryGradientStops);
-    case 'mono':
-    default:
-      return snapshot.state.monoColor;
+  const { visualLayers } = snapshot.state;
+
+  if (visualLayers.age && (visualLayers.refractory || visualLayers.trails)) {
+    return 'transparent';
   }
+
+  if (visualLayers.age) {
+    return createGradientBackground(snapshot.state.ageGradientStops);
+  }
+
+  if (visualLayers.refractory) {
+    return createGradientBackground(snapshot.state.refractoryGradientStops);
+  }
+
+  if (visualLayers.trails) {
+    return createGradientBackground(snapshot.state.trailGradientStops);
+  }
+
+  return snapshot.state.monoColor;
 }
 
 function createVolumeSnapshotPreviewBackground(

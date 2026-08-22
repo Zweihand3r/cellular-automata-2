@@ -1,7 +1,7 @@
 import { MAX_BRUSH_SIZE_CELLS } from '../../constants/defaults';
 import {
   DEFAULT_BRUSH_AGE_STEP,
-  DEFAULT_BRUSH_DECAY_STEP,
+  DEFAULT_BRUSH_TRAIL_STEP,
   DEFAULT_BRUSH_REFRACTORY_STATE,
   DEFAULT_BRUSH_STAMP_MODE,
 } from '../../constants/brushOptions';
@@ -30,7 +30,7 @@ export const createBrushSlice: InstrumentSliceCreator<BrushSlice> = (set) => ({
   brushApplicationMode: 'stroke',
   brushStampMode: DEFAULT_BRUSH_STAMP_MODE,
   brushAgeStep: DEFAULT_BRUSH_AGE_STEP,
-  brushDecayStep: DEFAULT_BRUSH_DECAY_STEP,
+  brushTrailStep: DEFAULT_BRUSH_TRAIL_STEP,
   brushRefractoryState: DEFAULT_BRUSH_REFRACTORY_STATE,
   brushShape: 'square',
   brushSize: 3,
@@ -56,9 +56,9 @@ export const createBrushSlice: InstrumentSliceCreator<BrushSlice> = (set) => ({
       brushAgeStep: clampInteger(brushAgeStep, 0, MAX_PHASE_LENGTH_STEPS),
     });
   },
-  setBrushDecayStep: (brushDecayStep) => {
+  setBrushTrailStep: (brushTrailStep) => {
     set({
-      brushDecayStep: clampInteger(brushDecayStep, 0, MAX_PHASE_LENGTH_STEPS),
+      brushTrailStep: clampInteger(brushTrailStep, 0, MAX_PHASE_LENGTH_STEPS),
     });
   },
   setBrushRefractoryState: (brushRefractoryState) => {

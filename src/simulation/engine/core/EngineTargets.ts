@@ -9,9 +9,9 @@ import type { EngineResources } from './EngineResources';
 
 export class EngineTargets {
   private targets: [WebGLRenderTarget, WebGLRenderTarget];
-  private trailTargets: [WebGLRenderTarget, WebGLRenderTarget];
+  private persistenceTargets: [WebGLRenderTarget, WebGLRenderTarget];
   private readTargetIndex = 0;
-  private trailReadTargetIndex = 0;
+  private persistenceReadTargetIndex = 0;
   displayTarget: WebGLRenderTarget;
   effectTarget: WebGLRenderTarget;
   private widthValue: number;
@@ -24,7 +24,7 @@ export class EngineTargets {
       createTarget(this.widthValue, this.heightValue),
       createTarget(this.widthValue, this.heightValue),
     ];
-    this.trailTargets = [
+    this.persistenceTargets = [
       createTarget(this.widthValue, this.heightValue),
       createTarget(this.widthValue, this.heightValue),
     ];
@@ -48,20 +48,20 @@ export class EngineTargets {
     return this.targets[1 - this.readTargetIndex];
   }
 
-  get trailReadTarget() {
-    return this.trailTargets[this.trailReadTargetIndex];
+  get persistenceReadTarget() {
+    return this.persistenceTargets[this.persistenceReadTargetIndex];
   }
 
-  get trailWriteTarget() {
-    return this.trailTargets[1 - this.trailReadTargetIndex];
+  get persistenceWriteTarget() {
+    return this.persistenceTargets[1 - this.persistenceReadTargetIndex];
   }
 
   swapStateTargets() {
     this.readTargetIndex = 1 - this.readTargetIndex;
   }
 
-  swapTrailTargets() {
-    this.trailReadTargetIndex = 1 - this.trailReadTargetIndex;
+  swapPersistenceTargets() {
+    this.persistenceReadTargetIndex = 1 - this.persistenceReadTargetIndex;
   }
 
   resize(width: number, height: number) {
@@ -69,9 +69,9 @@ export class EngineTargets {
     this.widthValue = width;
     this.heightValue = height;
     this.readTargetIndex = 0;
-    this.trailReadTargetIndex = 0;
+    this.persistenceReadTargetIndex = 0;
     this.targets = [createTarget(width, height), createTarget(width, height)];
-    this.trailTargets = [createTarget(width, height), createTarget(width, height)];
+    this.persistenceTargets = [createTarget(width, height), createTarget(width, height)];
     this.displayTarget = createTarget(width, height);
     this.effectTarget = createTarget(width, height);
   }
@@ -80,13 +80,13 @@ export class EngineTargets {
     resources.clearTarget(target, 0x000000);
   }
 
-  clearTrailTargets(resources: EngineResources, backgroundColor: [number, number, number]) {
+  clearPersistenceTargets(resources: EngineResources, backgroundColor: [number, number, number]) {
     const [red, green, blue] = backgroundColor;
 
-    this.trailTargets.forEach((target) => {
+    this.persistenceTargets.forEach((target) => {
       resources.clearTarget(target, new Color(red, green, blue));
     });
-    this.trailReadTargetIndex = 0;
+    this.persistenceReadTargetIndex = 0;
   }
 
   dispose() {
@@ -95,7 +95,7 @@ export class EngineTargets {
 
   private disposeTargets() {
     this.targets.forEach((target) => target.dispose());
-    this.trailTargets.forEach((target) => target.dispose());
+    this.persistenceTargets.forEach((target) => target.dispose());
     this.displayTarget.dispose();
     this.effectTarget.dispose();
   }

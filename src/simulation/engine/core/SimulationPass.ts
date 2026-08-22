@@ -62,8 +62,8 @@ export class SimulationPass {
   setVisualSettings(visualSettings: EngineVisualSettings) {
     this.materials.step.uniforms.ageStep.value = visualSettings.ageGradient.ageStep;
     this.materials.step.uniforms.ageLoop.value = visualSettings.ageLoop;
-    this.materials.step.uniforms.decayStep.value = visualSettings.decayGradient.ageStep;
-    this.materials.step.uniforms.decayLoop.value = visualSettings.decayLoop;
+    this.materials.step.uniforms.trailStep.value = visualSettings.trailGradient.ageStep;
+    this.materials.step.uniforms.trailLoop.value = visualSettings.trailLoop;
     this.materials.step.uniforms.deathLineagesEnabled.value =
       visualSettings.deathLineagesEnabled;
   }

@@ -1,10 +1,6 @@
 import type { AgeGradientStop } from '../../constants/visualPresets';
 import { hasMultipleLineages } from '../../constants/lineages';
 import { CELL_SIZE_OPTIONS } from '../../constants/options';
-import {
-  DEFAULT_SEED_AGE_STAMP_MODE,
-  DEFAULT_SEED_LINEAGE_STAMP_MODE,
-} from '../../constants/seedOptions';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import {
   createRuleNeighborhoodMask,
@@ -32,15 +28,15 @@ import {
 export type InstrumentSnapshotInput = Omit<
   FlatInstrumentSnapshotState,
   | 'ageGradientStops'
-  | 'decayGradientStops'
   | 'refractoryGradientStops'
   | 'ruleNeighborhood'
+  | 'trailGradientStops'
 > & {
   ageGradientStops: AgeGradientStop[];
   cellSize: number;
-  decayGradientStops: AgeGradientStop[];
   refractoryGradientStops: AgeGradientStop[];
   gridMetrics: GridMetrics;
+  trailGradientStops: AgeGradientStop[];
 };
 
 export function createInstrumentSnapshot(
@@ -124,7 +120,7 @@ function cloneSnapshotState(
     brushApplicationMode: state.brushApplicationMode,
     brushStampMode: state.brushStampMode,
     brushAgeStep: clampInteger(state.brushAgeStep, 0, state.ageLength),
-    brushDecayStep: clampInteger(state.brushDecayStep, 0, state.decayLength),
+    brushTrailStep: clampInteger(state.brushTrailStep, 0, state.trailLength),
     brushRefractoryState: clampInteger(
       state.brushRefractoryState,
       1,
@@ -166,30 +162,28 @@ function cloneSnapshotState(
     seedParameters: { ...state.seedParameters },
     seedRegion: { ...state.seedRegion },
     seedValue: state.seedValue,
-    seedAgeStampMode: state.seedAgeStampMode ?? DEFAULT_SEED_AGE_STAMP_MODE,
-    seedLineageStampMode:
-      state.seedLineageStampMode ?? DEFAULT_SEED_LINEAGE_STAMP_MODE,
-    seedInverted: state.seedInverted ?? false,
+    seedAgeStampMode: state.seedAgeStampMode,
+    seedLineageStampMode: state.seedLineageStampMode,
+    seedInverted: state.seedInverted,
     backgroundColor: state.backgroundColor,
     monoColor: state.monoColor,
-    decayAliveColor: state.decayAliveColor,
     lineageColorEnabled: state.lineageColorEnabled,
     deathLineagesEnabled: state.deathLineagesEnabled,
     lineageMixAmount: state.lineageMixAmount,
-    shadingMode: state.shadingMode,
+    visualLayers: { ...state.visualLayers },
+    trailOnset: state.trailOnset,
     ageGradientStops: encodeGradientStops(state.ageGradientStops),
     ageLength: state.ageLength,
     ageLoop: state.ageLoop,
-    decayGradientStops: encodeGradientStops(state.decayGradientStops),
-    decayLength: state.decayLength,
-    decayLoop: state.decayLoop,
-    refractoryAliveColor: state.refractoryAliveColor,
+    trailGradientStops: encodeGradientStops(state.trailGradientStops),
+    trailLength: state.trailLength,
+    trailLoop: state.trailLoop,
     refractoryGradientStops: encodeGradientStops(
       state.refractoryGradientStops,
     ),
     experimentalGlowEnabled: state.experimentalGlowEnabled,
     experimentalGlowRadius: state.experimentalGlowRadius,
-    trailAmount: state.trailAmount,
+    persistenceAmount: state.persistenceAmount,
   };
 }
 
@@ -206,7 +200,7 @@ function createInstrumentStatePatch(
     brushApplicationMode: state.brushApplicationMode,
     brushStampMode: state.brushStampMode,
     brushAgeStep: state.brushAgeStep,
-    brushDecayStep: state.brushDecayStep,
+    brushTrailStep: state.brushTrailStep,
     brushRefractoryState: state.brushRefractoryState,
     brushShape: state.brushShape,
     brushSize: state.brushSize,
@@ -245,32 +239,30 @@ function createInstrumentStatePatch(
     seedParameters: { ...state.seedParameters },
     seedRegion: { ...state.seedRegion },
     seedValue: state.seedValue,
-    seedAgeStampMode: state.seedAgeStampMode ?? DEFAULT_SEED_AGE_STAMP_MODE,
-    seedLineageStampMode:
-      state.seedLineageStampMode ?? DEFAULT_SEED_LINEAGE_STAMP_MODE,
-    seedInverted: state.seedInverted ?? false,
+    seedAgeStampMode: state.seedAgeStampMode,
+    seedLineageStampMode: state.seedLineageStampMode,
+    seedInverted: state.seedInverted,
     backgroundColor: state.backgroundColor,
     monoColor: state.monoColor,
-    decayAliveColor: state.decayAliveColor,
     lineageColorEnabled:
       lineageFeaturesAvailable && state.lineageColorEnabled,
     deathLineagesEnabled:
-      lineageFeaturesAvailable && (state.deathLineagesEnabled ?? false),
+      lineageFeaturesAvailable && state.deathLineagesEnabled,
     lineageMixAmount: state.lineageMixAmount,
-    shadingMode: state.shadingMode,
+    visualLayers: { ...state.visualLayers },
+    trailOnset: state.trailOnset,
     ageGradientStops: decodeGradientStops(state.ageGradientStops),
     ageLength: state.ageLength,
     ageLoop: state.ageLoop,
-    decayGradientStops: decodeGradientStops(state.decayGradientStops),
-    decayLength: state.decayLength,
-    decayLoop: state.decayLoop,
-    refractoryAliveColor: state.refractoryAliveColor,
+    trailGradientStops: decodeGradientStops(state.trailGradientStops),
+    trailLength: state.trailLength,
+    trailLoop: state.trailLoop,
     refractoryGradientStops: decodeGradientStops(
       state.refractoryGradientStops,
     ),
     experimentalGlowEnabled: state.experimentalGlowEnabled,
     experimentalGlowRadius: state.experimentalGlowRadius,
-    trailAmount: state.trailAmount,
+    persistenceAmount: state.persistenceAmount,
   };
 }
 
