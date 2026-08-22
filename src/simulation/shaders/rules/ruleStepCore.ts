@@ -39,6 +39,7 @@ uniform float ageStep;
 uniform bool ageLoop;
 uniform float trailStep;
 uniform bool trailLoop;
+uniform bool trailAfterRefractory;
 uniform float stateCount;
 ${lineageShader.uniforms}
 varying vec2 vUv;
@@ -72,6 +73,12 @@ ${createEnabledForTerms(maxNeighborCount)}
 
 ${lineageShader.helpers}
 
+float advanceTrailPhase(float phase) {
+  float advanced = phase + trailStep;
+
+  return trailLoop ? fract(advanced) : min(advanced, 1.0);
+}
+
 void main() {
 ${createNeighborSampleBlock(neighbors, usesCustomNeighborhoodMask)}
   float neighbors = ${createNeighborSumExpression(neighbors)};
@@ -89,21 +96,36 @@ ${createNeighborSampleBlock(neighbors, usesCustomNeighborhoodMask)}
   float survives = alive * enabledFor(neighbors, survivalMask);
   float born = empty * enabledFor(neighbors, birthMask);
   float nextState = max(survives, born);
-  float aged = survives * (previousPhase + ageStep) + born * ageStep;
-  float nextAge = ageLoop ? fract(aged) : min(aged, 1.0);
   float justDied = alive * (1.0 - survives);
-  float continuesTrail = trailing * (1.0 - nextState);
-  float hasTrail = max(justDied, continuesTrail);
-  float trailed = justDied * trailStep + continuesTrail * (previousPhase + trailStep);
-  float nextTrail = trailLoop ? fract(trailed) : min(trailed, 1.0);
-  vec2 packedPhase =
-    nextState * packAgeCellPhase(nextAge) +
-    hasTrail * packTrailCellPhase(nextTrail);
-${lineageShader.transition}
   float maximumRefractoryState = max(floor(stateCount + 0.5) - 2.0, 0.0);
   float nextRefractoryState =
     justDied * maximumRefractoryState +
     refractory * max(min(previousState, maximumRefractoryState) - 1.0, 0.0);
+  float aged = survives * (previousPhase + ageStep) + born * ageStep;
+  float nextAge = ageLoop ? fract(aged) : min(aged, 1.0);
+  float continuesTrail = trailing * (1.0 - nextState);
+  float hasTrail = max(justDied, continuesTrail);
+  float nextTrail = 0.0;
+
+  if (justDied > 0.5) {
+    bool waitsForRefractoryRelease =
+      trailAfterRefractory && nextRefractoryState > 0.5;
+    nextTrail = waitsForRefractoryRelease
+      ? 0.0
+      : advanceTrailPhase(0.0);
+  } else if (continuesTrail > 0.5) {
+    bool remainsWaiting =
+      trailAfterRefractory &&
+      refractory > 0.5 &&
+      nextRefractoryState > 0.5;
+    nextTrail = remainsWaiting
+      ? previousPhase
+      : advanceTrailPhase(previousPhase);
+  }
+  vec2 packedPhase =
+    nextState * packAgeCellPhase(nextAge) +
+    hasTrail * packTrailCellPhase(nextTrail);
+${lineageShader.transition}
   float nextCellState =
     nextState * CELL_STATE_ALIVE +
     nextRefractoryState / CELL_STATE_BYTE_SCALE;

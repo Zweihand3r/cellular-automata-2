@@ -89,6 +89,12 @@ The app has moved past the initial living-canvas milestone. It now includes a sh
   `R = C - 2 ... 1` in countdown order and takes visual priority over Trails
   while `R > 0`; Trails onset controls whether their phase starts at death or
   after the countdown. Keep Refractory colors in its dedicated gradient state.
+- After-refractory Trails use a tagged zero payload while `R > 0`, preserve
+  that payload during the wait, and advance for the first time on the
+  `R = 1` to `R = 0` step. Layer visibility never changes phase advancement.
+- The 2D output chain is composed display, optional Glow, then optional
+  Persistence. Persistence may run with any visual-layer combination and must
+  not read from the target it is currently writing.
 - The spare ping-pong target may be used as previous-state memory between passes, but do not read from and write to the same render target in a single pass.
 - Brush-added live cells should start with one age step packed into `G+B`; erased cells should clear to dead/zero phase.
 - Keep seed, brush, and direct grid mutation behavior aligned with phase packing.

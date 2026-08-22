@@ -45,12 +45,17 @@ and presentation work.
 
 ## Phase 2: Simulation And Rendering
 
-- [ ] Support Trails advancing at death or only after `R` reaches zero. Keep
+Implementation is complete and passes static, generated-shader, phase-packing,
+brush, and fixed-pattern seed integration checks. Phase closure is pending the
+browser smoke pass because no browser-control surface was available during
+implementation or review.
+
+- [x] Support Trails advancing at death or only after `R` reaches zero. Keep
   seeds, brushes, direct mutations, loops, and phase continuity aligned.
-- [ ] Replace the 2D display-mode branch with independent layer uniforms and
+- [x] Replace the 2D display-mode branch with independent layer uniforms and
   the fixed composition order. Preserve lineage, glow, planet, and preview
   behavior.
-- [ ] Make Persistence a post-composition effect instead of disabling it for
+- [x] Make Persistence a post-composition effect instead of disabling it for
   particular layer combinations.
 
 ## Phase 3: Controls And Commands

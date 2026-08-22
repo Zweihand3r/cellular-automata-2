@@ -3,6 +3,7 @@ import type {
   CompiledGradient,
 } from '../../constants/visualPresets';
 import type { DisplayMode } from '../../constants/displayModes';
+import type { TrailOnset, VisualLayers } from '../../constants/visualLayers';
 import type {
   BrushMaskData,
   BrushShape,
@@ -30,7 +31,8 @@ export type AutomataEngineOptions = {
 };
 
 export type EngineVisualSettings = {
-  visualMode: number;
+  visualLayers: VisualLayers;
+  trailOnset: TrailOnset;
   indexedLineageCount: number;
   lineageColorEnabled: boolean;
   deathLineagesEnabled: boolean;
@@ -41,6 +43,7 @@ export type EngineVisualSettings = {
   ageGradient: CompiledAgeGradient;
   ageLoop: boolean;
   trailGradient: CompiledAgeGradient;
+  trailLength: number;
   trailLoop: boolean;
   refractoryGradient: CompiledGradient;
   stateCount: number;

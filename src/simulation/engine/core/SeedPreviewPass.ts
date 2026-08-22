@@ -5,6 +5,7 @@ import {
   UnsignedByteType,
   type Texture,
 } from 'three';
+import type { TrailOnset } from '../../../constants/visualLayers';
 import { createSeedSourceData } from '../../seeding/seedData';
 import { imageSeedUsesAge } from '../../seeding/imageSeedData';
 import { getSeedSourceLineageEncoding } from '../../seeding/seedLineages';
@@ -108,6 +109,9 @@ export class SeedPreviewPass {
       height: this.targets.height,
       source,
       stateCount,
+      trailLength: visualSettings.trailLength,
+      trailLoop: visualSettings.trailLoop,
+      trailOnset: visualSettings.trailOnset,
       width: this.targets.width,
     });
 
@@ -129,6 +133,9 @@ export class SeedPreviewPass {
       },
       source,
       stateCount,
+      trailLength: visualSettings.trailLength,
+      trailLoop: visualSettings.trailLoop,
+      trailOnset: visualSettings.trailOnset,
     });
     this.seedTexture = new DataTexture(
       seed,
@@ -198,12 +205,18 @@ function createSeedTextureKey({
   height,
   source,
   stateCount,
+  trailLength,
+  trailLoop,
+  trailOnset,
   width,
 }: {
   ageStep: number;
   height: number;
   source: NonNullable<SeedPreviewOverlay['source']>;
   stateCount: number;
+  trailLength: number;
+  trailLoop: boolean;
+  trailOnset: TrailOnset;
   width: number;
 }) {
   if (source.type === 'image') {
@@ -231,6 +244,9 @@ function createSeedTextureKey({
       source.settings.seedValue,
       source.settings.patternId,
       stateCount,
+      trailLength,
+      trailLoop ? 1 : 0,
+      trailOnset,
       source.settings.transform.rotation,
       source.settings.transform.reflected ? 1 : 0,
       source.settings.placement.mode,

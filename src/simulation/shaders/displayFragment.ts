@@ -53,7 +53,10 @@ uniform float lineageMixAmount;`
 
   return /* glsl */ `
 uniform sampler2D stateTexture;
-uniform int visualMode;
+uniform bool ageLayerEnabled;
+uniform bool refractoryLayerEnabled;
+uniform bool trailsLayerEnabled;
+uniform bool trailAfterRefractory;
 ${lineageUniforms}
 uniform vec3 backgroundColor;
 uniform float stateCount;
@@ -110,7 +113,6 @@ ${lineageFunctions}
 void main() {
   vec4 cell = texture2D(stateTexture, vUv);
   float alive = isAliveCellState(cell.r);
-  // Keep countdown values valid when consumed after the visual-mode branch.
   float stateByte = unpackCellStateByte(cell.r);
   float maximumRefractoryState = max(
     floor(stateCount + 0.5) - 2.0,
@@ -133,27 +135,23 @@ void main() {
   );
 
   float phaseCode = unpackCellPhaseCode(cell.gb);
-  float trailing =
+  float taggedTrail =
     isRuleDeadCellState(cell.r) * isTrailCellPhase(phaseCode);
   float phase = unpackCellPhase(phaseCode);
   vec3 liveColor = monoColor;
 
-  if (visualMode == 1 || visualMode == 2) {
+  if (ageLayerEnabled) {
     liveColor = colorForAge(phase);
-${applyValueLineage}
-  } else if (visualMode == 3) {
-    liveColor = monoColor;
-${applyValueLineage}
-  } else if (visualMode == 4) {
-    liveColor = monoColor;
 ${applyValueLineage}
   } else {
 ${applyMonoLineage}
   }
 
-  float showsTrails =
-    (visualMode == 2 || visualMode == 3) ? trailing : 0.0;
-  float showsRefractory = visualMode == 4 ? refractory : 0.0;
+  float visibleTrail = taggedTrail * (
+    trailAfterRefractory ? (1.0 - refractory) : 1.0
+  );
+  float showsTrails = trailsLayerEnabled ? visibleTrail : 0.0;
+  float showsRefractory = refractoryLayerEnabled ? refractory : 0.0;
   float showsDeathLineage = max(showsTrails, showsRefractory);
   vec3 deadColor = showsRefractory > 0.5
     ? colorForRefractory(refractoryProgress)

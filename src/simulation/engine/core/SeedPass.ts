@@ -47,6 +47,9 @@ export class SeedPass {
       },
       source: seedSource,
       stateCount: visualSettings.stateCount,
+      trailLength: visualSettings.trailLength,
+      trailLoop: visualSettings.trailLoop,
+      trailOnset: visualSettings.trailOnset,
     });
     const seedTexture = new DataTexture(
       seed,

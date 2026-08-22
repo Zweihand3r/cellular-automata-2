@@ -1,6 +1,7 @@
 import type { GridMetrics } from '../engine/engineTypes';
 import { clampInteger } from '../../utilities/numberUtils';
 import { CELL_STATE_ALIVE_BYTE, CELL_STATE_DEAD_BYTE } from '../cellState';
+import type { TrailOnset } from '../../constants/visualLayers';
 import { createImageSeedData } from './imageSeedData';
 import { createFixedPatternSeedData } from './fixedPatternSeedData';
 import { evaluateSeedAgeStamp } from './seedAgeStamp';
@@ -94,11 +95,17 @@ export function createSeedSourceData({
   gridMetrics,
   source,
   stateCount,
+  trailLength,
+  trailLoop,
+  trailOnset,
 }: {
   ageStep: number;
   gridMetrics: GridMetrics;
   source: SeedSource;
   stateCount: number;
+  trailLength: number;
+  trailLoop: boolean;
+  trailOnset: TrailOnset;
 }) {
   if (source.type === 'image') {
     return createImageSeedData({
@@ -117,6 +124,9 @@ export function createSeedSourceData({
       lineageIds: source.lineageIds,
       settings: source.settings,
       stateCount,
+      trailLength,
+      trailLoop,
+      trailOnset,
     });
   }
 

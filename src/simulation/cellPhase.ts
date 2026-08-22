@@ -1,17 +1,56 @@
-import { clamp } from '../utilities/numberUtils';
+import type { TrailOnset } from '../constants/visualLayers';
+import { clamp, clampInteger } from '../utilities/numberUtils';
+import { getRefractoryStateCount } from './rules/ruleStateCount';
 
 export const CELL_PHASE_PAYLOAD_MAX = 32767;
 export const CELL_PHASE_TRAIL_OFFSET = 32768;
 
 // The upper-half tag keeps looped trails explicit when its payload wraps to zero.
 export function packAgePhase(phase: number): [number, number] {
-  const encoded = Math.round(
-    clamp(phase, 0, 1) * CELL_PHASE_PAYLOAD_MAX,
-  );
+  return packPhase(phase, 0);
+}
+
+export function packTrailPhase(phase: number): [number, number] {
+  return packPhase(phase, CELL_PHASE_TRAIL_OFFSET);
+}
+
+function packPhase(phase: number, offset: number): [number, number] {
+  const encoded = offset + Math.round(clamp(phase, 0, 1) * CELL_PHASE_PAYLOAD_MAX);
   const highByte = Math.floor(encoded / 256);
   const lowByte = encoded - highByte * 256;
 
   return [highByte, lowByte];
+}
+
+export function getRefractoryTrailPhase({
+  stateCount,
+  refractoryState,
+  trailLength,
+  trailLoop,
+  trailOnset,
+}: {
+  stateCount: number;
+  refractoryState: number;
+  trailLength: number;
+  trailLoop: boolean;
+  trailOnset: TrailOnset;
+}) {
+  if (trailOnset === 'after-refractory') {
+    return 0;
+  }
+
+  const refractoryStateCount = getRefractoryStateCount(stateCount);
+  const safeRefractoryState = clampInteger(
+    refractoryState,
+    1,
+    Math.max(1, refractoryStateCount),
+  );
+  const safeTrailLength = Math.max(1, Math.floor(trailLength));
+  const elapsedSteps = refractoryStateCount - safeRefractoryState + 1;
+
+  return trailLoop
+    ? (elapsedSteps % safeTrailLength) / safeTrailLength
+    : Math.min(elapsedSteps / safeTrailLength, 1);
 }
 
 export const cellPhaseShader = /* glsl */ `

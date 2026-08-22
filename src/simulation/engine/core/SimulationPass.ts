@@ -64,6 +64,8 @@ export class SimulationPass {
     this.materials.step.uniforms.ageLoop.value = visualSettings.ageLoop;
     this.materials.step.uniforms.trailStep.value = visualSettings.trailGradient.ageStep;
     this.materials.step.uniforms.trailLoop.value = visualSettings.trailLoop;
+    this.materials.step.uniforms.trailAfterRefractory.value =
+      visualSettings.trailOnset === 'after-refractory';
     this.materials.step.uniforms.deathLineagesEnabled.value =
       visualSettings.deathLineagesEnabled;
   }

@@ -6,7 +6,6 @@ import {
   compileGradient,
   hexToRgb,
 } from '../constants/visualPresets';
-import { visualLayersToLegacyShadingMode } from '../visual/visualLayerCompatibility';
 import {
   createBrushMask,
   createFixedPatternBrushMask,
@@ -97,7 +96,7 @@ export function AutomataCanvas() {
   const deathLineagesEnabled = useInstrumentStore((state) => state.deathLineagesEnabled);
   const lineageMixAmount = useInstrumentStore((state) => state.lineageMixAmount);
   const visualLayers = useInstrumentStore((state) => state.visualLayers);
-  const shadingMode = visualLayersToLegacyShadingMode(visualLayers);
+  const trailOnset = useInstrumentStore((state) => state.trailOnset);
   const ageGradientStops = useInstrumentStore((state) => state.ageGradientStops);
   const ageLength = useInstrumentStore((state) => state.ageLength);
   const ageLoop = useInstrumentStore((state) => state.ageLoop);
@@ -252,6 +251,7 @@ export function AutomataCanvas() {
       settings: {
         ageStep: brushAgeStep,
         trailLoop,
+        trailOnset,
         trailStep: brushTrailStep,
         mode: brushStampMode,
         refractoryState: brushRefractoryState,
@@ -266,17 +266,12 @@ export function AutomataCanvas() {
       brushStampMode,
       trailLength,
       trailLoop,
+      trailOnset,
       rule.stateCount,
     ],
   );
   const visualSettings = useMemo(
     () => {
-      const disablesPersistence = [
-        'decay',
-        'lifecycle',
-        'refractory',
-      ].includes(shadingMode);
-
       return {
         ageGradient: compileAgeGradient(ageGradientStops, ageLength),
         ageLoop,
@@ -291,25 +286,16 @@ export function AutomataCanvas() {
           return hexToRgb(lineage?.color ?? lineages[0]?.color ?? '#ffffff');
         }),
         trailGradient: compileAgeGradient(trailGradientStops, trailLength),
+        trailLength,
         trailLoop,
+        trailOnset,
         refractoryGradient: compileGradient(refractoryGradientStops),
         stateCount: rule.stateCount,
-        experimentalGlowEnabled: experimentalGlowEnabled && shadingMode !== 'decay',
+        experimentalGlowEnabled,
         experimentalGlowRadius,
         monoColor: hexToRgb(monoColor),
-        persistenceAmount: disablesPersistence ? 0 : persistenceAmount,
-        visualMode:
-          shadingMode === 'mono'
-            ? 0
-            : shadingMode === 'age'
-              ? 1
-              : shadingMode === 'lifecycle'
-                ? 2
-                : shadingMode === 'decay'
-                  ? 3
-                  : shadingMode === 'refractory'
-                    ? 4
-                    : 0,
+        persistenceAmount,
+        visualLayers,
       };
     },
     [
@@ -329,8 +315,9 @@ export function AutomataCanvas() {
       monoColor,
       refractoryGradientStops,
       rule.stateCount,
-      shadingMode,
       persistenceAmount,
+      trailOnset,
+      visualLayers,
     ],
   );
 

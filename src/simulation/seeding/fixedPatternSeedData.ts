@@ -8,6 +8,8 @@ import {
   type PatternPlacementInstance,
 } from '../patterns/patternPlacement';
 import { CELL_STATE_ALIVE_BYTE } from '../cellState';
+import { getRefractoryTrailPhase, packTrailPhase } from '../cellPhase';
+import type { TrailOnset } from '../../constants/visualLayers';
 import { evaluateSeedAgeStamp } from './seedAgeStamp';
 import { normalizeSeedLineageIds } from './seedLineages';
 import { packSeedPhase } from './seedPhase';
@@ -19,12 +21,18 @@ export function createFixedPatternSeedData({
   lineageIds,
   settings,
   stateCount,
+  trailLength,
+  trailLoop,
+  trailOnset,
 }: {
   ageStep: number;
   gridMetrics: GridMetrics;
   lineageIds: readonly number[];
   settings: FixedPatternSeedSettings;
   stateCount: number;
+  trailLength: number;
+  trailLoop: boolean;
+  trailOnset: TrailOnset;
 }) {
   const data = new Uint8Array(gridMetrics.columns * gridMetrics.rows * 4);
   const normalizedSettings = normalizeFixedPatternSettings(settings);
@@ -53,6 +61,10 @@ export function createFixedPatternSeedData({
         lineageId,
         pattern,
         settings,
+        stateCount,
+        trailLength,
+        trailLoop,
+        trailOnset,
       });
     },
   });
@@ -68,6 +80,10 @@ function stampPatternInstance({
   lineageId,
   pattern,
   settings,
+  stateCount,
+  trailLength,
+  trailLoop,
+  trailOnset,
 }: {
   ageStep: number;
   data: Uint8Array;
@@ -76,6 +92,10 @@ function stampPatternInstance({
   lineageId: number;
   pattern: ReturnType<typeof createFixedPatternStateMask>;
   settings: FixedPatternSeedSettings;
+  stateCount: number;
+  trailLength: number;
+  trailLoop: boolean;
+  trailOnset: TrailOnset;
 }) {
   for (let localY = 0; localY < pattern.height; localY += 1) {
     const y = instance.y + localY;
@@ -113,6 +133,16 @@ function stampPatternInstance({
       data[index + 3] = lineageId;
 
       if (cellState !== CELL_STATE_ALIVE_BYTE) {
+        const phase = getRefractoryTrailPhase({
+          stateCount,
+          refractoryState: cellState,
+          trailLength,
+          trailLoop,
+          trailOnset,
+        });
+        const [highByte, lowByte] = packTrailPhase(phase);
+        data[index + 1] = highByte;
+        data[index + 2] = lowByte;
         continue;
       }
 

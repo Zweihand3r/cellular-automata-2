@@ -74,6 +74,7 @@ export class AutomataEngine {
   private lineageEncoding: LineageEncoding = 'indexed';
   private stateCount: number;
   private latestOutputTexture: Texture | null = null;
+  private persistenceWasEnabled = false;
 
   constructor({
     canvas,
@@ -206,7 +207,13 @@ export class AutomataEngine {
   setVisualSettings(visualSettings: EngineVisualSettings) {
     this.visualSettings = visualSettings;
     this.simulationPass.setVisualSettings(visualSettings);
-    this.materials.display.uniforms.visualMode.value = visualSettings.visualMode;
+    this.materials.display.uniforms.ageLayerEnabled.value = visualSettings.visualLayers.age;
+    this.materials.display.uniforms.refractoryLayerEnabled.value =
+      visualSettings.visualLayers.refractory;
+    this.materials.display.uniforms.trailsLayerEnabled.value =
+      visualSettings.visualLayers.trails;
+    this.materials.display.uniforms.trailAfterRefractory.value =
+      visualSettings.trailOnset === 'after-refractory';
     this.materials.display.uniforms.deathLineagesEnabled.value =
       visualSettings.deathLineagesEnabled;
     this.materials.display.uniforms.lineageMixAmount.value = visualSettings.lineageMixAmount;
@@ -528,9 +535,9 @@ export class AutomataEngine {
     this.resources.renderMaterial(this.materials.display, this.targets.displayTarget);
   }
 
-  private renderPersistenceTarget() {
+  private renderPersistenceTarget(sourceTexture: Texture) {
     this.materials.persistence.uniforms.currentTexture.value =
-      this.targets.displayTarget.texture;
+      sourceTexture;
     this.materials.persistence.uniforms.previousPersistenceTexture.value =
       this.targets.persistenceReadTarget.texture;
     this.materials.persistence.uniforms.stateTexture.value = this.targets.readTarget.texture;
@@ -543,16 +550,23 @@ export class AutomataEngine {
   }
 
   private renderOutputTexture(): Texture {
+    let outputTexture = this.targets.displayTarget.texture;
+
     if (this.visualSettings.experimentalGlowEnabled) {
       this.renderGlowTarget();
-      return this.targets.effectTarget.texture;
+      outputTexture = this.targets.effectTarget.texture;
     }
 
     if (this.visualSettings.persistenceAmount <= 0) {
-      return this.targets.displayTarget.texture;
+      this.persistenceWasEnabled = false;
+      return outputTexture;
     }
 
-    this.renderPersistenceTarget();
+    if (!this.persistenceWasEnabled) {
+      this.targets.clearPersistenceTargets(this.resources, this.visualSettings.backgroundColor);
+    }
+    this.renderPersistenceTarget(outputTexture);
+    this.persistenceWasEnabled = true;
     return this.targets.persistenceReadTarget.texture;
   }
 

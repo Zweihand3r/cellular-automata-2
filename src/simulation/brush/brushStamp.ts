@@ -1,10 +1,13 @@
+import type { TrailOnset } from '../../constants/visualLayers';
 import { getRefractoryStateCount } from '../rules/ruleStateCount';
+import { getRefractoryTrailPhase } from '../cellPhase';
 import { clampInteger } from '../../utilities/numberUtils';
 import type { BrushStampMode, BrushStampPayload } from './brushTypes';
 
 export type BrushStampSettings = {
   ageStep: number;
   trailLoop: boolean;
+  trailOnset: TrailOnset;
   trailStep: number;
   mode: BrushStampMode;
   refractoryState: number;
@@ -49,10 +52,13 @@ export function createBrushStampPayload({
     1,
     refractoryStateCount,
   );
-  const elapsedTrailSteps = refractoryStateCount - refractoryState + 1;
-  const phase = settings.trailLoop
-    ? (elapsedTrailSteps % safeTrailLength) / safeTrailLength
-    : Math.min(elapsedTrailSteps / safeTrailLength, 1);
+  const phase = getRefractoryTrailPhase({
+    stateCount,
+    refractoryState,
+    trailLength: safeTrailLength,
+    trailLoop: settings.trailLoop,
+    trailOnset: settings.trailOnset,
+  });
 
   return {
     mode: settings.mode,
