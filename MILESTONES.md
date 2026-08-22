@@ -26,9 +26,9 @@ porting the same composition and lifecycle to the Volume instrument.
 
 ## Phase 1: State And Naming
 
-Implementation is complete and passes static and snapshot integration checks.
-Phase closure is pending the browser smoke pass because no browser-control
-surface was available during implementation or review.
+Implementation and browser smoke verification are complete. The 2D
+compositional state and naming path passed snapshot and browser regression
+checks at commit `3fee180`.
 
 - [x] Replace 2D `shadingMode` with explicit layer flags and add Trails onset.
 - [x] Rename decay-phase state, actions, constants, gradients, brush fields,
@@ -45,10 +45,9 @@ and presentation work.
 
 ## Phase 2: Simulation And Rendering
 
-Implementation is complete and passes static, generated-shader, phase-packing,
-brush, and fixed-pattern seed integration checks. Phase closure is pending the
-browser smoke pass because no browser-control surface was available during
-implementation or review.
+Implementation and browser smoke verification are complete. The 2D engine
+passed first-step, layer-composition, Trails-onset, Refractory-priority,
+Persistence, Glow, and console/WebGL regression checks at commit `3fee180`.
 
 - [x] Support Trails advancing at death or only after `R` reaches zero. Keep
   seeds, brushes, direct mutations, loops, and phase continuity aligned.
