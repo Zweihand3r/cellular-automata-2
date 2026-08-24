@@ -13,7 +13,9 @@ export type ToolbarToggleProps = {
   disabled?: boolean;
   inputHints?: readonly TooltipInputHint[];
   pressedChildren?: ReactNode;
+  pressedText?: ReactNode;
   size?: number | string;
+  text?: ReactNode;
 };
 
 export function ToolbarToggle({
@@ -26,9 +28,14 @@ export function ToolbarToggle({
   pressed,
   pressedChildren,
   pressedLabel,
+  pressedText,
   size,
+  text,
 }: ToolbarToggleProps) {
   const activeLabel = pressed ? pressedLabel : label;
+  const activeText = pressed && pressedText !== undefined
+    ? pressedText
+    : text;
   const activeClassName = [
     'toolbar-toggle',
     pressed ? 'is-pressed' : '',
@@ -45,6 +52,7 @@ export function ToolbarToggle({
       inputHints={inputHints}
       label={activeLabel}
       size={size}
+      text={activeText}
       onClick={onToggle}
     >
       {pressed && pressedChildren ? pressedChildren : children}

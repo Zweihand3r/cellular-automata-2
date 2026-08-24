@@ -1,5 +1,10 @@
 import { createPortal } from 'react-dom';
-import { useEffect, useId, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import type { LucideIcon } from 'lucide-react';
 import {
   useAnchoredPopover,
@@ -7,6 +12,7 @@ import {
 } from '../../hooks/useAnchoredPopover';
 import { PopoverSurface } from './PopoverSurface';
 import { ToolbarButton } from './ToolbarButton';
+import type { TooltipInputHint } from './FloatingTooltip';
 
 export type ToolbarPopoverButtonRenderProps = {
   closePopover: (options?: AnchoredPopoverCloseOptions) => void;
@@ -17,25 +23,42 @@ type ToolbarPopoverButtonBaseProps = {
   className?: string;
   disabled?: boolean;
   label: string;
+  inputHints?: readonly TooltipInputHint[];
   popoverClassName?: string;
   popoverLabel?: string;
+  size?: number | string;
 };
 
 type ToolbarPopoverButtonTrigger =
   | { icon: LucideIcon; triggerContent?: never }
   | { icon?: never; triggerContent: ReactNode };
 
+type ClickPopoverInteraction = {
+  popoverTrigger?: 'click';
+  onPrimaryAction?: never;
+};
+
+type ContextMenuPopoverInteraction = {
+  popoverTrigger: 'context-menu';
+  onPrimaryAction: () => void;
+};
+
 export type ToolbarPopoverButtonProps = ToolbarPopoverButtonBaseProps
-  & ToolbarPopoverButtonTrigger;
+  & ToolbarPopoverButtonTrigger
+  & (ClickPopoverInteraction | ContextMenuPopoverInteraction);
 
 export function ToolbarPopoverButton({
   children,
   className,
   disabled = false,
   icon: Icon,
+  inputHints,
   label,
+  onPrimaryAction,
   popoverClassName,
   popoverLabel = label,
+  popoverTrigger = 'click',
+  size,
   triggerContent,
 }: ToolbarPopoverButtonProps) {
   const popoverId = useId();
@@ -54,6 +77,35 @@ export function ToolbarPopoverButton({
     }
   }, [closePopover, disabled, isOpen]);
 
+  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
+    if (popoverTrigger === 'context-menu') {
+      if (isOpen) {
+        closePopover({ restoreFocus: false });
+      }
+
+      onPrimaryAction?.();
+      return;
+    }
+
+    if (isOpen) {
+      closePopover();
+      return;
+    }
+
+    openPopover({ focusPopover: event.detail === 0 });
+  };
+
+  const handleContextMenu = popoverTrigger === 'context-menu'
+    ? (event: MouseEvent<HTMLButtonElement>) => {
+        if (isOpen) {
+          closePopover({ restoreFocus: false });
+          return;
+        }
+
+        openPopover({ focusPopover: event.detail === 0 });
+      }
+    : undefined;
+
   return (
     <>
       <ToolbarButton
@@ -63,15 +115,11 @@ export function ToolbarPopoverButton({
         ariaHasPopup="dialog"
         className={className}
         disabled={disabled}
+        inputHints={inputHints}
         label={label}
-        onClick={(event) => {
-          if (isOpen) {
-            closePopover();
-            return;
-          }
-
-          openPopover({ focusPopover: event.detail === 0 });
-        }}
+        size={size}
+        onClick={handleClick}
+        onContextMenu={handleContextMenu}
       >
         {triggerContent ?? (
           Icon && <Icon aria-hidden="true" size={14} strokeWidth={2.4} />

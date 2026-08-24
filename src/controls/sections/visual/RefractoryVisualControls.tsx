@@ -12,11 +12,13 @@ import { VisualRandomizerControls } from './VisualRandomizerControls';
 
 export type RefractoryVisualControlsProps = {
   onCustomizeOpen?: () => void;
+  showAliveColor?: boolean;
   variant?: 'compact' | 'editor';
 };
 
 export function RefractoryVisualControls({
   onCustomizeOpen,
+  showAliveColor = true,
   variant = 'editor',
 }: RefractoryVisualControlsProps) {
   const stateCount = useInstrumentStore((state) => state.rule.stateCount);
@@ -64,13 +66,15 @@ export function RefractoryVisualControls({
         onRandomize={randomizeGradient}
       />
 
-      <ControlFieldRow label="Alive color">
-        <ColorPicker
-          aria-label="Refractory alive color"
-          value={aliveColor}
-          onChange={setAliveColor}
-        />
-      </ControlFieldRow>
+      {showAliveColor && (
+        <ControlFieldRow label="Alive color">
+          <ColorPicker
+            aria-label="Refractory alive color"
+            value={aliveColor}
+            onChange={setAliveColor}
+          />
+        </ControlFieldRow>
+      )}
 
       {variant === 'compact' ? (
         <>
@@ -108,7 +112,8 @@ export function RefractoryVisualControls({
 function RefractoryUnavailableNote() {
   return (
     <ControlOverrideNote>
-      This gradient becomes visible with C3+.
+      C2 has no refractory states. This gradient is retained and becomes
+      visible with C3+.
     </ControlOverrideNote>
   );
 }

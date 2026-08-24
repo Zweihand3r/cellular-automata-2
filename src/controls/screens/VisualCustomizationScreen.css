@@ -6,6 +6,17 @@
   gap: var(--control-gap-lg);
 }
 
+.visual-customization-base-controls,
+.visual-customization-output-controls {
+  display: grid;
+  min-width: 0;
+  gap: var(--control-gap-md);
+}
+
+.visual-customization-output-controls {
+  padding-bottom: var(--control-gap-lg);
+}
+
 .visual-customization-editor {
   display: grid;
   gap: var(--control-gap-md);
@@ -14,12 +25,22 @@
   border-bottom: 1px solid var(--panel-border);
 }
 
-.visual-customization-editor .persistence-controls {
-  margin-top: var(--control-gap-sm);
+.lifecycle-gradient-sections,
+.visual-layer-sections {
+  min-width: 0;
 }
 
-.lifecycle-gradient-sections {
-  min-width: 0;
+.visual-layer-sections > .control-group:last-child {
+  background-image: linear-gradient(
+    to right,
+    var(--transparent) var(--collapsible-section-inset-left, 0px),
+    var(--panel-border) var(--collapsible-section-inset-left, 0px),
+    var(--panel-border) calc(100% - var(--collapsible-section-inset-right, 0px)),
+    var(--transparent) calc(100% - var(--collapsible-section-inset-right, 0px))
+  );
+  background-repeat: no-repeat;
+  background-position: bottom;
+  background-size: 100% 1px;
 }
 
 .age-background-row {

@@ -152,17 +152,17 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
         state.ageGradientStops,
         timingPresetId,
       ),
-      visualLayers: legacyShadingModeToVisualLayers('age'),
+      visualLayers: { ...state.visualLayers, age: true },
     }));
   },
   selectAgeGradientPreset: (preset) => {
-    set({
+    set((state) => ({
       backgroundColor: preset.backgroundColor,
       ageGradientStops: preset.stops.map((stop) => ({ ...stop })),
       ageLength: preset.ageLength,
       ageLoop: preset.ageLoop,
-      visualLayers: legacyShadingModeToVisualLayers('age'),
-    });
+      visualLayers: { ...state.visualLayers, age: true },
+    }));
   },
   updateTrailGradientStop: (index, nextStop) => {
     set((state) => ({
@@ -219,26 +219,26 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
         state.trailGradientStops,
         timingPresetId,
       ),
-      visualLayers: legacyShadingModeToVisualLayers('decay'),
+      visualLayers: { ...state.visualLayers, trails: true },
     }));
   },
   selectTrailGradientPreset: (preset) => {
-    set({
+    set((state) => ({
       backgroundColor: preset.backgroundColor,
       monoColor: preset.monoColor,
       trailGradientStops: preset.stops.map((stop) => ({ ...stop })),
       trailLength: preset.trailLength,
       trailLoop: preset.trailLoop,
-      visualLayers: legacyShadingModeToVisualLayers('decay'),
-    });
+      visualLayers: { ...state.visualLayers, trails: true },
+    }));
   },
   selectRefractoryGradientPreset: (preset) => {
-    set({
+    set((state) => ({
       backgroundColor: preset.backgroundColor,
       monoColor: preset.aliveColor,
       refractoryGradientStops: preset.stops.map((stop) => ({ ...stop })),
-      visualLayers: legacyShadingModeToVisualLayers('refractory'),
-    });
+      visualLayers: { ...state.visualLayers, refractory: true },
+    }));
   },
   updateRefractoryGradientStop: (index, nextStop) => {
     set((state) => ({
@@ -289,6 +289,7 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
         state.refractoryGradientStops,
         timingPresetId,
       ),
+      visualLayers: { ...state.visualLayers, refractory: true },
     }));
   },
 });

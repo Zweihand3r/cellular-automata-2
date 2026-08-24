@@ -19,7 +19,7 @@ export type ToolbarButtonProps = {
   children: ReactNode;
   label: string;
   onClick: MouseEventHandler<HTMLButtonElement>;
-  onContextMenu?: () => void;
+  onContextMenu?: MouseEventHandler<HTMLButtonElement>;
   ariaControls?: string;
   ariaExpanded?: boolean;
   ariaHasPopup?: AriaAttributes['aria-haspopup'];
@@ -28,6 +28,7 @@ export type ToolbarButtonProps = {
   disabled?: boolean;
   inputHints?: readonly TooltipInputHint[];
   size?: number | string;
+  text?: ReactNode;
   title?: string;
 };
 
@@ -45,10 +46,19 @@ function ToolbarButton({
   onClick,
   onContextMenu,
   size,
+  text,
   title = label,
 }: ToolbarButtonProps, forwardedRef) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [isTooltipVisible, setIsTooltipVisible] = useState(false);
+  const hasText = text !== undefined && text !== null;
+  const classes = [
+    'toolbar-button',
+    hasText ? 'has-text' : '',
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
   const style = size === undefined
     ? undefined
     : ({
@@ -60,7 +70,8 @@ function ToolbarButton({
     }
 
     event.preventDefault();
-    onContextMenu();
+    setIsTooltipVisible(false);
+    onContextMenu(event);
   };
 
   const hideTooltip = () => setIsTooltipVisible(false);
@@ -80,7 +91,7 @@ function ToolbarButton({
       <button
         ref={setButtonRef}
         type="button"
-        className={className ? `toolbar-button ${className}` : 'toolbar-button'}
+        className={classes}
         aria-controls={ariaControls}
         aria-expanded={ariaExpanded}
         aria-haspopup={ariaHasPopup}
@@ -100,6 +111,7 @@ function ToolbarButton({
         onPointerLeave={hideTooltip}
       >
         {children}
+        {hasText && <span className="toolbar-button-text">{text}</span>}
       </button>
       <FloatingTooltip
         anchorRef={buttonRef}

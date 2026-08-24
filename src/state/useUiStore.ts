@@ -38,8 +38,9 @@ export type ControlSectionId =
   | 'seed-designer-presets'
   | 'volume-seed-designer-presets'
   | 'visual'
-  | 'visual-lifecycle-age'
-  | 'visual-lifecycle-trails'
+  | 'visual-age'
+  | 'visual-refractory'
+  | 'visual-trails'
   | 'volume'
   | 'volume-randomizer'
   | 'volume-randomizer-rule'
@@ -107,8 +108,9 @@ const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   'seed-designer-presets': false,
   'volume-seed-designer-presets': false,
   visual: false,
-  'visual-lifecycle-age': false,
-  'visual-lifecycle-trails': false,
+  'visual-age': false,
+  'visual-refractory': false,
+  'visual-trails': false,
   volume: false,
   'volume-randomizer': true,
   'volume-randomizer-rule': false,

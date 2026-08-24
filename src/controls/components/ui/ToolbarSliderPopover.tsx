@@ -13,6 +13,7 @@ export type ToolbarSliderPopoverProps = {
   min: number;
   output: ReactNode;
   popoverLabel: string;
+  size?: number | string;
   step?: number;
   value: number;
   onCancel?: () => void;
@@ -32,6 +33,7 @@ export function ToolbarSliderPopover({
   onCommit,
   output,
   popoverLabel,
+  size,
   step = 1,
   value,
 }: ToolbarSliderPopoverProps) {
@@ -42,6 +44,7 @@ export function ToolbarSliderPopover({
       label={label}
       popoverClassName="toolbar-slider-popover"
       popoverLabel={popoverLabel}
+      size={size}
     >
       <ControlPopover
         groups={[

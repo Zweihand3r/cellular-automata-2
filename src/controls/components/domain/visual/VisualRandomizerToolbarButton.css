@@ -1,0 +1,13 @@
+.visual-randomizer-archetype-popover {
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  gap: 2px;
+  padding: 4px;
+  border-color: var(--border-control-hover);
+  border-radius: var(--control-radius);
+  background: var(--surface-select-option);
+  box-shadow:
+    var(--shadow-control),
+    0 12px 28px var(--shadow-overlay);
+  backdrop-filter: none;
+}

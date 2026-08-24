@@ -42,6 +42,28 @@
   transform: translateY(-1px);
 }
 
+.toolbar-button.has-text {
+  width: auto;
+  min-width: 0;
+  display: inline-flex;
+  gap: 4px;
+  padding: 0 7px;
+  border-radius: calc(
+    var(--toolbar-button-size, var(--control-toolbar-size)) / 2
+  );
+  font-size: 11px;
+  font-weight: 660;
+  white-space: nowrap;
+}
+
+.toolbar-button-text {
+  min-width: 0;
+  overflow: hidden;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .toolbar-button[aria-expanded='true'] {
   border-color: var(--border-primary-hover);
   background: var(--surface-control-active);

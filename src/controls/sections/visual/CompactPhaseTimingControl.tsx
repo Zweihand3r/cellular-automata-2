@@ -1,11 +1,12 @@
 import { createPortal } from 'react-dom';
-import { MAX_PHASE_LENGTH_STEPS } from '../../../constants/visualPresets';
-import { clamp } from '../../../utilities/numberUtils';
+import {
+  PHASE_LENGTH_SLIDER_MAX,
+  phaseLengthToSliderValue,
+  sliderValueToPhaseLength,
+} from '../../components/domain/visual/phaseLengthSlider';
 import { Slider } from '../../components/ui/Slider';
 import { useAnchoredPopover } from '../../hooks/useAnchoredPopover';
 import './CompactPhaseTimingControl.css';
-
-const LENGTH_SLIDER_MAX = 1000;
 
 export type CompactPhaseTimingControlProps = {
   length: number;
@@ -89,7 +90,7 @@ export function CompactPhaseTimingControl({
           <Slider
             aria-label={`${phaseName} gradient length`}
             aria-valuetext={`${length} steps`}
-            max={LENGTH_SLIDER_MAX}
+            max={PHASE_LENGTH_SLIDER_MAX}
             min="0"
             step="1"
             value={sliderValue}
@@ -103,23 +104,5 @@ export function CompactPhaseTimingControl({
         document.body,
       )}
     </>
-  );
-}
-
-function phaseLengthToSliderValue(length: number) {
-  const safeLength = clamp(length, 1, MAX_PHASE_LENGTH_STEPS);
-
-  return Math.round(
-    Math.log(safeLength) /
-      Math.log(MAX_PHASE_LENGTH_STEPS) *
-      LENGTH_SLIDER_MAX,
-  );
-}
-
-function sliderValueToPhaseLength(value: number) {
-  const progress = clamp(value, 0, LENGTH_SLIDER_MAX) / LENGTH_SLIDER_MAX;
-
-  return Math.round(
-    Math.exp(progress * Math.log(MAX_PHASE_LENGTH_STEPS)),
   );
 }

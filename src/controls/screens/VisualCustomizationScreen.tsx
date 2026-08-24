@@ -1,123 +1,148 @@
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, Repeat2 } from 'lucide-react';
 import {
   AGE_GRADIENT_STYLES,
+  REFRACTORY_GRADIENT_STYLES,
   TRAIL_GRADIENT_STYLES,
-  LIFECYCLE_GRADIENT_STYLES,
 } from '../../constants/visualPresets';
-import { visualLayersToLegacyShadingMode } from '../../visual/visualLayerCompatibility';
 import {
   selectLineageColorsActive,
   useInstrumentStore,
 } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
-import { ToolbarButton } from '../components/ui/ToolbarButton';
+import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
+import { RandomizerLockToolbarButton } from '../components/domain/randomizer/RandomizerLockToolbarButton';
+import {
+  AgeGradientPresetList,
+  RefractoryGradientPresetList,
+  TrailGradientPresetList,
+} from '../components/domain/visual/GradientPresetList';
+import { PhaseLengthToolbarControl } from '../components/domain/visual/PhaseLengthToolbarControl';
+import { VisualLayerToolbarToggle } from '../components/domain/visual/VisualLayerToolbarToggle';
+import { VisualRandomizerToolbarButton } from '../components/domain/visual/VisualRandomizerToolbarButton';
 import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
 import {
   CollapsibleSection,
   CollapsibleSectionStack,
 } from '../components/layout/CollapsibleSection';
-import { ColorPicker } from '../components/ui/color-picker/ColorPicker';
-import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
-import { PanelScreen, PanelScreenContent } from '../components/layout/PanelScreen';
-import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
-import { RandomizerLockToolbarButton } from '../components/domain/randomizer/RandomizerLockToolbarButton';
+import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import {
-  AgeGradientPresetList,
-  TrailGradientPresetList,
-  RefractoryGradientPresetList,
-} from '../components/domain/visual/GradientPresetList';
+  PanelScreen,
+  PanelScreenContent,
+  PanelScreenInset,
+} from '../components/layout/PanelScreen';
+import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
+import { ButtonGroup, ButtonGroupToggle } from '../components/ui/ButtonGroup';
+import { ColorPicker } from '../components/ui/color-picker/ColorPicker';
+import { ToolbarButton } from '../components/ui/ToolbarButton';
 import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import { LineageStrengthControl } from '../sections/lineage/LineageStrengthControl';
 import { AgeVisualControls } from '../sections/visual/AgeVisualControls';
-import { TrailVisualControls } from '../sections/visual/TrailVisualControls';
 import { MonoVisualControls } from '../sections/visual/MonoVisualControls';
-import { RefractoryVisualControls } from '../sections/visual/RefractoryVisualControls';
-import { ShadingModeSelect } from '../sections/visual/ShadingModeSelect';
 import { PersistenceVisualControls } from '../sections/visual/PersistenceVisualControls';
+import { RefractoryVisualControls } from '../sections/visual/RefractoryVisualControls';
+import { TrailVisualControls } from '../sections/visual/TrailVisualControls';
 import { VisualRandomizerControls } from '../sections/visual/VisualRandomizerControls';
 import './VisualCustomizationScreen.css';
+
+const LAYER_HEADER_CONTROL_SIZE = 26;
 
 type VisualCustomizationScreenProps = {
   onBack: () => void;
 };
 
-export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenProps) {
-  const {
-    contentRef,
-    scrollbar,
-    scrollElement,
-  } = usePanelScreenScroll({
+export function VisualCustomizationScreen({
+  onBack,
+}: VisualCustomizationScreenProps) {
+  const { contentRef, scrollbar, scrollElement } = usePanelScreenScroll({
     screen: 'visual-customization',
   });
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const visualLayers = useInstrumentStore((state) => state.visualLayers);
-  const shadingMode = visualLayersToLegacyShadingMode(visualLayers);
+  const trailOnset = useInstrumentStore((state) => state.trailOnset);
+  const ageLength = useInstrumentStore((state) => state.ageLength);
+  const ageLoop = useInstrumentStore((state) => state.ageLoop);
+  const trailLength = useInstrumentStore((state) => state.trailLength);
+  const trailLoop = useInstrumentStore((state) => state.trailLoop);
   const lineageColorsActive = useInstrumentStore(selectLineageColorsActive);
-  const monoColor = useInstrumentStore((state) => state.monoColor);
-  const selectAgeGradientPreset = useInstrumentStore((state) => state.selectAgeGradientPreset);
-  const selectTrailGradientPreset = useInstrumentStore(
-    (state) => state.selectTrailGradientPreset,
+  const selectAgeGradientPreset = useInstrumentStore(
+    (state) => state.selectAgeGradientPreset,
   );
   const selectRefractoryGradientPreset = useInstrumentStore(
     (state) => state.selectRefractoryGradientPreset,
   );
-  const setBackgroundColor = useInstrumentStore((state) => state.setBackgroundColor);
-  const setMonoColor = useInstrumentStore((state) => state.setMonoColor);
-  const randomizeAgeGradient = useRandomizerStore((state) => state.randomizeAgeGradient);
-  const randomizeTrailGradient = useRandomizerStore((state) => state.randomizeTrailGradient);
-  const randomizeLifecycleGradient = useRandomizerStore(
-    (state) => state.randomizeLifecycleGradient,
+  const selectTrailGradientPreset = useInstrumentStore(
+    (state) => state.selectTrailGradientPreset,
+  );
+  const setBackgroundColor = useInstrumentStore(
+    (state) => state.setBackgroundColor,
+  );
+  const setTrailOnset = useInstrumentStore((state) => state.setTrailOnset);
+  const setAgeLength = useInstrumentStore((state) => state.setAgeLength);
+  const setAgeLoop = useInstrumentStore((state) => state.setAgeLoop);
+  const setTrailLength = useInstrumentStore((state) => state.setTrailLength);
+  const setTrailLoop = useInstrumentStore((state) => state.setTrailLoop);
+  const toggleVisualLayer = useInstrumentStore(
+    (state) => state.toggleVisualLayer,
+  );
+  const randomizeAgeGradient = useRandomizerStore(
+    (state) => state.randomizeAgeGradient,
+  );
+  const randomizeTrailGradient = useRandomizerStore(
+    (state) => state.randomizeTrailGradient,
+  );
+  const randomizeRefractoryGradient = useRandomizerStore(
+    (state) => state.randomizeRefractoryGradient,
   );
   const selectedAgeGradientStyle = useRandomizerStore(
     (state) => state.strategies.ageGradient,
   );
+  const selectedRefractoryGradientStyle = useRandomizerStore(
+    (state) => state.strategies.refractoryGradient,
+  );
   const selectedTrailGradientStyle = useRandomizerStore(
     (state) => state.strategies.trailGradient,
-  );
-  const selectedLifecycleGradientStyle = useRandomizerStore(
-    (state) => state.strategies.lifecycleGradient,
   );
   const setRandomizerStrategy = useRandomizerStore(
     (state) => state.setRandomizerStrategy,
   );
 
-  const scrollToTop = () => {
-    scrollElement?.scrollTo({
-      behavior: 'smooth',
-      top: 0,
-    });
+  const scrollToTop = () => scrollElement?.scrollTo({
+    behavior: 'smooth',
+    top: 0,
+  });
+  const handleAgeLayerToggle = () => toggleVisualLayer('age');
+  const handleRefractoryLayerToggle = () => toggleVisualLayer('refractory');
+  const handleTrailsLayerToggle = () => toggleVisualLayer('trails');
+  const handleAgeRandomize = () => randomizeAgeGradient();
+  const handleAgeArchetypeChange = (value: typeof selectedAgeGradientStyle) => {
+    setRandomizerStrategy('ageGradient', value);
   };
-
-  const handleAgeRandomize = () => {
-    randomizeAgeGradient();
+  const handleRefractoryRandomize = () => randomizeRefractoryGradient();
+  const handleRefractoryArchetypeChange = (
+    value: typeof selectedRefractoryGradientStyle,
+  ) => {
+    setRandomizerStrategy('refractoryGradient', value);
   };
-
-  const handleTrailRandomize = () => {
-    randomizeTrailGradient();
+  const handleTrailRandomize = () => randomizeTrailGradient();
+  const handleTrailArchetypeChange = (
+    value: typeof selectedTrailGradientStyle,
+  ) => {
+    setRandomizerStrategy('trailGradient', value);
   };
-
-  const handleLifecycleRandomize = () => {
-    randomizeLifecycleGradient();
-  };
-
-  const showsLineageStrength = lineageColorsActive;
 
   return (
     <PanelScreen className="visual-customization-screen">
       <PanelScreenHeader
         actions={[
           <RandomizerLockToolbarButton key="visual-lock" target="visual" />,
-          shadingMode === 'lifecycle'
-            ? (
-            <CollapseSectionsButton
-              key="collapse"
-              sectionIds={[
-                'visual-lifecycle-age',
-                'visual-lifecycle-trails',
-              ]}
-            />
-            )
-            : null,
+          <CollapseSectionsButton
+            key="collapse"
+            sectionIds={[
+              'visual-age',
+              'visual-refractory',
+              'visual-trails',
+            ]}
+          />,
         ]}
         title="Visual customization"
         onBack={onBack}
@@ -125,25 +150,80 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
 
       <PanelScreenContent
         className="visual-customization-content"
-        inset
         ref={contentRef}
       >
-        <div className="visual-customization-editor">
-          <div className="age-background-row">
-            <ControlLockLabel
-              label="Background"
-              target="backgroundColor"
-            />
+        <PanelScreenInset className="visual-customization-base-controls">
+          <ControlFieldRow
+            label={(
+              <ControlLockLabel
+                label="Background"
+                target="backgroundColor"
+              />
+            )}
+          >
             <ColorPicker
               aria-label="Background color"
               value={backgroundColor}
               onChange={setBackgroundColor}
             />
-          </div>
+          </ControlFieldRow>
 
-          <ShadingModeSelect />
+          <MonoVisualControls />
+        </PanelScreenInset>
 
-          {shadingMode === 'age' && (
+        <CollapsibleSectionStack className="visual-layer-sections">
+          <CollapsibleSection
+            controls={[
+              {
+                icon: Repeat2,
+                id: 'visual-age-loop',
+                label: 'Enable Age loop',
+                pressed: ageLoop,
+                pressedLabel: 'Disable Age loop',
+                visibility: 'collapsed',
+                onToggle: () => setAgeLoop(!ageLoop),
+              },
+              {
+                content: (
+                  <PhaseLengthToolbarControl
+                    length={ageLength}
+                    phaseName="Age"
+                    size={LAYER_HEADER_CONTROL_SIZE}
+                    onLengthChange={setAgeLength}
+                  />
+                ),
+                id: 'visual-age-length',
+                visibility: 'collapsed',
+              },
+              {
+                content: (
+                  <VisualRandomizerToolbarButton
+                    layerName="Age"
+                    options={AGE_GRADIENT_STYLES}
+                    selectedValue={selectedAgeGradientStyle}
+                    size={LAYER_HEADER_CONTROL_SIZE}
+                    onRandomize={handleAgeRandomize}
+                    onSelect={handleAgeArchetypeChange}
+                  />
+                ),
+                id: 'visual-age-randomize',
+                visibility: 'collapsed',
+              },
+              {
+                content: (
+                  <VisualLayerToolbarToggle
+                    enabled={visualLayers.age}
+                    layerName="Age"
+                    size={LAYER_HEADER_CONTROL_SIZE}
+                    onToggle={handleAgeLayerToggle}
+                  />
+                ),
+                id: 'visual-age-enabled',
+              },
+            ]}
+            sectionId="visual-age"
+            title="Age"
+          >
             <VisualRandomizerControls
               ariaLabel="Age randomizer style"
               buttonLabel="Randomize age gradient"
@@ -152,102 +232,138 @@ export function VisualCustomizationScreen({ onBack }: VisualCustomizationScreenP
               onChange={(value) => setRandomizerStrategy('ageGradient', value)}
               onRandomize={handleAgeRandomize}
             />
-          )}
-          {shadingMode === 'decay' && (
+            <AgeVisualControls />
+            <AgeGradientPresetList
+              onSelectPreset={selectAgeGradientPreset}
+            />
+          </CollapsibleSection>
+
+          <CollapsibleSection
+            controls={[
+              {
+                content: (
+                  <VisualRandomizerToolbarButton
+                    layerName="Refractory"
+                    options={REFRACTORY_GRADIENT_STYLES}
+                    selectedValue={selectedRefractoryGradientStyle}
+                    size={LAYER_HEADER_CONTROL_SIZE}
+                    onRandomize={handleRefractoryRandomize}
+                    onSelect={handleRefractoryArchetypeChange}
+                  />
+                ),
+                id: 'visual-refractory-randomize',
+                visibility: 'collapsed',
+              },
+              {
+                content: (
+                  <VisualLayerToolbarToggle
+                    enabled={visualLayers.refractory}
+                    layerName="Refractory"
+                    size={LAYER_HEADER_CONTROL_SIZE}
+                    onToggle={handleRefractoryLayerToggle}
+                  />
+                ),
+                id: 'visual-refractory-enabled',
+              },
+            ]}
+            sectionId="visual-refractory"
+            title="Refractory"
+          >
+            <RefractoryVisualControls showAliveColor={false} />
+            <RefractoryGradientPresetList
+              onSelectPreset={selectRefractoryGradientPreset}
+            />
+          </CollapsibleSection>
+
+          <CollapsibleSection
+            controls={[
+              {
+                icon: Repeat2,
+                id: 'visual-trails-loop',
+                label: 'Enable Trails loop',
+                pressed: trailLoop,
+                pressedLabel: 'Disable Trails loop',
+                visibility: 'collapsed',
+                onToggle: () => setTrailLoop(!trailLoop),
+              },
+              {
+                content: (
+                  <PhaseLengthToolbarControl
+                    length={trailLength}
+                    phaseName="Trails"
+                    size={LAYER_HEADER_CONTROL_SIZE}
+                    onLengthChange={setTrailLength}
+                  />
+                ),
+                id: 'visual-trails-length',
+                visibility: 'collapsed',
+              },
+              {
+                content: (
+                  <VisualRandomizerToolbarButton
+                    layerName="Trails"
+                    options={TRAIL_GRADIENT_STYLES}
+                    selectedValue={selectedTrailGradientStyle}
+                    size={LAYER_HEADER_CONTROL_SIZE}
+                    onRandomize={handleTrailRandomize}
+                    onSelect={handleTrailArchetypeChange}
+                  />
+                ),
+                id: 'visual-trails-randomize',
+                visibility: 'collapsed',
+              },
+              {
+                content: (
+                  <VisualLayerToolbarToggle
+                    enabled={visualLayers.trails}
+                    layerName="Trails"
+                    size={LAYER_HEADER_CONTROL_SIZE}
+                    onToggle={handleTrailsLayerToggle}
+                  />
+                ),
+                id: 'visual-trails-enabled',
+              },
+            ]}
+            sectionId="visual-trails"
+            title="Trails"
+          >
+            <ControlFieldRow label="Onset">
+              <ButtonGroup ariaLabel="Trails onset" sizing="content">
+                <ButtonGroupToggle
+                  pressed={trailOnset === 'at-death'}
+                  onToggle={() => setTrailOnset('at-death')}
+                >
+                  At death
+                </ButtonGroupToggle>
+                <ButtonGroupToggle
+                  pressed={trailOnset === 'after-refractory'}
+                  onToggle={() => setTrailOnset('after-refractory')}
+                >
+                  After refractory
+                </ButtonGroupToggle>
+              </ButtonGroup>
+            </ControlFieldRow>
             <VisualRandomizerControls
               ariaLabel="Trails randomizer style"
               buttonLabel="Randomize Trails gradient"
               options={TRAIL_GRADIENT_STYLES}
               value={selectedTrailGradientStyle}
-              onChange={(value) => setRandomizerStrategy('trailGradient', value)}
+              onChange={(value) => (
+                setRandomizerStrategy('trailGradient', value)
+              )}
               onRandomize={handleTrailRandomize}
             />
-          )}
-          {shadingMode === 'lifecycle' && (
-            <VisualRandomizerControls
-              ariaLabel="Lifecycle randomizer style"
-              buttonLabel="Randomize lifecycle gradients"
-              options={LIFECYCLE_GRADIENT_STYLES}
-              value={selectedLifecycleGradientStyle}
-              onChange={(value) => setRandomizerStrategy('lifecycleGradient', value)}
-              onRandomize={handleLifecycleRandomize}
+            <TrailVisualControls />
+            <TrailGradientPresetList
+              onSelectPreset={selectTrailGradientPreset}
             />
-          )}
-          {shadingMode === 'refractory' && (
-            <>
-              <RefractoryVisualControls />
-              {showsLineageStrength && <LineageStrengthControl />}
-            </>
-          )}
+          </CollapsibleSection>
+        </CollapsibleSectionStack>
 
-          {shadingMode === 'mono' && (
-            <>
-              <MonoVisualControls />
-              {showsLineageStrength && <LineageStrengthControl />}
-              <PersistenceVisualControls />
-            </>
-          )}
-          {shadingMode === 'age' && (
-            <>
-              <AgeVisualControls />
-              {showsLineageStrength && <LineageStrengthControl />}
-              <PersistenceVisualControls />
-            </>
-          )}
-          {shadingMode === 'decay' && (
-            <>
-              <div className="age-background-row">
-                <span>Alive color</span>
-                <ColorPicker
-                  aria-label="Alive color"
-                  value={monoColor}
-                  onChange={setMonoColor}
-                />
-              </div>
-
-              <TrailVisualControls />
-              {showsLineageStrength && <LineageStrengthControl />}
-            </>
-          )}
-          {shadingMode === 'lifecycle' && (
-            <>
-              <CollapsibleSectionStack
-                className="lifecycle-gradient-sections"
-                variant="nested"
-              >
-                <CollapsibleSection
-                  sectionId="visual-lifecycle-age"
-                  title="Age Gradient"
-                >
-                  <AgeVisualControls />
-                </CollapsibleSection>
-                <CollapsibleSection
-                  sectionId="visual-lifecycle-trails"
-                  title="Trails Gradient"
-                >
-                  <TrailVisualControls />
-                </CollapsibleSection>
-              </CollapsibleSectionStack>
-              {showsLineageStrength && <LineageStrengthControl />}
-            </>
-          )}
-        </div>
-
-        {shadingMode === 'age' && (
-          <AgeGradientPresetList
-            onSelectPreset={selectAgeGradientPreset}
-          />
-        )}
-        {shadingMode === 'decay' && (
-          <TrailGradientPresetList
-            onSelectPreset={selectTrailGradientPreset}
-          />
-        )}
-        {shadingMode === 'refractory' && (
-          <RefractoryGradientPresetList
-            onSelectPreset={selectRefractoryGradientPreset}
-          />
-        )}
+        <PanelScreenInset className="visual-customization-output-controls">
+          {lineageColorsActive && <LineageStrengthControl />}
+          <PersistenceVisualControls />
+        </PanelScreenInset>
       </PanelScreenContent>
 
       <ToolbarButton
