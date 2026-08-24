@@ -11,11 +11,6 @@ import {
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
 import { RandomizerLockToolbarButton } from '../components/domain/randomizer/RandomizerLockToolbarButton';
-import {
-  AgeGradientPresetList,
-  RefractoryGradientPresetList,
-  TrailGradientPresetList,
-} from '../components/domain/visual/GradientPresetList';
 import { PhaseLengthToolbarControl } from '../components/domain/visual/PhaseLengthToolbarControl';
 import { VisualLayerToolbarToggle } from '../components/domain/visual/VisualLayerToolbarToggle';
 import { VisualRandomizerToolbarButton } from '../components/domain/visual/VisualRandomizerToolbarButton';
@@ -64,15 +59,6 @@ export function VisualCustomizationScreen({
   const trailLength = useInstrumentStore((state) => state.trailLength);
   const trailLoop = useInstrumentStore((state) => state.trailLoop);
   const lineageColorsActive = useInstrumentStore(selectLineageColorsActive);
-  const selectAgeGradientPreset = useInstrumentStore(
-    (state) => state.selectAgeGradientPreset,
-  );
-  const selectRefractoryGradientPreset = useInstrumentStore(
-    (state) => state.selectRefractoryGradientPreset,
-  );
-  const selectTrailGradientPreset = useInstrumentStore(
-    (state) => state.selectTrailGradientPreset,
-  );
   const setBackgroundColor = useInstrumentStore(
     (state) => state.setBackgroundColor,
   );
@@ -233,9 +219,6 @@ export function VisualCustomizationScreen({
               onRandomize={handleAgeRandomize}
             />
             <AgeVisualControls />
-            <AgeGradientPresetList
-              onSelectPreset={selectAgeGradientPreset}
-            />
           </CollapsibleSection>
 
           <CollapsibleSection
@@ -270,9 +253,6 @@ export function VisualCustomizationScreen({
             title="Refractory"
           >
             <RefractoryVisualControls showAliveColor={false} />
-            <RefractoryGradientPresetList
-              onSelectPreset={selectRefractoryGradientPreset}
-            />
           </CollapsibleSection>
 
           <CollapsibleSection
@@ -354,9 +334,6 @@ export function VisualCustomizationScreen({
               onRandomize={handleTrailRandomize}
             />
             <TrailVisualControls />
-            <TrailGradientPresetList
-              onSelectPreset={selectTrailGradientPreset}
-            />
           </CollapsibleSection>
         </CollapsibleSectionStack>
 
