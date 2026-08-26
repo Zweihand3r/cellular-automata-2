@@ -5,6 +5,16 @@ export type PositionedColorStop = {
   position: number;
 };
 
+export type GradientStopsUpdater<
+  TStop extends PositionedColorStop = PositionedColorStop,
+> = (stops: readonly TStop[]) => readonly TStop[];
+
+export function sortGradientStopsByPosition<
+  TStop extends PositionedColorStop,
+>(stops: readonly TStop[]) {
+  return stops.slice().sort((left, right) => left.position - right.position);
+}
+
 export function createJitteredPositions(count: number, jitter: number) {
   return Array.from({ length: count }, (_, index) => {
     if (index === 0) {

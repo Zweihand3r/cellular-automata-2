@@ -35,7 +35,7 @@ export function CompactGradientSummary({
             <Button onClick={onCustomize}>Customize</Button>
           ) : null}
         </ControlSummary>
-        <GradientPreview showLabel={false} stops={stops} />
+        <GradientPreview stops={stops} />
       </div>
     </div>
   );

@@ -1,0 +1,33 @@
+.popover-section {
+  display: grid;
+  gap: var(--control-gap-sm);
+  min-width: 0;
+}
+
+.popover-section > h3 {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: var(--control-strong-weight);
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.popover-section > .button-group > .control-button,
+.popover-control-cluster > .control-button {
+  min-width: 0;
+  min-height: var(--control-height-small);
+  padding-inline: 7px;
+}
+
+.popover-control-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.popover-control-cluster > .control-button {
+  flex: 0 1 auto;
+}

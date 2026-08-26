@@ -33,6 +33,9 @@ export function VolumeAgeVisualControls({
   const updateAgeGradientStop = useVolumeInstrumentStore(
     (state) => state.updateAgeGradientStop,
   );
+  const updateAgeGradientStops = useVolumeInstrumentStore(
+    (state) => state.updateAgeGradientStops,
+  );
   const randomizeAgeGradientStopColors = useVolumeRandomizerStore(
     (state) => state.randomizeAgeGradientStopColors,
   );
@@ -52,6 +55,7 @@ export function VolumeAgeVisualControls({
       setLoop={setAgeLoop}
       stops={ageGradientStops}
       updateStop={updateAgeGradientStop}
+      updateStops={updateAgeGradientStops}
       variant={variant}
     />
   );

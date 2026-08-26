@@ -4,6 +4,7 @@ import {
   type AgeGradientStop,
   type GradientTimingPresetId,
 } from '../../../constants/visualPresets';
+import type { GradientStopsUpdater } from '../../../utilities/gradientUtils';
 import { Switch } from '../../components/ui/Switch';
 import { CompactGradientSummary } from './CompactGradientSummary';
 import { CompactPhaseTimingControl } from './CompactPhaseTimingControl';
@@ -27,6 +28,9 @@ export type AgeVisualControlsViewProps = {
     index: number,
     stop: Partial<AgeGradientStop>,
   ) => void;
+  updateStops: (
+    updater: GradientStopsUpdater<AgeGradientStop>,
+  ) => void;
   variant?: 'compact' | 'editor';
 };
 
@@ -44,6 +48,7 @@ export function AgeVisualControlsView({
   setLoop,
   stops,
   updateStop,
+  updateStops,
   variant = 'editor',
 }: AgeVisualControlsViewProps) {
   if (variant === 'compact') {
@@ -88,13 +93,13 @@ export function AgeVisualControlsView({
       <GradientStopEditor
         addStop={addStop}
         applyTimingPreset={applyTimingPreset}
-        colorRandomizeLabel="Randomize Age gradient stop colors"
         gradientAriaLabel="Age gradient"
         randomizeStopColors={randomizeStopColors}
         removeStop={removeStop}
         stops={stops}
         title="Gradient stops"
         updateStop={updateStop}
+        updateStops={updateStops}
       />
     </>
   );

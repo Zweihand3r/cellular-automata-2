@@ -14,6 +14,7 @@ import type {
   RefractoryGradientPreset,
   ShadingMode,
 } from '../../constants/visualPresets';
+import type { GradientStopsUpdater } from '../../utilities/gradientUtils';
 import type {
   TrailOnset,
   VisualLayerId,
@@ -344,11 +345,17 @@ export type VisualActions = {
   setExperimentalGlowRadius: (experimentalGlowRadius: number) => void;
   setPersistenceAmount: (persistenceAmount: number) => void;
   updateAgeGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
+  updateAgeGradientStops: (
+    updater: GradientStopsUpdater<AgeGradientStop>,
+  ) => void;
   addAgeGradientStop: () => void;
   removeAgeGradientStop: (index: number) => void;
   applyAgeGradientTimingPreset: (timingPresetId: GradientTimingPresetId) => void;
   selectAgeGradientPreset: (preset: AgeGradientPreset) => void;
   updateTrailGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
+  updateTrailGradientStops: (
+    updater: GradientStopsUpdater<AgeGradientStop>,
+  ) => void;
   addTrailGradientStop: () => void;
   removeTrailGradientStop: (index: number) => void;
   applyTrailGradientTimingPreset: (timingPresetId: GradientTimingPresetId) => void;
@@ -359,6 +366,9 @@ export type VisualActions = {
   updateRefractoryGradientStop: (
     index: number,
     stop: Partial<AgeGradientStop>,
+  ) => void;
+  updateRefractoryGradientStops: (
+    updater: GradientStopsUpdater<AgeGradientStop>,
   ) => void;
   addRefractoryGradientStop: () => void;
   removeRefractoryGradientStop: (index: number) => void;

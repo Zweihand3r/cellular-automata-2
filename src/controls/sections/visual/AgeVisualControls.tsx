@@ -26,6 +26,9 @@ export function AgeVisualControls({
   const setAgeLength = useInstrumentStore((state) => state.setAgeLength);
   const setAgeLoop = useInstrumentStore((state) => state.setAgeLoop);
   const updateAgeGradientStop = useInstrumentStore((state) => state.updateAgeGradientStop);
+  const updateAgeGradientStops = useInstrumentStore(
+    (state) => state.updateAgeGradientStops,
+  );
 
   return (
     <AgeVisualControlsView
@@ -42,6 +45,7 @@ export function AgeVisualControls({
       setLoop={setAgeLoop}
       stops={ageGradientStops}
       updateStop={updateAgeGradientStop}
+      updateStops={updateAgeGradientStops}
       variant={variant}
     />
   );

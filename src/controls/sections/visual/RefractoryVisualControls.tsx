@@ -39,6 +39,9 @@ export function RefractoryVisualControls({
   const updateStop = useInstrumentStore(
     (state) => state.updateRefractoryGradientStop,
   );
+  const updateStops = useInstrumentStore(
+    (state) => state.updateRefractoryGradientStops,
+  );
   const selectedStyle = useRandomizerStore(
     (state) => state.strategies.refractoryGradient,
   );
@@ -95,14 +98,13 @@ export function RefractoryVisualControls({
           <GradientStopEditor
             addStop={addStop}
             applyTimingPreset={applyDistributionPreset}
-            colorRandomizeLabel="Reroll Refractory gradient stop colors"
             gradientAriaLabel="Refractory gradient"
-            positionPresetLabel="Distribution"
             randomizeStopColors={randomizeStopColors}
             removeStop={removeStop}
             stops={stops}
             title="Gradient stops"
             updateStop={updateStop}
+            updateStops={updateStops}
           />
         </>
       )}

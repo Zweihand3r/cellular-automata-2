@@ -123,6 +123,15 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
       ),
     }));
   },
+  updateAgeGradientStops: (updater) => {
+    set((state) => {
+      const ageGradientStops = updater(state.ageGradientStops);
+
+      return ageGradientStops === state.ageGradientStops
+        ? state
+        : { ageGradientStops: [...ageGradientStops] };
+    });
+  },
   addAgeGradientStop: () => {
     set((state) => {
       if (state.ageGradientStops.length >= MAX_AGE_GRADIENT_STOPS) {
@@ -188,6 +197,15 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
           : stop,
       ),
     }));
+  },
+  updateTrailGradientStops: (updater) => {
+    set((state) => {
+      const trailGradientStops = updater(state.trailGradientStops);
+
+      return trailGradientStops === state.trailGradientStops
+        ? state
+        : { trailGradientStops: [...trailGradientStops] };
+    });
   },
   addTrailGradientStop: () => {
     set((state) => {
@@ -263,6 +281,17 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
           : stop,
       ),
     }));
+  },
+  updateRefractoryGradientStops: (updater) => {
+    set((state) => {
+      const refractoryGradientStops = updater(
+        state.refractoryGradientStops,
+      );
+
+      return refractoryGradientStops === state.refractoryGradientStops
+        ? state
+        : { refractoryGradientStops: [...refractoryGradientStops] };
+    });
   },
   addRefractoryGradientStop: () => {
     set((state) => {

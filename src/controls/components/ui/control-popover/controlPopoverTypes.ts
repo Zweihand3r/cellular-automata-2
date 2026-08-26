@@ -32,6 +32,7 @@ export type ControlPopoverButtonItem = ControlPopoverItemBase & {
   appearance?: 'default' | 'navigation';
   closeOnSelect?: boolean;
   description?: ReactNode;
+  icon?: ReactNode;
   label: string;
   type: 'button';
   onSelect: () => void;

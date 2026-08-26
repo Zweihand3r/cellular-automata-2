@@ -727,6 +727,15 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
       ),
     }));
   },
+  updateAgeGradientStops: (updater) => {
+    set((state) => {
+      const ageGradientStops = updater(state.ageGradientStops);
+
+      return ageGradientStops === state.ageGradientStops
+        ? state
+        : { ageGradientStops: [...ageGradientStops] };
+    });
+  },
   updateRefractoryGradientStop: (index, nextStop) => {
     set((state) => ({
       refractoryGradientStops: state.refractoryGradientStops.map(
@@ -743,6 +752,17 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
         ),
       ),
     }));
+  },
+  updateRefractoryGradientStops: (updater) => {
+    set((state) => {
+      const refractoryGradientStops = updater(
+        state.refractoryGradientStops,
+      );
+
+      return refractoryGradientStops === state.refractoryGradientStops
+        ? state
+        : { refractoryGradientStops: [...refractoryGradientStops] };
+    });
   },
 }));
 

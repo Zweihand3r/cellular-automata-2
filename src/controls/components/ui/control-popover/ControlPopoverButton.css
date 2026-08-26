@@ -24,8 +24,19 @@
   padding-bottom: 5px;
 }
 
+.control-popover-button.has-icon {
+  gap: 6px;
+}
+
+.control-popover-button-icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+}
+
 .control-popover-button-copy {
   min-width: 0;
+  flex: 1 1 auto;
   display: grid;
   gap: 2px;
 }

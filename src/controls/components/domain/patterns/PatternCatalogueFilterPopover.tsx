@@ -1,5 +1,4 @@
 import { ListFilter } from 'lucide-react';
-import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import {
   PATTERN_CATEGORIES,
@@ -17,6 +16,10 @@ import {
   ButtonGroupToggle,
 } from '../../ui/ButtonGroup';
 import { PopoverSurface } from '../../ui/PopoverSurface';
+import {
+  PopoverControlCluster,
+  PopoverSection,
+} from '../../ui/PopoverSection';
 import { Toggle } from '../../ui/Toggle';
 import { countActivePatternFilters } from './patternCatalogueFilters';
 import {
@@ -144,7 +147,7 @@ export function PatternCatalogueFilterPopover() {
           style={position}
           tabIndex={-1}
         >
-          <PatternFilterSection label="Collection">
+          <PopoverSection label="Collection">
             <ButtonGroup ariaLabel="Pattern collection filter" fullWidth>
               <ButtonGroupToggle
                 pressed={collectionFilter === 'all'}
@@ -167,14 +170,10 @@ export function PatternCatalogueFilterPopover() {
                 Recent
               </ButtonGroupToggle>
             </ButtonGroup>
-          </PatternFilterSection>
+          </PopoverSection>
 
-          <PatternFilterSection label="Category">
-            <div
-              aria-label="Pattern category filter"
-              className="pattern-catalogue-filter-options"
-              role="group"
-            >
+          <PopoverSection label="Category">
+            <PopoverControlCluster ariaLabel="Pattern category filter">
               <Toggle
                 pressed={categoryFilter === 'all'}
                 onToggle={() => setCategoryFilter('all')}
@@ -190,10 +189,10 @@ export function PatternCatalogueFilterPopover() {
                   onToggle={() => setCategoryFilter(category)}
                 />
               ))}
-            </div>
-          </PatternFilterSection>
+            </PopoverControlCluster>
+          </PopoverSection>
 
-          <PatternFilterSection label="Rule">
+          <PopoverSection label="Rule">
             <ButtonGroup ariaLabel="Pattern rule filter" fullWidth>
               <ButtonGroupToggle
                 pressed={ruleFilter === 'any'}
@@ -208,9 +207,9 @@ export function PatternCatalogueFilterPopover() {
                 Current rule
               </ButtonGroupToggle>
             </ButtonGroup>
-          </PatternFilterSection>
+          </PopoverSection>
 
-          <PatternFilterSection label="States">
+          <PopoverSection label="States">
             <ButtonGroup ariaLabel="Pattern state filter" fullWidth>
               <ButtonGroupToggle
                 pressed={stateFilter === 'any'}
@@ -231,15 +230,11 @@ export function PatternCatalogueFilterPopover() {
                 Multistate
               </ButtonGroupToggle>
             </ButtonGroup>
-          </PatternFilterSection>
+          </PopoverSection>
 
           {availableTags.length > 0 && (
-            <PatternFilterSection label="Tags">
-              <div
-                aria-label="Pattern tag filters"
-                className="pattern-catalogue-filter-options"
-                role="group"
-              >
+            <PopoverSection label="Tags">
+              <PopoverControlCluster ariaLabel="Pattern tag filters">
                 {availableTags.map((tag) => (
                   <TaxonomyFilterToggle
                     key={tag}
@@ -249,8 +244,8 @@ export function PatternCatalogueFilterPopover() {
                     onToggle={() => toggleTagFilter(tag)}
                   />
                 ))}
-              </div>
-            </PatternFilterSection>
+              </PopoverControlCluster>
+            </PopoverSection>
           )}
 
           {activeFilterCount > 0 && (
@@ -262,21 +257,6 @@ export function PatternCatalogueFilterPopover() {
         document.body,
       )}
     </>
-  );
-}
-
-function PatternFilterSection({
-  children,
-  label,
-}: {
-  children: ReactNode;
-  label: string;
-}) {
-  return (
-    <section className="pattern-catalogue-filter-section">
-      <h3>{label}</h3>
-      {children}
-    </section>
   );
 }
 

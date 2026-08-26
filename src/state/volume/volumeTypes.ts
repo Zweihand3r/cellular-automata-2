@@ -10,6 +10,7 @@ import type {
   GradientTimingPresetId,
   RefractoryGradientPreset,
 } from '../../constants/visualPresets';
+import type { GradientStopsUpdater } from '../../utilities/gradientUtils';
 import type { LineageMutation } from '../../simulation/lineageEncoding';
 import type {
   SeedParameterValue,
@@ -193,9 +194,15 @@ export type VolumeInstrumentActions = {
     index: number,
     stop: Partial<AgeGradientStop>,
   ) => void;
+  updateAgeGradientStops: (
+    updater: GradientStopsUpdater<AgeGradientStop>,
+  ) => void;
   updateRefractoryGradientStop: (
     index: number,
     stop: Partial<AgeGradientStop>,
+  ) => void;
+  updateRefractoryGradientStops: (
+    updater: GradientStopsUpdater<AgeGradientStop>,
   ) => void;
 };
 

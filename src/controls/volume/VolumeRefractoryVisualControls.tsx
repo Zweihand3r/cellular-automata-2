@@ -33,6 +33,9 @@ export function VolumeRefractoryVisualControls({
   const updateStop = useVolumeInstrumentStore(
     (state) => state.updateRefractoryGradientStop,
   );
+  const updateStops = useVolumeInstrumentStore(
+    (state) => state.updateRefractoryGradientStops,
+  );
   const randomizeStopColors = useVolumeRandomizerStore(
     (state) => state.randomizeRefractoryGradientStopColors,
   );
@@ -65,13 +68,12 @@ export function VolumeRefractoryVisualControls({
       <GradientStopEditor
         addStop={addStop}
         applyTimingPreset={applyDistributionPreset}
-        colorRandomizeLabel="Reroll refractory stop colors"
-        positionPresetLabel="Distribution"
         randomizeStopColors={randomizeStopColors}
         removeStop={removeStop}
         stops={stops}
         title="Refractory stops"
         updateStop={updateStop}
+        updateStops={updateStops}
       />
     </>
   );
