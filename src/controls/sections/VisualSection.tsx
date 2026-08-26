@@ -1,25 +1,27 @@
 import {
   AGE_GRADIENT_STYLES,
+  REFRACTORY_GRADIENT_STYLES,
   TRAIL_GRADIENT_STYLES,
-  LIFECYCLE_GRADIENT_STYLES,
 } from '../../constants/visualPresets';
+import { getVisualCompositionId } from '../../constants/visualCompositions';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
-import { CollapsibleSection } from '../components/layout/CollapsibleSection';
-import { ColorPicker } from '../components/ui/color-picker/ColorPicker';
-import { ToolbarSelect } from '../components/ui/select/ToolbarSelect';
-import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
-import { SHADING_MODE_OPTIONS } from '../components/domain/visual/visualModeOptions';
-import { AgeVisualControls } from './visual/AgeVisualControls';
-import { TrailVisualControls } from './visual/TrailVisualControls';
+import { VisualCompositionSelectView } from '../components/domain/visual/VisualCompositionSelectView';
+import { VisualLayerButtonToggle } from '../components/domain/visual/VisualLayerButtonToggle';
+import { VisualLayerToggleGroup } from '../components/domain/visual/VisualLayerToggleGroup';
+import { VisualRandomizerButton } from '../components/domain/visual/VisualRandomizerButton';
+import { CollapsibleSection } from '../components/layout/CollapsibleSection';
+import { ControlFieldRow } from '../components/layout/ControlFieldRow';
+import { Button } from '../components/ui/Button';
+import { ColorPicker } from '../components/ui/color-picker/ColorPicker';
 import { MonoVisualControls } from './visual/MonoVisualControls';
-import { RefractoryVisualControls } from './visual/RefractoryVisualControls';
-import { ShadingModeSelect } from './visual/ShadingModeSelect';
+import { CompactGradientSummary } from './visual/CompactGradientSummary';
+import { CompactPhaseTimingControl } from './visual/CompactPhaseTimingControl';
 import { PersistenceVisualControls } from './visual/PersistenceVisualControls';
-import { VisualRandomizerControls } from './visual/VisualRandomizerControls';
-import './VisualSection.css';
-import { visualLayersToLegacyShadingMode } from '../../visual/visualLayerCompatibility';
+import { RefractoryStateSummary } from './visual/RefractoryStateSummary';
+
+const HEADER_ACTION_SIZE = 26;
 
 export type VisualSectionProps = {
   onVisualCustomizationOpen: () => void;
@@ -28,68 +30,77 @@ export type VisualSectionProps = {
 export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps) {
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const visualLayers = useInstrumentStore((state) => state.visualLayers);
-  const shadingMode = visualLayersToLegacyShadingMode(visualLayers);
-  const setBackgroundColor = useInstrumentStore((state) => state.setBackgroundColor);
-  const applyLegacyShadingMode = useInstrumentStore(
-    (state) => state.applyLegacyShadingMode,
+  const trailOnset = useInstrumentStore((state) => state.trailOnset);
+  const ageGradientStops = useInstrumentStore((state) => state.ageGradientStops);
+  const ageLength = useInstrumentStore((state) => state.ageLength);
+  const ageLoop = useInstrumentStore((state) => state.ageLoop);
+  const trailGradientStops = useInstrumentStore((state) => state.trailGradientStops);
+  const trailLength = useInstrumentStore((state) => state.trailLength);
+  const trailLoop = useInstrumentStore((state) => state.trailLoop);
+  const refractoryGradientStops = useInstrumentStore(
+    (state) => state.refractoryGradientStops,
   );
+  const ruleStateCount = useInstrumentStore((state) => state.rule.stateCount);
+  const setBackgroundColor = useInstrumentStore((state) => state.setBackgroundColor);
+  const applyVisualComposition = useInstrumentStore(
+    (state) => state.applyVisualComposition,
+  );
+  const toggleVisualLayer = useInstrumentStore((state) => state.toggleVisualLayer);
+  const setTrailOnset = useInstrumentStore((state) => state.setTrailOnset);
+  const setAgeLength = useInstrumentStore((state) => state.setAgeLength);
+  const setAgeLoop = useInstrumentStore((state) => state.setAgeLoop);
+  const setTrailLength = useInstrumentStore((state) => state.setTrailLength);
+  const setTrailLoop = useInstrumentStore((state) => state.setTrailLoop);
   const isRandomizerLocked = useRandomizerStore((state) => state.locks.visual);
   const selectedAgeGradientStyle = useRandomizerStore(
     (state) => state.strategies.ageGradient,
   );
+  const selectedRefractoryGradientStyle = useRandomizerStore(
+    (state) => state.strategies.refractoryGradient,
+  );
   const selectedTrailGradientStyle = useRandomizerStore(
     (state) => state.strategies.trailGradient,
   );
-  const selectedLifecycleGradientStyle = useRandomizerStore(
-    (state) => state.strategies.lifecycleGradient,
+  const randomizeAgeGradient = useRandomizerStore(
+    (state) => state.randomizeAgeGradient,
   );
-  const randomizeAgeGradient = useRandomizerStore((state) => state.randomizeAgeGradient);
-  const randomizeTrailGradient = useRandomizerStore((state) => state.randomizeTrailGradient);
-  const randomizeLifecycleGradient = useRandomizerStore(
-    (state) => state.randomizeLifecycleGradient,
+  const randomizeRefractoryGradient = useRandomizerStore(
+    (state) => state.randomizeRefractoryGradient,
   );
-  const randomizeVisualSection = useRandomizerStore((state) => state.randomizeVisualSection);
+  const randomizeTrailGradient = useRandomizerStore(
+    (state) => state.randomizeTrailGradient,
+  );
+  const randomizeVisualSection = useRandomizerStore(
+    (state) => state.randomizeVisualSection,
+  );
   const setRandomizerStrategy = useRandomizerStore(
     (state) => state.setRandomizerStrategy,
   );
-  const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
-
-  const handleAgeRandomize = () => {
-    randomizeAgeGradient();
+  const toggleRandomizerLock = useRandomizerStore(
+    (state) => state.toggleRandomizerLock,
+  );
+  const compositionId = getVisualCompositionId(visualLayers);
+  const toggleTrailsOnset = () => {
+    setTrailOnset(
+      trailOnset === 'at-death' ? 'after-refractory' : 'at-death',
+    );
   };
-
-  const handleTrailRandomize = () => {
-    randomizeTrailGradient();
-  };
-
-  const handleLifecycleRandomize = () => {
-    randomizeLifecycleGradient();
-  };
-
-  const showsPersistenceControls = ![
-    'decay',
-    'lifecycle',
-    'refractory',
-  ].includes(shadingMode);
 
   return (
     <CollapsibleSection
       controls={[
         {
-          id: 'visual-mode',
-          visibility: 'collapsed',
           content: (
-            <ToolbarSelect
-              ariaLabel="Shading mode"
-              maxWidth={66}
-              options={SHADING_MODE_OPTIONS}
-              value={shadingMode}
-              onChange={applyLegacyShadingMode}
+            <VisualLayerToggleGroup
+              size={HEADER_ACTION_SIZE}
+              visualLayers={visualLayers}
+              onToggle={toggleVisualLayer}
             />
           ),
+          id: 'visual-layers',
+          visibility: 'collapsed',
         },
       ]}
-      className={`visual-section is-${shadingMode}`}
       sectionId="visual"
       randomize={{
         label: 'Randomize visual',
@@ -101,7 +112,7 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
         onToggle: () => toggleRandomizerLock('visual'),
       }}
       titleContextAction={{
-        label: 'Open visual customization',
+        label: 'Open visual editor',
         onClick: onVisualCustomizationOpen,
       }}
       title="Visual"
@@ -116,72 +127,106 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
         />
       </ControlFieldRow>
 
-      <ShadingModeSelect />
+      <MonoVisualControls />
 
-      {shadingMode === 'age' && (
-        <VisualRandomizerControls
-          ariaLabel="Age randomizer style"
-          buttonLabel="Randomize age gradient"
-          options={AGE_GRADIENT_STYLES}
-          value={selectedAgeGradientStyle}
-          onChange={(value) => setRandomizerStrategy('ageGradient', value)}
-          onRandomize={handleAgeRandomize}
-        />
-      )}
-      {shadingMode === 'decay' && (
-        <VisualRandomizerControls
-          ariaLabel="Trails randomizer style"
-          buttonLabel="Randomize Trails gradient"
-          options={TRAIL_GRADIENT_STYLES}
-          value={selectedTrailGradientStyle}
-          onChange={(value) => setRandomizerStrategy('trailGradient', value)}
-          onRandomize={handleTrailRandomize}
-        />
-      )}
-      {shadingMode === 'refractory' && (
-        <RefractoryVisualControls
-          onCustomizeOpen={onVisualCustomizationOpen}
-          variant="compact"
-        />
-      )}
-      {shadingMode === 'lifecycle' && (
-        <VisualRandomizerControls
-          ariaLabel="Lifecycle randomizer style"
-          buttonLabel="Randomize lifecycle gradients"
-          options={LIFECYCLE_GRADIENT_STYLES}
-          value={selectedLifecycleGradientStyle}
-          onChange={(value) => setRandomizerStrategy('lifecycleGradient', value)}
-          onRandomize={handleLifecycleRandomize}
-        />
-      )}
+      <VisualCompositionSelectView
+        label={<ControlLockLabel label="Composition" target="composition" />}
+        value={compositionId}
+        onChange={applyVisualComposition}
+      />
 
-      {shadingMode === 'mono' && <MonoVisualControls />}
-      {shadingMode === 'age' && (
-        <AgeVisualControls
-          onCustomizeOpen={onVisualCustomizationOpen}
-          variant="compact"
-        />
-      )}
-      {shadingMode === 'lifecycle' && (
-        <>
-          <AgeVisualControls
-            onCustomizeOpen={onVisualCustomizationOpen}
-            variant="compact"
+      <CompactGradientSummary
+        actions={(
+          <>
+            <VisualRandomizerButton
+              layerName="Age"
+              options={AGE_GRADIENT_STYLES}
+              selectedValue={selectedAgeGradientStyle}
+              onRandomize={randomizeAgeGradient}
+              onSelect={(value) => setRandomizerStrategy('ageGradient', value)}
+            />
+            <VisualLayerButtonToggle
+              enabled={visualLayers.age}
+              layerName="Age"
+              onToggle={() => toggleVisualLayer('age')}
+            />
+          </>
+        )}
+        detail={(
+          <CompactPhaseTimingControl
+            length={ageLength}
+            loop={ageLoop}
+            phaseName="Age"
+            onLengthChange={setAgeLength}
+            onLoopChange={setAgeLoop}
           />
-          <TrailVisualControls
-            onCustomizeOpen={onVisualCustomizationOpen}
-            variant="compact"
-          />
-        </>
-      )}
-      {shadingMode === 'decay' && (
-        <TrailVisualControls
-          onCustomizeOpen={onVisualCustomizationOpen}
-          variant="compact"
-        />
-      )}
+        )}
+        inactive={!visualLayers.age}
+        stops={ageGradientStops}
+        title="Age"
+      />
 
-      {showsPersistenceControls && <PersistenceVisualControls />}
+      <CompactGradientSummary
+        actions={(
+          <>
+            <VisualRandomizerButton
+              layerName="Refractory"
+              options={REFRACTORY_GRADIENT_STYLES}
+              selectedValue={selectedRefractoryGradientStyle}
+              onRandomize={randomizeRefractoryGradient}
+              onSelect={(value) => (
+                setRandomizerStrategy('refractoryGradient', value)
+              )}
+            />
+            <VisualLayerButtonToggle
+              enabled={visualLayers.refractory}
+              layerName="Refractory"
+              onToggle={() => toggleVisualLayer('refractory')}
+            />
+          </>
+        )}
+        detail={<RefractoryStateSummary stateCount={ruleStateCount} />}
+        inactive={!visualLayers.refractory}
+        stops={refractoryGradientStops}
+        title="Refractory"
+      />
+
+      <CompactGradientSummary
+        actions={(
+          <>
+            <VisualRandomizerButton
+              layerName="Trails"
+              options={TRAIL_GRADIENT_STYLES}
+              selectedValue={selectedTrailGradientStyle}
+              onRandomize={randomizeTrailGradient}
+              onSelect={(value) => setRandomizerStrategy('trailGradient', value)}
+            />
+            <VisualLayerButtonToggle
+              enabled={visualLayers.trails}
+              layerName="Trails"
+              onToggle={() => toggleVisualLayer('trails')}
+            />
+          </>
+        )}
+        detail={(
+          <CompactPhaseTimingControl
+            length={trailLength}
+            loop={trailLoop}
+            phaseName="Trails"
+            trailOnset={trailOnset}
+            onLengthChange={setTrailLength}
+            onLoopChange={setTrailLoop}
+            onTrailOnsetToggle={toggleTrailsOnset}
+          />
+        )}
+        inactive={!visualLayers.trails}
+        stops={trailGradientStops}
+        title="Trails"
+      />
+
+      <PersistenceVisualControls />
+
+      <Button onClick={onVisualCustomizationOpen}>Visual editor</Button>
     </CollapsibleSection>
   );
 }

@@ -14,6 +14,7 @@ import './GradientStopEditor.css';
 
 export type GradientStopEditorProps = {
   colorRandomizeLabel?: string;
+  gradientAriaLabel?: string;
   positionPresetLabel?: string;
   stops: AgeGradientStop[];
   title: string;
@@ -28,6 +29,7 @@ export function GradientStopEditor({
   addStop,
   applyTimingPreset,
   colorRandomizeLabel,
+  gradientAriaLabel,
   positionPresetLabel = 'Timing',
   randomizeStopColors,
   removeStop,
@@ -64,12 +66,16 @@ export function GradientStopEditor({
       {stops.map((stop, index) => (
         <div className="gradient-stop-row" key={`gradient-stop-${index}`}>
           <ColorPicker
-            aria-label={`${title} ${index + 1} color`}
+            aria-label={gradientAriaLabel
+              ? `${gradientAriaLabel} stop ${index + 1} color`
+              : `${title} ${index + 1} color`}
             value={stop.color}
             onChange={(color) => updateStop(index, { color })}
           />
           <Slider
-            aria-label={`${title} ${index + 1} position`}
+            aria-label={gradientAriaLabel
+              ? `${gradientAriaLabel} stop ${index + 1} position`
+              : `${title} ${index + 1} position`}
             max={100}
             min={0}
             value={stop.position}
@@ -82,7 +88,9 @@ export function GradientStopEditor({
           <output className="gradient-stop-value">{stop.position}%</output>
           <Button
             className="remove-stop"
-            aria-label={`Remove ${title} stop ${index + 1}`}
+            aria-label={gradientAriaLabel
+              ? `Remove ${gradientAriaLabel} stop ${index + 1}`
+              : `Remove ${title} stop ${index + 1}`}
             disabled={!canRemoveStop}
             icon={<Trash2 size={14} strokeWidth={2.25} />}
             onClick={() => removeStop(index)}
@@ -92,7 +100,9 @@ export function GradientStopEditor({
 
       <ControlFieldRow label={positionPresetLabel}>
         <Select
-          ariaLabel={`${title} ${positionPresetLabel.toLowerCase()}`}
+          ariaLabel={`${gradientAriaLabel ?? title} ${
+            positionPresetLabel.toLowerCase()
+          }`}
           value="custom"
           options={[
             { value: 'custom', label: 'Custom' },

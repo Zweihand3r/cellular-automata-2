@@ -1,0 +1,33 @@
+.refractory-state-summary {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+}
+
+.refractory-state-summary-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.refractory-state-summary-icon {
+  display: inline-grid;
+  flex: 0 0 auto;
+  width: 13px;
+  height: 13px;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--text-control);
+  cursor: help;
+}
+
+.refractory-state-summary-icon:focus-visible {
+  outline: 1px solid var(--border-control-hover);
+  outline-offset: 2px;
+}
+
+.refractory-state-summary-icon svg {
+  width: 12px;
+  height: 12px;
+}

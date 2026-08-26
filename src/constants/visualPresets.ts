@@ -163,6 +163,9 @@ export const GRADIENT_TIMING_PRESETS: GradientTimingPresetOption[] = [
   { id: 'snap', label: 'Snap' },
 ];
 
+// AGE_GRADIENT_PRESETS, TRAIL_GRADIENT_PRESETS, and
+// REFRACTORY_GRADIENT_PRESETS are intentionally retained while their 2D UI is
+// deferred. Future visual-family and preset work may reuse them.
 export const AGE_GRADIENT_PRESETS: AgeGradientPreset[] = [
   {
     id: 'rgb-pulse',

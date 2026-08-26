@@ -4,6 +4,7 @@ import {
   REFRACTORY_GRADIENT_STYLES,
   TRAIL_GRADIENT_STYLES,
 } from '../../constants/visualPresets';
+import { getVisualCompositionId } from '../../constants/visualCompositions';
 import {
   selectLineageColorsActive,
   useInstrumentStore,
@@ -12,6 +13,7 @@ import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
 import { RandomizerLockToolbarButton } from '../components/domain/randomizer/RandomizerLockToolbarButton';
 import { PhaseLengthToolbarControl } from '../components/domain/visual/PhaseLengthToolbarControl';
+import { VisualCompositionSelectView } from '../components/domain/visual/VisualCompositionSelectView';
 import { VisualLayerToolbarToggle } from '../components/domain/visual/VisualLayerToolbarToggle';
 import { VisualRandomizerToolbarButton } from '../components/domain/visual/VisualRandomizerToolbarButton';
 import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
@@ -62,6 +64,9 @@ export function VisualCustomizationScreen({
   const setBackgroundColor = useInstrumentStore(
     (state) => state.setBackgroundColor,
   );
+  const applyVisualComposition = useInstrumentStore(
+    (state) => state.applyVisualComposition,
+  );
   const setTrailOnset = useInstrumentStore((state) => state.setTrailOnset);
   const setAgeLength = useInstrumentStore((state) => state.setAgeLength);
   const setAgeLoop = useInstrumentStore((state) => state.setAgeLoop);
@@ -91,6 +96,7 @@ export function VisualCustomizationScreen({
   const setRandomizerStrategy = useRandomizerStore(
     (state) => state.setRandomizerStrategy,
   );
+  const compositionId = getVisualCompositionId(visualLayers);
 
   const scrollToTop = () => scrollElement?.scrollTo({
     behavior: 'smooth',
@@ -130,7 +136,7 @@ export function VisualCustomizationScreen({
             ]}
           />,
         ]}
-        title="Visual customization"
+        title="Visual editor"
         onBack={onBack}
       />
 
@@ -155,6 +161,14 @@ export function VisualCustomizationScreen({
           </ControlFieldRow>
 
           <MonoVisualControls />
+
+          <VisualCompositionSelectView
+            label={(
+              <ControlLockLabel label="Composition" target="composition" />
+            )}
+            value={compositionId}
+            onChange={applyVisualComposition}
+          />
         </PanelScreenInset>
 
         <CollapsibleSectionStack className="visual-layer-sections">

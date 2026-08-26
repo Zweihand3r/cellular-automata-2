@@ -16,3 +16,17 @@
 .compact-gradient-entry .gradient-preview {
   margin-top: 0;
 }
+
+.compact-gradient-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--control-gap-xs);
+}
+
+.compact-gradient-summary.is-inactive .compact-gradient-entry {
+  color: var(--text-secondary);
+}
+
+.compact-gradient-summary.is-inactive .gradient-preview {
+  opacity: 0.72;
+}

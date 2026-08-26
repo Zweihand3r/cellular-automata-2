@@ -69,14 +69,16 @@ export function AgeVisualControlsView({
   return (
     <>
       <Switch
+        ariaLabel="Age loop"
         checked={loop}
-        label="Age loop"
+        label="Loop"
         lockControl={loopLockControl}
         onChange={setLoop}
       />
 
       <PhaseLengthControl
-        label="Age length"
+        ariaLabel="Age length"
+        label="Length"
         lockControl={lengthLockControl}
         max={MAX_PHASE_LENGTH_STEPS}
         value={length}
@@ -86,11 +88,12 @@ export function AgeVisualControlsView({
       <GradientStopEditor
         addStop={addStop}
         applyTimingPreset={applyTimingPreset}
-        colorRandomizeLabel="Randomize age stop colors"
+        colorRandomizeLabel="Randomize Age gradient stop colors"
+        gradientAriaLabel="Age gradient"
         randomizeStopColors={randomizeStopColors}
         removeStop={removeStop}
         stops={stops}
-        title="Age stops"
+        title="Gradient stops"
         updateStop={updateStop}
       />
     </>

@@ -19,6 +19,7 @@ import type {
   VisualLayerId,
   VisualLayers,
 } from '../../constants/visualLayers';
+import type { VisualCompositionId } from '../../constants/visualCompositions';
 import type {
   BrushShape,
   BrushStampMode,
@@ -328,6 +329,7 @@ export type VisualState = {
 export type VisualActions = {
   setBackgroundColor: (backgroundColor: string) => void;
   setMonoColor: (monoColor: string) => void;
+  applyVisualComposition: (compositionId: VisualCompositionId) => void;
   setVisualLayers: (visualLayers: VisualLayers) => void;
   setVisualLayerEnabled: (layer: VisualLayerId, enabled: boolean) => void;
   toggleVisualLayer: (layer: VisualLayerId) => void;

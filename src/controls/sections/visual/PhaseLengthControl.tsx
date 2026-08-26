@@ -9,6 +9,7 @@ import { NumericInput } from '../../components/ui/NumericInput';
 import './PhaseLengthControl.css';
 
 export type PhaseLengthControlProps = {
+  ariaLabel?: string;
   label: string;
   lockControl?: ReactNode;
   lockTarget?: RandomizerLockSection;
@@ -18,6 +19,7 @@ export type PhaseLengthControlProps = {
 };
 
 export function PhaseLengthControl({
+  ariaLabel,
   label,
   lockControl,
   lockTarget,
@@ -33,7 +35,7 @@ export function PhaseLengthControl({
         ? <ControlLockLabel label={label} target={lockTarget} />
         : <span>{label}</span>}
       <NumericInput
-        aria-label={label}
+        aria-label={ariaLabel ?? label}
         max={max}
         min={1}
         value={value}

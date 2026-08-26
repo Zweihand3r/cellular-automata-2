@@ -1,22 +1,13 @@
-import { createPortal } from 'react-dom';
-import {
-  useEffect,
-  useId,
-  type MouseEvent,
-  type ReactNode,
-} from 'react';
+import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import {
-  useAnchoredPopover,
-  type AnchoredPopoverCloseOptions,
-} from '../../hooks/useAnchoredPopover';
-import { PopoverSurface } from './PopoverSurface';
+  PopoverTrigger,
+  type PopoverTriggerContentRenderProps,
+} from './PopoverTrigger';
 import { ToolbarButton } from './ToolbarButton';
 import type { TooltipInputHint } from './FloatingTooltip';
 
-export type ToolbarPopoverButtonRenderProps = {
-  closePopover: (options?: AnchoredPopoverCloseOptions) => void;
-};
+export type ToolbarPopoverButtonRenderProps = PopoverTriggerContentRenderProps;
 
 type ToolbarPopoverButtonBaseProps = {
   children: ReactNode | ((props: ToolbarPopoverButtonRenderProps) => ReactNode);
@@ -61,87 +52,42 @@ export function ToolbarPopoverButton({
   size,
   triggerContent,
 }: ToolbarPopoverButtonProps) {
-  const popoverId = useId();
-  const {
-    closePopover,
-    isOpen,
-    openPopover,
-    popoverRef,
-    position,
-    triggerRef,
-  } = useAnchoredPopover();
-
-  useEffect(() => {
-    if (disabled && isOpen) {
-      closePopover({ restoreFocus: false });
-    }
-  }, [closePopover, disabled, isOpen]);
-
-  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
-    if (popoverTrigger === 'context-menu') {
-      if (isOpen) {
-        closePopover({ restoreFocus: false });
-      }
-
-      onPrimaryAction?.();
-      return;
-    }
-
-    if (isOpen) {
-      closePopover();
-      return;
-    }
-
-    openPopover({ focusPopover: event.detail === 0 });
-  };
-
-  const handleContextMenu = popoverTrigger === 'context-menu'
-    ? (event: MouseEvent<HTMLButtonElement>) => {
-        if (isOpen) {
-          closePopover({ restoreFocus: false });
-          return;
-        }
-
-        openPopover({ focusPopover: event.detail === 0 });
-      }
-    : undefined;
-
   return (
-    <>
-      <ToolbarButton
-        ref={triggerRef}
-        ariaControls={isOpen ? popoverId : undefined}
-        ariaExpanded={isOpen}
-        ariaHasPopup="dialog"
-        className={className}
-        disabled={disabled}
-        inputHints={inputHints}
-        label={label}
-        size={size}
-        onClick={handleClick}
-        onContextMenu={handleContextMenu}
-      >
-        {triggerContent ?? (
-          Icon && <Icon aria-hidden="true" size={14} strokeWidth={2.4} />
-        )}
-      </ToolbarButton>
-
-      {isOpen && createPortal(
-        <PopoverSurface
-          ref={popoverRef}
-          id={popoverId}
-          aria-label={popoverLabel}
-          className={popoverClassName}
-          role="dialog"
-          style={position}
-          tabIndex={-1}
+    <PopoverTrigger
+      disabled={disabled}
+      popoverClassName={popoverClassName}
+      popoverLabel={popoverLabel}
+      popoverTrigger={popoverTrigger}
+      renderTrigger={({
+        ariaControls,
+        ariaExpanded,
+        ariaHasPopup,
+        disabled: triggerDisabled,
+        onClick,
+        onContextMenu,
+        triggerRef,
+      }) => (
+        <ToolbarButton
+          ref={triggerRef}
+          ariaControls={ariaControls}
+          ariaExpanded={ariaExpanded}
+          ariaHasPopup={ariaHasPopup}
+          className={className}
+          disabled={triggerDisabled}
+          inputHints={inputHints}
+          label={label}
+          size={size}
+          onClick={onClick}
+          onContextMenu={onContextMenu}
         >
-          {typeof children === 'function'
-            ? children({ closePopover })
-            : children}
-        </PopoverSurface>,
-        document.body,
+          {triggerContent ?? (
+            Icon && <Icon aria-hidden="true" size={14} strokeWidth={2.4} />
+          )}
+        </ToolbarButton>
       )}
-    </>
+      onPrimaryAction={onPrimaryAction}
+    >
+      {children}
+    </PopoverTrigger>
   );
 }

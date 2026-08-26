@@ -12,6 +12,7 @@ import {
   DEFAULT_TRAIL_ONSET,
   DEFAULT_VISUAL_LAYERS,
 } from '../../constants/visualLayers';
+import { getVisualCompositionRecipe } from '../../constants/visualCompositions';
 import { clamp, clampInteger } from '../../utilities/numberUtils';
 import { createRandomAgeGradient } from '../../visual/ageGradientRandomizer';
 import { createRandomTrailGradient } from '../../visual/trailGradientRandomizer';
@@ -50,6 +51,14 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
   },
   setMonoColor: (monoColor) => {
     set({ monoColor });
+  },
+  applyVisualComposition: (compositionId) => {
+    const recipe = getVisualCompositionRecipe(compositionId);
+
+    set((state) => ({
+      visualLayers: { ...recipe.visualLayers },
+      trailOnset: recipe.trailOnset ?? state.trailOnset,
+    }));
   },
   setVisualLayers: (visualLayers) => {
     set({ visualLayers: { ...visualLayers } });

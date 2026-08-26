@@ -3,6 +3,7 @@ import './Switch.css';
 
 export type SwitchProps = {
   checked: boolean;
+  ariaLabel?: string;
   disabled?: boolean;
   label: string;
   lockControl?: ReactNode;
@@ -10,6 +11,7 @@ export type SwitchProps = {
 };
 
 export function Switch({
+  ariaLabel,
   checked,
   disabled = false,
   label,
@@ -35,7 +37,7 @@ export function Switch({
       </span>
       <span className="switch-control">
         <input
-          aria-label={label}
+          aria-label={ariaLabel ?? label}
           type="checkbox"
           checked={checked}
           disabled={disabled}

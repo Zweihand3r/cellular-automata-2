@@ -9,9 +9,9 @@ export function MonoVisualControlsView({
   onChange: (color: string) => void;
 }) {
   return (
-    <ControlFieldRow label="Cell color">
+    <ControlFieldRow label="Alive color">
       <ColorPicker
-        aria-label="Cell color"
+        aria-label="Alive color"
         value={color}
         onChange={onChange}
       />

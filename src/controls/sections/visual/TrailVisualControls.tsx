@@ -55,14 +55,16 @@ export function TrailVisualControls({
   return (
     <>
       <Switch
+        ariaLabel="Trails loop"
         checked={trailLoop}
-        label="Trails loop"
+        label="Loop"
         lockControl={<LockToggle target="trailLoop" />}
         onChange={setTrailLoop}
       />
 
       <PhaseLengthControl
-        label="Trails length"
+        ariaLabel="Trails length"
+        label="Length"
         lockTarget="trailLength"
         max={MAX_PHASE_LENGTH_STEPS}
         value={trailLength}
@@ -72,11 +74,12 @@ export function TrailVisualControls({
       <GradientStopEditor
         addStop={addTrailGradientStop}
         applyTimingPreset={applyTrailGradientTimingPreset}
-        colorRandomizeLabel="Randomize Trails stop colors"
+        colorRandomizeLabel="Randomize Trails gradient stop colors"
+        gradientAriaLabel="Trails gradient"
         randomizeStopColors={randomizeTrailGradientStopColors}
         removeStop={removeTrailGradientStop}
         stops={trailGradientStops}
-        title="Trails stops"
+        title="Gradient stops"
         updateStop={updateTrailGradientStop}
       />
     </>

@@ -1,0 +1,61 @@
+.visual-layer-toggle-group {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.visual-layer-toggle-group > .visual-layer-toggle-group-button {
+  position: relative;
+  border-radius: 0;
+}
+
+.visual-layer-toggle-group > .visual-layer-toggle-group-button
+  + .visual-layer-toggle-group-button {
+  margin-left: -1px;
+  border-left-color: var(--transparent);
+}
+
+.visual-layer-toggle-group > .visual-layer-toggle-group-button:first-child {
+  border-radius:
+    calc(var(--toolbar-button-size, var(--control-toolbar-size)) / 2)
+    0
+    0
+    calc(var(--toolbar-button-size, var(--control-toolbar-size)) / 2);
+}
+
+.visual-layer-toggle-group > .visual-layer-toggle-group-button:last-child {
+  border-radius:
+    0
+    calc(var(--toolbar-button-size, var(--control-toolbar-size)) / 2)
+    calc(var(--toolbar-button-size, var(--control-toolbar-size)) / 2)
+    0;
+}
+
+.visual-layer-toggle-group > .visual-layer-toggle-group-button:hover,
+.visual-layer-toggle-group > .visual-layer-toggle-group-button:focus-visible,
+.visual-layer-toggle-group > .visual-layer-toggle-group-button.is-pressed {
+  z-index: 1;
+}
+
+.visual-layer-toggle-group > .visual-layer-toggle-group-button
+  + .visual-layer-toggle-group-button:hover,
+.visual-layer-toggle-group > .visual-layer-toggle-group-button
+  + .visual-layer-toggle-group-button:focus-visible {
+  border-left-color: var(--border-control-hover);
+}
+
+.visual-layer-toggle-group > .visual-layer-toggle-group-button
+  + .visual-layer-toggle-group-button.is-pressed {
+  border-left-color: var(--border-primary-hover);
+}
+
+.visual-layer-toggle-group > .visual-layer-toggle-group-button.toolbar-toggle:hover,
+.visual-layer-toggle-group > .visual-layer-toggle-group-button.toolbar-toggle:focus-visible,
+.visual-layer-toggle-group > .visual-layer-toggle-group-button.toolbar-toggle:active {
+  transform: none;
+}
+
+.visual-layer-toggle-group-glyph {
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1;
+}

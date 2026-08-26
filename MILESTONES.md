@@ -16,9 +16,16 @@ porting the same composition and lifecycle to the Volume instrument.
   adopts the same priority after the 2D behavior is pinned.
 - Keep Trails onset independent of layer visibility: `At death` preserves the
   current overlap; `After refractory` produces Age -> Refractory -> Trails.
-- A composition lock freezes all layer toggles. Layer appearance locks protect
-  colors/gradients; timing locks remain separate. Disabled layers retain full
-  appearance data.
+- A composition lock preserves all layer toggles and Trails onset during
+  randomization; manual layer and recipe controls remain available. Layer
+  appearance locks protect colors/gradients; timing locks remain separate.
+  Disabled layers retain full appearance data.
+- The compact 2D Visual section uses segmented `A R T` layer toggles plus an
+  eight-recipe Composition action. Direct toggles preserve Trails onset;
+  explicit recipes apply their recommended onset and may be reapplied.
+- Compact Age, Refractory, and Trails rows remain visible while disabled and
+  provide their randomizer, activation, timing summary, and gradient preview.
+  The full Visual Customization screen remains the detailed editor.
 - Global Visual randomization may update Refractory as part of one coherent
   family; dedicated layer randomizers remain available.
 - Snapshots support only their current schema version. Schema changes reject
@@ -59,7 +66,7 @@ Persistence, Glow, and console/WebGL regression checks at commit `3fee180`.
 
 ## Phase 3: Controls And Commands
 
-- [ ] Replace shading selectors with compact Age, Refractory, and Trails
+- [x] Replace shading selectors with compact Age, Refractory, and Trails
   toggles and matching customization sections. Keep Background and Mono as
   base controls.
 - [ ] Make layer presets and brush/seed helpers enable only their target layer
