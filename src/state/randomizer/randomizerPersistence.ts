@@ -1,10 +1,10 @@
 import {
   AGE_GRADIENT_STYLES,
   TRAIL_GRADIENT_STYLES,
-  REFRACTORY_GRADIENT_STYLES,
   VISUAL_FAMILY_ARCHETYPES,
 } from '../../constants/visualPresets';
 import { TONAL_GRADIENT_STYLES } from '../../visual/tonalGradientGenerator';
+import { REFRACTORY_LAYER_STYLES } from '../../visual/refractoryLayerRandomizer';
 import { normalizeRandomizerLocks } from './lockPolicy';
 import {
   initialRandomizerStrategies,
@@ -81,7 +81,7 @@ export function mergePersistedRandomizerState(
       ),
       refractoryGradient: normalizeRandomizerStyle(
         readStrategy('refractoryGradient'),
-        REFRACTORY_GRADIENT_STYLES,
+        REFRACTORY_LAYER_STYLES,
         initialRandomizerStrategies.refractoryGradient,
       ),
       rule: normalizeRuleRandomizerStrategy(

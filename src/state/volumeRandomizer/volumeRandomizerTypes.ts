@@ -2,6 +2,9 @@ import type {
   LifecycleGradientStyleSelection,
   SharedRandomizerStrategies,
 } from '../randomizer/randomizerStrategyTypes';
+import type { RefractoryGradientStyleId } from '../../constants/visualPresets';
+
+export type RefractoryGradientStyleSelection = 'any' | RefractoryGradientStyleId;
 
 export type VolumeRandomizerLockSection =
   | 'ageLength'
@@ -24,6 +27,7 @@ export type VolumeSeedLockBehavior = 'keep-volume' | 'reapply';
 
 export type VolumeRandomizerStrategies = SharedRandomizerStrategies & {
   lifecycleGradient: LifecycleGradientStyleSelection;
+  refractoryGradient: RefractoryGradientStyleSelection;
 };
 
 export type VolumeRandomizerStrategyTarget =
@@ -69,5 +73,4 @@ export type {
   AgeGradientStyleSelection,
   InstrumentRandomizerFocus,
   LifecycleGradientStyleSelection,
-  RefractoryGradientStyleSelection,
 } from '../randomizer/randomizerStrategyTypes';

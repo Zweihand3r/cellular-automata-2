@@ -1,4 +1,5 @@
 import { randomInteger } from './randomUtils';
+import { mixHexColors } from './colorUtils';
 
 export type PositionedColorStop = {
   color: string;
@@ -62,4 +63,36 @@ export function stopsFromColors(colors: string[], positions: number[]) {
     color,
     position: positions[index] ?? 100,
   }));
+}
+
+export function sampleGradientColor(
+  stops: readonly PositionedColorStop[],
+  position: number,
+) {
+  const sortedStops = sortGradientStopsByPosition(stops);
+  const firstStop = sortedStops[0];
+  const lastStop = sortedStops.at(-1);
+
+  if (!firstStop || !lastStop) {
+    return '#ffffff';
+  }
+
+  if (position <= firstStop.position) {
+    return firstStop.color;
+  }
+
+  if (position >= lastStop.position) {
+    return lastStop.color;
+  }
+
+  const rightIndex = sortedStops.findIndex((stop) => stop.position >= position);
+  const rightStop = sortedStops[rightIndex];
+  const leftStop = sortedStops[Math.max(0, rightIndex - 1)];
+  const span = Math.max(1, rightStop.position - leftStop.position);
+
+  return mixHexColors(
+    leftStop.color,
+    rightStop.color,
+    (position - leftStop.position) / span,
+  );
 }

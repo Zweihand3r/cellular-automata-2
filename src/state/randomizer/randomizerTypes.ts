@@ -1,4 +1,5 @@
 import type { TrailGradientStyleId } from '../../constants/visualPresets';
+import type { RefractoryLayerStyleSelection } from '../../visual/refractoryLayerRandomizer';
 import type { TonalGradientStyleSelection } from '../../visual/tonalGradientGenerator';
 import type {
   SharedRandomizerStrategies,
@@ -29,6 +30,7 @@ export type TrailGradientStyleSelection = 'any' | TrailGradientStyleId;
 export type VisualRandomizerOverride = 'none' | 'lineage-tonal';
 
 export type RandomizerStrategies = SharedRandomizerStrategies & {
+  refractoryGradient: RefractoryLayerStyleSelection;
   trailGradient: TrailGradientStyleSelection;
   tonalGradient: TonalGradientStyleSelection;
   visualFamily: VisualFamilyArchetypeSelection;
@@ -74,6 +76,6 @@ export type RandomizerStore = RandomizerState & RandomizerActions;
 export type {
   AgeGradientStyleSelection,
   InstrumentRandomizerFocus,
-  RefractoryGradientStyleSelection,
   VisualFamilyArchetypeSelection,
 } from './randomizerStrategyTypes';
+export type { RefractoryLayerStyleSelection } from '../../visual/refractoryLayerRandomizer';

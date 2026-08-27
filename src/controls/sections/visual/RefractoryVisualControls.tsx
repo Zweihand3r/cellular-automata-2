@@ -1,4 +1,4 @@
-import { REFRACTORY_GRADIENT_STYLES } from '../../../constants/visualPresets';
+import { REFRACTORY_LAYER_STYLES } from '../../../visual/refractoryLayerRandomizer';
 import { getRefractoryStateCount } from '../../../simulation/rules/ruleStateCount';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
@@ -61,7 +61,7 @@ export function RefractoryVisualControls({
       <VisualRandomizerControls
         ariaLabel="Refractory randomizer style"
         buttonLabel="Generate refractory visual"
-        options={REFRACTORY_GRADIENT_STYLES}
+        options={REFRACTORY_LAYER_STYLES}
         value={selectedStyle}
         onChange={(value) => (
           setRandomizerStrategy('refractoryGradient', value)

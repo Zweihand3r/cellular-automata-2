@@ -1,7 +1,6 @@
 import type {
   AgeGradientStyleId,
   TrailGradientStyleId,
-  RefractoryGradientStyleId,
 } from '../../constants/visualPresets';
 import {
   createRandomAgeGradient,
@@ -11,11 +10,11 @@ import {
   createRandomTrailGradient,
   createRandomTrailGradientStopColors,
 } from '../../visual/trailGradientRandomizer';
-import { createRandomMonoColor } from '../../visual/monoColorRandomizer';
 import {
-  createRandomRefractoryGradient,
-  createRandomRefractoryGradientStopColors,
-} from '../../visual/refractoryGradientRandomizer';
+  createRandomRefractoryLayerGradient,
+  createRandomRefractoryLayerGradientStopColors,
+  type RefractoryLayerStyleId,
+} from '../../visual/refractoryLayerRandomizer';
 import type { InstrumentState } from '../instrument/instrumentTypes';
 import type {
   RandomizerStrategies,
@@ -33,10 +32,6 @@ export function createRandomAgeGradientPatch(
   });
 
   return {
-    monoColor: createRandomMonoColor(
-      state.backgroundColor,
-      visual.ageGradientStops,
-    ),
     ageGradientStops: visual.ageGradientStops,
     ...(locks.ageLength ? {} : { ageLength: visual.ageLength }),
     ...(locks.ageLoop ? {} : { ageLoop: visual.ageLoop }),
@@ -65,7 +60,6 @@ export function createRandomTrailGradientPatch(
   });
 
   return {
-    monoColor: visual.monoColor,
     trailGradientStops: visual.trailGradientStops,
     ...(locks.trailLength ? {} : { trailLength: visual.trailLength }),
     ...(locks.trailLoop ? {} : { trailLoop: visual.trailLoop }),
@@ -85,16 +79,21 @@ export function createRandomTrailGradientStopColorsPatch(
 
 export function createRandomRefractoryGradientPatch(
   state: InstrumentState,
-  style?: RefractoryGradientStyleId,
+  style?: RefractoryLayerStyleId,
 ): Partial<InstrumentState> {
-  const visual = createRandomRefractoryGradient({
+  const visual = createRandomRefractoryLayerGradient({
+    ageGradientStops: state.ageGradientStops,
     style,
     backgroundColor: state.backgroundColor,
+    monoColor: state.monoColor,
     stateCount: state.rule.stateCount,
+    trailGradientStops: state.trailGradientStops,
+    trailLength: state.trailLength,
+    trailLoop: state.trailLoop,
+    trailOnset: state.trailOnset,
   });
 
   return {
-    monoColor: visual.refractoryAliveColor,
     refractoryGradientStops: visual.refractoryGradientStops,
   };
 }
@@ -103,11 +102,16 @@ export function createRandomRefractoryGradientStopColorsPatch(
   state: InstrumentState,
 ): Partial<InstrumentState> {
   return {
-    refractoryGradientStops: createRandomRefractoryGradientStopColors({
-      aliveColor: state.monoColor,
+    refractoryGradientStops: createRandomRefractoryLayerGradientStopColors({
+      ageGradientStops: state.ageGradientStops,
       backgroundColor: state.backgroundColor,
+      monoColor: state.monoColor,
       stateCount: state.rule.stateCount,
       stops: state.refractoryGradientStops,
+      trailGradientStops: state.trailGradientStops,
+      trailLength: state.trailLength,
+      trailLoop: state.trailLoop,
+      trailOnset: state.trailOnset,
     }),
   };
 }

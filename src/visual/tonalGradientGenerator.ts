@@ -10,7 +10,7 @@ import {
   parseHexColor,
 } from '../utilities/colorUtils';
 import { createJitteredPositions } from '../utilities/gradientUtils';
-import { choose, randomInteger, rollChance } from '../utilities/randomUtils';
+import { choose, randomInteger } from '../utilities/randomUtils';
 
 export type TonalGradientStyleId =
   | 'contrast'
@@ -231,7 +231,7 @@ function createLineageTonalVisual(
           choose(['pulse', 'comet', 'snap']),
         ),
         trailLength: randomInteger(80, 190),
-        trailLoop: rollChance(0.12),
+        trailLoop: true,
       });
     case 'rise-fall':
       return createVisual({
@@ -265,7 +265,7 @@ function createLineageTonalVisual(
           choose(['pulse', 'comet', 'snap']),
         ),
         trailLength: randomInteger(100, 230),
-        trailLoop: rollChance(0.16),
+        trailLoop: true,
       });
     case 'loop-fade':
       return createVisual({

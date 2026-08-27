@@ -1,8 +1,8 @@
 import {
   AGE_GRADIENT_STYLES,
-  REFRACTORY_GRADIENT_STYLES,
   TRAIL_GRADIENT_STYLES,
 } from '../../constants/visualPresets';
+import { REFRACTORY_LAYER_STYLES } from '../../visual/refractoryLayerRandomizer';
 import { getVisualCompositionId } from '../../constants/visualCompositions';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
@@ -184,7 +184,7 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
           <>
             <VisualRandomizerButton
               layerName="Refractory"
-              options={REFRACTORY_GRADIENT_STYLES}
+              options={REFRACTORY_LAYER_STYLES}
               selectedValue={selectedRefractoryGradientStyle}
               onRandomize={randomizeRefractoryGradient}
               onSelect={(value) => (

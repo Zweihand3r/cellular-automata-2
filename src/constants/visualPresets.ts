@@ -453,7 +453,7 @@ export const TRAIL_GRADIENT_PRESETS: TrailGradientPreset[] = [
     backgroundColor: '#020700',
     monoColor: '#020700',
     trailLength: 300,
-    trailLoop: false,
+    trailLoop: true,
     stops: [
       { color: '#020700', position: 0 },
       { color: '#c6ff2e', position: 15 },
@@ -485,7 +485,7 @@ export const TRAIL_GRADIENT_PRESETS: TrailGradientPreset[] = [
     backgroundColor: '#fff2f7',
     monoColor: '#fff2f7',
     trailLength: 420,
-    trailLoop: false,
+    trailLoop: true,
     stops: [
       { color: '#fff2f7', position: 0 },
       { color: '#f51b72', position: 15 },
@@ -500,7 +500,7 @@ export const TRAIL_GRADIENT_PRESETS: TrailGradientPreset[] = [
     backgroundColor: '#021026',
     monoColor: '#021026',
     trailLength: 720,
-    trailLoop: false,
+    trailLoop: true,
     stops: [
       { color: '#021026', position: 0 },
       { color: '#178cff', position: 25 },

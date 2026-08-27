@@ -1,10 +1,10 @@
 import { ArrowUp, Repeat2 } from 'lucide-react';
 import {
   AGE_GRADIENT_STYLES,
-  REFRACTORY_GRADIENT_STYLES,
   TRAIL_GRADIENT_STYLES,
   VISUAL_FAMILY_ARCHETYPES,
 } from '../../constants/visualPresets';
+import { REFRACTORY_LAYER_STYLES } from '../../visual/refractoryLayerRandomizer';
 import { getVisualCompositionId } from '../../constants/visualCompositions';
 import {
   selectLineageColorsActive,
@@ -259,7 +259,7 @@ export function VisualCustomizationScreen({
                 content: (
                   <VisualRandomizerToolbarButton
                     layerName="Refractory"
-                    options={REFRACTORY_GRADIENT_STYLES}
+                    options={REFRACTORY_LAYER_STYLES}
                     selectedValue={selectedRefractoryGradientStyle}
                     size={LAYER_HEADER_CONTROL_SIZE}
                     onRandomize={handleRefractoryRandomize}

@@ -143,7 +143,7 @@ function createFlareEchoLifecycle(background: ColorContext): LifecyclePatch {
       choose(['pulse', 'comet', 'snap']),
     ),
     trailLength: randomInteger(100, 230),
-    trailLoop: rollChance(0.16),
+    trailLoop: true,
   };
 }
 

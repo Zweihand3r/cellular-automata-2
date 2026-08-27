@@ -10,7 +10,6 @@ import { createColorContext, type ColorContext } from '../utilities/paletteUtils
 import { choose, pickWeighted, randomInteger, rollChance, type WeightedOption } from '../utilities/randomUtils';
 
 export type RandomTrailGradient = {
-  monoColor: string;
   trailGradientStops: AgeGradientStop[];
   trailLength: number;
   trailLoop: boolean;
@@ -82,13 +81,12 @@ function createEchoTrail(background: ColorContext): RandomTrailGradient {
   const template = choose(ECHO_TEMPLATES);
 
   return {
-    monoColor: background.hex,
     trailGradientStops: applyRandomTimingPreset(
       createEchoTemplateStops(template, background),
       'echo',
     ),
     trailLength: randomInteger(80, 190),
-    trailLoop: rollChance(0.12),
+    trailLoop: true,
   };
 }
 
@@ -159,7 +157,6 @@ function createFadeTrail(background: ColorContext): RandomTrailGradient {
       : createNearBackgroundColor(background);
 
   return {
-    monoColor: aliveColor,
     trailGradientStops: applyRandomTimingPreset(
       [
         { color: aliveColor, position: 0 },
@@ -181,7 +178,6 @@ function createStainTrail(background: ColorContext): RandomTrailGradient {
   const startsFromBackground = rollChance(0.5);
 
   return {
-    monoColor: startsFromBackground ? background.hex : aliveColor,
     trailGradientStops: applyRandomTimingPreset(
       startsFromBackground
         ? [

@@ -14,7 +14,7 @@ import {
   mixHexColors,
   parseHexColor,
 } from '../utilities/colorUtils';
-import { stopsFromColors } from '../utilities/gradientUtils';
+import { sampleGradientColor, stopsFromColors } from '../utilities/gradientUtils';
 import { clamp } from '../utilities/numberUtils';
 import {
   createColorContext,
@@ -162,7 +162,7 @@ export function createVisualFamilyRefractoryGradient({
     2,
     MAX_FAMILY_REFRACTORY_STOPS,
   );
-  const ageExitColor = sampleGradient(ageGradientStops, 100);
+  const ageExitColor = sampleGradientColor(ageGradientStops, 100);
   const entryColorCandidate = mixHexColors(monoColor, ageExitColor, 0.62);
   const entryColor = paletteMode === 'tonal'
     ? ensureVisibleTonalColor(entryColorCandidate, background)
@@ -175,7 +175,7 @@ export function createVisualFamilyRefractoryGradient({
     trailLoop,
     trailOnset,
   });
-  const exitColor = sampleGradient(
+  const exitColor = sampleGradientColor(
     trailGradientStops,
     trailProgress * 100,
   );
@@ -436,37 +436,6 @@ function resampleColorPath(colors: string[], count: number) {
       pathPosition - leftIndex,
     );
   });
-}
-
-function sampleGradient(stops: AgeGradientStop[], position: number) {
-  const sortedStops = stops
-    .slice()
-    .sort((left, right) => left.position - right.position);
-  const firstStop = sortedStops[0];
-  const lastStop = sortedStops.at(-1);
-
-  if (!firstStop || !lastStop) {
-    return '#ffffff';
-  }
-
-  if (position <= firstStop.position) {
-    return firstStop.color;
-  }
-
-  if (position >= lastStop.position) {
-    return lastStop.color;
-  }
-
-  const rightIndex = sortedStops.findIndex((stop) => stop.position >= position);
-  const rightStop = sortedStops[rightIndex];
-  const leftStop = sortedStops[Math.max(0, rightIndex - 1)];
-  const span = Math.max(1, rightStop.position - leftStop.position);
-
-  return mixHexColors(
-    leftStop.color,
-    rightStop.color,
-    (position - leftStop.position) / span,
-  );
 }
 
 function pickWeightedVisualFamilyArchetype() {

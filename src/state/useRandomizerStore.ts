@@ -48,7 +48,7 @@ export type {
   AgeGradientStyleSelection,
   TrailGradientStyleSelection,
   InstrumentRandomizerFocus,
-  RefractoryGradientStyleSelection,
+  RefractoryLayerStyleSelection,
   VisualFamilyArchetypeSelection,
   RandomizerActions,
   RandomizerStrategies,
@@ -270,7 +270,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
         ),
       // The custom merge owns legacy-shape migration and validation.
       migrate: (persistedState) => persistedState,
-      version: 4,
+      version: 5,
     },
   ),
 );

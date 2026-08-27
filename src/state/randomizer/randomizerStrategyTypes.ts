@@ -1,7 +1,6 @@
 import type {
   AgeGradientStyleId,
   LifecycleGradientStyleId,
-  RefractoryGradientStyleId,
   VisualFamilyArchetypeId,
 } from '../../constants/visualPresets';
 import type {
@@ -13,9 +12,6 @@ export type AgeGradientStyleSelection = 'any' | AgeGradientStyleId;
 export type LifecycleGradientStyleSelection =
   | 'any'
   | LifecycleGradientStyleId;
-export type RefractoryGradientStyleSelection =
-  | 'any'
-  | RefractoryGradientStyleId;
 export type VisualFamilyArchetypeSelection =
   | 'any'
   | VisualFamilyArchetypeId;
@@ -23,6 +19,5 @@ export type VisualFamilyArchetypeSelection =
 export type SharedRandomizerStrategies = {
   ageGradient: AgeGradientStyleSelection;
   instrument: InstrumentRandomizerFocus;
-  refractoryGradient: RefractoryGradientStyleSelection;
   rule: RuleRandomizerMode;
 };

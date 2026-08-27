@@ -32,6 +32,11 @@ porting the same composition and lifecycle to the Volume instrument.
   Trails.
 - Global Visual randomization may update Refractory as part of one coherent
   family; dedicated layer randomizers remain available.
+- Dedicated 2D layer randomizers preserve Mono and own only their layer's
+  appearance/timing. Echo-based Trails generate as loops unless an explicit
+  timing lock preserves the current value. The 2D Refractory choices are
+  contextual Flow, Fade, and Stain; the deferred Volume randomizer keeps its
+  current contract until the Volume phase.
 - Snapshots support only their current schema version. Schema changes reject
   old snapshots instead of adding migrations or legacy aliases.
 
@@ -86,14 +91,23 @@ verification remains pending.
 
 ## Phase 4: Families, Randomization, And Locks
 
-- [ ] Generate Background, Mono, Age, Refractory, and Trails from one visual
+Family generation, composition randomization, and the dedicated layer
+randomizers are implemented and have passed static review. The latest
+follow-up keeps Mono outside dedicated layer randomization, makes Echo loop
+consistently, and derives 2D Refractory Flow, Fade, and Stain from the retained
+visual context. Volume intentionally keeps its existing Flow/Echo/Stain
+contract. Per-layer appearance locks and browser verification remain pending.
+
+- [x] Generate Background, Mono, Age, Refractory, and Trails from one visual
   family, including disabled layers. Reuse the existing gradient generators
   behind the family boundary.
-- [ ] Randomize layer composition independently, respect the composition lock,
+- [x] Randomize layer composition independently, respect the composition lock,
   and exclude unavailable Refractory results for C2 rules.
-- [ ] Add per-layer appearance locks and randomizers. Treat locked colors as
-  family anchors and retain the existing timing locks.
-- [ ] Preserve Any/Structured and lineage-tonal behavior.
+- [x] Add dedicated Age, Refractory, and Trails appearance randomizers while
+  retaining the existing timing locks.
+- [ ] Add per-layer appearance locks and treat locked colors/gradients as
+  family anchors during family generation.
+- [x] Preserve Any/Structured and lineage-tonal behavior.
 
 ## Phase 5: 2D Persistence
 

@@ -1,9 +1,9 @@
 import {
   AGE_GRADIENT_STYLES,
-  REFRACTORY_GRADIENT_STYLES,
   TRAIL_GRADIENT_STYLES,
   VISUAL_FAMILY_ARCHETYPES,
 } from '../../../constants/visualPresets';
+import { REFRACTORY_LAYER_STYLES } from '../../../visual/refractoryLayerRandomizer';
 import {
   getVisualCompositionId,
   getVisualCompositionRecipe,
@@ -120,7 +120,7 @@ export function RandomizerVisualSection() {
       <RandomizerGradientRow
         ariaLabel="Refractory randomizer archetype"
         label="Refractory Gradient"
-        options={REFRACTORY_GRADIENT_STYLES}
+        options={REFRACTORY_LAYER_STYLES}
         value={selectedRefractoryGradientStyle}
         onChange={(style) => (
           setRandomizerStrategy('refractoryGradient', style)
