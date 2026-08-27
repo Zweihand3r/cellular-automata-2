@@ -1,4 +1,5 @@
 import type {
+  LifecycleGradientStyleSelection,
   SharedRandomizerStrategies,
 } from '../randomizer/randomizerStrategyTypes';
 
@@ -21,7 +22,9 @@ export type VolumeRandomizerLocks =
 
 export type VolumeSeedLockBehavior = 'keep-volume' | 'reapply';
 
-export type VolumeRandomizerStrategies = SharedRandomizerStrategies;
+export type VolumeRandomizerStrategies = SharedRandomizerStrategies & {
+  lifecycleGradient: LifecycleGradientStyleSelection;
+};
 
 export type VolumeRandomizerStrategyTarget =
   keyof VolumeRandomizerStrategies;

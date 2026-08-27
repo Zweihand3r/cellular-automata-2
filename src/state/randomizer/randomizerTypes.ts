@@ -1,9 +1,8 @@
-import type {
-  TrailGradientStyleId,
-} from '../../constants/visualPresets';
+import type { TrailGradientStyleId } from '../../constants/visualPresets';
 import type { TonalGradientStyleSelection } from '../../visual/tonalGradientGenerator';
 import type {
   SharedRandomizerStrategies,
+  VisualFamilyArchetypeSelection,
 } from './randomizerStrategyTypes';
 
 export type RandomizerLockSection =
@@ -12,6 +11,7 @@ export type RandomizerLockSection =
   | 'backgroundColor'
   | 'trailLength'
   | 'trailLoop'
+  | 'trailOnset'
   | 'seed'
   | 'seedAgeStamp'
   | 'seedMode'
@@ -31,6 +31,7 @@ export type VisualRandomizerOverride = 'none' | 'lineage-tonal';
 export type RandomizerStrategies = SharedRandomizerStrategies & {
   trailGradient: TrailGradientStyleSelection;
   tonalGradient: TonalGradientStyleSelection;
+  visualFamily: VisualFamilyArchetypeSelection;
 };
 
 export type RandomizerStrategyTarget = keyof RandomizerStrategies;
@@ -53,7 +54,7 @@ export type RandomizerActions = {
   randomizeAgeGradientStopColors: () => void;
   randomizeTrailGradient: () => void;
   randomizeTrailGradientStopColors: () => void;
-  randomizeLifecycleGradient: () => void;
+  randomizeVisualFamily: () => void;
   randomizeRefractoryGradient: () => void;
   randomizeRefractoryGradientStopColors: () => void;
   generateLineageTonalGradient: () => void;
@@ -73,6 +74,6 @@ export type RandomizerStore = RandomizerState & RandomizerActions;
 export type {
   AgeGradientStyleSelection,
   InstrumentRandomizerFocus,
-  LifecycleGradientStyleSelection,
   RefractoryGradientStyleSelection,
+  VisualFamilyArchetypeSelection,
 } from './randomizerStrategyTypes';

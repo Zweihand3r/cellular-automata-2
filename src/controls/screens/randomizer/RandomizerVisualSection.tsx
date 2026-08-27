@@ -1,12 +1,14 @@
 import {
   AGE_GRADIENT_STYLES,
+  REFRACTORY_GRADIENT_STYLES,
   TRAIL_GRADIENT_STYLES,
-  LIFECYCLE_GRADIENT_STYLES,
+  VISUAL_FAMILY_ARCHETYPES,
 } from '../../../constants/visualPresets';
 import {
   getVisualCompositionId,
   getVisualCompositionRecipe,
 } from '../../../constants/visualCompositions';
+import type { TrailOnset } from '../../../constants/visualLayers';
 import {
   selectIndexedLineageControlsAvailable,
   useInstrumentStore,
@@ -24,6 +26,7 @@ export function RandomizerVisualSection() {
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const trailLength = useInstrumentStore((state) => state.trailLength);
   const trailLoop = useInstrumentStore((state) => state.trailLoop);
+  const trailOnset = useInstrumentStore((state) => state.trailOnset);
   const visualLayers = useInstrumentStore((state) => state.visualLayers);
   const composition = getVisualCompositionRecipe(
     getVisualCompositionId(visualLayers),
@@ -35,20 +38,26 @@ export function RandomizerVisualSection() {
   const selectedAgeGradientStyle = useRandomizerStore(
     (state) => state.strategies.ageGradient,
   );
+  const selectedRefractoryGradientStyle = useRandomizerStore(
+    (state) => state.strategies.refractoryGradient,
+  );
   const selectedTrailGradientStyle = useRandomizerStore(
     (state) => state.strategies.trailGradient,
   );
-  const selectedLifecycleGradientStyle = useRandomizerStore(
-    (state) => state.strategies.lifecycleGradient,
+  const selectedVisualFamilyArchetype = useRandomizerStore(
+    (state) => state.strategies.visualFamily,
   );
   const visualRandomizerOverride = useRandomizerStore(
     (state) => state.visualRandomizerOverride,
   );
   const randomizeVisualSection = useRandomizerStore((state) => state.randomizeVisualSection);
   const randomizeAgeGradient = useRandomizerStore((state) => state.randomizeAgeGradient);
+  const randomizeRefractoryGradient = useRandomizerStore(
+    (state) => state.randomizeRefractoryGradient,
+  );
   const randomizeTrailGradient = useRandomizerStore((state) => state.randomizeTrailGradient);
-  const randomizeLifecycleGradient = useRandomizerStore(
-    (state) => state.randomizeLifecycleGradient,
+  const randomizeVisualFamily = useRandomizerStore(
+    (state) => state.randomizeVisualFamily,
   );
   const setRandomizerStrategy = useRandomizerStore(
     (state) => state.setRandomizerStrategy,
@@ -80,6 +89,14 @@ export function RandomizerVisualSection() {
         title="Composition"
         value={composition.label}
       />
+      <RandomizerGradientRow
+        ariaLabel="Visual family archetype"
+        label="Visual Family"
+        options={VISUAL_FAMILY_ARCHETYPES}
+        value={selectedVisualFamilyArchetype}
+        onChange={(style) => setRandomizerStrategy('visualFamily', style)}
+        onRandomize={randomizeVisualFamily}
+      />
       <RandomizerControlGroupGap />
       <RandomizerFieldLock
         lockTarget="ageLoop"
@@ -100,6 +117,22 @@ export function RandomizerVisualSection() {
         onRandomize={randomizeAgeGradient}
       />
       <RandomizerControlGroupGap />
+      <RandomizerGradientRow
+        ariaLabel="Refractory randomizer archetype"
+        label="Refractory Gradient"
+        options={REFRACTORY_GRADIENT_STYLES}
+        value={selectedRefractoryGradientStyle}
+        onChange={(style) => (
+          setRandomizerStrategy('refractoryGradient', style)
+        )}
+        onRandomize={randomizeRefractoryGradient}
+      />
+      <RandomizerControlGroupGap />
+      <RandomizerFieldLock
+        lockTarget="trailOnset"
+        title="Trails Onset"
+        value={formatTrailOnset(trailOnset)}
+      />
       <RandomizerFieldLock
         lockTarget="trailLoop"
         title="Trails Loop"
@@ -118,15 +151,6 @@ export function RandomizerVisualSection() {
         onChange={(style) => setRandomizerStrategy('trailGradient', style)}
         onRandomize={randomizeTrailGradient}
       />
-      <RandomizerControlGroupGap />
-      <RandomizerGradientRow
-        ariaLabel="Lifecycle randomizer style"
-        label="Lifecycle Gradient"
-        options={LIFECYCLE_GRADIENT_STYLES}
-        value={selectedLifecycleGradientStyle}
-        onChange={(style) => setRandomizerStrategy('lifecycleGradient', style)}
-        onRandomize={randomizeLifecycleGradient}
-      />
     </RandomizerSectionShell>
   );
 }
@@ -137,4 +161,8 @@ function formatLoop(loop: boolean) {
 
 function formatLength(length: number) {
   return `${length} steps`;
+}
+
+function formatTrailOnset(onset: TrailOnset) {
+  return onset === 'at-death' ? 'At death' : 'After refractory';
 }

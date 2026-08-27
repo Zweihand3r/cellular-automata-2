@@ -3,6 +3,7 @@ import {
   AGE_GRADIENT_STYLES,
   REFRACTORY_GRADIENT_STYLES,
   TRAIL_GRADIENT_STYLES,
+  VISUAL_FAMILY_ARCHETYPES,
 } from '../../constants/visualPresets';
 import { getVisualCompositionId } from '../../constants/visualCompositions';
 import {
@@ -93,6 +94,12 @@ export function VisualCustomizationScreen({
   const selectedTrailGradientStyle = useRandomizerStore(
     (state) => state.strategies.trailGradient,
   );
+  const selectedVisualFamilyArchetype = useRandomizerStore(
+    (state) => state.strategies.visualFamily,
+  );
+  const randomizeVisualFamily = useRandomizerStore(
+    (state) => state.randomizeVisualFamily,
+  );
   const setRandomizerStrategy = useRandomizerStore(
     (state) => state.setRandomizerStrategy,
   );
@@ -168,6 +175,17 @@ export function VisualCustomizationScreen({
             )}
             value={compositionId}
             onChange={applyVisualComposition}
+          />
+
+          <VisualRandomizerControls
+            ariaLabel="Visual family archetype"
+            buttonLabel="Randomize visual family"
+            options={VISUAL_FAMILY_ARCHETYPES}
+            value={selectedVisualFamilyArchetype}
+            onChange={(value) => (
+              setRandomizerStrategy('visualFamily', value)
+            )}
+            onRandomize={randomizeVisualFamily}
           />
         </PanelScreenInset>
 
@@ -321,7 +339,9 @@ export function VisualCustomizationScreen({
             sectionId="visual-trails"
             title="Trails"
           >
-            <ControlFieldRow label="Onset">
+            <ControlFieldRow
+              label={<ControlLockLabel label="Onset" target="trailOnset" />}
+            >
               <ButtonGroup ariaLabel="Trails onset" sizing="content">
                 <ButtonGroupToggle
                   pressed={trailOnset === 'at-death'}

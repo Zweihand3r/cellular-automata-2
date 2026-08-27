@@ -37,6 +37,7 @@ const lockTargetLabels: Record<RandomizerLockSection, string> = {
   backgroundColor: 'background color',
   trailLength: 'Trails length',
   trailLoop: 'Trails loop',
+  trailOnset: 'Trails onset',
   rule: 'rule randomizer',
   ruleNeighborhood: 'rule neighborhood',
   seed: 'seed randomizer',

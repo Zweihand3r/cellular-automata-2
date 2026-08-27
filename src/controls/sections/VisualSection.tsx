@@ -8,12 +8,12 @@ import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
 import { VisualCompositionSelectView } from '../components/domain/visual/VisualCompositionSelectView';
+import { VisualFamilyActionRow } from '../components/domain/visual/VisualFamilyActionRow';
 import { VisualLayerButtonToggle } from '../components/domain/visual/VisualLayerButtonToggle';
 import { VisualLayerToggleGroup } from '../components/domain/visual/VisualLayerToggleGroup';
 import { VisualRandomizerButton } from '../components/domain/visual/VisualRandomizerButton';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
-import { Button } from '../components/ui/Button';
 import { ColorPicker } from '../components/ui/color-picker/ColorPicker';
 import { MonoVisualControls } from './visual/MonoVisualControls';
 import { CompactGradientSummary } from './visual/CompactGradientSummary';
@@ -61,6 +61,9 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
   const selectedTrailGradientStyle = useRandomizerStore(
     (state) => state.strategies.trailGradient,
   );
+  const selectedVisualFamilyArchetype = useRandomizerStore(
+    (state) => state.strategies.visualFamily,
+  );
   const randomizeAgeGradient = useRandomizerStore(
     (state) => state.randomizeAgeGradient,
   );
@@ -72,6 +75,9 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
   );
   const randomizeVisualSection = useRandomizerStore(
     (state) => state.randomizeVisualSection,
+  );
+  const randomizeVisualFamily = useRandomizerStore(
+    (state) => state.randomizeVisualFamily,
   );
   const setRandomizerStrategy = useRandomizerStore(
     (state) => state.setRandomizerStrategy,
@@ -133,6 +139,13 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
         label={<ControlLockLabel label="Composition" target="composition" />}
         value={compositionId}
         onChange={applyVisualComposition}
+      />
+
+      <VisualFamilyActionRow
+        value={selectedVisualFamilyArchetype}
+        onChange={(value) => setRandomizerStrategy('visualFamily', value)}
+        onEditorOpen={onVisualCustomizationOpen}
+        onRandomize={randomizeVisualFamily}
       />
 
       <CompactGradientSummary
@@ -225,8 +238,6 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
       />
 
       <PersistenceVisualControls />
-
-      <Button onClick={onVisualCustomizationOpen}>Visual editor</Button>
     </CollapsibleSection>
   );
 }

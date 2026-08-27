@@ -1,7 +1,6 @@
 import type {
   AgeGradientStyleId,
   TrailGradientStyleId,
-  LifecycleGradientStyleId,
   RefractoryGradientStyleId,
 } from '../../constants/visualPresets';
 import {
@@ -12,7 +11,6 @@ import {
   createRandomTrailGradient,
   createRandomTrailGradientStopColors,
 } from '../../visual/trailGradientRandomizer';
-import { createRandomLifecycleGradient } from '../../visual/lifecycleGradientRandomizer';
 import { createRandomMonoColor } from '../../visual/monoColorRandomizer';
 import {
   createRandomRefractoryGradient,
@@ -85,27 +83,6 @@ export function createRandomTrailGradientStopColorsPatch(
   };
 }
 
-export function createRandomLifecycleGradientPatch(
-  state: InstrumentState,
-  locks: RandomizerLocks,
-  style?: LifecycleGradientStyleId,
-): Partial<InstrumentState> {
-  const visual = createRandomLifecycleGradient({
-    style,
-    backgroundColor: state.backgroundColor,
-  });
-
-  return {
-    ageGradientStops: visual.ageGradientStops,
-    ...(locks.ageLength ? {} : { ageLength: visual.ageLength }),
-    ...(locks.ageLoop ? {} : { ageLoop: visual.ageLoop }),
-    monoColor: visual.monoColor,
-    trailGradientStops: visual.trailGradientStops,
-    ...(locks.trailLength ? {} : { trailLength: visual.trailLength }),
-    ...(locks.trailLoop ? {} : { trailLoop: visual.trailLoop }),
-  };
-}
-
 export function createRandomRefractoryGradientPatch(
   state: InstrumentState,
   style?: RefractoryGradientStyleId,
@@ -145,12 +122,6 @@ export function resolveTrailGradientStyle(strategies: RandomizerStrategies) {
   return strategies.trailGradient === 'any'
     ? undefined
     : strategies.trailGradient;
-}
-
-export function resolveLifecycleGradientStyle(strategies: RandomizerStrategies) {
-  return strategies.lifecycleGradient === 'any'
-    ? undefined
-    : strategies.lifecycleGradient;
 }
 
 export function resolveRefractoryGradientStyle(strategies: RandomizerStrategies) {

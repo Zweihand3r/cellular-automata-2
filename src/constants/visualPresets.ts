@@ -6,13 +6,6 @@ export type ColorStop = {
   color: [number, number, number];
 };
 
-export type ShadingMode =
-  | 'mono'
-  | 'age'
-  | 'lifecycle'
-  | 'decay'
-  | 'refractory';
-
 export type AgeGradientStop = {
   color: string;
   position: number;
@@ -90,6 +83,22 @@ export type LifecycleGradientStyleOption = {
   label: string;
 };
 
+export type VisualFamilyArchetypeId =
+  | 'cycle'
+  | 'rise-fall'
+  | 'flare-echo'
+  | 'loop-fade'
+  | 'burn-in'
+  | 'divergence'
+  | 'plasma'
+  | 'polarity'
+  | 'heatmap';
+
+export type VisualFamilyArchetypeOption = {
+  id: VisualFamilyArchetypeId;
+  label: string;
+};
+
 export type RefractoryGradientStyleId =
   | 'flow'
   | 'echo'
@@ -134,6 +143,18 @@ export const TRAIL_GRADIENT_STYLES: TrailGradientStyleOption[] = [
 ];
 
 export const LIFECYCLE_GRADIENT_STYLES: LifecycleGradientStyleOption[] = [
+  { id: 'cycle', label: 'Cycle' },
+  { id: 'rise-fall', label: 'Rise/Fall' },
+  { id: 'flare-echo', label: 'Flare Echo' },
+  { id: 'loop-fade', label: 'Loop/Fade' },
+  { id: 'burn-in', label: 'Burn-In' },
+  { id: 'divergence', label: 'Divergence' },
+  { id: 'polarity', label: 'Polarity' },
+  { id: 'heatmap', label: 'Heatmap' },
+  { id: 'plasma', label: 'Plasma' },
+];
+
+export const VISUAL_FAMILY_ARCHETYPES: VisualFamilyArchetypeOption[] = [
   { id: 'cycle', label: 'Cycle' },
   { id: 'rise-fall', label: 'Rise/Fall' },
   { id: 'flare-echo', label: 'Flare Echo' },

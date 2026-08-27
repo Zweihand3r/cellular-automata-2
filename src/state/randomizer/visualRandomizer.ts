@@ -1,53 +1,64 @@
 import {
   STRUCTURED_VISUAL_AGE_LENGTH_RANGE,
-  type ShadingMode,
+  type VisualFamilyArchetypeId,
 } from '../../constants/visualPresets';
-import { choose, randomInteger } from '../../utilities/randomUtils';
-import {
-  createRandomAgeGradient,
-  createRandomBackgroundColor,
-} from '../../visual/ageGradientRandomizer';
-import { createRandomTrailGradient } from '../../visual/trailGradientRandomizer';
-import { createRandomLifecycleGradient } from '../../visual/lifecycleGradientRandomizer';
+import { randomInteger } from '../../utilities/randomUtils';
 import {
   createTonalGradientVisual,
-  type TonalGradientStyleSelection,
   type TonalGradientProfile,
+  type TonalGradientStyleId,
+  type TonalGradientStyleSelection,
 } from '../../visual/tonalGradientGenerator';
-import type { InstrumentState } from '../instrument/instrumentTypes';
 import {
-  legacyShadingModeToVisualLayers,
-  visualLayersToLegacyShadingMode,
-} from '../../visual/visualLayerCompatibility';
+  createVisualFamilyRefractoryGradient,
+} from '../../visual/visualFamilyRandomizer';
+import type { InstrumentState } from '../instrument/instrumentTypes';
 import { selectIndexedLineageControlsAvailable } from '../instrument/selectors';
 import {
-  resolveAgeGradientStyle,
-  resolveTrailGradientStyle,
-  resolveLifecycleGradientStyle,
-} from './gradientRandomizer';
+  createRandomVisualFamilyPatch,
+  resolveVisualFamilyArchetype,
+} from './visualFamilyRandomizer';
 import type {
   InstrumentRandomizerFocus,
-  RandomizerStrategies,
   RandomizerLocks,
+  RandomizerStrategies,
   VisualRandomizerOverride,
 } from './randomizerTypes';
-
-type GradientShadingMode = Extract<ShadingMode, 'age' | 'lifecycle' | 'decay'>;
+import {
+  createRandomVisualComposition,
+  createTonalVisualComposition,
+  type VisualCompositionRandomizerProfile,
+} from './visualCompositionRandomizer';
 
 type GlobalVisualRandomizerProfile = {
-  shadingModes: readonly GradientShadingMode[];
+  composition: VisualCompositionRandomizerProfile;
   ageLengthRange?: readonly [min: number, max: number];
   ageLoop?: boolean;
 };
 
 const ANY_GLOBAL_VISUAL_PROFILE: GlobalVisualRandomizerProfile = {
-  shadingModes: ['age', 'lifecycle', 'decay'],
+  composition: 'any',
 };
 
 const STRUCTURED_GLOBAL_VISUAL_PROFILE: GlobalVisualRandomizerProfile = {
-  shadingModes: ['age', 'lifecycle'],
+  composition: 'structured',
   ageLengthRange: STRUCTURED_VISUAL_AGE_LENGTH_RANGE,
   ageLoop: false,
+};
+
+const TONAL_REFRACTORY_STYLES: Record<
+  TonalGradientStyleId,
+  VisualFamilyArchetypeId
+> = {
+  contrast: 'polarity',
+  echo: 'flare-echo',
+  fade: 'burn-in',
+  flare: 'flare-echo',
+  'flare-echo': 'flare-echo',
+  'loop-fade': 'loop-fade',
+  pulse: 'cycle',
+  rise: 'rise-fall',
+  'rise-fall': 'rise-fall',
 };
 
 export function createGlobalVisualPatch(
@@ -57,6 +68,10 @@ export function createGlobalVisualPatch(
   instrumentFocus: InstrumentRandomizerFocus,
   visualRandomizerOverride: VisualRandomizerOverride,
 ): Partial<InstrumentState> {
+  const profile = instrumentFocus === 'structured'
+    ? STRUCTURED_GLOBAL_VISUAL_PROFILE
+    : ANY_GLOBAL_VISUAL_PROFILE;
+
   if (
     visualRandomizerOverride === 'lineage-tonal' &&
     selectIndexedLineageControlsAvailable(state)
@@ -69,22 +84,7 @@ export function createGlobalVisualPatch(
     );
   }
 
-  switch (instrumentFocus) {
-    case 'any':
-      return createRandomVisualPatch(
-        state,
-        locks,
-        strategies,
-        ANY_GLOBAL_VISUAL_PROFILE,
-      );
-    case 'structured':
-      return createRandomVisualPatch(
-        state,
-        locks,
-        strategies,
-        STRUCTURED_GLOBAL_VISUAL_PROFILE,
-      );
-  }
+  return createRandomVisualPatch(state, locks, strategies, profile);
 }
 
 export function createSectionVisualPatch(
@@ -104,7 +104,12 @@ export function createSectionVisualPatch(
     );
   }
 
-  return createRandomVisualPatch(state, locks, strategies);
+  return createRandomVisualPatch(
+    state,
+    locks,
+    strategies,
+    ANY_GLOBAL_VISUAL_PROFILE,
+  );
 }
 
 export function createLineageTonalGradientPatch(
@@ -113,23 +118,57 @@ export function createLineageTonalGradientPatch(
   style: TonalGradientStyleSelection,
   profile: TonalGradientProfile = 'default',
 ): Partial<InstrumentState> {
+  const backgroundColor = locks.backgroundColor
+    ? state.backgroundColor
+    : undefined;
   const visual = createTonalGradientVisual({
+    backgroundColor,
     style,
     profile,
     purpose: 'lineage',
   });
+  const composition = locks.composition
+    ? {
+        trailOnset: state.trailOnset,
+        visualLayers: state.visualLayers,
+      }
+    : createTonalVisualComposition({
+        baseCompositionId: visual.baseCompositionId,
+        currentTrailOnset: state.trailOnset,
+        profile: profile === 'structured' ? 'structured' : 'any',
+        stateCount: state.rule.stateCount,
+      });
+  const trailOnset = locks.trailOnset
+    ? state.trailOnset
+    : composition.trailOnset;
+  const refractoryGradientStops = createVisualFamilyRefractoryGradient({
+    ageGradientStops: visual.ageGradientStops,
+    backgroundColor: visual.backgroundColor,
+    monoColor: visual.monoColor,
+    paletteMode: 'tonal',
+    stateCount: state.rule.stateCount,
+    archetype: TONAL_REFRACTORY_STYLES[visual.style],
+    trailGradientStops: visual.trailGradientStops,
+    trailLength: visual.trailLength,
+    trailLoop: visual.trailLoop,
+    trailOnset,
+  });
 
   return {
-    ...(visual.backgroundColor === state.backgroundColor
-      ? {}
-      : { backgroundColor: visual.backgroundColor }),
+    ...(!locks.backgroundColor && visual.backgroundColor !== state.backgroundColor
+      ? { backgroundColor: visual.backgroundColor }
+      : {}),
     monoColor: visual.monoColor,
-    visualLayers: legacyShadingModeToVisualLayers(visual.shadingMode),
+    ...(!locks.composition
+      ? { visualLayers: { ...composition.visualLayers } }
+      : {}),
+    ...(!locks.composition && !locks.trailOnset ? { trailOnset } : {}),
     lineageColorEnabled: true,
     lineageMixAmount: 1,
     ageGradientStops: visual.ageGradientStops,
     ...(locks.ageLength ? {} : { ageLength: visual.ageLength }),
     ...(locks.ageLoop ? {} : { ageLoop: visual.ageLoop }),
+    refractoryGradientStops,
     trailGradientStops: visual.trailGradientStops,
     ...(locks.trailLength ? {} : { trailLength: visual.trailLength }),
     ...(locks.trailLoop ? {} : { trailLoop: visual.trailLoop }),
@@ -140,47 +179,36 @@ function createRandomVisualPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
   strategies: RandomizerStrategies,
-  profile: GlobalVisualRandomizerProfile = ANY_GLOBAL_VISUAL_PROFILE,
+  profile: GlobalVisualRandomizerProfile,
 ): Partial<InstrumentState> {
-  const backgroundColor = locks.backgroundColor
-    ? state.backgroundColor
-    : createRandomBackgroundColor();
-  const includeBackgroundColor = !locks.backgroundColor;
-  const shadingMode = locks.composition
-    ? visualLayersToLegacyShadingMode(state.visualLayers)
-    : pickRandomGradientShadingMode(profile.shadingModes);
-
-  const createProfiledPatch = (visualPatch: Partial<InstrumentState>) => ({
-    ...visualPatch,
-    ...createGlobalVisualProfilePatch(locks, profile),
-  });
-
-  if (shadingMode === 'lifecycle') {
-    return createProfiledPatch(
-      createRandomLifecycleVisualPatch(
-        locks,
-        strategies,
-        backgroundColor,
-        includeBackgroundColor,
-        !locks.composition,
-      ),
-    );
-  }
-
-  const nextShadingMode =
-    !locks.composition && (shadingMode === 'age' || shadingMode === 'decay')
-      ? shadingMode
-      : undefined;
-
-  return createProfiledPatch(
-    createRandomIndependentGradientVisualPatch(
-      locks,
-      strategies,
-      backgroundColor,
-      includeBackgroundColor,
-      nextShadingMode,
-    ),
+  const composition = locks.composition
+    ? {
+        trailOnset: state.trailOnset,
+        visualLayers: state.visualLayers,
+      }
+    : createRandomVisualComposition({
+        currentTrailOnset: state.trailOnset,
+        profile: profile.composition,
+        stateCount: state.rule.stateCount,
+      });
+  const trailOnset = locks.trailOnset
+    ? state.trailOnset
+    : composition.trailOnset;
+  const familyPatch = createRandomVisualFamilyPatch(
+    state,
+    locks,
+    resolveVisualFamilyArchetype(strategies),
+    trailOnset,
   );
+
+  return {
+    ...familyPatch,
+    ...(!locks.composition
+      ? { visualLayers: { ...composition.visualLayers } }
+      : {}),
+    ...(!locks.composition && !locks.trailOnset ? { trailOnset } : {}),
+    ...createGlobalVisualProfilePatch(locks, profile),
+  };
 }
 
 function createGlobalVisualProfilePatch(
@@ -195,69 +223,4 @@ function createGlobalVisualProfilePatch(
       ? { ageLoop: profile.ageLoop }
       : {}),
   };
-}
-
-function createRandomIndependentGradientVisualPatch(
-  locks: RandomizerLocks,
-  strategies: RandomizerStrategies,
-  backgroundColor: string,
-  includeBackgroundColor: boolean,
-  shadingMode?: Extract<ShadingMode, 'age' | 'decay'>,
-): Partial<InstrumentState> {
-  const ageVisual = createRandomAgeGradient({
-    style: resolveAgeGradientStyle(strategies),
-    backgroundColor,
-  });
-  const trailVisual = createRandomTrailGradient({
-    style: resolveTrailGradientStyle(strategies),
-    backgroundColor,
-  });
-
-  return {
-    ...(includeBackgroundColor ? { backgroundColor } : {}),
-    ageGradientStops: ageVisual.ageGradientStops,
-    ...(locks.ageLength ? {} : { ageLength: ageVisual.ageLength }),
-    ...(locks.ageLoop ? {} : { ageLoop: ageVisual.ageLoop }),
-    monoColor: trailVisual.monoColor,
-    trailGradientStops: trailVisual.trailGradientStops,
-    ...(locks.trailLength ? {} : { trailLength: trailVisual.trailLength }),
-    ...(locks.trailLoop ? {} : { trailLoop: trailVisual.trailLoop }),
-    ...(shadingMode
-      ? { visualLayers: legacyShadingModeToVisualLayers(shadingMode) }
-      : {}),
-  };
-}
-
-function createRandomLifecycleVisualPatch(
-  locks: RandomizerLocks,
-  strategies: RandomizerStrategies,
-  backgroundColor: string,
-  includeBackgroundColor: boolean,
-  includeShadingMode: boolean,
-): Partial<InstrumentState> {
-  const visual = createRandomLifecycleGradient({
-    style: resolveLifecycleGradientStyle(strategies),
-    backgroundColor,
-  });
-
-  return {
-    ...(includeBackgroundColor ? { backgroundColor } : {}),
-    ageGradientStops: visual.ageGradientStops,
-    ...(locks.ageLength ? {} : { ageLength: visual.ageLength }),
-    ...(locks.ageLoop ? {} : { ageLoop: visual.ageLoop }),
-    monoColor: visual.monoColor,
-    trailGradientStops: visual.trailGradientStops,
-    ...(locks.trailLength ? {} : { trailLength: visual.trailLength }),
-    ...(locks.trailLoop ? {} : { trailLoop: visual.trailLoop }),
-    ...(includeShadingMode
-      ? { visualLayers: legacyShadingModeToVisualLayers('lifecycle') }
-      : {}),
-  };
-}
-
-function pickRandomGradientShadingMode(
-  shadingModes: readonly GradientShadingMode[] =
-    ANY_GLOBAL_VISUAL_PROFILE.shadingModes,
-) {
-  return choose(shadingModes);
 }

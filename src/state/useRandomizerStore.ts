@@ -6,12 +6,10 @@ import {
   createRandomAgeGradientStopColorsPatch,
   createRandomTrailGradientPatch,
   createRandomTrailGradientStopColorsPatch,
-  createRandomLifecycleGradientPatch,
   createRandomRefractoryGradientPatch,
   createRandomRefractoryGradientStopColorsPatch,
   resolveAgeGradientStyle,
   resolveTrailGradientStyle,
-  resolveLifecycleGradientStyle,
   resolveRefractoryGradientStyle,
 } from './randomizer/gradientRandomizer';
 import { toggleLockWithDependencies } from './randomizer/lockPolicy';
@@ -35,6 +33,10 @@ import {
   createSectionVisualPatch,
 } from './randomizer/visualRandomizer';
 import {
+  createRandomVisualFamilyPatch,
+  resolveVisualFamilyArchetype,
+} from './randomizer/visualFamilyRandomizer';
+import {
   applyInstrumentRandomizerPatch,
   selectIndexedLineageControlsAvailable,
   selectHasMultipleLineages,
@@ -46,8 +48,8 @@ export type {
   AgeGradientStyleSelection,
   TrailGradientStyleSelection,
   InstrumentRandomizerFocus,
-  LifecycleGradientStyleSelection,
   RefractoryGradientStyleSelection,
+  VisualFamilyArchetypeSelection,
   RandomizerActions,
   RandomizerStrategies,
   RandomizerStrategyTarget,
@@ -169,14 +171,14 @@ export const useRandomizerStore = create<RandomizerStore>()(
           createRandomTrailGradientStopColorsPatch(state),
         );
       },
-      randomizeLifecycleGradient: () => {
+      randomizeVisualFamily: () => {
         const { locks, strategies } = get();
 
         applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
-          createRandomLifecycleGradientPatch(
+          createRandomVisualFamilyPatch(
             state,
             locks,
-            resolveLifecycleGradientStyle(strategies),
+            resolveVisualFamilyArchetype(strategies),
           ),
         );
       },
@@ -268,7 +270,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
         ),
       // The custom merge owns legacy-shape migration and validation.
       migrate: (persistedState) => persistedState,
-      version: 2,
+      version: 4,
     },
   ),
 );

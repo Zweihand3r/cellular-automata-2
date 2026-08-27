@@ -14,6 +14,7 @@ export const initialRandomizerLocks: RandomizerLocks = {
   backgroundColor: false,
   trailLength: false,
   trailLoop: false,
+  trailOnset: false,
   rule: false,
   ruleNeighborhood: true,
   seed: false,
@@ -31,6 +32,7 @@ export const forceUnlockedRandomizerLocks: RandomizerLocks = {
   backgroundColor: false,
   trailLength: false,
   trailLoop: false,
+  trailOnset: false,
   rule: false,
   ruleNeighborhood: false,
   seed: false,
@@ -46,10 +48,10 @@ export const initialRandomizerStrategies: RandomizerStrategies = {
   ageGradient: 'any',
   trailGradient: 'any',
   instrument: 'any',
-  lifecycleGradient: 'any',
   refractoryGradient: 'any',
   rule: DEFAULT_RULE_RANDOMIZER_MODE,
   tonalGradient: 'any',
+  visualFamily: 'any',
 };
 
 export const initialSeedLockBehavior: SeedLockBehavior = 'keep-grid';

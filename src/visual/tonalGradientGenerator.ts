@@ -2,11 +2,14 @@ import {
   applyGradientTimingPreset,
   type AgeGradientStop,
   type GradientTimingPresetId,
-  type ShadingMode,
 } from '../constants/visualPresets';
-import { hslToHex } from '../utilities/colorUtils';
+import type { VisualCompositionId } from '../constants/visualCompositions';
+import {
+  getRelativeLuminance,
+  mixHexColors,
+  parseHexColor,
+} from '../utilities/colorUtils';
 import { createJitteredPositions } from '../utilities/gradientUtils';
-import { lerp } from '../utilities/numberUtils';
 import { choose, randomInteger, rollChance } from '../utilities/randomUtils';
 
 export type TonalGradientStyleId =
@@ -26,7 +29,6 @@ export type TonalGradientProfile = 'default' | 'structured';
 export type TonalGradientStyleOption = {
   id: TonalGradientStyleId;
   label: string;
-  shadingMode: ShadingMode;
 };
 
 // Image seeds can reuse the same tonal value maps with their sampled hues later.
@@ -35,7 +37,8 @@ export type TonalGradientPurpose = 'lineage';
 export type TonalGradientVisual = {
   backgroundColor: string;
   monoColor: string;
-  shadingMode: ShadingMode;
+  baseCompositionId: VisualCompositionId;
+  style: TonalGradientStyleId;
   ageGradientStops: AgeGradientStop[];
   ageLength: number;
   ageLoop: boolean;
@@ -44,7 +47,10 @@ export type TonalGradientVisual = {
   trailLoop: boolean;
 };
 
+type TonalGradientPatch = Omit<TonalGradientVisual, 'style'>;
+
 export type TonalGradientOptions = {
+  backgroundColor?: string;
   style: TonalGradientStyleSelection;
   profile?: TonalGradientProfile;
   purpose: TonalGradientPurpose;
@@ -52,9 +58,7 @@ export type TonalGradientOptions = {
 
 type TonalPalette = {
   background: string;
-  backgroundLightness: number;
   foreground: string;
-  foregroundLightness: number;
   middle: string;
   nearBackground: string;
 };
@@ -69,18 +73,19 @@ const STRUCTURED_TONAL_STYLES: readonly TonalGradientStyleId[] = [
 ];
 
 export const TONAL_GRADIENT_STYLES: readonly TonalGradientStyleOption[] = [
-  { id: 'contrast', label: 'Contrast', shadingMode: 'mono' },
-  { id: 'rise', label: 'Rise', shadingMode: 'age' },
-  { id: 'pulse', label: 'Pulse', shadingMode: 'age' },
-  { id: 'flare', label: 'Flare', shadingMode: 'age' },
-  { id: 'fade', label: 'Fade', shadingMode: 'decay' },
-  { id: 'echo', label: 'Echo', shadingMode: 'decay' },
-  { id: 'rise-fall', label: 'Rise/Fall', shadingMode: 'lifecycle' },
-  { id: 'flare-echo', label: 'Flare Echo', shadingMode: 'lifecycle' },
-  { id: 'loop-fade', label: 'Loop/Fade', shadingMode: 'lifecycle' },
+  { id: 'contrast', label: 'Contrast' },
+  { id: 'rise', label: 'Rise' },
+  { id: 'pulse', label: 'Pulse' },
+  { id: 'flare', label: 'Flare' },
+  { id: 'fade', label: 'Fade' },
+  { id: 'echo', label: 'Echo' },
+  { id: 'rise-fall', label: 'Rise/Fall' },
+  { id: 'flare-echo', label: 'Flare Echo' },
+  { id: 'loop-fade', label: 'Loop/Fade' },
 ];
 
 export function createTonalGradientVisual({
+  backgroundColor,
   style,
   profile = 'default',
   purpose,
@@ -91,12 +96,14 @@ export function createTonalGradientVisual({
     case 'lineage': {
       const visual = createLineageTonalVisual(
         resolvedStyle,
-        createTonalPalette(),
+        createTonalPalette(backgroundColor),
       );
 
-      return profile === 'structured'
+      const profiledVisual = profile === 'structured'
         ? applyStructuredTonalProfile(visual, resolvedStyle)
         : visual;
+
+      return { ...profiledVisual, style: resolvedStyle };
     }
   }
 }
@@ -117,9 +124,9 @@ function resolveTonalGradientStyle(
 }
 
 function applyStructuredTonalProfile(
-  visual: TonalGradientVisual,
+  visual: TonalGradientPatch,
   style: TonalGradientStyleId,
-): TonalGradientVisual {
+): TonalGradientPatch {
   const hasLoopingAge = style === 'pulse' || style === 'loop-fade';
 
   return {
@@ -134,12 +141,12 @@ function applyStructuredTonalProfile(
 function createLineageTonalVisual(
   style: TonalGradientStyleId,
   palette: TonalPalette,
-): TonalGradientVisual {
+): TonalGradientPatch {
   switch (style) {
     case 'contrast':
       return createVisual({
         palette,
-        shadingMode: 'mono',
+        baseCompositionId: 'base-only',
         ageGradientStops: createFlatStops(palette),
         ageLength: randomInteger(96, 180),
         ageLoop: false,
@@ -150,7 +157,7 @@ function createLineageTonalVisual(
     case 'rise':
       return createVisual({
         palette,
-        shadingMode: 'age',
+        baseCompositionId: 'age',
         ageGradientStops: applyTiming(
           createRiseStops(palette),
           choose(['bloom', 'hold-start', 'even']),
@@ -167,7 +174,7 @@ function createLineageTonalVisual(
     case 'pulse':
       return createVisual({
         palette,
-        shadingMode: 'age',
+        baseCompositionId: 'age',
         ageGradientStops: applyTiming(
           createPulseStops(palette),
           choose(['pulse', 'snap', 'flash', 'even']),
@@ -184,7 +191,7 @@ function createLineageTonalVisual(
     case 'flare':
       return createVisual({
         palette,
-        shadingMode: 'age',
+        baseCompositionId: 'age',
         ageGradientStops: applyTiming(
           createFlareStops(palette),
           choose(['flash', 'hold-end', 'even', 'comet']),
@@ -201,7 +208,7 @@ function createLineageTonalVisual(
     case 'fade':
       return createVisual({
         palette,
-        shadingMode: 'decay',
+        baseCompositionId: 'trails',
         ageGradientStops: createFlatStops(palette),
         ageLength: randomInteger(100, 220),
         ageLoop: false,
@@ -215,7 +222,7 @@ function createLineageTonalVisual(
     case 'echo':
       return createVisual({
         palette,
-        shadingMode: 'decay',
+        baseCompositionId: 'trails',
         ageGradientStops: createFlatStops(palette),
         ageLength: randomInteger(100, 220),
         ageLoop: false,
@@ -229,7 +236,7 @@ function createLineageTonalVisual(
     case 'rise-fall':
       return createVisual({
         palette,
-        shadingMode: 'lifecycle',
+        baseCompositionId: 'age-trails',
         ageGradientStops: applyTiming(
           createRiseStops(palette),
           choose(['bloom', 'hold-start', 'even']),
@@ -246,7 +253,7 @@ function createLineageTonalVisual(
     case 'flare-echo':
       return createVisual({
         palette,
-        shadingMode: 'lifecycle',
+        baseCompositionId: 'age-trails',
         ageGradientStops: applyTiming(
           createFlareStops(palette),
           choose(['flash', 'snap', 'hold-end']),
@@ -263,7 +270,7 @@ function createLineageTonalVisual(
     case 'loop-fade':
       return createVisual({
         palette,
-        shadingMode: 'lifecycle',
+        baseCompositionId: 'age-trails',
         ageGradientStops: applyTiming(
           createPulseStops(palette),
           choose(['pulse', 'comet', 'even']),
@@ -282,7 +289,7 @@ function createLineageTonalVisual(
 
 function createVisual({
   palette,
-  shadingMode,
+  baseCompositionId,
   ageGradientStops,
   ageLength,
   ageLoop,
@@ -291,18 +298,18 @@ function createVisual({
   trailLoop,
 }: {
   palette: TonalPalette;
-  shadingMode: ShadingMode;
+  baseCompositionId: VisualCompositionId;
   ageGradientStops: AgeGradientStop[];
   ageLength: number;
   ageLoop: boolean;
   trailGradientStops: AgeGradientStop[];
   trailLength: number;
   trailLoop: boolean;
-}): TonalGradientVisual {
+}): TonalGradientPatch {
   return {
     backgroundColor: palette.background,
     monoColor: palette.foreground,
-    shadingMode,
+    baseCompositionId,
     ageGradientStops,
     ageLength,
     ageLoop,
@@ -312,14 +319,26 @@ function createVisual({
   };
 }
 
-function createTonalPalette(): TonalPalette {
+function createTonalPalette(
+  backgroundColor = TONAL_BACKGROUND_COLOR,
+): TonalPalette {
+  const foreground = getRelativeLuminance(parseHexColor(backgroundColor)) > 0.35
+    ? TONAL_BACKGROUND_COLOR
+    : TONAL_FOREGROUND_COLOR;
+
   return {
-    background: TONAL_BACKGROUND_COLOR,
-    backgroundLightness: 0,
-    foreground: TONAL_FOREGROUND_COLOR,
-    foregroundLightness: 100,
-    middle: createGray(randomInteger(40, 62)),
-    nearBackground: createGray(randomInteger(8, 22)),
+    background: backgroundColor,
+    foreground,
+    middle: mixHexColors(
+      backgroundColor,
+      foreground,
+      randomInteger(40, 62) / 100,
+    ),
+    nearBackground: mixHexColors(
+      backgroundColor,
+      foreground,
+      randomInteger(8, 22) / 100,
+    ),
   };
 }
 
@@ -336,12 +355,10 @@ function createRiseStops(palette: TonalPalette) {
     }
 
     return {
-      color: createGray(
-        lerp(
-          palette.backgroundLightness,
-          palette.foregroundLightness,
-          index / (positions.length - 1),
-        ),
+      color: mixHexColors(
+        palette.background,
+        palette.foreground,
+        index / (positions.length - 1),
       ),
       position,
     };
@@ -361,12 +378,10 @@ function createFlareStops(palette: TonalPalette) {
     }
 
     return {
-      color: createGray(
-        lerp(
-          palette.foregroundLightness,
-          palette.backgroundLightness,
-          index / (positions.length - 1),
-        ),
+      color: mixHexColors(
+        palette.foreground,
+        palette.background,
+        index / (positions.length - 1),
       ),
       position,
     };
@@ -428,8 +443,4 @@ function createFlatStops(palette: TonalPalette): AgeGradientStop[] {
 
 function applyTiming(stops: AgeGradientStop[], timingPreset: GradientTimingPresetId) {
   return applyGradientTimingPreset(stops, timingPreset);
-}
-
-function createGray(lightness: number) {
-  return hslToHex(0, 0, lightness);
 }

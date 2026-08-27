@@ -1,8 +1,8 @@
 import {
   AGE_GRADIENT_STYLES,
   TRAIL_GRADIENT_STYLES,
-  LIFECYCLE_GRADIENT_STYLES,
   REFRACTORY_GRADIENT_STYLES,
+  VISUAL_FAMILY_ARCHETYPES,
 } from '../../constants/visualPresets';
 import { TONAL_GRADIENT_STYLES } from '../../visual/tonalGradientGenerator';
 import { normalizeRandomizerLocks } from './lockPolicy';
@@ -79,11 +79,6 @@ export function mergePersistedRandomizerState(
       instrument: normalizeInstrumentRandomizerFocus(
         readStrategy('instrument'),
       ),
-      lifecycleGradient: normalizeRandomizerStyle(
-        readStrategy('lifecycleGradient'),
-        LIFECYCLE_GRADIENT_STYLES,
-        initialRandomizerStrategies.lifecycleGradient,
-      ),
       refractoryGradient: normalizeRandomizerStyle(
         readStrategy('refractoryGradient'),
         REFRACTORY_GRADIENT_STYLES,
@@ -97,6 +92,11 @@ export function mergePersistedRandomizerState(
         readStrategy('tonalGradient'),
         TONAL_GRADIENT_STYLES,
         initialRandomizerStrategies.tonalGradient,
+      ),
+      visualFamily: normalizeRandomizerStyle(
+        readStrategy('visualFamily'),
+        VISUAL_FAMILY_ARCHETYPES,
+        initialRandomizerStrategies.visualFamily,
       ),
     },
     seedLockBehavior: normalizeSeedLockBehavior(
