@@ -202,7 +202,7 @@ export function BrushDesignerScreen({
             </ControlRow>
           )}
 
-          <BrushStampControls showShadingShortcut />
+          <BrushStampControls />
 
           <BrushLineageControl />
 

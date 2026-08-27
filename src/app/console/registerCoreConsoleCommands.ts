@@ -18,7 +18,7 @@ import {
   registerCaConsoleCommand,
   type CaConsoleCommand,
 } from './caConsoleRegistry';
-import { visualLayersToLegacyShadingMode } from '../../visual/visualLayerCompatibility';
+import { getVisualCompositionId } from '../../constants/visualCompositions';
 
 export function registerCoreConsoleCommands() {
   const unregisterCommands = createCoreConsoleCommands().map((command) =>
@@ -347,18 +347,14 @@ function logGlowStatus(context: Parameters<CaConsoleCommand['execute']>[0]) {
 
 function createGlowStatusPayload() {
   const state = useInstrumentStore.getState();
-  const shadingMode = visualLayersToLegacyShadingMode(state.visualLayers);
-  const inactiveReason = state.experimentalGlowEnabled && shadingMode === 'decay'
-    ? 'Glow is inactive for Trails shading.'
-    : null;
-
   return {
     enabled: state.experimentalGlowEnabled,
-    effective: state.experimentalGlowEnabled && inactiveReason === null,
+    effective: state.experimentalGlowEnabled,
     radius: state.experimentalGlowRadius,
-    overridesPersistence: state.experimentalGlowEnabled && inactiveReason === null,
-    inactiveReason,
-    shadingMode,
+    composition: getVisualCompositionId(state.visualLayers),
+    visualLayers: { ...state.visualLayers },
+    trailOnset: state.trailOnset,
+    persistenceAmount: state.persistenceAmount,
   };
 }
 

@@ -1,6 +1,9 @@
 import { useEffect } from 'react';
 import { MAX_BRUSH_SIZE_CELLS } from '../constants/defaults';
-import type { ShadingMode } from '../constants/visualPresets';
+import {
+  getVisualCompositionRecipe,
+  type VisualCompositionId,
+} from '../constants/visualCompositions';
 import type { BrushShape } from '../simulation/brush/brushTypes';
 import type {
   VolumeColorMode,
@@ -27,13 +30,15 @@ import { clamp } from '../utilities/numberUtils';
 
 const MIN_SPEED_STEPS_PER_SECOND = 1;
 const MAX_SPEED_STEPS_PER_SECOND = 60;
-const SHADING_MODE_SHORTCUTS: Record<string, ShadingMode> = {
-  '1': 'mono',
-  '2': 'age',
-  '3': 'lifecycle',
-  '4': 'decay',
-  '5': 'refractory',
+const VISUAL_COMPOSITION_SHORTCUTS: Partial<
+  Record<number, VisualCompositionId>
+> = {
+  1: 'base-only',
+  2: 'age',
+  3: 'age-trails',
+  4: 'trails',
 };
+const REFRACTORY_LAYER_SHORTCUT = 5;
 const ACTION_SHORTCUTS: Record<string, () => void> = {
   b: () => useInstrumentStore.getState().toggleBrush(),
   c: () => useInstrumentStore.getState().clearCanvas(),
@@ -159,11 +164,26 @@ export function useInstrumentShortcuts() {
         return;
       }
 
-      const shadingMode = SHADING_MODE_SHORTCUTS[event.key];
+      const digit = getDigitShortcut(event);
+      const composition = digit === null
+        ? undefined
+        : VISUAL_COMPOSITION_SHORTCUTS[digit];
 
-      if (shadingMode) {
+      if (composition) {
         event.preventDefault();
-        state.applyLegacyShadingMode(shadingMode);
+        const recipe = getVisualCompositionRecipe(composition);
+
+        state.setVisualLayers({
+          ...recipe.visualLayers,
+          refractory: state.visualLayers.refractory,
+        });
+
+        if (recipe.trailOnset !== undefined) {
+          state.setTrailOnset(recipe.trailOnset);
+        }
+      } else if (digit === REFRACTORY_LAYER_SHORTCUT) {
+        event.preventDefault();
+        state.toggleVisualLayer('refractory');
       }
     };
 

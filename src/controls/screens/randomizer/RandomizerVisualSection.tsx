@@ -2,9 +2,11 @@ import {
   AGE_GRADIENT_STYLES,
   TRAIL_GRADIENT_STYLES,
   LIFECYCLE_GRADIENT_STYLES,
-  type ShadingMode,
 } from '../../../constants/visualPresets';
-import { visualLayersToLegacyShadingMode } from '../../../visual/visualLayerCompatibility';
+import {
+  getVisualCompositionId,
+  getVisualCompositionRecipe,
+} from '../../../constants/visualCompositions';
 import {
   selectIndexedLineageControlsAvailable,
   useInstrumentStore,
@@ -23,7 +25,9 @@ export function RandomizerVisualSection() {
   const trailLength = useInstrumentStore((state) => state.trailLength);
   const trailLoop = useInstrumentStore((state) => state.trailLoop);
   const visualLayers = useInstrumentStore((state) => state.visualLayers);
-  const shadingMode = visualLayersToLegacyShadingMode(visualLayers);
+  const composition = getVisualCompositionRecipe(
+    getVisualCompositionId(visualLayers),
+  );
   const lineageFeaturesAvailable = useInstrumentStore(
     selectIndexedLineageControlsAvailable,
   );
@@ -73,8 +77,8 @@ export function RandomizerVisualSection() {
       />
       <RandomizerFieldLock
         lockTarget="composition"
-        title="Shading Mode"
-        value={formatShadingMode(shadingMode)}
+        title="Composition"
+        value={composition.label}
       />
       <RandomizerControlGroupGap />
       <RandomizerFieldLock
@@ -133,16 +137,4 @@ function formatLoop(loop: boolean) {
 
 function formatLength(length: number) {
   return `${length} steps`;
-}
-
-function formatShadingMode(shadingMode: ShadingMode) {
-  const labels: Record<ShadingMode, string> = {
-    age: 'Age',
-    decay: 'Trails',
-    lifecycle: 'Lifecycle',
-    mono: 'Mono',
-    refractory: 'Refractory',
-  };
-
-  return labels[shadingMode];
 }

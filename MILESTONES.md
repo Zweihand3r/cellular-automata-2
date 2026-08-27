@@ -26,6 +26,10 @@ porting the same composition and lifecycle to the Volume instrument.
 - Compact Age, Refractory, and Trails rows remain visible while disabled and
   provide their randomizer, activation, timing summary, and gradient preview.
   The full Visual Customization screen remains the detailed editor.
+- Number shortcuts treat Age and Trails as deterministic base compositions:
+  `1` Base only, `2` Age, `3` Age + Trails, and `4` Trails. These preserve
+  Refractory; `5` toggles it as an orthogonal modifier without changing Age or
+  Trails.
 - Global Visual randomization may update Refractory as part of one coherent
   family; dedicated layer randomizers remain available.
 - Snapshots support only their current schema version. Schema changes reject
@@ -69,12 +73,16 @@ Persistence, Glow, and console/WebGL regression checks at commit `3fee180`.
 - [x] Replace shading selectors with compact Age, Refractory, and Trails
   toggles and matching customization sections. Keep Background and Mono as
   base controls.
-- [ ] Make layer presets and brush/seed helpers enable only their target layer
+- [x] Make layer presets and brush/seed helpers enable only their target layer
   without disabling other layers.
-- [ ] Change number shortcuts to toggle layers (`1` Age, `2` Refractory, `3`
-  Trails).
-- [ ] Update console output, snapshot summaries, labels, and accessibility
+- [x] Keep `1–4` as deterministic Base/Age/Age + Trails/Trails composition
+  shortcuts that preserve Refractory, and use `5` to toggle Refractory over
+  the selected base.
+- [x] Update console output, snapshot summaries, labels, and accessibility
   text to the new terminology.
+
+Phase 3 implementation and static review are complete; manual browser
+verification remains pending.
 
 ## Phase 4: Families, Randomization, And Locks
 

@@ -46,11 +46,14 @@ const generalControls: ControlReferenceItem[] = [
     ),
     action: 'Speed up/down',
   },
-  { control: { type: 'key', label: '1' }, action: 'Mono shading' },
-  { control: { type: 'key', label: '2' }, action: 'Age shading' },
-  { control: { type: 'key', label: '3' }, action: 'Lifecycle shading' },
-  { control: { type: 'key', label: '4' }, action: 'Trails shading' },
-  { control: { type: 'key', label: '5' }, action: 'Refractory shading' },
+];
+
+const visualControls: ControlReferenceItem[] = [
+  { control: { type: 'key', label: '1' }, action: 'Base-only composition' },
+  { control: { type: 'key', label: '2' }, action: 'Age composition' },
+  { control: { type: 'key', label: '3' }, action: 'Age + Trails composition' },
+  { control: { type: 'key', label: '4' }, action: 'Trails composition' },
+  { control: { type: 'key', label: '5' }, action: 'Toggle Refractory layer' },
 ];
 
 const flatGeneralControls: ControlReferenceItem[] = [
@@ -96,6 +99,10 @@ export function ControlsScreen({ onBack }: ControlsScreenProps) {
         <ControlReferenceGroup
           title={displayMode === 'planet' ? 'Planet view' : 'Flat view'}
           items={displayMode === 'planet' ? planetViewControls : flatViewControls}
+        />
+        <ControlReferenceGroup
+          title="Visual"
+          items={visualControls}
         />
         <ControlReferenceGroup
           title="General"

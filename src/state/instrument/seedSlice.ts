@@ -42,10 +42,6 @@ import type {
   InstrumentStore,
   SeedSlice,
 } from './instrumentTypes';
-import {
-  legacyShadingModeToVisualLayers,
-  visualLayersToLegacyShadingMode,
-} from '../../visual/visualLayerCompatibility';
 import { notifyInstrumentSnapshotCaptured } from './snapshotCapture';
 
 const initialSeedValue = createSeedValue();
@@ -290,13 +286,13 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
     set((state) => ({
       imageSeedInterpretation,
       ...createLiveImageSeedApplyPatch(state, imageSeedInterpretation),
-      ...createTonalVisualModePatch(state, imageSeedInterpretation),
+      ...createTonalVisualLayerPatch(state, imageSeedInterpretation),
     }));
   },
   setImageSeedInterpretationPreview: (imageSeedInterpretation) => {
     set((state) => ({
       imageSeedInterpretation,
-      ...createTonalVisualModePatch(state, imageSeedInterpretation),
+      ...createTonalVisualLayerPatch(state, imageSeedInterpretation),
     }));
   },
   setImageSeedMaskSource: (imageSeedMaskSource) => {
@@ -503,16 +499,13 @@ function createLiveImageSeedApplyPatch(
     : {};
 }
 
-function createTonalVisualModePatch(
+function createTonalVisualLayerPatch(
   state: InstrumentStore,
   imageSeedInterpretation: ImageSeedInterpretation,
 ) {
-  const shadingMode = visualLayersToLegacyShadingMode(state.visualLayers);
-
   return state.seedModeId === 'image' &&
     imageSeedInterpretation !== 'binary' &&
-    shadingMode !== 'age' &&
-    shadingMode !== 'lifecycle'
-    ? { visualLayers: legacyShadingModeToVisualLayers('age') }
+    !state.visualLayers.age
+    ? { visualLayers: { ...state.visualLayers, age: true } }
     : {};
 }

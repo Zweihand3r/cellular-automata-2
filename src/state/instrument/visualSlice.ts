@@ -16,7 +16,6 @@ import { getVisualCompositionRecipe } from '../../constants/visualCompositions';
 import { clamp, clampInteger } from '../../utilities/numberUtils';
 import { createRandomAgeGradient } from '../../visual/ageGradientRandomizer';
 import { createRandomTrailGradient } from '../../visual/trailGradientRandomizer';
-import { legacyShadingModeToVisualLayers } from '../../visual/visualLayerCompatibility';
 import type {
   InstrumentSliceCreator,
   VisualSlice,
@@ -78,9 +77,6 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
   },
   setTrailOnset: (trailOnset) => {
     set({ trailOnset });
-  },
-  applyLegacyShadingMode: (shadingMode) => {
-    set({ visualLayers: legacyShadingModeToVisualLayers(shadingMode) });
   },
   setAgeLoop: (ageLoop) => {
     set({ ageLoop });

@@ -17,6 +17,10 @@ import type {
 import { getVolumeSeedPattern } from '../../../../simulation/volume/seeding/volumeSeedPatterns';
 import { getVolumeRefractoryStateCount } from '../../../../simulation/volume/rules/volumeRule';
 import type { InstrumentSnapshot } from '../../../../state/snapshots/snapshotTypes';
+import {
+  getVisualCompositionId,
+  getVisualCompositionRecipe,
+} from '../../../../constants/visualCompositions';
 
 const volumeColorModeLabels = {
   age: 'Age',
@@ -151,7 +155,9 @@ function createSnapshotSeedLabel(snapshot: InstrumentSnapshot) {
 function createSnapshotVisualLabel(snapshot: InstrumentSnapshot) {
   return snapshot.type === '3d'
     ? volumeColorModeLabels[snapshot.state.colorMode]
-    : createFlatVisualLayerLabel(snapshot.state.visualLayers);
+    : getVisualCompositionRecipe(
+      getVisualCompositionId(snapshot.state.visualLayers),
+    ).label;
 }
 
 function createVisualStateDetails(
@@ -232,18 +238,6 @@ function createVisualStateDetails(
   }
 
   return details;
-}
-
-function createFlatVisualLayerLabel(
-  layers: Extract<InstrumentSnapshot, { type: '2d' }>['state']['visualLayers'],
-) {
-  const enabledLayers = [
-    layers.age ? 'Age' : null,
-    layers.refractory ? 'Refractory' : null,
-    layers.trails ? 'Trails' : null,
-  ].filter((label): label is string => label !== null);
-
-  return enabledLayers.length > 0 ? enabledLayers.join(' + ') : 'Mono';
 }
 
 function resolveSeedVariantLabel(

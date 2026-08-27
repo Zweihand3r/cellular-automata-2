@@ -1,6 +1,6 @@
 import { Eye } from 'lucide-react';
 import { BRUSH_STAMP_MODE_OPTIONS } from '../../../../constants/brushOptions';
-import type { ShadingMode } from '../../../../constants/visualPresets';
+import type { VisualLayerId } from '../../../../constants/visualLayers';
 import type { BrushStampMode } from '../../../../simulation/brush/brushTypes';
 import { getRefractoryStateCount } from '../../../../simulation/rules/ruleStateCount';
 import { useInstrumentStore } from '../../../../state/useInstrumentStore';
@@ -13,15 +13,8 @@ import {
 import { InlineIconToggle } from '../../ui/InlineIconToggle';
 import { Slider } from '../../ui/Slider';
 import './BrushStampControls.css';
-import { visualLayersToLegacyShadingMode } from '../../../../visual/visualLayerCompatibility';
 
-export type BrushStampControlsProps = {
-  showShadingShortcut?: boolean;
-};
-
-export function BrushStampControls({
-  showShadingShortcut = false,
-}: BrushStampControlsProps) {
+export function BrushStampControls() {
   const brushStampMode = useInstrumentStore((state) => state.brushStampMode);
   const brushAgeStep = useInstrumentStore((state) => state.brushAgeStep);
   const brushTrailStep = useInstrumentStore((state) => state.brushTrailStep);
@@ -44,9 +37,7 @@ export function BrushStampControls({
       <div className="brush-stamp-state-control">
         <span className="brush-stamp-state-label">
           <span>Paint as</span>
-          {showShadingShortcut && (
-            <BrushStampShadingShortcut stampMode={brushStampMode} />
-          )}
+          <BrushStampLayerShortcut stampMode={brushStampMode} />
         </span>
         <ButtonGroup
           ariaLabel="Paint cells with the left mouse button"
@@ -112,37 +103,36 @@ export function BrushStampControls({
   );
 }
 
-function BrushStampShadingShortcut({
+function BrushStampLayerShortcut({
   stampMode,
 }: {
   stampMode: BrushStampMode;
 }) {
   const visualLayers = useInstrumentStore((state) => state.visualLayers);
-  const shadingMode = visualLayersToLegacyShadingMode(visualLayers);
-  const applyLegacyShadingMode = useInstrumentStore(
-    (state) => state.applyLegacyShadingMode,
+  const setVisualLayerEnabled = useInstrumentStore(
+    (state) => state.setVisualLayerEnabled,
   );
-  const target = BRUSH_STAMP_SHADING_TARGETS[stampMode];
-  const isActive = shadingMode === target.mode;
+  const target = BRUSH_STAMP_LAYER_TARGETS[stampMode];
+  const isActive = visualLayers[target.layer];
 
   return (
     <InlineIconToggle
       icon={Eye}
-      label={`Switch shading to ${target.label}`}
+      label={`Enable ${target.label} visual layer`}
       pressed={isActive}
-      pressedLabel={`${target.label} shading active`}
-      onToggle={() => applyLegacyShadingMode(target.mode)}
+      pressedLabel={`${target.label} visual layer enabled`}
+      onToggle={() => setVisualLayerEnabled(target.layer, true)}
     />
   );
 }
 
-const BRUSH_STAMP_SHADING_TARGETS: Record<
+const BRUSH_STAMP_LAYER_TARGETS: Record<
   BrushStampMode,
-  { label: string; mode: ShadingMode }
+  { label: string; layer: VisualLayerId }
 > = {
-  alive: { label: 'Age', mode: 'age' },
-  trail: { label: 'Trails', mode: 'decay' },
-  refractory: { label: 'Refractory', mode: 'refractory' },
+  alive: { label: 'Age', layer: 'age' },
+  trail: { label: 'Trails', layer: 'trails' },
+  refractory: { label: 'Refractory', layer: 'refractory' },
 };
 
 function BrushStampStepControl({

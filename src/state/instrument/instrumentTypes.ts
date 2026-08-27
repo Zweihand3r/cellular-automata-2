@@ -12,7 +12,6 @@ import type {
   TrailGradientPreset,
   GradientTimingPresetId,
   RefractoryGradientPreset,
-  ShadingMode,
 } from '../../constants/visualPresets';
 import type { GradientStopsUpdater } from '../../utilities/gradientUtils';
 import type {
@@ -335,8 +334,6 @@ export type VisualActions = {
   setVisualLayerEnabled: (layer: VisualLayerId, enabled: boolean) => void;
   toggleVisualLayer: (layer: VisualLayerId) => void;
   setTrailOnset: (trailOnset: TrailOnset) => void;
-  /** Phase 3 compatibility action for old exclusive-mode controls. */
-  applyLegacyShadingMode: (shadingMode: ShadingMode) => void;
   setAgeLoop: (ageLoop: boolean) => void;
   setAgeLength: (ageLength: number) => void;
   setTrailLoop: (trailLoop: boolean) => void;
