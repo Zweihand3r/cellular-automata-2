@@ -5,8 +5,8 @@ import { choose, randomInteger } from '../../utilities/randomUtils';
 import {
   createRandomAgeGradient,
   createRandomAgeGradientStopColors,
-  createRandomBackgroundColor,
 } from '../../visual/ageGradientRandomizer';
+import { createRandomBackgroundColor } from '../../visual/backgroundColorRandomizer';
 import { createRandomMonoColor } from '../../visual/monoColorRandomizer';
 import {
   createRandomRefractoryLifecycleGradient,

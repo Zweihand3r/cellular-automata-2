@@ -34,7 +34,7 @@ import {
 } from './randomizer/visualRandomizer';
 import {
   createRandomVisualFamilyPatch,
-  resolveVisualFamilyArchetype,
+  resolveVisualFamilyStrategy,
 } from './randomizer/visualFamilyRandomizer';
 import {
   applyInstrumentRandomizerPatch,
@@ -49,7 +49,7 @@ export type {
   TrailGradientStyleSelection,
   InstrumentRandomizerFocus,
   RefractoryLayerStyleSelection,
-  VisualFamilyArchetypeSelection,
+  VisualFamilyStrategySelection,
   RandomizerActions,
   RandomizerStrategies,
   RandomizerStrategyTarget,
@@ -178,7 +178,10 @@ export const useRandomizerStore = create<RandomizerStore>()(
           createRandomVisualFamilyPatch(
             state,
             locks,
-            resolveVisualFamilyArchetype(strategies),
+            {
+              backgroundBehavior: 'preserve',
+              strategy: resolveVisualFamilyStrategy(strategies),
+            },
           ),
         );
       },

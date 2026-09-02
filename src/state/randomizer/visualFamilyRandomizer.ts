@@ -1,5 +1,5 @@
 import type {
-  VisualFamilyArchetypeId,
+  VisualFamilyStrategyId,
 } from '../../constants/visualPresets';
 import type { TrailOnset } from '../../constants/visualLayers';
 import { createRandomVisualFamily } from '../../visual/visualFamilyRandomizer';
@@ -9,15 +9,26 @@ import type {
   RandomizerStrategies,
 } from './randomizerTypes';
 
+type RandomVisualFamilyPatchOptions = {
+  backgroundBehavior?: 'lock-aware' | 'preserve';
+  strategy?: VisualFamilyStrategyId;
+  trailOnset?: TrailOnset;
+};
+
 export function createRandomVisualFamilyPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
-  archetype?: VisualFamilyArchetypeId,
-  trailOnset: TrailOnset = state.trailOnset,
+  {
+    backgroundBehavior = 'lock-aware',
+    strategy,
+    trailOnset = state.trailOnset,
+  }: RandomVisualFamilyPatchOptions = {},
 ): Partial<InstrumentState> {
+  const preserveBackground = backgroundBehavior === 'preserve'
+    || locks.backgroundColor;
   const visual = createRandomVisualFamily({
-    archetype,
-    backgroundColor: locks.backgroundColor
+    strategy,
+    backgroundColor: preserveBackground
       ? state.backgroundColor
       : undefined,
     stateCount: state.rule.stateCount,
@@ -25,7 +36,7 @@ export function createRandomVisualFamilyPatch(
   });
 
   return {
-    ...(locks.backgroundColor
+    ...(preserveBackground
       ? {}
       : { backgroundColor: visual.backgroundColor }),
     monoColor: visual.monoColor,
@@ -39,7 +50,7 @@ export function createRandomVisualFamilyPatch(
   };
 }
 
-export function resolveVisualFamilyArchetype(
+export function resolveVisualFamilyStrategy(
   strategies: RandomizerStrategies,
 ) {
   return strategies.visualFamily === 'any'

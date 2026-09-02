@@ -1,6 +1,6 @@
 import {
   STRUCTURED_VISUAL_AGE_LENGTH_RANGE,
-  type VisualFamilyArchetypeId,
+  type VisualFamilyStrategyId,
 } from '../../constants/visualPresets';
 import { randomInteger } from '../../utilities/randomUtils';
 import {
@@ -16,7 +16,7 @@ import type { InstrumentState } from '../instrument/instrumentTypes';
 import { selectIndexedLineageControlsAvailable } from '../instrument/selectors';
 import {
   createRandomVisualFamilyPatch,
-  resolveVisualFamilyArchetype,
+  resolveVisualFamilyStrategy,
 } from './visualFamilyRandomizer';
 import type {
   InstrumentRandomizerFocus,
@@ -48,7 +48,7 @@ const STRUCTURED_GLOBAL_VISUAL_PROFILE: GlobalVisualRandomizerProfile = {
 
 const TONAL_REFRACTORY_STYLES: Record<
   TonalGradientStyleId,
-  VisualFamilyArchetypeId
+  VisualFamilyStrategyId
 > = {
   contrast: 'polarity',
   echo: 'flare-echo',
@@ -147,7 +147,7 @@ export function createLineageTonalGradientPatch(
     monoColor: visual.monoColor,
     paletteMode: 'tonal',
     stateCount: state.rule.stateCount,
-    archetype: TONAL_REFRACTORY_STYLES[visual.style],
+    strategy: TONAL_REFRACTORY_STYLES[visual.style],
     trailGradientStops: visual.trailGradientStops,
     trailLength: visual.trailLength,
     trailLoop: visual.trailLoop,
@@ -197,8 +197,10 @@ function createRandomVisualPatch(
   const familyPatch = createRandomVisualFamilyPatch(
     state,
     locks,
-    resolveVisualFamilyArchetype(strategies),
-    trailOnset,
+    {
+      strategy: resolveVisualFamilyStrategy(strategies),
+      trailOnset,
+    },
   );
 
   return {

@@ -1,7 +1,7 @@
 import { Shuffle } from 'lucide-react';
-import { VISUAL_FAMILY_ARCHETYPES } from '../../../../constants/visualPresets';
+import { VISUAL_FAMILY_STRATEGIES } from '../../../../constants/visualPresets';
 import type {
-  VisualFamilyArchetypeSelection,
+  VisualFamilyStrategySelection,
 } from '../../../../state/randomizer/randomizerStrategyTypes';
 import { Button } from '../../ui/Button';
 import { Select } from '../../ui/select/Select';
@@ -9,15 +9,15 @@ import './VisualFamilyActionRow.css';
 
 const visualFamilyOptions = [
   { label: 'Any', value: 'any' as const },
-  ...VISUAL_FAMILY_ARCHETYPES.map((archetype) => ({
-    label: archetype.label,
-    value: archetype.id,
+  ...VISUAL_FAMILY_STRATEGIES.map((strategy) => ({
+    label: strategy.label,
+    value: strategy.id,
   })),
 ];
 
 export type VisualFamilyActionRowProps = {
-  value: VisualFamilyArchetypeSelection;
-  onChange: (value: VisualFamilyArchetypeSelection) => void;
+  value: VisualFamilyStrategySelection;
+  onChange: (value: VisualFamilyStrategySelection) => void;
   onEditorOpen: () => void;
   onRandomize: () => void;
 };
@@ -30,8 +30,8 @@ export function VisualFamilyActionRow({
 }: VisualFamilyActionRowProps) {
   const selectedLabel = value === 'any'
     ? 'Any'
-    : VISUAL_FAMILY_ARCHETYPES.find(
-      (archetype) => archetype.id === value,
+    : VISUAL_FAMILY_STRATEGIES.find(
+      (strategy) => strategy.id === value,
     )?.label ?? value;
 
   return (
@@ -41,8 +41,8 @@ export function VisualFamilyActionRow({
         className="visual-family-action-group"
         role="group"
       >
-        <Select<VisualFamilyArchetypeSelection>
-          ariaLabel="Visual family archetype"
+        <Select<VisualFamilyStrategySelection>
+          ariaLabel="Visual family strategy"
           options={visualFamilyOptions}
           triggerLabel={selectedLabel}
           value={value}

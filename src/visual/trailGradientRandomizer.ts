@@ -8,6 +8,10 @@ import { hslToHex } from '../utilities/colorUtils';
 import { clamp } from '../utilities/numberUtils';
 import { createColorContext, type ColorContext } from '../utilities/paletteUtils';
 import { choose, pickWeighted, randomInteger, rollChance, type WeightedOption } from '../utilities/randomUtils';
+import {
+  createPulsingGradientStops,
+  PULSING_GRADIENT_TOPOLOGIES,
+} from './pulsingGradientGenerator';
 
 export type RandomTrailGradient = {
   trailGradientStops: AgeGradientStop[];
@@ -29,12 +33,6 @@ const WEIGHTED_TRAIL_STYLES: Array<WeightedOption<TrailGradientStyleId>> = [
   { value: 'fade', weight: 0.5 },
   { value: 'echo', weight: 0.25 },
   { value: 'stain', weight: 0.25 },
-];
-
-const ECHO_TEMPLATES: Array<'banded' | 'sweep' | 'hybrid'> = [
-  'banded',
-  'sweep',
-  'hybrid',
 ];
 
 export function createRandomTrailGradient({
@@ -78,57 +76,31 @@ export function createRandomTrailGradientStopColors({
 }
 
 function createEchoTrail(background: ColorContext): RandomTrailGradient {
-  const template = choose(ECHO_TEMPLATES);
+  const topology = choose(PULSING_GRADIENT_TOPOLOGIES);
+  const accentHue = background.paletteHue + choose([-42, 0, 38, 82, 156, 210]);
 
   return {
-    trailGradientStops: applyRandomTimingPreset(
-      createEchoTemplateStops(template, background),
-      'echo',
-    ),
+    trailGradientStops: createPulsingGradientStops({
+      backgroundColor: background.hex,
+      createAccentColor: (index) => createEchoAccentColor(background, accentHue, index),
+      topology,
+    }),
     trailLength: randomInteger(80, 190),
     trailLoop: true,
   };
 }
 
-function createEchoTemplateStops(
-  template: 'banded' | 'sweep' | 'hybrid',
+function createEchoAccentColor(
   background: ColorContext,
-): AgeGradientStop[] {
-  const accentHue = background.paletteHue + choose([-42, 0, 38, 82, 156, 210]);
-  const accentOne = createAccentColor(background, accentHue, 'bright');
-  const accentTwo = createAccentColor(background, accentHue + choose([34, 68, 126]), 'bright');
-  const accentThree = createAccentColor(background, accentHue + choose([72, 144, 180, 226]), 'mid');
+  accentHue: number,
+  index: number,
+) {
+  const hue = index === 0
+    ? accentHue
+    : accentHue + choose([34, 68, 126, 144, 180, 226]) + randomInteger(-10, 10);
+  const intensity = index > 0 && index % 3 === 2 ? 'mid' : 'bright';
 
-  if (template === 'banded') {
-    return [
-      { color: background.hex, position: 0 },
-      { color: accentOne, position: randomInteger(12, 20) },
-      { color: background.hex, position: randomInteger(28, 36) },
-      { color: accentTwo, position: randomInteger(48, 60) },
-      { color: background.hex, position: randomInteger(68, 78) },
-      { color: accentThree, position: randomInteger(82, 92) },
-      { color: background.hex, position: 100 },
-    ];
-  }
-
-  if (template === 'sweep') {
-    return [
-      { color: background.hex, position: 0 },
-      { color: accentOne, position: randomInteger(18, 28) },
-      { color: accentTwo, position: randomInteger(42, 54) },
-      { color: accentThree, position: randomInteger(68, 82) },
-      { color: background.hex, position: 100 },
-    ];
-  }
-
-  return [
-    { color: background.hex, position: 0 },
-    { color: accentOne, position: randomInteger(14, 24) },
-    { color: accentTwo, position: randomInteger(34, 48) },
-    { color: background.hex, position: randomInteger(56, 66) },
-    { color: accentThree, position: randomInteger(76, 88) },
-    { color: background.hex, position: 100 },
-  ];
+  return createAccentColor(background, hue, intensity);
 }
 
 function createFadeTrail(background: ColorContext): RandomTrailGradient {
@@ -254,19 +226,13 @@ function pickWeightedTrailStyle() {
 
 function applyRandomTimingPreset(
   stops: AgeGradientStop[],
-  style: TrailGradientStyleId,
+  style: Exclude<TrailGradientStyleId, 'echo'>,
 ) {
   return applyGradientTimingPreset(stops, pickTimingPreset(style));
 }
 
-function pickTimingPreset(style: TrailGradientStyleId) {
-  const timingsByStyle: Record<TrailGradientStyleId, Array<WeightedOption<GradientTimingPresetId>>> = {
-    echo: [
-      { value: 'pulse', weight: 0.32 },
-      { value: 'snap', weight: 0.26 },
-      { value: 'comet', weight: 0.22 },
-      { value: 'even', weight: 0.2 },
-    ],
+function pickTimingPreset(style: Exclude<TrailGradientStyleId, 'echo'>) {
+  const timingsByStyle: Record<Exclude<TrailGradientStyleId, 'echo'>, Array<WeightedOption<GradientTimingPresetId>>> = {
     fade: [
       { value: 'flash', weight: 0.34 },
       { value: 'hold-end', weight: 0.3 },

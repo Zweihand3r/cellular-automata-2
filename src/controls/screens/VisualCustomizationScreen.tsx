@@ -2,7 +2,7 @@ import { ArrowUp, Repeat2 } from 'lucide-react';
 import {
   AGE_GRADIENT_STYLES,
   TRAIL_GRADIENT_STYLES,
-  VISUAL_FAMILY_ARCHETYPES,
+  VISUAL_FAMILY_STRATEGIES,
 } from '../../constants/visualPresets';
 import { REFRACTORY_LAYER_STYLES } from '../../visual/refractoryLayerRandomizer';
 import { getVisualCompositionId } from '../../constants/visualCompositions';
@@ -94,7 +94,7 @@ export function VisualCustomizationScreen({
   const selectedTrailGradientStyle = useRandomizerStore(
     (state) => state.strategies.trailGradient,
   );
-  const selectedVisualFamilyArchetype = useRandomizerStore(
+  const selectedVisualFamilyStrategy = useRandomizerStore(
     (state) => state.strategies.visualFamily,
   );
   const randomizeVisualFamily = useRandomizerStore(
@@ -178,10 +178,10 @@ export function VisualCustomizationScreen({
           />
 
           <VisualRandomizerControls
-            ariaLabel="Visual family archetype"
+            ariaLabel="Visual family strategy"
             buttonLabel="Randomize visual family"
-            options={VISUAL_FAMILY_ARCHETYPES}
-            value={selectedVisualFamilyArchetype}
+            options={VISUAL_FAMILY_STRATEGIES}
+            value={selectedVisualFamilyStrategy}
             onChange={(value) => (
               setRandomizerStrategy('visualFamily', value)
             )}

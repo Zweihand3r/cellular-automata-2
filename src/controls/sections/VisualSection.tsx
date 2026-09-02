@@ -61,7 +61,7 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
   const selectedTrailGradientStyle = useRandomizerStore(
     (state) => state.strategies.trailGradient,
   );
-  const selectedVisualFamilyArchetype = useRandomizerStore(
+  const selectedVisualFamilyStrategy = useRandomizerStore(
     (state) => state.strategies.visualFamily,
   );
   const randomizeAgeGradient = useRandomizerStore(
@@ -142,7 +142,7 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
       />
 
       <VisualFamilyActionRow
-        value={selectedVisualFamilyArchetype}
+        value={selectedVisualFamilyStrategy}
         onChange={(value) => setRandomizerStrategy('visualFamily', value)}
         onEditorOpen={onVisualCustomizationOpen}
         onRandomize={randomizeVisualFamily}

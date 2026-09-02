@@ -1,7 +1,7 @@
 import {
   AGE_GRADIENT_STYLES,
   TRAIL_GRADIENT_STYLES,
-  VISUAL_FAMILY_ARCHETYPES,
+  VISUAL_FAMILY_STRATEGIES,
 } from '../../../constants/visualPresets';
 import { REFRACTORY_LAYER_STYLES } from '../../../visual/refractoryLayerRandomizer';
 import {
@@ -44,7 +44,7 @@ export function RandomizerVisualSection() {
   const selectedTrailGradientStyle = useRandomizerStore(
     (state) => state.strategies.trailGradient,
   );
-  const selectedVisualFamilyArchetype = useRandomizerStore(
+  const selectedVisualFamilyStrategy = useRandomizerStore(
     (state) => state.strategies.visualFamily,
   );
   const visualRandomizerOverride = useRandomizerStore(
@@ -90,11 +90,13 @@ export function RandomizerVisualSection() {
         value={composition.label}
       />
       <RandomizerGradientRow
-        ariaLabel="Visual family archetype"
+        ariaLabel="Visual family strategy"
         label="Visual Family"
-        options={VISUAL_FAMILY_ARCHETYPES}
-        value={selectedVisualFamilyArchetype}
-        onChange={(style) => setRandomizerStrategy('visualFamily', style)}
+        options={VISUAL_FAMILY_STRATEGIES}
+        value={selectedVisualFamilyStrategy}
+        onChange={(strategy) => (
+          setRandomizerStrategy('visualFamily', strategy)
+        )}
         onRandomize={randomizeVisualFamily}
       />
       <RandomizerControlGroupGap />

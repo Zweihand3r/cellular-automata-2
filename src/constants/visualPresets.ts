@@ -11,7 +11,7 @@ export type AgeGradientStop = {
   position: number;
 };
 
-export type GradientTimingPresetId =
+export type GradientDistributionPresetId =
   | 'even'
   | 'bloom'
   | 'flash'
@@ -21,10 +21,15 @@ export type GradientTimingPresetId =
   | 'hold-end'
   | 'snap';
 
-export type GradientTimingPresetOption = {
-  id: GradientTimingPresetId;
+export type GradientDistributionPresetOption = {
+  id: GradientDistributionPresetId;
   label: string;
 };
+
+// Timing-named aliases remain while existing store and layer-randomizer
+// callers transition to the distribution terminology.
+export type GradientTimingPresetId = GradientDistributionPresetId;
+export type GradientTimingPresetOption = GradientDistributionPresetOption;
 
 export type AgeGradientPreset = {
   id: string;
@@ -67,7 +72,7 @@ export type TrailGradientStyleOption = {
   label: string;
 };
 
-export type LifecycleGradientStyleId =
+export type VisualFamilyStrategyId =
   | 'cycle'
   | 'rise-fall'
   | 'flare-echo'
@@ -78,26 +83,15 @@ export type LifecycleGradientStyleId =
   | 'polarity'
   | 'heatmap';
 
-export type LifecycleGradientStyleOption = {
-  id: LifecycleGradientStyleId;
+export type VisualFamilyStrategyOption = {
+  id: VisualFamilyStrategyId;
   label: string;
 };
 
-export type VisualFamilyArchetypeId =
-  | 'cycle'
-  | 'rise-fall'
-  | 'flare-echo'
-  | 'loop-fade'
-  | 'burn-in'
-  | 'divergence'
-  | 'plasma'
-  | 'polarity'
-  | 'heatmap';
-
-export type VisualFamilyArchetypeOption = {
-  id: VisualFamilyArchetypeId;
-  label: string;
-};
+// Volume retains its existing lifecycle-facing contract until its visual
+// randomizer is revisited, but it consumes the same strategy values.
+export type LifecycleGradientStyleId = VisualFamilyStrategyId;
+export type LifecycleGradientStyleOption = VisualFamilyStrategyOption;
 
 export type RefractoryGradientStyleId =
   | 'flow'
@@ -142,7 +136,7 @@ export const TRAIL_GRADIENT_STYLES: TrailGradientStyleOption[] = [
   { id: 'stain', label: 'Stain' },
 ];
 
-export const LIFECYCLE_GRADIENT_STYLES: LifecycleGradientStyleOption[] = [
+export const VISUAL_FAMILY_STRATEGIES: VisualFamilyStrategyOption[] = [
   { id: 'cycle', label: 'Cycle' },
   { id: 'rise-fall', label: 'Rise/Fall' },
   { id: 'flare-echo', label: 'Flare Echo' },
@@ -154,17 +148,8 @@ export const LIFECYCLE_GRADIENT_STYLES: LifecycleGradientStyleOption[] = [
   { id: 'plasma', label: 'Plasma' },
 ];
 
-export const VISUAL_FAMILY_ARCHETYPES: VisualFamilyArchetypeOption[] = [
-  { id: 'cycle', label: 'Cycle' },
-  { id: 'rise-fall', label: 'Rise/Fall' },
-  { id: 'flare-echo', label: 'Flare Echo' },
-  { id: 'loop-fade', label: 'Loop/Fade' },
-  { id: 'burn-in', label: 'Burn-In' },
-  { id: 'divergence', label: 'Divergence' },
-  { id: 'polarity', label: 'Polarity' },
-  { id: 'heatmap', label: 'Heatmap' },
-  { id: 'plasma', label: 'Plasma' },
-];
+export const LIFECYCLE_GRADIENT_STYLES: LifecycleGradientStyleOption[] =
+  VISUAL_FAMILY_STRATEGIES;
 
 export const REFRACTORY_GRADIENT_STYLES:
   RefractoryGradientStyleOption[] = [
@@ -173,7 +158,8 @@ export const REFRACTORY_GRADIENT_STYLES:
     { id: 'stain', label: 'Stain' },
   ];
 
-export const GRADIENT_TIMING_PRESETS: GradientTimingPresetOption[] = [
+export const GRADIENT_DISTRIBUTION_PRESETS:
+  GradientDistributionPresetOption[] = [
   { id: 'even', label: 'Even' },
   { id: 'bloom', label: 'Bloom' },
   { id: 'flash', label: 'Flash' },
@@ -183,6 +169,8 @@ export const GRADIENT_TIMING_PRESETS: GradientTimingPresetOption[] = [
   { id: 'hold-end', label: 'Hold End' },
   { id: 'snap', label: 'Snap' },
 ];
+
+export const GRADIENT_TIMING_PRESETS = GRADIENT_DISTRIBUTION_PRESETS;
 
 // AGE_GRADIENT_PRESETS, TRAIL_GRADIENT_PRESETS, and
 // REFRACTORY_GRADIENT_PRESETS are intentionally retained while their 2D UI is
@@ -634,17 +622,22 @@ export function clampPosition(position: number) {
   return clamp(Math.round(position), 0, 100);
 }
 
-export function applyGradientTimingPreset(
+export function applyGradientDistributionPreset(
   stops: AgeGradientStop[],
-  timingPresetId: GradientTimingPresetId,
+  distributionPresetId: GradientDistributionPresetId,
 ) {
-  const positions = createGradientTimingPositions(stops.length, timingPresetId);
+  const positions = createGradientDistributionPositions(
+    stops.length,
+    distributionPresetId,
+  );
 
   return stops.map((stop, index) => ({
     ...stop,
     position: positions[index] ?? stop.position,
   }));
 }
+
+export const applyGradientTimingPreset = applyGradientDistributionPreset;
 
 export function hexToRgb(hexColor: string): [number, number, number] {
   const { red, green, blue } = parseHexColor(hexColor, BLACK_RGB);
@@ -656,9 +649,9 @@ export function hexToRgb(hexColor: string): [number, number, number] {
   ];
 }
 
-function createGradientTimingPositions(
+export function createGradientDistributionPositions(
   count: number,
-  timingPresetId: GradientTimingPresetId,
+  distributionPresetId: GradientDistributionPresetId,
 ) {
   if (count <= 1) {
     return [0];
@@ -674,14 +667,24 @@ function createGradientTimingPositions(
     }
 
     const progress = index / (count - 1);
-    const shapedProgress = shapeTimingProgress(progress, timingPresetId);
+    const shapedProgress = shapeDistributionProgress(
+      progress,
+      distributionPresetId,
+    );
 
-    return clampTimingPosition(Math.round(shapedProgress * 100), index, count);
+    return clampDistributionPosition(
+      Math.round(shapedProgress * 100),
+      index,
+      count,
+    );
   });
 }
 
-function shapeTimingProgress(progress: number, timingPresetId: GradientTimingPresetId) {
-  switch (timingPresetId) {
+function shapeDistributionProgress(
+  progress: number,
+  distributionPresetId: GradientDistributionPresetId,
+) {
+  switch (distributionPresetId) {
     case 'bloom':
       return 1 - (1 - progress) ** 1.85;
     case 'flash':
@@ -702,6 +705,10 @@ function shapeTimingProgress(progress: number, timingPresetId: GradientTimingPre
   }
 }
 
-function clampTimingPosition(position: number, index: number, count: number) {
+function clampDistributionPosition(
+  position: number,
+  index: number,
+  count: number,
+) {
   return clamp(position, index, 100 - (count - 1 - index));
 }

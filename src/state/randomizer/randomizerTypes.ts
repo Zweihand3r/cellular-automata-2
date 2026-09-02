@@ -3,7 +3,7 @@ import type { RefractoryLayerStyleSelection } from '../../visual/refractoryLayer
 import type { TonalGradientStyleSelection } from '../../visual/tonalGradientGenerator';
 import type {
   SharedRandomizerStrategies,
-  VisualFamilyArchetypeSelection,
+  VisualFamilyStrategySelection,
 } from './randomizerStrategyTypes';
 
 export type RandomizerLockSection =
@@ -33,7 +33,7 @@ export type RandomizerStrategies = SharedRandomizerStrategies & {
   refractoryGradient: RefractoryLayerStyleSelection;
   trailGradient: TrailGradientStyleSelection;
   tonalGradient: TonalGradientStyleSelection;
-  visualFamily: VisualFamilyArchetypeSelection;
+  visualFamily: VisualFamilyStrategySelection;
 };
 
 export type RandomizerStrategyTarget = keyof RandomizerStrategies;
@@ -76,6 +76,6 @@ export type RandomizerStore = RandomizerState & RandomizerActions;
 export type {
   AgeGradientStyleSelection,
   InstrumentRandomizerFocus,
-  VisualFamilyArchetypeSelection,
+  VisualFamilyStrategySelection,
 } from './randomizerStrategyTypes';
 export type { RefractoryLayerStyleSelection } from '../../visual/refractoryLayerRandomizer';

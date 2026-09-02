@@ -10,6 +10,10 @@ import { createJitteredPositions, normalizeGradientStops } from '../utilities/gr
 import { clamp, lerp } from '../utilities/numberUtils';
 import { createColorContext, type ColorContext } from '../utilities/paletteUtils';
 import { choose, pickWeighted, randomInteger, rollChance, type WeightedOption } from '../utilities/randomUtils';
+import {
+  createPulsingGradientStops,
+  PULSING_GRADIENT_TOPOLOGIES,
+} from './pulsingGradientGenerator';
 
 export type RandomAgeGradient = {
   ageGradientStops: AgeGradientStop[];
@@ -34,12 +38,6 @@ const WEIGHTED_STYLES: Array<WeightedOption<AgeGradientStyleId>> = [
   { value: 'flare', weight: 0.2 },
 ];
 
-const PULSE_TEMPLATES: Array<'banded' | 'sweep' | 'hybrid'> = [
-  'banded',
-  'sweep',
-  'hybrid',
-];
-
 export function createRandomAgeGradient({
   style = pickWeightedStyle(),
   backgroundColor,
@@ -56,20 +54,6 @@ export function createRandomAgeGradient({
     case 'flare':
       return createFlareGradient(background);
   }
-}
-
-export function createRandomBackgroundColor() {
-  const hue = choose([
-    randomInteger(0, 34),
-    randomInteger(35, 58),
-    randomInteger(170, 220),
-    randomInteger(221, 268),
-    randomInteger(285, 334),
-  ]);
-  const saturation = randomInteger(42, 88);
-  const lightness = choose([randomInteger(2, 12), randomInteger(88, 96)]);
-
-  return hslToHex(hue, saturation, lightness);
 }
 
 export function createRandomAgeGradientStopColors({
@@ -94,54 +78,17 @@ export function createRandomAgeGradientStopColors({
 }
 
 function createPulseGradient(background: ColorContext): RandomAgeGradient {
-  const template = choose(PULSE_TEMPLATES);
-  const anchors = createPulseTemplateStops(template, background);
+  const topology = choose(PULSING_GRADIENT_TOPOLOGIES);
 
   return {
-    ageGradientStops: applyRandomTimingPreset(normalizeGradientStops(anchors, MAX_AGE_GRADIENT_STOPS), 'pulse'),
+    ageGradientStops: createPulsingGradientStops({
+      backgroundColor: background.hex,
+      createAccentColor: (index) => createAccentColor(background, index),
+      topology,
+    }),
     ageLength: randomInteger(48, 140),
     ageLoop: true,
   };
-}
-
-function createPulseTemplateStops(
-  template: 'banded' | 'sweep' | 'hybrid',
-  background: ColorContext,
-): AgeGradientStop[] {
-  const accentOne = createAccentColor(background, 0);
-  const accentTwo = createAccentColor(background, 1);
-  const accentThree = createAccentColor(background, 2);
-
-  if (template === 'banded') {
-    return [
-      { color: background.hex, position: 0 },
-      { color: accentOne, position: randomInteger(12, 20) },
-      { color: background.hex, position: randomInteger(28, 36) },
-      { color: accentTwo, position: randomInteger(48, 60) },
-      { color: background.hex, position: randomInteger(68, 78) },
-      { color: accentThree, position: randomInteger(82, 92) },
-      { color: background.hex, position: 100 },
-    ];
-  }
-
-  if (template === 'sweep') {
-    return [
-      { color: background.hex, position: 0 },
-      { color: accentOne, position: randomInteger(18, 28) },
-      { color: accentTwo, position: randomInteger(42, 54) },
-      { color: accentThree, position: randomInteger(68, 82) },
-      { color: background.hex, position: 100 },
-    ];
-  }
-
-  return [
-    { color: background.hex, position: 0 },
-    { color: accentOne, position: randomInteger(14, 24) },
-    { color: accentTwo, position: randomInteger(34, 48) },
-    { color: background.hex, position: randomInteger(56, 66) },
-    { color: accentThree, position: randomInteger(76, 88) },
-    { color: background.hex, position: 100 },
-  ];
 }
 
 function createFlowGradient(background: ColorContext): RandomAgeGradient {
@@ -272,19 +219,13 @@ function pickWeightedStyle() {
 
 function applyRandomTimingPreset(
   stops: AgeGradientStop[],
-  style: AgeGradientStyleId,
+  style: Exclude<AgeGradientStyleId, 'pulse'>,
 ) {
   return applyGradientTimingPreset(stops, pickTimingPreset(style));
 }
 
-function pickTimingPreset(style: AgeGradientStyleId) {
-  const timingsByStyle: Record<AgeGradientStyleId, Array<WeightedOption<GradientTimingPresetId>>> = {
-    pulse: [
-      { value: 'pulse', weight: 0.34 },
-      { value: 'snap', weight: 0.26 },
-      { value: 'flash', weight: 0.22 },
-      { value: 'even', weight: 0.18 },
-    ],
+function pickTimingPreset(style: Exclude<AgeGradientStyleId, 'pulse'>) {
+  const timingsByStyle: Record<Exclude<AgeGradientStyleId, 'pulse'>, Array<WeightedOption<GradientTimingPresetId>>> = {
     flow: [
       { value: 'even', weight: 0.28 },
       { value: 'bloom', weight: 0.26 },

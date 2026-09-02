@@ -1,16 +1,16 @@
-import {
-  applyGradientTimingPreset,
-  type AgeGradientStop,
-  type GradientTimingPresetId,
-} from '../constants/visualPresets';
+import { type AgeGradientStop } from '../constants/visualPresets';
 import type { VisualCompositionId } from '../constants/visualCompositions';
 import {
   getRelativeLuminance,
   mixHexColors,
   parseHexColor,
 } from '../utilities/colorUtils';
-import { createJitteredPositions } from '../utilities/gradientUtils';
 import { choose, randomInteger } from '../utilities/randomUtils';
+import { createGradientStopsWithRandomDistribution } from './gradientDistributionGenerator';
+import {
+  createPulsingGradientStops,
+  PULSING_GRADIENT_TOPOLOGIES,
+} from './pulsingGradientGenerator';
 
 export type TonalGradientStyleId =
   | 'contrast'
@@ -150,7 +150,10 @@ function createLineageTonalVisual(
         ageGradientStops: createFlatStops(palette),
         ageLength: randomInteger(96, 180),
         ageLoop: false,
-        trailGradientStops: createFadeStops(palette),
+        trailGradientStops: createGradientStopsWithRandomDistribution(
+          createFadeColors(palette),
+          ['hold-end', 'even'],
+        ),
         trailLength: randomInteger(110, 220),
         trailLoop: false,
       });
@@ -158,15 +161,15 @@ function createLineageTonalVisual(
       return createVisual({
         palette,
         baseCompositionId: 'age',
-        ageGradientStops: applyTiming(
-          createRiseStops(palette),
-          choose(['bloom', 'hold-start', 'even']),
+        ageGradientStops: createGradientStopsWithRandomDistribution(
+          createRiseColors(palette),
+          ['bloom', 'hold-start', 'even'],
         ),
         ageLength: randomInteger(160, 255),
         ageLoop: false,
-        trailGradientStops: applyTiming(
-          createFadeStops(palette),
-          choose(['hold-end', 'comet', 'even']),
+        trailGradientStops: createGradientStopsWithRandomDistribution(
+          createFadeColors(palette),
+          ['hold-end', 'comet', 'even'],
         ),
         trailLength: randomInteger(110, 255),
         trailLoop: false,
@@ -175,15 +178,12 @@ function createLineageTonalVisual(
       return createVisual({
         palette,
         baseCompositionId: 'age',
-        ageGradientStops: applyTiming(
-          createPulseStops(palette),
-          choose(['pulse', 'snap', 'flash', 'even']),
-        ),
+        ageGradientStops: createPulseStops(palette),
         ageLength: randomInteger(48, 140),
         ageLoop: true,
-        trailGradientStops: applyTiming(
-          createFadeStops(palette),
-          choose(['hold-end', 'even']),
+        trailGradientStops: createGradientStopsWithRandomDistribution(
+          createFadeColors(palette),
+          ['hold-end', 'even'],
         ),
         trailLength: randomInteger(110, 255),
         trailLoop: false,
@@ -192,15 +192,15 @@ function createLineageTonalVisual(
       return createVisual({
         palette,
         baseCompositionId: 'age',
-        ageGradientStops: applyTiming(
-          createFlareStops(palette),
-          choose(['flash', 'hold-end', 'even', 'comet']),
+        ageGradientStops: createGradientStopsWithRandomDistribution(
+          createFlareColors(palette),
+          ['flash', 'hold-end', 'even', 'comet'],
         ),
         ageLength: randomInteger(100, 255),
         ageLoop: false,
-        trailGradientStops: applyTiming(
-          createFadeStops(palette),
-          choose(['hold-end', 'even']),
+        trailGradientStops: createGradientStopsWithRandomDistribution(
+          createFadeColors(palette),
+          ['hold-end', 'even'],
         ),
         trailLength: randomInteger(110, 255),
         trailLoop: false,
@@ -212,9 +212,9 @@ function createLineageTonalVisual(
         ageGradientStops: createFlatStops(palette),
         ageLength: randomInteger(100, 220),
         ageLoop: false,
-        trailGradientStops: applyTiming(
-          createFadeStops(palette),
-          choose(['hold-end', 'comet', 'even']),
+        trailGradientStops: createGradientStopsWithRandomDistribution(
+          createFadeColors(palette),
+          ['hold-end', 'comet', 'even'],
         ),
         trailLength: randomInteger(110, 255),
         trailLoop: false,
@@ -226,10 +226,7 @@ function createLineageTonalVisual(
         ageGradientStops: createFlatStops(palette),
         ageLength: randomInteger(100, 220),
         ageLoop: false,
-        trailGradientStops: applyTiming(
-          createPulseStops(palette),
-          choose(['pulse', 'comet', 'snap']),
-        ),
+        trailGradientStops: createPulseStops(palette),
         trailLength: randomInteger(80, 190),
         trailLoop: true,
       });
@@ -237,15 +234,15 @@ function createLineageTonalVisual(
       return createVisual({
         palette,
         baseCompositionId: 'age-trails',
-        ageGradientStops: applyTiming(
-          createRiseStops(palette),
-          choose(['bloom', 'hold-start', 'even']),
+        ageGradientStops: createGradientStopsWithRandomDistribution(
+          createRiseColors(palette),
+          ['bloom', 'hold-start', 'even'],
         ),
         ageLength: randomInteger(150, 320),
         ageLoop: false,
-        trailGradientStops: applyTiming(
-          createFadeStops(palette),
-          choose(['hold-end', 'comet', 'even']),
+        trailGradientStops: createGradientStopsWithRandomDistribution(
+          createFadeColors(palette),
+          ['hold-end', 'comet', 'even'],
         ),
         trailLength: randomInteger(180, 380),
         trailLoop: false,
@@ -254,16 +251,13 @@ function createLineageTonalVisual(
       return createVisual({
         palette,
         baseCompositionId: 'age-trails',
-        ageGradientStops: applyTiming(
-          createFlareStops(palette),
-          choose(['flash', 'snap', 'hold-end']),
+        ageGradientStops: createGradientStopsWithRandomDistribution(
+          createFlareColors(palette),
+          ['flash', 'snap', 'hold-end'],
         ),
         ageLength: randomInteger(48, 132),
         ageLoop: false,
-        trailGradientStops: applyTiming(
-          createPulseStops(palette),
-          choose(['pulse', 'comet', 'snap']),
-        ),
+        trailGradientStops: createPulseStops(palette),
         trailLength: randomInteger(100, 230),
         trailLoop: true,
       });
@@ -271,15 +265,12 @@ function createLineageTonalVisual(
       return createVisual({
         palette,
         baseCompositionId: 'age-trails',
-        ageGradientStops: applyTiming(
-          createPulseStops(palette),
-          choose(['pulse', 'comet', 'even']),
-        ),
+        ageGradientStops: createPulseStops(palette),
         ageLength: randomInteger(88, 220),
         ageLoop: true,
-        trailGradientStops: applyTiming(
-          createFadeStops(palette),
-          choose(['flash', 'hold-end', 'even']),
+        trailGradientStops: createGradientStopsWithRandomDistribution(
+          createFadeColors(palette),
+          ['flash', 'hold-end', 'even'],
         ),
         trailLength: randomInteger(140, 340),
         trailLoop: false,
@@ -342,95 +333,60 @@ function createTonalPalette(
   };
 }
 
-function createRiseStops(palette: TonalPalette) {
-  const positions = createJitteredPositions(randomInteger(4, 6), 6);
+function createRiseColors(palette: TonalPalette) {
+  const colorCount = randomInteger(4, 6);
 
-  return positions.map((position, index) => {
+  return Array.from({ length: colorCount }, (_, index) => {
     if (index === 0) {
-      return { color: palette.background, position };
+      return palette.background;
     }
 
-    if (index === positions.length - 1) {
-      return { color: palette.foreground, position };
+    if (index === colorCount - 1) {
+      return palette.foreground;
     }
 
-    return {
-      color: mixHexColors(
-        palette.background,
-        palette.foreground,
-        index / (positions.length - 1),
-      ),
-      position,
-    };
+    return mixHexColors(
+      palette.background,
+      palette.foreground,
+      index / (colorCount - 1),
+    );
   });
 }
 
-function createFlareStops(palette: TonalPalette) {
-  const positions = createJitteredPositions(randomInteger(3, 5), 8);
+function createFlareColors(palette: TonalPalette) {
+  const colorCount = randomInteger(3, 5);
 
-  return positions.map((position, index) => {
+  return Array.from({ length: colorCount }, (_, index) => {
     if (index === 0) {
-      return { color: palette.foreground, position };
+      return palette.foreground;
     }
 
-    if (index === positions.length - 1) {
-      return { color: palette.background, position };
+    if (index === colorCount - 1) {
+      return palette.background;
     }
 
-    return {
-      color: mixHexColors(
-        palette.foreground,
-        palette.background,
-        index / (positions.length - 1),
-      ),
-      position,
-    };
+    return mixHexColors(
+      palette.foreground,
+      palette.background,
+      index / (colorCount - 1),
+    );
   });
 }
 
 function createPulseStops(palette: TonalPalette): AgeGradientStop[] {
-  const template = choose(['banded', 'sweep', 'hybrid'] as const);
-  const background = palette.background;
-  const tone = palette.foreground;
-
-  if (template === 'banded') {
-    return [
-      { color: background, position: 0 },
-      { color: tone, position: randomInteger(12, 20) },
-      { color: background, position: randomInteger(28, 36) },
-      { color: tone, position: randomInteger(48, 60) },
-      { color: background, position: randomInteger(68, 78) },
-      { color: tone, position: randomInteger(82, 92) },
-      { color: background, position: 100 },
-    ];
-  }
-
-  if (template === 'sweep') {
-    return [
-      { color: background, position: 0 },
-      { color: tone, position: randomInteger(18, 28) },
-      { color: tone, position: randomInteger(42, 54) },
-      { color: tone, position: randomInteger(68, 82) },
-      { color: background, position: 100 },
-    ];
-  }
-
-  return [
-    { color: background, position: 0 },
-    { color: tone, position: randomInteger(14, 24) },
-    { color: tone, position: randomInteger(34, 48) },
-    { color: background, position: randomInteger(56, 66) },
-    { color: tone, position: randomInteger(76, 88) },
-    { color: background, position: 100 },
-  ];
+  return createPulsingGradientStops({
+    backgroundColor: palette.background,
+    createAccentColor: () => palette.foreground,
+    topology: choose(PULSING_GRADIENT_TOPOLOGIES),
+  });
 }
 
-function createFadeStops(palette: TonalPalette): AgeGradientStop[] {
+function createFadeColors(palette: TonalPalette) {
   return [
-    { color: palette.foreground, position: 0 },
-    { color: palette.middle, position: randomInteger(18, 38) },
-    { color: palette.nearBackground, position: randomInteger(58, 82) },
-    { color: palette.background, position: 100 },
+    palette.foreground,
+    palette.middle,
+    palette.nearBackground,
+    palette.background,
   ];
 }
 
@@ -439,8 +395,4 @@ function createFlatStops(palette: TonalPalette): AgeGradientStop[] {
     { color: palette.foreground, position: 0 },
     { color: palette.foreground, position: 100 },
   ];
-}
-
-function applyTiming(stops: AgeGradientStop[], timingPreset: GradientTimingPresetId) {
-  return applyGradientTimingPreset(stops, timingPreset);
 }

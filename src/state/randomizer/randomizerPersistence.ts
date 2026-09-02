@@ -1,7 +1,7 @@
 import {
   AGE_GRADIENT_STYLES,
   TRAIL_GRADIENT_STYLES,
-  VISUAL_FAMILY_ARCHETYPES,
+  VISUAL_FAMILY_STRATEGIES,
 } from '../../constants/visualPresets';
 import { TONAL_GRADIENT_STYLES } from '../../visual/tonalGradientGenerator';
 import { REFRACTORY_LAYER_STYLES } from '../../visual/refractoryLayerRandomizer';
@@ -95,7 +95,7 @@ export function mergePersistedRandomizerState(
       ),
       visualFamily: normalizeRandomizerStyle(
         readStrategy('visualFamily'),
-        VISUAL_FAMILY_ARCHETYPES,
+        VISUAL_FAMILY_STRATEGIES,
         initialRandomizerStrategies.visualFamily,
       ),
     },

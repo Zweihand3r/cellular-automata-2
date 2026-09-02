@@ -1,7 +1,6 @@
 import type {
   AgeGradientStyleId,
-  LifecycleGradientStyleId,
-  VisualFamilyArchetypeId,
+  VisualFamilyStrategyId,
 } from '../../constants/visualPresets';
 import type {
   RuleRandomizerMode,
@@ -9,12 +8,9 @@ import type {
 
 export type InstrumentRandomizerFocus = 'any' | 'structured';
 export type AgeGradientStyleSelection = 'any' | AgeGradientStyleId;
-export type LifecycleGradientStyleSelection =
+export type VisualFamilyStrategySelection =
   | 'any'
-  | LifecycleGradientStyleId;
-export type VisualFamilyArchetypeSelection =
-  | 'any'
-  | VisualFamilyArchetypeId;
+  | VisualFamilyStrategyId;
 
 export type SharedRandomizerStrategies = {
   ageGradient: AgeGradientStyleSelection;

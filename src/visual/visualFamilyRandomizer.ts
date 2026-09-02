@@ -1,8 +1,8 @@
 import {
-  applyGradientTimingPreset,
+  createGradientDistributionPositions,
   type AgeGradientStop,
-  type GradientTimingPresetId,
-  type VisualFamilyArchetypeId,
+  type GradientDistributionPresetId,
+  type VisualFamilyStrategyId,
 } from '../constants/visualPresets';
 import type { TrailOnset } from '../constants/visualLayers';
 import { getRefractoryTrailPhase } from '../simulation/cellPhase';
@@ -22,13 +22,11 @@ import {
 } from '../utilities/paletteUtils';
 import {
   choose,
-  pickWeighted,
   randomInteger,
-  type WeightedOption,
 } from '../utilities/randomUtils';
-import { createRandomBackgroundColor } from './ageGradientRandomizer';
-import { createRandomLifecycleGradient } from './lifecycleGradientRandomizer';
+import { createRandomBackgroundColor } from './backgroundColorRandomizer';
 import { createRandomMonoColor } from './monoColorRandomizer';
+import { createRandomVisualFamilyGradient } from './visualFamilyStrategyGenerator';
 
 export type RandomVisualFamily = {
   backgroundColor: string;
@@ -43,7 +41,7 @@ export type RandomVisualFamily = {
 };
 
 export type RandomVisualFamilyOptions = {
-  archetype?: VisualFamilyArchetypeId;
+  strategy?: VisualFamilyStrategyId;
   backgroundColor?: string;
   stateCount: number;
   trailOnset: TrailOnset;
@@ -51,7 +49,7 @@ export type RandomVisualFamilyOptions = {
 
 export type VisualFamilyRefractoryOptions = {
   ageGradientStops: AgeGradientStop[];
-  archetype: VisualFamilyArchetypeId;
+  strategy: VisualFamilyStrategyId;
   backgroundColor: string;
   monoColor: string;
   paletteMode?: 'color' | 'tonal';
@@ -72,23 +70,9 @@ const DEFAULT_PREFLIGHT_REFRACTORY_STATES = 5;
 const MAX_FAMILY_REFRACTORY_STOPS = 7;
 const MIN_VISIBLE_CONTRAST = 3;
 
-const WEIGHTED_VISUAL_FAMILY_ARCHETYPES: Array<
-  WeightedOption<VisualFamilyArchetypeId>
-> = [
-  { value: 'cycle', weight: 0.14 },
-  { value: 'rise-fall', weight: 0.16 },
-  { value: 'flare-echo', weight: 0.13 },
-  { value: 'loop-fade', weight: 0.13 },
-  { value: 'burn-in', weight: 0.1 },
-  { value: 'divergence', weight: 0.12 },
-  { value: 'polarity', weight: 0.1 },
-  { value: 'heatmap', weight: 0.07 },
-  { value: 'plasma', weight: 0.05 },
-];
-
-const REFRACTORY_TIMING_BY_ARCHETYPE: Record<
-  VisualFamilyArchetypeId,
-  GradientTimingPresetId
+const REFRACTORY_DISTRIBUTION_BY_STRATEGY: Record<
+  VisualFamilyStrategyId,
+  GradientDistributionPresetId
 > = {
   'burn-in': 'bloom',
   cycle: 'pulse',
@@ -102,47 +86,47 @@ const REFRACTORY_TIMING_BY_ARCHETYPE: Record<
 };
 
 export function createRandomVisualFamily({
-  archetype = pickWeightedVisualFamilyArchetype(),
+  strategy,
   backgroundColor = createRandomBackgroundColor(),
   stateCount,
   trailOnset,
 }: RandomVisualFamilyOptions): RandomVisualFamily {
-  const lifecycle = createRandomLifecycleGradient({
+  const familyGradient = createRandomVisualFamilyGradient({
     backgroundColor,
-    style: archetype,
+    strategy,
   });
   const monoColor = createRandomMonoColor(backgroundColor, [
-    ...lifecycle.ageGradientStops,
-    ...lifecycle.trailGradientStops,
+    ...familyGradient.ageGradientStops,
+    ...familyGradient.trailGradientStops,
   ]);
   const refractoryGradientStops = createVisualFamilyRefractoryGradient({
-    ageGradientStops: lifecycle.ageGradientStops,
-    archetype,
+    ageGradientStops: familyGradient.ageGradientStops,
+    strategy: familyGradient.strategy,
     backgroundColor,
     monoColor,
     stateCount,
-    trailGradientStops: lifecycle.trailGradientStops,
-    trailLength: lifecycle.trailLength,
-    trailLoop: lifecycle.trailLoop,
+    trailGradientStops: familyGradient.trailGradientStops,
+    trailLength: familyGradient.trailLength,
+    trailLoop: familyGradient.trailLoop,
     trailOnset,
   });
 
   return {
     backgroundColor,
     monoColor,
-    ageGradientStops: lifecycle.ageGradientStops,
-    ageLength: lifecycle.ageLength,
-    ageLoop: lifecycle.ageLoop,
+    ageGradientStops: familyGradient.ageGradientStops,
+    ageLength: familyGradient.ageLength,
+    ageLoop: familyGradient.ageLoop,
     refractoryGradientStops,
-    trailGradientStops: lifecycle.trailGradientStops,
-    trailLength: lifecycle.trailLength,
-    trailLoop: lifecycle.trailLoop,
+    trailGradientStops: familyGradient.trailGradientStops,
+    trailLength: familyGradient.trailLength,
+    trailLoop: familyGradient.trailLoop,
   };
 }
 
 export function createVisualFamilyRefractoryGradient({
   ageGradientStops,
-  archetype,
+  strategy,
   backgroundColor,
   monoColor,
   paletteMode = 'color',
@@ -181,21 +165,21 @@ export function createVisualFamilyRefractoryGradient({
   );
   const refractoryContext = { background, entryColor, exitColor };
   const anchors = paletteMode === 'tonal'
-    ? createTonalRefractoryAnchors(archetype, refractoryContext)
-    : createRefractoryAnchors(archetype, refractoryContext);
+    ? createTonalRefractoryAnchors(strategy, refractoryContext)
+    : createRefractoryAnchors(strategy, refractoryContext);
   const colors = resampleColorPath(anchors, stopCount);
 
-  return applyGradientTimingPreset(
-    stopsFromColors(
-      colors,
-      colors.map((_, index) => Math.round(index / (colors.length - 1) * 100)),
+  return stopsFromColors(
+    colors,
+    createGradientDistributionPositions(
+      colors.length,
+      REFRACTORY_DISTRIBUTION_BY_STRATEGY[strategy],
     ),
-    REFRACTORY_TIMING_BY_ARCHETYPE[archetype],
   );
 }
 
 function createTonalRefractoryAnchors(
-  archetype: VisualFamilyArchetypeId,
+  strategy: VisualFamilyStrategyId,
   context: RefractoryContext,
 ) {
   const { background, entryColor, exitColor } = context;
@@ -204,7 +188,7 @@ function createTonalRefractoryAnchors(
     mixHexColors(background.hex, foreground, amount)
   );
 
-  switch (archetype) {
+  switch (strategy) {
     case 'burn-in':
       return [entryColor, tone(0.32), tone(0.68), tone(0.92), exitColor];
     case 'cycle':
@@ -255,7 +239,7 @@ function createTonalRefractoryAnchors(
 }
 
 function createRefractoryAnchors(
-  archetype: VisualFamilyArchetypeId,
+  strategy: VisualFamilyStrategyId,
   context: RefractoryContext,
 ) {
   const { background, entryColor, exitColor } = context;
@@ -266,7 +250,7 @@ function createRefractoryAnchors(
     intensity: 'balanced' | 'bright' = 'bright',
   ) => createAccentColor(background, hue, intensity);
 
-  switch (archetype) {
+  switch (strategy) {
     case 'burn-in':
       return [
         entryColor,
@@ -436,8 +420,4 @@ function resampleColorPath(colors: string[], count: number) {
       pathPosition - leftIndex,
     );
   });
-}
-
-function pickWeightedVisualFamilyArchetype() {
-  return pickWeighted(WEIGHTED_VISUAL_FAMILY_ARCHETYPES);
 }

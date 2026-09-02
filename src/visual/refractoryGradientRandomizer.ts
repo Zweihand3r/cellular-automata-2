@@ -27,7 +27,7 @@ import {
   rollChance,
   type WeightedOption,
 } from '../utilities/randomUtils';
-import { createRandomLifecycleGradient } from './lifecycleGradientRandomizer';
+import { createRandomVisualFamilyGradient } from './visualFamilyStrategyGenerator';
 
 export type RandomRefractoryGradient = {
   refractoryAliveColor: string;
@@ -121,17 +121,19 @@ export function createRandomRefractoryLifecycleGradient({
   style?: LifecycleGradientStyleId;
   backgroundColor: string;
 }): RandomRefractoryLifecycleGradient {
-  const visual = createRandomLifecycleGradient({
-    style,
+  // Volume retains its lifecycle-facing API while its visual system is
+  // deferred; translate that selection at this compatibility boundary.
+  const familyGradient = createRandomVisualFamilyGradient({
+    strategy: style,
     backgroundColor,
   });
 
   return {
-    ageGradientStops: visual.ageGradientStops,
-    ageLength: visual.ageLength,
-    ageLoop: visual.ageLoop,
-    refractoryAliveColor: visual.monoColor,
-    refractoryGradientStops: visual.trailGradientStops,
+    ageGradientStops: familyGradient.ageGradientStops,
+    ageLength: familyGradient.ageLength,
+    ageLoop: familyGradient.ageLoop,
+    refractoryAliveColor: createColorContext(backgroundColor).hex,
+    refractoryGradientStops: familyGradient.trailGradientStops,
   };
 }
 
