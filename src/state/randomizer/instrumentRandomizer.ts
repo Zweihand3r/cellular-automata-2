@@ -15,6 +15,7 @@ import type {
   VisualRandomizerOverride,
 } from './randomizerTypes';
 import { createGlobalVisualPatch } from './visualRandomizer';
+import type { VisualFamilyGenerationPlan } from './visualFamilyRandomizer';
 
 type GlobalRandomizerContext = {
   instrumentFocus: InstrumentRandomizerFocus;
@@ -30,6 +31,7 @@ export function createRandomInstrumentPatch(
   strategies: RandomizerStrategies,
   seedLockBehavior: SeedLockBehavior,
   visualRandomizerOverride: VisualRandomizerOverride,
+  visualFamilyPlan?: VisualFamilyGenerationPlan,
 ): Partial<InstrumentState> {
   const context: GlobalRandomizerContext = {
     instrumentFocus: strategies.instrument,
@@ -58,6 +60,7 @@ export function createRandomInstrumentPatch(
       context.strategies,
       context.instrumentFocus,
       context.visualRandomizerOverride,
+      visualFamilyPlan,
     ));
   }
 

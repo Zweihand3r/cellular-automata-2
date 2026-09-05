@@ -3,6 +3,9 @@ import type {
 } from '../../constants/visualPresets';
 import type { TrailOnset } from '../../constants/visualLayers';
 import { createRandomVisualFamily } from '../../visual/visualFamilyRandomizer';
+import {
+  pickRandomVisualFamilyStrategy,
+} from '../../visual/visualFamilyStrategyGenerator';
 import type { InstrumentState } from '../instrument/instrumentTypes';
 import type {
   RandomizerLocks,
@@ -11,8 +14,14 @@ import type {
 
 type RandomVisualFamilyPatchOptions = {
   backgroundBehavior?: 'lock-aware' | 'preserve';
+  backgroundColor?: string;
   strategy?: VisualFamilyStrategyId;
   trailOnset?: TrailOnset;
+};
+
+export type VisualFamilyGenerationPlan = {
+  backgroundColor: string;
+  strategy: VisualFamilyStrategyId;
 };
 
 export function createRandomVisualFamilyPatch(
@@ -20,6 +29,7 @@ export function createRandomVisualFamilyPatch(
   locks: RandomizerLocks,
   {
     backgroundBehavior = 'lock-aware',
+    backgroundColor,
     strategy,
     trailOnset = state.trailOnset,
   }: RandomVisualFamilyPatchOptions = {},
@@ -30,7 +40,7 @@ export function createRandomVisualFamilyPatch(
     strategy,
     backgroundColor: preserveBackground
       ? state.backgroundColor
-      : undefined,
+      : backgroundColor,
     stateCount: state.rule.stateCount,
     trailOnset,
   });
@@ -52,8 +62,8 @@ export function createRandomVisualFamilyPatch(
 
 export function resolveVisualFamilyStrategy(
   strategies: RandomizerStrategies,
-) {
+): VisualFamilyStrategyId {
   return strategies.visualFamily === 'any'
-    ? undefined
+    ? pickRandomVisualFamilyStrategy()
     : strategies.visualFamily;
 }

@@ -37,21 +37,21 @@ export function VisualFamilyActionRow({
   return (
     <div className="visual-family-action-row">
       <div
-        aria-label="Visual family generator"
+        aria-label="Randomize visual style"
         className="visual-family-action-group"
         role="group"
       >
         <Select<VisualFamilyStrategySelection>
-          ariaLabel="Visual family strategy"
+          ariaLabel="Visual style"
           options={visualFamilyOptions}
           triggerLabel={selectedLabel}
           value={value}
           onChange={onChange}
         />
         <Button
-          aria-label="Randomize visual family"
+          aria-label="Randomize visual style"
           icon={<Shuffle size={18} strokeWidth={2.25} />}
-          title="Randomize visual family"
+          title="Randomize visual style"
           onClick={onRandomize}
         />
       </div>

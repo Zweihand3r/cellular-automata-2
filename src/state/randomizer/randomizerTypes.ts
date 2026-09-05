@@ -1,6 +1,11 @@
-import type { TrailGradientStyleId } from '../../constants/visualPresets';
-import type { RefractoryLayerStyleSelection } from '../../visual/refractoryLayerRandomizer';
+import type { VisualLayerId } from '../../constants/visualLayers';
 import type { TonalGradientStyleSelection } from '../../visual/tonalGradientGenerator';
+import type { ResolvedVisualStyle } from '../../visual/resolvedVisualStyle';
+import type {
+  AgeLayerRandomizerStyleSelection,
+  RefractoryLayerRandomizerStyleSelection,
+  TrailLayerRandomizerStyleSelection,
+} from '../../visual/visualLayerRandomizerContract';
 import type {
   SharedRandomizerStrategies,
   VisualFamilyStrategySelection,
@@ -26,12 +31,16 @@ export type RandomizerLockSection =
 export type RandomizerLocks = Record<RandomizerLockSection, boolean>;
 export type SeedLockBehavior = 'keep-grid' | 'reapply';
 
-export type TrailGradientStyleSelection = 'any' | TrailGradientStyleId;
 export type VisualRandomizerOverride = 'none' | 'lineage-tonal';
+export type VisualLayerColorLinks = Record<VisualLayerId, boolean>;
 
-export type RandomizerStrategies = SharedRandomizerStrategies & {
-  refractoryGradient: RefractoryLayerStyleSelection;
-  trailGradient: TrailGradientStyleSelection;
+export type RandomizerStrategies = Omit<
+  SharedRandomizerStrategies,
+  'ageGradient'
+> & {
+  ageGradient: AgeLayerRandomizerStyleSelection;
+  refractoryGradient: RefractoryLayerRandomizerStyleSelection;
+  trailGradient: TrailLayerRandomizerStyleSelection;
   tonalGradient: TonalGradientStyleSelection;
   visualFamily: VisualFamilyStrategySelection;
 };
@@ -39,9 +48,11 @@ export type RandomizerStrategies = SharedRandomizerStrategies & {
 export type RandomizerStrategyTarget = keyof RandomizerStrategies;
 
 export type RandomizerState = {
+  activeVisualStyle: ResolvedVisualStyle;
   locks: RandomizerLocks;
   strategies: RandomizerStrategies;
   seedLockBehavior: SeedLockBehavior;
+  visualLayerColorLinks: VisualLayerColorLinks;
   visualRandomizerOverride: VisualRandomizerOverride;
 };
 
@@ -67,6 +78,10 @@ export type RandomizerActions = {
   resetRandomizerStrategies: () => void;
   resetRandomizerLocks: () => void;
   setSeedLockBehavior: (behavior: SeedLockBehavior) => void;
+  setVisualLayerColorLinked: (
+    layer: VisualLayerId,
+    linked: boolean,
+  ) => void;
   setVisualRandomizerOverride: (override: VisualRandomizerOverride) => void;
   toggleRandomizerLock: (section: RandomizerLockSection) => void;
 };
@@ -74,8 +89,11 @@ export type RandomizerActions = {
 export type RandomizerStore = RandomizerState & RandomizerActions;
 
 export type {
-  AgeGradientStyleSelection,
   InstrumentRandomizerFocus,
   VisualFamilyStrategySelection,
 } from './randomizerStrategyTypes';
-export type { RefractoryLayerStyleSelection } from '../../visual/refractoryLayerRandomizer';
+export type {
+  AgeLayerRandomizerStyleSelection,
+  RefractoryLayerRandomizerStyleSelection,
+  TrailLayerRandomizerStyleSelection,
+} from '../../visual/visualLayerRandomizerContract';

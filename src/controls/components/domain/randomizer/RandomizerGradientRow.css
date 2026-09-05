@@ -8,11 +8,19 @@
   font-weight: var(--control-label-weight);
 }
 
-.randomizer-gradient-row > span {
+.randomizer-gradient-label {
   min-width: 0;
+  display: grid;
+  gap: 1px;
 }
 
-.randomizer-gradient-row.is-disabled > span {
+.randomizer-gradient-label-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.randomizer-gradient-row.is-disabled > .randomizer-gradient-label {
   opacity: 0.52;
 }
 

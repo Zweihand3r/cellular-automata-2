@@ -1,10 +1,12 @@
 import { ArrowUp, Repeat2 } from 'lucide-react';
 import {
-  AGE_GRADIENT_STYLES,
-  TRAIL_GRADIENT_STYLES,
   VISUAL_FAMILY_STRATEGIES,
 } from '../../constants/visualPresets';
-import { REFRACTORY_LAYER_STYLES } from '../../visual/refractoryLayerRandomizer';
+import {
+  AGE_LAYER_RANDOMIZER_STYLES,
+  REFRACTORY_LAYER_RANDOMIZER_STYLES,
+  TRAIL_LAYER_RANDOMIZER_STYLES,
+} from '../../visual/visualLayerRandomizerContract';
 import { getVisualCompositionId } from '../../constants/visualCompositions';
 import {
   selectLineageColorsActive,
@@ -17,6 +19,7 @@ import { PhaseLengthToolbarControl } from '../components/domain/visual/PhaseLeng
 import { VisualCompositionSelectView } from '../components/domain/visual/VisualCompositionSelectView';
 import { VisualLayerToolbarToggle } from '../components/domain/visual/VisualLayerToolbarToggle';
 import { VisualRandomizerToolbarButton } from '../components/domain/visual/VisualRandomizerToolbarButton';
+import { formatActiveVisualStyle } from '../components/domain/visual/visualRandomizerPresentation';
 import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
 import {
   CollapsibleSection,
@@ -97,11 +100,20 @@ export function VisualCustomizationScreen({
   const selectedVisualFamilyStrategy = useRandomizerStore(
     (state) => state.strategies.visualFamily,
   );
+  const activeVisualStyleStrategy = useRandomizerStore(
+    (state) => state.activeVisualStyle.strategy,
+  );
+  const visualLayerColorLinks = useRandomizerStore(
+    (state) => state.visualLayerColorLinks,
+  );
   const randomizeVisualFamily = useRandomizerStore(
     (state) => state.randomizeVisualFamily,
   );
   const setRandomizerStrategy = useRandomizerStore(
     (state) => state.setRandomizerStrategy,
+  );
+  const setVisualLayerColorLinked = useRandomizerStore(
+    (state) => state.setVisualLayerColorLinked,
   );
   const compositionId = getVisualCompositionId(visualLayers);
 
@@ -113,17 +125,17 @@ export function VisualCustomizationScreen({
   const handleRefractoryLayerToggle = () => toggleVisualLayer('refractory');
   const handleTrailsLayerToggle = () => toggleVisualLayer('trails');
   const handleAgeRandomize = () => randomizeAgeGradient();
-  const handleAgeArchetypeChange = (value: typeof selectedAgeGradientStyle) => {
+  const handleAgeStyleChange = (value: typeof selectedAgeGradientStyle) => {
     setRandomizerStrategy('ageGradient', value);
   };
   const handleRefractoryRandomize = () => randomizeRefractoryGradient();
-  const handleRefractoryArchetypeChange = (
+  const handleRefractoryStyleChange = (
     value: typeof selectedRefractoryGradientStyle,
   ) => {
     setRandomizerStrategy('refractoryGradient', value);
   };
   const handleTrailRandomize = () => randomizeTrailGradient();
-  const handleTrailArchetypeChange = (
+  const handleTrailStyleChange = (
     value: typeof selectedTrailGradientStyle,
   ) => {
     setRandomizerStrategy('trailGradient', value);
@@ -178,9 +190,13 @@ export function VisualCustomizationScreen({
           />
 
           <VisualRandomizerControls
-            ariaLabel="Visual family strategy"
-            buttonLabel="Randomize visual family"
+            ariaLabel="Randomize visual style"
+            buttonLabel="Randomize visual style"
+            label="Randomize visual style"
             options={VISUAL_FAMILY_STRATEGIES}
+            summary={formatActiveVisualStyle(
+              activeVisualStyleStrategy,
+            )}
             value={selectedVisualFamilyStrategy}
             onChange={(value) => (
               setRandomizerStrategy('visualFamily', value)
@@ -217,11 +233,15 @@ export function VisualCustomizationScreen({
                 content: (
                   <VisualRandomizerToolbarButton
                     layerName="Age"
-                    options={AGE_GRADIENT_STYLES}
+                    options={AGE_LAYER_RANDOMIZER_STYLES}
                     selectedValue={selectedAgeGradientStyle}
                     size={LAYER_HEADER_CONTROL_SIZE}
+                    useVisualColors={visualLayerColorLinks.age}
                     onRandomize={handleAgeRandomize}
-                    onSelect={handleAgeArchetypeChange}
+                    onUseVisualColorsChange={(linked) => (
+                      setVisualLayerColorLinked('age', linked)
+                    )}
+                    onSelect={handleAgeStyleChange}
                   />
                 ),
                 id: 'visual-age-randomize',
@@ -245,10 +265,15 @@ export function VisualCustomizationScreen({
             <VisualRandomizerControls
               ariaLabel="Age randomizer style"
               buttonLabel="Randomize age gradient"
-              options={AGE_GRADIENT_STYLES}
+              layerName="Age"
+              options={AGE_LAYER_RANDOMIZER_STYLES}
+              useVisualColors={visualLayerColorLinks.age}
               value={selectedAgeGradientStyle}
               onChange={(value) => setRandomizerStrategy('ageGradient', value)}
               onRandomize={handleAgeRandomize}
+              onUseVisualColorsChange={(linked) => (
+                setVisualLayerColorLinked('age', linked)
+              )}
             />
             <AgeVisualControls />
           </CollapsibleSection>
@@ -259,11 +284,15 @@ export function VisualCustomizationScreen({
                 content: (
                   <VisualRandomizerToolbarButton
                     layerName="Refractory"
-                    options={REFRACTORY_LAYER_STYLES}
+                    options={REFRACTORY_LAYER_RANDOMIZER_STYLES}
                     selectedValue={selectedRefractoryGradientStyle}
                     size={LAYER_HEADER_CONTROL_SIZE}
+                    useVisualColors={visualLayerColorLinks.refractory}
                     onRandomize={handleRefractoryRandomize}
-                    onSelect={handleRefractoryArchetypeChange}
+                    onUseVisualColorsChange={(linked) => (
+                      setVisualLayerColorLinked('refractory', linked)
+                    )}
+                    onSelect={handleRefractoryStyleChange}
                   />
                 ),
                 id: 'visual-refractory-randomize',
@@ -314,11 +343,15 @@ export function VisualCustomizationScreen({
                 content: (
                   <VisualRandomizerToolbarButton
                     layerName="Trails"
-                    options={TRAIL_GRADIENT_STYLES}
+                    options={TRAIL_LAYER_RANDOMIZER_STYLES}
                     selectedValue={selectedTrailGradientStyle}
                     size={LAYER_HEADER_CONTROL_SIZE}
+                    useVisualColors={visualLayerColorLinks.trails}
                     onRandomize={handleTrailRandomize}
-                    onSelect={handleTrailArchetypeChange}
+                    onUseVisualColorsChange={(linked) => (
+                      setVisualLayerColorLinked('trails', linked)
+                    )}
+                    onSelect={handleTrailStyleChange}
                   />
                 ),
                 id: 'visual-trails-randomize',
@@ -360,12 +393,17 @@ export function VisualCustomizationScreen({
             <VisualRandomizerControls
               ariaLabel="Trails randomizer style"
               buttonLabel="Randomize Trails gradient"
-              options={TRAIL_GRADIENT_STYLES}
+              layerName="Trails"
+              options={TRAIL_LAYER_RANDOMIZER_STYLES}
+              useVisualColors={visualLayerColorLinks.trails}
               value={selectedTrailGradientStyle}
               onChange={(value) => (
                 setRandomizerStrategy('trailGradient', value)
               )}
               onRandomize={handleTrailRandomize}
+              onUseVisualColorsChange={(linked) => (
+                setVisualLayerColorLinked('trails', linked)
+              )}
             />
             <TrailVisualControls />
           </CollapsibleSection>

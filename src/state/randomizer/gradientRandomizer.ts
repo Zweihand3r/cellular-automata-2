@@ -1,7 +1,3 @@
-import type {
-  AgeGradientStyleId,
-  TrailGradientStyleId,
-} from '../../constants/visualPresets';
 import {
   createRandomAgeGradient,
   createRandomAgeGradientStopColors,
@@ -13,22 +9,49 @@ import {
 import {
   createRandomRefractoryLayerGradient,
   createRandomRefractoryLayerGradientStopColors,
-  type RefractoryLayerStyleId,
 } from '../../visual/refractoryLayerRandomizer';
+import {
+  usesActiveVisualStyle,
+  type AgeLayerRandomizerStyleSelection,
+  type RefractoryLayerRandomizerStyleSelection,
+  type TrailLayerRandomizerStyleSelection,
+} from '../../visual/visualLayerRandomizerContract';
+import {
+  createVisualFamilyRefractoryGradient,
+} from '../../visual/visualFamilyRefractoryGenerator';
+import {
+  createRandomVisualFamilyLayerGradient,
+} from '../../visual/visualFamilyLayerGenerator';
+import { applyReusableGradientColors } from '../../visual/gradientColorReuse';
+import type { ResolvedVisualStyle } from '../../visual/resolvedVisualStyle';
 import type { InstrumentState } from '../instrument/instrumentTypes';
 import type {
-  RandomizerStrategies,
   RandomizerLocks,
 } from './randomizerTypes';
 
 export function createRandomAgeGradientPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
-  style?: AgeGradientStyleId,
+  selection: AgeLayerRandomizerStyleSelection,
+  useVisualColors: boolean,
+  activeVisualStyle: ResolvedVisualStyle,
 ): Partial<InstrumentState> {
+  if (usesActiveVisualStyle(selection)) {
+    return createRandomVisualFamilyLayerPatch(
+      state,
+      locks,
+      'age',
+      activeVisualStyle,
+      useVisualColors,
+    );
+  }
+
   const visual = createRandomAgeGradient({
-    style,
     backgroundColor: state.backgroundColor,
+    sourceColors: useVisualColors
+      ? activeVisualStyle.layerColors.age
+      : undefined,
+    style: selection === 'any' ? undefined : selection,
   });
 
   return {
@@ -52,11 +75,26 @@ export function createRandomAgeGradientStopColorsPatch(
 export function createRandomTrailGradientPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
-  style?: TrailGradientStyleId,
+  selection: TrailLayerRandomizerStyleSelection,
+  useVisualColors: boolean,
+  activeVisualStyle: ResolvedVisualStyle,
 ): Partial<InstrumentState> {
+  if (usesActiveVisualStyle(selection)) {
+    return createRandomVisualFamilyLayerPatch(
+      state,
+      locks,
+      'trails',
+      activeVisualStyle,
+      useVisualColors,
+    );
+  }
+
   const visual = createRandomTrailGradient({
-    style,
     backgroundColor: state.backgroundColor,
+    sourceColors: useVisualColors
+      ? activeVisualStyle.layerColors.trails
+      : undefined,
+    style: selection === 'any' ? undefined : selection,
   });
 
   return {
@@ -79,11 +117,26 @@ export function createRandomTrailGradientStopColorsPatch(
 
 export function createRandomRefractoryGradientPatch(
   state: InstrumentState,
-  style?: RefractoryLayerStyleId,
+  selection: RefractoryLayerRandomizerStyleSelection,
+  useVisualColors: boolean,
+  activeVisualStyle: ResolvedVisualStyle,
 ): Partial<InstrumentState> {
+  if (usesActiveVisualStyle(selection)) {
+    return createRandomVisualFamilyLayerPatch(
+      state,
+      undefined,
+      'refractory',
+      activeVisualStyle,
+      useVisualColors,
+    );
+  }
+
   const visual = createRandomRefractoryLayerGradient({
     ageGradientStops: state.ageGradientStops,
-    style,
+    sourceColors: useVisualColors
+      ? activeVisualStyle.layerColors.refractory
+      : undefined,
+    style: selection === 'any' ? undefined : selection,
     backgroundColor: state.backgroundColor,
     monoColor: state.monoColor,
     stateCount: state.rule.stateCount,
@@ -116,20 +169,78 @@ export function createRandomRefractoryGradientStopColorsPatch(
   };
 }
 
-export function resolveAgeGradientStyle(strategies: RandomizerStrategies) {
-  return strategies.ageGradient === 'any'
-    ? undefined
-    : strategies.ageGradient;
-}
+function createRandomVisualFamilyLayerPatch(
+  state: InstrumentState,
+  locks: RandomizerLocks | undefined,
+  layer: 'age' | 'refractory' | 'trails',
+  resolution: ResolvedVisualStyle,
+  useVisualColors: boolean,
+): Partial<InstrumentState> {
+  switch (layer) {
+    case 'age': {
+      const visual = createRandomVisualFamilyLayerGradient({
+        backgroundColor: state.backgroundColor,
+        layer,
+        resolution,
+      });
 
-export function resolveTrailGradientStyle(strategies: RandomizerStrategies) {
-  return strategies.trailGradient === 'any'
-    ? undefined
-    : strategies.trailGradient;
-}
+      return {
+        ageGradientStops: useVisualColors
+          ? applyReusableGradientColors(
+              visual.gradientStops,
+              resolution.layerColors.age,
+              { preservedColors: [state.backgroundColor] },
+            )
+          : visual.gradientStops,
+        ...(locks?.ageLength ? {} : { ageLength: visual.length }),
+        ...(locks?.ageLoop ? {} : { ageLoop: visual.loop }),
+      };
+    }
+    case 'refractory': {
+      const rememberedColors = resolution.layerColors.refractory;
+      const rememberedInteriorColors = rememberedColors.length > 2
+        ? rememberedColors.slice(1, -1)
+        : rememberedColors;
+      const gradientStops = createVisualFamilyRefractoryGradient({
+        ageGradientStops: state.ageGradientStops,
+        backgroundColor: state.backgroundColor,
+        monoColor: state.monoColor,
+        stateCount: state.rule.stateCount,
+        strategy: resolution.strategy,
+        trailGradientStops: state.trailGradientStops,
+        trailLength: state.trailLength,
+        trailLoop: state.trailLoop,
+        trailOnset: state.trailOnset,
+      });
 
-export function resolveRefractoryGradientStyle(strategies: RandomizerStrategies) {
-  return strategies.refractoryGradient === 'any'
-    ? undefined
-    : strategies.refractoryGradient;
+      return {
+        refractoryGradientStops: useVisualColors
+          ? applyReusableGradientColors(
+              gradientStops,
+              rememberedInteriorColors,
+              { preserveEndpoints: true },
+            )
+          : gradientStops,
+      };
+    }
+    case 'trails': {
+      const visual = createRandomVisualFamilyLayerGradient({
+        backgroundColor: state.backgroundColor,
+        layer,
+        resolution,
+      });
+
+      return {
+        trailGradientStops: useVisualColors
+          ? applyReusableGradientColors(
+              visual.gradientStops,
+              resolution.layerColors.trails,
+              { preservedColors: [state.backgroundColor] },
+            )
+          : visual.gradientStops,
+        ...(locks?.trailLength ? {} : { trailLength: visual.length }),
+        ...(locks?.trailLoop ? {} : { trailLoop: visual.loop }),
+      };
+    }
+  }
 }

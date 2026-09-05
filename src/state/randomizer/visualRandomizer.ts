@@ -11,12 +11,13 @@ import {
 } from '../../visual/tonalGradientGenerator';
 import {
   createVisualFamilyRefractoryGradient,
-} from '../../visual/visualFamilyRandomizer';
+} from '../../visual/visualFamilyRefractoryGenerator';
 import type { InstrumentState } from '../instrument/instrumentTypes';
 import { selectIndexedLineageControlsAvailable } from '../instrument/selectors';
 import {
   createRandomVisualFamilyPatch,
   resolveVisualFamilyStrategy,
+  type VisualFamilyGenerationPlan,
 } from './visualFamilyRandomizer';
 import type {
   InstrumentRandomizerFocus,
@@ -67,6 +68,7 @@ export function createGlobalVisualPatch(
   strategies: RandomizerStrategies,
   instrumentFocus: InstrumentRandomizerFocus,
   visualRandomizerOverride: VisualRandomizerOverride,
+  visualFamilyPlan?: VisualFamilyGenerationPlan,
 ): Partial<InstrumentState> {
   const profile = instrumentFocus === 'structured'
     ? STRUCTURED_GLOBAL_VISUAL_PROFILE
@@ -84,7 +86,13 @@ export function createGlobalVisualPatch(
     );
   }
 
-  return createRandomVisualPatch(state, locks, strategies, profile);
+  return createRandomVisualPatch(
+    state,
+    locks,
+    strategies,
+    profile,
+    visualFamilyPlan,
+  );
 }
 
 export function createSectionVisualPatch(
@@ -92,6 +100,7 @@ export function createSectionVisualPatch(
   locks: RandomizerLocks,
   strategies: RandomizerStrategies,
   visualRandomizerOverride: VisualRandomizerOverride,
+  visualFamilyPlan?: VisualFamilyGenerationPlan,
 ): Partial<InstrumentState> {
   if (
     visualRandomizerOverride === 'lineage-tonal' &&
@@ -109,6 +118,7 @@ export function createSectionVisualPatch(
     locks,
     strategies,
     ANY_GLOBAL_VISUAL_PROFILE,
+    visualFamilyPlan,
   );
 }
 
@@ -180,6 +190,7 @@ function createRandomVisualPatch(
   locks: RandomizerLocks,
   strategies: RandomizerStrategies,
   profile: GlobalVisualRandomizerProfile,
+  visualFamilyPlan?: VisualFamilyGenerationPlan,
 ): Partial<InstrumentState> {
   const composition = locks.composition
     ? {
@@ -198,7 +209,9 @@ function createRandomVisualPatch(
     state,
     locks,
     {
-      strategy: resolveVisualFamilyStrategy(strategies),
+      backgroundColor: visualFamilyPlan?.backgroundColor,
+      strategy: visualFamilyPlan?.strategy
+        ?? resolveVisualFamilyStrategy(strategies),
       trailOnset,
     },
   );

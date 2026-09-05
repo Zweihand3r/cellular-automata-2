@@ -16,6 +16,7 @@ import {
 import { PopoverButton } from '../../ui/PopoverButton';
 import type { PopoverTriggerContentRenderProps } from '../../ui/PopoverTrigger';
 import { ToolbarPopoverButton } from '../../ui/ToolbarPopoverButton';
+import { Switch } from '../../ui/Switch';
 import './VisualRandomizerButton.css';
 
 type VisualRandomizerOption<TValue extends string> = {
@@ -27,8 +28,10 @@ export type VisualRandomizerButtonBaseProps<TValue extends string> = {
   layerName: 'Age' | 'Refractory' | 'Trails';
   options: readonly VisualRandomizerOption<TValue>[];
   selectedValue: TValue | 'any';
+  useVisualColors: boolean;
   onRandomize: () => void;
   onSelect: (value: TValue | 'any') => void;
+  onUseVisualColorsChange: (useVisualColors: boolean) => void;
 };
 
 export type VisualRandomizerButtonProps<TValue extends string> =
@@ -52,7 +55,9 @@ export function VisualRandomizerControl<TValue extends string>({
   presentation,
   selectedValue,
   size,
+  useVisualColors,
   onRandomize,
+  onUseVisualColorsChange,
   onSelect,
 }: VisualRandomizerControlProps<TValue>) {
   const menuOptions = useMemo<readonly SelectOption<TValue | 'any'>[]>(() => [
@@ -68,18 +73,27 @@ export function VisualRandomizerControl<TValue extends string>({
   );
   const inputHints = [
     { input: 'lmb' as const, label: `Randomize ${layerName}` },
-    { input: 'rmb' as const, label: 'Choose randomizer archetype' },
+    { input: 'rmb' as const, label: 'Open randomizer options' },
   ];
-  const renderArchetypeOptions = ({
+  const renderPicker = ({
     closePopover,
   }: PopoverTriggerContentRenderProps) => (
-    <ArchetypeOptionList
-      closePopover={closePopover}
-      layerName={layerName}
-      model={menu}
-      value={selectedValue}
-      onSelect={onSelect}
-    />
+    <div className="visual-randomizer-picker">
+      <div className="visual-randomizer-picker-controls">
+        <Switch
+          checked={useVisualColors}
+          label="Use visual style colors"
+          onChange={onUseVisualColorsChange}
+        />
+      </div>
+      <RandomizerStyleOptionList
+        closePopover={closePopover}
+        layerName={layerName}
+        model={menu}
+        value={selectedValue}
+        onSelect={onSelect}
+      />
+    </div>
   );
 
   if (presentation === 'button') {
@@ -88,12 +102,12 @@ export function VisualRandomizerControl<TValue extends string>({
         icon={<Shuffle aria-hidden="true" strokeWidth={2.25} />}
         inputHints={inputHints}
         label={`Randomize ${layerName} gradient`}
-        popoverClassName="visual-randomizer-archetype-popover"
-        popoverLabel={`Choose ${layerName} gradient archetype`}
+        popoverClassName="visual-randomizer-picker-popover"
+        popoverLabel={`${layerName} randomizer options`}
         popoverTrigger="context-menu"
         onPrimaryAction={onRandomize}
       >
-        {renderArchetypeOptions}
+        {renderPicker}
       </PopoverButton>
     );
   }
@@ -103,18 +117,18 @@ export function VisualRandomizerControl<TValue extends string>({
       icon={Shuffle}
       inputHints={inputHints}
       label={`Randomize ${layerName} gradient`}
-      popoverClassName="visual-randomizer-archetype-popover"
-      popoverLabel={`Choose ${layerName} gradient archetype`}
+      popoverClassName="visual-randomizer-picker-popover"
+      popoverLabel={`${layerName} randomizer options`}
       popoverTrigger="context-menu"
       size={size}
       onPrimaryAction={onRandomize}
     >
-      {renderArchetypeOptions}
+      {renderPicker}
     </ToolbarPopoverButton>
   );
 }
 
-function ArchetypeOptionList<TValue extends string>({
+function RandomizerStyleOptionList<TValue extends string>({
   closePopover,
   layerName,
   model,
@@ -138,7 +152,7 @@ function ArchetypeOptionList<TValue extends string>({
   return (
     <SelectOptionList
       activeIndex={activeIndex}
-      ariaLabel={`${layerName} randomizer archetype`}
+      ariaLabel={`${layerName} randomizer style`}
       focusMode="roving"
       model={model}
       optionRefs={optionRefs}

@@ -1,9 +1,11 @@
 import {
-  AGE_GRADIENT_STYLES,
-  TRAIL_GRADIENT_STYLES,
   VISUAL_FAMILY_STRATEGIES,
 } from '../../../constants/visualPresets';
-import { REFRACTORY_LAYER_STYLES } from '../../../visual/refractoryLayerRandomizer';
+import {
+  AGE_LAYER_RANDOMIZER_STYLES,
+  REFRACTORY_LAYER_RANDOMIZER_STYLES,
+  TRAIL_LAYER_RANDOMIZER_STYLES,
+} from '../../../visual/visualLayerRandomizerContract';
 import {
   getVisualCompositionId,
   getVisualCompositionRecipe,
@@ -19,6 +21,8 @@ import { RandomizerControlGroupGap } from '../../components/domain/randomizer/Ra
 import { RandomizerFieldLock } from './RandomizerFieldLock';
 import { RandomizerGradientRow } from '../../components/domain/randomizer/RandomizerGradientRow';
 import { RandomizerSectionShell } from '../../components/domain/randomizer/RandomizerSectionShell';
+import { VisualLayerColorLinkToggle } from '../../components/domain/visual/VisualLayerColorLinkToggle';
+import { formatActiveVisualStyle } from '../../components/domain/visual/visualRandomizerPresentation';
 
 export function RandomizerVisualSection() {
   const ageLength = useInstrumentStore((state) => state.ageLength);
@@ -47,6 +51,9 @@ export function RandomizerVisualSection() {
   const selectedVisualFamilyStrategy = useRandomizerStore(
     (state) => state.strategies.visualFamily,
   );
+  const activeVisualStyleStrategy = useRandomizerStore(
+    (state) => state.activeVisualStyle.strategy,
+  );
   const visualRandomizerOverride = useRandomizerStore(
     (state) => state.visualRandomizerOverride,
   );
@@ -55,12 +62,18 @@ export function RandomizerVisualSection() {
   const randomizeRefractoryGradient = useRandomizerStore(
     (state) => state.randomizeRefractoryGradient,
   );
+  const visualLayerColorLinks = useRandomizerStore(
+    (state) => state.visualLayerColorLinks,
+  );
   const randomizeTrailGradient = useRandomizerStore((state) => state.randomizeTrailGradient);
   const randomizeVisualFamily = useRandomizerStore(
     (state) => state.randomizeVisualFamily,
   );
   const setRandomizerStrategy = useRandomizerStore(
     (state) => state.setRandomizerStrategy,
+  );
+  const setVisualLayerColorLinked = useRandomizerStore(
+    (state) => state.setVisualLayerColorLinked,
   );
   const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
 
@@ -90,9 +103,12 @@ export function RandomizerVisualSection() {
         value={composition.label}
       />
       <RandomizerGradientRow
-        ariaLabel="Visual family strategy"
-        label="Visual Family"
+        ariaLabel="Randomize visual style"
+        label="Randomize visual style"
         options={VISUAL_FAMILY_STRATEGIES}
+        summary={formatActiveVisualStyle(
+          activeVisualStyleStrategy,
+        )}
         value={selectedVisualFamilyStrategy}
         onChange={(strategy) => (
           setRandomizerStrategy('visualFamily', strategy)
@@ -113,16 +129,34 @@ export function RandomizerVisualSection() {
       <RandomizerGradientRow
         ariaLabel="Age randomizer style"
         label="Age Gradient"
-        options={AGE_GRADIENT_STYLES}
+        labelAccessory={(
+          <VisualLayerColorLinkToggle
+            linked={visualLayerColorLinks.age}
+            layerName="Age"
+            onChange={(linked) => (
+              setVisualLayerColorLinked('age', linked)
+            )}
+          />
+        )}
+        options={AGE_LAYER_RANDOMIZER_STYLES}
         value={selectedAgeGradientStyle}
         onChange={(style) => setRandomizerStrategy('ageGradient', style)}
         onRandomize={randomizeAgeGradient}
       />
       <RandomizerControlGroupGap />
       <RandomizerGradientRow
-        ariaLabel="Refractory randomizer archetype"
+        ariaLabel="Refractory randomizer style"
         label="Refractory Gradient"
-        options={REFRACTORY_LAYER_STYLES}
+        labelAccessory={(
+          <VisualLayerColorLinkToggle
+            linked={visualLayerColorLinks.refractory}
+            layerName="Refractory"
+            onChange={(linked) => (
+              setVisualLayerColorLinked('refractory', linked)
+            )}
+          />
+        )}
+        options={REFRACTORY_LAYER_RANDOMIZER_STYLES}
         value={selectedRefractoryGradientStyle}
         onChange={(style) => (
           setRandomizerStrategy('refractoryGradient', style)
@@ -148,7 +182,16 @@ export function RandomizerVisualSection() {
       <RandomizerGradientRow
         ariaLabel="Trails randomizer style"
         label="Trails Gradient"
-        options={TRAIL_GRADIENT_STYLES}
+        labelAccessory={(
+          <VisualLayerColorLinkToggle
+            linked={visualLayerColorLinks.trails}
+            layerName="Trails"
+            onChange={(linked) => (
+              setVisualLayerColorLinked('trails', linked)
+            )}
+          />
+        )}
+        options={TRAIL_LAYER_RANDOMIZER_STYLES}
         value={selectedTrailGradientStyle}
         onChange={(style) => setRandomizerStrategy('trailGradient', style)}
         onRandomize={randomizeTrailGradient}

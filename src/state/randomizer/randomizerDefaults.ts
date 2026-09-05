@@ -2,6 +2,7 @@ import type {
   RandomizerStrategies,
   RandomizerLocks,
   SeedLockBehavior,
+  VisualLayerColorLinks,
   VisualRandomizerOverride,
 } from './randomizerTypes';
 import {
@@ -55,4 +56,9 @@ export const initialRandomizerStrategies: RandomizerStrategies = {
 };
 
 export const initialSeedLockBehavior: SeedLockBehavior = 'keep-grid';
+export const initialVisualLayerColorLinks: VisualLayerColorLinks = {
+  age: false,
+  refractory: false,
+  trails: false,
+};
 export const initialVisualRandomizerOverride: VisualRandomizerOverride = 'none';

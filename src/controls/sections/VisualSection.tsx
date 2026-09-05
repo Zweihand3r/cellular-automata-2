@@ -1,8 +1,8 @@
 import {
-  AGE_GRADIENT_STYLES,
-  TRAIL_GRADIENT_STYLES,
-} from '../../constants/visualPresets';
-import { REFRACTORY_LAYER_STYLES } from '../../visual/refractoryLayerRandomizer';
+  AGE_LAYER_RANDOMIZER_STYLES,
+  REFRACTORY_LAYER_RANDOMIZER_STYLES,
+  TRAIL_LAYER_RANDOMIZER_STYLES,
+} from '../../visual/visualLayerRandomizerContract';
 import { getVisualCompositionId } from '../../constants/visualCompositions';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
@@ -64,6 +64,9 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
   const selectedVisualFamilyStrategy = useRandomizerStore(
     (state) => state.strategies.visualFamily,
   );
+  const visualLayerColorLinks = useRandomizerStore(
+    (state) => state.visualLayerColorLinks,
+  );
   const randomizeAgeGradient = useRandomizerStore(
     (state) => state.randomizeAgeGradient,
   );
@@ -81,6 +84,9 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
   );
   const setRandomizerStrategy = useRandomizerStore(
     (state) => state.setRandomizerStrategy,
+  );
+  const setVisualLayerColorLinked = useRandomizerStore(
+    (state) => state.setVisualLayerColorLinked,
   );
   const toggleRandomizerLock = useRandomizerStore(
     (state) => state.toggleRandomizerLock,
@@ -153,9 +159,13 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
           <>
             <VisualRandomizerButton
               layerName="Age"
-              options={AGE_GRADIENT_STYLES}
+              options={AGE_LAYER_RANDOMIZER_STYLES}
               selectedValue={selectedAgeGradientStyle}
+              useVisualColors={visualLayerColorLinks.age}
               onRandomize={randomizeAgeGradient}
+              onUseVisualColorsChange={(linked) => (
+                setVisualLayerColorLinked('age', linked)
+              )}
               onSelect={(value) => setRandomizerStrategy('ageGradient', value)}
             />
             <VisualLayerButtonToggle
@@ -184,9 +194,13 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
           <>
             <VisualRandomizerButton
               layerName="Refractory"
-              options={REFRACTORY_LAYER_STYLES}
+              options={REFRACTORY_LAYER_RANDOMIZER_STYLES}
               selectedValue={selectedRefractoryGradientStyle}
+              useVisualColors={visualLayerColorLinks.refractory}
               onRandomize={randomizeRefractoryGradient}
+              onUseVisualColorsChange={(linked) => (
+                setVisualLayerColorLinked('refractory', linked)
+              )}
               onSelect={(value) => (
                 setRandomizerStrategy('refractoryGradient', value)
               )}
@@ -209,9 +223,13 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
           <>
             <VisualRandomizerButton
               layerName="Trails"
-              options={TRAIL_GRADIENT_STYLES}
+              options={TRAIL_LAYER_RANDOMIZER_STYLES}
               selectedValue={selectedTrailGradientStyle}
+              useVisualColors={visualLayerColorLinks.trails}
               onRandomize={randomizeTrailGradient}
+              onUseVisualColorsChange={(linked) => (
+                setVisualLayerColorLinked('trails', linked)
+              )}
               onSelect={(value) => setRandomizerStrategy('trailGradient', value)}
             />
             <VisualLayerButtonToggle

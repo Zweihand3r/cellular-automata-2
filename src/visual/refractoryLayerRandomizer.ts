@@ -1,12 +1,8 @@
 import type { AgeGradientStop } from '../constants/visualPresets';
 import type { TrailOnset } from '../constants/visualLayers';
-import { getRefractoryTrailPhase } from '../simulation/cellPhase';
-import { getRefractoryStateCount } from '../simulation/rules/ruleStateCount';
 import {
-  getContrastRatio,
   hslToHex,
   mixHexColors,
-  parseHexColor,
 } from '../utilities/colorUtils';
 import {
   sampleGradientColor,
@@ -19,9 +15,19 @@ import {
   randomInteger,
   type WeightedOption,
 } from '../utilities/randomUtils';
+import {
+  createRandomColorOrder,
+  fitColorSequence,
+  sortColorsByBackgroundContrast,
+} from './gradientColorReuse';
+import {
+  ensureVisibleHslColor,
+  getRefractoryGradientStopCount,
+  resampleColorPath,
+  resolveRefractoryGradientEndpoints,
+} from './refractoryGradientCore';
 
 export type RefractoryLayerStyleId = 'flow' | 'fade' | 'stain';
-export type RefractoryLayerStyleSelection = 'any' | RefractoryLayerStyleId;
 
 export type RefractoryLayerStyleOption = {
   id: RefractoryLayerStyleId;
@@ -38,6 +44,7 @@ export type RefractoryLayerGradientOptions = {
   trailLoop: boolean;
   trailOnset: TrailOnset;
   style?: RefractoryLayerStyleId;
+  sourceColors?: readonly string[];
 };
 
 export type RefractoryLayerStopColorsOptions =
@@ -55,7 +62,6 @@ export const REFRACTORY_LAYER_STYLES: RefractoryLayerStyleOption[] = [
   { id: 'stain', label: 'Stain' },
 ];
 
-const DEFAULT_PREFLIGHT_REFRACTORY_STATES = 5;
 const WEIGHTED_LAYER_STYLES: Array<
   WeightedOption<RefractoryLayerStyleId>
 > = [
@@ -67,7 +73,7 @@ const WEIGHTED_LAYER_STYLES: Array<
 export function createRandomRefractoryLayerGradient(
   options: RefractoryLayerGradientOptions,
 ): RandomRefractoryLayerGradient {
-  const stopCount = getStopCount(options.stateCount);
+  const stopCount = getRefractoryGradientStopCount(options.stateCount, 7);
   const colors = createContextualSequence(options, stopCount);
 
   return {
@@ -111,6 +117,16 @@ function createContextualSequence(
 ) {
   const { entryColor, exitColor } = resolveAnchors(options);
   const style = options.style ?? pickWeighted(WEIGHTED_LAYER_STYLES);
+  if (options.sourceColors) {
+    return createReusedContextualSequence(
+      style,
+      entryColor,
+      exitColor,
+      options.backgroundColor,
+      options.sourceColors,
+      count,
+    );
+  }
   const anchors = createStyleAnchors(
     style,
     entryColor,
@@ -118,32 +134,73 @@ function createContextualSequence(
     options.backgroundColor,
   );
 
-  return resampleColors(anchors, count);
+  return resampleColorPath(anchors, count);
+}
+
+function createReusedContextualSequence(
+  style: RefractoryLayerStyleId,
+  entryColor: string,
+  exitColor: string,
+  backgroundColor: string,
+  sourceColors: readonly string[],
+  count: number,
+) {
+  const contextualColors = new Set([
+    entryColor.toLowerCase(),
+    exitColor.toLowerCase(),
+  ]);
+  const internalColors = sourceColors.filter(
+    (color) => !contextualColors.has(color.toLowerCase()),
+  );
+  const palette = internalColors.length > 0
+    ? internalColors
+    : sourceColors;
+  let orderedColors: string[];
+
+  switch (style) {
+    case 'fade':
+      orderedColors = sortColorsByBackgroundContrast(
+        palette,
+        backgroundColor,
+        'descending',
+      );
+      break;
+    case 'stain': {
+      orderedColors = createRandomColorOrder(palette);
+      const residue = orderedColors[orderedColors.length - 1];
+
+      if (residue) {
+        orderedColors.push(residue);
+      }
+      break;
+    }
+    case 'flow':
+      orderedColors = createRandomColorOrder(palette);
+      break;
+  }
+
+  return fitColorSequence(
+    [entryColor, ...orderedColors, exitColor],
+    count,
+  );
 }
 
 function resolveAnchors(options: RefractoryLayerGradientOptions) {
-  const ageExitColor = sampleGradientColor(
-    options.ageGradientStops,
-    100,
-  );
-  const entryColor = ensureEntryContrast(
-    mixHexColors(options.monoColor, ageExitColor, 0.62),
-    options.backgroundColor,
-  );
-  const trailPhase = getRefractoryTrailPhase({
-    refractoryState: 1,
-    stateCount: options.stateCount,
-    trailLength: options.trailLength,
-    trailLoop: options.trailLoop,
-    trailOnset: options.trailOnset,
-  });
+  const { entryColorCandidate, exitColor } =
+    resolveRefractoryGradientEndpoints(options);
 
   return {
-    entryColor,
-    exitColor: sampleGradientColor(
-      options.trailGradientStops,
-      trailPhase * 100,
+    entryColor: ensureVisibleHslColor(
+      entryColorCandidate,
+      options.backgroundColor,
+      {
+        darkBackgroundLightness: 82,
+        lightBackgroundLightness: 18,
+        minimumContrast: 2.2,
+        minimumSaturation: 48,
+      },
     ),
+    exitColor,
   };
 }
 
@@ -205,55 +262,6 @@ function createStyleAnchors(
       ];
     }
   }
-}
-
-function getStopCount(stateCount: number) {
-  const refractoryStates = getRefractoryStateCount(stateCount);
-  const structuralStates = refractoryStates > 0
-    ? refractoryStates
-    : DEFAULT_PREFLIGHT_REFRACTORY_STATES;
-
-  return clamp(structuralStates, 2, 7);
-}
-
-function ensureEntryContrast(
-  color: string,
-  backgroundColor: string,
-) {
-  if (
-    getContrastRatio(
-      parseHexColor(color),
-      parseHexColor(backgroundColor),
-    ) >= 2.2
-  ) {
-    return color;
-  }
-
-  const colorContext = createColorContext(color);
-  const background = createColorContext(backgroundColor);
-
-  return hslToHex(
-    colorContext.hsl.hue,
-    Math.max(48, colorContext.hsl.saturation),
-    background.isLight ? 18 : 82,
-  );
-}
-
-function resampleColors(colors: string[], count: number) {
-  if (colors.length === count) {
-    return colors;
-  }
-
-  const source = stopsFromColors(
-    colors,
-    colors.map((_, index) => (
-      index / (colors.length - 1) * 100
-    )),
-  );
-
-  return Array.from({ length: count }, (_, index) => (
-    sampleGradientColor(source, index / (count - 1) * 100)
-  ));
 }
 
 function interpolateHue(

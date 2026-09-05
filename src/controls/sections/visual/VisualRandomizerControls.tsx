@@ -1,6 +1,9 @@
 import { Shuffle } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Button } from '../../components/ui/Button';
 import { Select } from '../../components/ui/select/Select';
+import { VisualLayerColorLinkToggle } from '../../components/domain/visual/VisualLayerColorLinkToggle';
+import { ControlSummaryDetail } from '../../components/layout/ControlSummary';
 import './VisualRandomizerControls.css';
 
 export type VisualRandomizerOption = {
@@ -11,23 +14,50 @@ export type VisualRandomizerOption = {
 export type VisualRandomizerControlsProps<TValue extends string> = {
   ariaLabel: string;
   buttonLabel: string;
-  options: VisualRandomizerOption[];
+  label?: string;
+  layerName?: 'Age' | 'Refractory' | 'Trails';
+  options: readonly VisualRandomizerOption[];
+  summary?: ReactNode;
+  useVisualColors?: boolean;
   value: TValue;
   onChange: (value: TValue) => void;
   onRandomize: () => void;
+  onUseVisualColorsChange?: (useVisualColors: boolean) => void;
 };
 
 export function VisualRandomizerControls<TValue extends string>({
   ariaLabel,
   buttonLabel,
+  label = 'Randomize',
+  layerName,
   options,
+  summary,
+  useVisualColors,
   value,
   onChange,
   onRandomize,
+  onUseVisualColorsChange,
 }: VisualRandomizerControlsProps<TValue>) {
+  const showColorLink = layerName !== undefined
+    && useVisualColors !== undefined
+    && onUseVisualColorsChange !== undefined;
   return (
     <div className="visual-randomizer-row">
-      <span>Randomize</span>
+      <span className="visual-randomizer-label">
+        <span className="visual-randomizer-label-heading">
+          <span>{label}</span>
+          {showColorLink && (
+            <VisualLayerColorLinkToggle
+              linked={useVisualColors}
+              layerName={layerName}
+              onChange={onUseVisualColorsChange}
+            />
+          )}
+        </span>
+        {summary !== undefined && (
+          <ControlSummaryDetail>{summary}</ControlSummaryDetail>
+        )}
+      </span>
 
       <div className="visual-randomizer-controls">
         <Select

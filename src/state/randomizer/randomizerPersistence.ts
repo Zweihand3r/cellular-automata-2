@@ -1,14 +1,15 @@
-import {
-  AGE_GRADIENT_STYLES,
-  TRAIL_GRADIENT_STYLES,
-  VISUAL_FAMILY_STRATEGIES,
-} from '../../constants/visualPresets';
+import { VISUAL_FAMILY_STRATEGIES } from '../../constants/visualPresets';
 import { TONAL_GRADIENT_STYLES } from '../../visual/tonalGradientGenerator';
-import { REFRACTORY_LAYER_STYLES } from '../../visual/refractoryLayerRandomizer';
+import {
+  AGE_LAYER_RANDOMIZER_STYLES,
+  REFRACTORY_LAYER_RANDOMIZER_STYLES,
+  TRAIL_LAYER_RANDOMIZER_STYLES,
+} from '../../visual/visualLayerRandomizerContract';
 import { normalizeRandomizerLocks } from './lockPolicy';
 import {
   initialRandomizerStrategies,
   initialSeedLockBehavior,
+  initialVisualLayerColorLinks,
   initialVisualRandomizerOverride,
 } from './randomizerDefaults';
 import {
@@ -35,7 +36,10 @@ type LegacyRandomizerLocks = Partial<RandomizerState['locks']> & {
 };
 
 type PersistedRandomizerState =
-  & Omit<Partial<RandomizerState>, 'locks' | 'strategies'>
+  & Omit<
+      Partial<RandomizerState>,
+      'activeVisualStyle' | 'locks' | 'strategies'
+    >
   & {
     // Pre-v2 storage fields stay confined to this migration boundary.
     archetypes?: LegacyRandomizerSelections;
@@ -61,29 +65,32 @@ export function mergePersistedRandomizerState(
     ?? strategies?.decayGradient
     ?? legacySelections?.trailGradient
     ?? legacySelections?.decayGradient;
+  const ageGradient = normalizeRandomizerStyle(
+    readStrategy('ageGradient'),
+    AGE_LAYER_RANDOMIZER_STYLES,
+    initialRandomizerStrategies.ageGradient,
+  );
+  const refractoryGradient = normalizeRandomizerStyle(
+    readStrategy('refractoryGradient'),
+    REFRACTORY_LAYER_RANDOMIZER_STYLES,
+    initialRandomizerStrategies.refractoryGradient,
+  );
+  const trailGradient = normalizeRandomizerStyle(
+    readTrailStrategy(),
+    TRAIL_LAYER_RANDOMIZER_STYLES,
+    initialRandomizerStrategies.trailGradient,
+  );
 
   return {
     ...currentState,
     locks: normalizeRandomizerLocks(persisted?.locks),
     strategies: {
-      ageGradient: normalizeRandomizerStyle(
-        readStrategy('ageGradient'),
-        AGE_GRADIENT_STYLES,
-        initialRandomizerStrategies.ageGradient,
-      ),
-      trailGradient: normalizeRandomizerStyle(
-        readTrailStrategy(),
-        TRAIL_GRADIENT_STYLES,
-        initialRandomizerStrategies.trailGradient,
-      ),
+      ageGradient,
+      trailGradient,
       instrument: normalizeInstrumentRandomizerFocus(
         readStrategy('instrument'),
       ),
-      refractoryGradient: normalizeRandomizerStyle(
-        readStrategy('refractoryGradient'),
-        REFRACTORY_LAYER_STYLES,
-        initialRandomizerStrategies.refractoryGradient,
-      ),
+      refractoryGradient,
       rule: normalizeRuleRandomizerStrategy(
         strategies?.rule ?? persisted?.ruleMode,
         initialRandomizerStrategies.rule,
@@ -102,12 +109,25 @@ export function mergePersistedRandomizerState(
     seedLockBehavior: normalizeSeedLockBehavior(
       persisted?.seedLockBehavior,
     ),
+    visualLayerColorLinks: normalizeVisualLayerColorLinks(
+      persisted?.visualLayerColorLinks,
+    ),
     visualRandomizerOverride: hasMultipleLineages
       ? normalizeVisualRandomizerOverride(
           persisted?.visualRandomizerOverride,
         )
       : initialVisualRandomizerOverride,
   };
+}
+
+function normalizeVisualLayerColorLinks(
+  colorLinks: Partial<RandomizerState['visualLayerColorLinks']> | undefined,
+) {
+  return {
+    age: colorLinks?.age === true,
+    refractory: colorLinks?.refractory === true,
+    trails: colorLinks?.trails === true,
+  } satisfies typeof initialVisualLayerColorLinks;
 }
 
 function normalizeSeedLockBehavior(

@@ -1,5 +1,14 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import type { VisualFamilyStrategyId } from '../constants/visualPresets';
+import type { VisualLayerId } from '../constants/visualLayers';
+import { createRandomBackgroundColor } from '../visual/backgroundColorRandomizer';
+import {
+  captureResolvedVisualStyle,
+  updateResolvedVisualLayerColors,
+  type ResolvedVisualStyle,
+} from '../visual/resolvedVisualStyle';
+import { usesActiveVisualStyle } from '../visual/visualLayerRandomizerContract';
 import { createRandomInstrumentPatch } from './randomizer/instrumentRandomizer';
 import {
   createRandomAgeGradientPatch,
@@ -8,9 +17,6 @@ import {
   createRandomTrailGradientStopColorsPatch,
   createRandomRefractoryGradientPatch,
   createRandomRefractoryGradientStopColorsPatch,
-  resolveAgeGradientStyle,
-  resolveTrailGradientStyle,
-  resolveRefractoryGradientStyle,
 } from './randomizer/gradientRandomizer';
 import { toggleLockWithDependencies } from './randomizer/lockPolicy';
 import {
@@ -18,6 +24,7 @@ import {
   initialRandomizerStrategies,
   initialRandomizerLocks,
   initialSeedLockBehavior,
+  initialVisualLayerColorLinks,
   initialVisualRandomizerOverride,
 } from './randomizer/randomizerDefaults';
 import { mergePersistedRandomizerState } from './randomizer/randomizerPersistence';
@@ -26,7 +33,9 @@ import {
 } from './randomizer/ruleRandomizer';
 import { createRandomSeedPatch } from './randomizer/seedRandomizer';
 import type {
+  RandomizerStrategies,
   RandomizerStore,
+  VisualRandomizerOverride,
 } from './randomizer/randomizerTypes';
 import {
   createLineageTonalGradientPatch,
@@ -45,10 +54,10 @@ import {
 } from './useInstrumentStore';
 
 export type {
-  AgeGradientStyleSelection,
-  TrailGradientStyleSelection,
+  AgeLayerRandomizerStyleSelection,
+  TrailLayerRandomizerStyleSelection,
   InstrumentRandomizerFocus,
-  RefractoryLayerStyleSelection,
+  RefractoryLayerRandomizerStyleSelection,
   VisualFamilyStrategySelection,
   RandomizerActions,
   RandomizerStrategies,
@@ -67,9 +76,11 @@ export type {
 export const useRandomizerStore = create<RandomizerStore>()(
   persist(
     (set, get) => ({
+      activeVisualStyle: createInitialActiveVisualStyle(),
       locks: initialRandomizerLocks,
       strategies: initialRandomizerStrategies,
       seedLockBehavior: initialSeedLockBehavior,
+      visualLayerColorLinks: { ...initialVisualLayerColorLinks },
       visualRandomizerOverride: initialVisualRandomizerOverride,
       randomizeInstrument: () => {
         const {
@@ -78,6 +89,15 @@ export const useRandomizerStore = create<RandomizerStore>()(
           seedLockBehavior,
           visualRandomizerOverride,
         } = get();
+        const familyGeneration = !locks.visual && usesVisualFamilyGenerator(
+          useInstrumentStore.getState(),
+          visualRandomizerOverride,
+        )
+          ? createVisualFamilyGeneration(
+              strategies,
+              resolveVisualFamilyBackground(locks.backgroundColor),
+            )
+          : undefined;
 
         applyInstrumentRandomizerPatch('instrument-randomizer', (state) =>
           createRandomInstrumentPatch(
@@ -86,11 +106,29 @@ export const useRandomizerStore = create<RandomizerStore>()(
             strategies,
             seedLockBehavior,
             visualRandomizerOverride,
+            familyGeneration,
           ),
         );
+
+        if (familyGeneration) {
+          set({
+            activeVisualStyle: captureCurrentResolvedVisualStyle(
+              familyGeneration.strategy,
+            ),
+          });
+        }
       },
       randomizeAllInstrument: () => {
         const { strategies, visualRandomizerOverride } = get();
+        const familyGeneration = usesVisualFamilyGenerator(
+          useInstrumentStore.getState(),
+          visualRandomizerOverride,
+        )
+          ? createVisualFamilyGeneration(
+              strategies,
+              createRandomBackgroundColor(),
+            )
+          : undefined;
 
         applyInstrumentRandomizerPatch('instrument-randomizer', (state) =>
           createRandomInstrumentPatch(
@@ -99,8 +137,17 @@ export const useRandomizerStore = create<RandomizerStore>()(
             strategies,
             initialSeedLockBehavior,
             visualRandomizerOverride,
+            familyGeneration,
           ),
         );
+
+        if (familyGeneration) {
+          set({
+            activeVisualStyle: captureCurrentResolvedVisualStyle(
+              familyGeneration.strategy,
+            ),
+          });
+        }
       },
       randomizeSeedSection: () => {
         const { locks } = get();
@@ -111,6 +158,15 @@ export const useRandomizerStore = create<RandomizerStore>()(
       },
       randomizeVisualSection: () => {
         const { locks, strategies, visualRandomizerOverride } = get();
+        const familyGeneration = usesVisualFamilyGenerator(
+          useInstrumentStore.getState(),
+          visualRandomizerOverride,
+        )
+          ? createVisualFamilyGeneration(
+              strategies,
+              resolveVisualFamilyBackground(locks.backgroundColor),
+            )
+          : undefined;
 
         applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
           createSectionVisualPatch(
@@ -118,8 +174,17 @@ export const useRandomizerStore = create<RandomizerStore>()(
             locks,
             strategies,
             visualRandomizerOverride,
+            familyGeneration,
           ),
         );
+
+        if (familyGeneration) {
+          set({
+            activeVisualStyle: captureCurrentResolvedVisualStyle(
+              familyGeneration.strategy,
+            ),
+          });
+        }
       },
       randomizeRuleSection: () => {
         const { locks, strategies } = get();
@@ -140,15 +205,34 @@ export const useRandomizerStore = create<RandomizerStore>()(
         );
       },
       randomizeAgeGradient: () => {
-        const { locks, strategies } = get();
+        const {
+          activeVisualStyle,
+          locks,
+          strategies,
+          visualLayerColorLinks,
+        } = get();
 
         applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
           createRandomAgeGradientPatch(
             state,
             locks,
-            resolveAgeGradientStyle(strategies),
+            strategies.ageGradient,
+            visualLayerColorLinks.age,
+            activeVisualStyle,
           ),
         );
+
+        if (
+          usesActiveVisualStyle(strategies.ageGradient)
+          && !visualLayerColorLinks.age
+        ) {
+          set({
+            activeVisualStyle: updateCurrentResolvedVisualLayer(
+              activeVisualStyle,
+              'age',
+            ),
+          });
+        }
       },
       randomizeAgeGradientStopColors: () => {
         applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
@@ -156,15 +240,34 @@ export const useRandomizerStore = create<RandomizerStore>()(
         );
       },
       randomizeTrailGradient: () => {
-        const { locks, strategies } = get();
+        const {
+          activeVisualStyle,
+          locks,
+          strategies,
+          visualLayerColorLinks,
+        } = get();
 
         applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
           createRandomTrailGradientPatch(
             state,
             locks,
-            resolveTrailGradientStyle(strategies),
+            strategies.trailGradient,
+            visualLayerColorLinks.trails,
+            activeVisualStyle,
           ),
         );
+
+        if (
+          usesActiveVisualStyle(strategies.trailGradient)
+          && !visualLayerColorLinks.trails
+        ) {
+          set({
+            activeVisualStyle: updateCurrentResolvedVisualLayer(
+              activeVisualStyle,
+              'trails',
+            ),
+          });
+        }
       },
       randomizeTrailGradientStopColors: () => {
         applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
@@ -173,6 +276,10 @@ export const useRandomizerStore = create<RandomizerStore>()(
       },
       randomizeVisualFamily: () => {
         const { locks, strategies } = get();
+        const familyGeneration = createVisualFamilyGeneration(
+          strategies,
+          useInstrumentStore.getState().backgroundColor,
+        );
 
         applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
           createRandomVisualFamilyPatch(
@@ -180,20 +287,43 @@ export const useRandomizerStore = create<RandomizerStore>()(
             locks,
             {
               backgroundBehavior: 'preserve',
-              strategy: resolveVisualFamilyStrategy(strategies),
+              ...familyGeneration,
             },
           ),
         );
+        set({
+          activeVisualStyle: captureCurrentResolvedVisualStyle(
+            familyGeneration.strategy,
+          ),
+        });
       },
       randomizeRefractoryGradient: () => {
-        const { strategies } = get();
+        const {
+          activeVisualStyle,
+          strategies,
+          visualLayerColorLinks,
+        } = get();
 
         applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
           createRandomRefractoryGradientPatch(
             state,
-            resolveRefractoryGradientStyle(strategies),
+            strategies.refractoryGradient,
+            visualLayerColorLinks.refractory,
+            activeVisualStyle,
           ),
         );
+
+        if (
+          usesActiveVisualStyle(strategies.refractoryGradient)
+          && !visualLayerColorLinks.refractory
+        ) {
+          set({
+            activeVisualStyle: updateCurrentResolvedVisualLayer(
+              activeVisualStyle,
+              'refractory',
+            ),
+          });
+        }
       },
       randomizeRefractoryGradientStopColors: () => {
         applyInstrumentRandomizerPatch(
@@ -231,6 +361,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
       resetRandomizerStrategies: () => {
         set({
           strategies: { ...initialRandomizerStrategies },
+          visualLayerColorLinks: { ...initialVisualLayerColorLinks },
         });
       },
       resetRandomizerLocks: () => {
@@ -238,6 +369,14 @@ export const useRandomizerStore = create<RandomizerStore>()(
       },
       setSeedLockBehavior: (seedLockBehavior) => {
         set({ seedLockBehavior });
+      },
+      setVisualLayerColorLinked: (layer, linked) => {
+        set((state) => ({
+          visualLayerColorLinks: {
+            ...state.visualLayerColorLinks,
+            [layer]: linked,
+          },
+        }));
       },
       setVisualRandomizerOverride: (visualRandomizerOverride) => {
         set({
@@ -263,6 +402,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
         locks: state.locks,
         strategies: state.strategies,
         seedLockBehavior: state.seedLockBehavior,
+        visualLayerColorLinks: state.visualLayerColorLinks,
         visualRandomizerOverride: state.visualRandomizerOverride,
       }),
       merge: (persistedState, currentState) =>
@@ -273,7 +413,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
         ),
       // The custom merge owns legacy-shape migration and validation.
       migrate: (persistedState) => persistedState,
-      version: 5,
+      version: 10,
     },
   ),
 );
@@ -301,4 +441,67 @@ function applyRuleRandomizerPatch(
   }
 
   applyInstrumentRandomizerPatch('rule-randomizer', () => patch);
+}
+
+function createVisualFamilyGeneration(
+  strategies: RandomizerStrategies,
+  backgroundColor: string,
+) {
+  return {
+    backgroundColor,
+    strategy: resolveVisualFamilyStrategy(strategies),
+  };
+}
+
+function createInitialActiveVisualStyle() {
+  return captureCurrentResolvedVisualStyle(
+    resolveVisualFamilyStrategy(initialRandomizerStrategies),
+  );
+}
+
+function captureCurrentResolvedVisualStyle(
+  strategy: VisualFamilyStrategyId,
+) {
+  const state = useInstrumentStore.getState();
+
+  return captureResolvedVisualStyle({
+    ageGradientStops: state.ageGradientStops,
+    backgroundColor: state.backgroundColor,
+    refractoryGradientStops: state.refractoryGradientStops,
+    strategy,
+    trailGradientStops: state.trailGradientStops,
+  });
+}
+
+function updateCurrentResolvedVisualLayer(
+  resolution: ResolvedVisualStyle,
+  layer: VisualLayerId,
+) {
+  const state = useInstrumentStore.getState();
+  const gradientStops = layer === 'age'
+    ? state.ageGradientStops
+    : layer === 'refractory'
+      ? state.refractoryGradientStops
+      : state.trailGradientStops;
+
+  return updateResolvedVisualLayerColors(
+    resolution,
+    layer,
+    gradientStops,
+    state.backgroundColor,
+  );
+}
+
+function resolveVisualFamilyBackground(backgroundLocked: boolean) {
+  return backgroundLocked
+    ? useInstrumentStore.getState().backgroundColor
+    : createRandomBackgroundColor();
+}
+
+function usesVisualFamilyGenerator(
+  state: InstrumentState,
+  override: VisualRandomizerOverride,
+) {
+  return override !== 'lineage-tonal'
+    || !selectIndexedLineageControlsAvailable(state);
 }

@@ -3,7 +3,11 @@ import {
   type GradientDistributionPresetId,
 } from '../constants/visualPresets';
 import { stopsFromColors } from '../utilities/gradientUtils';
-import { choose } from '../utilities/randomUtils';
+import {
+  choose,
+  pickWeighted,
+  type WeightedOption,
+} from '../utilities/randomUtils';
 
 export function createGradientStopsWithRandomDistribution(
   colors: string[],
@@ -14,6 +18,21 @@ export function createGradientStopsWithRandomDistribution(
     createGradientDistributionPositions(
       colors.length,
       choose(distributionOptions),
+    ),
+  );
+}
+
+export function createGradientStopsWithWeightedDistribution(
+  colors: string[],
+  distributionOptions: readonly WeightedOption<
+    GradientDistributionPresetId
+  >[],
+) {
+  return stopsFromColors(
+    colors,
+    createGradientDistributionPositions(
+      colors.length,
+      pickWeighted(distributionOptions),
     ),
   );
 }

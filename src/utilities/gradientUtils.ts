@@ -17,6 +17,24 @@ export function sortGradientStopsByPosition<
 }
 
 export function createJitteredPositions(count: number, jitter: number) {
+  if (count <= 0) {
+    return [];
+  }
+
+  if (count === 1) {
+    return [0];
+  }
+
+  const spacing = 100 / (count - 1);
+  const maximumOrderedJitter = Math.max(
+    0,
+    Math.floor((spacing - 1) / 2),
+  );
+  const safeJitter = Math.min(
+    Math.abs(Math.trunc(jitter)),
+    maximumOrderedJitter,
+  );
+
   return Array.from({ length: count }, (_, index) => {
     if (index === 0) {
       return 0;
@@ -26,8 +44,10 @@ export function createJitteredPositions(count: number, jitter: number) {
       return 100;
     }
 
-    const basePosition = (100 / (count - 1)) * index;
-    return Math.round(basePosition + randomInteger(-jitter, jitter));
+    const basePosition = spacing * index;
+    return Math.round(
+      basePosition + randomInteger(-safeJitter, safeJitter),
+    );
   });
 }
 

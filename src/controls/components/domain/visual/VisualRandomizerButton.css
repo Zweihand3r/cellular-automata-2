@@ -1,4 +1,4 @@
-.visual-randomizer-archetype-popover {
+.visual-randomizer-picker-popover {
   width: max-content;
   max-width: calc(100vw - 16px);
   gap: 2px;
@@ -10,4 +10,15 @@
     var(--shadow-control),
     0 12px 28px var(--shadow-overlay);
   backdrop-filter: none;
+}
+
+.visual-randomizer-picker {
+  display: grid;
+  min-width: 164px;
+}
+
+.visual-randomizer-picker-controls {
+  margin-bottom: 4px;
+  padding: 2px 4px 5px;
+  border-bottom: 1px solid var(--border-control-muted);
 }
