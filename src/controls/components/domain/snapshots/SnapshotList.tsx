@@ -1,4 +1,3 @@
-import { useRef, useState, type CSSProperties } from 'react';
 import { Trash2 } from 'lucide-react';
 import type {
   InstrumentSnapshot,
@@ -6,12 +5,11 @@ import type {
   InstrumentSnapshotItem,
 } from '../../../../state/snapshots/snapshotTypes';
 import { Button } from '../../ui/Button';
-import { FloatingTooltip } from '../../ui/FloatingTooltip';
+import { ColorStripPreview } from '../../ui/ColorStripPreview';
+import { PreviewCard } from '../../ui/PreviewCard';
 import { createSnapshotDescriptor } from './snapshotPresentation';
 import { SnapshotStateTooltip } from './SnapshotStateTooltip';
 import './SnapshotList.css';
-
-const TOOLTIP_DELAY_MS = 350;
 
 export type SnapshotListProps = {
   activeSnapshotId: string | null;
@@ -60,8 +58,6 @@ function SnapshotListItem({
   onApply,
   onDelete,
 }: SnapshotListItemProps) {
-  const contentRef = useRef<HTMLButtonElement>(null);
-  const [isTooltipVisible, setIsTooltipVisible] = useState(false);
   const { snapshot } = item;
   const descriptor = createSnapshotDescriptor(snapshot);
   const isManualSnapshot = item.source === 'saved';
@@ -72,51 +68,26 @@ function SnapshotListItem({
   });
 
   return (
-    <>
-      <article className={`snapshot-list-item ${isActive ? 'is-active' : ''}`}>
-        <button
-          ref={contentRef}
-          type="button"
-          className="snapshot-list-item-content"
-          aria-current={isActive ? 'true' : undefined}
-          onBlur={() => setIsTooltipVisible(false)}
-          onClick={() => {
-            setIsTooltipVisible(false);
-            if (!isActive) {
-              onApply(item.id);
-            }
-          }}
-          onFocus={() => setIsTooltipVisible(true)}
-          onPointerEnter={() => setIsTooltipVisible(true)}
-          onPointerLeave={() => setIsTooltipVisible(false)}
-        >
-          <div className="snapshot-list-item-text">
-            <span className="snapshot-list-item-title">
-              <span>{title}</span>
-            </span>
-            <span>{meta}</span>
-          </div>
-          <SnapshotVisualPreview snapshot={snapshot} />
-        </button>
-
-        {onDelete && (
-          <div className="snapshot-list-item-actions">
-            <Button
-              aria-label="Delete snapshot"
-              className="snapshot-delete-button"
-              icon={<Trash2 size={14} strokeWidth={2.4} />}
-              onClick={() => onDelete(item.id)}
-            />
-          </div>
-        )}
-      </article>
-      <FloatingTooltip
-        anchorRef={contentRef}
-        delay={TOOLTIP_DELAY_MS}
-        label={<SnapshotStateTooltip snapshot={snapshot} />}
-        visible={isTooltipVisible}
-      />
-    </>
+    <PreviewCard
+      actions={onDelete ? (
+        <Button
+          aria-label="Delete snapshot"
+          className="snapshot-delete-button"
+          icon={<Trash2 size={14} strokeWidth={2.4} />}
+          onClick={() => onDelete(item.id)}
+        />
+      ) : undefined}
+      isActive={isActive}
+      preview={<SnapshotVisualPreview snapshot={snapshot} />}
+      summary={meta}
+      title={title}
+      tooltip={<SnapshotStateTooltip snapshot={snapshot} />}
+      onSelect={() => {
+        if (!isActive) {
+          onApply(item.id);
+        }
+      }}
+    />
   );
 }
 
@@ -126,25 +97,17 @@ type SnapshotVisualPreviewProps = {
 
 function SnapshotVisualPreview({ snapshot }: SnapshotVisualPreviewProps) {
   const visual = createSnapshotVisual(snapshot);
-  const previewStyle = {
-    '--snapshot-preview-bg': visual.backgroundColor,
-    '--snapshot-preview-strip': visual.primary,
-    '--snapshot-preview-age-strip': visual.age,
-    '--snapshot-preview-secondary-strip': visual.secondary,
-  } as CSSProperties;
 
   return (
-    <div className="snapshot-visual-preview" style={previewStyle} aria-hidden="true">
-      <span className="snapshot-background-swatch" />
-      {visual.isLifecycle ? (
-        <span className="snapshot-lifecycle-strips">
-          <span className="snapshot-gradient-strip snapshot-age-strip" />
-          <span className="snapshot-gradient-strip snapshot-secondary-strip" />
-        </span>
-      ) : (
-        <span className="snapshot-gradient-strip" />
-      )}
-    </div>
+    <ColorStripPreview
+      backgroundColor={visual.backgroundColor}
+      strips={visual.isLifecycle
+        ? [
+            { background: visual.age },
+            { background: visual.secondary },
+          ]
+        : [{ background: visual.primary }]}
+    />
   );
 }
 

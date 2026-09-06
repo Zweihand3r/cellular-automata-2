@@ -1,9 +1,5 @@
-import {
-  DEFAULT_BACKGROUND_COLOR,
-  DEFAULT_EXPERIMENTAL_GLOW_RADIUS,
-  DEFAULT_MONO_COLOR,
-  DEFAULT_REFRACTORY_GRADIENT_STOPS,
-} from '../../constants/visualPresets';
+import { CANONICAL_INITIAL_VISUAL_PROFILE } from '../../constants/initialVisualProfiles';
+import { DEFAULT_EXPERIMENTAL_GLOW_RADIUS } from '../../constants/visualPresets';
 import {
   DEFAULT_TRAIL_ONSET,
   DEFAULT_VISUAL_LAYERS,
@@ -45,16 +41,6 @@ import {
   type InstrumentSnapshotGradientStop,
   type PartialFlatInstrumentSnapshot,
 } from './snapshotTypes';
-
-const DEFAULT_AGE_GRADIENT_STOPS: InstrumentSnapshotGradientStop[] = [
-  [DEFAULT_BACKGROUND_COLOR, 0],
-  [DEFAULT_MONO_COLOR, 100],
-];
-
-const DEFAULT_TRAIL_GRADIENT_STOPS: InstrumentSnapshotGradientStop[] = [
-  [DEFAULT_MONO_COLOR, 0],
-  [DEFAULT_BACKGROUND_COLOR, 100],
-];
 
 export const DEFAULT_INSTRUMENT_SNAPSHOT: FlatInstrumentSnapshot = {
   version: INSTRUMENT_SNAPSHOT_VERSION,
@@ -108,26 +94,30 @@ export const DEFAULT_INSTRUMENT_SNAPSHOT: FlatInstrumentSnapshot = {
     seedAgeStampMode: DEFAULT_SEED_SETTINGS.ageStampMode,
     seedLineageStampMode: DEFAULT_SEED_LINEAGE_STAMP_MODE,
     seedInverted: DEFAULT_SEED_SETTINGS.inverted,
-    backgroundColor: DEFAULT_BACKGROUND_COLOR,
-    monoColor: DEFAULT_MONO_COLOR,
+    backgroundColor: CANONICAL_INITIAL_VISUAL_PROFILE.backgroundColor,
+    monoColor: CANONICAL_INITIAL_VISUAL_PROFILE.monoColor,
     lineageColorEnabled: false,
     deathLineagesEnabled: false,
     lineageMixAmount: 0.7,
     visualLayers: { ...DEFAULT_VISUAL_LAYERS },
     trailOnset: DEFAULT_TRAIL_ONSET,
-    ageGradientStops: DEFAULT_AGE_GRADIENT_STOPS.map(
-      ([color, position]): InstrumentSnapshotGradientStop => [color, position],
-    ),
-    ageLength: 128,
-    ageLoop: true,
-    trailGradientStops: DEFAULT_TRAIL_GRADIENT_STOPS.map(
-      ([color, position]): InstrumentSnapshotGradientStop => [color, position],
-    ),
-    trailLength: 640,
-    trailLoop: false,
-    refractoryGradientStops: DEFAULT_REFRACTORY_GRADIENT_STOPS.map(
+    ageGradientStops: CANONICAL_INITIAL_VISUAL_PROFILE.ageGradientStops.map(
       ({ color, position }): InstrumentSnapshotGradientStop => [color, position],
     ),
+    ageLength: CANONICAL_INITIAL_VISUAL_PROFILE.ageLength,
+    ageLoop: CANONICAL_INITIAL_VISUAL_PROFILE.ageLoop,
+    trailGradientStops: CANONICAL_INITIAL_VISUAL_PROFILE.trailGradientStops.map(
+      ({ color, position }): InstrumentSnapshotGradientStop => [color, position],
+    ),
+    trailLength: CANONICAL_INITIAL_VISUAL_PROFILE.trailLength,
+    trailLoop: CANONICAL_INITIAL_VISUAL_PROFILE.trailLoop,
+    refractoryGradientStops:
+      CANONICAL_INITIAL_VISUAL_PROFILE.refractoryGradientStops.map(
+        ({ color, position }): InstrumentSnapshotGradientStop => [
+          color,
+          position,
+        ],
+      ),
     experimentalGlowEnabled: false,
     experimentalGlowRadius: DEFAULT_EXPERIMENTAL_GLOW_RADIUS,
     persistenceAmount: 0,

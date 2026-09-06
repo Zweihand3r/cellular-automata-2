@@ -116,10 +116,6 @@ export const MAX_AGE_GRADIENT_STOPS = 12;
 export const MAX_PHASE_LENGTH_STEPS = 4096;
 export const DEFAULT_BACKGROUND_COLOR = '#000000';
 export const DEFAULT_MONO_COLOR = '#ffffff';
-export const DEFAULT_REFRACTORY_GRADIENT_STOPS: AgeGradientStop[] = [
-  { color: '#ff9a00', position: 0 },
-  { color: '#a80000', position: 100 },
-];
 export const STRUCTURED_VISUAL_AGE_LENGTH_RANGE = [6, 28] as const;
 export const DEFAULT_EXPERIMENTAL_GLOW_RADIUS = 16;
 export const MAX_EXPERIMENTAL_GLOW_RADIUS = 32;
@@ -172,9 +168,8 @@ export const GRADIENT_DISTRIBUTION_PRESETS:
 
 export const GRADIENT_TIMING_PRESETS = GRADIENT_DISTRIBUTION_PRESETS;
 
-// AGE_GRADIENT_PRESETS, TRAIL_GRADIENT_PRESETS, and
-// REFRACTORY_GRADIENT_PRESETS are intentionally retained while their 2D UI is
-// deferred. Future visual-family and preset work may reuse them.
+// These layer-scoped presets remain available to Volume and provide source
+// material for complete 2D Visual presets.
 export const AGE_GRADIENT_PRESETS: AgeGradientPreset[] = [
   {
     id: 'rgb-pulse',

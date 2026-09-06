@@ -7,9 +7,9 @@ import {
   type GradientTimingPresetId,
 } from '../../../constants/visualPresets';
 import {
-  sortGradientStopsByPosition,
   type GradientStopsUpdater,
 } from '../../../utilities/gradientUtils';
+import { GradientPreview } from '../../components/domain/visual/GradientPreview';
 import { Button } from '../../components/ui/Button';
 import { ColorPicker } from '../../components/ui/color-picker/ColorPicker';
 import {
@@ -256,32 +256,6 @@ export function GradientStopEditor({
       </div>
     </div>
   );
-}
-
-export type GradientPreviewProps = {
-  stops: ReadonlyArray<{ color: string; position: number }>;
-};
-
-export function GradientPreview({ stops }: GradientPreviewProps) {
-  return (
-    <div className="gradient-preview">
-      <span
-        aria-hidden="true"
-        className="gradient-preview-strip"
-        style={{ background: createGradientPreview(stops) }}
-      />
-    </div>
-  );
-}
-
-function createGradientPreview(
-  stops: ReadonlyArray<{ color: string; position: number }>,
-) {
-  const gradientStops = sortGradientStopsByPosition(stops)
-    .map((stop) => `${stop.color} ${stop.position}%`)
-    .join(', ');
-
-  return `linear-gradient(90deg, ${gradientStops})`;
 }
 
 function isSliderPositionKey(event: KeyboardEvent<HTMLInputElement>) {

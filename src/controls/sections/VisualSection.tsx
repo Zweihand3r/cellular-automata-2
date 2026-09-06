@@ -11,6 +11,7 @@ import { VisualCompositionSelectView } from '../components/domain/visual/VisualC
 import { VisualFamilyActionRow } from '../components/domain/visual/VisualFamilyActionRow';
 import { VisualLayerButtonToggle } from '../components/domain/visual/VisualLayerButtonToggle';
 import { VisualLayerToggleGroup } from '../components/domain/visual/VisualLayerToggleGroup';
+import { VisualPresetMenu } from '../components/domain/visual/VisualPresetMenu';
 import { VisualRandomizerButton } from '../components/domain/visual/VisualRandomizerButton';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
@@ -112,6 +113,16 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
           id: 'visual-layers',
           visibility: 'collapsed',
         },
+        {
+          content: (
+            <VisualPresetMenu
+              size={HEADER_ACTION_SIZE}
+              variant="toolbar"
+            />
+          ),
+          id: 'visual-presets',
+          visibility: 'collapsed',
+        },
       ]}
       sectionId="visual"
       randomize={{
@@ -152,6 +163,7 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
         onChange={(value) => setRandomizerStrategy('visualFamily', value)}
         onEditorOpen={onVisualCustomizationOpen}
         onRandomize={randomizeVisualFamily}
+        presetMenu={<VisualPresetMenu />}
       />
 
       <CompactGradientSummary

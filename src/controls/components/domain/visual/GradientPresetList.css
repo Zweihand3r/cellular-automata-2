@@ -64,9 +64,10 @@
   border-radius: 999px;
 }
 
-.gradient-preset-strip {
-  width: 100%;
+.gradient-preset-item > .gradient-preview {
+  margin-top: 0;
+}
+
+.gradient-preset-item .gradient-preview-strip {
   height: 7px;
-  border-radius: 999px;
-  border: 1px solid var(--border-control-muted);
 }

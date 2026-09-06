@@ -8,6 +8,7 @@ import {
   TRAIL_LAYER_RANDOMIZER_STYLES,
 } from '../../visual/visualLayerRandomizerContract';
 import { getVisualCompositionId } from '../../constants/visualCompositions';
+import { applyVisualPreset } from '../../state/applyVisualPreset';
 import {
   selectLineageColorsActive,
   useInstrumentStore,
@@ -18,6 +19,7 @@ import { RandomizerLockToolbarButton } from '../components/domain/randomizer/Ran
 import { PhaseLengthToolbarControl } from '../components/domain/visual/PhaseLengthToolbarControl';
 import { VisualCompositionSelectView } from '../components/domain/visual/VisualCompositionSelectView';
 import { VisualLayerToolbarToggle } from '../components/domain/visual/VisualLayerToolbarToggle';
+import { VisualPresetList } from '../components/domain/visual/VisualPresetList';
 import { VisualRandomizerToolbarButton } from '../components/domain/visual/VisualRandomizerToolbarButton';
 import { formatActiveVisualStyle } from '../components/domain/visual/visualRandomizerPresentation';
 import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
@@ -152,6 +154,7 @@ export function VisualCustomizationScreen({
               'visual-age',
               'visual-refractory',
               'visual-trails',
+              'visual-presets',
             ]}
           />,
         ]}
@@ -413,6 +416,15 @@ export function VisualCustomizationScreen({
           {lineageColorsActive && <LineageStrengthControl />}
           <PersistenceVisualControls />
         </PanelScreenInset>
+
+        <CollapsibleSectionStack className="visual-preset-sections">
+          <CollapsibleSection
+            sectionId="visual-presets"
+            title="Presets"
+          >
+            <VisualPresetList onSelectPreset={applyVisualPreset} />
+          </CollapsibleSection>
+        </CollapsibleSectionStack>
       </PanelScreenContent>
 
       <ToolbarButton

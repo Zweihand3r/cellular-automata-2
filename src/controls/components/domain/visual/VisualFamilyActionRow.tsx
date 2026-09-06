@@ -1,4 +1,5 @@
 import { Shuffle } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { VISUAL_FAMILY_STRATEGIES } from '../../../../constants/visualPresets';
 import type {
   VisualFamilyStrategySelection,
@@ -20,6 +21,7 @@ export type VisualFamilyActionRowProps = {
   onChange: (value: VisualFamilyStrategySelection) => void;
   onEditorOpen: () => void;
   onRandomize: () => void;
+  presetMenu: ReactNode;
 };
 
 export function VisualFamilyActionRow({
@@ -27,6 +29,7 @@ export function VisualFamilyActionRow({
   onChange,
   onEditorOpen,
   onRandomize,
+  presetMenu,
 }: VisualFamilyActionRowProps) {
   const selectedLabel = value === 'any'
     ? 'Any'
@@ -56,7 +59,10 @@ export function VisualFamilyActionRow({
         />
       </div>
 
-      <Button fullWidth onClick={onEditorOpen}>Visual editor</Button>
+      <div className="visual-family-editor-group">
+        <Button fullWidth onClick={onEditorOpen}>Visual editor</Button>
+        {presetMenu}
+      </div>
     </div>
   );
 }

@@ -17,6 +17,7 @@ type ToolbarPopoverButtonBaseProps = {
   inputHints?: readonly TooltipInputHint[];
   popoverClassName?: string;
   popoverLabel?: string;
+  popoverRole?: 'dialog' | 'menu';
   size?: number | string;
 };
 
@@ -48,6 +49,7 @@ export function ToolbarPopoverButton({
   onPrimaryAction,
   popoverClassName,
   popoverLabel = label,
+  popoverRole,
   popoverTrigger = 'click',
   size,
   triggerContent,
@@ -57,6 +59,7 @@ export function ToolbarPopoverButton({
       disabled={disabled}
       popoverClassName={popoverClassName}
       popoverLabel={popoverLabel}
+      popoverRole={popoverRole}
       popoverTrigger={popoverTrigger}
       renderTrigger={({
         ariaControls,

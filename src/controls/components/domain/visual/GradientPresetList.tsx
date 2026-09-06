@@ -7,6 +7,7 @@ import {
   type TrailGradientPreset,
   type RefractoryGradientPreset,
 } from '../../../../constants/visualPresets';
+import { GradientPreview } from './GradientPreview';
 import './GradientPresetList.css';
 
 export function AgeGradientPresetList({
@@ -111,22 +112,9 @@ function GradientPresetList<TPreset extends {
               {getMeta(preset)}
             </span>
           </span>
-          <span
-            className="gradient-preset-strip"
-            style={{ background: createGradientPreview(preset.stops) }}
-          />
+          <GradientPreview stops={preset.stops} />
         </button>
       ))}
     </div>
   );
-}
-
-function createGradientPreview(stops: AgeGradientStop[]) {
-  const gradientStops = stops
-    .slice()
-    .sort((left, right) => left.position - right.position)
-    .map((stop) => `${stop.color} ${stop.position}%`)
-    .join(', ');
-
-  return `linear-gradient(90deg, ${gradientStops})`;
 }

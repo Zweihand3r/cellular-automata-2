@@ -1,0 +1,35 @@
+.color-strip-preview {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: var(--control-gap-sm);
+  min-width: 0;
+  align-items: center;
+}
+
+.color-strip-preview.without-background {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.color-strip-preview-background {
+  width: 16px;
+  min-width: 16px;
+  height: 16px;
+  border: 1px solid var(--border-control-muted);
+  border-radius: 999px;
+}
+
+.color-strip-preview-strips {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--control-gap-xs);
+  min-width: 0;
+}
+
+.color-strip-preview-strip {
+  width: 100%;
+  height: 8px;
+  min-width: 0;
+  border: 1px solid var(--border-control-muted);
+  border-radius: 999px;
+}

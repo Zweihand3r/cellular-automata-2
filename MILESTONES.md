@@ -17,9 +17,11 @@ porting the same composition and lifecycle to the Volume instrument.
 - Keep Trails onset independent of layer visibility: `At death` preserves the
   current overlap; `After refractory` produces Age -> Refractory -> Trails.
 - A composition lock preserves all layer toggles and Trails onset during
-  randomization; manual layer and recipe controls remain available. Layer
-  appearance locks protect colors/gradients; timing locks remain separate.
-  Disabled layers retain full appearance data.
+  randomization; manual layer and recipe controls remain available. Existing
+  timing locks remain separate. Exact per-layer appearance locks are deferred;
+  the Active visual style option provides targeted family-aware layer
+  regeneration without imposing cross-strategy lock semantics. Disabled layers
+  retain full appearance data.
 - The compact 2D Visual section uses segmented `A R T` layer toggles plus an
   eight-recipe Composition action. Direct toggles preserve Trails onset;
   explicit recipes apply their recommended onset and may be reapplied.
@@ -96,7 +98,11 @@ randomizers are implemented and have passed static review. The latest
 follow-up keeps Mono outside dedicated layer randomization, makes Echo loop
 consistently, and derives 2D Refractory Flow, Fade, and Stain from the retained
 visual context. Volume intentionally keeps its existing Flow/Echo/Stain
-contract. Per-layer appearance locks and browser verification remain pending.
+contract. Active visual style now supports targeted regeneration of one layer
+against the current resolved visual family. Exact per-layer appearance locks
+are intentionally deferred because retaining an arbitrary gradient while
+changing the family strategy would produce constrained cross-strategy hybrids.
+Formal browser verification remains pending.
 
 - [x] Generate Background, Mono, Age, Refractory, and Trails from one visual
   family, including disabled layers. Reuse the existing gradient generators
@@ -104,13 +110,18 @@ contract. Per-layer appearance locks and browser verification remain pending.
 - [x] Randomize layer composition independently, respect the composition lock,
   and exclude unavailable Refractory results for C2 rules.
 - [x] Add dedicated Age, Refractory, and Trails appearance randomizers while
-  retaining the existing timing locks.
-- [ ] Add per-layer appearance locks and treat locked colors/gradients as
-  family anchors during family generation.
+  retaining the existing timing locks. Active visual style can regenerate one
+  layer against the current resolved family without changing the other layers.
+- [ ] **Deferred:** Add exact per-layer appearance/layer locks. Revisit only
+  with an explicit contract for applying a newly selected family strategy
+  around a locked gradient from a different strategy.
 - [x] Preserve Any/Structured and lineage-tonal behavior.
 
-## Phase 5: 2D Persistence
+## Phase 5: Visual Presets And 2D Persistence
 
+- [x] Add complete family-level 2D Visual presets with strategy provenance,
+  preset-owned composition and Trails onset, and complete retained data for
+  disabled layers. Keep Glow and Persistence independent of presets.
 - [ ] Keep defaults, saved/clipboard snapshots, randomizer persistence, and
   snapshot presentation aligned with profiles, locks, onset, and Persistence.
 - [ ] Bump the snapshot version for schema changes and reject older or
@@ -121,8 +132,8 @@ contract. Per-layer appearance locks and browser verification remain pending.
 ## Phase 6: Volume Port
 
 - [ ] Replace `VolumeColorMode` with Age, Refractory, and Trails layer flags,
-  the shared composition lock, layer appearance locks, and matching shortcuts
-  and controls.
+  the shared composition lock, and matching shortcuts and controls. Do not add
+  Volume layer locks ahead of a settled 2D lock contract.
 - [ ] Convert Volume `G+B` to the tagged Age/Trails contract. Advance Trails
   at death or after refractory release and align seed and mutation passes.
 - [ ] Extend voxel visibility and shading for Trails and the shared layer
@@ -136,8 +147,8 @@ contract. Per-layer appearance locks and browser verification remain pending.
 ## Phase 7: Verification And Cleanup
 
 - [ ] Verify all eight layer combinations, both Trails onsets, C2/C3+ rules,
-  shortcuts, randomizer locks, family coherence, and snapshot validation in
-  both instruments.
+  shortcuts, existing randomizer locks, Active visual style behavior, family
+  coherence, and snapshot validation in both instruments.
 - [ ] Regression-test 2D lineage/glow/Persistence/planet behavior and Volume
   lineage/sizing/lighting/preview/voxel visibility.
 - [ ] Remove obsolete mode enums, selectors, branches, uniforms, mode-specific
@@ -149,11 +160,18 @@ contract. Per-layer appearance locks and browser verification remain pending.
 ## Exit Condition
 
 Every current visual can be reproduced through layers, complete coherent
-families survive layer toggling, randomization and locks work at composition
-and appearance levels, and both instruments support immediate and sequential
-Age/Refractory/Trails lifecycles without legacy mode paths.
+families survive layer toggling, randomization and the current composition and
+timing locks work as intended, and both instruments support immediate and
+sequential Age/Refractory/Trails lifecycles without legacy mode paths.
 
 ## Deferred
 
-- Blended Refractory/Trails composition and per-layer activation pins.
-- Simultaneous immediate and post-refractory trail clocks.
+- Exact per-layer appearance/layer locks during family generation. Active
+  visual style is the current targeted alternative; reconsider locks only with
+  defined cross-strategy behavior for retained gradients.
+- Blended Refractory/Trails composition and per-layer activation pins. These
+  remain unimplemented: Refractory still replaces Trails where both apply, and
+  only the shared composition lock can pin layer activation during
+  randomization.
+- Simultaneous immediate and post-refractory trail clocks. This remains
+  unimplemented: one tagged Trails phase follows the single selected onset.

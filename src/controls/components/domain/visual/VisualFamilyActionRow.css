@@ -4,7 +4,8 @@
   gap: var(--control-gap-sm);
 }
 
-.visual-family-action-row > .control-button {
+.visual-family-action-row > .control-button,
+.visual-family-editor-group {
   min-width: 0;
 }
 
@@ -42,5 +43,39 @@
 
 .visual-family-action-group > .control-button:hover,
 .visual-family-action-group > .control-button:focus-visible {
+  border-left-color: var(--border-control-hover);
+}
+
+.visual-family-editor-group {
+  display: flex;
+  align-items: stretch;
+}
+
+.visual-family-editor-group > .control-button {
+  position: relative;
+  z-index: 0;
+}
+
+.visual-family-editor-group > .control-button:first-child {
+  min-width: 0;
+  flex: 1 1 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.visual-family-editor-group > .preset-menu-trigger.control-button {
+  margin-left: -1px;
+  border-left-color: var(--transparent);
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.visual-family-editor-group > .control-button:hover,
+.visual-family-editor-group > .control-button:focus-visible {
+  z-index: 1;
+}
+
+.visual-family-editor-group > .preset-menu-trigger.control-button:hover,
+.visual-family-editor-group > .preset-menu-trigger.control-button:focus-visible {
   border-left-color: var(--border-control-hover);
 }

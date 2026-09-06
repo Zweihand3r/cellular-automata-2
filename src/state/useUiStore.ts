@@ -41,6 +41,7 @@ export type ControlSectionId =
   | 'visual-age'
   | 'visual-refractory'
   | 'visual-trails'
+  | 'visual-presets'
   | 'volume'
   | 'volume-randomizer'
   | 'volume-randomizer-rule'
@@ -111,6 +112,7 @@ const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   'visual-age': false,
   'visual-refractory': false,
   'visual-trails': false,
+  'visual-presets': false,
   volume: false,
   'volume-randomizer': true,
   'volume-randomizer-rule': false,

@@ -34,6 +34,7 @@ export type PopoverTriggerProps = {
   renderTrigger: (props: PopoverTriggerRenderProps) => ReactNode;
   disabled?: boolean;
   popoverClassName?: string;
+  popoverRole?: 'dialog' | 'menu';
   popoverTrigger?: 'click' | 'context-menu';
   onPrimaryAction?: () => void;
 };
@@ -44,6 +45,7 @@ export function PopoverTrigger({
   onPrimaryAction,
   popoverClassName,
   popoverLabel,
+  popoverRole = 'dialog',
   popoverTrigger = 'click',
   renderTrigger,
 }: PopoverTriggerProps) {
@@ -99,7 +101,7 @@ export function PopoverTrigger({
       {renderTrigger({
         ariaControls: isOpen ? popoverId : undefined,
         ariaExpanded: isOpen,
-        ariaHasPopup: 'dialog',
+        ariaHasPopup: popoverRole,
         disabled,
         triggerRef,
         onClick: handleClick,
@@ -112,7 +114,7 @@ export function PopoverTrigger({
           id={popoverId}
           aria-label={popoverLabel}
           className={popoverClassName}
-          role="dialog"
+          role={popoverRole}
           style={position}
           tabIndex={-1}
         >

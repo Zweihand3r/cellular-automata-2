@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import type { VisualFamilyStrategyId } from '../constants/visualPresets';
 import type { VisualLayerId } from '../constants/visualLayers';
 import { createRandomBackgroundColor } from '../visual/backgroundColorRandomizer';
+import { getInitialSessionVisualStrategy } from '../visual/initialVisualProfile';
 import {
   captureResolvedVisualStyle,
   updateResolvedVisualLayerColors,
@@ -455,7 +456,7 @@ function createVisualFamilyGeneration(
 
 function createInitialActiveVisualStyle() {
   return captureCurrentResolvedVisualStyle(
-    resolveVisualFamilyStrategy(initialRandomizerStrategies),
+    getInitialSessionVisualStrategy(),
   );
 }
 

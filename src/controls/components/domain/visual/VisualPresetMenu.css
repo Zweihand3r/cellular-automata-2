@@ -1,0 +1,9 @@
+.preset-menu.visual-preset-menu.popover-surface {
+  width: min(220px, calc(100vw - 16px));
+}
+
+.visual-preset-menu .preset-menu-item {
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 7px;
+}

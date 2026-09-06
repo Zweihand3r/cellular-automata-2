@@ -1,6 +1,6 @@
 .floating-tooltip {
   position: fixed;
-  z-index: 20;
+  z-index: 60;
   width: max-content;
   max-width: 220px;
   padding: 5px 7px;

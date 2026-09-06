@@ -21,6 +21,7 @@ type PopoverButtonBaseProps = {
   inputHints?: readonly TooltipInputHint[];
   popoverClassName?: string;
   popoverLabel?: string;
+  popoverRole?: 'dialog' | 'menu';
   triggerContent?: ReactNode;
   variant?: ButtonVariant;
 };
@@ -49,6 +50,7 @@ export function PopoverButton({
   onPrimaryAction,
   popoverClassName,
   popoverLabel = label,
+  popoverRole,
   popoverTrigger = 'click',
   triggerContent,
   variant = 'secondary',
@@ -58,6 +60,7 @@ export function PopoverButton({
       disabled={disabled}
       popoverClassName={popoverClassName}
       popoverLabel={popoverLabel}
+      popoverRole={popoverRole}
       popoverTrigger={popoverTrigger}
       renderTrigger={({
         ariaControls,

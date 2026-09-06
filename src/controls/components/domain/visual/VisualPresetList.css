@@ -1,0 +1,5 @@
+.visual-preset-list {
+  display: grid;
+  gap: var(--control-gap-sm);
+  min-width: 0;
+}

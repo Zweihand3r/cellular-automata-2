@@ -1,0 +1,99 @@
+.preview-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--control-gap-md);
+  align-items: center;
+  min-width: 0;
+  min-height: 56px;
+  padding: 6px;
+  border: 1px solid var(--border-control-muted);
+  border-radius: var(--control-radius);
+  background: var(--surface-control);
+  box-shadow: var(--shadow-control);
+}
+
+.preview-card:hover {
+  border-color: var(--border-control-hover);
+  background: var(--surface-control-hover);
+}
+
+.preview-card.is-active {
+  border-color: var(--border-primary-hover);
+  background: var(--surface-control-pressed);
+  color: var(--text-primary);
+}
+
+.preview-card-content {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  gap: var(--control-gap-sm);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--transparent);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.preview-card-content:hover,
+.preview-card-content:focus-visible {
+  border-color: var(--transparent);
+  background: var(--transparent);
+}
+
+.preview-card-content:focus-visible {
+  outline: 1px solid var(--focus-primary-soft);
+  outline-offset: 2px;
+}
+
+.preview-card-content:active {
+  background: var(--transparent);
+  color: inherit;
+  transform: none;
+}
+
+.preview-card-text {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-width: 0;
+  align-items: center;
+  gap: var(--control-gap-md);
+  overflow: hidden;
+}
+
+.preview-card-title,
+.preview-card-summary {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preview-card-title {
+  color: var(--text-control);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+  line-height: 1.2;
+}
+
+.preview-card.is-active .preview-card-title {
+  color: var(--text-primary);
+}
+
+.preview-card-summary {
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: var(--control-font-weight);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.preview-card-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--control-gap-xs);
+}

@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import type { AgeGradientStop } from '../../../constants/visualPresets';
+import { GradientPreview } from '../../components/domain/visual/GradientPreview';
 import { Button } from '../../components/ui/Button';
 import { ControlSummary } from '../../components/layout/ControlSummary';
-import { GradientPreview } from './GradientStopEditor';
 import './CompactGradientSummary.css';
 
 export type CompactGradientSummaryProps = {

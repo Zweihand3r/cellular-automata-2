@@ -1,8 +1,6 @@
 import {
-  DEFAULT_BACKGROUND_COLOR,
   DEFAULT_EXPERIMENTAL_GLOW_RADIUS,
   DEFAULT_MONO_COLOR,
-  DEFAULT_REFRACTORY_GRADIENT_STOPS,
   MAX_AGE_GRADIENT_STOPS,
   MAX_EXPERIMENTAL_GLOW_RADIUS,
   MAX_PHASE_LENGTH_STEPS,
@@ -14,34 +12,26 @@ import {
 } from '../../constants/visualLayers';
 import { getVisualCompositionRecipe } from '../../constants/visualCompositions';
 import { clamp, clampInteger } from '../../utilities/numberUtils';
-import { createRandomAgeGradient } from '../../visual/ageGradientRandomizer';
-import { createRandomTrailGradient } from '../../visual/trailGradientRandomizer';
+import { getInitialSessionVisualProfile } from '../../visual/initialVisualProfile';
 import type {
   InstrumentSliceCreator,
   VisualSlice,
 } from './instrumentTypes';
 
-const initialAgeVisual = createRandomAgeGradient({
-  backgroundColor: DEFAULT_BACKGROUND_COLOR,
-});
-const initialTrailVisual = createRandomTrailGradient({
-  backgroundColor: DEFAULT_BACKGROUND_COLOR,
-});
+const initialVisualProfile = getInitialSessionVisualProfile();
 
 export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => ({
-  backgroundColor: DEFAULT_BACKGROUND_COLOR,
-  monoColor: DEFAULT_MONO_COLOR,
+  backgroundColor: initialVisualProfile.backgroundColor,
+  monoColor: initialVisualProfile.monoColor,
   visualLayers: { ...DEFAULT_VISUAL_LAYERS },
   trailOnset: DEFAULT_TRAIL_ONSET,
-  ageGradientStops: initialAgeVisual.ageGradientStops,
-  ageLength: initialAgeVisual.ageLength,
-  ageLoop: initialAgeVisual.ageLoop,
-  trailGradientStops: initialTrailVisual.trailGradientStops,
-  trailLength: initialTrailVisual.trailLength,
-  trailLoop: initialTrailVisual.trailLoop,
-  refractoryGradientStops: DEFAULT_REFRACTORY_GRADIENT_STOPS.map(
-    (stop) => ({ ...stop }),
-  ),
+  ageGradientStops: initialVisualProfile.ageGradientStops,
+  ageLength: initialVisualProfile.ageLength,
+  ageLoop: initialVisualProfile.ageLoop,
+  trailGradientStops: initialVisualProfile.trailGradientStops,
+  trailLength: initialVisualProfile.trailLength,
+  trailLoop: initialVisualProfile.trailLoop,
+  refractoryGradientStops: initialVisualProfile.refractoryGradientStops,
   experimentalGlowEnabled: false,
   experimentalGlowRadius: DEFAULT_EXPERIMENTAL_GLOW_RADIUS,
   persistenceAmount: 0,
