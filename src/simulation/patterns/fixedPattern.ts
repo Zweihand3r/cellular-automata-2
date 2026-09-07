@@ -53,6 +53,12 @@ export type FixedPatternOffsetRanges = {
   y: { min: number; max: number };
 };
 
+export type PatternGridFit = {
+  fits: boolean;
+  overflowX: number;
+  overflowY: number;
+};
+
 export type TransformedSourcePattern = {
   height: number;
   sourceStates: Uint8Array;
@@ -161,6 +167,26 @@ export function getFixedPatternFootprint(
   return {
     height: pattern.height,
     width: pattern.width,
+  };
+}
+
+export function getPatternGridFit(
+  patternWidth: number,
+  patternHeight: number,
+  gridWidth: number,
+  gridHeight: number,
+): PatternGridFit {
+  const safePatternWidth = Math.max(1, Math.floor(patternWidth));
+  const safePatternHeight = Math.max(1, Math.floor(patternHeight));
+  const safeGridWidth = Math.max(1, Math.floor(gridWidth));
+  const safeGridHeight = Math.max(1, Math.floor(gridHeight));
+  const overflowX = Math.max(0, safePatternWidth - safeGridWidth);
+  const overflowY = Math.max(0, safePatternHeight - safeGridHeight);
+
+  return {
+    fits: overflowX === 0 && overflowY === 0,
+    overflowX,
+    overflowY,
   };
 }
 

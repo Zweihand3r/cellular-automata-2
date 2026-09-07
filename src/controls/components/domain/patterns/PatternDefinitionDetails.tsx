@@ -2,6 +2,7 @@ import { Star } from 'lucide-react';
 import type { PatternCatalogueDefinition } from '../../../../constants/patterns/patternDefinitions';
 import { PATTERN_RIGHTS } from '../../../../constants/patterns/patternRights';
 import type { DecodedPattern } from '../../../../simulation/patterns/decodePatternRle';
+import { getPatternGridFit } from '../../../../simulation/patterns/fixedPattern';
 import {
   matchesPatternDocumentedRule,
 } from '../../../../simulation/patterns/patternRules';
@@ -28,6 +29,8 @@ type PatternDefinitionDetailsProps = {
   onOpenSeedDesigner?: () => void;
   onSeed?: () => void;
   pattern: DecodedPattern;
+  patternHeight: number;
+  patternWidth: number;
   role: PatternCatalogueRole;
 };
 
@@ -38,6 +41,8 @@ export function PatternDefinitionDetails({
   onOpenSeedDesigner,
   onSeed,
   pattern,
+  patternHeight,
+  patternWidth,
   role,
 }: PatternDefinitionDetailsProps) {
   const favoritePatternIds = usePatternCatalogueStore(
@@ -47,6 +52,7 @@ export function PatternDefinitionDetails({
   const activeNeighborhoodMask = useInstrumentStore(
     (state) => state.ruleNeighborhoodMask,
   );
+  const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
   const togglePatternFavorite = usePatternCatalogueStore(
     (state) => state.togglePatternFavorite,
   );
@@ -62,6 +68,13 @@ export function PatternDefinitionDetails({
     activeRule,
     activeNeighborhoodMask,
   );
+  const gridIsReady = gridMetrics.columns > 0 && gridMetrics.rows > 0;
+  const gridFit = getPatternGridFit(
+    patternWidth,
+    patternHeight,
+    gridMetrics.columns,
+    gridMetrics.rows,
+  );
   const details = [
     { label: 'Rule', value: `${rule.name} \u00b7 ${rule.notation}` },
     { label: 'Neighborhood', value: rule.neighborhood },
@@ -69,7 +82,7 @@ export function PatternDefinitionDetails({
       label: 'Category',
       value: formatPatternCategory(definition.category),
     },
-    { label: 'Size', value: `${pattern.width} \u00d7 ${pattern.height}` },
+    { label: 'Size', value: `${patternWidth} \u00d7 ${patternHeight}` },
     { label: 'Occupied', value: String(pattern.occupiedCellCount) },
     ...(definition.tags?.length
       ? [{
@@ -95,6 +108,14 @@ export function PatternDefinitionDetails({
           </div>
         ))}
       </div>
+
+      {gridIsReady && !gridFit.fits && (
+        <p className="pattern-definition-grid-status">
+          Current grid: {gridMetrics.columns} \u00d7 {gridMetrics.rows}. This{' '}
+          {patternWidth} \u00d7 {patternHeight} pattern will be clipped; its
+          documented behavior may not reproduce.
+        </p>
+      )}
 
       <div className="pattern-definition-source">
         <span>{rights.attribution} \u00b7 {rights.license}</span>

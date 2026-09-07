@@ -2,6 +2,8 @@
 
 Research date: 2026-08-12
 
+Catalogue expansion pass: 2026-09-06
+
 This directory is the research reference for expanding the instrument's 2D
 neighborhood modes, rule presets, and fixed seed/brush patterns. It is limited
 to two-state outer-totalistic rules and standard Generations rules with range-1
@@ -54,8 +56,26 @@ breeders, including two `B3/S23/C3` breeders, while excluding a few patterns
 whose initial bounding boxes already exceed a 2K screen. Runtime growth is a
 separate concern.
 
+The 2026-09-06 dynamic-first catalogue pass retained 191 new current-rule
+source phases or collections: 79 Brush-sized, 63 Seed-sized, and 49
+Showcase-sized. It also isolated 55 particularly strong current-rule range-2
+objects behind a CAViewer redistribution-license gate. The selection contains
+no new still-life entry and includes twelve explicitly documented breeders
+plus three related quadratic-growth or space-filling phases.
+
+As of 2026-09-07, 82 of those candidates have been promoted into the runtime
+catalogue: all 55 compact Conway objects, all 15 Brush-sized current-rule
+non-Conway objects, and a further 12 curated Seed/Showcase entries. Together
+with the original 26 entries, the application catalogue now contains 108
+patterns. The expansion report records the exact implementation split and the
+109 candidates that remain in the main technical queue.
+
 ## Documents
 
+- [Pattern catalogue expansion, September 2026](catalogue-expansion-2026-09.md)
+  records the dynamic-first bulk candidate queue, breeder coverage, range-2
+  licensing gate, MCell reservoir, duplicate audit against the first 26
+  runtime patterns, and subsequent runtime-promotion status.
 - [Neighborhoods and rules](neighborhoods-and-rules.md) defines the documented
   range-1/range-2 neighborhood set and records recommended new rules.
 - [Existing preset audit](existing-preset-audit.md) checks every current preset

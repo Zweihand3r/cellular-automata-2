@@ -388,6 +388,8 @@ function PatternExpandedContent({
             onOpenSeedDesigner={() => onOpenSeedDesigner?.(selection)}
             onSeed={() => onSeed?.(selection)}
             pattern={pattern}
+            patternHeight={transformedPattern.height}
+            patternWidth={transformedPattern.width}
             role={role}
           />
         </div>

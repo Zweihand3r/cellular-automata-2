@@ -70,6 +70,10 @@ sources.
 | [CAViewer](https://github.com/jedlimlx/Cellular-Automaton-Viewer/tree/3b735a092181ca577142659dfa863fa3dc6344ad) | `3b735a092181ca577142659dfa863fa3dc6344ad` | `rules/HROT`, `rules/HROT Generations`, neighborhood support docs |
 | [LifeWiki pattern mirror](https://github.com/thomasdunn/cellular-automata-patterns/tree/da960825fd04aab401d040912d01ce1029172b18) | `da960825fd04aab401d040912d01ce1029172b18` | Pinned standalone RLEs for Toad, Diehard, and Gosper glider gun |
 
+All four repository heads were checked again on 2026-09-06 and still matched
+the revisions above. The later catalogue-expansion pass therefore reuses the
+same pins rather than silently mixing corpus dates.
+
 ## Primary References
 
 - [Golly Larger than Life help](https://golly.sourceforge.io/Help/Algorithms/Larger_than_Life.html): canonical neighborhood names, HROT/LtL notation,

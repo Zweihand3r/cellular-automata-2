@@ -3,6 +3,12 @@
 This is a source catalog and curation recommendation, not a claim that every
 listed file has already been converted into the app's seed format.
 
+The post-first-tranche bulk review is in
+[Pattern catalogue expansion, September 2026](catalogue-expansion-2026-09.md).
+It adds a dynamic-first queue, breeder coverage, an updated duplicate audit,
+separate rights/topology gates, and current runtime-promotion counts without
+turning this document into a second runtime manifest.
+
 The labels *current* and *new* refer to the preset snapshot audited on
 2026-08-12. Later runtime catalogue work does not change the historical
 coverage result recorded here.
@@ -177,12 +183,18 @@ comments identify periods for `1 x 1`, `3 x 3`, `5 x 5`, `7 x 7`, `9 x 9`,
 `11 x 11`, `13 x 13`, and `15 x 15`, ranging from p12 to p21,858,777,744.
 Store the individual square phases rather than the full demonstration stamp.
 
-All 46 current Moore-8 Generations presets have at least one exact authored
-MCell pattern. The largest declared MCell board in that corpus is `500 x 400`,
-so every authored file is within the 2K screen criterion. Particularly rich
-directories include Brian's Brain, Brain 6, Burst/Burst II, Ebb & Flow II,
-Rake, Snake, Star Wars, and Transers II. They contain explicitly named ships,
-guns, puffers, oscillators, emitters, stretchers, and collision studies.
+The MCell corpus has 579 files across 45 Moore-8 Generations rule-family
+directories. Those directories contain 50 distinct complete `B/S/C`
+configurations because Sticks and Worms mix state counts. Exact file headers,
+not folder names, are authoritative.
+Together with Golly's `9:43 at Knight` phase, this covered all 46 presets in
+the snapshot audited here. The five later Golly-backed additions bring the
+current application total to 51, each with at least one source phase. The
+largest declared MCell board in that corpus is `500 x 400`, so every authored
+file is within the 2K screen criterion. Particularly rich directories include
+Brian's Brain, Brain 6, Burst/Burst II, Ebb & Flow II, Rake, Snake, Star Wars,
+and Transers II. They contain explicitly named ships, guns, puffers,
+oscillators, emitters, stretchers, and collision studies.
 Source: [MCell Generations patterns](https://github.com/MiDevel/mcell-webapp/tree/c06c27d62ccf8044fde41002aa0732bf4738f008/data/patterns/Generations).
 
 ## von Neumann 4 Patterns

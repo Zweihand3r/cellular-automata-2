@@ -50,6 +50,7 @@
   text-decoration: underline;
 }
 
+.pattern-definition-grid-status,
 .pattern-definition-rule-status {
   margin: 0;
   color: var(--text-secondary);
