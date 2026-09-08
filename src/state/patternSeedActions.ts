@@ -11,77 +11,174 @@ import {
 import { useInstrumentStore } from './useInstrumentStore';
 import { notify } from './useNotificationStore';
 import { usePatternCatalogueStore } from './usePatternCatalogueStore';
+import {
+  cancelPendingPatternPayload,
+  prepareLatestPatternPayload,
+} from './patternPayloadActions';
 
-export function applyCurrentSeedWithPatternRulePolicy() {
-  const state = useInstrumentStore.getState();
+export async function applyCurrentSeedWithPatternRulePolicy() {
+  let state = useInstrumentStore.getState();
 
   if (state.seedModeId === 'fixed') {
-    applyPatternRulePolicy(state.fixedSeedPattern.patternId);
+    const patternId = state.fixedSeedPattern.patternId;
+
+    if (
+      !(await prepareLatestPatternPayload('seed', patternId))
+    ) {
+      return;
+    }
+
+    state = useInstrumentStore.getState();
+
+    if (
+      state.seedModeId !== 'fixed'
+      || state.fixedSeedPattern.patternId !== patternId
+    ) {
+      return;
+    }
+
+    applyPatternRulePolicy(patternId);
+  } else {
+    cancelPendingPatternPayload('seed');
   }
 
-  state.applyCurrentSeed();
+  await state.applyCurrentSeed();
 }
 
-export function reseedCanvasWithPatternRulePolicy() {
+export async function reseedCanvasWithPatternRulePolicy() {
   const state = useInstrumentStore.getState();
 
   if (state.seedModeId === 'fixed') {
-    applyPatternRulePolicy(state.fixedSeedPattern.patternId);
+    const patternId = state.fixedSeedPattern.patternId;
+
+    if (
+      !(await prepareLatestPatternPayload('seed', patternId))
+    ) {
+      return;
+    }
+
+    const currentState = useInstrumentStore.getState();
+
+    if (
+      currentState.seedModeId !== 'fixed'
+      || currentState.fixedSeedPattern.patternId !== patternId
+    ) {
+      return;
+    }
+
+    applyPatternRulePolicy(patternId);
+    await currentState.applyCurrentSeed();
+    return;
   }
 
+  cancelPendingPatternPayload('seed');
   state.reseedCanvas();
 }
 
-export function applyFixedSeedPatternWithRulePolicy(patternId: PatternId) {
+export async function applyFixedSeedPatternWithRulePolicy(patternId: PatternId) {
+  if (!(await prepareSeedPatternAction(patternId))) {
+    return;
+  }
+
   applyPatternRulePolicy(patternId);
-  useInstrumentStore.getState().applyFixedSeedPattern(patternId);
+  await useInstrumentStore.getState().applyFixedSeedPattern(patternId);
 }
 
-export function applyFixedSeedSelectionWithRulePolicy(
+export async function applyFixedSeedSelectionWithRulePolicy(
   selection: FixedPatternSelection,
 ) {
+  if (!(await prepareSeedPatternAction(selection.patternId))) {
+    return;
+  }
+
   applyPatternRulePolicy(selection.patternId);
-  useInstrumentStore.getState().applyFixedSeedPattern(selection);
+  await useInstrumentStore.getState().applyFixedSeedPattern(selection);
 }
 
-export function selectFixedSeedSelectionPreview(
+export async function selectFixedSeedSelectionPreview(
   selection: FixedPatternSelection,
 ) {
-  useInstrumentStore.getState().selectFixedSeedPatternPreview(selection);
+  if (!(await prepareSeedPatternAction(selection.patternId))) {
+    return;
+  }
+
+  await useInstrumentStore.getState().selectFixedSeedPatternPreview(selection);
 }
 
-export function setFixedSeedPatternWithRulePolicy(
+export async function setFixedSeedPatternWithRulePolicy(
   selection: FixedPatternSettings,
 ) {
+  if (!(await prepareSeedPatternAction(selection.patternId))) {
+    return;
+  }
+
   applyPatternRulePolicy(selection.patternId);
-  useInstrumentStore.getState().setFixedSeedPattern(selection);
+  await useInstrumentStore.getState().setFixedSeedPattern(selection);
 }
 
-export function selectFixedBrushPatternWithRulePolicy(patternId: PatternId) {
+export async function selectFixedBrushPatternWithRulePolicy(patternId: PatternId) {
+  if (!(await prepareBrushPatternAction(patternId))) {
+    return;
+  }
+
   applyPatternRulePolicy(patternId);
-  useInstrumentStore.getState().selectFixedBrushPattern(patternId);
+  await useInstrumentStore.getState().selectFixedBrushPattern(patternId);
 }
 
-export function setFixedBrushPatternWithRulePolicy(
+export async function setFixedBrushPatternWithRulePolicy(
   selection: FixedPatternSelection,
 ) {
+  if (!(await prepareBrushPatternAction(selection.patternId))) {
+    return;
+  }
+
   applyPatternRulePolicy(selection.patternId);
-  useInstrumentStore.getState().setFixedBrushPattern(selection);
+  await useInstrumentStore.getState().setFixedBrushPattern(selection);
 }
 
-export function activateFixedBrushPatternWithRulePolicy() {
+export async function activateFixedBrushPatternWithRulePolicy() {
   const state = useInstrumentStore.getState();
 
+  if (!(await prepareBrushPatternAction(state.fixedBrushPattern.patternId))) {
+    return;
+  }
+
   applyPatternRulePolicy(state.fixedBrushPattern.patternId);
-  state.useFixedPatternBrush();
+  await state.useFixedPatternBrush();
 }
 
-export function applyCurrentBrushPatternRulePolicy() {
+export async function applyCurrentBrushPatternRulePolicy() {
   const state = useInstrumentStore.getState();
 
   if (state.brushShape === 'pattern') {
-    applyPatternRulePolicy(state.fixedBrushPattern.patternId);
+    const patternId = state.fixedBrushPattern.patternId;
+
+    if (!(await prepareBrushPatternAction(patternId))) {
+      return;
+    }
+
+    const currentState = useInstrumentStore.getState();
+
+    if (
+      currentState.brushShape !== 'pattern'
+      || currentState.fixedBrushPattern.patternId !== patternId
+    ) {
+      return;
+    }
+
+    applyPatternRulePolicy(patternId);
+    return;
   }
+
+  cancelPendingPatternPayload('brush');
+}
+
+async function prepareSeedPatternAction(patternId: PatternId) {
+  return prepareLatestPatternPayload('seed', patternId);
+}
+
+async function prepareBrushPatternAction(patternId: PatternId) {
+  return prepareLatestPatternPayload('brush', patternId);
 }
 
 function applyPatternRulePolicy(patternId: PatternId) {

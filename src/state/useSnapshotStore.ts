@@ -35,10 +35,10 @@ export type SaveSnapshotResult =
   | { ok: false; reason: 'duplicate-name' | 'empty-name' };
 
 export type SnapshotActions = {
-  addClipboardSnapshot: (snapshot: InstrumentSnapshot) => void;
-  applyNextSnapshot: () => void;
-  applyPreviousSnapshot: () => void;
-  applySnapshot: (snapshotId: string) => void;
+  addClipboardSnapshot: (snapshot: InstrumentSnapshot) => Promise<boolean>;
+  applyNextSnapshot: () => Promise<void>;
+  applyPreviousSnapshot: () => Promise<void>;
+  applySnapshot: (snapshotId: string) => Promise<void>;
   captureSnapshot: (
     source?: InstrumentSessionSnapshotSource,
     instrumentMode?: InstrumentMode,
@@ -57,7 +57,7 @@ export const useSnapshotStore = create<SnapshotStore>()(
       activeSnapshotId: null,
       applySnapshotGrid: false,
       snapshotItems: [],
-      addClipboardSnapshot: (snapshot) => {
+      addClipboardSnapshot: async (snapshot) => {
         const item: InstrumentSnapshotItem = {
           id: createSnapshotId(),
           createdAt: Date.now(),
@@ -65,36 +65,38 @@ export const useSnapshotStore = create<SnapshotStore>()(
           snapshot,
         };
 
-        applySnapshotToInstrument(item.snapshot);
+        const applied = await applySnapshotToInstrument(item.snapshot);
+
         set((state) => ({
-          activeSnapshotId: item.id,
+          activeSnapshotId: applied ? item.id : state.activeSnapshotId,
           snapshotItems: [item, ...state.snapshotItems],
         }));
+        return applied;
       },
-      applyNextSnapshot: () => {
+      applyNextSnapshot: async () => {
         const state = get();
         const activeIndex = getActiveSnapshotIndex(state);
         const item = activeIndex > 0 ? state.snapshotItems[activeIndex - 1] : undefined;
 
         if (item) {
-          applySnapshotItem(item);
+          await applySnapshotItem(item);
         }
       },
-      applyPreviousSnapshot: () => {
+      applyPreviousSnapshot: async () => {
         const state = get();
         const activeIndex = getActiveSnapshotIndex(state);
         const targetIndex = activeIndex === -1 ? 0 : activeIndex + 1;
         const item = state.snapshotItems[targetIndex];
 
         if (item) {
-          applySnapshotItem(item);
+          await applySnapshotItem(item);
         }
       },
-      applySnapshot: (snapshotId) => {
+      applySnapshot: async (snapshotId) => {
         const item = get().snapshotItems.find((candidate) => candidate.id === snapshotId);
 
         if (item) {
-          applySnapshotItem(item);
+          await applySnapshotItem(item);
         }
       },
       captureSnapshot: (
@@ -259,15 +261,20 @@ function createSavedSnapshotUpdate(
   };
 }
 
-function applySnapshotItem(item: InstrumentSnapshotItem) {
-  applySnapshotToInstrument(item.snapshot);
+async function applySnapshotItem(item: InstrumentSnapshotItem) {
+  if (!(await applySnapshotToInstrument(item.snapshot))) {
+    return;
+  }
+
   useSnapshotStore.setState({ activeSnapshotId: item.id });
 }
 
-function applySnapshotToInstrument(snapshot: InstrumentSnapshot) {
+function applySnapshotToInstrument(
+  snapshot: InstrumentSnapshot,
+): Promise<boolean> {
   const { applySnapshotGrid } = useSnapshotStore.getState();
 
-  applyInstrumentSnapshot(snapshot, { applyGrid: applySnapshotGrid });
+  return applyInstrumentSnapshot(snapshot, { applyGrid: applySnapshotGrid });
 }
 
 function getActiveSnapshotIndex(state: SnapshotState) {

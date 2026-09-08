@@ -119,14 +119,14 @@ export function PatternCatalogueScreen({
     selectedTagFilters,
     stateFilter,
   ]);
-  const handlePatternSelect = (patternId: PatternId) => {
+  const handlePatternSelect = async (patternId: PatternId) => {
     if (role === 'seed') {
       recordRecentPattern(patternId);
       if (seedModeId === 'fixed'
         && fixedSeedPattern.patternId === patternId) {
-        applyCurrentSeedWithPatternRulePolicy();
+        await applyCurrentSeedWithPatternRulePolicy();
       } else {
-        applyFixedSeedPatternWithRulePolicy(patternId);
+        await applyFixedSeedPatternWithRulePolicy(patternId);
       }
       return;
     }
@@ -135,21 +135,21 @@ export function PatternCatalogueScreen({
       recordRecentPattern(patternId);
       if (seedModeId !== 'fixed'
         || fixedSeedPattern.patternId !== patternId) {
-        selectFixedSeedPatternPreview(patternId);
+        await selectFixedSeedPatternPreview(patternId);
       }
       return;
     }
 
     if (role === 'brush' || role === 'brush-designer') {
       recordRecentPattern(patternId);
-      selectFixedBrushPatternWithRulePolicy(patternId);
+      await selectFixedBrushPatternWithRulePolicy(patternId);
     }
   };
   const handleSearchClear = () => {
     setSearchQuery('');
     searchInputRef.current?.focus();
   };
-  const handlePatternApply = (selection: FixedPatternSelection) => {
+  const handlePatternApply = async (selection: FixedPatternSelection) => {
     if (role !== 'seed') {
       return;
     }
@@ -157,43 +157,53 @@ export function PatternCatalogueScreen({
     recordRecentPattern(selection.patternId);
     if (seedModeId === 'fixed'
       && matchesFixedPatternSelection(fixedSeedPattern, selection)) {
-      applyCurrentSeedWithPatternRulePolicy();
+      await applyCurrentSeedWithPatternRulePolicy();
       return;
     }
 
-    applyFixedSeedSelectionWithRulePolicy(selection);
+    await applyFixedSeedSelectionWithRulePolicy(selection);
   };
-  const handlePatternSeed = (selection: FixedPatternSelection) => {
+  const handlePatternSeed = async (selection: FixedPatternSelection) => {
     recordRecentPattern(selection.patternId);
-    applyFixedSeedSelectionWithRulePolicy(selection);
+    await applyFixedSeedSelectionWithRulePolicy(selection);
   };
-  const handlePatternBrush = (selection: FixedPatternSelection) => {
+  const handlePatternBrush = async (selection: FixedPatternSelection) => {
     recordRecentPattern(selection.patternId);
-    setFixedBrushPatternWithRulePolicy(selection);
+    await setFixedBrushPatternWithRulePolicy(selection);
   };
-  const handlePatternOpenSeedDesigner = (
+  const handlePatternOpenSeedDesigner = async (
     selection: FixedPatternSelection,
   ) => {
     recordRecentPattern(selection.patternId);
 
     if (seedModeId !== 'fixed'
       || !matchesFixedPatternSelection(fixedSeedPattern, selection)) {
-      selectFixedSeedSelectionPreview(selection);
+      await selectFixedSeedSelectionPreview(selection);
     }
 
-    onSeedDesignerOpen();
+    const currentState = useInstrumentStore.getState();
+
+    if (
+      currentState.seedModeId === 'fixed'
+      && matchesFixedPatternSelection(
+        currentState.fixedSeedPattern,
+        selection,
+      )
+    ) {
+      onSeedDesignerOpen();
+    }
   };
-  const handlePatternTransform = (selection: FixedPatternSelection) => {
+  const handlePatternTransform = async (selection: FixedPatternSelection) => {
     if (role === 'seed') {
       recordRecentPattern(selection.patternId);
 
       if (seedModeId !== 'fixed'
         || fixedSeedPattern.patternId !== selection.patternId) {
-        applyFixedSeedSelectionWithRulePolicy(selection);
+        await applyFixedSeedSelectionWithRulePolicy(selection);
         return;
       }
 
-      setFixedSeedPatternWithRulePolicy({
+      await setFixedSeedPatternWithRulePolicy({
         ...fixedSeedPattern,
         transform: selection.transform,
       });
@@ -205,11 +215,11 @@ export function PatternCatalogueScreen({
 
       if (seedModeId !== 'fixed'
         || fixedSeedPattern.patternId !== selection.patternId) {
-        selectFixedSeedSelectionPreview(selection);
+        await selectFixedSeedSelectionPreview(selection);
         return;
       }
 
-      setFixedSeedPatternPreview({
+      await setFixedSeedPatternPreview({
         ...fixedSeedPattern,
         transform: selection.transform,
       });
@@ -220,11 +230,11 @@ export function PatternCatalogueScreen({
       recordRecentPattern(selection.patternId);
 
       if (fixedBrushPattern.patternId !== selection.patternId) {
-        setFixedBrushPatternWithRulePolicy(selection);
+        await setFixedBrushPatternWithRulePolicy(selection);
         return;
       }
 
-      setFixedBrushPattern(selection);
+      await setFixedBrushPattern(selection);
     }
   };
 

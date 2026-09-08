@@ -38,10 +38,12 @@ transients, one gun, and one puffer. This is enough to exercise stationary,
 periodic, translating, long-lived, emitting, and debris-producing behavior
 without attempting to mirror LifeWiki.
 
-The current selection, payloads, credits, and rule keys belong in
-[patternDefinitions.ts](../../src/constants/patterns/patternDefinitions.ts).
-This document instead retains the broader candidate pool and research gaps.
-Primary Conway object facts are available through
+The current selection, dimensions, credits, and rule keys belong in
+[patternDefinitions.ts](../../src/constants/patterns/patternDefinitions.ts),
+while normalized payloads live as individual files under
+[src/assets/patterns](../../src/assets/patterns). This document instead retains
+the broader candidate pool and research gaps. Primary Conway object facts are
+available through
 [LifeWiki](https://conwaylife.com/wiki/Main_Page), while the pinned Golly
 distribution supplies larger verified constructions.
 

@@ -50,8 +50,9 @@ export function SnapshotClipboardActions() {
 
       const snapshot = parseInstrumentSnapshotJson(clipboardText);
 
-      addClipboardSnapshot(snapshot);
-      notify('Applied clipboard snapshot.');
+      if (await addClipboardSnapshot(snapshot)) {
+        notify('Applied clipboard snapshot.');
+      }
     } catch (error) {
       notifyError(
         error instanceof Error

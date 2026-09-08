@@ -23,8 +23,12 @@ import type {
   BrushSlice,
   InstrumentSliceCreator,
 } from './instrumentTypes';
+import {
+  cancelPendingPatternPayload,
+  prepareLatestPatternPayload,
+} from '../patternPayloadActions';
 
-export const createBrushSlice: InstrumentSliceCreator<BrushSlice> = (set) => ({
+export const createBrushSlice: InstrumentSliceCreator<BrushSlice> = (set, get) => ({
   brushEnabled: false,
   previewVisible: true,
   brushApplicationMode: 'stroke',
@@ -70,7 +74,21 @@ export const createBrushSlice: InstrumentSliceCreator<BrushSlice> = (set) => ({
       ),
     });
   },
-  setBrushShape: (brushShape) => {
+  setBrushShape: async (brushShape) => {
+    if (
+      brushShape === 'pattern'
+      && !(await prepareLatestPatternPayload(
+        'brush',
+        get().fixedBrushPattern.patternId,
+      ))
+    ) {
+      return;
+    }
+
+    if (brushShape !== 'pattern') {
+      cancelPendingPatternPayload('brush');
+    }
+
     set({ brushShape });
   },
   setPreviewVisible: (previewVisible) => {
@@ -129,7 +147,11 @@ export const createBrushSlice: InstrumentSliceCreator<BrushSlice> = (set) => ({
         : state.customBrushSeedValue,
     }));
   },
-  selectFixedBrushPattern: (patternId) => {
+  selectFixedBrushPattern: async (patternId) => {
+    if (!(await prepareLatestPatternPayload('brush', patternId))) {
+      return;
+    }
+
     set((state) => ({
       brushShape: 'pattern',
       fixedBrushPattern: normalizeFixedPatternSelection({
@@ -138,16 +160,31 @@ export const createBrushSlice: InstrumentSliceCreator<BrushSlice> = (set) => ({
       }),
     }));
   },
-  setFixedBrushPattern: (fixedBrushPattern) => {
+  setFixedBrushPattern: async (fixedBrushPattern) => {
+    if (!(await prepareLatestPatternPayload(
+      'brush',
+      fixedBrushPattern.patternId,
+    ))) {
+      return;
+    }
+
     set({
       brushShape: 'pattern',
       fixedBrushPattern: normalizeFixedPatternSelection(fixedBrushPattern),
     });
   },
   useCustomBrush: () => {
+    cancelPendingPatternPayload('brush');
     set({ brushShape: 'custom', customBrushAvailable: true });
   },
-  useFixedPatternBrush: () => {
+  useFixedPatternBrush: async () => {
+    if (!(await prepareLatestPatternPayload(
+      'brush',
+      get().fixedBrushPattern.patternId,
+    ))) {
+      return;
+    }
+
     set({ brushShape: 'pattern' });
   },
 });

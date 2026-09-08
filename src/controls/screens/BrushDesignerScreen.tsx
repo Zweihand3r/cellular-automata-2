@@ -93,6 +93,8 @@ export function BrushDesignerScreen({
   const toggleBrush = useInstrumentStore((state) => state.toggleBrush);
   const activateProceduralBrush = useInstrumentStore((state) => state.useCustomBrush);
   const pattern = getSeedPattern(customBrushPatternId);
+  const isProceduralBrush = brushShape === 'custom';
+  const isPatternBrush = brushShape === 'pattern';
   const customBrushMask = useMemo(
     () =>
       createBrushMask(
@@ -106,17 +108,17 @@ export function BrushDesignerScreen({
     [brushSize, customBrushParameters, customBrushPatternId, customBrushSeedValue],
   );
   const fixedPatternBrushMask = useMemo(
-    () => createFixedPatternBrushMask(fixedBrushPattern),
-    [fixedBrushPattern],
+    () => isPatternBrush
+      ? createFixedPatternBrushMask(fixedBrushPattern)
+      : null,
+    [fixedBrushPattern, isPatternBrush],
   );
-  const isProceduralBrush = brushShape === 'custom';
-  const isPatternBrush = brushShape === 'pattern';
   const patternFootprint = getFixedPatternFootprint(fixedBrushPattern);
   const previewMask = useMemo(
     () =>
       isProceduralBrush
         ? customBrushMask
-        : isPatternBrush
+        : isPatternBrush && fixedPatternBrushMask
           ? fixedPatternBrushMask
           : createPrimitiveBrushMask(brushShape as BrushPrimitiveShape, brushSize),
     [

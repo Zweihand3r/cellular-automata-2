@@ -88,12 +88,16 @@ export function SeedDesignerScreen({
       ? []
       : SEED_PRESETS.filter((preset) => preset.patternId === seedPatternId)
     : SEED_PRESETS;
-  const handleApply = () => {
-    applyCurrentSeedWithPatternRulePolicy();
+  const handleApply = async () => {
+    const applyToken = useInstrumentStore.getState().seedApplyToken;
+
+    await applyCurrentSeedWithPatternRulePolicy();
+    return useInstrumentStore.getState().seedApplyToken !== applyToken;
   };
-  const handleApplyAndBack = () => {
-    handleApply();
-    onBack();
+  const handleApplyAndBack = async () => {
+    if (await handleApply()) {
+      onBack();
+    }
   };
 
   return (

@@ -11,13 +11,64 @@ import './PatternPreview.css';
 
 const PREVIEW_MAX_SCALE = 16;
 type PatternPreviewMode = 'states' | 'coverage';
-type PatternPreviewSecondaryAction = {
+export type PatternPreviewSecondaryAction = {
   ariaControls?: string;
   expanded?: boolean;
   icon: ReactNode;
   label: string;
   onClick: () => void;
 };
+
+export function PatternPreviewStatus({
+  error,
+  onRetry,
+  secondaryAction,
+}: {
+  error: Error | null;
+  onRetry: () => void;
+  secondaryAction?: PatternPreviewSecondaryAction;
+}) {
+  return (
+    <div className={[
+      'pattern-preview',
+      'is-status',
+      secondaryAction ? '' : 'has-no-controls',
+    ].filter(Boolean).join(' ')}>
+      <div
+        aria-live="polite"
+        className="pattern-preview-status"
+        role={error ? 'alert' : 'status'}
+      >
+        <span>{error ? error.message : 'Loading pattern...'}</span>
+        {error && (
+          <button type="button" onClick={onRetry}>
+            Retry
+          </button>
+        )}
+      </div>
+      {secondaryAction && (
+        <aside
+          aria-label="Pattern preview controls"
+          className="pattern-preview-control-rail"
+        >
+          <div className="pattern-preview-secondary-control">
+            <button
+              type="button"
+              aria-controls={secondaryAction.ariaControls}
+              aria-expanded={secondaryAction.expanded}
+              aria-label={secondaryAction.label}
+              className="pattern-preview-secondary-button"
+              title={secondaryAction.label}
+              onClick={secondaryAction.onClick}
+            >
+              {secondaryAction.icon}
+            </button>
+          </div>
+        </aside>
+      )}
+    </div>
+  );
+}
 
 type PatternPreviewProps = {
   definition: PatternDefinition;

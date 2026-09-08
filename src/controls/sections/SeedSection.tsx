@@ -75,6 +75,15 @@ export function SeedSection({
   const modePresets = SEED_PRESETS.filter(
     (preset) => preset.patternId === seedPatternId,
   );
+  const handleSeedModeChange = async (nextModeId: string) => {
+    const modeId = nextModeId as SeedModeId;
+
+    await selectSeedMode(modeId);
+
+    if (useInstrumentStore.getState().seedModeId === modeId) {
+      await applyCurrentSeedWithPatternRulePolicy();
+    }
+  };
 
   return (
     <CollapsibleSection
@@ -88,10 +97,7 @@ export function SeedSection({
               maxWidth={60}
               options={SEED_MODE_OPTIONS}
               value={seedModeId}
-              onChange={(nextModeId) => {
-                selectSeedMode(nextModeId as SeedModeId);
-                applyCurrentSeedWithPatternRulePolicy();
-              }}
+              onChange={handleSeedModeChange}
             />
           ),
         },
@@ -152,10 +158,7 @@ export function SeedSection({
             ariaLabel="Seed mode"
             value={seedModeId}
             options={SEED_MODE_OPTIONS}
-            onChange={(nextModeId) => {
-              selectSeedMode(nextModeId as SeedModeId);
-              applyCurrentSeedWithPatternRulePolicy();
-            }}
+            onChange={handleSeedModeChange}
           />
           {!isImageMode && !isFixedMode && (
             <SeedPresetMenu

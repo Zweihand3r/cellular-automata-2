@@ -87,10 +87,13 @@ patterns. The expansion report records the exact implementation split and the
 
 ## Research Storage Policy
 
-Runtime pattern data is authoritative in
+Runtime pattern metadata is authoritative in
 [patternDefinitions.ts](../../src/constants/patterns/patternDefinitions.ts),
-with shared corpus rights in
-[patternRights.ts](../../src/constants/patterns/patternRights.ts). The app must
+normalized RLE payloads live under
+[src/assets/patterns](../../src/assets/patterns), and shared corpus rights live
+in [patternRights.ts](../../src/constants/patterns/patternRights.ts). The
+runtime loader and maintenance contract are documented in the
+[patterns module README](../../src/simulation/patterns/README.md). The app must
 not read research documents or local research caches.
 
 These committed documents retain durable methodology, conclusions, candidate
@@ -100,8 +103,8 @@ runtime catalogue row by row.
 
 Bulk downloads, generated inventories, validation output, and intermediate
 import records may live in an optional untracked research cache. A cached
-finding becomes durable only after review and explicit promotion into either
-the TypeScript catalogue or these research documents.
+finding becomes durable only after review and explicit promotion into the
+runtime metadata and payload assets or these research documents.
 
 ## Important Boundary
 

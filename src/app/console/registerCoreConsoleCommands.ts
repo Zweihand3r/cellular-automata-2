@@ -148,7 +148,7 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
       usage: 'snapshot.set <json>',
       historyMode: 'session',
       inputMode: 'raw',
-      execute: (context, _args, meta) => {
+      execute: async (context, _args, meta) => {
         const rawSnapshot = meta?.rawArgs.trim() ?? '';
 
         if (rawSnapshot.length === 0) {
@@ -158,7 +158,12 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
         const snapshot = parseInstrumentSnapshotJson(rawSnapshot);
         const applySnapshotGrid = useSnapshotStore.getState().applySnapshotGrid;
 
-        applyInstrumentSnapshot(snapshot, { applyGrid: applySnapshotGrid });
+        if (!(await applyInstrumentSnapshot(snapshot, {
+          applyGrid: applySnapshotGrid,
+        }))) {
+          return;
+        }
+
         useSnapshotStore.setState({ activeSnapshotId: null });
         context.log('Snapshot applied', {
           type: snapshot.type,

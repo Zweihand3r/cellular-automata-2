@@ -43,6 +43,10 @@ import type {
   SeedSlice,
 } from './instrumentTypes';
 import { notifyInstrumentSnapshotCaptured } from './snapshotCapture';
+import {
+  cancelPendingPatternPayload,
+  prepareLatestPatternPayload,
+} from '../patternPayloadActions';
 
 const initialSeedValue = createSeedValue();
 
@@ -71,21 +75,39 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
   seedPreviewInspectionMode: 'age',
   seedDesignerPreviewActive: false,
   seedDesignerPreviewWasPlaying: null,
-  applyFixedSeedPattern: (patternId) => {
+  applyFixedSeedPattern: async (patternId) => {
+    const requestedPatternId = typeof patternId === 'string'
+      ? patternId
+      : patternId.patternId;
+    if (!(await prepareLatestPatternPayload('seed', requestedPatternId))) {
+      return;
+    }
+
     set((state) => createFixedPatternSelectionPatch(
       state,
       patternId,
       true,
     ));
   },
-  applyCurrentSeed: () => {
-    set((state) => {
-      if (state.seedModeId === 'image' && !state.imageSeedAsset) {
-        return state;
-      }
+  applyCurrentSeed: async () => {
+    const currentState = get();
 
-      return createCurrentSeedApplyPatch(state);
-    });
+    if (currentState.seedModeId === 'image' && !currentState.imageSeedAsset) {
+      return;
+    }
+
+    if (currentState.seedModeId === 'fixed') {
+      const patternId = currentState.fixedSeedPattern.patternId;
+      if (
+        !(await prepareLatestPatternPayload('seed', patternId))
+        || get().seedModeId !== 'fixed'
+        || get().fixedSeedPattern.patternId !== patternId
+      ) {
+        return;
+      }
+    }
+
+    set((state) => createCurrentSeedApplyPatch(state));
   },
   rerollSeed: () => {
     const currentState = get();
@@ -94,7 +116,7 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
       currentState.seedModeId === 'image'
       || currentState.seedModeId === 'fixed'
     ) {
-      currentState.applyCurrentSeed();
+      void currentState.applyCurrentSeed();
       return;
     }
 
@@ -111,7 +133,7 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
     const state = get();
 
     if (state.seedModeId === 'image' || state.seedModeId === 'fixed') {
-      state.applyCurrentSeed();
+      void state.applyCurrentSeed();
       return;
     }
 
@@ -120,10 +142,24 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
       return;
     }
 
-    state.applyCurrentSeed();
+    void state.applyCurrentSeed();
   },
-  selectSeedMode: (modeId) => {
+  selectSeedMode: async (modeId) => {
     if (modeId === 'image' || modeId === 'fixed') {
+      if (
+        modeId === 'fixed'
+        && !(await prepareLatestPatternPayload(
+          'seed',
+          get().fixedSeedPattern.patternId,
+        ))
+      ) {
+        return;
+      }
+
+      if (modeId === 'image') {
+        cancelPendingPatternPayload('seed');
+      }
+
       set({ seedModeId: modeId });
       return;
     }
@@ -131,6 +167,7 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
     get().selectSeedPattern(modeId);
   },
   selectSeedPattern: (patternId) => {
+    cancelPendingPatternPayload('seed');
     set((state) => ({
       seedModeId: patternId,
       seedPatternId: patternId,
@@ -147,6 +184,7 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
     }));
   },
   selectSeedPreset: (preset) => {
+    cancelPendingPatternPayload('seed');
     const state = get();
     const settings = createSeedSettingsFromPreset(
       preset,
@@ -163,6 +201,7 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
     }));
   },
   selectSeedPresetPreview: (preset) => {
+    cancelPendingPatternPayload('seed');
     const state = get();
     const settings = createSeedSettingsFromPreset(
       preset,
@@ -174,7 +213,14 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
 
     set(createSeedStatePatch(settings));
   },
-  selectFixedSeedPatternPreview: (patternId) => {
+  selectFixedSeedPatternPreview: async (patternId) => {
+    const requestedPatternId = typeof patternId === 'string'
+      ? patternId
+      : patternId.patternId;
+    if (!(await prepareLatestPatternPayload('seed', requestedPatternId))) {
+      return;
+    }
+
     set((state) => createFixedPatternSelectionPatch(
       state,
       patternId,
@@ -219,7 +265,11 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
   setSeedRegionPreview: (region) => {
     set((state) => createSeedRegionPatch(state, region, false));
   },
-  setFixedSeedPattern: (settings) => {
+  setFixedSeedPattern: async (settings) => {
+    if (!(await prepareLatestPatternPayload('seed', settings.patternId))) {
+      return;
+    }
+
     set((state) => ({
       fixedSeedPattern: clampFixedPatternPlacement(
         settings,
@@ -230,7 +280,11 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
       seedApplyToken: state.seedApplyToken + 1,
     }));
   },
-  setFixedSeedPatternPreview: (settings) => {
+  setFixedSeedPatternPreview: async (settings) => {
+    if (!(await prepareLatestPatternPayload('seed', settings.patternId))) {
+      return;
+    }
+
     set((state) => ({
       fixedSeedPattern: clampFixedPatternPlacement(
         settings,

@@ -196,23 +196,23 @@ export type SeedState = {
 export type SeedActions = {
   applyFixedSeedPattern: (
     selection: PatternId | FixedPatternSelection,
-  ) => void;
-  applyCurrentSeed: () => void;
+  ) => Promise<void>;
+  applyCurrentSeed: () => Promise<void>;
   rerollSeed: () => void;
   reseedCanvas: () => void;
-  selectSeedMode: (modeId: SeedModeId) => void;
+  selectSeedMode: (modeId: SeedModeId) => Promise<void>;
   selectSeedPattern: (patternId: SeedPatternId) => void;
   selectSeedPreset: (preset: SeedPreset) => void;
   selectSeedPresetPreview: (preset: SeedPreset) => void;
   selectFixedSeedPatternPreview: (
     selection: PatternId | FixedPatternSelection,
-  ) => void;
+  ) => Promise<void>;
   setSeedParameter: (id: string, value: SeedParameterValue) => void;
   setSeedParameterPreview: (id: string, value: SeedParameterValue) => void;
   setSeedRegion: (region: SeedRegion) => void;
   setSeedRegionPreview: (region: SeedRegion) => void;
-  setFixedSeedPattern: (settings: FixedPatternSettings) => void;
-  setFixedSeedPatternPreview: (settings: FixedPatternSettings) => void;
+  setFixedSeedPattern: (settings: FixedPatternSettings) => Promise<void>;
+  setFixedSeedPatternPreview: (settings: FixedPatternSettings) => Promise<void>;
   setSeedPreviewInspectionMode: (
     mode: SeedPreviewInspectionMode,
   ) => void;
@@ -270,7 +270,7 @@ export type BrushActions = {
   setBrushAgeStep: (brushAgeStep: number) => void;
   setBrushTrailStep: (brushTrailStep: number) => void;
   setBrushRefractoryState: (brushRefractoryState: number) => void;
-  setBrushShape: (brushShape: BrushShape) => void;
+  setBrushShape: (brushShape: BrushShape) => Promise<void>;
   setPreviewVisible: (previewVisible: boolean) => void;
   setBrushSize: (brushSize: number) => void;
   setBrushSizeOverride: (brushSizeOverride: number | null) => void;
@@ -278,10 +278,10 @@ export type BrushActions = {
   setCustomBrushParameter: (id: string, value: SeedParameterValue) => void;
   setCustomBrushSeedValue: (seedValue: string) => void;
   rerollCustomBrush: () => void;
-  selectFixedBrushPattern: (patternId: PatternId) => void;
-  setFixedBrushPattern: (selection: FixedPatternSelection) => void;
+  selectFixedBrushPattern: (patternId: PatternId) => Promise<void>;
+  setFixedBrushPattern: (selection: FixedPatternSelection) => Promise<void>;
   useCustomBrush: () => void;
-  useFixedPatternBrush: () => void;
+  useFixedPatternBrush: () => Promise<void>;
 };
 
 export type LineageState = {

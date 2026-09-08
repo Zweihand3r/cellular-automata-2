@@ -1,7 +1,6 @@
 import { Star } from 'lucide-react';
 import type { PatternCatalogueDefinition } from '../../../../constants/patterns/patternDefinitions';
 import { PATTERN_RIGHTS } from '../../../../constants/patterns/patternRights';
-import type { DecodedPattern } from '../../../../simulation/patterns/decodePatternRle';
 import { getPatternGridFit } from '../../../../simulation/patterns/fixedPattern';
 import {
   matchesPatternDocumentedRule,
@@ -28,7 +27,7 @@ type PatternDefinitionDetailsProps = {
   onBrush?: () => void;
   onOpenSeedDesigner?: () => void;
   onSeed?: () => void;
-  pattern: DecodedPattern;
+  payloadAvailable: boolean;
   patternHeight: number;
   patternWidth: number;
   role: PatternCatalogueRole;
@@ -40,7 +39,7 @@ export function PatternDefinitionDetails({
   onBrush,
   onOpenSeedDesigner,
   onSeed,
-  pattern,
+  payloadAvailable,
   patternHeight,
   patternWidth,
   role,
@@ -83,7 +82,7 @@ export function PatternDefinitionDetails({
       value: formatPatternCategory(definition.category),
     },
     { label: 'Size', value: `${patternWidth} \u00d7 ${patternHeight}` },
-    { label: 'Occupied', value: String(pattern.occupiedCellCount) },
+    { label: 'Occupied', value: String(definition.occupiedCellCount) },
     ...(definition.tags?.length
       ? [{
           label: 'Tags',
@@ -171,6 +170,7 @@ export function PatternDefinitionDetails({
           <>
             <Button
               aria-label={`Use ${definition.name} as a brush`}
+              disabled={!payloadAvailable}
               onClick={onBrush}
             >
               Brush
@@ -181,12 +181,14 @@ export function PatternDefinitionDetails({
             >
               <ButtonGroupButton
                 aria-label={`Seed ${definition.name} immediately`}
+                disabled={!payloadAvailable}
                 onClick={onSeed}
               >
                 Seed
               </ButtonGroupButton>
               <ButtonGroupButton
                 aria-label={`Open ${definition.name} in Seed Designer`}
+                disabled={!payloadAvailable}
                 onClick={onOpenSeedDesigner}
               >
                 Designer
@@ -203,12 +205,14 @@ export function PatternDefinitionDetails({
           >
             <ButtonGroupButton
               aria-label={`Apply ${definition.name} to the grid`}
+              disabled={!payloadAvailable}
               onClick={onApply}
             >
               Apply
             </ButtonGroupButton>
             <ButtonGroupButton
               aria-label={`Open ${definition.name} in Seed Designer`}
+              disabled={!payloadAvailable}
               onClick={onOpenSeedDesigner}
             >
               Open in Designer

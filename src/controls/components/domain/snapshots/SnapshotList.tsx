@@ -15,7 +15,7 @@ export type SnapshotListProps = {
   activeSnapshotId: string | null;
   emptyText: string;
   items: InstrumentSnapshotItem[];
-  onApply: (snapshotId: string) => void;
+  onApply: (snapshotId: string) => void | Promise<void>;
   onDelete?: (snapshotId: string) => void;
 };
 
@@ -48,7 +48,7 @@ export function SnapshotList({
 type SnapshotListItemProps = {
   isActive: boolean;
   item: InstrumentSnapshotItem;
-  onApply: (snapshotId: string) => void;
+  onApply: (snapshotId: string) => void | Promise<void>;
   onDelete?: (snapshotId: string) => void;
 };
 

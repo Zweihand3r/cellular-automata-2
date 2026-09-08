@@ -236,8 +236,10 @@ export function AutomataCanvas() {
     ],
   );
   const fixedPatternBrushMask = useMemo(
-    () => createFixedPatternBrushMask(fixedBrushPattern),
-    [fixedBrushPattern],
+    () => brushShape === 'pattern'
+      ? createFixedPatternBrushMask(fixedBrushPattern)
+      : null,
+    [brushShape, fixedBrushPattern],
   );
   const brushMask = brushShape === 'custom'
     ? customBrushMask

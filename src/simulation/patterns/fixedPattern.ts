@@ -4,7 +4,7 @@ import { CELL_STATE_ALIVE_BYTE, CELL_STATE_DEAD_BYTE } from '../cellState';
 import { normalizeRuleStateCount } from '../rules/ruleStateCount';
 import {
   DEFAULT_PATTERN_ID,
-  getDecodedPattern,
+  getLoadedDecodedPattern,
   getPatternDefinition,
   isPatternId,
 } from './patternCatalog';
@@ -162,11 +162,13 @@ export function replaceFixedPatternSelection(
 export function getFixedPatternFootprint(
   selection: FixedPatternSelection,
 ) {
-  const pattern = getTransformedSourcePattern(selection);
+  const normalized = normalizeFixedPatternSelection(selection);
+  const definition = getPatternDefinition(normalized.patternId);
+  const swapsAxes = normalized.transform.rotation % 2 === 1;
 
   return {
-    height: pattern.height,
-    width: pattern.width,
+    height: swapsAxes ? definition.width : definition.height,
+    width: swapsAxes ? definition.height : definition.width,
   };
 }
 
@@ -393,7 +395,7 @@ export function getTransformedSourcePattern(
     return cached;
   }
 
-  const decoded = getDecodedPattern(normalized.patternId);
+  const decoded = getLoadedDecodedPattern(normalized.patternId);
   const reflectedStates = normalized.transform.reflected
     ? reflectSourceStatesHorizontally(
         decoded.sourceStates,

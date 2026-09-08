@@ -1,7 +1,6 @@
 import { BookOpen } from 'lucide-react';
 import { useState } from 'react';
 import type { PatternId } from '../../../../constants/patterns/patternDefinitions';
-import { getDecodedPattern } from '../../../../simulation/patterns/patternCatalog';
 import { usePatternCatalogueStore } from '../../../../state/usePatternCatalogueStore';
 import { Button } from '../../ui/Button';
 import { CompactActionList } from '../../ui/CompactActionList';
@@ -66,19 +65,15 @@ export function PatternCollectionList({
       {patterns.length > 0 ? (
         <CompactActionList
           ariaLabel={`${collection === 'favorites' ? 'Favorite' : 'Recent'} patterns`}
-          items={patterns.map((pattern) => {
-            const decoded = getDecodedPattern(pattern);
-
-            return {
-              detail: `${decoded.width} × ${decoded.height}`,
-              id: pattern.id,
-              label: pattern.name,
-              onSelect: () => selectPattern(pattern.id),
-              ...(selectedPatternId === undefined
-                ? {}
-                : { selected: pattern.id === selectedPatternId }),
-            };
-          })}
+          items={patterns.map((pattern) => ({
+            detail: `${pattern.width} × ${pattern.height}`,
+            id: pattern.id,
+            label: pattern.name,
+            onSelect: () => selectPattern(pattern.id),
+            ...(selectedPatternId === undefined
+              ? {}
+              : { selected: pattern.id === selectedPatternId }),
+          }))}
         />
       ) : (
         <p className="pattern-collection-list-empty">

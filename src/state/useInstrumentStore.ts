@@ -12,6 +12,7 @@ import { createLineageSlice } from './instrument/lineageSlice';
 import { createRuleSlice } from './instrument/ruleSlice';
 import { createSeedSlice } from './instrument/seedSlice';
 import { notifyInstrumentSnapshotCaptured } from './instrument/snapshotCapture';
+import { cancelPendingPatternPayload } from './patternPayloadActions';
 import { createTransportSlice } from './instrument/transportSlice';
 import { createVisualSlice } from './instrument/visualSlice';
 
@@ -48,6 +49,10 @@ export function applyInstrumentRandomizerPatch(
   source: InstrumentSessionSnapshotSource,
   createPatch: (state: InstrumentState) => Partial<InstrumentState>,
 ) {
+  if (source === 'instrument-randomizer' || source === 'seed-randomizer') {
+    cancelPendingPatternPayload('seed');
+  }
+
   useInstrumentStore.setState((state) => createPatch(state));
   notifyInstrumentSnapshotCaptured('2d', source);
 }

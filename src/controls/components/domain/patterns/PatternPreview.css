@@ -17,6 +17,45 @@
   overflow: hidden;
 }
 
+.pattern-preview-status {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  gap: var(--control-gap-sm);
+  place-content: center;
+  justify-items: center;
+  padding: var(--control-gap-lg);
+  color: var(--text-secondary);
+  font-size: 11px;
+  text-align: center;
+}
+
+.pattern-preview-status button {
+  padding: 4px 8px;
+  border: 1px solid var(--border-control-muted);
+  border-radius: var(--control-radius);
+  background: var(--surface-control);
+  color: var(--text-control);
+  cursor: pointer;
+  font: inherit;
+}
+
+.pattern-preview-status button:hover,
+.pattern-preview-status button:focus-visible {
+  border-color: var(--border-control-hover);
+  color: var(--text-primary);
+}
+
+.pattern-preview.is-status.has-no-controls {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pattern-preview.is-status .pattern-preview-secondary-control {
+  width: 100%;
+  padding-top: 0;
+  border-top: 0;
+}
+
 .pattern-preview canvas {
   display: block;
   image-rendering: pixelated;

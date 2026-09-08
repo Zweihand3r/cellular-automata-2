@@ -5,11 +5,11 @@ import type {
   PatternCatalogueDefinition,
   PatternId,
 } from '../../../../constants/patterns/patternDefinitions';
-import { getDecodedPattern } from '../../../../simulation/patterns/patternCatalog';
 import {
   applyPatternTransformOperation,
   DEFAULT_PATTERN_TRANSFORM,
   getTransformedSourcePattern,
+  getFixedPatternFootprint,
   type FixedPatternSelection,
   type PatternTransform,
   type PatternTransformOperation,
@@ -17,9 +17,10 @@ import {
 import { useInstrumentStore } from '../../../../state/useInstrumentStore';
 import { usePatternCatalogueStore } from '../../../../state/usePatternCatalogueStore';
 import { PatternDefinitionDetails } from './PatternDefinitionDetails';
-import { PatternPreview } from './PatternPreview';
+import { PatternPreview, PatternPreviewStatus } from './PatternPreview';
 import { formatPatternSummary } from './patternPresentation';
 import type { PatternCatalogueRole } from './patternCatalogueRoles';
+import { useDecodedPattern } from './useDecodedPattern';
 import './PatternCatalogueList.css';
 
 const itemTransition = {
@@ -337,8 +338,25 @@ function PatternExpandedContent({
     patternId: definition.id,
     transform,
   } satisfies FixedPatternSelection;
-  const pattern = getDecodedPattern(definition);
-  const transformedPattern = getTransformedSourcePattern(selection);
+  const { decoded, error, retry } = useDecodedPattern(
+    definition,
+    previewVisible,
+  );
+  const transformedPattern = decoded
+    ? getTransformedSourcePattern(selection)
+    : null;
+  const footprint = getFixedPatternFootprint(selection);
+  const secondaryAction = previewFollowsSelection(role)
+    ? {
+        ariaControls: informationId,
+        expanded: informationVisible,
+        icon: <Info aria-hidden="true" size={14} strokeWidth={2.2} />,
+        label: `${informationVisible ? 'Hide' : 'Show'} information for ${
+          definition.name
+        }`,
+        onClick: onToggleInformation,
+      }
+    : undefined;
   const handleTransform = (operation: PatternTransformOperation) => {
     const nextTransform = applyPatternTransformOperation(transform, operation);
     const nextSelection = {
@@ -357,26 +375,24 @@ function PatternExpandedContent({
     ].filter(Boolean).join(' ')}>
       {previewVisible && (
         <div id={previewId} className="pattern-catalogue-item-preview">
-          <PatternPreview
-            definition={definition}
-            mode={role === 'brush' || role === 'brush-designer'
-              ? 'coverage'
-              : 'states'}
-            pattern={transformedPattern}
-            secondaryAction={previewFollowsSelection(role)
-              ? {
-                  ariaControls: informationId,
-                  expanded: informationVisible,
-                  icon: <Info aria-hidden="true" size={14} strokeWidth={2.2} />,
-                  label: `${informationVisible ? 'Hide' : 'Show'} information for ${
-                    definition.name
-                  }`,
-                  onClick: onToggleInformation,
-                }
-              : undefined}
-            transform={transform}
-            onTransform={handleTransform}
-          />
+          {transformedPattern ? (
+            <PatternPreview
+              definition={definition}
+              mode={role === 'brush' || role === 'brush-designer'
+                ? 'coverage'
+                : 'states'}
+              pattern={transformedPattern}
+              secondaryAction={secondaryAction}
+              transform={transform}
+              onTransform={handleTransform}
+            />
+          ) : (
+            <PatternPreviewStatus
+              error={error}
+              onRetry={retry}
+              secondaryAction={secondaryAction}
+            />
+          )}
         </div>
       )}
       {informationVisible && (
@@ -387,9 +403,9 @@ function PatternExpandedContent({
             onBrush={() => onBrush?.(selection)}
             onOpenSeedDesigner={() => onOpenSeedDesigner?.(selection)}
             onSeed={() => onSeed?.(selection)}
-            pattern={pattern}
-            patternHeight={transformedPattern.height}
-            patternWidth={transformedPattern.width}
+            payloadAvailable={decoded !== null}
+            patternHeight={footprint.height}
+            patternWidth={footprint.width}
             role={role}
           />
         </div>

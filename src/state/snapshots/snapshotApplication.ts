@@ -11,6 +11,13 @@ import {
   createVolumeInstrumentSnapshot,
   createVolumeInstrumentSnapshotPatch,
 } from './volumeInstrumentSnapshot';
+import {
+  cancelPendingPatternPayload,
+  getPatternPayloadVersion,
+  prepareLatestPatternPayload,
+} from '../patternPayloadActions';
+
+let snapshotApplyVersion = 0;
 
 export function captureInstrumentSnapshot(
   instrumentMode: InstrumentMode,
@@ -20,10 +27,38 @@ export function captureInstrumentSnapshot(
     : createInstrumentSnapshot(useInstrumentStore.getState());
 }
 
-export function applyInstrumentSnapshot(
+export async function applyInstrumentSnapshot(
   snapshot: InstrumentSnapshot,
   options: { applyGrid?: boolean } = {},
-) {
+): Promise<boolean> {
+  const applyVersion = ++snapshotApplyVersion;
+  const needsBrushPayload = snapshot.type === '2d'
+    && snapshot.state.brushShape === 'pattern';
+
+  cancelPendingPatternPayload('seed');
+  const seedPayloadVersion = getPatternPayloadVersion('seed');
+  const brushPayloadReady = needsBrushPayload
+    ? prepareLatestPatternPayload(
+        'brush',
+        snapshot.state.fixedBrushPattern.patternId,
+      )
+    : Promise.resolve(true);
+
+  if (!needsBrushPayload) {
+    cancelPendingPatternPayload('brush');
+  }
+  const brushPayloadVersion = getPatternPayloadVersion('brush');
+  const brushReady = await brushPayloadReady;
+
+  if (
+    !brushReady
+    || applyVersion !== snapshotApplyVersion
+    || seedPayloadVersion !== getPatternPayloadVersion('seed')
+    || brushPayloadVersion !== getPatternPayloadVersion('brush')
+  ) {
+    return false;
+  }
+
   if (snapshot.type === '3d') {
     useVolumeInstrumentStore.setState((state) => (
       createVolumeInstrumentSnapshotPatch(snapshot, state, options)
@@ -38,4 +73,5 @@ export function applyInstrumentSnapshot(
   }
 
   useInstrumentModeStore.getState().setInstrumentMode(snapshot.type);
+  return true;
 }

@@ -40,11 +40,18 @@ This leaves 109 candidates in the main technical queue: 99 dynamic Conway
 phases or collections and 10 current-rule non-Conway phases. The 78 gated or
 deferred phases remain separate from that count.
 
-The runtime entries live in one typed catalogue definition file. Their RLE
-payloads were regenerated from the pinned source phases and checked for exact
-source agreement, valid documented-rule state ranges, unique IDs, square-D4
-duplicates, transform integrity, and engine-mask conversion. Pattern cards
-also warn when the transformed initial footprint exceeds the active grid.
+The runtime metadata lives in one typed catalogue definition file. As of
+2026-09-08, all 108 normalized RLE payloads live in individual asset files and
+are imported on demand when a preview, seed, brush, or snapshot first needs
+one. Eager metadata keeps search, filtering, footprint checks, and catalogue
+counts synchronous. Loaded payloads are checked against that metadata before
+use and cached for the session.
+
+The payloads were regenerated from the pinned source phases and checked for
+exact source agreement, valid documented-rule state ranges, unique IDs,
+square-D4 duplicates, transform integrity, and engine-mask conversion.
+Pattern cards also warn when the transformed initial footprint exceeds the
+active grid.
 
 These are source phases, not necessarily 191 distinct mathematical objects.
 Some Golly files are intentionally useful stamp collections containing many
