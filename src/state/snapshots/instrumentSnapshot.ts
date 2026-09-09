@@ -167,6 +167,7 @@ function cloneSnapshotState(
     seedInverted: state.seedInverted,
     backgroundColor: state.backgroundColor,
     monoColor: state.monoColor,
+    monoColorEnabled: state.monoColorEnabled,
     lineageColorEnabled: state.lineageColorEnabled,
     deathLineagesEnabled: state.deathLineagesEnabled,
     lineageMixAmount: state.lineageMixAmount,
@@ -244,6 +245,7 @@ function createInstrumentStatePatch(
     seedInverted: state.seedInverted,
     backgroundColor: state.backgroundColor,
     monoColor: state.monoColor,
+    monoColorEnabled: state.monoColorEnabled,
     lineageColorEnabled:
       lineageFeaturesAvailable && state.lineageColorEnabled,
     deathLineagesEnabled:

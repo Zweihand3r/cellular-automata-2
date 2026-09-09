@@ -96,6 +96,7 @@ export const DEFAULT_INSTRUMENT_SNAPSHOT: FlatInstrumentSnapshot = {
     seedInverted: DEFAULT_SEED_SETTINGS.inverted,
     backgroundColor: CANONICAL_INITIAL_VISUAL_PROFILE.backgroundColor,
     monoColor: CANONICAL_INITIAL_VISUAL_PROFILE.monoColor,
+    monoColorEnabled: true,
     lineageColorEnabled: false,
     deathLineagesEnabled: false,
     lineageMixAmount: 0.7,

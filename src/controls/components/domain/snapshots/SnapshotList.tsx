@@ -166,7 +166,9 @@ function createFlatSnapshotPreviewBackground(
     return createGradientBackground(snapshot.state.trailGradientStops);
   }
 
-  return snapshot.state.monoColor;
+  return snapshot.state.monoColorEnabled
+    ? snapshot.state.monoColor
+    : snapshot.state.backgroundColor;
 }
 
 function createVolumeSnapshotPreviewBackground(

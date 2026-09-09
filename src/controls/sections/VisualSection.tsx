@@ -1,3 +1,4 @@
+import { EyeOff } from 'lucide-react';
 import {
   AGE_LAYER_RANDOMIZER_STYLES,
   REFRACTORY_LAYER_RANDOMIZER_STYLES,
@@ -5,17 +6,20 @@ import {
 } from '../../visual/visualLayerRandomizerContract';
 import { getVisualCompositionId } from '../../constants/visualCompositions';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { selectNoCellColorsVisible } from '../../state/instrument/selectors';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
 import { VisualCompositionSelectView } from '../components/domain/visual/VisualCompositionSelectView';
 import { VisualFamilyActionRow } from '../components/domain/visual/VisualFamilyActionRow';
 import { VisualLayerButtonToggle } from '../components/domain/visual/VisualLayerButtonToggle';
 import { VisualLayerToggleGroup } from '../components/domain/visual/VisualLayerToggleGroup';
+import { NoVisibleCellColorsNotice } from '../components/domain/visual/NoVisibleCellColorsNotice';
 import { VisualPresetMenu } from '../components/domain/visual/VisualPresetMenu';
 import { VisualRandomizerButton } from '../components/domain/visual/VisualRandomizerButton';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ColorPicker } from '../components/ui/color-picker/ColorPicker';
+import { StatusIcon } from '../components/ui/StatusIcon';
 import { MonoVisualControls } from './visual/MonoVisualControls';
 import { CompactGradientSummary } from './visual/CompactGradientSummary';
 import { CompactPhaseTimingControl } from './visual/CompactPhaseTimingControl';
@@ -31,6 +35,7 @@ export type VisualSectionProps = {
 export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps) {
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const visualLayers = useInstrumentStore((state) => state.visualLayers);
+  const noCellColorsVisible = useInstrumentStore(selectNoCellColorsVisible);
   const trailOnset = useInstrumentStore((state) => state.trailOnset);
   const ageGradientStops = useInstrumentStore((state) => state.ageGradientStops);
   const ageLength = useInstrumentStore((state) => state.ageLength);
@@ -43,6 +48,9 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
   );
   const ruleStateCount = useInstrumentStore((state) => state.rule.stateCount);
   const setBackgroundColor = useInstrumentStore((state) => state.setBackgroundColor);
+  const setMonoColorEnabled = useInstrumentStore(
+    (state) => state.setMonoColorEnabled,
+  );
   const applyVisualComposition = useInstrumentStore(
     (state) => state.applyVisualComposition,
   );
@@ -101,6 +109,12 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
 
   return (
     <CollapsibleSection
+      collapsedTitleAccessory={noCellColorsVisible ? (
+        <StatusIcon
+          icon={EyeOff}
+          label="No cell colors are visible. Enable Alive color or a visual layer."
+        />
+      ) : undefined}
       controls={[
         {
           content: (
@@ -157,6 +171,12 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
         value={compositionId}
         onChange={applyVisualComposition}
       />
+
+      {noCellColorsVisible && (
+        <NoVisibleCellColorsNotice
+          onShowAlive={() => setMonoColorEnabled(true)}
+        />
+      )}
 
       <VisualFamilyActionRow
         value={selectedVisualFamilyStrategy}

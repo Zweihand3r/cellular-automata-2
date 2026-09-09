@@ -23,6 +23,7 @@ const initialVisualProfile = getInitialSessionVisualProfile();
 export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => ({
   backgroundColor: initialVisualProfile.backgroundColor,
   monoColor: initialVisualProfile.monoColor,
+  monoColorEnabled: true,
   visualLayers: { ...DEFAULT_VISUAL_LAYERS },
   trailOnset: DEFAULT_TRAIL_ONSET,
   ageGradientStops: initialVisualProfile.ageGradientStops,
@@ -40,6 +41,9 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
   },
   setMonoColor: (monoColor) => {
     set({ monoColor });
+  },
+  setMonoColorEnabled: (monoColorEnabled) => {
+    set({ monoColorEnabled });
   },
   applyVisualComposition: (compositionId) => {
     const recipe = getVisualCompositionRecipe(compositionId);

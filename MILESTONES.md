@@ -41,6 +41,9 @@ porting the same composition and lifecycle to the Volume instrument.
   current contract until the Volume phase.
 - Snapshots support only their current schema version. Schema changes reject
   old snapshots instead of adding migrations or legacy aliases.
+- Mono/Alive is an independent 2D user visibility control outside the
+  Age/Refractory/Trails composition model. Age takes precedence for living
+  cells, so Age remains visible when Alive is off.
 
 ## Phase 1: State And Naming
 
@@ -119,13 +122,20 @@ Formal browser verification remains pending.
 
 ## Phase 5: Visual Presets And 2D Persistence
 
+The independent 2D Alive visibility setting raised the shared snapshot
+envelope to version 4. Older snapshots are rejected; Volume uses the same
+versioned envelope but retains its unchanged payload shape without this field.
+When Alive and all three visual layers are disabled, the compact Visual
+section exposes a status explanation and both expanded control surfaces offer
+a direct action to restore the Alive color.
+
 - [x] Add complete family-level 2D Visual presets with strategy provenance,
   preset-owned composition and Trails onset, and complete retained data for
   disabled layers. Keep Glow and Persistence independent of presets.
 - [ ] Keep defaults, saved/clipboard snapshots, randomizer persistence, and
   snapshot presentation aligned with profiles, locks, onset, and Persistence.
-- [ ] Bump the snapshot version for schema changes and reject older or
-  mismatched snapshots without migration.
+- [x] Bump the snapshot version for schema changes and reject older or
+  mismatched snapshots without migration. (Version 4 is current.)
 - [ ] Ensure live state and newly captured snapshots use only the
   compositional model.
 

@@ -25,6 +25,7 @@ export type CollapsibleSectionProps = {
   sectionId: ControlSectionId;
   title: string;
   className?: string;
+  collapsedTitleAccessory?: ReactNode;
   controls?: readonly CollapsibleSectionControl[];
   lock?: {
     isLocked: boolean;
@@ -62,6 +63,7 @@ export function CollapsibleSectionStack({
 export function CollapsibleSection({
   children,
   className,
+  collapsedTitleAccessory,
   controls,
   lock,
   randomize,
@@ -119,6 +121,11 @@ export function CollapsibleSection({
         <SectionHeading
           controls={headingControls}
           title={title}
+          titleAccessory={
+            titleControl.type === 'collapse' && isCollapsed
+              ? collapsedTitleAccessory
+              : undefined
+          }
           titleControl={titleControl}
         />
       </div>

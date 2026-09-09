@@ -5,6 +5,7 @@ uniform sampler2D baseTexture;
 uniform sampler2D stateTexture;
 uniform vec2 gridSize;
 uniform bool wrapGrid;
+uniform bool liveCellsVisible;
 uniform vec3 backgroundColor;
 uniform float glowRadius;
 varying vec2 vUv;
@@ -50,7 +51,8 @@ vec4 localLiveGlow() {
           totalWeight += weight;
 
           if (sampleUv.x >= 0.0) {
-            float alive = isAliveCellState(texture2D(stateTexture, sampleUv).r);
+            float alive = isAliveCellState(texture2D(stateTexture, sampleUv).r) *
+              (liveCellsVisible ? 1.0 : 0.0);
             vec3 sourceColor = texture2D(baseTexture, sampleUv).rgb;
 
             glowColor += sourceColor * alive * weight;

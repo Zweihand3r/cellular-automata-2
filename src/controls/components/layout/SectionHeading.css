@@ -10,6 +10,28 @@
   text-transform: uppercase;
 }
 
+.section-heading-title-group {
+  min-width: 0;
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+}
+
+.section-heading-title-group.has-accessory .section-heading-title {
+  flex: 0 1 auto;
+  padding-right: 0;
+}
+
+.section-heading-title-group.has-accessory {
+  gap: 4px;
+}
+
+.section-heading-title-accessory {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+}
+
 .section-heading-title {
   display: inline-flex;
   flex: 1 1 auto;

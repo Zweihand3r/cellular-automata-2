@@ -1,7 +1,6 @@
 import { EyeOff } from 'lucide-react';
-import { useRef, useState } from 'react';
 import { getRefractoryStateCount } from '../../../simulation/rules/ruleStateCount';
-import { FloatingTooltip } from '../../components/ui/FloatingTooltip';
+import { StatusIcon } from '../../components/ui/StatusIcon';
 import './RefractoryStateSummary.css';
 
 const NO_VISIBLE_STATES_MESSAGE =
@@ -14,8 +13,6 @@ export type RefractoryStateSummaryProps = {
 export function RefractoryStateSummary({
   stateCount,
 }: RefractoryStateSummaryProps) {
-  const iconRef = useRef<HTMLSpanElement>(null);
-  const [isTooltipVisible, setIsTooltipVisible] = useState(false);
   const refractoryStateCount = getRefractoryStateCount(stateCount);
 
   if (refractoryStateCount > 0) {
@@ -27,31 +24,14 @@ export function RefractoryStateSummary({
     );
   }
 
-  const hideTooltip = () => setIsTooltipVisible(false);
-  const showTooltip = () => setIsTooltipVisible(true);
-
   return (
     <span className="refractory-state-summary">
       <span className="refractory-state-summary-text">
         No visible states in C{stateCount}
       </span>
-      <span
-        ref={iconRef}
-        aria-label={NO_VISIBLE_STATES_MESSAGE}
-        className="refractory-state-summary-icon"
-        role="img"
-        tabIndex={0}
-        onBlur={hideTooltip}
-        onFocus={showTooltip}
-        onPointerEnter={showTooltip}
-        onPointerLeave={hideTooltip}
-      >
-        <EyeOff aria-hidden="true" strokeWidth={2.4} />
-      </span>
-      <FloatingTooltip
-        anchorRef={iconRef}
+      <StatusIcon
+        icon={EyeOff}
         label={NO_VISIBLE_STATES_MESSAGE}
-        visible={isTooltipVisible}
       />
     </span>
   );

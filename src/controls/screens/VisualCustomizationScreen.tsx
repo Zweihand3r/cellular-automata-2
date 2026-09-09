@@ -13,12 +13,14 @@ import {
   selectLineageColorsActive,
   useInstrumentStore,
 } from '../../state/useInstrumentStore';
+import { selectNoCellColorsVisible } from '../../state/instrument/selectors';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
 import { RandomizerLockToolbarButton } from '../components/domain/randomizer/RandomizerLockToolbarButton';
 import { PhaseLengthToolbarControl } from '../components/domain/visual/PhaseLengthToolbarControl';
 import { VisualCompositionSelectView } from '../components/domain/visual/VisualCompositionSelectView';
 import { VisualLayerToolbarToggle } from '../components/domain/visual/VisualLayerToolbarToggle';
+import { NoVisibleCellColorsNotice } from '../components/domain/visual/NoVisibleCellColorsNotice';
 import { VisualPresetList } from '../components/domain/visual/VisualPresetList';
 import { VisualRandomizerToolbarButton } from '../components/domain/visual/VisualRandomizerToolbarButton';
 import { formatActiveVisualStyle } from '../components/domain/visual/visualRandomizerPresentation';
@@ -61,6 +63,7 @@ export function VisualCustomizationScreen({
   });
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const visualLayers = useInstrumentStore((state) => state.visualLayers);
+  const noCellColorsVisible = useInstrumentStore(selectNoCellColorsVisible);
   const trailOnset = useInstrumentStore((state) => state.trailOnset);
   const ageLength = useInstrumentStore((state) => state.ageLength);
   const ageLoop = useInstrumentStore((state) => state.ageLoop);
@@ -69,6 +72,9 @@ export function VisualCustomizationScreen({
   const lineageColorsActive = useInstrumentStore(selectLineageColorsActive);
   const setBackgroundColor = useInstrumentStore(
     (state) => state.setBackgroundColor,
+  );
+  const setMonoColorEnabled = useInstrumentStore(
+    (state) => state.setMonoColorEnabled,
   );
   const applyVisualComposition = useInstrumentStore(
     (state) => state.applyVisualComposition,
@@ -191,6 +197,12 @@ export function VisualCustomizationScreen({
             value={compositionId}
             onChange={applyVisualComposition}
           />
+
+          {noCellColorsVisible && (
+            <NoVisibleCellColorsNotice
+              onShowAlive={() => setMonoColorEnabled(true)}
+            />
+          )}
 
           <VisualRandomizerControls
             ariaLabel="Randomize visual style"

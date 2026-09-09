@@ -40,6 +40,7 @@ export type EngineVisualSettings = {
   backgroundColor: [number, number, number];
   lineageColors: [number, number, number][];
   monoColor: [number, number, number];
+  monoColorEnabled: boolean;
   ageGradient: CompiledAgeGradient;
   ageLoop: boolean;
   trailGradient: CompiledAgeGradient;

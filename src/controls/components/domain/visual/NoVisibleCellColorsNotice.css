@@ -1,0 +1,28 @@
+.control-override-note.no-visible-cell-colors-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--control-gap-sm);
+}
+
+.no-visible-cell-colors-message {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--control-gap-sm);
+}
+
+.no-visible-cell-colors-message svg {
+  width: var(--control-heading-icon-size);
+  height: var(--control-heading-icon-size);
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+}
+
+.no-visible-cell-colors-action.control-button {
+  min-width: auto;
+  min-height: var(--control-height-small);
+  flex: 0 0 auto;
+  padding-inline: 8px;
+  font-size: 11px;
+}

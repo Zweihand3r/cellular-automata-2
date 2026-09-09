@@ -92,6 +92,7 @@ export function AutomataCanvas() {
   );
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const monoColor = useInstrumentStore((state) => state.monoColor);
+  const monoColorEnabled = useInstrumentStore((state) => state.monoColorEnabled);
   const lineageColorEnabled = useInstrumentStore(selectLineageColorsActive);
   const deathLineagesEnabled = useInstrumentStore((state) => state.deathLineagesEnabled);
   const lineageMixAmount = useInstrumentStore((state) => state.lineageMixAmount);
@@ -296,6 +297,7 @@ export function AutomataCanvas() {
         experimentalGlowEnabled,
         experimentalGlowRadius,
         monoColor: hexToRgb(monoColor),
+        monoColorEnabled,
         persistenceAmount,
         visualLayers,
       };
@@ -315,6 +317,7 @@ export function AutomataCanvas() {
       lineageColorEnabled,
       lineageMixAmount,
       monoColor,
+      monoColorEnabled,
       refractoryGradientStops,
       rule.stateCount,
       persistenceAmount,

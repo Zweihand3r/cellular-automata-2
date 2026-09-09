@@ -1,0 +1,5 @@
+.mono-visual-controls-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--control-gap-xs);
+}

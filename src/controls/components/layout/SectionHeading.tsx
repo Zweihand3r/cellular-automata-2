@@ -86,11 +86,13 @@ export type SectionHeadingProps = {
   title: string;
   titleControl: SectionHeadingTitleControl;
   controls?: readonly SectionHeadingControl[];
+  titleAccessory?: ReactNode;
 };
 
 export function SectionHeading({
   controls = [],
   title,
+  titleAccessory,
   titleControl,
 }: SectionHeadingProps) {
   const prefersReducedMotion = useReducedMotion();
@@ -100,11 +102,25 @@ export function SectionHeading({
 
   return (
     <h2 className="section-heading">
-      <SectionHeadingTitle
-        prefersReducedMotion={prefersReducedMotion}
-        title={title}
-        titleControl={titleControl}
-      />
+      <span
+        className={[
+          'section-heading-title-group',
+          titleAccessory ? 'has-accessory' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+      >
+        <SectionHeadingTitle
+          prefersReducedMotion={prefersReducedMotion}
+          title={title}
+          titleControl={titleControl}
+        />
+        {titleAccessory && (
+          <span className="section-heading-title-accessory">
+            {titleAccessory}
+          </span>
+        )}
+      </span>
       <SectionHeadingControls
         controls={controls}
         transition={actionTransition}

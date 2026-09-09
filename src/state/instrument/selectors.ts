@@ -40,3 +40,12 @@ export function selectIndexedLineageControlsAvailable(
 ) {
   return selectLineageMode(state) === 'indexed';
 }
+
+export function selectNoCellColorsVisible(
+  state: Pick<InstrumentState, 'monoColorEnabled' | 'visualLayers'>,
+) {
+  return !state.monoColorEnabled
+    && !state.visualLayers.age
+    && !state.visualLayers.refractory
+    && !state.visualLayers.trails;
+}

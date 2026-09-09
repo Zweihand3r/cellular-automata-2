@@ -207,7 +207,10 @@ export class AutomataEngine {
   setVisualSettings(visualSettings: EngineVisualSettings) {
     this.visualSettings = visualSettings;
     this.simulationPass.setVisualSettings(visualSettings);
+    const liveCellsVisible =
+      visualSettings.visualLayers.age || visualSettings.monoColorEnabled;
     this.materials.display.uniforms.ageLayerEnabled.value = visualSettings.visualLayers.age;
+    this.materials.display.uniforms.liveCellsVisible.value = liveCellsVisible;
     this.materials.display.uniforms.refractoryLayerEnabled.value =
       visualSettings.visualLayers.refractory;
     this.materials.display.uniforms.trailsLayerEnabled.value =
@@ -256,6 +259,7 @@ export class AutomataEngine {
       createVector(visualSettings.backgroundColor),
     );
     this.materials.glow.uniforms.glowRadius.value = visualSettings.experimentalGlowRadius;
+    this.materials.glow.uniforms.liveCellsVisible.value = liveCellsVisible;
     this.materials.persistence.uniforms.persistenceAmount.value =
       visualSettings.persistenceAmount;
 

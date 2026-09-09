@@ -54,6 +54,7 @@ uniform float lineageMixAmount;`
   return /* glsl */ `
 uniform sampler2D stateTexture;
 uniform bool ageLayerEnabled;
+uniform bool liveCellsVisible;
 uniform bool refractoryLayerEnabled;
 uniform bool trailsLayerEnabled;
 uniform bool trailAfterRefractory;
@@ -160,9 +161,10 @@ ${applyMonoLineage}
       : backgroundColor;
 ${applyDeathLineage}
 
+  float visibleLive = alive * (liveCellsVisible ? 1.0 : 0.0);
   vec3 glowColor = liveColor * 0.18;
-  vec3 color = mix(deadColor, liveColor, alive);
-  color += alive * glowColor;
+  vec3 color = mix(deadColor, liveColor, visibleLive);
+  color += visibleLive * glowColor;
 
   gl_FragColor = vec4(color, 1.0);
 }

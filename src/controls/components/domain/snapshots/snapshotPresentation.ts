@@ -199,6 +199,11 @@ function createVisualStateDetails(
 
   const details: SnapshotStateDetail[] = [];
 
+  details.push({
+    label: 'Alive color',
+    value: snapshot.state.monoColorEnabled ? 'On' : 'Off',
+  });
+
   if (snapshot.state.visualLayers.age) {
     details.push({
       label: 'Age',

@@ -60,6 +60,8 @@ export class EngineMaterials {
     viewportZoom,
   }: EngineMaterialsOptions) {
     const gridSize = new Vector2(targets.width, targets.height);
+    const liveCellsVisible =
+      visualSettings.visualLayers.age || visualSettings.monoColorEnabled;
 
     this.copy = new ShaderMaterial({
       vertexShader: fullscreenVertexShader,
@@ -98,6 +100,7 @@ export class EngineMaterials {
       uniforms: {
         stateTexture: { value: targets.readTarget.texture },
         ageLayerEnabled: { value: visualSettings.visualLayers.age },
+        liveCellsVisible: { value: liveCellsVisible },
         refractoryLayerEnabled: { value: visualSettings.visualLayers.refractory },
         trailsLayerEnabled: { value: visualSettings.visualLayers.trails },
         trailAfterRefractory: { value: visualSettings.trailOnset === 'after-refractory' },
@@ -215,6 +218,7 @@ export class EngineMaterials {
         wrapGrid: { value: wrapGrid },
         backgroundColor: { value: createVector(visualSettings.backgroundColor) },
         glowRadius: { value: visualSettings.experimentalGlowRadius },
+        liveCellsVisible: { value: liveCellsVisible },
       },
     });
     this.persistence = new ShaderMaterial({

@@ -44,7 +44,7 @@ import type {
 import type { VolumeRule } from '../../simulation/volume/rules/volumeRule';
 import type { VolumeSeedPatternId } from '../../simulation/volume/seeding/volumeSeedTypes';
 
-export const INSTRUMENT_SNAPSHOT_VERSION = 3;
+export const INSTRUMENT_SNAPSHOT_VERSION = 4;
 
 export type InstrumentSnapshotGradientStop = [
   color: string,
@@ -105,6 +105,7 @@ export type FlatInstrumentSnapshotState = {
   seedInverted: boolean;
   backgroundColor: string;
   monoColor: string;
+  monoColorEnabled: boolean;
   lineageColorEnabled: boolean;
   deathLineagesEnabled: boolean;
   lineageMixAmount: number;

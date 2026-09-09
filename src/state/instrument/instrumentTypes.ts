@@ -312,6 +312,7 @@ export type LineageActions = {
 export type VisualState = {
   backgroundColor: string;
   monoColor: string;
+  monoColorEnabled: boolean;
   visualLayers: VisualLayers;
   trailOnset: TrailOnset;
   ageGradientStops: AgeGradientStop[];
@@ -329,6 +330,7 @@ export type VisualState = {
 export type VisualActions = {
   setBackgroundColor: (backgroundColor: string) => void;
   setMonoColor: (monoColor: string) => void;
+  setMonoColorEnabled: (monoColorEnabled: boolean) => void;
   applyVisualComposition: (compositionId: VisualCompositionId) => void;
   setVisualLayers: (visualLayers: VisualLayers) => void;
   setVisualLayerEnabled: (layer: VisualLayerId, enabled: boolean) => void;
