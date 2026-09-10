@@ -204,6 +204,22 @@ function createVisualStateDetails(
     value: snapshot.state.monoColorEnabled ? 'On' : 'Off',
   });
 
+  details.push({
+    label: 'Glow',
+    value: snapshot.state.glowEnabled
+      ? `On · ${snapshot.state.glowRadius} ${
+          snapshot.state.glowRadius === 1 ? 'cell' : 'cells'
+        }`
+      : 'Off',
+  });
+
+  details.push({
+    label: 'Persistence',
+    value: snapshot.state.persistenceAmount > 0
+      ? `${Math.round(snapshot.state.persistenceAmount * 100)}%`
+      : 'Off',
+  });
+
   if (snapshot.state.visualLayers.age) {
     details.push({
       label: 'Age',

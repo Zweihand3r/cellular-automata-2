@@ -322,8 +322,8 @@ export type VisualState = {
   trailLength: number;
   trailLoop: boolean;
   refractoryGradientStops: AgeGradientStop[];
-  experimentalGlowEnabled: boolean;
-  experimentalGlowRadius: number;
+  glowEnabled: boolean;
+  glowRadius: number;
   persistenceAmount: number;
 };
 
@@ -340,8 +340,8 @@ export type VisualActions = {
   setAgeLength: (ageLength: number) => void;
   setTrailLoop: (trailLoop: boolean) => void;
   setTrailLength: (trailLength: number) => void;
-  setExperimentalGlowEnabled: (experimentalGlowEnabled: boolean) => void;
-  setExperimentalGlowRadius: (experimentalGlowRadius: number) => void;
+  setGlowEnabled: (glowEnabled: boolean) => void;
+  setGlowRadius: (glowRadius: number) => void;
   setPersistenceAmount: (persistenceAmount: number) => void;
   updateAgeGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
   updateAgeGradientStops: (

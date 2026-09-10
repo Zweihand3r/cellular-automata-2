@@ -28,6 +28,7 @@ export {
   selectLineageColorsActive,
   selectLineageMode,
   selectLineagesEnabled,
+  selectLivingCellColorsVisible,
 } from './instrument/selectors';
 export {
   setInstrumentSnapshotCaptureListener,

@@ -182,8 +182,8 @@ function cloneSnapshotState(
     refractoryGradientStops: encodeGradientStops(
       state.refractoryGradientStops,
     ),
-    experimentalGlowEnabled: state.experimentalGlowEnabled,
-    experimentalGlowRadius: state.experimentalGlowRadius,
+    glowEnabled: state.glowEnabled,
+    glowRadius: state.glowRadius,
     persistenceAmount: state.persistenceAmount,
   };
 }
@@ -262,8 +262,8 @@ function createInstrumentStatePatch(
     refractoryGradientStops: decodeGradientStops(
       state.refractoryGradientStops,
     ),
-    experimentalGlowEnabled: state.experimentalGlowEnabled,
-    experimentalGlowRadius: state.experimentalGlowRadius,
+    glowEnabled: state.glowEnabled,
+    glowRadius: state.glowRadius,
     persistenceAmount: state.persistenceAmount,
   };
 }

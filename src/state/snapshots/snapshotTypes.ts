@@ -44,7 +44,7 @@ import type {
 import type { VolumeRule } from '../../simulation/volume/rules/volumeRule';
 import type { VolumeSeedPatternId } from '../../simulation/volume/seeding/volumeSeedTypes';
 
-export const INSTRUMENT_SNAPSHOT_VERSION = 4;
+export const INSTRUMENT_SNAPSHOT_VERSION = 5;
 
 export type InstrumentSnapshotGradientStop = [
   color: string,
@@ -118,8 +118,8 @@ export type FlatInstrumentSnapshotState = {
   trailLength: number;
   trailLoop: boolean;
   refractoryGradientStops: InstrumentSnapshotGradientStop[];
-  experimentalGlowEnabled: boolean;
-  experimentalGlowRadius: number;
+  glowEnabled: boolean;
+  glowRadius: number;
   persistenceAmount: number;
 };
 

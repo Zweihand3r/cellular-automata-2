@@ -1,5 +1,5 @@
 import { CANONICAL_INITIAL_VISUAL_PROFILE } from '../../constants/initialVisualProfiles';
-import { DEFAULT_EXPERIMENTAL_GLOW_RADIUS } from '../../constants/visualPresets';
+import { DEFAULT_GLOW_RADIUS } from '../../constants/visualEffects';
 import {
   DEFAULT_TRAIL_ONSET,
   DEFAULT_VISUAL_LAYERS,
@@ -119,8 +119,8 @@ export const DEFAULT_INSTRUMENT_SNAPSHOT: FlatInstrumentSnapshot = {
           position,
         ],
       ),
-    experimentalGlowEnabled: false,
-    experimentalGlowRadius: DEFAULT_EXPERIMENTAL_GLOW_RADIUS,
+    glowEnabled: false,
+    glowRadius: DEFAULT_GLOW_RADIUS,
     persistenceAmount: 0,
   },
 };

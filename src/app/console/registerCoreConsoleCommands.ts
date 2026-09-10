@@ -18,7 +18,11 @@ import {
   registerCaConsoleCommand,
   type CaConsoleCommand,
 } from './caConsoleRegistry';
-import { getVisualCompositionId } from '../../constants/visualCompositions';
+import {
+  MAX_GLOW_RADIUS,
+  MIN_GLOW_RADIUS,
+} from '../../constants/visualEffects';
+import { selectLivingCellColorsVisible } from '../../state/instrument/selectors';
 
 export function registerCoreConsoleCommands() {
   const unregisterCommands = createCoreConsoleCommands().map((command) =>
@@ -252,7 +256,7 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
     {
       id: 'visual.glow',
       category: 'visual',
-      description: 'Enable, disable, or inspect the hidden experimental glow pass.',
+      description: 'Enable, disable, or inspect Glow.',
       usage: 'visual.glow [on|off|toggle]',
       execute: (context, args) => {
         const [rawMode] = args;
@@ -266,20 +270,20 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
         const normalizedMode = rawMode.toLowerCase();
 
         if (normalizedMode === 'on') {
-          state.setExperimentalGlowEnabled(true);
-          context.log('Experimental glow enabled', createGlowStatusPayload());
+          state.setGlowEnabled(true);
+          context.log('Glow enabled', createGlowStatusPayload());
           return;
         }
 
         if (normalizedMode === 'off') {
-          state.setExperimentalGlowEnabled(false);
-          context.log('Experimental glow disabled', createGlowStatusPayload());
+          state.setGlowEnabled(false);
+          context.log('Glow disabled', createGlowStatusPayload());
           return;
         }
 
         if (normalizedMode === 'toggle') {
-          state.setExperimentalGlowEnabled(!state.experimentalGlowEnabled);
-          context.log('Experimental glow toggled', createGlowStatusPayload());
+          state.setGlowEnabled(!state.glowEnabled);
+          context.log('Glow toggled', createGlowStatusPayload());
           return;
         }
 
@@ -289,7 +293,7 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
         return createSingleArgumentSuggestions(
           ['on', 'off', 'toggle'].map((value) => ({
             value,
-            detail: `set experimental glow ${value}`,
+            detail: `set Glow ${value}`,
           })),
           args,
         );
@@ -298,25 +302,31 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
     {
       id: 'visual.glow.radius',
       category: 'visual',
-      description: 'Set or inspect the hidden experimental glow radius.',
+      description: 'Set or inspect the Glow radius.',
       usage: 'visual.glow.radius [cells]',
       execute: (context, args) => {
         const [rawRadius] = args;
         const state = useInstrumentStore.getState();
 
         if (rawRadius === undefined) {
-          context.log('Current experimental glow radius', createGlowStatusPayload());
+          context.log('Current Glow radius', createGlowStatusPayload());
           return;
         }
 
         const radius = parsePositiveInteger(rawRadius);
 
-        if (radius === null) {
-          throw new Error('Glow radius must be a positive whole number.');
+        if (
+          radius === null
+          || radius < MIN_GLOW_RADIUS
+          || radius > MAX_GLOW_RADIUS
+        ) {
+          throw new Error(
+            `Glow radius must be a whole number from ${MIN_GLOW_RADIUS} to ${MAX_GLOW_RADIUS}.`,
+          );
         }
 
-        state.setExperimentalGlowRadius(radius);
-        context.log('Experimental glow radius updated', createGlowStatusPayload());
+        state.setGlowRadius(radius);
+        context.log('Glow radius updated', createGlowStatusPayload());
       },
     },
   ];
@@ -347,19 +357,20 @@ function createDisplayModePayload() {
 }
 
 function logGlowStatus(context: Parameters<CaConsoleCommand['execute']>[0]) {
-  context.log('Experimental glow status', createGlowStatusPayload());
+  context.log('Glow status', createGlowStatusPayload());
 }
 
 function createGlowStatusPayload() {
   const state = useInstrumentStore.getState();
   return {
-    enabled: state.experimentalGlowEnabled,
-    effective: state.experimentalGlowEnabled,
-    radius: state.experimentalGlowRadius,
-    composition: getVisualCompositionId(state.visualLayers),
-    visualLayers: { ...state.visualLayers },
-    trailOnset: state.trailOnset,
-    persistenceAmount: state.persistenceAmount,
+    enabled: state.glowEnabled,
+    effective: state.glowEnabled && selectLivingCellColorsVisible(state),
+    radius: state.glowRadius,
+    source: state.visualLayers.age
+      ? 'age'
+      : state.monoColorEnabled
+        ? 'alive'
+        : 'none',
   };
 }
 

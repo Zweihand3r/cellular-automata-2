@@ -43,9 +43,9 @@ import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import { LineageStrengthControl } from '../sections/lineage/LineageStrengthControl';
 import { AgeVisualControls } from '../sections/visual/AgeVisualControls';
 import { MonoVisualControls } from '../sections/visual/MonoVisualControls';
-import { PersistenceVisualControls } from '../sections/visual/PersistenceVisualControls';
 import { RefractoryVisualControls } from '../sections/visual/RefractoryVisualControls';
 import { TrailVisualControls } from '../sections/visual/TrailVisualControls';
+import { VisualEffectsControls } from '../sections/visual/VisualEffectsControls';
 import { VisualRandomizerControls } from '../sections/visual/VisualRandomizerControls';
 import './VisualCustomizationScreen.css';
 
@@ -160,6 +160,7 @@ export function VisualCustomizationScreen({
               'visual-age',
               'visual-refractory',
               'visual-trails',
+              'visual-effects',
               'visual-presets',
             ]}
           />,
@@ -220,7 +221,13 @@ export function VisualCustomizationScreen({
           />
         </PanelScreenInset>
 
-        <CollapsibleSectionStack className="visual-layer-sections">
+        {lineageColorsActive && (
+          <PanelScreenInset className="visual-customization-output-controls">
+            <LineageStrengthControl />
+          </PanelScreenInset>
+        )}
+
+        <CollapsibleSectionStack className="visual-customization-sections">
           <CollapsibleSection
             controls={[
               {
@@ -422,14 +429,14 @@ export function VisualCustomizationScreen({
             />
             <TrailVisualControls />
           </CollapsibleSection>
-        </CollapsibleSectionStack>
 
-        <PanelScreenInset className="visual-customization-output-controls">
-          {lineageColorsActive && <LineageStrengthControl />}
-          <PersistenceVisualControls />
-        </PanelScreenInset>
+          <CollapsibleSection
+            sectionId="visual-effects"
+            title="Effects"
+          >
+            <VisualEffectsControls />
+          </CollapsibleSection>
 
-        <CollapsibleSectionStack className="visual-preset-sections">
           <CollapsibleSection
             sectionId="visual-presets"
             title="Presets"

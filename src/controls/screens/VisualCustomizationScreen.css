@@ -13,10 +13,6 @@
   gap: var(--control-gap-md);
 }
 
-.visual-preset-sections {
-  padding-bottom: var(--control-gap-lg);
-}
-
 .visual-customization-editor {
   display: grid;
   gap: var(--control-gap-md);
@@ -26,21 +22,12 @@
 }
 
 .lifecycle-gradient-sections,
-.visual-layer-sections {
+.visual-customization-sections {
   min-width: 0;
 }
 
-.visual-layer-sections > .control-group:last-child {
-  background-image: linear-gradient(
-    to right,
-    var(--transparent) var(--collapsible-section-inset-left, 0px),
-    var(--panel-border) var(--collapsible-section-inset-left, 0px),
-    var(--panel-border) calc(100% - var(--collapsible-section-inset-right, 0px)),
-    var(--transparent) calc(100% - var(--collapsible-section-inset-right, 0px))
-  );
-  background-repeat: no-repeat;
-  background-position: bottom;
-  background-size: 100% 1px;
+.visual-customization-sections {
+  padding-bottom: var(--control-gap-lg);
 }
 
 .age-background-row {

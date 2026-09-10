@@ -44,6 +44,12 @@ porting the same composition and lifecycle to the Volume instrument.
 - Mono/Alive is an independent 2D user visibility control outside the
   Age/Refractory/Trails composition model. Age takes precedence for living
   cells, so Age remains visible when Alive is off.
+- Glow is a supported 2D post-effect sourced only by the displayed living-cell
+  treatment: Age when enabled, otherwise Alive color. Refractory and Trails
+  are never Glow sources; Glow and Persistence remain independent of visual
+  presets and randomizers.
+- The detailed Visual Editor groups Glow and Persistence in an `Effects`
+  section. Compact Visual intentionally exposes neither effect.
 
 ## Phase 1: State And Naming
 
@@ -122,9 +128,9 @@ Formal browser verification remains pending.
 
 ## Phase 5: Visual Presets And 2D Persistence
 
-The independent 2D Alive visibility setting raised the shared snapshot
-envelope to version 4. Older snapshots are rejected; Volume uses the same
-versioned envelope but retains its unchanged payload shape without this field.
+The supported Glow field rename raised the shared snapshot envelope to version
+5. Older snapshots are rejected; Volume uses the same versioned envelope but
+retains its unchanged payload shape without Glow fields.
 When Alive and all three visual layers are disabled, the compact Visual
 section exposes a status explanation and both expanded control surfaces offer
 a direct action to restore the Alive color.
@@ -135,7 +141,7 @@ a direct action to restore the Alive color.
 - [ ] Keep defaults, saved/clipboard snapshots, randomizer persistence, and
   snapshot presentation aligned with profiles, locks, onset, and Persistence.
 - [x] Bump the snapshot version for schema changes and reject older or
-  mismatched snapshots without migration. (Version 4 is current.)
+  mismatched snapshots without migration. (Version 5 is current.)
 - [ ] Ensure live state and newly captured snapshots use only the
   compositional model.
 

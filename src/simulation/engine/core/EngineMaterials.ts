@@ -14,6 +14,7 @@ import { getSeedPreviewFragmentShader } from '../../shaders/seedPreviewFragment'
 import { getRuleStepFragmentShader } from '../../shaders/rules';
 import { textureFragmentShader } from '../../shaders/textureFragment';
 import { persistenceFragmentShader } from '../../shaders/persistenceFragment';
+import { areLivingCellColorsVisible } from '../../../visual/livingCellColors';
 import type { EngineTargets } from './EngineTargets';
 import type { EngineVisualSettings } from '../engineTypes';
 import {
@@ -60,8 +61,10 @@ export class EngineMaterials {
     viewportZoom,
   }: EngineMaterialsOptions) {
     const gridSize = new Vector2(targets.width, targets.height);
-    const liveCellsVisible =
-      visualSettings.visualLayers.age || visualSettings.monoColorEnabled;
+    const liveCellsVisible = areLivingCellColorsVisible({
+      ageLayerEnabled: visualSettings.visualLayers.age,
+      monoColorEnabled: visualSettings.monoColorEnabled,
+    });
 
     this.copy = new ShaderMaterial({
       vertexShader: fullscreenVertexShader,
@@ -216,9 +219,7 @@ export class EngineMaterials {
         stateTexture: { value: targets.readTarget.texture },
         gridSize: { value: gridSize.clone() },
         wrapGrid: { value: wrapGrid },
-        backgroundColor: { value: createVector(visualSettings.backgroundColor) },
-        glowRadius: { value: visualSettings.experimentalGlowRadius },
-        liveCellsVisible: { value: liveCellsVisible },
+        glowRadius: { value: visualSettings.glowRadius },
       },
     });
     this.persistence = new ShaderMaterial({

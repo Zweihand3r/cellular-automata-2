@@ -7,6 +7,9 @@ export function PersistenceVisualControls() {
   const setPersistenceAmount = useInstrumentStore(
     (state) => state.setPersistenceAmount,
   );
+  const persistenceLabel = persistenceAmount === 0
+    ? 'Off'
+    : `${Math.round(persistenceAmount * 100)}%`;
 
   return (
     <ControlRow as="label" className="persistence-controls">
@@ -18,7 +21,7 @@ export function PersistenceVisualControls() {
         value={persistenceAmount}
         onChange={(event) => setPersistenceAmount(Number(event.currentTarget.value))}
       />
-      <output>{Math.round(persistenceAmount * 100)}%</output>
+      <output>{persistenceLabel}</output>
     </ControlRow>
   );
 }

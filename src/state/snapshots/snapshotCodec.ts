@@ -7,9 +7,12 @@ import { MAX_BRUSH_SIZE_CELLS } from '../../constants/defaults';
 import { MAX_LINEAGES } from '../../constants/lineages';
 import {
   MAX_AGE_GRADIENT_STOPS,
-  MAX_EXPERIMENTAL_GLOW_RADIUS,
   MAX_PHASE_LENGTH_STEPS,
 } from '../../constants/visualPresets';
+import {
+  MAX_GLOW_RADIUS,
+  MIN_GLOW_RADIUS,
+} from '../../constants/visualEffects';
 import { isPatternId } from '../../simulation/patterns/patternCatalog';
 import {
   CUSTOM_RULE_NEIGHBORHOOD_ID,
@@ -600,9 +603,9 @@ function validateFlatStateRelations(value: Record<string, unknown>) {
   );
   assertWholeNumberInRange(
     value,
-    'experimentalGlowRadius',
-    1,
-    MAX_EXPERIMENTAL_GLOW_RADIUS,
+    'glowRadius',
+    MIN_GLOW_RADIUS,
+    MAX_GLOW_RADIUS,
   );
   assertNumberInRange(value, 'lineageMixAmount', 0, 1);
   assertNumberInRange(value, 'persistenceAmount', 0, 1);

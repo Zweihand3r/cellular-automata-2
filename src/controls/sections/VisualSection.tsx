@@ -23,7 +23,6 @@ import { StatusIcon } from '../components/ui/StatusIcon';
 import { MonoVisualControls } from './visual/MonoVisualControls';
 import { CompactGradientSummary } from './visual/CompactGradientSummary';
 import { CompactPhaseTimingControl } from './visual/CompactPhaseTimingControl';
-import { PersistenceVisualControls } from './visual/PersistenceVisualControls';
 import { RefractoryStateSummary } from './visual/RefractoryStateSummary';
 
 const HEADER_ACTION_SIZE = 26;
@@ -287,7 +286,6 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
         title="Trails"
       />
 
-      <PersistenceVisualControls />
     </CollapsibleSection>
   );
 }

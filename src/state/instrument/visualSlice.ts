@@ -1,11 +1,14 @@
 import {
-  DEFAULT_EXPERIMENTAL_GLOW_RADIUS,
   DEFAULT_MONO_COLOR,
   MAX_AGE_GRADIENT_STOPS,
-  MAX_EXPERIMENTAL_GLOW_RADIUS,
   MAX_PHASE_LENGTH_STEPS,
   applyGradientTimingPreset,
 } from '../../constants/visualPresets';
+import {
+  DEFAULT_GLOW_RADIUS,
+  MAX_GLOW_RADIUS,
+  MIN_GLOW_RADIUS,
+} from '../../constants/visualEffects';
 import {
   DEFAULT_TRAIL_ONSET,
   DEFAULT_VISUAL_LAYERS,
@@ -33,8 +36,8 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
   trailLength: initialVisualProfile.trailLength,
   trailLoop: initialVisualProfile.trailLoop,
   refractoryGradientStops: initialVisualProfile.refractoryGradientStops,
-  experimentalGlowEnabled: false,
-  experimentalGlowRadius: DEFAULT_EXPERIMENTAL_GLOW_RADIUS,
+  glowEnabled: false,
+  glowRadius: DEFAULT_GLOW_RADIUS,
   persistenceAmount: 0,
   setBackgroundColor: (backgroundColor) => {
     set({ backgroundColor });
@@ -84,14 +87,12 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
   setTrailLength: (trailLength) => {
     set({ trailLength: clampPhaseLength(trailLength) });
   },
-  setExperimentalGlowEnabled: (experimentalGlowEnabled) => {
-    set({ experimentalGlowEnabled });
+  setGlowEnabled: (glowEnabled) => {
+    set({ glowEnabled });
   },
-  setExperimentalGlowRadius: (experimentalGlowRadius) => {
+  setGlowRadius: (glowRadius) => {
     set({
-      experimentalGlowRadius: clampExperimentalGlowRadius(
-        experimentalGlowRadius,
-      ),
+      glowRadius: clampGlowRadius(glowRadius),
     });
   },
   setPersistenceAmount: (persistenceAmount) => {
@@ -326,6 +327,6 @@ function clampPhaseLength(length: number) {
   return clampInteger(length, 1, MAX_PHASE_LENGTH_STEPS);
 }
 
-function clampExperimentalGlowRadius(radius: number) {
-  return clampInteger(radius, 1, MAX_EXPERIMENTAL_GLOW_RADIUS);
+function clampGlowRadius(radius: number) {
+  return clampInteger(radius, MIN_GLOW_RADIUS, MAX_GLOW_RADIUS);
 }

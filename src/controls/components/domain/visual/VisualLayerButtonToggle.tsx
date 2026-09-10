@@ -1,5 +1,4 @@
-import { Eye, EyeOff } from 'lucide-react';
-import { Toggle } from '../../ui/Toggle';
+import { VisibilityButtonToggle } from '../../ui/VisibilityButtonToggle';
 
 export type VisualLayerButtonToggleProps = {
   enabled: boolean;
@@ -13,14 +12,10 @@ export function VisualLayerButtonToggle({
   onToggle,
 }: VisualLayerButtonToggleProps) {
   return (
-    <Toggle
-      aria-label={`${enabled ? 'Disable' : 'Enable'} ${layerName} layer`}
-      icon={<EyeOff aria-hidden="true" strokeWidth={2.25} />}
-      pressed={enabled}
-      pressedIcon={<Eye aria-hidden="true" strokeWidth={2.25} />}
+    <VisibilityButtonToggle
+      enabled={enabled}
+      subject={`${layerName} layer`}
       onToggle={onToggle}
-    >
-      {enabled ? 'On' : 'Off'}
-    </Toggle>
+    />
   );
 }

@@ -1,0 +1,15 @@
+.visual-effects-controls,
+.visual-effect-control-group {
+  display: grid;
+  min-width: 0;
+}
+
+.visual-effect-control-group {
+  gap: var(--control-gap-md);
+}
+
+.visual-effect-control-group + .visual-effect-control-group {
+  margin-top: var(--control-gap-lg);
+  padding-top: var(--control-gap-lg);
+  border-top: 1px solid var(--panel-border);
+}

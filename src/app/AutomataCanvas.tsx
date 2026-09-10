@@ -107,8 +107,8 @@ export function AutomataCanvas() {
   const refractoryGradientStops = useInstrumentStore(
     (state) => state.refractoryGradientStops,
   );
-  const experimentalGlowEnabled = useInstrumentStore((state) => state.experimentalGlowEnabled);
-  const experimentalGlowRadius = useInstrumentStore((state) => state.experimentalGlowRadius);
+  const glowEnabled = useInstrumentStore((state) => state.glowEnabled);
+  const glowRadius = useInstrumentStore((state) => state.glowRadius);
   const persistenceAmount = useInstrumentStore((state) => state.persistenceAmount);
   const setGridMetrics = useInstrumentStore((state) => state.setGridMetrics);
   const setViewportZoom = useInstrumentStore((state) => state.setViewportZoom);
@@ -294,8 +294,8 @@ export function AutomataCanvas() {
         trailOnset,
         refractoryGradient: compileGradient(refractoryGradientStops),
         stateCount: rule.stateCount,
-        experimentalGlowEnabled,
-        experimentalGlowRadius,
+        glowEnabled,
+        glowRadius,
         monoColor: hexToRgb(monoColor),
         monoColorEnabled,
         persistenceAmount,
@@ -311,8 +311,8 @@ export function AutomataCanvas() {
       trailLength,
       trailLoop,
       deathLineagesEnabled,
-      experimentalGlowEnabled,
-      experimentalGlowRadius,
+      glowEnabled,
+      glowRadius,
       lineages,
       lineageColorEnabled,
       lineageMixAmount,

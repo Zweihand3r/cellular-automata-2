@@ -1,12 +1,14 @@
 import { cellStateShader } from '../cellState';
+import {
+  MAX_GLOW_RADIUS,
+  MIN_GLOW_RADIUS,
+} from '../../constants/visualEffects';
 
 export const glowFragmentShader = /* glsl */ `
 uniform sampler2D baseTexture;
 uniform sampler2D stateTexture;
 uniform vec2 gridSize;
 uniform bool wrapGrid;
-uniform bool liveCellsVisible;
-uniform vec3 backgroundColor;
 uniform float glowRadius;
 varying vec2 vUv;
 
@@ -35,11 +37,11 @@ vec4 localLiveGlow() {
   vec3 glowColor = vec3(0.0);
   float liveWeight = 0.0;
   float totalWeight = 0.0;
-  float radius = clamp(glowRadius, 1.0, 32.0);
+  float radius = clamp(glowRadius, ${MIN_GLOW_RADIUS}.0, ${MAX_GLOW_RADIUS}.0);
   float radiusSquared = radius * radius;
 
-  for (int y = -32; y <= 32; y++) {
-    for (int x = -32; x <= 32; x++) {
+  for (int y = -${MAX_GLOW_RADIUS}; y <= ${MAX_GLOW_RADIUS}; y++) {
+    for (int x = -${MAX_GLOW_RADIUS}; x <= ${MAX_GLOW_RADIUS}; x++) {
       if (x != 0 || y != 0) {
         vec2 offset = vec2(float(x), float(y));
         float distanceSquared = dot(offset, offset);
@@ -51,8 +53,7 @@ vec4 localLiveGlow() {
           totalWeight += weight;
 
           if (sampleUv.x >= 0.0) {
-            float alive = isAliveCellState(texture2D(stateTexture, sampleUv).r) *
-              (liveCellsVisible ? 1.0 : 0.0);
+            float alive = isAliveCellState(texture2D(stateTexture, sampleUv).r);
             vec3 sourceColor = texture2D(baseTexture, sampleUv).rgb;
 
             glowColor += sourceColor * alive * weight;
@@ -75,6 +76,6 @@ void main() {
   float glowAmount = smoothstep(0.02, 0.42, glow.a);
   vec3 color = baseColor + glow.rgb * glowAmount * 0.72;
 
-  gl_FragColor = vec4(max(color, backgroundColor), 1.0);
+  gl_FragColor = vec4(color, 1.0);
 }
 `;

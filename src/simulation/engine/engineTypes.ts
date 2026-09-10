@@ -48,8 +48,8 @@ export type EngineVisualSettings = {
   trailLoop: boolean;
   refractoryGradient: CompiledGradient;
   stateCount: number;
-  experimentalGlowEnabled: boolean;
-  experimentalGlowRadius: number;
+  glowEnabled: boolean;
+  glowRadius: number;
   persistenceAmount: number;
 };
 

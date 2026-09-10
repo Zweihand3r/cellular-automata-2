@@ -2,6 +2,7 @@ import { DataTexture, Vector2, type Texture } from 'three';
 import type { DisplayMode } from '../../constants/displayModes';
 import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
 import { clampInteger } from '../../utilities/numberUtils';
+import { areLivingCellColorsVisible } from '../../visual/livingCellColors';
 import type { CanvasTransformType } from '../canvasTransforms';
 import {
   HUE_SATURATION_NEUTRAL_LINEAGE_BYTE,
@@ -207,8 +208,10 @@ export class AutomataEngine {
   setVisualSettings(visualSettings: EngineVisualSettings) {
     this.visualSettings = visualSettings;
     this.simulationPass.setVisualSettings(visualSettings);
-    const liveCellsVisible =
-      visualSettings.visualLayers.age || visualSettings.monoColorEnabled;
+    const liveCellsVisible = areLivingCellColorsVisible({
+      ageLayerEnabled: visualSettings.visualLayers.age,
+      monoColorEnabled: visualSettings.monoColorEnabled,
+    });
     this.materials.display.uniforms.ageLayerEnabled.value = visualSettings.visualLayers.age;
     this.materials.display.uniforms.liveCellsVisible.value = liveCellsVisible;
     this.materials.display.uniforms.refractoryLayerEnabled.value =
@@ -255,11 +258,7 @@ export class AutomataEngine {
     );
     this.materials.display.uniforms.refractoryStopCount.value =
       visualSettings.refractoryGradient.colors.length;
-    this.materials.glow.uniforms.backgroundColor.value.copy(
-      createVector(visualSettings.backgroundColor),
-    );
-    this.materials.glow.uniforms.glowRadius.value = visualSettings.experimentalGlowRadius;
-    this.materials.glow.uniforms.liveCellsVisible.value = liveCellsVisible;
+    this.materials.glow.uniforms.glowRadius.value = visualSettings.glowRadius;
     this.materials.persistence.uniforms.persistenceAmount.value =
       visualSettings.persistenceAmount;
 
@@ -556,7 +555,13 @@ export class AutomataEngine {
   private renderOutputTexture(): Texture {
     let outputTexture = this.targets.displayTarget.texture;
 
-    if (this.visualSettings.experimentalGlowEnabled) {
+    const glowEffective = this.visualSettings.glowEnabled
+      && areLivingCellColorsVisible({
+        ageLayerEnabled: this.visualSettings.visualLayers.age,
+        monoColorEnabled: this.visualSettings.monoColorEnabled,
+      });
+
+    if (glowEffective) {
       this.renderGlowTarget();
       outputTexture = this.targets.effectTarget.texture;
     }
