@@ -220,52 +220,46 @@ function createVisualStateDetails(
       : 'Off',
   });
 
-  {
-    details.push({
-      label: 'Age',
-      value: formatLayerState(
-        snapshot.state.visualLayers.age,
+  details.push({
+    label: 'Age',
+    value: formatLayerState(
+      snapshot.state.visualLayers.age,
+      formatPhaseDetails(
+        snapshot.state.ageLength,
+        snapshot.state.ageLoop,
+        snapshot.state.ageGradientStops.length,
+      ),
+    ),
+  });
+
+  const stateCount = getRefractoryStateCount(
+    snapshot.state.rule.stateCount,
+  );
+
+  details.push({
+    label: 'Refractory',
+    value: formatLayerState(
+      snapshot.state.visualLayers.refractory,
+      `${stateCount} ${stateCount === 1 ? 'state' : 'states'} · ${formatStopCount(snapshot.state.refractoryGradientStops.length)}`,
+    ),
+  });
+
+  details.push({
+    label: 'Trails',
+    value: formatLayerState(
+      snapshot.state.visualLayers.trails,
+      [
         formatPhaseDetails(
-          snapshot.state.ageLength,
-          snapshot.state.ageLoop,
-          snapshot.state.ageGradientStops.length,
+          snapshot.state.trailLength,
+          snapshot.state.trailLoop,
+          snapshot.state.trailGradientStops.length,
         ),
-      ),
-    });
-  }
-
-  {
-    const stateCount = getRefractoryStateCount(
-      snapshot.state.rule.stateCount,
-    );
-
-    details.push({
-      label: 'Refractory',
-      value: formatLayerState(
-        snapshot.state.visualLayers.refractory,
-        `${stateCount} ${stateCount === 1 ? 'state' : 'states'} · ${formatStopCount(snapshot.state.refractoryGradientStops.length)}`,
-      ),
-    });
-  }
-
-  {
-    details.push({
-      label: 'Trails',
-      value: formatLayerState(
-        snapshot.state.visualLayers.trails,
-        [
-          formatPhaseDetails(
-            snapshot.state.trailLength,
-            snapshot.state.trailLoop,
-            snapshot.state.trailGradientStops.length,
-          ),
-          snapshot.state.trailOnset === 'after-refractory'
-            ? 'after refractory'
-            : 'at death',
-        ].join(' · '),
-      ),
-    });
-  }
+        snapshot.state.trailOnset === 'after-refractory'
+          ? 'after refractory'
+          : 'at death',
+      ].join(' · '),
+    ),
+  });
 
   return details;
 }

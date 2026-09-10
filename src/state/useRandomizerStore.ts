@@ -412,6 +412,9 @@ export const useRandomizerStore = create<RandomizerStore>()(
           currentState,
           selectHasMultipleLineages(useInstrumentStore.getState()),
         ),
+      // Version mismatches reuse current fields only after the custom merge
+      // validates them; no legacy aliases are translated here.
+      migrate: (persistedState) => persistedState,
       version: 11,
     },
   ),

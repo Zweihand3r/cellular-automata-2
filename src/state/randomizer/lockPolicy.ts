@@ -7,10 +7,17 @@ import type {
 export function normalizeRandomizerLocks(
   locks: Partial<RandomizerLocks> | undefined,
 ): RandomizerLocks {
-  const normalizedLocks = {
-    ...initialRandomizerLocks,
-    ...locks,
-  };
+  const normalizedLocks = { ...initialRandomizerLocks };
+
+  for (const section of Object.keys(
+    initialRandomizerLocks,
+  ) as RandomizerLockSection[]) {
+    const persistedValue = locks?.[section];
+
+    if (typeof persistedValue === 'boolean') {
+      normalizedLocks[section] = persistedValue;
+    }
+  }
 
   if (normalizedLocks.seedVariant) {
     normalizedLocks.seedMode = true;
