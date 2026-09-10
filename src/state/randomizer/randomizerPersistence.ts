@@ -25,27 +25,16 @@ import type {
   VisualRandomizerOverride,
 } from './randomizerTypes';
 
-type LegacyRandomizerSelections =
-  & Omit<Partial<RandomizerStrategies>, 'rule'>
-  & { decayGradient?: unknown; rule?: unknown };
-
-type LegacyRandomizerLocks = Partial<RandomizerState['locks']> & {
-  decayLength?: boolean;
-  decayLoop?: boolean;
-  shadingMode?: boolean;
-};
-
 type PersistedRandomizerState =
-  & Omit<
+  & Pick<
       Partial<RandomizerState>,
-      'activeVisualStyle' | 'locks' | 'strategies'
+      | 'seedLockBehavior'
+      | 'visualLayerColorLinks'
+      | 'visualRandomizerOverride'
     >
   & {
-    // Pre-v2 storage fields stay confined to this migration boundary.
-    archetypes?: LegacyRandomizerSelections;
-    ruleMode?: unknown;
-    locks?: LegacyRandomizerLocks;
-    strategies?: Partial<RandomizerStrategies> & { decayGradient?: unknown };
+    locks?: Partial<RandomizerState['locks']>;
+    strategies?: Partial<RandomizerStrategies>;
   };
 
 export function mergePersistedRandomizerState(
@@ -56,15 +45,9 @@ export function mergePersistedRandomizerState(
   const persisted = persistedState as
     PersistedRandomizerState | undefined;
   const strategies = persisted?.strategies;
-  const legacySelections = persisted?.archetypes;
   const readStrategy = <TTarget extends keyof RandomizerStrategies>(
     target: TTarget,
-  ) => strategies?.[target] ?? legacySelections?.[target];
-  const readTrailStrategy = () =>
-    strategies?.trailGradient
-    ?? strategies?.decayGradient
-    ?? legacySelections?.trailGradient
-    ?? legacySelections?.decayGradient;
+  ) => strategies?.[target];
   const ageGradient = normalizeRandomizerStyle(
     readStrategy('ageGradient'),
     AGE_LAYER_RANDOMIZER_STYLES,
@@ -76,7 +59,7 @@ export function mergePersistedRandomizerState(
     initialRandomizerStrategies.refractoryGradient,
   );
   const trailGradient = normalizeRandomizerStyle(
-    readTrailStrategy(),
+    readStrategy('trailGradient'),
     TRAIL_LAYER_RANDOMIZER_STYLES,
     initialRandomizerStrategies.trailGradient,
   );
@@ -92,7 +75,7 @@ export function mergePersistedRandomizerState(
       ),
       refractoryGradient,
       rule: normalizeRuleRandomizerStrategy(
-        strategies?.rule ?? persisted?.ruleMode,
+        strategies?.rule,
         initialRandomizerStrategies.rule,
       ),
       tonalGradient: normalizeRandomizerStyle(

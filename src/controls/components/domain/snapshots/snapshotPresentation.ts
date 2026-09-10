@@ -220,45 +220,58 @@ function createVisualStateDetails(
       : 'Off',
   });
 
-  if (snapshot.state.visualLayers.age) {
+  {
     details.push({
       label: 'Age',
-      value: formatPhaseDetails(
-        snapshot.state.ageLength,
-        snapshot.state.ageLoop,
-        snapshot.state.ageGradientStops.length,
+      value: formatLayerState(
+        snapshot.state.visualLayers.age,
+        formatPhaseDetails(
+          snapshot.state.ageLength,
+          snapshot.state.ageLoop,
+          snapshot.state.ageGradientStops.length,
+        ),
       ),
     });
   }
 
-  if (snapshot.state.visualLayers.refractory) {
+  {
     const stateCount = getRefractoryStateCount(
       snapshot.state.rule.stateCount,
     );
 
     details.push({
       label: 'Refractory',
-      value: `${stateCount} ${stateCount === 1 ? 'state' : 'states'} · ${formatStopCount(snapshot.state.refractoryGradientStops.length)}`,
+      value: formatLayerState(
+        snapshot.state.visualLayers.refractory,
+        `${stateCount} ${stateCount === 1 ? 'state' : 'states'} · ${formatStopCount(snapshot.state.refractoryGradientStops.length)}`,
+      ),
     });
   }
 
-  if (snapshot.state.visualLayers.trails) {
+  {
     details.push({
       label: 'Trails',
-      value: [
-        formatPhaseDetails(
-          snapshot.state.trailLength,
-          snapshot.state.trailLoop,
-          snapshot.state.trailGradientStops.length,
-        ),
-        snapshot.state.trailOnset === 'after-refractory'
-          ? 'after refractory'
-          : 'at death',
-      ].join(' · '),
+      value: formatLayerState(
+        snapshot.state.visualLayers.trails,
+        [
+          formatPhaseDetails(
+            snapshot.state.trailLength,
+            snapshot.state.trailLoop,
+            snapshot.state.trailGradientStops.length,
+          ),
+          snapshot.state.trailOnset === 'after-refractory'
+            ? 'after refractory'
+            : 'at death',
+        ].join(' · '),
+      ),
     });
   }
 
   return details;
+}
+
+function formatLayerState(enabled: boolean, details: string) {
+  return `${enabled ? 'On' : 'Off'} · ${details}`;
 }
 
 function resolveSeedVariantLabel(

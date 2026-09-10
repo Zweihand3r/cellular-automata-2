@@ -1,6 +1,6 @@
 import type { VisualLayerId } from '../../constants/visualLayers';
 import type { TonalGradientStyleSelection } from '../../visual/tonalGradientGenerator';
-import type { ResolvedVisualStyle } from '../../visual/resolvedVisualStyle';
+import type { VisualGenerationContext } from '../../visual/visualGenerationContext';
 import type {
   AgeLayerRandomizerStyleSelection,
   RefractoryLayerRandomizerStyleSelection,
@@ -48,7 +48,7 @@ export type RandomizerStrategies = Omit<
 export type RandomizerStrategyTarget = keyof RandomizerStrategies;
 
 export type RandomizerState = {
-  activeVisualStyle: ResolvedVisualStyle;
+  visualGenerationContext: VisualGenerationContext;
   locks: RandomizerLocks;
   strategies: RandomizerStrategies;
   seedLockBehavior: SeedLockBehavior;

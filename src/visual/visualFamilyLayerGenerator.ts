@@ -15,7 +15,7 @@ import {
 } from './directionalGradientGenerator';
 import { createGradientStopsWithRandomDistribution } from './gradientDistributionGenerator';
 import { PULSING_GRADIENT_TOPOLOGIES } from './pulsingGradientGenerator';
-import type { ResolvedVisualStyle } from './resolvedVisualStyle';
+import type { VisualGenerationContext } from './visualGenerationContext';
 import {
   createDivergenceBranchColors,
   createFamilyFlowGradientStops,
@@ -39,44 +39,44 @@ export type RandomVisualFamilyLayerGradient = {
 export type RandomVisualFamilyLayerGradientOptions = {
   backgroundColor: string;
   layer: VisualFamilyLayer;
-  resolution: ResolvedVisualStyle;
+  generationContext: VisualGenerationContext;
 };
 
 export function createRandomVisualFamilyLayerGradient({
   backgroundColor,
   layer,
-  resolution,
+  generationContext,
 }: RandomVisualFamilyLayerGradientOptions): RandomVisualFamilyLayerGradient {
   const background = createColorContext(backgroundColor);
 
-  switch (resolution.strategy) {
+  switch (generationContext.familyStrategy) {
     case 'burn-in':
-      return createBurnInLayerRefresh(background, layer, resolution);
+      return createBurnInLayerRefresh(background, layer, generationContext);
     case 'cycle':
-      return createCycleLayerRefresh(background, layer, resolution);
+      return createCycleLayerRefresh(background, layer, generationContext);
     case 'divergence':
-      return createDivergenceLayerRefresh(background, layer, resolution);
+      return createDivergenceLayerRefresh(background, layer, generationContext);
     case 'flare-echo':
-      return createFlareEchoLayerRefresh(background, layer, resolution);
+      return createFlareEchoLayerRefresh(background, layer, generationContext);
     case 'heatmap':
       return createHeatmapLayerRefresh(background, layer);
     case 'loop-fade':
-      return createLoopFadeLayerRefresh(background, layer, resolution);
+      return createLoopFadeLayerRefresh(background, layer, generationContext);
     case 'plasma':
-      return createPlasmaLayerRefresh(background, layer, resolution);
+      return createPlasmaLayerRefresh(background, layer, generationContext);
     case 'polarity':
-      return createPolarityLayerRefresh(background, layer, resolution);
+      return createPolarityLayerRefresh(background, layer, generationContext);
     case 'rise-fall':
-      return createRiseFallLayerRefresh(background, layer, resolution);
+      return createRiseFallLayerRefresh(background, layer, generationContext);
   }
 }
 
 function createBurnInLayerRefresh(
   background: ColorContext,
   layer: VisualFamilyLayer,
-  resolution: ResolvedVisualStyle,
+  generationContext: VisualGenerationContext,
 ): RandomVisualFamilyLayerGradient {
-  const targetHue = resolveFreshTargetHue(background, layer, resolution);
+  const targetHue = resolveFreshTargetHue(background, layer, generationContext);
 
   if (layer === 'age') {
     return {
@@ -111,12 +111,12 @@ function createBurnInLayerRefresh(
 function createCycleLayerRefresh(
   background: ColorContext,
   layer: VisualFamilyLayer,
-  resolution: ResolvedVisualStyle,
+  generationContext: VisualGenerationContext,
 ): RandomVisualFamilyLayerGradient {
   return {
     gradientStops: createFamilyPulsingStops(
       background,
-      resolveFreshTargetHue(background, layer, resolution),
+      resolveFreshTargetHue(background, layer, generationContext),
       choose(PULSING_GRADIENT_TOPOLOGIES),
     ),
     length: layer === 'age'
@@ -129,10 +129,10 @@ function createCycleLayerRefresh(
 function createDivergenceLayerRefresh(
   background: ColorContext,
   layer: VisualFamilyLayer,
-  resolution: ResolvedVisualStyle,
+  generationContext: VisualGenerationContext,
 ): RandomVisualFamilyLayerGradient {
   const counterpartLayer = getCounterpartLayer(layer);
-  const counterpartColors = resolution.layerColors[counterpartLayer];
+  const counterpartColors = generationContext.layerColors[counterpartLayer];
   const sharesStart = rollChance(0.5);
   const sharedColor = getColorGroupEndpoint(
     counterpartColors,
@@ -149,7 +149,7 @@ function createDivergenceLayerRefresh(
     parseHexColor(counterpartBranchColor),
   ).hue;
   const currentTargetHue = getRepresentativeHue(
-    resolution.layerColors[layer],
+    generationContext.layerColors[layer],
     sharedHue + 180,
   );
   const branchHue = pickDivergentBranchHue(
@@ -176,9 +176,9 @@ function createDivergenceLayerRefresh(
 function createFlareEchoLayerRefresh(
   background: ColorContext,
   layer: VisualFamilyLayer,
-  resolution: ResolvedVisualStyle,
+  generationContext: VisualGenerationContext,
 ): RandomVisualFamilyLayerGradient {
-  const targetHue = resolveFreshTargetHue(background, layer, resolution);
+  const targetHue = resolveFreshTargetHue(background, layer, generationContext);
 
   if (layer === 'age') {
     return {
@@ -224,9 +224,9 @@ function createHeatmapLayerRefresh(
 function createLoopFadeLayerRefresh(
   background: ColorContext,
   layer: VisualFamilyLayer,
-  resolution: ResolvedVisualStyle,
+  generationContext: VisualGenerationContext,
 ): RandomVisualFamilyLayerGradient {
-  const targetHue = resolveFreshTargetHue(background, layer, resolution);
+  const targetHue = resolveFreshTargetHue(background, layer, generationContext);
 
   if (layer === 'age') {
     const gradientStops = createFamilyFlowGradientStops(
@@ -260,9 +260,9 @@ function createLoopFadeLayerRefresh(
 function createPlasmaLayerRefresh(
   background: ColorContext,
   layer: VisualFamilyLayer,
-  resolution: ResolvedVisualStyle,
+  generationContext: VisualGenerationContext,
 ): RandomVisualFamilyLayerGradient {
-  const targetHue = resolveFreshTargetHue(background, layer, resolution);
+  const targetHue = resolveFreshTargetHue(background, layer, generationContext);
   const loop = choose(PLASMA_VARIANTS) === 'swim-loop';
   const colors = createPlasmaLayerColors(
     background,
@@ -288,15 +288,15 @@ function createPlasmaLayerRefresh(
 function createPolarityLayerRefresh(
   background: ColorContext,
   layer: VisualFamilyLayer,
-  resolution: ResolvedVisualStyle,
+  generationContext: VisualGenerationContext,
 ): RandomVisualFamilyLayerGradient {
   const counterpartLayer = getCounterpartLayer(layer);
   const counterpartHue = getRepresentativeHue(
-    resolution.layerColors[counterpartLayer],
+    generationContext.layerColors[counterpartLayer],
     background.paletteHue,
   );
   const previousTargetHue = getRepresentativeHue(
-    resolution.layerColors[layer],
+    generationContext.layerColors[layer],
     counterpartHue + 180,
   );
   const hue = pickPolarHue(counterpartHue, previousTargetHue);
@@ -310,10 +310,10 @@ function createPolarityLayerRefresh(
 function createRiseFallLayerRefresh(
   background: ColorContext,
   layer: VisualFamilyLayer,
-  resolution: ResolvedVisualStyle,
+  generationContext: VisualGenerationContext,
 ): RandomVisualFamilyLayerGradient {
   const counterpartLayer = getCounterpartLayer(layer);
-  const counterpartColors = resolution.layerColors[counterpartLayer];
+  const counterpartColors = generationContext.layerColors[counterpartLayer];
   const sharedPeak = getColorGroupEndpoint(
     counterpartColors,
     layer === 'age' ? 'start' : 'end',
@@ -329,7 +329,7 @@ function createRiseFallLayerRefresh(
   );
   const hue = pickFreshRelatedHue(
     counterpartHue,
-    resolution.layerColors[layer],
+    generationContext.layerColors[layer],
   );
 
   if (layer === 'age') {
@@ -383,16 +383,16 @@ function createDirectionalLayerGradient(
 function resolveFreshTargetHue(
   background: ColorContext,
   layer: VisualFamilyLayer,
-  resolution: ResolvedVisualStyle,
+  generationContext: VisualGenerationContext,
 ) {
   const counterpartHue = getRepresentativeHue(
-    resolution.layerColors[getCounterpartLayer(layer)],
+    generationContext.layerColors[getCounterpartLayer(layer)],
     background.paletteHue,
   );
 
   return pickFreshRelatedHue(
     counterpartHue,
-    resolution.layerColors[layer],
+    generationContext.layerColors[layer],
   );
 }
 

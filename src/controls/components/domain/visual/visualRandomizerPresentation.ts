@@ -3,7 +3,9 @@ import {
   type VisualFamilyStrategyId,
 } from '../../../../constants/visualPresets';
 
-export function formatActiveVisualStyle(strategy: VisualFamilyStrategyId) {
+export function formatVisualGenerationContext(
+  strategy: VisualFamilyStrategyId,
+) {
   return `Active: ${formatVisualStrategy(strategy)}`;
 }
 

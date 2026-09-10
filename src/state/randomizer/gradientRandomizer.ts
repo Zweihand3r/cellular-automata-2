@@ -11,7 +11,7 @@ import {
   createRandomRefractoryLayerGradientStopColors,
 } from '../../visual/refractoryLayerRandomizer';
 import {
-  usesActiveVisualStyle,
+  usesVisualGenerationContext,
   type AgeLayerRandomizerStyleSelection,
   type RefractoryLayerRandomizerStyleSelection,
   type TrailLayerRandomizerStyleSelection,
@@ -23,7 +23,7 @@ import {
   createRandomVisualFamilyLayerGradient,
 } from '../../visual/visualFamilyLayerGenerator';
 import { applyReusableGradientColors } from '../../visual/gradientColorReuse';
-import type { ResolvedVisualStyle } from '../../visual/resolvedVisualStyle';
+import type { VisualGenerationContext } from '../../visual/visualGenerationContext';
 import type { InstrumentState } from '../instrument/instrumentTypes';
 import type {
   RandomizerLocks,
@@ -34,14 +34,14 @@ export function createRandomAgeGradientPatch(
   locks: RandomizerLocks,
   selection: AgeLayerRandomizerStyleSelection,
   useVisualColors: boolean,
-  activeVisualStyle: ResolvedVisualStyle,
+  visualGenerationContext: VisualGenerationContext,
 ): Partial<InstrumentState> {
-  if (usesActiveVisualStyle(selection)) {
+  if (usesVisualGenerationContext(selection)) {
     return createRandomVisualFamilyLayerPatch(
       state,
       locks,
       'age',
-      activeVisualStyle,
+      visualGenerationContext,
       useVisualColors,
     );
   }
@@ -49,7 +49,7 @@ export function createRandomAgeGradientPatch(
   const visual = createRandomAgeGradient({
     backgroundColor: state.backgroundColor,
     sourceColors: useVisualColors
-      ? activeVisualStyle.layerColors.age
+      ? visualGenerationContext.layerColors.age
       : undefined,
     style: selection === 'any' ? undefined : selection,
   });
@@ -77,14 +77,14 @@ export function createRandomTrailGradientPatch(
   locks: RandomizerLocks,
   selection: TrailLayerRandomizerStyleSelection,
   useVisualColors: boolean,
-  activeVisualStyle: ResolvedVisualStyle,
+  visualGenerationContext: VisualGenerationContext,
 ): Partial<InstrumentState> {
-  if (usesActiveVisualStyle(selection)) {
+  if (usesVisualGenerationContext(selection)) {
     return createRandomVisualFamilyLayerPatch(
       state,
       locks,
       'trails',
-      activeVisualStyle,
+      visualGenerationContext,
       useVisualColors,
     );
   }
@@ -92,7 +92,7 @@ export function createRandomTrailGradientPatch(
   const visual = createRandomTrailGradient({
     backgroundColor: state.backgroundColor,
     sourceColors: useVisualColors
-      ? activeVisualStyle.layerColors.trails
+      ? visualGenerationContext.layerColors.trails
       : undefined,
     style: selection === 'any' ? undefined : selection,
   });
@@ -119,14 +119,14 @@ export function createRandomRefractoryGradientPatch(
   state: InstrumentState,
   selection: RefractoryLayerRandomizerStyleSelection,
   useVisualColors: boolean,
-  activeVisualStyle: ResolvedVisualStyle,
+  visualGenerationContext: VisualGenerationContext,
 ): Partial<InstrumentState> {
-  if (usesActiveVisualStyle(selection)) {
+  if (usesVisualGenerationContext(selection)) {
     return createRandomVisualFamilyLayerPatch(
       state,
       undefined,
       'refractory',
-      activeVisualStyle,
+      visualGenerationContext,
       useVisualColors,
     );
   }
@@ -134,7 +134,7 @@ export function createRandomRefractoryGradientPatch(
   const visual = createRandomRefractoryLayerGradient({
     ageGradientStops: state.ageGradientStops,
     sourceColors: useVisualColors
-      ? activeVisualStyle.layerColors.refractory
+      ? visualGenerationContext.layerColors.refractory
       : undefined,
     style: selection === 'any' ? undefined : selection,
     backgroundColor: state.backgroundColor,
@@ -173,7 +173,7 @@ function createRandomVisualFamilyLayerPatch(
   state: InstrumentState,
   locks: RandomizerLocks | undefined,
   layer: 'age' | 'refractory' | 'trails',
-  resolution: ResolvedVisualStyle,
+  visualGenerationContext: VisualGenerationContext,
   useVisualColors: boolean,
 ): Partial<InstrumentState> {
   switch (layer) {
@@ -181,14 +181,14 @@ function createRandomVisualFamilyLayerPatch(
       const visual = createRandomVisualFamilyLayerGradient({
         backgroundColor: state.backgroundColor,
         layer,
-        resolution,
+        generationContext: visualGenerationContext,
       });
 
       return {
         ageGradientStops: useVisualColors
           ? applyReusableGradientColors(
               visual.gradientStops,
-              resolution.layerColors.age,
+              visualGenerationContext.layerColors.age,
               { preservedColors: [state.backgroundColor] },
             )
           : visual.gradientStops,
@@ -197,7 +197,7 @@ function createRandomVisualFamilyLayerPatch(
       };
     }
     case 'refractory': {
-      const rememberedColors = resolution.layerColors.refractory;
+      const rememberedColors = visualGenerationContext.layerColors.refractory;
       const rememberedInteriorColors = rememberedColors.length > 2
         ? rememberedColors.slice(1, -1)
         : rememberedColors;
@@ -206,7 +206,7 @@ function createRandomVisualFamilyLayerPatch(
         backgroundColor: state.backgroundColor,
         monoColor: state.monoColor,
         stateCount: state.rule.stateCount,
-        strategy: resolution.strategy,
+        strategy: visualGenerationContext.familyStrategy,
         trailGradientStops: state.trailGradientStops,
         trailLength: state.trailLength,
         trailLoop: state.trailLoop,
@@ -227,14 +227,14 @@ function createRandomVisualFamilyLayerPatch(
       const visual = createRandomVisualFamilyLayerGradient({
         backgroundColor: state.backgroundColor,
         layer,
-        resolution,
+        generationContext: visualGenerationContext,
       });
 
       return {
         trailGradientStops: useVisualColors
           ? applyReusableGradientColors(
               visual.gradientStops,
-              resolution.layerColors.trails,
+              visualGenerationContext.layerColors.trails,
               { preservedColors: [state.backgroundColor] },
             )
           : visual.gradientStops,

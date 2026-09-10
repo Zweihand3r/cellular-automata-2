@@ -1,7 +1,9 @@
 import type { InstrumentMode } from '../../constants/instrumentModes';
 import { useInstrumentModeStore } from '../useInstrumentModeStore';
 import { useInstrumentStore } from '../useInstrumentStore';
+import { useRandomizerStore } from '../useRandomizerStore';
 import { useVolumeInstrumentStore } from '../useVolumeInstrumentStore';
+import { rebaseVisualGenerationContextColors } from '../../visual/visualGenerationContext';
 import {
   createInstrumentSnapshot,
   createInstrumentSnapshotPatch,
@@ -70,6 +72,19 @@ export async function applyInstrumentSnapshot(
         gridMetrics: state.gridMetrics,
       })
     ));
+
+    const appliedState = useInstrumentStore.getState();
+    useRandomizerStore.setState((state) => ({
+      visualGenerationContext: rebaseVisualGenerationContextColors(
+        state.visualGenerationContext,
+        {
+          ageGradientStops: appliedState.ageGradientStops,
+          backgroundColor: appliedState.backgroundColor,
+          refractoryGradientStops: appliedState.refractoryGradientStops,
+          trailGradientStops: appliedState.trailGradientStops,
+        },
+      ),
+    }));
   }
 
   useInstrumentModeStore.getState().setInstrumentMode(snapshot.type);

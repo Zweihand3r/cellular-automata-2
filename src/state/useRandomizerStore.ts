@@ -5,11 +5,11 @@ import type { VisualLayerId } from '../constants/visualLayers';
 import { createRandomBackgroundColor } from '../visual/backgroundColorRandomizer';
 import { getInitialSessionVisualStrategy } from '../visual/initialVisualProfile';
 import {
-  captureResolvedVisualStyle,
-  updateResolvedVisualLayerColors,
-  type ResolvedVisualStyle,
-} from '../visual/resolvedVisualStyle';
-import { usesActiveVisualStyle } from '../visual/visualLayerRandomizerContract';
+  captureVisualGenerationContext,
+  updateVisualGenerationLayerColors,
+  type VisualGenerationContext,
+} from '../visual/visualGenerationContext';
+import { usesVisualGenerationContext } from '../visual/visualLayerRandomizerContract';
 import { createRandomInstrumentPatch } from './randomizer/instrumentRandomizer';
 import {
   createRandomAgeGradientPatch,
@@ -77,7 +77,7 @@ export type {
 export const useRandomizerStore = create<RandomizerStore>()(
   persist(
     (set, get) => ({
-      activeVisualStyle: createInitialActiveVisualStyle(),
+      visualGenerationContext: createInitialVisualGenerationContext(),
       locks: initialRandomizerLocks,
       strategies: initialRandomizerStrategies,
       seedLockBehavior: initialSeedLockBehavior,
@@ -113,7 +113,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
 
         if (familyGeneration) {
           set({
-            activeVisualStyle: captureCurrentResolvedVisualStyle(
+            visualGenerationContext: captureCurrentVisualGenerationContext(
               familyGeneration.strategy,
             ),
           });
@@ -144,7 +144,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
 
         if (familyGeneration) {
           set({
-            activeVisualStyle: captureCurrentResolvedVisualStyle(
+            visualGenerationContext: captureCurrentVisualGenerationContext(
               familyGeneration.strategy,
             ),
           });
@@ -181,7 +181,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
 
         if (familyGeneration) {
           set({
-            activeVisualStyle: captureCurrentResolvedVisualStyle(
+            visualGenerationContext: captureCurrentVisualGenerationContext(
               familyGeneration.strategy,
             ),
           });
@@ -207,7 +207,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
       },
       randomizeAgeGradient: () => {
         const {
-          activeVisualStyle,
+          visualGenerationContext,
           locks,
           strategies,
           visualLayerColorLinks,
@@ -219,17 +219,17 @@ export const useRandomizerStore = create<RandomizerStore>()(
             locks,
             strategies.ageGradient,
             visualLayerColorLinks.age,
-            activeVisualStyle,
+            visualGenerationContext,
           ),
         );
 
         if (
-          usesActiveVisualStyle(strategies.ageGradient)
+          usesVisualGenerationContext(strategies.ageGradient)
           && !visualLayerColorLinks.age
         ) {
           set({
-            activeVisualStyle: updateCurrentResolvedVisualLayer(
-              activeVisualStyle,
+            visualGenerationContext: updateCurrentVisualGenerationLayer(
+              visualGenerationContext,
               'age',
             ),
           });
@@ -242,7 +242,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
       },
       randomizeTrailGradient: () => {
         const {
-          activeVisualStyle,
+          visualGenerationContext,
           locks,
           strategies,
           visualLayerColorLinks,
@@ -254,17 +254,17 @@ export const useRandomizerStore = create<RandomizerStore>()(
             locks,
             strategies.trailGradient,
             visualLayerColorLinks.trails,
-            activeVisualStyle,
+            visualGenerationContext,
           ),
         );
 
         if (
-          usesActiveVisualStyle(strategies.trailGradient)
+          usesVisualGenerationContext(strategies.trailGradient)
           && !visualLayerColorLinks.trails
         ) {
           set({
-            activeVisualStyle: updateCurrentResolvedVisualLayer(
-              activeVisualStyle,
+            visualGenerationContext: updateCurrentVisualGenerationLayer(
+              visualGenerationContext,
               'trails',
             ),
           });
@@ -293,14 +293,14 @@ export const useRandomizerStore = create<RandomizerStore>()(
           ),
         );
         set({
-          activeVisualStyle: captureCurrentResolvedVisualStyle(
+          visualGenerationContext: captureCurrentVisualGenerationContext(
             familyGeneration.strategy,
           ),
         });
       },
       randomizeRefractoryGradient: () => {
         const {
-          activeVisualStyle,
+          visualGenerationContext,
           strategies,
           visualLayerColorLinks,
         } = get();
@@ -310,17 +310,17 @@ export const useRandomizerStore = create<RandomizerStore>()(
             state,
             strategies.refractoryGradient,
             visualLayerColorLinks.refractory,
-            activeVisualStyle,
+            visualGenerationContext,
           ),
         );
 
         if (
-          usesActiveVisualStyle(strategies.refractoryGradient)
+          usesVisualGenerationContext(strategies.refractoryGradient)
           && !visualLayerColorLinks.refractory
         ) {
           set({
-            activeVisualStyle: updateCurrentResolvedVisualLayer(
-              activeVisualStyle,
+            visualGenerationContext: updateCurrentVisualGenerationLayer(
+              visualGenerationContext,
               'refractory',
             ),
           });
@@ -412,9 +412,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
           currentState,
           selectHasMultipleLineages(useInstrumentStore.getState()),
         ),
-      // The custom merge owns legacy-shape migration and validation.
-      migrate: (persistedState) => persistedState,
-      version: 10,
+      version: 11,
     },
   ),
 );
@@ -454,28 +452,28 @@ function createVisualFamilyGeneration(
   };
 }
 
-function createInitialActiveVisualStyle() {
-  return captureCurrentResolvedVisualStyle(
+function createInitialVisualGenerationContext() {
+  return captureCurrentVisualGenerationContext(
     getInitialSessionVisualStrategy(),
   );
 }
 
-function captureCurrentResolvedVisualStyle(
-  strategy: VisualFamilyStrategyId,
+function captureCurrentVisualGenerationContext(
+  familyStrategy: VisualFamilyStrategyId,
 ) {
   const state = useInstrumentStore.getState();
 
-  return captureResolvedVisualStyle({
+  return captureVisualGenerationContext({
     ageGradientStops: state.ageGradientStops,
     backgroundColor: state.backgroundColor,
     refractoryGradientStops: state.refractoryGradientStops,
-    strategy,
+    familyStrategy,
     trailGradientStops: state.trailGradientStops,
   });
 }
 
-function updateCurrentResolvedVisualLayer(
-  resolution: ResolvedVisualStyle,
+function updateCurrentVisualGenerationLayer(
+  generationContext: VisualGenerationContext,
   layer: VisualLayerId,
 ) {
   const state = useInstrumentStore.getState();
@@ -485,8 +483,8 @@ function updateCurrentResolvedVisualLayer(
       ? state.refractoryGradientStops
       : state.trailGradientStops;
 
-  return updateResolvedVisualLayerColors(
-    resolution,
+  return updateVisualGenerationLayerColors(
+    generationContext,
     layer,
     gradientStops,
     state.backgroundColor,

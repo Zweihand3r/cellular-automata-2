@@ -1,14 +1,6 @@
 import { getVisualCompositionRecipe } from '../../../../constants/visualCompositions';
 import type { VisualPreset } from '../../../../constants/visualFamilyPresets';
-import type { VisualLayerId } from '../../../../constants/visualLayers';
-import { ColorStripPreview } from '../../ui/ColorStripPreview';
-import { createGradientPreviewBackground } from './gradientPreviewUtils';
-
-const PREVIEW_LAYERS = [
-  'age',
-  'refractory',
-  'trails',
-] as const satisfies readonly VisualLayerId[];
+import { VisualCompositionPreview } from './VisualCompositionPreview';
 
 export function VisualPresetPreview({
   preset,
@@ -20,27 +12,15 @@ export function VisualPresetPreview({
   const composition = getVisualCompositionRecipe(preset.compositionId);
 
   return (
-    <ColorStripPreview
+    <VisualCompositionPreview
+      ageGradientStops={preset.ageGradientStops}
       backgroundColor={preset.backgroundColor}
+      monoColor={preset.monoColor}
+      monoColorEnabled={true}
+      refractoryGradientStops={preset.refractoryGradientStops}
       showBackground={showBackground}
-      strips={PREVIEW_LAYERS
-        .filter((layer) => composition.visualLayers[layer])
-        .map((layer) => ({
-          background: createGradientPreviewBackground(
-            getLayerStops(preset, layer),
-          ),
-        }))}
+      trailGradientStops={preset.trailGradientStops}
+      visualLayers={composition.visualLayers}
     />
   );
-}
-
-function getLayerStops(preset: VisualPreset, layer: VisualLayerId) {
-  switch (layer) {
-    case 'age':
-      return preset.ageGradientStops;
-    case 'refractory':
-      return preset.refractoryGradientStops;
-    case 'trails':
-      return preset.trailGradientStops;
-  }
 }

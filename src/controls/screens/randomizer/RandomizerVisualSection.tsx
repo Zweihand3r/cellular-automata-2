@@ -22,7 +22,7 @@ import { RandomizerFieldLock } from './RandomizerFieldLock';
 import { RandomizerGradientRow } from '../../components/domain/randomizer/RandomizerGradientRow';
 import { RandomizerSectionShell } from '../../components/domain/randomizer/RandomizerSectionShell';
 import { VisualLayerColorLinkToggle } from '../../components/domain/visual/VisualLayerColorLinkToggle';
-import { formatActiveVisualStyle } from '../../components/domain/visual/visualRandomizerPresentation';
+import { formatVisualGenerationContext } from '../../components/domain/visual/visualRandomizerPresentation';
 
 export function RandomizerVisualSection() {
   const ageLength = useInstrumentStore((state) => state.ageLength);
@@ -51,8 +51,8 @@ export function RandomizerVisualSection() {
   const selectedVisualFamilyStrategy = useRandomizerStore(
     (state) => state.strategies.visualFamily,
   );
-  const activeVisualStyleStrategy = useRandomizerStore(
-    (state) => state.activeVisualStyle.strategy,
+  const visualGenerationFamilyStrategy = useRandomizerStore(
+    (state) => state.visualGenerationContext.familyStrategy,
   );
   const visualRandomizerOverride = useRandomizerStore(
     (state) => state.visualRandomizerOverride,
@@ -106,8 +106,8 @@ export function RandomizerVisualSection() {
         ariaLabel="Randomize visual style"
         label="Randomize visual style"
         options={VISUAL_FAMILY_STRATEGIES}
-        summary={formatActiveVisualStyle(
-          activeVisualStyleStrategy,
+        summary={formatVisualGenerationContext(
+          visualGenerationFamilyStrategy,
         )}
         value={selectedVisualFamilyStrategy}
         onChange={(strategy) => (

@@ -34,6 +34,12 @@ porting the same composition and lifecycle to the Volume instrument.
   Trails.
 - Global Visual randomization may update Refractory as part of one coherent
   family; dedicated layer randomizers remain available.
+- The remembered family strategy and reusable layer colors are randomizer-owned
+  generation context, not instrument or snapshot state. Applying a 2D snapshot
+  preserves the current strategy and rebases all three remembered layer color
+  sets from the restored gradients and Background; Volume snapshot application
+  does not affect this context. Internal code uses generation-context naming,
+  while the current `Active visual style` UI label remains unchanged.
 - Dedicated 2D layer randomizers preserve Mono and own only their layer's
   appearance/timing. Echo-based Trails generate as loops unless an explicit
   timing lock preserves the current value. The 2D Refractory choices are
@@ -108,7 +114,7 @@ follow-up keeps Mono outside dedicated layer randomization, makes Echo loop
 consistently, and derives 2D Refractory Flow, Fade, and Stain from the retained
 visual context. Volume intentionally keeps its existing Flow/Echo/Stain
 contract. Active visual style now supports targeted regeneration of one layer
-against the current resolved visual family. Exact per-layer appearance locks
+against the current visual generation context. Exact per-layer appearance locks
 are intentionally deferred because retaining an arbitrary gradient while
 changing the family strategy would produce constrained cross-strategy hybrids.
 Formal browser verification remains pending.
@@ -120,7 +126,8 @@ Formal browser verification remains pending.
   and exclude unavailable Refractory results for C2 rules.
 - [x] Add dedicated Age, Refractory, and Trails appearance randomizers while
   retaining the existing timing locks. Active visual style can regenerate one
-  layer against the current resolved family without changing the other layers.
+  layer against the current visual generation context without changing the
+  other layers.
 - [ ] **Deferred:** Add exact per-layer appearance/layer locks. Revisit only
   with an explicit contract for applying a newly selected family strategy
   around a locked gradient from a different strategy.
@@ -138,12 +145,20 @@ a direct action to restore the Alive color.
 - [x] Add complete family-level 2D Visual presets with strategy provenance,
   preset-owned composition and Trails onset, and complete retained data for
   disabled layers. Keep Glow and Persistence independent of presets.
-- [ ] Keep defaults, saved/clipboard snapshots, randomizer persistence, and
+- [x] Keep defaults, saved/clipboard snapshots, randomizer persistence, and
   snapshot presentation aligned with profiles, locks, onset, and Persistence.
 - [x] Bump the snapshot version for schema changes and reject older or
   mismatched snapshots without migration. (Version 5 is current.)
-- [ ] Ensure live state and newly captured snapshots use only the
+- [x] Ensure live state and newly captured snapshots use only the
   compositional model.
+
+Phase 5 implementation and static review are complete. Snapshots remain on
+schema version 5. A successful 2D snapshot application preserves the current
+visual generation family strategy while rebasing remembered Age, Refractory,
+and Trails colors from the applied gradients and Background. Snapshot previews
+and details now present the complete compositional profile, while obsolete 2D
+randomizer persistence aliases have been removed. Manual browser verification
+remains pending.
 
 ## Phase 6: Volume Port
 

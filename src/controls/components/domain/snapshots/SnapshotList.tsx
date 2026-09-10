@@ -1,11 +1,11 @@
 import { Trash2 } from 'lucide-react';
 import type {
   InstrumentSnapshot,
-  InstrumentSnapshotGradientStop,
   InstrumentSnapshotItem,
 } from '../../../../state/snapshots/snapshotTypes';
 import { Button } from '../../ui/Button';
 import { ColorStripPreview } from '../../ui/ColorStripPreview';
+import { VisualCompositionPreview } from '../visual/VisualCompositionPreview';
 import { PreviewCard } from '../../ui/PreviewCard';
 import { createSnapshotDescriptor } from './snapshotPresentation';
 import { SnapshotStateTooltip } from './SnapshotStateTooltip';
@@ -96,7 +96,23 @@ type SnapshotVisualPreviewProps = {
 };
 
 function SnapshotVisualPreview({ snapshot }: SnapshotVisualPreviewProps) {
-  const visual = createSnapshotVisual(snapshot);
+  if (snapshot.type === '2d') {
+    return (
+      <VisualCompositionPreview
+        ageGradientStops={toGradientStops(snapshot.state.ageGradientStops)}
+        backgroundColor={snapshot.state.backgroundColor}
+        monoColor={snapshot.state.monoColor}
+        monoColorEnabled={snapshot.state.monoColorEnabled}
+        refractoryGradientStops={toGradientStops(
+          snapshot.state.refractoryGradientStops,
+        )}
+        trailGradientStops={toGradientStops(snapshot.state.trailGradientStops)}
+        visualLayers={snapshot.state.visualLayers}
+      />
+    );
+  }
+
+  const visual = createVolumeSnapshotVisual(snapshot);
 
   return (
     <ColorStripPreview
@@ -111,64 +127,21 @@ function SnapshotVisualPreview({ snapshot }: SnapshotVisualPreviewProps) {
   );
 }
 
-function createSnapshotVisual(snapshot: InstrumentSnapshot) {
-  if (snapshot.type === '3d') {
-    const age = createGradientBackground(snapshot.state.ageGradientStops);
-    const refractory = createGradientBackground(
-      snapshot.state.refractoryGradientStops,
-    );
-
-    return {
-      age,
-      backgroundColor: snapshot.state.backgroundColor,
-      isLifecycle: snapshot.state.colorMode === 'lifecycle',
-      primary: createVolumeSnapshotPreviewBackground(snapshot),
-      secondary: refractory,
-    };
-  }
+function createVolumeSnapshotVisual(
+  snapshot: Extract<InstrumentSnapshot, { type: '3d' }>,
+) {
+  const age = createGradientBackground(snapshot.state.ageGradientStops);
+  const refractory = createGradientBackground(
+    snapshot.state.refractoryGradientStops,
+  );
 
   return {
-    age: createGradientBackground(snapshot.state.ageGradientStops),
+    age,
     backgroundColor: snapshot.state.backgroundColor,
-    isLifecycle:
-      snapshot.state.visualLayers.age
-      && (
-        snapshot.state.visualLayers.refractory
-        || snapshot.state.visualLayers.trails
-      ),
-    primary: createFlatSnapshotPreviewBackground(snapshot),
-    secondary: createGradientBackground(
-      snapshot.state.visualLayers.refractory
-        ? snapshot.state.refractoryGradientStops
-        : snapshot.state.trailGradientStops,
-    ),
+    isLifecycle: snapshot.state.colorMode === 'lifecycle',
+    primary: createVolumeSnapshotPreviewBackground(snapshot),
+    secondary: refractory,
   };
-}
-
-function createFlatSnapshotPreviewBackground(
-  snapshot: Extract<InstrumentSnapshot, { type: '2d' }>,
-) {
-  const { visualLayers } = snapshot.state;
-
-  if (visualLayers.age && (visualLayers.refractory || visualLayers.trails)) {
-    return 'transparent';
-  }
-
-  if (visualLayers.age) {
-    return createGradientBackground(snapshot.state.ageGradientStops);
-  }
-
-  if (visualLayers.refractory) {
-    return createGradientBackground(snapshot.state.refractoryGradientStops);
-  }
-
-  if (visualLayers.trails) {
-    return createGradientBackground(snapshot.state.trailGradientStops);
-  }
-
-  return snapshot.state.monoColorEnabled
-    ? snapshot.state.monoColor
-    : snapshot.state.backgroundColor;
 }
 
 function createVolumeSnapshotPreviewBackground(
@@ -187,7 +160,7 @@ function createVolumeSnapshotPreviewBackground(
   }
 }
 
-function createGradientBackground(stops: InstrumentSnapshotGradientStop[]) {
+function createGradientBackground(stops: readonly [string, number][]) {
   if (stops.length === 0) {
     return 'transparent';
   }
@@ -202,5 +175,9 @@ function createGradientBackground(stops: InstrumentSnapshotGradientStop[]) {
     .join(', ');
 
   return `linear-gradient(90deg, ${gradientStops})`;
+}
+
+function toGradientStops(stops: readonly [string, number][]) {
+  return stops.map(([color, position]) => ({ color, position }));
 }
 

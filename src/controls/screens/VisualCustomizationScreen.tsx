@@ -23,7 +23,7 @@ import { VisualLayerToolbarToggle } from '../components/domain/visual/VisualLaye
 import { NoVisibleCellColorsNotice } from '../components/domain/visual/NoVisibleCellColorsNotice';
 import { VisualPresetList } from '../components/domain/visual/VisualPresetList';
 import { VisualRandomizerToolbarButton } from '../components/domain/visual/VisualRandomizerToolbarButton';
-import { formatActiveVisualStyle } from '../components/domain/visual/visualRandomizerPresentation';
+import { formatVisualGenerationContext } from '../components/domain/visual/visualRandomizerPresentation';
 import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
 import {
   CollapsibleSection,
@@ -108,8 +108,8 @@ export function VisualCustomizationScreen({
   const selectedVisualFamilyStrategy = useRandomizerStore(
     (state) => state.strategies.visualFamily,
   );
-  const activeVisualStyleStrategy = useRandomizerStore(
-    (state) => state.activeVisualStyle.strategy,
+  const visualGenerationFamilyStrategy = useRandomizerStore(
+    (state) => state.visualGenerationContext.familyStrategy,
   );
   const visualLayerColorLinks = useRandomizerStore(
     (state) => state.visualLayerColorLinks,
@@ -210,8 +210,8 @@ export function VisualCustomizationScreen({
             buttonLabel="Randomize visual style"
             label="Randomize visual style"
             options={VISUAL_FAMILY_STRATEGIES}
-            summary={formatActiveVisualStyle(
-              activeVisualStyleStrategy,
+            summary={formatVisualGenerationContext(
+              visualGenerationFamilyStrategy,
             )}
             value={selectedVisualFamilyStrategy}
             onChange={(value) => (

@@ -1,6 +1,6 @@
 import { getVisualCompositionRecipe } from '../constants/visualCompositions';
 import type { VisualPreset } from '../constants/visualFamilyPresets';
-import { captureResolvedVisualStyle } from '../visual/resolvedVisualStyle';
+import { captureVisualGenerationContext } from '../visual/visualGenerationContext';
 import { useInstrumentStore } from './useInstrumentStore';
 import { useRandomizerStore } from './useRandomizerStore';
 
@@ -24,11 +24,11 @@ export function applyVisualPreset(preset: VisualPreset) {
   });
 
   useRandomizerStore.setState({
-    activeVisualStyle: captureResolvedVisualStyle({
+    visualGenerationContext: captureVisualGenerationContext({
       ageGradientStops: preset.ageGradientStops,
       backgroundColor: preset.backgroundColor,
       refractoryGradientStops: preset.refractoryGradientStops,
-      strategy: preset.strategy,
+      familyStrategy: preset.strategy,
       trailGradientStops: preset.trailGradientStops,
     }),
   });
