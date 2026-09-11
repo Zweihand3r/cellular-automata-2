@@ -7,6 +7,8 @@ import { ControlOverrideNote } from '../components/layout/ControlOverrideNote';
 import { CompactGradientSummary } from '../sections/visual/CompactGradientSummary';
 import { GradientStopEditor } from '../sections/visual/GradientStopEditor';
 import { VolumeRuleStateCountControl } from './VolumeRuleStateCountControl';
+import { REFRACTORY_LAYER_RANDOMIZER_STYLES } from '../../visual/visualLayerRandomizerContract';
+import { VisualRandomizerControls } from '../sections/visual/VisualRandomizerControls';
 
 export function VolumeRefractoryVisualControls({
   onCustomizeOpen,
@@ -39,6 +41,21 @@ export function VolumeRefractoryVisualControls({
   const randomizeStopColors = useVolumeRandomizerStore(
     (state) => state.randomizeRefractoryGradientStopColors,
   );
+  const selectedStyle = useVolumeRandomizerStore(
+    (state) => state.strategies.refractoryGradient,
+  );
+  const randomizeGradient = useVolumeRandomizerStore(
+    (state) => state.randomizeRefractoryGradient,
+  );
+  const useVisualColors = useVolumeRandomizerStore(
+    (state) => state.visualLayerColorLinks.refractory,
+  );
+  const setRandomizerStrategy = useVolumeRandomizerStore(
+    (state) => state.setRandomizerStrategy,
+  );
+  const setVisualLayerColorLinked = useVolumeRandomizerStore(
+    (state) => state.setVisualLayerColorLinked,
+  );
   const refractoryStateCount = getVolumeRefractoryStateCount(stateCount);
   const detail = formatRefractorySummary(
     stateCount,
@@ -61,6 +78,20 @@ export function VolumeRefractoryVisualControls({
 
   return (
     <>
+      <VisualRandomizerControls
+        ariaLabel="Refractory randomizer style"
+        buttonLabel="Generate refractory visual"
+        layerName="Refractory"
+        options={REFRACTORY_LAYER_RANDOMIZER_STYLES}
+        useVisualColors={useVisualColors}
+        value={selectedStyle}
+        onChange={(value) => setRandomizerStrategy('refractoryGradient', value)}
+        onRandomize={randomizeGradient}
+        onUseVisualColorsChange={(linked) => (
+          setVisualLayerColorLinked('refractory', linked)
+        )}
+      />
+
       {refractoryStateCount === 0 && <RefractoryUnavailableNote />}
 
       <VolumeRuleStateCountControl />
@@ -71,7 +102,8 @@ export function VolumeRefractoryVisualControls({
         randomizeStopColors={randomizeStopColors}
         removeStop={removeStop}
         stops={stops}
-        title="Refractory stops"
+        gradientAriaLabel="Refractory gradient"
+        title="Gradient stops"
         updateStop={updateStop}
         updateStops={updateStops}
       />

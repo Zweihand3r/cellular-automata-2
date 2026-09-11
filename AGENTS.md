@@ -4,7 +4,7 @@
 
 This project is a generative art instrument built around cellular automata. React owns the interface and shared instrument state; Three.js and shader passes own simulation and rendering.
 
-The app has moved past the initial living-canvas milestone. It now includes a shader-backed automata engine, configurable Life-like rules, visual modes, seeding systems, brush tools, previews, and shared state infrastructure. Future work should extend these existing systems before creating new ones.
+The app has moved past the initial living-canvas milestone. It now includes a shader-backed automata engine, configurable Life-like rules, compositional visual layers, seeding systems, brush tools, previews, and shared state infrastructure. Future work should extend these existing systems before creating new ones.
 
 ## Working Style
 
@@ -63,7 +63,7 @@ The app has moved past the initial living-canvas milestone. It now includes a sh
 - Use React + TypeScript for UI and application state.
 - Use direct Three.js for shader/render-target work unless the project clearly benefits from a scene-oriented abstraction.
 - Keep simulation, rendering, business logic, and engine-like behavior outside React components where practical.
-- Treat cellular automata rules, palettes, visual modes, seeds, brush shapes, and presets as data/configuration where possible.
+- Treat cellular automata rules, palettes, visual profiles and layers, seeds, brush shapes, and presets as data/configuration where possible.
 - Avoid hardcoding Conway-specific assumptions into shared infrastructure.
 - Avoid architecture theater. Do not introduce broad managers, registries, factories, plugin systems, complex inheritance, or generalized abstractions unless repeated real use cases already exist.
 - Prefer boundaries that help experimentation rather than boundaries that create bureaucracy.
@@ -156,7 +156,7 @@ This structure can evolve, but new code should keep clear boundaries between UI,
 
 ## Code Guidelines
 
-- Use TypeScript types for shared concepts such as rules, palettes, simulation settings, seeds, brushes, presets, and visual modes.
+- Use TypeScript types for shared concepts such as rules, palettes, simulation settings, seeds, brushes, presets, and visual layers.
 - Put shared defaults, options, presets, and similar configuration data under `src/constants`.
 - Put generic reusable helpers under `src/utilities`.
 - Prefer existing utility modules such as `colorUtils`, `randomUtils`, `numberUtils`, `gradientUtils`, and `paletteUtils` before adding local helper copies.

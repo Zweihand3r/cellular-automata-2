@@ -3,8 +3,6 @@ import { getRefractoryStateCount } from '../../../simulation/rules/ruleStateCoun
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
 import { ControlOverrideNote } from '../../components/layout/ControlOverrideNote';
-import { ControlFieldRow } from '../../components/layout/ControlFieldRow';
-import { ColorPicker } from '../../components/ui/color-picker/ColorPicker';
 import { RuleStateCountControl } from '../../components/domain/rules/RuleStateCountControl';
 import { CompactGradientSummary } from './CompactGradientSummary';
 import { GradientStopEditor } from './GradientStopEditor';
@@ -12,17 +10,14 @@ import { VisualRandomizerControls } from './VisualRandomizerControls';
 
 export type RefractoryVisualControlsProps = {
   onCustomizeOpen?: () => void;
-  showAliveColor?: boolean;
   variant?: 'compact' | 'editor';
 };
 
 export function RefractoryVisualControls({
   onCustomizeOpen,
-  showAliveColor = true,
   variant = 'editor',
 }: RefractoryVisualControlsProps) {
   const stateCount = useInstrumentStore((state) => state.rule.stateCount);
-  const aliveColor = useInstrumentStore((state) => state.monoColor);
   const stops = useInstrumentStore(
     (state) => state.refractoryGradientStops,
   );
@@ -35,7 +30,6 @@ export function RefractoryVisualControls({
   const removeStop = useInstrumentStore(
     (state) => state.removeRefractoryGradientStop,
   );
-  const setAliveColor = useInstrumentStore((state) => state.setMonoColor);
   const updateStop = useInstrumentStore(
     (state) => state.updateRefractoryGradientStop,
   );
@@ -79,16 +73,6 @@ export function RefractoryVisualControls({
           setVisualLayerColorLinked('refractory', linked)
         )}
       />
-
-      {showAliveColor && (
-        <ControlFieldRow label="Alive color">
-          <ColorPicker
-            aria-label="Refractory alive color"
-            value={aliveColor}
-            onChange={setAliveColor}
-          />
-        </ControlFieldRow>
-      )}
 
       {variant === 'compact' ? (
         <>

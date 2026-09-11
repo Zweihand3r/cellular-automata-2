@@ -25,16 +25,9 @@ void main() {
 
   int refractoryState = min(cellState, max(stateCount - 2, 0));
 
-  if (refractoryState == 0) {
-    outputColor = vec4(0.0);
-    return;
-  }
-
   outputColor = vec4(
     float(refractoryState) / BYTE_SCALE,
-    0.0,
-    0.0,
-    cell.a
+    cell.gba
   );
 }
 `;

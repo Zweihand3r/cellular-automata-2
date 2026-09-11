@@ -1,5 +1,6 @@
 import { MAX_LINEAGES } from '../../../constants/lineages';
 import type { VolumeNeighborhoodId } from '../../../state/volume/volumeTypes';
+import { cellPhaseShader } from '../../cellPhase';
 import { CELL_STATE_ALIVE_BYTE } from '../../cellState';
 import type { LineageRuleStrategy } from '../../lineageEncoding';
 import { volumeWorldDomainShader } from './volumeWorldDomainShader';
@@ -42,15 +43,18 @@ uniform float birthMask[27];
 uniform float survivalMask[27];
 uniform bool ageLoop;
 uniform float ageStep;
+uniform bool trailLoop;
+uniform float trailStep;
+uniform bool trailAfterRefractory;
 ${lineageShader.uniforms}
 
 out vec4 outputColor;
 
 const float BYTE_SCALE = 255.0;
-const float PHASE_SCALE = 65535.0;
 const int ALIVE_STATE = ${CELL_STATE_ALIVE_BYTE};
 
 ${volumeWorldDomainShader}
+${cellPhaseShader}
 
 ivec2 atlasTexelFor(ivec3 cell) {
   ivec2 tile = ivec2(
@@ -94,20 +98,6 @@ vec4 sampleCell(ivec3 cell) {
   return sampledState;
 }
 
-float unpackPhase(vec2 packed) {
-  vec2 bytes = floor(packed * BYTE_SCALE + 0.5);
-
-  return (bytes.x * 256.0 + bytes.y) / PHASE_SCALE;
-}
-
-vec2 packPhase(float phase) {
-  float encoded = floor(clamp(phase, 0.0, 1.0) * PHASE_SCALE + 0.5);
-  float high = floor(encoded / 256.0);
-  float low = encoded - high * 256.0;
-
-  return vec2(high, low) / BYTE_SCALE;
-}
-
 int decodeStateByte(float encodedState) {
   return int(floor(encodedState * BYTE_SCALE + 0.5));
 }
@@ -117,6 +107,12 @@ float isExactState(int state, int expectedState) {
 }
 
 ${lineageShader.helpers}
+
+float advanceTrailPhase(float phase) {
+  float advanced = phase + trailStep;
+
+  return trailLoop ? fract(advanced) : min(advanced, 1.0);
+}
 
 void main() {
   ivec2 atlasTexel = ivec2(gl_FragCoord.xy);
@@ -138,27 +134,34 @@ void main() {
 
   vec4 previousCell = texelFetch(stateTexture, atlasTexel, 0);
   int previousState = decodeStateByte(previousCell.r);
-  float wasAlive = isExactState(previousState, ALIVE_STATE);
-  float wasEmpty = isExactState(previousState, 0);
+  int maximumRefractoryState = max(stateCount - 2, 0);
+  float previousPhaseCode = unpackCellPhaseCode(previousCell.gb);
+  float previousPhase = unpackCellPhase(previousPhaseCode);
 
   if (previousState > 0 && previousState < ALIVE_STATE) {
-    int maximumRefractoryState = max(stateCount - 2, 0);
-    int nextRefractoryState =
-      max(min(previousState, maximumRefractoryState) - 1, 0);
+    int nextRefractoryState = max(
+      min(previousState, maximumRefractoryState) - 1,
+      0
+    );
+    bool remainsWaiting =
+      trailAfterRefractory && nextRefractoryState > 0;
+    float nextTrail = remainsWaiting
+      ? previousPhase
+      : advanceTrailPhase(previousPhase);
 
-    if (nextRefractoryState == 0) {
-      outputColor = vec4(0.0);
-    } else {
-      outputColor = vec4(
-        float(nextRefractoryState) / BYTE_SCALE,
-        0.0,
-        0.0,
-        previousCell.a
-      );
-    }
-
+    outputColor = vec4(
+      float(nextRefractoryState) / BYTE_SCALE,
+      packTrailCellPhase(nextTrail),
+      previousCell.a
+    );
     return;
   }
+
+  float wasAlive = isExactState(previousState, ALIVE_STATE);
+  float wasEmpty = isExactState(previousState, 0);
+  float wasRuleDead = 1.0 - wasAlive;
+  float wasTrailing =
+    wasRuleDead * isTrailCellPhase(previousPhaseCode);
 
 ${createNeighborSamplingBlock(offsets)}
   float neighbors = ${createNeighborSum(offsets.length)};
@@ -166,28 +169,35 @@ ${createNeighborSamplingBlock(offsets)}
   float survives = wasAlive * survivalMask[neighborCount];
   float born = wasEmpty * birthMask[neighborCount];
   float nextAlive = max(survives, born);
+  float justDied = wasAlive * (1.0 - survives);
+  int nextRefractoryState =
+    int(justDied) * maximumRefractoryState;
+  float aged = survives * (previousPhase + ageStep) + born * ageStep;
+  float nextAge = ageLoop ? fract(aged) : min(aged, 1.0);
+  float continuesTrail = wasTrailing * (1.0 - nextAlive);
+  float hasTrail = max(justDied, continuesTrail);
+  float nextTrail = 0.0;
 
-  if (nextAlive < 0.5) {
-    if (wasAlive > 0.5 && stateCount > 2) {
-      outputColor = vec4(
-        float(stateCount - 2) / BYTE_SCALE,
-        0.0,
-        0.0,
-        previousCell.a
-      );
-    } else {
-      outputColor = vec4(0.0);
-    }
-
-    return;
+  if (justDied > 0.5) {
+    bool waitsForRefractoryRelease =
+      trailAfterRefractory && nextRefractoryState > 0;
+    nextTrail = waitsForRefractoryRelease
+      ? 0.0
+      : advanceTrailPhase(0.0);
+  } else if (continuesTrail > 0.5) {
+    nextTrail = advanceTrailPhase(previousPhase);
   }
 
-  float previousAge = unpackPhase(previousCell.gb);
-  float aged = survives * (previousAge + ageStep) + born * ageStep;
-  float nextAge = ageLoop ? fract(aged) : min(aged, 1.0);
+  vec2 packedPhase =
+    nextAlive * packAgeCellPhase(nextAge) +
+    hasTrail * packTrailCellPhase(nextTrail);
 ${lineageShader.transition}
 
-  outputColor = vec4(1.0, packPhase(nextAge), nextLineage);
+  outputColor = vec4(
+    nextAlive + float(nextRefractoryState) / BYTE_SCALE,
+    packedPhase,
+    nextLineage
+  );
 }
 `;
 }
@@ -297,9 +307,13 @@ function createLineageTransition(neighborCount: number) {
   );
 
 ${createLineageSelectionBlock(neighborCount)}
+  float previousLineage = sanitizeLineage(previousCell.a);
+  float liveLineage =
+    survives * previousLineage +
+    born * inheritedLineage;
   float nextLineage =
-    survives * sanitizeLineage(previousCell.a) +
-    born * inheritedLineage;`;
+    nextAlive * liveLineage +
+    hasTrail * previousLineage;`;
 }
 
 function createLineageSelectionBlock(neighborCount: number) {

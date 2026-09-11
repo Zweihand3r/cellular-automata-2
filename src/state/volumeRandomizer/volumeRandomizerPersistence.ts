@@ -1,8 +1,9 @@
+import { VISUAL_FAMILY_STRATEGIES } from '../../constants/visualPresets';
 import {
-  AGE_GRADIENT_STYLES,
-  LIFECYCLE_GRADIENT_STYLES,
-  REFRACTORY_GRADIENT_STYLES,
-} from '../../constants/visualPresets';
+  AGE_LAYER_RANDOMIZER_STYLES,
+  REFRACTORY_LAYER_RANDOMIZER_STYLES,
+  TRAIL_LAYER_RANDOMIZER_STYLES,
+} from '../../visual/visualLayerRandomizerContract';
 import {
   normalizeInstrumentRandomizerFocus,
   normalizeRandomizerStyle,
@@ -12,9 +13,7 @@ import {
   initialVolumeRandomizerStrategies,
   initialVolumeSeedLockBehavior,
 } from './volumeRandomizerDefaults';
-import {
-  normalizeVolumeRandomizerLocks,
-} from './volumeRandomizerLockPolicy';
+import { normalizeVolumeRandomizerLocks } from './volumeRandomizerLockPolicy';
 import type {
   VolumeRandomizerState,
   VolumeRandomizerStore,
@@ -22,63 +21,57 @@ import type {
   VolumeSeedLockBehavior,
 } from './volumeRandomizerTypes';
 
-type LegacyVolumeRandomizerSelections =
-  & Omit<Partial<VolumeRandomizerStrategies>, 'rule'>
-  & { rule?: unknown };
-
-type PersistedVolumeRandomizerState =
-  & Omit<Partial<VolumeRandomizerState>, 'strategies'>
-  & {
-    // Pre-v2 storage fields stay confined to this migration boundary.
-    archetypes?: LegacyVolumeRandomizerSelections;
-    ruleMode?: unknown;
-    strategies?: Partial<VolumeRandomizerStrategies>;
-  };
+type PersistedVolumeRandomizerState = Pick<
+  Partial<VolumeRandomizerState>,
+  'seedLockBehavior' | 'visualLayerColorLinks'
+> & {
+  locks?: Partial<VolumeRandomizerState['locks']>;
+  strategies?: Partial<VolumeRandomizerStrategies>;
+};
 
 export function mergePersistedVolumeRandomizerState(
   persistedState: unknown,
   currentState: VolumeRandomizerStore,
 ): VolumeRandomizerStore {
-  const persisted = persistedState as
-    PersistedVolumeRandomizerState | undefined;
+  const persisted = persistedState as PersistedVolumeRandomizerState | undefined;
   const strategies = persisted?.strategies;
-  const legacySelections = persisted?.archetypes;
-  const readStrategy = <
-    TTarget extends keyof VolumeRandomizerStrategies,
-  >(
-    target: TTarget,
-  ) => strategies?.[target] ?? legacySelections?.[target];
 
   return {
     ...currentState,
     locks: normalizeVolumeRandomizerLocks(persisted?.locks),
     strategies: {
       ageGradient: normalizeRandomizerStyle(
-        readStrategy('ageGradient'),
-        AGE_GRADIENT_STYLES,
+        strategies?.ageGradient,
+        AGE_LAYER_RANDOMIZER_STYLES,
         initialVolumeRandomizerStrategies.ageGradient,
       ),
-      instrument: normalizeInstrumentRandomizerFocus(
-        readStrategy('instrument'),
-      ),
-      lifecycleGradient: normalizeRandomizerStyle(
-        readStrategy('lifecycleGradient'),
-        LIFECYCLE_GRADIENT_STYLES,
-        initialVolumeRandomizerStrategies.lifecycleGradient,
-      ),
+      instrument: normalizeInstrumentRandomizerFocus(strategies?.instrument),
       refractoryGradient: normalizeRandomizerStyle(
-        readStrategy('refractoryGradient'),
-        REFRACTORY_GRADIENT_STYLES,
+        strategies?.refractoryGradient,
+        REFRACTORY_LAYER_RANDOMIZER_STYLES,
         initialVolumeRandomizerStrategies.refractoryGradient,
       ),
       rule: normalizeRuleRandomizerStrategy(
-        strategies?.rule ?? persisted?.ruleMode,
+        strategies?.rule,
         initialVolumeRandomizerStrategies.rule,
       ),
+      trailGradient: normalizeRandomizerStyle(
+        strategies?.trailGradient,
+        TRAIL_LAYER_RANDOMIZER_STYLES,
+        initialVolumeRandomizerStrategies.trailGradient,
+      ),
+      visualFamily: normalizeRandomizerStyle(
+        strategies?.visualFamily,
+        VISUAL_FAMILY_STRATEGIES,
+        initialVolumeRandomizerStrategies.visualFamily,
+      ),
     },
-    seedLockBehavior: normalizeSeedLockBehavior(
-      persisted?.seedLockBehavior,
-    ),
+    seedLockBehavior: normalizeSeedLockBehavior(persisted?.seedLockBehavior),
+    visualLayerColorLinks: {
+      age: persisted?.visualLayerColorLinks?.age === true,
+      refractory: persisted?.visualLayerColorLinks?.refractory === true,
+      trails: persisted?.visualLayerColorLinks?.trails === true,
+    },
   };
 }
 

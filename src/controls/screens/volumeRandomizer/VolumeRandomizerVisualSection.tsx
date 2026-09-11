@@ -1,155 +1,142 @@
+import { getVisualCompositionId, getVisualCompositionRecipe } from '../../../constants/visualCompositions';
+import type { TrailOnset } from '../../../constants/visualLayers';
+import { VISUAL_FAMILY_STRATEGIES } from '../../../constants/visualPresets';
+import { useVolumeInstrumentStore } from '../../../state/useVolumeInstrumentStore';
+import { useVolumeRandomizerStore } from '../../../state/useVolumeRandomizerStore';
 import {
-  AGE_GRADIENT_STYLES,
-  LIFECYCLE_GRADIENT_STYLES,
-  REFRACTORY_GRADIENT_STYLES,
-} from '../../../constants/visualPresets';
-import type { VolumeColorMode } from '../../../state/volume/volumeTypes';
-import {
-  getVolumeRefractoryStateCount,
-} from '../../../simulation/volume/rules/volumeRule';
-import {
-  useVolumeInstrumentStore,
-} from '../../../state/useVolumeInstrumentStore';
-import {
-  useVolumeRandomizerStore,
-} from '../../../state/useVolumeRandomizerStore';
-import {
-  RandomizerGradientRow,
-} from '../../components/domain/randomizer/RandomizerGradientRow';
-import { ControlSummary } from '../../components/layout/ControlSummary';
-import {
-  RandomizerControlGroupGap,
-} from '../../components/domain/randomizer/RandomizerControlGroupGap';
-import {
-  RandomizerSectionShell,
-} from '../../components/domain/randomizer/RandomizerSectionShell';
-import {
-  VolumeRandomizerFieldLock,
-} from '../../volume/VolumeRandomizerFieldLock';
+  AGE_LAYER_RANDOMIZER_STYLES,
+  REFRACTORY_LAYER_RANDOMIZER_STYLES,
+  TRAIL_LAYER_RANDOMIZER_STYLES,
+} from '../../../visual/visualLayerRandomizerContract';
+import { RandomizerControlGroupGap } from '../../components/domain/randomizer/RandomizerControlGroupGap';
+import { RandomizerGradientRow } from '../../components/domain/randomizer/RandomizerGradientRow';
+import { RandomizerSectionShell } from '../../components/domain/randomizer/RandomizerSectionShell';
+import { VisualLayerColorLinkToggle } from '../../components/domain/visual/VisualLayerColorLinkToggle';
+import { formatVisualGenerationContext } from '../../components/domain/visual/visualRandomizerPresentation';
+import { VolumeRandomizerFieldLock } from '../../volume/VolumeRandomizerFieldLock';
 
 export function VolumeRandomizerVisualSection() {
-  const ageLength = useVolumeInstrumentStore(
-    (state) => state.ageLength,
-  );
-  const ageLoop = useVolumeInstrumentStore(
-    (state) => state.ageLoop,
-  );
-  const backgroundColor = useVolumeInstrumentStore(
-    (state) => state.backgroundColor,
-  );
-  const colorMode = useVolumeInstrumentStore(
-    (state) => state.colorMode,
-  );
-  const stateCount = useVolumeInstrumentStore(
-    (state) => state.stateCount,
-  );
-  const isLocked = useVolumeRandomizerStore(
-    (state) => state.locks.visual,
-  );
-  const selectedAgeGradientStyle = useVolumeRandomizerStore(
-    (state) => state.strategies.ageGradient,
-  );
-  const selectedLifecycleGradientStyle = useVolumeRandomizerStore(
-    (state) => state.strategies.lifecycleGradient,
-  );
-  const selectedRefractoryGradientStyle = useVolumeRandomizerStore(
-    (state) => state.strategies.refractoryGradient,
-  );
-  const randomizeAgeGradient = useVolumeRandomizerStore(
-    (state) => state.randomizeAgeGradient,
-  );
-  const randomizeLifecycleGradient = useVolumeRandomizerStore(
-    (state) => state.randomizeLifecycleGradient,
-  );
-  const randomizeRefractoryGradient = useVolumeRandomizerStore(
-    (state) => state.randomizeRefractoryGradient,
-  );
-  const randomizeVisualSection = useVolumeRandomizerStore(
-    (state) => state.randomizeVisualSection,
-  );
-  const setRandomizerStrategy = useVolumeRandomizerStore(
-    (state) => state.setRandomizerStrategy,
-  );
-  const toggleRandomizerLock = useVolumeRandomizerStore(
-    (state) => state.toggleRandomizerLock,
+  const state = useVolumeInstrumentStore();
+  const randomizer = useVolumeRandomizerStore();
+  const composition = getVisualCompositionRecipe(
+    getVisualCompositionId(state.visualLayers),
   );
 
   return (
     <RandomizerSectionShell
-      isLocked={isLocked}
+      isLocked={randomizer.locks.visual}
       randomizeLabel="Randomize visual"
       sectionId="volume-randomizer-visual"
       title="Visual"
-      onLockToggle={() => toggleRandomizerLock('visual')}
-      onRandomize={randomizeVisualSection}
+      onLockToggle={() => randomizer.toggleRandomizerLock('visual')}
+      onRandomize={randomizer.randomizeVisualSection}
     >
       <VolumeRandomizerFieldLock
         lockTarget="backgroundColor"
         title="Background"
-        value={backgroundColor.toUpperCase()}
+        value={state.backgroundColor.toUpperCase()}
       />
       <VolumeRandomizerFieldLock
-        lockTarget="colorMode"
-        title="Shading Mode"
-        value={formatColorMode(colorMode)}
+        lockTarget="composition"
+        title="Composition"
+        value={composition.label}
+      />
+      <RandomizerGradientRow
+        ariaLabel="Randomize visual style"
+        label="Randomize visual style"
+        options={VISUAL_FAMILY_STRATEGIES}
+        summary={formatVisualGenerationContext(
+          randomizer.visualGenerationContext.familyStrategy,
+        )}
+        value={randomizer.strategies.visualFamily}
+        onChange={(strategy) => randomizer.setRandomizerStrategy('visualFamily', strategy)}
+        onRandomize={randomizer.randomizeVisualFamily}
       />
       <RandomizerControlGroupGap />
       <VolumeRandomizerFieldLock
         lockTarget="ageLoop"
         title="Age Loop"
-        value={ageLoop ? 'Loop' : 'Hold'}
+        value={formatLoop(state.ageLoop)}
       />
       <VolumeRandomizerFieldLock
         lockTarget="ageLength"
         title="Age Length"
-        value={`${ageLength} steps`}
+        value={formatLength(state.ageLength)}
       />
       <RandomizerGradientRow
-        ariaLabel="Volume age gradient randomizer style"
+        ariaLabel="Age randomizer style"
         label="Age Gradient"
-        options={AGE_GRADIENT_STYLES}
-        value={selectedAgeGradientStyle}
-        onChange={(style) =>
-          setRandomizerStrategy('ageGradient', style)}
-        onRandomize={randomizeAgeGradient}
+        labelAccessory={(
+          <VisualLayerColorLinkToggle
+            linked={randomizer.visualLayerColorLinks.age}
+            layerName="Age"
+            onChange={(linked) => randomizer.setVisualLayerColorLinked('age', linked)}
+          />
+        )}
+        options={AGE_LAYER_RANDOMIZER_STYLES}
+        value={randomizer.strategies.ageGradient}
+        onChange={(style) => randomizer.setRandomizerStrategy('ageGradient', style)}
+        onRandomize={randomizer.randomizeAgeGradient}
       />
       <RandomizerControlGroupGap />
-      <ControlSummary
-        detail={`${getVolumeRefractoryStateCount(stateCount)} refractory`}
-        title="Rule States"
-      >
-        <output>C{stateCount}</output>
-      </ControlSummary>
       <RandomizerGradientRow
-        ariaLabel="Volume refractory gradient randomizer style"
+        ariaLabel="Refractory randomizer style"
         label="Refractory Gradient"
-        options={REFRACTORY_GRADIENT_STYLES}
-        value={selectedRefractoryGradientStyle}
-        onChange={(style) =>
-          setRandomizerStrategy('refractoryGradient', style)}
-        onRandomize={randomizeRefractoryGradient}
+        labelAccessory={(
+          <VisualLayerColorLinkToggle
+            linked={randomizer.visualLayerColorLinks.refractory}
+            layerName="Refractory"
+            onChange={(linked) => randomizer.setVisualLayerColorLinked('refractory', linked)}
+          />
+        )}
+        options={REFRACTORY_LAYER_RANDOMIZER_STYLES}
+        value={randomizer.strategies.refractoryGradient}
+        onChange={(style) => randomizer.setRandomizerStrategy('refractoryGradient', style)}
+        onRandomize={randomizer.randomizeRefractoryGradient}
       />
       <RandomizerControlGroupGap />
+      <VolumeRandomizerFieldLock
+        lockTarget="trailOnset"
+        title="Trails Onset"
+        value={formatTrailOnset(state.trailOnset)}
+      />
+      <VolumeRandomizerFieldLock
+        lockTarget="trailLoop"
+        title="Trails Loop"
+        value={formatLoop(state.trailLoop)}
+      />
+      <VolumeRandomizerFieldLock
+        lockTarget="trailLength"
+        title="Trails Length"
+        value={formatLength(state.trailLength)}
+      />
       <RandomizerGradientRow
-        ariaLabel="Volume lifecycle gradient randomizer style"
-        label="Lifecycle Gradient"
-        options={LIFECYCLE_GRADIENT_STYLES}
-        value={selectedLifecycleGradientStyle}
-        onChange={(style) =>
-          setRandomizerStrategy('lifecycleGradient', style)}
-        onRandomize={randomizeLifecycleGradient}
+        ariaLabel="Trails randomizer style"
+        label="Trails Gradient"
+        labelAccessory={(
+          <VisualLayerColorLinkToggle
+            linked={randomizer.visualLayerColorLinks.trails}
+            layerName="Trails"
+            onChange={(linked) => randomizer.setVisualLayerColorLinked('trails', linked)}
+          />
+        )}
+        options={TRAIL_LAYER_RANDOMIZER_STYLES}
+        value={randomizer.strategies.trailGradient}
+        onChange={(style) => randomizer.setRandomizerStrategy('trailGradient', style)}
+        onRandomize={randomizer.randomizeTrailGradient}
       />
     </RandomizerSectionShell>
   );
 }
 
-function formatColorMode(colorMode: VolumeColorMode) {
-  const labels: Record<VolumeColorMode, string> = {
-    age: 'Age',
-    lifecycle: 'Lifecycle',
-    mono: 'Mono',
-    refractory: 'Refractory',
-  };
+function formatLoop(loop: boolean) {
+  return loop ? 'Loop' : 'Hold';
+}
 
-  return labels[colorMode];
+function formatLength(length: number) {
+  return `${length} steps`;
+}
+
+function formatTrailOnset(onset: TrailOnset) {
+  return onset === 'at-death' ? 'At death' : 'After refractory';
 }

@@ -210,6 +210,7 @@ function createRandomVisualPatch(
     locks,
     {
       backgroundColor: visualFamilyPlan?.backgroundColor,
+      stateCount: state.rule.stateCount,
       strategy: visualFamilyPlan?.strategy
         ?? resolveVisualFamilyStrategy(strategies),
       trailOnset,

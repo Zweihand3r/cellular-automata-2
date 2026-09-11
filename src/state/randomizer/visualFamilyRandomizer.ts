@@ -1,4 +1,5 @@
 import type {
+  AgeGradientStop,
   VisualFamilyStrategyId,
 } from '../../constants/visualPresets';
 import type { TrailOnset } from '../../constants/visualLayers';
@@ -6,15 +7,32 @@ import { createRandomVisualFamily } from '../../visual/visualFamilyRandomizer';
 import {
   pickRandomVisualFamilyStrategy,
 } from '../../visual/visualFamilyStrategyGenerator';
-import type { InstrumentState } from '../instrument/instrumentTypes';
-import type {
-  RandomizerLocks,
-  RandomizerStrategies,
-} from './randomizerTypes';
+
+export type VisualFamilyRandomizerState = {
+  ageGradientStops: AgeGradientStop[];
+  ageLength: number;
+  ageLoop: boolean;
+  backgroundColor: string;
+  monoColor: string;
+  refractoryGradientStops: AgeGradientStop[];
+  trailGradientStops: AgeGradientStop[];
+  trailLength: number;
+  trailLoop: boolean;
+  trailOnset: TrailOnset;
+};
+
+export type VisualFamilyRandomizerLocks = {
+  ageLength: boolean;
+  ageLoop: boolean;
+  backgroundColor: boolean;
+  trailLength: boolean;
+  trailLoop: boolean;
+};
 
 type RandomVisualFamilyPatchOptions = {
   backgroundBehavior?: 'lock-aware' | 'preserve';
   backgroundColor?: string;
+  stateCount: number;
   strategy?: VisualFamilyStrategyId;
   trailOnset?: TrailOnset;
 };
@@ -25,15 +43,16 @@ export type VisualFamilyGenerationPlan = {
 };
 
 export function createRandomVisualFamilyPatch(
-  state: InstrumentState,
-  locks: RandomizerLocks,
+  state: VisualFamilyRandomizerState,
+  locks: VisualFamilyRandomizerLocks,
   {
     backgroundBehavior = 'lock-aware',
     backgroundColor,
+    stateCount,
     strategy,
     trailOnset = state.trailOnset,
-  }: RandomVisualFamilyPatchOptions = {},
-): Partial<InstrumentState> {
+  }: RandomVisualFamilyPatchOptions,
+): Partial<VisualFamilyRandomizerState> {
   const preserveBackground = backgroundBehavior === 'preserve'
     || locks.backgroundColor;
   const visual = createRandomVisualFamily({
@@ -41,7 +60,7 @@ export function createRandomVisualFamilyPatch(
     backgroundColor: preserveBackground
       ? state.backgroundColor
       : backgroundColor,
-    stateCount: state.rule.stateCount,
+    stateCount,
     trailOnset,
   });
 
@@ -61,7 +80,7 @@ export function createRandomVisualFamilyPatch(
 }
 
 export function resolveVisualFamilyStrategy(
-  strategies: RandomizerStrategies,
+  strategies: { visualFamily: 'any' | VisualFamilyStrategyId },
 ): VisualFamilyStrategyId {
   return strategies.visualFamily === 'any'
     ? pickRandomVisualFamilyStrategy()

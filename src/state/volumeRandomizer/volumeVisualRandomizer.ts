@@ -1,245 +1,152 @@
 import {
   STRUCTURED_VISUAL_AGE_LENGTH_RANGE,
 } from '../../constants/visualPresets';
-import { choose, randomInteger } from '../../utilities/randomUtils';
-import {
-  createRandomAgeGradient,
-  createRandomAgeGradientStopColors,
-} from '../../visual/ageGradientRandomizer';
-import { createRandomBackgroundColor } from '../../visual/backgroundColorRandomizer';
-import { createRandomMonoColor } from '../../visual/monoColorRandomizer';
-import {
-  createRandomRefractoryLifecycleGradient,
-  createRandomRefractoryGradient,
-  createRandomRefractoryGradientStopColors,
-} from '../../visual/refractoryGradientRandomizer';
+import { randomInteger } from '../../utilities/randomUtils';
+import type { VisualGenerationContext } from '../../visual/visualGenerationContext';
 import type {
-  VolumeColorMode,
-  VolumeInstrumentState,
-} from '../volume/volumeTypes';
+  AgeLayerRandomizerStyleSelection,
+  RefractoryLayerRandomizerStyleSelection,
+  TrailLayerRandomizerStyleSelection,
+} from '../../visual/visualLayerRandomizerContract';
+import {
+  createRandomAgeGradientPatch,
+  createRandomAgeGradientStopColorsPatch,
+  createRandomRefractoryGradientPatch,
+  createRandomRefractoryGradientStopColorsPatch,
+  createRandomTrailGradientPatch,
+  createRandomTrailGradientStopColorsPatch,
+} from '../randomizer/gradientRandomizer';
+import {
+  createRandomVisualComposition,
+} from '../randomizer/visualCompositionRandomizer';
+import {
+  createRandomVisualFamilyPatch,
+  resolveVisualFamilyStrategy,
+  type VisualFamilyGenerationPlan,
+} from '../randomizer/visualFamilyRandomizer';
+import type { VolumeInstrumentState } from '../volume/volumeTypes';
 import type {
-  AgeGradientStyleSelection,
   InstrumentRandomizerFocus,
-  LifecycleGradientStyleSelection,
-  VolumeRandomizerStrategies,
   VolumeRandomizerLocks,
-  RefractoryGradientStyleSelection,
+  VolumeRandomizerStrategies,
 } from './volumeRandomizerTypes';
-
-type GradientVolumeColorMode = Exclude<VolumeColorMode, 'mono'>;
 
 export function createRandomVolumeVisualPatch(
   state: VolumeInstrumentState,
   locks: VolumeRandomizerLocks,
   strategies: VolumeRandomizerStrategies,
   instrumentFocus: InstrumentRandomizerFocus = 'any',
+  visualFamilyPlan?: VisualFamilyGenerationPlan,
 ): Partial<VolumeInstrumentState> {
-  const backgroundColor = locks.backgroundColor
-    ? state.backgroundColor
-    : createRandomBackgroundColor();
-  const colorMode = locks.colorMode
-    ? state.colorMode
-    : choose(getEligibleColorModes(
-        state.stateCount,
-        instrumentFocus,
-      ));
-  const visualPatch = colorMode === 'lifecycle'
-    ? createLifecyclePatch(
-        locks,
-        strategies.lifecycleGradient,
-        backgroundColor,
-        instrumentFocus,
-      )
-    : createIndependentGradientPatch(
-        locks,
-        strategies.ageGradient,
-        strategies.refractoryGradient,
-        backgroundColor,
-        state.stateCount,
-        instrumentFocus,
-      );
+  const composition = locks.composition
+    ? {
+        trailOnset: state.trailOnset,
+        visualLayers: state.visualLayers,
+      }
+    : createRandomVisualComposition({
+        currentTrailOnset: state.trailOnset,
+        profile: instrumentFocus,
+        stateCount: state.stateCount,
+      });
+  const trailOnset = locks.trailOnset
+    ? state.trailOnset
+    : composition.trailOnset;
+  const familyPatch = createRandomVisualFamilyPatch(state, locks, {
+    backgroundColor: visualFamilyPlan?.backgroundColor,
+    stateCount: state.stateCount,
+    strategy: visualFamilyPlan?.strategy
+      ?? resolveVisualFamilyStrategy(strategies),
+    trailOnset,
+  });
 
   return {
-    ...visualPatch,
-    ...(!locks.backgroundColor ? { backgroundColor } : {}),
-    ...(!locks.colorMode ? { colorMode } : {}),
+    ...familyPatch,
+    ...(!locks.composition
+      ? { visualLayers: { ...composition.visualLayers } }
+      : {}),
+    ...(!locks.composition && !locks.trailOnset ? { trailOnset } : {}),
+    ...(!locks.ageLength && instrumentFocus === 'structured'
+      ? { ageLength: randomInteger(...STRUCTURED_VISUAL_AGE_LENGTH_RANGE) }
+      : {}),
+    ...(!locks.ageLoop && instrumentFocus === 'structured'
+      ? { ageLoop: false }
+      : {}),
   };
+}
+
+export function createRandomVolumeVisualFamilyPatch(
+  state: VolumeInstrumentState,
+  locks: VolumeRandomizerLocks,
+  visualFamilyPlan: VisualFamilyGenerationPlan,
+): Partial<VolumeInstrumentState> {
+  return createRandomVisualFamilyPatch(state, locks, {
+    backgroundBehavior: 'preserve',
+    ...visualFamilyPlan,
+    stateCount: state.stateCount,
+  });
 }
 
 export function createRandomVolumeAgeGradientPatch(
   state: VolumeInstrumentState,
   locks: VolumeRandomizerLocks,
-  style: AgeGradientStyleSelection,
+  style: AgeLayerRandomizerStyleSelection,
+  useVisualColors: boolean,
+  context: VisualGenerationContext,
 ): Partial<VolumeInstrumentState> {
-  return createAgePatch(
+  return createRandomAgeGradientPatch(
+    state,
     locks,
     style,
-    state.backgroundColor,
-  );
-}
-
-export function createRandomVolumeRefractoryGradientPatch(
-  state: VolumeInstrumentState,
-  style: RefractoryGradientStyleSelection,
-): Partial<VolumeInstrumentState> {
-  return createRefractoryPatch(
-    style,
-    state.backgroundColor,
-    state.stateCount,
-  );
-}
-
-export function createRandomVolumeLifecycleGradientPatch(
-  state: VolumeInstrumentState,
-  locks: VolumeRandomizerLocks,
-  style: LifecycleGradientStyleSelection,
-): Partial<VolumeInstrumentState> {
-  return createLifecyclePatch(
-    locks,
-    style,
-    state.backgroundColor,
+    useVisualColors,
+    context,
   );
 }
 
 export function createRandomVolumeAgeGradientStopColorsPatch(
   state: VolumeInstrumentState,
 ): Partial<VolumeInstrumentState> {
-  return {
-    ageGradientStops: createRandomAgeGradientStopColors({
-      backgroundColor: state.backgroundColor,
-      stops: state.ageGradientStops,
-    }),
-  };
+  return createRandomAgeGradientStopColorsPatch(state);
+}
+
+export function createRandomVolumeRefractoryGradientPatch(
+  state: VolumeInstrumentState,
+  style: RefractoryLayerRandomizerStyleSelection,
+  useVisualColors: boolean,
+  context: VisualGenerationContext,
+): Partial<VolumeInstrumentState> {
+  return createRandomRefractoryGradientPatch(
+    state,
+    state.stateCount,
+    style,
+    useVisualColors,
+    context,
+  );
 }
 
 export function createRandomVolumeRefractoryGradientStopColorsPatch(
   state: VolumeInstrumentState,
 ): Partial<VolumeInstrumentState> {
-  return {
-    refractoryGradientStops:
-      createRandomRefractoryGradientStopColors({
-        aliveColor: state.refractoryAliveColor,
-        backgroundColor: state.backgroundColor,
-        stateCount: state.stateCount,
-        stops: state.refractoryGradientStops,
-      }),
-  };
+  return createRandomRefractoryGradientStopColorsPatch(state, state.stateCount);
 }
 
-function createIndependentGradientPatch(
+export function createRandomVolumeTrailGradientPatch(
+  state: VolumeInstrumentState,
   locks: VolumeRandomizerLocks,
-  ageGradientStyle: AgeGradientStyleSelection,
-  refractoryGradientStyle: RefractoryGradientStyleSelection,
-  backgroundColor: string,
-  stateCount: number,
-  instrumentFocus: InstrumentRandomizerFocus,
-) {
-  return {
-    ...createAgePatch(
-      locks,
-      ageGradientStyle,
-      backgroundColor,
-      instrumentFocus,
-    ),
-    ...createRefractoryPatch(
-      refractoryGradientStyle,
-      backgroundColor,
-      stateCount,
-    ),
-  };
+  style: TrailLayerRandomizerStyleSelection,
+  useVisualColors: boolean,
+  context: VisualGenerationContext,
+): Partial<VolumeInstrumentState> {
+  return createRandomTrailGradientPatch(
+    state,
+    locks,
+    style,
+    useVisualColors,
+    context,
+  );
 }
 
-function createAgePatch(
-  locks: VolumeRandomizerLocks,
-  style: AgeGradientStyleSelection,
-  backgroundColor: string,
-  instrumentFocus: InstrumentRandomizerFocus = 'any',
-) {
-  const visual = createRandomAgeGradient({
-    style: style === 'any' ? undefined : style,
-    backgroundColor,
-  });
-
-  return {
-    ageGradientStops: visual.ageGradientStops,
-    ...(!locks.ageLength
-      ? {
-          ageLength: instrumentFocus === 'structured'
-            ? randomInteger(...STRUCTURED_VISUAL_AGE_LENGTH_RANGE)
-            : visual.ageLength,
-        }
-      : {}),
-    ...(!locks.ageLoop
-      ? {
-          ageLoop: instrumentFocus === 'structured'
-            ? false
-            : visual.ageLoop,
-        }
-      : {}),
-    liveColor: createRandomMonoColor(
-      backgroundColor,
-      visual.ageGradientStops,
-    ),
-  };
-}
-
-function createRefractoryPatch(
-  style: RefractoryGradientStyleSelection,
-  backgroundColor: string,
-  stateCount: number,
-) {
-  return createRandomRefractoryGradient({
-    style: style === 'any' ? undefined : style,
-    backgroundColor,
-    stateCount,
-  });
-}
-
-function createLifecyclePatch(
-  locks: VolumeRandomizerLocks,
-  style: LifecycleGradientStyleSelection,
-  backgroundColor: string,
-  instrumentFocus: InstrumentRandomizerFocus = 'any',
-) {
-  const visual = createRandomRefractoryLifecycleGradient({
-    style: style === 'any' ? undefined : style,
-    backgroundColor,
-  });
-
-  return {
-    ageGradientStops: visual.ageGradientStops,
-    ...(!locks.ageLength
-      ? {
-          ageLength: instrumentFocus === 'structured'
-            ? randomInteger(...STRUCTURED_VISUAL_AGE_LENGTH_RANGE)
-            : visual.ageLength,
-        }
-      : {}),
-    ...(!locks.ageLoop
-      ? {
-          ageLoop: instrumentFocus === 'structured'
-            ? false
-            : visual.ageLoop,
-        }
-      : {}),
-    liveColor: createRandomMonoColor(
-      backgroundColor,
-      visual.ageGradientStops,
-    ),
-    refractoryAliveColor: visual.refractoryAliveColor,
-    refractoryGradientStops: visual.refractoryGradientStops,
-  };
-}
-
-function getEligibleColorModes(
-  stateCount: number,
-  instrumentFocus: InstrumentRandomizerFocus,
-): readonly GradientVolumeColorMode[] {
-  if (stateCount <= 2) {
-    return ['age'];
-  }
-
-  return instrumentFocus === 'structured'
-    ? ['age', 'lifecycle']
-    : ['age', 'lifecycle', 'refractory'];
+export function createRandomVolumeTrailGradientStopColorsPatch(
+  state: VolumeInstrumentState,
+): Partial<VolumeInstrumentState> {
+  return createRandomTrailGradientStopColorsPatch(state);
 }

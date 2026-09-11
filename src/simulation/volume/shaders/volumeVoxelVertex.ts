@@ -1,4 +1,6 @@
+import { cellPhaseShader } from '../../cellPhase';
 import { CELL_STATE_ALIVE_BYTE } from '../../cellState';
+import { volumeVisualSourceShader } from './volumeVisualSourceShader';
 
 export function createVolumeVoxelVertexShader(
   lineageColorsEnabled: boolean,
@@ -25,27 +27,35 @@ uniform float voxelAgeSizingMode;
 uniform float voxelFill;
 uniform float voxelMinFill;
 uniform int stateCount;
-uniform bool showRefractory;
+uniform bool ageLayerEnabled;
+uniform bool monoColorEnabled;
+uniform bool refractoryLayerEnabled;
+uniform bool trailsLayerEnabled;
+uniform bool trailAfterRefractory;
+uniform bool seedPreviewActive;
 uniform int seedInspectionAxis;
 uniform int seedInspectionMode;
 uniform float seedInspectionPosition;
+uniform ivec3 traversalOrigin;
+uniform ivec3 traversalStep;
 uniform vec3 lightDirection;
 uniform mat4 modelViewMatrix;
 uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;
 uniform mat3 normalMatrix;
 
-flat out float vVisible;
-flat out float vAge;
-flat out float vRefractory;
+flat out float vPhase;
 flat out float vRefractoryProgress;
+flat out int vVisualSource;
 ${lineageOutput}
 out vec3 vNormal;
 out vec3 vLightDirection;
 
 const float BYTE_SCALE = 255.0;
-const float PHASE_SCALE = 65535.0;
 const int ALIVE_STATE = ${CELL_STATE_ALIVE_BYTE};
+
+${cellPhaseShader}
+${volumeVisualSourceShader}
 
 ivec3 cellForInstance(int instanceId) {
   int sliceArea = volumeSize.x * volumeSize.y;
@@ -64,12 +74,6 @@ ivec2 atlasTexelFor(ivec3 cell) {
   );
 
   return tile * volumeSize.xy + cell.xy;
-}
-
-float unpackPhase(vec2 packed) {
-  vec2 bytes = floor(packed * BYTE_SCALE + 0.5);
-
-  return (bytes.x * 256.0 + bytes.y) / PHASE_SCALE;
 }
 
 float smoothUnit(float value) {
@@ -126,7 +130,8 @@ float inspectionVisibility(ivec3 cell) {
 }
 
 void main() {
-  ivec3 cell = cellForInstance(gl_InstanceID);
+  ivec3 traversalCell = cellForInstance(gl_InstanceID);
+  ivec3 cell = traversalOrigin + traversalCell * traversalStep;
   vec4 state = texelFetch(stateTexture, atlasTexelFor(cell), 0);
   int stateByte = int(floor(state.r * BYTE_SCALE + 0.5));
   float alive = 1.0 - step(
@@ -139,15 +144,42 @@ void main() {
     stateByte < ALIVE_STATE &&
     stateByte <= maximumRefractoryState
   ) ? 1.0 : 0.0;
-  float visible = max(
-    alive,
-    refractory * (showRefractory ? 1.0 : 0.0)
+  float phaseCode = unpackCellPhaseCode(state.gb);
+  float trailTag = isTrailCellPhase(phaseCode);
+  float phase = unpackCellPhase(phaseCode);
+  float ruleDead = 1.0 - alive;
+  float ruleDeadTrail = ruleDead * trailTag;
+  float trailOnsetVisible =
+    stateByte == 0 || !trailAfterRefractory ? 1.0 : 0.0;
+  float trailVisible =
+    ruleDeadTrail *
+    trailOnsetVisible *
+    (trailsLayerEnabled ? 1.0 : 0.0);
+  int visualSource = VOLUME_VISUAL_SOURCE_HIDDEN;
+
+  if (seedPreviewActive) {
+    if (alive > 0.5) {
+      visualSource = VOLUME_VISUAL_SOURCE_PREVIEW;
+    }
+  } else if (alive > 0.5) {
+    if (ageLayerEnabled) {
+      visualSource = VOLUME_VISUAL_SOURCE_AGE;
+    } else if (monoColorEnabled) {
+      visualSource = VOLUME_VISUAL_SOURCE_MONO;
+    }
+  } else if (refractory > 0.5 && refractoryLayerEnabled) {
+    visualSource = VOLUME_VISUAL_SOURCE_REFRACTORY;
+  } else if (trailVisible > 0.5) {
+    visualSource = VOLUME_VISUAL_SOURCE_TRAILS;
+  }
+
+  float visible = (
+    visualSource == VOLUME_VISUAL_SOURCE_HIDDEN ? 0.0 : 1.0
   ) * inspectionVisibility(cell);
-  float age = unpackPhase(state.gb);
   float ageVoxelFill = mix(
     voxelMinFill,
     voxelFill,
-    ageSizeFactor(age)
+    ageSizeFactor(phase)
   );
   float instanceVoxelFill = mix(
     voxelFill,
@@ -166,18 +198,16 @@ void main() {
     centeredCell * cellScale +
     position * cellScale * instanceVoxelFill;
 
-  vVisible = visible;
-  vAge = age;
-  vRefractory = refractory;
+  vPhase = phase;
   vRefractoryProgress = clamp(refractoryProgress, 0.0, 1.0);
+  vVisualSource = visualSource;
 ${lineageAssignment}
   vNormal = normalize(normalMatrix * normal);
   vLightDirection = normalize(mat3(viewMatrix) * lightDirection);
 
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(
-    voxelPosition * visible,
-    1.0
-  );
+  gl_Position = visible > 0.5
+    ? projectionMatrix * modelViewMatrix * vec4(voxelPosition, 1.0)
+    : vec4(2.0, 2.0, 2.0, 1.0);
 }
 `;
 }

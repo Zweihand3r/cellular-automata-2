@@ -1,15 +1,11 @@
 import type {
   VolumeCameraMode,
-  VolumeColorMode,
   VolumeNeighborhoodId,
   VolumeVoxelAgeSizingMode,
   VolumeWorldShape,
 } from '../state/volume/volumeTypes';
 import type { VolumeRule } from '../simulation/volume/rules/volumeRule';
-import {
-  DEFAULT_BACKGROUND_COLOR,
-  DEFAULT_MONO_COLOR,
-} from './visualPresets';
+import { DEFAULT_MONO_COLOR } from './visualPresets';
 
 export const DEFAULT_VOLUME_RESOLUTION = 48;
 export const MIN_VOLUME_RESOLUTION = 32;
@@ -25,9 +21,7 @@ export const MAX_VOLUME_FLY_CAMERA_ACCELERATION = 8;
 export const DEFAULT_VOLUME_FLY_CAMERA_BRAKING = 4;
 export const MIN_VOLUME_FLY_CAMERA_BRAKING = 0.1;
 export const MAX_VOLUME_FLY_CAMERA_BRAKING = 8;
-export const DEFAULT_VOLUME_BACKGROUND_COLOR = DEFAULT_BACKGROUND_COLOR;
-export const DEFAULT_VOLUME_LIVE_COLOR = DEFAULT_MONO_COLOR;
-export const DEFAULT_VOLUME_COLOR_MODE: VolumeColorMode = 'mono';
+export const DEFAULT_VOLUME_MONO_COLOR = DEFAULT_MONO_COLOR;
 export const DEFAULT_VOLUME_NEIGHBORHOOD: VolumeNeighborhoodId = 'moore-26';
 export const DEFAULT_VOLUME_LINEAGE_MIX_AMOUNT = 0.7;
 export const DEFAULT_VOLUME_VOXEL_AGE_SIZING_MODE:

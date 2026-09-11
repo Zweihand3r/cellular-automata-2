@@ -164,15 +164,6 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
       visualLayers: { ...state.visualLayers, age: true },
     }));
   },
-  selectAgeGradientPreset: (preset) => {
-    set((state) => ({
-      backgroundColor: preset.backgroundColor,
-      ageGradientStops: preset.stops.map((stop) => ({ ...stop })),
-      ageLength: preset.ageLength,
-      ageLoop: preset.ageLoop,
-      visualLayers: { ...state.visualLayers, age: true },
-    }));
-  },
   updateTrailGradientStop: (index, nextStop) => {
     set((state) => ({
       trailGradientStops: state.trailGradientStops.map((stop, stopIndex) =>
@@ -238,24 +229,6 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
         timingPresetId,
       ),
       visualLayers: { ...state.visualLayers, trails: true },
-    }));
-  },
-  selectTrailGradientPreset: (preset) => {
-    set((state) => ({
-      backgroundColor: preset.backgroundColor,
-      monoColor: preset.monoColor,
-      trailGradientStops: preset.stops.map((stop) => ({ ...stop })),
-      trailLength: preset.trailLength,
-      trailLoop: preset.trailLoop,
-      visualLayers: { ...state.visualLayers, trails: true },
-    }));
-  },
-  selectRefractoryGradientPreset: (preset) => {
-    set((state) => ({
-      backgroundColor: preset.backgroundColor,
-      monoColor: preset.aliveColor,
-      refractoryGradientStops: preset.stops.map((stop) => ({ ...stop })),
-      visualLayers: { ...state.visualLayers, refractory: true },
     }));
   },
   updateRefractoryGradientStop: (index, nextStop) => {

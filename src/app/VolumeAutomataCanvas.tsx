@@ -34,7 +34,6 @@ export function VolumeAutomataCanvas() {
   );
   const cameraMode = useVolumeInstrumentStore((state) => state.cameraMode);
   const clearToken = useVolumeInstrumentStore((state) => state.clearToken);
-  const colorMode = useVolumeInstrumentStore((state) => state.colorMode);
   const gridDimensions = useVolumeInstrumentStore(
     (state) => state.gridDimensions,
   );
@@ -61,12 +60,12 @@ export function VolumeAutomataCanvas() {
     (state) => state.lineageMutationToken,
   );
   const lineages = useVolumeInstrumentStore((state) => state.lineages);
-  const liveColor = useVolumeInstrumentStore((state) => state.liveColor);
+  const monoColor = useVolumeInstrumentStore((state) => state.monoColor);
+  const monoColorEnabled = useVolumeInstrumentStore(
+    (state) => state.monoColorEnabled,
+  );
   const neighborhoodId = useVolumeInstrumentStore(
     (state) => state.neighborhoodId,
-  );
-  const refractoryAliveColor = useVolumeInstrumentStore(
-    (state) => state.refractoryAliveColor,
   );
   const refractoryGradientStops = useVolumeInstrumentStore(
     (state) => state.refractoryGradientStops,
@@ -109,6 +108,13 @@ export function VolumeAutomataCanvas() {
   const stateCount = useVolumeInstrumentStore((state) => state.stateCount);
   const stepToken = useVolumeInstrumentStore((state) => state.stepToken);
   const survival = useVolumeInstrumentStore((state) => state.survival);
+  const trailGradientStops = useVolumeInstrumentStore(
+    (state) => state.trailGradientStops,
+  );
+  const trailLength = useVolumeInstrumentStore((state) => state.trailLength);
+  const trailLoop = useVolumeInstrumentStore((state) => state.trailLoop);
+  const trailOnset = useVolumeInstrumentStore((state) => state.trailOnset);
+  const visualLayers = useVolumeInstrumentStore((state) => state.visualLayers);
   const voxelAgeSizingMode = useVolumeInstrumentStore(
     (state) => state.voxelAgeSizingMode,
   );
@@ -142,7 +148,6 @@ export function VolumeAutomataCanvas() {
       backgroundColor,
       boundsVisible,
       birth,
-      colorMode,
       gridDimensions,
       flyCameraAcceleration,
       flyCameraBraking,
@@ -158,9 +163,9 @@ export function VolumeAutomataCanvas() {
         ),
       ),
       lineageMixAmount,
-      liveColor,
+      monoColor,
+      monoColorEnabled,
       neighborhoodId,
-      refractoryAliveColor,
       refractoryGradient: compileGradient(refractoryGradientStops),
       seedLineageIds,
       seedAgeStampMode,
@@ -176,6 +181,10 @@ export function VolumeAutomataCanvas() {
       selectedLineageId,
       stateCount,
       survival,
+      trailGradient: compileAgeGradient(trailGradientStops, trailLength),
+      trailLoop,
+      trailOnset,
+      visualLayers,
       voxelAgeSizingMode,
       voxelFill,
       voxelMinFill,
@@ -191,7 +200,6 @@ export function VolumeAutomataCanvas() {
       backgroundColor,
       boundsVisible,
       birth,
-      colorMode,
       gridDimensions,
       flyCameraAcceleration,
       flyCameraBraking,
@@ -199,9 +207,9 @@ export function VolumeAutomataCanvas() {
       lineageColorEnabled,
       lineageMixAmount,
       lineages,
-      liveColor,
+      monoColor,
+      monoColorEnabled,
       neighborhoodId,
-      refractoryAliveColor,
       refractoryGradientStops,
       seedLineageIds,
       seedAgeStampMode,
@@ -217,6 +225,11 @@ export function VolumeAutomataCanvas() {
       selectedLineageId,
       stateCount,
       survival,
+      trailGradientStops,
+      trailLength,
+      trailLoop,
+      trailOnset,
+      visualLayers,
       voxelAgeSizingMode,
       voxelFill,
       voxelMinFill,

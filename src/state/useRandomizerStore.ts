@@ -289,6 +289,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
             {
               backgroundBehavior: 'preserve',
               ...familyGeneration,
+              stateCount: state.rule.stateCount,
             },
           ),
         );
@@ -308,6 +309,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
         applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
           createRandomRefractoryGradientPatch(
             state,
+            state.rule.stateCount,
             strategies.refractoryGradient,
             visualLayerColorLinks.refractory,
             visualGenerationContext,
@@ -329,7 +331,10 @@ export const useRandomizerStore = create<RandomizerStore>()(
       randomizeRefractoryGradientStopColors: () => {
         applyInstrumentRandomizerPatch(
           'visual-randomizer',
-          createRandomRefractoryGradientStopColorsPatch,
+          (state) => createRandomRefractoryGradientStopColorsPatch(
+            state,
+            state.rule.stateCount,
+          ),
         );
       },
       generateLineageTonalGradient: () => {

@@ -5,11 +5,15 @@ import type {
 } from '../../constants/seedOptions';
 import type { VolumeRulePreset } from '../../constants/volumeRulePresets';
 import type {
-  AgeGradientPreset,
   AgeGradientStop,
   GradientTimingPresetId,
-  RefractoryGradientPreset,
 } from '../../constants/visualPresets';
+import type {
+  TrailOnset,
+  VisualLayerId,
+  VisualLayers,
+} from '../../constants/visualLayers';
+import type { VisualCompositionId } from '../../constants/visualCompositions';
 import type { GradientStopsUpdater } from '../../utilities/gradientUtils';
 import type { LineageMutation } from '../../simulation/lineageEncoding';
 import type {
@@ -30,11 +34,6 @@ export type VolumeGridDimensions = {
 
 export type VolumeNeighborhoodId = 'von-neumann-6' | 'moore-26';
 export type VolumeCameraMode = 'orbit' | 'fly';
-export type VolumeColorMode =
-  | 'mono'
-  | 'age'
-  | 'lifecycle'
-  | 'refractory';
 export type VolumeWorldShape = 'cube' | 'sphere';
 export type VolumeVoxelAgeSizingMode =
   | 'constant'
@@ -60,7 +59,6 @@ export type VolumeInstrumentState = {
   cameraResetToken: number;
   cameraMode: VolumeCameraMode;
   clearToken: number;
-  colorMode: VolumeColorMode;
   gridDimensions: VolumeGridDimensions;
   flyCameraAcceleration: number;
   flyCameraBraking: number;
@@ -71,9 +69,9 @@ export type VolumeInstrumentState = {
   lineageMutation: LineageMutation | null;
   lineageMutationToken: number;
   lineages: Lineage[];
-  liveColor: string;
+  monoColor: string;
+  monoColorEnabled: boolean;
   neighborhoodId: VolumeNeighborhoodId;
-  refractoryAliveColor: string;
   refractoryGradientStops: AgeGradientStop[];
   selectedLineageId: number;
   seedApplyToken: number;
@@ -94,6 +92,11 @@ export type VolumeInstrumentState = {
   stateCount: number;
   stepToken: number;
   survival: number[];
+  trailGradientStops: AgeGradientStop[];
+  trailLength: number;
+  trailLoop: boolean;
+  trailOnset: TrailOnset;
+  visualLayers: VisualLayers;
   voxelAgeSizingMode: VolumeVoxelAgeSizingMode;
   voxelFill: number;
   voxelMinFill: number;
@@ -104,11 +107,16 @@ export type VolumeInstrumentState = {
 export type VolumeInstrumentActions = {
   addAgeGradientStop: () => void;
   addRefractoryGradientStop: () => void;
+  addTrailGradientStop: () => void;
+  applyVisualComposition: (compositionId: VisualCompositionId) => void;
   applySeed: () => void;
   applyAgeGradientTimingPreset: (
     timingPresetId: GradientTimingPresetId,
   ) => void;
   applyRefractoryGradientDistributionPreset: (
+    timingPresetId: GradientTimingPresetId,
+  ) => void;
+  applyTrailGradientTimingPreset: (
     timingPresetId: GradientTimingPresetId,
   ) => void;
   burst: () => void;
@@ -124,10 +132,7 @@ export type VolumeInstrumentActions = {
   resetCamera: () => void;
   removeAgeGradientStop: (index: number) => void;
   removeRefractoryGradientStop: (index: number) => void;
-  selectAgeGradientPreset: (preset: AgeGradientPreset) => void;
-  selectRefractoryGradientPreset: (
-    preset: RefractoryGradientPreset,
-  ) => void;
+  removeTrailGradientStop: (index: number) => void;
   selectRulePreset: (preset: VolumeRulePreset) => void;
   selectSeedPreset: (preset: VolumeSeedPreset) => void;
   selectSeedPresetPreview: (preset: VolumeSeedPreset) => void;
@@ -138,7 +143,6 @@ export type VolumeInstrumentActions = {
   setBackgroundColor: (backgroundColor: string) => void;
   setBoundsVisible: (boundsVisible: boolean) => void;
   setBurstSteps: (burstSteps: number) => void;
-  setColorMode: (colorMode: VolumeColorMode) => void;
   setCubicResolution: (resolution: number) => void;
   setCameraMode: (cameraMode: VolumeCameraMode) => void;
   setFlyCameraAcceleration: (flyCameraAcceleration: number) => void;
@@ -147,9 +151,9 @@ export type VolumeInstrumentActions = {
   setLineageColorEnabled: (lineageColorEnabled: boolean) => void;
   setLineageIdentityColor: (lineageId: number, color: string) => void;
   setLineageMixAmount: (lineageMixAmount: number) => void;
-  setLiveColor: (liveColor: string) => void;
+  setMonoColor: (monoColor: string) => void;
+  setMonoColorEnabled: (monoColorEnabled: boolean) => void;
   setNeighborhoodId: (neighborhoodId: VolumeNeighborhoodId) => void;
-  setRefractoryAliveColor: (refractoryAliveColor: string) => void;
   setSeedAgeStampMode: (seedAgeStampMode: SeedAgeStampMode) => void;
   setSeedInverted: (seedInverted: boolean) => void;
   setSeedInspectionAxis: (
@@ -180,6 +184,11 @@ export type VolumeInstrumentActions = {
   setSpeed: (speed: number) => void;
   setStateCount: (stateCount: number) => void;
   setSurvivalCounts: (counts: number[]) => void;
+  setTrailLength: (trailLength: number) => void;
+  setTrailLoop: (trailLoop: boolean) => void;
+  setTrailOnset: (trailOnset: TrailOnset) => void;
+  setVisualLayerEnabled: (layer: VisualLayerId, enabled: boolean) => void;
+  setVisualLayers: (visualLayers: VisualLayers) => void;
   setVoxelAgeSizingMode: (
     voxelAgeSizingMode: VolumeVoxelAgeSizingMode,
   ) => void;
@@ -204,6 +213,14 @@ export type VolumeInstrumentActions = {
   updateRefractoryGradientStops: (
     updater: GradientStopsUpdater<AgeGradientStop>,
   ) => void;
+  updateTrailGradientStop: (
+    index: number,
+    stop: Partial<AgeGradientStop>,
+  ) => void;
+  updateTrailGradientStops: (
+    updater: GradientStopsUpdater<AgeGradientStop>,
+  ) => void;
+  toggleVisualLayer: (layer: VisualLayerId) => void;
 };
 
 export type VolumeInstrumentStore =

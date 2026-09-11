@@ -1,5 +1,6 @@
 import { createLineageColorShader } from '../../shaders/lineageColor';
 import { gradientColorShader } from '../../shaders/gradientColor';
+import { volumeVisualSourceShader } from './volumeVisualSourceShader';
 
 export function createVolumeVoxelFragmentShader(
   lineageColorsEnabled: boolean,
@@ -20,11 +21,15 @@ float luminanceFor(vec3 color) {
   const lineageMix = lineageColorsEnabled
     ? /* glsl */ `
   vec3 lineageColor = colorForLineage(vLineage);
-  if (seedPreviewActive) {
+  if (vVisualSource == VOLUME_VISUAL_SOURCE_PREVIEW) {
     baseColor = lineageColor * previewLuminance;
   } else {
     vec3 tonalLineageColor =
       lineageColor * luminanceFor(baseColor);
+    bool usesTonalLineageColor =
+      vVisualSource == VOLUME_VISUAL_SOURCE_AGE ||
+      vVisualSource == VOLUME_VISUAL_SOURCE_REFRACTORY ||
+      vVisualSource == VOLUME_VISUAL_SOURCE_TRAILS;
     vec3 mixedLineageColor = usesTonalLineageColor
       ? tonalLineageColor
       : lineageColor;
@@ -39,27 +44,24 @@ float luminanceFor(vec3 color) {
   return /* glsl */ `
 precision highp float;
 
-flat in float vVisible;
-flat in float vAge;
-flat in float vRefractory;
+flat in float vPhase;
 flat in float vRefractoryProgress;
+flat in int vVisualSource;
 ${lineageInput}
 in vec3 vNormal;
 in vec3 vLightDirection;
 
-uniform vec3 liveColor;
-uniform vec3 refractoryAliveColor;
-uniform bool seedPreviewActive;
+uniform vec3 monoColor;
 uniform bool seedPreviewShowsAgeStamp;
-uniform bool usesAgeAliveColor;
-uniform bool usesRefractoryAliveColor;
-uniform bool usesTonalLineageColor;
 uniform vec3 ageColors[12];
 uniform float agePositions[12];
 uniform int ageStopCount;
 uniform vec3 refractoryColors[12];
 uniform float refractoryPositions[12];
 uniform int refractoryStopCount;
+uniform vec3 trailColors[12];
+uniform float trailPositions[12];
+uniform int trailStopCount;
 ${lineageColorsEnabled ? 'uniform float lineageMixAmount;' : ''}
 
 out vec4 outputColor;
@@ -67,6 +69,7 @@ out vec4 outputColor;
 ${lineageColorsEnabled ? 'const float BYTE_SCALE = 255.0;' : ''}
 
 ${lineageShader}
+${volumeVisualSourceShader}
 
 vec3 linearToSrgb(vec3 color) {
   vec3 lower = color * 12.92;
@@ -84,42 +87,41 @@ ${gradientColorShader}
 ${lineageLuminanceFunction}
 
 void main() {
-  if (vVisible < 0.5) {
-    discard;
-  }
-
   float diffuse = max(
     dot(normalize(vNormal), normalize(vLightDirection)),
     0.0
   );
   float illumination = 0.28 + diffuse * 0.72;
   float previewLuminance = seedPreviewShowsAgeStamp
-    ? mix(0.2, 1.0, vAge)
+    ? mix(0.2, 1.0, vPhase)
     : 1.0;
-  vec3 ageColor = colorForGradient(
-    vAge,
-    ageColors,
-    agePositions,
-    ageStopCount
-  );
-  vec3 refractoryColor = colorForGradient(
-    vRefractoryProgress,
-    refractoryColors,
-    refractoryPositions,
-    refractoryStopCount
-  );
-  vec3 baseColor;
+  vec3 baseColor = monoColor;
 
-  if (seedPreviewActive) {
+  if (vVisualSource == VOLUME_VISUAL_SOURCE_PREVIEW) {
     baseColor = vec3(previewLuminance);
-  } else if (vRefractory > 0.5) {
-    baseColor = refractoryColor;
-  } else if (usesRefractoryAliveColor) {
-    baseColor = refractoryAliveColor;
-  } else if (usesAgeAliveColor) {
-    baseColor = ageColor;
-  } else {
-    baseColor = liveColor;
+  } else if (vVisualSource == VOLUME_VISUAL_SOURCE_AGE) {
+    baseColor = colorForGradient(
+      vPhase,
+      ageColors,
+      agePositions,
+      ageStopCount
+    );
+  } else if (
+    vVisualSource == VOLUME_VISUAL_SOURCE_REFRACTORY
+  ) {
+    baseColor = colorForGradient(
+      vRefractoryProgress,
+      refractoryColors,
+      refractoryPositions,
+      refractoryStopCount
+    );
+  } else if (vVisualSource == VOLUME_VISUAL_SOURCE_TRAILS) {
+    baseColor = colorForGradient(
+      vPhase,
+      trailColors,
+      trailPositions,
+      trailStopCount
+    );
   }
 ${lineageMix}
   vec3 litColor = baseColor * illumination;

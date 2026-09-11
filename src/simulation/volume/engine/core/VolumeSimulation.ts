@@ -130,6 +130,11 @@ export class VolumeSimulation {
         stateCount: { value: settings.stateCount },
         stateTexture: { value: this.targets.readTarget.texture },
         survivalMask: { value: createRuleMask(settings.survival) },
+        trailAfterRefractory: {
+          value: settings.trailOnset === 'after-refractory',
+        },
+        trailLoop: { value: settings.trailLoop },
+        trailStep: { value: settings.trailGradient.ageStep },
         volumeSize: {
           value: new Vector3(
             this.layout.dimensions.width,
@@ -181,6 +186,11 @@ export class VolumeSimulation {
       settings.ageGradient.ageStep;
     this.simulationMaterial.uniforms.survivalMask.value =
       createRuleMask(settings.survival);
+    this.simulationMaterial.uniforms.trailAfterRefractory.value =
+      settings.trailOnset === 'after-refractory';
+    this.simulationMaterial.uniforms.trailLoop.value = settings.trailLoop;
+    this.simulationMaterial.uniforms.trailStep.value =
+      settings.trailGradient.ageStep;
     this.simulationMaterial.uniforms.selectedLineageId.value =
       settings.selectedLineageId;
     this.simulationMaterial.uniforms.stateCount.value =

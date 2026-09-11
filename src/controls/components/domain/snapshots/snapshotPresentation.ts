@@ -22,13 +22,6 @@ import {
   getVisualCompositionRecipe,
 } from '../../../../constants/visualCompositions';
 
-const volumeColorModeLabels = {
-  age: 'Age',
-  lifecycle: 'Lifecycle',
-  mono: 'Mono',
-  refractory: 'Refractory',
-} as const;
-
 export type SnapshotStateDetail = {
   label: string;
   value: string;
@@ -153,11 +146,9 @@ function createSnapshotSeedLabel(snapshot: InstrumentSnapshot) {
 }
 
 function createSnapshotVisualLabel(snapshot: InstrumentSnapshot) {
-  return snapshot.type === '3d'
-    ? volumeColorModeLabels[snapshot.state.colorMode]
-    : getVisualCompositionRecipe(
-      getVisualCompositionId(snapshot.state.visualLayers),
-    ).label;
+  return getVisualCompositionRecipe(
+    getVisualCompositionId(snapshot.state.visualLayers),
+  ).label;
 }
 
 function createVisualStateDetails(
@@ -166,10 +157,12 @@ function createVisualStateDetails(
   if (snapshot.type === '3d') {
     const details: SnapshotStateDetail[] = [];
 
-    if (
-      snapshot.state.colorMode === 'age'
-      || snapshot.state.colorMode === 'lifecycle'
-    ) {
+    details.push({
+      label: 'Alive color',
+      value: snapshot.state.monoColorEnabled ? 'On' : 'Off',
+    });
+
+    if (snapshot.state.visualLayers.age) {
       details.push({
         label: 'Age',
         value: formatPhaseDetails(
@@ -180,10 +173,7 @@ function createVisualStateDetails(
       });
     }
 
-    if (
-      snapshot.state.colorMode === 'refractory'
-      || snapshot.state.colorMode === 'lifecycle'
-    ) {
+    if (snapshot.state.visualLayers.refractory) {
       const stateCount = getVolumeRefractoryStateCount(
         snapshot.state.rule.stateCount,
       );
@@ -191,6 +181,22 @@ function createVisualStateDetails(
       details.push({
         label: 'Refractory',
         value: `${stateCount} ${stateCount === 1 ? 'state' : 'states'} · ${formatStopCount(snapshot.state.refractoryGradientStops.length)}`,
+      });
+    }
+
+    if (snapshot.state.visualLayers.trails) {
+      details.push({
+        label: 'Trails',
+        value: [
+          formatPhaseDetails(
+            snapshot.state.trailLength,
+            snapshot.state.trailLoop,
+            snapshot.state.trailGradientStops.length,
+          ),
+          snapshot.state.trailOnset === 'after-refractory'
+            ? 'after refractory'
+            : 'at death',
+        ].join(' / '),
       });
     }
 

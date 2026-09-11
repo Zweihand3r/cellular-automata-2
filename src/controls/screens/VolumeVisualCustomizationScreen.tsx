@@ -1,25 +1,31 @@
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, Repeat2 } from 'lucide-react';
 import { hasMultipleLineages } from '../../constants/lineages';
-import {
-  AGE_GRADIENT_STYLES,
-  LIFECYCLE_GRADIENT_STYLES,
-  REFRACTORY_GRADIENT_STYLES,
-} from '../../constants/visualPresets';
+import { getVisualCompositionId } from '../../constants/visualCompositions';
+import { VISUAL_FAMILY_STRATEGIES } from '../../constants/visualPresets';
+import { applyVolumeVisualPreset } from '../../state/applyVolumeVisualPreset';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
 import { useVolumeRandomizerStore } from '../../state/useVolumeRandomizerStore';
+import { areAnyCellColorsVisible } from '../../visual/livingCellColors';
 import {
-  AgeGradientPresetList,
-  RefractoryGradientPresetList,
-} from '../components/domain/visual/GradientPresetList';
+  AGE_LAYER_RANDOMIZER_STYLES,
+  REFRACTORY_LAYER_RANDOMIZER_STYLES,
+  TRAIL_LAYER_RANDOMIZER_STYLES,
+} from '../../visual/visualLayerRandomizerContract';
+import { PhaseLengthToolbarControl } from '../components/domain/visual/PhaseLengthToolbarControl';
+import { VisualCompositionSelectView } from '../components/domain/visual/VisualCompositionSelectView';
+import { VisualLayerToolbarToggle } from '../components/domain/visual/VisualLayerToolbarToggle';
+import { NoVisibleCellColorsNotice } from '../components/domain/visual/NoVisibleCellColorsNotice';
+import { VisualPresetList } from '../components/domain/visual/VisualPresetList';
+import { VisualRandomizerToolbarButton } from '../components/domain/visual/VisualRandomizerToolbarButton';
+import { formatVisualGenerationContext } from '../components/domain/visual/visualRandomizerPresentation';
 import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
-import {
-  CollapsibleSection,
-  CollapsibleSectionStack,
-} from '../components/layout/CollapsibleSection';
-import { PanelScreen, PanelScreenContent } from '../components/layout/PanelScreen';
+import { CollapsibleSection, CollapsibleSectionStack } from '../components/layout/CollapsibleSection';
+import { ControlFieldRow } from '../components/layout/ControlFieldRow';
+import { PanelScreen, PanelScreenContent, PanelScreenInset } from '../components/layout/PanelScreen';
 import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
-import { ToolbarButton } from '../components/ui/ToolbarButton';
+import { ButtonGroup, ButtonGroupToggle } from '../components/ui/ButtonGroup';
 import { ColorPicker } from '../components/ui/color-picker/ColorPicker';
+import { ToolbarButton } from '../components/ui/ToolbarButton';
 import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import { VisualRandomizerControls } from '../sections/visual/VisualRandomizerControls';
 import { VolumeAgeVisualControls } from '../volume/VolumeAgeVisualControls';
@@ -28,223 +34,282 @@ import { VolumeLineageStrengthControl } from '../volume/VolumeLineageStrengthCon
 import { VolumeMonoVisualControls } from '../volume/VolumeMonoVisualControls';
 import { VolumeRandomizerLockToolbarButton } from '../volume/VolumeRandomizerLockToolbarButton';
 import { VolumeRefractoryVisualControls } from '../volume/VolumeRefractoryVisualControls';
-import { VolumeShadingModeSelect } from '../volume/VolumeShadingModeSelect';
+import { VolumeTrailVisualControls } from '../volume/VolumeTrailVisualControls';
 import './VisualCustomizationScreen.css';
 
-export function VolumeVisualCustomizationScreen({
-  onBack,
-}: {
-  onBack: () => void;
-}) {
-  const {
-    contentRef,
-    scrollbar,
-    scrollElement,
-  } = usePanelScreenScroll({
+const LAYER_HEADER_CONTROL_SIZE = 26;
+
+export function VolumeVisualCustomizationScreen({ onBack }: { onBack: () => void }) {
+  const { contentRef, scrollbar, scrollElement } = usePanelScreenScroll({
     screen: 'visual-customization',
   });
-  const backgroundColor = useVolumeInstrumentStore(
-    (state) => state.backgroundColor,
-  );
-  const colorMode = useVolumeInstrumentStore((state) => state.colorMode);
-  const lineageColorEnabled = useVolumeInstrumentStore(
-    (state) => state.lineageColorEnabled,
-  );
-  const lineages = useVolumeInstrumentStore((state) => state.lineages);
-  const refractoryAliveColor = useVolumeInstrumentStore(
-    (state) => state.refractoryAliveColor,
-  );
-  const selectAgeGradientPreset = useVolumeInstrumentStore(
-    (state) => state.selectAgeGradientPreset,
-  );
-  const selectRefractoryGradientPreset = useVolumeInstrumentStore(
-    (state) => state.selectRefractoryGradientPreset,
-  );
-  const setBackgroundColor = useVolumeInstrumentStore(
-    (state) => state.setBackgroundColor,
-  );
-  const setRefractoryAliveColor = useVolumeInstrumentStore(
-    (state) => state.setRefractoryAliveColor,
-  );
-  const randomizeAgeGradient = useVolumeRandomizerStore(
-    (state) => state.randomizeAgeGradient,
-  );
-  const randomizeLifecycleGradient = useVolumeRandomizerStore(
-    (state) => state.randomizeLifecycleGradient,
-  );
-  const randomizeRefractoryGradient = useVolumeRandomizerStore(
-    (state) => state.randomizeRefractoryGradient,
-  );
-  const selectedAgeGradientStyle = useVolumeRandomizerStore(
-    (state) => state.strategies.ageGradient,
-  );
-  const selectedLifecycleGradientStyle = useVolumeRandomizerStore(
-    (state) => state.strategies.lifecycleGradient,
-  );
-  const selectedRefractoryGradientStyle = useVolumeRandomizerStore(
-    (state) => state.strategies.refractoryGradient,
-  );
-  const setRandomizerStrategy = useVolumeRandomizerStore(
-    (state) => state.setRandomizerStrategy,
-  );
-  const showsLineageStrength = (
-    lineageColorEnabled && hasMultipleLineages(lineages)
-  );
-
-  const scrollToTop = () => {
-    scrollElement?.scrollTo({
-      behavior: 'smooth',
-      top: 0,
-    });
-  };
+  const state = useVolumeInstrumentStore();
+  const randomizer = useVolumeRandomizerStore();
+  const noCellColorsVisible = !areAnyCellColorsVisible(state);
+  const compositionId = getVisualCompositionId(state.visualLayers);
+  const showsLineageStrength = state.lineageColorEnabled
+    && hasMultipleLineages(state.lineages);
 
   return (
     <PanelScreen className="visual-customization-screen">
       <PanelScreenHeader
         actions={[
-          <VolumeRandomizerLockToolbarButton
-            key="visual-lock"
-            target="visual"
+          <VolumeRandomizerLockToolbarButton key="visual-lock" target="visual" />,
+          <CollapseSectionsButton
+            key="collapse"
+            sectionIds={[
+              'volume-visual-age',
+              'volume-visual-refractory',
+              'volume-visual-trails',
+              'volume-visual-presets',
+            ]}
           />,
-          colorMode === 'lifecycle'
-            ? (
-              <CollapseSectionsButton
-                key="collapse"
-                sectionIds={[
-                  'volume-visual-lifecycle-age',
-                  'volume-visual-lifecycle-refractory',
-                ]}
-              />
-            )
-            : null,
         ]}
-        title="Visual customization"
+        title="Visual editor"
         onBack={onBack}
       />
 
-      <PanelScreenContent
-        className="visual-customization-content"
-        inset
-        ref={contentRef}
-      >
-        <div className="visual-customization-editor">
-          <div className="age-background-row">
-            <VolumeControlLockLabel
-              label="Background"
-              target="backgroundColor"
-            />
+      <PanelScreenContent className="visual-customization-content" ref={contentRef}>
+        <PanelScreenInset className="visual-customization-base-controls">
+          <ControlFieldRow
+            label={<VolumeControlLockLabel label="Background" target="backgroundColor" />}
+          >
             <ColorPicker
               aria-label="Background color"
-              value={backgroundColor}
-              onChange={setBackgroundColor}
+              value={state.backgroundColor}
+              onChange={state.setBackgroundColor}
             />
-          </div>
+          </ControlFieldRow>
+          <VolumeMonoVisualControls />
+          <VisualCompositionSelectView
+            label={<VolumeControlLockLabel label="Composition" target="composition" />}
+            value={compositionId}
+            onChange={state.applyVisualComposition}
+          />
+          {noCellColorsVisible && (
+            <NoVisibleCellColorsNotice onShowAlive={() => state.setMonoColorEnabled(true)} />
+          )}
+          <VisualRandomizerControls
+            ariaLabel="Randomize visual style"
+            buttonLabel="Randomize visual style"
+            label="Randomize visual style"
+            options={VISUAL_FAMILY_STRATEGIES}
+            summary={formatVisualGenerationContext(
+              randomizer.visualGenerationContext.familyStrategy,
+            )}
+            value={randomizer.strategies.visualFamily}
+            onChange={(value) => randomizer.setRandomizerStrategy('visualFamily', value)}
+            onRandomize={randomizer.randomizeVisualFamily}
+          />
+        </PanelScreenInset>
 
-          <VolumeShadingModeSelect />
+        {showsLineageStrength && (
+          <PanelScreenInset className="visual-customization-output-controls">
+            <VolumeLineageStrengthControl />
+          </PanelScreenInset>
+        )}
 
-          {colorMode === 'age' && (
+        <CollapsibleSectionStack className="visual-customization-sections">
+          <CollapsibleSection
+            controls={[
+              {
+                icon: Repeat2,
+                id: 'volume-visual-age-loop',
+                label: 'Enable Age loop',
+                pressed: state.ageLoop,
+                pressedLabel: 'Disable Age loop',
+                visibility: 'collapsed',
+                onToggle: () => state.setAgeLoop(!state.ageLoop),
+              },
+              {
+                content: (
+                  <PhaseLengthToolbarControl
+                    length={state.ageLength}
+                    phaseName="Age"
+                    size={LAYER_HEADER_CONTROL_SIZE}
+                    onLengthChange={state.setAgeLength}
+                  />
+                ),
+                id: 'volume-visual-age-length',
+                visibility: 'collapsed',
+              },
+              {
+                content: (
+                  <VisualRandomizerToolbarButton
+                    layerName="Age"
+                    options={AGE_LAYER_RANDOMIZER_STYLES}
+                    selectedValue={randomizer.strategies.ageGradient}
+                    size={LAYER_HEADER_CONTROL_SIZE}
+                    useVisualColors={randomizer.visualLayerColorLinks.age}
+                    onRandomize={randomizer.randomizeAgeGradient}
+                    onUseVisualColorsChange={(linked) => randomizer.setVisualLayerColorLinked('age', linked)}
+                    onSelect={(value) => randomizer.setRandomizerStrategy('ageGradient', value)}
+                  />
+                ),
+                id: 'volume-visual-age-randomize',
+                visibility: 'collapsed',
+              },
+              {
+                content: (
+                  <VisualLayerToolbarToggle
+                    enabled={state.visualLayers.age}
+                    layerName="Age"
+                    size={LAYER_HEADER_CONTROL_SIZE}
+                    onToggle={() => state.toggleVisualLayer('age')}
+                  />
+                ),
+                id: 'volume-visual-age-enabled',
+              },
+            ]}
+            sectionId="volume-visual-age"
+            title="Age"
+          >
             <VisualRandomizerControls
               ariaLabel="Age randomizer style"
               buttonLabel="Randomize age gradient"
-              options={AGE_GRADIENT_STYLES}
-              value={selectedAgeGradientStyle}
-              onChange={(value) => (
-                setRandomizerStrategy('ageGradient', value)
-              )}
-              onRandomize={randomizeAgeGradient}
+              layerName="Age"
+              options={AGE_LAYER_RANDOMIZER_STYLES}
+              useVisualColors={randomizer.visualLayerColorLinks.age}
+              value={randomizer.strategies.ageGradient}
+              onChange={(value) => randomizer.setRandomizerStrategy('ageGradient', value)}
+              onRandomize={randomizer.randomizeAgeGradient}
+              onUseVisualColorsChange={(linked) => randomizer.setVisualLayerColorLinked('age', linked)}
             />
-          )}
-          {colorMode === 'refractory' && (
-            <VisualRandomizerControls
-              ariaLabel="Refractory randomizer style"
-              buttonLabel="Generate refractory visual"
-              options={REFRACTORY_GRADIENT_STYLES}
-              value={selectedRefractoryGradientStyle}
-              onChange={(value) => (
-                setRandomizerStrategy('refractoryGradient', value)
-              )}
-              onRandomize={randomizeRefractoryGradient}
-            />
-          )}
-          {colorMode === 'lifecycle' && (
-            <VisualRandomizerControls
-              ariaLabel="Lifecycle randomizer style"
-              buttonLabel="Randomize lifecycle gradients"
-              options={LIFECYCLE_GRADIENT_STYLES}
-              value={selectedLifecycleGradientStyle}
-              onChange={(value) => (
-                setRandomizerStrategy('lifecycleGradient', value)
-              )}
-              onRandomize={randomizeLifecycleGradient}
-            />
-          )}
+            <VolumeAgeVisualControls />
+          </CollapsibleSection>
 
-          {colorMode === 'mono' && (
-            <>
-              <VolumeMonoVisualControls />
-              {showsLineageStrength && <VolumeLineageStrengthControl />}
-            </>
-          )}
-          {colorMode === 'age' && (
-            <>
-              <VolumeAgeVisualControls />
-              {showsLineageStrength && <VolumeLineageStrengthControl />}
-            </>
-          )}
-          {colorMode === 'refractory' && (
-            <>
-              <div className="age-background-row">
-                <span>Alive color</span>
-                <ColorPicker
-                  aria-label="Refractory alive color"
-                  value={refractoryAliveColor}
-                  onChange={setRefractoryAliveColor}
-                />
-              </div>
-              <VolumeRefractoryVisualControls />
-              {showsLineageStrength && <VolumeLineageStrengthControl />}
-            </>
-          )}
-          {colorMode === 'lifecycle' && (
-            <>
-              <CollapsibleSectionStack
-                className="lifecycle-gradient-sections"
-                variant="nested"
-              >
-                <CollapsibleSection
-                  sectionId="volume-visual-lifecycle-age"
-                  title="Age Gradient"
-                >
-                  <VolumeAgeVisualControls />
-                </CollapsibleSection>
-                <CollapsibleSection
-                  sectionId="volume-visual-lifecycle-refractory"
-                  title="Refractory Gradient"
-                >
-                  <VolumeRefractoryVisualControls />
-                </CollapsibleSection>
-              </CollapsibleSectionStack>
-              {showsLineageStrength && <VolumeLineageStrengthControl />}
-            </>
-          )}
-        </div>
+          <CollapsibleSection
+            controls={[
+              {
+                content: (
+                  <VisualRandomizerToolbarButton
+                    layerName="Refractory"
+                    options={REFRACTORY_LAYER_RANDOMIZER_STYLES}
+                    selectedValue={randomizer.strategies.refractoryGradient}
+                    size={LAYER_HEADER_CONTROL_SIZE}
+                    useVisualColors={randomizer.visualLayerColorLinks.refractory}
+                    onRandomize={randomizer.randomizeRefractoryGradient}
+                    onUseVisualColorsChange={(linked) => randomizer.setVisualLayerColorLinked('refractory', linked)}
+                    onSelect={(value) => randomizer.setRandomizerStrategy('refractoryGradient', value)}
+                  />
+                ),
+                id: 'volume-visual-refractory-randomize',
+                visibility: 'collapsed',
+              },
+              {
+                content: (
+                  <VisualLayerToolbarToggle
+                    enabled={state.visualLayers.refractory}
+                    layerName="Refractory"
+                    size={LAYER_HEADER_CONTROL_SIZE}
+                    onToggle={() => state.toggleVisualLayer('refractory')}
+                  />
+                ),
+                id: 'volume-visual-refractory-enabled',
+              },
+            ]}
+            sectionId="volume-visual-refractory"
+            title="Refractory"
+          >
+            <VolumeRefractoryVisualControls />
+          </CollapsibleSection>
 
-        {colorMode === 'age' && (
-          <AgeGradientPresetList
-            onSelectPreset={selectAgeGradientPreset}
-          />
-        )}
-        {colorMode === 'refractory' && (
-          <RefractoryGradientPresetList
-            onSelectPreset={selectRefractoryGradientPreset}
-          />
-        )}
+          <CollapsibleSection
+            controls={[
+              {
+                icon: Repeat2,
+                id: 'volume-visual-trails-loop',
+                label: 'Enable Trails loop',
+                pressed: state.trailLoop,
+                pressedLabel: 'Disable Trails loop',
+                visibility: 'collapsed',
+                onToggle: () => state.setTrailLoop(!state.trailLoop),
+              },
+              {
+                content: (
+                  <PhaseLengthToolbarControl
+                    length={state.trailLength}
+                    phaseName="Trails"
+                    size={LAYER_HEADER_CONTROL_SIZE}
+                    onLengthChange={state.setTrailLength}
+                  />
+                ),
+                id: 'volume-visual-trails-length',
+                visibility: 'collapsed',
+              },
+              {
+                content: (
+                  <VisualRandomizerToolbarButton
+                    layerName="Trails"
+                    options={TRAIL_LAYER_RANDOMIZER_STYLES}
+                    selectedValue={randomizer.strategies.trailGradient}
+                    size={LAYER_HEADER_CONTROL_SIZE}
+                    useVisualColors={randomizer.visualLayerColorLinks.trails}
+                    onRandomize={randomizer.randomizeTrailGradient}
+                    onUseVisualColorsChange={(linked) => randomizer.setVisualLayerColorLinked('trails', linked)}
+                    onSelect={(value) => randomizer.setRandomizerStrategy('trailGradient', value)}
+                  />
+                ),
+                id: 'volume-visual-trails-randomize',
+                visibility: 'collapsed',
+              },
+              {
+                content: (
+                  <VisualLayerToolbarToggle
+                    enabled={state.visualLayers.trails}
+                    layerName="Trails"
+                    size={LAYER_HEADER_CONTROL_SIZE}
+                    onToggle={() => state.toggleVisualLayer('trails')}
+                  />
+                ),
+                id: 'volume-visual-trails-enabled',
+              },
+            ]}
+            sectionId="volume-visual-trails"
+            title="Trails"
+          >
+            <ControlFieldRow
+              label={<VolumeControlLockLabel label="Onset" target="trailOnset" />}
+            >
+              <ButtonGroup ariaLabel="Trails onset" sizing="content">
+                <ButtonGroupToggle
+                  pressed={state.trailOnset === 'at-death'}
+                  onToggle={() => state.setTrailOnset('at-death')}
+                >
+                  At death
+                </ButtonGroupToggle>
+                <ButtonGroupToggle
+                  pressed={state.trailOnset === 'after-refractory'}
+                  onToggle={() => state.setTrailOnset('after-refractory')}
+                >
+                  After refractory
+                </ButtonGroupToggle>
+              </ButtonGroup>
+            </ControlFieldRow>
+            <VisualRandomizerControls
+              ariaLabel="Trails randomizer style"
+              buttonLabel="Randomize Trails gradient"
+              layerName="Trails"
+              options={TRAIL_LAYER_RANDOMIZER_STYLES}
+              useVisualColors={randomizer.visualLayerColorLinks.trails}
+              value={randomizer.strategies.trailGradient}
+              onChange={(value) => randomizer.setRandomizerStrategy('trailGradient', value)}
+              onRandomize={randomizer.randomizeTrailGradient}
+              onUseVisualColorsChange={(linked) => randomizer.setVisualLayerColorLinked('trails', linked)}
+            />
+            <VolumeTrailVisualControls />
+          </CollapsibleSection>
+
+          <CollapsibleSection sectionId="volume-visual-presets" title="Presets">
+            <VisualPresetList onSelectPreset={applyVolumeVisualPreset} />
+          </CollapsibleSection>
+        </CollapsibleSectionStack>
       </PanelScreenContent>
 
       <ToolbarButton
         className="age-scroll-top"
         label="Scroll to top"
-        onClick={scrollToTop}
+        onClick={() => scrollElement?.scrollTo({ behavior: 'smooth', top: 0 })}
       >
         <ArrowUp size={18} strokeWidth={2.25} />
       </ToolbarButton>

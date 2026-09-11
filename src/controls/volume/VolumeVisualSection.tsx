@@ -1,196 +1,213 @@
-import {
-  AGE_GRADIENT_STYLES,
-  LIFECYCLE_GRADIENT_STYLES,
-  REFRACTORY_GRADIENT_STYLES,
-} from '../../constants/visualPresets';
+import { EyeOff } from 'lucide-react';
+import { getVisualCompositionId } from '../../constants/visualCompositions';
+import { applyVolumeVisualPreset } from '../../state/applyVolumeVisualPreset';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
 import { useVolumeRandomizerStore } from '../../state/useVolumeRandomizerStore';
+import { areAnyCellColorsVisible } from '../../visual/livingCellColors';
+import {
+  AGE_LAYER_RANDOMIZER_STYLES,
+  REFRACTORY_LAYER_RANDOMIZER_STYLES,
+  TRAIL_LAYER_RANDOMIZER_STYLES,
+} from '../../visual/visualLayerRandomizerContract';
+import { VisualCompositionSelectView } from '../components/domain/visual/VisualCompositionSelectView';
+import { VisualFamilyActionRow } from '../components/domain/visual/VisualFamilyActionRow';
+import { VisualLayerButtonToggle } from '../components/domain/visual/VisualLayerButtonToggle';
+import { VisualLayerToggleGroup } from '../components/domain/visual/VisualLayerToggleGroup';
+import { NoVisibleCellColorsNotice } from '../components/domain/visual/NoVisibleCellColorsNotice';
+import { VisualPresetMenu } from '../components/domain/visual/VisualPresetMenu';
+import { VisualRandomizerButton } from '../components/domain/visual/VisualRandomizerButton';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
-import { VOLUME_SHADING_MODE_OPTIONS } from '../components/domain/visual/visualModeOptions';
 import { ColorPicker } from '../components/ui/color-picker/ColorPicker';
-import { ToolbarSelect } from '../components/ui/select/ToolbarSelect';
-import { VisualRandomizerControls } from '../sections/visual/VisualRandomizerControls';
-import { VolumeAgeVisualControls } from './VolumeAgeVisualControls';
+import { StatusIcon } from '../components/ui/StatusIcon';
+import { CompactGradientSummary } from '../sections/visual/CompactGradientSummary';
+import { CompactPhaseTimingControl } from '../sections/visual/CompactPhaseTimingControl';
+import { RefractoryStateSummary } from '../sections/visual/RefractoryStateSummary';
 import { VolumeControlLockLabel } from './VolumeControlLockLabel';
 import { VolumeMonoVisualControls } from './VolumeMonoVisualControls';
-import { VolumeRefractoryVisualControls } from './VolumeRefractoryVisualControls';
-import { VolumeShadingModeSelect } from './VolumeShadingModeSelect';
+
+const HEADER_ACTION_SIZE = 26;
 
 export function VolumeVisualSection({
   onVisualCustomizationOpen,
 }: {
   onVisualCustomizationOpen: () => void;
 }) {
-  const backgroundColor = useVolumeInstrumentStore(
-    (state) => state.backgroundColor,
-  );
-  const colorMode = useVolumeInstrumentStore((state) => state.colorMode);
-  const refractoryAliveColor = useVolumeInstrumentStore(
-    (state) => state.refractoryAliveColor,
-  );
-  const setBackgroundColor = useVolumeInstrumentStore(
-    (state) => state.setBackgroundColor,
-  );
-  const setColorMode = useVolumeInstrumentStore(
-    (state) => state.setColorMode,
-  );
-  const setRefractoryAliveColor = useVolumeInstrumentStore(
-    (state) => state.setRefractoryAliveColor,
-  );
-  const isRandomizerLocked = useVolumeRandomizerStore(
-    (state) => state.locks.visual,
-  );
-  const randomizeAgeGradient = useVolumeRandomizerStore(
-    (state) => state.randomizeAgeGradient,
-  );
-  const randomizeLifecycleGradient = useVolumeRandomizerStore(
-    (state) => state.randomizeLifecycleGradient,
-  );
-  const randomizeRefractoryGradient = useVolumeRandomizerStore(
-    (state) => state.randomizeRefractoryGradient,
-  );
-  const randomizeVisualSection = useVolumeRandomizerStore(
-    (state) => state.randomizeVisualSection,
-  );
-  const selectedAgeGradientStyle = useVolumeRandomizerStore(
-    (state) => state.strategies.ageGradient,
-  );
-  const selectedLifecycleGradientStyle = useVolumeRandomizerStore(
-    (state) => state.strategies.lifecycleGradient,
-  );
-  const selectedRefractoryGradientStyle = useVolumeRandomizerStore(
-    (state) => state.strategies.refractoryGradient,
-  );
-  const setRandomizerStrategy = useVolumeRandomizerStore(
-    (state) => state.setRandomizerStrategy,
-  );
-  const toggleRandomizerLock = useVolumeRandomizerStore(
-    (state) => state.toggleRandomizerLock,
+  const state = useVolumeInstrumentStore();
+  const randomizer = useVolumeRandomizerStore();
+  const noCellColorsVisible = !areAnyCellColorsVisible(state);
+  const compositionId = getVisualCompositionId(state.visualLayers);
+  const toggleTrailsOnset = () => state.setTrailOnset(
+    state.trailOnset === 'at-death' ? 'after-refractory' : 'at-death',
   );
 
   return (
     <CollapsibleSection
+      collapsedTitleAccessory={noCellColorsVisible ? (
+        <StatusIcon
+          icon={EyeOff}
+          label="No cell colors are visible. Enable Alive color or a visual layer."
+        />
+      ) : undefined}
       controls={[
         {
-          id: 'volume-visual-mode',
-          visibility: 'collapsed',
           content: (
-            <ToolbarSelect
-              ariaLabel="Volume shading mode"
-              maxWidth={72}
-              options={VOLUME_SHADING_MODE_OPTIONS}
-              value={colorMode}
-              onChange={setColorMode}
+            <VisualLayerToggleGroup
+              size={HEADER_ACTION_SIZE}
+              visualLayers={state.visualLayers}
+              onToggle={state.toggleVisualLayer}
             />
           ),
+          id: 'volume-visual-layers',
+          visibility: 'collapsed',
+        },
+        {
+          content: (
+            <VisualPresetMenu
+              size={HEADER_ACTION_SIZE}
+              variant="toolbar"
+              onSelectPreset={applyVolumeVisualPreset}
+            />
+          ),
+          id: 'volume-visual-presets',
+          visibility: 'collapsed',
         },
       ]}
-      className={`volume-visual-section is-${colorMode}`}
       sectionId="volume-visual"
-      randomize={{
-        label: 'Randomize visual',
-        onClick: randomizeVisualSection,
-      }}
+      randomize={{ label: 'Randomize visual', onClick: randomizer.randomizeVisualSection }}
       lock={{
-        isLocked: isRandomizerLocked,
+        isLocked: randomizer.locks.visual,
         label: 'Visual randomizer',
-        onToggle: () => toggleRandomizerLock('visual'),
+        onToggle: () => randomizer.toggleRandomizerLock('visual'),
       }}
       titleContextAction={{
-        label: 'Open visual customization',
+        label: 'Open visual editor',
         onClick: onVisualCustomizationOpen,
       }}
       title="Visual"
     >
       <ControlFieldRow
-        label={(
-          <VolumeControlLockLabel
-            label="Background"
-            target="backgroundColor"
-          />
-        )}
+        label={<VolumeControlLockLabel label="Background" target="backgroundColor" />}
       >
         <ColorPicker
           aria-label="Background color"
-          value={backgroundColor}
-          onChange={setBackgroundColor}
+          value={state.backgroundColor}
+          onChange={state.setBackgroundColor}
         />
       </ControlFieldRow>
 
-      <VolumeShadingModeSelect />
+      <VolumeMonoVisualControls />
 
-      {colorMode === 'age' && (
-        <VisualRandomizerControls
-          ariaLabel="Age randomizer style"
-          buttonLabel="Randomize age gradient"
-          options={AGE_GRADIENT_STYLES}
-          value={selectedAgeGradientStyle}
-          onChange={(value) => (
-            setRandomizerStrategy('ageGradient', value)
-          )}
-          onRandomize={randomizeAgeGradient}
-        />
-      )}
-      {colorMode === 'refractory' && (
-        <VisualRandomizerControls
-          ariaLabel="Refractory randomizer style"
-          buttonLabel="Generate refractory visual"
-          options={REFRACTORY_GRADIENT_STYLES}
-          value={selectedRefractoryGradientStyle}
-          onChange={(value) => (
-            setRandomizerStrategy('refractoryGradient', value)
-          )}
-          onRandomize={randomizeRefractoryGradient}
-        />
-      )}
-      {colorMode === 'lifecycle' && (
-        <VisualRandomizerControls
-          ariaLabel="Lifecycle randomizer style"
-          buttonLabel="Randomize lifecycle gradients"
-          options={LIFECYCLE_GRADIENT_STYLES}
-          value={selectedLifecycleGradientStyle}
-          onChange={(value) => (
-            setRandomizerStrategy('lifecycleGradient', value)
-          )}
-          onRandomize={randomizeLifecycleGradient}
-        />
+      <VisualCompositionSelectView
+        label={<VolumeControlLockLabel label="Composition" target="composition" />}
+        value={compositionId}
+        onChange={state.applyVisualComposition}
+      />
+
+      {noCellColorsVisible && (
+        <NoVisibleCellColorsNotice onShowAlive={() => state.setMonoColorEnabled(true)} />
       )}
 
-      {colorMode === 'mono' && <VolumeMonoVisualControls />}
-      {colorMode === 'age' && (
-        <VolumeAgeVisualControls
-          onCustomizeOpen={onVisualCustomizationOpen}
-          variant="compact"
-        />
-      )}
-      {colorMode === 'lifecycle' && (
-        <>
-          <VolumeAgeVisualControls
-            onCustomizeOpen={onVisualCustomizationOpen}
-            variant="compact"
-          />
-          <VolumeRefractoryVisualControls
-            onCustomizeOpen={onVisualCustomizationOpen}
-            variant="compact"
-          />
-        </>
-      )}
-      {colorMode === 'refractory' && (
-        <>
-          <ControlFieldRow label="Alive color">
-            <ColorPicker
-              aria-label="Refractory alive color"
-              value={refractoryAliveColor}
-              onChange={setRefractoryAliveColor}
+      <VisualFamilyActionRow
+        value={randomizer.strategies.visualFamily}
+        onChange={(value) => randomizer.setRandomizerStrategy('visualFamily', value)}
+        onEditorOpen={onVisualCustomizationOpen}
+        onRandomize={randomizer.randomizeVisualFamily}
+        presetMenu={<VisualPresetMenu onSelectPreset={applyVolumeVisualPreset} />}
+      />
+
+      <CompactGradientSummary
+        actions={(
+          <>
+            <VisualRandomizerButton
+              layerName="Age"
+              options={AGE_LAYER_RANDOMIZER_STYLES}
+              selectedValue={randomizer.strategies.ageGradient}
+              useVisualColors={randomizer.visualLayerColorLinks.age}
+              onRandomize={randomizer.randomizeAgeGradient}
+              onUseVisualColorsChange={(linked) => randomizer.setVisualLayerColorLinked('age', linked)}
+              onSelect={(value) => randomizer.setRandomizerStrategy('ageGradient', value)}
             />
-          </ControlFieldRow>
-          <VolumeRefractoryVisualControls
-            onCustomizeOpen={onVisualCustomizationOpen}
-            variant="compact"
+            <VisualLayerButtonToggle
+              enabled={state.visualLayers.age}
+              layerName="Age"
+              onToggle={() => state.toggleVisualLayer('age')}
+            />
+          </>
+        )}
+        detail={(
+          <CompactPhaseTimingControl
+            length={state.ageLength}
+            loop={state.ageLoop}
+            phaseName="Age"
+            onLengthChange={state.setAgeLength}
+            onLoopChange={state.setAgeLoop}
           />
-        </>
-      )}
+        )}
+        inactive={!state.visualLayers.age}
+        stops={state.ageGradientStops}
+        title="Age"
+      />
+
+      <CompactGradientSummary
+        actions={(
+          <>
+            <VisualRandomizerButton
+              layerName="Refractory"
+              options={REFRACTORY_LAYER_RANDOMIZER_STYLES}
+              selectedValue={randomizer.strategies.refractoryGradient}
+              useVisualColors={randomizer.visualLayerColorLinks.refractory}
+              onRandomize={randomizer.randomizeRefractoryGradient}
+              onUseVisualColorsChange={(linked) => randomizer.setVisualLayerColorLinked('refractory', linked)}
+              onSelect={(value) => randomizer.setRandomizerStrategy('refractoryGradient', value)}
+            />
+            <VisualLayerButtonToggle
+              enabled={state.visualLayers.refractory}
+              layerName="Refractory"
+              onToggle={() => state.toggleVisualLayer('refractory')}
+            />
+          </>
+        )}
+        detail={<RefractoryStateSummary stateCount={state.stateCount} />}
+        inactive={!state.visualLayers.refractory}
+        stops={state.refractoryGradientStops}
+        title="Refractory"
+      />
+
+      <CompactGradientSummary
+        actions={(
+          <>
+            <VisualRandomizerButton
+              layerName="Trails"
+              options={TRAIL_LAYER_RANDOMIZER_STYLES}
+              selectedValue={randomizer.strategies.trailGradient}
+              useVisualColors={randomizer.visualLayerColorLinks.trails}
+              onRandomize={randomizer.randomizeTrailGradient}
+              onUseVisualColorsChange={(linked) => randomizer.setVisualLayerColorLinked('trails', linked)}
+              onSelect={(value) => randomizer.setRandomizerStrategy('trailGradient', value)}
+            />
+            <VisualLayerButtonToggle
+              enabled={state.visualLayers.trails}
+              layerName="Trails"
+              onToggle={() => state.toggleVisualLayer('trails')}
+            />
+          </>
+        )}
+        detail={(
+          <CompactPhaseTimingControl
+            length={state.trailLength}
+            loop={state.trailLoop}
+            phaseName="Trails"
+            trailOnset={state.trailOnset}
+            onLengthChange={state.setTrailLength}
+            onLoopChange={state.setTrailLoop}
+            onTrailOnsetToggle={toggleTrailsOnset}
+          />
+        )}
+        inactive={!state.visualLayers.trails}
+        stops={state.trailGradientStops}
+        title="Trails"
+      />
     </CollapsibleSection>
   );
 }

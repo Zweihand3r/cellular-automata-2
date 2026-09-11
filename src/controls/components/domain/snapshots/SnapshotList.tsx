@@ -4,7 +4,6 @@ import type {
   InstrumentSnapshotItem,
 } from '../../../../state/snapshots/snapshotTypes';
 import { Button } from '../../ui/Button';
-import { ColorStripPreview } from '../../ui/ColorStripPreview';
 import { VisualCompositionPreview } from '../visual/VisualCompositionPreview';
 import { PreviewCard } from '../../ui/PreviewCard';
 import { createSnapshotDescriptor } from './snapshotPresentation';
@@ -112,69 +111,19 @@ function SnapshotVisualPreview({ snapshot }: SnapshotVisualPreviewProps) {
     );
   }
 
-  const visual = createVolumeSnapshotVisual(snapshot);
-
   return (
-    <ColorStripPreview
-      backgroundColor={visual.backgroundColor}
-      strips={visual.isLifecycle
-        ? [
-            { background: visual.age },
-            { background: visual.secondary },
-          ]
-        : [{ background: visual.primary }]}
+    <VisualCompositionPreview
+      ageGradientStops={toGradientStops(snapshot.state.ageGradientStops)}
+      backgroundColor={snapshot.state.backgroundColor}
+      monoColor={snapshot.state.monoColor}
+      monoColorEnabled={snapshot.state.monoColorEnabled}
+      refractoryGradientStops={toGradientStops(
+        snapshot.state.refractoryGradientStops,
+      )}
+      trailGradientStops={toGradientStops(snapshot.state.trailGradientStops)}
+      visualLayers={snapshot.state.visualLayers}
     />
   );
-}
-
-function createVolumeSnapshotVisual(
-  snapshot: Extract<InstrumentSnapshot, { type: '3d' }>,
-) {
-  const age = createGradientBackground(snapshot.state.ageGradientStops);
-  const refractory = createGradientBackground(
-    snapshot.state.refractoryGradientStops,
-  );
-
-  return {
-    age,
-    backgroundColor: snapshot.state.backgroundColor,
-    isLifecycle: snapshot.state.colorMode === 'lifecycle',
-    primary: createVolumeSnapshotPreviewBackground(snapshot),
-    secondary: refractory,
-  };
-}
-
-function createVolumeSnapshotPreviewBackground(
-  snapshot: Extract<InstrumentSnapshot, { type: '3d' }>,
-) {
-  switch (snapshot.state.colorMode) {
-    case 'age':
-      return createGradientBackground(snapshot.state.ageGradientStops);
-    case 'lifecycle':
-      return 'transparent';
-    case 'refractory':
-      return createGradientBackground(snapshot.state.refractoryGradientStops);
-    case 'mono':
-    default:
-      return snapshot.state.liveColor;
-  }
-}
-
-function createGradientBackground(stops: readonly [string, number][]) {
-  if (stops.length === 0) {
-    return 'transparent';
-  }
-
-  if (stops.length === 1) {
-    return stops[0][0];
-  }
-
-  const gradientStops = [...stops]
-    .sort((left, right) => left[1] - right[1])
-    .map(([color, position]) => `${color} ${position}%`)
-    .join(', ');
-
-  return `linear-gradient(90deg, ${gradientStops})`;
 }
 
 function toGradientStops(stops: readonly [string, number][]) {

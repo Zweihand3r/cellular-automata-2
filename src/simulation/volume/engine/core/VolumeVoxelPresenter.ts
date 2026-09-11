@@ -68,6 +68,28 @@ export class VolumeVoxelPresenter {
     }
   }
 
+  setCameraDirection(direction: Vector3) {
+    if (!this.mesh) {
+      return;
+    }
+
+    const uniforms = this.mesh.material.uniforms;
+    const volumeSize = uniforms.volumeSize.value as Vector3;
+    const traversalOrigin = uniforms.traversalOrigin.value as Vector3;
+    const traversalStep = uniforms.traversalStep.value as Vector3;
+
+    traversalOrigin.set(
+      direction.x < 0 ? volumeSize.x - 1 : 0,
+      direction.y < 0 ? volumeSize.y - 1 : 0,
+      direction.z < 0 ? volumeSize.z - 1 : 0,
+    );
+    traversalStep.set(
+      direction.x < 0 ? -1 : 1,
+      direction.y < 0 ? -1 : 1,
+      direction.z < 0 ? -1 : 1,
+    );
+  }
+
   setPresentationSettings(settings: VolumeEngineSettings) {
     if (this.mesh) {
       const lineageColorsEnabled = hasVolumeLineageColors(settings);
@@ -81,14 +103,16 @@ export class VolumeVoxelPresenter {
         this.mesh.material.needsUpdate = true;
       }
 
-      this.mesh.material.uniforms.showRefractory.value =
-        showsRefractory(settings.colorMode);
-      this.mesh.material.uniforms.usesAgeAliveColor.value =
-        usesAgeAliveColor(settings.colorMode);
-      this.mesh.material.uniforms.usesRefractoryAliveColor.value =
-        settings.colorMode === 'refractory';
-      this.mesh.material.uniforms.usesTonalLineageColor.value =
-        settings.colorMode !== 'mono';
+      this.mesh.material.uniforms.ageLayerEnabled.value =
+        settings.visualLayers.age;
+      this.mesh.material.uniforms.monoColorEnabled.value =
+        settings.monoColorEnabled;
+      this.mesh.material.uniforms.refractoryLayerEnabled.value =
+        settings.visualLayers.refractory;
+      this.mesh.material.uniforms.trailsLayerEnabled.value =
+        settings.visualLayers.trails;
+      this.mesh.material.uniforms.trailAfterRefractory.value =
+        settings.trailOnset === 'after-refractory';
       this.mesh.material.uniforms.ageColors.value =
         createVolumeGradientColorUniforms(settings.ageGradient);
       this.mesh.material.uniforms.agePositions.value =
@@ -105,6 +129,12 @@ export class VolumeVoxelPresenter {
         );
       this.mesh.material.uniforms.refractoryStopCount.value =
         settings.refractoryGradient.colors.length;
+      this.mesh.material.uniforms.trailColors.value =
+        createVolumeGradientColorUniforms(settings.trailGradient);
+      this.mesh.material.uniforms.trailPositions.value =
+        createVolumeGradientPositionUniforms(settings.trailGradient);
+      this.mesh.material.uniforms.trailStopCount.value =
+        settings.trailGradient.colors.length;
       this.mesh.material.uniforms.stateCount.value = settings.stateCount;
       this.mesh.material.uniforms.lineageColors.value =
         createVolumeLineageColorUniforms(settings.lineageColors);
@@ -131,16 +161,9 @@ export class VolumeVoxelPresenter {
         seedPreviewShowsAgeStamp(settings);
     }
 
-    this.mesh?.material.uniforms.liveColor?.value.set(settings.liveColor);
-    this.mesh?.material.uniforms.refractoryAliveColor?.value.set(
-      settings.refractoryAliveColor,
-    );
+    this.mesh?.material.uniforms.monoColor?.value.set(settings.monoColor);
     if (this.bounds) {
-      this.bounds.material.color.set(
-        settings.colorMode === 'refractory'
-          ? settings.refractoryAliveColor
-          : settings.liveColor,
-      );
+      this.bounds.material.color.set(settings.monoColor);
       this.bounds.visible = settings.boundsVisible;
     }
   }
@@ -186,6 +209,7 @@ export class VolumeVoxelPresenter {
           ),
         },
         ageStopCount: { value: settings.ageGradient.colors.length },
+        ageLayerEnabled: { value: settings.visualLayers.age },
         atlasTiles: {
           value: new Vector2(layout.tileColumns, layout.tileRows),
         },
@@ -195,10 +219,8 @@ export class VolumeVoxelPresenter {
           value: createVolumeLineageColorUniforms(settings.lineageColors),
         },
         lineageMixAmount: { value: settings.lineageMixAmount },
-        liveColor: { value: new Color(settings.liveColor) },
-        refractoryAliveColor: {
-          value: new Color(settings.refractoryAliveColor),
-        },
+        monoColor: { value: new Color(settings.monoColor) },
+        monoColorEnabled: { value: settings.monoColorEnabled },
         refractoryColors: {
           value: createVolumeGradientColorUniforms(
             settings.refractoryGradient,
@@ -211,6 +233,9 @@ export class VolumeVoxelPresenter {
         },
         refractoryStopCount: {
           value: settings.refractoryGradient.colors.length,
+        },
+        refractoryLayerEnabled: {
+          value: settings.visualLayers.refractory,
         },
         stateTexture: { value: stateTexture },
         stateCount: { value: settings.stateCount },
@@ -233,18 +258,21 @@ export class VolumeVoxelPresenter {
         seedPreviewShowsAgeStamp: {
           value: seedPreviewShowsAgeStamp(settings),
         },
-        showRefractory: {
-          value: showsRefractory(settings.colorMode),
+        trailAfterRefractory: {
+          value: settings.trailOnset === 'after-refractory',
         },
-        usesAgeAliveColor: {
-          value: usesAgeAliveColor(settings.colorMode),
+        trailColors: {
+          value: createVolumeGradientColorUniforms(settings.trailGradient),
         },
-        usesRefractoryAliveColor: {
-          value: settings.colorMode === 'refractory',
+        trailPositions: {
+          value: createVolumeGradientPositionUniforms(settings.trailGradient),
         },
-        usesTonalLineageColor: {
-          value: settings.colorMode !== 'mono',
+        trailStopCount: {
+          value: settings.trailGradient.colors.length,
         },
+        trailsLayerEnabled: { value: settings.visualLayers.trails },
+        traversalOrigin: { value: new Vector3() },
+        traversalStep: { value: new Vector3(1, 1, 1) },
         voxelAgeSizingMode: {
           value: settings.seedDesignerPreviewActive
             ? 0
@@ -286,7 +314,7 @@ export class VolumeVoxelPresenter {
       maxDimension,
     );
     const boundsMaterial = new LineBasicMaterial({
-      color: new Color(settings.liveColor),
+      color: new Color(settings.monoColor),
       depthWrite: false,
       opacity: 0.26,
       transparent: true,
@@ -454,14 +482,6 @@ function createVolumeGradientPositionUniforms(
     { length: MAX_AGE_GRADIENT_STOPS },
     (_, index) => gradient.positions[index] ?? 1,
   );
-}
-
-function showsRefractory(mode: VolumeEngineSettings['colorMode']) {
-  return mode === 'lifecycle' || mode === 'refractory';
-}
-
-function usesAgeAliveColor(mode: VolumeEngineSettings['colorMode']) {
-  return mode === 'age' || mode === 'lifecycle';
 }
 
 function getVoxelAgeSizingModeValue(

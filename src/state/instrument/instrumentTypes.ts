@@ -7,11 +7,8 @@ import type {
   SeedLineageStampMode,
 } from '../../constants/seedOptions';
 import type {
-  AgeGradientPreset,
   AgeGradientStop,
-  TrailGradientPreset,
   GradientTimingPresetId,
-  RefractoryGradientPreset,
 } from '../../constants/visualPresets';
 import type { GradientStopsUpdater } from '../../utilities/gradientUtils';
 import type {
@@ -350,7 +347,6 @@ export type VisualActions = {
   addAgeGradientStop: () => void;
   removeAgeGradientStop: (index: number) => void;
   applyAgeGradientTimingPreset: (timingPresetId: GradientTimingPresetId) => void;
-  selectAgeGradientPreset: (preset: AgeGradientPreset) => void;
   updateTrailGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
   updateTrailGradientStops: (
     updater: GradientStopsUpdater<AgeGradientStop>,
@@ -358,10 +354,6 @@ export type VisualActions = {
   addTrailGradientStop: () => void;
   removeTrailGradientStop: (index: number) => void;
   applyTrailGradientTimingPreset: (timingPresetId: GradientTimingPresetId) => void;
-  selectTrailGradientPreset: (preset: TrailGradientPreset) => void;
-  selectRefractoryGradientPreset: (
-    preset: RefractoryGradientPreset,
-  ) => void;
   updateRefractoryGradientStop: (
     index: number,
     stop: Partial<AgeGradientStop>,

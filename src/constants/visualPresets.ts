@@ -50,14 +50,6 @@ export type TrailGradientPreset = {
   stops: AgeGradientStop[];
 };
 
-export type RefractoryGradientPreset = {
-  aliveColor: string;
-  backgroundColor: string;
-  id: string;
-  name: string;
-  stops: AgeGradientStop[];
-};
-
 export type AgeGradientStyleId = 'pulse' | 'flow' | 'rise' | 'flare';
 
 export type AgeGradientStyleOption = {
@@ -85,21 +77,6 @@ export type VisualFamilyStrategyId =
 
 export type VisualFamilyStrategyOption = {
   id: VisualFamilyStrategyId;
-  label: string;
-};
-
-// Volume retains its existing lifecycle-facing contract until its visual
-// randomizer is revisited, but it consumes the same strategy values.
-export type LifecycleGradientStyleId = VisualFamilyStrategyId;
-export type LifecycleGradientStyleOption = VisualFamilyStrategyOption;
-
-export type RefractoryGradientStyleId =
-  | 'flow'
-  | 'echo'
-  | 'stain';
-
-export type RefractoryGradientStyleOption = {
-  id: RefractoryGradientStyleId;
   label: string;
 };
 
@@ -142,16 +119,6 @@ export const VISUAL_FAMILY_STRATEGIES: VisualFamilyStrategyOption[] = [
   { id: 'plasma', label: 'Plasma' },
 ];
 
-export const LIFECYCLE_GRADIENT_STYLES: LifecycleGradientStyleOption[] =
-  VISUAL_FAMILY_STRATEGIES;
-
-export const REFRACTORY_GRADIENT_STYLES:
-  RefractoryGradientStyleOption[] = [
-    { id: 'flow', label: 'Flow' },
-    { id: 'echo', label: 'Echo' },
-    { id: 'stain', label: 'Stain' },
-  ];
-
 export const GRADIENT_DISTRIBUTION_PRESETS:
   GradientDistributionPresetOption[] = [
   { id: 'even', label: 'Even' },
@@ -166,8 +133,8 @@ export const GRADIENT_DISTRIBUTION_PRESETS:
 
 export const GRADIENT_TIMING_PRESETS = GRADIENT_DISTRIBUTION_PRESETS;
 
-// These layer-scoped presets remain available to Volume and provide source
-// material for complete 2D Visual presets.
+// These layer-scoped presets provide source material for complete Visual
+// family presets.
 export const AGE_GRADIENT_PRESETS: AgeGradientPreset[] = [
   {
     id: 'rgb-pulse',
@@ -559,30 +526,6 @@ export const TRAIL_GRADIENT_PRESETS: TrailGradientPreset[] = [
     ],
   },
 ];
-
-const STATE_HEAT_REFRACTORY_PRESET: RefractoryGradientPreset = {
-  aliveColor: '#ffff00',
-  backgroundColor: '#000000',
-  id: 'state-heat',
-  name: 'State Heat',
-  stops: [
-    { color: '#ff9a00', position: 0 },
-    { color: '#ff3d00', position: 50 },
-    { color: '#a80000', position: 100 },
-  ],
-};
-
-export const REFRACTORY_GRADIENT_PRESETS:
-  readonly RefractoryGradientPreset[] = [
-    STATE_HEAT_REFRACTORY_PRESET,
-    ...TRAIL_GRADIENT_PRESETS.map((preset) => ({
-      aliveColor: preset.monoColor,
-      backgroundColor: preset.backgroundColor,
-      id: `refractory-${preset.id}`,
-      name: preset.name,
-      stops: preset.stops,
-    })),
-  ];
 
 export function compileAgeGradient(
   stops: AgeGradientStop[],

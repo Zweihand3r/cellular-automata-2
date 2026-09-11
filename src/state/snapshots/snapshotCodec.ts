@@ -1,7 +1,9 @@
 import {
   getVolumeMaxNeighborCount,
   MAX_VOLUME_RESOLUTION,
+  MAX_VOLUME_VOXEL_FILL,
   MIN_VOLUME_RESOLUTION,
+  MIN_VOLUME_VOXEL_FILL,
 } from '../../constants/volumeDefaults';
 import { MAX_BRUSH_SIZE_CELLS } from '../../constants/defaults';
 import { MAX_LINEAGES } from '../../constants/lineages';
@@ -117,6 +119,7 @@ function validateInstrumentSnapshot(
     );
     validateVolumeEnums(value.state);
     validateSnapshotCollections(value.state, '3d');
+    validateVolumeStateRelations(value.state);
 
     return value as unknown as InstrumentSnapshot;
   }
@@ -397,12 +400,7 @@ function validateVolumeEnums(value: unknown) {
     'radial',
   ]);
   assertEnum(value, 'seedLineageStampMode', ['all', 'selected']);
-  assertEnum(value, 'colorMode', [
-    'mono',
-    'age',
-    'lifecycle',
-    'refractory',
-  ]);
+  assertEnum(value, 'trailOnset', ['at-death', 'after-refractory']);
   assertEnum(value, 'voxelAgeSizingMode', [
     'constant',
     'grow',
@@ -506,13 +504,11 @@ function validateSnapshotCollections(
     );
   }
 
-  const gradientKeys = type === '3d'
-    ? ['ageGradientStops', 'refractoryGradientStops']
-    : [
-        'ageGradientStops',
-        'refractoryGradientStops',
-        'trailGradientStops',
-      ];
+  const gradientKeys = [
+    'ageGradientStops',
+    'refractoryGradientStops',
+    'trailGradientStops',
+  ];
 
   for (const key of gradientKeys) {
     const stops = value[key];
@@ -622,6 +618,34 @@ function validateFlatStateRelations(value: Record<string, unknown>) {
   validateRuleCounts(
     rule,
     getActiveRuleNeighborCount(ruleNeighborhoodMask),
+  );
+}
+
+function validateVolumeStateRelations(value: Record<string, unknown>) {
+  assertWholeNumberInRange(
+    value,
+    'ageLength',
+    1,
+    MAX_PHASE_LENGTH_STEPS,
+  );
+  assertWholeNumberInRange(
+    value,
+    'trailLength',
+    1,
+    MAX_PHASE_LENGTH_STEPS,
+  );
+  assertNumberInRange(value, 'lineageMixAmount', 0, 1);
+  assertNumberInRange(
+    value,
+    'voxelFill',
+    MIN_VOLUME_VOXEL_FILL,
+    MAX_VOLUME_VOXEL_FILL,
+  );
+  assertNumberInRange(
+    value,
+    'voxelMinFill',
+    MIN_VOLUME_VOXEL_FILL,
+    Number(value.voxelFill),
   );
 }
 

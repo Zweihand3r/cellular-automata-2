@@ -2,15 +2,25 @@ import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
 import { MonoVisualControlsView } from '../components/domain/visual/MonoVisualControlsView';
 
 export function VolumeMonoVisualControls() {
-  const liveColor = useVolumeInstrumentStore((state) => state.liveColor);
-  const setLiveColor = useVolumeInstrumentStore(
-    (state) => state.setLiveColor,
+  const monoColor = useVolumeInstrumentStore((state) => state.monoColor);
+  const monoColorEnabled = useVolumeInstrumentStore(
+    (state) => state.monoColorEnabled,
+  );
+  const setMonoColor = useVolumeInstrumentStore(
+    (state) => state.setMonoColor,
+  );
+  const setMonoColorEnabled = useVolumeInstrumentStore(
+    (state) => state.setMonoColorEnabled,
   );
 
   return (
     <MonoVisualControlsView
-      color={liveColor}
-      onChange={setLiveColor}
+      color={monoColor}
+      visibilityControl={{
+        enabled: monoColorEnabled,
+        onToggle: () => setMonoColorEnabled(!monoColorEnabled),
+      }}
+      onChange={setMonoColor}
     />
   );
 }

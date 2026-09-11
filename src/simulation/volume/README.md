@@ -30,13 +30,17 @@ Volume state uses unsigned-byte RGBA textures:
 - `R = 255`: alive, counted as a neighbour, and eligible for survival.
 - `R = C - 2 ... 1`: refractory countdown states for a Generations rule with
   state count `C`.
-- `G+B`: one packed 16-bit live-age phase.
+- `G+B`: one tagged 16-bit lifecycle value. Codes `0-32767` carry Age and
+  codes `32768-65535` carry Trails, including a distinguishable zero phase.
 - `A`: indexed lineage ID.
 
 Only living cells participate in neighbour counts and lineage inheritance.
 Failed survival starts the refractory countdown when `C > 2`. Refractory cells
-block birth until they reach zero, and changing `C` immediately normalizes
-existing countdown states to the new range.
+block birth until they reach zero, while Trails advance either from death or
+from refractory release. Non-looping Trails hold their terminal phase
+permanently until rebirth; matching the Background color is not expiry.
+Changing `C` immediately normalizes existing countdown states without clearing
+the tagged lifecycle value or lineage.
 
 The supported native neighbourhoods are Von Neumann-6 and Moore-26. Cube and
 sphere worlds share the same cubic state volume; wrapping is cube-only. CPU and
@@ -66,22 +70,20 @@ pass, and bursts use the shared exact-step runner with the same per-frame cap.
 
 The presenter issues one indexed instanced-cube draw covering every volume
 coordinate. The vertex shader derives XYZ and atlas coordinates from
-`gl_InstanceID`, fetches the corresponding cell, and collapses states that are
-not visible in the current mode. No geometry is rebuilt as cells evolve.
+`gl_InstanceID`, flips traversal per axis to begin at the camera-facing corner,
+and fetches the corresponding cell. Invisible instances are clipped in the
+vertex shader so the opaque fragment path remains discard-free. No geometry is
+rebuilt as cells evolve or as the camera moves.
 
-Presentation modes are:
+Presentation composes independent Age, Refractory, and Trails layers over an
+independently visible Alive color. Refractory has priority over at-death Trails
+while both are visible; after-refractory Trails remain hidden until release.
+Layer visibility never changes phase advancement or reseeds the Volume.
 
-- **Mono:** one live color; refractory states are hidden.
-- **Age:** the live-age gradient; refractory states are hidden.
-- **Lifecycle:** the age gradient for living cells and the refractory gradient
-  for countdown states.
-- **Refractory:** one living color and the refractory gradient for countdown
-  states.
-
-Fixed, grow, shrink, and pulse sizing affect living voxels through their packed
-age. Refractory voxels remain full-sized. Lighting uses face normals plus
-ambient and directional illumination. Lineage tinting is a generated shader
-variant rather than a branch in the default material.
+Fixed, grow, shrink, and pulse sizing affect living voxels whether they use
+Alive or Age color. Refractory and Trails voxels remain full-sized. Lighting
+uses face normals plus ambient and directional illumination. Lineage tinting
+is a generated shader variant rather than a branch in the default material.
 
 ## Seeds And Preview
 
@@ -95,8 +97,9 @@ expose meaningless seed controls. Compact controls apply directly, while the
 Seed Designer keeps edits in a temporary preview until Apply.
 
 Designer preview uses a disposable texture and never mutates the live targets.
-Its white/grayscale coloring is independent of the active visual mode. Whole,
-cutaway, and slice inspection exist only to reveal the proposed volume seed.
+Its white/grayscale coloring is independent of the active visual composition.
+Whole, cutaway, and slice inspection exist only to reveal the proposed volume
+seed.
 
 ## Rules, Randomization, And Persistence
 
@@ -104,12 +107,14 @@ Volume rules use `B.../S.../C...` notation with `C` limited to `2-256`.
 Presets, direct editing, matching, formatting, and random generation all use
 the same rule model.
 
-Volume randomization follows the 2D instrument boundary: rule, seed, and visual
-state may be randomized, while resolution, wrapping, lineages, seed inversion,
-and camera configuration remain direct controls. Locks and reproducible seed
-values belong to the volume randomizer store.
+Volume randomization follows the 2D instrument boundary and reuses its visual
+family, composition, and dedicated layer generators. Volume keeps a separate
+session-only visual generation context, while locks, strategy preferences,
+color-link preferences, and reproducible seed values belong to the Volume
+randomizer store. Resolution, wrapping, lineages, seed inversion, and camera
+configuration remain direct controls.
 
-Typed snapshots store reproducible instrument configuration and optional
+Version-6 typed snapshots store reproducible instrument configuration and optional
 resolved grid dimensions, but not live cell textures. Camera mode and fly
 tuning are serialized; transient pose, velocity, held keys, and pointer-lock
 state are not. Applying a snapshot of the other instrument type switches the

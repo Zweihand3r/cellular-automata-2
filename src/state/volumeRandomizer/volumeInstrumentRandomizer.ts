@@ -15,12 +15,14 @@ import type {
 import {
   createRandomVolumeVisualPatch,
 } from './volumeVisualRandomizer';
+import type { VisualFamilyGenerationPlan } from '../randomizer/visualFamilyRandomizer';
 
 export function createRandomVolumeInstrumentPatch(
   state: VolumeInstrumentState,
   locks: VolumeRandomizerLocks,
   strategies: VolumeRandomizerStrategies,
   seedLockBehavior: VolumeSeedLockBehavior,
+  visualFamilyPlan?: VisualFamilyGenerationPlan,
 ): Partial<VolumeInstrumentState> {
   const patch: Partial<VolumeInstrumentState> = {};
   let workingState = state;
@@ -65,6 +67,7 @@ export function createRandomVolumeInstrumentPatch(
       locks,
       strategies,
       strategies.instrument,
+      visualFamilyPlan,
     ));
   }
 

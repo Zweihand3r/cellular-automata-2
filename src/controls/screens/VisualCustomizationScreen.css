@@ -13,31 +13,12 @@
   gap: var(--control-gap-md);
 }
 
-.visual-customization-editor {
-  display: grid;
-  gap: var(--control-gap-md);
-  min-width: 0;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--panel-border);
-}
-
-.lifecycle-gradient-sections,
 .visual-customization-sections {
   min-width: 0;
 }
 
 .visual-customization-sections {
   padding-bottom: var(--control-gap-lg);
-}
-
-.age-background-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--control-gap-md);
-  color: var(--text-control);
-  font-size: var(--control-label-size);
-  font-weight: var(--control-label-weight);
 }
 
 .toolbar-button.age-scroll-top {

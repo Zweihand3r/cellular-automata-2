@@ -35,7 +35,6 @@ import type {
 import type { BrushApplicationMode } from '../useInstrumentStore';
 import type {
   VolumeCameraMode,
-  VolumeColorMode,
   VolumeGridDimensions,
   VolumeNeighborhoodId,
   VolumeVoxelAgeSizingMode,
@@ -44,7 +43,7 @@ import type {
 import type { VolumeRule } from '../../simulation/volume/rules/volumeRule';
 import type { VolumeSeedPatternId } from '../../simulation/volume/seeding/volumeSeedTypes';
 
-export const INSTRUMENT_SNAPSHOT_VERSION = 5;
+export const INSTRUMENT_SNAPSHOT_VERSION = 6;
 
 export type InstrumentSnapshotGradientStop = [
   color: string,
@@ -166,15 +165,19 @@ export type VolumeInstrumentSnapshotState = {
   lineages: Lineage[];
   selectedLineageId: number;
   backgroundColor: string;
-  liveColor: string;
-  refractoryAliveColor: string;
+  monoColor: string;
+  monoColorEnabled: boolean;
   lineageColorEnabled: boolean;
   lineageMixAmount: number;
-  colorMode: VolumeColorMode;
+  visualLayers: VisualLayers;
+  trailOnset: TrailOnset;
   ageGradientStops: InstrumentSnapshotGradientStop[];
   ageLength: number;
   ageLoop: boolean;
   refractoryGradientStops: InstrumentSnapshotGradientStop[];
+  trailGradientStops: InstrumentSnapshotGradientStop[];
+  trailLength: number;
+  trailLoop: boolean;
   voxelAgeSizingMode: VolumeVoxelAgeSizingMode;
   voxelFill: number;
   voxelMinFill: number;

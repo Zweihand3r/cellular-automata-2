@@ -88,16 +88,17 @@ const volumeConfigurationControls: ControlReferenceItem[] = [
     control: createKeyCombo('Shift', '2'),
     action: 'Moore 26 neighborhood',
   },
-  { control: { type: 'key', label: '1' }, action: 'Mono voxel color' },
-  { control: { type: 'key', label: '2' }, action: 'Age gradient color' },
+  { control: { type: 'key', label: '1' }, action: 'Base only, preserve Refractory' },
+  { control: { type: 'key', label: '2' }, action: 'Age, preserve Refractory' },
   {
     control: { type: 'key', label: '3' },
-    action: 'Lifecycle state color',
+    action: 'Age + Trails, preserve Refractory',
   },
   {
     control: { type: 'key', label: '4' },
-    action: 'Refractory state color',
+    action: 'Trails, preserve Refractory',
   },
+  { control: { type: 'key', label: '5' }, action: 'Toggle Refractory layer' },
   { control: { type: 'key', label: 'Ctrl' }, action: 'Open/close panel' },
 ];
 

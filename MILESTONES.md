@@ -14,6 +14,12 @@ porting the same composition and lifecycle to the Volume instrument.
 - Compose 2D cells in this order: Background, Trails, Refractory, Mono, Age,
   then lineage/glow. Refractory replaces Trails where both masks apply; Volume
   adopts the same priority after the 2D behavior is pinned.
+- Port the compositional lifecycle to Volume without Volume-specific Trails
+  policy first. Non-looping Trails clamp at their terminal gradient color and
+  remain tagged and visible until birth; looping Trails wrap. Do not infer
+  expiry or visibility from the terminal color, Background, or loop setting.
+  Existing Age sizing remains living-cell-only, while Refractory and Trails
+  use the normal voxel size in the initial port.
 - Keep Trails onset independent of layer visibility: `At death` preserves the
   current overlap; `After refractory` produces Age -> Refractory -> Trails.
 - A composition lock preserves all layer toggles and Trails onset during
@@ -35,10 +41,11 @@ porting the same composition and lifecycle to the Volume instrument.
 - Global Visual randomization may update Refractory as part of one coherent
   family; dedicated layer randomizers remain available.
 - The remembered family strategy and reusable layer colors are randomizer-owned
-  generation context, not instrument or snapshot state. Applying a 2D snapshot
-  preserves the current strategy and rebases all three remembered layer color
-  sets from the restored gradients and Background; Volume snapshot application
-  does not affect this context. Internal code uses generation-context naming,
+  generation context, not instrument or snapshot state. Each instrument owns
+  its context independently. Applying a same-instrument snapshot preserves the
+  current strategy and rebases all three remembered layer color sets from the
+  restored gradients and Background; applying one instrument's snapshot must
+  not affect the other's context. Internal code uses generation-context naming,
   while the current `Active visual style` UI label remains unchanged.
 - Dedicated 2D layer randomizers preserve Mono and own only their layer's
   appearance/timing. Echo-based Trails generate as loops unless an explicit
@@ -112,12 +119,13 @@ Family generation, composition randomization, and the dedicated layer
 randomizers are implemented and have passed static review. The latest
 follow-up keeps Mono outside dedicated layer randomization, makes Echo loop
 consistently, and derives 2D Refractory Flow, Fade, and Stain from the retained
-visual context. Volume intentionally keeps its existing Flow/Echo/Stain
-contract. Active visual style now supports targeted regeneration of one layer
-against the current visual generation context. Exact per-layer appearance locks
-are intentionally deferred because retaining an arbitrary gradient while
-changing the family strategy would produce constrained cross-strategy hybrids.
-Formal browser verification remains pending.
+visual context. Volume temporarily retained its earlier randomizer contract at
+this stage; Phase 6 replaced that bridge with the shared layer contract. Active
+visual style now supports targeted regeneration of one layer against the
+current visual generation context. Exact per-layer appearance locks are
+intentionally deferred because retaining an arbitrary gradient while changing
+the family strategy would produce constrained cross-strategy hybrids. Formal
+browser verification remains pending.
 
 - [x] Generate Background, Mono, Age, Refractory, and Trails from one visual
   family, including disabled layers. Reuse the existing gradient generators
@@ -162,18 +170,35 @@ remains pending.
 
 ## Phase 6: Volume Port
 
-- [ ] Replace `VolumeColorMode` with Age, Refractory, and Trails layer flags,
-  the shared composition lock, and matching shortcuts and controls. Do not add
-  Volume layer locks ahead of a settled 2D lock contract.
-- [ ] Convert Volume `G+B` to the tagged Age/Trails contract. Advance Trails
+The first pass is a faithful port of the settled 2D composition and lifecycle
+contract. It intentionally does not tune Trails frequency, lifetime, size, or
+transparency for Volume; those decisions require visual and performance testing
+against an exact baseline.
+
+- [x] Replace `VolumeColorMode` with Age, Refractory, and Trails layer flags,
+  independent Alive color visibility, the shared composition lock, and
+  matching shortcuts and controls. Do not add Volume layer locks ahead of a
+  settled 2D lock contract.
+- [x] Convert Volume `G+B` to the tagged Age/Trails contract. Advance Trails
   at death or after refractory release and align seed and mutation passes.
-- [ ] Extend voxel visibility and shading for Trails and the shared layer
-  priority. Completed non-looping Trails must not leave invisible occluding
-  voxels; preserve lineage, sizing, lighting, and seed preview behavior.
-- [ ] Reuse the visual-family and layer-randomization paths for all Volume
-  layers, including unavailable-Refractory handling for C2 rules.
-- [ ] Update Volume snapshots and randomizer persistence to layer compositions,
+- [x] Extend voxel visibility and shading for Trails and the shared layer
+  priority. Held terminal Trails remain visible at their terminal color;
+  preserve lineage, living-cell Age sizing, full-size Refractory/Trails,
+  lighting, bounds, and seed preview behavior.
+- [x] Reuse the visual-family and layer-randomization paths for all Volume
+  layers and family presets, including unavailable-Refractory handling for C2
+  rules. Keep the initial composition weights identical to 2D.
+- [x] Update Volume snapshots and randomizer persistence to layer compositions,
   bumping their schema version without migrating older snapshots.
+
+Phase 6 outcome: Volume now uses the shared tagged Age/Trails phase contract,
+compositional visual state, family and layer randomizers, and family presets.
+Snapshots use schema version 6 and reject older versions; Volume randomizer
+preferences use the current version-3 whitelist. Static diagnostics, lint, and
+build pass. Manual testing confirmed the 1:1 Trails behavior and stable dense
+Volume performance after restoring the refractory simulation fast path,
+clipping hidden instances before rasterization, and traversing instances from
+the camera-facing corner. The complete verification matrix remains for Phase 7.
 
 ## Phase 7: Verification And Cleanup
 
@@ -182,7 +207,7 @@ remains pending.
   coherence, and snapshot validation in both instruments.
 - [ ] Regression-test 2D lineage/glow/Persistence/planet behavior and Volume
   lineage/sizing/lighting/preview/voxel visibility.
-- [ ] Remove obsolete mode enums, selectors, branches, uniforms, mode-specific
+- [x] Remove obsolete mode enums, selectors, branches, uniforms, mode-specific
   living colors, visual-only Decay names, and superseded generators. Retain
   old names only where they are real rule terminology.
 - [ ] Update visual architecture documentation, run `npm run lint`,
@@ -206,3 +231,7 @@ sequential Age/Refractory/Trails lifecycles without legacy mode paths.
   randomization.
 - Simultaneous immediate and post-refractory trail clocks. This remains
   unimplemented: one tagged Trails phase follows the single selected onset.
+- Volume-specific Trails density policy, including randomizer weights, preferred
+  onset, length ranges, sizing, dissolve, transparency, or explicit expiry.
+  Revisit only after the faithful port is visually and performance tested;
+  expiry must be a new state rule, never inferred from a held terminal color.

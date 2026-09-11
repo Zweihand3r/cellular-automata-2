@@ -175,6 +175,8 @@ export class VolumeAutomataEngine {
   }
 
   render() {
+    this.camera.getWorldDirection(this.cameraDirection);
+    this.voxelPresenter.setCameraDirection(this.cameraDirection);
     this.renderer.setRenderTarget(null);
     this.renderer.render(this.scene, this.camera);
   }

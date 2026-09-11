@@ -3,6 +3,7 @@ import { useInstrumentModeStore } from '../useInstrumentModeStore';
 import { useInstrumentStore } from '../useInstrumentStore';
 import { useRandomizerStore } from '../useRandomizerStore';
 import { useVolumeInstrumentStore } from '../useVolumeInstrumentStore';
+import { useVolumeRandomizerStore } from '../useVolumeRandomizerStore';
 import { rebaseVisualGenerationContextColors } from '../../visual/visualGenerationContext';
 import {
   createInstrumentSnapshot,
@@ -65,6 +66,18 @@ export async function applyInstrumentSnapshot(
     useVolumeInstrumentStore.setState((state) => (
       createVolumeInstrumentSnapshotPatch(snapshot, state, options)
     ));
+    const appliedState = useVolumeInstrumentStore.getState();
+    useVolumeRandomizerStore.setState((state) => ({
+      visualGenerationContext: rebaseVisualGenerationContextColors(
+        state.visualGenerationContext,
+        {
+          ageGradientStops: appliedState.ageGradientStops,
+          backgroundColor: appliedState.backgroundColor,
+          refractoryGradientStops: appliedState.refractoryGradientStops,
+          trailGradientStops: appliedState.trailGradientStops,
+        },
+      ),
+    }));
   } else {
     useInstrumentStore.setState((state) => (
       createInstrumentSnapshotPatch(snapshot, state.seedApplyToken, {

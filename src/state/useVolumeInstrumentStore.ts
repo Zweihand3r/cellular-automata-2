@@ -20,15 +20,18 @@ import {
   MAX_PHASE_LENGTH_STEPS,
 } from '../constants/visualPresets';
 import {
-  DEFAULT_VOLUME_COLOR_MODE,
+  DEFAULT_TRAIL_ONSET,
+  DEFAULT_VISUAL_LAYERS,
+} from '../constants/visualLayers';
+import { getVisualCompositionRecipe } from '../constants/visualCompositions';
+import {
   DEFAULT_VOLUME_CAMERA_MODE,
-  DEFAULT_VOLUME_BACKGROUND_COLOR,
   DEFAULT_VOLUME_LINEAGE_MIX_AMOUNT,
   DEFAULT_VOLUME_FLY_CAMERA_ACCELERATION,
   DEFAULT_VOLUME_FLY_CAMERA_BRAKING,
   DEFAULT_VOLUME_FLY_CAMERA_SPEED,
   DEFAULT_VOLUME_NEIGHBORHOOD,
-  DEFAULT_VOLUME_LIVE_COLOR,
+  DEFAULT_VOLUME_MONO_COLOR,
   DEFAULT_VOLUME_RESOLUTION,
   DEFAULT_VOLUME_RULES,
   DEFAULT_VOLUME_SPEED,
@@ -74,10 +77,7 @@ import {
   normalizeVolumeStateCount,
 } from '../simulation/volume/rules/volumeRule';
 import { clamp, clampInteger } from '../utilities/numberUtils';
-import { createRandomAgeGradient } from '../visual/ageGradientRandomizer';
-import {
-  createRandomRefractoryGradient,
-} from '../visual/refractoryGradientRandomizer';
+import { getInitialSessionVisualProfile } from '../visual/initialVisualProfile';
 import type {
   VolumeInstrumentState,
   VolumeInstrumentStore,
@@ -94,23 +94,16 @@ import type { InstrumentSessionSnapshotSource } from './snapshots/snapshotTypes'
 const initialVolumeGridDimensions = createCubicDimensions(
   DEFAULT_VOLUME_RESOLUTION,
 );
-const initialVolumeAgeVisual = createRandomAgeGradient({
-  backgroundColor: DEFAULT_VOLUME_BACKGROUND_COLOR,
-});
-const initialVolumeRefractoryVisual = createRandomRefractoryGradient({
-  backgroundColor: DEFAULT_VOLUME_BACKGROUND_COLOR,
-  stateCount:
-    DEFAULT_VOLUME_RULES[DEFAULT_VOLUME_NEIGHBORHOOD].stateCount,
-});
+const initialVolumeVisualProfile = getInitialSessionVisualProfile();
 
 export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => ({
-  ageGradientStops: initialVolumeAgeVisual.ageGradientStops.map(
+  ageGradientStops: initialVolumeVisualProfile.ageGradientStops.map(
     (stop) => ({ ...stop }),
   ),
-  ageLength: initialVolumeAgeVisual.ageLength,
-  ageLoop: initialVolumeAgeVisual.ageLoop,
+  ageLength: initialVolumeVisualProfile.ageLength,
+  ageLoop: initialVolumeVisualProfile.ageLoop,
   autoRotate: false,
-  backgroundColor: DEFAULT_VOLUME_BACKGROUND_COLOR,
+  backgroundColor: initialVolumeVisualProfile.backgroundColor,
   boundsVisible: true,
   birth: [...DEFAULT_VOLUME_RULES[DEFAULT_VOLUME_NEIGHBORHOOD].birth],
   burstSteps: DEFAULT_BURST_STEPS,
@@ -118,7 +111,6 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   cameraResetToken: 0,
   cameraMode: DEFAULT_VOLUME_CAMERA_MODE,
   clearToken: 0,
-  colorMode: DEFAULT_VOLUME_COLOR_MODE,
   gridDimensions: initialVolumeGridDimensions,
   flyCameraAcceleration: DEFAULT_VOLUME_FLY_CAMERA_ACCELERATION,
   flyCameraBraking: DEFAULT_VOLUME_FLY_CAMERA_BRAKING,
@@ -129,12 +121,11 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   lineageMutation: null,
   lineageMutationToken: 0,
   lineages: DEFAULT_LINEAGES.map((lineage) => ({ ...lineage })),
-  liveColor: DEFAULT_VOLUME_LIVE_COLOR,
+  monoColor: initialVolumeVisualProfile.monoColor,
+  monoColorEnabled: true,
   neighborhoodId: DEFAULT_VOLUME_NEIGHBORHOOD,
-  refractoryAliveColor:
-    initialVolumeRefractoryVisual.refractoryAliveColor,
   refractoryGradientStops:
-    initialVolumeRefractoryVisual.refractoryGradientStops.map(
+    initialVolumeVisualProfile.refractoryGradientStops.map(
       (stop) => ({ ...stop }),
     ),
   selectedLineageId: 0,
@@ -162,6 +153,13 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
     DEFAULT_VOLUME_RULES[DEFAULT_VOLUME_NEIGHBORHOOD].stateCount,
   stepToken: 0,
   survival: [...DEFAULT_VOLUME_RULES[DEFAULT_VOLUME_NEIGHBORHOOD].survival],
+  trailGradientStops: initialVolumeVisualProfile.trailGradientStops.map(
+    (stop) => ({ ...stop }),
+  ),
+  trailLength: initialVolumeVisualProfile.trailLength,
+  trailLoop: initialVolumeVisualProfile.trailLoop,
+  trailOnset: DEFAULT_TRAIL_ONSET,
+  visualLayers: { ...DEFAULT_VISUAL_LAYERS },
   voxelAgeSizingMode: DEFAULT_VOLUME_VOXEL_AGE_SIZING_MODE,
   voxelFill: DEFAULT_VOLUME_VOXEL_FILL,
   voxelMinFill: DEFAULT_VOLUME_VOXEL_MIN_FILL,
@@ -180,7 +178,7 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
         ageGradientStops: [
           ...state.ageGradientStops,
           {
-            color: lastStop?.color ?? DEFAULT_VOLUME_LIVE_COLOR,
+            color: lastStop?.color ?? DEFAULT_VOLUME_MONO_COLOR,
             position: 100,
           },
         ],
@@ -204,7 +202,7 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
         refractoryGradientStops: [
           ...state.refractoryGradientStops,
           {
-            color: lastStop?.color ?? DEFAULT_VOLUME_LIVE_COLOR,
+            color: lastStop?.color ?? DEFAULT_VOLUME_MONO_COLOR,
             position: 100,
           },
         ],
@@ -253,6 +251,7 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
         state.ageGradientStops,
         timingPresetId,
       ),
+      visualLayers: { ...state.visualLayers, age: true },
     }));
   },
   applyRefractoryGradientDistributionPreset: (timingPresetId) => {
@@ -261,6 +260,43 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
         state.refractoryGradientStops,
         timingPresetId,
       ),
+      visualLayers: { ...state.visualLayers, refractory: true },
+    }));
+  },
+  addTrailGradientStop: () => {
+    set((state) => {
+      if (state.trailGradientStops.length >= MAX_AGE_GRADIENT_STOPS) {
+        return state;
+      }
+
+      const lastStop = state.trailGradientStops.at(-1);
+
+      return {
+        trailGradientStops: [
+          ...state.trailGradientStops,
+          {
+            color: lastStop?.color ?? DEFAULT_VOLUME_MONO_COLOR,
+            position: 100,
+          },
+        ],
+      };
+    });
+  },
+  applyTrailGradientTimingPreset: (timingPresetId) => {
+    set((state) => ({
+      trailGradientStops: applyGradientTimingPreset(
+        state.trailGradientStops,
+        timingPresetId,
+      ),
+      visualLayers: { ...state.visualLayers, trails: true },
+    }));
+  },
+  applyVisualComposition: (compositionId) => {
+    const recipe = getVisualCompositionRecipe(compositionId);
+
+    set((state) => ({
+      trailOnset: recipe.trailOnset ?? state.trailOnset,
+      visualLayers: { ...recipe.visualLayers },
     }));
   },
   createLineage: () => {
@@ -380,24 +416,16 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
           }
     ));
   },
-  selectAgeGradientPreset: (preset) => {
-    set({
-      ageGradientStops: preset.stops.map((stop) => ({ ...stop })),
-      ageLength: preset.ageLength,
-      ageLoop: preset.ageLoop,
-      backgroundColor: preset.backgroundColor,
-      colorMode: 'age',
-    });
-  },
-  selectRefractoryGradientPreset: (preset) => {
-    set({
-      backgroundColor: preset.backgroundColor,
-      colorMode: 'refractory',
-      refractoryAliveColor: preset.aliveColor,
-      refractoryGradientStops: preset.stops.map(
-        (stop) => ({ ...stop }),
-      ),
-    });
+  removeTrailGradientStop: (index) => {
+    set((state) => (
+      state.trailGradientStops.length <= 2
+        ? state
+        : {
+            trailGradientStops: state.trailGradientStops.filter(
+              (_, stopIndex) => stopIndex !== index,
+            ),
+          }
+    ));
   },
   selectRulePreset: (preset) => {
     set({
@@ -457,9 +485,6 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
         MAX_BURST_STEPS,
       ),
     });
-  },
-  setColorMode: (colorMode) => {
-    set({ colorMode });
   },
   setCubicResolution: (resolution) => {
     set((state) => {
@@ -545,8 +570,11 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   setLineageMixAmount: (lineageMixAmount) => {
     set({ lineageMixAmount: clamp(lineageMixAmount, 0, 1) });
   },
-  setLiveColor: (liveColor) => {
-    set({ liveColor });
+  setMonoColor: (monoColor) => {
+    set({ monoColor });
+  },
+  setMonoColorEnabled: (monoColorEnabled) => {
+    set({ monoColorEnabled });
   },
   setNeighborhoodId: (neighborhoodId) => {
     set({
@@ -555,9 +583,6 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
       stateCount: DEFAULT_VOLUME_RULES[neighborhoodId].stateCount,
       survival: [...DEFAULT_VOLUME_RULES[neighborhoodId].survival],
     });
-  },
-  setRefractoryAliveColor: (refractoryAliveColor) => {
-    set({ refractoryAliveColor });
   },
   setSeedAgeStampMode: (seedAgeStampMode) => {
     set({ seedAgeStampMode });
@@ -655,6 +680,29 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
       survival: normalizeVolumeRuleCounts(survival, state.neighborhoodId),
     }));
   },
+  setTrailLength: (trailLength) => {
+    set({
+      trailLength: clampInteger(
+        trailLength,
+        1,
+        MAX_PHASE_LENGTH_STEPS,
+      ),
+    });
+  },
+  setTrailLoop: (trailLoop) => {
+    set({ trailLoop });
+  },
+  setTrailOnset: (trailOnset) => {
+    set({ trailOnset });
+  },
+  setVisualLayerEnabled: (layer, enabled) => {
+    set((state) => ({
+      visualLayers: { ...state.visualLayers, [layer]: enabled },
+    }));
+  },
+  setVisualLayers: (visualLayers) => {
+    set({ visualLayers: { ...visualLayers } });
+  },
   setVoxelAgeSizingMode: (voxelAgeSizingMode) => {
     set({ voxelAgeSizingMode });
   },
@@ -710,6 +758,14 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
       ? state
       : { isPlaying: !state.isPlaying });
   },
+  toggleVisualLayer: (layer) => {
+    set((state) => ({
+      visualLayers: {
+        ...state.visualLayers,
+        [layer]: !state.visualLayers[layer],
+      },
+    }));
+  },
   updateAgeGradientStop: (index, nextStop) => {
     set((state) => ({
       ageGradientStops: state.ageGradientStops.map(
@@ -762,6 +818,32 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
       return refractoryGradientStops === state.refractoryGradientStops
         ? state
         : { refractoryGradientStops: [...refractoryGradientStops] };
+    });
+  },
+  updateTrailGradientStop: (index, nextStop) => {
+    set((state) => ({
+      trailGradientStops: state.trailGradientStops.map(
+        (stop, stopIndex) => (
+          stopIndex === index
+            ? {
+                ...stop,
+                ...nextStop,
+                position: nextStop.position === undefined
+                  ? stop.position
+                  : clampPosition(nextStop.position),
+              }
+            : stop
+        ),
+      ),
+    }));
+  },
+  updateTrailGradientStops: (updater) => {
+    set((state) => {
+      const trailGradientStops = updater(state.trailGradientStops);
+
+      return trailGradientStops === state.trailGradientStops
+        ? state
+        : { trailGradientStops: [...trailGradientStops] };
     });
   },
 }));

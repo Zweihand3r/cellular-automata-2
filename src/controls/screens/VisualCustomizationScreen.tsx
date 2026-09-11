@@ -335,7 +335,7 @@ export function VisualCustomizationScreen({
             sectionId="visual-refractory"
             title="Refractory"
           >
-            <RefractoryVisualControls showAliveColor={false} />
+            <RefractoryVisualControls />
           </CollapsibleSection>
 
           <CollapsibleSection

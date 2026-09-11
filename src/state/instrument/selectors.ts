@@ -1,7 +1,10 @@
 import { hasMultipleLineages } from '../../constants/lineages';
 import type { LineageMode } from '../../simulation/lineageEncoding';
 import type { InstrumentState } from './instrumentTypes';
-import { areLivingCellColorsVisible } from '../../visual/livingCellColors';
+import {
+  areAnyCellColorsVisible,
+  areLivingCellColorsVisible,
+} from '../../visual/livingCellColors';
 
 export function selectHasMultipleLineages(
   state: Pick<InstrumentState, 'lineages'>,
@@ -43,12 +46,13 @@ export function selectIndexedLineageControlsAvailable(
 }
 
 export function selectNoCellColorsVisible(
-  state: Pick<InstrumentState, 'monoColorEnabled' | 'visualLayers'>,
+  state: Pick<InstrumentState, 'monoColorEnabled' | 'rule' | 'visualLayers'>,
 ) {
-  return !state.monoColorEnabled
-    && !state.visualLayers.age
-    && !state.visualLayers.refractory
-    && !state.visualLayers.trails;
+  return !areAnyCellColorsVisible({
+    monoColorEnabled: state.monoColorEnabled,
+    stateCount: state.rule.stateCount,
+    visualLayers: state.visualLayers,
+  });
 }
 
 export function selectLivingCellColorsVisible(

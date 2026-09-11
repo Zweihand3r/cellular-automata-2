@@ -15,15 +15,17 @@ import {
   clampPosition,
   MAX_PHASE_LENGTH_STEPS,
 } from '../../constants/visualPresets';
+import { CANONICAL_INITIAL_VISUAL_PROFILE } from '../../constants/initialVisualProfiles';
 import {
-  DEFAULT_VOLUME_BACKGROUND_COLOR,
+  DEFAULT_TRAIL_ONSET,
+  DEFAULT_VISUAL_LAYERS,
+} from '../../constants/visualLayers';
+import {
   DEFAULT_VOLUME_CAMERA_MODE,
-  DEFAULT_VOLUME_COLOR_MODE,
   DEFAULT_VOLUME_LINEAGE_MIX_AMOUNT,
   DEFAULT_VOLUME_FLY_CAMERA_ACCELERATION,
   DEFAULT_VOLUME_FLY_CAMERA_BRAKING,
   DEFAULT_VOLUME_FLY_CAMERA_SPEED,
-  DEFAULT_VOLUME_LIVE_COLOR,
   DEFAULT_VOLUME_NEIGHBORHOOD,
   DEFAULT_VOLUME_RESOLUTION,
   DEFAULT_VOLUME_RULES,
@@ -75,18 +77,6 @@ const DEFAULT_VOLUME_GRID = {
   depth: DEFAULT_VOLUME_RESOLUTION,
 };
 
-const DEFAULT_VOLUME_AGE_GRADIENT_STOPS:
-InstrumentSnapshotGradientStop[] = [
-  [DEFAULT_VOLUME_BACKGROUND_COLOR, 0],
-  [DEFAULT_VOLUME_LIVE_COLOR, 100],
-];
-
-const DEFAULT_VOLUME_REFRACTORY_GRADIENT_STOPS:
-InstrumentSnapshotGradientStop[] = [
-  [DEFAULT_VOLUME_LIVE_COLOR, 0],
-  [DEFAULT_VOLUME_BACKGROUND_COLOR, 100],
-];
-
 export const DEFAULT_VOLUME_INSTRUMENT_SNAPSHOT:
 VolumeInstrumentSnapshot = {
   version: INSTRUMENT_SNAPSHOT_VERSION,
@@ -122,20 +112,26 @@ VolumeInstrumentSnapshot = {
     seedInverted: false,
     lineages: DEFAULT_LINEAGES.map((lineage) => ({ ...lineage })),
     selectedLineageId: 0,
-    backgroundColor: DEFAULT_VOLUME_BACKGROUND_COLOR,
-    liveColor: DEFAULT_VOLUME_LIVE_COLOR,
-    refractoryAliveColor: DEFAULT_VOLUME_LIVE_COLOR,
+    backgroundColor: CANONICAL_INITIAL_VISUAL_PROFILE.backgroundColor,
+    monoColor: CANONICAL_INITIAL_VISUAL_PROFILE.monoColor,
+    monoColorEnabled: true,
     lineageColorEnabled: false,
     lineageMixAmount: DEFAULT_VOLUME_LINEAGE_MIX_AMOUNT,
-    colorMode: DEFAULT_VOLUME_COLOR_MODE,
-    ageGradientStops: cloneGradientStops(
-      DEFAULT_VOLUME_AGE_GRADIENT_STOPS,
+    visualLayers: { ...DEFAULT_VISUAL_LAYERS },
+    trailOnset: DEFAULT_TRAIL_ONSET,
+    ageGradientStops: encodeGradientStops(
+      CANONICAL_INITIAL_VISUAL_PROFILE.ageGradientStops,
     ),
-    ageLength: 128,
-    ageLoop: true,
-    refractoryGradientStops: cloneGradientStops(
-      DEFAULT_VOLUME_REFRACTORY_GRADIENT_STOPS,
+    ageLength: CANONICAL_INITIAL_VISUAL_PROFILE.ageLength,
+    ageLoop: CANONICAL_INITIAL_VISUAL_PROFILE.ageLoop,
+    refractoryGradientStops: encodeGradientStops(
+      CANONICAL_INITIAL_VISUAL_PROFILE.refractoryGradientStops,
     ),
+    trailGradientStops: encodeGradientStops(
+      CANONICAL_INITIAL_VISUAL_PROFILE.trailGradientStops,
+    ),
+    trailLength: CANONICAL_INITIAL_VISUAL_PROFILE.trailLength,
+    trailLoop: CANONICAL_INITIAL_VISUAL_PROFILE.trailLoop,
     voxelAgeSizingMode: DEFAULT_VOLUME_VOXEL_AGE_SIZING_MODE,
     voxelFill: DEFAULT_VOLUME_VOXEL_FILL,
     voxelMinFill: DEFAULT_VOLUME_VOXEL_MIN_FILL,
@@ -164,10 +160,12 @@ export function createVolumeSnapshotFromPartial(
       seedParameters: { ...state.seedParameters },
       seedRegion: { ...state.seedRegion },
       lineages: state.lineages.map((lineage) => ({ ...lineage })),
+      visualLayers: { ...state.visualLayers },
       ageGradientStops: cloneGradientStops(state.ageGradientStops),
       refractoryGradientStops: cloneGradientStops(
         state.refractoryGradientStops,
       ),
+      trailGradientStops: cloneGradientStops(state.trailGradientStops),
     },
   };
 }
@@ -206,11 +204,12 @@ export function createVolumeInstrumentSnapshot(
       lineages: state.lineages.map((lineage) => ({ ...lineage })),
       selectedLineageId: state.selectedLineageId,
       backgroundColor: state.backgroundColor,
-      liveColor: state.liveColor,
-      refractoryAliveColor: state.refractoryAliveColor,
+      monoColor: state.monoColor,
+      monoColorEnabled: state.monoColorEnabled,
       lineageColorEnabled: state.lineageColorEnabled,
       lineageMixAmount: state.lineageMixAmount,
-      colorMode: state.colorMode,
+      visualLayers: { ...state.visualLayers },
+      trailOnset: state.trailOnset,
       ageGradientStops: state.ageGradientStops.map(
         ({ color, position }) => [color, position],
       ),
@@ -219,6 +218,11 @@ export function createVolumeInstrumentSnapshot(
       refractoryGradientStops: state.refractoryGradientStops.map(
         ({ color, position }) => [color, position],
       ),
+      trailGradientStops: state.trailGradientStops.map(
+        ({ color, position }) => [color, position],
+      ),
+      trailLength: state.trailLength,
+      trailLoop: state.trailLoop,
       voxelAgeSizingMode: state.voxelAgeSizingMode,
       voxelFill: state.voxelFill,
       voxelMinFill: state.voxelMinFill,
@@ -320,9 +324,10 @@ export function createVolumeInstrumentSnapshotPatch(
       hasMultipleLineages(lineages) && snapshot.state.lineageColorEnabled,
     lineageMixAmount: clamp(snapshot.state.lineageMixAmount, 0, 1),
     backgroundColor: snapshot.state.backgroundColor,
-    liveColor: snapshot.state.liveColor,
-    refractoryAliveColor: snapshot.state.refractoryAliveColor,
-    colorMode: snapshot.state.colorMode,
+    monoColor: snapshot.state.monoColor,
+    monoColorEnabled: snapshot.state.monoColorEnabled,
+    visualLayers: { ...snapshot.state.visualLayers },
+    trailOnset: snapshot.state.trailOnset,
     ageGradientStops: decodeGradientStops(
       snapshot.state.ageGradientStops,
     ),
@@ -335,6 +340,15 @@ export function createVolumeInstrumentSnapshotPatch(
     refractoryGradientStops: decodeGradientStops(
       snapshot.state.refractoryGradientStops,
     ),
+    trailGradientStops: decodeGradientStops(
+      snapshot.state.trailGradientStops,
+    ),
+    trailLength: clampInteger(
+      snapshot.state.trailLength,
+      1,
+      MAX_PHASE_LENGTH_STEPS,
+    ),
+    trailLoop: snapshot.state.trailLoop,
     voxelAgeSizingMode: snapshot.state.voxelAgeSizingMode,
     voxelFill,
     voxelMinFill: clamp(
@@ -360,6 +374,14 @@ export function createVolumeInstrumentSnapshotPatch(
 function cloneGradientStops(stops: InstrumentSnapshotGradientStop[]) {
   return stops.map(
     ([color, position]): InstrumentSnapshotGradientStop => [color, position],
+  );
+}
+
+function encodeGradientStops(
+  stops: readonly { color: string; position: number }[],
+) {
+  return stops.map(
+    ({ color, position }): InstrumentSnapshotGradientStop => [color, position],
   );
 }
 

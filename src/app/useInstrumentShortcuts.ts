@@ -5,10 +5,7 @@ import {
   type VisualCompositionId,
 } from '../constants/visualCompositions';
 import type { BrushShape } from '../simulation/brush/brushTypes';
-import type {
-  VolumeColorMode,
-  VolumeNeighborhoodId,
-} from '../state/volume/volumeTypes';
+import type { VolumeNeighborhoodId } from '../state/volume/volumeTypes';
 import {
   getAdjacentRuleNeighborhood,
   getRuleNeighborhoodId,
@@ -57,12 +54,6 @@ const BRUSH_SHAPE_SHORTCUTS: Record<number, BrushShape> = {
   3: 'circle',
   4: 'custom',
   5: 'pattern',
-};
-const VOLUME_COLOR_MODE_SHORTCUTS: Record<number, VolumeColorMode> = {
-  1: 'mono',
-  2: 'age',
-  3: 'lifecycle',
-  4: 'refractory',
 };
 const VOLUME_NEIGHBORHOOD_SHORTCUTS: Record<
   number,
@@ -284,11 +275,21 @@ function handleVolumeShortcut(event: KeyboardEvent) {
   const digit = getDigitShortcut(event);
 
   if (digit !== null) {
-    const colorMode = VOLUME_COLOR_MODE_SHORTCUTS[digit];
+    const composition = VISUAL_COMPOSITION_SHORTCUTS[digit];
 
-    if (colorMode) {
+    if (composition) {
       event.preventDefault();
-      state.setColorMode(colorMode);
+      const recipe = getVisualCompositionRecipe(composition);
+      state.setVisualLayers({
+        ...recipe.visualLayers,
+        refractory: state.visualLayers.refractory,
+      });
+      if (recipe.trailOnset !== undefined) {
+        state.setTrailOnset(recipe.trailOnset);
+      }
+    } else if (digit === REFRACTORY_LAYER_SHORTCUT) {
+      event.preventDefault();
+      state.toggleVisualLayer('refractory');
     }
     return;
   }

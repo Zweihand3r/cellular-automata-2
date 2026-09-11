@@ -1,21 +1,20 @@
+import type { VisualLayerId } from '../../constants/visualLayers';
+import type { VisualGenerationContext } from '../../visual/visualGenerationContext';
+import type {
+  AgeLayerRandomizerStyleSelection,
+  RefractoryLayerRandomizerStyleSelection,
+  TrailLayerRandomizerStyleSelection,
+} from '../../visual/visualLayerRandomizerContract';
 import type {
   SharedRandomizerStrategies,
+  VisualFamilyStrategySelection,
 } from '../randomizer/randomizerStrategyTypes';
-import type {
-  LifecycleGradientStyleId,
-  RefractoryGradientStyleId,
-} from '../../constants/visualPresets';
-
-export type RefractoryGradientStyleSelection = 'any' | RefractoryGradientStyleId;
-export type LifecycleGradientStyleSelection =
-  | 'any'
-  | LifecycleGradientStyleId;
 
 export type VolumeRandomizerLockSection =
   | 'ageLength'
   | 'ageLoop'
   | 'backgroundColor'
-  | 'colorMode'
+  | 'composition'
   | 'rule'
   | 'ruleNeighborhood'
   | 'seed'
@@ -23,25 +22,36 @@ export type VolumeRandomizerLockSection =
   | 'seedMode'
   | 'seedRegion'
   | 'seedVariant'
+  | 'trailLength'
+  | 'trailLoop'
+  | 'trailOnset'
   | 'visual';
 
-export type VolumeRandomizerLocks =
-  Record<VolumeRandomizerLockSection, boolean>;
-
+export type VolumeRandomizerLocks = Record<
+  VolumeRandomizerLockSection,
+  boolean
+>;
 export type VolumeSeedLockBehavior = 'keep-volume' | 'reapply';
+export type VolumeVisualLayerColorLinks = Record<VisualLayerId, boolean>;
 
-export type VolumeRandomizerStrategies = SharedRandomizerStrategies & {
-  lifecycleGradient: LifecycleGradientStyleSelection;
-  refractoryGradient: RefractoryGradientStyleSelection;
+export type VolumeRandomizerStrategies = Omit<
+  SharedRandomizerStrategies,
+  'ageGradient'
+> & {
+  ageGradient: AgeLayerRandomizerStyleSelection;
+  refractoryGradient: RefractoryLayerRandomizerStyleSelection;
+  trailGradient: TrailLayerRandomizerStyleSelection;
+  visualFamily: VisualFamilyStrategySelection;
 };
 
-export type VolumeRandomizerStrategyTarget =
-  keyof VolumeRandomizerStrategies;
+export type VolumeRandomizerStrategyTarget = keyof VolumeRandomizerStrategies;
 
 export type VolumeRandomizerState = {
+  visualGenerationContext: VisualGenerationContext;
   strategies: VolumeRandomizerStrategies;
   locks: VolumeRandomizerLocks;
   seedLockBehavior: VolumeSeedLockBehavior;
+  visualLayerColorLinks: VolumeVisualLayerColorLinks;
 };
 
 export type VolumeRandomizerActions = {
@@ -49,32 +59,37 @@ export type VolumeRandomizerActions = {
   randomizeAgeGradientStopColors: () => void;
   randomizeAllInstrument: () => void;
   randomizeInstrument: () => void;
-  randomizeLifecycleGradient: () => void;
   randomizeRefractoryGradient: () => void;
   randomizeRefractoryGradientStopColors: () => void;
+  randomizeTrailGradient: () => void;
+  randomizeTrailGradientStopColors: () => void;
+  randomizeVisualFamily: () => void;
   randomizeRuleForCurrentNeighborhood: () => void;
   randomizeRuleSection: () => void;
   randomizeSeedSection: () => void;
   randomizeVisualSection: () => void;
   resetRandomizerStrategies: () => void;
   resetRandomizerLocks: () => void;
-  setRandomizerStrategy: <
-    TTarget extends VolumeRandomizerStrategyTarget,
-  >(
+  setRandomizerStrategy: <TTarget extends VolumeRandomizerStrategyTarget>(
     target: TTarget,
     strategy: VolumeRandomizerStrategies[TTarget],
   ) => void;
   setSeedLockBehavior: (behavior: VolumeSeedLockBehavior) => void;
-  toggleRandomizerLock: (
-    section: VolumeRandomizerLockSection,
+  setVisualLayerColorLinked: (
+    layer: VisualLayerId,
+    linked: boolean,
   ) => void;
+  toggleRandomizerLock: (section: VolumeRandomizerLockSection) => void;
 };
 
-export type VolumeRandomizerStore =
-  & VolumeRandomizerState
-  & VolumeRandomizerActions;
+export type VolumeRandomizerStore = VolumeRandomizerState & VolumeRandomizerActions;
 
 export type {
-  AgeGradientStyleSelection,
   InstrumentRandomizerFocus,
+  VisualFamilyStrategySelection,
 } from '../randomizer/randomizerStrategyTypes';
+export type {
+  AgeLayerRandomizerStyleSelection,
+  RefractoryLayerRandomizerStyleSelection,
+  TrailLayerRandomizerStyleSelection,
+} from '../../visual/visualLayerRandomizerContract';

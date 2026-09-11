@@ -7,7 +7,7 @@ Record<VolumeRandomizerLockSection, string> = {
   ageLength: 'age length',
   ageLoop: 'age loop',
   backgroundColor: 'background color',
-  colorMode: 'shading mode',
+  composition: 'composition',
   rule: 'rule randomizer',
   ruleNeighborhood: 'rule neighborhood',
   seed: 'seed randomizer',
@@ -15,5 +15,8 @@ Record<VolumeRandomizerLockSection, string> = {
   seedMode: 'seed mode',
   seedRegion: 'seed area',
   seedVariant: 'seed variant',
+  trailLength: 'trails length',
+  trailLoop: 'trails loop',
+  trailOnset: 'trails onset',
   visual: 'visual randomizer',
 };

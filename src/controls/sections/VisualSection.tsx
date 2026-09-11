@@ -6,6 +6,7 @@ import {
 } from '../../visual/visualLayerRandomizerContract';
 import { getVisualCompositionId } from '../../constants/visualCompositions';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { applyVisualPreset } from '../../state/applyVisualPreset';
 import { selectNoCellColorsVisible } from '../../state/instrument/selectors';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
@@ -131,6 +132,7 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
             <VisualPresetMenu
               size={HEADER_ACTION_SIZE}
               variant="toolbar"
+              onSelectPreset={applyVisualPreset}
             />
           ),
           id: 'visual-presets',
@@ -182,7 +184,7 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
         onChange={(value) => setRandomizerStrategy('visualFamily', value)}
         onEditorOpen={onVisualCustomizationOpen}
         onRandomize={randomizeVisualFamily}
-        presetMenu={<VisualPresetMenu />}
+        presetMenu={<VisualPresetMenu onSelectPreset={applyVisualPreset} />}
       />
 
       <CompactGradientSummary

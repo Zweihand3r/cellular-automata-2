@@ -1,5 +1,4 @@
 import type {
-  VolumeColorMode,
   VolumeCameraMode,
   VolumeGridDimensions,
   VolumeNeighborhoodId,
@@ -8,6 +7,7 @@ import type {
   VolumeVoxelAgeSizingMode,
   VolumeWorldShape,
 } from '../../../state/volume/volumeTypes';
+import type { TrailOnset, VisualLayers } from '../../../constants/visualLayers';
 import type { SeedAgeStampMode } from '../../../constants/seedOptions';
 import type {
   CompiledAgeGradient,
@@ -31,15 +31,14 @@ export type VolumeEngineSettings = {
   backgroundColor: string;
   boundsVisible: boolean;
   birth: number[];
-  colorMode: VolumeColorMode;
   gridDimensions: VolumeGridDimensions;
   indexedLineageCount: number;
   lineageColorEnabled: boolean;
   lineageColors: string[];
   lineageMixAmount: number;
-  liveColor: string;
+  monoColor: string;
+  monoColorEnabled: boolean;
   neighborhoodId: VolumeNeighborhoodId;
-  refractoryAliveColor: string;
   refractoryGradient: CompiledGradient;
   seedLineageIds: number[];
   seedParameters: SeedParameterValues;
@@ -55,6 +54,10 @@ export type VolumeEngineSettings = {
   seedInspectionPosition: number;
   stateCount: number;
   survival: number[];
+  trailGradient: CompiledAgeGradient;
+  trailLoop: boolean;
+  trailOnset: TrailOnset;
+  visualLayers: VisualLayers;
   voxelAgeSizingMode: VolumeVoxelAgeSizingMode;
   voxelFill: number;
   voxelMinFill: number;

@@ -1,5 +1,5 @@
 import { VISUAL_PRESETS } from '../../../../constants/visualFamilyPresets';
-import { applyVisualPreset } from '../../../../state/applyVisualPreset';
+import type { VisualPreset } from '../../../../constants/visualFamilyPresets';
 import { PresetMenu } from '../../ui/PresetMenu';
 import { formatVisualStrategy } from './visualRandomizerPresentation';
 import { VisualPresetPreview } from './VisualPresetPreview';
@@ -7,9 +7,11 @@ import { VisualPresetTooltip } from './VisualPresetTooltip';
 import './VisualPresetMenu.css';
 
 export function VisualPresetMenu({
+  onSelectPreset,
   size,
   variant = 'button',
 }: {
+  onSelectPreset: (preset: VisualPreset) => void;
   size?: number | string;
   variant?: 'button' | 'toolbar';
 }) {
@@ -29,7 +31,7 @@ export function VisualPresetMenu({
       )}
       size={size}
       variant={variant}
-      onSelect={applyVisualPreset}
+      onSelect={onSelectPreset}
     />
   );
 }
