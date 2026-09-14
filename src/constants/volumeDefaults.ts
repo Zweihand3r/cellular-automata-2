@@ -7,7 +7,7 @@ import type {
 import type { VolumeRule } from '../simulation/volume/rules/volumeRule';
 import { DEFAULT_MONO_COLOR } from './visualPresets';
 
-export const DEFAULT_VOLUME_RESOLUTION = 48;
+export const DEFAULT_VOLUME_RESOLUTION = 64;
 export const MIN_VOLUME_RESOLUTION = 32;
 export const MAX_VOLUME_RESOLUTION = 128;
 export const VOLUME_RESOLUTION_WARNING_THRESHOLD = 80;
