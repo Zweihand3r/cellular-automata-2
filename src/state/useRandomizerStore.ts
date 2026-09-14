@@ -220,6 +220,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
             strategies.ageGradient,
             visualLayerColorLinks.age,
             visualGenerationContext,
+            '2d',
           ),
         );
 
@@ -255,6 +256,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
             strategies.trailGradient,
             visualLayerColorLinks.trails,
             visualGenerationContext,
+            '2d',
           ),
         );
 
@@ -287,6 +289,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
             state,
             locks,
             {
+              instrumentId: '2d',
               backgroundBehavior: 'preserve',
               ...familyGeneration,
               stateCount: state.rule.stateCount,
@@ -313,6 +316,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
             strategies.refractoryGradient,
             visualLayerColorLinks.refractory,
             visualGenerationContext,
+            '2d',
           ),
         );
 
@@ -334,6 +338,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
           (state) => createRandomRefractoryGradientStopColorsPatch(
             state,
             state.rule.stateCount,
+            '2d',
           ),
         );
       },
@@ -456,7 +461,7 @@ function createVisualFamilyGeneration(
 ) {
   return {
     backgroundColor,
-    strategy: resolveVisualFamilyStrategy(strategies),
+    strategy: resolveVisualFamilyStrategy(strategies, '2d'),
   };
 }
 

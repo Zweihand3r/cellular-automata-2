@@ -1,3 +1,4 @@
+import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
 import type { GridMetrics } from '../engine/engineTypes';
 import type {
   VolumeGridDimensions,
@@ -20,10 +21,6 @@ export const INITIAL_SEED_REGION: SeedRegion = {
   xOffset: 0,
   yOffset: 0,
 };
-
-const FULL_CANVAS_REGION_CHANCE = 0.5;
-const FULL_CANVAS_SQUARE_CHANCE = 0.25;
-const BOUNDED_SQUARE_CHANCE = 0.75;
 
 export function createFullSeedRegion(
   gridMetrics: GridMetrics,
@@ -138,8 +135,10 @@ export function seedRegionIsFull(
 export function createRandomSeedRegion(
   gridMetrics: GridMetrics,
 ): SeedRegion {
-  if (rollChance(FULL_CANVAS_REGION_CHANCE)) {
-    return rollChance(FULL_CANVAS_SQUARE_CHANCE)
+  if (rollChance(RANDOMIZER_CONFIG['2d'].seed.region.fullSizeChance)) {
+    return rollChance(
+      RANDOMIZER_CONFIG['2d'].seed.region.largestSquareChanceWithinFullSize,
+    )
       ? createLargestCenteredSquareRegion(gridMetrics)
       : createFullSeedRegion(gridMetrics);
   }
@@ -152,7 +151,7 @@ export function createRandomSeedRegion(
     yOffset: 0,
   };
 
-  if (rollChance(0.25)) {
+  if (rollChance(RANDOMIZER_CONFIG['2d'].seed.region.offsetChanceWithinBounded)) {
     const axis = choose(['x', 'y'] as const);
 
     if (axis === 'x') {
@@ -190,7 +189,7 @@ function createLargestCenteredSquareRegion(
 function createRandomBoundedSeedSize(
   gridMetrics: GridMetrics,
 ) {
-  if (rollChance(BOUNDED_SQUARE_CHANCE)) {
+  if (rollChance(RANDOMIZER_CONFIG['2d'].seed.region.squareChanceWithinBounded)) {
     const size = Math.max(
       1,
       Math.round(
@@ -339,7 +338,7 @@ export function volumeSeedRegionIsFull(
 export function createRandomVolumeSeedRegion(
   dimensions: VolumeGridDimensions,
 ): VolumeSeedRegion {
-  if (rollChance(0.5)) {
+  if (rollChance(RANDOMIZER_CONFIG['3d'].seed.region.fullSizeChance)) {
     return createFullVolumeSeedRegion(dimensions);
   }
 
@@ -357,7 +356,7 @@ export function createRandomVolumeSeedRegion(
     zOffset: 0,
   };
 
-  if (rollChance(0.25)) {
+  if (rollChance(RANDOMIZER_CONFIG['3d'].seed.region.offsetChanceWithinBounded)) {
     const axis = choose(['x', 'y', 'z'] as const);
     const offset = axis === 'x'
       ? randomNonzeroRegionOffset(dimensions.width, width)
@@ -434,7 +433,9 @@ function centeredRegionStart(
 
 function randomRegionSizes(gridSizes: readonly number[]) {
   const sharedScale = randomFloat(0.3, 0.75);
-  const scales = rollChance(0.65)
+  const scales = rollChance(
+    RANDOMIZER_CONFIG['3d'].seed.region.sharedScaleChanceWithinBounded,
+  )
     ? gridSizes.map(() => sharedScale)
     : gridSizes.map(() => randomFloat(0.3, 0.75));
 

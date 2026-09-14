@@ -1,3 +1,4 @@
+import { RANDOMIZER_CONFIG, type RandomizerInstrumentId } from '../constants/randomizerConfig';
 import type {
   AgeGradientStop,
   VisualFamilyStrategyId,
@@ -5,10 +6,9 @@ import type {
 import { createColorContext, type ColorContext } from '../utilities/paletteUtils';
 import {
   choose,
-  pickWeighted,
+  pickWeightedKey,
   randomInteger,
   rollChance,
-  type WeightedOption,
 } from '../utilities/randomUtils';
 import {
   chooseDirectionalFamilyVariant,
@@ -43,6 +43,7 @@ export type RandomVisualFamilyGradient = {
 };
 
 export type RandomVisualFamilyGradientOptions = {
+  instrumentId: RandomizerInstrumentId;
   strategy?: VisualFamilyStrategyId;
   backgroundColor: string;
 };
@@ -54,22 +55,9 @@ type VisualFamilyGradientPatch = Omit<
 
 const DIVERGENCE_VARIANTS = ['split', 'converge'] as const;
 
-const WEIGHTED_VISUAL_FAMILY_STRATEGIES: Array<
-  WeightedOption<VisualFamilyStrategyId>
-> = [
-  { value: 'cycle', weight: 0.14 },
-  { value: 'rise-fall', weight: 0.16 },
-  { value: 'flare-echo', weight: 0.13 },
-  { value: 'loop-fade', weight: 0.13 },
-  { value: 'burn-in', weight: 0.1 },
-  { value: 'divergence', weight: 0.12 },
-  { value: 'polarity', weight: 0.1 },
-  { value: 'heatmap', weight: 0.07 },
-  { value: 'plasma', weight: 0.05 },
-];
-
 export function createRandomVisualFamilyGradient({
-  strategy = pickRandomVisualFamilyStrategy(),
+  instrumentId,
+  strategy = pickRandomVisualFamilyStrategy(instrumentId),
   backgroundColor,
 }: RandomVisualFamilyGradientOptions): RandomVisualFamilyGradient {
   const background = createColorContext(backgroundColor);
@@ -369,6 +357,6 @@ function createPlasmaFamily(
   };
 }
 
-export function pickRandomVisualFamilyStrategy() {
-  return pickWeighted(WEIGHTED_VISUAL_FAMILY_STRATEGIES);
+export function pickRandomVisualFamilyStrategy(instrumentId: RandomizerInstrumentId) {
+  return pickWeightedKey(RANDOMIZER_CONFIG[instrumentId].visual.familyStrategyWeights);
 }

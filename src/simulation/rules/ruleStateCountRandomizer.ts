@@ -1,25 +1,32 @@
+import { RANDOMIZER_CONFIG, type RandomizerInstrumentId } from '../../constants/randomizerConfig';
+import { pickWeightedKey } from '../../utilities/randomUtils';
 import type { RuleStateFamily } from './ruleCatalog';
 import type { RandomSource } from './ruleRandomizerContract';
 
+export type RuleStateCountBandId = 'short' | 'medium' | 'long';
+
+const STATE_COUNT_BANDS = {
+  short: [3, 8],
+  medium: [9, 24],
+  long: [25, 64],
+} as const satisfies Record<RuleStateCountBandId, readonly [number, number]>;
+
 export function createRandomRuleStateCount(
   stateFamily: RuleStateFamily,
+  instrumentId: RandomizerInstrumentId,
   random: RandomSource = Math.random,
 ) {
   if (stateFamily === 'binary') {
     return 2;
   }
 
-  const roll = random();
-
-  if (roll < 0.68) {
-    return randomInteger(3, 8, random);
-  }
-
-  if (roll < 0.92) {
-    return randomInteger(9, 24, random);
-  }
-
-  return randomInteger(25, 64, random);
+  const band = pickWeightedKey(
+    RANDOMIZER_CONFIG[instrumentId].rule.stateCountBandWeights,
+    undefined,
+    random,
+  );
+  const [min, max] = STATE_COUNT_BANDS[band];
+  return randomInteger(min, max, random);
 }
 
 function randomInteger(

@@ -1,3 +1,4 @@
+import type { RandomizerInstrumentId } from '../constants/randomizerConfig';
 import type {
   AgeGradientStop,
   VisualFamilyStrategyId,
@@ -21,6 +22,7 @@ export type RandomVisualFamily = {
 };
 
 export type RandomVisualFamilyOptions = {
+  instrumentId: RandomizerInstrumentId;
   strategy?: VisualFamilyStrategyId;
   backgroundColor?: string;
   stateCount: number;
@@ -28,12 +30,14 @@ export type RandomVisualFamilyOptions = {
 };
 
 export function createRandomVisualFamily({
+  instrumentId,
   strategy,
   backgroundColor = createRandomBackgroundColor(),
   stateCount,
   trailOnset,
 }: RandomVisualFamilyOptions): RandomVisualFamily {
   const familyGradient = createRandomVisualFamilyGradient({
+    instrumentId,
     backgroundColor,
     strategy,
   });

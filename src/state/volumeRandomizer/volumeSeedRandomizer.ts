@@ -1,7 +1,4 @@
-import {
-  SEED_AGE_STAMP_OPTIONS,
-  type SeedAgeStampMode,
-} from '../../constants/seedOptions';
+import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
 import {
   createRandomizedVolumeSeedSettings,
   type VolumeSeedRandomizerTarget,
@@ -15,7 +12,7 @@ import {
 import type {
   VolumeSeedPreset,
 } from '../../simulation/volume/seeding/volumeSeedTypes';
-import { pickWeighted } from '../../utilities/randomUtils';
+import { pickWeightedKey } from '../../utilities/randomUtils';
 import type {
   VolumeInstrumentState,
 } from '../volume/volumeTypes';
@@ -138,10 +135,5 @@ function resolveVolumeSeedRandomizerTarget(
 }
 
 function pickRandomSeedAgeStampMode() {
-  return pickWeighted<SeedAgeStampMode>(
-    SEED_AGE_STAMP_OPTIONS.map(({ value }) => ({
-      value,
-      weight: value === 'none' ? 0.5 : 0.1,
-    })),
-  );
+  return pickWeightedKey(RANDOMIZER_CONFIG['3d'].seed.ageStampWeights);
 }

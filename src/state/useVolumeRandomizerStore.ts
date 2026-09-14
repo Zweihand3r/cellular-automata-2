@@ -299,7 +299,7 @@ function createVolumeVisualFamilyGeneration(
 ) {
   return {
     backgroundColor,
-    strategy: resolveVisualFamilyStrategy(strategies),
+    strategy: resolveVisualFamilyStrategy(strategies, '3d'),
   };
 }
 

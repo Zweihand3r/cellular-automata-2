@@ -1,4 +1,5 @@
-import { choose, pickWeighted, randomFloat, randomInteger, rollChance } from '../../utilities/randomUtils';
+import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
+import { pickWeightedKey, randomFloat, randomInteger, rollChance } from '../../utilities/randomUtils';
 import { createCustomMoore8Rule, type Moore8Rule } from './moore8Rule';
 import {
   getRuleNeighborhood,
@@ -47,16 +48,6 @@ type DensityRange = readonly [number, number];
 type RandomDensityBandOptions = DensityBandOptions & {
   minDensitySpan?: number;
 };
-
-const nativeProfileWeights = [
-  { value: 'balanced' as const, weight: 0.25 },
-  { value: 'maze' as const, weight: 0.18 },
-  { value: 'bloom' as const, weight: 0.15 },
-  { value: 'sparse-geometry' as const, weight: 0.15 },
-  { value: 'domain' as const, weight: 0.12 },
-  { value: 'phoenix' as const, weight: 0.1 },
-  { value: 'parity' as const, weight: 0.05 },
-];
 
 export const NATIVE_RULE_PROFILES: NativeRuleProfileOption[] = [
   { id: 'balanced', label: 'Balanced' },
@@ -120,11 +111,9 @@ export function createRandomStructuredRuleForNeighborCount(
   const context = {
     maxNeighborCount: Math.max(1, Math.floor(maxNeighborCount)),
   };
-  const nativeProfile = choose([
-    'balanced',
-    'maze',
-    'sparse-geometry',
-  ] as const);
+  const nativeProfile = pickWeightedKey(
+    RANDOMIZER_CONFIG['2d'].rule.proceduralProfileWeights.structured,
+  );
 
   return normalizeRule(
     createRuleForProfile(context, nativeProfile),
@@ -136,7 +125,7 @@ function resolveRuleProfile(
   profile: RuleGenerationProfileHint | undefined,
 ): ResolvedRuleProfileId {
   if (!profile) {
-    return pickWeighted(nativeProfileWeights);
+    return pickWeightedKey(RANDOMIZER_CONFIG['2d'].rule.proceduralProfileWeights.any);
   }
 
   if (isVolumeRuleProfile(profile)) {

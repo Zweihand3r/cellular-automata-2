@@ -1,3 +1,4 @@
+import { RANDOMIZER_CONFIG, type RandomizerInstrumentId } from '../constants/randomizerConfig';
 import {
   MAX_AGE_GRADIENT_STOPS,
   type AgeGradientStyleId,
@@ -7,7 +8,7 @@ import {
 import { hslToHex } from '../utilities/colorUtils';
 import { lerp } from '../utilities/numberUtils';
 import { createColorContext, type ColorContext } from '../utilities/paletteUtils';
-import { choose, pickWeighted, randomInteger, rollChance, type WeightedOption } from '../utilities/randomUtils';
+import { choose, pickWeightedKey, randomInteger, rollChance, type WeightedOption } from '../utilities/randomUtils';
 import {
   createFlowGradientStops,
   createFlowGradientStopsFromColors,
@@ -31,6 +32,7 @@ export type RandomAgeGradient = {
 };
 
 export type RandomAgeGradientOptions = {
+  instrumentId: RandomizerInstrumentId;
   style?: AgeGradientStyleId;
   backgroundColor: string;
   sourceColors?: readonly string[];
@@ -40,13 +42,6 @@ export type RandomAgeGradientStopColorsOptions = {
   backgroundColor: string;
   stops: AgeGradientStop[];
 };
-
-const WEIGHTED_STYLES: Array<WeightedOption<AgeGradientStyleId>> = [
-  { value: 'pulse', weight: 0.35 },
-  { value: 'flow', weight: 0.25 },
-  { value: 'rise', weight: 0.2 },
-  { value: 'flare', weight: 0.2 },
-];
 
 const WEIGHTED_DISTRIBUTIONS = {
   rise: [
@@ -67,7 +62,8 @@ const WEIGHTED_DISTRIBUTIONS = {
 >;
 
 export function createRandomAgeGradient({
-  style = pickWeightedStyle(),
+  instrumentId,
+  style = pickWeightedKey(RANDOMIZER_CONFIG[instrumentId].visual.ageArchetypeWeights),
   backgroundColor,
   sourceColors,
 }: RandomAgeGradientOptions): RandomAgeGradient {
@@ -311,8 +307,4 @@ function pickPaletteHue(background: ColorContext, index: number) {
   ]);
 
   return background.paletteHue + hueOffsets[index % hueOffsets.length] + randomInteger(-14, 14);
-}
-
-function pickWeightedStyle() {
-  return pickWeighted(WEIGHTED_STYLES);
 }

@@ -1,3 +1,4 @@
+import type { RandomizerInstrumentId } from '../../constants/randomizerConfig';
 import type {
   AgeGradientStop,
   VisualFamilyStrategyId,
@@ -30,6 +31,7 @@ export type VisualFamilyRandomizerLocks = {
 };
 
 type RandomVisualFamilyPatchOptions = {
+  instrumentId: RandomizerInstrumentId;
   backgroundBehavior?: 'lock-aware' | 'preserve';
   backgroundColor?: string;
   stateCount: number;
@@ -46,6 +48,7 @@ export function createRandomVisualFamilyPatch(
   state: VisualFamilyRandomizerState,
   locks: VisualFamilyRandomizerLocks,
   {
+    instrumentId,
     backgroundBehavior = 'lock-aware',
     backgroundColor,
     stateCount,
@@ -56,6 +59,7 @@ export function createRandomVisualFamilyPatch(
   const preserveBackground = backgroundBehavior === 'preserve'
     || locks.backgroundColor;
   const visual = createRandomVisualFamily({
+    instrumentId,
     strategy,
     backgroundColor: preserveBackground
       ? state.backgroundColor
@@ -81,8 +85,9 @@ export function createRandomVisualFamilyPatch(
 
 export function resolveVisualFamilyStrategy(
   strategies: { visualFamily: 'any' | VisualFamilyStrategyId },
+  instrumentId: RandomizerInstrumentId,
 ): VisualFamilyStrategyId {
   return strategies.visualFamily === 'any'
-    ? pickRandomVisualFamilyStrategy()
+    ? pickRandomVisualFamilyStrategy(instrumentId)
     : strategies.visualFamily;
 }

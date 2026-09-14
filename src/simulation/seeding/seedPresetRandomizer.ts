@@ -1,5 +1,6 @@
+import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
 import type { SeedAgeStampMode } from '../../constants/seedOptions';
-import { choose, rollChance } from '../../utilities/randomUtils';
+import { pickWeighted, rollChance } from '../../utilities/randomUtils';
 import type { GridMetrics } from '../engine/engineTypes';
 import {
   getVisibleCenteredBandIndexRange,
@@ -33,8 +34,6 @@ import {
   varyCoupledSeedParameters,
 } from './seedRandomizerUtils';
 
-const DEFAULT_MUTATION_CHANCE = 0.5;
-
 export type SeedRandomizerTarget = {
   patternId?: SeedPatternId;
   variant?: string;
@@ -59,7 +58,7 @@ export function createRandomizedSeedSettings({
   ageStampMode,
   gridMetrics,
   inverted,
-  mutationChance = DEFAULT_MUTATION_CHANCE,
+  mutationChance = RANDOMIZER_CONFIG['2d'].seed.mutationChance,
   presets = SEED_PRESETS,
   region: preservedRegion,
   target,
@@ -126,11 +125,17 @@ function chooseResolvedPreset(
     ),
   );
 
-  return candidates.length > 0
-    ? choose(candidates)
+  const eligiblePresets = candidates.length > 0
+    ? candidates
     : patternCandidates.length > 0
-      ? choose(patternCandidates)
-      : choose(resolvedPresets);
+      ? patternCandidates
+      : resolvedPresets;
+
+  // Weight each preset after target/variant fallback, preserving catalog-size bias.
+  return pickWeighted(eligiblePresets.map((value) => ({
+    value,
+    weight: RANDOMIZER_CONFIG['2d'].seed.presetWeightByPattern[value.preset.patternId],
+  })));
 }
 
 function resolvePreset(

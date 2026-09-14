@@ -1,3 +1,4 @@
+import { RANDOMIZER_CONFIG, type RandomizerInstrumentId } from '../constants/randomizerConfig';
 import type { AgeGradientStop } from '../constants/visualPresets';
 import type { TrailOnset } from '../constants/visualLayers';
 import {
@@ -11,9 +12,8 @@ import {
 import { clamp } from '../utilities/numberUtils';
 import { createColorContext } from '../utilities/paletteUtils';
 import {
-  pickWeighted,
+  pickWeightedKey,
   randomInteger,
-  type WeightedOption,
 } from '../utilities/randomUtils';
 import {
   createRandomColorOrder,
@@ -35,6 +35,7 @@ export type RefractoryLayerStyleOption = {
 };
 
 export type RefractoryLayerGradientOptions = {
+  instrumentId: RandomizerInstrumentId;
   ageGradientStops: AgeGradientStop[];
   backgroundColor: string;
   monoColor: string;
@@ -60,14 +61,6 @@ export const REFRACTORY_LAYER_STYLES: RefractoryLayerStyleOption[] = [
   { id: 'flow', label: 'Flow' },
   { id: 'fade', label: 'Fade' },
   { id: 'stain', label: 'Stain' },
-];
-
-const WEIGHTED_LAYER_STYLES: Array<
-  WeightedOption<RefractoryLayerStyleId>
-> = [
-  { value: 'flow', weight: 0.42 },
-  { value: 'fade', weight: 0.33 },
-  { value: 'stain', weight: 0.25 },
 ];
 
 export function createRandomRefractoryLayerGradient(
@@ -116,7 +109,9 @@ function createContextualSequence(
   count: number,
 ) {
   const { entryColor, exitColor } = resolveAnchors(options);
-  const style = options.style ?? pickWeighted(WEIGHTED_LAYER_STYLES);
+  const style = options.style ?? pickWeightedKey(
+    RANDOMIZER_CONFIG[options.instrumentId].visual.refractoryArchetypeWeights,
+  );
   if (options.sourceColors) {
     return createReusedContextualSequence(
       style,

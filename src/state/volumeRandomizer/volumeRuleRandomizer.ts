@@ -1,3 +1,4 @@
+import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
 import {
   findMatchingVolumeRuleCatalogEntry,
   VOLUME_RULE_CATALOG,
@@ -75,7 +76,7 @@ export function createVolumeRuleRandomizerResult(
   options: VolumeRuleRandomizationOptions = {},
   random: RandomSource = Math.random,
 ): RuleRandomizerResult<'3d', VolumeNeighborhoodId> | undefined {
-  const source = resolveRuleRandomizerSource(mode, random);
+  const source = resolveRuleRandomizerSource(mode, '3d', random);
 
   if (source === 'curated' || source === 'variation') {
     const anchor = selectCuratedRulePreset(
@@ -83,6 +84,7 @@ export function createVolumeRuleRandomizerResult(
       {
         instrumentId: '3d',
         neighborhoodIds,
+        neighborhoodWeights: RANDOMIZER_CONFIG['3d'].rule.neighborhoodWeights,
       },
       random,
     );
@@ -106,11 +108,14 @@ export function createVolumeRuleRandomizerResult(
   }
 
   const neighborhoodId = selectRuleRandomizerNeighborhood(
-    { neighborhoodIds },
+    {
+      neighborhoodIds,
+      neighborhoodWeights: RANDOMIZER_CONFIG['3d'].rule.neighborhoodWeights,
+    },
     random,
   );
   const stateFamily = selectRuleStateFamily(
-    {},
+    { instrumentId: '3d' },
     random,
   );
 

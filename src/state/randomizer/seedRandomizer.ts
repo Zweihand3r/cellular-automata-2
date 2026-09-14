@@ -1,7 +1,4 @@
-import {
-  SEED_AGE_STAMP_OPTIONS,
-  type SeedAgeStampMode,
-} from '../../constants/seedOptions';
+import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
 import {
   createRandomizedSeedSettings,
   type SeedRandomizerTarget,
@@ -10,7 +7,7 @@ import { getSeedPattern } from '../../simulation/seeding/seedPatterns';
 import { SEED_PRESETS } from '../../simulation/seeding/seedPresets';
 import { resolveConfiguredSeedLineageEncoding } from '../../simulation/seeding/seedLineages';
 import type { SeedSettings } from '../../simulation/seeding/seedTypes';
-import { pickWeighted } from '../../utilities/randomUtils';
+import { pickWeightedKey } from '../../utilities/randomUtils';
 import type { InstrumentState } from '../instrument/instrumentTypes';
 import type {
   RandomizerLocks,
@@ -178,10 +175,5 @@ function resolveRetainedSeedModePatch(
 }
 
 function pickRandomSeedAgeStampMode() {
-  return pickWeighted<SeedAgeStampMode>(
-    SEED_AGE_STAMP_OPTIONS.map(({ value }) => ({
-      value,
-      weight: value === 'none' ? 0.5 : 0.1,
-    })),
-  );
+  return pickWeightedKey(RANDOMIZER_CONFIG['2d'].seed.ageStampWeights);
 }

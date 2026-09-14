@@ -1,3 +1,4 @@
+import { RANDOMIZER_CONFIG } from '../../../constants/randomizerConfig';
 import type {
   SeedAgeStampMode,
 } from '../../../constants/seedOptions';
@@ -9,6 +10,7 @@ import {
 } from '../../seeding/patterns/seedPatternMath';
 import {
   choose,
+  pickWeighted,
   rollChance,
 } from '../../../utilities/randomUtils';
 import { createSeedValue } from '../../seeding/seedRandom';
@@ -49,8 +51,6 @@ import type {
   VolumeSeedSettings,
 } from './volumeSeedTypes';
 
-const DEFAULT_MUTATION_CHANCE = 0.5;
-
 export type VolumeSeedRandomizerTarget = {
   patternId?: VolumeSeedPatternId;
   variant?: string;
@@ -75,7 +75,7 @@ export function createRandomizedVolumeSeedSettings({
   ageStampMode,
   dimensions,
   inverted,
-  mutationChance = DEFAULT_MUTATION_CHANCE,
+  mutationChance = RANDOMIZER_CONFIG['3d'].seed.mutationChance,
   presets = VOLUME_SEED_PRESETS,
   region: preservedRegion,
   target,
@@ -155,11 +155,17 @@ function chooseResolvedPreset(
       ),
     );
 
-  return candidates.length > 0
-    ? choose(candidates)
+  const eligiblePresets = candidates.length > 0
+    ? candidates
     : patternCandidates.length > 0
-      ? choose(patternCandidates)
-      : choose(resolvedPresets);
+      ? patternCandidates
+      : resolvedPresets;
+
+  // Weight each preset after target/variant fallback, preserving catalog-size bias.
+  return pickWeighted(eligiblePresets.map((value) => ({
+    value,
+    weight: RANDOMIZER_CONFIG['3d'].seed.presetWeightByPattern[value.preset.patternId],
+  })));
 }
 
 function resolvePreset(

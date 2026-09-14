@@ -198,6 +198,7 @@ function createRandomVisualPatch(
         visualLayers: state.visualLayers,
       }
     : createRandomVisualComposition({
+        instrumentId: '2d',
         currentTrailOnset: state.trailOnset,
         profile: profile.composition,
         stateCount: state.rule.stateCount,
@@ -209,10 +210,11 @@ function createRandomVisualPatch(
     state,
     locks,
     {
+      instrumentId: '2d',
       backgroundColor: visualFamilyPlan?.backgroundColor,
       stateCount: state.rule.stateCount,
       strategy: visualFamilyPlan?.strategy
-        ?? resolveVisualFamilyStrategy(strategies),
+        ?? resolveVisualFamilyStrategy(strategies, '2d'),
       trailOnset,
     },
   );

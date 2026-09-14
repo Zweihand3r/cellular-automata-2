@@ -235,3 +235,21 @@ sequential Age/Refractory/Trails lifecycles without legacy mode paths.
   onset, length ranges, sizing, dissolve, transparency, or explicit expiry.
   Revisit only after the faithful port is visually and performance tested;
   expiry must be a new state rule, never inferred from a held terminal color.
+
+## Separate Randomizer Configuration Refactor (2026-09-14)
+
+Major Visual, Rule, and Seed roll weights/chances now live in the typed
+`src/constants/randomizerConfig.ts`, with separate 2D and Volume entries.
+Initial probabilities remain unchanged, including Mono/base-only and uniform
+Seed preset selection with its existing catalog-size bias. Shared weighted
+selection accepts relative weights and rejects invalid or zero-total eligible
+pools. Locks, eligibility, fallbacks, state-count ranges, and generation remain
+in their existing subsystems; developer tuning does not enter state or storage.
+See `src/state/randomizer/README.md` for the tuning contract.
+
+Implementation checks passed: 11,800 captured output/random-draw comparisons,
+targeted eligibility and instrument-separation probes, lint, and build. Vite
+reported a large-chunk warning. Review fixed config-only onset tuning's type
+error and weighted-selection underflow for subnormal totals; focused regression
+checks, baseline comparisons, lint, and build pass. This refactor does not
+complete Phase 7 browser verification or deferred Volume tuning.

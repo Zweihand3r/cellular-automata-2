@@ -1,3 +1,5 @@
+import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
+import { pickWeighted, pickWeightedKey, type RandomSource } from '../../utilities/randomUtils';
 import {
   getRuleCatalogEntryKey,
   normalizeOuterTotalisticRule,
@@ -76,7 +78,7 @@ export type RuleRandomizerResult<
   rule: OuterTotalisticRule;
 };
 
-export type RandomSource = () => number;
+export type { RandomSource } from '../../utilities/randomUtils';
 
 type RuleNeighborhoodSelectionRequest<
   TNeighborhoodId extends string,
@@ -86,25 +88,10 @@ type RuleNeighborhoodSelectionRequest<
 };
 
 type RuleStateFamilySelectionRequest = {
+  instrumentId: RuleInstrumentId;
   stateFamilies?: readonly RuleStateFamily[];
   stateFamilyWeights?: Partial<Record<RuleStateFamily, number>>;
 };
-
-type WeightedValue<T> = {
-  value: T;
-  weight: number;
-};
-
-const DEFAULT_STATE_FAMILY_WEIGHTS: Record<RuleStateFamily, number> = {
-  binary: 0.6,
-  generations: 0.4,
-};
-
-const MIXED_SOURCE_WEIGHTS: readonly WeightedValue<RuleRandomizerSource>[] = [
-  { value: 'curated', weight: 0.55 },
-  { value: 'variation', weight: 0.3 },
-  { value: 'procedural', weight: 0.15 },
-];
 
 export const DEFAULT_RULE_RANDOMIZER_MODE: RuleRandomizerMode = 'curated';
 
@@ -120,10 +107,15 @@ export const RULE_RANDOMIZER_MODE_OPTIONS = [
 
 export function resolveRuleRandomizerSource(
   mode: RuleRandomizerMode,
+  instrumentId: RuleInstrumentId,
   random: RandomSource = Math.random,
 ): RuleRandomizerSource {
   if (mode === 'mixed') {
-    return chooseWeighted(MIXED_SOURCE_WEIGHTS, random);
+    return pickWeightedKey(
+      RANDOMIZER_CONFIG[instrumentId].rule.sourceWeights,
+      undefined,
+      random,
+    );
   }
 
   return mode === 'variations' ? 'variation' : mode;
@@ -151,7 +143,7 @@ export function selectRuleRandomizerNeighborhood<
     return undefined;
   }
 
-  return chooseWeighted(
+  return pickWeighted(
     availableNeighborhoods.map((value) => ({
       value,
       weight: request.neighborhoodWeights?.[value] ?? 1,
@@ -161,7 +153,7 @@ export function selectRuleRandomizerNeighborhood<
 }
 
 export function selectRuleStateFamily(
-  request: RuleStateFamilySelectionRequest = {},
+  request: RuleStateFamilySelectionRequest,
   random: RandomSource = Math.random,
 ) {
   const availableFamilies = Array.from(
@@ -174,11 +166,11 @@ export function selectRuleStateFamily(
     return undefined;
   }
 
-  return chooseWeighted(
+  return pickWeighted(
     availableFamilies.map((value) => ({
       value,
       weight: request.stateFamilyWeights?.[value]
-        ?? DEFAULT_STATE_FAMILY_WEIGHTS[value],
+        ?? RANDOMIZER_CONFIG[request.instrumentId].rule.stateFamilyWeights[value],
     })),
     random,
   );
@@ -240,6 +232,7 @@ export function selectCuratedRulePreset<
 
   const stateFamily = selectRuleStateFamily(
     {
+      instrumentId: request.instrumentId,
       stateFamilies: availableFamilies,
       stateFamilyWeights: request.stateFamilyWeights,
     },
@@ -253,7 +246,7 @@ export function selectCuratedRulePreset<
     (entry) => entry.stateFamily === stateFamily,
   );
 
-  return chooseWeighted(
+  return pickWeighted(
     familyCatalog.map((value) => ({
       value,
       weight: value.randomizer.weight,
@@ -357,39 +350,4 @@ function getCustomIdentity() {
     id: 'custom',
     name: 'Custom',
   };
-}
-
-function chooseWeighted<T>(
-  options: readonly WeightedValue<T>[],
-  random: RandomSource,
-) {
-  if (options.length === 0) {
-    throw new Error('Cannot choose from an empty weighted collection.');
-  }
-
-  const weightedOptions = options.filter(
-    (option) => Number.isFinite(option.weight) && option.weight > 0,
-  );
-
-  if (weightedOptions.length === 0) {
-    return options[0].value;
-  }
-
-  const totalWeight = weightedOptions.reduce(
-    (total, option) => total + option.weight,
-    0,
-  );
-  const normalizedRandom = Math.max(0, Math.min(1, random()));
-  const roll = normalizedRandom * totalWeight;
-  let cursor = 0;
-
-  for (const option of weightedOptions) {
-    cursor += option.weight;
-
-    if (roll < cursor) {
-      return option.value;
-    }
-  }
-
-  return weightedOptions[weightedOptions.length - 1].value;
 }

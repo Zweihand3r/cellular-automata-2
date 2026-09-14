@@ -44,6 +44,7 @@ export function createRandomVolumeVisualPatch(
         visualLayers: state.visualLayers,
       }
     : createRandomVisualComposition({
+        instrumentId: '3d',
         currentTrailOnset: state.trailOnset,
         profile: instrumentFocus,
         stateCount: state.stateCount,
@@ -52,10 +53,11 @@ export function createRandomVolumeVisualPatch(
     ? state.trailOnset
     : composition.trailOnset;
   const familyPatch = createRandomVisualFamilyPatch(state, locks, {
+    instrumentId: '3d',
     backgroundColor: visualFamilyPlan?.backgroundColor,
     stateCount: state.stateCount,
     strategy: visualFamilyPlan?.strategy
-      ?? resolveVisualFamilyStrategy(strategies),
+      ?? resolveVisualFamilyStrategy(strategies, '3d'),
     trailOnset,
   });
 
@@ -80,6 +82,7 @@ export function createRandomVolumeVisualFamilyPatch(
   visualFamilyPlan: VisualFamilyGenerationPlan,
 ): Partial<VolumeInstrumentState> {
   return createRandomVisualFamilyPatch(state, locks, {
+    instrumentId: '3d',
     backgroundBehavior: 'preserve',
     ...visualFamilyPlan,
     stateCount: state.stateCount,
@@ -99,6 +102,7 @@ export function createRandomVolumeAgeGradientPatch(
     style,
     useVisualColors,
     context,
+    '3d',
   );
 }
 
@@ -120,13 +124,14 @@ export function createRandomVolumeRefractoryGradientPatch(
     style,
     useVisualColors,
     context,
+    '3d',
   );
 }
 
 export function createRandomVolumeRefractoryGradientStopColorsPatch(
   state: VolumeInstrumentState,
 ): Partial<VolumeInstrumentState> {
-  return createRandomRefractoryGradientStopColorsPatch(state, state.stateCount);
+  return createRandomRefractoryGradientStopColorsPatch(state, state.stateCount, '3d');
 }
 
 export function createRandomVolumeTrailGradientPatch(
@@ -142,6 +147,7 @@ export function createRandomVolumeTrailGradientPatch(
     style,
     useVisualColors,
     context,
+    '3d',
   );
 }
 

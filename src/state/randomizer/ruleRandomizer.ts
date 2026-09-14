@@ -1,3 +1,4 @@
+import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
 import {
   findMatchingRuleCatalogEntry,
   RULE_CATALOG,
@@ -120,7 +121,7 @@ export function createRuleRandomizerResult(
     : currentNeighborhoodId === 'custom'
       ? []
       : [currentNeighborhoodId];
-  const source = resolveRuleRandomizerSource(mode, random);
+  const source = resolveRuleRandomizerSource(mode, '2d', random);
 
   if (source === 'curated' || source === 'variation') {
     const anchor = selectCuratedRulePreset(
@@ -128,6 +129,7 @@ export function createRuleRandomizerResult(
       {
         instrumentId: '2d',
         neighborhoodIds,
+        neighborhoodWeights: RANDOMIZER_CONFIG['2d'].rule.neighborhoodWeights,
       },
       random,
     );
@@ -151,11 +153,14 @@ export function createRuleRandomizerResult(
   }
 
   const neighborhoodId = selectRuleRandomizerNeighborhood(
-    { neighborhoodIds },
+    {
+      neighborhoodIds,
+      neighborhoodWeights: RANDOMIZER_CONFIG['2d'].rule.neighborhoodWeights,
+    },
     random,
   );
   const stateFamily = selectRuleStateFamily(
-    {},
+    { instrumentId: '2d' },
     random,
   );
 
@@ -171,7 +176,7 @@ export function createRuleRandomizerResult(
   return createProceduralRuleRandomizerResult(
     ensureCustomRuleForNeighborhood({
       birth: generatedRule.birth,
-      stateCount: createRandomRuleStateCount(stateFamily, random),
+      stateCount: createRandomRuleStateCount(stateFamily, '2d', random),
       survival: generatedRule.survival,
     }, neighborhoodId, neighborhood.maxNeighborCount),
     {
@@ -228,7 +233,7 @@ function createCustomNeighborhoodRuleRandomizerResult(
   const maxNeighborCount = getActiveRuleNeighborCount(
     state.ruleNeighborhoodMask,
   );
-  const stateFamily = selectRuleStateFamily({}, random) ?? 'binary';
+  const stateFamily = selectRuleStateFamily({ instrumentId: '2d' }, random) ?? 'binary';
   const generatedRule = options.structured
     ? createRandomStructuredRuleForNeighborCount(maxNeighborCount)
     : createRandomRuleForNeighborCount(maxNeighborCount);
@@ -236,7 +241,7 @@ function createCustomNeighborhoodRuleRandomizerResult(
   return createProceduralRuleRandomizerResult(
     {
       birth: generatedRule.birth,
-      stateCount: createRandomRuleStateCount(stateFamily, random),
+      stateCount: createRandomRuleStateCount(stateFamily, '2d', random),
       survival: generatedRule.survival,
     },
     {

@@ -1,3 +1,4 @@
+import { RANDOMIZER_CONFIG } from '../constants/randomizerConfig';
 import { type AgeGradientStop } from '../constants/visualPresets';
 import type { VisualCompositionId } from '../constants/visualCompositions';
 import {
@@ -5,7 +6,7 @@ import {
   mixHexColors,
   parseHexColor,
 } from '../utilities/colorUtils';
-import { choose, randomInteger } from '../utilities/randomUtils';
+import { choose, pickWeightedKey, randomInteger } from '../utilities/randomUtils';
 import { createGradientStopsWithRandomDistribution } from './gradientDistributionGenerator';
 import {
   createPulsingGradientStops,
@@ -65,12 +66,6 @@ type TonalPalette = {
 
 const TONAL_BACKGROUND_COLOR = '#000000';
 const TONAL_FOREGROUND_COLOR = '#ffffff';
-const STRUCTURED_TONAL_STYLES: readonly TonalGradientStyleId[] = [
-  'contrast',
-  'rise',
-  'flare',
-  'rise-fall',
-];
 
 export const TONAL_GRADIENT_STYLES: readonly TonalGradientStyleOption[] = [
   { id: 'contrast', label: 'Contrast' },
@@ -116,11 +111,11 @@ function resolveTonalGradientStyle(
     return style;
   }
 
-  if (profile === 'structured') {
-    return choose(STRUCTURED_TONAL_STYLES);
-  }
-
-  return choose(TONAL_GRADIENT_STYLES).id;
+  return pickWeightedKey(
+    RANDOMIZER_CONFIG['2d'].visual.tonal.styleWeights[
+      profile === 'structured' ? 'structured' : 'any'
+    ],
+  );
 }
 
 function applyStructuredTonalProfile(

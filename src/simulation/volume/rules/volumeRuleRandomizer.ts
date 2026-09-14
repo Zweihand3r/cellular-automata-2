@@ -1,14 +1,12 @@
+import { RANDOMIZER_CONFIG } from '../../../constants/randomizerConfig';
 import {
   getVolumeRuleResearchProfiles,
   type VolumeRulePreset,
-  type VolumeRuleResearchProfileId,
 } from '../../../constants/volumeRulePresets';
 import { getVolumeMaxNeighborCount } from '../../../constants/volumeDefaults';
 import type { RuleStateFamily } from '../../rules/ruleCatalog';
 import {
-  NATIVE_RULE_PROFILES,
   createRandomRuleForNeighborCount,
-  type RuleGenerationProfileHint,
 } from '../../rules/neighborhoodRuleRandomizer';
 import {
   createRandomRuleStateCount,
@@ -16,24 +14,10 @@ import {
 import type {
   VolumeNeighborhoodId,
 } from '../../../state/volume/volumeTypes';
-import { choose } from '../../../utilities/randomUtils';
+import { pickWeightedKey } from '../../../utilities/randomUtils';
 import {
   createResearchCalibratedVolumeRuleVariation,
 } from './volumeRuleVariationGenerator';
-
-const VOLUME_RULE_PROFILE_IDS = [
-  ...NATIVE_RULE_PROFILES.map((option) => option.id),
-  'crystal',
-  'filament',
-  'cloud',
-] as const satisfies readonly VolumeRuleResearchProfileId[];
-
-const STRUCTURED_VOLUME_PROFILES = [
-  'balanced',
-  'sparse-geometry',
-  'crystal',
-  'filament',
-] as const satisfies readonly RuleGenerationProfileHint[];
 
 export function createProceduralVolumeRule(
   neighborhoodId: VolumeNeighborhoodId,
@@ -41,9 +25,11 @@ export function createProceduralVolumeRule(
   structured = false,
 ) {
   const maxNeighborCount = getVolumeMaxNeighborCount(neighborhoodId);
-  const profileId = structured
-    ? choose(STRUCTURED_VOLUME_PROFILES)
-    : choose(VOLUME_RULE_PROFILE_IDS);
+  const profileId = pickWeightedKey(
+    RANDOMIZER_CONFIG['3d'].rule.proceduralProfileWeights[
+      structured ? 'structured' : 'any'
+    ],
+  );
   const rule = createRandomRuleForNeighborCount(
     maxNeighborCount,
     profileId,
@@ -51,7 +37,7 @@ export function createProceduralVolumeRule(
 
   return {
     birth: [...rule.birth],
-    stateCount: createRandomRuleStateCount(stateFamily),
+    stateCount: createRandomRuleStateCount(stateFamily, '3d'),
     survival: [...rule.survival],
   };
 }
@@ -60,10 +46,11 @@ export function createVolumeRuleVariation(
   anchor: VolumeRulePreset,
 ) {
   const matchingProfiles = getVolumeRuleResearchProfiles(anchor.id);
-  const profileId = choose(
+  const profileId = pickWeightedKey(
+    RANDOMIZER_CONFIG['3d'].rule.variationProfileWeights,
     matchingProfiles.length > 0
       ? matchingProfiles
-      : VOLUME_RULE_PROFILE_IDS,
+      : undefined,
   );
 
   return createResearchCalibratedVolumeRuleVariation(

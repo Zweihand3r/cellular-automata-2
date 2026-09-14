@@ -1,3 +1,4 @@
+import type { RandomizerInstrumentId } from '../../constants/randomizerConfig';
 import {
   createRandomAgeGradient,
   createRandomAgeGradientStopColors,
@@ -53,6 +54,7 @@ export function createRandomAgeGradientPatch(
   selection: AgeLayerRandomizerStyleSelection,
   useVisualColors: boolean,
   visualGenerationContext: VisualGenerationContext,
+  instrumentId: RandomizerInstrumentId,
 ): Partial<VisualGradientRandomizerState> {
   if (usesVisualGenerationContext(selection)) {
     return createRandomVisualFamilyLayerPatch(
@@ -65,6 +67,7 @@ export function createRandomAgeGradientPatch(
   }
 
   const visual = createRandomAgeGradient({
+    instrumentId,
     backgroundColor: state.backgroundColor,
     sourceColors: useVisualColors
       ? visualGenerationContext.layerColors.age
@@ -96,6 +99,7 @@ export function createRandomTrailGradientPatch(
   selection: TrailLayerRandomizerStyleSelection,
   useVisualColors: boolean,
   visualGenerationContext: VisualGenerationContext,
+  instrumentId: RandomizerInstrumentId,
 ): Partial<VisualGradientRandomizerState> {
   if (usesVisualGenerationContext(selection)) {
     return createRandomVisualFamilyLayerPatch(
@@ -108,6 +112,7 @@ export function createRandomTrailGradientPatch(
   }
 
   const visual = createRandomTrailGradient({
+    instrumentId,
     backgroundColor: state.backgroundColor,
     sourceColors: useVisualColors
       ? visualGenerationContext.layerColors.trails
@@ -139,6 +144,7 @@ export function createRandomRefractoryGradientPatch(
   selection: RefractoryLayerRandomizerStyleSelection,
   useVisualColors: boolean,
   visualGenerationContext: VisualGenerationContext,
+  instrumentId: RandomizerInstrumentId,
 ): Partial<VisualGradientRandomizerState> {
   if (usesVisualGenerationContext(selection)) {
     const rememberedColors = visualGenerationContext.layerColors.refractory;
@@ -169,6 +175,7 @@ export function createRandomRefractoryGradientPatch(
   }
 
   const visual = createRandomRefractoryLayerGradient({
+    instrumentId,
     ageGradientStops: state.ageGradientStops,
     sourceColors: useVisualColors
       ? visualGenerationContext.layerColors.refractory
@@ -191,9 +198,11 @@ export function createRandomRefractoryGradientPatch(
 export function createRandomRefractoryGradientStopColorsPatch(
   state: VisualGradientRandomizerState,
   stateCount: number,
+  instrumentId: RandomizerInstrumentId,
 ): Partial<VisualGradientRandomizerState> {
   return {
     refractoryGradientStops: createRandomRefractoryLayerGradientStopColors({
+      instrumentId,
       ageGradientStops: state.ageGradientStops,
       backgroundColor: state.backgroundColor,
       monoColor: state.monoColor,

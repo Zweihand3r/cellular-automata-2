@@ -1,3 +1,4 @@
+import { RANDOMIZER_CONFIG, type RandomizerInstrumentId } from '../constants/randomizerConfig';
 import {
   MAX_AGE_GRADIENT_STOPS,
   type AgeGradientStop,
@@ -6,7 +7,7 @@ import {
 } from '../constants/visualPresets';
 import { hslToHex } from '../utilities/colorUtils';
 import { createColorContext, type ColorContext } from '../utilities/paletteUtils';
-import { choose, pickWeighted, randomInteger, rollChance, type WeightedOption } from '../utilities/randomUtils';
+import { choose, pickWeightedKey, randomInteger, rollChance, type WeightedOption } from '../utilities/randomUtils';
 import {
   createPulsingGradientStopsFromColors,
   createPulsingGradientStops,
@@ -26,6 +27,7 @@ export type RandomTrailGradient = {
 };
 
 export type RandomTrailGradientOptions = {
+  instrumentId: RandomizerInstrumentId;
   style?: TrailGradientStyleId;
   backgroundColor: string;
   sourceColors?: readonly string[];
@@ -35,12 +37,6 @@ export type RandomTrailGradientStopColorsOptions = {
   backgroundColor: string;
   stops: AgeGradientStop[];
 };
-
-const WEIGHTED_TRAIL_STYLES: Array<WeightedOption<TrailGradientStyleId>> = [
-  { value: 'fade', weight: 0.5 },
-  { value: 'echo', weight: 0.25 },
-  { value: 'stain', weight: 0.25 },
-];
 
 const WEIGHTED_DISTRIBUTIONS = {
   fade: [
@@ -61,7 +57,8 @@ const WEIGHTED_DISTRIBUTIONS = {
 >;
 
 export function createRandomTrailGradient({
-  style = pickWeightedTrailStyle(),
+  instrumentId,
+  style = pickWeightedKey(RANDOMIZER_CONFIG[instrumentId].visual.trailsArchetypeWeights),
   backgroundColor,
   sourceColors,
 }: RandomTrailGradientOptions): RandomTrailGradient {
@@ -299,8 +296,4 @@ function createStainColor(background: ColorContext, hue = background.paletteHue)
     randomInteger(46, 92),
     background.isLight ? randomInteger(18, 42) : randomInteger(34, 62),
   );
-}
-
-function pickWeightedTrailStyle() {
-  return pickWeighted(WEIGHTED_TRAIL_STYLES);
 }
