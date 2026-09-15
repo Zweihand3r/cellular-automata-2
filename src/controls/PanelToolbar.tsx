@@ -1,11 +1,14 @@
 import { Brush, Grid2x2X, PanelRight, Pause, Play, Shuffle, Sprout, Undo, X } from 'lucide-react';
+import { useState } from 'react';
 import { reseedCanvasWithPatternRulePolicy } from '../state/patternSeedActions';
+import { applyVisualPreset } from '../state/applyVisualPreset';
 import { useInstrumentStore } from '../state/useInstrumentStore';
 import { useRandomizerStore } from '../state/useRandomizerStore';
 import { useSnapshotStore } from '../state/useSnapshotStore';
 import { useUiStore } from '../state/useUiStore';
 import { ToolbarButton } from './components/ui/ToolbarButton';
 import { ToolbarToggle } from './components/ui/ToolbarToggle';
+import { GlobalVisualToolbarButton } from './components/domain/visual/GlobalVisualToolbarButton';
 import './PanelToolbar.css';
 
 type PanelToolbarProps = {
@@ -14,6 +17,7 @@ type PanelToolbarProps = {
 };
 
 export function PanelToolbar({ isDocked, onClose }: PanelToolbarProps) {
+  const [isVisualExpanded, setIsVisualExpanded] = useState(false);
   const isPlaying = useInstrumentStore((state) => state.isPlaying);
   const seedDesignerPreviewActive = useInstrumentStore((state) => state.seedDesignerPreviewActive);
   const togglePlaying = useInstrumentStore((state) => state.togglePlaying);
@@ -21,6 +25,8 @@ export function PanelToolbar({ isDocked, onClose }: PanelToolbarProps) {
   const brushEnabled = useInstrumentStore((state) => state.brushEnabled);
   const toggleBrush = useInstrumentStore((state) => state.toggleBrush);
   const clearCanvas = useInstrumentStore((state) => state.clearCanvas);
+  const visualLayers = useInstrumentStore((state) => state.visualLayers);
+  const toggleVisualLayer = useInstrumentStore((state) => state.toggleVisualLayer);
   const activeSnapshotId = useSnapshotStore((state) => state.activeSnapshotId);
   const snapshotItems = useSnapshotStore((state) => state.snapshotItems);
   const applyPreviousSnapshot = useSnapshotStore((state) => state.applyPreviousSnapshot);
@@ -37,7 +43,7 @@ export function PanelToolbar({ isDocked, onClose }: PanelToolbarProps) {
   return (
     <div
       aria-label="Panel actions"
-      className="panel-toolbar"
+      className={`panel-toolbar${isVisualExpanded ? ' has-expanded-visual' : ''}`}
       role="group"
     >
       <div className="panel-toolbar-cluster">
@@ -97,6 +103,15 @@ export function PanelToolbar({ isDocked, onClose }: PanelToolbarProps) {
           >
             <Undo size={18} strokeWidth={2.25} />
           </ToolbarButton>
+        </div>
+
+        <div className="toolbar-button-slot visual-toolbar-slot">
+          <GlobalVisualToolbarButton
+            visualLayers={visualLayers}
+            onExpandedChange={setIsVisualExpanded}
+            onSelectPreset={applyVisualPreset}
+            onToggle={toggleVisualLayer}
+          />
         </div>
       </div>
 

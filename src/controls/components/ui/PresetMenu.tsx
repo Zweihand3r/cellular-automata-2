@@ -99,7 +99,7 @@ export function PresetMenu<TPreset extends PresetMenuItem>({
   );
 }
 
-function PresetMenuContent<TPreset extends PresetMenuItem>({
+export function PresetMenuContent<TPreset extends PresetMenuItem>({
   getItemAriaLabel,
   leadingContent,
   menuItems,

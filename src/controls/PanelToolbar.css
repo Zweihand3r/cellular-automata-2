@@ -17,6 +17,11 @@
   gap: var(--control-gap-sm);
 }
 
+.panel-toolbar.has-expanded-visual .toolbar-button-slot:not(.visual-toolbar-slot) {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
 .toolbar-button-slot {
   width: var(--control-toolbar-size);
   min-width: var(--control-toolbar-size);
@@ -25,4 +30,16 @@
   display: inline-grid;
   flex: 0 0 auto;
   place-items: center;
+  transition: opacity 160ms ease;
+}
+
+.visual-toolbar-slot {
+  position: relative;
+  z-index: 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toolbar-button-slot {
+    transition: none;
+  }
 }

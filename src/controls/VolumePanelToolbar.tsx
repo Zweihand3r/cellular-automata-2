@@ -9,13 +9,16 @@ import {
   Undo,
   X,
 } from 'lucide-react';
+import { useState } from 'react';
 import { isVolumeSeedStochastic } from '../simulation/volume/seeding/volumeSeedPatterns';
+import { applyVolumeVisualPreset } from '../state/applyVolumeVisualPreset';
 import { useUiStore } from '../state/useUiStore';
 import { useVolumeInstrumentStore } from '../state/useVolumeInstrumentStore';
 import { useVolumeRandomizerStore } from '../state/useVolumeRandomizerStore';
 import { useSnapshotStore } from '../state/useSnapshotStore';
 import { ToolbarButton } from './components/ui/ToolbarButton';
 import { ToolbarToggle } from './components/ui/ToolbarToggle';
+import { GlobalVisualToolbarButton } from './components/domain/visual/GlobalVisualToolbarButton';
 import './PanelToolbar.css';
 
 type VolumePanelToolbarProps = {
@@ -27,6 +30,7 @@ export function VolumePanelToolbar({
   isDocked,
   onClose,
 }: VolumePanelToolbarProps) {
+  const [isVisualExpanded, setIsVisualExpanded] = useState(false);
   const isPlaying = useVolumeInstrumentStore((state) => state.isPlaying);
   const seedDesignerPreviewActive = useVolumeInstrumentStore(
     (state) => state.seedDesignerPreviewActive,
@@ -50,6 +54,10 @@ export function VolumePanelToolbar({
   );
   const togglePlaying = useVolumeInstrumentStore(
     (state) => state.togglePlaying,
+  );
+  const visualLayers = useVolumeInstrumentStore((state) => state.visualLayers);
+  const toggleVisualLayer = useVolumeInstrumentStore(
+    (state) => state.toggleVisualLayer,
   );
   const randomizeInstrument = useVolumeRandomizerStore(
     (state) => state.randomizeInstrument,
@@ -80,7 +88,7 @@ export function VolumePanelToolbar({
   return (
     <div
       aria-label="3D panel actions"
-      className="panel-toolbar"
+      className={`panel-toolbar${isVisualExpanded ? ' has-expanded-visual' : ''}`}
       role="group"
     >
       <div className="panel-toolbar-cluster">
@@ -137,6 +145,15 @@ export function VolumePanelToolbar({
           >
             <Undo size={18} strokeWidth={2.25} />
           </ToolbarButton>
+        </div>
+
+        <div className="toolbar-button-slot visual-toolbar-slot">
+          <GlobalVisualToolbarButton
+            visualLayers={visualLayers}
+            onExpandedChange={setIsVisualExpanded}
+            onSelectPreset={applyVolumeVisualPreset}
+            onToggle={toggleVisualLayer}
+          />
         </div>
       </div>
 

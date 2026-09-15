@@ -24,8 +24,8 @@ export type PopoverTriggerRenderProps = {
   ariaHasPopup: AriaAttributes['aria-haspopup'];
   disabled: boolean;
   triggerRef: RefObject<HTMLButtonElement | null>;
-  onClick: MouseEventHandler<HTMLButtonElement>;
-  onContextMenu?: MouseEventHandler<HTMLButtonElement>;
+  onClick: MouseEventHandler<HTMLElement>;
+  onContextMenu?: MouseEventHandler<HTMLElement>;
 };
 
 export type PopoverTriggerProps = {
@@ -36,7 +36,7 @@ export type PopoverTriggerProps = {
   popoverClassName?: string;
   popoverRole?: 'dialog' | 'menu';
   popoverTrigger?: 'click' | 'context-menu';
-  onPrimaryAction?: () => void;
+  onPrimaryAction?: MouseEventHandler<HTMLElement>;
 };
 
 export function PopoverTrigger({
@@ -65,13 +65,13 @@ export function PopoverTrigger({
     }
   }, [closePopover, disabled, isOpen]);
 
-  const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
+  const handleClick = (event: MouseEvent<HTMLElement>) => {
     if (popoverTrigger === 'context-menu') {
       if (isOpen) {
         closePopover({ restoreFocus: false });
       }
 
-      onPrimaryAction?.();
+      onPrimaryAction?.(event);
       return;
     }
 
@@ -84,7 +84,7 @@ export function PopoverTrigger({
   };
 
   const handleContextMenu = popoverTrigger === 'context-menu'
-    ? (event: MouseEvent<HTMLButtonElement>) => {
+    ? (event: MouseEvent<HTMLElement>) => {
         event.preventDefault();
 
         if (isOpen) {
