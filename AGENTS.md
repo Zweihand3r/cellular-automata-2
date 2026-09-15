@@ -174,9 +174,9 @@ This structure can evolve, but new code should keep clear boundaries between UI,
 - Split multi-screen controls into screen components and smaller section components before a panel becomes hard to scan.
 - Keep persistent control-panel chrome, such as toolbar navigation and close controls, in the panel shell rather than individual screens.
 - Let control sections and screens subscribe to shared Zustand state directly instead of passing broad state/action bags through panel components.
-- Split visual-mode-specific controls into separate mode components as the visual system grows.
+- Split visual-layer-specific controls into separate layer components as the visual system grows.
 - Keep component-specific styles near the component, using `App.css` only for app-shell and genuinely shared styles.
-- Prefer named action handlers for user operations so panel controls, keyboard shortcuts, and mouse controls can share behavior; mode-specific controls may override matching general controls.
+- Prefer named action handlers for user operations so panel controls, keyboard shortcuts, and mouse controls can share behavior; feature-specific controls may override matching general controls.
 - Keep shared instrument state and cross-component actions in `src/state`; keep `App.tsx` as a thin shell when possible.
 - Add comments only where shader/GPU behavior, non-obvious math, or state-format assumptions need orientation.
 

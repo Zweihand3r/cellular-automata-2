@@ -18,8 +18,8 @@ export function VolumeAgeVisualControls({
   const addAgeGradientStop = useVolumeInstrumentStore(
     (state) => state.addAgeGradientStop,
   );
-  const applyAgeGradientTimingPreset = useVolumeInstrumentStore(
-    (state) => state.applyAgeGradientTimingPreset,
+  const applyAgeGradientDistributionPreset = useVolumeInstrumentStore(
+    (state) => state.applyAgeGradientDistributionPreset,
   );
   const removeAgeGradientStop = useVolumeInstrumentStore(
     (state) => state.removeAgeGradientStop,
@@ -43,7 +43,7 @@ export function VolumeAgeVisualControls({
   return (
     <AgeVisualControlsView
       addStop={addAgeGradientStop}
-      applyTimingPreset={applyAgeGradientTimingPreset}
+      applyDistributionPreset={applyAgeGradientDistributionPreset}
       length={ageLength}
       lengthLockControl={<VolumeLockToggle target="ageLength" />}
       loop={ageLoop}

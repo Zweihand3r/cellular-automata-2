@@ -16,8 +16,8 @@ export function AgeVisualControls({
   const ageLength = useInstrumentStore((state) => state.ageLength);
   const ageLoop = useInstrumentStore((state) => state.ageLoop);
   const addAgeGradientStop = useInstrumentStore((state) => state.addAgeGradientStop);
-  const applyAgeGradientTimingPreset = useInstrumentStore(
-    (state) => state.applyAgeGradientTimingPreset,
+  const applyAgeGradientDistributionPreset = useInstrumentStore(
+    (state) => state.applyAgeGradientDistributionPreset,
   );
   const removeAgeGradientStop = useInstrumentStore((state) => state.removeAgeGradientStop);
   const randomizeAgeGradientStopColors = useRandomizerStore(
@@ -33,7 +33,7 @@ export function AgeVisualControls({
   return (
     <AgeVisualControlsView
       addStop={addAgeGradientStop}
-      applyTimingPreset={applyAgeGradientTimingPreset}
+      applyDistributionPreset={applyAgeGradientDistributionPreset}
       length={ageLength}
       lengthLockControl={<LockToggle target="ageLength" />}
       loop={ageLoop}

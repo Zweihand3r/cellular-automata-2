@@ -8,7 +8,7 @@ import type {
 } from '../../constants/seedOptions';
 import type {
   AgeGradientStop,
-  GradientTimingPresetId,
+  GradientDistributionPresetId,
 } from '../../constants/visualPresets';
 import type { GradientStopsUpdater } from '../../utilities/gradientUtils';
 import type {
@@ -346,14 +346,18 @@ export type VisualActions = {
   ) => void;
   addAgeGradientStop: () => void;
   removeAgeGradientStop: (index: number) => void;
-  applyAgeGradientTimingPreset: (timingPresetId: GradientTimingPresetId) => void;
+  applyAgeGradientDistributionPreset: (
+    distributionPresetId: GradientDistributionPresetId,
+  ) => void;
   updateTrailGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
   updateTrailGradientStops: (
     updater: GradientStopsUpdater<AgeGradientStop>,
   ) => void;
   addTrailGradientStop: () => void;
   removeTrailGradientStop: (index: number) => void;
-  applyTrailGradientTimingPreset: (timingPresetId: GradientTimingPresetId) => void;
+  applyTrailGradientDistributionPreset: (
+    distributionPresetId: GradientDistributionPresetId,
+  ) => void;
   updateRefractoryGradientStop: (
     index: number,
     stop: Partial<AgeGradientStop>,
@@ -364,7 +368,7 @@ export type VisualActions = {
   addRefractoryGradientStop: () => void;
   removeRefractoryGradientStop: (index: number) => void;
   applyRefractoryGradientDistributionPreset: (
-    timingPresetId: GradientTimingPresetId,
+    distributionPresetId: GradientDistributionPresetId,
   ) => void;
 };
 

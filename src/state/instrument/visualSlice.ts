@@ -2,7 +2,7 @@ import {
   DEFAULT_MONO_COLOR,
   MAX_AGE_GRADIENT_STOPS,
   MAX_PHASE_LENGTH_STEPS,
-  applyGradientTimingPreset,
+  applyGradientDistributionPreset,
 } from '../../constants/visualPresets';
 import {
   DEFAULT_GLOW_RADIUS,
@@ -15,27 +15,27 @@ import {
 } from '../../constants/visualLayers';
 import { getVisualCompositionRecipe } from '../../constants/visualCompositions';
 import { clamp, clampInteger } from '../../utilities/numberUtils';
-import { getInitialSessionVisualProfile } from '../../visual/initialVisualProfile';
+import { getStartupSessionVisualProfile } from '../../visual/startupVisualProfile';
 import type {
   InstrumentSliceCreator,
   VisualSlice,
 } from './instrumentTypes';
 
-const initialVisualProfile = getInitialSessionVisualProfile();
+const startupVisualProfile = getStartupSessionVisualProfile();
 
 export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => ({
-  backgroundColor: initialVisualProfile.backgroundColor,
-  monoColor: initialVisualProfile.monoColor,
+  backgroundColor: startupVisualProfile.backgroundColor,
+  monoColor: startupVisualProfile.monoColor,
   monoColorEnabled: true,
   visualLayers: { ...DEFAULT_VISUAL_LAYERS },
   trailOnset: DEFAULT_TRAIL_ONSET,
-  ageGradientStops: initialVisualProfile.ageGradientStops,
-  ageLength: initialVisualProfile.ageLength,
-  ageLoop: initialVisualProfile.ageLoop,
-  trailGradientStops: initialVisualProfile.trailGradientStops,
-  trailLength: initialVisualProfile.trailLength,
-  trailLoop: initialVisualProfile.trailLoop,
-  refractoryGradientStops: initialVisualProfile.refractoryGradientStops,
+  ageGradientStops: startupVisualProfile.ageGradientStops,
+  ageLength: startupVisualProfile.ageLength,
+  ageLoop: startupVisualProfile.ageLoop,
+  trailGradientStops: startupVisualProfile.trailGradientStops,
+  trailLength: startupVisualProfile.trailLength,
+  trailLoop: startupVisualProfile.trailLoop,
+  refractoryGradientStops: startupVisualProfile.refractoryGradientStops,
   glowEnabled: false,
   glowRadius: DEFAULT_GLOW_RADIUS,
   persistenceAmount: 0,
@@ -155,11 +155,11 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
       };
     });
   },
-  applyAgeGradientTimingPreset: (timingPresetId) => {
+  applyAgeGradientDistributionPreset: (distributionPresetId) => {
     set((state) => ({
-      ageGradientStops: applyGradientTimingPreset(
+      ageGradientStops: applyGradientDistributionPreset(
         state.ageGradientStops,
-        timingPresetId,
+        distributionPresetId,
       ),
       visualLayers: { ...state.visualLayers, age: true },
     }));
@@ -222,11 +222,11 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
       };
     });
   },
-  applyTrailGradientTimingPreset: (timingPresetId) => {
+  applyTrailGradientDistributionPreset: (distributionPresetId) => {
     set((state) => ({
-      trailGradientStops: applyGradientTimingPreset(
+      trailGradientStops: applyGradientDistributionPreset(
         state.trailGradientStops,
-        timingPresetId,
+        distributionPresetId,
       ),
       visualLayers: { ...state.visualLayers, trails: true },
     }));
@@ -285,11 +285,11 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
           ),
         });
   },
-  applyRefractoryGradientDistributionPreset: (timingPresetId) => {
+  applyRefractoryGradientDistributionPreset: (distributionPresetId) => {
     set((state) => ({
-      refractoryGradientStops: applyGradientTimingPreset(
+      refractoryGradientStops: applyGradientDistributionPreset(
         state.refractoryGradientStops,
-        timingPresetId,
+        distributionPresetId,
       ),
       visualLayers: { ...state.visualLayers, refractory: true },
     }));

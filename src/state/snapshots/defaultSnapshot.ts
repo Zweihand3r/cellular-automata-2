@@ -1,4 +1,4 @@
-import { CANONICAL_INITIAL_VISUAL_PROFILE } from '../../constants/initialVisualProfiles';
+import { CANONICAL_STARTUP_VISUAL_PROFILE } from '../../constants/startupVisualProfiles';
 import { DEFAULT_GLOW_RADIUS } from '../../constants/visualEffects';
 import {
   DEFAULT_TRAIL_ONSET,
@@ -94,26 +94,26 @@ export const DEFAULT_INSTRUMENT_SNAPSHOT: FlatInstrumentSnapshot = {
     seedAgeStampMode: DEFAULT_SEED_SETTINGS.ageStampMode,
     seedLineageStampMode: DEFAULT_SEED_LINEAGE_STAMP_MODE,
     seedInverted: DEFAULT_SEED_SETTINGS.inverted,
-    backgroundColor: CANONICAL_INITIAL_VISUAL_PROFILE.backgroundColor,
-    monoColor: CANONICAL_INITIAL_VISUAL_PROFILE.monoColor,
+    backgroundColor: CANONICAL_STARTUP_VISUAL_PROFILE.backgroundColor,
+    monoColor: CANONICAL_STARTUP_VISUAL_PROFILE.monoColor,
     monoColorEnabled: true,
     lineageColorEnabled: false,
     deathLineagesEnabled: false,
     lineageMixAmount: 0.7,
     visualLayers: { ...DEFAULT_VISUAL_LAYERS },
     trailOnset: DEFAULT_TRAIL_ONSET,
-    ageGradientStops: CANONICAL_INITIAL_VISUAL_PROFILE.ageGradientStops.map(
+    ageGradientStops: CANONICAL_STARTUP_VISUAL_PROFILE.ageGradientStops.map(
       ({ color, position }): InstrumentSnapshotGradientStop => [color, position],
     ),
-    ageLength: CANONICAL_INITIAL_VISUAL_PROFILE.ageLength,
-    ageLoop: CANONICAL_INITIAL_VISUAL_PROFILE.ageLoop,
-    trailGradientStops: CANONICAL_INITIAL_VISUAL_PROFILE.trailGradientStops.map(
+    ageLength: CANONICAL_STARTUP_VISUAL_PROFILE.ageLength,
+    ageLoop: CANONICAL_STARTUP_VISUAL_PROFILE.ageLoop,
+    trailGradientStops: CANONICAL_STARTUP_VISUAL_PROFILE.trailGradientStops.map(
       ({ color, position }): InstrumentSnapshotGradientStop => [color, position],
     ),
-    trailLength: CANONICAL_INITIAL_VISUAL_PROFILE.trailLength,
-    trailLoop: CANONICAL_INITIAL_VISUAL_PROFILE.trailLoop,
+    trailLength: CANONICAL_STARTUP_VISUAL_PROFILE.trailLength,
+    trailLoop: CANONICAL_STARTUP_VISUAL_PROFILE.trailLoop,
     refractoryGradientStops:
-      CANONICAL_INITIAL_VISUAL_PROFILE.refractoryGradientStops.map(
+      CANONICAL_STARTUP_VISUAL_PROFILE.refractoryGradientStops.map(
         ({ color, position }): InstrumentSnapshotGradientStop => [
           color,
           position,

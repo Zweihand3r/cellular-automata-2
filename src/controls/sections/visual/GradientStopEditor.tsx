@@ -2,9 +2,9 @@ import { CopyPlus, EllipsisVertical, Shuffle, Trash2 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { KeyboardEvent } from 'react';
 import {
-  GRADIENT_TIMING_PRESETS,
+  GRADIENT_DISTRIBUTION_PRESETS,
   type AgeGradientStop,
-  type GradientTimingPresetId,
+  type GradientDistributionPresetId,
 } from '../../../constants/visualPresets';
 import {
   type GradientStopsUpdater,
@@ -37,7 +37,9 @@ export type GradientStopEditorProps = {
   stops: AgeGradientStop[];
   title: string;
   addStop: () => void;
-  applyTimingPreset: (timingPresetId: GradientTimingPresetId) => void;
+  applyDistributionPreset: (
+    distributionPresetId: GradientDistributionPresetId,
+  ) => void;
   randomizeStopColors?: () => void;
   removeStop: (index: number) => void;
   updateStop: (index: number, stop: Partial<AgeGradientStop>) => void;
@@ -48,7 +50,7 @@ export type GradientStopEditorProps = {
 
 export function GradientStopEditor({
   addStop,
-  applyTimingPreset,
+  applyDistributionPreset,
   gradientAriaLabel,
   randomizeStopColors,
   removeStop,
@@ -131,12 +133,12 @@ export function GradientStopEditor({
                   <PopoverControlCluster
                     ariaLabel={`${gradientAriaLabel ?? title} distribution`}
                   >
-                    {GRADIENT_TIMING_PRESETS.map((preset) => (
+                    {GRADIENT_DISTRIBUTION_PRESETS.map((preset) => (
                       <Button
                         key={preset.id}
                         onClick={() => {
                           closePopover();
-                          applyTimingPreset(preset.id);
+                          applyDistributionPreset(preset.id);
                         }}
                       >
                         {preset.label}

@@ -1,9 +1,6 @@
-import type {
-  AgeGradientStop,
-  VisualFamilyStrategyId,
-} from './visualPresets';
+import type { VisualFamilyAppearance } from './visualFamilyTypes';
 
-export type VisualProfileId =
+export type StartupVisualProfileId =
   | 'thermal-release'
   | 'aurora-current'
   | 'solar-current'
@@ -13,21 +10,13 @@ export type VisualProfileId =
   | 'orchid-polarity'
   | 'prism-divergence';
 
-export type VisualProfile = {
-  id: VisualProfileId;
-  strategy: VisualFamilyStrategyId;
-  backgroundColor: string;
-  monoColor: string;
-  ageGradientStops: readonly AgeGradientStop[];
-  ageLength: number;
-  ageLoop: boolean;
-  refractoryGradientStops: readonly AgeGradientStop[];
-  trailGradientStops: readonly AgeGradientStop[];
-  trailLength: number;
-  trailLoop: boolean;
+export type StartupVisualProfile = VisualFamilyAppearance & {
+  id: StartupVisualProfileId;
 };
 
-export const CANONICAL_INITIAL_VISUAL_PROFILE: VisualProfile = {
+// Startup profiles provide appearance and generation context only. Instrument
+// defaults continue to own composition and Trails onset.
+export const CANONICAL_STARTUP_VISUAL_PROFILE: StartupVisualProfile = {
   id: 'thermal-release',
   strategy: 'heatmap',
   backgroundColor: '#000000',
@@ -61,8 +50,8 @@ export const CANONICAL_INITIAL_VISUAL_PROFILE: VisualProfile = {
   trailLoop: false,
 };
 
-export const INITIAL_VISUAL_PROFILES = [
-  CANONICAL_INITIAL_VISUAL_PROFILE,
+export const STARTUP_VISUAL_PROFILES = [
+  CANONICAL_STARTUP_VISUAL_PROFILE,
   {
     id: 'aurora-current',
     strategy: 'loop-fade',
@@ -284,4 +273,4 @@ export const INITIAL_VISUAL_PROFILES = [
     trailLength: 390,
     trailLoop: false,
   },
-] as const satisfies readonly VisualProfile[];
+] as const satisfies readonly StartupVisualProfile[];

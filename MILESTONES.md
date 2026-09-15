@@ -213,6 +213,15 @@ the camera-facing corner. The complete verification matrix remains for Phase 7.
 - [ ] Update visual architecture documentation, run `npm run lint`,
   `npm run build`, `git diff --check`, and complete the final browser pass.
 
+A pre-verification cleanup audit confirmed that no live shading-mode, Volume
+color-mode, or visual Decay paths remain. Gradient distribution APIs now use
+one name across all layers. Visual presets now have two explicit roles: internal
+startup profiles supply appearance and generation context without changing
+composition or Trails onset, while one flat set of complete presets serves the
+user-facing Visual controls. The old preset adapters and standalone gradient
+source data were removed. The runtime matrix and final architecture
+documentation remain pending.
+
 ## Exit Condition
 
 Every current visual can be reproduced through layers, complete coherent

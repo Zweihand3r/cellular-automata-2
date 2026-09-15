@@ -6,7 +6,7 @@ import type {
 import type { VolumeRulePreset } from '../../constants/volumeRulePresets';
 import type {
   AgeGradientStop,
-  GradientTimingPresetId,
+  GradientDistributionPresetId,
 } from '../../constants/visualPresets';
 import type {
   TrailOnset,
@@ -110,14 +110,14 @@ export type VolumeInstrumentActions = {
   addTrailGradientStop: () => void;
   applyVisualComposition: (compositionId: VisualCompositionId) => void;
   applySeed: () => void;
-  applyAgeGradientTimingPreset: (
-    timingPresetId: GradientTimingPresetId,
+  applyAgeGradientDistributionPreset: (
+    distributionPresetId: GradientDistributionPresetId,
   ) => void;
   applyRefractoryGradientDistributionPreset: (
-    timingPresetId: GradientTimingPresetId,
+    distributionPresetId: GradientDistributionPresetId,
   ) => void;
-  applyTrailGradientTimingPreset: (
-    timingPresetId: GradientTimingPresetId,
+  applyTrailGradientDistributionPreset: (
+    distributionPresetId: GradientDistributionPresetId,
   ) => void;
   burst: () => void;
   beginSeedDesignerPreview: () => void;

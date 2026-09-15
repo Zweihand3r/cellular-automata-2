@@ -19,8 +19,8 @@ export function VolumeTrailVisualControls({
   const length = useVolumeInstrumentStore((state) => state.trailLength);
   const loop = useVolumeInstrumentStore((state) => state.trailLoop);
   const addStop = useVolumeInstrumentStore((state) => state.addTrailGradientStop);
-  const applyTimingPreset = useVolumeInstrumentStore(
-    (state) => state.applyTrailGradientTimingPreset,
+  const applyDistributionPreset = useVolumeInstrumentStore(
+    (state) => state.applyTrailGradientDistributionPreset,
   );
   const removeStop = useVolumeInstrumentStore(
     (state) => state.removeTrailGradientStop,
@@ -76,7 +76,7 @@ export function VolumeTrailVisualControls({
       />
       <GradientStopEditor
         addStop={addStop}
-        applyTimingPreset={applyTimingPreset}
+        applyDistributionPreset={applyDistributionPreset}
         gradientAriaLabel="Trails gradient"
         randomizeStopColors={randomizeStopColors}
         removeStop={removeStop}

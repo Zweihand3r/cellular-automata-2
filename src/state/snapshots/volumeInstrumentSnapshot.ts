@@ -15,7 +15,7 @@ import {
   clampPosition,
   MAX_PHASE_LENGTH_STEPS,
 } from '../../constants/visualPresets';
-import { CANONICAL_INITIAL_VISUAL_PROFILE } from '../../constants/initialVisualProfiles';
+import { CANONICAL_STARTUP_VISUAL_PROFILE } from '../../constants/startupVisualProfiles';
 import {
   DEFAULT_TRAIL_ONSET,
   DEFAULT_VISUAL_LAYERS,
@@ -112,26 +112,26 @@ VolumeInstrumentSnapshot = {
     seedInverted: false,
     lineages: DEFAULT_LINEAGES.map((lineage) => ({ ...lineage })),
     selectedLineageId: 0,
-    backgroundColor: CANONICAL_INITIAL_VISUAL_PROFILE.backgroundColor,
-    monoColor: CANONICAL_INITIAL_VISUAL_PROFILE.monoColor,
+    backgroundColor: CANONICAL_STARTUP_VISUAL_PROFILE.backgroundColor,
+    monoColor: CANONICAL_STARTUP_VISUAL_PROFILE.monoColor,
     monoColorEnabled: true,
     lineageColorEnabled: false,
     lineageMixAmount: DEFAULT_VOLUME_LINEAGE_MIX_AMOUNT,
     visualLayers: { ...DEFAULT_VISUAL_LAYERS },
     trailOnset: DEFAULT_TRAIL_ONSET,
     ageGradientStops: encodeGradientStops(
-      CANONICAL_INITIAL_VISUAL_PROFILE.ageGradientStops,
+      CANONICAL_STARTUP_VISUAL_PROFILE.ageGradientStops,
     ),
-    ageLength: CANONICAL_INITIAL_VISUAL_PROFILE.ageLength,
-    ageLoop: CANONICAL_INITIAL_VISUAL_PROFILE.ageLoop,
+    ageLength: CANONICAL_STARTUP_VISUAL_PROFILE.ageLength,
+    ageLoop: CANONICAL_STARTUP_VISUAL_PROFILE.ageLoop,
     refractoryGradientStops: encodeGradientStops(
-      CANONICAL_INITIAL_VISUAL_PROFILE.refractoryGradientStops,
+      CANONICAL_STARTUP_VISUAL_PROFILE.refractoryGradientStops,
     ),
     trailGradientStops: encodeGradientStops(
-      CANONICAL_INITIAL_VISUAL_PROFILE.trailGradientStops,
+      CANONICAL_STARTUP_VISUAL_PROFILE.trailGradientStops,
     ),
-    trailLength: CANONICAL_INITIAL_VISUAL_PROFILE.trailLength,
-    trailLoop: CANONICAL_INITIAL_VISUAL_PROFILE.trailLoop,
+    trailLength: CANONICAL_STARTUP_VISUAL_PROFILE.trailLength,
+    trailLoop: CANONICAL_STARTUP_VISUAL_PROFILE.trailLoop,
     voxelAgeSizingMode: DEFAULT_VOLUME_VOXEL_AGE_SIZING_MODE,
     voxelFill: DEFAULT_VOLUME_VOXEL_FILL,
     voxelMinFill: DEFAULT_VOLUME_VOXEL_MIN_FILL,

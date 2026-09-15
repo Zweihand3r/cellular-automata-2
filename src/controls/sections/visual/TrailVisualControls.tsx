@@ -20,8 +20,8 @@ export function TrailVisualControls({
   const trailGradientStops = useInstrumentStore((state) => state.trailGradientStops);
   const trailLength = useInstrumentStore((state) => state.trailLength);
   const trailLoop = useInstrumentStore((state) => state.trailLoop);
-  const applyTrailGradientTimingPreset = useInstrumentStore(
-    (state) => state.applyTrailGradientTimingPreset,
+  const applyTrailGradientDistributionPreset = useInstrumentStore(
+    (state) => state.applyTrailGradientDistributionPreset,
   );
   const addTrailGradientStop = useInstrumentStore((state) => state.addTrailGradientStop);
   const removeTrailGradientStop = useInstrumentStore((state) => state.removeTrailGradientStop);
@@ -76,7 +76,7 @@ export function TrailVisualControls({
 
       <GradientStopEditor
         addStop={addTrailGradientStop}
-        applyTimingPreset={applyTrailGradientTimingPreset}
+        applyDistributionPreset={applyTrailGradientDistributionPreset}
         gradientAriaLabel="Trails gradient"
         randomizeStopColors={randomizeTrailGradientStopColors}
         removeStop={removeTrailGradientStop}

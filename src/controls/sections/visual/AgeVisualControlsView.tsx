@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import {
   MAX_PHASE_LENGTH_STEPS,
   type AgeGradientStop,
-  type GradientTimingPresetId,
+  type GradientDistributionPresetId,
 } from '../../../constants/visualPresets';
 import type { GradientStopsUpdater } from '../../../utilities/gradientUtils';
 import { Switch } from '../../components/ui/Switch';
@@ -13,7 +13,9 @@ import { PhaseLengthControl } from './PhaseLengthControl';
 
 export type AgeVisualControlsViewProps = {
   addStop: () => void;
-  applyTimingPreset: (presetId: GradientTimingPresetId) => void;
+  applyDistributionPreset: (
+    presetId: GradientDistributionPresetId,
+  ) => void;
   length: number;
   lengthLockControl?: ReactNode;
   loop: boolean;
@@ -36,7 +38,7 @@ export type AgeVisualControlsViewProps = {
 
 export function AgeVisualControlsView({
   addStop,
-  applyTimingPreset,
+  applyDistributionPreset,
   length,
   lengthLockControl,
   loop,
@@ -92,7 +94,7 @@ export function AgeVisualControlsView({
 
       <GradientStopEditor
         addStop={addStop}
-        applyTimingPreset={applyTimingPreset}
+        applyDistributionPreset={applyDistributionPreset}
         gradientAriaLabel="Age gradient"
         randomizeStopColors={randomizeStopColors}
         removeStop={removeStop}

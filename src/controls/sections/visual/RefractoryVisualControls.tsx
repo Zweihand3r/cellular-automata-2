@@ -92,7 +92,7 @@ export function RefractoryVisualControls({
 
           <GradientStopEditor
             addStop={addStop}
-            applyTimingPreset={applyDistributionPreset}
+            applyDistributionPreset={applyDistributionPreset}
             gradientAriaLabel="Refractory gradient"
             randomizeStopColors={randomizeStopColors}
             removeStop={removeStop}

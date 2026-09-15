@@ -98,7 +98,7 @@ export function VolumeRefractoryVisualControls({
 
       <GradientStopEditor
         addStop={addStop}
-        applyTimingPreset={applyDistributionPreset}
+        applyDistributionPreset={applyDistributionPreset}
         randomizeStopColors={randomizeStopColors}
         removeStop={removeStop}
         stops={stops}
