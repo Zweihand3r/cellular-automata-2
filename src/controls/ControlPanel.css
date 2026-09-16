@@ -45,10 +45,10 @@
 
 .control-panel {
   --panel-toolbar-padding-top: 8px;
-  --control-panel-toolbar-inset-right: 6px;
-  --control-panel-toolbar-inset-left: 10px;
-  --control-panel-content-inset-right: 10px;
-  --control-panel-content-inset-left: 14px;
+  --control-panel-toolbar-inset-right: 8px;
+  --control-panel-toolbar-inset-left: 8px;
+  --control-panel-content-inset-right: 12px;
+  --control-panel-content-inset-left: 12px;
   --overlay-scrollbar-right: 1px;
   --panel-toolbar-reserved-height: calc(
     var(--control-toolbar-size) + var(--panel-toolbar-padding-top) + 9px
