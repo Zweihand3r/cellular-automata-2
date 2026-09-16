@@ -53,6 +53,12 @@
   --panel-toolbar-reserved-height: calc(
     var(--control-toolbar-size) + var(--panel-toolbar-padding-top) + 9px
   );
+  --panel-toolbar-only-content-height: calc(
+    var(--panel-toolbar-reserved-height) - 1px
+  );
+  --panel-toolbar-only-radius: calc(
+    (var(--panel-toolbar-only-content-height) + 2px) / 2
+  );
   position: fixed;
   z-index: 4;
   top: 16px;
@@ -63,6 +69,9 @@
   display: block;
   transform: translateX(calc(100% + 32px));
   transition:
+    top 240ms ease,
+    right 240ms ease,
+    left 240ms ease,
     transform 220ms ease,
     opacity 180ms ease;
   opacity: 0.2;
@@ -82,6 +91,9 @@
   backdrop-filter: blur(18px);
   overflow: visible;
   transform-origin: top right;
+  transition:
+    border-radius 240ms ease,
+    box-shadow 240ms ease;
 }
 
 .control-panel.is-open {
@@ -107,6 +119,14 @@
   box-shadow: none;
 }
 
+.control-panel.is-toolbar-only .control-panel-frame {
+  border-radius: var(--panel-toolbar-only-radius);
+}
+
+.control-panel.is-toolbar-only .panel-toolbar {
+  border-bottom-width: 0;
+}
+
 .panel-toolbar-overlay {
   position: absolute;
   z-index: 3;
@@ -115,9 +135,32 @@
   left: var(--control-panel-toolbar-inset-left);
 }
 
+.control-panel:not(.is-docked) .panel-toolbar-overlay {
+  top: 1px;
+}
+
 .panel-toolbar-spacer {
   flex: 0 0 var(--panel-toolbar-reserved-height);
   min-height: var(--panel-toolbar-reserved-height);
+  pointer-events: none;
+}
+
+.control-panel.is-toolbar-only .panel-toolbar-spacer {
+  flex-basis: var(--panel-toolbar-only-content-height);
+  min-height: var(--panel-toolbar-only-content-height);
+}
+
+.control-panel-body {
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+
+.control-panel.is-toolbar-only .control-panel-body {
+  height: 0;
+  flex: 0 0 0;
   pointer-events: none;
 }
 
@@ -157,7 +200,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .controls-toggle::after,
-  .control-panel {
+  .control-panel,
+  .control-panel-frame {
     transition: none;
   }
 }
@@ -168,7 +212,7 @@
     right: 0;
     bottom: 0;
     left: 0;
-    width: 100vw;
+    width: auto;
     max-height: none;
   }
 
@@ -176,5 +220,19 @@
     height: 100%;
     max-height: none;
     border-radius: 0;
+  }
+
+  .control-panel.is-toolbar-only {
+    top: 16px;
+    right: 16px;
+    bottom: auto;
+    left: 16px;
+    max-height: calc(100svh - 32px);
+  }
+
+  .control-panel.is-toolbar-only .control-panel-frame {
+    height: auto;
+    max-height: calc(100svh - 32px);
+    border-radius: var(--panel-toolbar-only-radius);
   }
 }

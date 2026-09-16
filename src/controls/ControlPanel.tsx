@@ -69,7 +69,7 @@ export function ControlPanel() {
   const [isRendered, setIsRendered] = useState(
     () =>
       useUiStore.getState().isControlPanelOpen ||
-      useUiStore.getState().isControlPanelDocked,
+      useUiStore.getState().controlPanelMode === 'docked',
   );
   const [isClosing, setIsClosing] = useState(false);
   const [screenDirection, setScreenDirection] = useState<ScreenDirection>('forward');
@@ -81,7 +81,9 @@ export function ControlPanel() {
     (state) => state.instrumentMode,
   );
   const screen = useUiStore((state) => state.activePanelScreen);
-  const isDocked = useUiStore((state) => state.isControlPanelDocked);
+  const controlPanelMode = useUiStore((state) => state.controlPanelMode);
+  const isDocked = controlPanelMode === 'docked';
+  const isToolbarOnly = controlPanelMode === 'undocked-toolbar';
   const isOpen = useUiStore((state) => state.isControlPanelOpen);
   const setActivePanelScreen = useUiStore((state) => state.setActivePanelScreen);
   const setControlPanelOpen = useUiStore((state) => state.setControlPanelOpen);
@@ -91,6 +93,7 @@ export function ControlPanel() {
     ? { duration: 0 }
     : panelLayoutTransition;
   const isPanelVisible = isOpen || isDocked;
+  const isPanelBodyVisible = isPanelVisible && !isToolbarOnly;
   const renderedScreen =
     instrumentMode === '3d' &&
     screen !== 'home' &&
@@ -103,7 +106,7 @@ export function ControlPanel() {
       ? 'home'
       : screen;
   const seedDesignerPreviewRequested =
-    isPanelVisible
+    isPanelBodyVisible
     && instrumentMode === '2d'
     && (
       renderedScreen === 'seed-designer'
@@ -437,6 +440,8 @@ export function ControlPanel() {
           id="transport-panel"
           className={`control-panel ${isPanelVisible ? 'is-open' : ''} ${
             isDocked ? 'is-docked' : ''
+          } ${
+            isToolbarOnly ? 'is-toolbar-only' : ''
           }`}
           aria-label="Instrument controls"
           onTransitionEnd={handlePanelTransitionEnd}
@@ -448,94 +453,112 @@ export function ControlPanel() {
           >
             <div className="panel-toolbar-spacer" aria-hidden="true" />
             <motion.div
-              className="control-panel-screen-stage overlay-scrollbar-host"
+              animate={isToolbarOnly
+                ? {
+                    clipPath: 'inset(0 0 100% 0)',
+                    opacity: 0,
+                  }
+                : {
+                    clipPath: 'inset(0 0 0% 0)',
+                    opacity: 1,
+                  }}
+              aria-hidden={isToolbarOnly}
+              className="control-panel-body"
+              inert={isToolbarOnly ? true : undefined}
+              initial={false}
               layout
               transition={activePanelLayoutTransition}
             >
-              <AnimatePresence initial={false} custom={screenDirection} mode="popLayout">
-                <motion.div
-                  key={renderedScreen}
-                  layout
-                  className={`control-panel-content screen-${renderedScreen} has-inner-overlay-scrollbar`}
-                  custom={screenDirection}
-                  variants={screenVariants}
-                  initial="initial"
-                  animate="animate"
-                  exit="exit"
-                  transition={activeScreenTransition}
-                >
-                  {renderedScreen === 'home' && (
-                    <HomeScreenScaffold
-                      scrollbar={homeScrollbar}
-                      scrollRef={instrumentMode === '2d'
-                        ? set2dHomeScrollElement
-                        : set3dHomeScrollElement}
-                      onBrushDesignerOpen={openBrushDesigner}
-                      onBrushPatternCatalogueOpen={openBrushPatternCatalogue}
-                      onContentScroll={instrumentMode === '2d'
-                        ? remember2dHomeScrollTop
-                        : remember3dHomeScrollTop}
-                      onSeedDesignerOpen={openSeedDesigner}
-                      onVisualCustomizationOpen={openVisualCustomization}
-                      onRandomizerOpen={openRandomizer}
-                      onPatternCatalogueOpen={openPatternCatalogue}
-                      onSeedPatternCatalogueOpen={openSeedPatternCatalogue}
-                      onRuleConfigOpen={openRuleConfig}
-                      onControlsOpen={openControls}
-                      onSnapshotsOpen={openSnapshots}
-                    />
-                  )}
-                  {instrumentMode === '2d' && renderedScreen === 'randomizer' && (
-                    <RandomizerScreen onBack={goBack} />
-                  )}
-                  {instrumentMode === '2d' && renderedScreen === 'rule-config' && (
-                    <RuleConfigScreen onBack={goBack} />
-                  )}
-                  {instrumentMode === '2d' && renderedScreen === 'seed-designer' && (
-                    <SeedDesignerScreen
-                      onBack={goBackFromSeedDesigner}
-                      onPatternCatalogueOpen={openSeedDesignerPatternCatalogue}
-                    />
-                  )}
-                  {instrumentMode === '2d' && renderedScreen === 'brush-designer' && (
-                    <BrushDesignerScreen
-                      onBack={goBack}
-                      onPatternCatalogueOpen={openBrushDesignerPatternCatalogue}
-                    />
-                  )}
-                  {instrumentMode === '2d' && renderedScreen === 'pattern-catalogue' && (
-                    <PatternCatalogueScreen
-                      onBack={goBackFromPatternCatalogue}
-                      onSeedDesignerOpen={openSeedDesignerFromCatalogue}
-                      role={patternCatalogueRole}
-                    />
-                  )}
-                  {renderedScreen === 'snapshots' && (
-                    <SnapshotsScreen onBack={goBack} />
-                  )}
-                  {instrumentMode === '2d' && renderedScreen === 'visual-customization' && (
-                    <VisualCustomizationScreen onBack={goBack} />
-                  )}
-                  {instrumentMode === '2d' && renderedScreen === 'controls' && (
-                    <ControlsScreen onBack={goBack} />
-                  )}
-                  {instrumentMode === '3d' && renderedScreen === 'controls' && (
-                    <VolumeControlsScreen onBack={goBack} />
-                  )}
-                  {instrumentMode === '3d' && renderedScreen === 'randomizer' && (
-                    <VolumeRandomizerScreen onBack={goBack} />
-                  )}
-                  {instrumentMode === '3d' && renderedScreen === 'rule-config' && (
-                    <VolumeRuleConfigScreen onBack={goBack} />
-                  )}
-                  {instrumentMode === '3d' && renderedScreen === 'seed-designer' && (
-                    <VolumeSeedDesignerScreen onBack={goBack} />
-                  )}
-                  {instrumentMode === '3d' && renderedScreen === 'visual-customization' && (
-                    <VolumeVisualCustomizationScreen onBack={goBack} />
-                  )}
-                </motion.div>
-              </AnimatePresence>
+              <motion.div
+                className="control-panel-screen-stage overlay-scrollbar-host"
+                layout
+                transition={activePanelLayoutTransition}
+              >
+                <AnimatePresence initial={false} custom={screenDirection} mode="popLayout">
+                  <motion.div
+                    key={renderedScreen}
+                    layout
+                    className={`control-panel-content screen-${renderedScreen} has-inner-overlay-scrollbar`}
+                    custom={screenDirection}
+                    variants={screenVariants}
+                    initial="initial"
+                    animate="animate"
+                    exit="exit"
+                    transition={activeScreenTransition}
+                  >
+                    {renderedScreen === 'home' && (
+                      <HomeScreenScaffold
+                        scrollbar={homeScrollbar}
+                        scrollRef={instrumentMode === '2d'
+                          ? set2dHomeScrollElement
+                          : set3dHomeScrollElement}
+                        onBrushDesignerOpen={openBrushDesigner}
+                        onBrushPatternCatalogueOpen={openBrushPatternCatalogue}
+                        onContentScroll={instrumentMode === '2d'
+                          ? remember2dHomeScrollTop
+                          : remember3dHomeScrollTop}
+                        onSeedDesignerOpen={openSeedDesigner}
+                        onVisualCustomizationOpen={openVisualCustomization}
+                        onRandomizerOpen={openRandomizer}
+                        onPatternCatalogueOpen={openPatternCatalogue}
+                        onSeedPatternCatalogueOpen={openSeedPatternCatalogue}
+                        onRuleConfigOpen={openRuleConfig}
+                        onControlsOpen={openControls}
+                        onSnapshotsOpen={openSnapshots}
+                      />
+                    )}
+                    {instrumentMode === '2d' && renderedScreen === 'randomizer' && (
+                      <RandomizerScreen onBack={goBack} />
+                    )}
+                    {instrumentMode === '2d' && renderedScreen === 'rule-config' && (
+                      <RuleConfigScreen onBack={goBack} />
+                    )}
+                    {instrumentMode === '2d' && renderedScreen === 'seed-designer' && (
+                      <SeedDesignerScreen
+                        onBack={goBackFromSeedDesigner}
+                        onPatternCatalogueOpen={openSeedDesignerPatternCatalogue}
+                      />
+                    )}
+                    {instrumentMode === '2d' && renderedScreen === 'brush-designer' && (
+                      <BrushDesignerScreen
+                        onBack={goBack}
+                        onPatternCatalogueOpen={openBrushDesignerPatternCatalogue}
+                      />
+                    )}
+                    {instrumentMode === '2d' && renderedScreen === 'pattern-catalogue' && (
+                      <PatternCatalogueScreen
+                        onBack={goBackFromPatternCatalogue}
+                        onSeedDesignerOpen={openSeedDesignerFromCatalogue}
+                        role={patternCatalogueRole}
+                      />
+                    )}
+                    {renderedScreen === 'snapshots' && (
+                      <SnapshotsScreen onBack={goBack} />
+                    )}
+                    {instrumentMode === '2d' && renderedScreen === 'visual-customization' && (
+                      <VisualCustomizationScreen onBack={goBack} />
+                    )}
+                    {instrumentMode === '2d' && renderedScreen === 'controls' && (
+                      <ControlsScreen onBack={goBack} />
+                    )}
+                    {instrumentMode === '3d' && renderedScreen === 'controls' && (
+                      <VolumeControlsScreen onBack={goBack} />
+                    )}
+                    {instrumentMode === '3d' && renderedScreen === 'randomizer' && (
+                      <VolumeRandomizerScreen onBack={goBack} />
+                    )}
+                    {instrumentMode === '3d' && renderedScreen === 'rule-config' && (
+                      <VolumeRuleConfigScreen onBack={goBack} />
+                    )}
+                    {instrumentMode === '3d' && renderedScreen === 'seed-designer' && (
+                      <VolumeSeedDesignerScreen onBack={goBack} />
+                    )}
+                    {instrumentMode === '3d' && renderedScreen === 'visual-customization' && (
+                      <VolumeVisualCustomizationScreen onBack={goBack} />
+                    )}
+                  </motion.div>
+                </AnimatePresence>
+              </motion.div>
             </motion.div>
           </motion.div>
 
@@ -543,13 +566,13 @@ export function ControlPanel() {
             {instrumentMode === '3d'
               ? (
                   <VolumePanelToolbar
-                    isDocked={isDocked}
+                    controlPanelMode={controlPanelMode}
                     onClose={closePanel}
                   />
                 )
               : (
                   <PanelToolbar
-                    isDocked={isDocked}
+                    controlPanelMode={controlPanelMode}
                     onClose={closePanel}
                   />
                 )}

@@ -4,7 +4,7 @@
   right: var(--canvas-dock-offset);
   bottom: 0;
   left: 0;
-  transition: right 220ms ease;
+  transition: right 240ms ease;
 }
 
 .automata-canvas {

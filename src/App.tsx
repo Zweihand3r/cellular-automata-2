@@ -17,7 +17,9 @@ function App() {
   const instrumentMode = useInstrumentModeStore(
     (state) => state.instrumentMode,
   );
-  const isControlPanelDocked = useUiStore((state) => state.isControlPanelDocked);
+  const isControlPanelDocked = useUiStore(
+    (state) => state.controlPanelMode === 'docked',
+  );
 
   return (
     <main className={`instrument-shell ${isControlPanelDocked ? 'is-panel-docked' : ''}`}>

@@ -16,6 +16,11 @@ export type ControlPanelScreen =
   | 'visual-customization'
   | 'controls';
 
+export type ControlPanelMode =
+  | 'undocked-full'
+  | 'undocked-toolbar'
+  | 'docked';
+
 export type ControlSectionId =
   | 'simulation'
   | 'snapshots'
@@ -69,8 +74,8 @@ export type ControlSectionId =
 export type UiState = {
   activePanelScreen: ControlPanelScreen;
   collapsedSections: Record<ControlSectionId, boolean>;
+  controlPanelMode: ControlPanelMode;
   isB0SafetyPauseEnabled: boolean;
-  isControlPanelDocked: boolean;
   isControlPanelOpen: boolean;
   isFpsCounterVisible: boolean;
   pendingPanelScrollRestores: Partial<Record<ControlPanelScreen, number>>;
@@ -78,7 +83,7 @@ export type UiState = {
   consumePendingPanelScrollRestore: (screen: ControlPanelScreen) => number | undefined;
   setActivePanelScreen: (screen: ControlPanelScreen) => void;
   setB0SafetyPauseEnabled: (isEnabled: boolean) => void;
-  setControlPanelDocked: (isDocked: boolean) => void;
+  setControlPanelMode: (mode: ControlPanelMode) => void;
   setControlPanelOpen: (isOpen: boolean) => void;
   setFpsCounterVisible: (isFpsCounterVisible: boolean) => void;
   setPendingPanelScrollRestore: (screen: ControlPanelScreen, scrollTop: number) => void;
@@ -86,8 +91,11 @@ export type UiState = {
   collapseAllSections: () => void;
   collapseSections: (sectionIds: ControlSectionId[]) => void;
   setSectionCollapsed: (sectionId: ControlSectionId, isCollapsed: boolean) => void;
-  toggleControlPanelDocked: () => void;
   toggleSectionCollapsed: (sectionId: ControlSectionId) => void;
+};
+
+type PersistedUiState = Partial<UiState> & {
+  isControlPanelDocked?: boolean;
 };
 
 const initialCollapsedSections: Record<ControlSectionId, boolean> = {
@@ -146,8 +154,8 @@ export const useUiStore = create<UiState>()(
     (set, get) => ({
       activePanelScreen: 'home',
       collapsedSections: initialCollapsedSections,
+      controlPanelMode: 'undocked-full',
       isB0SafetyPauseEnabled: true,
-      isControlPanelDocked: false,
       isControlPanelOpen: false,
       isFpsCounterVisible: false,
       pendingPanelScrollRestores: {},
@@ -171,10 +179,12 @@ export const useUiStore = create<UiState>()(
       setActivePanelScreen: (screen) => set({ activePanelScreen: screen }),
       setB0SafetyPauseEnabled: (isB0SafetyPauseEnabled) =>
         set({ isB0SafetyPauseEnabled }),
-      setControlPanelDocked: (isDocked) =>
+      setControlPanelMode: (controlPanelMode) =>
         set({
-          isControlPanelDocked: isDocked,
-          ...(isDocked ? { isControlPanelOpen: true } : {}),
+          controlPanelMode,
+          ...(controlPanelMode === 'docked'
+            ? { isControlPanelOpen: true }
+            : {}),
         }),
       setControlPanelOpen: (isOpen) => set({ isControlPanelOpen: isOpen }),
       setFpsCounterVisible: (isFpsCounterVisible) => set({ isFpsCounterVisible }),
@@ -206,15 +216,6 @@ export const useUiStore = create<UiState>()(
             [sectionId]: isCollapsed,
           },
         })),
-      toggleControlPanelDocked: () =>
-        set((state) => {
-          const isControlPanelDocked = !state.isControlPanelDocked;
-
-          return {
-            isControlPanelDocked,
-            ...(isControlPanelDocked ? { isControlPanelOpen: true } : {}),
-          };
-        }),
       toggleSectionCollapsed: (sectionId) =>
         set((state) => ({
           collapsedSections: {
@@ -228,14 +229,14 @@ export const useUiStore = create<UiState>()(
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
         collapsedSections: state.collapsedSections,
+        controlPanelMode: state.controlPanelMode,
         isB0SafetyPauseEnabled: state.isB0SafetyPauseEnabled,
         isFpsCounterVisible: state.isFpsCounterVisible,
-        isControlPanelDocked: state.isControlPanelDocked,
         isControlPanelOpen: state.isControlPanelOpen,
         primaryColor: state.primaryColor,
       }),
       merge: (persistedState, currentState) => {
-        const persistedUiState = persistedState as Partial<UiState> | undefined;
+        const persistedUiState = persistedState as PersistedUiState | undefined;
         const persistedCollapsedSections = persistedUiState?.collapsedSections as
           | Partial<Record<ControlSectionId | 'draw' | 'transport', boolean>>
           | undefined;
@@ -244,10 +245,20 @@ export const useUiStore = create<UiState>()(
           transport: legacySimulationCollapsed,
           ...persistedCurrentCollapsedSections
         } = persistedCollapsedSections ?? {};
+        const controlPanelMode = isControlPanelMode(
+          persistedUiState?.controlPanelMode,
+        )
+          ? persistedUiState.controlPanelMode
+          : persistedUiState?.isControlPanelDocked
+            ? 'docked'
+            : 'undocked-full';
+        const persistedCurrentUiState = { ...persistedUiState };
+        delete persistedCurrentUiState.isControlPanelDocked;
 
         return {
           ...currentState,
-          ...persistedUiState,
+          ...persistedCurrentUiState,
+          controlPanelMode,
           isB0SafetyPauseEnabled:
             typeof persistedUiState?.isB0SafetyPauseEnabled === 'boolean'
               ? persistedUiState.isB0SafetyPauseEnabled
@@ -306,4 +317,10 @@ function createCollapsedSectionPatch(
   return Object.fromEntries(
     sectionIds.map((sectionId) => [sectionId, isCollapsed]),
   ) as Partial<Record<ControlSectionId, boolean>>;
+}
+
+function isControlPanelMode(value: unknown): value is ControlPanelMode {
+  return value === 'undocked-full'
+    || value === 'undocked-toolbar'
+    || value === 'docked';
 }

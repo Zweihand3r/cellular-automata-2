@@ -1,6 +1,5 @@
 import {
   Grid2x2X,
-  PanelRight,
   Pause,
   Play,
   Rocket,
@@ -9,28 +8,35 @@ import {
   Undo,
   X,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { isVolumeSeedStochastic } from '../simulation/volume/seeding/volumeSeedPatterns';
 import { applyVolumeVisualPreset } from '../state/applyVolumeVisualPreset';
-import { useUiStore } from '../state/useUiStore';
+import {
+  useUiStore,
+  type ControlPanelMode,
+} from '../state/useUiStore';
 import { useVolumeInstrumentStore } from '../state/useVolumeInstrumentStore';
 import { useVolumeRandomizerStore } from '../state/useVolumeRandomizerStore';
 import { useSnapshotStore } from '../state/useSnapshotStore';
+import { PanelModeToolbarControl } from './components/domain/panel/PanelModeToolbarControl';
+import { GlobalVisualToolbarButton } from './components/domain/visual/GlobalVisualToolbarButton';
 import { ToolbarButton } from './components/ui/ToolbarButton';
 import { ToolbarToggle } from './components/ui/ToolbarToggle';
-import { GlobalVisualToolbarButton } from './components/domain/visual/GlobalVisualToolbarButton';
 import './PanelToolbar.css';
 
 type VolumePanelToolbarProps = {
-  isDocked: boolean;
+  controlPanelMode: ControlPanelMode;
   onClose: () => void;
 };
 
+type ExpandedToolbarControl = 'panel-mode' | 'visual' | null;
+
 export function VolumePanelToolbar({
-  isDocked,
+  controlPanelMode,
   onClose,
 }: VolumePanelToolbarProps) {
-  const [isVisualExpanded, setIsVisualExpanded] = useState(false);
+  const [expandedControl, setExpandedControl] =
+    useState<ExpandedToolbarControl>(null);
   const isPlaying = useVolumeInstrumentStore((state) => state.isPlaying);
   const seedDesignerPreviewActive = useVolumeInstrumentStore(
     (state) => state.seedDesignerPreviewActive,
@@ -62,9 +68,20 @@ export function VolumePanelToolbar({
   const randomizeInstrument = useVolumeRandomizerStore(
     (state) => state.randomizeInstrument,
   );
-  const toggleControlPanelDocked = useUiStore(
-    (state) => state.toggleControlPanelDocked,
+  const setControlPanelMode = useUiStore(
+    (state) => state.setControlPanelMode,
   );
+  const isDocked = controlPanelMode === 'docked';
+  const handleVisualExpandedChange = useCallback((expanded: boolean) => {
+    setExpandedControl((current) => (
+      expanded ? 'visual' : current === 'visual' ? null : current
+    ));
+  }, []);
+  const handlePanelModeExpandedChange = useCallback((expanded: boolean) => {
+    setExpandedControl((current) => (
+      expanded ? 'panel-mode' : current === 'panel-mode' ? null : current
+    ));
+  }, []);
   const activeSnapshotId = useSnapshotStore(
     (state) => state.activeSnapshotId,
   );
@@ -88,7 +105,8 @@ export function VolumePanelToolbar({
   return (
     <div
       aria-label="3D panel actions"
-      className={`panel-toolbar${isVisualExpanded ? ' has-expanded-visual' : ''}`}
+      className="panel-toolbar"
+      data-expanded-control={expandedControl ?? undefined}
       role="group"
     >
       <div className="panel-toolbar-cluster">
@@ -150,7 +168,7 @@ export function VolumePanelToolbar({
         <div className="toolbar-button-slot visual-toolbar-slot">
           <GlobalVisualToolbarButton
             visualLayers={visualLayers}
-            onExpandedChange={setIsVisualExpanded}
+            onExpandedChange={handleVisualExpandedChange}
             onSelectPreset={applyVolumeVisualPreset}
             onToggle={toggleVisualLayer}
           />
@@ -158,15 +176,12 @@ export function VolumePanelToolbar({
       </div>
 
       <div className="panel-toolbar-cluster">
-        <div className="toolbar-button-slot">
-          <ToolbarToggle
-            label="Dock controls"
-            pressed={isDocked}
-            pressedLabel="Undock controls"
-            onToggle={toggleControlPanelDocked}
-          >
-            <PanelRight size={18} strokeWidth={2.25} />
-          </ToolbarToggle>
+        <div className="toolbar-button-slot panel-mode-toolbar-slot">
+          <PanelModeToolbarControl
+            mode={controlPanelMode}
+            onExpandedChange={handlePanelModeExpandedChange}
+            onModeChange={setControlPanelMode}
+          />
         </div>
 
         <div className="toolbar-button-slot">

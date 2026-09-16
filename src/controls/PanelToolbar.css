@@ -15,9 +15,16 @@
   display: contents;
 }
 
-.panel-toolbar.has-expanded-visual .toolbar-button-slot:not(.visual-toolbar-slot) {
+.panel-toolbar[data-expanded-control] .toolbar-button-slot {
   opacity: 0.35;
   pointer-events: none;
+}
+
+.panel-toolbar[data-expanded-control='visual'] .visual-toolbar-slot,
+.panel-toolbar[data-expanded-control='panel-mode'] .panel-mode-toolbar-slot {
+  z-index: 4;
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .toolbar-button-slot {
@@ -31,7 +38,8 @@
   transition: opacity 160ms ease;
 }
 
-.visual-toolbar-slot {
+.visual-toolbar-slot,
+.panel-mode-toolbar-slot {
   position: relative;
   z-index: 3;
 }

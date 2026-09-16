@@ -1,0 +1,92 @@
+.expanding-toolbar-control {
+  --expanding-toolbar-control-width: calc(
+    var(--control-toolbar-size) + var(--control-toolbar-size)
+    + var(--control-toolbar-size) - 2px
+  );
+  position: relative;
+  z-index: 4;
+  width: var(--control-toolbar-size);
+  height: var(--control-toolbar-size);
+}
+
+.expanding-toolbar-control.is-expanded {
+  --surface-control: color-mix(
+    in srgb,
+    var(--text-primary) 5%,
+    var(--surface-select-option)
+  );
+  --surface-control-hover: color-mix(
+    in srgb,
+    var(--text-primary) 10%,
+    var(--surface-select-option)
+  );
+  --surface-control-active: color-mix(
+    in srgb,
+    var(--control-primary) 13%,
+    var(--surface-select-option)
+  );
+  --surface-control-pressed: color-mix(
+    in srgb,
+    var(--control-primary) 20%,
+    var(--surface-select-option)
+  );
+}
+
+.expanding-toolbar-control-expander {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--control-toolbar-size);
+  height: var(--control-toolbar-size);
+  overflow: hidden;
+  border-radius: calc(var(--control-toolbar-size) / 2);
+  transform: translateX(-50%);
+  transition: width 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.expanding-toolbar-control.is-expanded
+  .expanding-toolbar-control-expander {
+  width: var(--expanding-toolbar-control-width);
+}
+
+.expanding-toolbar-control-trigger,
+.expanding-toolbar-control-content {
+  position: absolute;
+  top: 0;
+  transition: opacity 140ms ease;
+}
+
+.expanding-toolbar-control-trigger {
+  z-index: 1;
+  left: 50%;
+  opacity: 1;
+  transform: translateX(-50%);
+}
+
+.expanding-toolbar-control.is-expanded
+  .expanding-toolbar-control-trigger {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.expanding-toolbar-control-content {
+  left: 50%;
+  width: var(--expanding-toolbar-control-width);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.expanding-toolbar-control.is-expanded
+  .expanding-toolbar-control-content {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .expanding-toolbar-control-expander,
+  .expanding-toolbar-control-trigger,
+  .expanding-toolbar-control-content {
+    transition: none;
+  }
+}

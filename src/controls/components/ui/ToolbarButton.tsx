@@ -8,6 +8,7 @@ import {
   type MouseEvent,
   type MouseEventHandler,
   type ReactNode,
+  type AriaRole,
 } from 'react';
 import {
   FloatingTooltip,
@@ -21,19 +22,23 @@ export type ToolbarButtonProps = {
   onClick: MouseEventHandler<HTMLButtonElement>;
   onContextMenu?: MouseEventHandler<HTMLButtonElement>;
   ariaControls?: string;
+  ariaChecked?: boolean;
   ariaExpanded?: boolean;
   ariaHasPopup?: AriaAttributes['aria-haspopup'];
   ariaPressed?: boolean;
   className?: string;
   disabled?: boolean;
   inputHints?: readonly TooltipInputHint[];
+  role?: AriaRole;
   size?: number | string;
   text?: ReactNode;
+  tabIndex?: number;
   title?: string;
 };
 
 export const ToolbarButton = forwardRef<HTMLButtonElement, ToolbarButtonProps>(
 function ToolbarButton({
+  ariaChecked,
   ariaControls,
   ariaExpanded,
   ariaHasPopup,
@@ -45,7 +50,9 @@ function ToolbarButton({
   label,
   onClick,
   onContextMenu,
+  role,
   size,
+  tabIndex,
   text,
   title = label,
 }: ToolbarButtonProps, forwardedRef) {
@@ -92,13 +99,16 @@ function ToolbarButton({
         ref={setButtonRef}
         type="button"
         className={classes}
+        aria-checked={ariaChecked}
         aria-controls={ariaControls}
         aria-expanded={ariaExpanded}
         aria-haspopup={ariaHasPopup}
         aria-label={label}
         aria-pressed={ariaPressed}
         disabled={disabled}
+        role={role}
         style={style}
+        tabIndex={tabIndex}
         title={inputHints?.length ? undefined : title}
         onBlur={hideTooltip}
         onClick={(event) => {
