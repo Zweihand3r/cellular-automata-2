@@ -1,0 +1,76 @@
+.toolbar-option-panel {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  gap: var(--control-gap-sm);
+}
+
+.toolbar-option-panel-header {
+  min-height: var(--control-toolbar-size);
+  display: flex;
+  align-items: center;
+  gap: var(--control-gap-md);
+}
+
+.toolbar-option-panel-title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: var(--control-strong-weight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toolbar-option-panel-list-shell {
+  --overlay-scrollbar-right: calc(
+    var(--control-panel-toolbar-inset-right, 8px)
+    - var(--control-panel-content-inset-right, 12px)
+  );
+  min-height: 0;
+}
+
+.toolbar-option-panel-list {
+  max-height: min(224px, calc(100svh - 88px));
+  display: grid;
+  gap: 2px;
+  padding-right: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.toolbar-option-panel-option {
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+  padding: 5px 7px;
+  border: 0;
+  border-radius: calc(var(--control-radius) - 1px);
+  background: var(--transparent);
+  color: var(--text-control);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--control-font-size);
+  font-weight: var(--control-font-weight);
+  text-align: left;
+}
+
+.toolbar-option-panel-option:hover,
+.toolbar-option-panel-option:focus-visible {
+  outline: 0;
+  background: var(--surface-control-hover);
+  color: var(--text-primary);
+}
+
+.toolbar-option-panel-option[aria-selected='true'] {
+  background: color-mix(
+    in srgb,
+    var(--control-primary) 24%,
+    var(--surface-select-option)
+  );
+}
+
+.toolbar-option-panel-option:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}

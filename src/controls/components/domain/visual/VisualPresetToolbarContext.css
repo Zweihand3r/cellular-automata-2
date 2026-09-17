@@ -1,0 +1,19 @@
+.visual-preset-toolbar-context {
+  width: 100%;
+  min-width: 0;
+}
+
+.visual-preset-toolbar-option-content {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(92px, 0.8fr) minmax(96px, 1fr);
+  align-items: center;
+  gap: var(--control-gap-md);
+}
+
+.visual-preset-toolbar-option-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

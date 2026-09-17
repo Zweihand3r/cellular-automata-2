@@ -1,0 +1,163 @@
+import { ArrowLeft } from 'lucide-react';
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
+import { OverlayScrollbar } from '../layout/OverlayScrollbar';
+import { ToolbarButton } from './ToolbarButton';
+import './ToolbarOptionPanel.css';
+
+export type ToolbarOptionPanelItem<TValue> = {
+  ariaLabel: string;
+  content: ReactNode;
+  disabled?: boolean;
+  id: string;
+  selected?: boolean;
+  value: TValue;
+};
+
+export function ToolbarOptionPanel<TValue>({
+  ariaLabel,
+  autoFocus = false,
+  items,
+  title,
+  onBack,
+  onSelect,
+}: {
+  ariaLabel: string;
+  autoFocus?: boolean;
+  items: readonly ToolbarOptionPanelItem<TValue>[];
+  title: ReactNode;
+  onBack: (restoreFocus?: boolean) => void;
+  onSelect: (
+    item: ToolbarOptionPanelItem<TValue>,
+    event: MouseEvent<HTMLButtonElement>,
+  ) => void;
+}) {
+  const [activeIndex, setActiveIndex] = useState(() => (
+    findEnabledIndex(items, 0, 1)
+  ));
+  const [scrollElement, setScrollElement] = useState<HTMLDivElement | null>(null);
+  const autoFocusAppliedRef = useRef(false);
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const resolvedActiveIndex = activeIndex >= 0
+    && activeIndex < items.length
+    && !items[activeIndex]?.disabled
+    ? activeIndex
+    : findEnabledIndex(items, 0, 1);
+
+  useLayoutEffect(() => {
+    if (
+      autoFocus
+      && !autoFocusAppliedRef.current
+      && resolvedActiveIndex >= 0
+    ) {
+      autoFocusAppliedRef.current = true;
+      optionRefs.current[resolvedActiveIndex]?.focus();
+    }
+  }, [autoFocus, resolvedActiveIndex]);
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (
+      event.key !== 'ArrowDown'
+      && event.key !== 'ArrowUp'
+      && event.key !== 'Home'
+      && event.key !== 'End'
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    const direction = event.key === 'ArrowUp' ? -1 : 1;
+    const nextStartIndex = resolvedActiveIndex < 0
+      ? direction === 1 ? 0 : items.length - 1
+      : resolvedActiveIndex + direction;
+    const nextIndex = event.key === 'Home'
+      ? findEnabledIndex(items, 0, 1)
+      : event.key === 'End'
+        ? findEnabledIndex(items, items.length - 1, -1)
+        : findEnabledIndex(items, nextStartIndex, direction, true);
+
+    if (nextIndex < 0) {
+      return;
+    }
+
+    setActiveIndex(nextIndex);
+    optionRefs.current[nextIndex]?.focus();
+  };
+
+  return (
+    <div className="toolbar-option-panel">
+      <div className="toolbar-option-panel-header">
+        <ToolbarButton
+          label="Back"
+          onClick={(event) => onBack(event.detail === 0)}
+        >
+          <ArrowLeft aria-hidden="true" size={18} strokeWidth={2.25} />
+        </ToolbarButton>
+        <span className="toolbar-option-panel-title">{title}</span>
+      </div>
+
+      <div className="toolbar-option-panel-list-shell overlay-scrollbar-host">
+        <div
+          ref={setScrollElement}
+          aria-label={ariaLabel}
+          className="toolbar-option-panel-list"
+          role="listbox"
+          onKeyDown={handleKeyDown}
+        >
+          {items.map((item, index) => (
+            <button
+              key={item.id}
+              ref={(element) => {
+                optionRefs.current[index] = element;
+              }}
+              type="button"
+              aria-label={item.ariaLabel}
+              aria-selected={item.selected ?? false}
+              className="toolbar-option-panel-option"
+              disabled={item.disabled}
+              role="option"
+              tabIndex={index === resolvedActiveIndex ? 0 : -1}
+              onClick={(event) => onSelect(item, event)}
+              onFocus={() => setActiveIndex(index)}
+            >
+              {item.content}
+            </button>
+          ))}
+        </div>
+        <OverlayScrollbar scrollElement={scrollElement} />
+      </div>
+    </div>
+  );
+}
+
+function findEnabledIndex<TValue>(
+  items: readonly ToolbarOptionPanelItem<TValue>[],
+  startIndex: number,
+  direction: 1 | -1,
+  wrap = false,
+) {
+  if (items.length === 0) {
+    return -1;
+  }
+
+  for (let offset = 0; offset < items.length; offset += 1) {
+    const rawIndex = startIndex + offset * direction;
+
+    if (!wrap && (rawIndex < 0 || rawIndex >= items.length)) {
+      break;
+    }
+
+    const index = (rawIndex + items.length) % items.length;
+    if (!items[index]?.disabled) {
+      return index;
+    }
+  }
+
+  return -1;
+}

@@ -1,0 +1,20 @@
+.toolbar-slider-field {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(52px, 1fr) auto;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--control-gap-sm);
+  color: var(--text-control);
+  font-size: 10px;
+  font-weight: var(--control-label-weight);
+  white-space: nowrap;
+}
+
+.toolbar-slider-field output {
+  min-width: 28px;
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}

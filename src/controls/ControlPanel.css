@@ -123,6 +123,11 @@
   border-radius: var(--panel-toolbar-only-radius);
 }
 
+.control-panel.is-toolbar-only:has(.panel-toolbar.is-vertical-context)
+  .control-panel-frame {
+  border-radius: 12px;
+}
+
 .control-panel.is-toolbar-only .panel-toolbar {
   border-bottom-width: 0;
 }
@@ -146,8 +151,17 @@
 }
 
 .control-panel.is-toolbar-only .panel-toolbar-spacer {
-  flex-basis: var(--panel-toolbar-only-content-height);
-  min-height: var(--panel-toolbar-only-content-height);
+  flex-basis: var(
+    --panel-toolbar-current-height,
+    var(--panel-toolbar-only-content-height)
+  );
+  min-height: var(
+    --panel-toolbar-current-height,
+    var(--panel-toolbar-only-content-height)
+  );
+  transition:
+    flex-basis 240ms ease,
+    min-height 240ms ease;
 }
 
 .control-panel-body {
@@ -201,7 +215,8 @@
 @media (prefers-reduced-motion: reduce) {
   .controls-toggle::after,
   .control-panel,
-  .control-panel-frame {
+  .control-panel-frame,
+  .panel-toolbar-spacer {
     transition: none;
   }
 }

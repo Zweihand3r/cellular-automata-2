@@ -4,6 +4,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type TransitionEvent,
   type UIEvent,
 } from 'react';
@@ -72,6 +73,9 @@ export function ControlPanel() {
       useUiStore.getState().controlPanelMode === 'docked',
   );
   const [isClosing, setIsClosing] = useState(false);
+  const [panelToolbarElement, setPanelToolbarElement] =
+    useState<HTMLDivElement | null>(null);
+  const [panelToolbarHeight, setPanelToolbarHeight] = useState<number>();
   const [screenDirection, setScreenDirection] = useState<ScreenDirection>('forward');
   const [patternCatalogueRole, setPatternCatalogueRole] =
     useState<PatternCatalogueRole>('browse');
@@ -117,6 +121,27 @@ export function ControlPanel() {
     );
 
   useSeedDesignerPreviewSession(seedDesignerPreviewRequested);
+
+  useLayoutEffect(() => {
+    if (!panelToolbarElement) {
+      return undefined;
+    }
+
+    const updateToolbarHeight = () => {
+      const nextHeight = panelToolbarElement.offsetHeight;
+      setPanelToolbarHeight((currentHeight) => (
+        currentHeight !== undefined
+        && Math.abs(currentHeight - nextHeight) < 0.1
+          ? currentHeight
+          : nextHeight
+      ));
+    };
+    const resizeObserver = new ResizeObserver(updateToolbarHeight);
+
+    updateToolbarHeight();
+    resizeObserver.observe(panelToolbarElement);
+    return () => resizeObserver.disconnect();
+  }, [panelToolbarElement]);
 
   useEffect(() => {
     if (!isOpen || (isRendered && !isClosing)) {
@@ -444,6 +469,11 @@ export function ControlPanel() {
             isToolbarOnly ? 'is-toolbar-only' : ''
           }`}
           aria-label="Instrument controls"
+          style={panelToolbarHeight === undefined
+            ? undefined
+            : ({
+                '--panel-toolbar-current-height': `${panelToolbarHeight}px`,
+              } as CSSProperties)}
           onTransitionEnd={handlePanelTransitionEnd}
         >
           <motion.div
@@ -562,7 +592,7 @@ export function ControlPanel() {
             </motion.div>
           </motion.div>
 
-          <div className="panel-toolbar-overlay">
+          <div ref={setPanelToolbarElement} className="panel-toolbar-overlay">
             {instrumentMode === '3d'
               ? (
                   <VolumePanelToolbar

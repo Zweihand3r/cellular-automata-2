@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { MouseEventHandler, ReactNode } from 'react';
 import type { TooltipInputHint } from './FloatingTooltip';
 import { ToolbarButton } from './ToolbarButton';
 import './ToolbarToggle.css';
@@ -6,6 +6,7 @@ import './ToolbarToggle.css';
 export type ToolbarToggleProps = {
   children: ReactNode;
   label: string;
+  onContextMenu?: MouseEventHandler<HTMLButtonElement>;
   onToggle: () => void;
   pressed: boolean;
   pressedLabel: string;
@@ -24,6 +25,7 @@ export function ToolbarToggle({
   disabled = false,
   inputHints,
   label,
+  onContextMenu,
   onToggle,
   pressed,
   pressedChildren,
@@ -54,6 +56,7 @@ export function ToolbarToggle({
       size={size}
       text={activeText}
       onClick={onToggle}
+      onContextMenu={onContextMenu}
     >
       {pressed && pressedChildren ? pressedChildren : children}
     </ToolbarButton>

@@ -2,6 +2,8 @@ import type {
   VisualLayerId,
   VisualLayers,
 } from '../../../../constants/visualLayers';
+import type { MouseEvent } from 'react';
+import type { VisualTimingLayer } from '../../../toolbarContext';
 import { ToolbarToggle } from '../../ui/ToolbarToggle';
 import './VisualLayerToggleGroup.css';
 
@@ -18,6 +20,10 @@ const layerControls = [
 export type VisualLayerToggleGroupProps = {
   visualLayers: VisualLayers;
   onToggle: (layer: VisualLayerId) => void;
+  onTimingContextMenu?: (
+    layer: VisualTimingLayer,
+    event: MouseEvent<HTMLButtonElement>,
+  ) => void;
   disabled?: boolean;
   size?: number | string;
 };
@@ -27,6 +33,7 @@ export function VisualLayerToggleGroup({
   size,
   visualLayers,
   onToggle,
+  onTimingContextMenu,
 }: VisualLayerToggleGroupProps) {
   return (
     <div
@@ -43,6 +50,20 @@ export function VisualLayerToggleGroup({
           pressed={visualLayers[id]}
           pressedLabel={`Disable ${label} layer`}
           size={size}
+          inputHints={id !== 'refractory' && onTimingContextMenu
+            ? [
+                {
+                  input: 'lmb',
+                  label: visualLayers[id]
+                    ? `Disable ${label} layer`
+                    : `Enable ${label} layer`,
+                },
+                { input: 'rmb', label: `${label} timing` },
+              ]
+            : undefined}
+          onContextMenu={id !== 'refractory' && onTimingContextMenu
+            ? (event) => onTimingContextMenu(id, event)
+            : undefined}
           onToggle={() => onToggle(id)}
         >
           <span aria-hidden="true" className="visual-layer-toggle-group-glyph">
