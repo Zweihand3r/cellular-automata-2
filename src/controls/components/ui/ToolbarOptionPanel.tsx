@@ -39,7 +39,7 @@ export function ToolbarOptionPanel<TValue>({
   ) => void;
 }) {
   const [activeIndex, setActiveIndex] = useState(() => (
-    findEnabledIndex(items, 0, 1)
+    findInitialActiveIndex(items)
   ));
   const [scrollElement, setScrollElement] = useState<HTMLDivElement | null>(null);
   const autoFocusAppliedRef = useRef(false);
@@ -160,4 +160,16 @@ function findEnabledIndex<TValue>(
   }
 
   return -1;
+}
+
+function findInitialActiveIndex<TValue>(
+  items: readonly ToolbarOptionPanelItem<TValue>[],
+) {
+  const selectedIndex = items.findIndex((item) => (
+    item.selected && !item.disabled
+  ));
+
+  return selectedIndex >= 0
+    ? selectedIndex
+    : findEnabledIndex(items, 0, 1);
 }

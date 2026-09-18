@@ -184,6 +184,14 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
+  transition: opacity 160ms ease;
+}
+
+.control-panel:not(.is-toolbar-only):has(
+  .panel-toolbar[data-expanded-control],
+  .panel-toolbar.is-vertical-context
+) .control-panel-screen-stage {
+  opacity: 0.35;
 }
 
 .control-panel-screen-stage.overlay-scrollbar-host {
@@ -216,6 +224,7 @@
   .controls-toggle::after,
   .control-panel,
   .control-panel-frame,
+  .control-panel-screen-stage,
   .panel-toolbar-spacer {
     transition: none;
   }

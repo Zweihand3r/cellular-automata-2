@@ -1,4 +1,13 @@
-import { Brush, Grid2x2X, Pause, Play, Shuffle, Sprout, Undo, X } from 'lucide-react';
+import {
+  Binary,
+  Brush,
+  Grid2x2X,
+  Pause,
+  Play,
+  Shuffle,
+  Sprout,
+  X,
+} from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   useCallback,
@@ -20,6 +29,7 @@ import {
   type ControlPanelMode,
 } from '../state/useUiStore';
 import { PanelModeToolbarControl } from './components/domain/panel/PanelModeToolbarControl';
+import { RandomizeToolbarContext } from './components/domain/randomizer/RandomizeToolbarContext';
 import { TransportToolbarContext } from './components/domain/simulation/TransportToolbarContext';
 import { GlobalVisualToolbarButton } from './components/domain/visual/GlobalVisualToolbarButton';
 import { VisualPresetToolbarContext } from './components/domain/visual/VisualPresetToolbarContext';
@@ -45,12 +55,15 @@ export function PanelToolbar({
   onClose,
 }: PanelToolbarProps) {
   const playButtonRef = useRef<HTMLButtonElement>(null);
+  const randomizeButtonRef = useRef<HTMLButtonElement>(null);
   const visualButtonRef = useRef<HTMLButtonElement>(null);
   const [expandedControl, setExpandedControl] =
     useState<ExpandedToolbarControl>(null);
   const [toolbarContext, setToolbarContext] =
     useState<PanelToolbarContext>(null);
   const [transportContextAutoFocus, setTransportContextAutoFocus] =
+    useState(false);
+  const [randomizeContextAutoFocus, setRandomizeContextAutoFocus] =
     useState(false);
   const [visualContextAutoFocus, setVisualContextAutoFocus] = useState(false);
   const isPlaying = useInstrumentStore((state) => state.isPlaying);
@@ -60,6 +73,21 @@ export function PanelToolbar({
   const stepOnce = useInstrumentStore((state) => state.stepOnce);
   const togglePlaying = useInstrumentStore((state) => state.togglePlaying);
   const randomizeInstrument = useRandomizerStore((state) => state.randomizeInstrument);
+  const randomizeRuleSection = useRandomizerStore(
+    (state) => state.randomizeRuleSection,
+  );
+  const randomizeSeedSection = useRandomizerStore(
+    (state) => state.randomizeSeedSection,
+  );
+  const randomizeVisualSection = useRandomizerStore(
+    (state) => state.randomizeVisualSection,
+  );
+  const randomizerFocus = useRandomizerStore(
+    (state) => state.strategies.instrument,
+  );
+  const setRandomizerStrategy = useRandomizerStore(
+    (state) => state.setRandomizerStrategy,
+  );
   const brushEnabled = useInstrumentStore((state) => state.brushEnabled);
   const toggleBrush = useInstrumentStore((state) => state.toggleBrush);
   const clearCanvas = useInstrumentStore((state) => state.clearCanvas);
@@ -94,6 +122,28 @@ export function PanelToolbar({
 
     if (restoreFocus) {
       requestAnimationFrame(() => playButtonRef.current?.focus());
+    }
+  }, []);
+  const openRandomizeContext = useCallback((
+    event: MouseEvent<HTMLButtonElement>,
+  ) => {
+    setExpandedControl(null);
+    setRandomizeContextAutoFocus(event.button === 0);
+    setToolbarContext({ type: 'randomize', page: 'controls' });
+  }, []);
+  const openRandomizeStrategy = useCallback((autoFocus: boolean) => {
+    setRandomizeContextAutoFocus(autoFocus);
+    setToolbarContext({ type: 'randomize', page: 'strategy' });
+  }, []);
+  const returnToRandomizeControls = useCallback((restoreFocus = false) => {
+    setRandomizeContextAutoFocus(restoreFocus);
+    setToolbarContext({ type: 'randomize', page: 'controls' });
+  }, []);
+  const closeRandomizeContext = useCallback((restoreFocus = false) => {
+    setToolbarContext(null);
+
+    if (restoreFocus) {
+      requestAnimationFrame(() => randomizeButtonRef.current?.focus());
     }
   }, []);
   const openVisualPresetContext = useCallback((
@@ -139,11 +189,16 @@ export function PanelToolbar({
   const visualTimingLayer = toolbarContext?.type === 'visual-timing'
     ? toolbarContext.layer
     : null;
+  const isVerticalContext = toolbarContext?.type === 'visual-presets'
+    || (
+      toolbarContext?.type === 'randomize'
+      && toolbarContext.page === 'strategy'
+    );
 
   return (
     <motion.div
       aria-label="Panel actions"
-      className={`panel-toolbar${toolbarContext?.type === 'visual-presets' ? ' is-vertical-context' : ''}`}
+      className={`panel-toolbar${isVerticalContext ? ' is-vertical-context' : ''}`}
       data-expanded-control={toolbarContext === null
         ? expandedControl ?? undefined
         : undefined}
@@ -172,6 +227,32 @@ export function PanelToolbar({
               onSpeedChange={setSpeed}
               onStep={stepOnce}
               onTogglePlaying={togglePlaying}
+            />
+          </motion.div>
+        ) : toolbarContext?.type === 'randomize' ? (
+          <motion.div
+            key={`randomize-${toolbarContext.page}`}
+            animate={{ opacity: 1 }}
+            className="panel-toolbar-page"
+            exit={{ opacity: 0 }}
+            initial={{ opacity: 0 }}
+            transition={activeToolbarPageTransition}
+          >
+            <RandomizeToolbarContext
+              autoFocus={randomizeContextAutoFocus}
+              canApplyPreviousSnapshot={canApplyPreviousSnapshot}
+              page={toolbarContext.page}
+              selectedFocus={randomizerFocus}
+              onApplyPreviousSnapshot={applyPreviousSnapshot}
+              onFocusChange={(focus) => {
+                setRandomizerStrategy('instrument', focus);
+              }}
+              onOpenStrategy={openRandomizeStrategy}
+              onRandomizeRule={randomizeRuleSection}
+              onRandomizeSeed={randomizeSeedSection}
+              onRandomizeVisual={randomizeVisualSection}
+              onRequestClose={closeRandomizeContext}
+              onReturnToControls={returnToRandomizeControls}
             />
           </motion.div>
         ) : toolbarContext?.type === 'visual-presets' ? (
@@ -243,8 +324,14 @@ export function PanelToolbar({
 
               <div className="toolbar-button-slot">
                 <ToolbarButton
+                  ref={randomizeButtonRef}
+                  inputHints={[
+                    { input: 'lmb', label: 'Randomize instrument' },
+                    { input: 'rmb', label: 'Randomize controls' },
+                  ]}
                   label="Randomize instrument"
                   onClick={randomizeInstrument}
+                  onContextMenu={openRandomizeContext}
                 >
                   <Shuffle size={18} strokeWidth={2.25} />
                 </ToolbarButton>
@@ -257,6 +344,27 @@ export function PanelToolbar({
                 >
                   <Sprout size={18} strokeWidth={2.25} />
                 </ToolbarButton>
+              </div>
+
+              <div className="toolbar-button-slot">
+                <ToolbarButton
+                  disabled
+                  label="Rule shortcuts"
+                  onClick={() => undefined}
+                >
+                  <Binary size={18} strokeWidth={2.25} />
+                </ToolbarButton>
+              </div>
+
+              <div className="toolbar-button-slot visual-toolbar-slot">
+                <GlobalVisualToolbarButton
+                  buttonRef={visualButtonRef}
+                  visualLayers={visualLayers}
+                  onExpandedChange={handleVisualExpandedChange}
+                  onPresetContextMenu={openVisualPresetContext}
+                  onTimingContextMenu={openVisualTimingContext}
+                  onToggle={toggleVisualLayer}
+                />
               </div>
 
               <div className="toolbar-button-slot">
@@ -277,27 +385,6 @@ export function PanelToolbar({
                 >
                   <Grid2x2X size={18} strokeWidth={2.25} />
                 </ToolbarButton>
-              </div>
-
-              <div className="toolbar-button-slot">
-                <ToolbarButton
-                  disabled={!canApplyPreviousSnapshot}
-                  label="Previous snapshot"
-                  onClick={applyPreviousSnapshot}
-                >
-                  <Undo size={18} strokeWidth={2.25} />
-                </ToolbarButton>
-              </div>
-
-              <div className="toolbar-button-slot visual-toolbar-slot">
-                <GlobalVisualToolbarButton
-                  buttonRef={visualButtonRef}
-                  visualLayers={visualLayers}
-                  onExpandedChange={handleVisualExpandedChange}
-                  onPresetContextMenu={openVisualPresetContext}
-                  onTimingContextMenu={openVisualTimingContext}
-                  onToggle={toggleVisualLayer}
-                />
               </div>
             </div>
 
