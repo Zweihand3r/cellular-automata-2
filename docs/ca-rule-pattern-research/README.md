@@ -63,12 +63,13 @@ objects behind a CAViewer redistribution-license gate. The selection contains
 no new still-life entry and includes twelve explicitly documented breeders
 plus three related quadratic-growth or space-filling phases.
 
-As of 2026-09-07, 82 of those candidates have been promoted into the runtime
+As of 2026-09-19, 112 of those candidates have been promoted into the runtime
 catalogue: all 55 compact Conway objects, all 15 Brush-sized current-rule
-non-Conway objects, and a further 12 curated Seed/Showcase entries. Together
-with the original 26 entries, the application catalogue now contains 108
-patterns. The expansion report records the exact implementation split and the
-109 candidates that remain in the main technical queue.
+non-Conway objects, 12 earlier curated Seed/Showcase entries, and a further
+30 manageable methuselah, breeder, gun, puffer, and authored-rule patterns.
+Together with the original 26 entries, the application catalogue now contains
+138 patterns. The expansion report records the exact implementation split and
+the 79 candidates that remain in the main technical queue.
 
 ## Documents
 

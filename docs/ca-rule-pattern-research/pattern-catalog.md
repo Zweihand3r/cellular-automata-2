@@ -9,6 +9,11 @@ It adds a dynamic-first queue, breeder coverage, an updated duplicate audit,
 separate rights/topology gates, and current runtime-promotion counts without
 turning this document into a second runtime manifest.
 
+As of 2026-09-19, 112 expansion candidates have been promoted, bringing the
+runtime catalogue to 138 patterns and leaving 79 candidates in the main
+technical queue. The expansion report is authoritative for that changing
+promotion status.
+
 The labels *current* and *new* refer to the preset snapshot audited on
 2026-08-12. Later runtime catalogue work does not change the historical
 coverage result recorded here.

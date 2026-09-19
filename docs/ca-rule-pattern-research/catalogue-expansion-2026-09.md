@@ -25,8 +25,8 @@ collections** for rules already present in the application:
 
 ### Runtime implementation status
 
-As of 2026-09-07, the runtime catalogue contains 108 patterns: the original 26
-plus 82 promoted from this audit. The promoted set comprises:
+As of 2026-09-19, the runtime catalogue contains 138 patterns: the original 26
+plus 112 promoted from this audit. The promoted set comprises:
 
 - All 55 compact individual Conway objects from the pinned LifeWiki mirror.
 - All 15 Brush-sized current-rule non-Conway Golly phases.
@@ -35,13 +35,16 @@ plus 82 promoted from this audit. The promoted set comprises:
 - Seven additional current-rule entries: Fireworks, Lines, SediMental, Snake
   square oscillators, Steeplechase, Day & Night gun/anti-gun, and Spiral
   growth.
+- A further 30-pattern manageable-object pass: 12 Conway methuselahs, Die 658,
+  five breeders, four Conway guns, five puffers, the Pedestrian Life oblique
+  rake gun, Caterpillars, and Lava.
 
-This leaves 109 candidates in the main technical queue: 99 dynamic Conway
-phases or collections and 10 current-rule non-Conway phases. The 78 gated or
+This leaves 79 candidates in the main technical queue: 72 dynamic Conway
+phases or collections and 7 current-rule non-Conway phases. The 78 gated or
 deferred phases remain separate from that count.
 
 The runtime metadata lives in one typed catalogue definition file. As of
-2026-09-08, all 108 normalized RLE payloads live in individual asset files and
+2026-09-19, all 138 normalized RLE payloads live in individual asset files and
 are imported on demand when a preview, seed, brush, or snapshot first needs
 one. Eager metadata keeps search, filtering, footprint checks, and catalogue
 counts synchronous. Loaded payloads are checked against that metadata before
