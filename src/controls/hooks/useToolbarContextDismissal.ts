@@ -7,19 +7,34 @@ import {
 } from 'react';
 
 const HOVER_CLOSE_DELAY_MS = 180;
+const LAYOUT_SETTLE_DELAY_MS = 280;
+const RETURN_GUARD_TIMEOUT_MS = 2500;
+
+export type ToolbarContextHoverGuard = {
+  key: number;
+  mode: 'transition' | 'return';
+};
 
 export function useToolbarContextDismissal({
+  active = true,
   autoFocus = false,
+  hoverGuard,
   initialFocusSelector,
   onRequestClose,
 }: {
+  active?: boolean;
   autoFocus?: boolean;
+  hoverGuard?: ToolbarContextHoverGuard;
   initialFocusSelector?: string;
   onRequestClose: (restoreFocus?: boolean) => void;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const activeRef = useRef(active);
   const closeTimerRef = useRef<number | null>(null);
-  const hoverDismissEnabledRef = useRef(!autoFocus);
+  const guardSettleTimerRef = useRef<number | null>(null);
+  const guardFallbackTimerRef = useRef<number | null>(null);
+  const hoverDismissEnabledRef = useRef(active && !autoFocus);
+  const guardSettledRef = useRef(true);
   const pointerInteractionRef = useRef<{
     pointerId: number;
     pointerType: string;
@@ -31,32 +46,143 @@ export function useToolbarContextDismissal({
       closeTimerRef.current = null;
     }
   }, []);
+  const clearGuardTimers = useCallback(() => {
+    if (guardSettleTimerRef.current !== null) {
+      window.clearTimeout(guardSettleTimerRef.current);
+      guardSettleTimerRef.current = null;
+    }
+
+    if (guardFallbackTimerRef.current !== null) {
+      window.clearTimeout(guardFallbackTimerRef.current);
+      guardFallbackTimerRef.current = null;
+    }
+  }, []);
+  const clearReturnGuard = useCallback(() => {
+    if (guardFallbackTimerRef.current !== null) {
+      window.clearTimeout(guardFallbackTimerRef.current);
+      guardFallbackTimerRef.current = null;
+    }
+  }, []);
   const scheduleHoverClose = useCallback(() => {
-    if (!hoverDismissEnabledRef.current || pointerInteractionRef.current !== null) {
+    if (
+      !activeRef.current
+      || !hoverDismissEnabledRef.current
+      || pointerInteractionRef.current !== null
+    ) {
       return;
     }
 
     clearCloseTimer();
     closeTimerRef.current = window.setTimeout(() => {
       closeTimerRef.current = null;
-      onRequestClose(false);
+
+      if (activeRef.current) {
+        onRequestClose(false);
+      }
     }, HOVER_CLOSE_DELAY_MS);
   }, [clearCloseTimer, onRequestClose]);
 
   useLayoutEffect(() => {
-    if (autoFocus && initialFocusSelector) {
+    activeRef.current = active;
+  }, [active]);
+
+  useLayoutEffect(() => {
+    if (active && autoFocus && initialFocusSelector) {
       rootRef.current?.querySelector<HTMLElement>(initialFocusSelector)?.focus();
     }
-  }, [autoFocus, initialFocusSelector]);
+  }, [active, autoFocus, initialFocusSelector]);
+
+  useLayoutEffect(() => {
+    clearCloseTimer();
+    clearGuardTimers();
+    pointerInteractionRef.current = null;
+
+    if (!active) {
+      guardSettledRef.current = true;
+      hoverDismissEnabledRef.current = false;
+      return undefined;
+    }
+
+    if (!hoverGuard) {
+      guardSettledRef.current = true;
+      hoverDismissEnabledRef.current = !autoFocus;
+      return undefined;
+    }
+
+    guardSettledRef.current = false;
+    hoverDismissEnabledRef.current = false;
+    guardSettleTimerRef.current = window.setTimeout(() => {
+      guardSettleTimerRef.current = null;
+      guardSettledRef.current = true;
+      const rootElement = rootRef.current;
+      const hasFocusWithin = document.activeElement instanceof Node
+        && Boolean(rootElement?.contains(document.activeElement));
+
+      if (rootElement?.matches(':hover')) {
+        hoverDismissEnabledRef.current = true;
+        clearReturnGuard();
+      } else if (autoFocus || hasFocusWithin) {
+        hoverDismissEnabledRef.current = false;
+        clearReturnGuard();
+      } else if (hoverGuard.mode === 'transition') {
+        hoverDismissEnabledRef.current = true;
+        scheduleHoverClose();
+      }
+    }, LAYOUT_SETTLE_DELAY_MS);
+
+    if (hoverGuard.mode === 'return') {
+      guardFallbackTimerRef.current = window.setTimeout(() => {
+        guardFallbackTimerRef.current = null;
+
+        if (!activeRef.current) {
+          return;
+        }
+
+        const rootElement = rootRef.current;
+        const hasFocusWithin = document.activeElement instanceof Node
+          && Boolean(rootElement?.contains(document.activeElement));
+
+        if (rootElement?.matches(':hover')) {
+          hoverDismissEnabledRef.current = true;
+          return;
+        }
+
+        if (autoFocus || hasFocusWithin) {
+          hoverDismissEnabledRef.current = false;
+          return;
+        }
+
+        onRequestClose(false);
+      }, RETURN_GUARD_TIMEOUT_MS);
+    }
+
+    return clearGuardTimers;
+  }, [
+    active,
+    autoFocus,
+    clearCloseTimer,
+    clearGuardTimers,
+    clearReturnGuard,
+    hoverGuard,
+    onRequestClose,
+    scheduleHoverClose,
+  ]);
 
   useEffect(() => {
+    if (!active) {
+      return undefined;
+    }
+
     const handleFocusIn = (event: FocusEvent) => {
       if (
-        event.target instanceof Node
-        && !rootRef.current?.contains(event.target)
+        !guardSettledRef.current
+        || !(event.target instanceof Node)
+        || rootRef.current?.contains(event.target)
       ) {
-        onRequestClose(false);
+        return;
       }
+
+      onRequestClose(false);
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') {
@@ -107,13 +233,18 @@ export function useToolbarContextDismissal({
       document.removeEventListener('pointercancel', handlePointerEnd, true);
       document.removeEventListener('pointerup', handlePointerEnd, true);
     };
-  }, [clearCloseTimer, onRequestClose, scheduleHoverClose]);
+  }, [active, clearCloseTimer, onRequestClose, scheduleHoverClose]);
 
   const handlePointerDownCapture = (
     event: ReactPointerEvent<HTMLDivElement>,
   ) => {
-    if (event.pointerType === 'mouse') {
+    if (!active) {
+      return;
+    }
+
+    if (event.pointerType === 'mouse' && guardSettledRef.current) {
       hoverDismissEnabledRef.current = true;
+      clearReturnGuard();
     }
 
     pointerInteractionRef.current = {
@@ -123,14 +254,19 @@ export function useToolbarContextDismissal({
     clearCloseTimer();
   };
   const handlePointerEnter = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === 'mouse') {
+    if (!active) {
+      return;
+    }
+
+    if (event.pointerType === 'mouse' && guardSettledRef.current) {
       hoverDismissEnabledRef.current = true;
+      clearReturnGuard();
     }
 
     clearCloseTimer();
   };
   const handlePointerLeave = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === 'mouse') {
+    if (active && event.pointerType === 'mouse') {
       scheduleHoverClose();
     }
   };

@@ -24,10 +24,12 @@ export function SeedRegionShortcutControls({
   dimensions,
   onChange,
   region,
+  variant = 'default',
 }: {
   dimensions: RegionDimensions;
   onChange: (region: SeedRegion | VolumeSeedRegion) => void;
   region: SeedRegion | VolumeSeedRegion;
+  variant?: 'default' | 'toolbar-header';
 }) {
   const keyedRegion = region as VolumeSeedRegion;
   const axes = getRegionAxes(dimensions);
@@ -47,6 +49,7 @@ export function SeedRegionShortcutControls({
   const effectiveAspect = aspect ?? 'fit';
   const effectiveSize = isFull ? 'full' : 'inset';
   const isVolume = dimensions.depth !== undefined;
+  const showsAspectSegment = !isVolume || variant === 'toolbar-header';
   const applyShortcut = (
     size: 'full' | 'inset',
     nextAspect: 'equal' | 'fit',
@@ -62,7 +65,7 @@ export function SeedRegionShortcutControls({
     ));
   };
   const applySizeShortcut = (size: 'full' | 'inset') => {
-    if (!isVolume) {
+    if (showsAspectSegment) {
       applyShortcut(size, effectiveAspect);
       return;
     }
@@ -81,7 +84,7 @@ export function SeedRegionShortcutControls({
   };
 
   return (
-    <div className="seed-region-shortcut-controls">
+    <div className={`seed-region-shortcut-controls is-${variant}`}>
       <ButtonGroup ariaLabel="Seed area size" sizing="content">
         <ButtonGroupToggle
           pressed={isFull}
@@ -97,15 +100,7 @@ export function SeedRegionShortcutControls({
         </ButtonGroupToggle>
       </ButtonGroup>
 
-      {isVolume ? (
-        <Button
-          aria-label="Equalize seed area dimensions"
-          disabled={regionHasEqualSides(axes, keyedRegion)}
-          onClick={() => onChange(equalizeRegion(region, axes))}
-        >
-          Equalize
-        </Button>
-      ) : (
+      {showsAspectSegment ? (
         <ButtonGroup ariaLabel="Seed area aspect" sizing="content">
           <ButtonGroupToggle
             pressed={aspect === 'fit'}
@@ -120,6 +115,14 @@ export function SeedRegionShortcutControls({
             Equal
           </ButtonGroupToggle>
         </ButtonGroup>
+      ) : (
+        <Button
+          aria-label="Equalize seed area dimensions"
+          disabled={regionHasEqualSides(axes, keyedRegion)}
+          onClick={() => onChange(equalizeRegion(region, axes))}
+        >
+          Equalize
+        </Button>
       )}
     </div>
   );

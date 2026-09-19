@@ -1,11 +1,9 @@
 import { ArrowLeft, Pause, Play, StepForward } from 'lucide-react';
-import { useToolbarContextDismissal } from '../../../hooks/useToolbarContextDismissal';
 import { ToolbarButton } from '../../ui/ToolbarButton';
 import { ToolbarSliderField } from '../../ui/ToolbarSliderField';
 import './TransportToolbarContext.css';
 
 export function TransportToolbarContext({
-  autoFocus = false,
   controlsDisabled = false,
   isPlaying,
   maxSpeed,
@@ -16,7 +14,6 @@ export function TransportToolbarContext({
   onStep,
   onTogglePlaying,
 }: {
-  autoFocus?: boolean;
   controlsDisabled?: boolean;
   isPlaying: boolean;
   maxSpeed: number;
@@ -29,26 +26,11 @@ export function TransportToolbarContext({
 }) {
   const PlayStateIcon = isPlaying ? Pause : Play;
   const canStepManually = !isPlaying && !controlsDisabled;
-  const {
-    rootRef,
-    onPointerDownCapture,
-    onPointerEnter,
-    onPointerLeave,
-  } = useToolbarContextDismissal({
-    autoFocus,
-    initialFocusSelector: 'button:not(:disabled), input:not(:disabled)',
-    onRequestClose,
-  });
-
   return (
     <div
-      ref={rootRef}
       aria-label="Simulation controls"
       className="transport-toolbar-context"
       role="group"
-      onPointerDownCapture={onPointerDownCapture}
-      onPointerEnter={onPointerEnter}
-      onPointerLeave={onPointerLeave}
     >
       <div className="transport-toolbar-actions">
         <ToolbarButton

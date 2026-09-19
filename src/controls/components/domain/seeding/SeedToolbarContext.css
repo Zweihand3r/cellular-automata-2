@@ -1,0 +1,40 @@
+.seed-toolbar-context {
+  width: 100%;
+  min-width: 0;
+}
+
+.seed-toolbar-controls {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--control-gap-xs);
+}
+
+.seed-toolbar-controls .toolbar-button {
+  --toolbar-button-glyph-size: 12px;
+}
+
+.seed-toolbar-controls .toolbar-select-trigger {
+  min-width: 0;
+}
+
+.seed-toolbar-controls .seed-toolbar-mode-trigger {
+  flex: 1 1 54px;
+}
+
+.seed-toolbar-controls .seed-toolbar-presets-trigger {
+  width: 66px;
+  max-width: 66px;
+  flex: 0 0 66px;
+}
+
+.seed-toolbar-controls .seed-toolbar-age-trigger {
+  width: 80px;
+  max-width: 80px;
+  flex: 0 1 80px;
+}
+
+.seed-toolbar-controls .seed-toolbar-icon-action {
+  flex: 0 0 var(--control-toolbar-size);
+}

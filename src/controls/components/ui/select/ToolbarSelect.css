@@ -4,9 +4,10 @@
   min-width: 0;
 }
 
-.custom-select.toolbar-select {
+.custom-select.toolbar-select,
+.toolbar-button.toolbar-select-trigger {
   width: auto;
-  max-width: var(--toolbar-select-max-width);
+  max-width: var(--toolbar-select-max-width, none);
   min-width: 0;
   min-height: var(--control-toolbar-size);
   height: var(--control-toolbar-size);
@@ -19,20 +20,77 @@
   font-weight: 660;
 }
 
+.toolbar-button.has-text.toolbar-select-trigger {
+  display: inline-grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: stretch;
+  overflow: hidden;
+  text-align: left;
+}
+
+.toolbar-button.toolbar-select-trigger .toolbar-button-text {
+  width: 100%;
+  max-width: 100%;
+}
+
 .custom-select.toolbar-select:not(:disabled):hover,
 .custom-select.toolbar-select:not(:disabled):focus-visible,
-.custom-select.toolbar-select.is-open {
+.custom-select.toolbar-select.is-open,
+.toolbar-button.toolbar-select-trigger:not(:disabled):hover,
+.toolbar-button.toolbar-select-trigger:not(:disabled):focus-visible {
   border-color: var(--border-control-hover);
   background: var(--surface-control-hover);
   color: var(--text-primary);
 }
 
-.custom-select.toolbar-select .custom-select-chevron {
+.toolbar-button.toolbar-select-trigger:not(:disabled):hover,
+.toolbar-button.toolbar-select-trigger:not(:disabled):focus-visible,
+.toolbar-button.toolbar-select-trigger:not(:disabled):active {
+  transform: none;
+}
+
+button.toolbar-button.toolbar-select-trigger:focus-visible {
+  outline: none;
+  border-color: var(--border-control-hover);
+  box-shadow:
+    var(--shadow-control),
+    0 0 0 1px var(--border-control-hover);
+}
+
+button.toolbar-button.toolbar-select-trigger:disabled {
+  opacity: 0.52;
+}
+
+.custom-select.toolbar-select .custom-select-chevron,
+.toolbar-button.toolbar-select-trigger svg {
   width: 11px;
   height: 11px;
+  color: color-mix(in srgb, var(--text-muted) 86%, transparent);
+}
+
+.toolbar-button.toolbar-select-trigger svg {
+  justify-self: end;
 }
 
 .custom-select.toolbar-select .custom-select-value.is-overflowing {
+  text-overflow: clip;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 0,
+    #000 calc(100% - 12px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 0,
+    #000 calc(100% - 12px),
+    transparent 100%
+  );
+}
+
+.toolbar-button.toolbar-select-trigger.has-overflowing-text
+  .toolbar-button-text {
   text-overflow: clip;
   -webkit-mask-image: linear-gradient(
     to right,

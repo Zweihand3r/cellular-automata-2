@@ -2,7 +2,6 @@ import { Grid2x2Check, Sprout } from 'lucide-react';
 import { SEED_AGE_STAMP_OPTIONS, type SeedAgeStampMode } from '../../constants/seedOptions';
 import {
   getSeedPattern,
-  SEED_PATTERNS,
 } from '../../simulation/seeding/seedPatterns';
 import { SEED_PRESETS } from '../../simulation/seeding/seedPresets';
 import type {
@@ -20,6 +19,7 @@ import { ButtonGroup, ButtonGroupButton } from '../components/ui/ButtonGroup';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
 import { SeedRegionShortcutControls } from '../components/domain/seeding/SeedRegionShortcutControls';
+import { SEED_MODE_OPTIONS } from '../components/domain/seeding/seedControlOptions';
 import { SeedPresetMenu } from '../components/domain/seeding/SeedPresetMenu';
 import { ToolbarSeedPresetMenu } from '../components/domain/seeding/ToolbarSeedPresetMenu';
 import { Switch } from '../components/ui/Switch';
@@ -36,15 +36,6 @@ export type SeedSectionProps = {
   onPatternCatalogueOpen: () => void;
   onSeedDesignerOpen: () => void;
 };
-
-const SEED_MODE_OPTIONS = [
-  ...SEED_PATTERNS.map((seedPattern) => ({
-    value: seedPattern.id,
-    label: seedPattern.name,
-  })),
-  { value: 'fixed', label: 'Fixed' },
-  { value: 'image', label: 'Image' },
-];
 
 export function SeedSection({
   onPatternCatalogueOpen,

@@ -23,6 +23,7 @@ export type ToolbarOptionPanelItem<TValue> = {
 export function ToolbarOptionPanel<TValue>({
   ariaLabel,
   autoFocus = false,
+  headerActions,
   items,
   title,
   onBack,
@@ -30,6 +31,7 @@ export function ToolbarOptionPanel<TValue>({
 }: {
   ariaLabel: string;
   autoFocus?: boolean;
+  headerActions?: ReactNode;
   items: readonly ToolbarOptionPanelItem<TValue>[];
   title: ReactNode;
   onBack: (restoreFocus?: boolean) => void;
@@ -100,6 +102,11 @@ export function ToolbarOptionPanel<TValue>({
           <ArrowLeft aria-hidden="true" size={18} strokeWidth={2.25} />
         </ToolbarButton>
         <span className="toolbar-option-panel-title">{title}</span>
+        {headerActions && (
+          <div className="toolbar-option-panel-header-actions">
+            {headerActions}
+          </div>
+        )}
       </div>
 
       <div className="toolbar-option-panel-list-shell overlay-scrollbar-host">

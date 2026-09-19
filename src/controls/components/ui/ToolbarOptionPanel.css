@@ -13,6 +13,7 @@
 }
 
 .toolbar-option-panel-title {
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   color: var(--text-primary);
@@ -20,6 +21,13 @@
   font-weight: var(--control-strong-weight);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.toolbar-option-panel-header-actions {
+  min-width: 0;
+  display: flex;
+  flex: 0 1 auto;
+  justify-content: flex-end;
 }
 
 .toolbar-option-panel-list-shell {

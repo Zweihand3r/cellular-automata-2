@@ -23,6 +23,7 @@ import {
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { SeedRegionShortcutControls } from '../components/domain/seeding/SeedRegionShortcutControls';
+import { VOLUME_SEED_PATTERN_SHORT_OPTIONS } from '../components/domain/seeding/seedControlOptions';
 import { SeedPresetMenu } from '../components/domain/seeding/SeedPresetMenu';
 import { ToolbarSeedPresetMenu } from '../components/domain/seeding/ToolbarSeedPresetMenu';
 import { Select } from '../components/ui/select/Select';
@@ -32,13 +33,6 @@ import { VolumeControlLockLabel } from './VolumeControlLockLabel';
 import { VolumeSeedParameterControls } from './VolumeSeedParameterControls';
 import { VolumeSeedRegionControls } from './VolumeSeedRegionControls';
 import '../components/domain/seeding/SeedSectionLayout.css';
-
-const VOLUME_SEED_PATTERN_SHORT_OPTIONS = VOLUME_SEED_PATTERN_OPTIONS.map(
-  (option) => ({
-    ...option,
-    label: option.value === 'plane-bands' ? 'Planes' : option.label,
-  }),
-);
 
 export function VolumeSeedSection({
   onSeedDesignerOpen,

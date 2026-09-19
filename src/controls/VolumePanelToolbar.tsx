@@ -19,7 +19,11 @@ import {
   MAX_VOLUME_SPEED,
   MIN_VOLUME_SPEED,
 } from '../constants/volumeDefaults';
+import type { SeedAgeStampMode } from '../constants/seedOptions';
 import { isVolumeSeedStochastic } from '../simulation/volume/seeding/volumeSeedPatterns';
+import { VOLUME_SEED_PRESETS } from '../simulation/volume/seeding/volumeSeedPresets';
+import type { VolumeSeedPatternId } from '../simulation/volume/seeding/volumeSeedTypes';
+import type { VolumeSeedRegion } from '../simulation/seeding/seedTypes';
 import { applyVolumeVisualPreset } from '../state/applyVolumeVisualPreset';
 import {
   useUiStore,
@@ -30,14 +34,22 @@ import { useVolumeRandomizerStore } from '../state/useVolumeRandomizerStore';
 import { useSnapshotStore } from '../state/useSnapshotStore';
 import { PanelModeToolbarControl } from './components/domain/panel/PanelModeToolbarControl';
 import { RandomizeToolbarContext } from './components/domain/randomizer/RandomizeToolbarContext';
+import { SeedRegionShortcutControls } from './components/domain/seeding/SeedRegionShortcutControls';
+import { SeedToolbarContext } from './components/domain/seeding/SeedToolbarContext';
+import { VOLUME_SEED_TOOLBAR_OPTIONS } from './components/domain/seeding/seedControlOptions';
 import { TransportToolbarContext } from './components/domain/simulation/TransportToolbarContext';
 import { GlobalVisualToolbarButton } from './components/domain/visual/GlobalVisualToolbarButton';
 import { VisualPresetToolbarContext } from './components/domain/visual/VisualPresetToolbarContext';
 import { VisualTimingToolbarContext } from './components/domain/visual/VisualTimingToolbarContext';
 import { ToolbarButton } from './components/ui/ToolbarButton';
 import { ToolbarToggle } from './components/ui/ToolbarToggle';
+import {
+  useToolbarContextDismissal,
+  type ToolbarContextHoverGuard,
+} from './hooks/useToolbarContextDismissal';
 import type {
   PanelToolbarContext,
+  SeedToolbarSubpage,
   VisualTimingLayer,
 } from './toolbarContext';
 import './PanelToolbar.css';
@@ -56,15 +68,21 @@ export function VolumePanelToolbar({
 }: VolumePanelToolbarProps) {
   const playButtonRef = useRef<HTMLButtonElement>(null);
   const randomizeButtonRef = useRef<HTMLButtonElement>(null);
+  const seedButtonRef = useRef<HTMLButtonElement>(null);
   const visualButtonRef = useRef<HTMLButtonElement>(null);
   const [expandedControl, setExpandedControl] =
     useState<ExpandedToolbarControl>(null);
   const [toolbarContext, setToolbarContext] =
     useState<PanelToolbarContext>(null);
+  const [toolbarHoverGuard, setToolbarHoverGuard] =
+    useState<ToolbarContextHoverGuard>({ key: 0, mode: 'transition' });
   const [transportContextAutoFocus, setTransportContextAutoFocus] =
     useState(false);
   const [randomizeContextAutoFocus, setRandomizeContextAutoFocus] =
     useState(false);
+  const [seedContextAutoFocus, setSeedContextAutoFocus] = useState(false);
+  const [seedContextFocusPage, setSeedContextFocusPage] =
+    useState<SeedToolbarSubpage>('mode');
   const [visualContextAutoFocus, setVisualContextAutoFocus] = useState(false);
   const isPlaying = useVolumeInstrumentStore((state) => state.isPlaying);
   const speed = useVolumeInstrumentStore((state) => state.speed);
@@ -77,12 +95,28 @@ export function VolumePanelToolbar({
   const seedAgeStampMode = useVolumeInstrumentStore(
     (state) => state.seedAgeStampMode,
   );
+  const seedRegion = useVolumeInstrumentStore((state) => state.seedRegion);
+  const gridDimensions = useVolumeInstrumentStore(
+    (state) => state.gridDimensions,
+  );
   const applySeed = useVolumeInstrumentStore((state) => state.applySeed);
   const clearVolume = useVolumeInstrumentStore(
     (state) => state.clearVolume,
   );
   const reseedVolume = useVolumeInstrumentStore(
     (state) => state.reseedVolume,
+  );
+  const selectSeedPattern = useVolumeInstrumentStore(
+    (state) => state.selectSeedPattern,
+  );
+  const selectSeedPreset = useVolumeInstrumentStore(
+    (state) => state.selectSeedPreset,
+  );
+  const setSeedAgeStampMode = useVolumeInstrumentStore(
+    (state) => state.setSeedAgeStampMode,
+  );
+  const setSeedRegion = useVolumeInstrumentStore(
+    (state) => state.setSeedRegion,
   );
   const cameraMode = useVolumeInstrumentStore((state) => state.cameraMode);
   const toggleCameraMode = useVolumeInstrumentStore(
@@ -133,13 +167,22 @@ export function VolumePanelToolbar({
     ? { duration: 0 }
     : toolbarPageTransition;
   const isDocked = controlPanelMode === 'docked';
+  const guardToolbarHover = useCallback((
+    mode: ToolbarContextHoverGuard['mode'],
+  ) => {
+    setToolbarHoverGuard((current) => ({
+      key: current.key + 1,
+      mode,
+    }));
+  }, []);
   const openTransportContext = useCallback((
     event: MouseEvent<HTMLButtonElement>,
   ) => {
     setExpandedControl(null);
     setTransportContextAutoFocus(event.button === 0);
+    guardToolbarHover('transition');
     setToolbarContext({ type: 'transport' });
-  }, []);
+  }, [guardToolbarHover]);
   const closeTransportContext = useCallback((restoreFocus = false) => {
     setToolbarContext(null);
 
@@ -152,16 +195,19 @@ export function VolumePanelToolbar({
   ) => {
     setExpandedControl(null);
     setRandomizeContextAutoFocus(event.button === 0);
+    guardToolbarHover('transition');
     setToolbarContext({ type: 'randomize', page: 'controls' });
-  }, []);
+  }, [guardToolbarHover]);
   const openRandomizeStrategy = useCallback((autoFocus: boolean) => {
     setRandomizeContextAutoFocus(autoFocus);
+    guardToolbarHover('transition');
     setToolbarContext({ type: 'randomize', page: 'strategy' });
-  }, []);
+  }, [guardToolbarHover]);
   const returnToRandomizeControls = useCallback((restoreFocus = false) => {
     setRandomizeContextAutoFocus(restoreFocus);
+    guardToolbarHover('return');
     setToolbarContext({ type: 'randomize', page: 'controls' });
-  }, []);
+  }, [guardToolbarHover]);
   const closeRandomizeContext = useCallback((restoreFocus = false) => {
     setToolbarContext(null);
 
@@ -169,21 +215,52 @@ export function VolumePanelToolbar({
       requestAnimationFrame(() => randomizeButtonRef.current?.focus());
     }
   }, []);
+  const openSeedContext = useCallback((
+    event: MouseEvent<HTMLButtonElement>,
+  ) => {
+    setExpandedControl(null);
+    setSeedContextAutoFocus(event.button === 0);
+    guardToolbarHover('transition');
+    setToolbarContext({ type: 'seed', page: 'controls' });
+  }, [guardToolbarHover]);
+  const openSeedPage = useCallback((
+    page: SeedToolbarSubpage,
+    autoFocus: boolean,
+  ) => {
+    setSeedContextAutoFocus(autoFocus);
+    setSeedContextFocusPage(page);
+    guardToolbarHover('transition');
+    setToolbarContext({ type: 'seed', page });
+  }, [guardToolbarHover]);
+  const returnToSeedControls = useCallback((restoreFocus = false) => {
+    setSeedContextAutoFocus(restoreFocus);
+    guardToolbarHover('return');
+    setToolbarContext({ type: 'seed', page: 'controls' });
+  }, [guardToolbarHover]);
+  const closeSeedContext = useCallback((restoreFocus = false) => {
+    setToolbarContext(null);
+
+    if (restoreFocus) {
+      requestAnimationFrame(() => seedButtonRef.current?.focus());
+    }
+  }, []);
   const openVisualPresetContext = useCallback((
     event: MouseEvent<HTMLElement>,
   ) => {
     setExpandedControl(null);
     setVisualContextAutoFocus(event.button === 0);
+    guardToolbarHover('transition');
     setToolbarContext({ type: 'visual-presets' });
-  }, []);
+  }, [guardToolbarHover]);
   const openVisualTimingContext = useCallback((
     layer: VisualTimingLayer,
     event: MouseEvent<HTMLButtonElement>,
   ) => {
     setExpandedControl(null);
     setVisualContextAutoFocus(event.button === 0);
+    guardToolbarHover('transition');
     setToolbarContext({ type: 'visual-timing', layer });
-  }, []);
+  }, [guardToolbarHover]);
   const closeVisualContext = useCallback((restoreFocus = false) => {
     setToolbarContext(null);
 
@@ -214,6 +291,9 @@ export function VolumePanelToolbar({
     seedAgeStampMode,
   );
   const sproutVolume = isStochasticSeed ? reseedVolume : applySeed;
+  const seedPresets = VOLUME_SEED_PRESETS.filter(
+    (preset) => preset.patternId === seedPatternId,
+  );
   const activeSnapshotIndex = activeSnapshotId
     ? snapshotItems.findIndex((item) => item.id === activeSnapshotId)
     : -1;
@@ -227,10 +307,73 @@ export function VolumePanelToolbar({
     || (
       toolbarContext?.type === 'randomize'
       && toolbarContext.page === 'strategy'
+    )
+    || (
+      toolbarContext?.type === 'seed'
+      && toolbarContext.page !== 'controls'
     );
+  const activeToolbarContextType = toolbarContext?.type ?? null;
+  const toolbarContextAutoFocus = activeToolbarContextType === 'transport'
+    ? transportContextAutoFocus
+    : activeToolbarContextType === 'randomize'
+      ? randomizeContextAutoFocus
+      : activeToolbarContextType === 'seed'
+        ? seedContextAutoFocus
+        : activeToolbarContextType === 'visual-presets'
+          || activeToolbarContextType === 'visual-timing'
+          ? visualContextAutoFocus
+          : false;
+  const seedControlsFocusSelector = seedContextFocusPage === 'age-stamp'
+    ? '.seed-toolbar-age-trigger'
+    : `.seed-toolbar-${seedContextFocusPage}-trigger`;
+  const toolbarContextInitialFocusSelector =
+    activeToolbarContextType === 'transport'
+      ? '.transport-toolbar-context button:not(:disabled), .transport-toolbar-context input:not(:disabled)'
+      : toolbarContext?.type === 'randomize'
+        && toolbarContext.page === 'controls'
+        ? '.randomize-toolbar-strategy-trigger'
+        : toolbarContext?.type === 'seed'
+          && toolbarContext.page === 'controls'
+          ? seedControlsFocusSelector
+          : activeToolbarContextType === 'visual-timing'
+            ? '.visual-timing-toolbar-context button:not(:disabled), .visual-timing-toolbar-context input:not(:disabled)'
+            : undefined;
+  const closeActiveToolbarContext = useCallback((restoreFocus = false) => {
+    if (activeToolbarContextType === 'transport') {
+      closeTransportContext(restoreFocus);
+    } else if (activeToolbarContextType === 'randomize') {
+      closeRandomizeContext(restoreFocus);
+    } else if (activeToolbarContextType === 'seed') {
+      closeSeedContext(restoreFocus);
+    } else if (
+      activeToolbarContextType === 'visual-presets'
+      || activeToolbarContextType === 'visual-timing'
+    ) {
+      closeVisualContext(restoreFocus);
+    }
+  }, [
+    activeToolbarContextType,
+    closeRandomizeContext,
+    closeSeedContext,
+    closeTransportContext,
+    closeVisualContext,
+  ]);
+  const {
+    rootRef: toolbarRootRef,
+    onPointerDownCapture: onToolbarPointerDownCapture,
+    onPointerEnter: onToolbarPointerEnter,
+    onPointerLeave: onToolbarPointerLeave,
+  } = useToolbarContextDismissal({
+    active: toolbarContext !== null,
+    autoFocus: toolbarContextAutoFocus,
+    hoverGuard: toolbarHoverGuard,
+    initialFocusSelector: toolbarContextInitialFocusSelector,
+    onRequestClose: closeActiveToolbarContext,
+  });
 
   return (
     <motion.div
+      ref={toolbarRootRef}
       aria-label="3D panel actions"
       className={`panel-toolbar${isVerticalContext ? ' is-vertical-context' : ''}`}
       data-expanded-control={toolbarContext === null
@@ -239,6 +382,9 @@ export function VolumePanelToolbar({
       layout
       role="group"
       transition={activeToolbarPageTransition}
+      onPointerDownCapture={onToolbarPointerDownCapture}
+      onPointerEnter={onToolbarPointerEnter}
+      onPointerLeave={onToolbarPointerLeave}
     >
       <AnimatePresence initial={false}>
         {toolbarContext?.type === 'transport' ? (
@@ -251,7 +397,6 @@ export function VolumePanelToolbar({
             transition={activeToolbarPageTransition}
           >
             <TransportToolbarContext
-              autoFocus={transportContextAutoFocus}
               controlsDisabled={seedDesignerPreviewActive}
               isPlaying={isPlaying}
               maxSpeed={MAX_VOLUME_SPEED}
@@ -289,6 +434,47 @@ export function VolumePanelToolbar({
               onReturnToControls={returnToRandomizeControls}
             />
           </motion.div>
+        ) : toolbarContext?.type === 'seed' ? (
+          <motion.div
+            key={`seed-${toolbarContext.page}`}
+            animate={{ opacity: 1 }}
+            className="panel-toolbar-page"
+            exit={{ opacity: 0 }}
+            initial={{ opacity: 0 }}
+            transition={activeToolbarPageTransition}
+          >
+            <SeedToolbarContext
+              areaControls={(
+                <SeedRegionShortcutControls
+                  dimensions={gridDimensions}
+                  region={seedRegion}
+                  variant="toolbar-header"
+                  onChange={(nextRegion) => {
+                    setSeedRegion(nextRegion as VolumeSeedRegion);
+                  }}
+                />
+              )}
+              autoFocus={seedContextAutoFocus}
+              modeOptions={VOLUME_SEED_TOOLBAR_OPTIONS}
+              page={toolbarContext.page}
+              presets={seedPresets}
+              selectedAgeStamp={seedAgeStampMode}
+              selectedMode={seedPatternId}
+              onAgeStampChange={(mode) => {
+                setSeedAgeStampMode(mode as SeedAgeStampMode);
+                applySeed();
+              }}
+              onApply={applySeed}
+              onModeChange={(mode) => {
+                selectSeedPattern(mode as VolumeSeedPatternId);
+                applySeed();
+              }}
+              onOpenPage={openSeedPage}
+              onPresetSelect={selectSeedPreset}
+              onRequestClose={closeSeedContext}
+              onReturnToControls={returnToSeedControls}
+            />
+          </motion.div>
         ) : toolbarContext?.type === 'visual-presets' ? (
           <motion.div
             key="visual-presets"
@@ -314,7 +500,6 @@ export function VolumePanelToolbar({
             transition={activeToolbarPageTransition}
           >
             <VisualTimingToolbarContext
-              autoFocus={visualContextAutoFocus}
               layer={visualTimingLayer}
               length={visualTimingLayer === 'age' ? ageLength : trailLength}
               loop={visualTimingLayer === 'age' ? ageLoop : trailLoop}
@@ -373,8 +558,14 @@ export function VolumePanelToolbar({
 
               <div className="toolbar-button-slot">
                 <ToolbarButton
+                  ref={seedButtonRef}
+                  inputHints={[
+                    { input: 'lmb', label: 'Re-seed volume' },
+                    { input: 'rmb', label: 'Seed controls' },
+                  ]}
                   label="Re-seed volume"
                   onClick={sproutVolume}
+                  onContextMenu={openSeedContext}
                 >
                   <Sprout size={18} strokeWidth={2.25} />
                 </ToolbarButton>

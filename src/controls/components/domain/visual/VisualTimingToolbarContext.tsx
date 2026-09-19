@@ -1,6 +1,5 @@
 import { ArrowLeft, Repeat2 } from 'lucide-react';
 import type { VisualTimingLayer } from '../../../toolbarContext';
-import { useToolbarContextDismissal } from '../../../hooks/useToolbarContextDismissal';
 import { ToolbarButton } from '../../ui/ToolbarButton';
 import { ToolbarSliderField } from '../../ui/ToolbarSliderField';
 import { ToolbarToggle } from '../../ui/ToolbarToggle';
@@ -12,7 +11,6 @@ import {
 import './VisualTimingToolbarContext.css';
 
 export function VisualTimingToolbarContext({
-  autoFocus = false,
   layer,
   length,
   loop,
@@ -20,7 +18,6 @@ export function VisualTimingToolbarContext({
   onLoopChange,
   onRequestClose,
 }: {
-  autoFocus?: boolean;
   layer: VisualTimingLayer;
   length: number;
   loop: boolean;
@@ -29,26 +26,11 @@ export function VisualTimingToolbarContext({
   onRequestClose: (restoreFocus?: boolean) => void;
 }) {
   const phaseName = layer === 'age' ? 'Age' : 'Trails';
-  const {
-    rootRef,
-    onPointerDownCapture,
-    onPointerEnter,
-    onPointerLeave,
-  } = useToolbarContextDismissal({
-    autoFocus,
-    initialFocusSelector: 'button:not(:disabled), input:not(:disabled)',
-    onRequestClose,
-  });
-
   return (
     <div
-      ref={rootRef}
       aria-label={`${phaseName} timing controls`}
       className="visual-timing-toolbar-context"
       role="group"
-      onPointerDownCapture={onPointerDownCapture}
-      onPointerEnter={onPointerEnter}
-      onPointerLeave={onPointerLeave}
     >
       <ToolbarToggle
         label={`Loop ${phaseName.toLowerCase()} gradient`}

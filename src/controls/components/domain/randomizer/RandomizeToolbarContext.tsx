@@ -1,6 +1,5 @@
 import {
   ArrowLeft,
-  ChevronDown,
   Shuffle,
   Undo,
 } from 'lucide-react';
@@ -8,8 +7,8 @@ import type { MouseEvent } from 'react';
 import type {
   InstrumentRandomizerFocus,
 } from '../../../../state/randomizer/randomizerStrategyTypes';
-import { useToolbarContextDismissal } from '../../../hooks/useToolbarContextDismissal';
 import { ToolbarButton } from '../../ui/ToolbarButton';
+import { ToolbarSelectTrigger } from '../../ui/select/ToolbarSelectTrigger';
 import {
   ToolbarOptionPanel,
   type ToolbarOptionPanelItem,
@@ -51,18 +50,6 @@ export function RandomizeToolbarContext({
   onRequestClose: (restoreFocus?: boolean) => void;
   onReturnToControls: (restoreFocus?: boolean) => void;
 }) {
-  const {
-    rootRef,
-    onPointerDownCapture,
-    onPointerEnter,
-    onPointerLeave,
-  } = useToolbarContextDismissal({
-    autoFocus,
-    initialFocusSelector: page === 'controls'
-      ? '.randomize-toolbar-strategy-trigger'
-      : undefined,
-    onRequestClose,
-  });
   const focusItems: readonly ToolbarOptionPanelItem<InstrumentRandomizerFocus>[] =
     RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS.map((option) => ({
       ariaLabel: option.label,
@@ -74,11 +61,7 @@ export function RandomizeToolbarContext({
 
   return (
     <div
-      ref={rootRef}
       className={`randomize-toolbar-context is-${page}`}
-      onPointerDownCapture={onPointerDownCapture}
-      onPointerEnter={onPointerEnter}
-      onPointerLeave={onPointerLeave}
     >
       {page === 'strategy' ? (
         <ToolbarOptionPanel
@@ -98,15 +81,12 @@ export function RandomizeToolbarContext({
           className="randomize-toolbar-controls"
           role="group"
         >
-          <ToolbarButton
-            ariaHasPopup="listbox"
+          <ToolbarSelectTrigger
             className="randomize-toolbar-strategy-trigger"
             label={`Randomizer focus: ${focusLabels[selectedFocus]}`}
             text={focusLabels[selectedFocus]}
             onClick={(event) => onOpenStrategy(event.detail === 0)}
-          >
-            <ChevronDown aria-hidden="true" strokeWidth={2.25} />
-          </ToolbarButton>
+          />
 
           <RandomizeSectionButton label="Rule" onClick={onRandomizeRule} />
           <RandomizeSectionButton label="Seed" onClick={onRandomizeSeed} />

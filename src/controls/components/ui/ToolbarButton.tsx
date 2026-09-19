@@ -18,6 +18,7 @@ import './ToolbarButton.css';
 
 export type ToolbarButtonProps = {
   children: ReactNode;
+  iconPosition?: 'start' | 'end';
   label: string;
   onClick: MouseEventHandler<HTMLButtonElement>;
   onContextMenu?: MouseEventHandler<HTMLButtonElement>;
@@ -46,6 +47,7 @@ function ToolbarButton({
   children,
   className,
   disabled = false,
+  iconPosition = 'start',
   inputHints,
   label,
   onClick,
@@ -62,6 +64,7 @@ function ToolbarButton({
   const classes = [
     'toolbar-button',
     hasText ? 'has-text' : '',
+    hasText ? `icon-${iconPosition}` : '',
     className,
   ]
     .filter(Boolean)
@@ -120,8 +123,9 @@ function ToolbarButton({
         onPointerEnter={showTooltip}
         onPointerLeave={hideTooltip}
       >
-        {children}
+        {iconPosition === 'start' && children}
         {hasText && <span className="toolbar-button-text">{text}</span>}
+        {iconPosition === 'end' && children}
       </button>
       <FloatingTooltip
         anchorRef={buttonRef}

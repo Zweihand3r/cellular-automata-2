@@ -12,3 +12,14 @@
   padding-inline: 7px;
   font-size: 11px;
 }
+
+.seed-region-shortcut-controls.is-toolbar-header {
+  flex-wrap: nowrap;
+  gap: 3px;
+}
+
+.seed-region-shortcut-controls.is-toolbar-header .control-button {
+  min-height: 24px;
+  padding-inline: 5px;
+  font-size: 10px;
+}

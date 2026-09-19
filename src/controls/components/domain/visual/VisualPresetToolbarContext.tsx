@@ -2,7 +2,6 @@ import {
   VISUAL_PRESETS,
   type VisualPreset,
 } from '../../../../constants/visualFamilyPresets';
-import { useToolbarContextDismissal } from '../../../hooks/useToolbarContextDismissal';
 import {
   ToolbarOptionPanel,
   type ToolbarOptionPanelItem,
@@ -35,24 +34,8 @@ export function VisualPresetToolbarContext({
   onRequestClose: (restoreFocus?: boolean) => void;
   onSelectPreset: (preset: VisualPreset) => void;
 }) {
-  const {
-    rootRef,
-    onPointerDownCapture,
-    onPointerEnter,
-    onPointerLeave,
-  } = useToolbarContextDismissal({
-    autoFocus,
-    onRequestClose,
-  });
-
   return (
-    <div
-      ref={rootRef}
-      className="visual-preset-toolbar-context"
-      onPointerDownCapture={onPointerDownCapture}
-      onPointerEnter={onPointerEnter}
-      onPointerLeave={onPointerLeave}
-    >
+    <div className="visual-preset-toolbar-context">
       <ToolbarOptionPanel
         ariaLabel="Visual presets"
         autoFocus={autoFocus}
