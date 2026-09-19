@@ -16,10 +16,18 @@ import {
   type MouseEvent,
 } from 'react';
 import {
+  getVolumeMaxNeighborCount,
   MAX_VOLUME_SPEED,
   MIN_VOLUME_SPEED,
+  VOLUME_NEIGHBORHOOD_OPTIONS,
 } from '../constants/volumeDefaults';
 import type { SeedAgeStampMode } from '../constants/seedOptions';
+import {
+  findMatchingVolumeRulePreset,
+  getVolumeRulePresets,
+} from '../constants/volumeRulePresets';
+import { formatRuleNotation } from '../simulation/rules/ruleNotation';
+import { hasZeroNeighborBirth } from '../simulation/rules/ruleSafety';
 import { isVolumeSeedStochastic } from '../simulation/volume/seeding/volumeSeedPatterns';
 import { VOLUME_SEED_PRESETS } from '../simulation/volume/seeding/volumeSeedPresets';
 import type { VolumeSeedPatternId } from '../simulation/volume/seeding/volumeSeedTypes';
@@ -32,8 +40,14 @@ import {
 import { useVolumeInstrumentStore } from '../state/useVolumeInstrumentStore';
 import { useVolumeRandomizerStore } from '../state/useVolumeRandomizerStore';
 import { useSnapshotStore } from '../state/useSnapshotStore';
+import type { VolumeNeighborhoodId } from '../state/volume/volumeTypes';
 import { PanelModeToolbarControl } from './components/domain/panel/PanelModeToolbarControl';
 import { RandomizeToolbarContext } from './components/domain/randomizer/RandomizeToolbarContext';
+import {
+  RuleToolbarContext,
+  type RuleToolbarNeighborhoodOption,
+} from './components/domain/rules/RuleToolbarContext';
+import { ZERO_NEIGHBOR_BIRTH_CAUTION } from './components/domain/rules/ruleCautions';
 import { SeedRegionShortcutControls } from './components/domain/seeding/SeedRegionShortcutControls';
 import { SeedToolbarContext } from './components/domain/seeding/SeedToolbarContext';
 import { VOLUME_SEED_TOOLBAR_OPTIONS } from './components/domain/seeding/seedControlOptions';
@@ -49,6 +63,7 @@ import {
 } from './hooks/useToolbarContextDismissal';
 import type {
   PanelToolbarContext,
+  RuleToolbarPage,
   SeedToolbarSubpage,
   VisualTimingLayer,
 } from './toolbarContext';
@@ -69,6 +84,7 @@ export function VolumePanelToolbar({
   const playButtonRef = useRef<HTMLButtonElement>(null);
   const randomizeButtonRef = useRef<HTMLButtonElement>(null);
   const seedButtonRef = useRef<HTMLButtonElement>(null);
+  const ruleButtonRef = useRef<HTMLButtonElement>(null);
   const visualButtonRef = useRef<HTMLButtonElement>(null);
   const [expandedControl, setExpandedControl] =
     useState<ExpandedToolbarControl>(null);
@@ -83,6 +99,7 @@ export function VolumePanelToolbar({
   const [seedContextAutoFocus, setSeedContextAutoFocus] = useState(false);
   const [seedContextFocusPage, setSeedContextFocusPage] =
     useState<SeedToolbarSubpage>('mode');
+  const [ruleContextAutoFocus, setRuleContextAutoFocus] = useState(false);
   const [visualContextAutoFocus, setVisualContextAutoFocus] = useState(false);
   const isPlaying = useVolumeInstrumentStore((state) => state.isPlaying);
   const speed = useVolumeInstrumentStore((state) => state.speed);
@@ -117,6 +134,27 @@ export function VolumePanelToolbar({
   );
   const setSeedRegion = useVolumeInstrumentStore(
     (state) => state.setSeedRegion,
+  );
+  const birth = useVolumeInstrumentStore((state) => state.birth);
+  const neighborhoodId = useVolumeInstrumentStore(
+    (state) => state.neighborhoodId,
+  );
+  const stateCount = useVolumeInstrumentStore((state) => state.stateCount);
+  const survival = useVolumeInstrumentStore((state) => state.survival);
+  const selectRulePreset = useVolumeInstrumentStore(
+    (state) => state.selectRulePreset,
+  );
+  const setBirthCounts = useVolumeInstrumentStore(
+    (state) => state.setBirthCounts,
+  );
+  const setNeighborhoodId = useVolumeInstrumentStore(
+    (state) => state.setNeighborhoodId,
+  );
+  const setStateCount = useVolumeInstrumentStore(
+    (state) => state.setStateCount,
+  );
+  const setSurvivalCounts = useVolumeInstrumentStore(
+    (state) => state.setSurvivalCounts,
   );
   const cameraMode = useVolumeInstrumentStore((state) => state.cameraMode);
   const toggleCameraMode = useVolumeInstrumentStore(
@@ -244,6 +282,22 @@ export function VolumePanelToolbar({
       requestAnimationFrame(() => seedButtonRef.current?.focus());
     }
   }, []);
+  const openRuleContext = useCallback((
+    page: RuleToolbarPage,
+    event: MouseEvent<HTMLButtonElement>,
+  ) => {
+    setExpandedControl(null);
+    setRuleContextAutoFocus(event.button === 0);
+    guardToolbarHover('transition');
+    setToolbarContext({ type: 'rule', page });
+  }, [guardToolbarHover]);
+  const closeRuleContext = useCallback((restoreFocus = false) => {
+    setToolbarContext(null);
+
+    if (restoreFocus) {
+      requestAnimationFrame(() => ruleButtonRef.current?.focus());
+    }
+  }, []);
   const openVisualPresetContext = useCallback((
     event: MouseEvent<HTMLElement>,
   ) => {
@@ -294,6 +348,36 @@ export function VolumePanelToolbar({
   const seedPresets = VOLUME_SEED_PRESETS.filter(
     (preset) => preset.patternId === seedPatternId,
   );
+  const volumeRuleNeighborhoodOptions: readonly RuleToolbarNeighborhoodOption<
+    VolumeNeighborhoodId
+  >[] = VOLUME_NEIGHBORHOOD_OPTIONS.map((neighborhood) => ({
+    id: neighborhood.value,
+    label: neighborhood.label,
+    shortLabel: neighborhood.notationLabel,
+    value: neighborhood.value,
+  }));
+  const matchingRulePreset = findMatchingVolumeRulePreset(
+    neighborhoodId,
+    birth,
+    stateCount,
+    survival,
+  );
+  const ruleMaxNeighborCount = getVolumeMaxNeighborCount(neighborhoodId);
+  const ruleToolbarPresets = getVolumeRulePresets(neighborhoodId).map(
+    (preset) => ({
+      cautionMessage: hasZeroNeighborBirth(preset)
+        ? ZERO_NEIGHBOR_BIRTH_CAUTION.message
+        : undefined,
+      familyLabel: preset.stateCount > 2 ? 'G' : 'B',
+      id: preset.id,
+      name: preset.name,
+      notation: formatRuleNotation(preset, {
+        maxNeighborCount: ruleMaxNeighborCount,
+      }),
+      selected: matchingRulePreset?.id === preset.id,
+      value: preset,
+    }),
+  );
   const activeSnapshotIndex = activeSnapshotId
     ? snapshotItems.findIndex((item) => item.id === activeSnapshotId)
     : -1;
@@ -311,7 +395,8 @@ export function VolumePanelToolbar({
     || (
       toolbarContext?.type === 'seed'
       && toolbarContext.page !== 'controls'
-    );
+    )
+    || toolbarContext?.type === 'rule';
   const activeToolbarContextType = toolbarContext?.type ?? null;
   const toolbarContextAutoFocus = activeToolbarContextType === 'transport'
     ? transportContextAutoFocus
@@ -319,10 +404,12 @@ export function VolumePanelToolbar({
       ? randomizeContextAutoFocus
       : activeToolbarContextType === 'seed'
         ? seedContextAutoFocus
-        : activeToolbarContextType === 'visual-presets'
-          || activeToolbarContextType === 'visual-timing'
-          ? visualContextAutoFocus
-          : false;
+        : activeToolbarContextType === 'rule'
+          ? ruleContextAutoFocus
+          : activeToolbarContextType === 'visual-presets'
+            || activeToolbarContextType === 'visual-timing'
+            ? visualContextAutoFocus
+            : false;
   const seedControlsFocusSelector = seedContextFocusPage === 'age-stamp'
     ? '.seed-toolbar-age-trigger'
     : `.seed-toolbar-${seedContextFocusPage}-trigger`;
@@ -335,9 +422,12 @@ export function VolumePanelToolbar({
         : toolbarContext?.type === 'seed'
           && toolbarContext.page === 'controls'
           ? seedControlsFocusSelector
-          : activeToolbarContextType === 'visual-timing'
-            ? '.visual-timing-toolbar-context button:not(:disabled), .visual-timing-toolbar-context input:not(:disabled)'
-            : undefined;
+          : toolbarContext?.type === 'rule'
+            && toolbarContext.page === 'editor'
+            ? '.rule-toolbar-neighborhoods [role="radio"][aria-checked="true"]'
+            : activeToolbarContextType === 'visual-timing'
+              ? '.visual-timing-toolbar-context button:not(:disabled), .visual-timing-toolbar-context input:not(:disabled)'
+              : undefined;
   const closeActiveToolbarContext = useCallback((restoreFocus = false) => {
     if (activeToolbarContextType === 'transport') {
       closeTransportContext(restoreFocus);
@@ -345,6 +435,8 @@ export function VolumePanelToolbar({
       closeRandomizeContext(restoreFocus);
     } else if (activeToolbarContextType === 'seed') {
       closeSeedContext(restoreFocus);
+    } else if (activeToolbarContextType === 'rule') {
+      closeRuleContext(restoreFocus);
     } else if (
       activeToolbarContextType === 'visual-presets'
       || activeToolbarContextType === 'visual-timing'
@@ -354,6 +446,7 @@ export function VolumePanelToolbar({
   }, [
     activeToolbarContextType,
     closeRandomizeContext,
+    closeRuleContext,
     closeSeedContext,
     closeTransportContext,
     closeVisualContext,
@@ -475,6 +568,33 @@ export function VolumePanelToolbar({
               onReturnToControls={returnToSeedControls}
             />
           </motion.div>
+        ) : toolbarContext?.type === 'rule' ? (
+          <motion.div
+            key={`rule-${toolbarContext.page}`}
+            animate={{ opacity: 1 }}
+            className="panel-toolbar-page"
+            exit={{ opacity: 0 }}
+            initial={{ opacity: 0 }}
+            transition={activeToolbarPageTransition}
+          >
+            <RuleToolbarContext
+              autoFocus={ruleContextAutoFocus}
+              birth={birth}
+              maxNeighborCount={ruleMaxNeighborCount}
+              neighborhoodOptions={volumeRuleNeighborhoodOptions}
+              page={toolbarContext.page}
+              presets={ruleToolbarPresets}
+              selectedNeighborhoodId={neighborhoodId}
+              stateCount={stateCount}
+              survival={survival}
+              onBirthChange={setBirthCounts}
+              onNeighborhoodChange={setNeighborhoodId}
+              onPresetSelect={selectRulePreset}
+              onRequestClose={closeRuleContext}
+              onStateCountChange={setStateCount}
+              onSurvivalChange={setSurvivalCounts}
+            />
+          </motion.div>
         ) : toolbarContext?.type === 'visual-presets' ? (
           <motion.div
             key="visual-presets"
@@ -573,9 +693,14 @@ export function VolumePanelToolbar({
 
               <div className="toolbar-button-slot">
                 <ToolbarButton
-                  disabled
+                  ref={ruleButtonRef}
+                  inputHints={[
+                    { input: 'lmb', label: 'Edit rules' },
+                    { input: 'rmb', label: 'Rule presets' },
+                  ]}
                   label="Rule shortcuts"
-                  onClick={() => undefined}
+                  onClick={(event) => openRuleContext('editor', event)}
+                  onContextMenu={(event) => openRuleContext('presets', event)}
                 >
                   <Binary size={18} strokeWidth={2.25} />
                 </ToolbarButton>

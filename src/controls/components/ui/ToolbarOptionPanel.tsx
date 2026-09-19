@@ -23,6 +23,7 @@ export type ToolbarOptionPanelItem<TValue> = {
 export function ToolbarOptionPanel<TValue>({
   ariaLabel,
   autoFocus = false,
+  emptyContent,
   headerActions,
   items,
   title,
@@ -31,6 +32,7 @@ export function ToolbarOptionPanel<TValue>({
 }: {
   ariaLabel: string;
   autoFocus?: boolean;
+  emptyContent?: ReactNode;
   headerActions?: ReactNode;
   items: readonly ToolbarOptionPanelItem<TValue>[];
   title: ReactNode;
@@ -45,6 +47,7 @@ export function ToolbarOptionPanel<TValue>({
   ));
   const [scrollElement, setScrollElement] = useState<HTMLDivElement | null>(null);
   const autoFocusAppliedRef = useRef(false);
+  const backButtonRef = useRef<HTMLButtonElement>(null);
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const resolvedActiveIndex = activeIndex >= 0
     && activeIndex < items.length
@@ -53,13 +56,17 @@ export function ToolbarOptionPanel<TValue>({
     : findEnabledIndex(items, 0, 1);
 
   useLayoutEffect(() => {
-    if (
-      autoFocus
-      && !autoFocusAppliedRef.current
-      && resolvedActiveIndex >= 0
-    ) {
+    if (!autoFocus || autoFocusAppliedRef.current) {
+      return;
+    }
+
+    const focusTarget = resolvedActiveIndex >= 0
+      ? optionRefs.current[resolvedActiveIndex]
+      : backButtonRef.current;
+
+    if (focusTarget) {
       autoFocusAppliedRef.current = true;
-      optionRefs.current[resolvedActiveIndex]?.focus();
+      focusTarget.focus();
     }
   }, [autoFocus, resolvedActiveIndex]);
 
@@ -96,6 +103,7 @@ export function ToolbarOptionPanel<TValue>({
     <div className="toolbar-option-panel">
       <div className="toolbar-option-panel-header">
         <ToolbarButton
+          ref={backButtonRef}
           label="Back"
           onClick={(event) => onBack(event.detail === 0)}
         >
@@ -114,28 +122,32 @@ export function ToolbarOptionPanel<TValue>({
           ref={setScrollElement}
           aria-label={ariaLabel}
           className="toolbar-option-panel-list"
-          role="listbox"
+          role={items.length === 0 && emptyContent ? 'status' : 'listbox'}
           onKeyDown={handleKeyDown}
         >
-          {items.map((item, index) => (
-            <button
-              key={item.id}
-              ref={(element) => {
-                optionRefs.current[index] = element;
-              }}
-              type="button"
-              aria-label={item.ariaLabel}
-              aria-selected={item.selected ?? false}
-              className="toolbar-option-panel-option"
-              disabled={item.disabled}
-              role="option"
-              tabIndex={index === resolvedActiveIndex ? 0 : -1}
-              onClick={(event) => onSelect(item, event)}
-              onFocus={() => setActiveIndex(index)}
-            >
-              {item.content}
-            </button>
-          ))}
+          {items.length === 0 && emptyContent ? (
+            <div className="toolbar-option-panel-empty">{emptyContent}</div>
+          ) : (
+            items.map((item, index) => (
+              <button
+                key={item.id}
+                ref={(element) => {
+                  optionRefs.current[index] = element;
+                }}
+                type="button"
+                aria-label={item.ariaLabel}
+                aria-selected={item.selected ?? false}
+                className="toolbar-option-panel-option"
+                disabled={item.disabled}
+                role="option"
+                tabIndex={index === resolvedActiveIndex ? 0 : -1}
+                onClick={(event) => onSelect(item, event)}
+                onFocus={() => setActiveIndex(index)}
+              >
+                {item.content}
+              </button>
+            ))
+          )}
         </div>
         <OverlayScrollbar scrollElement={scrollElement} />
       </div>

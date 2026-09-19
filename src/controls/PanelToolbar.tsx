@@ -20,7 +20,17 @@ import {
   MIN_SPEED_STEPS_PER_SECOND,
 } from '../constants/defaults';
 import type { SeedAgeStampMode } from '../constants/seedOptions';
+import { getRuleCatalogEntries } from '../constants/rulePresets';
 import { SEED_PRESETS } from '../simulation/seeding/seedPresets';
+import { formatRuleNotation } from '../simulation/rules/ruleNotation';
+import {
+  getActiveRuleNeighborCount,
+  getRuleNeighborhood,
+  isStandardRuleNeighborhoodId,
+  RULE_NEIGHBORHOODS,
+  type RuleNeighborCount,
+} from '../simulation/rules/ruleNeighborhood';
+import { hasZeroNeighborBirth } from '../simulation/rules/ruleSafety';
 import type { SeedModeId, SeedRegion } from '../simulation/seeding/seedTypes';
 import {
   applyCurrentSeedWithPatternRulePolicy,
@@ -36,6 +46,23 @@ import {
 } from '../state/useUiStore';
 import { PanelModeToolbarControl } from './components/domain/panel/PanelModeToolbarControl';
 import { RandomizeToolbarContext } from './components/domain/randomizer/RandomizeToolbarContext';
+import {
+  RuleToolbarContext,
+  type RuleToolbarNeighborhoodOption,
+} from './components/domain/rules/RuleToolbarContext';
+import {
+  createInstrumentRulePreset,
+  createInstrumentRulePresetSource,
+  findDisplayedRulePreset,
+  RULE_PRESET_FAMILY_GROUPS,
+  sortRulePresetEntries,
+} from './components/domain/rules/ruleControlOptions';
+import { ZERO_NEIGHBOR_BIRTH_CAUTION } from './components/domain/rules/ruleCautions';
+import {
+  PREVIOUS_CUSTOM_NEIGHBORHOOD_VALUE,
+  type RuleNeighborhoodControlValue,
+  useRuleNeighborhoodControl,
+} from './components/domain/rules/useRuleNeighborhoodControl';
 import { SeedRegionShortcutControls } from './components/domain/seeding/SeedRegionShortcutControls';
 import { SeedToolbarContext } from './components/domain/seeding/SeedToolbarContext';
 import { SEED_MODE_OPTIONS } from './components/domain/seeding/seedControlOptions';
@@ -51,6 +78,7 @@ import {
 } from './hooks/useToolbarContextDismissal';
 import type {
   PanelToolbarContext,
+  RuleToolbarPage,
   SeedToolbarSubpage,
   VisualTimingLayer,
 } from './toolbarContext';
@@ -71,6 +99,7 @@ export function PanelToolbar({
   const playButtonRef = useRef<HTMLButtonElement>(null);
   const randomizeButtonRef = useRef<HTMLButtonElement>(null);
   const seedButtonRef = useRef<HTMLButtonElement>(null);
+  const ruleButtonRef = useRef<HTMLButtonElement>(null);
   const visualButtonRef = useRef<HTMLButtonElement>(null);
   const [expandedControl, setExpandedControl] =
     useState<ExpandedToolbarControl>(null);
@@ -85,6 +114,7 @@ export function PanelToolbar({
   const [seedContextAutoFocus, setSeedContextAutoFocus] = useState(false);
   const [seedContextFocusPage, setSeedContextFocusPage] =
     useState<SeedToolbarSubpage>('mode');
+  const [ruleContextAutoFocus, setRuleContextAutoFocus] = useState(false);
   const [visualContextAutoFocus, setVisualContextAutoFocus] = useState(false);
   const isPlaying = useInstrumentStore((state) => state.isPlaying);
   const speed = useInstrumentStore((state) => state.speed);
@@ -100,6 +130,22 @@ export function PanelToolbar({
     (state) => state.setSeedAgeStampMode,
   );
   const setSeedRegion = useInstrumentStore((state) => state.setSeedRegion);
+  const rule = useInstrumentStore((state) => state.rule);
+  const ruleNeighborhoodMask = useInstrumentStore(
+    (state) => state.ruleNeighborhoodMask,
+  );
+  const previousCustomRuleNeighborhoodMask = useInstrumentStore(
+    (state) => state.previousCustomRuleNeighborhoodMask,
+  );
+  const rulePresetSource = useInstrumentStore((state) => state.rulePresetSource);
+  const selectRulePreset = useInstrumentStore((state) => state.selectRulePreset);
+  const setBirthCounts = useInstrumentStore((state) => state.setBirthCounts);
+  const setRuleStateCount = useInstrumentStore(
+    (state) => state.setRuleStateCount,
+  );
+  const setSurvivalCounts = useInstrumentStore(
+    (state) => state.setSurvivalCounts,
+  );
   const setSpeed = useInstrumentStore((state) => state.setSpeed);
   const stepOnce = useInstrumentStore((state) => state.stepOnce);
   const togglePlaying = useInstrumentStore((state) => state.togglePlaying);
@@ -136,6 +182,10 @@ export function PanelToolbar({
   const snapshotItems = useSnapshotStore((state) => state.snapshotItems);
   const applyPreviousSnapshot = useSnapshotStore((state) => state.applyPreviousSnapshot);
   const setControlPanelMode = useUiStore((state) => state.setControlPanelMode);
+  const {
+    ruleNeighborhood,
+    selectNeighborhood,
+  } = useRuleNeighborhoodControl();
   const prefersReducedMotion = useReducedMotion();
   const activeToolbarPageTransition = prefersReducedMotion
     ? { duration: 0 }
@@ -218,6 +268,22 @@ export function PanelToolbar({
       requestAnimationFrame(() => seedButtonRef.current?.focus());
     }
   }, []);
+  const openRuleContext = useCallback((
+    page: RuleToolbarPage,
+    event: MouseEvent<HTMLButtonElement>,
+  ) => {
+    setExpandedControl(null);
+    setRuleContextAutoFocus(event.button === 0);
+    guardToolbarHover('transition');
+    setToolbarContext({ type: 'rule', page });
+  }, [guardToolbarHover]);
+  const closeRuleContext = useCallback((restoreFocus = false) => {
+    setToolbarContext(null);
+
+    if (restoreFocus) {
+      requestAnimationFrame(() => ruleButtonRef.current?.focus());
+    }
+  }, []);
   const openVisualPresetContext = useCallback((
     event: MouseEvent<HTMLElement>,
   ) => {
@@ -263,6 +329,57 @@ export function PanelToolbar({
   const seedPresets = seedModeId === 'image' || seedModeId === 'fixed'
     ? []
     : SEED_PRESETS.filter((preset) => preset.patternId === seedPatternId);
+  const displayedRulePreset = findDisplayedRulePreset(
+    rule,
+    ruleNeighborhood,
+    rulePresetSource,
+  );
+  const ruleCatalogEntries = isStandardRuleNeighborhoodId(ruleNeighborhood)
+    ? getRuleCatalogEntries(ruleNeighborhood)
+    : [];
+  const rulePresetMaxNeighborCount =
+    getRuleNeighborhood(ruleNeighborhood).maxNeighborCount;
+  const ruleToolbarNeighborhoodOptions: readonly RuleToolbarNeighborhoodOption<
+    RuleNeighborhoodControlValue
+  >[] = [
+    ...RULE_NEIGHBORHOODS.map((neighborhood) => ({
+      id: neighborhood.id,
+      label: neighborhood.label,
+      shortLabel: neighborhood.notationLabel,
+      value: neighborhood.id,
+    })),
+    ...(ruleNeighborhood === 'custom' || previousCustomRuleNeighborhoodMask
+      ? [{
+          id: 'custom',
+          label: ruleNeighborhood === 'custom'
+            ? 'Custom neighborhood'
+            : 'Previous custom neighborhood',
+          shortLabel: 'C',
+          value: ruleNeighborhood === 'custom'
+            ? 'custom' as const
+            : PREVIOUS_CUSTOM_NEIGHBORHOOD_VALUE,
+        }]
+      : []),
+  ];
+  const ruleToolbarPresets = RULE_PRESET_FAMILY_GROUPS.flatMap((family) => (
+    sortRulePresetEntries(
+      ruleCatalogEntries.filter(
+        (entry) => entry.stateFamily === family.id,
+      ),
+    ).map((entry) => ({
+      cautionMessage: hasZeroNeighborBirth(entry)
+        ? ZERO_NEIGHBOR_BIRTH_CAUTION.message
+        : undefined,
+      familyLabel: family.id === 'binary' ? 'B' : 'G',
+      id: entry.id,
+      name: entry.name,
+      notation: formatRuleNotation(entry, {
+        maxNeighborCount: rulePresetMaxNeighborCount,
+      }),
+      selected: displayedRulePreset?.id === entry.id,
+      value: entry,
+    }))
+  ));
   const visualTimingLayer = toolbarContext?.type === 'visual-timing'
     ? toolbarContext.layer
     : null;
@@ -274,7 +391,8 @@ export function PanelToolbar({
     || (
       toolbarContext?.type === 'seed'
       && toolbarContext.page !== 'controls'
-    );
+    )
+    || toolbarContext?.type === 'rule';
   const activeToolbarContextType = toolbarContext?.type ?? null;
   const toolbarContextAutoFocus = activeToolbarContextType === 'transport'
     ? transportContextAutoFocus
@@ -282,10 +400,12 @@ export function PanelToolbar({
       ? randomizeContextAutoFocus
       : activeToolbarContextType === 'seed'
         ? seedContextAutoFocus
-        : activeToolbarContextType === 'visual-presets'
-          || activeToolbarContextType === 'visual-timing'
-          ? visualContextAutoFocus
-          : false;
+        : activeToolbarContextType === 'rule'
+          ? ruleContextAutoFocus
+          : activeToolbarContextType === 'visual-presets'
+            || activeToolbarContextType === 'visual-timing'
+            ? visualContextAutoFocus
+            : false;
   const seedControlsFocusSelector = seedContextFocusPage === 'age-stamp'
     ? '.seed-toolbar-age-trigger'
     : `.seed-toolbar-${seedContextFocusPage}-trigger`;
@@ -298,9 +418,12 @@ export function PanelToolbar({
         : toolbarContext?.type === 'seed'
           && toolbarContext.page === 'controls'
           ? seedControlsFocusSelector
-          : activeToolbarContextType === 'visual-timing'
-            ? '.visual-timing-toolbar-context button:not(:disabled), .visual-timing-toolbar-context input:not(:disabled)'
-            : undefined;
+          : toolbarContext?.type === 'rule'
+            && toolbarContext.page === 'editor'
+            ? '.rule-toolbar-neighborhoods [role="radio"][aria-checked="true"]'
+            : activeToolbarContextType === 'visual-timing'
+              ? '.visual-timing-toolbar-context button:not(:disabled), .visual-timing-toolbar-context input:not(:disabled)'
+              : undefined;
   const closeActiveToolbarContext = useCallback((restoreFocus = false) => {
     if (activeToolbarContextType === 'transport') {
       closeTransportContext(restoreFocus);
@@ -308,6 +431,8 @@ export function PanelToolbar({
       closeRandomizeContext(restoreFocus);
     } else if (activeToolbarContextType === 'seed') {
       closeSeedContext(restoreFocus);
+    } else if (activeToolbarContextType === 'rule') {
+      closeRuleContext(restoreFocus);
     } else if (
       activeToolbarContextType === 'visual-presets'
       || activeToolbarContextType === 'visual-timing'
@@ -317,6 +442,7 @@ export function PanelToolbar({
   }, [
     activeToolbarContextType,
     closeRandomizeContext,
+    closeRuleContext,
     closeSeedContext,
     closeTransportContext,
     closeVisualContext,
@@ -447,6 +573,44 @@ export function PanelToolbar({
               onReturnToControls={returnToSeedControls}
             />
           </motion.div>
+        ) : toolbarContext?.type === 'rule' ? (
+          <motion.div
+            key={`rule-${toolbarContext.page}`}
+            animate={{ opacity: 1 }}
+            className="panel-toolbar-page"
+            exit={{ opacity: 0 }}
+            initial={{ opacity: 0 }}
+            transition={activeToolbarPageTransition}
+          >
+            <RuleToolbarContext
+              autoFocus={ruleContextAutoFocus}
+              birth={rule.birth}
+              maxNeighborCount={getActiveRuleNeighborCount(
+                ruleNeighborhoodMask,
+              )}
+              neighborhoodOptions={ruleToolbarNeighborhoodOptions}
+              page={toolbarContext.page}
+              presets={ruleToolbarPresets}
+              selectedNeighborhoodId={ruleNeighborhood}
+              stateCount={rule.stateCount}
+              survival={rule.survival}
+              onBirthChange={(counts) => {
+                setBirthCounts(counts as RuleNeighborCount[]);
+              }}
+              onNeighborhoodChange={selectNeighborhood}
+              onPresetSelect={(preset) => {
+                selectRulePreset(
+                  createInstrumentRulePreset(preset),
+                  createInstrumentRulePresetSource(preset),
+                );
+              }}
+              onRequestClose={closeRuleContext}
+              onStateCountChange={setRuleStateCount}
+              onSurvivalChange={(counts) => {
+                setSurvivalCounts(counts as RuleNeighborCount[]);
+              }}
+            />
+          </motion.div>
         ) : toolbarContext?.type === 'visual-presets' ? (
           <motion.div
             key="visual-presets"
@@ -545,9 +709,14 @@ export function PanelToolbar({
 
               <div className="toolbar-button-slot">
                 <ToolbarButton
-                  disabled
+                  ref={ruleButtonRef}
+                  inputHints={[
+                    { input: 'lmb', label: 'Edit rules' },
+                    { input: 'rmb', label: 'Rule presets' },
+                  ]}
                   label="Rule shortcuts"
-                  onClick={() => undefined}
+                  onClick={(event) => openRuleContext('editor', event)}
+                  onContextMenu={(event) => openRuleContext('presets', event)}
                 >
                   <Binary size={18} strokeWidth={2.25} />
                 </ToolbarButton>

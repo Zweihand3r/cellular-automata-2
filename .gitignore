@@ -12,7 +12,7 @@ node_modules
 dist
 dist-ssr
 *.local
-.cache/pattern-research/
+.cache/
 
 # Local agent execution plans
 .agent-plans/
