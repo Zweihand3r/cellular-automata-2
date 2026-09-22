@@ -1,11 +1,9 @@
 import {
   forwardRef,
-  useCallback,
-  useRef,
-  useState,
   type ButtonHTMLAttributes,
   type ReactNode,
 } from 'react';
+import { useControlTooltip } from '../../hooks/useControlTooltip';
 import {
   FloatingTooltip,
   type TooltipInputHint,
@@ -38,10 +36,18 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   variant = 'secondary',
   ...buttonProps
 }, ref) {
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const [isTooltipVisible, setIsTooltipVisible] = useState(false);
   const isIconOnly = icon && !children;
   const hasInputHints = Boolean(inputHints?.length);
+  const {
+    anchorRef: buttonRef,
+    hideTooltip,
+    isTooltipVisible,
+    setAnchorRef: setButtonRef,
+    showTooltip,
+  } = useControlTooltip<HTMLButtonElement>({
+    disabled: buttonProps.disabled,
+    enabled: hasInputHints,
+  }, ref);
   const classes = [
     'control-button',
     `is-${variant}`,
@@ -51,21 +57,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   ]
     .filter(Boolean)
     .join(' ');
-  const hideTooltip = () => setIsTooltipVisible(false);
-  const showTooltip = () => {
-    if (hasInputHints) {
-      setIsTooltipVisible(true);
-    }
-  };
-  const setButtonRef = useCallback((button: HTMLButtonElement | null) => {
-    buttonRef.current = button;
-
-    if (typeof ref === 'function') {
-      ref(button);
-    } else if (ref) {
-      ref.current = button;
-    }
-  }, [ref]);
 
   return (
     <>

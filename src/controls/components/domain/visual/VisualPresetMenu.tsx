@@ -1,12 +1,14 @@
 import { VISUAL_PRESETS } from '../../../../constants/visualFamilyPresets';
 import type { VisualPreset } from '../../../../constants/visualFamilyPresets';
-import { PresetMenu } from '../../ui/PresetMenu';
+import { PresetMenu, ToolbarPresetMenu } from '../../ui/PresetMenu';
 import { formatVisualStrategy } from './visualRandomizerPresentation';
 import { VisualPresetPreview } from './VisualPresetPreview';
 import { VisualPresetTooltip } from './VisualPresetTooltip';
 import './VisualPresetMenu.css';
 
 const visualPresetItems = {
+  ariaLabel: 'Visual presets',
+  popoverClassName: 'visual-preset-menu',
   presets: VISUAL_PRESETS,
   getItemAriaLabel: (preset: VisualPreset) => (
     `${preset.name}, ${formatVisualStrategy(preset.strategy)}`
@@ -21,20 +23,28 @@ const visualPresetItems = {
 
 export function VisualPresetMenu({
   onSelectPreset,
-  size,
-  variant = 'button',
 }: {
   onSelectPreset: (preset: VisualPreset) => void;
-  size?: number | string;
-  variant?: 'button' | 'toolbar';
 }) {
   return (
     <PresetMenu
-      ariaLabel="Visual presets"
       {...visualPresetItems}
-      popoverClassName="visual-preset-menu"
+      onSelect={onSelectPreset}
+    />
+  );
+}
+
+export function VisualPresetToolbarMenu({
+  onSelectPreset,
+  size,
+}: {
+  onSelectPreset: (preset: VisualPreset) => void;
+  size?: number | string;
+}) {
+  return (
+    <ToolbarPresetMenu
+      {...visualPresetItems}
       size={size}
-      variant={variant}
       onSelect={onSelectPreset}
     />
   );

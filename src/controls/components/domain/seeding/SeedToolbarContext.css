@@ -15,7 +15,7 @@
   --toolbar-button-glyph-size: 12px;
 }
 
-.seed-toolbar-controls .toolbar-select-trigger {
+.seed-toolbar-controls .toolbar-option-panel-button {
   min-width: 0;
 }
 

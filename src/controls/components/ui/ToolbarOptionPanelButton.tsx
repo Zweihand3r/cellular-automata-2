@@ -5,10 +5,10 @@ import {
   useState,
   type MouseEventHandler,
 } from 'react';
-import { ToolbarButton } from '../ToolbarButton';
-import './ToolbarSelect.css';
+import { ToolbarButton } from './ToolbarButton';
+import './ToolbarOptionPanelButton.css';
 
-export function ToolbarSelectTrigger({
+export function ToolbarOptionPanelButton({
   className,
   disabled = false,
   label,
@@ -47,7 +47,7 @@ export function ToolbarSelectTrigger({
   }, [text]);
 
   const classes = [
-    'toolbar-select-trigger',
+    'toolbar-option-panel-button',
     isTextOverflowing ? 'has-overflowing-text' : '',
     className,
   ]
@@ -57,7 +57,6 @@ export function ToolbarSelectTrigger({
   return (
     <ToolbarButton
       ref={buttonRef}
-      ariaHasPopup="listbox"
       className={classes}
       disabled={disabled}
       iconPosition="end"

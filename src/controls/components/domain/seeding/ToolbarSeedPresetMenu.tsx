@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { PresetMenu } from '../../ui/PresetMenu';
+import { ToolbarPresetMenu } from '../../ui/PresetMenu';
 
 type ToolbarSeedPreset = {
   id: string;
@@ -20,11 +20,10 @@ export function ToolbarSeedPresetMenu<
   presets: readonly TPreset[];
 }) {
   return (
-    <PresetMenu
+    <ToolbarPresetMenu
       ariaLabel={ariaLabel}
       leadingContent={areaControls}
       presets={presets}
-      variant="toolbar"
       onSelect={onSelect}
     />
   );

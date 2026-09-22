@@ -31,11 +31,24 @@ export type PresetMenuProps<TPreset extends PresetMenuItem> = {
   presets: readonly TPreset[];
   renderItem?: (preset: TPreset) => ReactNode;
   renderTooltip?: (preset: TPreset) => ReactNode;
-  size?: number | string;
-  variant?: 'button' | 'toolbar';
 };
 
-export function PresetMenu<TPreset extends PresetMenuItem>({
+export type ToolbarPresetMenuProps<TPreset extends PresetMenuItem> =
+  PresetMenuProps<TPreset> & { size?: number | string };
+
+export function PresetMenu<TPreset extends PresetMenuItem>(
+  props: PresetMenuProps<TPreset>,
+) {
+  return <PresetMenuSurface {...props} presentation="button" />;
+}
+
+export function ToolbarPresetMenu<TPreset extends PresetMenuItem>(
+  props: ToolbarPresetMenuProps<TPreset>,
+) {
+  return <PresetMenuSurface {...props} presentation="toolbar" />;
+}
+
+function PresetMenuSurface<TPreset extends PresetMenuItem>({
   ariaLabel,
   getItemAriaLabel,
   leadingContent,
@@ -45,8 +58,10 @@ export function PresetMenu<TPreset extends PresetMenuItem>({
   renderItem,
   renderTooltip,
   size,
-  variant = 'button',
-}: PresetMenuProps<TPreset>) {
+  presentation,
+}: ToolbarPresetMenuProps<TPreset> & {
+  presentation: 'button' | 'toolbar';
+}) {
   const popoverClassName = [
     'preset-menu',
     leadingContent ? 'has-leading-content' : '',
@@ -64,13 +79,13 @@ export function PresetMenu<TPreset extends PresetMenuItem>({
       onSelect={(preset, event) => {
         onSelect(preset);
         closePopover({
-          restoreFocus: variant === 'button' || event.detail === 0,
+          restoreFocus: presentation === 'button' || event.detail === 0,
         });
       }}
     />
   );
 
-  if (variant === 'toolbar') {
+  if (presentation === 'toolbar') {
     return (
       <ToolbarPopoverButton
         icon={Library}

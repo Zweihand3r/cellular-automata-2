@@ -8,7 +8,7 @@ import type {
   InstrumentRandomizerFocus,
 } from '../../../../state/randomizer/randomizerStrategyTypes';
 import { ToolbarButton } from '../../ui/ToolbarButton';
-import { ToolbarSelectTrigger } from '../../ui/select/ToolbarSelectTrigger';
+import { ToolbarOptionPanelButton } from '../../ui/ToolbarOptionPanelButton';
 import {
   ToolbarOptionPanel,
   type ToolbarOptionPanelItem,
@@ -81,7 +81,7 @@ export function RandomizeToolbarContext({
           className="randomize-toolbar-controls"
           role="group"
         >
-          <ToolbarSelectTrigger
+          <ToolbarOptionPanelButton
             className="randomize-toolbar-strategy-trigger"
             label={`Randomizer focus: ${focusLabels[selectedFocus]}`}
             text={focusLabels[selectedFocus]}

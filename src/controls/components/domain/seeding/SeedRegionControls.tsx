@@ -1,4 +1,3 @@
-import { createPortal } from 'react-dom';
 import { Settings2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { regionOffsetRange } from '../../../../simulation/seeding/seedRegion';
@@ -8,14 +7,12 @@ import type {
 } from '../../../../simulation/seeding/seedTypes';
 import { ControlRow } from '../../layout/ControlRow';
 import { ControlFieldRow } from '../../layout/ControlFieldRow';
-import { Button } from '../../ui/Button';
+import { PopoverButton } from '../../ui/PopoverButton';
 import {
   InlineActionButton,
   InlineActionGroup,
 } from '../../ui/InlineActionGroup';
 import { Slider } from '../../ui/Slider';
-import { PopoverSurface } from '../../ui/PopoverSurface';
-import { useAnchoredPopover } from '../../../hooks/useAnchoredPopover';
 import { SeedRegionShortcutControls } from './SeedRegionShortcutControls';
 import {
   axisGridSize,
@@ -134,14 +131,6 @@ function CompactSeedRegionControls({
   axes: readonly RegionAxis[];
 }) {
   const keyedRegion = region as VolumeSeedRegion;
-  const {
-    closePopover,
-    isOpen,
-    openPopover,
-    popoverRef,
-    position,
-    triggerRef,
-  } = useAnchoredPopover();
   const aspect = getRegionAspect(axes, dimensions, keyedRegion);
   const scale = getRegionScalePercent(
     axes,
@@ -165,43 +154,23 @@ function CompactSeedRegionControls({
   const effectiveAspect = aspect ?? 'fit';
 
   return (
-    <>
-      <ControlFieldRow
-        className="compact-seed-region-control"
-        label={label}
-      >
-        <div className="compact-seed-region-actions">
-          <SeedRegionShortcutControls
-            dimensions={dimensions}
-            region={region}
-            onChange={onChange}
-          />
+    <ControlFieldRow
+      className="compact-seed-region-control"
+      label={label}
+    >
+      <div className="compact-seed-region-actions">
+        <SeedRegionShortcutControls
+          dimensions={dimensions}
+          region={region}
+          onChange={onChange}
+        />
 
-          <Button
-            ref={triggerRef}
-            aria-expanded={isOpen}
-            aria-haspopup="dialog"
-            aria-label="Configure seed area"
-            className="compact-seed-region-settings"
-            icon={<Settings2 aria-hidden="true" size={14} strokeWidth={2.25} />}
-            title="Configure seed area"
-            onClick={(event) => (
-              isOpen
-                ? closePopover()
-                : openPopover({ focusPopover: event.detail === 0 })
-            )}
-          />
-        </div>
-      </ControlFieldRow>
-
-      {isOpen && createPortal(
-        <PopoverSurface
-          ref={popoverRef}
-          aria-label="Seed area configuration"
-          className="seed-region-popover"
-          role="dialog"
-          style={position}
-          tabIndex={-1}
+        <PopoverButton
+          label="Configure seed area"
+          className="compact-seed-region-settings"
+          icon={<Settings2 aria-hidden="true" size={14} strokeWidth={2.25} />}
+          popoverLabel="Seed area configuration"
+          popoverClassName="seed-region-popover"
         >
           <div className="seed-region-popover-heading">
             <span>Area</span>
@@ -259,10 +228,9 @@ function CompactSeedRegionControls({
               onUpdate={update}
             />
           </div>
-        </PopoverSurface>,
-        document.body,
-      )}
-    </>
+        </PopoverButton>
+      </div>
+    </ControlFieldRow>
   );
 }
 

@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useControlTooltip } from '../../hooks/useControlTooltip';
 import { FloatingTooltip } from './FloatingTooltip';
 import './InlineIconToggle.css';
 
@@ -24,8 +24,13 @@ export function InlineIconToggle({
   pressedIcon,
   pressedLabel,
 }: InlineIconToggleProps) {
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const [isTooltipVisible, setIsTooltipVisible] = useState(false);
+  const {
+    anchorRef: buttonRef,
+    hideTooltip,
+    isTooltipVisible,
+    setAnchorRef: setButtonRef,
+    showTooltip,
+  } = useControlTooltip<HTMLButtonElement>({ disabled });
   const ActiveIcon = pressed && pressedIcon ? pressedIcon : Icon;
   const activeLabel = pressed ? pressedLabel : label;
   const classes = [
@@ -36,17 +41,10 @@ export function InlineIconToggle({
     .filter(Boolean)
     .join(' ');
 
-  const hideTooltip = () => setIsTooltipVisible(false);
-  const showTooltip = () => {
-    if (!buttonRef.current?.matches(':disabled')) {
-      setIsTooltipVisible(true);
-    }
-  };
-
   return (
     <>
       <button
-        ref={buttonRef}
+        ref={setButtonRef}
         type="button"
         aria-label={activeLabel}
         aria-pressed={pressed}
@@ -54,7 +52,11 @@ export function InlineIconToggle({
         disabled={disabled}
         title={activeLabel}
         onBlur={hideTooltip}
-        onClick={onToggle}
+        onClick={() => {
+          hideTooltip();
+          onToggle();
+        }}
+        onContextMenu={hideTooltip}
         onFocus={showTooltip}
         onPointerEnter={showTooltip}
         onPointerLeave={hideTooltip}

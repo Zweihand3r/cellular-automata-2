@@ -1,8 +1,5 @@
 import {
   forwardRef,
-  useCallback,
-  useRef,
-  useState,
   type AriaAttributes,
   type CSSProperties,
   type MouseEvent,
@@ -10,6 +7,7 @@ import {
   type ReactNode,
   type AriaRole,
 } from 'react';
+import { useControlTooltip } from '../../hooks/useControlTooltip';
 import {
   FloatingTooltip,
   type TooltipInputHint,
@@ -58,8 +56,13 @@ function ToolbarButton({
   text,
   title = label,
 }: ToolbarButtonProps, forwardedRef) {
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const [isTooltipVisible, setIsTooltipVisible] = useState(false);
+  const {
+    anchorRef: buttonRef,
+    hideTooltip,
+    isTooltipVisible,
+    setAnchorRef: setButtonRef,
+    showTooltip,
+  } = useControlTooltip<HTMLButtonElement>({ disabled }, forwardedRef);
   const hasText = text !== undefined && text !== null;
   const classes = [
     'toolbar-button',
@@ -75,26 +78,14 @@ function ToolbarButton({
       '--toolbar-button-size': typeof size === 'number' ? `${size}px` : size,
     } as CSSProperties);
   const handleContextMenu = (event: MouseEvent<HTMLButtonElement>) => {
+    hideTooltip();
     if (!onContextMenu) {
       return;
     }
 
     event.preventDefault();
-    setIsTooltipVisible(false);
     onContextMenu(event);
   };
-
-  const hideTooltip = () => setIsTooltipVisible(false);
-  const showTooltip = () => setIsTooltipVisible(true);
-  const setButtonRef = useCallback((button: HTMLButtonElement | null) => {
-    buttonRef.current = button;
-
-    if (typeof forwardedRef === 'function') {
-      forwardedRef(button);
-    } else if (forwardedRef) {
-      forwardedRef.current = button;
-    }
-  }, [forwardedRef]);
 
   return (
     <>

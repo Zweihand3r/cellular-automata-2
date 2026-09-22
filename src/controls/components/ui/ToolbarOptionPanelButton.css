@@ -1,0 +1,77 @@
+.toolbar-button.toolbar-option-panel-button {
+  width: auto;
+  max-width: var(--toolbar-select-max-width, none);
+  min-width: 0;
+  min-height: var(--control-toolbar-size);
+  height: var(--control-toolbar-size);
+  gap: 2px;
+  padding: 0 5px 0 7px;
+  border-color: var(--border-control-muted);
+  border-radius: calc(var(--control-toolbar-size) / 2);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 660;
+}
+
+.toolbar-button.has-text.toolbar-option-panel-button {
+  display: inline-grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: stretch;
+  overflow: hidden;
+  text-align: left;
+}
+
+.toolbar-button.toolbar-option-panel-button .toolbar-button-text {
+  width: 100%;
+  max-width: 100%;
+}
+
+.toolbar-button.toolbar-option-panel-button:not(:disabled):hover,
+.toolbar-button.toolbar-option-panel-button:not(:disabled):focus-visible {
+  border-color: var(--border-control-hover);
+  background: var(--surface-control-hover);
+  color: var(--text-primary);
+}
+
+.toolbar-button.toolbar-option-panel-button:not(:disabled):hover,
+.toolbar-button.toolbar-option-panel-button:not(:disabled):focus-visible,
+.toolbar-button.toolbar-option-panel-button:not(:disabled):active {
+  transform: none;
+}
+
+button.toolbar-button.toolbar-option-panel-button:focus-visible {
+  outline: none;
+  border-color: var(--border-control-hover);
+  box-shadow:
+    var(--shadow-control),
+    0 0 0 1px var(--border-control-hover);
+}
+
+button.toolbar-button.toolbar-option-panel-button:disabled {
+  opacity: 0.52;
+}
+
+.toolbar-button.toolbar-option-panel-button svg {
+  width: 11px;
+  height: 11px;
+  justify-self: end;
+  color: color-mix(in srgb, var(--text-muted) 86%, transparent);
+}
+
+.toolbar-button.toolbar-option-panel-button.has-overflowing-text
+  .toolbar-button-text {
+  text-overflow: clip;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 0,
+    #000 calc(100% - 12px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 0,
+    #000 calc(100% - 12px),
+    transparent 100%
+  );
+}

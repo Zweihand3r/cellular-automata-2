@@ -15,7 +15,10 @@ import { VisualFamilyActionRow } from '../components/domain/visual/VisualFamilyA
 import { VisualLayerButtonToggle } from '../components/domain/visual/VisualLayerButtonToggle';
 import { VisualLayerToggleGroup } from '../components/domain/visual/VisualLayerToggleGroup';
 import { NoVisibleCellColorsNotice } from '../components/domain/visual/NoVisibleCellColorsNotice';
-import { VisualPresetMenu } from '../components/domain/visual/VisualPresetMenu';
+import {
+  VisualPresetMenu,
+  VisualPresetToolbarMenu,
+} from '../components/domain/visual/VisualPresetMenu';
 import { VisualRandomizerButton } from '../components/domain/visual/VisualRandomizerButton';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
@@ -129,9 +132,8 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
         },
         {
           content: (
-            <VisualPresetMenu
+            <VisualPresetToolbarMenu
               size={HEADER_ACTION_SIZE}
-              variant="toolbar"
               onSelectPreset={applyVisualPreset}
             />
           ),

@@ -2,11 +2,10 @@ import { ChevronDown, type LucideIcon } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   forwardRef,
-  useRef,
-  useState,
   type MouseEvent,
   type ReactNode,
 } from 'react';
+import { useControlTooltip } from '../../hooks/useControlTooltip';
 import {
   FloatingTooltip,
   type TooltipInputHint,
@@ -140,8 +139,13 @@ function SectionHeadingTitle({
   title,
   titleControl,
 }: SectionHeadingTitleProps) {
-  const titleRef = useRef<HTMLButtonElement>(null);
-  const [isTooltipVisible, setIsTooltipVisible] = useState(false);
+  const {
+    anchorRef: titleRef,
+    hideTooltip,
+    isTooltipVisible,
+    setAnchorRef: setTitleRef,
+    showTooltip,
+  } = useControlTooltip<HTMLButtonElement>();
   const isCollapseControl = titleControl.type === 'collapse';
   const isCollapsed = isCollapseControl && titleControl.isCollapsed;
   const TitleActionIcon =
@@ -158,10 +162,8 @@ function SectionHeadingTitle({
     .filter(Boolean)
     .join(' ');
 
-  const hideTooltip = () => setIsTooltipVisible(false);
-  const showTooltip = () => setIsTooltipVisible(true);
-
   const handleContextMenu = (event: MouseEvent<HTMLButtonElement>) => {
+    hideTooltip();
     if (!isCollapseControl || !titleControl.contextAction) {
       return;
     }
@@ -173,21 +175,22 @@ function SectionHeadingTitle({
   return (
     <>
       <button
-        ref={titleRef}
+        ref={setTitleRef}
         type="button"
         className={classes}
         aria-controls={isCollapseControl ? titleControl.controlsId : undefined}
         aria-expanded={isCollapseControl ? !isCollapsed : undefined}
         aria-label={label}
         onBlur={hideTooltip}
-        onClick={
-          isCollapseControl ? titleControl.onToggle : titleControl.onClick
-        }
-        onContextMenu={
-          isCollapseControl && titleControl.contextAction
-            ? handleContextMenu
-            : undefined
-        }
+        onClick={() => {
+          hideTooltip();
+          if (isCollapseControl) {
+            titleControl.onToggle();
+          } else {
+            titleControl.onClick();
+          }
+        }}
+        onContextMenu={handleContextMenu}
         onFocus={showTooltip}
         onPointerEnter={showTooltip}
         onPointerLeave={hideTooltip}

@@ -1,5 +1,4 @@
 import { ListFilter } from 'lucide-react';
-import { createPortal } from 'react-dom';
 import {
   PATTERN_CATEGORIES,
   PATTERN_DEFINITIONS,
@@ -9,13 +8,12 @@ import {
   type PatternTag,
 } from '../../../../constants/patterns/patternDefinitions';
 import { usePatternCatalogueStore } from '../../../../state/usePatternCatalogueStore';
-import { useAnchoredPopover } from '../../../hooks/useAnchoredPopover';
 import { Button } from '../../ui/Button';
 import {
   ButtonGroup,
   ButtonGroupToggle,
 } from '../../ui/ButtonGroup';
-import { PopoverSurface } from '../../ui/PopoverSurface';
+import { PopoverTrigger } from '../../ui/PopoverTrigger';
 import {
   PopoverControlCluster,
   PopoverSection,
@@ -83,14 +81,6 @@ export function PatternCatalogueFilterPopover() {
   const toggleTagFilter = usePatternCatalogueStore(
     (state) => state.toggleTagFilter,
   );
-  const {
-    closePopover,
-    isOpen,
-    openPopover,
-    popoverRef,
-    position,
-    triggerRef,
-  } = useAnchoredPopover();
   const activeFilterCount = countActivePatternFilters({
     category: categoryFilter,
     collection: collectionFilter,
@@ -103,160 +93,156 @@ export function PatternCatalogueFilterPopover() {
     : `Filter patterns, ${activeFilterCount} active`;
 
   return (
-    <>
-      <Button
-        ref={triggerRef}
-        aria-expanded={isOpen}
-        aria-haspopup="dialog"
-        aria-label={triggerLabel}
-        aria-pressed={activeFilterCount > 0}
-        className={[
-          'pattern-catalogue-filter-trigger',
-          activeFilterCount > 0 ? 'is-active' : '',
-        ].filter(Boolean).join(' ')}
-        icon={(
-          <>
-            <ListFilter aria-hidden="true" />
-            {activeFilterCount > 0 && (
-              <span
-                aria-hidden="true"
-                className="pattern-catalogue-filter-count"
-              >
-                {activeFilterCount}
-              </span>
-            )}
-          </>
-        )}
-        title={triggerLabel}
-        onClick={(event) => {
-          if (isOpen) {
-            closePopover();
-            return;
-          }
-
-          openPopover({ focusPopover: event.detail === 0 });
-        }}
-      />
-
-      {isOpen && createPortal(
-        <PopoverSurface
-          ref={popoverRef}
-          aria-label="Pattern filters"
-          className="pattern-catalogue-filter-popover"
-          role="dialog"
-          style={position}
-          tabIndex={-1}
-        >
-          <PopoverSection label="Collection">
-            <ButtonGroup ariaLabel="Pattern collection filter" fullWidth>
-              <ButtonGroupToggle
-                pressed={collectionFilter === 'all'}
-                onToggle={() => setCollectionFilter('all')}
-              >
-                All
-              </ButtonGroupToggle>
-              <ButtonGroupToggle
-                disabled={favoritePatternIds.length === 0}
-                pressed={collectionFilter === 'favorites'}
-                onToggle={() => setCollectionFilter('favorites')}
-              >
-                Favorites
-              </ButtonGroupToggle>
-              <ButtonGroupToggle
-                disabled={recentPatternIds.length === 0}
-                pressed={collectionFilter === 'recent'}
-                onToggle={() => setCollectionFilter('recent')}
-              >
-                Recent
-              </ButtonGroupToggle>
-            </ButtonGroup>
-          </PopoverSection>
-
-          <PopoverSection label="Category">
-            <PopoverControlCluster ariaLabel="Pattern category filter">
-              <Toggle
-                pressed={categoryFilter === 'all'}
-                onToggle={() => setCategoryFilter('all')}
-              >
-                All
-              </Toggle>
-              {availableCategories.map((category) => (
-                <TaxonomyFilterToggle
-                  key={category}
-                  count={categoryCounts.get(category) ?? 0}
-                  label={formatPatternCategory(category)}
-                  pressed={categoryFilter === category}
-                  onToggle={() => setCategoryFilter(category)}
-                />
-              ))}
-            </PopoverControlCluster>
-          </PopoverSection>
-
-          <PopoverSection label="Rule">
-            <ButtonGroup ariaLabel="Pattern rule filter" fullWidth>
-              <ButtonGroupToggle
-                pressed={ruleFilter === 'any'}
-                onToggle={() => setRuleFilter('any')}
-              >
-                Any
-              </ButtonGroupToggle>
-              <ButtonGroupToggle
-                pressed={ruleFilter === 'current'}
-                onToggle={() => setRuleFilter('current')}
-              >
-                Current rule
-              </ButtonGroupToggle>
-            </ButtonGroup>
-          </PopoverSection>
-
-          <PopoverSection label="States">
-            <ButtonGroup ariaLabel="Pattern state filter" fullWidth>
-              <ButtonGroupToggle
-                pressed={stateFilter === 'any'}
-                onToggle={() => setStateFilter('any')}
-              >
-                Any
-              </ButtonGroupToggle>
-              <ButtonGroupToggle
-                pressed={stateFilter === 'binary'}
-                onToggle={() => setStateFilter('binary')}
-              >
-                Binary
-              </ButtonGroupToggle>
-              <ButtonGroupToggle
-                pressed={stateFilter === 'multistate'}
-                onToggle={() => setStateFilter('multistate')}
-              >
-                Multistate
-              </ButtonGroupToggle>
-            </ButtonGroup>
-          </PopoverSection>
-
-          {availableTags.length > 0 && (
-            <PopoverSection label="Tags">
-              <PopoverControlCluster ariaLabel="Pattern tag filters">
-                {availableTags.map((tag) => (
-                  <TaxonomyFilterToggle
-                    key={tag}
-                    count={tagCounts.get(tag) ?? 0}
-                    label={formatPatternTag(tag)}
-                    pressed={selectedTagFilters.includes(tag)}
-                    onToggle={() => toggleTagFilter(tag)}
-                  />
-                ))}
-              </PopoverControlCluster>
-            </PopoverSection>
+    <PopoverTrigger
+      popoverLabel="Pattern filters"
+      popoverClassName="pattern-catalogue-filter-popover"
+      renderTrigger={({
+        ariaControls,
+        ariaExpanded,
+        ariaHasPopup,
+        disabled,
+        onClick,
+        onContextMenu,
+        triggerRef,
+      }) => (
+        <Button
+          ref={triggerRef}
+          aria-controls={ariaControls}
+          aria-expanded={ariaExpanded}
+          aria-haspopup={ariaHasPopup}
+          aria-label={triggerLabel}
+          aria-pressed={activeFilterCount > 0}
+          className={[
+            'pattern-catalogue-filter-trigger',
+            activeFilterCount > 0 ? 'is-active' : '',
+          ].filter(Boolean).join(' ')}
+          disabled={disabled}
+          icon={(
+            <>
+              <ListFilter aria-hidden="true" />
+              {activeFilterCount > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="pattern-catalogue-filter-count"
+                >
+                  {activeFilterCount}
+                </span>
+              )}
+            </>
           )}
-
-          {activeFilterCount > 0 && (
-            <Button fullWidth onClick={clearPatternFilters}>
-              Clear filters
-            </Button>
-          )}
-        </PopoverSurface>,
-        document.body,
+          title={triggerLabel}
+          onClick={onClick}
+          onContextMenu={onContextMenu}
+        />
       )}
-    </>
+    >
+      <PopoverSection label="Collection">
+        <ButtonGroup ariaLabel="Pattern collection filter" fullWidth>
+          <ButtonGroupToggle
+            pressed={collectionFilter === 'all'}
+            onToggle={() => setCollectionFilter('all')}
+          >
+            All
+          </ButtonGroupToggle>
+          <ButtonGroupToggle
+            disabled={favoritePatternIds.length === 0}
+            pressed={collectionFilter === 'favorites'}
+            onToggle={() => setCollectionFilter('favorites')}
+          >
+            Favorites
+          </ButtonGroupToggle>
+          <ButtonGroupToggle
+            disabled={recentPatternIds.length === 0}
+            pressed={collectionFilter === 'recent'}
+            onToggle={() => setCollectionFilter('recent')}
+          >
+            Recent
+          </ButtonGroupToggle>
+        </ButtonGroup>
+      </PopoverSection>
+
+      <PopoverSection label="Category">
+        <PopoverControlCluster ariaLabel="Pattern category filter">
+          <Toggle
+            pressed={categoryFilter === 'all'}
+            onToggle={() => setCategoryFilter('all')}
+          >
+            All
+          </Toggle>
+          {availableCategories.map((category) => (
+            <TaxonomyFilterToggle
+              key={category}
+              count={categoryCounts.get(category) ?? 0}
+              label={formatPatternCategory(category)}
+              pressed={categoryFilter === category}
+              onToggle={() => setCategoryFilter(category)}
+            />
+          ))}
+        </PopoverControlCluster>
+      </PopoverSection>
+
+      <PopoverSection label="Rule">
+        <ButtonGroup ariaLabel="Pattern rule filter" fullWidth>
+          <ButtonGroupToggle
+            pressed={ruleFilter === 'any'}
+            onToggle={() => setRuleFilter('any')}
+          >
+            Any
+          </ButtonGroupToggle>
+          <ButtonGroupToggle
+            pressed={ruleFilter === 'current'}
+            onToggle={() => setRuleFilter('current')}
+          >
+            Current rule
+          </ButtonGroupToggle>
+        </ButtonGroup>
+      </PopoverSection>
+
+      <PopoverSection label="States">
+        <ButtonGroup ariaLabel="Pattern state filter" fullWidth>
+          <ButtonGroupToggle
+            pressed={stateFilter === 'any'}
+            onToggle={() => setStateFilter('any')}
+          >
+            Any
+          </ButtonGroupToggle>
+          <ButtonGroupToggle
+            pressed={stateFilter === 'binary'}
+            onToggle={() => setStateFilter('binary')}
+          >
+            Binary
+          </ButtonGroupToggle>
+          <ButtonGroupToggle
+            pressed={stateFilter === 'multistate'}
+            onToggle={() => setStateFilter('multistate')}
+          >
+            Multistate
+          </ButtonGroupToggle>
+        </ButtonGroup>
+      </PopoverSection>
+
+      {availableTags.length > 0 && (
+        <PopoverSection label="Tags">
+          <PopoverControlCluster ariaLabel="Pattern tag filters">
+            {availableTags.map((tag) => (
+              <TaxonomyFilterToggle
+                key={tag}
+                count={tagCounts.get(tag) ?? 0}
+                label={formatPatternTag(tag)}
+                pressed={selectedTagFilters.includes(tag)}
+                onToggle={() => toggleTagFilter(tag)}
+              />
+            ))}
+          </PopoverControlCluster>
+        </PopoverSection>
+      )}
+
+      {activeFilterCount > 0 && (
+        <Button fullWidth onClick={clearPatternFilters}>
+          Clear filters
+        </Button>
+      )}
+    </PopoverTrigger>
   );
 }
 

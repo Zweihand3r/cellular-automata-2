@@ -27,6 +27,49 @@ Use these names for reusable section boundaries:
 - `XSectionShell` provides a header or container and accepts arbitrary section
   contents.
 
+## Control surfaces
+
+Control surfaces use unprefixed names for normal content and names containing
+`Toolbar` for compact controls. Presentation-neutral behavior belongs in hooks
+or `*Trigger` components; each surface owns its markup, styles, and props.
+When both surfaces exist, expose thin named wrappers instead of a public
+normal/toolbar presentation variant. Shared content may keep a private branch.
+
+`PresetMenu` / `ToolbarPresetMenu` and `VisualPresetMenu` /
+`VisualPresetToolbarMenu` share menu contents, item tooltips, and navigation.
+Toolbar selection restores focus for keyboard activation; pointer selection
+may close without restoring it. Normal preset selection restores focus.
+
+`useControlTooltip` owns anchor/forwarded-ref merging and the simple tooltip
+lifecycle for `Button`, `ToolbarButton`, `InlineIconToggle`, and section titles.
+Hover and focus show enabled tooltips; blur, pointer leave, click, context
+activation, and disabling dismiss them. Surfaces dismiss before consumer
+actions and retain their own event APIs, labels, input hints, and delays.
+`Button` uses a custom tooltip only for input hints and otherwise keeps native
+`title`. `ToolbarButton` keeps its custom resolved-title tooltip and native
+title fallback without hints. Warning, overflow-dependent, delayed preset-item,
+and status tooltips remain specialized.
+
+Ordinary anchored dialogs use `PopoverTrigger`, usually through `PopoverButton`
+or `ToolbarPopoverButton`. It owns activation, portals, positioning, dismissal,
+focus restoration, disabled dismissal, and trigger ARIA. Custom triggers must
+apply every supplied ref, handler, disabled state, and ARIA value. Lineage
+identity colors, Pattern Catalogue filters, and compact Seed area settings
+follow this path. Direct `useAnchoredPopover` consumers are justified for
+`ColorPicker` (dismissal decides commit or cancel) and `Select` / `Picker`
+(specialized listbox focus, keyboard state, sizing, and empty/disabled behavior).
+
+`ToolbarSelect` is the compact select surface. `ToolbarOptionPanelButton`
+navigates to a replacement inline `ToolbarOptionPanel` page and unmounts; it
+does not advertise `aria-haspopup`, `aria-expanded`, or `aria-controls`.
+The navigation caller uses activation event detail to request keyboard focus.
+
+Controls need accessible labels, the relevant pressed/selected/expanded state,
+and native keyboard activation. Popovers preserve Escape dismissal and focus
+return to their trigger; outside-pointer and focus-out dismissal leave focus
+with the user's destination. Keep specialized interaction contracts in their
+own controls instead of broadening generic triggers.
+
 ## Style ownership
 
 - A component that introduces class names owns them in a matching
@@ -75,8 +118,8 @@ UI changes.
 
 ## Shared interaction paths
 
-- Anchored portal popovers use `useAnchoredPopover` for positioning,
-  dismissal, Escape handling, and focus restoration.
+- Anchored portal popovers use the `PopoverTrigger` foundation described above,
+  with direct `useAnchoredPopover` reserved for specialized interactions.
 - Order section-header controls with compact selects or other non-icon triggers
   first, followed by one contiguous group of icon popover triggers, action
   buttons, and toggles whenever conditional visibility allows.

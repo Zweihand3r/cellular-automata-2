@@ -8,7 +8,7 @@ import {
   ToolbarOptionPanel,
   type ToolbarOptionPanelItem,
 } from '../../ui/ToolbarOptionPanel';
-import { ToolbarSelectTrigger } from '../../ui/select/ToolbarSelectTrigger';
+import { ToolbarOptionPanelButton } from '../../ui/ToolbarOptionPanelButton';
 import './BrushToolbarContext.css';
 
 type BrushTipOption = {
@@ -85,7 +85,7 @@ export function BrushToolbarContext({
       className="brush-toolbar-context is-controls"
       role="group"
     >
-      <ToolbarSelectTrigger
+      <ToolbarOptionPanelButton
         className="brush-toolbar-tip-trigger"
         label={`Brush tip: ${selectedTipLabel}`}
         text={selectedTipLabel}

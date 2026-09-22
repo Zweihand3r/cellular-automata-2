@@ -12,7 +12,7 @@ import type {
   SeedToolbarSubpage,
 } from '../../../toolbarContext';
 import { ToolbarButton } from '../../ui/ToolbarButton';
-import { ToolbarSelectTrigger } from '../../ui/select/ToolbarSelectTrigger';
+import { ToolbarOptionPanelButton } from '../../ui/ToolbarOptionPanelButton';
 import {
   ToolbarOptionPanel,
   type ToolbarOptionPanelItem,
@@ -153,14 +153,14 @@ export function SeedToolbarContext<
           className="seed-toolbar-controls"
           role="group"
         >
-          <ToolbarSelectTrigger
+          <ToolbarOptionPanelButton
             className="seed-toolbar-mode-trigger"
             label={`Seed mode: ${selectedModeLabel}`}
             text={selectedModeTriggerLabel}
             onClick={(event) => onOpenPage('mode', event.detail === 0)}
           />
 
-          <ToolbarSelectTrigger
+          <ToolbarOptionPanelButton
             className="seed-toolbar-presets-trigger"
             disabled={presets.length === 0}
             label={presets.length === 0
@@ -170,7 +170,7 @@ export function SeedToolbarContext<
             onClick={(event) => onOpenPage('presets', event.detail === 0)}
           />
 
-          <ToolbarSelectTrigger
+          <ToolbarOptionPanelButton
             className="seed-toolbar-age-trigger"
             disabled={ageStampDisabled}
             label={ageStampDisabled
