@@ -102,6 +102,19 @@ export function BrushSection({
           onToggle: () => toggleBrush(),
         },
         {
+          icon: Spline,
+          label: 'Use continuous brush application',
+          pressed: brushApplicationMode === 'continuous',
+          pressedIcon: Waves,
+          pressedLabel: 'Use stroke brush application',
+          visibility: 'collapsed',
+          onToggle: () => setBrushApplicationMode(
+            brushApplicationMode === 'continuous'
+              ? 'stroke'
+              : 'continuous',
+          ),
+        },
+        {
           id: 'brush-size',
           visibility: 'collapsed',
           content: (
@@ -131,19 +144,6 @@ export function BrushSection({
                 onChange={setBrushSize}
               />
             )
-          ),
-        },
-        {
-          icon: Spline,
-          label: 'Use continuous brush application',
-          pressed: brushApplicationMode === 'continuous',
-          pressedIcon: Waves,
-          pressedLabel: 'Use stroke brush application',
-          visibility: 'collapsed',
-          onToggle: () => setBrushApplicationMode(
-            brushApplicationMode === 'continuous'
-              ? 'stroke'
-              : 'continuous',
           ),
         },
       ]}

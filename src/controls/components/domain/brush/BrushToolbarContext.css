@@ -1,0 +1,49 @@
+.brush-toolbar-context {
+  width: 100%;
+  min-width: 0;
+}
+
+.brush-toolbar-context.is-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--control-gap-xs);
+}
+
+.brush-toolbar-tip-trigger {
+  width: 64px;
+  max-width: 64px;
+  flex: 0 1 64px;
+}
+
+.brush-toolbar-continuous-toggle,
+.brush-toolbar-back-action {
+  flex: 0 0 var(--control-toolbar-size);
+}
+
+.brush-toolbar-context .toolbar-slider-field {
+  gap: var(--control-gap-xs);
+}
+
+.brush-toolbar-context .toolbar-slider-field output {
+  min-width: 18px;
+}
+
+.brush-toolbar-bounds {
+  min-width: 0;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--control-gap-xs);
+  color: var(--text-control);
+  font-size: 10px;
+  font-weight: var(--control-label-weight);
+  white-space: nowrap;
+}
+
+.brush-toolbar-bounds output {
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+}

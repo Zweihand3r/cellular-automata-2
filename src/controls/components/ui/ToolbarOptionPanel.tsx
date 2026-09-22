@@ -1,5 +1,6 @@
 import { ArrowLeft } from 'lucide-react';
 import {
+  useCallback,
   useLayoutEffect,
   useRef,
   useState,
@@ -9,6 +10,7 @@ import {
 } from 'react';
 import { OverlayScrollbar } from '../layout/OverlayScrollbar';
 import { ToolbarButton } from './ToolbarButton';
+import { useActiveOptionScroll } from './select/useActiveOptionScroll';
 import './ToolbarOptionPanel.css';
 
 export type ToolbarOptionPanelItem<TValue> = {
@@ -49,11 +51,23 @@ export function ToolbarOptionPanel<TValue>({
   const autoFocusAppliedRef = useRef(false);
   const backButtonRef = useRef<HTMLButtonElement>(null);
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const setOptionListElement = useCallback((element: HTMLDivElement | null) => {
+    scrollRef.current = element;
+    setScrollElement(element);
+  }, []);
   const resolvedActiveIndex = activeIndex >= 0
     && activeIndex < items.length
     && !items[activeIndex]?.disabled
     ? activeIndex
     : findEnabledIndex(items, 0, 1);
+
+  useActiveOptionScroll({
+    activeIndex: resolvedActiveIndex,
+    isOpen: true,
+    optionRefs,
+    scrollRef,
+  });
 
   useLayoutEffect(() => {
     if (!autoFocus || autoFocusAppliedRef.current) {
@@ -119,7 +133,7 @@ export function ToolbarOptionPanel<TValue>({
 
       <div className="toolbar-option-panel-list-shell overlay-scrollbar-host">
         <div
-          ref={setScrollElement}
+          ref={setOptionListElement}
           aria-label={ariaLabel}
           className="toolbar-option-panel-list"
           role={items.length === 0 && emptyContent ? 'status' : 'listbox'}

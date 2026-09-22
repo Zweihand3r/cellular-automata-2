@@ -19,6 +19,7 @@
   min-width: 0;
   min-height: var(--control-toolbar-size);
   grid-area: 1 / 1;
+  align-self: start;
   display: flex;
   align-items: center;
   justify-content: space-between;

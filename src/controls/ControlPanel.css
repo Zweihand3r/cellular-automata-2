@@ -187,10 +187,8 @@
   transition: opacity 160ms ease;
 }
 
-.control-panel:not(.is-toolbar-only):has(
-  .panel-toolbar[data-expanded-control],
-  .panel-toolbar.is-vertical-context
-) .control-panel-screen-stage {
+.control-panel:not(.is-toolbar-only):has(.panel-toolbar.is-vertical-context)
+  .control-panel-screen-stage {
   opacity: 0.35;
 }
 

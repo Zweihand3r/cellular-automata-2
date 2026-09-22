@@ -16,11 +16,15 @@ import {
   type MouseEvent,
 } from 'react';
 import {
+  MAX_BRUSH_SIZE_CELLS,
   MAX_SPEED_STEPS_PER_SECOND,
   MIN_SPEED_STEPS_PER_SECOND,
 } from '../constants/defaults';
+import { BRUSH_TIP_OPTIONS } from '../constants/brushOptions';
 import type { SeedAgeStampMode } from '../constants/seedOptions';
 import { getRuleCatalogEntries } from '../constants/rulePresets';
+import type { BrushShape } from '../simulation/brush/brushTypes';
+import { getFixedPatternFootprint } from '../simulation/patterns/fixedPattern';
 import { SEED_PRESETS } from '../simulation/seeding/seedPresets';
 import { formatRuleNotation } from '../simulation/rules/ruleNotation';
 import {
@@ -33,6 +37,7 @@ import {
 import { hasZeroNeighborBirth } from '../simulation/rules/ruleSafety';
 import type { SeedModeId, SeedRegion } from '../simulation/seeding/seedTypes';
 import {
+  activateFixedBrushPatternWithRulePolicy,
   applyCurrentSeedWithPatternRulePolicy,
   reseedCanvasWithPatternRulePolicy,
 } from '../state/patternSeedActions';
@@ -44,6 +49,7 @@ import {
   useUiStore,
   type ControlPanelMode,
 } from '../state/useUiStore';
+import { BrushToolbarContext } from './components/domain/brush/BrushToolbarContext';
 import { PanelModeToolbarControl } from './components/domain/panel/PanelModeToolbarControl';
 import { RandomizeToolbarContext } from './components/domain/randomizer/RandomizeToolbarContext';
 import {
@@ -77,6 +83,7 @@ import {
   type ToolbarContextHoverGuard,
 } from './hooks/useToolbarContextDismissal';
 import type {
+  BrushToolbarPage,
   PanelToolbarContext,
   RuleToolbarPage,
   SeedToolbarSubpage,
@@ -101,6 +108,7 @@ export function PanelToolbar({
   const seedButtonRef = useRef<HTMLButtonElement>(null);
   const ruleButtonRef = useRef<HTMLButtonElement>(null);
   const visualButtonRef = useRef<HTMLButtonElement>(null);
+  const brushButtonRef = useRef<HTMLButtonElement>(null);
   const [expandedControl, setExpandedControl] =
     useState<ExpandedToolbarControl>(null);
   const [toolbarContext, setToolbarContext] =
@@ -116,6 +124,7 @@ export function PanelToolbar({
     useState<SeedToolbarSubpage>('mode');
   const [ruleContextAutoFocus, setRuleContextAutoFocus] = useState(false);
   const [visualContextAutoFocus, setVisualContextAutoFocus] = useState(false);
+  const [brushContextAutoFocus, setBrushContextAutoFocus] = useState(false);
   const isPlaying = useInstrumentStore((state) => state.isPlaying);
   const speed = useInstrumentStore((state) => state.speed);
   const seedDesignerPreviewActive = useInstrumentStore((state) => state.seedDesignerPreviewActive);
@@ -166,7 +175,23 @@ export function PanelToolbar({
     (state) => state.setRandomizerStrategy,
   );
   const brushEnabled = useInstrumentStore((state) => state.brushEnabled);
+  const brushApplicationMode = useInstrumentStore(
+    (state) => state.brushApplicationMode,
+  );
+  const brushShape = useInstrumentStore((state) => state.brushShape);
+  const brushSize = useInstrumentStore((state) => state.brushSize);
+  const fixedBrushPattern = useInstrumentStore(
+    (state) => state.fixedBrushPattern,
+  );
+  const setBrushApplicationMode = useInstrumentStore(
+    (state) => state.setBrushApplicationMode,
+  );
+  const setBrushShape = useInstrumentStore((state) => state.setBrushShape);
+  const setBrushSize = useInstrumentStore((state) => state.setBrushSize);
   const toggleBrush = useInstrumentStore((state) => state.toggleBrush);
+  const activateProceduralBrush = useInstrumentStore(
+    (state) => state.useCustomBrush,
+  );
   const clearCanvas = useInstrumentStore((state) => state.clearCanvas);
   const visualLayers = useInstrumentStore((state) => state.visualLayers);
   const toggleVisualLayer = useInstrumentStore((state) => state.toggleVisualLayer);
@@ -284,6 +309,47 @@ export function PanelToolbar({
       requestAnimationFrame(() => ruleButtonRef.current?.focus());
     }
   }, []);
+  const openBrushContext = useCallback((
+    event: MouseEvent<HTMLButtonElement>,
+  ) => {
+    setExpandedControl(null);
+    setBrushContextAutoFocus(event.button === 0);
+    guardToolbarHover('transition');
+    setToolbarContext({ type: 'brush', page: 'controls' });
+  }, [guardToolbarHover]);
+  const openBrushPage = useCallback((
+    page: Exclude<BrushToolbarPage, 'controls'>,
+    autoFocus: boolean,
+  ) => {
+    setBrushContextAutoFocus(autoFocus);
+    guardToolbarHover('transition');
+    setToolbarContext({ type: 'brush', page });
+  }, [guardToolbarHover]);
+  const returnToBrushControls = useCallback((restoreFocus = false) => {
+    setBrushContextAutoFocus(restoreFocus);
+    guardToolbarHover('return');
+    setToolbarContext({ type: 'brush', page: 'controls' });
+  }, [guardToolbarHover]);
+  const closeBrushContext = useCallback((restoreFocus = false) => {
+    setToolbarContext(null);
+
+    if (restoreFocus) {
+      requestAnimationFrame(() => brushButtonRef.current?.focus());
+    }
+  }, []);
+  const selectBrushTip = useCallback((nextTip: BrushShape) => {
+    if (nextTip === 'custom') {
+      activateProceduralBrush();
+      return;
+    }
+
+    if (nextTip === 'pattern') {
+      activateFixedBrushPatternWithRulePolicy();
+      return;
+    }
+
+    setBrushShape(nextTip);
+  }, [activateProceduralBrush, setBrushShape]);
   const openVisualPresetContext = useCallback((
     event: MouseEvent<HTMLElement>,
   ) => {
@@ -380,6 +446,9 @@ export function PanelToolbar({
       value: entry,
     }))
   ));
+  const brushPatternBounds = brushShape === 'pattern'
+    ? getFixedPatternFootprint(fixedBrushPattern)
+    : undefined;
   const visualTimingLayer = toolbarContext?.type === 'visual-timing'
     ? toolbarContext.layer
     : null;
@@ -392,7 +461,11 @@ export function PanelToolbar({
       toolbarContext?.type === 'seed'
       && toolbarContext.page !== 'controls'
     )
-    || toolbarContext?.type === 'rule';
+    || toolbarContext?.type === 'rule'
+    || (
+      toolbarContext?.type === 'brush'
+      && toolbarContext.page === 'tip'
+    );
   const activeToolbarContextType = toolbarContext?.type ?? null;
   const toolbarContextAutoFocus = activeToolbarContextType === 'transport'
     ? transportContextAutoFocus
@@ -402,10 +475,12 @@ export function PanelToolbar({
         ? seedContextAutoFocus
         : activeToolbarContextType === 'rule'
           ? ruleContextAutoFocus
-          : activeToolbarContextType === 'visual-presets'
-            || activeToolbarContextType === 'visual-timing'
-            ? visualContextAutoFocus
-            : false;
+          : activeToolbarContextType === 'brush'
+            ? brushContextAutoFocus
+            : activeToolbarContextType === 'visual-presets'
+              || activeToolbarContextType === 'visual-timing'
+              ? visualContextAutoFocus
+              : false;
   const seedControlsFocusSelector = seedContextFocusPage === 'age-stamp'
     ? '.seed-toolbar-age-trigger'
     : `.seed-toolbar-${seedContextFocusPage}-trigger`;
@@ -421,9 +496,12 @@ export function PanelToolbar({
           : toolbarContext?.type === 'rule'
             && toolbarContext.page === 'editor'
             ? '.rule-toolbar-neighborhoods [role="radio"][aria-checked="true"]'
-            : activeToolbarContextType === 'visual-timing'
-              ? '.visual-timing-toolbar-context button:not(:disabled), .visual-timing-toolbar-context input:not(:disabled)'
-              : undefined;
+            : toolbarContext?.type === 'brush'
+              && toolbarContext.page === 'controls'
+              ? '.brush-toolbar-tip-trigger'
+              : activeToolbarContextType === 'visual-timing'
+                ? '.visual-timing-toolbar-context button:not(:disabled), .visual-timing-toolbar-context input:not(:disabled)'
+                : undefined;
   const closeActiveToolbarContext = useCallback((restoreFocus = false) => {
     if (activeToolbarContextType === 'transport') {
       closeTransportContext(restoreFocus);
@@ -433,6 +511,8 @@ export function PanelToolbar({
       closeSeedContext(restoreFocus);
     } else if (activeToolbarContextType === 'rule') {
       closeRuleContext(restoreFocus);
+    } else if (activeToolbarContextType === 'brush') {
+      closeBrushContext(restoreFocus);
     } else if (
       activeToolbarContextType === 'visual-presets'
       || activeToolbarContextType === 'visual-timing'
@@ -441,6 +521,7 @@ export function PanelToolbar({
     }
   }, [
     activeToolbarContextType,
+    closeBrushContext,
     closeRandomizeContext,
     closeRuleContext,
     closeSeedContext,
@@ -611,6 +692,34 @@ export function PanelToolbar({
               }}
             />
           </motion.div>
+        ) : toolbarContext?.type === 'brush' ? (
+          <motion.div
+            key={`brush-${toolbarContext.page}`}
+            animate={{ opacity: 1 }}
+            className="panel-toolbar-page"
+            exit={{ opacity: 0 }}
+            initial={{ opacity: 0 }}
+            transition={activeToolbarPageTransition}
+          >
+            <BrushToolbarContext
+              autoFocus={brushContextAutoFocus}
+              brushSize={brushSize}
+              continuous={brushApplicationMode === 'continuous'}
+              maxBrushSize={MAX_BRUSH_SIZE_CELLS}
+              page={toolbarContext.page}
+              patternBounds={brushPatternBounds}
+              selectedTip={brushShape}
+              tipOptions={BRUSH_TIP_OPTIONS}
+              onBrushSizeChange={setBrushSize}
+              onContinuousChange={(continuous) => {
+                setBrushApplicationMode(continuous ? 'continuous' : 'stroke');
+              }}
+              onOpenTip={(autoFocus) => openBrushPage('tip', autoFocus)}
+              onRequestClose={closeBrushContext}
+              onReturnToControls={returnToBrushControls}
+              onTipChange={selectBrushTip}
+            />
+          </motion.div>
         ) : toolbarContext?.type === 'visual-presets' ? (
           <motion.div
             key="visual-presets"
@@ -735,9 +844,18 @@ export function PanelToolbar({
 
               <div className="toolbar-button-slot">
                 <ToolbarToggle
-                  label={brushEnabled ? 'Disable brush' : 'Enable brush'}
+                  ref={brushButtonRef}
+                  inputHints={[
+                    {
+                      input: 'lmb',
+                      label: brushEnabled ? 'Disable brush' : 'Enable brush',
+                    },
+                    { input: 'rmb', label: 'Brush controls' },
+                  ]}
+                  label="Enable brush"
                   pressed={brushEnabled}
                   pressedLabel="Disable brush"
+                  onContextMenu={openBrushContext}
                   onToggle={toggleBrush}
                 >
                   <Brush size={18} strokeWidth={2.25} />
