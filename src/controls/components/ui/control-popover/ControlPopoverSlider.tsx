@@ -34,10 +34,12 @@ export function ControlPopoverSlider({
   const handleKeyUp = (event: KeyboardEvent<HTMLInputElement>) => {
     if (COMMIT_KEYS.has(event.key)) {
       commitValue(Number(event.currentTarget.value));
+      item.onInteractionEnd?.();
     }
   };
   const handlePointerUp = (event: PointerEvent<HTMLInputElement>) => {
     commitValue(Number(event.currentTarget.value));
+    item.onInteractionEnd?.();
   };
 
   return (
@@ -54,9 +56,14 @@ export function ControlPopoverSlider({
         min={item.min}
         step={item.step ?? 1}
         value={value}
-        onBlur={(event) => commitValue(Number(event.currentTarget.value))}
+        onBlur={(event) => {
+          commitValue(Number(event.currentTarget.value));
+          item.onInteractionEnd?.();
+        }}
         onChange={(event) => {
           const nextValue = Number(event.currentTarget.value);
+
+          item.onInteractionStart?.();
 
           if (isStateBacked) {
             setStateBackedValue(nextValue);
@@ -67,11 +74,13 @@ export function ControlPopoverSlider({
         onKeyUp={handleKeyUp}
         onPointerCancel={() => {
           item.onCancel?.();
+          item.onInteractionEnd?.();
 
           if (isStateBacked) {
             setStateBackedValue(item.readValue());
           }
         }}
+        onPointerDown={item.onInteractionStart}
         onPointerUp={handlePointerUp}
       />
     </div>

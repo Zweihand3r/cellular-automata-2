@@ -49,14 +49,25 @@
   text-transform: uppercase;
 }
 
-.select-option-list-option span {
+.select-option-list-option-content {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--control-gap-sm);
+}
+
+.select-option-list-option-label {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.select-option-list-option svg {
+.select-option-list-option-icon {
+  flex: 0 0 auto;
+}
+
+.select-option-list-check {
   color: var(--control-primary-hover);
 }
 

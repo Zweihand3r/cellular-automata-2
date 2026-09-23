@@ -1,26 +1,45 @@
-import { CELL_SIZE_OPTIONS } from '../../../../constants/options';
+import {
+  MAX_CELL_SIZE,
+  MIN_CELL_SIZE,
+} from '../../../../constants/options';
 import { useInstrumentStore } from '../../../../state/useInstrumentStore';
+import { usePauseSimulationInteraction } from '../../../hooks/usePauseSimulationInteraction';
 import { ControlRow } from '../../layout/ControlRow';
 import { Slider } from '../../ui/Slider';
 
 export function CellSizeControl() {
   const cellSize = useInstrumentStore((state) => state.cellSize);
   const setCellSize = useInstrumentStore((state) => state.setCellSize);
+  const { beginInteraction, endInteraction } = usePauseSimulationInteraction();
+
+  const updateCellSize = (nextCellSize: number) => {
+    beginInteraction();
+    setCellSize(nextCellSize);
+  };
 
   return (
-    <ControlRow as="label">
+    <ControlRow>
       <span>Cell size</span>
       <Slider
         aria-label="Cell size"
-        min="0"
-        max={CELL_SIZE_OPTIONS.length - 1}
-        step="1"
-        value={CELL_SIZE_OPTIONS.indexOf(cellSize)}
-        onChange={(event) => {
-          setCellSize(CELL_SIZE_OPTIONS[Number(event.currentTarget.value)]);
+        min={MIN_CELL_SIZE}
+        max={MAX_CELL_SIZE}
+        step={1}
+        value={cellSize}
+        valueInput={{
+          ariaLabel: 'Cell size value',
+          onBlur: endInteraction,
+          onChange: updateCellSize,
+          onInteractionEnd: endInteraction,
+          onInteractionStart: beginInteraction,
+          suffix: 'px',
         }}
+        onBlur={endInteraction}
+        onKeyUp={endInteraction}
+        onPointerCancel={endInteraction}
+        onPointerDown={beginInteraction}
+        onPointerUp={endInteraction}
       />
-      <output>{cellSize}px</output>
     </ControlRow>
   );
 }

@@ -15,6 +15,10 @@ import {
   MAX_GLOW_RADIUS,
   MIN_GLOW_RADIUS,
 } from '../../constants/visualEffects';
+import {
+  MAX_CELL_FILL,
+  MIN_CELL_FILL,
+} from '../../constants/cellSizing';
 import { isPatternId } from '../../simulation/patterns/patternCatalog';
 import {
   CUSTOM_RULE_NEIGHBORHOOD_ID,
@@ -451,6 +455,24 @@ function validateFlatEnums(value: unknown) {
   ]);
   assertEnum(value, 'planetAtmosphereMode', ['none', 'rim', 'haze', 'bulb']);
   assertEnum(value, 'planetProjection', ['sphere', 'plane']);
+
+  if (isRecord(value.cellSizing)) {
+    for (const layer of ['living', 'refractory', 'trails']) {
+      const profile = value.cellSizing[layer];
+
+      if (!isRecord(profile)) {
+        continue;
+      }
+
+      assertEnum(
+        profile,
+        'mode',
+        layer === 'refractory'
+          ? ['fixed', 'grow', 'shrink']
+          : ['fixed', 'grow', 'shrink', 'pulse'],
+      );
+    }
+  }
 }
 
 function validateSnapshotCollections(
@@ -605,6 +627,31 @@ function validateFlatStateRelations(value: Record<string, unknown>) {
   );
   assertNumberInRange(value, 'lineageMixAmount', 0, 1);
   assertNumberInRange(value, 'persistenceAmount', 0, 1);
+
+  if (isRecord(value.cellSizing)) {
+    for (const layer of ['living', 'refractory', 'trails']) {
+      const profile = value.cellSizing[layer];
+
+      if (!isRecord(profile)) {
+        continue;
+      }
+
+      assertNumberInRange(
+        profile,
+        'minFill',
+        MIN_CELL_FILL,
+        MAX_CELL_FILL,
+        `state.cellSizing.${layer}`,
+      );
+      assertNumberInRange(
+        profile,
+        'maxFill',
+        Number(profile.minFill),
+        MAX_CELL_FILL,
+        `state.cellSizing.${layer}`,
+      );
+    }
+  }
 
   const ruleNeighborhoodMask = value.ruleNeighborhoodMask as RuleNeighborhoodMask;
   const resolvedNeighborhood = getRuleNeighborhoodId(ruleNeighborhoodMask);
@@ -838,12 +885,13 @@ function assertNumberInRange(
   key: string,
   minimum: number,
   maximum: number,
+  path = 'state',
 ) {
   const value = Number(record[key]);
 
   if (!Number.isFinite(value) || value < minimum || value > maximum) {
     throw new Error(
-      `Snapshot state.${key} must be between ${minimum} and ${maximum}.`,
+      `Snapshot ${path}.${key} must be between ${minimum} and ${maximum}.`,
     );
   }
 }

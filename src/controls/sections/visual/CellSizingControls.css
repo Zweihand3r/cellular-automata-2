@@ -1,0 +1,45 @@
+.cell-sizing-controls,
+.cell-sizing-profiles,
+.cell-sizing-profile {
+  display: grid;
+  min-width: 0;
+}
+
+.cell-sizing-controls,
+.cell-sizing-profile {
+  gap: var(--control-gap-md);
+}
+
+.cell-sizing-profiles {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cell-sizing-profile {
+  padding-top: var(--control-gap-lg);
+}
+
+.cell-sizing-profile + .cell-sizing-profile {
+  margin-top: var(--control-gap-lg);
+  border-top: 1px solid var(--panel-border);
+}
+
+.cell-sizing-profile h3 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.cell-sizing-profile-heading {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--control-gap-md);
+}
+
+.cell-sizing-profiles:disabled {
+  opacity: 0.58;
+}

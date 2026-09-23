@@ -26,6 +26,7 @@ import { ColorPicker } from '../components/ui/color-picker/ColorPicker';
 import { StatusIcon } from '../components/ui/StatusIcon';
 import { MonoVisualControls } from './visual/MonoVisualControls';
 import { CompactGradientSummary } from './visual/CompactGradientSummary';
+import { CompactCellSizingSummary } from './visual/CompactCellSizingSummary';
 import { CompactPhaseTimingControl } from './visual/CompactPhaseTimingControl';
 import { RefractoryStateSummary } from './visual/RefractoryStateSummary';
 
@@ -290,6 +291,7 @@ export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps)
         title="Trails"
       />
 
+      <CompactCellSizingSummary />
     </CollapsibleSection>
   );
 }

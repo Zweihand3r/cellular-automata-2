@@ -82,6 +82,7 @@ export function SelectOptionList<TValue extends SelectValue>({
   }: IndexedSelectOption<TValue>) {
     const isSelected = option.value === value;
     const isActive = index === activeIndex;
+    const OptionIcon = option.icon;
 
     return (
       <button
@@ -113,9 +114,26 @@ export function SelectOptionList<TValue extends SelectValue>({
           }
         }}
       >
-        <span>{option.label}</span>
+        <span className="select-option-list-option-content">
+          {OptionIcon && (
+            <OptionIcon
+              aria-hidden="true"
+              className="select-option-list-option-icon"
+              size={14}
+              strokeWidth={2.2}
+            />
+          )}
+          <span className="select-option-list-option-label">
+            {option.label}
+          </span>
+        </span>
         {isSelected && (
-          <Check aria-hidden="true" size={13} strokeWidth={2.4} />
+          <Check
+            aria-hidden="true"
+            className="select-option-list-check"
+            size={13}
+            strokeWidth={2.4}
+          />
         )}
       </button>
     );

@@ -1,4 +1,4 @@
-import { ArrowUp, Repeat2 } from 'lucide-react';
+import { ArrowUp, Eye, EyeOff, Repeat2 } from 'lucide-react';
 import {
   VISUAL_FAMILY_STRATEGIES,
 } from '../../constants/visualPresets';
@@ -39,6 +39,7 @@ import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
 import { ButtonGroup, ButtonGroupToggle } from '../components/ui/ButtonGroup';
 import { ColorPicker } from '../components/ui/color-picker/ColorPicker';
 import { ToolbarButton } from '../components/ui/ToolbarButton';
+import { ToolbarToggle } from '../components/ui/ToolbarToggle';
 import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import { LineageStrengthControl } from '../sections/lineage/LineageStrengthControl';
 import { AgeVisualControls } from '../sections/visual/AgeVisualControls';
@@ -46,6 +47,7 @@ import { MonoVisualControls } from '../sections/visual/MonoVisualControls';
 import { RefractoryVisualControls } from '../sections/visual/RefractoryVisualControls';
 import { TrailVisualControls } from '../sections/visual/TrailVisualControls';
 import { VisualEffectsControls } from '../sections/visual/VisualEffectsControls';
+import { CellSizingControls } from '../sections/visual/CellSizingControls';
 import { VisualRandomizerControls } from '../sections/visual/VisualRandomizerControls';
 import './VisualCustomizationScreen.css';
 
@@ -67,6 +69,9 @@ export function VisualCustomizationScreen({
   const trailOnset = useInstrumentStore((state) => state.trailOnset);
   const ageLength = useInstrumentStore((state) => state.ageLength);
   const ageLoop = useInstrumentStore((state) => state.ageLoop);
+  const cellSizingEnabled = useInstrumentStore(
+    (state) => state.cellSizingEnabled,
+  );
   const trailLength = useInstrumentStore((state) => state.trailLength);
   const trailLoop = useInstrumentStore((state) => state.trailLoop);
   const lineageColorsActive = useInstrumentStore(selectLineageColorsActive);
@@ -82,6 +87,9 @@ export function VisualCustomizationScreen({
   const setTrailOnset = useInstrumentStore((state) => state.setTrailOnset);
   const setAgeLength = useInstrumentStore((state) => state.setAgeLength);
   const setAgeLoop = useInstrumentStore((state) => state.setAgeLoop);
+  const setCellSizingEnabled = useInstrumentStore(
+    (state) => state.setCellSizingEnabled,
+  );
   const setTrailLength = useInstrumentStore((state) => state.setTrailLength);
   const setTrailLoop = useInstrumentStore((state) => state.setTrailLoop);
   const toggleVisualLayer = useInstrumentStore(
@@ -160,6 +168,7 @@ export function VisualCustomizationScreen({
               'visual-age',
               'visual-refractory',
               'visual-trails',
+              'visual-cell-sizing',
               'visual-effects',
               'visual-presets',
             ]}
@@ -428,6 +437,36 @@ export function VisualCustomizationScreen({
               )}
             />
             <TrailVisualControls />
+          </CollapsibleSection>
+
+          <CollapsibleSection
+            controls={[
+              {
+                content: (
+                  <ToolbarToggle
+                    label="Enable cell sizing"
+                    pressed={cellSizingEnabled}
+                    pressedChildren={(
+                      <Eye aria-hidden="true" strokeWidth={2.4} />
+                    )}
+                    pressedLabel="Disable cell sizing"
+                    pressedText="On"
+                    size={LAYER_HEADER_CONTROL_SIZE}
+                    text="Off"
+                    onToggle={() => (
+                      setCellSizingEnabled(!cellSizingEnabled)
+                    )}
+                  >
+                    <EyeOff aria-hidden="true" strokeWidth={2.4} />
+                  </ToolbarToggle>
+                ),
+                id: 'visual-cell-sizing-enabled',
+              },
+            ]}
+            sectionId="visual-cell-sizing"
+            title="Cell sizing"
+          >
+            <CellSizingControls />
           </CollapsibleSection>
 
           <CollapsibleSection

@@ -1,10 +1,16 @@
+import { cellFillMaskShader } from './cellSizing';
+
 export const textureFragmentShader = /* glsl */ `
 uniform sampler2D sourceTexture;
 uniform vec2 viewportOrigin;
 uniform float viewportZoom;
 uniform vec2 fittedScale;
+uniform vec2 gridSize;
 uniform vec3 backgroundColor;
+uniform vec3 cellBackgroundColor;
 varying vec2 vUv;
+
+${cellFillMaskShader}
 
 void main() {
   vec2 offset = (vec2(1.0) - fittedScale) * 0.5;
@@ -21,7 +27,16 @@ void main() {
   }
 
   vec2 sampleUv = viewportOrigin + fittedUv / viewportZoom;
+  vec4 sourceColor = texture2D(sourceTexture, sampleUv);
 
-  gl_FragColor = texture2D(sourceTexture, sampleUv);
+  gl_FragColor = vec4(
+    applyCellFillMask(
+      sourceColor,
+      sampleUv,
+      gridSize,
+      cellBackgroundColor
+    ),
+    1.0
+  );
 }
 `;

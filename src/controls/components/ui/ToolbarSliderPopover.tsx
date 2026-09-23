@@ -19,6 +19,8 @@ export type ToolbarSliderPopoverProps = {
   onCancel?: () => void;
   onChange: (value: number) => void;
   onCommit?: (value: number) => void;
+  onInteractionEnd?: () => void;
+  onInteractionStart?: () => void;
 };
 
 export function ToolbarSliderPopover({
@@ -31,6 +33,8 @@ export function ToolbarSliderPopover({
   onCancel,
   onChange,
   onCommit,
+  onInteractionEnd,
+  onInteractionStart,
   output,
   popoverLabel,
   size,
@@ -67,6 +71,8 @@ export function ToolbarSliderPopover({
                 onCancel,
                 onChange,
                 onCommit,
+                onInteractionEnd,
+                onInteractionStart,
               },
             ],
           },

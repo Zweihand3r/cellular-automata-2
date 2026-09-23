@@ -1,7 +1,10 @@
+import type { LucideIcon } from 'lucide-react';
+
 export type SelectValue = string | number;
 
 export type SelectOption<TValue extends SelectValue = SelectValue> = {
   kind?: 'option';
+  icon?: LucideIcon;
   label: string;
   value: TValue;
   disabled?: boolean;

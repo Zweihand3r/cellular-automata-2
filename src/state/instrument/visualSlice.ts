@@ -13,6 +13,13 @@ import {
   DEFAULT_TRAIL_ONSET,
   DEFAULT_VISUAL_LAYERS,
 } from '../../constants/visualLayers';
+import {
+  cloneCellSizingSettings,
+  DEFAULT_CELL_SIZING,
+  DEFAULT_CELL_SIZING_ENABLED,
+  MAX_CELL_FILL,
+  MIN_CELL_FILL,
+} from '../../constants/cellSizing';
 import { getVisualCompositionRecipe } from '../../constants/visualCompositions';
 import { clamp, clampInteger } from '../../utilities/numberUtils';
 import { getStartupSessionVisualProfile } from '../../visual/startupVisualProfile';
@@ -25,6 +32,8 @@ const startupVisualProfile = getStartupSessionVisualProfile();
 
 export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => ({
   backgroundColor: startupVisualProfile.backgroundColor,
+  cellSizing: cloneCellSizingSettings(DEFAULT_CELL_SIZING),
+  cellSizingEnabled: DEFAULT_CELL_SIZING_ENABLED,
   monoColor: startupVisualProfile.monoColor,
   monoColorEnabled: true,
   visualLayers: { ...DEFAULT_VISUAL_LAYERS },
@@ -41,6 +50,55 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
   persistenceAmount: 0,
   setBackgroundColor: (backgroundColor) => {
     set({ backgroundColor });
+  },
+  setCellSizingEnabled: (cellSizingEnabled) => {
+    set({ cellSizingEnabled });
+  },
+  setCellSizingMode: (layer, mode) => {
+    if (layer === 'refractory' && mode === 'pulse') {
+      return;
+    }
+
+    set((state) => ({
+      cellSizing: {
+        ...state.cellSizing,
+        [layer]: {
+          ...state.cellSizing[layer],
+          mode,
+        },
+      } as VisualSlice['cellSizing'],
+    }));
+  },
+  setCellSizingMinFill: (layer, minFill) => {
+    set((state) => ({
+      cellSizing: {
+        ...state.cellSizing,
+        [layer]: {
+          ...state.cellSizing[layer],
+          minFill: clamp(
+            minFill,
+            MIN_CELL_FILL,
+            state.cellSizing[layer].maxFill,
+          ),
+        },
+      },
+    }));
+  },
+  setCellSizingMaxFill: (layer, maxFill) => {
+    set((state) => {
+      const nextMaxFill = clamp(maxFill, MIN_CELL_FILL, MAX_CELL_FILL);
+
+      return {
+        cellSizing: {
+          ...state.cellSizing,
+          [layer]: {
+            ...state.cellSizing[layer],
+            minFill: Math.min(state.cellSizing[layer].minFill, nextMaxFill),
+            maxFill: nextMaxFill,
+          },
+        },
+      };
+    });
   },
   setMonoColor: (monoColor) => {
     set({ monoColor });

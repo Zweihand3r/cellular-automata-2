@@ -15,6 +15,7 @@ import type { NeighborhoodRuleMasks } from '../rules/ruleNeighborhood';
 import type { SeedSource } from '../seeding/seedTypes';
 import { getSeedSourceLineageEncoding } from '../seeding/seedLineages';
 import { getDisplayFragmentShader } from '../shaders/displayFragment';
+import { cellSizingModeToUniform } from '../shaders/cellSizing';
 import { BrushPass } from './core/BrushPass';
 import { EngineMaterials } from './core/EngineMaterials';
 import { EngineResources } from './core/EngineResources';
@@ -109,6 +110,7 @@ export class AutomataEngine {
       key: 'empty',
     });
     this.materials = new EngineMaterials({
+      displayMode,
       targets: this.targets,
       emptyMaskTexture: this.emptyMaskTexture,
       wrapGrid,
@@ -212,6 +214,25 @@ export class AutomataEngine {
       ageLayerEnabled: visualSettings.visualLayers.age,
       monoColorEnabled: visualSettings.monoColorEnabled,
     });
+    this.syncCellSizingEnabledUniform();
+    this.materials.display.uniforms.livingCellSizingMode.value =
+      cellSizingModeToUniform(visualSettings.cellSizing.living.mode);
+    this.materials.display.uniforms.livingCellSizingRange.value.set(
+      visualSettings.cellSizing.living.minFill,
+      visualSettings.cellSizing.living.maxFill,
+    );
+    this.materials.display.uniforms.refractoryCellSizingMode.value =
+      cellSizingModeToUniform(visualSettings.cellSizing.refractory.mode);
+    this.materials.display.uniforms.refractoryCellSizingRange.value.set(
+      visualSettings.cellSizing.refractory.minFill,
+      visualSettings.cellSizing.refractory.maxFill,
+    );
+    this.materials.display.uniforms.trailCellSizingMode.value =
+      cellSizingModeToUniform(visualSettings.cellSizing.trails.mode);
+    this.materials.display.uniforms.trailCellSizingRange.value.set(
+      visualSettings.cellSizing.trails.minFill,
+      visualSettings.cellSizing.trails.maxFill,
+    );
     this.materials.display.uniforms.ageLayerEnabled.value = visualSettings.visualLayers.age;
     this.materials.display.uniforms.liveCellsVisible.value = liveCellsVisible;
     this.materials.display.uniforms.refractoryLayerEnabled.value =
@@ -272,6 +293,15 @@ export class AutomataEngine {
     }
 
     this.materials.persistence.uniforms.backgroundColor.value.copy(
+      createVector(visualSettings.backgroundColor),
+    );
+    this.materials.texture.uniforms.cellBackgroundColor.value.copy(
+      createVector(visualSettings.backgroundColor),
+    );
+    this.materials.previewOverlay.uniforms.cellBackgroundColor.value.copy(
+      createVector(visualSettings.backgroundColor),
+    );
+    this.materials.seedPreview.uniforms.cellBackgroundColor.value.copy(
       createVector(visualSettings.backgroundColor),
     );
     this.syncLineageShaderConfiguration();
@@ -403,6 +433,7 @@ export class AutomataEngine {
     }
 
     this.displayMode = displayMode;
+    this.syncCellSizingEnabledUniform();
     this.resources.setDisplayMode(displayMode);
     this.resizeToCurrentMode();
   }
@@ -554,8 +585,10 @@ export class AutomataEngine {
 
   private renderOutputTexture(): Texture {
     let outputTexture = this.targets.displayTarget.texture;
+    const cellSizingEffective = this.isCellSizingEffective();
 
-    const glowEffective = this.visualSettings.glowEnabled
+    const glowEffective = !cellSizingEffective
+      && this.visualSettings.glowEnabled
       && areLivingCellColorsVisible({
         ageLayerEnabled: this.visualSettings.visualLayers.age,
         monoColorEnabled: this.visualSettings.monoColorEnabled,
@@ -566,7 +599,10 @@ export class AutomataEngine {
       outputTexture = this.targets.effectTarget.texture;
     }
 
-    if (this.visualSettings.persistenceAmount <= 0) {
+    if (
+      cellSizingEffective
+      || this.visualSettings.persistenceAmount <= 0
+    ) {
       this.persistenceWasEnabled = false;
       return outputTexture;
     }
@@ -583,6 +619,15 @@ export class AutomataEngine {
     this.materials.glow.uniforms.baseTexture.value = this.targets.displayTarget.texture;
     this.materials.glow.uniforms.stateTexture.value = this.targets.readTarget.texture;
     this.resources.renderMaterial(this.materials.glow, this.targets.effectTarget);
+  }
+
+  private isCellSizingEffective() {
+    return this.visualSettings.cellSizingEnabled && this.displayMode === 'flat';
+  }
+
+  private syncCellSizingEnabledUniform() {
+    this.materials.display.uniforms.cellSizingEnabled.value =
+      this.isCellSizingEffective();
   }
 
   private renderViewportTexture(sourceTexture: Texture) {

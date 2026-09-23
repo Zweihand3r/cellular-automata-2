@@ -1,9 +1,11 @@
 import { DataTexture, ShaderMaterial, Texture, Vector2 } from 'three';
+import type { DisplayMode } from '../../../constants/displayModes';
 import type { NeighborhoodRuleMasks } from '../../rules/ruleNeighborhood';
 import { brushFragmentShader } from '../../shaders/brushFragment';
 import { canvasTransformFragmentShader } from '../../shaders/canvasTransformFragment';
 import { copyFragmentShader } from '../../shaders/copyFragment';
 import { getDisplayFragmentShader } from '../../shaders/displayFragment';
+import { cellSizingModeToUniform } from '../../shaders/cellSizing';
 import { fitTextureFragmentShader } from '../../shaders/fitTextureFragment';
 import { fullscreenVertexShader } from '../../shaders/fullscreenVertex';
 import { glowFragmentShader } from '../../shaders/glowFragment';
@@ -27,6 +29,7 @@ import {
 const CANVAS_BACKGROUND_COLOR: [number, number, number] = [6 / 255, 7 / 255, 10 / 255];
 
 export type EngineMaterialsOptions = {
+  displayMode: DisplayMode;
   targets: EngineTargets;
   emptyMaskTexture: DataTexture;
   wrapGrid: boolean;
@@ -52,6 +55,7 @@ export class EngineMaterials {
   readonly fittedTexture: ShaderMaterial;
 
   constructor({
+    displayMode,
     targets,
     emptyMaskTexture,
     wrapGrid,
@@ -102,6 +106,38 @@ export class EngineMaterials {
       fragmentShader: getDisplayFragmentShader('none'),
       uniforms: {
         stateTexture: { value: targets.readTarget.texture },
+        cellSizingEnabled: {
+          value: visualSettings.cellSizingEnabled && displayMode === 'flat',
+        },
+        livingCellSizingMode: {
+          value: cellSizingModeToUniform(visualSettings.cellSizing.living.mode),
+        },
+        livingCellSizingRange: {
+          value: new Vector2(
+            visualSettings.cellSizing.living.minFill,
+            visualSettings.cellSizing.living.maxFill,
+          ),
+        },
+        refractoryCellSizingMode: {
+          value: cellSizingModeToUniform(
+            visualSettings.cellSizing.refractory.mode,
+          ),
+        },
+        refractoryCellSizingRange: {
+          value: new Vector2(
+            visualSettings.cellSizing.refractory.minFill,
+            visualSettings.cellSizing.refractory.maxFill,
+          ),
+        },
+        trailCellSizingMode: {
+          value: cellSizingModeToUniform(visualSettings.cellSizing.trails.mode),
+        },
+        trailCellSizingRange: {
+          value: new Vector2(
+            visualSettings.cellSizing.trails.minFill,
+            visualSettings.cellSizing.trails.maxFill,
+          ),
+        },
         ageLayerEnabled: { value: visualSettings.visualLayers.age },
         liveCellsVisible: { value: liveCellsVisible },
         refractoryLayerEnabled: { value: visualSettings.visualLayers.refractory },
@@ -192,6 +228,9 @@ export class EngineMaterials {
         viewportZoom: { value: viewportZoom },
         fittedScale: { value: new Vector2(1, 1) },
         backgroundColor: { value: createVector(CANVAS_BACKGROUND_COLOR) },
+        cellBackgroundColor: {
+          value: createVector(visualSettings.backgroundColor),
+        },
       },
     });
     this.seedPreview = new ShaderMaterial({
@@ -203,7 +242,11 @@ export class EngineMaterials {
         viewportOrigin: { value: viewportOrigin.clone() },
         viewportZoom: { value: viewportZoom },
         fittedScale: { value: new Vector2(1, 1) },
+        gridSize: { value: gridSize.clone() },
         backgroundColor: { value: createVector(CANVAS_BACKGROUND_COLOR) },
+        cellBackgroundColor: {
+          value: createVector(visualSettings.backgroundColor),
+        },
         lineageColors: { value: createLineageColorUniforms(visualSettings.lineageColors) },
         baseDim: { value: 0.28 },
         showAgeStamp: { value: false },
@@ -241,7 +284,11 @@ export class EngineMaterials {
         viewportOrigin: { value: viewportOrigin.clone() },
         viewportZoom: { value: viewportZoom },
         fittedScale: { value: new Vector2(1, 1) },
+        gridSize: { value: gridSize.clone() },
         backgroundColor: { value: createVector(CANVAS_BACKGROUND_COLOR) },
+        cellBackgroundColor: {
+          value: createVector(visualSettings.backgroundColor),
+        },
       },
     });
     this.fittedTexture = new ShaderMaterial({
@@ -259,7 +306,9 @@ export class EngineMaterials {
     this.step.uniforms.gridSize.value.set(width, height);
     this.brush.uniforms.gridSize.value.set(width, height);
     this.previewOverlay.uniforms.gridSize.value.set(width, height);
+    this.seedPreview.uniforms.gridSize.value.set(width, height);
     this.glow.uniforms.gridSize.value.set(width, height);
+    this.texture.uniforms.gridSize.value.set(width, height);
   }
 
   dispose() {

@@ -74,6 +74,7 @@ export function Select<TValue extends SelectValue>({
   const selectedOption = selectedIndex >= 0
     ? flatOptions[selectedIndex]
     : undefined;
+  const SelectedIcon = selectedOption?.icon;
   const enabledIndexes = useMemo(
     () => getEnabledOptionIndexes(flatOptions),
     [flatOptions],
@@ -254,7 +255,17 @@ export function Select<TValue extends SelectValue>({
         onKeyDown={handleKeyDown}
       >
         <span ref={valueRef} className={valueClasses}>
-          {triggerLabel ?? selectedOption?.label ?? ''}
+          {SelectedIcon && (
+            <SelectedIcon
+              aria-hidden="true"
+              className="custom-select-value-icon"
+              size={14}
+              strokeWidth={2.2}
+            />
+          )}
+          <span className="custom-select-value-label">
+            {triggerLabel ?? selectedOption?.label ?? ''}
+          </span>
         </span>
         <ChevronDown className="custom-select-chevron" size={14} strokeWidth={2.25} />
       </button>

@@ -1,6 +1,7 @@
 import type { LineageEncoding } from '../lineageEncoding';
 import { cellPhaseShader } from '../cellPhase';
 import { createLineageColorShader } from './lineageColor';
+import { cellFillMaskShader } from './cellSizing';
 
 const seedPreviewFragmentShaderCache = new Map<
   LineageEncoding,
@@ -31,7 +32,9 @@ uniform sampler2D seedTexture;
 uniform vec2 viewportOrigin;
 uniform float viewportZoom;
 uniform vec2 fittedScale;
+uniform vec2 gridSize;
 uniform vec3 backgroundColor;
+uniform vec3 cellBackgroundColor;
 uniform float baseDim;
 uniform bool showAgeStamp;
 uniform bool showRefractoryStates;
@@ -42,6 +45,7 @@ const float BYTE_SCALE = 255.0;
 
 ${createLineageColorShader(lineageEncoding)}
 ${cellPhaseShader}
+${cellFillMaskShader}
 
 void main() {
   vec2 offset = (vec2(1.0) - fittedScale) * 0.5;
@@ -58,7 +62,16 @@ void main() {
   }
 
   vec2 worldUv = viewportOrigin + fittedUv / viewportZoom;
-  vec4 baseColor = texture2D(sourceTexture, worldUv);
+  vec4 sourceColor = texture2D(sourceTexture, worldUv);
+  vec4 baseColor = vec4(
+    applyCellFillMask(
+      sourceColor,
+      worldUv,
+      gridSize,
+      cellBackgroundColor
+    ),
+    1.0
+  );
   vec4 seedCell = texture2D(seedTexture, worldUv);
   float stateByte = floor(seedCell.r * BYTE_SCALE + 0.5);
   float aliveMask = step(BYTE_SCALE - 0.5, stateByte);

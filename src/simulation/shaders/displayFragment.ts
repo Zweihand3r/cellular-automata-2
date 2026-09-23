@@ -3,6 +3,7 @@ import { cellPhaseShader } from '../cellPhase';
 import type { LineageDisplayStrategy } from '../lineageEncoding';
 import { gradientColorShader } from './gradientColor';
 import { createLineageColorShader } from './lineageColor';
+import { cellSizingFactorShader } from './cellSizing';
 
 const displayFragmentShaderCache = new Map<
   LineageDisplayStrategy,
@@ -53,6 +54,13 @@ uniform float lineageMixAmount;`
 
   return /* glsl */ `
 uniform sampler2D stateTexture;
+uniform bool cellSizingEnabled;
+uniform float livingCellSizingMode;
+uniform vec2 livingCellSizingRange;
+uniform float refractoryCellSizingMode;
+uniform vec2 refractoryCellSizingRange;
+uniform float trailCellSizingMode;
+uniform vec2 trailCellSizingRange;
 uniform bool ageLayerEnabled;
 uniform bool liveCellsVisible;
 uniform bool refractoryLayerEnabled;
@@ -81,6 +89,8 @@ const float BYTE_SCALE = 255.0;
 ${lineageColorShader}
 
 ${gradientColorShader}
+
+${cellSizingFactorShader}
 
 vec3 colorForAge(float age) {
   return colorForGradient(
@@ -166,7 +176,31 @@ ${applyDeathLineage}
   vec3 color = mix(deadColor, liveColor, visibleLive);
   color += visibleLive * glowColor;
 
-  gl_FragColor = vec4(color, 1.0);
+  float cellFill = 1.0;
+
+  if (cellSizingEnabled) {
+    if (visibleLive > 0.5) {
+      cellFill = cellFillFor(
+        livingCellSizingMode,
+        livingCellSizingRange,
+        phase
+      );
+    } else if (showsRefractory > 0.5) {
+      cellFill = cellFillFor(
+        refractoryCellSizingMode,
+        refractoryCellSizingRange,
+        refractoryProgress
+      );
+    } else if (showsTrails > 0.5) {
+      cellFill = cellFillFor(
+        trailCellSizingMode,
+        trailCellSizingRange,
+        phase
+      );
+    }
+  }
+
+  gl_FragColor = vec4(color, cellFill);
 }
 `;
 }

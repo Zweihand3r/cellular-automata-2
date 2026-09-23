@@ -15,6 +15,12 @@
   transition: transform 140ms ease;
 }
 
+.picker-trigger.control-button .picker-trigger-icon {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+}
+
 .picker-trigger.is-open .picker-trigger-chevron {
   transform: rotate(180deg);
 }
@@ -40,6 +46,14 @@
   background: var(--transparent);
   box-shadow: none;
   color: var(--control-primary-hover);
+}
+
+.picker-trigger.is-summary.control-button:hover .picker-trigger-label,
+.picker-trigger.is-summary.control-button:focus-visible .picker-trigger-label,
+.picker-trigger.is-summary.control-button.is-open .picker-trigger-label {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 62%, transparent);
+  text-underline-offset: 2px;
 }
 
 .picker-popover.popover-surface {

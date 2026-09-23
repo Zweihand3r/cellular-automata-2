@@ -91,6 +91,10 @@ export function AutomataCanvas() {
     (state) => state.seedPreviewInspectionMode,
   );
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
+  const cellSizing = useInstrumentStore((state) => state.cellSizing);
+  const cellSizingEnabled = useInstrumentStore(
+    (state) => state.cellSizingEnabled,
+  );
   const monoColor = useInstrumentStore((state) => state.monoColor);
   const monoColorEnabled = useInstrumentStore((state) => state.monoColorEnabled);
   const lineageColorEnabled = useInstrumentStore(selectLineageColorsActive);
@@ -278,6 +282,8 @@ export function AutomataCanvas() {
       return {
         ageGradient: compileAgeGradient(ageGradientStops, ageLength),
         ageLoop,
+        cellSizing,
+        cellSizingEnabled,
         indexedLineageCount: lineages.length,
         lineageColorEnabled,
         deathLineagesEnabled,
@@ -307,6 +313,8 @@ export function AutomataCanvas() {
       ageLength,
       ageLoop,
       backgroundColor,
+      cellSizing,
+      cellSizingEnabled,
       trailGradientStops,
       trailLength,
       trailLoop,

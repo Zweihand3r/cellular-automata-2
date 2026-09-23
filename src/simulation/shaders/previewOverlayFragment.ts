@@ -1,3 +1,5 @@
+import { cellFillMaskShader } from './cellSizing';
+
 export const previewOverlayFragmentShader = /* glsl */ `
 uniform sampler2D sourceTexture;
 uniform sampler2D previewMaskTexture;
@@ -11,7 +13,10 @@ uniform vec2 viewportOrigin;
 uniform float viewportZoom;
 uniform vec2 fittedScale;
 uniform vec3 backgroundColor;
+uniform vec3 cellBackgroundColor;
 varying vec2 vUv;
+
+${cellFillMaskShader}
 
 float squareMask(vec2 cell, vec2 previewMin, vec2 previewMax) {
   return
@@ -80,7 +85,16 @@ void main() {
   }
 
   vec2 worldUv = viewportOrigin + fittedUv / viewportZoom;
-  vec4 baseColor = texture2D(sourceTexture, worldUv);
+  vec4 sourceColor = texture2D(sourceTexture, worldUv);
+  vec4 baseColor = vec4(
+    applyCellFillMask(
+      sourceColor,
+      worldUv,
+      gridSize,
+      cellBackgroundColor
+    ),
+    1.0
+  );
   vec2 cell = floor(worldUv * gridSize);
   float safeSize = max(1.0, floor(previewSize));
   vec2 previewDimensions = previewUseMask > 0.5

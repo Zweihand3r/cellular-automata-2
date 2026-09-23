@@ -26,6 +26,8 @@ export type ControlPopoverSliderItem = ControlPopoverItemBase & {
   onCancel?: () => void;
   onChange: (value: number) => void;
   onCommit?: (value: number) => void;
+  onInteractionEnd?: () => void;
+  onInteractionStart?: () => void;
 } & (ControlledSliderValue | StateBackedSliderValue);
 
 export type ControlPopoverButtonItem = ControlPopoverItemBase & {

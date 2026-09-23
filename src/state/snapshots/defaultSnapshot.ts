@@ -1,4 +1,9 @@
 import { CANONICAL_STARTUP_VISUAL_PROFILE } from '../../constants/startupVisualProfiles';
+import {
+  cloneCellSizingSettings,
+  DEFAULT_CELL_SIZING,
+  DEFAULT_CELL_SIZING_ENABLED,
+} from '../../constants/cellSizing';
 import { DEFAULT_GLOW_RADIUS } from '../../constants/visualEffects';
 import {
   DEFAULT_TRAIL_ONSET,
@@ -95,6 +100,8 @@ export const DEFAULT_INSTRUMENT_SNAPSHOT: FlatInstrumentSnapshot = {
     seedLineageStampMode: DEFAULT_SEED_LINEAGE_STAMP_MODE,
     seedInverted: DEFAULT_SEED_SETTINGS.inverted,
     backgroundColor: CANONICAL_STARTUP_VISUAL_PROFILE.backgroundColor,
+    cellSizing: cloneCellSizingSettings(DEFAULT_CELL_SIZING),
+    cellSizingEnabled: DEFAULT_CELL_SIZING_ENABLED,
     monoColor: CANONICAL_STARTUP_VISUAL_PROFILE.monoColor,
     monoColorEnabled: true,
     lineageColorEnabled: false,
@@ -160,6 +167,7 @@ export function createSnapshotFromPartial(
         : null,
       seedParameters: { ...state.seedParameters },
       seedRegion: { ...state.seedRegion },
+      cellSizing: cloneCellSizingSettings(state.cellSizing),
       visualLayers: { ...state.visualLayers },
       ageGradientStops: cloneGradientStops(state.ageGradientStops),
       trailGradientStops: cloneGradientStops(state.trailGradientStops),

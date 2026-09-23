@@ -21,6 +21,7 @@ import {
   getVisualCompositionId,
   getVisualCompositionRecipe,
 } from '../../../../constants/visualCompositions';
+import type { CellSizingMode } from '../../../../constants/cellSizing';
 
 export type SnapshotStateDetail = {
   label: string;
@@ -227,6 +228,17 @@ function createVisualStateDetails(
   });
 
   details.push({
+    label: 'Cell sizing',
+    value: snapshot.state.cellSizingEnabled
+      ? [
+          `Living ${formatSizingMode(snapshot.state.cellSizing.living.mode)}`,
+          `Refractory ${formatSizingMode(snapshot.state.cellSizing.refractory.mode)}`,
+          `Trails ${formatSizingMode(snapshot.state.cellSizing.trails.mode)}`,
+        ].join(' · ')
+      : 'Off',
+  });
+
+  details.push({
     label: 'Age',
     value: formatLayerState(
       snapshot.state.visualLayers.age,
@@ -272,6 +284,10 @@ function createVisualStateDetails(
 
 function formatLayerState(enabled: boolean, details: string) {
   return `${enabled ? 'On' : 'Off'} · ${details}`;
+}
+
+function formatSizingMode(mode: CellSizingMode) {
+  return `${mode.charAt(0).toUpperCase()}${mode.slice(1)}`;
 }
 
 function resolveSeedVariantLabel(

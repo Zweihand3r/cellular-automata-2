@@ -4,6 +4,7 @@ import {
   DEFAULT_WRAP_GRID,
   MINIMUM_GRID_CELLS,
 } from '../../constants/defaults';
+import { MAX_CELL_SIZE, MIN_CELL_SIZE } from '../../constants/options';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import { clampFixedPatternPlacement } from '../../simulation/patterns/fixedPattern';
 import { clampSeedParameters } from '../../simulation/seeding/seedPatterns';
@@ -37,7 +38,7 @@ export const createGridSlice: InstrumentSliceCreator<GridSlice> = (set) => ({
   viewportZoom: 1,
   gridMetrics: initialGridMetrics,
   setCellSize: (cellSize) => {
-    set({ cellSize });
+    set({ cellSize: clampInteger(cellSize, MIN_CELL_SIZE, MAX_CELL_SIZE) });
   },
   setGridResolutionMode: (gridResolutionMode) => {
     set({ gridResolutionMode });

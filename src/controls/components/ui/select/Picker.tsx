@@ -27,8 +27,11 @@ export type PickerProps<TValue extends SelectValue = SelectValue> = {
   ariaLabel: string;
   className?: string;
   controls?: ReactNode;
+  disabled?: boolean;
   emptyMessage?: string;
   options: readonly SelectItem<TValue>[];
+  showChevron?: boolean;
+  showSelectedIcon?: boolean;
   title?: string;
   triggerLabel: string;
   value: TValue;
@@ -41,8 +44,11 @@ export function Picker<TValue extends SelectValue = SelectValue>({
   ariaLabel,
   className,
   controls,
+  disabled = false,
   emptyMessage = 'No options available.',
   options,
+  showChevron = true,
+  showSelectedIcon = false,
   title,
   triggerLabel,
   value,
@@ -72,6 +78,9 @@ export function Picker<TValue extends SelectValue = SelectValue>({
   const selectedIndex = flatOptions.findIndex(
     (option) => option.value === value,
   );
+  const SelectedIcon = showSelectedIcon && selectedIndex >= 0
+    ? flatOptions[selectedIndex]?.icon
+    : undefined;
   const preferredIndex = selectedIndex >= 0
     && !flatOptions[selectedIndex]?.disabled
     ? selectedIndex
@@ -91,10 +100,13 @@ export function Picker<TValue extends SelectValue = SelectValue>({
   ].filter(Boolean).join(' ');
 
   useEffect(() => {
-    if (isOpen && flatOptions.length === 0 && !hasControls) {
+    if (
+      isOpen
+      && (disabled || (flatOptions.length === 0 && !hasControls))
+    ) {
       closePopover({ restoreFocus: false });
     }
-  }, [closePopover, flatOptions.length, hasControls, isOpen]);
+  }, [closePopover, disabled, flatOptions.length, hasControls, isOpen]);
 
   useActiveOptionScroll({
     activeIndex: effectiveActiveIndex,
@@ -104,7 +116,7 @@ export function Picker<TValue extends SelectValue = SelectValue>({
   });
 
   const openPicker = (focusPopover: boolean) => {
-    if (flatOptions.length === 0 && !hasControls) {
+    if (disabled || (flatOptions.length === 0 && !hasControls)) {
       return;
     }
 
@@ -198,6 +210,7 @@ export function Picker<TValue extends SelectValue = SelectValue>({
         aria-haspopup="dialog"
         aria-label={ariaLabel}
         className={classes}
+        disabled={disabled}
         title={title}
         onClick={(event) => {
           if (isOpen) {
@@ -210,12 +223,22 @@ export function Picker<TValue extends SelectValue = SelectValue>({
         onKeyDown={handleTriggerKeyDown}
       >
         <span className="picker-trigger-label">{triggerLabel}</span>
-        <ChevronDown
-          aria-hidden="true"
-          className="picker-trigger-chevron"
-          size={14}
-          strokeWidth={2.25}
-        />
+        {SelectedIcon && (
+          <SelectedIcon
+            aria-hidden="true"
+            className="picker-trigger-icon"
+            size={12}
+            strokeWidth={2.2}
+          />
+        )}
+        {showChevron && (
+          <ChevronDown
+            aria-hidden="true"
+            className="picker-trigger-chevron"
+            size={14}
+            strokeWidth={2.25}
+          />
+        )}
       </Button>
 
       {isOpen && createPortal(

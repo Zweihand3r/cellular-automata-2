@@ -116,14 +116,20 @@ The app has moved past the initial living-canvas milestone. It now includes a sh
 
 - Support only the current snapshot schema and version. Do not plan or
   implement backward-compatible snapshot migrations or legacy field aliases.
-  When the schema changes, bump the version and reject older or mismatched
-  snapshots with a clear error.
+- Bump the snapshot version only for breaking serialized-contract changes,
+  such as changing an existing key's data type or meaning, or renaming,
+  removing, or replacing existing module/state keys. Reject older or
+  mismatched versions with a clear error.
+- Do not bump the snapshot version for additive top-level state keys when an
+  omitted value can be supplied safely from that instrument's default snapshot
+  without reinterpreting existing data. Keep newly captured and saved
+  snapshots complete.
 - Allow partial current-version clipboard and console imports. Require the
   current version and instrument type, merge omitted top-level state fields
   from that instrument's default snapshot, and validate the complete result.
   Supplied nested objects must be complete, and arrays replace their defaults.
-  This is current-schema authoring convenience, not backward compatibility.
-- Keep captured and saved snapshots complete.
+  This supports partial authoring and additive same-version fields; it does not
+  authorize migrations or aliases for older versions.
 - Snapshot and preset work should preserve the resolved grid dimensions that produced a pattern. Store the active grid width/height as reproducibility metadata rather than relying only on whether the grid was auto-derived or manually set.
 - Grid-dependent features should restore or validate against the resolved snapshot/preset grid before applying seeds, rules, or other pattern-sensitive state.
 - Future grid-local features such as custom rule zones should serialize their areas in cell coordinates when exact reproduction matters. Use normalized coordinates only when the feature is explicitly intended to scale across resolutions.

@@ -1,5 +1,10 @@
 import type { StateCreator } from 'zustand';
 import type { DisplayMode } from '../../constants/displayModes';
+import type {
+  CellSizingLayerId,
+  CellSizingMode,
+  CellSizingSettings,
+} from '../../constants/cellSizing';
 import type { Lineage } from '../../constants/lineages';
 import type { PatternId } from '../../constants/patterns/patternDefinitions';
 import type {
@@ -308,6 +313,8 @@ export type LineageActions = {
 
 export type VisualState = {
   backgroundColor: string;
+  cellSizing: CellSizingSettings;
+  cellSizingEnabled: boolean;
   monoColor: string;
   monoColorEnabled: boolean;
   visualLayers: VisualLayers;
@@ -326,6 +333,19 @@ export type VisualState = {
 
 export type VisualActions = {
   setBackgroundColor: (backgroundColor: string) => void;
+  setCellSizingEnabled: (cellSizingEnabled: boolean) => void;
+  setCellSizingMode: (
+    layer: CellSizingLayerId,
+    mode: CellSizingMode,
+  ) => void;
+  setCellSizingMinFill: (
+    layer: CellSizingLayerId,
+    minFill: number,
+  ) => void;
+  setCellSizingMaxFill: (
+    layer: CellSizingLayerId,
+    maxFill: number,
+  ) => void;
   setMonoColor: (monoColor: string) => void;
   setMonoColorEnabled: (monoColorEnabled: boolean) => void;
   applyVisualComposition: (compositionId: VisualCompositionId) => void;

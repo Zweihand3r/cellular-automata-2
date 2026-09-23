@@ -1,8 +1,9 @@
 import { Grid3x3, Repeat2, X } from 'lucide-react';
 import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
-import { CELL_SIZE_OPTIONS } from '../../constants/options';
+import { MAX_CELL_SIZE, MIN_CELL_SIZE } from '../../constants/options';
 import type { GridResolutionMode } from '../../simulation/engine/engineTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { usePauseSimulationInteraction } from '../hooks/usePauseSimulationInteraction';
 import { CellSizeControl } from '../components/domain/grid/CellSizeControl';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlRow } from '../components/layout/ControlRow';
@@ -41,6 +42,7 @@ export function GridSection() {
   const setManualGridRows = useInstrumentStore((state) => state.setManualGridRows);
   const setViewportZoom = useInstrumentStore((state) => state.setViewportZoom);
   const setWrapGrid = useInstrumentStore((state) => state.setWrapGrid);
+  const { beginInteraction, endInteraction } = usePauseSimulationInteraction();
   const autoColumns = Math.max(
     MINIMUM_GRID_CELLS,
     gridMetrics.autoColumns || gridMetrics.columns || MINIMUM_GRID_CELLS,
@@ -84,12 +86,14 @@ export function GridSection() {
               ariaValueText={`${cellSize}px cells`}
               icon={Grid3x3}
               label={`Adjust cell size, ${cellSize}px`}
-              max={CELL_SIZE_OPTIONS.length - 1}
-              min={0}
+              max={MAX_CELL_SIZE}
+              min={MIN_CELL_SIZE}
               output={`${cellSize}px`}
               popoverLabel="Cell size"
-              value={Math.max(0, CELL_SIZE_OPTIONS.indexOf(cellSize))}
-              onChange={(index) => setCellSize(CELL_SIZE_OPTIONS[index])}
+              value={cellSize}
+              onChange={setCellSize}
+              onInteractionEnd={endInteraction}
+              onInteractionStart={beginInteraction}
             />
           ),
         },

@@ -1,4 +1,5 @@
 import type { AgeGradientStop } from '../../constants/visualPresets';
+import { cloneCellSizingSettings } from '../../constants/cellSizing';
 import { hasMultipleLineages } from '../../constants/lineages';
 import { CELL_SIZE_OPTIONS } from '../../constants/options';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
@@ -166,6 +167,8 @@ function cloneSnapshotState(
     seedLineageStampMode: state.seedLineageStampMode,
     seedInverted: state.seedInverted,
     backgroundColor: state.backgroundColor,
+    cellSizing: cloneCellSizingSettings(state.cellSizing),
+    cellSizingEnabled: state.cellSizingEnabled,
     monoColor: state.monoColor,
     monoColorEnabled: state.monoColorEnabled,
     lineageColorEnabled: state.lineageColorEnabled,
@@ -244,6 +247,8 @@ function createInstrumentStatePatch(
     seedLineageStampMode: state.seedLineageStampMode,
     seedInverted: state.seedInverted,
     backgroundColor: state.backgroundColor,
+    cellSizing: cloneCellSizingSettings(state.cellSizing),
+    cellSizingEnabled: state.cellSizingEnabled,
     monoColor: state.monoColor,
     monoColorEnabled: state.monoColorEnabled,
     lineageColorEnabled:

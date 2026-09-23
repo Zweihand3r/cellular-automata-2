@@ -1,7 +1,22 @@
 .visual-effects-controls,
+.visual-effects-fields,
 .visual-effect-control-group {
   display: grid;
   min-width: 0;
+}
+
+.visual-effects-controls {
+  gap: var(--control-gap-md);
+}
+
+.visual-effects-fields {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.visual-effects-fields:disabled {
+  opacity: 0.58;
 }
 
 .visual-effect-control-group {
