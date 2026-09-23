@@ -12,3 +12,50 @@
   font-size: 11px;
   line-height: 1.4;
 }
+
+.control-override-note-button {
+  display: inline;
+  margin: 0 -2px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--transparent);
+  box-shadow: none;
+  color: color-mix(in srgb, var(--control-primary) 55%, var(--text-control));
+  font: inherit;
+  line-height: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 62%, transparent);
+  text-underline-offset: 2px;
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    color 140ms ease;
+}
+
+.control-override-note-button:not(:disabled):hover,
+.control-override-note-button:not(:disabled):focus-visible {
+  background: color-mix(
+    in srgb,
+    var(--control-primary) 12%,
+    var(--transparent)
+  );
+  color: var(--control-primary);
+  text-decoration-color: currentColor;
+}
+
+.control-override-note-button.is-information {
+  cursor: help;
+}
+
+.control-override-note-button:focus-visible {
+  outline: 1px solid var(--focus-primary-soft);
+  outline-offset: 1px;
+}
+
+.control-override-note-button:disabled {
+  background: var(--transparent);
+  color: var(--text-muted);
+  cursor: default;
+  opacity: 0.58;
+}

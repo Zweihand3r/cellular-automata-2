@@ -73,6 +73,7 @@
 }
 
 .control-slider-input:focus-visible {
+  outline: 0;
   box-shadow: none;
 }
 
@@ -163,4 +164,12 @@
 .control-slider-range:hover .control-slider-fill,
 .control-slider-range:focus-within .control-slider-fill {
   background: var(--slider-fill-hover);
+}
+
+.control-slider-range:has(.control-slider-input:focus-visible)
+  .control-slider-track {
+  border-color: var(--border-primary-strong);
+  box-shadow:
+    var(--shadow-control),
+    0 0 0 1px var(--focus-primary-soft);
 }

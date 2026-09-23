@@ -207,6 +207,13 @@ This structure can evolve, but new code should keep clear boundaries between UI,
 
 - The user owns the visible Vite dev server and normally runs it at `http://localhost:5173`.
 - Do not start, stop, or restart the dev server unless explicitly asked.
+- Run browser or UI-automation tests during a review only when the user
+  explicitly requests them. A general request to review, verify, or check for
+  regressions does not authorize opening or controlling a browser.
+- If browser testing would materially improve confidence, explain what it
+  would verify and ask the user before running it. Continue with appropriate
+  non-browser validation unless browser testing is essential and permission is
+  still pending.
 - Use `npm run lint` when touching TypeScript/React code significantly.
 - Use `npm run build` when changes affect app wiring, shader modules, render state, package configuration, or other areas where bundling/type integration matters.
 - Avoid ritual verification after tiny documentation-only edits.
