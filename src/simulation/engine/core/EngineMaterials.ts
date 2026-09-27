@@ -5,7 +5,10 @@ import { brushFragmentShader } from '../../shaders/brushFragment';
 import { canvasTransformFragmentShader } from '../../shaders/canvasTransformFragment';
 import { copyFragmentShader } from '../../shaders/copyFragment';
 import { getDisplayFragmentShader } from '../../shaders/displayFragment';
-import { cellSizingModeToUniform } from '../../shaders/cellSizing';
+import {
+  cellShapeToUniform,
+  cellSizingModeToUniform,
+} from '../../shaders/cellSizing';
 import { fitTextureFragmentShader } from '../../shaders/fitTextureFragment';
 import { fullscreenVertexShader } from '../../shaders/fullscreenVertex';
 import { glowFragmentShader } from '../../shaders/glowFragment';
@@ -69,6 +72,9 @@ export class EngineMaterials {
       ageLayerEnabled: visualSettings.visualLayers.age,
       monoColorEnabled: visualSettings.monoColorEnabled,
     });
+    const cellShape = displayMode === 'flat'
+      ? cellShapeToUniform(visualSettings.cellShape)
+      : 0;
 
     this.copy = new ShaderMaterial({
       vertexShader: fullscreenVertexShader,
@@ -231,6 +237,7 @@ export class EngineMaterials {
         cellBackgroundColor: {
           value: createVector(visualSettings.backgroundColor),
         },
+        cellShape: { value: cellShape },
       },
     });
     this.seedPreview = new ShaderMaterial({
@@ -247,6 +254,7 @@ export class EngineMaterials {
         cellBackgroundColor: {
           value: createVector(visualSettings.backgroundColor),
         },
+        cellShape: { value: cellShape },
         lineageColors: { value: createLineageColorUniforms(visualSettings.lineageColors) },
         baseDim: { value: 0.28 },
         showAgeStamp: { value: false },
@@ -289,6 +297,7 @@ export class EngineMaterials {
         cellBackgroundColor: {
           value: createVector(visualSettings.backgroundColor),
         },
+        cellShape: { value: cellShape },
       },
     });
     this.fittedTexture = new ShaderMaterial({

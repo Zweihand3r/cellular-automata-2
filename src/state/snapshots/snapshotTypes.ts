@@ -42,6 +42,7 @@ import type {
 } from '../volume/volumeTypes';
 import type { VolumeRule } from '../../simulation/volume/rules/volumeRule';
 import type { VolumeSeedPatternId } from '../../simulation/volume/seeding/volumeSeedTypes';
+import type { CellShape } from '../../constants/cellShapes';
 import type { CellSizingSettings } from '../../constants/cellSizing';
 
 export const INSTRUMENT_SNAPSHOT_VERSION = 6;
@@ -104,6 +105,7 @@ export type FlatInstrumentSnapshotState = {
   seedLineageStampMode: SeedLineageStampMode;
   seedInverted: boolean;
   backgroundColor: string;
+  cellShape: CellShape;
   cellSizing: CellSizingSettings;
   cellSizingEnabled: boolean;
   monoColor: string;

@@ -14,6 +14,7 @@ uniform float viewportZoom;
 uniform vec2 fittedScale;
 uniform vec3 backgroundColor;
 uniform vec3 cellBackgroundColor;
+uniform float cellShape;
 varying vec2 vUv;
 
 ${cellFillMaskShader}
@@ -91,7 +92,8 @@ void main() {
       sourceColor,
       worldUv,
       gridSize,
-      cellBackgroundColor
+      cellBackgroundColor,
+      cellShape
     ),
     1.0
   );

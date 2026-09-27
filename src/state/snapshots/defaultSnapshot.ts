@@ -4,6 +4,7 @@ import {
   DEFAULT_CELL_SIZING,
   DEFAULT_CELL_SIZING_ENABLED,
 } from '../../constants/cellSizing';
+import { DEFAULT_CELL_SHAPE } from '../../constants/cellShapes';
 import { DEFAULT_GLOW_RADIUS } from '../../constants/visualEffects';
 import {
   DEFAULT_TRAIL_ONSET,
@@ -100,6 +101,7 @@ export const DEFAULT_INSTRUMENT_SNAPSHOT: FlatInstrumentSnapshot = {
     seedLineageStampMode: DEFAULT_SEED_LINEAGE_STAMP_MODE,
     seedInverted: DEFAULT_SEED_SETTINGS.inverted,
     backgroundColor: CANONICAL_STARTUP_VISUAL_PROFILE.backgroundColor,
+    cellShape: DEFAULT_CELL_SHAPE,
     cellSizing: cloneCellSizingSettings(DEFAULT_CELL_SIZING),
     cellSizingEnabled: DEFAULT_CELL_SIZING_ENABLED,
     monoColor: CANONICAL_STARTUP_VISUAL_PROFILE.monoColor,

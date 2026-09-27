@@ -1,5 +1,6 @@
 import type { StateCreator } from 'zustand';
 import type { DisplayMode } from '../../constants/displayModes';
+import type { CellShape } from '../../constants/cellShapes';
 import type {
   CellSizingLayerId,
   CellSizingMode,
@@ -313,6 +314,7 @@ export type LineageActions = {
 
 export type VisualState = {
   backgroundColor: string;
+  cellShape: CellShape;
   cellSizing: CellSizingSettings;
   cellSizingEnabled: boolean;
   monoColor: string;
@@ -333,6 +335,7 @@ export type VisualState = {
 
 export type VisualActions = {
   setBackgroundColor: (backgroundColor: string) => void;
+  setCellShape: (cellShape: CellShape) => void;
   setCellSizingEnabled: (cellSizingEnabled: boolean) => void;
   setCellSizingMode: (
     layer: CellSizingLayerId,

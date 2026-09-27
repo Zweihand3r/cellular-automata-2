@@ -66,14 +66,21 @@ result. Volume has no Glow or Persistence; Age sizing affects living voxels
 only, while Refractory and Trails remain full-sized. Volume seed preview
 intentionally overrides normal visual composition.
 
+Flat 2D cell shape is a global presentation choice independent of Cell sizing.
+The viewport and preview masks apply Square, Diamond, Circle, or Cross to the
+composed output; Square at full fill keeps the unmasked fast path. Because the
+mask runs after the optional effects chain, a non-square shape also shapes Glow
+and Persistence output. Planet output does not currently apply cell shape.
+
 Flat 2D cell sizing is an optional presentation layer with independent Living,
 Refractory, and Trails profiles. Living sizing follows the Age phase even when
 the Alive color is shown instead of Age. Fixed, grow, and shrink are available
 for every profile; Living and Trails also support pulse. The display pass stores
-the resolved fill in its output alpha channel, and flat viewport/preview shaders
-use it to draw centered square cells against the configured Background. Glow
-and Persistence are paused without changing their stored settings while sizing
-is enabled in Flat display. Planet output does not currently apply cell sizing.
+the resolved fill in its output alpha channel, and the same flat viewport and
+preview masks use it to scale the selected global shape against the configured
+Background. Glow and Persistence are paused without changing their stored
+settings while sizing is enabled in Flat display. Planet output does not
+currently apply cell sizing.
 
 Volume presentation keeps one indexed cube instance per coordinate, clips
 hidden instances in the vertex shader, uses an opaque discard-free fragment
@@ -127,11 +134,12 @@ the current contract.
 ## Snapshots and ownership boundaries
 
 Snapshots store reproducible instrument configuration—including layer flags,
-onset, complete gradients, timing, Alive visibility, and 2D effects—but never
-live GPU cells or `VisualGenerationContext`. Only the current schema is
-accepted. Partial current-version imports merge omitted top-level state from
-that instrument's default snapshot, not the current state; supplied nested
-objects must be complete and arrays replace defaults.
+onset, complete gradients, timing, Alive visibility, global cell shape, Cell
+sizing, and 2D effects—but never live GPU cells or
+`VisualGenerationContext`. Only the current schema is accepted. Partial
+current-version imports merge omitted top-level state from that instrument's
+default snapshot, not the current state; supplied nested objects must be
+complete and arrays replace defaults.
 
 Applying a snapshot preserves the instrument's remembered family strategy and
 rebases all remembered layer colors from the restored gradients and

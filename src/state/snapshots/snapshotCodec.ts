@@ -19,6 +19,7 @@ import {
   MAX_CELL_FILL,
   MIN_CELL_FILL,
 } from '../../constants/cellSizing';
+import { CELL_SHAPES } from '../../constants/cellShapes';
 import { isPatternId } from '../../simulation/patterns/patternCatalog';
 import {
   CUSTOM_RULE_NEIGHBORHOOD_ID,
@@ -455,6 +456,7 @@ function validateFlatEnums(value: unknown) {
   ]);
   assertEnum(value, 'planetAtmosphereMode', ['none', 'rim', 'haze', 'bulb']);
   assertEnum(value, 'planetProjection', ['sphere', 'plane']);
+  assertEnum(value, 'cellShape', CELL_SHAPES);
 
   if (isRecord(value.cellSizing)) {
     for (const layer of ['living', 'refractory', 'trails']) {

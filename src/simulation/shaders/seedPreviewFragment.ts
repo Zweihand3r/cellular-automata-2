@@ -35,6 +35,7 @@ uniform vec2 fittedScale;
 uniform vec2 gridSize;
 uniform vec3 backgroundColor;
 uniform vec3 cellBackgroundColor;
+uniform float cellShape;
 uniform float baseDim;
 uniform bool showAgeStamp;
 uniform bool showRefractoryStates;
@@ -68,7 +69,8 @@ void main() {
       sourceColor,
       worldUv,
       gridSize,
-      cellBackgroundColor
+      cellBackgroundColor,
+      cellShape
     ),
     1.0
   );
@@ -100,9 +102,15 @@ void main() {
     ? statePreviewColor
     : agePreviewColor;
   vec3 dimmedBase = baseColor.rgb * baseDim;
+  float previewCellMask = cellFillMaskFor(
+    1.0,
+    worldUv,
+    gridSize,
+    cellShape
+  );
 
   gl_FragColor = vec4(
-    mix(dimmedBase, previewColor, previewMask),
+    mix(dimmedBase, previewColor, previewMask * previewCellMask),
     1.0
   );
 }

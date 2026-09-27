@@ -8,6 +8,7 @@ uniform vec2 fittedScale;
 uniform vec2 gridSize;
 uniform vec3 backgroundColor;
 uniform vec3 cellBackgroundColor;
+uniform float cellShape;
 varying vec2 vUv;
 
 ${cellFillMaskShader}
@@ -34,7 +35,8 @@ void main() {
       sourceColor,
       sampleUv,
       gridSize,
-      cellBackgroundColor
+      cellBackgroundColor,
+      cellShape
     ),
     1.0
   );

@@ -20,6 +20,7 @@ import {
   MAX_CELL_FILL,
   MIN_CELL_FILL,
 } from '../../constants/cellSizing';
+import { DEFAULT_CELL_SHAPE } from '../../constants/cellShapes';
 import { getVisualCompositionRecipe } from '../../constants/visualCompositions';
 import { clamp, clampInteger } from '../../utilities/numberUtils';
 import { getStartupSessionVisualProfile } from '../../visual/startupVisualProfile';
@@ -32,6 +33,7 @@ const startupVisualProfile = getStartupSessionVisualProfile();
 
 export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => ({
   backgroundColor: startupVisualProfile.backgroundColor,
+  cellShape: DEFAULT_CELL_SHAPE,
   cellSizing: cloneCellSizingSettings(DEFAULT_CELL_SIZING),
   cellSizingEnabled: DEFAULT_CELL_SIZING_ENABLED,
   monoColor: startupVisualProfile.monoColor,
@@ -50,6 +52,9 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
   persistenceAmount: 0,
   setBackgroundColor: (backgroundColor) => {
     set({ backgroundColor });
+  },
+  setCellShape: (cellShape) => {
+    set({ cellShape });
   },
   setCellSizingEnabled: (cellSizingEnabled) => {
     set({ cellSizingEnabled });

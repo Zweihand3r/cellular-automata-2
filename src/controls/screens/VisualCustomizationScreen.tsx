@@ -1,4 +1,5 @@
 import { ArrowUp, Eye, EyeOff, Repeat2 } from 'lucide-react';
+import { CELL_SHAPE_OPTIONS } from '../../constants/cellShapes';
 import {
   VISUAL_FAMILY_STRATEGIES,
 } from '../../constants/visualPresets';
@@ -38,6 +39,7 @@ import {
 import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
 import { ButtonGroup, ButtonGroupToggle } from '../components/ui/ButtonGroup';
 import { ColorPicker } from '../components/ui/color-picker/ColorPicker';
+import { Select } from '../components/ui/select/Select';
 import { ToolbarButton } from '../components/ui/ToolbarButton';
 import { ToolbarToggle } from '../components/ui/ToolbarToggle';
 import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
@@ -64,6 +66,8 @@ export function VisualCustomizationScreen({
     screen: 'visual-customization',
   });
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
+  const cellShape = useInstrumentStore((state) => state.cellShape);
+  const displayMode = useInstrumentStore((state) => state.displayMode);
   const visualLayers = useInstrumentStore((state) => state.visualLayers);
   const noCellColorsVisible = useInstrumentStore(selectNoCellColorsVisible);
   const trailOnset = useInstrumentStore((state) => state.trailOnset);
@@ -78,6 +82,7 @@ export function VisualCustomizationScreen({
   const setBackgroundColor = useInstrumentStore(
     (state) => state.setBackgroundColor,
   );
+  const setCellShape = useInstrumentStore((state) => state.setCellShape);
   const setMonoColorEnabled = useInstrumentStore(
     (state) => state.setMonoColorEnabled,
   );
@@ -199,6 +204,19 @@ export function VisualCustomizationScreen({
           </ControlFieldRow>
 
           <MonoVisualControls />
+
+          <ControlFieldRow label="Cell shape">
+            <Select
+              ariaLabel="Cell shape"
+              disabled={displayMode !== 'flat'}
+              options={CELL_SHAPE_OPTIONS}
+              title={displayMode === 'flat'
+                ? 'Cell shape'
+                : 'Cell shape is available only in the Flat display'}
+              value={cellShape}
+              onChange={setCellShape}
+            />
+          </ControlFieldRow>
 
           <VisualCompositionSelectView
             label={(

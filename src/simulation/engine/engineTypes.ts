@@ -2,6 +2,7 @@ import type {
   CompiledAgeGradient,
   CompiledGradient,
 } from '../../constants/visualPresets';
+import type { CellShape } from '../../constants/cellShapes';
 import type { CellSizingSettings } from '../../constants/cellSizing';
 import type { DisplayMode } from '../../constants/displayModes';
 import type { TrailOnset, VisualLayers } from '../../constants/visualLayers';
@@ -32,6 +33,7 @@ export type AutomataEngineOptions = {
 };
 
 export type EngineVisualSettings = {
+  cellShape: CellShape;
   cellSizing: CellSizingSettings;
   cellSizingEnabled: boolean;
   visualLayers: VisualLayers;

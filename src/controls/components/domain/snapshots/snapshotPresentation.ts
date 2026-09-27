@@ -21,6 +21,7 @@ import {
   getVisualCompositionId,
   getVisualCompositionRecipe,
 } from '../../../../constants/visualCompositions';
+import type { CellShape } from '../../../../constants/cellShapes';
 import type { CellSizingMode } from '../../../../constants/cellSizing';
 
 export type SnapshotStateDetail = {
@@ -228,6 +229,11 @@ function createVisualStateDetails(
   });
 
   details.push({
+    label: 'Cell shape',
+    value: formatCellShape(snapshot.state.cellShape),
+  });
+
+  details.push({
     label: 'Cell sizing',
     value: snapshot.state.cellSizingEnabled
       ? [
@@ -288,6 +294,10 @@ function formatLayerState(enabled: boolean, details: string) {
 
 function formatSizingMode(mode: CellSizingMode) {
   return `${mode.charAt(0).toUpperCase()}${mode.slice(1)}`;
+}
+
+function formatCellShape(shape: CellShape) {
+  return `${shape.charAt(0).toUpperCase()}${shape.slice(1)}`;
 }
 
 function resolveSeedVariantLabel(

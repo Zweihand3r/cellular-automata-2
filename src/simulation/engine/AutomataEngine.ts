@@ -15,7 +15,10 @@ import type { NeighborhoodRuleMasks } from '../rules/ruleNeighborhood';
 import type { SeedSource } from '../seeding/seedTypes';
 import { getSeedSourceLineageEncoding } from '../seeding/seedLineages';
 import { getDisplayFragmentShader } from '../shaders/displayFragment';
-import { cellSizingModeToUniform } from '../shaders/cellSizing';
+import {
+  cellShapeToUniform,
+  cellSizingModeToUniform,
+} from '../shaders/cellSizing';
 import { BrushPass } from './core/BrushPass';
 import { EngineMaterials } from './core/EngineMaterials';
 import { EngineResources } from './core/EngineResources';
@@ -214,7 +217,7 @@ export class AutomataEngine {
       ageLayerEnabled: visualSettings.visualLayers.age,
       monoColorEnabled: visualSettings.monoColorEnabled,
     });
-    this.syncCellSizingEnabledUniform();
+    this.syncCellPresentationUniforms();
     this.materials.display.uniforms.livingCellSizingMode.value =
       cellSizingModeToUniform(visualSettings.cellSizing.living.mode);
     this.materials.display.uniforms.livingCellSizingRange.value.set(
@@ -433,7 +436,7 @@ export class AutomataEngine {
     }
 
     this.displayMode = displayMode;
-    this.syncCellSizingEnabledUniform();
+    this.syncCellPresentationUniforms();
     this.resources.setDisplayMode(displayMode);
     this.resizeToCurrentMode();
   }
@@ -625,9 +628,17 @@ export class AutomataEngine {
     return this.visualSettings.cellSizingEnabled && this.displayMode === 'flat';
   }
 
-  private syncCellSizingEnabledUniform() {
+  private syncCellPresentationUniforms() {
+    const cellSizingEffective = this.isCellSizingEffective();
+    const cellShape = this.displayMode === 'flat'
+      ? cellShapeToUniform(this.visualSettings.cellShape)
+      : 0;
+
     this.materials.display.uniforms.cellSizingEnabled.value =
-      this.isCellSizingEffective();
+      cellSizingEffective;
+    this.materials.texture.uniforms.cellShape.value = cellShape;
+    this.materials.previewOverlay.uniforms.cellShape.value = cellShape;
+    this.materials.seedPreview.uniforms.cellShape.value = cellShape;
   }
 
   private renderViewportTexture(sourceTexture: Texture) {
