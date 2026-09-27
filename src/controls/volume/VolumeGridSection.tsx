@@ -2,18 +2,12 @@ import { useState } from 'react';
 import { Boxes, Repeat2 } from 'lucide-react';
 import {
   MAX_VOLUME_RESOLUTION,
-  MAX_VOLUME_VOXEL_FILL,
   MIN_VOLUME_RESOLUTION,
-  MIN_VOLUME_VOXEL_FILL,
   VOLUME_RESOLUTION_WARNING_THRESHOLD,
-  VOLUME_VOXEL_AGE_SIZING_OPTIONS,
   VOLUME_WORLD_SHAPE_OPTIONS,
 } from '../../constants/volumeDefaults';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
-import type {
-  VolumeVoxelAgeSizingMode,
-  VolumeWorldShape,
-} from '../../state/volume/volumeTypes';
+import type { VolumeWorldShape } from '../../state/volume/volumeTypes';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlRow } from '../components/layout/ControlRow';
@@ -31,13 +25,6 @@ export function VolumeGridSection() {
   const gridDimensions = useVolumeInstrumentStore(
     (state) => state.gridDimensions,
   );
-  const voxelAgeSizingMode = useVolumeInstrumentStore(
-    (state) => state.voxelAgeSizingMode,
-  );
-  const voxelFill = useVolumeInstrumentStore((state) => state.voxelFill);
-  const voxelMinFill = useVolumeInstrumentStore(
-    (state) => state.voxelMinFill,
-  );
   const worldShape = useVolumeInstrumentStore((state) => state.worldShape);
   const wrapVolume = useVolumeInstrumentStore((state) => state.wrapVolume);
   const setBoundsVisible = useVolumeInstrumentStore(
@@ -46,17 +33,8 @@ export function VolumeGridSection() {
   const setCubicResolution = useVolumeInstrumentStore(
     (state) => state.setCubicResolution,
   );
-  const setVoxelAgeSizingMode = useVolumeInstrumentStore(
-    (state) => state.setVoxelAgeSizingMode,
-  );
   const setWrapVolume = useVolumeInstrumentStore(
     (state) => state.setWrapVolume,
-  );
-  const setVoxelFill = useVolumeInstrumentStore(
-    (state) => state.setVoxelFill,
-  );
-  const setVoxelMinFill = useVolumeInstrumentStore(
-    (state) => state.setVoxelMinFill,
   );
   const setWorldShape = useVolumeInstrumentStore(
     (state) => state.setWorldShape,
@@ -158,60 +136,6 @@ export function VolumeGridSection() {
             onChange: setDraftResolution,
             onInteractionEnd: commitResolution,
             suffix: '³',
-          }}
-        />
-      </ControlRow>
-
-      <ControlFieldRow label="Size by age">
-        <Select
-          ariaLabel="Voxel age sizing"
-          options={VOLUME_VOXEL_AGE_SIZING_OPTIONS}
-          value={voxelAgeSizingMode}
-          onChange={(value) =>
-            setVoxelAgeSizingMode(
-              value as VolumeVoxelAgeSizingMode,
-            )}
-        />
-      </ControlFieldRow>
-
-      {voxelAgeSizingMode !== 'constant' && (
-        <ControlRow>
-          <span>Minimum fill</span>
-          <Slider
-            aria-label="Minimum voxel fill"
-            max={voxelFill * 100}
-            min={MIN_VOLUME_VOXEL_FILL * 100}
-            step={1}
-            value={Math.round(voxelMinFill * 100)}
-            valueInput={{
-              ariaLabel: 'Minimum voxel fill value',
-              onChange: (value) => setVoxelMinFill(value / 100),
-              suffix: '%',
-            }}
-          />
-        </ControlRow>
-      )}
-
-      <ControlRow>
-        <span>
-          {voxelAgeSizingMode === 'constant'
-            ? 'Voxel fill'
-            : 'Maximum fill'}
-        </span>
-        <Slider
-          aria-label={voxelAgeSizingMode === 'constant'
-            ? 'Voxel fill'
-            : 'Maximum voxel fill'}
-          max={MAX_VOLUME_VOXEL_FILL * 100}
-          min={MIN_VOLUME_VOXEL_FILL * 100}
-          step={1}
-          value={Math.round(voxelFill * 100)}
-          valueInput={{
-            ariaLabel: voxelAgeSizingMode === 'constant'
-              ? 'Voxel fill value'
-              : 'Maximum voxel fill value',
-            onChange: (value) => setVoxelFill(value / 100),
-            suffix: '%',
           }}
         />
       </ControlRow>

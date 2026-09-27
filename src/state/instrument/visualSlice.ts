@@ -17,8 +17,9 @@ import {
   cloneCellSizingSettings,
   DEFAULT_CELL_SIZING,
   DEFAULT_CELL_SIZING_ENABLED,
-  MAX_CELL_FILL,
-  MIN_CELL_FILL,
+  setCellSizingProfileMaxFill,
+  setCellSizingProfileMinFill,
+  setCellSizingProfileMode,
 } from '../../constants/cellSizing';
 import { DEFAULT_CELL_SHAPE } from '../../constants/cellShapes';
 import { getVisualCompositionRecipe } from '../../constants/visualCompositions';
@@ -60,50 +61,27 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
     set({ cellSizingEnabled });
   },
   setCellSizingMode: (layer, mode) => {
-    if (layer === 'refractory' && mode === 'pulse') {
-      return;
-    }
-
     set((state) => ({
-      cellSizing: {
-        ...state.cellSizing,
-        [layer]: {
-          ...state.cellSizing[layer],
-          mode,
-        },
-      } as VisualSlice['cellSizing'],
+      cellSizing: setCellSizingProfileMode(state.cellSizing, layer, mode),
     }));
   },
   setCellSizingMinFill: (layer, minFill) => {
     set((state) => ({
-      cellSizing: {
-        ...state.cellSizing,
-        [layer]: {
-          ...state.cellSizing[layer],
-          minFill: clamp(
-            minFill,
-            MIN_CELL_FILL,
-            state.cellSizing[layer].maxFill,
-          ),
-        },
-      },
+      cellSizing: setCellSizingProfileMinFill(
+        state.cellSizing,
+        layer,
+        minFill,
+      ),
     }));
   },
   setCellSizingMaxFill: (layer, maxFill) => {
-    set((state) => {
-      const nextMaxFill = clamp(maxFill, MIN_CELL_FILL, MAX_CELL_FILL);
-
-      return {
-        cellSizing: {
-          ...state.cellSizing,
-          [layer]: {
-            ...state.cellSizing[layer],
-            minFill: Math.min(state.cellSizing[layer].minFill, nextMaxFill),
-            maxFill: nextMaxFill,
-          },
-        },
-      };
-    });
+    set((state) => ({
+      cellSizing: setCellSizingProfileMaxFill(
+        state.cellSizing,
+        layer,
+        maxFill,
+      ),
+    }));
   },
   setMonoColor: (monoColor) => {
     set({ monoColor });

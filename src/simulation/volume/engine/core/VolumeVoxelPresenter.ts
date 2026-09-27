@@ -20,6 +20,7 @@ import {
   MAX_AGE_GRADIENT_STOPS,
   type CompiledGradient,
 } from '../../../../constants/visualPresets';
+import { cellSizingModeToUniform } from '../../../shaders/cellSizing';
 import type { VolumeAtlasLayout } from '../../atlas/volumeAtlasLayout';
 import { createVolumeVoxelFragmentShader } from '../../shaders/volumeVoxelFragment';
 import { createVolumeVoxelVertexShader } from '../../shaders/volumeVoxelVertex';
@@ -32,6 +33,7 @@ export class VolumeVoxelPresenter {
   private mesh: Mesh<InstancedBufferGeometry, RawShaderMaterial> | null = null;
   private bounds: LineSegments<BufferGeometry, LineBasicMaterial> | null = null;
   private lineageColorsEnabled = false;
+  private cellSizingActive = false;
   private volumeKey = '';
   private boundsKey = '';
 
@@ -93,13 +95,21 @@ export class VolumeVoxelPresenter {
   setPresentationSettings(settings: VolumeEngineSettings) {
     if (this.mesh) {
       const lineageColorsEnabled = hasVolumeLineageColors(settings);
+      const cellSizingActive = isVolumeCellSizingActive(settings);
 
-      if (lineageColorsEnabled !== this.lineageColorsEnabled) {
+      if (
+        lineageColorsEnabled !== this.lineageColorsEnabled ||
+        cellSizingActive !== this.cellSizingActive
+      ) {
         this.lineageColorsEnabled = lineageColorsEnabled;
+        this.cellSizingActive = cellSizingActive;
         this.mesh.material.fragmentShader =
           createVolumeVoxelFragmentShader(lineageColorsEnabled);
         this.mesh.material.vertexShader =
-          createVolumeVoxelVertexShader(lineageColorsEnabled);
+          createVolumeVoxelVertexShader(
+            lineageColorsEnabled,
+            cellSizingActive,
+          );
         this.mesh.material.needsUpdate = true;
       }
 
@@ -140,13 +150,9 @@ export class VolumeVoxelPresenter {
         createVolumeLineageColorUniforms(settings.lineageColors);
       this.mesh.material.uniforms.lineageMixAmount.value =
         settings.lineageMixAmount;
-      this.mesh.material.uniforms.voxelAgeSizingMode.value =
-        settings.seedDesignerPreviewActive
-          ? 0
-          : getVoxelAgeSizingModeValue(settings.voxelAgeSizingMode);
-      this.mesh.material.uniforms.voxelFill.value = settings.voxelFill;
-      this.mesh.material.uniforms.voxelMinFill.value =
-        settings.voxelMinFill;
+      if (cellSizingActive) {
+        syncCellSizingUniforms(this.mesh.material, settings);
+      }
       this.mesh.material.uniforms.seedInspectionAxis.value =
         getSeedInspectionAxisValue(settings.seedInspectionAxis);
       this.mesh.material.uniforms.seedInspectionMode.value =
@@ -192,6 +198,7 @@ export class VolumeVoxelPresenter {
       layout.dimensions.depth,
     );
     this.lineageColorsEnabled = hasVolumeLineageColors(settings);
+    this.cellSizingActive = isVolumeCellSizingActive(settings);
     const material = new RawShaderMaterial({
       fragmentShader: createVolumeVoxelFragmentShader(
         this.lineageColorsEnabled,
@@ -219,6 +226,12 @@ export class VolumeVoxelPresenter {
           value: createVolumeLineageColorUniforms(settings.lineageColors),
         },
         lineageMixAmount: { value: settings.lineageMixAmount },
+        livingCellSizingMode: {
+          value: cellSizingModeToUniform(settings.cellSizing.living.mode),
+        },
+        livingCellSizingRange: {
+          value: createCellSizingRange(settings.cellSizing.living),
+        },
         monoColor: { value: new Color(settings.monoColor) },
         monoColorEnabled: { value: settings.monoColorEnabled },
         refractoryColors: {
@@ -236,6 +249,14 @@ export class VolumeVoxelPresenter {
         },
         refractoryLayerEnabled: {
           value: settings.visualLayers.refractory,
+        },
+        refractoryCellSizingMode: {
+          value: cellSizingModeToUniform(
+            settings.cellSizing.refractory.mode,
+          ),
+        },
+        refractoryCellSizingRange: {
+          value: createCellSizingRange(settings.cellSizing.refractory),
         },
         stateTexture: { value: stateTexture },
         stateCount: { value: settings.stateCount },
@@ -271,15 +292,14 @@ export class VolumeVoxelPresenter {
           value: settings.trailGradient.colors.length,
         },
         trailsLayerEnabled: { value: settings.visualLayers.trails },
+        trailCellSizingMode: {
+          value: cellSizingModeToUniform(settings.cellSizing.trails.mode),
+        },
+        trailCellSizingRange: {
+          value: createCellSizingRange(settings.cellSizing.trails),
+        },
         traversalOrigin: { value: new Vector3() },
         traversalStep: { value: new Vector3(1, 1, 1) },
-        voxelAgeSizingMode: {
-          value: settings.seedDesignerPreviewActive
-            ? 0
-            : getVoxelAgeSizingModeValue(settings.voxelAgeSizingMode),
-        },
-        voxelFill: { value: settings.voxelFill },
-        voxelMinFill: { value: settings.voxelMinFill },
         volumeSize: {
           value: new Vector3(
             layout.dimensions.width,
@@ -290,6 +310,7 @@ export class VolumeVoxelPresenter {
       },
       vertexShader: createVolumeVoxelVertexShader(
         this.lineageColorsEnabled,
+        this.cellSizingActive,
       ),
     });
     this.mesh = new Mesh(geometry, material);
@@ -484,20 +505,38 @@ function createVolumeGradientPositionUniforms(
   );
 }
 
-function getVoxelAgeSizingModeValue(
-  mode: VolumeEngineSettings['voxelAgeSizingMode'],
-) {
-  const values: Record<
-    VolumeEngineSettings['voxelAgeSizingMode'],
-    number
-  > = {
-    constant: 0,
-    grow: 1,
-    shrink: 2,
-    pulse: 3,
-  };
+function isVolumeCellSizingActive(settings: VolumeEngineSettings) {
+  return settings.cellSizingEnabled && !settings.seedDesignerPreviewActive;
+}
 
-  return values[mode];
+function createCellSizingRange(
+  profile: VolumeEngineSettings['cellSizing']['living'],
+) {
+  return new Vector2(profile.minFill, profile.maxFill);
+}
+
+function syncCellSizingUniforms(
+  material: RawShaderMaterial,
+  settings: VolumeEngineSettings,
+) {
+  material.uniforms.livingCellSizingMode.value =
+    cellSizingModeToUniform(settings.cellSizing.living.mode);
+  material.uniforms.livingCellSizingRange.value.set(
+    settings.cellSizing.living.minFill,
+    settings.cellSizing.living.maxFill,
+  );
+  material.uniforms.refractoryCellSizingMode.value =
+    cellSizingModeToUniform(settings.cellSizing.refractory.mode);
+  material.uniforms.refractoryCellSizingRange.value.set(
+    settings.cellSizing.refractory.minFill,
+    settings.cellSizing.refractory.maxFill,
+  );
+  material.uniforms.trailCellSizingMode.value =
+    cellSizingModeToUniform(settings.cellSizing.trails.mode);
+  material.uniforms.trailCellSizingRange.value.set(
+    settings.cellSizing.trails.minFill,
+    settings.cellSizing.trails.maxFill,
+  );
 }
 
 function getSeedInspectionAxisValue(

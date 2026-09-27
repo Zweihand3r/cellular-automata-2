@@ -1,9 +1,7 @@
 import {
   getVolumeMaxNeighborCount,
   MAX_VOLUME_RESOLUTION,
-  MAX_VOLUME_VOXEL_FILL,
   MIN_VOLUME_RESOLUTION,
-  MIN_VOLUME_VOXEL_FILL,
 } from '../../constants/volumeDefaults';
 import { MAX_BRUSH_SIZE_CELLS } from '../../constants/defaults';
 import { MAX_LINEAGES } from '../../constants/lineages';
@@ -406,12 +404,7 @@ function validateVolumeEnums(value: unknown) {
   ]);
   assertEnum(value, 'seedLineageStampMode', ['all', 'selected']);
   assertEnum(value, 'trailOnset', ['at-death', 'after-refractory']);
-  assertEnum(value, 'voxelAgeSizingMode', [
-    'constant',
-    'grow',
-    'shrink',
-    'pulse',
-  ]);
+  validateCellSizingEnums(value);
 }
 
 function validateFlatEnums(value: unknown) {
@@ -458,6 +451,10 @@ function validateFlatEnums(value: unknown) {
   assertEnum(value, 'planetProjection', ['sphere', 'plane']);
   assertEnum(value, 'cellShape', CELL_SHAPES);
 
+  validateCellSizingEnums(value);
+}
+
+function validateCellSizingEnums(value: Record<string, unknown>) {
   if (isRecord(value.cellSizing)) {
     for (const layer of ['living', 'refractory', 'trails']) {
       const profile = value.cellSizing[layer];
@@ -630,30 +627,7 @@ function validateFlatStateRelations(value: Record<string, unknown>) {
   assertNumberInRange(value, 'lineageMixAmount', 0, 1);
   assertNumberInRange(value, 'persistenceAmount', 0, 1);
 
-  if (isRecord(value.cellSizing)) {
-    for (const layer of ['living', 'refractory', 'trails']) {
-      const profile = value.cellSizing[layer];
-
-      if (!isRecord(profile)) {
-        continue;
-      }
-
-      assertNumberInRange(
-        profile,
-        'minFill',
-        MIN_CELL_FILL,
-        MAX_CELL_FILL,
-        `state.cellSizing.${layer}`,
-      );
-      assertNumberInRange(
-        profile,
-        'maxFill',
-        Number(profile.minFill),
-        MAX_CELL_FILL,
-        `state.cellSizing.${layer}`,
-      );
-    }
-  }
+  validateCellSizingRelations(value);
 
   const ruleNeighborhoodMask = value.ruleNeighborhoodMask as RuleNeighborhoodMask;
   const resolvedNeighborhood = getRuleNeighborhoodId(ruleNeighborhoodMask);
@@ -684,18 +658,36 @@ function validateVolumeStateRelations(value: Record<string, unknown>) {
     MAX_PHASE_LENGTH_STEPS,
   );
   assertNumberInRange(value, 'lineageMixAmount', 0, 1);
-  assertNumberInRange(
-    value,
-    'voxelFill',
-    MIN_VOLUME_VOXEL_FILL,
-    MAX_VOLUME_VOXEL_FILL,
-  );
-  assertNumberInRange(
-    value,
-    'voxelMinFill',
-    MIN_VOLUME_VOXEL_FILL,
-    Number(value.voxelFill),
-  );
+  validateCellSizingRelations(value);
+}
+
+function validateCellSizingRelations(value: Record<string, unknown>) {
+  if (!isRecord(value.cellSizing)) {
+    return;
+  }
+
+  for (const layer of ['living', 'refractory', 'trails']) {
+    const profile = value.cellSizing[layer];
+
+    if (!isRecord(profile)) {
+      continue;
+    }
+
+    assertNumberInRange(
+      profile,
+      'minFill',
+      MIN_CELL_FILL,
+      MAX_CELL_FILL,
+      `state.cellSizing.${layer}`,
+    );
+    assertNumberInRange(
+      profile,
+      'maxFill',
+      Number(profile.minFill),
+      MAX_CELL_FILL,
+      `state.cellSizing.${layer}`,
+    );
+  }
 }
 
 function validateRuleNeighborhoodMask(

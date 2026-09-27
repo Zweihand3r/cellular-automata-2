@@ -80,10 +80,15 @@ independently visible Alive color. Refractory has priority over at-death Trails
 while both are visible; after-refractory Trails remain hidden until release.
 Layer visibility never changes phase advancement or reseeds the Volume.
 
-Fixed, grow, shrink, and pulse sizing affect living voxels whether they use
-Alive or Age color. Refractory and Trails voxels remain full-sized. Lighting
-uses face normals plus ambient and directional illumination. Lineage tinting
-is a generated shader variant rather than a branch in the default material.
+Cell sizing uses independent Living, Refractory, and Trails profiles. Fixed,
+grow, and shrink are available for every profile; Living and Trails also
+support pulse. Living follows the Age phase whether it uses Alive or Age color,
+Refractory follows countdown progress, and Trails follows its own phase. The
+disabled path compiles a dedicated full-cube vertex shader without sizing
+uniforms, mode branches, or fill interpolation. Seed Designer preview also uses
+that full-cube path. Lighting uses face normals plus ambient and directional
+illumination. Lineage tinting is a generated shader variant rather than a
+branch in the default material.
 
 ## Seeds And Preview
 
@@ -114,11 +119,11 @@ color-link preferences, and reproducible seed values belong to the Volume
 randomizer store. Resolution, wrapping, lineages, seed inversion, and camera
 configuration remain direct controls.
 
-Version-6 typed snapshots store reproducible instrument configuration and optional
-resolved grid dimensions, but not live cell textures. Camera mode and fly
-tuning are serialized; transient pose, velocity, held keys, and pointer-lock
-state are not. Applying a snapshot of the other instrument type switches the
-active instrument before restoring its configuration.
+Version-7 typed snapshots store reproducible instrument configuration and
+optional resolved grid dimensions, but not live cell textures. Camera mode and
+fly tuning are serialized; transient pose, velocity, held keys, and
+pointer-lock state are not. Applying a snapshot of the other instrument type
+switches the active instrument before restoring its configuration.
 
 ## Camera Navigation
 

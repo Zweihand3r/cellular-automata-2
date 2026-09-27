@@ -62,9 +62,8 @@ Age + Trails, and Trails while preserving Refractory; `5` toggles Refractory.
 Glow samples only displayed living cells—Age when enabled, otherwise Alive
 color—and never Refractory or Trails. Persistence accepts any composition and
 must use separate read/write targets. Planet projection consumes the composed
-result. Volume has no Glow or Persistence; Age sizing affects living voxels
-only, while Refractory and Trails remain full-sized. Volume seed preview
-intentionally overrides normal visual composition.
+result. Volume has no Glow or Persistence. Volume seed preview intentionally
+overrides normal visual composition and uses full-size cubes.
 
 Flat 2D cell shape is a global presentation choice independent of Cell sizing.
 The viewport and preview masks apply Square, Diamond, Circle, or Cross to the
@@ -84,9 +83,13 @@ currently apply cell sizing.
 
 Volume presentation keeps one indexed cube instance per coordinate, clips
 hidden instances in the vertex shader, uses an opaque discard-free fragment
-path, and traverses from the camera-facing corner. Preserve those constraints
-when extending Volume visuals; see `src/simulation/volume/README.md` for the
-full rendering contract.
+path, and traverses from the camera-facing corner. Its Cell sizing profiles
+match 2D: Living, Refractory, and Trails resolve their own fill. All three
+support fixed, grow, and shrink; Living and Trails also support pulse. When Cell
+sizing is off, the presenter selects a dedicated full-cube vertex-shader
+variant with no sizing uniforms, mode branches, or fill interpolation. Preserve
+those constraints when extending Volume visuals; see
+`src/simulation/volume/README.md` for the full rendering contract.
 
 ## Profiles, presets, and randomization
 
@@ -134,8 +137,8 @@ the current contract.
 ## Snapshots and ownership boundaries
 
 Snapshots store reproducible instrument configuration—including layer flags,
-onset, complete gradients, timing, Alive visibility, global cell shape, Cell
-sizing, and 2D effects—but never live GPU cells or
+onset, complete gradients, timing, Alive visibility, Cell sizing, 2D cell
+shape, and 2D effects—but never live GPU cells or
 `VisualGenerationContext`. Only the current schema is accepted. Partial
 current-version imports merge omitted top-level state from that instrument's
 default snapshot, not the current state; supplied nested objects must be

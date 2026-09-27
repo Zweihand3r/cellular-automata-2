@@ -21,6 +21,11 @@ import {
   DEFAULT_VISUAL_LAYERS,
 } from '../../constants/visualLayers';
 import {
+  cloneCellSizingSettings,
+  DEFAULT_CELL_SIZING,
+  DEFAULT_CELL_SIZING_ENABLED,
+} from '../../constants/cellSizing';
+import {
   DEFAULT_VOLUME_CAMERA_MODE,
   DEFAULT_VOLUME_LINEAGE_MIX_AMOUNT,
   DEFAULT_VOLUME_FLY_CAMERA_ACCELERATION,
@@ -30,21 +35,16 @@ import {
   DEFAULT_VOLUME_RESOLUTION,
   DEFAULT_VOLUME_RULES,
   DEFAULT_VOLUME_SPEED,
-  DEFAULT_VOLUME_VOXEL_AGE_SIZING_MODE,
-  DEFAULT_VOLUME_VOXEL_FILL,
-  DEFAULT_VOLUME_VOXEL_MIN_FILL,
   DEFAULT_VOLUME_WORLD_SHAPE,
   getVolumeMaxNeighborCount,
   MAX_VOLUME_SPEED,
   MAX_VOLUME_FLY_CAMERA_ACCELERATION,
   MAX_VOLUME_FLY_CAMERA_BRAKING,
   MAX_VOLUME_FLY_CAMERA_SPEED,
-  MAX_VOLUME_VOXEL_FILL,
   MIN_VOLUME_SPEED,
   MIN_VOLUME_FLY_CAMERA_ACCELERATION,
   MIN_VOLUME_FLY_CAMERA_BRAKING,
   MIN_VOLUME_FLY_CAMERA_SPEED,
-  MIN_VOLUME_VOXEL_FILL,
 } from '../../constants/volumeDefaults';
 import {
   clampVolumeSeedRegion,
@@ -86,6 +86,8 @@ VolumeInstrumentSnapshot = {
     burstSteps: DEFAULT_BURST_STEPS,
     autoRotate: false,
     cameraMode: DEFAULT_VOLUME_CAMERA_MODE,
+    cellSizing: cloneCellSizingSettings(DEFAULT_CELL_SIZING),
+    cellSizingEnabled: DEFAULT_CELL_SIZING_ENABLED,
     flyCameraAcceleration: DEFAULT_VOLUME_FLY_CAMERA_ACCELERATION,
     flyCameraBraking: DEFAULT_VOLUME_FLY_CAMERA_BRAKING,
     flyCameraSpeed: DEFAULT_VOLUME_FLY_CAMERA_SPEED,
@@ -132,9 +134,6 @@ VolumeInstrumentSnapshot = {
     ),
     trailLength: CANONICAL_STARTUP_VISUAL_PROFILE.trailLength,
     trailLoop: CANONICAL_STARTUP_VISUAL_PROFILE.trailLoop,
-    voxelAgeSizingMode: DEFAULT_VOLUME_VOXEL_AGE_SIZING_MODE,
-    voxelFill: DEFAULT_VOLUME_VOXEL_FILL,
-    voxelMinFill: DEFAULT_VOLUME_VOXEL_MIN_FILL,
   },
 };
 
@@ -160,6 +159,7 @@ export function createVolumeSnapshotFromPartial(
       seedParameters: { ...state.seedParameters },
       seedRegion: { ...state.seedRegion },
       lineages: state.lineages.map((lineage) => ({ ...lineage })),
+      cellSizing: cloneCellSizingSettings(state.cellSizing),
       visualLayers: { ...state.visualLayers },
       ageGradientStops: cloneGradientStops(state.ageGradientStops),
       refractoryGradientStops: cloneGradientStops(
@@ -182,6 +182,8 @@ export function createVolumeInstrumentSnapshot(
       burstSteps: state.burstSteps,
       autoRotate: state.autoRotate,
       cameraMode: state.cameraMode,
+      cellSizing: cloneCellSizingSettings(state.cellSizing),
+      cellSizingEnabled: state.cellSizingEnabled,
       flyCameraAcceleration: state.flyCameraAcceleration,
       flyCameraBraking: state.flyCameraBraking,
       flyCameraSpeed: state.flyCameraSpeed,
@@ -223,9 +225,6 @@ export function createVolumeInstrumentSnapshot(
       ),
       trailLength: state.trailLength,
       trailLoop: state.trailLoop,
-      voxelAgeSizingMode: state.voxelAgeSizingMode,
-      voxelFill: state.voxelFill,
-      voxelMinFill: state.voxelMinFill,
     },
   };
 }
@@ -259,12 +258,6 @@ export function createVolumeInstrumentSnapshotPatch(
   )
     ? snapshot.state.selectedLineageId
     : (lineages[0]?.id ?? 0);
-  const voxelFill = clamp(
-    snapshot.state.voxelFill,
-    MIN_VOLUME_VOXEL_FILL,
-    MAX_VOLUME_VOXEL_FILL,
-  );
-
   return {
     speed: clampInteger(
       snapshot.state.speed,
@@ -278,6 +271,8 @@ export function createVolumeInstrumentSnapshotPatch(
     ),
     autoRotate: snapshot.state.autoRotate,
     cameraMode: snapshot.state.cameraMode,
+    cellSizing: cloneCellSizingSettings(snapshot.state.cellSizing),
+    cellSizingEnabled: snapshot.state.cellSizingEnabled,
     flyCameraAcceleration: clamp(
       snapshot.state.flyCameraAcceleration,
       MIN_VOLUME_FLY_CAMERA_ACCELERATION,
@@ -349,13 +344,6 @@ export function createVolumeInstrumentSnapshotPatch(
       MAX_PHASE_LENGTH_STEPS,
     ),
     trailLoop: snapshot.state.trailLoop,
-    voxelAgeSizingMode: snapshot.state.voxelAgeSizingMode,
-    voxelFill,
-    voxelMinFill: clamp(
-      snapshot.state.voxelMinFill,
-      MIN_VOLUME_VOXEL_FILL,
-      voxelFill,
-    ),
     ...(dimensionsChanged ? { gridDimensions } : {}),
     seedApplyToken: dimensionsChanged
       ? state.seedApplyToken

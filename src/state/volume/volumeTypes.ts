@@ -14,6 +14,11 @@ import type {
   VisualLayers,
 } from '../../constants/visualLayers';
 import type { VisualCompositionId } from '../../constants/visualCompositions';
+import type {
+  CellSizingLayerId,
+  CellSizingMode,
+  CellSizingSettings,
+} from '../../constants/cellSizing';
 import type { GradientStopsUpdater } from '../../utilities/gradientUtils';
 import type { LineageMutation } from '../../simulation/lineageEncoding';
 import type {
@@ -35,11 +40,6 @@ export type VolumeGridDimensions = {
 export type VolumeNeighborhoodId = 'von-neumann-6' | 'moore-26';
 export type VolumeCameraMode = 'orbit' | 'fly';
 export type VolumeWorldShape = 'cube' | 'sphere';
-export type VolumeVoxelAgeSizingMode =
-  | 'constant'
-  | 'grow'
-  | 'shrink'
-  | 'pulse';
 export type VolumeSeedInspectionMode =
   | 'whole'
   | 'cutaway'
@@ -58,6 +58,8 @@ export type VolumeInstrumentState = {
   burstToken: number;
   cameraResetToken: number;
   cameraMode: VolumeCameraMode;
+  cellSizing: CellSizingSettings;
+  cellSizingEnabled: boolean;
   clearToken: number;
   gridDimensions: VolumeGridDimensions;
   flyCameraAcceleration: number;
@@ -97,9 +99,6 @@ export type VolumeInstrumentState = {
   trailLoop: boolean;
   trailOnset: TrailOnset;
   visualLayers: VisualLayers;
-  voxelAgeSizingMode: VolumeVoxelAgeSizingMode;
-  voxelFill: number;
-  voxelMinFill: number;
   worldShape: VolumeWorldShape;
   wrapVolume: boolean;
 };
@@ -145,6 +144,19 @@ export type VolumeInstrumentActions = {
   setBurstSteps: (burstSteps: number) => void;
   setCubicResolution: (resolution: number) => void;
   setCameraMode: (cameraMode: VolumeCameraMode) => void;
+  setCellSizingEnabled: (cellSizingEnabled: boolean) => void;
+  setCellSizingMode: (
+    layer: CellSizingLayerId,
+    mode: CellSizingMode,
+  ) => void;
+  setCellSizingMinFill: (
+    layer: CellSizingLayerId,
+    minFill: number,
+  ) => void;
+  setCellSizingMaxFill: (
+    layer: CellSizingLayerId,
+    maxFill: number,
+  ) => void;
   setFlyCameraAcceleration: (flyCameraAcceleration: number) => void;
   setFlyCameraBraking: (flyCameraBraking: number) => void;
   setFlyCameraSpeed: (flyCameraSpeed: number) => void;
@@ -189,11 +201,6 @@ export type VolumeInstrumentActions = {
   setTrailOnset: (trailOnset: TrailOnset) => void;
   setVisualLayerEnabled: (layer: VisualLayerId, enabled: boolean) => void;
   setVisualLayers: (visualLayers: VisualLayers) => void;
-  setVoxelAgeSizingMode: (
-    voxelAgeSizingMode: VolumeVoxelAgeSizingMode,
-  ) => void;
-  setVoxelFill: (voxelFill: number) => void;
-  setVoxelMinFill: (voxelMinFill: number) => void;
   setWorldShape: (worldShape: VolumeWorldShape) => void;
   setWrapVolume: (wrapVolume: boolean) => void;
   stepOnce: () => void;

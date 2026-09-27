@@ -1,7 +1,6 @@
 import type {
   VolumeCameraMode,
   VolumeNeighborhoodId,
-  VolumeVoxelAgeSizingMode,
   VolumeWorldShape,
 } from '../state/volume/volumeTypes';
 import type { VolumeRule } from '../simulation/volume/rules/volumeRule';
@@ -24,13 +23,7 @@ export const MAX_VOLUME_FLY_CAMERA_BRAKING = 8;
 export const DEFAULT_VOLUME_MONO_COLOR = DEFAULT_MONO_COLOR;
 export const DEFAULT_VOLUME_NEIGHBORHOOD: VolumeNeighborhoodId = 'moore-26';
 export const DEFAULT_VOLUME_LINEAGE_MIX_AMOUNT = 0.7;
-export const DEFAULT_VOLUME_VOXEL_AGE_SIZING_MODE:
-  VolumeVoxelAgeSizingMode = 'constant';
-export const DEFAULT_VOLUME_VOXEL_FILL = 1;
-export const DEFAULT_VOLUME_VOXEL_MIN_FILL = 0.1;
 export const DEFAULT_VOLUME_WORLD_SHAPE: VolumeWorldShape = 'cube';
-export const MIN_VOLUME_VOXEL_FILL = 0.1;
-export const MAX_VOLUME_VOXEL_FILL = 1;
 export const DEFAULT_VOLUME_SPEED = 30;
 export const MIN_VOLUME_SPEED = 1;
 export const MAX_VOLUME_SPEED = 60;
@@ -53,16 +46,6 @@ export const VOLUME_NEIGHBORHOOD_OPTIONS: readonly {
     notationLabel: 'M26',
     value: 'moore-26',
   },
-];
-
-export const VOLUME_VOXEL_AGE_SIZING_OPTIONS: readonly {
-  label: string;
-  value: VolumeVoxelAgeSizingMode;
-}[] = [
-  { label: 'Fixed', value: 'constant' },
-  { label: 'Grow', value: 'grow' },
-  { label: 'Shrink', value: 'shrink' },
-  { label: 'Pulse', value: 'pulse' },
 ];
 
 export const VOLUME_WORLD_SHAPE_OPTIONS: readonly {

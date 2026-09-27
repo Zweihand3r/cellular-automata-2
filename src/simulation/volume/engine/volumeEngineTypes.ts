@@ -4,9 +4,9 @@ import type {
   VolumeNeighborhoodId,
   VolumeSeedInspectionAxis,
   VolumeSeedInspectionMode,
-  VolumeVoxelAgeSizingMode,
   VolumeWorldShape,
 } from '../../../state/volume/volumeTypes';
+import type { CellSizingSettings } from '../../../constants/cellSizing';
 import type { TrailOnset, VisualLayers } from '../../../constants/visualLayers';
 import type { SeedAgeStampMode } from '../../../constants/seedOptions';
 import type {
@@ -25,6 +25,8 @@ export type VolumeEngineSettings = {
   ageLoop: boolean;
   autoRotate: boolean;
   cameraMode: VolumeCameraMode;
+  cellSizing: CellSizingSettings;
+  cellSizingEnabled: boolean;
   flyCameraAcceleration: number;
   flyCameraBraking: number;
   flyCameraSpeed: number;
@@ -58,9 +60,6 @@ export type VolumeEngineSettings = {
   trailLoop: boolean;
   trailOnset: TrailOnset;
   visualLayers: VisualLayers;
-  voxelAgeSizingMode: VolumeVoxelAgeSizingMode;
-  voxelFill: number;
-  voxelMinFill: number;
   worldShape: VolumeWorldShape;
   wrapVolume: boolean;
 };

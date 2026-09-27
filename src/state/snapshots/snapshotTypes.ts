@@ -37,7 +37,6 @@ import type {
   VolumeCameraMode,
   VolumeGridDimensions,
   VolumeNeighborhoodId,
-  VolumeVoxelAgeSizingMode,
   VolumeWorldShape,
 } from '../volume/volumeTypes';
 import type { VolumeRule } from '../../simulation/volume/rules/volumeRule';
@@ -45,7 +44,7 @@ import type { VolumeSeedPatternId } from '../../simulation/volume/seeding/volume
 import type { CellShape } from '../../constants/cellShapes';
 import type { CellSizingSettings } from '../../constants/cellSizing';
 
-export const INSTRUMENT_SNAPSHOT_VERSION = 6;
+export const INSTRUMENT_SNAPSHOT_VERSION = 7;
 
 export type InstrumentSnapshotGradientStop = [
   color: string,
@@ -152,6 +151,8 @@ export type VolumeInstrumentSnapshotState = {
   burstSteps: number;
   autoRotate: boolean;
   cameraMode: VolumeCameraMode;
+  cellSizing: CellSizingSettings;
+  cellSizingEnabled: boolean;
   flyCameraAcceleration: number;
   flyCameraBraking: number;
   flyCameraSpeed: number;
@@ -183,9 +184,6 @@ export type VolumeInstrumentSnapshotState = {
   trailGradientStops: InstrumentSnapshotGradientStop[];
   trailLength: number;
   trailLoop: boolean;
-  voxelAgeSizingMode: VolumeVoxelAgeSizingMode;
-  voxelFill: number;
-  voxelMinFill: number;
 };
 
 export type VolumeInstrumentSnapshot = {

@@ -1,4 +1,4 @@
-import { ArrowUp, Repeat2 } from 'lucide-react';
+import { ArrowUp, Eye, EyeOff, Repeat2 } from 'lucide-react';
 import { hasMultipleLineages } from '../../constants/lineages';
 import { getVisualCompositionId } from '../../constants/visualCompositions';
 import { VISUAL_FAMILY_STRATEGIES } from '../../constants/visualPresets';
@@ -26,9 +26,11 @@ import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
 import { ButtonGroup, ButtonGroupToggle } from '../components/ui/ButtonGroup';
 import { ColorPicker } from '../components/ui/color-picker/ColorPicker';
 import { ToolbarButton } from '../components/ui/ToolbarButton';
+import { ToolbarToggle } from '../components/ui/ToolbarToggle';
 import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import { VisualRandomizerControls } from '../sections/visual/VisualRandomizerControls';
 import { VolumeAgeVisualControls } from '../volume/VolumeAgeVisualControls';
+import { VolumeCellSizingControls } from '../volume/VolumeCellSizingControls';
 import { VolumeControlLockLabel } from '../volume/VolumeControlLockLabel';
 import { VolumeLineageStrengthControl } from '../volume/VolumeLineageStrengthControl';
 import { VolumeMonoVisualControls } from '../volume/VolumeMonoVisualControls';
@@ -61,6 +63,7 @@ export function VolumeVisualCustomizationScreen({ onBack }: { onBack: () => void
               'volume-visual-age',
               'volume-visual-refractory',
               'volume-visual-trails',
+              'volume-visual-cell-sizing',
               'volume-visual-presets',
             ]}
           />,
@@ -298,6 +301,36 @@ export function VolumeVisualCustomizationScreen({ onBack }: { onBack: () => void
               onUseVisualColorsChange={(linked) => randomizer.setVisualLayerColorLinked('trails', linked)}
             />
             <VolumeTrailVisualControls />
+          </CollapsibleSection>
+
+          <CollapsibleSection
+            controls={[
+              {
+                content: (
+                  <ToolbarToggle
+                    label="Enable cell sizing"
+                    pressed={state.cellSizingEnabled}
+                    pressedChildren={(
+                      <Eye aria-hidden="true" strokeWidth={2.4} />
+                    )}
+                    pressedLabel="Disable cell sizing"
+                    pressedText="On"
+                    size={LAYER_HEADER_CONTROL_SIZE}
+                    text="Off"
+                    onToggle={() => state.setCellSizingEnabled(
+                      !state.cellSizingEnabled,
+                    )}
+                  >
+                    <EyeOff aria-hidden="true" strokeWidth={2.4} />
+                  </ToolbarToggle>
+                ),
+                id: 'volume-visual-cell-sizing-enabled',
+              },
+            ]}
+            sectionId="volume-visual-cell-sizing"
+            title="Cell sizing"
+          >
+            <VolumeCellSizingControls />
           </CollapsibleSection>
 
           <CollapsibleSection sectionId="volume-visual-presets" title="Presets">

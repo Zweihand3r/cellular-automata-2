@@ -24,6 +24,7 @@ import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ColorPicker } from '../components/ui/color-picker/ColorPicker';
 import { StatusIcon } from '../components/ui/StatusIcon';
 import { CompactGradientSummary } from '../sections/visual/CompactGradientSummary';
+import { CompactCellSizingSummaryView } from '../sections/visual/CompactCellSizingSummaryView';
 import { CompactPhaseTimingControl } from '../sections/visual/CompactPhaseTimingControl';
 import { RefractoryStateSummary } from '../sections/visual/RefractoryStateSummary';
 import { VolumeControlLockLabel } from './VolumeControlLockLabel';
@@ -209,6 +210,13 @@ export function VolumeVisualSection({
         inactive={!state.visualLayers.trails}
         stops={state.trailGradientStops}
         title="Trails"
+      />
+
+      <CompactCellSizingSummaryView
+        cellSizing={state.cellSizing}
+        enabled={state.cellSizingEnabled}
+        onEnabledChange={state.setCellSizingEnabled}
+        onModeChange={state.setCellSizingMode}
       />
     </CollapsibleSection>
   );

@@ -33,6 +33,10 @@ export function VolumeAutomataCanvas() {
     (state) => state.cameraResetToken,
   );
   const cameraMode = useVolumeInstrumentStore((state) => state.cameraMode);
+  const cellSizing = useVolumeInstrumentStore((state) => state.cellSizing);
+  const cellSizingEnabled = useVolumeInstrumentStore(
+    (state) => state.cellSizingEnabled,
+  );
   const clearToken = useVolumeInstrumentStore((state) => state.clearToken);
   const gridDimensions = useVolumeInstrumentStore(
     (state) => state.gridDimensions,
@@ -115,13 +119,6 @@ export function VolumeAutomataCanvas() {
   const trailLoop = useVolumeInstrumentStore((state) => state.trailLoop);
   const trailOnset = useVolumeInstrumentStore((state) => state.trailOnset);
   const visualLayers = useVolumeInstrumentStore((state) => state.visualLayers);
-  const voxelAgeSizingMode = useVolumeInstrumentStore(
-    (state) => state.voxelAgeSizingMode,
-  );
-  const voxelFill = useVolumeInstrumentStore((state) => state.voxelFill);
-  const voxelMinFill = useVolumeInstrumentStore(
-    (state) => state.voxelMinFill,
-  );
   const worldShape = useVolumeInstrumentStore((state) => state.worldShape);
   const wrapVolume = useVolumeInstrumentStore((state) => state.wrapVolume);
   const selectedLineageId = useVolumeInstrumentStore(
@@ -145,6 +142,8 @@ export function VolumeAutomataCanvas() {
       ageLoop,
       autoRotate,
       cameraMode,
+      cellSizing,
+      cellSizingEnabled,
       backgroundColor,
       boundsVisible,
       birth,
@@ -185,9 +184,6 @@ export function VolumeAutomataCanvas() {
       trailLoop,
       trailOnset,
       visualLayers,
-      voxelAgeSizingMode,
-      voxelFill,
-      voxelMinFill,
       worldShape,
       wrapVolume,
     }),
@@ -197,6 +193,8 @@ export function VolumeAutomataCanvas() {
       ageLoop,
       autoRotate,
       cameraMode,
+      cellSizing,
+      cellSizingEnabled,
       backgroundColor,
       boundsVisible,
       birth,
@@ -230,9 +228,6 @@ export function VolumeAutomataCanvas() {
       trailLoop,
       trailOnset,
       visualLayers,
-      voxelAgeSizingMode,
-      voxelFill,
-      voxelMinFill,
       worldShape,
       wrapVolume,
     ],

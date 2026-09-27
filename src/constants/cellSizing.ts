@@ -1,3 +1,5 @@
+import { clamp } from '../utilities/numberUtils';
+
 export type CellSizingMode = 'fixed' | 'grow' | 'shrink' | 'pulse';
 
 export type RefractoryCellSizingMode = Exclude<CellSizingMode, 'pulse'>;
@@ -65,5 +67,67 @@ export function cloneCellSizingSettings(
     living: { ...settings.living },
     refractory: { ...settings.refractory },
     trails: { ...settings.trails },
+  };
+}
+
+export function setCellSizingProfileMode(
+  settings: CellSizingSettings,
+  layer: CellSizingLayerId,
+  mode: CellSizingMode,
+): CellSizingSettings {
+  if (layer === 'living') {
+    return {
+      ...settings,
+      living: { ...settings.living, mode },
+    };
+  }
+
+  if (layer === 'trails') {
+    return {
+      ...settings,
+      trails: { ...settings.trails, mode },
+    };
+  }
+
+  return mode === 'pulse'
+    ? settings
+    : {
+        ...settings,
+        refractory: { ...settings.refractory, mode },
+      };
+}
+
+export function setCellSizingProfileMinFill(
+  settings: CellSizingSettings,
+  layer: CellSizingLayerId,
+  minFill: number,
+): CellSizingSettings {
+  return {
+    ...settings,
+    [layer]: {
+      ...settings[layer],
+      minFill: clamp(
+        minFill,
+        MIN_CELL_FILL,
+        settings[layer].maxFill,
+      ),
+    },
+  };
+}
+
+export function setCellSizingProfileMaxFill(
+  settings: CellSizingSettings,
+  layer: CellSizingLayerId,
+  maxFill: number,
+): CellSizingSettings {
+  const nextMaxFill = clamp(maxFill, MIN_CELL_FILL, MAX_CELL_FILL);
+
+  return {
+    ...settings,
+    [layer]: {
+      ...settings[layer],
+      minFill: Math.min(settings[layer].minFill, nextMaxFill),
+      maxFill: nextMaxFill,
+    },
   };
 }

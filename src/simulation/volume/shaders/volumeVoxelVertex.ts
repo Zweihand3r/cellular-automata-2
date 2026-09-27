@@ -1,9 +1,11 @@
 import { cellPhaseShader } from '../../cellPhase';
 import { CELL_STATE_ALIVE_BYTE } from '../../cellState';
+import { cellSizingFactorShader } from '../../shaders/cellSizing';
 import { volumeVisualSourceShader } from './volumeVisualSourceShader';
 
 export function createVolumeVoxelVertexShader(
   lineageColorsEnabled: boolean,
+  cellSizingEnabled: boolean,
 ) {
   const lineageOutput = lineageColorsEnabled
     ? 'flat out float vLineage;'
@@ -11,6 +13,43 @@ export function createVolumeVoxelVertexShader(
   const lineageAssignment = lineageColorsEnabled
     ? '  vLineage = state.a;'
     : '';
+  const cellSizingUniforms = cellSizingEnabled
+    ? `uniform float livingCellSizingMode;
+uniform vec2 livingCellSizingRange;
+uniform float refractoryCellSizingMode;
+uniform vec2 refractoryCellSizingRange;
+uniform float trailCellSizingMode;
+uniform vec2 trailCellSizingRange;`
+    : '';
+  const cellSizingFunctions = cellSizingEnabled
+    ? cellSizingFactorShader
+    : '';
+  const resolveVoxelFill = cellSizingEnabled
+    ? `  float instanceVoxelFill = 1.0;
+
+  if (
+    visualSource == VOLUME_VISUAL_SOURCE_AGE ||
+    visualSource == VOLUME_VISUAL_SOURCE_MONO
+  ) {
+    instanceVoxelFill = cellFillFor(
+      livingCellSizingMode,
+      livingCellSizingRange,
+      phase
+    );
+  } else if (visualSource == VOLUME_VISUAL_SOURCE_REFRACTORY) {
+    instanceVoxelFill = cellFillFor(
+      refractoryCellSizingMode,
+      refractoryCellSizingRange,
+      refractoryProgress
+    );
+  } else if (visualSource == VOLUME_VISUAL_SOURCE_TRAILS) {
+    instanceVoxelFill = cellFillFor(
+      trailCellSizingMode,
+      trailCellSizingRange,
+      phase
+    );
+  }`
+    : '  float instanceVoxelFill = 1.0;';
 
   return /* glsl */ `
 precision highp float;
@@ -23,9 +62,7 @@ uniform sampler2D stateTexture;
 uniform ivec3 volumeSize;
 uniform ivec2 atlasTiles;
 uniform float cellScale;
-uniform float voxelAgeSizingMode;
-uniform float voxelFill;
-uniform float voxelMinFill;
+${cellSizingUniforms}
 uniform int stateCount;
 uniform bool ageLayerEnabled;
 uniform bool monoColorEnabled;
@@ -56,6 +93,7 @@ const int ALIVE_STATE = ${CELL_STATE_ALIVE_BYTE};
 
 ${cellPhaseShader}
 ${volumeVisualSourceShader}
+${cellSizingFunctions}
 
 ivec3 cellForInstance(int instanceId) {
   int sliceArea = volumeSize.x * volumeSize.y;
@@ -74,32 +112,6 @@ ivec2 atlasTexelFor(ivec3 cell) {
   );
 
   return tile * volumeSize.xy + cell.xy;
-}
-
-float smoothUnit(float value) {
-  float normalizedValue = clamp(value, 0.0, 1.0);
-
-  return normalizedValue * normalizedValue * (
-    3.0 - 2.0 * normalizedValue
-  );
-}
-
-float ageSizeFactor(float age) {
-  if (voxelAgeSizingMode < 0.5) {
-    return 1.0;
-  }
-
-  if (voxelAgeSizingMode < 1.5) {
-    return smoothUnit(age);
-  }
-
-  if (voxelAgeSizingMode < 2.5) {
-    return 1.0 - smoothUnit(age);
-  }
-
-  float pulse = 1.0 - abs(2.0 * clamp(age, 0.0, 1.0) - 1.0);
-
-  return smoothUnit(pulse);
 }
 
 float inspectionVisibility(ivec3 cell) {
@@ -176,22 +188,13 @@ void main() {
   float visible = (
     visualSource == VOLUME_VISUAL_SOURCE_HIDDEN ? 0.0 : 1.0
   ) * inspectionVisibility(cell);
-  float ageVoxelFill = mix(
-    voxelMinFill,
-    voxelFill,
-    ageSizeFactor(phase)
-  );
-  float instanceVoxelFill = mix(
-    voxelFill,
-    ageVoxelFill,
-    alive
-  );
   // Span the full gradient from the first refractory state to state 1.
   // C3 has one refractory state, so it samples the terminal color.
   float refractoryProgress = maximumRefractoryState <= 1
     ? 1.0
     : float(maximumRefractoryState - stateByte) /
       float(maximumRefractoryState - 1);
+${resolveVoxelFill}
   vec3 centeredCell =
     vec3(cell) + vec3(0.5) - vec3(volumeSize) * 0.5;
   vec3 voxelPosition =

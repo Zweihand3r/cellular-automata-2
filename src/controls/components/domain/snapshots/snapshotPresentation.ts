@@ -22,7 +22,10 @@ import {
   getVisualCompositionRecipe,
 } from '../../../../constants/visualCompositions';
 import type { CellShape } from '../../../../constants/cellShapes';
-import type { CellSizingMode } from '../../../../constants/cellSizing';
+import type {
+  CellSizingMode,
+  CellSizingSettings,
+} from '../../../../constants/cellSizing';
 
 export type SnapshotStateDetail = {
   label: string;
@@ -164,6 +167,14 @@ function createVisualStateDetails(
       value: snapshot.state.monoColorEnabled ? 'On' : 'Off',
     });
 
+    details.push({
+      label: 'Cell sizing',
+      value: formatCellSizing(
+        snapshot.state.cellSizingEnabled,
+        snapshot.state.cellSizing,
+      ),
+    });
+
     if (snapshot.state.visualLayers.age) {
       details.push({
         label: 'Age',
@@ -235,13 +246,10 @@ function createVisualStateDetails(
 
   details.push({
     label: 'Cell sizing',
-    value: snapshot.state.cellSizingEnabled
-      ? [
-          `Living ${formatSizingMode(snapshot.state.cellSizing.living.mode)}`,
-          `Refractory ${formatSizingMode(snapshot.state.cellSizing.refractory.mode)}`,
-          `Trails ${formatSizingMode(snapshot.state.cellSizing.trails.mode)}`,
-        ].join(' · ')
-      : 'Off',
+    value: formatCellSizing(
+      snapshot.state.cellSizingEnabled,
+      snapshot.state.cellSizing,
+    ),
   });
 
   details.push({
@@ -294,6 +302,19 @@ function formatLayerState(enabled: boolean, details: string) {
 
 function formatSizingMode(mode: CellSizingMode) {
   return `${mode.charAt(0).toUpperCase()}${mode.slice(1)}`;
+}
+
+function formatCellSizing(
+  enabled: boolean,
+  cellSizing: CellSizingSettings,
+) {
+  return enabled
+    ? [
+        `Living ${formatSizingMode(cellSizing.living.mode)}`,
+        `Refractory ${formatSizingMode(cellSizing.refractory.mode)}`,
+        `Trails ${formatSizingMode(cellSizing.trails.mode)}`,
+      ].join(' · ')
+    : 'Off';
 }
 
 function formatCellShape(shape: CellShape) {

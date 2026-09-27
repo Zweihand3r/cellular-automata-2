@@ -23,6 +23,14 @@ import {
   DEFAULT_TRAIL_ONSET,
   DEFAULT_VISUAL_LAYERS,
 } from '../constants/visualLayers';
+import {
+  cloneCellSizingSettings,
+  DEFAULT_CELL_SIZING,
+  DEFAULT_CELL_SIZING_ENABLED,
+  setCellSizingProfileMaxFill,
+  setCellSizingProfileMinFill,
+  setCellSizingProfileMode,
+} from '../constants/cellSizing';
 import { getVisualCompositionRecipe } from '../constants/visualCompositions';
 import {
   DEFAULT_VOLUME_CAMERA_MODE,
@@ -35,9 +43,6 @@ import {
   DEFAULT_VOLUME_RESOLUTION,
   DEFAULT_VOLUME_RULES,
   DEFAULT_VOLUME_SPEED,
-  DEFAULT_VOLUME_VOXEL_AGE_SIZING_MODE,
-  DEFAULT_VOLUME_VOXEL_FILL,
-  DEFAULT_VOLUME_VOXEL_MIN_FILL,
   DEFAULT_VOLUME_WORLD_SHAPE,
   getVolumeMaxNeighborCount,
   MAX_VOLUME_RESOLUTION,
@@ -45,13 +50,11 @@ import {
   MAX_VOLUME_FLY_CAMERA_BRAKING,
   MAX_VOLUME_FLY_CAMERA_SPEED,
   MAX_VOLUME_SPEED,
-  MAX_VOLUME_VOXEL_FILL,
   MIN_VOLUME_RESOLUTION,
   MIN_VOLUME_FLY_CAMERA_ACCELERATION,
   MIN_VOLUME_FLY_CAMERA_BRAKING,
   MIN_VOLUME_FLY_CAMERA_SPEED,
   MIN_VOLUME_SPEED,
-  MIN_VOLUME_VOXEL_FILL,
 } from '../constants/volumeDefaults';
 import { createSeedValue } from '../simulation/seeding/seedRandom';
 import {
@@ -110,6 +113,8 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   burstToken: 0,
   cameraResetToken: 0,
   cameraMode: DEFAULT_VOLUME_CAMERA_MODE,
+  cellSizing: cloneCellSizingSettings(DEFAULT_CELL_SIZING),
+  cellSizingEnabled: DEFAULT_CELL_SIZING_ENABLED,
   clearToken: 0,
   gridDimensions: initialVolumeGridDimensions,
   flyCameraAcceleration: DEFAULT_VOLUME_FLY_CAMERA_ACCELERATION,
@@ -160,9 +165,6 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   trailLoop: startupVolumeVisualProfile.trailLoop,
   trailOnset: DEFAULT_TRAIL_ONSET,
   visualLayers: { ...DEFAULT_VISUAL_LAYERS },
-  voxelAgeSizingMode: DEFAULT_VOLUME_VOXEL_AGE_SIZING_MODE,
-  voxelFill: DEFAULT_VOLUME_VOXEL_FILL,
-  voxelMinFill: DEFAULT_VOLUME_VOXEL_MIN_FILL,
   worldShape: DEFAULT_VOLUME_WORLD_SHAPE,
   wrapVolume: false,
   addAgeGradientStop: () => {
@@ -695,6 +697,32 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   setTrailOnset: (trailOnset) => {
     set({ trailOnset });
   },
+  setCellSizingEnabled: (cellSizingEnabled) => {
+    set({ cellSizingEnabled });
+  },
+  setCellSizingMode: (layer, mode) => {
+    set((state) => ({
+      cellSizing: setCellSizingProfileMode(state.cellSizing, layer, mode),
+    }));
+  },
+  setCellSizingMinFill: (layer, minFill) => {
+    set((state) => ({
+      cellSizing: setCellSizingProfileMinFill(
+        state.cellSizing,
+        layer,
+        minFill,
+      ),
+    }));
+  },
+  setCellSizingMaxFill: (layer, maxFill) => {
+    set((state) => ({
+      cellSizing: setCellSizingProfileMaxFill(
+        state.cellSizing,
+        layer,
+        maxFill,
+      ),
+    }));
+  },
   setVisualLayerEnabled: (layer, enabled) => {
     set((state) => ({
       visualLayers: { ...state.visualLayers, [layer]: enabled },
@@ -702,35 +730,6 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   },
   setVisualLayers: (visualLayers) => {
     set({ visualLayers: { ...visualLayers } });
-  },
-  setVoxelAgeSizingMode: (voxelAgeSizingMode) => {
-    set({ voxelAgeSizingMode });
-  },
-  setVoxelFill: (voxelFill) => {
-    set((state) => {
-      const nextVoxelFill = clamp(
-        voxelFill,
-        MIN_VOLUME_VOXEL_FILL,
-        MAX_VOLUME_VOXEL_FILL,
-      );
-
-      return {
-        voxelFill: nextVoxelFill,
-        voxelMinFill: Math.min(
-          state.voxelMinFill,
-          nextVoxelFill,
-        ),
-      };
-    });
-  },
-  setVoxelMinFill: (voxelMinFill) => {
-    set((state) => ({
-      voxelMinFill: clamp(
-        voxelMinFill,
-        MIN_VOLUME_VOXEL_FILL,
-        state.voxelFill,
-      ),
-    }));
   },
   setWorldShape: (worldShape) => {
     set((state) => ({
