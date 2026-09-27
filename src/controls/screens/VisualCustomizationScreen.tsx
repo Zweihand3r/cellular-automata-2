@@ -51,6 +51,7 @@ import { TrailVisualControls } from '../sections/visual/TrailVisualControls';
 import { VisualEffectsControls } from '../sections/visual/VisualEffectsControls';
 import { CellSizingControls } from '../sections/visual/CellSizingControls';
 import { VisualRandomizerControls } from '../sections/visual/VisualRandomizerControls';
+import { StateTextureVisualCustomizationScreen } from './StateTextureVisualCustomizationScreen';
 import './VisualCustomizationScreen.css';
 
 const LAYER_HEADER_CONTROL_SIZE = 26;
@@ -60,6 +61,16 @@ type VisualCustomizationScreenProps = {
 };
 
 export function VisualCustomizationScreen({
+  onBack,
+}: VisualCustomizationScreenProps) {
+  const visualOutputMode = useInstrumentStore((state) => state.visualOutputMode);
+
+  return visualOutputMode === 'state-texture'
+    ? <StateTextureVisualCustomizationScreen onBack={onBack} />
+    : <ComposedVisualCustomizationScreen onBack={onBack} />;
+}
+
+function ComposedVisualCustomizationScreen({
   onBack,
 }: VisualCustomizationScreenProps) {
   const { contentRef, scrollbar, scrollElement } = usePanelScreenScroll({

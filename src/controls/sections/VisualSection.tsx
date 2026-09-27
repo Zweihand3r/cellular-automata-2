@@ -29,6 +29,7 @@ import { CompactGradientSummary } from './visual/CompactGradientSummary';
 import { CompactCellSizingSummary } from './visual/CompactCellSizingSummary';
 import { CompactPhaseTimingControl } from './visual/CompactPhaseTimingControl';
 import { RefractoryStateSummary } from './visual/RefractoryStateSummary';
+import { StateTextureVisualSection } from './visual/StateTextureVisualSection';
 
 const HEADER_ACTION_SIZE = 26;
 
@@ -37,6 +38,24 @@ export type VisualSectionProps = {
 };
 
 export function VisualSection({ onVisualCustomizationOpen }: VisualSectionProps) {
+  const visualOutputMode = useInstrumentStore((state) => state.visualOutputMode);
+
+  return visualOutputMode === 'state-texture'
+    ? (
+        <StateTextureVisualSection
+          onVisualCustomizationOpen={onVisualCustomizationOpen}
+        />
+      )
+    : (
+        <ComposedVisualSection
+          onVisualCustomizationOpen={onVisualCustomizationOpen}
+        />
+      );
+}
+
+function ComposedVisualSection({
+  onVisualCustomizationOpen,
+}: VisualSectionProps) {
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const visualLayers = useInstrumentStore((state) => state.visualLayers);
   const noCellColorsVisible = useInstrumentStore(selectNoCellColorsVisible);

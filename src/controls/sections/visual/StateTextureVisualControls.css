@@ -1,0 +1,17 @@
+.state-texture-visual-controls,
+.state-texture-visual-controls__group {
+  display: grid;
+  min-width: 0;
+  gap: var(--control-gap-md);
+}
+
+.state-texture-visual-controls {
+  gap: var(--control-gap-lg);
+}
+
+.state-texture-visual-controls__group h3 {
+  margin: 0;
+  color: var(--text-control);
+  font-size: var(--control-heading-size);
+  font-weight: 650;
+}

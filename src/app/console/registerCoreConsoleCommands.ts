@@ -1,4 +1,5 @@
 import type { DisplayMode } from '../../constants/displayModes';
+import type { VisualOutputMode } from '../../constants/visualOutputModes';
 import {
   useColorPickerStore,
   type ColorSwatchQueue,
@@ -254,6 +255,50 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
       },
     },
     {
+      id: 'visual.output',
+      category: 'visual',
+      description: 'Set or inspect the 2D visual output source.',
+      usage: 'visual.output [composed|texture|toggle]',
+      execute: (context, args) => {
+        if (useInstrumentModeStore.getState().instrumentMode !== '2d') {
+          throw new Error('Texture output is available only for the 2D instrument.');
+        }
+
+        if (args.length > 1) {
+          throw new Error('Visual output must be composed, texture, or toggle.');
+        }
+
+        const [rawMode] = args;
+        const state = useInstrumentStore.getState();
+
+        if (rawMode === undefined) {
+          context.log('Current visual output', createVisualOutputPayload());
+          return;
+        }
+
+        const nextOutputMode = getNextVisualOutputMode(
+          rawMode,
+          state.visualOutputMode,
+        );
+
+        if (nextOutputMode === null) {
+          throw new Error('Visual output must be composed, texture, or toggle.');
+        }
+
+        state.setVisualOutputMode(nextOutputMode);
+        context.log('Visual output updated', createVisualOutputPayload());
+      },
+      complete: (_context, args) => {
+        return createSingleArgumentSuggestions(
+          ['composed', 'texture', 'toggle'].map((value) => ({
+            value,
+            detail: `set visual output ${value}`,
+          })),
+          args,
+        );
+      },
+    },
+    {
       id: 'visual.glow',
       category: 'visual',
       description: 'Enable, disable, or inspect Glow.',
@@ -353,6 +398,35 @@ function getNextDisplayMode(rawMode: string, currentDisplayMode: DisplayMode) {
 function createDisplayModePayload() {
   return {
     displayMode: useInstrumentStore.getState().displayMode,
+  };
+}
+
+function getNextVisualOutputMode(
+  rawMode: string,
+  currentMode: VisualOutputMode,
+): VisualOutputMode | null {
+  const normalizedMode = rawMode.toLowerCase();
+
+  if (normalizedMode === 'composed') {
+    return 'composed';
+  }
+
+  if (normalizedMode === 'texture') {
+    return 'state-texture';
+  }
+
+  if (normalizedMode === 'toggle') {
+    return currentMode === 'composed' ? 'state-texture' : 'composed';
+  }
+
+  return null;
+}
+
+function createVisualOutputPayload() {
+  const outputMode = useInstrumentStore.getState().visualOutputMode;
+
+  return {
+    output: outputMode === 'state-texture' ? 'texture' : outputMode,
   };
 }
 

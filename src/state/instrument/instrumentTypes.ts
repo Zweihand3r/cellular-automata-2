@@ -23,6 +23,7 @@ import type {
   VisualLayers,
 } from '../../constants/visualLayers';
 import type { VisualCompositionId } from '../../constants/visualCompositions';
+import type { VisualOutputMode } from '../../constants/visualOutputModes';
 import type {
   BrushShape,
   BrushStampMode,
@@ -331,6 +332,7 @@ export type VisualState = {
   glowEnabled: boolean;
   glowRadius: number;
   persistenceAmount: number;
+  visualOutputMode: VisualOutputMode;
 };
 
 export type VisualActions = {
@@ -363,6 +365,7 @@ export type VisualActions = {
   setGlowEnabled: (glowEnabled: boolean) => void;
   setGlowRadius: (glowRadius: number) => void;
   setPersistenceAmount: (persistenceAmount: number) => void;
+  setVisualOutputMode: (visualOutputMode: VisualOutputMode) => void;
   updateAgeGradientStop: (index: number, stop: Partial<AgeGradientStop>) => void;
   updateAgeGradientStops: (
     updater: GradientStopsUpdater<AgeGradientStop>,

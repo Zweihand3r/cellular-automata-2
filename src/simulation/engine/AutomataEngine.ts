@@ -250,6 +250,9 @@ export class AutomataEngine {
     this.materials.display.uniforms.backgroundColor.value.copy(
       createVector(visualSettings.backgroundColor),
     );
+    this.materials.stateTextureDisplay.uniforms.backgroundColor.value.copy(
+      createVector(visualSettings.backgroundColor),
+    );
     this.materials.display.uniforms.lineageColors.value = createLineageColorUniforms(
       visualSettings.lineageColors,
     );
@@ -568,8 +571,12 @@ export class AutomataEngine {
   }
 
   private renderDisplayTarget() {
-    this.materials.display.uniforms.stateTexture.value = this.targets.readTarget.texture;
-    this.resources.renderMaterial(this.materials.display, this.targets.displayTarget);
+    const displayMaterial = this.visualSettings.outputMode === 'state-texture'
+      ? this.materials.stateTextureDisplay
+      : this.materials.display;
+
+    displayMaterial.uniforms.stateTexture.value = this.targets.readTarget.texture;
+    this.resources.renderMaterial(displayMaterial, this.targets.displayTarget);
   }
 
   private renderPersistenceTarget(sourceTexture: Texture) {
@@ -588,6 +595,12 @@ export class AutomataEngine {
 
   private renderOutputTexture(): Texture {
     let outputTexture = this.targets.displayTarget.texture;
+
+    if (this.visualSettings.outputMode === 'state-texture') {
+      this.persistenceWasEnabled = false;
+      return outputTexture;
+    }
+
     const cellSizingEffective = this.isCellSizingEffective();
 
     const glowEffective = !cellSizingEffective
@@ -625,12 +638,15 @@ export class AutomataEngine {
   }
 
   private isCellSizingEffective() {
-    return this.visualSettings.cellSizingEnabled && this.displayMode === 'flat';
+    return this.visualSettings.outputMode === 'composed'
+      && this.visualSettings.cellSizingEnabled
+      && this.displayMode === 'flat';
   }
 
   private syncCellPresentationUniforms() {
     const cellSizingEffective = this.isCellSizingEffective();
-    const cellShape = this.displayMode === 'flat'
+    const cellShape = this.visualSettings.outputMode === 'composed'
+      && this.displayMode === 'flat'
       ? cellShapeToUniform(this.visualSettings.cellShape)
       : 0;
 

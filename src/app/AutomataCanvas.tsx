@@ -102,6 +102,7 @@ export function AutomataCanvas() {
   const deathLineagesEnabled = useInstrumentStore((state) => state.deathLineagesEnabled);
   const lineageMixAmount = useInstrumentStore((state) => state.lineageMixAmount);
   const visualLayers = useInstrumentStore((state) => state.visualLayers);
+  const visualOutputMode = useInstrumentStore((state) => state.visualOutputMode);
   const trailOnset = useInstrumentStore((state) => state.trailOnset);
   const ageGradientStops = useInstrumentStore((state) => state.ageGradientStops);
   const ageLength = useInstrumentStore((state) => state.ageLength);
@@ -306,6 +307,7 @@ export function AutomataCanvas() {
         glowRadius,
         monoColor: hexToRgb(monoColor),
         monoColorEnabled,
+        outputMode: visualOutputMode,
         persistenceAmount,
         visualLayers,
       };
@@ -329,6 +331,7 @@ export function AutomataCanvas() {
       lineageMixAmount,
       monoColor,
       monoColorEnabled,
+      visualOutputMode,
       refractoryGradientStops,
       rule.stateCount,
       persistenceAmount,

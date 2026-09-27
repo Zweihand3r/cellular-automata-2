@@ -5,6 +5,7 @@ import type {
 import type { CellShape } from '../../constants/cellShapes';
 import type { CellSizingSettings } from '../../constants/cellSizing';
 import type { DisplayMode } from '../../constants/displayModes';
+import type { VisualOutputMode } from '../../constants/visualOutputModes';
 import type { TrailOnset, VisualLayers } from '../../constants/visualLayers';
 import type {
   BrushMaskData,
@@ -56,6 +57,7 @@ export type EngineVisualSettings = {
   glowEnabled: boolean;
   glowRadius: number;
   persistenceAmount: number;
+  outputMode: VisualOutputMode;
 };
 
 export type PlanetViewSettings = {

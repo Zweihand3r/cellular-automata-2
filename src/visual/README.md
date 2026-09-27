@@ -65,6 +65,15 @@ must use separate read/write targets. Planet projection consumes the composed
 result. Volume has no Glow or Persistence. Volume seed preview intentionally
 overrides normal visual composition and uses full-size cubes.
 
+The 2D console-only `state-texture` output bypasses that composition and the
+optional effects chain. It presents the simulation texture's RGB bytes, forces
+opaque output so lineage data in `A` cannot become cell fill or canvas alpha,
+and replaces only zero-RGB cells with the configured Background. Cell sizing,
+cell shape, gradients, layer visibility, lineage color, Glow, and Persistence
+remain stored but are presentation-inactive until composed output is restored.
+Age and Trails timing continue to evolve normally, and the override is
+session-only rather than snapshot state. Volume has no equivalent override.
+
 Flat 2D cell shape is a global presentation choice independent of Cell sizing.
 The viewport and preview masks apply Square, Diamond, Circle, or Cross to the
 composed output; Square at full fill keeps the unmasked fast path. Because the
@@ -158,7 +167,8 @@ snapshots remain complete.
   `shaders/rules/ruleStepCore.ts`, and
   `volume/shaders/volumeSimulationFragment.ts`.
 - Presentation: `src/simulation/shaders/displayFragment.ts` and the Volume
-  voxel vertex/fragment shaders.
+  voxel vertex/fragment shaders. The 2D console-only raw presentation is in
+  `src/simulation/shaders/stateTextureDisplayFragment.ts`.
 - Generation: this directory, with orchestration under
   `src/state/randomizer/` and `src/state/volumeRandomizer/`.
 - Store and snapshot wiring: `src/state/instrument/visualSlice.ts`,

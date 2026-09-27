@@ -15,6 +15,7 @@ import { glowFragmentShader } from '../../shaders/glowFragment';
 import { lineageMutationFragmentShader } from '../../shaders/lineageMutationFragment';
 import { previewOverlayFragmentShader } from '../../shaders/previewOverlayFragment';
 import { stateCountMutationFragmentShader } from '../../shaders/stateCountMutationFragment';
+import { stateTextureDisplayFragmentShader } from '../../shaders/stateTextureDisplayFragment';
 import { getSeedPreviewFragmentShader } from '../../shaders/seedPreviewFragment';
 import { getRuleStepFragmentShader } from '../../shaders/rules';
 import { textureFragmentShader } from '../../shaders/textureFragment';
@@ -46,6 +47,7 @@ export class EngineMaterials {
   readonly copy: ShaderMaterial;
   readonly step: ShaderMaterial;
   readonly display: ShaderMaterial;
+  readonly stateTextureDisplay: ShaderMaterial;
   readonly brush: ShaderMaterial;
   readonly canvasTransform: ShaderMaterial;
   readonly stateCountMutation: ShaderMaterial;
@@ -170,6 +172,14 @@ export class EngineMaterials {
         refractoryStopCount: {
           value: visualSettings.refractoryGradient.colors.length,
         },
+      },
+    });
+    this.stateTextureDisplay = new ShaderMaterial({
+      vertexShader: fullscreenVertexShader,
+      fragmentShader: stateTextureDisplayFragmentShader,
+      uniforms: {
+        stateTexture: { value: targets.readTarget.texture },
+        backgroundColor: { value: createVector(visualSettings.backgroundColor) },
       },
     });
     this.brush = new ShaderMaterial({
@@ -324,6 +334,7 @@ export class EngineMaterials {
     this.copy.dispose();
     this.step.dispose();
     this.display.dispose();
+    this.stateTextureDisplay.dispose();
     this.brush.dispose();
     this.canvasTransform.dispose();
     this.stateCountMutation.dispose();

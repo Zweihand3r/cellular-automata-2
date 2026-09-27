@@ -27,6 +27,11 @@ The CA console is a debug and experimentation surface. It is not meant to become
 - `swatches.*` for color-picker history and saved palettes.
 - `debug.*` for inspection and probes.
 
+`visual.output [composed|texture|toggle]` controls the session-only 2D output
+source. Texture output shows simulation RGB directly with opaque alpha and
+keeps the normal visual configuration dormant. It is deliberately unavailable
+for Volume and is not serialized in snapshots.
+
 ## Command Options
 
 Commands are registered with `registerCaConsoleCommand`.

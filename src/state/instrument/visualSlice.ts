@@ -23,6 +23,7 @@ import {
 } from '../../constants/cellSizing';
 import { DEFAULT_CELL_SHAPE } from '../../constants/cellShapes';
 import { getVisualCompositionRecipe } from '../../constants/visualCompositions';
+import { DEFAULT_VISUAL_OUTPUT_MODE } from '../../constants/visualOutputModes';
 import { clamp, clampInteger } from '../../utilities/numberUtils';
 import { getStartupSessionVisualProfile } from '../../visual/startupVisualProfile';
 import type {
@@ -51,6 +52,7 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
   glowEnabled: false,
   glowRadius: DEFAULT_GLOW_RADIUS,
   persistenceAmount: 0,
+  visualOutputMode: DEFAULT_VISUAL_OUTPUT_MODE,
   setBackgroundColor: (backgroundColor) => {
     set({ backgroundColor });
   },
@@ -138,6 +140,9 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
   },
   setPersistenceAmount: (persistenceAmount) => {
     set({ persistenceAmount: clamp(persistenceAmount, 0, 1) });
+  },
+  setVisualOutputMode: (visualOutputMode) => {
+    set({ visualOutputMode });
   },
   updateAgeGradientStop: (index, nextStop) => {
     set((state) => ({
