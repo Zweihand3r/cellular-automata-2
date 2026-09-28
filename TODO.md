@@ -1,20 +1,12 @@
 # TODO
 
-## Lifecycle-Led Instrument Randomizer
+1. Implement more global randomizer strategies. Some ideas:
+- Bloom
+- Glider heaven (Rules which produces lots of gliders like Faders) 
+- Lifelike
+- We could add our current Any as a Random mode and keep Any for which strategy gets rolled
 
-Status: **Deferred refactor**
-
-Revisit after the 2D and 3D instruments are closer to feature complete. The
-current randomizer follows control-panel domains and treats Age/Trails timing
-mainly as visual state; instead, lifecycle should guide full-instrument
-composition.
-
-- Make lifecycle timing—Age/Trails length and looping—a first-class randomizer
-  context.
-- Add global gestures such as Pulse, Rise, Flare, and Flow, composed as:
-  gesture → lifecycle → rule → seed → visual/form response.
-- Treat gestures as weighted affinities, not fixed recipes.
-- Let locked lifecycle values constrain and inform downstream choices.
-- Keep section randomizers independently useful for targeted changes.
-- Coordinate age-driven color, sizing, and future temporal effects without
-  coupling the 2D and 3D live stores.
+## Refinements
+1. Add a way for users to paste rle snippets and decode them
+2. Add a way to generate rle from the current grid state
+3. Remove phase offset from seed mode parameters and use the area offsets for randomizers
