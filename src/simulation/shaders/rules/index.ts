@@ -48,6 +48,43 @@ export function getRuleStepFragmentShader({
   return shader;
 }
 
+export function getSplitRuleStepFragmentShader({
+  lineageEncoding,
+  lineageRuleStrategy,
+  neighborhoodId,
+}: {
+  lineageEncoding: LineageEncoding;
+  lineageRuleStrategy: LineageRuleStrategy;
+  neighborhoodId: RuleNeighborhoodId;
+}) {
+  const cacheKey = [
+    'split',
+    'analytic-line',
+    neighborhoodId,
+    lineageRuleStrategy,
+    lineageEncoding,
+  ].join('|');
+  const cachedShader = ruleStepFragmentShaderCache.get(cacheKey);
+
+  if (cachedShader) {
+    return cachedShader;
+  }
+
+  const usesCustomNeighborhoodMask = neighborhoodId === 'custom';
+  const neighbors = getRuleStepNeighbors(neighborhoodId);
+  const shader = createRuleStepFragmentShader(
+    neighbors,
+    neighbors.length,
+    lineageRuleStrategy,
+    lineageEncoding,
+    usesCustomNeighborhoodMask,
+    'analytic-line',
+  );
+  ruleStepFragmentShaderCache.set(cacheKey, shader);
+
+  return shader;
+}
+
 function getRuleStepNeighbors(
   neighborhoodId: RuleNeighborhoodId,
 ): readonly RuleStepNeighbor[] {

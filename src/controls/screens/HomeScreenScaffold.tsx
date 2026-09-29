@@ -23,6 +23,7 @@ const homeSectionIds: ControlSectionId[] = [
   'grid',
   'planet',
   'rule',
+  'rule-split',
   'seed',
   'visual',
   'lineages',

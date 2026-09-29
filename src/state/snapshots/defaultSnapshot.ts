@@ -28,6 +28,7 @@ import {
 } from '../../constants/brushOptions';
 import { DEFAULT_LINEAGES } from '../../constants/lineages';
 import { DEFAULT_MOORE8_RULE } from '../../constants/rulePresets';
+import { DEFAULT_RULE_SPLIT_SETTINGS } from '../../constants/ruleSplit';
 import { DEFAULT_SEED_LINEAGE_STAMP_MODE } from '../../constants/seedOptions';
 import { DEFAULT_CUSTOM_BRUSH_SETTINGS } from '../../simulation/brush/brushMasks';
 import {
@@ -37,6 +38,7 @@ import {
 import { DEFAULT_SEED_SETTINGS } from '../../simulation/seeding/seedPatterns';
 import { INITIAL_SEED_REGION } from '../../simulation/seeding/seedRegion';
 import { createRulePresetSource } from '../../simulation/rules/ruleCatalog';
+import { cloneRuleSplitSettings } from '../../simulation/rules/ruleSplit';
 import {
   createRuleNeighborhoodPresetMask,
   DEFAULT_RULE_NEIGHBORHOOD,
@@ -93,6 +95,7 @@ export const DEFAULT_INSTRUMENT_SNAPSHOT: FlatInstrumentSnapshot = {
       name: DEFAULT_MOORE8_RULE.name,
       neighborhoodId: DEFAULT_RULE_NEIGHBORHOOD,
     }),
+    ruleSplit: cloneRuleSplitSettings(DEFAULT_RULE_SPLIT_SETTINGS),
     seedPatternId: DEFAULT_SEED_SETTINGS.patternId,
     seedParameters: { ...DEFAULT_SEED_SETTINGS.parameters },
     seedRegion: { ...INITIAL_SEED_REGION },
@@ -167,6 +170,7 @@ export function createSnapshotFromPartial(
       rulePresetSource: state.rulePresetSource
         ? { ...state.rulePresetSource }
         : null,
+      ruleSplit: cloneRuleSplitSettings(state.ruleSplit),
       seedParameters: { ...state.seedParameters },
       seedRegion: { ...state.seedRegion },
       cellSizing: cloneCellSizingSettings(state.cellSizing),

@@ -2,11 +2,17 @@ import type {
   NeighborhoodRuleMasks,
   RuleNeighborhoodId,
 } from '../../rules/ruleNeighborhood';
-import { getRuleStepFragmentShader } from '../../shaders/rules';
+import {
+  getRuleStepFragmentShader,
+  getSplitRuleStepFragmentShader,
+} from '../../shaders/rules';
 import type { EngineMaterials } from './EngineMaterials';
 import type { EngineResources } from './EngineResources';
 import type { EngineTargets } from './EngineTargets';
-import type { EngineVisualSettings } from '../engineTypes';
+import type {
+  EngineRuleSplitSettings,
+  EngineVisualSettings,
+} from '../engineTypes';
 import type {
   LineageEncoding,
   LineageRuleStrategy,
@@ -19,17 +25,21 @@ export class SimulationPass {
   private lineageEncoding: LineageEncoding = 'indexed';
   private lineageRuleStrategy: LineageRuleStrategy = 'none';
   private neighborhoodId: RuleNeighborhoodId;
+  private ruleSplitEnabled: boolean;
 
   constructor(
     resources: EngineResources,
     targets: EngineTargets,
     materials: EngineMaterials,
     neighborhoodId: RuleNeighborhoodId,
+    ruleSplitSettings: EngineRuleSplitSettings,
   ) {
     this.resources = resources;
     this.targets = targets;
     this.materials = materials;
     this.neighborhoodId = neighborhoodId;
+    this.ruleSplitEnabled = ruleSplitSettings.enabled;
+    this.setRuleSplitSettings(ruleSplitSettings);
   }
 
   setWrapGrid(wrapGrid: boolean) {
@@ -44,6 +54,19 @@ export class SimulationPass {
       ruleMasks.customNeighborhoodMask;
     this.materials.step.uniforms.stateCount.value = ruleMasks.stateCount;
     this.materials.step.uniforms.survivalMask.value = ruleMasks.survival;
+  }
+
+  setRuleSplitSettings(settings: EngineRuleSplitSettings) {
+    this.ruleSplitEnabled = settings.enabled;
+    this.materials.step.uniforms.secondaryBirthMask.value =
+      settings.secondaryRuleMasks.birth;
+    this.materials.step.uniforms.secondarySurvivalMask.value =
+      settings.secondaryRuleMasks.survival;
+    this.materials.step.uniforms.secondaryStateCount.value =
+      settings.secondaryRuleMasks.stateCount;
+    this.materials.step.uniforms.ruleSplitBoundary.value =
+      settings.boundary === 'isolated' ? 1 : 0;
+    this.syncFragmentShader();
   }
 
   setSelectedLineageId(selectedLineageId: number) {
@@ -78,7 +101,10 @@ export class SimulationPass {
   }
 
   private syncFragmentShader() {
-    const fragmentShader = getRuleStepFragmentShader({
+    const getFragmentShader = this.ruleSplitEnabled
+      ? getSplitRuleStepFragmentShader
+      : getRuleStepFragmentShader;
+    const fragmentShader = getFragmentShader({
       lineageEncoding: this.lineageEncoding,
       lineageRuleStrategy: this.lineageRuleStrategy,
       neighborhoodId: this.neighborhoodId,

@@ -13,6 +13,7 @@ import {
 import { createBrushStampPayload } from '../simulation/brush/brushStamp';
 import { useAutomataEngine } from '../simulation/engine/useAutomataEngine';
 import { createNeighborhoodRuleMasks } from '../simulation/rules/ruleNeighborhood';
+import { getMaximumActiveRuleStateCount } from '../simulation/rules/ruleSplit';
 import type { SeedSource } from '../simulation/seeding/seedTypes';
 import {
   selectLineageColorsActive,
@@ -66,6 +67,7 @@ export function AutomataCanvas() {
   const ruleNeighborhoodMask = useInstrumentStore(
     (state) => state.ruleNeighborhoodMask,
   );
+  const ruleSplit = useInstrumentStore((state) => state.ruleSplit);
   const seedModeId = useInstrumentStore((state) => state.seedModeId);
   const fixedSeedPattern = useInstrumentStore((state) => state.fixedSeedPattern);
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
@@ -135,6 +137,18 @@ export function AutomataCanvas() {
   const ruleMasks = useMemo(
     () => createNeighborhoodRuleMasks(rule, ruleNeighborhoodMask),
     [rule, ruleNeighborhoodMask],
+  );
+  const ruleSplitSettings = useMemo(
+    () => ({
+      boundary: ruleSplit.boundary,
+      enabled: ruleSplit.enabled,
+      selector: ruleSplit.selector,
+      secondaryRuleMasks: createNeighborhoodRuleMasks(
+        ruleSplit.secondaryRule,
+        ruleNeighborhoodMask,
+      ),
+    }),
+    [ruleNeighborhoodMask, ruleSplit],
   );
   const gridResolution = useMemo(
     () => ({
@@ -265,7 +279,7 @@ export function AutomataCanvas() {
         mode: brushStampMode,
         refractoryState: brushRefractoryState,
       },
-      stateCount: rule.stateCount,
+      stateCount: getMaximumActiveRuleStateCount(rule.stateCount, ruleSplit),
     }),
     [
       ageLength,
@@ -277,6 +291,7 @@ export function AutomataCanvas() {
       trailLoop,
       trailOnset,
       rule.stateCount,
+      ruleSplit,
     ],
   );
   const visualSettings = useMemo(
@@ -372,6 +387,7 @@ export function AutomataCanvas() {
       displayMode === 'flat' &&
       (seedModeId !== 'image' || Boolean(imageSeedAsset)),
     ruleMasks,
+    ruleSplitSettings,
     speed,
     stepToken,
     viewportZoom,

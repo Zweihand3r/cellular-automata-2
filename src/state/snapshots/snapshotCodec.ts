@@ -34,6 +34,12 @@ import {
   MIN_RULE_STATE_COUNT,
 } from '../../simulation/rules/ruleStateCount';
 import {
+  RULE_SPLIT_LINE_ANGLE_MAX,
+  RULE_SPLIT_LINE_ANGLE_MIN,
+  RULE_SPLIT_LINE_POSITION_MAX,
+  RULE_SPLIT_LINE_POSITION_MIN,
+} from '../../simulation/rules/ruleSplit';
+import {
   createSnapshotFromPartial,
   DEFAULT_INSTRUMENT_SNAPSHOT,
 } from './defaultSnapshot';
@@ -281,7 +287,10 @@ function validateRecord(
       continue;
     }
 
-    if (fieldPath === 'state.rulePresetSource') {
+    if (
+      fieldPath === 'state.rulePresetSource'
+      || fieldPath === 'state.ruleSplit.secondaryRulePresetSource'
+    ) {
       validateRulePresetSource(fieldValue, fieldPath);
       continue;
     }
@@ -451,6 +460,25 @@ function validateFlatEnums(value: unknown) {
   assertEnum(value, 'planetProjection', ['sphere', 'plane']);
   assertEnum(value, 'cellShape', CELL_SHAPES);
 
+  if (isRecord(value.ruleSplit)) {
+    assertEnum(value.ruleSplit, 'boundary', ['mutual', 'isolated']);
+
+    if (isRecord(value.ruleSplit.selector)) {
+      assertEnum(
+        value.ruleSplit.selector,
+        'kind',
+        ['analytic'],
+        'state.ruleSplit.selector',
+      );
+      assertEnum(
+        value.ruleSplit.selector,
+        'shape',
+        ['line'],
+        'state.ruleSplit.selector',
+      );
+    }
+  }
+
   validateCellSizingEnums(value);
 }
 
@@ -611,12 +639,21 @@ function validateFlatStateRelations(value: Record<string, unknown>) {
   );
 
   const rule = value.rule as Record<string, unknown>;
+  const secondaryRule = isRecord(value.ruleSplit)
+    && value.ruleSplit.enabled === true
+    && isRecord(value.ruleSplit.secondaryRule)
+    ? value.ruleSplit.secondaryRule
+    : null;
+  const maximumActiveStateCount = Math.max(
+    Number(rule.stateCount),
+    Number(secondaryRule?.stateCount ?? rule.stateCount),
+  );
 
   assertWholeNumberInRange(
     value,
     'brushRefractoryState',
     1,
-    Math.max(1, getRefractoryStateCount(Number(rule.stateCount))),
+    Math.max(1, getRefractoryStateCount(maximumActiveStateCount)),
   );
   assertWholeNumberInRange(
     value,
@@ -642,6 +679,41 @@ function validateFlatStateRelations(value: Record<string, unknown>) {
     rule,
     getActiveRuleNeighborCount(ruleNeighborhoodMask),
   );
+
+  if (
+    isRecord(value.ruleSplit)
+    && isRecord(value.ruleSplit.secondaryRule)
+  ) {
+    validateRuleStateCount(
+      value.ruleSplit.secondaryRule.stateCount,
+      'state.ruleSplit.secondaryRule.stateCount',
+    );
+    validateRuleCounts(
+      value.ruleSplit.secondaryRule,
+      getActiveRuleNeighborCount(ruleNeighborhoodMask),
+      'state.ruleSplit.secondaryRule',
+    );
+  }
+
+  if (
+    isRecord(value.ruleSplit)
+    && isRecord(value.ruleSplit.selector)
+  ) {
+    assertNumberInRange(
+      value.ruleSplit.selector,
+      'angleDegrees',
+      RULE_SPLIT_LINE_ANGLE_MIN,
+      RULE_SPLIT_LINE_ANGLE_MAX,
+      'state.ruleSplit.selector',
+    );
+    assertNumberInRange(
+      value.ruleSplit.selector,
+      'position',
+      RULE_SPLIT_LINE_POSITION_MIN,
+      RULE_SPLIT_LINE_POSITION_MAX,
+      'state.ruleSplit.selector',
+    );
+  }
 }
 
 function validateVolumeStateRelations(value: Record<string, unknown>) {
@@ -824,7 +896,10 @@ function validateFixedPatternSelection(value: unknown, path: string) {
   }
 }
 
-function validateRuleStateCount(stateCount: unknown) {
+function validateRuleStateCount(
+  stateCount: unknown,
+  path = 'state.rule.stateCount',
+) {
   if (
     stateCount !== undefined
     && (
@@ -834,7 +909,7 @@ function validateRuleStateCount(stateCount: unknown) {
     )
   ) {
     throw new Error(
-      `Snapshot state.rule.stateCount must be between ${MIN_RULE_STATE_COUNT} and ${MAX_RULE_STATE_COUNT}.`,
+      `Snapshot ${path} must be between ${MIN_RULE_STATE_COUNT} and ${MAX_RULE_STATE_COUNT}.`,
     );
   }
 }
@@ -842,6 +917,7 @@ function validateRuleStateCount(stateCount: unknown) {
 function validateRuleCounts(
   rule: Record<string, unknown>,
   maxNeighborCount: number,
+  path = 'state.rule',
 ) {
   for (const key of ['birth', 'survival']) {
     const counts = rule[key];
@@ -855,7 +931,7 @@ function validateRuleCounts(
       ))
     ) {
       throw new Error(
-        `Snapshot state.rule.${key} must contain whole numbers between 0 and ${maxNeighborCount}.`,
+        `Snapshot ${path}.${key} must contain whole numbers between 0 and ${maxNeighborCount}.`,
       );
     }
   }
@@ -894,6 +970,7 @@ function assertEnum(
   record: Record<string, unknown>,
   key: string,
   allowedValues: readonly string[],
+  path = 'state',
 ) {
   if (
     key in record
@@ -903,7 +980,7 @@ function assertEnum(
     )
   ) {
     throw new Error(
-      `Snapshot state.${key} must be one of: ${allowedValues.join(', ')}.`,
+      `Snapshot ${path}.${key} must be one of: ${allowedValues.join(', ')}.`,
     );
   }
 }

@@ -26,7 +26,13 @@ const B0_PAUSED_WARNING_MESSAGE =
 export function useRuleSafetyNotifications() {
   useEffect(() => {
     const instrumentSafety = subscribeToRuleSafety({
-      getBirth: (state) => state.rule.birth,
+      getHasRisk: (state) => (
+        hasZeroNeighborBirth(state.rule)
+        || (
+          state.ruleSplit.enabled
+          && hasZeroNeighborBirth(state.ruleSplit.secondaryRule)
+        )
+      ),
       getIsPlaying: (state) => state.isPlaying,
       getSpeed: (state) => state.speed,
       isEnabled: () => useUiStore.getState().isB0SafetyPauseEnabled,
@@ -54,7 +60,7 @@ export function useRuleSafetyNotifications() {
       subscribe: useInstrumentStore.subscribe,
     });
     const volumeSafety = subscribeToRuleSafety({
-      getBirth: (state) => state.birth,
+      getHasRisk: (state) => hasZeroNeighborBirth({ birth: state.birth }),
       getIsPlaying: (state) => state.isPlaying,
       getSpeed: (state) => state.speed,
       isEnabled: () => useUiStore.getState().isB0SafetyPauseEnabled,
@@ -102,7 +108,7 @@ export function useRuleSafetyNotifications() {
 }
 
 type RuleSafetySubscriptionOptions<State> = RuleSafetyWarningActions & {
-  getBirth: (state: State) => readonly number[];
+  getHasRisk: (state: State) => boolean;
   getIsPlaying: (state: State) => boolean;
   getSpeed: (state: State) => number;
   isEnabled: () => boolean;
@@ -115,7 +121,7 @@ type RuleSafetySubscriptionOptions<State> = RuleSafetyWarningActions & {
 };
 
 function subscribeToRuleSafety<State>({
-  getBirth,
+  getHasRisk,
   getIsPlaying,
   getSpeed,
   isEnabled,
@@ -138,10 +144,8 @@ function subscribeToRuleSafety<State>({
   };
 
   const unsubscribe = subscribe((state, previousState) => {
-    const hasRisk = hasZeroNeighborBirth({ birth: getBirth(state) });
-    const hadRisk = hasZeroNeighborBirth({
-      birth: getBirth(previousState),
-    });
+    const hasRisk = getHasRisk(state);
+    const hadRisk = getHasRisk(previousState);
 
     if (!hadRisk && hasRisk) {
       dismissWarning();

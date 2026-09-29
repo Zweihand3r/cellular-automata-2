@@ -5,11 +5,20 @@ import type {
   LineageRuleStrategy,
 } from '../../lineageEncoding';
 import { createRuleLineageShader } from './ruleLineage';
+import {
+  createRuleSplitSelectorFunctions,
+  createRuleSplitSelectorUniforms,
+  type RuleSplitSelectorShaderKind,
+} from '../ruleSplitSelector';
 
 export type RuleStepNeighbor = {
   id: string;
   offset: string;
 };
+
+export type RuleStepRegionSelectorKind =
+  | 'none'
+  | RuleSplitSelectorShaderKind;
 
 export function createRuleStepFragmentShader(
   neighbors: readonly RuleStepNeighbor[],
@@ -17,7 +26,9 @@ export function createRuleStepFragmentShader(
   lineageRuleStrategy: LineageRuleStrategy,
   lineageEncoding: LineageEncoding,
   usesCustomNeighborhoodMask = false,
+  regionSelectorKind: RuleStepRegionSelectorKind = 'none',
 ) {
+  const ruleSplitEnabled = regionSelectorKind !== 'none';
   const maskSize = maxNeighborCount + 1;
   const lineageShader = createRuleLineageShader({
     lineageEncoding,
@@ -30,7 +41,12 @@ uniform sampler2D stateTexture;
 uniform vec2 gridSize;
 uniform bool wrapGrid;
 uniform float birthMask[${maskSize}];
-uniform float survivalMask[${maskSize}];${
+uniform float survivalMask[${maskSize}];${ruleSplitEnabled ? `
+uniform float secondaryBirthMask[${maskSize}];
+uniform float secondarySurvivalMask[${maskSize}];
+uniform float secondaryStateCount;
+${createRuleSplitSelectorUniforms(regionSelectorKind as RuleSplitSelectorShaderKind)}
+uniform float ruleSplitBoundary;` : ''}${
   usesCustomNeighborhoodMask
     ? `\nuniform float customNeighborhoodMask[${neighbors.length}];`
     : ''
@@ -48,6 +64,12 @@ ${cellStateShader}
 ${cellPhaseShader}
 
 const float BYTE_SCALE = 255.0;
+
+${ruleSplitEnabled
+    ? createRuleSplitSelectorFunctions(
+        regionSelectorKind as RuleSplitSelectorShaderKind,
+      ) + createRuleSplitBoundaryHelpers()
+    : ''}
 
 vec4 sampleCell(vec2 offset) {
   vec2 sampleUv = vUv + offset / gridSize;
@@ -80,10 +102,28 @@ float advanceTrailPhase(float phase) {
 }
 
 void main() {
-${createNeighborSampleBlock(neighbors, usesCustomNeighborhoodMask)}
+${ruleSplitEnabled ? '  float ruleSplitRegion = ruleSplitRegionForUv(vUv);\n' : ''}${createNeighborSampleBlock(
+  neighbors,
+  usesCustomNeighborhoodMask,
+  ruleSplitEnabled,
+)}
   float neighbors = ${createNeighborSumExpression(neighbors)};
   vec4 previousCell = texture2D(stateTexture, vUv);
-  float previousState = unpackCellStateByte(previousCell.r);
+  float storedState = unpackCellStateByte(previousCell.r);
+  float currentStateCount = ${ruleSplitEnabled
+    ? 'mix(stateCount, secondaryStateCount, ruleSplitRegion)'
+    : 'stateCount'};
+  float maximumRefractoryState = max(
+    floor(currentStateCount + 0.5) - 2.0,
+    0.0
+  );
+  float previousState = ${ruleSplitEnabled
+    ? `mix(
+    min(storedState, maximumRefractoryState),
+    storedState,
+    isAliveCellStateByte(storedState)
+  )`
+    : 'storedState'};
   float alive = isAliveCellStateByte(previousState);
   float empty = isEmptyCellStateByte(previousState);
   float ruleDead = isRuleDeadCellStateByte(previousState);
@@ -93,11 +133,19 @@ ${createNeighborSampleBlock(neighbors, usesCustomNeighborhoodMask)}
     ruleDead *
     isTrailCellPhase(previousPhaseCode);
   float previousPhase = unpackCellPhase(previousPhaseCode);
-  float survives = alive * enabledFor(neighbors, survivalMask);
-  float born = empty * enabledFor(neighbors, birthMask);
+${ruleSplitEnabled ? `  float survives = alive * mix(
+    enabledFor(neighbors, survivalMask),
+    enabledFor(neighbors, secondarySurvivalMask),
+    ruleSplitRegion
+  );
+  float born = empty * mix(
+    enabledFor(neighbors, birthMask),
+    enabledFor(neighbors, secondaryBirthMask),
+    ruleSplitRegion
+  );` : `  float survives = alive * enabledFor(neighbors, survivalMask);
+  float born = empty * enabledFor(neighbors, birthMask);`}
   float nextState = max(survives, born);
   float justDied = alive * (1.0 - survives);
-  float maximumRefractoryState = max(floor(stateCount + 0.5) - 2.0, 0.0);
   float nextRefractoryState =
     justDied * maximumRefractoryState +
     refractory * max(min(previousState, maximumRefractoryState) - 1.0, 0.0);
@@ -138,15 +186,47 @@ ${lineageShader.transition}
 function createNeighborSampleBlock(
   neighbors: readonly RuleStepNeighbor[],
   usesCustomNeighborhoodMask: boolean,
+  ruleSplitEnabled: boolean,
 ) {
   return neighbors
     .map(
       (neighbor, index) => `  vec4 neighbor${neighbor.id} = sampleCell(${neighbor.offset});
   float alive${neighbor.id} = isAliveCellState(neighbor${neighbor.id}.r)${
     usesCustomNeighborhoodMask ? ` * customNeighborhoodMask[${index}]` : ''
+  }${
+    ruleSplitEnabled
+      ? ` * ruleSplitNeighborEnabled(${neighbor.offset}, ruleSplitRegion)`
+      : ''
   };`,
     )
     .join('\n');
+}
+
+function createRuleSplitBoundaryHelpers() {
+  return /* glsl */ `
+float ruleSplitNeighborEnabled(vec2 offset, float currentRegion) {
+  if (ruleSplitBoundary < 0.5) {
+    return 1.0;
+  }
+
+  vec2 sampleUv = vUv + offset / gridSize;
+
+  if (wrapGrid) {
+    sampleUv = fract(sampleUv);
+  } else if (
+    sampleUv.x < 0.0 ||
+    sampleUv.y < 0.0 ||
+    sampleUv.x >= 1.0 ||
+    sampleUv.y >= 1.0
+  ) {
+    return 1.0;
+  }
+
+  float neighborRegion = ruleSplitRegionForUv(sampleUv);
+
+  return 1.0 - step(0.5, abs(neighborRegion - currentRegion));
+}
+`;
 }
 
 function createEnabledForTerms(maxNeighborCount: number) {

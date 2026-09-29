@@ -4,32 +4,41 @@ import type { LineageDisplayStrategy } from '../lineageEncoding';
 import { gradientColorShader } from './gradientColor';
 import { createLineageColorShader } from './lineageColor';
 import { cellSizingFactorShader } from './cellSizing';
+import {
+  createRuleSplitSelectorFunctions,
+  createRuleSplitSelectorUniforms,
+  type RuleSplitSelectorShaderKind,
+} from './ruleSplitSelector';
 
-const displayFragmentShaderCache = new Map<
-  LineageDisplayStrategy,
-  string
->();
+type DisplayRegionSelectorKind = 'none' | RuleSplitSelectorShaderKind;
+
+const displayFragmentShaderCache = new Map<string, string>();
 
 export function getDisplayFragmentShader(
   lineageDisplayStrategy: LineageDisplayStrategy,
+  regionSelectorKind: DisplayRegionSelectorKind = 'none',
 ) {
-  const cachedShader = displayFragmentShaderCache.get(
-    lineageDisplayStrategy,
-  );
+  const cacheKey = `${lineageDisplayStrategy}|${regionSelectorKind}`;
+  const cachedShader = displayFragmentShaderCache.get(cacheKey);
 
   if (cachedShader) {
     return cachedShader;
   }
 
-  const shader = createDisplayFragmentShader(lineageDisplayStrategy);
-  displayFragmentShaderCache.set(lineageDisplayStrategy, shader);
+  const shader = createDisplayFragmentShader(
+    lineageDisplayStrategy,
+    regionSelectorKind,
+  );
+  displayFragmentShaderCache.set(cacheKey, shader);
 
   return shader;
 }
 
 function createDisplayFragmentShader(
   lineageDisplayStrategy: LineageDisplayStrategy,
+  regionSelectorKind: DisplayRegionSelectorKind,
 ) {
+  const ruleSplitEnabled = regionSelectorKind !== 'none';
   const lineageColorShader =
     lineageDisplayStrategy === 'none'
       ? ''
@@ -54,6 +63,9 @@ uniform float lineageMixAmount;`
 
   return /* glsl */ `
 uniform sampler2D stateTexture;
+${ruleSplitEnabled ? `uniform vec2 gridSize;
+uniform float secondaryStateCount;
+${createRuleSplitSelectorUniforms(regionSelectorKind as RuleSplitSelectorShaderKind)}` : ''}
 uniform bool cellSizingEnabled;
 uniform float livingCellSizingMode;
 uniform vec2 livingCellSizingRange;
@@ -92,6 +104,12 @@ ${gradientColorShader}
 
 ${cellSizingFactorShader}
 
+${ruleSplitEnabled
+    ? createRuleSplitSelectorFunctions(
+        regionSelectorKind as RuleSplitSelectorShaderKind,
+      )
+    : ''}
+
 vec3 colorForAge(float age) {
   return colorForGradient(
     age,
@@ -123,12 +141,22 @@ ${lineageFunctions}
 
 void main() {
   vec4 cell = texture2D(stateTexture, vUv);
-  float alive = isAliveCellState(cell.r);
-  float stateByte = unpackCellStateByte(cell.r);
+${ruleSplitEnabled ? '  float ruleSplitRegion = ruleSplitRegionForUv(vUv);\n' : ''}  float storedStateByte = unpackCellStateByte(cell.r);
+  float currentStateCount = ${ruleSplitEnabled
+    ? 'mix(stateCount, secondaryStateCount, ruleSplitRegion)'
+    : 'stateCount'};
   float maximumRefractoryState = max(
-    floor(stateCount + 0.5) - 2.0,
+    floor(currentStateCount + 0.5) - 2.0,
     0.0
   );
+  float stateByte = ${ruleSplitEnabled
+    ? `mix(
+    min(storedStateByte, maximumRefractoryState),
+    storedStateByte,
+    isAliveCellStateByte(storedStateByte)
+  )`
+    : 'storedStateByte'};
+  float alive = isAliveCellStateByte(stateByte);
   float refractory =
     step(0.5, maximumRefractoryState) *
     isRuleDeadCellStateByte(stateByte) *
@@ -147,7 +175,7 @@ void main() {
 
   float phaseCode = unpackCellPhaseCode(cell.gb);
   float taggedTrail =
-    isRuleDeadCellState(cell.r) * isTrailCellPhase(phaseCode);
+    isRuleDeadCellStateByte(stateByte) * isTrailCellPhase(phaseCode);
   float phase = unpackCellPhase(phaseCode);
   vec3 liveColor = monoColor;
 

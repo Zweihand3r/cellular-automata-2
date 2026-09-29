@@ -14,6 +14,10 @@ import type {
 } from '../brush/brushTypes';
 import type { NeighborhoodRuleMasks } from '../rules/ruleNeighborhood';
 import type {
+  RuleSplitBoundary,
+  RuleSplitSelector,
+} from '../rules/ruleSplit';
+import type {
   SeedPreviewInspectionMode,
   SeedSource,
 } from '../seeding/seedTypes';
@@ -26,11 +30,19 @@ export type AutomataEngineOptions = {
   planetViewSettings: PlanetViewSettings;
   wrapGrid: boolean;
   ruleMasks: NeighborhoodRuleMasks;
+  ruleSplitSettings: EngineRuleSplitSettings;
   visualSettings: EngineVisualSettings;
   seedSource: SeedSource;
   selectedLineageId: number;
   onGridMetricsChange?: (metrics: GridMetrics) => void;
   onViewportZoomChange?: (viewportZoom: number) => void;
+};
+
+export type EngineRuleSplitSettings = {
+  boundary: RuleSplitBoundary;
+  enabled: boolean;
+  selector: RuleSplitSelector;
+  secondaryRuleMasks: NeighborhoodRuleMasks;
 };
 
 export type EngineVisualSettings = {

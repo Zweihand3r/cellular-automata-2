@@ -1,6 +1,9 @@
 import { REFRACTORY_LAYER_RANDOMIZER_STYLES } from '../../../visual/visualLayerRandomizerContract';
 import { getRefractoryStateCount } from '../../../simulation/rules/ruleStateCount';
-import { useInstrumentStore } from '../../../state/useInstrumentStore';
+import {
+  selectMaximumActiveRuleStateCount,
+  useInstrumentStore,
+} from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
 import { ControlOverrideNote } from '../../components/layout/ControlOverrideNote';
 import { RuleStateCountControl } from '../../components/domain/rules/RuleStateCountControl';
@@ -17,7 +20,7 @@ export function RefractoryVisualControls({
   onCustomizeOpen,
   variant = 'editor',
 }: RefractoryVisualControlsProps) {
-  const stateCount = useInstrumentStore((state) => state.rule.stateCount);
+  const stateCount = useInstrumentStore(selectMaximumActiveRuleStateCount);
   const stops = useInstrumentStore(
     (state) => state.refractoryGradientStops,
   );

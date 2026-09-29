@@ -1,10 +1,33 @@
 import { cellStateShader } from '../cellState';
 import { cellPhaseShader } from '../cellPhase';
+import {
+  createRuleSplitSelectorFunctions,
+  createRuleSplitSelectorUniforms,
+} from './ruleSplitSelector';
 
-export const brushFragmentShader = /* glsl */ `
+const brushFragmentShaderCache = new Map<boolean, string>();
+
+export function getBrushFragmentShader(ruleSplitEnabled = false) {
+  const cachedShader = brushFragmentShaderCache.get(ruleSplitEnabled);
+
+  if (cachedShader) {
+    return cachedShader;
+  }
+
+  const shader = createBrushFragmentShader(ruleSplitEnabled);
+  brushFragmentShaderCache.set(ruleSplitEnabled, shader);
+
+  return shader;
+}
+
+function createBrushFragmentShader(ruleSplitEnabled: boolean) {
+  return /* glsl */ `
 uniform sampler2D stateTexture;
 uniform sampler2D brushMaskTexture;
 uniform vec2 gridSize;
+${ruleSplitEnabled ? `uniform float stateCount;
+uniform float secondaryStateCount;
+${createRuleSplitSelectorUniforms('analytic-line')}` : ''}
 uniform vec2 brushCenter;
 uniform vec2 brushMaskSize;
 uniform float brushSize;
@@ -22,6 +45,19 @@ ${cellPhaseShader}
 
 const float BYTE_SCALE = 255.0;
 const float MAX_LINEAGE_ID = 7.0;
+
+${ruleSplitEnabled
+    ? `${createRuleSplitSelectorFunctions('analytic-line')}
+float maximumBrushRefractoryState() {
+  float currentStateCount = mix(
+    stateCount,
+    secondaryStateCount,
+    ruleSplitRegionForUv(vUv)
+  );
+
+  return max(floor(currentStateCount + 0.5) - 2.0, 0.0);
+}`
+    : ''}
 
 float squareMask(vec2 cell, vec2 brushMin, vec2 brushMax) {
   return
@@ -106,9 +142,16 @@ void main() {
       return;
     }
 
+    float requestedRefractoryState =
+      clamp(floor(brushRefractoryState + 0.5), 1.0, 254.0);
     float refractoryState = brushStampMode < 1.5
       ? 0.0
-      : clamp(floor(brushRefractoryState + 0.5), 1.0, 254.0);
+      : ${ruleSplitEnabled
+        ? `step(0.5, maximumBrushRefractoryState()) * min(
+          requestedRefractoryState,
+          maximumBrushRefractoryState()
+        )`
+        : 'requestedRefractoryState'};
     gl_FragColor = vec4(
       refractoryState / BYTE_SCALE,
       packTrailCellPhase(brushStampPhase),
@@ -120,3 +163,6 @@ void main() {
   gl_FragColor = previousCell;
 }
 `;
+}
+
+export const brushFragmentShader = getBrushFragmentShader();

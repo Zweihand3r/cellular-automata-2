@@ -5,7 +5,10 @@ import {
   TRAIL_LAYER_RANDOMIZER_STYLES,
 } from '../../visual/visualLayerRandomizerContract';
 import { getVisualCompositionId } from '../../constants/visualCompositions';
-import { useInstrumentStore } from '../../state/useInstrumentStore';
+import {
+  selectMaximumActiveRuleStateCount,
+  useInstrumentStore,
+} from '../../state/useInstrumentStore';
 import { applyVisualPreset } from '../../state/applyVisualPreset';
 import { selectNoCellColorsVisible } from '../../state/instrument/selectors';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
@@ -69,7 +72,7 @@ function ComposedVisualSection({
   const refractoryGradientStops = useInstrumentStore(
     (state) => state.refractoryGradientStops,
   );
-  const ruleStateCount = useInstrumentStore((state) => state.rule.stateCount);
+  const ruleStateCount = useInstrumentStore(selectMaximumActiveRuleStateCount);
   const setBackgroundColor = useInstrumentStore((state) => state.setBackgroundColor);
   const setMonoColorEnabled = useInstrumentStore(
     (state) => state.setMonoColorEnabled,

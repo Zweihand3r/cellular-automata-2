@@ -50,6 +50,7 @@ import {
   applyInstrumentRandomizerPatch,
   selectIndexedLineageControlsAvailable,
   selectHasMultipleLineages,
+  selectMaximumActiveRuleStateCount,
   type InstrumentState,
   useInstrumentStore,
 } from './useInstrumentStore';
@@ -292,7 +293,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
               instrumentId: '2d',
               backgroundBehavior: 'preserve',
               ...familyGeneration,
-              stateCount: state.rule.stateCount,
+              stateCount: selectMaximumActiveRuleStateCount(state),
             },
           ),
         );
@@ -312,7 +313,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
         applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
           createRandomRefractoryGradientPatch(
             state,
-            state.rule.stateCount,
+            selectMaximumActiveRuleStateCount(state),
             strategies.refractoryGradient,
             visualLayerColorLinks.refractory,
             visualGenerationContext,
@@ -337,7 +338,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
           'visual-randomizer',
           (state) => createRandomRefractoryGradientStopColorsPatch(
             state,
-            state.rule.stateCount,
+            selectMaximumActiveRuleStateCount(state),
             '2d',
           ),
         );

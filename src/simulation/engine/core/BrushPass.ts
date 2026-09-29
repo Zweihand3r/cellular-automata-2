@@ -1,10 +1,15 @@
 import type { DataTexture } from 'three';
 import type { BrushStampPayload } from '../../brush/brushTypes';
+import { getBrushFragmentShader } from '../../shaders/brushFragment';
 import { brushShapeToUniform, createMaskTexture } from './engineTextures';
 import type { EngineMaterials } from './EngineMaterials';
 import type { EngineResources } from './EngineResources';
 import type { EngineTargets } from './EngineTargets';
-import type { BrushStamp } from '../engineTypes';
+import type {
+  BrushStamp,
+  EngineRuleSplitSettings,
+} from '../engineTypes';
+import { usesRegionalRuleStateCount } from '../ruleSplitConfiguration';
 
 export class BrushPass {
   private readonly resources: EngineResources;
@@ -24,6 +29,24 @@ export class BrushPass {
     this.targets = targets;
     this.materials = materials;
     this.emptyMaskTexture = emptyMaskTexture;
+  }
+
+  setRuleConfiguration(
+    stateCount: number,
+    ruleSplitSettings: EngineRuleSplitSettings,
+  ) {
+    const fragmentShader = getBrushFragmentShader(
+      usesRegionalRuleStateCount(stateCount, ruleSplitSettings),
+    );
+
+    if (this.materials.brush.fragmentShader !== fragmentShader) {
+      this.materials.brush.fragmentShader = fragmentShader;
+      this.materials.brush.needsUpdate = true;
+    }
+
+    this.materials.brush.uniforms.stateCount.value = stateCount;
+    this.materials.brush.uniforms.secondaryStateCount.value =
+      ruleSplitSettings.secondaryRuleMasks.stateCount;
   }
 
   paintBrush(

@@ -1,4 +1,5 @@
 import { DEFAULT_MOORE8_RULE } from '../../constants/rulePresets';
+import { DEFAULT_RULE_SPLIT_SETTINGS } from '../../constants/ruleSplit';
 import { getPatternDefinition } from '../../simulation/patterns/patternCatalog';
 import {
   getPatternDocumentedRule,
@@ -9,6 +10,11 @@ import {
   createRulePresetSource,
   normalizeOuterTotalisticRule,
 } from '../../simulation/rules/ruleCatalog';
+import {
+  cloneRuleSplitSettings,
+  createRuleSplitAnalyticLineSelector,
+  createRuleSplitTransition,
+} from '../../simulation/rules/ruleSplit';
 import {
   createRuleNeighborhoodMask,
   createRuleNeighborhoodPresetMask,
@@ -37,6 +43,7 @@ export const createRuleSlice: InstrumentSliceCreator<RuleSlice> = (
     name: DEFAULT_MOORE8_RULE.name,
     neighborhoodId: DEFAULT_RULE_NEIGHBORHOOD,
   }),
+  ruleSplit: cloneRuleSplitSettings(DEFAULT_RULE_SPLIT_SETTINGS),
   applyPatternDocumentedRule: (patternId) => {
     const state = get();
     const definition = getPatternDefinition(patternId);
@@ -178,6 +185,53 @@ export const createRuleSlice: InstrumentSliceCreator<RuleSlice> = (
       createRuleNeighborhoodMask(offsets),
     ));
   },
+  setRuleSplitBoundary: (boundary) => {
+    set((state) => ({
+      ruleSplit: {
+        ...state.ruleSplit,
+        boundary,
+      },
+    }));
+  },
+  setRuleSplitEnabled: (enabled) => {
+    set((state) => ({
+      ruleSplit: {
+        ...state.ruleSplit,
+        enabled,
+      },
+    }));
+  },
+  setRuleSplitLineAngle: (angleDegrees) => {
+    set((state) => ({
+      ruleSplit: {
+        ...state.ruleSplit,
+        selector: createRuleSplitAnalyticLineSelector({
+          ...state.ruleSplit.selector,
+          angleDegrees,
+        }),
+      },
+    }));
+  },
+  setRuleSplitLinePosition: (position) => {
+    set((state) => ({
+      ruleSplit: {
+        ...state.ruleSplit,
+        selector: createRuleSplitAnalyticLineSelector({
+          ...state.ruleSplit.selector,
+          position,
+        }),
+      },
+    }));
+  },
+  selectRuleSplitPreset: (rule, source) => {
+    set((state) => ({
+      ruleSplit: {
+        ...state.ruleSplit,
+        secondaryRule: createRuleSplitTransition(rule),
+        secondaryRulePresetSource: { ...source },
+      },
+    }));
+  },
 });
 
 function cloneRuleConfiguration(
@@ -201,6 +255,7 @@ function cloneRuleConfiguration(
     rulePresetSource: configuration.rulePresetSource
       ? { ...configuration.rulePresetSource }
       : null,
+    ruleSplit: cloneRuleSplitSettings(configuration.ruleSplit),
   };
 }
 

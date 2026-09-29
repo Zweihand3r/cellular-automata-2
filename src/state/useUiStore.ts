@@ -69,6 +69,7 @@ export type ControlSectionId =
   | 'volume-rule-config-moore-presets'
   | 'volume-rule-config-von-neumann-presets'
   | 'rule'
+  | 'rule-split'
   | 'rule-config-presets'
   | 'rule-config-extended-rules'
   | 'settings';
@@ -148,6 +149,7 @@ const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   'volume-rule-config-moore-presets': false,
   'volume-rule-config-von-neumann-presets': false,
   rule: false,
+  'rule-split': true,
   'rule-config-presets': false,
   'rule-config-extended-rules': true,
   settings: true,

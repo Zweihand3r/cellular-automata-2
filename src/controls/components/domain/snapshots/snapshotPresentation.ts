@@ -8,6 +8,7 @@ import {
   getRuleNeighborhoodId,
 } from '../../../../simulation/rules/ruleNeighborhood';
 import { getRefractoryStateCount } from '../../../../simulation/rules/ruleStateCount';
+import { getMaximumActiveRuleStateCount } from '../../../../simulation/rules/ruleSplit';
 import { formatRuleNotation } from '../../../../simulation/rules/ruleNotation';
 import { getSeedPattern } from '../../../../simulation/seeding/seedPatterns';
 import type {
@@ -265,7 +266,10 @@ function createVisualStateDetails(
   });
 
   const stateCount = getRefractoryStateCount(
-    snapshot.state.rule.stateCount,
+    getMaximumActiveRuleStateCount(
+      snapshot.state.rule.stateCount,
+      snapshot.state.ruleSplit,
+    ),
   );
 
   details.push({

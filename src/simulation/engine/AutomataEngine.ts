@@ -35,6 +35,7 @@ import { createMaskTexture } from './core/engineTextures';
 import type {
   AutomataEngineOptions,
   BrushStamp,
+  EngineRuleSplitSettings,
   EngineVisualSettings,
   GridMetrics,
   GridResolutionSettings,
@@ -43,6 +44,7 @@ import type {
   SeedPreviewOverlay,
   ViewportPoint,
 } from './engineTypes';
+import { usesRegionalRuleStateCount } from './ruleSplitConfiguration';
 import {
   areColorsEqual,
   createGradientColorUniforms,
@@ -78,6 +80,7 @@ export class AutomataEngine {
   private selectedLineageId: number;
   private lineageEncoding: LineageEncoding = 'indexed';
   private stateCount: number;
+  private ruleSplitSettings: EngineRuleSplitSettings;
   private latestOutputTexture: Texture | null = null;
   private persistenceWasEnabled = false;
 
@@ -89,6 +92,7 @@ export class AutomataEngine {
     planetViewSettings,
     wrapGrid,
     ruleMasks,
+    ruleSplitSettings,
     visualSettings,
     seedSource,
     selectedLineageId,
@@ -103,6 +107,7 @@ export class AutomataEngine {
     this.seedSource = seedSource;
     this.selectedLineageId = selectedLineageId;
     this.stateCount = ruleMasks.stateCount;
+    this.ruleSplitSettings = ruleSplitSettings;
     this.onGridMetricsChange = onGridMetricsChange;
     this.onViewportZoomChange = onViewportZoomChange;
     this.viewport = new ViewportController();
@@ -118,6 +123,7 @@ export class AutomataEngine {
       emptyMaskTexture: this.emptyMaskTexture,
       wrapGrid,
       ruleMasks,
+      ruleSplitSettings,
       visualSettings,
       viewportOrigin: this.viewport.origin,
       viewportZoom: this.viewport.viewportZoom,
@@ -133,6 +139,7 @@ export class AutomataEngine {
       this.targets,
       this.materials,
       ruleMasks.neighborhoodId,
+      ruleSplitSettings,
     );
     this.simulationPass.setSelectedLineageId(this.selectedLineageId);
     this.stateCountMutationPass = new StateCountMutationPass(
@@ -140,12 +147,20 @@ export class AutomataEngine {
       this.targets,
       this.materials,
     );
+    this.stateCountMutationPass.setRuleConfiguration(
+      this.stateCount,
+      this.ruleSplitSettings,
+    );
     this.seedPass = new SeedPass(this.resources, this.targets, this.materials, this.cellSize);
     this.brushPass = new BrushPass(
       this.resources,
       this.targets,
       this.materials,
       this.emptyMaskTexture,
+    );
+    this.brushPass.setRuleConfiguration(
+      this.stateCount,
+      this.ruleSplitSettings,
     );
     this.gridMutationPass = new GridMutationPass(
       this.resources,
@@ -203,11 +218,54 @@ export class AutomataEngine {
     this.simulationPass.setRuleMasks(ruleMasks);
 
     if (stateCountChanged) {
-      this.stateCountMutationPass.normalize(ruleMasks.stateCount);
       this.stateCount = ruleMasks.stateCount;
       this.materials.display.uniforms.stateCount.value = ruleMasks.stateCount;
+      this.stateCountMutationPass.setRuleConfiguration(
+        this.stateCount,
+        this.ruleSplitSettings,
+      );
+      this.brushPass.setRuleConfiguration(
+        this.stateCount,
+        this.ruleSplitSettings,
+      );
+      this.syncRuleSplitDisplayConfiguration();
+      this.stateCountMutationPass.normalize();
       this.render();
     }
+  }
+
+  setRuleSplitSettings(ruleSplitSettings: EngineRuleSplitSettings) {
+    const previousUsesRegionalStateCount = usesRegionalRuleStateCount(
+      this.stateCount,
+      this.ruleSplitSettings,
+    );
+    const nextUsesRegionalStateCount = usesRegionalRuleStateCount(
+      this.stateCount,
+      ruleSplitSettings,
+    );
+    const stateContractChanged =
+      previousUsesRegionalStateCount !== nextUsesRegionalStateCount
+      || (
+        nextUsesRegionalStateCount
+        && ruleSplitSettings.secondaryRuleMasks.stateCount
+          !== this.ruleSplitSettings.secondaryRuleMasks.stateCount
+      );
+
+    this.ruleSplitSettings = ruleSplitSettings;
+    this.materials.setRuleSplitSelector(ruleSplitSettings.selector);
+    this.simulationPass.setRuleSplitSettings(ruleSplitSettings);
+    this.stateCountMutationPass.setRuleConfiguration(
+      this.stateCount,
+      ruleSplitSettings,
+    );
+    this.brushPass.setRuleConfiguration(this.stateCount, ruleSplitSettings);
+    this.syncRuleSplitDisplayConfiguration();
+
+    if (stateContractChanged) {
+      this.stateCountMutationPass.normalize();
+    }
+
+    this.render();
   }
 
   setVisualSettings(visualSettings: EngineVisualSettings) {
@@ -339,7 +397,12 @@ export class AutomataEngine {
       lineageRuleStrategy,
     );
 
-    const displayFragmentShader = getDisplayFragmentShader(lineageDisplayStrategy);
+    const displayFragmentShader = getDisplayFragmentShader(
+      lineageDisplayStrategy,
+      usesRegionalRuleStateCount(this.stateCount, this.ruleSplitSettings)
+        ? 'analytic-line'
+        : 'none',
+    );
 
     if (this.materials.display.fragmentShader !== displayFragmentShader) {
       this.materials.display.fragmentShader = displayFragmentShader;
@@ -358,6 +421,9 @@ export class AutomataEngine {
       this.seedSource,
       this.visualSettings,
     );
+    if (usesRegionalRuleStateCount(this.stateCount, this.ruleSplitSettings)) {
+      this.stateCountMutationPass.normalize();
+    }
     this.targets.clearPersistenceTargets(this.resources, this.visualSettings.backgroundColor);
     this.render();
   }
@@ -655,6 +721,12 @@ export class AutomataEngine {
     this.materials.texture.uniforms.cellShape.value = cellShape;
     this.materials.previewOverlay.uniforms.cellShape.value = cellShape;
     this.materials.seedPreview.uniforms.cellShape.value = cellShape;
+  }
+
+  private syncRuleSplitDisplayConfiguration() {
+    this.materials.display.uniforms.secondaryStateCount.value =
+      this.ruleSplitSettings.secondaryRuleMasks.stateCount;
+    this.syncLineageShaderConfiguration();
   }
 
   private renderViewportTexture(sourceTexture: Texture) {

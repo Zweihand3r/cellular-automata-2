@@ -16,6 +16,7 @@ import { AutomataEngine } from '../AutomataEngine';
 import type { CanvasTransformType } from '../../canvasTransforms';
 import type {
   EngineVisualSettings,
+  EngineRuleSplitSettings,
   GridMetrics,
   GridResolutionSettings,
   PlanetViewSettings,
@@ -57,6 +58,7 @@ export type AutomataControls = {
   viewportZoom: number;
   planetViewSettings: PlanetViewSettings;
   ruleMasks: NeighborhoodRuleMasks;
+  ruleSplitSettings: EngineRuleSplitSettings;
   visualSettings: EngineVisualSettings;
   seedPreviewInspectionMode: SeedPreviewInspectionMode;
   seedPreviewVisible: boolean;
@@ -94,6 +96,7 @@ export function useAutomataEngine({
   displayMode,
   planetViewSettings,
   ruleMasks,
+  ruleSplitSettings,
   visualSettings,
   seedPreviewInspectionMode,
   seedPreviewVisible,
@@ -124,6 +127,7 @@ export function useAutomataEngine({
   const displayModeRef = useRef(displayMode);
   const wrapGridRef = useRef(wrapGrid);
   const ruleMasksRef = useRef(ruleMasks);
+  const ruleSplitSettingsRef = useRef(ruleSplitSettings);
   const visualSettingsRef = useRef(visualSettings);
   const seedPreviewInspectionModeRef = useRef(seedPreviewInspectionMode);
   const seedPreviewVisibleRef = useRef(seedPreviewVisible);
@@ -238,6 +242,10 @@ export function useAutomataEngine({
   }, [ruleMasks]);
 
   useEffect(() => {
+    ruleSplitSettingsRef.current = ruleSplitSettings;
+  }, [ruleSplitSettings]);
+
+  useEffect(() => {
     visualSettingsRef.current = visualSettings;
   }, [visualSettings]);
 
@@ -305,6 +313,7 @@ export function useAutomataEngine({
       planetViewSettings: planetViewSettingsRef.current,
       wrapGrid: wrapGridRef.current,
       ruleMasks: ruleMasksRef.current,
+      ruleSplitSettings: ruleSplitSettingsRef.current,
       seedSource: appliedSeedSourceRef.current,
       selectedLineageId: selectedLineageIdRef.current,
       visualSettings: visualSettingsRef.current,
@@ -371,6 +380,10 @@ export function useAutomataEngine({
   useEffect(() => {
     engineRef.current?.setRuleMasks(ruleMasks);
   }, [ruleMasks]);
+
+  useEffect(() => {
+    engineRef.current?.setRuleSplitSettings(ruleSplitSettings);
+  }, [ruleSplitSettings]);
 
   useEffect(() => {
     engineRef.current?.setVisualSettings(visualSettings);

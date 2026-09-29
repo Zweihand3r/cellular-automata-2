@@ -46,6 +46,12 @@ import type {
 import type {
   Moore8Rule,
 } from '../../simulation/rules/moore8Rule';
+import type {
+  RuleSplitAnalyticLineSelector,
+  RuleSplitBoundary,
+  RuleSplitSettings,
+  RuleSplitTransition,
+} from '../../simulation/rules/ruleSplit';
 import type { RulePresetSource } from '../../simulation/rules/ruleCatalog';
 import type {
   RuleNeighborCount,
@@ -138,6 +144,7 @@ export type RuleState = {
   rule: Moore8Rule;
   ruleNeighborhoodMask: RuleNeighborhoodMask;
   rulePresetSource: RulePresetSource<StandardRuleNeighborhoodId> | null;
+  ruleSplit: RuleSplitSettings;
 };
 
 export type RestorableRuleConfiguration = RuleState;
@@ -172,6 +179,18 @@ export type RuleActions = {
   restorePreviousCustomRuleNeighborhoodMask: () => void;
   setRuleNeighborhoodMaskOffsets: (
     offsets: readonly RuleNeighborhoodOffset[],
+  ) => void;
+  setRuleSplitBoundary: (boundary: RuleSplitBoundary) => void;
+  setRuleSplitEnabled: (enabled: boolean) => void;
+  setRuleSplitLineAngle: (
+    angleDegrees: RuleSplitAnalyticLineSelector['angleDegrees'],
+  ) => void;
+  setRuleSplitLinePosition: (
+    position: RuleSplitAnalyticLineSelector['position'],
+  ) => void;
+  selectRuleSplitPreset: (
+    rule: RuleSplitTransition,
+    source: RulePresetSource<StandardRuleNeighborhoodId>,
   ) => void;
 };
 

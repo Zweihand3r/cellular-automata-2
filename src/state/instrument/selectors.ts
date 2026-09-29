@@ -1,5 +1,6 @@
 import { hasMultipleLineages } from '../../constants/lineages';
 import type { LineageMode } from '../../simulation/lineageEncoding';
+import { getMaximumActiveRuleStateCount } from '../../simulation/rules/ruleSplit';
 import type { InstrumentState } from './instrumentTypes';
 import {
   areAnyCellColorsVisible,
@@ -46,13 +47,25 @@ export function selectIndexedLineageControlsAvailable(
 }
 
 export function selectNoCellColorsVisible(
-  state: Pick<InstrumentState, 'monoColorEnabled' | 'rule' | 'visualLayers'>,
+  state: Pick<
+    InstrumentState,
+    'monoColorEnabled' | 'rule' | 'ruleSplit' | 'visualLayers'
+  >,
 ) {
   return !areAnyCellColorsVisible({
     monoColorEnabled: state.monoColorEnabled,
-    stateCount: state.rule.stateCount,
+    stateCount: selectMaximumActiveRuleStateCount(state),
     visualLayers: state.visualLayers,
   });
+}
+
+export function selectMaximumActiveRuleStateCount(
+  state: Pick<InstrumentState, 'rule' | 'ruleSplit'>,
+) {
+  return getMaximumActiveRuleStateCount(
+    state.rule.stateCount,
+    state.ruleSplit,
+  );
 }
 
 export function selectLivingCellColorsVisible(

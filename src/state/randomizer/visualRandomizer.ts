@@ -13,7 +13,10 @@ import {
   createVisualFamilyRefractoryGradient,
 } from '../../visual/visualFamilyRefractoryGenerator';
 import type { InstrumentState } from '../instrument/instrumentTypes';
-import { selectIndexedLineageControlsAvailable } from '../instrument/selectors';
+import {
+  selectIndexedLineageControlsAvailable,
+  selectMaximumActiveRuleStateCount,
+} from '../instrument/selectors';
 import {
   createRandomVisualFamilyPatch,
   resolveVisualFamilyStrategy,
@@ -128,6 +131,7 @@ export function createLineageTonalGradientPatch(
   style: TonalGradientStyleSelection,
   profile: TonalGradientProfile = 'default',
 ): Partial<InstrumentState> {
+  const stateCount = selectMaximumActiveRuleStateCount(state);
   const backgroundColor = locks.backgroundColor
     ? state.backgroundColor
     : undefined;
@@ -146,7 +150,7 @@ export function createLineageTonalGradientPatch(
         baseCompositionId: visual.baseCompositionId,
         currentTrailOnset: state.trailOnset,
         profile: profile === 'structured' ? 'structured' : 'any',
-        stateCount: state.rule.stateCount,
+        stateCount,
       });
   const trailOnset = locks.trailOnset
     ? state.trailOnset
@@ -156,7 +160,7 @@ export function createLineageTonalGradientPatch(
     backgroundColor: visual.backgroundColor,
     monoColor: visual.monoColor,
     paletteMode: 'tonal',
-    stateCount: state.rule.stateCount,
+    stateCount,
     strategy: TONAL_REFRACTORY_STYLES[visual.style],
     trailGradientStops: visual.trailGradientStops,
     trailLength: visual.trailLength,
@@ -192,6 +196,7 @@ function createRandomVisualPatch(
   profile: GlobalVisualRandomizerProfile,
   visualFamilyPlan?: VisualFamilyGenerationPlan,
 ): Partial<InstrumentState> {
+  const stateCount = selectMaximumActiveRuleStateCount(state);
   const composition = locks.composition
     ? {
         trailOnset: state.trailOnset,
@@ -201,7 +206,7 @@ function createRandomVisualPatch(
         instrumentId: '2d',
         currentTrailOnset: state.trailOnset,
         profile: profile.composition,
-        stateCount: state.rule.stateCount,
+        stateCount,
       });
   const trailOnset = locks.trailOnset
     ? state.trailOnset
@@ -212,7 +217,7 @@ function createRandomVisualPatch(
     {
       instrumentId: '2d',
       backgroundColor: visualFamilyPlan?.backgroundColor,
-      stateCount: state.rule.stateCount,
+      stateCount,
       strategy: visualFamilyPlan?.strategy
         ?? resolveVisualFamilyStrategy(strategies, '2d'),
       trailOnset,

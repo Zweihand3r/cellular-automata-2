@@ -12,6 +12,10 @@ import {
   normalizeRuleStateCount,
 } from '../../simulation/rules/ruleStateCount';
 import {
+  cloneRuleSplitSettings,
+  getMaximumActiveRuleStateCount,
+} from '../../simulation/rules/ruleSplit';
+import {
   clampSeedParameters,
 } from '../../simulation/seeding/seedPatterns';
 import {
@@ -112,6 +116,10 @@ function cloneSnapshotState(
   state: InstrumentSnapshotInput,
 ): FlatInstrumentSnapshotState {
   const stateCount = normalizeRuleStateCount(state.rule.stateCount);
+  const maximumActiveStateCount = getMaximumActiveRuleStateCount(
+    stateCount,
+    state.ruleSplit,
+  );
 
   return {
     speed: state.speed,
@@ -125,7 +133,7 @@ function cloneSnapshotState(
     brushRefractoryState: clampInteger(
       state.brushRefractoryState,
       1,
-      Math.max(1, getRefractoryStateCount(stateCount)),
+      Math.max(1, getRefractoryStateCount(maximumActiveStateCount)),
     ),
     brushShape: state.brushShape,
     brushSize: state.brushSize,
@@ -159,6 +167,7 @@ function cloneSnapshotState(
     rulePresetSource: state.rulePresetSource
       ? { ...state.rulePresetSource }
       : null,
+    ruleSplit: cloneRuleSplitSettings(state.ruleSplit),
     seedPatternId: state.seedPatternId,
     seedParameters: { ...state.seedParameters },
     seedRegion: { ...state.seedRegion },
@@ -238,6 +247,7 @@ function createInstrumentStatePatch(
     rulePresetSource: state.rulePresetSource
       ? { ...state.rulePresetSource }
       : null,
+    ruleSplit: cloneRuleSplitSettings(state.ruleSplit),
     seedModeId: state.seedPatternId,
     lineageEncoding: 'indexed' as const,
     seedPatternId: state.seedPatternId,

@@ -2,6 +2,7 @@ import { Eye } from 'lucide-react';
 import { BRUSH_STAMP_MODE_OPTIONS } from '../../../../constants/brushOptions';
 import type { VisualLayerId } from '../../../../constants/visualLayers';
 import type { BrushStampMode } from '../../../../simulation/brush/brushTypes';
+import { getMaximumActiveRuleStateCount } from '../../../../simulation/rules/ruleSplit';
 import { getRefractoryStateCount } from '../../../../simulation/rules/ruleStateCount';
 import { useInstrumentStore } from '../../../../state/useInstrumentStore';
 import { ControlOverrideNote } from '../../layout/ControlOverrideNote';
@@ -24,13 +25,18 @@ export function BrushStampControls() {
   const ageLength = useInstrumentStore((state) => state.ageLength);
   const trailLength = useInstrumentStore((state) => state.trailLength);
   const stateCount = useInstrumentStore((state) => state.rule.stateCount);
+  const ruleSplit = useInstrumentStore((state) => state.ruleSplit);
   const setBrushStampMode = useInstrumentStore((state) => state.setBrushStampMode);
   const setBrushAgeStep = useInstrumentStore((state) => state.setBrushAgeStep);
   const setBrushTrailStep = useInstrumentStore((state) => state.setBrushTrailStep);
   const setBrushRefractoryState = useInstrumentStore(
     (state) => state.setBrushRefractoryState,
   );
-  const refractoryStateCount = getRefractoryStateCount(stateCount);
+  const effectiveStateCount = getMaximumActiveRuleStateCount(
+    stateCount,
+    ruleSplit,
+  );
+  const refractoryStateCount = getRefractoryStateCount(effectiveStateCount);
 
   return (
     <>
@@ -53,7 +59,7 @@ export function BrushStampControls() {
                 key={option.value}
                 disabled={unavailable}
                 pressed={brushStampMode === option.value}
-                title={unavailable ? `C${stateCount} has no refractory states` : option.label}
+                title={unavailable ? `C${effectiveStateCount} has no refractory states` : option.label}
                 onToggle={() => setBrushStampMode(option.value)}
               >
                 {option.label}
@@ -96,7 +102,7 @@ export function BrushStampControls() {
 
       {brushStampMode === 'refractory' && refractoryStateCount <= 0 && (
         <ControlOverrideNote>
-          C{stateCount} has no refractory states. Choose another paint state.
+          C{effectiveStateCount} has no refractory states. Choose another paint state.
         </ControlOverrideNote>
       )}
     </>

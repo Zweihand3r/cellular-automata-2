@@ -1,5 +1,8 @@
 import { getRefractoryStateCount } from '../../../simulation/rules/ruleStateCount';
-import { useInstrumentStore } from '../../../state/useInstrumentStore';
+import {
+  selectMaximumActiveRuleStateCount,
+  useInstrumentStore,
+} from '../../../state/useInstrumentStore';
 import { CellSizeControl } from '../../components/domain/grid/CellSizeControl';
 import {
   ControlOverrideNote,
@@ -19,7 +22,7 @@ export function CellSizingControls() {
   const cellSize = useInstrumentStore((state) => state.cellSize);
   const ageLoop = useInstrumentStore((state) => state.ageLoop);
   const trailLoop = useInstrumentStore((state) => state.trailLoop);
-  const stateCount = useInstrumentStore((state) => state.rule.stateCount);
+  const stateCount = useInstrumentStore(selectMaximumActiveRuleStateCount);
   const setAgeLoop = useInstrumentStore((state) => state.setAgeLoop);
   const setCellSize = useInstrumentStore((state) => state.setCellSize);
   const setCellSizingMode = useInstrumentStore(

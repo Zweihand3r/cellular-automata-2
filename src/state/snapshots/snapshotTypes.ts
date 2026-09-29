@@ -26,6 +26,7 @@ import type {
   VolumeSeedRegion,
 } from '../../simulation/seeding/seedTypes';
 import type { Moore8Rule } from '../../simulation/rules/moore8Rule';
+import type { RuleSplitSettings } from '../../simulation/rules/ruleSplit';
 import type { RulePresetSource } from '../../simulation/rules/ruleCatalog';
 import type {
   RuleNeighborhoodId,
@@ -96,6 +97,7 @@ export type FlatInstrumentSnapshotState = {
   ruleNeighborhood: RuleNeighborhoodId;
   ruleNeighborhoodMask: RuleNeighborhoodMask;
   rulePresetSource: RulePresetSource<StandardRuleNeighborhoodId> | null;
+  ruleSplit: RuleSplitSettings;
   seedPatternId: SeedPatternId;
   seedParameters: SeedParameterValues;
   seedRegion: SeedRegion;

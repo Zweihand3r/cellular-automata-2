@@ -29,6 +29,7 @@ export {
   selectLineageMode,
   selectLineagesEnabled,
   selectLivingCellColorsVisible,
+  selectMaximumActiveRuleStateCount,
 } from './instrument/selectors';
 export {
   setInstrumentSnapshotCaptureListener,
