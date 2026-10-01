@@ -31,6 +31,7 @@ export type AutomataEngineOptions = {
   wrapGrid: boolean;
   ruleMasks: NeighborhoodRuleMasks;
   ruleSplitSettings: EngineRuleSplitSettings;
+  regionOverlaySettings: EngineRegionOverlaySettings;
   visualSettings: EngineVisualSettings;
   seedSource: SeedSource;
   selectedLineageId: number;
@@ -43,6 +44,12 @@ export type EngineRuleSplitSettings = {
   enabled: boolean;
   selector: RuleSplitSelector;
   secondaryRuleMasks: NeighborhoodRuleMasks;
+};
+
+export type EngineRegionOverlaySettings = {
+  visible: boolean;
+  regionAColor: [number, number, number];
+  regionBColor: [number, number, number];
 };
 
 export type EngineVisualSettings = {

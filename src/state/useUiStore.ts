@@ -69,7 +69,7 @@ export type ControlSectionId =
   | 'volume-rule-config-moore-presets'
   | 'volume-rule-config-von-neumann-presets'
   | 'rule'
-  | 'rule-split'
+  | 'regions'
   | 'rule-config-presets'
   | 'rule-config-extended-rules'
   | 'settings';
@@ -81,6 +81,7 @@ export type UiState = {
   isB0SafetyPauseEnabled: boolean;
   isControlPanelOpen: boolean;
   isFpsCounterVisible: boolean;
+  isRegionVisualizationEnabled: boolean;
   pendingPanelScrollRestores: Partial<Record<ControlPanelScreen, number>>;
   primaryColor: string;
   consumePendingPanelScrollRestore: (screen: ControlPanelScreen) => number | undefined;
@@ -89,6 +90,7 @@ export type UiState = {
   setControlPanelMode: (mode: ControlPanelMode) => void;
   setControlPanelOpen: (isOpen: boolean) => void;
   setFpsCounterVisible: (isFpsCounterVisible: boolean) => void;
+  setRegionVisualizationEnabled: (isEnabled: boolean) => void;
   setPendingPanelScrollRestore: (screen: ControlPanelScreen, scrollTop: number) => void;
   setPrimaryColor: (primaryColor: string) => void;
   collapseAllSections: () => void;
@@ -149,7 +151,7 @@ const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   'volume-rule-config-moore-presets': false,
   'volume-rule-config-von-neumann-presets': false,
   rule: false,
-  'rule-split': true,
+  regions: true,
   'rule-config-presets': false,
   'rule-config-extended-rules': true,
   settings: true,
@@ -164,6 +166,7 @@ export const useUiStore = create<UiState>()(
       isB0SafetyPauseEnabled: true,
       isControlPanelOpen: false,
       isFpsCounterVisible: false,
+      isRegionVisualizationEnabled: false,
       pendingPanelScrollRestores: {},
       primaryColor: DEFAULT_PRIMARY_COLOR,
       consumePendingPanelScrollRestore: (screen) => {
@@ -194,6 +197,8 @@ export const useUiStore = create<UiState>()(
         }),
       setControlPanelOpen: (isOpen) => set({ isControlPanelOpen: isOpen }),
       setFpsCounterVisible: (isFpsCounterVisible) => set({ isFpsCounterVisible }),
+      setRegionVisualizationEnabled: (isRegionVisualizationEnabled) =>
+        set({ isRegionVisualizationEnabled }),
       setPendingPanelScrollRestore: (screen, scrollTop) =>
         set((state) => ({
           pendingPanelScrollRestores: {
@@ -238,6 +243,7 @@ export const useUiStore = create<UiState>()(
         controlPanelMode: state.controlPanelMode,
         isB0SafetyPauseEnabled: state.isB0SafetyPauseEnabled,
         isFpsCounterVisible: state.isFpsCounterVisible,
+        isRegionVisualizationEnabled: state.isRegionVisualizationEnabled,
         isControlPanelOpen: state.isControlPanelOpen,
         primaryColor: state.primaryColor,
       }),

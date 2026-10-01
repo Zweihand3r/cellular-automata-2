@@ -2,6 +2,10 @@ import { useMemo } from 'react';
 import { DEFAULT_PLANET_DISTANCE, DEFAULT_PLANET_TILT } from '../constants/defaults';
 import { MAX_LINEAGES } from '../constants/lineages';
 import {
+  REGION_A_VISUALIZATION_COLOR,
+  REGION_B_VISUALIZATION_COLOR,
+} from '../constants/regions';
+import {
   compileAgeGradient,
   compileGradient,
   hexToRgb,
@@ -19,6 +23,7 @@ import {
   selectLineageColorsActive,
   useInstrumentStore,
 } from '../state/useInstrumentStore';
+import { useUiStore } from '../state/useUiStore';
 import './AutomataCanvas.css';
 
 export function AutomataCanvas() {
@@ -68,6 +73,9 @@ export function AutomataCanvas() {
     (state) => state.ruleNeighborhoodMask,
   );
   const ruleSplit = useInstrumentStore((state) => state.ruleSplit);
+  const isRegionVisualizationEnabled = useUiStore(
+    (state) => state.isRegionVisualizationEnabled,
+  );
   const seedModeId = useInstrumentStore((state) => state.seedModeId);
   const fixedSeedPattern = useInstrumentStore((state) => state.fixedSeedPattern);
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
@@ -149,6 +157,14 @@ export function AutomataCanvas() {
       ),
     }),
     [ruleNeighborhoodMask, ruleSplit],
+  );
+  const regionOverlaySettings = useMemo(
+    () => ({
+      visible: ruleSplit.enabled && isRegionVisualizationEnabled,
+      regionAColor: hexToRgb(REGION_A_VISUALIZATION_COLOR),
+      regionBColor: hexToRgb(REGION_B_VISUALIZATION_COLOR),
+    }),
+    [isRegionVisualizationEnabled, ruleSplit.enabled],
   );
   const gridResolution = useMemo(
     () => ({
@@ -388,6 +404,7 @@ export function AutomataCanvas() {
       (seedModeId !== 'image' || Boolean(imageSeedAsset)),
     ruleMasks,
     ruleSplitSettings,
+    regionOverlaySettings,
     speed,
     stepToken,
     viewportZoom,

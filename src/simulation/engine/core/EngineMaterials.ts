@@ -18,6 +18,7 @@ import { fullscreenVertexShader } from '../../shaders/fullscreenVertex';
 import { glowFragmentShader } from '../../shaders/glowFragment';
 import { lineageMutationFragmentShader } from '../../shaders/lineageMutationFragment';
 import { previewOverlayFragmentShader } from '../../shaders/previewOverlayFragment';
+import { regionOutlineFragmentShader } from '../../shaders/regionOutline';
 import { getStateCountMutationFragmentShader } from '../../shaders/stateCountMutationFragment';
 import { stateTextureDisplayFragmentShader } from '../../shaders/stateTextureDisplayFragment';
 import { getSeedPreviewFragmentShader } from '../../shaders/seedPreviewFragment';
@@ -27,6 +28,7 @@ import { persistenceFragmentShader } from '../../shaders/persistenceFragment';
 import { areLivingCellColorsVisible } from '../../../visual/livingCellColors';
 import type { EngineTargets } from './EngineTargets';
 import type {
+  EngineRegionOverlaySettings,
   EngineRuleSplitSettings,
   EngineVisualSettings,
 } from '../engineTypes';
@@ -47,6 +49,7 @@ export type EngineMaterialsOptions = {
   wrapGrid: boolean;
   ruleMasks: NeighborhoodRuleMasks;
   ruleSplitSettings: EngineRuleSplitSettings;
+  regionOverlaySettings: EngineRegionOverlaySettings;
   visualSettings: EngineVisualSettings;
   viewportOrigin: Vector2;
   viewportZoom: number;
@@ -65,6 +68,7 @@ export class EngineMaterials {
   readonly seedPreview: ShaderMaterial;
   readonly glow: ShaderMaterial;
   readonly persistence: ShaderMaterial;
+  readonly regionOutline: ShaderMaterial;
   readonly texture: ShaderMaterial;
   readonly fittedTexture: ShaderMaterial;
 
@@ -75,6 +79,7 @@ export class EngineMaterials {
     wrapGrid,
     ruleMasks,
     ruleSplitSettings,
+    regionOverlaySettings,
     visualSettings,
     viewportOrigin,
     viewportZoom,
@@ -364,6 +369,27 @@ export class EngineMaterials {
         persistenceAmount: { value: visualSettings.persistenceAmount },
       },
     });
+    this.regionOutline = new ShaderMaterial({
+      vertexShader: fullscreenVertexShader,
+      fragmentShader: regionOutlineFragmentShader,
+      uniforms: {
+        fittedScale: { value: new Vector2(1, 1) },
+        viewportOrigin: { value: viewportOrigin.clone() },
+        viewportZoom: { value: viewportZoom },
+        useViewportTransform: { value: 1 },
+        regionAColor: { value: createVector(regionOverlaySettings.regionAColor) },
+        regionBColor: { value: createVector(regionOverlaySettings.regionBColor) },
+        ruleSplitLineNormal: {
+          value: new Vector2(...ruleSplitLineNormal),
+        },
+        ruleSplitLinePosition: {
+          value: ruleSplitSettings.selector.position,
+        },
+      },
+      depthTest: false,
+      depthWrite: false,
+      transparent: true,
+    });
     this.texture = new ShaderMaterial({
       vertexShader: fullscreenVertexShader,
       fragmentShader: textureFragmentShader,
@@ -410,6 +436,7 @@ export class EngineMaterials {
       this.display,
       this.brush,
       this.stateCountMutation,
+      this.regionOutline,
     ]) {
       material.uniforms.ruleSplitLineNormal.value.set(
         lineNormalX,
@@ -432,6 +459,7 @@ export class EngineMaterials {
     this.seedPreview.dispose();
     this.glow.dispose();
     this.persistence.dispose();
+    this.regionOutline.dispose();
     this.texture.dispose();
     this.fittedTexture.dispose();
   }

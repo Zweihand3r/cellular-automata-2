@@ -86,26 +86,6 @@
   overscroll-behavior: contain;
 }
 
-.rule-toolbar-refractory {
-  min-width: 0;
-  min-height: var(--control-toolbar-size);
-  display: grid;
-  grid-template-columns: auto minmax(72px, 1fr) auto;
-  align-items: center;
-  gap: var(--control-gap-sm);
-  color: var(--text-control);
-  font-size: var(--control-label-size);
-  font-weight: var(--control-label-weight);
-}
-
-.rule-toolbar-refractory output {
-  min-width: 52px;
-  color: var(--text-secondary);
-  font-size: 10px;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
 .rule-toolbar-preset-content {
   min-width: 0;
   display: grid;

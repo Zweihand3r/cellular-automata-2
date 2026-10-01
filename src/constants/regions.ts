@@ -1,0 +1,4 @@
+import { DEFAULT_PRIMARY_COLOR } from './themePresets';
+
+export const REGION_A_VISUALIZATION_COLOR = DEFAULT_PRIMARY_COLOR;
+export const REGION_B_VISUALIZATION_COLOR = '#ff9ed2';

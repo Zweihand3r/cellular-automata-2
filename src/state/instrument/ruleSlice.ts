@@ -223,6 +223,27 @@ export const createRuleSlice: InstrumentSliceCreator<RuleSlice> = (
       },
     }));
   },
+  setRuleSplitBirthCounts: (birth) => {
+    set((state) => ({
+      ruleSplit: createCustomRuleSplitUpdate(state.ruleSplit, { birth }),
+    }));
+  },
+  setRuleSplitStateCount: (stateCount) => {
+    set((state) => ({
+      ruleSplit: createCustomRuleSplitUpdate(
+        state.ruleSplit,
+        { stateCount },
+      ),
+    }));
+  },
+  setRuleSplitSurvivalCounts: (survival) => {
+    set((state) => ({
+      ruleSplit: createCustomRuleSplitUpdate(
+        state.ruleSplit,
+        { survival },
+      ),
+    }));
+  },
   selectRuleSplitPreset: (rule, source) => {
     set((state) => ({
       ruleSplit: {
@@ -233,6 +254,25 @@ export const createRuleSlice: InstrumentSliceCreator<RuleSlice> = (
     }));
   },
 });
+
+function createCustomRuleSplitUpdate(
+  settings: RuleSlice['ruleSplit'],
+  update: Partial<Pick<
+    RuleSlice['ruleSplit']['secondaryRule'],
+    'birth' | 'stateCount' | 'survival'
+  >>,
+) {
+  return {
+    ...settings,
+    secondaryRule: createRuleSplitTransition({
+      ...settings.secondaryRule,
+      ...update,
+      id: 'custom',
+      name: 'Custom',
+    }),
+    secondaryRulePresetSource: null,
+  };
+}
 
 function cloneRuleConfiguration(
   configuration: RestorableRuleConfiguration,

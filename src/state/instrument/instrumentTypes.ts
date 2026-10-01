@@ -188,6 +188,9 @@ export type RuleActions = {
   setRuleSplitLinePosition: (
     position: RuleSplitAnalyticLineSelector['position'],
   ) => void;
+  setRuleSplitBirthCounts: (counts: RuleNeighborCount[]) => void;
+  setRuleSplitStateCount: (stateCount: number) => void;
+  setRuleSplitSurvivalCounts: (counts: RuleNeighborCount[]) => void;
   selectRuleSplitPreset: (
     rule: RuleSplitTransition,
     source: RulePresetSource<StandardRuleNeighborhoodId>,

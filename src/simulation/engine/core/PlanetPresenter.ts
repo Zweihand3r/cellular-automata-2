@@ -13,6 +13,8 @@ import {
   type Texture,
   type WebGLRenderer,
   WebGLRenderTarget,
+  Vector2,
+  Vector3,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { DisplayMode } from '../../../constants/displayModes';
@@ -20,7 +22,18 @@ import {
   MAX_PLANET_DISTANCE,
   MIN_PLANET_DISTANCE,
 } from '../../../constants/defaults';
-import type { PlanetViewSettings } from '../engineTypes';
+import {
+  getRuleSplitLineNormal,
+  type RuleSplitSelector,
+} from '../../rules/ruleSplit';
+import {
+  regionOutlineFunctionsShader,
+  regionOutlineUniformsShader,
+} from '../../shaders/regionOutline';
+import type {
+  EngineRegionOverlaySettings,
+  PlanetViewSettings,
+} from '../engineTypes';
 
 const VISIBLE_TEXTURE_SIZE = 128;
 const MOOD_GRID_SIZE = 12;
@@ -41,6 +54,25 @@ varying vec2 vUv;
 
 void main() {
   gl_FragColor = texture2D(planetTexture, vUv);
+}
+`;
+
+const planetRegionFragmentShader = /* glsl */ `
+uniform sampler2D planetTexture;
+${regionOutlineUniformsShader}
+
+varying vec2 vUv;
+
+${regionOutlineFunctionsShader}
+
+void main() {
+  vec4 source = texture2D(planetTexture, vUv);
+  vec4 outline = regionOutlineForUv(vUv);
+
+  gl_FragColor = vec4(
+    mix(source.rgb, outline.rgb, outline.a),
+    source.a
+  );
 }
 `;
 
@@ -126,6 +158,7 @@ export class PlanetPresenter {
   private readonly camera = new PerspectiveCamera(38, 1, 0.1, 10);
   private readonly controls: OrbitControls;
   private readonly material = createPlanetTextureMaterial();
+  private readonly regionMaterial = createPlanetRegionMaterial();
   private readonly moodMaterial = createPlanetTextureMaterial();
   private readonly visibleTarget = createLinearRenderTarget(
     VISIBLE_TEXTURE_SIZE,
@@ -196,12 +229,40 @@ export class PlanetPresenter {
     this.camera.updateProjectionMatrix();
   }
 
-  render(renderer: WebGLRenderer, texture: Texture) {
+  render(
+    renderer: WebGLRenderer,
+    texture: Texture,
+    regionOverlaySettings: EngineRegionOverlaySettings,
+    ruleSplitSelector: RuleSplitSelector,
+  ) {
     const now = performance.now();
     const deltaSeconds = Math.min(0.25, (now - this.lastRenderTime) / 1000);
     this.lastRenderTime = now;
 
-    this.material.uniforms.planetTexture.value = texture;
+    const surfaceMaterial = regionOverlaySettings.visible
+      ? this.regionMaterial
+      : this.material;
+
+    surfaceMaterial.uniforms.planetTexture.value = texture;
+    this.mesh.material = surfaceMaterial;
+
+    if (regionOverlaySettings.visible) {
+      const [normalX, normalY] = getRuleSplitLineNormal(ruleSplitSelector);
+
+      this.regionMaterial.uniforms.regionAColor.value.set(
+        ...regionOverlaySettings.regionAColor,
+      );
+      this.regionMaterial.uniforms.regionBColor.value.set(
+        ...regionOverlaySettings.regionBColor,
+      );
+      this.regionMaterial.uniforms.ruleSplitLineNormal.value.set(
+        normalX,
+        normalY,
+      );
+      this.regionMaterial.uniforms.ruleSplitLinePosition.value =
+        ruleSplitSelector.position;
+    }
+
     this.moodMaterial.uniforms.planetTexture.value = texture;
     this.rotationY += (this.planetViewSettings.spinRpm * Math.PI * 2 * deltaSeconds) / 60;
     this.applyRotation();
@@ -239,6 +300,7 @@ export class PlanetPresenter {
     this.atmosphereMesh.geometry.dispose();
     this.moodAverageQuad.geometry.dispose();
     this.material.dispose();
+    this.regionMaterial.dispose();
     this.moodMaterial.dispose();
     this.moodAverageMaterial.dispose();
     this.atmosphereMaterial.dispose();
@@ -303,6 +365,20 @@ function createPlanetTextureMaterial() {
     fragmentShader: planetTextureFragmentShader,
     uniforms: {
       planetTexture: { value: null as Texture | null },
+    },
+  });
+}
+
+function createPlanetRegionMaterial() {
+  return new ShaderMaterial({
+    vertexShader: planetTextureVertexShader,
+    fragmentShader: planetRegionFragmentShader,
+    uniforms: {
+      planetTexture: { value: null as Texture | null },
+      regionAColor: { value: new Vector3(1, 1, 1) },
+      regionBColor: { value: new Vector3(1, 1, 1) },
+      ruleSplitLineNormal: { value: new Vector2(1, 0) },
+      ruleSplitLinePosition: { value: 0 },
     },
   });
 }

@@ -12,7 +12,7 @@ import { PlanetSection } from '../sections/PlanetSection';
 import { PatternsSection } from '../sections/PatternsSection';
 import { RandomizerSection } from '../sections/RandomizerSection';
 import { RuleSection } from '../sections/RuleSection';
-import { RuleSplitSection } from '../sections/RuleSplitSection';
+import { RegionsSection } from '../sections/RegionsSection';
 import { SeedSection } from '../sections/SeedSection';
 import { SettingsSection } from '../sections/SettingsSection';
 import { SimulationSection } from '../sections/SimulationSection';
@@ -73,8 +73,6 @@ export function HomeScreenSections({
           ruleSummary={ruleSummary}
         />
 
-        <RuleSplitSection />
-
         <SeedSection
           onPatternCatalogueOpen={onSeedPatternCatalogueOpen}
           onSeedDesignerOpen={onSeedDesignerOpen}
@@ -83,6 +81,8 @@ export function HomeScreenSections({
         <VisualSection
           onVisualCustomizationOpen={onVisualCustomizationOpen}
         />
+
+        <RegionsSection onRuleConfigOpen={onRuleConfigOpen} />
 
         <LineagesSection />
 

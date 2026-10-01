@@ -26,6 +26,7 @@ import { EngineTargets } from './core/EngineTargets';
 import { GridMutationPass } from './core/GridMutationPass';
 import { LineageMutationPass } from './core/LineageMutationPass';
 import { PreviewPass } from './core/PreviewPass';
+import { RegionOutlinePass } from './core/RegionOutlinePass';
 import { SeedPass } from './core/SeedPass';
 import { SeedPreviewPass } from './core/SeedPreviewPass';
 import { SimulationPass } from './core/SimulationPass';
@@ -35,6 +36,7 @@ import { createMaskTexture } from './core/engineTextures';
 import type {
   AutomataEngineOptions,
   BrushStamp,
+  EngineRegionOverlaySettings,
   EngineRuleSplitSettings,
   EngineVisualSettings,
   GridMetrics,
@@ -65,6 +67,7 @@ export class AutomataEngine {
   private readonly lineageMutationPass: LineageMutationPass;
   private readonly previewPass: PreviewPass;
   private readonly seedPreviewPass: SeedPreviewPass;
+  private readonly regionOutlinePass: RegionOutlinePass;
   private readonly viewport: ViewportController;
   private readonly emptyMaskTexture: DataTexture;
   private readonly onGridMetricsChange?: (metrics: GridMetrics) => void;
@@ -81,6 +84,7 @@ export class AutomataEngine {
   private lineageEncoding: LineageEncoding = 'indexed';
   private stateCount: number;
   private ruleSplitSettings: EngineRuleSplitSettings;
+  private regionOverlaySettings: EngineRegionOverlaySettings;
   private latestOutputTexture: Texture | null = null;
   private persistenceWasEnabled = false;
 
@@ -93,6 +97,7 @@ export class AutomataEngine {
     wrapGrid,
     ruleMasks,
     ruleSplitSettings,
+    regionOverlaySettings,
     visualSettings,
     seedSource,
     selectedLineageId,
@@ -108,6 +113,7 @@ export class AutomataEngine {
     this.selectedLineageId = selectedLineageId;
     this.stateCount = ruleMasks.stateCount;
     this.ruleSplitSettings = ruleSplitSettings;
+    this.regionOverlaySettings = regionOverlaySettings;
     this.onGridMetricsChange = onGridMetricsChange;
     this.onViewportZoomChange = onViewportZoomChange;
     this.viewport = new ViewportController();
@@ -124,6 +130,7 @@ export class AutomataEngine {
       wrapGrid,
       ruleMasks,
       ruleSplitSettings,
+      regionOverlaySettings,
       visualSettings,
       viewportOrigin: this.viewport.origin,
       viewportZoom: this.viewport.viewportZoom,
@@ -183,6 +190,10 @@ export class AutomataEngine {
       this.targets,
       this.materials,
       this.cellSize,
+    );
+    this.regionOutlinePass = new RegionOutlinePass(
+      this.resources,
+      this.materials,
     );
     this.applySeed(this.seedSource);
   }
@@ -265,6 +276,13 @@ export class AutomataEngine {
       this.stateCountMutationPass.normalize();
     }
 
+    this.render();
+  }
+
+  setRegionOverlaySettings(
+    regionOverlaySettings: EngineRegionOverlaySettings,
+  ) {
+    this.regionOverlaySettings = regionOverlaySettings;
     this.render();
   }
 
@@ -585,7 +603,11 @@ export class AutomataEngine {
       return;
     }
 
-    this.resources.renderPlanetTexture(this.latestOutputTexture);
+    this.resources.renderPlanetTexture(
+      this.latestOutputTexture,
+      this.regionOverlaySettings,
+      this.ruleSplitSettings.selector,
+    );
   }
 
   render() {
@@ -594,21 +616,26 @@ export class AutomataEngine {
     this.latestOutputTexture = outputTexture;
 
     if (this.displayMode === 'planet' && this.planetViewSettings.projection === 'sphere') {
-      this.resources.renderPlanetTexture(outputTexture);
+      this.resources.renderPlanetTexture(
+        outputTexture,
+        this.regionOverlaySettings,
+        this.ruleSplitSettings.selector,
+      );
       return;
     }
 
     if (this.displayMode === 'planet') {
       this.renderFittedTexture(outputTexture);
+      this.regionOutlinePass.render(this.regionOverlaySettings, 'fitted');
       return;
     }
 
     this.renderViewportTexture(outputTexture);
-    if (this.seedPreviewPass.render(outputTexture, this.visualSettings)) {
-      return;
+    if (!this.seedPreviewPass.render(outputTexture, this.visualSettings)) {
+      this.previewPass.render(outputTexture);
     }
 
-    this.previewPass.render(outputTexture);
+    this.regionOutlinePass.render(this.regionOverlaySettings, 'viewport');
   }
 
   dispose() {
@@ -749,6 +776,10 @@ export class AutomataEngine {
       fittedScale.x,
       fittedScale.y,
     );
+    this.materials.regionOutline.uniforms.fittedScale.value.set(
+      fittedScale.x,
+      fittedScale.y,
+    );
     this.resources.renderMaterial(this.materials.fittedTexture);
   }
 
@@ -837,6 +868,7 @@ export class AutomataEngine {
     const fittedScale = this.getFlatFittedScale();
 
     this.materials.texture.uniforms.fittedScale.value.copy(fittedScale);
+    this.materials.regionOutline.uniforms.fittedScale.value.copy(fittedScale);
     this.materials.previewOverlay.uniforms.fittedScale.value.copy(fittedScale);
     this.materials.seedPreview.uniforms.fittedScale.value.copy(fittedScale);
   }

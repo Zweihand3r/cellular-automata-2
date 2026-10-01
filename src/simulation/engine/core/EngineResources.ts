@@ -11,7 +11,11 @@ import {
   type WebGLRenderTarget,
 } from 'three';
 import type { DisplayMode } from '../../../constants/displayModes';
-import type { PlanetViewSettings } from '../engineTypes';
+import type { RuleSplitSelector } from '../../rules/ruleSplit';
+import type {
+  EngineRegionOverlaySettings,
+  PlanetViewSettings,
+} from '../engineTypes';
 import { PlanetPresenter } from './PlanetPresenter';
 
 export class EngineResources {
@@ -52,8 +56,25 @@ export class EngineResources {
     this.renderer.render(this.scene, this.camera);
   }
 
-  renderPlanetTexture(texture: Texture) {
-    this.planetPresenter.render(this.renderer, texture);
+  renderOverlayMaterial(material: ShaderMaterial) {
+    const previousAutoClear = this.renderer.autoClear;
+
+    this.renderer.autoClear = false;
+    this.renderMaterial(material);
+    this.renderer.autoClear = previousAutoClear;
+  }
+
+  renderPlanetTexture(
+    texture: Texture,
+    regionOverlaySettings: EngineRegionOverlaySettings,
+    ruleSplitSelector: RuleSplitSelector,
+  ) {
+    this.planetPresenter.render(
+      this.renderer,
+      texture,
+      regionOverlaySettings,
+      ruleSplitSelector,
+    );
   }
 
   setPlanetViewSettings(planetViewSettings: PlanetViewSettings) {

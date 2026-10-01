@@ -64,6 +64,10 @@ navigates to a replacement inline `ToolbarOptionPanel` page and unmounts; it
 does not advertise `aria-haspopup`, `aria-expanded`, or `aria-controls`.
 The navigation caller uses activation event detail to request keyboard focus.
 
+Keep select triggers automatically sized. Feature CSS must not add a fixed
+`width` or any `min-width` to `Select`, `ToolbarSelect`, `SummarySelect`, or
+other select triggers.
+
 Controls need accessible labels, the relevant pressed/selected/expanded state,
 and native keyboard activation. Popovers preserve Escape dismissal and focus
 return to their trigger; outside-pointer and focus-out dismissal leave focus

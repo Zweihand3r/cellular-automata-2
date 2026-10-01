@@ -84,6 +84,8 @@ export class ViewportController {
   syncUniforms(materials: EngineMaterials) {
     materials.texture.uniforms.viewportOrigin.value.copy(this.origin);
     materials.texture.uniforms.viewportZoom.value = this.zoom;
+    materials.regionOutline.uniforms.viewportOrigin.value.copy(this.origin);
+    materials.regionOutline.uniforms.viewportZoom.value = this.zoom;
     materials.previewOverlay.uniforms.viewportOrigin.value.copy(this.origin);
     materials.previewOverlay.uniforms.viewportZoom.value = this.zoom;
     materials.seedPreview.uniforms.viewportOrigin.value.copy(this.origin);

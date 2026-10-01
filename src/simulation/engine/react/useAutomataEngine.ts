@@ -15,6 +15,7 @@ import { disposeImageSeedAsset } from '../../seeding/imageSeedAsset';
 import { AutomataEngine } from '../AutomataEngine';
 import type { CanvasTransformType } from '../../canvasTransforms';
 import type {
+  EngineRegionOverlaySettings,
   EngineVisualSettings,
   EngineRuleSplitSettings,
   GridMetrics,
@@ -59,6 +60,7 @@ export type AutomataControls = {
   planetViewSettings: PlanetViewSettings;
   ruleMasks: NeighborhoodRuleMasks;
   ruleSplitSettings: EngineRuleSplitSettings;
+  regionOverlaySettings: EngineRegionOverlaySettings;
   visualSettings: EngineVisualSettings;
   seedPreviewInspectionMode: SeedPreviewInspectionMode;
   seedPreviewVisible: boolean;
@@ -97,6 +99,7 @@ export function useAutomataEngine({
   planetViewSettings,
   ruleMasks,
   ruleSplitSettings,
+  regionOverlaySettings,
   visualSettings,
   seedPreviewInspectionMode,
   seedPreviewVisible,
@@ -128,6 +131,7 @@ export function useAutomataEngine({
   const wrapGridRef = useRef(wrapGrid);
   const ruleMasksRef = useRef(ruleMasks);
   const ruleSplitSettingsRef = useRef(ruleSplitSettings);
+  const regionOverlaySettingsRef = useRef(regionOverlaySettings);
   const visualSettingsRef = useRef(visualSettings);
   const seedPreviewInspectionModeRef = useRef(seedPreviewInspectionMode);
   const seedPreviewVisibleRef = useRef(seedPreviewVisible);
@@ -246,6 +250,10 @@ export function useAutomataEngine({
   }, [ruleSplitSettings]);
 
   useEffect(() => {
+    regionOverlaySettingsRef.current = regionOverlaySettings;
+  }, [regionOverlaySettings]);
+
+  useEffect(() => {
     visualSettingsRef.current = visualSettings;
   }, [visualSettings]);
 
@@ -314,6 +322,7 @@ export function useAutomataEngine({
       wrapGrid: wrapGridRef.current,
       ruleMasks: ruleMasksRef.current,
       ruleSplitSettings: ruleSplitSettingsRef.current,
+      regionOverlaySettings: regionOverlaySettingsRef.current,
       seedSource: appliedSeedSourceRef.current,
       selectedLineageId: selectedLineageIdRef.current,
       visualSettings: visualSettingsRef.current,
@@ -384,6 +393,10 @@ export function useAutomataEngine({
   useEffect(() => {
     engineRef.current?.setRuleSplitSettings(ruleSplitSettings);
   }, [ruleSplitSettings]);
+
+  useEffect(() => {
+    engineRef.current?.setRegionOverlaySettings(regionOverlaySettings);
+  }, [regionOverlaySettings]);
 
   useEffect(() => {
     engineRef.current?.setVisualSettings(visualSettings);

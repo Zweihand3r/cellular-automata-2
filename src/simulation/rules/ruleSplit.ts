@@ -33,7 +33,9 @@ export type RuleSplitSettings = {
   enabled: boolean;
   selector: RuleSplitSelector;
   secondaryRule: RuleSplitTransition;
-  secondaryRulePresetSource: RulePresetSource<StandardRuleNeighborhoodId>;
+  secondaryRulePresetSource:
+    | RulePresetSource<StandardRuleNeighborhoodId>
+    | null;
 };
 
 export function createRuleSplitAnalyticLineSelector({
@@ -109,8 +111,8 @@ export function cloneRuleSplitSettings(
     enabled: settings.enabled,
     selector: createRuleSplitAnalyticLineSelector(settings.selector),
     secondaryRule: createRuleSplitTransition(settings.secondaryRule),
-    secondaryRulePresetSource: {
-      ...settings.secondaryRulePresetSource,
-    },
+    secondaryRulePresetSource: settings.secondaryRulePresetSource
+      ? { ...settings.secondaryRulePresetSource }
+      : null,
   };
 }
