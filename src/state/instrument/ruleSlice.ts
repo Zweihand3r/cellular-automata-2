@@ -12,7 +12,7 @@ import {
 } from '../../simulation/rules/ruleCatalog';
 import {
   cloneRuleSplitSettings,
-  createRuleSplitAnalyticLineSelector,
+  cloneRuleSplitSelector,
   createRuleSplitTransition,
 } from '../../simulation/rules/ruleSplit';
 import {
@@ -201,25 +201,11 @@ export const createRuleSlice: InstrumentSliceCreator<RuleSlice> = (
       },
     }));
   },
-  setRuleSplitLineAngle: (angleDegrees) => {
+  setRuleSplitSelector: (selector) => {
     set((state) => ({
       ruleSplit: {
         ...state.ruleSplit,
-        selector: createRuleSplitAnalyticLineSelector({
-          ...state.ruleSplit.selector,
-          angleDegrees,
-        }),
-      },
-    }));
-  },
-  setRuleSplitLinePosition: (position) => {
-    set((state) => ({
-      ruleSplit: {
-        ...state.ruleSplit,
-        selector: createRuleSplitAnalyticLineSelector({
-          ...state.ruleSplit.selector,
-          position,
-        }),
+        selector: cloneRuleSplitSelector(selector),
       },
     }));
   },

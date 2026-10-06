@@ -13,19 +13,16 @@ import {
 } from '../../simulation/rules/ruleNeighborhood';
 import {
   createRuleSplitTransition,
-  RULE_SPLIT_LINE_ANGLE_MAX,
-  RULE_SPLIT_LINE_ANGLE_MIN,
 } from '../../simulation/rules/ruleSplit';
+import { AnalyticRegionControls } from '../components/domain/regions/AnalyticRegionControls';
 import { RuleToolbarTransitionControls } from '../components/domain/rules/RuleToolbarTransitionControls';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlOverrideNote } from '../components/layout/ControlOverrideNote';
-import { ControlRow } from '../components/layout/ControlRow';
 import { ControlSummary } from '../components/layout/ControlSummary';
 import { PopoverButton } from '../components/ui/PopoverButton';
 import { PopoverSection } from '../components/ui/PopoverSection';
 import { Select } from '../components/ui/select/Select';
-import { Slider } from '../components/ui/Slider';
 import { Switch } from '../components/ui/Switch';
 import {
   CUSTOM_RULE_PRESET_VALUE,
@@ -35,13 +32,6 @@ import {
   getRulePresetOptions,
 } from '../components/domain/rules/ruleControlOptions';
 import './RegionsSection.css';
-
-const LINE_PRESET_OPTIONS = [
-  { label: 'Vertical', value: 90 },
-  { label: 'Horizontal', value: 0 },
-  { label: 'Diagonal /', value: 135 },
-  { label: 'Diagonal \\', value: 45 },
-] as const;
 
 const BOUNDARY_OPTIONS = [
   { label: 'Shared neighbors', value: 'mutual' },
@@ -60,6 +50,7 @@ export function RegionsSection({ onRuleConfigOpen }: RegionsSectionProps) {
   const ruleNeighborhoodMask = useInstrumentStore(
     (state) => state.ruleNeighborhoodMask,
   );
+  const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
   const setRuleSplitBirthCounts = useInstrumentStore(
     (state) => state.setRuleSplitBirthCounts,
   );
@@ -69,11 +60,8 @@ export function RegionsSection({ onRuleConfigOpen }: RegionsSectionProps) {
   const setRuleSplitEnabled = useInstrumentStore(
     (state) => state.setRuleSplitEnabled,
   );
-  const setRuleSplitLineAngle = useInstrumentStore(
-    (state) => state.setRuleSplitLineAngle,
-  );
-  const setRuleSplitLinePosition = useInstrumentStore(
-    (state) => state.setRuleSplitLinePosition,
+  const setRuleSplitSelector = useInstrumentStore(
+    (state) => state.setRuleSplitSelector,
   );
   const setRuleSplitStateCount = useInstrumentStore(
     (state) => state.setRuleSplitStateCount,
@@ -99,11 +87,6 @@ export function RegionsSection({ onRuleConfigOpen }: RegionsSectionProps) {
     neighborhoodId,
     ruleSplit.secondaryRulePresetSource,
   );
-  const linePreset = LINE_PRESET_OPTIONS.find(
-    (option) => option.value === ruleSplit.selector.angleDegrees,
-  );
-  const linePositionPercent = Math.round(ruleSplit.selector.position * 100);
-
   return (
     <CollapsibleSection
       sectionId="regions"
@@ -146,49 +129,14 @@ export function RegionsSection({ onRuleConfigOpen }: RegionsSectionProps) {
         </div>
       )}
 
-      <ControlFieldRow label="Line">
-        <Select
-          ariaLabel="Region line preset"
-          options={LINE_PRESET_OPTIONS}
-          triggerLabel={linePreset?.label ?? `${String(
-            ruleSplit.selector.angleDegrees
-          )} deg`}
-          value={ruleSplit.selector.angleDegrees}
-          onChange={setRuleSplitLineAngle}
-        />
-      </ControlFieldRow>
-
-      <ControlRow>
-        <span>Angle</span>
-        <Slider
-          aria-label="Region line angle"
-          max={RULE_SPLIT_LINE_ANGLE_MAX}
-          min={RULE_SPLIT_LINE_ANGLE_MIN}
-          step={1}
-          value={ruleSplit.selector.angleDegrees}
-          valueInput={{
-            ariaLabel: 'Region line angle value',
-            onChange: setRuleSplitLineAngle,
-            suffix: ' deg',
-          }}
-        />
-      </ControlRow>
-
-      <ControlRow>
-        <span>Position</span>
-        <Slider
-          aria-label="Region line position"
-          max={100}
-          min={-100}
-          step={1}
-          value={linePositionPercent}
-          valueInput={{
-            ariaLabel: 'Region line position value',
-            onChange: (value) => setRuleSplitLinePosition(value / 100),
-            suffix: '%',
-          }}
-        />
-      </ControlRow>
+      <AnalyticRegionControls
+        dimensions={{
+          columns: gridMetrics.columns,
+          rows: gridMetrics.rows,
+        }}
+        selector={ruleSplit.selector}
+        onChange={setRuleSplitSelector}
+      />
 
       <ControlFieldRow label="Boundary">
         <Select

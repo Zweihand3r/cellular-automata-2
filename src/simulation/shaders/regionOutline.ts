@@ -1,16 +1,29 @@
 import {
   createRuleSplitContinuousSelectorFunctions,
   createRuleSplitSelectorUniforms,
+  type RuleSplitSelectorShaderKind,
 } from './ruleSplitSelector';
 
-export const regionOutlineUniformsShader = /* glsl */ `
+const regionOutlineFragmentShaderCache = new Map<
+  RuleSplitSelectorShaderKind,
+  string
+>();
+
+export function getRegionOutlineUniformsShader(
+  selectorKind: RuleSplitSelectorShaderKind,
+) {
+  return /* glsl */ `
 uniform vec3 regionAColor;
 uniform vec3 regionBColor;
-${createRuleSplitSelectorUniforms('analytic-line')}
+${createRuleSplitSelectorUniforms(selectorKind)}
 `;
+}
 
-export const regionOutlineFunctionsShader = /* glsl */ `
-${createRuleSplitContinuousSelectorFunctions('analytic-line')}
+export function getRegionOutlineFunctionsShader(
+  selectorKind: RuleSplitSelectorShaderKind,
+) {
+  return /* glsl */ `
+${createRuleSplitContinuousSelectorFunctions(selectorKind)}
 
 float regionOutlineDistancePerPixel(float distanceField) {
   return max(
@@ -73,19 +86,29 @@ vec4 regionOutlineForUv(vec2 regionUv) {
   return vec4(overlayColor, opacity);
 }
 `;
+}
 
-export const regionOutlineFragmentShader = /* glsl */ `
+export function getRegionOutlineFragmentShader(
+  selectorKind: RuleSplitSelectorShaderKind,
+) {
+  const cachedShader = regionOutlineFragmentShaderCache.get(selectorKind);
+
+  if (cachedShader) {
+    return cachedShader;
+  }
+
+  const shader = /* glsl */ `
 precision highp float;
 
 uniform vec2 fittedScale;
 uniform vec2 viewportOrigin;
 uniform float viewportZoom;
 uniform float useViewportTransform;
-${regionOutlineUniformsShader}
+${getRegionOutlineUniformsShader(selectorKind)}
 
 varying vec2 vUv;
 
-${regionOutlineFunctionsShader}
+${getRegionOutlineFunctionsShader(selectorKind)}
 
 void main() {
   vec2 offset = (vec2(1.0) - fittedScale) * 0.5;
@@ -111,3 +134,8 @@ void main() {
   gl_FragColor = outline;
 }
 `;
+
+  regionOutlineFragmentShaderCache.set(selectorKind, shader);
+
+  return shader;
+}

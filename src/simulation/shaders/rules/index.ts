@@ -3,6 +3,7 @@ import type {
   LineageRuleStrategy,
 } from '../../lineageEncoding';
 import type { RuleNeighborhoodId } from '../../rules/ruleNeighborhood';
+import type { RuleSplitSelectorShaderKind } from '../ruleSplitSelector';
 import {
   createRuleStepFragmentShader,
   type RuleStepNeighbor,
@@ -52,14 +53,16 @@ export function getSplitRuleStepFragmentShader({
   lineageEncoding,
   lineageRuleStrategy,
   neighborhoodId,
+  regionSelectorKind,
 }: {
   lineageEncoding: LineageEncoding;
   lineageRuleStrategy: LineageRuleStrategy;
   neighborhoodId: RuleNeighborhoodId;
+  regionSelectorKind: RuleSplitSelectorShaderKind;
 }) {
   const cacheKey = [
     'split',
-    'analytic-line',
+    regionSelectorKind,
     neighborhoodId,
     lineageRuleStrategy,
     lineageEncoding,
@@ -78,7 +81,7 @@ export function getSplitRuleStepFragmentShader({
     lineageRuleStrategy,
     lineageEncoding,
     usesCustomNeighborhoodMask,
-    'analytic-line',
+    regionSelectorKind,
   );
   ruleStepFragmentShaderCache.set(cacheKey, shader);
 

@@ -3,31 +3,42 @@ import { cellPhaseShader } from '../cellPhase';
 import {
   createRuleSplitSelectorFunctions,
   createRuleSplitSelectorUniforms,
+  type RuleSplitSelectorShaderKind,
 } from './ruleSplitSelector';
 
-const brushFragmentShaderCache = new Map<boolean, string>();
+type BrushRegionSelectorKind = 'none' | RuleSplitSelectorShaderKind;
 
-export function getBrushFragmentShader(ruleSplitEnabled = false) {
-  const cachedShader = brushFragmentShaderCache.get(ruleSplitEnabled);
+const brushFragmentShaderCache = new Map<BrushRegionSelectorKind, string>();
+
+export function getBrushFragmentShader(
+  regionSelectorKind: BrushRegionSelectorKind = 'none',
+) {
+  const cachedShader = brushFragmentShaderCache.get(regionSelectorKind);
 
   if (cachedShader) {
     return cachedShader;
   }
 
-  const shader = createBrushFragmentShader(ruleSplitEnabled);
-  brushFragmentShaderCache.set(ruleSplitEnabled, shader);
+  const shader = createBrushFragmentShader(regionSelectorKind);
+  brushFragmentShaderCache.set(regionSelectorKind, shader);
 
   return shader;
 }
 
-function createBrushFragmentShader(ruleSplitEnabled: boolean) {
+function createBrushFragmentShader(
+  regionSelectorKind: BrushRegionSelectorKind,
+) {
+  const ruleSplitEnabled = regionSelectorKind !== 'none';
+
   return /* glsl */ `
 uniform sampler2D stateTexture;
 uniform sampler2D brushMaskTexture;
 uniform vec2 gridSize;
 ${ruleSplitEnabled ? `uniform float stateCount;
 uniform float secondaryStateCount;
-${createRuleSplitSelectorUniforms('analytic-line')}` : ''}
+${createRuleSplitSelectorUniforms(
+    regionSelectorKind as RuleSplitSelectorShaderKind,
+  )}` : ''}
 uniform vec2 brushCenter;
 uniform vec2 brushMaskSize;
 uniform float brushSize;
@@ -47,7 +58,9 @@ const float BYTE_SCALE = 255.0;
 const float MAX_LINEAGE_ID = 7.0;
 
 ${ruleSplitEnabled
-    ? `${createRuleSplitSelectorFunctions('analytic-line')}
+    ? `${createRuleSplitSelectorFunctions(
+      regionSelectorKind as RuleSplitSelectorShaderKind,
+    )}
 float maximumBrushRefractoryState() {
   float currentStateCount = mix(
     stateCount,

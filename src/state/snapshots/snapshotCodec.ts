@@ -34,10 +34,15 @@ import {
   MIN_RULE_STATE_COUNT,
 } from '../../simulation/rules/ruleStateCount';
 import {
+  RULE_SPLIT_ANALYTIC_SHAPES,
   RULE_SPLIT_LINE_ANGLE_MAX,
   RULE_SPLIT_LINE_ANGLE_MIN,
   RULE_SPLIT_LINE_POSITION_MAX,
   RULE_SPLIT_LINE_POSITION_MIN,
+  RULE_SPLIT_SHAPE_CENTER_MAX,
+  RULE_SPLIT_SHAPE_CENTER_MIN,
+  RULE_SPLIT_SHAPE_SIZE_MAX,
+  RULE_SPLIT_SHAPE_SIZE_MIN,
 } from '../../simulation/rules/ruleSplit';
 import {
   createSnapshotFromPartial,
@@ -300,6 +305,11 @@ function validateRecord(
       continue;
     }
 
+    if (fieldPath === 'state.ruleSplit.selector') {
+      validateRuleSplitSelector(fieldValue, fieldPath);
+      continue;
+    }
+
     if (DYNAMIC_PARAMETER_PATHS.has(fieldPath)) {
       validateParameterRecord(fieldValue, fieldPath);
       continue;
@@ -389,6 +399,88 @@ function validateParameterRecord(value: unknown, path: string) {
   }
 }
 
+function validateRuleSplitSelector(value: unknown, path: string) {
+  if (!isRecord(value)) {
+    throw new Error(`Snapshot ${path} must be an object.`);
+  }
+
+  assertEnum(value, 'kind', ['analytic'], path);
+  assertEnum(
+    value,
+    'shape',
+    RULE_SPLIT_ANALYTIC_SHAPES,
+    path,
+  );
+
+  const sharedKeys = ['kind', 'shape', 'inverted'];
+  const selectorKeys = value.shape === 'line'
+    ? [...sharedKeys, 'angleDegrees', 'position']
+    : value.shape === 'band'
+      ? [...sharedKeys, 'angleDegrees', 'position', 'width']
+      : [...sharedKeys, 'centerX', 'centerY', 'height', 'width'];
+  const requiredKeys = new Set(selectorKeys);
+
+  assertKnownKeys(value, requiredKeys, path);
+  assertRequiredKeys(value, requiredKeys, path);
+  validateValue(value.inverted, false, `${path}.inverted`);
+
+  if (value.shape === 'line' || value.shape === 'band') {
+    validateValue(value.angleDegrees, 0, `${path}.angleDegrees`);
+    validateValue(value.position, 0, `${path}.position`);
+    assertNumberInRange(
+      value,
+      'angleDegrees',
+      RULE_SPLIT_LINE_ANGLE_MIN,
+      RULE_SPLIT_LINE_ANGLE_MAX,
+      path,
+    );
+    assertNumberInRange(
+      value,
+      'position',
+      RULE_SPLIT_LINE_POSITION_MIN,
+      RULE_SPLIT_LINE_POSITION_MAX,
+      path,
+    );
+
+    if (value.shape === 'band') {
+      validateValue(value.width, 0, `${path}.width`);
+      assertNumberInRange(
+        value,
+        'width',
+        RULE_SPLIT_SHAPE_SIZE_MIN,
+        RULE_SPLIT_SHAPE_SIZE_MAX,
+        path,
+      );
+    }
+
+    return;
+  }
+
+  for (const key of ['centerX', 'centerY', 'height', 'width']) {
+    validateValue(value[key], 0, `${path}.${key}`);
+  }
+
+  for (const key of ['centerX', 'centerY']) {
+    assertNumberInRange(
+      value,
+      key,
+      RULE_SPLIT_SHAPE_CENTER_MIN,
+      RULE_SPLIT_SHAPE_CENTER_MAX,
+      path,
+    );
+  }
+
+  for (const key of ['height', 'width']) {
+    assertNumberInRange(
+      value,
+      key,
+      RULE_SPLIT_SHAPE_SIZE_MIN,
+      RULE_SPLIT_SHAPE_SIZE_MAX,
+      path,
+    );
+  }
+}
+
 function validateVolumeEnums(value: unknown) {
   if (!isRecord(value)) {
     return;
@@ -462,21 +554,6 @@ function validateFlatEnums(value: unknown) {
 
   if (isRecord(value.ruleSplit)) {
     assertEnum(value.ruleSplit, 'boundary', ['mutual', 'isolated']);
-
-    if (isRecord(value.ruleSplit.selector)) {
-      assertEnum(
-        value.ruleSplit.selector,
-        'kind',
-        ['analytic'],
-        'state.ruleSplit.selector',
-      );
-      assertEnum(
-        value.ruleSplit.selector,
-        'shape',
-        ['line'],
-        'state.ruleSplit.selector',
-      );
-    }
   }
 
   validateCellSizingEnums(value);
@@ -695,25 +772,6 @@ function validateFlatStateRelations(value: Record<string, unknown>) {
     );
   }
 
-  if (
-    isRecord(value.ruleSplit)
-    && isRecord(value.ruleSplit.selector)
-  ) {
-    assertNumberInRange(
-      value.ruleSplit.selector,
-      'angleDegrees',
-      RULE_SPLIT_LINE_ANGLE_MIN,
-      RULE_SPLIT_LINE_ANGLE_MAX,
-      'state.ruleSplit.selector',
-    );
-    assertNumberInRange(
-      value.ruleSplit.selector,
-      'position',
-      RULE_SPLIT_LINE_POSITION_MIN,
-      RULE_SPLIT_LINE_POSITION_MAX,
-      'state.ruleSplit.selector',
-    );
-  }
 }
 
 function validateVolumeStateRelations(value: Record<string, unknown>) {

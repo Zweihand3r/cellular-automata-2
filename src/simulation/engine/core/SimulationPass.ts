@@ -17,6 +17,10 @@ import type {
   LineageEncoding,
   LineageRuleStrategy,
 } from '../../lineageEncoding';
+import {
+  getRuleSplitSelectorShaderKind,
+  type RuleSplitSelectorShaderKind,
+} from '../../shaders/ruleSplitSelector';
 
 export class SimulationPass {
   private readonly resources: EngineResources;
@@ -26,6 +30,7 @@ export class SimulationPass {
   private lineageRuleStrategy: LineageRuleStrategy = 'none';
   private neighborhoodId: RuleNeighborhoodId;
   private ruleSplitEnabled: boolean;
+  private regionSelectorKind: RuleSplitSelectorShaderKind;
 
   constructor(
     resources: EngineResources,
@@ -39,6 +44,9 @@ export class SimulationPass {
     this.materials = materials;
     this.neighborhoodId = neighborhoodId;
     this.ruleSplitEnabled = ruleSplitSettings.enabled;
+    this.regionSelectorKind = getRuleSplitSelectorShaderKind(
+      ruleSplitSettings.selector,
+    );
     this.setRuleSplitSettings(ruleSplitSettings);
   }
 
@@ -58,6 +66,7 @@ export class SimulationPass {
 
   setRuleSplitSettings(settings: EngineRuleSplitSettings) {
     this.ruleSplitEnabled = settings.enabled;
+    this.regionSelectorKind = getRuleSplitSelectorShaderKind(settings.selector);
     this.materials.step.uniforms.secondaryBirthMask.value =
       settings.secondaryRuleMasks.birth;
     this.materials.step.uniforms.secondarySurvivalMask.value =
@@ -101,14 +110,17 @@ export class SimulationPass {
   }
 
   private syncFragmentShader() {
-    const getFragmentShader = this.ruleSplitEnabled
-      ? getSplitRuleStepFragmentShader
-      : getRuleStepFragmentShader;
-    const fragmentShader = getFragmentShader({
+    const shaderOptions = {
       lineageEncoding: this.lineageEncoding,
       lineageRuleStrategy: this.lineageRuleStrategy,
       neighborhoodId: this.neighborhoodId,
-    });
+    };
+    const fragmentShader = this.ruleSplitEnabled
+      ? getSplitRuleStepFragmentShader({
+          ...shaderOptions,
+          regionSelectorKind: this.regionSelectorKind,
+        })
+      : getRuleStepFragmentShader(shaderOptions);
 
     if (this.materials.step.fragmentShader === fragmentShader) {
       return;

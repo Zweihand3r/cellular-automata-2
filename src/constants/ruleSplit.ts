@@ -19,6 +19,7 @@ export const DEFAULT_RULE_SPLIT_SETTINGS: RuleSplitSettings = {
   enabled: false,
   selector: createRuleSplitAnalyticLineSelector({
     angleDegrees: 90,
+    inverted: false,
     position: 0,
   }),
   secondaryRule: createRuleSplitTransition(DEFAULT_SECONDARY_RULE),

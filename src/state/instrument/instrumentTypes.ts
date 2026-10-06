@@ -47,8 +47,8 @@ import type {
   Moore8Rule,
 } from '../../simulation/rules/moore8Rule';
 import type {
-  RuleSplitAnalyticLineSelector,
   RuleSplitBoundary,
+  RuleSplitSelector,
   RuleSplitSettings,
   RuleSplitTransition,
 } from '../../simulation/rules/ruleSplit';
@@ -182,12 +182,7 @@ export type RuleActions = {
   ) => void;
   setRuleSplitBoundary: (boundary: RuleSplitBoundary) => void;
   setRuleSplitEnabled: (enabled: boolean) => void;
-  setRuleSplitLineAngle: (
-    angleDegrees: RuleSplitAnalyticLineSelector['angleDegrees'],
-  ) => void;
-  setRuleSplitLinePosition: (
-    position: RuleSplitAnalyticLineSelector['position'],
-  ) => void;
+  setRuleSplitSelector: (selector: RuleSplitSelector) => void;
   setRuleSplitBirthCounts: (counts: RuleNeighborCount[]) => void;
   setRuleSplitStateCount: (stateCount: number) => void;
   setRuleSplitSurvivalCounts: (counts: RuleNeighborCount[]) => void;

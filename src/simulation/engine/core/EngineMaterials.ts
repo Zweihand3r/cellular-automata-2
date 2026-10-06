@@ -1,10 +1,7 @@
 import { DataTexture, ShaderMaterial, Texture, Vector2 } from 'three';
 import type { DisplayMode } from '../../../constants/displayModes';
 import type { NeighborhoodRuleMasks } from '../../rules/ruleNeighborhood';
-import {
-  getRuleSplitLineNormal,
-  type RuleSplitSelector,
-} from '../../rules/ruleSplit';
+import type { RuleSplitSelector } from '../../rules/ruleSplit';
 import { getBrushFragmentShader } from '../../shaders/brushFragment';
 import { canvasTransformFragmentShader } from '../../shaders/canvasTransformFragment';
 import { copyFragmentShader } from '../../shaders/copyFragment';
@@ -18,7 +15,8 @@ import { fullscreenVertexShader } from '../../shaders/fullscreenVertex';
 import { glowFragmentShader } from '../../shaders/glowFragment';
 import { lineageMutationFragmentShader } from '../../shaders/lineageMutationFragment';
 import { previewOverlayFragmentShader } from '../../shaders/previewOverlayFragment';
-import { regionOutlineFragmentShader } from '../../shaders/regionOutline';
+import { getRegionOutlineFragmentShader } from '../../shaders/regionOutline';
+import { getRuleSplitSelectorShaderKind } from '../../shaders/ruleSplitSelector';
 import { getStateCountMutationFragmentShader } from '../../shaders/stateCountMutationFragment';
 import { stateTextureDisplayFragmentShader } from '../../shaders/stateTextureDisplayFragment';
 import { getSeedPreviewFragmentShader } from '../../shaders/seedPreviewFragment';
@@ -39,6 +37,10 @@ import {
   createLineageColorUniforms,
   createVector,
 } from './engineUniforms';
+import {
+  applyRuleSplitSelectorUniforms,
+  createRuleSplitSelectorMaterialUniforms,
+} from './ruleSplitUniforms';
 
 const CANVAS_BACKGROUND_COLOR: [number, number, number] = [6 / 255, 7 / 255, 10 / 255];
 
@@ -92,7 +94,7 @@ export class EngineMaterials {
     const cellShape = displayMode === 'flat'
       ? cellShapeToUniform(visualSettings.cellShape)
       : 0;
-    const ruleSplitLineNormal = getRuleSplitLineNormal(
+    const regionSelectorKind = getRuleSplitSelectorShaderKind(
       ruleSplitSettings.selector,
     );
     const regionalStateCountEnabled = usesRegionalRuleStateCount(
@@ -130,12 +132,7 @@ export class EngineMaterials {
         secondaryStateCount: {
           value: ruleSplitSettings.secondaryRuleMasks.stateCount,
         },
-        ruleSplitLineNormal: {
-          value: new Vector2(...ruleSplitLineNormal),
-        },
-        ruleSplitLinePosition: {
-          value: ruleSplitSettings.selector.position,
-        },
+        ...createRuleSplitSelectorMaterialUniforms(ruleSplitSettings.selector),
         ruleSplitBoundary: {
           value: ruleSplitSettings.boundary === 'isolated' ? 1 : 0,
         },
@@ -153,7 +150,7 @@ export class EngineMaterials {
       vertexShader: fullscreenVertexShader,
       fragmentShader: getDisplayFragmentShader(
         'none',
-        regionalStateCountEnabled ? 'analytic-line' : 'none',
+        regionalStateCountEnabled ? regionSelectorKind : 'none',
       ),
       uniforms: {
         stateTexture: { value: targets.readTarget.texture },
@@ -161,12 +158,7 @@ export class EngineMaterials {
         secondaryStateCount: {
           value: ruleSplitSettings.secondaryRuleMasks.stateCount,
         },
-        ruleSplitLineNormal: {
-          value: new Vector2(...ruleSplitLineNormal),
-        },
-        ruleSplitLinePosition: {
-          value: ruleSplitSettings.selector.position,
-        },
+        ...createRuleSplitSelectorMaterialUniforms(ruleSplitSettings.selector),
         cellSizingEnabled: {
           value: visualSettings.cellSizingEnabled && displayMode === 'flat',
         },
@@ -237,7 +229,9 @@ export class EngineMaterials {
     });
     this.brush = new ShaderMaterial({
       vertexShader: fullscreenVertexShader,
-      fragmentShader: getBrushFragmentShader(regionalStateCountEnabled),
+      fragmentShader: getBrushFragmentShader(
+        regionalStateCountEnabled ? regionSelectorKind : 'none',
+      ),
       uniforms: {
         stateTexture: { value: targets.readTarget.texture },
         brushMaskTexture: { value: emptyMaskTexture },
@@ -246,12 +240,7 @@ export class EngineMaterials {
         secondaryStateCount: {
           value: ruleSplitSettings.secondaryRuleMasks.stateCount,
         },
-        ruleSplitLineNormal: {
-          value: new Vector2(...ruleSplitLineNormal),
-        },
-        ruleSplitLinePosition: {
-          value: ruleSplitSettings.selector.position,
-        },
+        ...createRuleSplitSelectorMaterialUniforms(ruleSplitSettings.selector),
         brushCenter: { value: new Vector2(0, 0) },
         brushMaskSize: { value: new Vector2(1, 1) },
         brushSize: { value: 1 },
@@ -277,7 +266,7 @@ export class EngineMaterials {
     this.stateCountMutation = new ShaderMaterial({
       vertexShader: fullscreenVertexShader,
       fragmentShader: getStateCountMutationFragmentShader(
-        regionalStateCountEnabled ? 'analytic-line' : 'none',
+        regionalStateCountEnabled ? regionSelectorKind : 'none',
       ),
       uniforms: {
         stateTexture: { value: targets.readTarget.texture },
@@ -286,12 +275,7 @@ export class EngineMaterials {
         secondaryStateCount: {
           value: ruleSplitSettings.secondaryRuleMasks.stateCount,
         },
-        ruleSplitLineNormal: {
-          value: new Vector2(...ruleSplitLineNormal),
-        },
-        ruleSplitLinePosition: {
-          value: ruleSplitSettings.selector.position,
-        },
+        ...createRuleSplitSelectorMaterialUniforms(ruleSplitSettings.selector),
       },
     });
     this.lineageMutation = new ShaderMaterial({
@@ -371,7 +355,7 @@ export class EngineMaterials {
     });
     this.regionOutline = new ShaderMaterial({
       vertexShader: fullscreenVertexShader,
-      fragmentShader: regionOutlineFragmentShader,
+      fragmentShader: getRegionOutlineFragmentShader(regionSelectorKind),
       uniforms: {
         fittedScale: { value: new Vector2(1, 1) },
         viewportOrigin: { value: viewportOrigin.clone() },
@@ -379,12 +363,7 @@ export class EngineMaterials {
         useViewportTransform: { value: 1 },
         regionAColor: { value: createVector(regionOverlaySettings.regionAColor) },
         regionBColor: { value: createVector(regionOverlaySettings.regionBColor) },
-        ruleSplitLineNormal: {
-          value: new Vector2(...ruleSplitLineNormal),
-        },
-        ruleSplitLinePosition: {
-          value: ruleSplitSettings.selector.position,
-        },
+        ...createRuleSplitSelectorMaterialUniforms(ruleSplitSettings.selector),
       },
       depthTest: false,
       depthWrite: false,
@@ -429,8 +408,6 @@ export class EngineMaterials {
   }
 
   setRuleSplitSelector(selector: RuleSplitSelector) {
-    const [lineNormalX, lineNormalY] = getRuleSplitLineNormal(selector);
-
     for (const material of [
       this.step,
       this.display,
@@ -438,11 +415,16 @@ export class EngineMaterials {
       this.stateCountMutation,
       this.regionOutline,
     ]) {
-      material.uniforms.ruleSplitLineNormal.value.set(
-        lineNormalX,
-        lineNormalY,
-      );
-      material.uniforms.ruleSplitLinePosition.value = selector.position;
+      applyRuleSplitSelectorUniforms(material, selector);
+    }
+
+    const regionOutlineFragmentShader = getRegionOutlineFragmentShader(
+      getRuleSplitSelectorShaderKind(selector),
+    );
+
+    if (this.regionOutline.fragmentShader !== regionOutlineFragmentShader) {
+      this.regionOutline.fragmentShader = regionOutlineFragmentShader;
+      this.regionOutline.needsUpdate = true;
     }
   }
 
