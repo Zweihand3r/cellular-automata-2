@@ -47,7 +47,6 @@ import type {
   Moore8Rule,
 } from '../../simulation/rules/moore8Rule';
 import type {
-  RuleSplitBoundary,
   RuleSplitSelector,
   RuleSplitSettings,
   RuleSplitTransition,
@@ -180,7 +179,6 @@ export type RuleActions = {
   setRuleNeighborhoodMaskOffsets: (
     offsets: readonly RuleNeighborhoodOffset[],
   ) => void;
-  setRuleSplitBoundary: (boundary: RuleSplitBoundary) => void;
   setRuleSplitEnabled: (enabled: boolean) => void;
   setRuleSplitSelector: (selector: RuleSplitSelector) => void;
   setRuleSplitBirthCounts: (counts: RuleNeighborCount[]) => void;

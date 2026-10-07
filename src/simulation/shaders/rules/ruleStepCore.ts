@@ -45,8 +45,7 @@ uniform float survivalMask[${maskSize}];${ruleSplitEnabled ? `
 uniform float secondaryBirthMask[${maskSize}];
 uniform float secondarySurvivalMask[${maskSize}];
 uniform float secondaryStateCount;
-${createRuleSplitSelectorUniforms(regionSelectorKind as RuleSplitSelectorShaderKind)}
-uniform float ruleSplitBoundary;` : ''}${
+${createRuleSplitSelectorUniforms(regionSelectorKind as RuleSplitSelectorShaderKind)}` : ''}${
   usesCustomNeighborhoodMask
     ? `\nuniform float customNeighborhoodMask[${neighbors.length}];`
     : ''
@@ -68,7 +67,7 @@ const float BYTE_SCALE = 255.0;
 ${ruleSplitEnabled
     ? createRuleSplitSelectorFunctions(
         regionSelectorKind as RuleSplitSelectorShaderKind,
-      ) + createRuleSplitBoundaryHelpers()
+      )
     : ''}
 
 vec4 sampleCell(vec2 offset) {
@@ -105,7 +104,6 @@ void main() {
 ${ruleSplitEnabled ? '  float ruleSplitRegion = ruleSplitRegionForUv(vUv);\n' : ''}${createNeighborSampleBlock(
   neighbors,
   usesCustomNeighborhoodMask,
-  ruleSplitEnabled,
 )}
   float neighbors = ${createNeighborSumExpression(neighbors)};
   vec4 previousCell = texture2D(stateTexture, vUv);
@@ -186,47 +184,15 @@ ${lineageShader.transition}
 function createNeighborSampleBlock(
   neighbors: readonly RuleStepNeighbor[],
   usesCustomNeighborhoodMask: boolean,
-  ruleSplitEnabled: boolean,
 ) {
   return neighbors
     .map(
       (neighbor, index) => `  vec4 neighbor${neighbor.id} = sampleCell(${neighbor.offset});
   float alive${neighbor.id} = isAliveCellState(neighbor${neighbor.id}.r)${
     usesCustomNeighborhoodMask ? ` * customNeighborhoodMask[${index}]` : ''
-  }${
-    ruleSplitEnabled
-      ? ` * ruleSplitNeighborEnabled(${neighbor.offset}, ruleSplitRegion)`
-      : ''
   };`,
     )
     .join('\n');
-}
-
-function createRuleSplitBoundaryHelpers() {
-  return /* glsl */ `
-float ruleSplitNeighborEnabled(vec2 offset, float currentRegion) {
-  if (ruleSplitBoundary < 0.5) {
-    return 1.0;
-  }
-
-  vec2 sampleUv = vUv + offset / gridSize;
-
-  if (wrapGrid) {
-    sampleUv = fract(sampleUv);
-  } else if (
-    sampleUv.x < 0.0 ||
-    sampleUv.y < 0.0 ||
-    sampleUv.x >= 1.0 ||
-    sampleUv.y >= 1.0
-  ) {
-    return 1.0;
-  }
-
-  float neighborRegion = ruleSplitRegionForUv(sampleUv);
-
-  return 1.0 - step(0.5, abs(neighborRegion - currentRegion));
-}
-`;
 }
 
 function createEnabledForTerms(maxNeighborCount: number) {

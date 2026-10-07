@@ -38,7 +38,7 @@ function createDisplayFragmentShader(
   lineageDisplayStrategy: LineageDisplayStrategy,
   regionSelectorKind: DisplayRegionSelectorKind,
 ) {
-  const ruleSplitEnabled = regionSelectorKind !== 'none';
+  const usesRegionalStateCount = regionSelectorKind !== 'none';
   const lineageColorShader =
     lineageDisplayStrategy === 'none'
       ? ''
@@ -63,7 +63,7 @@ uniform float lineageMixAmount;`
 
   return /* glsl */ `
 uniform sampler2D stateTexture;
-${ruleSplitEnabled ? `uniform vec2 gridSize;
+${usesRegionalStateCount ? `uniform vec2 gridSize;
 uniform float secondaryStateCount;
 ${createRuleSplitSelectorUniforms(regionSelectorKind as RuleSplitSelectorShaderKind)}` : ''}
 uniform bool cellSizingEnabled;
@@ -104,7 +104,7 @@ ${gradientColorShader}
 
 ${cellSizingFactorShader}
 
-${ruleSplitEnabled
+${usesRegionalStateCount
     ? createRuleSplitSelectorFunctions(
         regionSelectorKind as RuleSplitSelectorShaderKind,
       )
@@ -141,15 +141,15 @@ ${lineageFunctions}
 
 void main() {
   vec4 cell = texture2D(stateTexture, vUv);
-${ruleSplitEnabled ? '  float ruleSplitRegion = ruleSplitRegionForUv(vUv);\n' : ''}  float storedStateByte = unpackCellStateByte(cell.r);
-  float currentStateCount = ${ruleSplitEnabled
+${usesRegionalStateCount ? '  float ruleSplitRegion = ruleSplitRegionForUv(vUv);\n' : ''}  float storedStateByte = unpackCellStateByte(cell.r);
+  float currentStateCount = ${usesRegionalStateCount
     ? 'mix(stateCount, secondaryStateCount, ruleSplitRegion)'
     : 'stateCount'};
   float maximumRefractoryState = max(
     floor(currentStateCount + 0.5) - 2.0,
     0.0
   );
-  float stateByte = ${ruleSplitEnabled
+  float stateByte = ${usesRegionalStateCount
     ? `mix(
     min(storedStateByte, maximumRefractoryState),
     storedStateByte,

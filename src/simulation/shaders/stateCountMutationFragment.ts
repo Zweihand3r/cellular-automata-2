@@ -31,19 +31,19 @@ export function getStateCountMutationFragmentShader(
 function createStateCountMutationFragmentShader(
   regionSelectorKind: StateCountMutationRegionSelectorKind,
 ) {
-  const ruleSplitEnabled = regionSelectorKind !== 'none';
+  const usesRegionalStateCount = regionSelectorKind !== 'none';
 
   return /* glsl */ `
 uniform sampler2D stateTexture;
 uniform float stateCount;
-${ruleSplitEnabled ? `uniform vec2 gridSize;
+${usesRegionalStateCount ? `uniform vec2 gridSize;
 uniform float secondaryStateCount;
 ${createRuleSplitSelectorUniforms(regionSelectorKind as RuleSplitSelectorShaderKind)}` : ''}
 varying vec2 vUv;
 
 ${cellStateShader}
 
-${ruleSplitEnabled
+${usesRegionalStateCount
     ? createRuleSplitSelectorFunctions(
         regionSelectorKind as RuleSplitSelectorShaderKind,
       )
@@ -52,7 +52,7 @@ ${ruleSplitEnabled
 void main() {
   vec4 cell = texture2D(stateTexture, vUv);
   float cellState = unpackCellStateByte(cell.r);
-  float currentStateCount = ${ruleSplitEnabled
+  float currentStateCount = ${usesRegionalStateCount
     ? 'mix(stateCount, secondaryStateCount, ruleSplitRegionForUv(vUv))'
     : 'stateCount'};
   float maximumRefractoryState = max(

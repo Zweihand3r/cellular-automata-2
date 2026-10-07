@@ -15,7 +15,6 @@ import type { NeighborhoodRuleMasks } from '../rules/ruleNeighborhood';
 import type { SeedSource } from '../seeding/seedTypes';
 import { getSeedSourceLineageEncoding } from '../seeding/seedLineages';
 import { getDisplayFragmentShader } from '../shaders/displayFragment';
-import { getRuleSplitSelectorShaderKind } from '../shaders/ruleSplitSelector';
 import {
   cellShapeToUniform,
   cellSizingModeToUniform,
@@ -47,7 +46,10 @@ import type {
   SeedPreviewOverlay,
   ViewportPoint,
 } from './engineTypes';
-import { usesRegionalRuleStateCount } from './ruleSplitConfiguration';
+import {
+  getRegionalRuleStateCountSelectorKind,
+  usesRegionalRuleStateCount,
+} from './ruleSplitConfiguration';
 import {
   areColorsEqual,
   createGradientColorUniforms,
@@ -418,9 +420,10 @@ export class AutomataEngine {
 
     const displayFragmentShader = getDisplayFragmentShader(
       lineageDisplayStrategy,
-      usesRegionalRuleStateCount(this.stateCount, this.ruleSplitSettings)
-        ? getRuleSplitSelectorShaderKind(this.ruleSplitSettings.selector)
-        : 'none',
+      getRegionalRuleStateCountSelectorKind(
+        this.stateCount,
+        this.ruleSplitSettings,
+      ),
     );
 
     if (this.materials.display.fragmentShader !== displayFragmentShader) {

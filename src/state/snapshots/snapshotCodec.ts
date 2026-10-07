@@ -552,10 +552,6 @@ function validateFlatEnums(value: unknown) {
   assertEnum(value, 'planetProjection', ['sphere', 'plane']);
   assertEnum(value, 'cellShape', CELL_SHAPES);
 
-  if (isRecord(value.ruleSplit)) {
-    assertEnum(value.ruleSplit, 'boundary', ['mutual', 'isolated']);
-  }
-
   validateCellSizingEnums(value);
 }
 

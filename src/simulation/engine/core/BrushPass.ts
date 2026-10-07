@@ -9,8 +9,7 @@ import type {
   BrushStamp,
   EngineRuleSplitSettings,
 } from '../engineTypes';
-import { usesRegionalRuleStateCount } from '../ruleSplitConfiguration';
-import { getRuleSplitSelectorShaderKind } from '../../shaders/ruleSplitSelector';
+import { getRegionalRuleStateCountSelectorKind } from '../ruleSplitConfiguration';
 
 export class BrushPass {
   private readonly resources: EngineResources;
@@ -37,9 +36,7 @@ export class BrushPass {
     ruleSplitSettings: EngineRuleSplitSettings,
   ) {
     const fragmentShader = getBrushFragmentShader(
-      usesRegionalRuleStateCount(stateCount, ruleSplitSettings)
-        ? getRuleSplitSelectorShaderKind(ruleSplitSettings.selector)
-        : 'none',
+      getRegionalRuleStateCountSelectorKind(stateCount, ruleSplitSettings),
     );
 
     if (this.materials.brush.fragmentShader !== fragmentShader) {

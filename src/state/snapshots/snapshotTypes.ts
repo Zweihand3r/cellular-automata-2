@@ -45,7 +45,7 @@ import type { VolumeSeedPatternId } from '../../simulation/volume/seeding/volume
 import type { CellShape } from '../../constants/cellShapes';
 import type { CellSizingSettings } from '../../constants/cellSizing';
 
-export const INSTRUMENT_SNAPSHOT_VERSION = 9;
+export const INSTRUMENT_SNAPSHOT_VERSION = 10;
 
 export type InstrumentSnapshotGradientStop = [
   color: string,

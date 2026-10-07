@@ -13,10 +13,7 @@ import type {
   BrushStampPayload,
 } from '../brush/brushTypes';
 import type { NeighborhoodRuleMasks } from '../rules/ruleNeighborhood';
-import type {
-  RuleSplitBoundary,
-  RuleSplitSelector,
-} from '../rules/ruleSplit';
+import type { RuleSplitSelector } from '../rules/ruleSplit';
 import type {
   SeedPreviewInspectionMode,
   SeedSource,
@@ -40,7 +37,6 @@ export type AutomataEngineOptions = {
 };
 
 export type EngineRuleSplitSettings = {
-  boundary: RuleSplitBoundary;
   enabled: boolean;
   selector: RuleSplitSelector;
   secondaryRuleMasks: NeighborhoodRuleMasks;

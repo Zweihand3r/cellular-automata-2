@@ -185,14 +185,6 @@ export const createRuleSlice: InstrumentSliceCreator<RuleSlice> = (
       createRuleNeighborhoodMask(offsets),
     ));
   },
-  setRuleSplitBoundary: (boundary) => {
-    set((state) => ({
-      ruleSplit: {
-        ...state.ruleSplit,
-        boundary,
-      },
-    }));
-  },
   setRuleSplitEnabled: (enabled) => {
     set((state) => ({
       ruleSplit: {

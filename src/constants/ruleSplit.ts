@@ -15,7 +15,6 @@ if (!DEFAULT_SECONDARY_RULE) {
 }
 
 export const DEFAULT_RULE_SPLIT_SETTINGS: RuleSplitSettings = {
-  boundary: 'mutual',
   enabled: false,
   selector: createRuleSplitAnalyticLineSelector({
     angleDegrees: 90,

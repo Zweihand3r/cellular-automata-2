@@ -30,7 +30,7 @@ import type {
   EngineRuleSplitSettings,
   EngineVisualSettings,
 } from '../engineTypes';
-import { usesRegionalRuleStateCount } from '../ruleSplitConfiguration';
+import { getRegionalRuleStateCountSelectorKind } from '../ruleSplitConfiguration';
 import {
   createGradientColorUniforms,
   createGradientPositionUniforms,
@@ -97,7 +97,7 @@ export class EngineMaterials {
     const regionSelectorKind = getRuleSplitSelectorShaderKind(
       ruleSplitSettings.selector,
     );
-    const regionalStateCountEnabled = usesRegionalRuleStateCount(
+    const regionalStateCountSelectorKind = getRegionalRuleStateCountSelectorKind(
       ruleMasks.stateCount,
       ruleSplitSettings,
     );
@@ -133,9 +133,6 @@ export class EngineMaterials {
           value: ruleSplitSettings.secondaryRuleMasks.stateCount,
         },
         ...createRuleSplitSelectorMaterialUniforms(ruleSplitSettings.selector),
-        ruleSplitBoundary: {
-          value: ruleSplitSettings.boundary === 'isolated' ? 1 : 0,
-        },
         ageStep: { value: visualSettings.ageGradient.ageStep },
         ageLoop: { value: visualSettings.ageLoop },
         trailStep: { value: visualSettings.trailGradient.ageStep },
@@ -150,7 +147,7 @@ export class EngineMaterials {
       vertexShader: fullscreenVertexShader,
       fragmentShader: getDisplayFragmentShader(
         'none',
-        regionalStateCountEnabled ? regionSelectorKind : 'none',
+        regionalStateCountSelectorKind,
       ),
       uniforms: {
         stateTexture: { value: targets.readTarget.texture },
@@ -230,7 +227,7 @@ export class EngineMaterials {
     this.brush = new ShaderMaterial({
       vertexShader: fullscreenVertexShader,
       fragmentShader: getBrushFragmentShader(
-        regionalStateCountEnabled ? regionSelectorKind : 'none',
+        regionalStateCountSelectorKind,
       ),
       uniforms: {
         stateTexture: { value: targets.readTarget.texture },
@@ -266,7 +263,7 @@ export class EngineMaterials {
     this.stateCountMutation = new ShaderMaterial({
       vertexShader: fullscreenVertexShader,
       fragmentShader: getStateCountMutationFragmentShader(
-        regionalStateCountEnabled ? regionSelectorKind : 'none',
+        regionalStateCountSelectorKind,
       ),
       uniforms: {
         stateTexture: { value: targets.readTarget.texture },

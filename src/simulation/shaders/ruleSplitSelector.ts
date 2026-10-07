@@ -16,15 +16,27 @@ export function getRuleSplitSelectorShaderKind(
 export function createRuleSplitSelectorUniforms(
   selectorKind: RuleSplitSelectorShaderKind,
 ) {
-  const shapeUniforms = selectorKind === 'analytic-line'
-    ? `uniform vec2 ruleSplitLineNormal;
-uniform float ruleSplitLinePosition;`
-    : selectorKind === 'analytic-band'
-      ? `uniform vec2 ruleSplitLineNormal;
+  let shapeUniforms: string;
+
+  switch (selectorKind) {
+    case 'analytic-line':
+      shapeUniforms = `uniform vec2 ruleSplitLineNormal;
+uniform float ruleSplitLinePosition;`;
+      break;
+    case 'analytic-band':
+      shapeUniforms = `uniform vec2 ruleSplitLineNormal;
 uniform float ruleSplitLinePosition;
-uniform float ruleSplitBandWidth;`
-      : `uniform vec2 ruleSplitCenter;
+uniform float ruleSplitBandWidth;`;
+      break;
+    case 'analytic-ellipse':
+    case 'analytic-rectangle':
+    case 'analytic-diamond':
+      shapeUniforms = `uniform vec2 ruleSplitCenter;
 uniform vec2 ruleSplitSize;`;
+      break;
+    default:
+      return unreachableSelectorKind(selectorKind);
+  }
 
   return `${shapeUniforms}
 uniform float ruleSplitInverted;`;
@@ -64,15 +76,27 @@ float ruleSplitContinuousSignedDistanceForUv(vec2 uv) {
 function createRuleSplitSignedDistanceFunction(
   selectorKind: RuleSplitSelectorShaderKind,
 ) {
-  const distanceExpression = selectorKind === 'analytic-line'
-    ? createLineDistanceExpression()
-    : selectorKind === 'analytic-band'
-      ? createBandDistanceExpression()
-      : selectorKind === 'analytic-ellipse'
-        ? createEllipseDistanceExpression()
-        : selectorKind === 'analytic-rectangle'
-          ? createRectangleDistanceExpression()
-          : createDiamondDistanceExpression();
+  let distanceExpression: string;
+
+  switch (selectorKind) {
+    case 'analytic-line':
+      distanceExpression = createLineDistanceExpression();
+      break;
+    case 'analytic-band':
+      distanceExpression = createBandDistanceExpression();
+      break;
+    case 'analytic-ellipse':
+      distanceExpression = createEllipseDistanceExpression();
+      break;
+    case 'analytic-rectangle':
+      distanceExpression = createRectangleDistanceExpression();
+      break;
+    case 'analytic-diamond':
+      distanceExpression = createDiamondDistanceExpression();
+      break;
+    default:
+      return unreachableSelectorKind(selectorKind);
+  }
 
   return /* glsl */ `
 float ruleSplitSignedDistanceForPosition(vec2 position) {
@@ -122,4 +146,8 @@ function createDiamondDistanceExpression() {
   return /* glsl */ `  vec2 halfSize = max(ruleSplitSize * 0.5, vec2(0.000001));
   vec2 normalizedPosition = abs(position - ruleSplitCenter) / halfSize;
   float signedDistance = 1.0 - normalizedPosition.x - normalizedPosition.y;`;
+}
+
+function unreachableSelectorKind(selectorKind: never): never {
+  throw new Error(`Unsupported rule split selector kind: ${selectorKind}`);
 }

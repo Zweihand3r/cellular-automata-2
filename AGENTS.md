@@ -85,10 +85,14 @@ The app has moved past the initial living-canvas milestone. It now includes a sh
   and color decoding belong in generated shader variants selected by the
   applied lineage strategy and encoding.
 - The 2D rule split shares one state texture and neighborhood, but each region
-  owns its complete B/S/C transition. Before a split step evaluates survival
-  or birth, clamp dead nonzero state to the current region's maximum
-  refractory value; C2 therefore treats inherited refractory state as empty.
-  Keep ordinary non-split simulation and display shaders free of split logic.
+  owns its complete B/S/C transition. All living cells contribute to the
+  shared neighbor count; evaluate the selector only for the current cell when
+  choosing its transition. Future directional coupling belongs in dedicated
+  shader variants rather than the ordinary shared-neighbor path. Before a
+  split step evaluates survival or birth, clamp dead nonzero state to the
+  current region's maximum refractory value; C2 therefore treats inherited
+  refractory state as empty. Keep ordinary non-split simulation and display
+  shaders free of split logic.
 - Preserve Age/Trails phase continuity across visual-layer switches unless deliberately changing the state format.
 - The Refractory layer is independent of Trails. It colors
   `R = C - 2 ... 1` in countdown order and takes visual priority over Trails

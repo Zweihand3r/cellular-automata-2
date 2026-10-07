@@ -4,8 +4,6 @@ import type { StandardRuleNeighborhoodId } from './ruleNeighborhood';
 import { normalizeRuleStateCount } from './ruleStateCount';
 import { clamp } from '../../utilities/numberUtils';
 
-export type RuleSplitBoundary = 'mutual' | 'isolated';
-
 export const RULE_SPLIT_LINE_ANGLE_MIN = 0;
 export const RULE_SPLIT_LINE_ANGLE_MAX = 180;
 export const RULE_SPLIT_LINE_POSITION_MIN = -1;
@@ -73,7 +71,6 @@ export type RuleSplitTransition = {
 };
 
 export type RuleSplitSettings = {
-  boundary: RuleSplitBoundary;
   enabled: boolean;
   selector: RuleSplitSelector;
   secondaryRule: RuleSplitTransition;
@@ -240,7 +237,6 @@ export function cloneRuleSplitSettings(
   settings: RuleSplitSettings,
 ): RuleSplitSettings {
   return {
-    boundary: settings.boundary,
     enabled: settings.enabled,
     selector: cloneRuleSplitSelector(settings.selector),
     secondaryRule: createRuleSplitTransition(settings.secondaryRule),

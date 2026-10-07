@@ -73,8 +73,6 @@ export class SimulationPass {
       settings.secondaryRuleMasks.survival;
     this.materials.step.uniforms.secondaryStateCount.value =
       settings.secondaryRuleMasks.stateCount;
-    this.materials.step.uniforms.ruleSplitBoundary.value =
-      settings.boundary === 'isolated' ? 1 : 0;
     this.syncFragmentShader();
   }
 

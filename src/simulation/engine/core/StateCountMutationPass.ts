@@ -1,7 +1,6 @@
 import { getStateCountMutationFragmentShader } from '../../shaders/stateCountMutationFragment';
-import { getRuleSplitSelectorShaderKind } from '../../shaders/ruleSplitSelector';
 import type { EngineRuleSplitSettings } from '../engineTypes';
-import { usesRegionalRuleStateCount } from '../ruleSplitConfiguration';
+import { getRegionalRuleStateCountSelectorKind } from '../ruleSplitConfiguration';
 import type { EngineMaterials } from './EngineMaterials';
 import type { EngineResources } from './EngineResources';
 import type { EngineTargets } from './EngineTargets';
@@ -26,9 +25,7 @@ export class StateCountMutationPass {
     ruleSplitSettings: EngineRuleSplitSettings,
   ) {
     const fragmentShader = getStateCountMutationFragmentShader(
-      usesRegionalRuleStateCount(stateCount, ruleSplitSettings)
-        ? getRuleSplitSelectorShaderKind(ruleSplitSettings.selector)
-        : 'none',
+      getRegionalRuleStateCountSelectorKind(stateCount, ruleSplitSettings),
     );
 
     if (this.materials.stateCountMutation.fragmentShader !== fragmentShader) {

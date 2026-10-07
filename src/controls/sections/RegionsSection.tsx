@@ -17,7 +17,6 @@ import {
 import { AnalyticRegionControls } from '../components/domain/regions/AnalyticRegionControls';
 import { RuleToolbarTransitionControls } from '../components/domain/rules/RuleToolbarTransitionControls';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
-import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlOverrideNote } from '../components/layout/ControlOverrideNote';
 import { ControlSummary } from '../components/layout/ControlSummary';
 import { PopoverButton } from '../components/ui/PopoverButton';
@@ -32,11 +31,6 @@ import {
   getRulePresetOptions,
 } from '../components/domain/rules/ruleControlOptions';
 import './RegionsSection.css';
-
-const BOUNDARY_OPTIONS = [
-  { label: 'Shared neighbors', value: 'mutual' },
-  { label: 'Isolated regions', value: 'isolated' },
-] as const;
 
 export type RegionsSectionProps = {
   onRuleConfigOpen: () => void;
@@ -53,9 +47,6 @@ export function RegionsSection({ onRuleConfigOpen }: RegionsSectionProps) {
   const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
   const setRuleSplitBirthCounts = useInstrumentStore(
     (state) => state.setRuleSplitBirthCounts,
-  );
-  const setRuleSplitBoundary = useInstrumentStore(
-    (state) => state.setRuleSplitBoundary,
   );
   const setRuleSplitEnabled = useInstrumentStore(
     (state) => state.setRuleSplitEnabled,
@@ -137,15 +128,6 @@ export function RegionsSection({ onRuleConfigOpen }: RegionsSectionProps) {
         selector={ruleSplit.selector}
         onChange={setRuleSplitSelector}
       />
-
-      <ControlFieldRow label="Boundary">
-        <Select
-          ariaLabel="Region boundary behavior"
-          options={BOUNDARY_OPTIONS}
-          value={ruleSplit.boundary}
-          onChange={setRuleSplitBoundary}
-        />
-      </ControlFieldRow>
 
       <ControlSummary
         detail={(

@@ -148,7 +148,6 @@ export function AutomataCanvas() {
   );
   const ruleSplitSettings = useMemo(
     () => ({
-      boundary: ruleSplit.boundary,
       enabled: ruleSplit.enabled,
       selector: ruleSplit.selector,
       secondaryRuleMasks: createNeighborhoodRuleMasks(

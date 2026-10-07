@@ -28,13 +28,13 @@ export function getBrushFragmentShader(
 function createBrushFragmentShader(
   regionSelectorKind: BrushRegionSelectorKind,
 ) {
-  const ruleSplitEnabled = regionSelectorKind !== 'none';
+  const usesRegionalStateCount = regionSelectorKind !== 'none';
 
   return /* glsl */ `
 uniform sampler2D stateTexture;
 uniform sampler2D brushMaskTexture;
 uniform vec2 gridSize;
-${ruleSplitEnabled ? `uniform float stateCount;
+${usesRegionalStateCount ? `uniform float stateCount;
 uniform float secondaryStateCount;
 ${createRuleSplitSelectorUniforms(
     regionSelectorKind as RuleSplitSelectorShaderKind,
@@ -57,7 +57,7 @@ ${cellPhaseShader}
 const float BYTE_SCALE = 255.0;
 const float MAX_LINEAGE_ID = 7.0;
 
-${ruleSplitEnabled
+${usesRegionalStateCount
     ? `${createRuleSplitSelectorFunctions(
       regionSelectorKind as RuleSplitSelectorShaderKind,
     )}
@@ -159,7 +159,7 @@ void main() {
       clamp(floor(brushRefractoryState + 0.5), 1.0, 254.0);
     float refractoryState = brushStampMode < 1.5
       ? 0.0
-      : ${ruleSplitEnabled
+      : ${usesRegionalStateCount
         ? `step(0.5, maximumBrushRefractoryState()) * min(
           requestedRefractoryState,
           maximumBrushRefractoryState()
