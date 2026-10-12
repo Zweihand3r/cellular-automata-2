@@ -2,6 +2,10 @@ import {
   createRuleSplitAnalyticAreaSelector,
   createRuleSplitAnalyticBandSelector,
   createRuleSplitAnalyticLineSelector,
+  createRuleSplitAnalyticRingsSelector,
+  createRuleSplitAnalyticSpiralSelector,
+  createRuleSplitAnalyticSpokesSelector,
+  createRuleSplitAnalyticWaveSelector,
   type RuleSplitAnalyticAreaSelector,
   type RuleSplitSelector,
 } from '../../../../simulation/rules/ruleSplit';
@@ -16,36 +20,90 @@ export type AnalyticRegionGridDimensions = {
 export function centerAnalyticRegionSelector(
   selector: RuleSplitSelector,
 ): RuleSplitSelector {
-  if (selector.shape === 'line') {
-    return createRuleSplitAnalyticLineSelector({
-      ...selector,
-      position: 0,
-    });
+  switch (selector.layout) {
+    case 'line':
+      return createRuleSplitAnalyticLineSelector({
+        ...selector,
+        position: 0,
+      });
+    case 'band':
+      return createRuleSplitAnalyticBandSelector({
+        ...selector,
+        position: 0,
+      });
+    case 'wave':
+      return createRuleSplitAnalyticWaveSelector({
+        ...selector,
+        position: 0,
+      });
+    case 'ellipse':
+    case 'rectangle':
+    case 'diamond':
+      return createRuleSplitAnalyticAreaSelector({
+        ...selector,
+        centerX: 0.5,
+        centerY: 0.5,
+      });
+    case 'rings':
+      return createRuleSplitAnalyticRingsSelector({
+        ...selector,
+        centerX: 0.5,
+        centerY: 0.5,
+      });
+    case 'spokes':
+      return createRuleSplitAnalyticSpokesSelector({
+        ...selector,
+        centerX: 0.5,
+        centerY: 0.5,
+      });
+    case 'spiral':
+      return createRuleSplitAnalyticSpiralSelector({
+        ...selector,
+        centerX: 0.5,
+        centerY: 0.5,
+      });
+    case 'clustered-noise':
+    case 'marble':
+    case 'cracks':
+      return selector;
   }
-
-  if (selector.shape === 'band') {
-    return createRuleSplitAnalyticBandSelector({
-      ...selector,
-      position: 0,
-    });
-  }
-
-  return createRuleSplitAnalyticAreaSelector({
-    ...selector,
-    centerX: 0.5,
-    centerY: 0.5,
-  });
 }
 
 export function isAnalyticRegionSelectorCentered(
   selector: RuleSplitSelector,
 ) {
-  if (selector.shape === 'line' || selector.shape === 'band') {
-    return approximatelyEqual(selector.position, 0);
+  switch (selector.layout) {
+    case 'line':
+    case 'band':
+    case 'wave':
+      return approximatelyEqual(selector.position, 0);
+    case 'ellipse':
+    case 'rectangle':
+    case 'diamond':
+    case 'rings':
+    case 'spokes':
+    case 'spiral':
+      return approximatelyEqual(selector.centerX, 0.5)
+        && approximatelyEqual(selector.centerY, 0.5);
+    case 'clustered-noise':
+    case 'marble':
+    case 'cracks':
+      return true;
   }
+}
 
-  return approximatelyEqual(selector.centerX, 0.5)
-    && approximatelyEqual(selector.centerY, 0.5);
+export function canCenterAnalyticRegionSelector(selector: RuleSplitSelector) {
+  return selector.layout !== 'clustered-noise'
+    && selector.layout !== 'marble'
+    && selector.layout !== 'cracks';
+}
+
+export function isAnalyticRegionAreaSelector(
+  selector: RuleSplitSelector,
+): selector is RuleSplitAnalyticAreaSelector {
+  return selector.layout === 'ellipse'
+    || selector.layout === 'rectangle'
+    || selector.layout === 'diamond';
 }
 
 export function equalizeAnalyticRegionArea(

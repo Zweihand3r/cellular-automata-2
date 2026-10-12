@@ -13,6 +13,7 @@ export function getRegionOutlineUniformsShader(
   selectorKind: RuleSplitSelectorShaderKind,
 ) {
   return /* glsl */ `
+uniform vec2 gridSize;
 uniform vec3 regionAColor;
 uniform vec3 regionBColor;
 ${createRuleSplitSelectorUniforms(selectorKind)}

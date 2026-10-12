@@ -93,6 +93,12 @@ The app has moved past the initial living-canvas milestone. It now includes a sh
   current region's maximum refractory value; C2 therefore treats inherited
   refractory state as empty. Keep ordinary non-split simulation and display
   shaders free of split logic.
+- Region layouts are cached generated shader variants shared by simulation,
+  state interpretation and visualization. Layout parameter edits update
+  uniforms only. Keep procedural organic layouts deterministic and texture-free;
+  do not route analytic or procedural layouts through a custom-mask texture.
+  Pattern aspect uses the current grid dimensions and must stay consistent
+  across simulation, mutation, brush, and every region-outline projection.
 - Preserve Age/Trails phase continuity across visual-layer switches unless deliberately changing the state format.
 - The Refractory layer is independent of Trails. It colors
   `R = C - 2 ... 1` in countdown order and takes visual priority over Trails

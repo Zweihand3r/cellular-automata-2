@@ -611,6 +611,8 @@ export class AutomataEngine {
       this.latestOutputTexture,
       this.regionOverlaySettings,
       this.ruleSplitSettings.selector,
+      this.targets.width,
+      this.targets.height,
     );
   }
 
@@ -624,6 +626,8 @@ export class AutomataEngine {
         outputTexture,
         this.regionOverlaySettings,
         this.ruleSplitSettings.selector,
+        this.targets.width,
+        this.targets.height,
       );
       return;
     }

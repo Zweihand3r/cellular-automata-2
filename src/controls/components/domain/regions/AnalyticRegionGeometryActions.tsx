@@ -5,10 +5,12 @@ import {
   InlineActionGroup,
 } from '../../ui/InlineActionGroup';
 import {
+  canCenterAnalyticRegionSelector,
   centerAnalyticRegionSelector,
   equalizeAnalyticRegionArea,
   fitAnalyticRegionArea,
   hasEqualAnalyticRegionAreaSides,
+  isAnalyticRegionAreaSelector,
   isAnalyticRegionAreaFitted,
   isAnalyticRegionSelectorCentered,
   type AnalyticRegionGridDimensions,
@@ -23,18 +25,25 @@ export function AnalyticRegionGeometryActions({
   onChange: (selector: RuleSplitSelector) => void;
   selector: RuleSplitSelector;
 }) {
-  const isArea = selector.shape !== 'line' && selector.shape !== 'band';
+  const canCenter = canCenterAnalyticRegionSelector(selector);
+  const isArea = isAnalyticRegionAreaSelector(selector);
+
+  if (!canCenter && !isArea) {
+    return null;
+  }
 
   return (
     <ControlFieldRow label="Geometry">
       <InlineActionGroup ariaLabel="Region geometry actions">
-        <InlineActionButton
-          aria-label="Center region geometry"
-          disabled={isAnalyticRegionSelectorCentered(selector)}
-          onClick={() => onChange(centerAnalyticRegionSelector(selector))}
-        >
-          Center
-        </InlineActionButton>
+        {canCenter && (
+          <InlineActionButton
+            aria-label="Center region geometry"
+            disabled={isAnalyticRegionSelectorCentered(selector)}
+            onClick={() => onChange(centerAnalyticRegionSelector(selector))}
+          >
+            Center
+          </InlineActionButton>
+        )}
         {isArea && (
           <>
             <InlineActionButton

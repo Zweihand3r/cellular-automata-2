@@ -10,12 +10,28 @@ export function createRuleSplitSelectorMaterialUniforms(
   selector: RuleSplitSelector,
 ) {
   const uniforms = {
+    ruleSplitAspectEqual: { value: 1 },
     ruleSplitBandWidth: { value: 0.25 },
     ruleSplitCenter: { value: new Vector2(0.5, 0.5) },
     ruleSplitInverted: { value: 0 },
     ruleSplitLineNormal: { value: new Vector2(1, 0) },
     ruleSplitLinePosition: { value: 0 },
+    ruleSplitCrackIrregularity: { value: 0.8 },
+    ruleSplitCrackThickness: { value: 0.1 },
+    ruleSplitMarbleWarp: { value: 0.65 },
+    ruleSplitOrganicDensity: { value: 0.5 },
+    ruleSplitOrganicDetail: { value: 0.5 },
+    ruleSplitOrganicScale: { value: 0.25 },
+    ruleSplitOrganicSeed: { value: 1 },
+    ruleSplitPatternCount: { value: 8 },
+    ruleSplitPatternSpacing: { value: 0.15 },
+    ruleSplitPatternThickness: { value: 0.5 },
+    ruleSplitPhase: { value: 0 },
+    ruleSplitRotation: { value: 0 },
     ruleSplitSize: { value: new Vector2(0.5, 0.5) },
+    ruleSplitSpiralTwist: { value: 2 },
+    ruleSplitWaveAmplitude: { value: 0.2 },
+    ruleSplitWaveLength: { value: 0.35 },
   };
 
   applyRuleSplitSelectorUniforms({ uniforms }, selector);
@@ -29,25 +45,108 @@ export function applyRuleSplitSelectorUniforms(
 ) {
   material.uniforms.ruleSplitInverted.value = selector.inverted ? 1 : 0;
 
-  if (selector.shape === 'line' || selector.shape === 'band') {
-    const [normalX, normalY] = getRuleSplitLineNormal(selector);
+  switch (selector.layout) {
+    case 'line':
+    case 'band':
+    case 'wave': {
+      const [normalX, normalY] = getRuleSplitLineNormal(selector);
 
-    material.uniforms.ruleSplitLineNormal.value.set(normalX, normalY);
-    material.uniforms.ruleSplitLinePosition.value = selector.position;
+      material.uniforms.ruleSplitLineNormal.value.set(normalX, normalY);
+      material.uniforms.ruleSplitLinePosition.value = selector.position;
 
-    if (selector.shape === 'band') {
-      material.uniforms.ruleSplitBandWidth.value = selector.width;
+      if (selector.layout === 'band') {
+        material.uniforms.ruleSplitBandWidth.value = selector.width;
+      }
+
+      if (selector.layout === 'wave') {
+        material.uniforms.ruleSplitAspectEqual.value =
+          selector.aspect === 'equal' ? 1 : 0;
+        material.uniforms.ruleSplitPhase.value = selector.phaseDegrees / 360;
+        material.uniforms.ruleSplitWaveAmplitude.value = selector.amplitude;
+        material.uniforms.ruleSplitWaveLength.value = selector.wavelength;
+      }
+
+      return;
     }
+    case 'ellipse':
+    case 'rectangle':
+    case 'diamond':
+      material.uniforms.ruleSplitCenter.value.set(
+        selector.centerX,
+        selector.centerY,
+      );
+      material.uniforms.ruleSplitSize.value.set(
+        selector.width,
+        selector.height,
+      );
+      return;
+    case 'rings':
+      material.uniforms.ruleSplitAspectEqual.value =
+        selector.aspect === 'equal' ? 1 : 0;
+      material.uniforms.ruleSplitCenter.value.set(
+        selector.centerX,
+        selector.centerY,
+      );
+      material.uniforms.ruleSplitPatternSpacing.value = selector.spacing;
+      material.uniforms.ruleSplitPatternThickness.value = selector.thickness;
+      material.uniforms.ruleSplitPhase.value = selector.phaseDegrees / 360;
+      return;
+    case 'spokes':
+      material.uniforms.ruleSplitAspectEqual.value =
+        selector.aspect === 'equal' ? 1 : 0;
+      material.uniforms.ruleSplitCenter.value.set(
+        selector.centerX,
+        selector.centerY,
+      );
+      material.uniforms.ruleSplitPatternCount.value = selector.count;
+      material.uniforms.ruleSplitPatternThickness.value = selector.thickness;
+      material.uniforms.ruleSplitRotation.value =
+        selector.rotationDegrees / 360;
+      return;
+    case 'spiral':
+      material.uniforms.ruleSplitAspectEqual.value =
+        selector.aspect === 'equal' ? 1 : 0;
+      material.uniforms.ruleSplitCenter.value.set(
+        selector.centerX,
+        selector.centerY,
+      );
+      material.uniforms.ruleSplitPatternCount.value = selector.arms;
+      material.uniforms.ruleSplitPatternThickness.value = selector.thickness;
+      material.uniforms.ruleSplitRotation.value =
+        selector.rotationDegrees / 360;
+      material.uniforms.ruleSplitSpiralTwist.value = selector.twist;
+      return;
+    case 'clustered-noise':
+    case 'marble':
+      material.uniforms.ruleSplitAspectEqual.value =
+        selector.aspect === 'equal' ? 1 : 0;
+      material.uniforms.ruleSplitOrganicDensity.value = selector.density;
+      material.uniforms.ruleSplitOrganicScale.value = selector.scale;
+      material.uniforms.ruleSplitOrganicSeed.value = selector.seedValue;
 
-    return;
+      material.uniforms.ruleSplitOrganicDetail.value = selector.detail;
+
+      if (selector.layout === 'marble') {
+        material.uniforms.ruleSplitMarbleWarp.value = selector.warp;
+      }
+
+      return;
+    case 'cracks':
+      material.uniforms.ruleSplitAspectEqual.value =
+        selector.aspect === 'equal' ? 1 : 0;
+      material.uniforms.ruleSplitOrganicScale.value = selector.scale;
+      material.uniforms.ruleSplitOrganicSeed.value = selector.seedValue;
+      material.uniforms.ruleSplitCrackIrregularity.value =
+        selector.irregularity;
+      material.uniforms.ruleSplitCrackThickness.value = selector.thickness;
+      return;
+    default:
+      return unreachableSelector(selector);
   }
+}
 
-  material.uniforms.ruleSplitCenter.value.set(
-    selector.centerX,
-    selector.centerY,
-  );
-  material.uniforms.ruleSplitSize.value.set(
-    selector.width,
-    selector.height,
+function unreachableSelector(selector: never): never {
+  throw new Error(
+    `Unsupported rule split selector: ${JSON.stringify(selector)}`,
   );
 }

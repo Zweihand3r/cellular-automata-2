@@ -354,6 +354,7 @@ export class EngineMaterials {
       vertexShader: fullscreenVertexShader,
       fragmentShader: getRegionOutlineFragmentShader(regionSelectorKind),
       uniforms: {
+        gridSize: { value: gridSize.clone() },
         fittedScale: { value: new Vector2(1, 1) },
         viewportOrigin: { value: viewportOrigin.clone() },
         viewportZoom: { value: viewportZoom },
@@ -401,6 +402,7 @@ export class EngineMaterials {
     this.previewOverlay.uniforms.gridSize.value.set(width, height);
     this.seedPreview.uniforms.gridSize.value.set(width, height);
     this.glow.uniforms.gridSize.value.set(width, height);
+    this.regionOutline.uniforms.gridSize.value.set(width, height);
     this.texture.uniforms.gridSize.value.set(width, height);
   }
 

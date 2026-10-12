@@ -13,6 +13,7 @@ import {
   type Texture,
   type WebGLRenderer,
   WebGLRenderTarget,
+  Vector2,
   Vector3,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -224,6 +225,8 @@ export class PlanetPresenter {
     texture: Texture,
     regionOverlaySettings: EngineRegionOverlaySettings,
     ruleSplitSelector: RuleSplitSelector,
+    gridWidth: number,
+    gridHeight: number,
   ) {
     const now = performance.now();
     const deltaSeconds = Math.min(0.25, (now - this.lastRenderTime) / 1000);
@@ -237,6 +240,7 @@ export class PlanetPresenter {
     this.mesh.material = surfaceMaterial;
 
     if (regionOverlaySettings.visible) {
+      surfaceMaterial.uniforms.gridSize.value.set(gridWidth, gridHeight);
       surfaceMaterial.uniforms.regionAColor.value.set(
         ...regionOverlaySettings.regionAColor,
       );
@@ -378,6 +382,7 @@ function createPlanetRegionMaterial(selector: RuleSplitSelector) {
     ),
     uniforms: {
       planetTexture: { value: null as Texture | null },
+      gridSize: { value: new Vector2(1, 1) },
       regionAColor: { value: new Vector3(1, 1, 1) },
       regionBColor: { value: new Vector3(1, 1, 1) },
       ...createRuleSplitSelectorMaterialUniforms(selector),

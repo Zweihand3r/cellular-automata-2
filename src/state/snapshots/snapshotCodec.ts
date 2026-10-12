@@ -34,15 +34,42 @@ import {
   MIN_RULE_STATE_COUNT,
 } from '../../simulation/rules/ruleStateCount';
 import {
-  RULE_SPLIT_ANALYTIC_SHAPES,
+  RULE_SPLIT_CRACK_IRREGULARITY_MAX,
+  RULE_SPLIT_CRACK_IRREGULARITY_MIN,
+  RULE_SPLIT_CRACK_THICKNESS_MAX,
+  RULE_SPLIT_CRACK_THICKNESS_MIN,
+  RULE_SPLIT_LAYOUTS,
+  RULE_SPLIT_LAYOUT_CENTER_MAX,
+  RULE_SPLIT_LAYOUT_CENTER_MIN,
+  RULE_SPLIT_LAYOUT_SIZE_MAX,
+  RULE_SPLIT_LAYOUT_SIZE_MIN,
   RULE_SPLIT_LINE_ANGLE_MAX,
   RULE_SPLIT_LINE_ANGLE_MIN,
   RULE_SPLIT_LINE_POSITION_MAX,
   RULE_SPLIT_LINE_POSITION_MIN,
-  RULE_SPLIT_SHAPE_CENTER_MAX,
-  RULE_SPLIT_SHAPE_CENTER_MIN,
-  RULE_SPLIT_SHAPE_SIZE_MAX,
-  RULE_SPLIT_SHAPE_SIZE_MIN,
+  RULE_SPLIT_MARBLE_WARP_MAX,
+  RULE_SPLIT_MARBLE_WARP_MIN,
+  RULE_SPLIT_ORGANIC_DENSITY_MAX,
+  RULE_SPLIT_ORGANIC_DENSITY_MIN,
+  RULE_SPLIT_ORGANIC_DETAIL_MAX,
+  RULE_SPLIT_ORGANIC_DETAIL_MIN,
+  RULE_SPLIT_ORGANIC_SCALE_MAX,
+  RULE_SPLIT_ORGANIC_SCALE_MIN,
+  RULE_SPLIT_ORGANIC_SEED_MAX,
+  RULE_SPLIT_ORGANIC_SEED_MIN,
+  RULE_SPLIT_PATTERN_ASPECTS,
+  RULE_SPLIT_PHASE_MAX,
+  RULE_SPLIT_PHASE_MIN,
+  RULE_SPLIT_SPIRAL_ARM_COUNT_MAX,
+  RULE_SPLIT_SPIRAL_ARM_COUNT_MIN,
+  RULE_SPLIT_SPIRAL_TWIST_MAX,
+  RULE_SPLIT_SPIRAL_TWIST_MIN,
+  RULE_SPLIT_SPOKE_COUNT_MAX,
+  RULE_SPLIT_SPOKE_COUNT_MIN,
+  RULE_SPLIT_THICKNESS_MAX,
+  RULE_SPLIT_THICKNESS_MIN,
+  RULE_SPLIT_WAVE_AMPLITUDE_MAX,
+  RULE_SPLIT_WAVE_AMPLITUDE_MIN,
 } from '../../simulation/rules/ruleSplit';
 import {
   createSnapshotFromPartial,
@@ -407,77 +434,323 @@ function validateRuleSplitSelector(value: unknown, path: string) {
   assertEnum(value, 'kind', ['analytic'], path);
   assertEnum(
     value,
-    'shape',
-    RULE_SPLIT_ANALYTIC_SHAPES,
+    'layout',
+    RULE_SPLIT_LAYOUTS,
     path,
   );
 
-  const sharedKeys = ['kind', 'shape', 'inverted'];
-  const selectorKeys = value.shape === 'line'
-    ? [...sharedKeys, 'angleDegrees', 'position']
-    : value.shape === 'band'
-      ? [...sharedKeys, 'angleDegrees', 'position', 'width']
-      : [...sharedKeys, 'centerX', 'centerY', 'height', 'width'];
+  const sharedKeys = ['kind', 'layout', 'inverted'];
+  let selectorKeys: string[];
+
+  switch (value.layout) {
+    case 'line':
+      selectorKeys = [...sharedKeys, 'angleDegrees', 'position'];
+      break;
+    case 'band':
+      selectorKeys = [...sharedKeys, 'angleDegrees', 'position', 'width'];
+      break;
+    case 'wave':
+      selectorKeys = [
+        ...sharedKeys,
+        'amplitude',
+        'angleDegrees',
+        'aspect',
+        'phaseDegrees',
+        'position',
+        'wavelength',
+      ];
+      break;
+    case 'ellipse':
+    case 'rectangle':
+    case 'diamond':
+      selectorKeys = [
+        ...sharedKeys,
+        'centerX',
+        'centerY',
+        'height',
+        'width',
+      ];
+      break;
+    case 'rings':
+      selectorKeys = [
+        ...sharedKeys,
+        'aspect',
+        'centerX',
+        'centerY',
+        'phaseDegrees',
+        'spacing',
+        'thickness',
+      ];
+      break;
+    case 'spokes':
+      selectorKeys = [
+        ...sharedKeys,
+        'aspect',
+        'centerX',
+        'centerY',
+        'count',
+        'rotationDegrees',
+        'thickness',
+      ];
+      break;
+    case 'spiral':
+      selectorKeys = [
+        ...sharedKeys,
+        'arms',
+        'aspect',
+        'centerX',
+        'centerY',
+        'rotationDegrees',
+        'thickness',
+        'twist',
+      ];
+      break;
+    case 'clustered-noise':
+      selectorKeys = [
+        ...sharedKeys,
+        'aspect',
+        'density',
+        'detail',
+        'scale',
+        'seedValue',
+      ];
+      break;
+    case 'marble':
+      selectorKeys = [
+        ...sharedKeys,
+        'aspect',
+        'density',
+        'detail',
+        'scale',
+        'seedValue',
+        'warp',
+      ];
+      break;
+    case 'cracks':
+      selectorKeys = [
+        ...sharedKeys,
+        'aspect',
+        'irregularity',
+        'scale',
+        'seedValue',
+        'thickness',
+      ];
+      break;
+    default:
+      throw new Error(`Snapshot ${path}.layout is not supported.`);
+  }
+
   const requiredKeys = new Set(selectorKeys);
 
   assertKnownKeys(value, requiredKeys, path);
   assertRequiredKeys(value, requiredKeys, path);
   validateValue(value.inverted, false, `${path}.inverted`);
 
-  if (value.shape === 'line' || value.shape === 'band') {
-    validateValue(value.angleDegrees, 0, `${path}.angleDegrees`);
-    validateValue(value.position, 0, `${path}.position`);
-    assertNumberInRange(
-      value,
-      'angleDegrees',
-      RULE_SPLIT_LINE_ANGLE_MIN,
-      RULE_SPLIT_LINE_ANGLE_MAX,
-      path,
-    );
-    assertNumberInRange(
-      value,
-      'position',
-      RULE_SPLIT_LINE_POSITION_MIN,
-      RULE_SPLIT_LINE_POSITION_MAX,
-      path,
-    );
+  const validateNumber = (
+    key: string,
+    minimum: number,
+    maximum: number,
+    wholeNumber = false,
+  ) => {
+    validateValue(value[key], 0, `${path}.${key}`);
 
-    if (value.shape === 'band') {
-      validateValue(value.width, 0, `${path}.width`);
-      assertNumberInRange(
-        value,
-        'width',
-        RULE_SPLIT_SHAPE_SIZE_MIN,
-        RULE_SPLIT_SHAPE_SIZE_MAX,
-        path,
-      );
+    if (wholeNumber && !Number.isInteger(value[key])) {
+      throw new Error(`Snapshot ${path}.${key} must be a whole number.`);
     }
 
-    return;
-  }
-
-  for (const key of ['centerX', 'centerY', 'height', 'width']) {
-    validateValue(value[key], 0, `${path}.${key}`);
-  }
-
-  for (const key of ['centerX', 'centerY']) {
     assertNumberInRange(
       value,
       key,
-      RULE_SPLIT_SHAPE_CENTER_MIN,
-      RULE_SPLIT_SHAPE_CENTER_MAX,
+      minimum,
+      maximum,
       path,
     );
-  }
+  };
 
-  for (const key of ['height', 'width']) {
-    assertNumberInRange(
-      value,
-      key,
-      RULE_SPLIT_SHAPE_SIZE_MIN,
-      RULE_SPLIT_SHAPE_SIZE_MAX,
-      path,
+  const validateCenter = () => {
+    for (const key of ['centerX', 'centerY']) {
+      validateNumber(
+        key,
+        RULE_SPLIT_LAYOUT_CENTER_MIN,
+        RULE_SPLIT_LAYOUT_CENTER_MAX,
+      );
+    }
+  };
+
+  const validateThickness = () => {
+    validateNumber(
+      'thickness',
+      RULE_SPLIT_THICKNESS_MIN,
+      RULE_SPLIT_THICKNESS_MAX,
     );
+  };
+
+  const validatePatternAspect = () => {
+    assertEnum(value, 'aspect', RULE_SPLIT_PATTERN_ASPECTS, path);
+  };
+
+  const validateOrganicBaseFields = () => {
+    validatePatternAspect();
+    validateNumber(
+      'scale',
+      RULE_SPLIT_ORGANIC_SCALE_MIN,
+      RULE_SPLIT_ORGANIC_SCALE_MAX,
+    );
+    validateNumber(
+      'seedValue',
+      RULE_SPLIT_ORGANIC_SEED_MIN,
+      RULE_SPLIT_ORGANIC_SEED_MAX,
+      true,
+    );
+  };
+
+  const validateDensityOrganicFields = () => {
+    validateOrganicBaseFields();
+    validateNumber(
+      'density',
+      RULE_SPLIT_ORGANIC_DENSITY_MIN,
+      RULE_SPLIT_ORGANIC_DENSITY_MAX,
+    );
+  };
+
+  switch (value.layout) {
+    case 'line':
+    case 'band':
+    case 'wave':
+      validateNumber(
+        'angleDegrees',
+        RULE_SPLIT_LINE_ANGLE_MIN,
+        RULE_SPLIT_LINE_ANGLE_MAX,
+      );
+      validateNumber(
+        'position',
+        RULE_SPLIT_LINE_POSITION_MIN,
+        RULE_SPLIT_LINE_POSITION_MAX,
+      );
+
+      if (value.layout === 'band') {
+        validateNumber(
+          'width',
+          RULE_SPLIT_LAYOUT_SIZE_MIN,
+          RULE_SPLIT_LAYOUT_SIZE_MAX,
+        );
+      }
+
+      if (value.layout === 'wave') {
+        validatePatternAspect();
+        validateNumber(
+          'amplitude',
+          RULE_SPLIT_WAVE_AMPLITUDE_MIN,
+          RULE_SPLIT_WAVE_AMPLITUDE_MAX,
+        );
+        validateNumber(
+          'phaseDegrees',
+          RULE_SPLIT_PHASE_MIN,
+          RULE_SPLIT_PHASE_MAX,
+        );
+        validateNumber(
+          'wavelength',
+          RULE_SPLIT_LAYOUT_SIZE_MIN,
+          RULE_SPLIT_LAYOUT_SIZE_MAX,
+        );
+      }
+      return;
+    case 'ellipse':
+    case 'rectangle':
+    case 'diamond':
+      validateCenter();
+      validateNumber(
+        'height',
+        RULE_SPLIT_LAYOUT_SIZE_MIN,
+        RULE_SPLIT_LAYOUT_SIZE_MAX,
+      );
+      validateNumber(
+        'width',
+        RULE_SPLIT_LAYOUT_SIZE_MIN,
+        RULE_SPLIT_LAYOUT_SIZE_MAX,
+      );
+      return;
+    case 'rings':
+      validatePatternAspect();
+      validateCenter();
+      validateNumber(
+        'phaseDegrees',
+        RULE_SPLIT_PHASE_MIN,
+        RULE_SPLIT_PHASE_MAX,
+      );
+      validateNumber(
+        'spacing',
+        RULE_SPLIT_LAYOUT_SIZE_MIN,
+        RULE_SPLIT_LAYOUT_SIZE_MAX,
+      );
+      validateThickness();
+      return;
+    case 'spokes':
+      validatePatternAspect();
+      validateCenter();
+      validateNumber(
+        'count',
+        RULE_SPLIT_SPOKE_COUNT_MIN,
+        RULE_SPLIT_SPOKE_COUNT_MAX,
+        true,
+      );
+      validateNumber(
+        'rotationDegrees',
+        RULE_SPLIT_PHASE_MIN,
+        RULE_SPLIT_PHASE_MAX,
+      );
+      validateThickness();
+      return;
+    case 'spiral':
+      validatePatternAspect();
+      validateCenter();
+      validateNumber(
+        'arms',
+        RULE_SPLIT_SPIRAL_ARM_COUNT_MIN,
+        RULE_SPLIT_SPIRAL_ARM_COUNT_MAX,
+        true,
+      );
+      validateNumber(
+        'rotationDegrees',
+        RULE_SPLIT_PHASE_MIN,
+        RULE_SPLIT_PHASE_MAX,
+      );
+      validateThickness();
+      validateNumber(
+        'twist',
+        RULE_SPLIT_SPIRAL_TWIST_MIN,
+        RULE_SPLIT_SPIRAL_TWIST_MAX,
+      );
+      return;
+    case 'clustered-noise':
+    case 'marble':
+      validateDensityOrganicFields();
+      validateNumber(
+        'detail',
+        RULE_SPLIT_ORGANIC_DETAIL_MIN,
+        RULE_SPLIT_ORGANIC_DETAIL_MAX,
+      );
+
+      if (value.layout === 'marble') {
+        validateNumber(
+          'warp',
+          RULE_SPLIT_MARBLE_WARP_MIN,
+          RULE_SPLIT_MARBLE_WARP_MAX,
+        );
+      }
+      return;
+    case 'cracks':
+      validateOrganicBaseFields();
+      validateNumber(
+        'irregularity',
+        RULE_SPLIT_CRACK_IRREGULARITY_MIN,
+        RULE_SPLIT_CRACK_IRREGULARITY_MAX,
+      );
+      validateNumber(
+        'thickness',
+        RULE_SPLIT_CRACK_THICKNESS_MIN,
+        RULE_SPLIT_CRACK_THICKNESS_MAX,
+      );
   }
 }
 

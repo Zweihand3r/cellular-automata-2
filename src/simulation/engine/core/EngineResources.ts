@@ -68,12 +68,16 @@ export class EngineResources {
     texture: Texture,
     regionOverlaySettings: EngineRegionOverlaySettings,
     ruleSplitSelector: RuleSplitSelector,
+    gridWidth: number,
+    gridHeight: number,
   ) {
     this.planetPresenter.render(
       this.renderer,
       texture,
       regionOverlaySettings,
       ruleSplitSelector,
+      gridWidth,
+      gridHeight,
     );
   }
 

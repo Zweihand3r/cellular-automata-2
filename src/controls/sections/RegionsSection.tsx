@@ -14,7 +14,7 @@ import {
 import {
   createRuleSplitTransition,
 } from '../../simulation/rules/ruleSplit';
-import { AnalyticRegionControls } from '../components/domain/regions/AnalyticRegionControls';
+import { RegionLayoutControls } from '../components/domain/regions/RegionLayoutControls';
 import { RuleToolbarTransitionControls } from '../components/domain/rules/RuleToolbarTransitionControls';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ControlOverrideNote } from '../components/layout/ControlOverrideNote';
@@ -120,7 +120,7 @@ export function RegionsSection({ onRuleConfigOpen }: RegionsSectionProps) {
         </div>
       )}
 
-      <AnalyticRegionControls
+      <RegionLayoutControls
         dimensions={{
           columns: gridMetrics.columns,
           rows: gridMetrics.rows,

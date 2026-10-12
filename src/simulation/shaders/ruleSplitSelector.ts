@@ -1,44 +1,94 @@
-import type { RuleSplitSelector } from '../rules/ruleSplit';
+import type {
+  RuleSplitLayout,
+  RuleSplitSelector,
+} from '../rules/ruleSplit';
 
-export type RuleSplitSelectorShaderKind =
-  | 'analytic-line'
-  | 'analytic-band'
-  | 'analytic-ellipse'
-  | 'analytic-rectangle'
-  | 'analytic-diamond';
+export type RuleSplitSelectorShaderKind = `analytic-${RuleSplitLayout}`;
 
 export function getRuleSplitSelectorShaderKind(
   selector: RuleSplitSelector,
 ): RuleSplitSelectorShaderKind {
-  return `analytic-${selector.shape}`;
+  return `analytic-${selector.layout}`;
 }
 
 export function createRuleSplitSelectorUniforms(
   selectorKind: RuleSplitSelectorShaderKind,
 ) {
-  let shapeUniforms: string;
+  let layoutUniforms: string;
 
   switch (selectorKind) {
     case 'analytic-line':
-      shapeUniforms = `uniform vec2 ruleSplitLineNormal;
+      layoutUniforms = `uniform vec2 ruleSplitLineNormal;
 uniform float ruleSplitLinePosition;`;
       break;
     case 'analytic-band':
-      shapeUniforms = `uniform vec2 ruleSplitLineNormal;
+      layoutUniforms = `uniform vec2 ruleSplitLineNormal;
 uniform float ruleSplitLinePosition;
 uniform float ruleSplitBandWidth;`;
+      break;
+    case 'analytic-wave':
+      layoutUniforms = `uniform vec2 ruleSplitLineNormal;
+uniform float ruleSplitLinePosition;
+uniform float ruleSplitWaveAmplitude;
+uniform float ruleSplitWaveLength;
+uniform float ruleSplitPhase;
+uniform float ruleSplitAspectEqual;`;
       break;
     case 'analytic-ellipse':
     case 'analytic-rectangle':
     case 'analytic-diamond':
-      shapeUniforms = `uniform vec2 ruleSplitCenter;
+      layoutUniforms = `uniform vec2 ruleSplitCenter;
 uniform vec2 ruleSplitSize;`;
+      break;
+    case 'analytic-rings':
+      layoutUniforms = `uniform vec2 ruleSplitCenter;
+uniform float ruleSplitPatternSpacing;
+uniform float ruleSplitPatternThickness;
+uniform float ruleSplitPhase;
+uniform float ruleSplitAspectEqual;`;
+      break;
+    case 'analytic-spokes':
+      layoutUniforms = `uniform vec2 ruleSplitCenter;
+uniform float ruleSplitPatternCount;
+uniform float ruleSplitPatternThickness;
+uniform float ruleSplitRotation;
+uniform float ruleSplitAspectEqual;`;
+      break;
+    case 'analytic-spiral':
+      layoutUniforms = `uniform vec2 ruleSplitCenter;
+uniform float ruleSplitPatternCount;
+uniform float ruleSplitPatternThickness;
+uniform float ruleSplitRotation;
+uniform float ruleSplitSpiralTwist;
+uniform float ruleSplitAspectEqual;`;
+      break;
+    case 'analytic-clustered-noise':
+      layoutUniforms = `uniform float ruleSplitOrganicDensity;
+uniform float ruleSplitOrganicDetail;
+uniform float ruleSplitOrganicScale;
+uniform float ruleSplitOrganicSeed;
+uniform float ruleSplitAspectEqual;`;
+      break;
+    case 'analytic-marble':
+      layoutUniforms = `uniform float ruleSplitOrganicDensity;
+uniform float ruleSplitOrganicDetail;
+uniform float ruleSplitOrganicScale;
+uniform float ruleSplitOrganicSeed;
+uniform float ruleSplitMarbleWarp;
+uniform float ruleSplitAspectEqual;`;
+      break;
+    case 'analytic-cracks':
+      layoutUniforms = `uniform float ruleSplitOrganicScale;
+uniform float ruleSplitOrganicSeed;
+uniform float ruleSplitCrackThickness;
+uniform float ruleSplitCrackIrregularity;
+uniform float ruleSplitAspectEqual;`;
       break;
     default:
       return unreachableSelectorKind(selectorKind);
   }
 
-  return `${shapeUniforms}
+  return `${layoutUniforms}
 uniform float ruleSplitInverted;`;
 }
 
@@ -76,6 +126,7 @@ float ruleSplitContinuousSignedDistanceForUv(vec2 uv) {
 function createRuleSplitSignedDistanceFunction(
   selectorKind: RuleSplitSelectorShaderKind,
 ) {
+  let helperFunctions = '';
   let distanceExpression: string;
 
   switch (selectorKind) {
@@ -84,6 +135,10 @@ function createRuleSplitSignedDistanceFunction(
       break;
     case 'analytic-band':
       distanceExpression = createBandDistanceExpression();
+      break;
+    case 'analytic-wave':
+      helperFunctions = createPatternAspectFunctions();
+      distanceExpression = createWaveDistanceExpression();
       break;
     case 'analytic-ellipse':
       distanceExpression = createEllipseDistanceExpression();
@@ -94,14 +149,65 @@ function createRuleSplitSignedDistanceFunction(
     case 'analytic-diamond':
       distanceExpression = createDiamondDistanceExpression();
       break;
+    case 'analytic-rings':
+      helperFunctions = createPatternAspectFunctions();
+      distanceExpression = createRingsDistanceExpression();
+      break;
+    case 'analytic-spokes':
+      helperFunctions = `${createPatternAspectFunctions()}
+${createPeriodicBandDistanceFunction()}`;
+      distanceExpression = createSpokesDistanceExpression();
+      break;
+    case 'analytic-spiral':
+      helperFunctions = `${createPatternAspectFunctions()}
+${createPeriodicBandDistanceFunction()}`;
+      distanceExpression = createSpiralDistanceExpression();
+      break;
+    case 'analytic-clustered-noise':
+      helperFunctions = `${createPatternAspectFunctions()}
+${createOrganicValueNoiseFunctions()}`;
+      distanceExpression = createClusteredNoiseDistanceExpression();
+      break;
+    case 'analytic-marble':
+      helperFunctions = `${createPatternAspectFunctions()}
+${createOrganicValueNoiseFunctions()}`;
+      distanceExpression = createMarbleDistanceExpression();
+      break;
+    case 'analytic-cracks':
+      helperFunctions = `${createPatternAspectFunctions()}
+${createOrganicHashFunction()}`;
+      distanceExpression = createCracksDistanceExpression();
+      break;
     default:
       return unreachableSelectorKind(selectorKind);
   }
 
   return /* glsl */ `
+${helperFunctions}
 float ruleSplitSignedDistanceForPosition(vec2 position) {
 ${distanceExpression}
   return mix(signedDistance, -signedDistance, step(0.5, ruleSplitInverted));
+}
+`;
+}
+
+function createPatternAspectFunctions() {
+  return /* glsl */ `
+vec2 ruleSplitPatternAspectScale() {
+  vec2 safeGridSize = max(gridSize, vec2(1.0));
+  float shorterSide = max(min(safeGridSize.x, safeGridSize.y), 1.0);
+  // Equal mode measures both axes in fractions of the shorter grid side.
+  vec2 equalScale = safeGridSize / shorterSide;
+
+  return mix(
+    vec2(1.0),
+    equalScale,
+    step(0.5, ruleSplitAspectEqual)
+  );
+}
+
+vec2 ruleSplitPatternDelta(vec2 position, vec2 anchor) {
+  return (position - anchor) * ruleSplitPatternAspectScale();
 }
 `;
 }
@@ -128,6 +234,29 @@ function createBandDistanceExpression() {
   );`;
 }
 
+function createWaveDistanceExpression() {
+  return /* glsl */ `  vec2 aspectScale = ruleSplitPatternAspectScale();
+  vec2 centeredPosition = (position - 0.5) * aspectScale;
+  vec2 lineNormal = normalize(ruleSplitLineNormal);
+  vec2 lineTangent = vec2(-lineNormal.y, lineNormal.x);
+  float lineExtent = 0.5 * dot(abs(lineNormal), aspectScale);
+  float lineThreshold =
+    clamp(ruleSplitLinePosition, -1.0, 1.0) * lineExtent;
+  float amplitudeExtent = mix(
+    lineExtent,
+    0.5,
+    step(0.5, ruleSplitAspectEqual)
+  );
+  float waveOffset = ruleSplitWaveAmplitude * amplitudeExtent * sin(
+    6.28318530718 * (
+      dot(centeredPosition, lineTangent) / max(ruleSplitWaveLength, 0.000001)
+      + ruleSplitPhase
+    )
+  );
+  float signedDistance =
+    dot(centeredPosition, lineNormal) - lineThreshold - waveOffset;`;
+}
+
 function createEllipseDistanceExpression() {
   return /* glsl */ `  vec2 halfSize = max(ruleSplitSize * 0.5, vec2(0.000001));
   vec2 normalizedPosition = (position - ruleSplitCenter) / halfSize;
@@ -146,6 +275,193 @@ function createDiamondDistanceExpression() {
   return /* glsl */ `  vec2 halfSize = max(ruleSplitSize * 0.5, vec2(0.000001));
   vec2 normalizedPosition = abs(position - ruleSplitCenter) / halfSize;
   float signedDistance = 1.0 - normalizedPosition.x - normalizedPosition.y;`;
+}
+
+function createRingsDistanceExpression() {
+  return /* glsl */ `  float radialDistance = length(
+    ruleSplitPatternDelta(position, ruleSplitCenter)
+  );
+  float cycleDistance = abs(fract(
+    radialDistance / max(ruleSplitPatternSpacing, 0.000001)
+    + ruleSplitPhase
+    + 0.5
+  ) - 0.5);
+  float signedDistance =
+    ruleSplitPatternThickness * 0.5 - cycleDistance;`;
+}
+
+function createPeriodicBandDistanceFunction() {
+  return /* glsl */ `
+float ruleSplitPeriodicBandDistance(float phase) {
+  return ruleSplitPatternThickness * 0.5
+    - abs(fract(phase + 0.5) - 0.5);
+}
+`;
+}
+
+function createSpokesDistanceExpression() {
+  return /* glsl */ `  vec2 centeredPosition = ruleSplitPatternDelta(
+    position,
+    ruleSplitCenter
+  );
+  float anglePhase = atan(centeredPosition.y, centeredPosition.x)
+    / 6.28318530718;
+  float signedDistance = ruleSplitPeriodicBandDistance(
+    anglePhase * ruleSplitPatternCount + ruleSplitRotation
+  );`;
+}
+
+function createSpiralDistanceExpression() {
+  return /* glsl */ `  vec2 centeredPosition = ruleSplitPatternDelta(
+    position,
+    ruleSplitCenter
+  );
+  float anglePhase = atan(centeredPosition.y, centeredPosition.x)
+    / 6.28318530718;
+  float radialDistance = length(centeredPosition);
+  float signedDistance = ruleSplitPeriodicBandDistance(
+    anglePhase * ruleSplitPatternCount
+    - radialDistance * ruleSplitSpiralTwist
+    + ruleSplitRotation
+  );`;
+}
+
+function createOrganicHashFunction() {
+  return /* glsl */ `
+vec3 ruleSplitOrganicHash3(vec2 point) {
+  vec3 hashPosition = fract(
+    vec3(point.xyx) * vec3(0.1031, 0.1030, 0.0973)
+    + ruleSplitOrganicSeed * vec3(0.1099, 0.1137, 0.1379)
+  );
+  hashPosition += dot(
+    hashPosition,
+    hashPosition.yzx + 33.33
+  );
+
+  return fract(
+    (hashPosition.xxy + hashPosition.yzz) * hashPosition.zyx
+  );
+}
+`;
+}
+
+function createOrganicValueNoiseFunctions() {
+  return /* glsl */ `
+${createOrganicHashFunction()}
+
+float ruleSplitOrganicHash(vec2 point) {
+  return ruleSplitOrganicHash3(point).x;
+}
+
+float ruleSplitValueNoise(vec2 point) {
+  vec2 lattice = floor(point);
+  vec2 local = fract(point);
+  vec2 smoothLocal = local * local * (3.0 - 2.0 * local);
+  float bottom = mix(
+    ruleSplitOrganicHash(lattice),
+    ruleSplitOrganicHash(lattice + vec2(1.0, 0.0)),
+    smoothLocal.x
+  );
+  float top = mix(
+    ruleSplitOrganicHash(lattice + vec2(0.0, 1.0)),
+    ruleSplitOrganicHash(lattice + vec2(1.0, 1.0)),
+    smoothLocal.x
+  );
+
+  return mix(bottom, top, smoothLocal.y);
+}
+`;
+}
+
+function createClusteredNoiseDistanceExpression() {
+  return /* glsl */ `  vec2 noisePosition = ruleSplitPatternDelta(
+    position,
+    vec2(0.5)
+  ) / max(ruleSplitOrganicScale, 0.000001);
+  float broadNoise = ruleSplitValueNoise(noisePosition);
+  float detailedNoise = (
+    broadNoise * 0.57
+    + ruleSplitValueNoise(noisePosition * 2.03 + 19.7) * 0.29
+    + ruleSplitValueNoise(noisePosition * 4.09 - 7.4) * 0.14
+  );
+  float noiseValue = mix(
+    broadNoise,
+    detailedNoise,
+    ruleSplitOrganicDetail
+  );
+  float signedDistance = noiseValue - (1.0 - ruleSplitOrganicDensity);`;
+}
+
+function createMarbleDistanceExpression() {
+  return /* glsl */ `  vec2 marblePosition = ruleSplitPatternDelta(
+    position,
+    vec2(0.5)
+  ) / max(ruleSplitOrganicScale, 0.000001);
+  vec2 warpPosition = marblePosition * 0.35;
+  vec2 warpVector = vec2(
+    ruleSplitValueNoise(warpPosition + vec2(17.1, -8.3)),
+    ruleSplitValueNoise(warpPosition + vec2(-11.7, 23.9))
+  ) - 0.5;
+  vec2 warpedPosition = marblePosition
+    + warpVector * ruleSplitMarbleWarp * 2.4;
+  float broadNoise = ruleSplitValueNoise(
+    warpedPosition * 0.45 + vec2(5.7, 13.1)
+  );
+  float fineNoise = ruleSplitValueNoise(
+    warpedPosition * 1.37 + vec2(-19.3, 7.4)
+  );
+  float layeredNoise = mix(
+    broadNoise,
+    broadNoise * 0.65 + fineNoise * 0.35,
+    ruleSplitOrganicDetail
+  );
+  float marblePhase = dot(
+    warpedPosition,
+    normalize(vec2(0.82, 0.57))
+  ) + (layeredNoise - 0.5) * ruleSplitMarbleWarp * 2.5;
+  float cycleDistance = abs(fract(marblePhase + 0.5) - 0.5);
+  float signedDistance =
+    ruleSplitOrganicDensity * 0.5 - cycleDistance;`;
+}
+
+function createCracksDistanceExpression() {
+  return /* glsl */ `  vec2 crackPosition = ruleSplitPatternDelta(
+    position,
+    vec2(0.5)
+  ) / max(ruleSplitOrganicScale, 0.000001);
+  vec2 lattice = floor(crackPosition);
+  float nearestDistance = 1000000.0;
+  float secondDistance = 1000000.0;
+
+  for (int yOffset = -1; yOffset <= 1; yOffset += 1) {
+    for (int xOffset = -1; xOffset <= 1; xOffset += 1) {
+      vec2 offset = vec2(float(xOffset), float(yOffset));
+      vec2 featureCell = lattice + offset;
+      vec3 randomValue = ruleSplitOrganicHash3(featureCell);
+      vec2 featureOffset = mix(
+        vec2(0.5),
+        randomValue.xy,
+        ruleSplitCrackIrregularity
+      );
+      vec2 featureDelta = featureCell
+        + featureOffset
+        - crackPosition;
+      float featureDistance = dot(featureDelta, featureDelta);
+
+      if (featureDistance < nearestDistance) {
+        secondDistance = nearestDistance;
+        nearestDistance = featureDistance;
+      } else if (featureDistance < secondDistance) {
+        secondDistance = featureDistance;
+      }
+    }
+  }
+
+  // F2 - F1 reaches zero on each Voronoi territory boundary.
+  float boundarySeparation = sqrt(secondDistance)
+    - sqrt(nearestDistance);
+  float signedDistance =
+    ruleSplitCrackThickness - boundarySeparation;`;
 }
 
 function unreachableSelectorKind(selectorKind: never): never {
