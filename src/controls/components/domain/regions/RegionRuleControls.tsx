@@ -59,6 +59,7 @@ export function RegionRuleControls({
 
   return (
     <ControlSummary
+      className="regions-rule-row"
       title={(
         <ControlLockLabelView
           label={title}
@@ -69,6 +70,7 @@ export function RegionRuleControls({
       <div className="regions-rule-actions">
         <Select
           ariaLabel={`${title} preset`}
+          className="regions-rule-preset-select"
           disabled={presetOptions.length === 0}
           options={presetOptions}
           triggerLabel={presetOptions.length === 0

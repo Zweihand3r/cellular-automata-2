@@ -56,10 +56,10 @@ export function Select<TValue extends SelectValue>({
 }: SelectProps<TValue>) {
   const listboxId = useId();
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isValueOverflowing, setIsValueOverflowing] = useState(false);
+  const [isLabelOverflowing, setIsLabelOverflowing] = useState(false);
   const [menuTriggerWidth, setMenuTriggerWidth] = useState(0);
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const valueRef = useRef<HTMLSpanElement>(null);
+  const labelRef = useRef<HTMLSpanElement>(null);
   const {
     closePopover,
     isOpen,
@@ -86,29 +86,29 @@ export function Select<TValue extends SelectValue>({
   ]
     .filter(Boolean)
     .join(' ');
-  const valueClasses = [
-    'custom-select-value',
-    isValueOverflowing ? 'is-overflowing' : '',
+  const labelClasses = [
+    'custom-select-value-label',
+    isLabelOverflowing ? 'is-overflowing' : '',
   ]
     .filter(Boolean)
     .join(' ');
 
   useLayoutEffect(() => {
-    const valueElement = valueRef.current;
+    const labelElement = labelRef.current;
 
-    if (!valueElement) {
+    if (!labelElement) {
       return undefined;
     }
 
     const updateOverflow = () => {
-      setIsValueOverflowing(
-        valueElement.scrollWidth > valueElement.clientWidth,
+      setIsLabelOverflowing(
+        labelElement.scrollWidth > labelElement.clientWidth,
       );
     };
     const resizeObserver = new ResizeObserver(updateOverflow);
 
     updateOverflow();
-    resizeObserver.observe(valueElement);
+    resizeObserver.observe(labelElement);
 
     return () => resizeObserver.disconnect();
   }, [selectedOption?.label, triggerLabel]);
@@ -254,7 +254,7 @@ export function Select<TValue extends SelectValue>({
         }}
         onKeyDown={handleKeyDown}
       >
-        <span ref={valueRef} className={valueClasses}>
+        <span className="custom-select-value">
           {SelectedIcon && (
             <SelectedIcon
               aria-hidden="true"
@@ -263,7 +263,7 @@ export function Select<TValue extends SelectValue>({
               strokeWidth={2.2}
             />
           )}
-          <span className="custom-select-value-label">
+          <span ref={labelRef} className={labelClasses}>
             {triggerLabel ?? selectedOption?.label ?? ''}
           </span>
         </span>

@@ -91,7 +91,7 @@ export function VolumeRuleSection({
           content: (
             <ToolbarSelect
               ariaLabel="Volume rule neighborhood"
-              maxWidth={48}
+              maxWidth="none"
               options={VOLUME_NEIGHBORHOOD_OPTIONS}
               triggerLabel={VOLUME_NEIGHBORHOOD_SHORT_LABELS[neighborhoodId]}
               value={neighborhoodId}

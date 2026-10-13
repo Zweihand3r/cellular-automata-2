@@ -33,7 +33,7 @@
   color: color-mix(in srgb, var(--text-muted) 86%, transparent);
 }
 
-.custom-select.toolbar-select .custom-select-value.is-overflowing {
+.custom-select.toolbar-select .custom-select-value-label.is-overflowing {
   text-overflow: clip;
   -webkit-mask-image: linear-gradient(
     to right,

@@ -90,7 +90,7 @@ export function RuleSection({
           content: (
             <ToolbarSelect
               ariaLabel="Rule neighborhood"
-              maxWidth={48}
+              maxWidth="none"
               options={neighborhoodOptions}
               triggerLabel={RULE_NEIGHBORHOOD_SHORT_LABELS[ruleNeighborhood]}
               value={ruleNeighborhood}

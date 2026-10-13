@@ -1,9 +1,21 @@
+.control-summary-row.regions-rule-row {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
 .regions-rule-actions {
   min-width: 0;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: var(--control-gap-sm);
+}
+
+.regions-rule-preset-select {
+  max-width: min(120px, 100%);
+}
+
+.regions-rule-actions > .control-button {
+  flex-shrink: 0;
 }
 
 .regions-rule-popover {
