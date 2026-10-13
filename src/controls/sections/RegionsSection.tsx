@@ -1,4 +1,4 @@
-import { Settings2 } from 'lucide-react';
+import { SquareSplitVertical } from 'lucide-react';
 import {
   REGION_A_VISUALIZATION_COLOR,
   REGION_B_VISUALIZATION_COLOR,
@@ -7,28 +7,30 @@ import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useUiStore } from '../../state/useUiStore';
 import {
   getActiveRuleNeighborCount,
-  getRuleNeighborhood,
   getRuleNeighborhoodId,
   type RuleNeighborCount,
 } from '../../simulation/rules/ruleNeighborhood';
 import {
   createRuleSplitTransition,
+  type RuleSplitLayout,
 } from '../../simulation/rules/ruleSplit';
 import { RegionLayoutControls } from '../components/domain/regions/RegionLayoutControls';
-import { RuleToolbarTransitionControls } from '../components/domain/rules/RuleToolbarTransitionControls';
-import { CollapsibleSection } from '../components/layout/CollapsibleSection';
-import { ControlOverrideNote } from '../components/layout/ControlOverrideNote';
-import { ControlSummary } from '../components/layout/ControlSummary';
-import { PopoverButton } from '../components/ui/PopoverButton';
-import { PopoverSection } from '../components/ui/PopoverSection';
-import { Select } from '../components/ui/select/Select';
-import { Switch } from '../components/ui/Switch';
 import {
-  CUSTOM_RULE_PRESET_VALUE,
+  createRegionSelectorForLayout,
+  REGION_LAYOUT_OPTIONS,
+} from '../components/domain/regions/regionLayoutOptions';
+import { RegionRuleControls } from '../components/domain/regions/RegionRuleControls';
+import { LockToggle } from '../components/domain/randomizer/LockToggle';
+import { CollapsibleSection } from '../components/layout/CollapsibleSection';
+import {
+  ControlOverrideNote,
+  ControlOverrideNoteButton,
+} from '../components/layout/ControlOverrideNote';
+import { Switch } from '../components/ui/Switch';
+import { ToolbarSelect } from '../components/ui/select/ToolbarSelect';
+import {
+  createInstrumentRulePreset,
   createInstrumentRulePresetSource,
-  findDisplayedRulePreset,
-  getRulePreset,
-  getRulePresetOptions,
 } from '../components/domain/rules/ruleControlOptions';
 import './RegionsSection.css';
 
@@ -37,6 +39,10 @@ export type RegionsSectionProps = {
 };
 
 export function RegionsSection({ onRuleConfigOpen }: RegionsSectionProps) {
+  const rule = useInstrumentStore((state) => state.rule);
+  const rulePresetSource = useInstrumentStore(
+    (state) => state.rulePresetSource,
+  );
   const ruleSplit = useInstrumentStore((state) => state.ruleSplit);
   const isRegionVisualizationEnabled = useUiStore(
     (state) => state.isRegionVisualizationEnabled,
@@ -45,6 +51,16 @@ export function RegionsSection({ onRuleConfigOpen }: RegionsSectionProps) {
     (state) => state.ruleNeighborhoodMask,
   );
   const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
+  const setBirthCounts = useInstrumentStore((state) => state.setBirthCounts);
+  const setRuleStateCount = useInstrumentStore(
+    (state) => state.setRuleStateCount,
+  );
+  const setSurvivalCounts = useInstrumentStore(
+    (state) => state.setSurvivalCounts,
+  );
+  const selectRulePreset = useInstrumentStore(
+    (state) => state.selectRulePreset,
+  );
   const setRuleSplitBirthCounts = useInstrumentStore(
     (state) => state.setRuleSplitBirthCounts,
   );
@@ -67,19 +83,38 @@ export function RegionsSection({ onRuleConfigOpen }: RegionsSectionProps) {
     (state) => state.setRegionVisualizationEnabled,
   );
   const neighborhoodId = getRuleNeighborhoodId(ruleNeighborhoodMask);
-  const neighborhood = getRuleNeighborhood(neighborhoodId);
-  const neighborhoodTriggerLabel = neighborhoodId === 'custom'
-    ? 'Custom Neighborhood'
-    : neighborhood.label;
   const maxNeighborCount = getActiveRuleNeighborCount(ruleNeighborhoodMask);
-  const presetOptions = getRulePresetOptions(neighborhoodId);
-  const matchingPreset = findDisplayedRulePreset(
-    ruleSplit.secondaryRule,
-    neighborhoodId,
-    ruleSplit.secondaryRulePresetSource,
-  );
   return (
     <CollapsibleSection
+      controls={[
+        {
+          id: 'region-layout',
+          visibility: 'collapsed',
+          content: (
+            <ToolbarSelect<RuleSplitLayout>
+              ariaLabel="Region layout"
+              maxWidth={88}
+              options={REGION_LAYOUT_OPTIONS}
+              value={ruleSplit.selector.layout}
+              onChange={(layout) => {
+                setRuleSplitSelector(createRegionSelectorForLayout(
+                  ruleSplit.selector,
+                  layout,
+                ));
+              }}
+            />
+          ),
+        },
+        {
+          id: 'regions-enabled',
+          icon: SquareSplitVertical,
+          label: 'Enable regions',
+          pressed: ruleSplit.enabled,
+          pressedLabel: 'Disable regions',
+          visibility: 'collapsed',
+          onToggle: () => setRuleSplitEnabled(!ruleSplit.enabled),
+        },
+      ]}
       sectionId="regions"
       title="Regions"
     >
@@ -125,74 +160,64 @@ export function RegionsSection({ onRuleConfigOpen }: RegionsSectionProps) {
           columns: gridMetrics.columns,
           rows: gridMetrics.rows,
         }}
+        lockControl={<LockToggle target="regionLayout" />}
         selector={ruleSplit.selector}
         onChange={setRuleSplitSelector}
       />
 
-      <ControlSummary
-        detail={(
-          <button
-            aria-label={`Open rule configuration for ${neighborhoodTriggerLabel}`}
-            className="regions-neighborhood-summary-link"
-            onClick={onRuleConfigOpen}
-            type="button"
-          >
-            {neighborhoodTriggerLabel}
-          </button>
-        )}
-        title="Region B rule"
-      >
-        <div className="regions-rule-actions">
-          <Select
-            ariaLabel="Region B rule preset"
-            disabled={presetOptions.length === 0}
-            options={presetOptions}
-            triggerLabel={presetOptions.length === 0
-              ? 'No presets'
-              : matchingPreset?.name ?? 'Custom'}
-            value={matchingPreset?.id ?? CUSTOM_RULE_PRESET_VALUE}
-            onChange={(presetId) => {
-              const preset = getRulePreset(neighborhoodId, presetId);
+      <RegionRuleControls
+        lockControl={<LockToggle label="Region A rule" target="rule" />}
+        maxNeighborCount={maxNeighborCount}
+        neighborhoodId={neighborhoodId}
+        rule={rule}
+        rulePresetSource={rulePresetSource}
+        title="Region A rule"
+        onBirthChange={(counts) => {
+          setBirthCounts(counts as RuleNeighborCount[]);
+        }}
+        onPresetSelect={(preset) => {
+          selectRulePreset(
+            createInstrumentRulePreset(preset),
+            createInstrumentRulePresetSource(preset),
+          );
+        }}
+        onStateCountChange={setRuleStateCount}
+        onSurvivalChange={(counts) => {
+          setSurvivalCounts(counts as RuleNeighborCount[]);
+        }}
+      />
 
-              if (preset) {
-                selectRuleSplitPreset(
-                  createRuleSplitTransition(preset),
-                  createInstrumentRulePresetSource(preset),
-                );
-              }
-            }}
-          />
-          <PopoverButton
-            icon={(
-              <Settings2 aria-hidden="true" size={16} strokeWidth={2.25} />
-            )}
-            label="Customize Region B rule"
-            popoverClassName="regions-rule-popover"
-            popoverLabel="Customize Region B rule"
-          >
-            <PopoverSection label="Region B rule">
-              <RuleToolbarTransitionControls
-                ariaLabel="Region B rule transition"
-                birth={ruleSplit.secondaryRule.birth}
-                maxNeighborCount={maxNeighborCount}
-                stateCount={ruleSplit.secondaryRule.stateCount}
-                survival={ruleSplit.secondaryRule.survival}
-                onBirthChange={(counts) => {
-                  setRuleSplitBirthCounts(counts as RuleNeighborCount[]);
-                }}
-                onStateCountChange={setRuleSplitStateCount}
-                onSurvivalChange={(counts) => {
-                  setRuleSplitSurvivalCounts(counts as RuleNeighborCount[]);
-                }}
-              />
-            </PopoverSection>
-          </PopoverButton>
-        </div>
-      </ControlSummary>
+      <RegionRuleControls
+        lockControl={<LockToggle target="regionBRule" />}
+        maxNeighborCount={maxNeighborCount}
+        neighborhoodId={neighborhoodId}
+        rule={ruleSplit.secondaryRule}
+        rulePresetSource={ruleSplit.secondaryRulePresetSource}
+        title="Region B rule"
+        onBirthChange={(counts) => {
+          setRuleSplitBirthCounts(counts as RuleNeighborCount[]);
+        }}
+        onPresetSelect={(preset) => {
+          selectRuleSplitPreset(
+            createRuleSplitTransition(preset),
+            createInstrumentRulePresetSource(preset),
+          );
+        }}
+        onStateCountChange={setRuleSplitStateCount}
+        onSurvivalChange={(counts) => {
+          setRuleSplitSurvivalCounts(counts as RuleNeighborCount[]);
+        }}
+      />
 
       <ControlOverrideNote>
-        The main Rule controls edit Region A. Neighborhood mode and mask apply
-        to both regions.
+        Main Rule controls edit Region A.{' '}
+        <ControlOverrideNoteButton
+          aria-label="Open shared neighborhood controls"
+          onClick={onRuleConfigOpen}
+        >
+          Neighborhood
+        </ControlOverrideNoteButton>{' '}
+        and randomizer mode are shared.
       </ControlOverrideNote>
     </CollapsibleSection>
   );

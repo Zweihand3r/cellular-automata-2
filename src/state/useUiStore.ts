@@ -34,6 +34,7 @@ export type ControlSectionId =
   | 'patterns'
   | 'lineages'
   | 'randomizer'
+  | 'randomizer-regions'
   | 'randomizer-rule'
   | 'randomizer-seed'
   | 'randomizer-lineages'
@@ -116,6 +117,7 @@ const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   patterns: false,
   lineages: true,
   randomizer: true,
+  'randomizer-regions': false,
   'randomizer-rule': false,
   'randomizer-seed': false,
   'randomizer-lineages': false,

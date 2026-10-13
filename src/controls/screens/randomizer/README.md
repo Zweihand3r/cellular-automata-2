@@ -13,6 +13,16 @@ Both instruments keep their user-selected randomization behavior in one
 `Any / Curated / Variations / Procedural` modes, instrument strategy is shown
 as Focus, and visual generator strategies are shown as gradient Styles.
 
+For 2D regions, Region A uses the normal Rule lock and Region B has its own
+rule lock. Global instrument randomization independently generates both
+unlocked rules from the shared Rule strategy when regions are enabled, with a
+short retry when Region B exactly matches Region A. The Rule section's local
+randomize action continues to target Region A only.
+Region layout has one lock for the complete selector. Global randomization
+changes its layout and parameters while preserving inversion; Structured focus
+omits organic layouts. Centerable layouts remain centered two-thirds of the
+time and use a visible offset for the remaining third.
+
 Put the actual field editor where the instrument normally controls that value.
 
 When adding a field lock:

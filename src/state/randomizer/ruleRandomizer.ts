@@ -16,6 +16,9 @@ import {
   type RuleCatalogEntry,
 } from '../../simulation/rules/ruleCatalog';
 import {
+  createRuleSplitTransition,
+} from '../../simulation/rules/ruleSplit';
+import {
   ensureCustomOuterTotalisticRule,
 } from '../../simulation/rules/ruleCustomization';
 import {
@@ -52,6 +55,8 @@ type RuleRandomizationOptions = {
   structured?: boolean;
 };
 
+const REGION_B_DISTINCT_RULE_ATTEMPTS = 4;
+
 export function createRandomRulePatch(
   state: InstrumentState,
   mode: RuleRandomizerMode,
@@ -81,13 +86,7 @@ export function createRandomRulePatch(
 
   return {
     rule: createInstrumentRule(result),
-    rulePresetSource: result.origin.kind === 'curated'
-      ? createRulePresetSource({
-          id: result.origin.presetId,
-          name: result.origin.presetName,
-          neighborhoodId: nextNeighborhoodId,
-        })
-      : null,
+    rulePresetSource: createRandomRulePresetSource(result),
     previousCustomRuleNeighborhoodMask:
       currentNeighborhoodId === 'custom'
         ? createRuleNeighborhoodMask(state.ruleNeighborhoodMask.offsets)
@@ -95,6 +94,53 @@ export function createRandomRulePatch(
     ruleNeighborhoodMask: createRuleNeighborhoodPresetMask(
       nextNeighborhoodId,
     ),
+  };
+}
+
+export function createRandomRegionBRulePatch(
+  state: InstrumentState,
+  mode: RuleRandomizerMode,
+  options: Pick<RuleRandomizationOptions, 'structured'> = {},
+  random: RandomSource = Math.random,
+): Partial<InstrumentState> {
+  let result = createRuleRandomizerResult(
+    state,
+    mode,
+    {
+      randomizeNeighborhood: false,
+      ...options,
+    },
+    random,
+  );
+
+  for (
+    let attempt = 1;
+    result !== undefined
+      && rulesHaveSameTransition(result.rule, state.rule)
+      && attempt < REGION_B_DISTINCT_RULE_ATTEMPTS;
+    attempt += 1
+  ) {
+    result = createRuleRandomizerResult(
+      state,
+      mode,
+      {
+        randomizeNeighborhood: false,
+        ...options,
+      },
+      random,
+    );
+  }
+
+  if (result === undefined) {
+    return {};
+  }
+
+  return {
+    ruleSplit: {
+      ...state.ruleSplit,
+      secondaryRule: createRuleSplitTransition(createInstrumentRule(result)),
+      secondaryRulePresetSource: createRandomRulePresetSource(result),
+    },
   };
 }
 
@@ -298,6 +344,36 @@ function createInstrumentRule(
     stateCount: result.rule.stateCount,
     survival: [...result.rule.survival] as RuleNeighborCount[],
   };
+}
+
+function createRandomRulePresetSource(
+  result: RuleRandomizerResult<'2d', RuleNeighborhoodId>,
+) {
+  return result.origin.kind === 'curated'
+    && isStandardRuleNeighborhoodId(result.domain.neighborhoodId)
+    ? createRulePresetSource({
+        id: result.origin.presetId,
+        name: result.origin.presetName,
+        neighborhoodId: result.domain.neighborhoodId,
+      })
+    : null;
+}
+
+function rulesHaveSameTransition(
+  left: OuterTotalisticRule,
+  right: OuterTotalisticRule,
+) {
+  return left.stateCount === right.stateCount
+    && countSetsMatch(left.birth, right.birth)
+    && countSetsMatch(left.survival, right.survival);
+}
+
+function countSetsMatch(left: readonly number[], right: readonly number[]) {
+  const leftCounts = new Set(left);
+  const rightCounts = new Set(right);
+
+  return leftCounts.size === rightCounts.size
+    && [...leftCounts].every((count) => rightCounts.has(count));
 }
 
 function rangeCounts(start: number, end: number) {

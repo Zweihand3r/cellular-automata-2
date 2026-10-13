@@ -1,5 +1,7 @@
 import type { InstrumentState } from '../instrument/instrumentTypes';
+import { createRandomRegionLayoutPatch } from './regionRandomizer';
 import {
+  createRandomRegionBRulePatch,
   createRandomRulePatch,
 } from './ruleRandomizer';
 import {
@@ -51,6 +53,17 @@ export function createRandomInstrumentPatch(
     applySectionPatch(createGlobalRulePatch(workingState, context));
   }
 
+  if (workingState.ruleSplit.enabled && !locks.regionBRule) {
+    applySectionPatch(createGlobalRegionBRulePatch(workingState, context));
+  }
+
+  if (workingState.ruleSplit.enabled && !locks.regionLayout) {
+    applySectionPatch(createRandomRegionLayoutPatch(
+      workingState,
+      context.instrumentFocus,
+    ));
+  }
+
   applySectionPatch(createGlobalSeedPatch(workingState, context));
 
   if (!locks.visual) {
@@ -76,6 +89,19 @@ function createGlobalRulePatch(
     context.strategies.rule,
     {
       randomizeNeighborhood: !context.locks.ruleNeighborhood,
+      structured: context.instrumentFocus === 'structured',
+    },
+  );
+}
+
+function createGlobalRegionBRulePatch(
+  state: InstrumentState,
+  context: GlobalRandomizerContext,
+): Partial<InstrumentState> {
+  return createRandomRegionBRulePatch(
+    state,
+    context.strategies.rule,
+    {
       structured: context.instrumentFocus === 'structured',
     },
   );

@@ -1,0 +1,264 @@
+import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
+import {
+  createRuleSplitAnalyticAreaSelector,
+  createRuleSplitAnalyticBandSelector,
+  createRuleSplitAnalyticCracksSelector,
+  createRuleSplitAnalyticClusteredNoiseSelector,
+  createRuleSplitAnalyticLineSelector,
+  createRuleSplitAnalyticMarbleSelector,
+  createRuleSplitAnalyticRingsSelector,
+  createRuleSplitAnalyticSpiralSelector,
+  createRuleSplitAnalyticSpokesSelector,
+  createRuleSplitAnalyticWaveSelector,
+  type RuleSplitPatternAspect,
+  type RuleSplitSelector,
+} from '../../simulation/rules/ruleSplit';
+import {
+  pickWeightedKey,
+  type RandomSource,
+} from '../../utilities/randomUtils';
+import type { InstrumentState } from '../instrument/instrumentTypes';
+import type { InstrumentRandomizerFocus } from './randomizerTypes';
+
+const REGION_RANDOMIZER_CONFIG = RANDOMIZER_CONFIG['2d'].region;
+const MINIMUM_POSITION_OFFSET = 0.05;
+
+export function createRandomRegionLayoutPatch(
+  state: InstrumentState,
+  focus: InstrumentRandomizerFocus,
+  random: RandomSource = Math.random,
+): Partial<InstrumentState> {
+  return {
+    ruleSplit: {
+      ...state.ruleSplit,
+      selector: createRandomRegionSelector(
+        state.ruleSplit.selector,
+        focus,
+        {
+          columns: state.gridMetrics.columns,
+          rows: state.gridMetrics.rows,
+        },
+        random,
+      ),
+    },
+  };
+}
+
+export function createRandomRegionSelector(
+  currentSelector: RuleSplitSelector,
+  focus: InstrumentRandomizerFocus,
+  dimensions: { columns: number; rows: number },
+  random: RandomSource = Math.random,
+): RuleSplitSelector {
+  const layout = pickWeightedKey(
+    REGION_RANDOMIZER_CONFIG.layoutWeights[focus],
+    undefined,
+    random,
+  );
+  const inverted = currentSelector.inverted;
+
+  switch (layout) {
+    case 'line':
+      return createRuleSplitAnalyticLineSelector({
+        angleDegrees: randomInteger(0, 180, random),
+        inverted,
+        position: createRandomPosition(0.4, random),
+      });
+    case 'band':
+      return createRuleSplitAnalyticBandSelector({
+        angleDegrees: randomInteger(0, 180, random),
+        inverted,
+        position: createRandomPosition(0.3, random),
+        width: randomFloat(0.12, 0.55, random),
+      });
+    case 'wave':
+      return createRuleSplitAnalyticWaveSelector({
+        amplitude: randomFloat(0.08, 0.38, random),
+        angleDegrees: randomInteger(0, 180, random),
+        aspect: createRandomPatternAspect(focus, random),
+        inverted,
+        phaseDegrees: randomInteger(0, 359, random),
+        position: createRandomPosition(0.25, random),
+        wavelength: randomFloat(0.12, 0.65, random),
+      });
+    case 'ellipse':
+    case 'rectangle':
+    case 'diamond': {
+      const center = createRandomCenter(random);
+      const size = createRandomAreaSize(dimensions, random);
+
+      return createRuleSplitAnalyticAreaSelector({
+        ...center,
+        height: size.height,
+        inverted,
+        layout,
+        width: size.width,
+      });
+    }
+    case 'rings': {
+      const center = createRandomCenter(random);
+
+      return createRuleSplitAnalyticRingsSelector({
+        ...center,
+        aspect: createRandomPatternAspect(focus, random),
+        inverted,
+        phaseDegrees: randomInteger(0, 359, random),
+        spacing: randomFloat(0.08, 0.35, random),
+        thickness: randomFloat(0.25, 0.7, random),
+      });
+    }
+    case 'spokes': {
+      const center = createRandomCenter(random);
+
+      return createRuleSplitAnalyticSpokesSelector({
+        ...center,
+        aspect: createRandomPatternAspect(focus, random),
+        count: randomInteger(3, 18, random),
+        inverted,
+        rotationDegrees: randomInteger(0, 359, random),
+        thickness: randomFloat(0.2, 0.65, random),
+      });
+    }
+    case 'spiral': {
+      const center = createRandomCenter(random);
+
+      return createRuleSplitAnalyticSpiralSelector({
+        ...center,
+        arms: randomInteger(1, 6, random),
+        aspect: createRandomPatternAspect(focus, random),
+        inverted,
+        rotationDegrees: randomInteger(0, 359, random),
+        thickness: randomFloat(0.2, 0.65, random),
+        twist: createRandomSignedMagnitude(0.75, 4.5, random),
+      });
+    }
+    case 'clustered-noise':
+      return createRuleSplitAnalyticClusteredNoiseSelector({
+        aspect: createRandomPatternAspect(focus, random),
+        density: randomFloat(0.32, 0.68, random),
+        detail: randomFloat(0.25, 0.85, random),
+        inverted,
+        scale: randomFloat(0.08, 0.45, random),
+        seedValue: randomInteger(0, 9999, random),
+      });
+    case 'marble':
+      return createRuleSplitAnalyticMarbleSelector({
+        aspect: createRandomPatternAspect(focus, random),
+        density: randomFloat(0.35, 0.65, random),
+        detail: randomFloat(0.3, 0.9, random),
+        inverted,
+        scale: randomFloat(0.08, 0.35, random),
+        seedValue: randomInteger(0, 9999, random),
+        warp: randomFloat(0.35, 0.9, random),
+      });
+    case 'cracks':
+      return createRuleSplitAnalyticCracksSelector({
+        aspect: createRandomPatternAspect(focus, random),
+        irregularity: randomFloat(0.45, 0.95, random),
+        inverted,
+        scale: randomFloat(0.08, 0.4, random),
+        seedValue: randomInteger(0, 9999, random),
+        thickness: randomFloat(0.03, 0.16, random),
+      });
+    default:
+      return unreachableLayout(layout);
+  }
+}
+
+function createRandomPosition(
+  maximumOffset: number,
+  random: RandomSource,
+) {
+  return random() < REGION_RANDOMIZER_CONFIG.centeredLayoutChance
+    ? 0
+    : createRandomSignedMagnitude(
+      MINIMUM_POSITION_OFFSET,
+      maximumOffset,
+      random,
+    );
+}
+
+function createRandomCenter(random: RandomSource) {
+  if (random() < REGION_RANDOMIZER_CONFIG.centeredLayoutChance) {
+    return { centerX: 0.5, centerY: 0.5 };
+  }
+
+  const angle = randomFloat(0, Math.PI * 2, random);
+  const distance = randomFloat(MINIMUM_POSITION_OFFSET, 0.2, random);
+
+  return {
+    centerX: 0.5 + Math.cos(angle) * distance,
+    centerY: 0.5 + Math.sin(angle) * distance,
+  };
+}
+
+function createRandomPatternAspect(
+  focus: InstrumentRandomizerFocus,
+  random: RandomSource,
+): RuleSplitPatternAspect {
+  return random() < REGION_RANDOMIZER_CONFIG.equalAspectChance[focus]
+    ? 'equal'
+    : 'fit';
+}
+
+function createRandomAreaSize(
+  dimensions: { columns: number; rows: number },
+  random: RandomSource,
+) {
+  if (random() >= REGION_RANDOMIZER_CONFIG.equalAreaChance) {
+    return {
+      height: randomFloat(0.28, 0.85, random),
+      width: randomFloat(0.28, 0.85, random),
+    };
+  }
+
+  const columns = normalizeDimension(dimensions.columns);
+  const rows = normalizeDimension(dimensions.rows);
+  const cellSpan = Math.min(columns, rows)
+    * randomFloat(0.3, 0.85, random);
+
+  return {
+    height: cellSpan / rows,
+    width: cellSpan / columns,
+  };
+}
+
+function createRandomSignedMagnitude(
+  minimum: number,
+  maximum: number,
+  random: RandomSource,
+) {
+  const magnitude = randomFloat(minimum, maximum, random);
+
+  return random() < 0.5 ? -magnitude : magnitude;
+}
+
+function randomFloat(
+  minimum: number,
+  maximum: number,
+  random: RandomSource,
+) {
+  return minimum + (maximum - minimum) * normalizedRandom(random);
+}
+
+function randomInteger(
+  minimum: number,
+  maximum: number,
+  random: RandomSource,
+) {
+  return Math.floor(
+    randomFloat(minimum, maximum + 1, random),
+  );
+}
+
+function normalizedRandom(random: RandomSource) {
+  return Math.max(0, Math.min(1 - Number.EPSILON, random()));
+}
+
+function normalizeDimension(value: number) {
+  return Number.isFinite(value) ? Math.max(1, value) : 1;
+}
+
+function unreachableLayout(layout: never): never {
+  throw new Error(`Unsupported randomized region layout: ${String(layout)}`);
+}

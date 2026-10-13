@@ -1,4 +1,5 @@
 import type { RuleInstrumentId, RuleStateFamily } from '../simulation/rules/ruleCatalog';
+import type { RuleSplitLayout } from '../simulation/rules/ruleSplit';
 import type { RuleRandomizerSource } from '../simulation/rules/ruleRandomizerContract';
 import type { StandardRuleNeighborhoodId } from '../simulation/rules/ruleNeighborhood';
 import type { NativeRuleProfileId } from '../simulation/rules/neighborhoodRuleRandomizer';
@@ -41,6 +42,13 @@ type SeedRollConfig<Pattern extends string> = {
   mutationChance: number;
 };
 
+type RegionRollConfig = {
+  centeredLayoutChance: number;
+  equalAreaChance: number;
+  equalAspectChance: ByFocus<number>;
+  layoutWeights: ByFocus<Weights<RuleSplitLayout>>;
+};
+
 type RandomizerConfig = {
   '2d': {
     visual: VisualRollConfig & {
@@ -50,6 +58,7 @@ type RandomizerConfig = {
       };
     };
     rule: RuleRollConfig<StandardRuleNeighborhoodId, NativeRuleProfileId>;
+    region: RegionRollConfig;
     seed: SeedRollConfig<SeedPatternId> & {
       region: {
         fullSizeChance: number;
@@ -143,6 +152,41 @@ export const RANDOMIZER_CONFIG = {
         structured: {
           balanced: 1, maze: 1, bloom: 0, 'sparse-geometry': 1,
           domain: 0, phoenix: 0, parity: 0,
+        },
+      },
+    },
+    region: {
+      centeredLayoutChance: 2 / 3,
+      equalAreaChance: 0.65,
+      equalAspectChance: { any: 0.75, structured: 0.9 },
+      layoutWeights: {
+        any: {
+          line: 1,
+          band: 1,
+          wave: 1,
+          ellipse: 1,
+          rectangle: 1,
+          diamond: 1,
+          rings: 1,
+          spokes: 1,
+          spiral: 1,
+          'clustered-noise': 1,
+          marble: 1,
+          cracks: 1,
+        },
+        structured: {
+          line: 1,
+          band: 1,
+          wave: 1,
+          ellipse: 1,
+          rectangle: 1,
+          diamond: 1,
+          rings: 1,
+          spokes: 1,
+          spiral: 1,
+          'clustered-noise': 0,
+          marble: 0,
+          cracks: 0,
         },
       },
     },

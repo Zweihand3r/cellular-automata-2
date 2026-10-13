@@ -1,11 +1,12 @@
-import {
-  createDefaultRuleSplitSelector,
-  type RuleSplitLayout,
-  type RuleSplitSelector,
+import type { ReactNode } from 'react';
+import type {
+  RuleSplitLayout,
+  RuleSplitSelector,
 } from '../../../../simulation/rules/ruleSplit';
 import { ControlFieldRow } from '../../layout/ControlFieldRow';
-import { Select, type SelectItem } from '../../ui/select/Select';
+import { Select } from '../../ui/select/Select';
 import { Switch } from '../../ui/Switch';
+import { ControlLockLabelView } from '../randomizer/ControlLockLabel';
 import { AnalyticRegionGeometryActions } from './AnalyticRegionGeometryActions';
 import type { AnalyticRegionGridDimensions } from './analyticRegionGeometry';
 import {
@@ -22,69 +23,40 @@ import {
   SpiralRegionControls,
   SpokesRegionControls,
 } from './RegionPatternLayoutControls';
-
-const REGION_LAYOUT_OPTIONS: readonly SelectItem<RuleSplitLayout>[] = [
-  {
-    kind: 'group',
-    label: 'Divisions',
-    options: [
-      { label: 'Line', value: 'line' },
-      { label: 'Band', value: 'band' },
-      { label: 'Wave', value: 'wave' },
-    ],
-  },
-  {
-    kind: 'group',
-    label: 'Areas',
-    options: [
-      { label: 'Ellipse', value: 'ellipse' },
-      { label: 'Rectangle', value: 'rectangle' },
-      { label: 'Diamond', value: 'diamond' },
-    ],
-  },
-  {
-    kind: 'group',
-    label: 'Repeating',
-    options: [
-      { label: 'Rings', value: 'rings' },
-      { label: 'Spokes', value: 'spokes' },
-      { label: 'Spiral', value: 'spiral' },
-    ],
-  },
-  {
-    kind: 'group',
-    label: 'Organic',
-    options: [
-      { label: 'Clustered Noise', value: 'clustered-noise' },
-      { label: 'Marble', value: 'marble' },
-      { label: 'Cracks', value: 'cracks' },
-    ],
-  },
-];
+import {
+  createRegionSelectorForLayout,
+  REGION_LAYOUT_OPTIONS,
+} from './regionLayoutOptions';
 
 export type RegionLayoutControlsProps = {
   dimensions: AnalyticRegionGridDimensions;
+  lockControl: ReactNode;
   selector: RuleSplitSelector;
   onChange: (selector: RuleSplitSelector) => void;
 };
 
 export function RegionLayoutControls({
   dimensions,
+  lockControl,
   selector,
   onChange,
 }: RegionLayoutControlsProps) {
   return (
     <>
-      <ControlFieldRow label="Region layout">
+      <ControlFieldRow
+        label={(
+          <ControlLockLabelView
+            label="Region layout"
+            lockControl={lockControl}
+          />
+        )}
+      >
         <Select<RuleSplitLayout>
           ariaLabel="Region layout"
           options={REGION_LAYOUT_OPTIONS}
           value={selector.layout}
           onChange={(layout) => {
-            onChange(createDefaultRuleSplitSelector(
-              layout,
-              selector.inverted,
-            ));
+            onChange(createRegionSelectorForLayout(selector, layout));
           }}
         />
       </ControlFieldRow>
