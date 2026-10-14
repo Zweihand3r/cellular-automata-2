@@ -1,4 +1,5 @@
 import type { DisplayMode } from '../../../constants/displayModes';
+import { SELECTION_RESIZE_HANDLE_HIT_PADDING_PX } from '../../../constants/selection';
 import type { BrushStampPayload } from '../../brush/brushTypes';
 import type { BrushOperation, ViewportPoint } from '../engineTypes';
 import type {
@@ -9,12 +10,23 @@ import type {
   MutableValueRef,
 } from './engineHookTypes';
 import { updatePreviewOverlay } from './enginePreview';
+import { getSelectionResizeHandleGeometry } from '../../selection/selectionResizeHandle';
+import {
+  createGridRect,
+  equalGridRects,
+  moveGridRect,
+  resizeGridRect,
+  type GridRect,
+} from '../../selection/gridSelection';
 
 export type AttachEnginePointerInputOptions = BrushStateRefs & {
   canvas: HTMLCanvasElement;
   displayModeRef: MutableValueRef<DisplayMode>;
   engineRef: EngineRef;
   viewportZoomRef: MutableValueRef<number>;
+  selectionEnabledRef: MutableValueRef<boolean>;
+  selectionBoundsRef: MutableValueRef<GridRect | null>;
+  onSelectionBoundsChange: (bounds: GridRect | null) => void;
 };
 
 export type EnginePointerInputBinding = {
@@ -36,15 +48,46 @@ export function attachEnginePointerInput({
   brushSizeRef,
   selectedLineageIdRef,
   hoveredBrushCellRef,
+  selectionEnabledRef,
+  selectionBoundsRef,
+  onSelectionBoundsChange,
 }: AttachEnginePointerInputOptions): EnginePointerInputBinding {
   let lastPaintedCellKey: string | null = null;
   let activeBrushOperation: BrushOperation = 'paint';
   let activeContinuousBrush: ContinuousBrushCell | null = null;
   let activePanPointerId: number | null = null;
   let lastPanPoint: { x: number; y: number } | null = null;
+  let selectionGesture: {
+    pointerId: number;
+    anchor: BrushCell;
+    previousBounds: GridRect | null;
+    mode: 'create' | 'move' | 'resize';
+    columns: number;
+    rows: number;
+  } | null = null;
+
+  const setSelectionBounds = (bounds: GridRect | null) => {
+    if (equalGridRects(selectionBoundsRef.current, bounds)) {
+      return;
+    }
+
+    selectionBoundsRef.current = bounds;
+    engineRef.current?.setSelectionBounds(bounds);
+    onSelectionBoundsChange(bounds);
+  };
+
+  const endSelectionGesture = () => {
+    const pointerId = selectionGesture?.pointerId;
+    selectionGesture = null;
+    canvas.classList.remove('is-selection-moving', 'is-selection-resizing');
+    if (pointerId !== undefined && canvas.hasPointerCapture(pointerId)) {
+      canvas.releasePointerCapture(pointerId);
+    }
+  };
 
   const getViewportPointFromPointer = (
     event: Pick<MouseEvent, 'clientX' | 'clientY'>,
+    clampToGrid = false,
   ): ViewportPoint | null => {
     const rect = canvas.getBoundingClientRect();
 
@@ -55,7 +98,7 @@ export function attachEnginePointerInput({
     const pointerX = (event.clientX - rect.left) / rect.width;
     const pointerY = (event.clientY - rect.top) / rect.height;
 
-    if (pointerX < 0 || pointerX > 1 || pointerY < 0 || pointerY > 1) {
+    if (!clampToGrid && (pointerX < 0 || pointerX > 1 || pointerY < 0 || pointerY > 1)) {
       return null;
     }
 
@@ -65,15 +108,63 @@ export function attachEnginePointerInput({
     };
   };
 
-  const getBrushCellFromPointer = (event: PointerEvent): BrushCell | null => {
+  const getBrushCellFromPointer = (
+    event: PointerEvent,
+    clampToGrid = false,
+  ): BrushCell | null => {
     const engine = engineRef.current;
-    const viewportPoint = getViewportPointFromPointer(event);
+    const viewportPoint = getViewportPointFromPointer(event, clampToGrid);
 
     if (!engine || !viewportPoint) {
       return null;
     }
 
-    return engine.getCellFromViewportPoint(viewportPoint);
+    return engine.getCellFromViewportPoint(viewportPoint, clampToGrid);
+  };
+
+  const getSelectionHitFromPointer = (
+    event: Pick<MouseEvent, 'clientX' | 'clientY'>,
+  ): 'move' | 'resize' | null => {
+    const engine = engineRef.current;
+    const bounds = selectionBoundsRef.current;
+
+    if (!selectionEnabledRef.current || displayModeRef.current !== 'flat'
+      || !engine || !bounds || !getViewportPointFromPointer(event)) {
+      return null;
+    }
+
+    const rect = canvas.getBoundingClientRect();
+    const topLeft = engine.getViewportPointFromGridPoint({
+      x: bounds.x,
+      y: bounds.y + bounds.height,
+    });
+    const bottomRight = engine.getViewportPointFromGridPoint({
+      x: bounds.x + bounds.width,
+      y: bounds.y,
+    });
+    const left = rect.left + topLeft.x * rect.width;
+    const top = rect.top + (1 - topLeft.y) * rect.height;
+    const right = rect.left + bottomRight.x * rect.width;
+    const bottom = rect.top + (1 - bottomRight.y) * rect.height;
+    const padding = SELECTION_RESIZE_HANDLE_HIT_PADDING_PX;
+    const handle = getSelectionResizeHandleGeometry(right - left, bottom - top);
+    const reach = handle.inset + handle.size + padding;
+
+    if (event.clientX >= right - reach && event.clientX <= right + padding
+      && event.clientY >= bottom - reach && event.clientY <= bottom + padding) {
+      return 'resize';
+    }
+
+    return event.clientX >= left && event.clientX <= right
+      && event.clientY >= top && event.clientY <= bottom ? 'move' : null;
+  };
+
+  const updateSelectionHover = (event: Pick<MouseEvent, 'clientX' | 'clientY'> | null) => {
+    const hit = event ? getSelectionHitFromPointer(event) : null;
+    canvas.classList.toggle('is-selection-movable', hit === 'move');
+    canvas.classList.toggle('is-selection-resizable', hit === 'resize');
+    engineRef.current?.setSelectionHandleVisible(hit !== null);
+    return hit;
   };
 
   const setHoveredBrushCell = (cell: BrushCell | null) => {
@@ -96,7 +187,7 @@ export function attachEnginePointerInput({
   ) => {
     const engine = engineRef.current;
 
-    if (!engine || !brushEnabledRef.current) {
+    if (!engine || !brushEnabledRef.current || selectionEnabledRef.current) {
       return false;
     }
 
@@ -160,6 +251,7 @@ export function attachEnginePointerInput({
       y: event.clientY,
     };
     setHoveredBrushCell(null);
+    updateSelectionHover(null);
     canvas.classList.add('is-view-panning');
     canvas.setPointerCapture(event.pointerId);
   };
@@ -169,9 +261,47 @@ export function attachEnginePointerInput({
       return;
     }
 
+    if (selectionGesture || activePanPointerId !== null) {
+      return;
+    }
+
+    if (event.button === 0 && selectionEnabledRef.current) {
+      const engine = engineRef.current;
+      const hit = getSelectionHitFromPointer(event);
+      const cell = getBrushCellFromPointer(event, hit === 'resize');
+
+      if (!engine || !cell) {
+        return;
+      }
+
+      event.preventDefault();
+      const bounds = selectionBoundsRef.current;
+      const mode = hit ?? 'create';
+      const { columns, rows } = engine.getGridMetrics();
+      selectionGesture = {
+        pointerId: event.pointerId,
+        anchor: cell,
+        previousBounds: bounds,
+        mode,
+        columns,
+        rows,
+      };
+      setHoveredBrushCell(null);
+      canvas.setPointerCapture(event.pointerId);
+      canvas.classList.toggle('is-selection-moving', mode === 'move');
+      canvas.classList.toggle('is-selection-resizing', mode === 'resize');
+
+      if (mode === 'create') {
+        setSelectionBounds(createGridRect(cell, cell));
+      }
+      updateSelectionHover(event);
+      return;
+    }
+
     if (
       event.button === 1 ||
-      (event.button === 0 && !brushEnabledRef.current && viewportZoomRef.current > 1)
+      (event.button === 0 && !selectionEnabledRef.current
+        && !brushEnabledRef.current && viewportZoomRef.current > 1)
     ) {
       if (!getBrushCellFromPointer(event)) {
         return;
@@ -209,6 +339,35 @@ export function attachEnginePointerInput({
   };
 
   const handlePointerMove = (event: PointerEvent) => {
+    if (selectionGesture?.pointerId === event.pointerId) {
+      const engine = engineRef.current;
+      const metrics = engine?.getGridMetrics();
+
+      if (!selectionEnabledRef.current || displayModeRef.current !== 'flat'
+        || !metrics || metrics.columns !== selectionGesture.columns
+        || metrics.rows !== selectionGesture.rows) {
+        endSelectionGesture();
+        updateSelectionHover(null);
+        return;
+      }
+
+      const cell = getBrushCellFromPointer(event, true);
+      event.preventDefault();
+
+      if (cell) {
+        const { anchor, previousBounds, mode, columns, rows } = selectionGesture;
+        const delta = { x: cell.x - anchor.x, y: cell.y - anchor.y };
+        const bounds = mode === 'resize' && previousBounds
+          ? resizeGridRect(previousBounds, delta, columns)
+          : mode === 'move' && previousBounds
+            ? moveGridRect(previousBounds, delta, columns, rows)
+            : createGridRect(anchor, cell);
+        setSelectionBounds(bounds);
+        updateSelectionHover(event);
+      }
+      return;
+    }
+
     if (activePanPointerId === event.pointerId && lastPanPoint) {
       const engine = engineRef.current;
       const rect = canvas.getBoundingClientRect();
@@ -230,6 +389,7 @@ export function attachEnginePointerInput({
     }
 
     if (!brushEnabledRef.current) {
+      updateSelectionHover(event);
       return;
     }
 
@@ -259,6 +419,19 @@ export function attachEnginePointerInput({
   };
 
   const handlePointerEnd = (event: PointerEvent) => {
+    if (selectionGesture?.pointerId === event.pointerId) {
+      if (event.type !== 'pointerup') {
+        const metrics = engineRef.current?.getGridMetrics();
+        if (metrics?.columns === selectionGesture.columns
+          && metrics.rows === selectionGesture.rows) {
+          setSelectionBounds(selectionGesture.previousBounds);
+        }
+      } else {
+        handlePointerMove(event);
+      }
+      endSelectionGesture();
+      updateSelectionHover(event);
+    }
     if (canvas.hasPointerCapture(event.pointerId)) {
       canvas.releasePointerCapture(event.pointerId);
     }
@@ -270,11 +443,27 @@ export function attachEnginePointerInput({
       activePanPointerId = null;
       lastPanPoint = null;
       canvas.classList.remove('is-view-panning');
+      updateSelectionHover(event);
     }
   };
 
   const handlePointerLeave = () => {
     setHoveredBrushCell(null);
+    updateSelectionHover(null);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || event.defaultPrevented
+      || !selectionEnabledRef.current || displayModeRef.current !== 'flat'
+      || (event.target instanceof Element
+        && event.target.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]'))) {
+      return;
+    }
+
+    event.preventDefault();
+    endSelectionGesture();
+    setSelectionBounds(null);
+    updateSelectionHover(null);
   };
 
   const handleContextMenu = (event: MouseEvent) => {
@@ -305,6 +494,11 @@ export function attachEnginePointerInput({
       return;
     }
 
+    if (selectionGesture) {
+      event.preventDefault();
+      return;
+    }
+
     if (brushEnabledRef.current) {
       return;
     }
@@ -317,16 +511,19 @@ export function attachEnginePointerInput({
 
     event.preventDefault();
     engineRef.current?.zoomViewportAt(viewportPoint, event.deltaY < 0 ? 1 : -1);
+    updateSelectionHover(event);
   };
 
   canvas.addEventListener('pointerdown', handlePointerDown);
   canvas.addEventListener('pointermove', handlePointerMove);
   canvas.addEventListener('pointerup', handlePointerEnd);
   canvas.addEventListener('pointercancel', handlePointerEnd);
+  canvas.addEventListener('lostpointercapture', handlePointerEnd);
   canvas.addEventListener('pointerleave', handlePointerLeave);
   canvas.addEventListener('contextmenu', handleContextMenu);
   canvas.addEventListener('auxclick', handleAuxClick);
   canvas.addEventListener('wheel', handleWheel, { passive: false });
+  window.addEventListener('keydown', handleKeyDown);
 
   return {
     applyContinuousBrush,
@@ -335,10 +532,14 @@ export function attachEnginePointerInput({
       canvas.removeEventListener('pointermove', handlePointerMove);
       canvas.removeEventListener('pointerup', handlePointerEnd);
       canvas.removeEventListener('pointercancel', handlePointerEnd);
+      canvas.removeEventListener('lostpointercapture', handlePointerEnd);
       canvas.removeEventListener('pointerleave', handlePointerLeave);
       canvas.removeEventListener('contextmenu', handleContextMenu);
       canvas.removeEventListener('auxclick', handleAuxClick);
       canvas.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('keydown', handleKeyDown);
+      endSelectionGesture();
+      updateSelectionHover(null);
       canvas.classList.remove('is-view-panning');
     },
   };

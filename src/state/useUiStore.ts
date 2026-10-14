@@ -31,6 +31,7 @@ export type ControlSectionId =
   | 'grid'
   | 'planet'
   | 'brush'
+  | 'selection'
   | 'patterns'
   | 'lineages'
   | 'randomizer'
@@ -114,6 +115,7 @@ const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   grid: true,
   planet: false,
   brush: true,
+  selection: false,
   patterns: false,
   lineages: true,
   randomizer: true,

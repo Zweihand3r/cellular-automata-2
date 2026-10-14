@@ -24,9 +24,23 @@ import {
   useInstrumentStore,
 } from '../state/useInstrumentStore';
 import { useUiStore } from '../state/useUiStore';
+import { useGridSelectionStore } from '../state/useGridSelectionStore';
+import type { GridMetrics } from '../simulation/engine/engineTypes';
 import './AutomataCanvas.css';
 
 export function AutomataCanvas() {
+  const selectionEnabled = useGridSelectionStore((state) => state.enabled);
+  const selectionBounds = useGridSelectionStore((state) => state.bounds);
+  const selectionPreviewInView = useGridSelectionStore((state) => state.previewInView);
+  const selectionPreviewVisible = useUiStore((state) => (
+    (state.isControlPanelOpen || state.controlPanelMode === 'docked')
+    && state.controlPanelMode !== 'undocked-toolbar'
+    && state.activePanelScreen === 'home'
+    && !state.collapsedSections.selection
+  ));
+  const setSelectionBounds = useGridSelectionStore((state) => state.setBounds);
+  const setSelectionCapture = useGridSelectionStore((state) => state.setCapture);
+  const setSelectionCaptureError = useGridSelectionStore((state) => state.setError);
   const isPlaying = useInstrumentStore((state) => state.isPlaying);
   const speed = useInstrumentStore((state) => state.speed);
   const stepToken = useInstrumentStore((state) => state.stepToken);
@@ -126,10 +140,10 @@ export function AutomataCanvas() {
   const glowEnabled = useInstrumentStore((state) => state.glowEnabled);
   const glowRadius = useInstrumentStore((state) => state.glowRadius);
   const persistenceAmount = useInstrumentStore((state) => state.persistenceAmount);
-  const setGridMetrics = useInstrumentStore((state) => state.setGridMetrics);
   const setViewportZoom = useInstrumentStore((state) => state.setViewportZoom);
   const effectiveBrushSize = brushSizeOverride ?? brushSize;
-  const effectiveBrushEnabled = displayMode === 'flat' && brushEnabled;
+  const effectiveSelectionEnabled = displayMode === 'flat' && selectionEnabled;
+  const effectiveBrushEnabled = displayMode === 'flat' && brushEnabled && !effectiveSelectionEnabled;
   const seedLineageIds = useMemo(() => {
     if (seedLineageStampMode === 'selected') {
       return [selectedLineageId];
@@ -394,7 +408,13 @@ export function AutomataCanvas() {
     lineageMutation,
     lineageMutationToken,
     isPlaying,
-    onGridMetricsChange: setGridMetrics,
+    onGridMetricsChange: handleGridMetricsChange,
+    selectionEnabled: effectiveSelectionEnabled,
+    selectionBounds,
+    selectionPreviewVisible: selectionPreviewVisible && selectionPreviewInView,
+    onSelectionBoundsChange: setSelectionBounds,
+    onSelectionCapture: setSelectionCapture,
+    onSelectionCaptureError: setSelectionCaptureError,
     seedApplyToken,
     seedPreviewInspectionMode,
     seedPreviewVisible:
@@ -414,7 +434,9 @@ export function AutomataCanvas() {
   const canvasClassName = [
     'automata-canvas',
     effectiveBrushEnabled ? 'is-brush-enabled' : '',
-    displayMode === 'flat' && !effectiveBrushEnabled && viewportZoom > 1 ? 'is-view-pannable' : '',
+    effectiveSelectionEnabled ? 'is-selection-enabled' : '',
+    displayMode === 'flat' && !effectiveBrushEnabled && !effectiveSelectionEnabled
+      && viewportZoom > 1 ? 'is-view-pannable' : '',
     effectiveBrushEnabled && !previewVisible ? 'is-brush-crosshair-visible' : '',
     effectiveBrushEnabled && previewVisible ? 'is-brush-preview-visible' : '',
   ]
@@ -430,4 +452,9 @@ export function AutomataCanvas() {
       />
     </section>
   );
+}
+
+function handleGridMetricsChange(metrics: GridMetrics) {
+  useInstrumentStore.getState().setGridMetrics(metrics);
+  useGridSelectionStore.getState().setGridDimensions(metrics.columns, metrics.rows);
 }

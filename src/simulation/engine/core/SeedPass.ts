@@ -64,6 +64,7 @@ export class SeedPass {
 
     this.materials.copy.uniforms.sourceTexture.value = seedTexture;
     this.resources.renderMaterial(this.materials.copy, this.targets.readTarget);
+    this.targets.markStateChanged();
     this.resources.renderer.setRenderTarget(null);
     seedTexture.dispose();
   }

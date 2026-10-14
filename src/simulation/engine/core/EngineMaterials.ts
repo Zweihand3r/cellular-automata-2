@@ -1,5 +1,10 @@
 import { DataTexture, ShaderMaterial, Texture, Vector2 } from 'three';
 import type { DisplayMode } from '../../../constants/displayModes';
+import {
+  SELECTION_RESIZE_HANDLE_INSET_PX,
+  SELECTION_RESIZE_HANDLE_SIZE_PX,
+  SELECTION_RESIZE_HANDLE_STROKE_PX,
+} from '../../../constants/selection';
 import type { NeighborhoodRuleMasks } from '../../rules/ruleNeighborhood';
 import type { RuleSplitSelector } from '../../rules/ruleSplit';
 import { getBrushFragmentShader } from '../../shaders/brushFragment';
@@ -15,6 +20,7 @@ import { fullscreenVertexShader } from '../../shaders/fullscreenVertex';
 import { glowFragmentShader } from '../../shaders/glowFragment';
 import { lineageMutationFragmentShader } from '../../shaders/lineageMutationFragment';
 import { previewOverlayFragmentShader } from '../../shaders/previewOverlayFragment';
+import { selectionOverlayFragmentShader } from '../../shaders/selectionOverlayFragment';
 import { getRegionOutlineFragmentShader } from '../../shaders/regionOutline';
 import { getRuleSplitSelectorShaderKind } from '../../shaders/ruleSplitSelector';
 import { getStateCountMutationFragmentShader } from '../../shaders/stateCountMutationFragment';
@@ -67,6 +73,7 @@ export class EngineMaterials {
   readonly stateCountMutation: ShaderMaterial;
   readonly lineageMutation: ShaderMaterial;
   readonly previewOverlay: ShaderMaterial;
+  readonly selectionOverlay: ShaderMaterial;
   readonly seedPreview: ShaderMaterial;
   readonly glow: ShaderMaterial;
   readonly persistence: ShaderMaterial;
@@ -306,6 +313,25 @@ export class EngineMaterials {
         cellShape: { value: cellShape },
       },
     });
+    this.selectionOverlay = new ShaderMaterial({
+      vertexShader: fullscreenVertexShader,
+      fragmentShader: selectionOverlayFragmentShader,
+      uniforms: {
+        gridSize: { value: gridSize.clone() },
+        selectionMin: { value: new Vector2(0, 0) },
+        selectionSize: { value: new Vector2(1, 1) },
+        resizeHandleVisible: { value: false },
+        resizeHandleSize: { value: SELECTION_RESIZE_HANDLE_SIZE_PX },
+        resizeHandleInset: { value: SELECTION_RESIZE_HANDLE_INSET_PX },
+        resizeHandleStroke: { value: SELECTION_RESIZE_HANDLE_STROKE_PX },
+        viewportOrigin: { value: viewportOrigin.clone() },
+        viewportZoom: { value: viewportZoom },
+        fittedScale: { value: new Vector2(1, 1) },
+      },
+      depthTest: false,
+      depthWrite: false,
+      transparent: true,
+    });
     this.seedPreview = new ShaderMaterial({
       vertexShader: fullscreenVertexShader,
       fragmentShader: getSeedPreviewFragmentShader('indexed'),
@@ -400,6 +426,7 @@ export class EngineMaterials {
     this.brush.uniforms.gridSize.value.set(width, height);
     this.stateCountMutation.uniforms.gridSize.value.set(width, height);
     this.previewOverlay.uniforms.gridSize.value.set(width, height);
+    this.selectionOverlay.uniforms.gridSize.value.set(width, height);
     this.seedPreview.uniforms.gridSize.value.set(width, height);
     this.glow.uniforms.gridSize.value.set(width, height);
     this.regionOutline.uniforms.gridSize.value.set(width, height);
@@ -437,6 +464,7 @@ export class EngineMaterials {
     this.stateCountMutation.dispose();
     this.lineageMutation.dispose();
     this.previewOverlay.dispose();
+    this.selectionOverlay.dispose();
     this.seedPreview.dispose();
     this.glow.dispose();
     this.persistence.dispose();

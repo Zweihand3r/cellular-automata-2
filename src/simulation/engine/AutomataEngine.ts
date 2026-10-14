@@ -13,6 +13,12 @@ import {
 } from '../lineageEncoding';
 import type { NeighborhoodRuleMasks } from '../rules/ruleNeighborhood';
 import type { SeedSource } from '../seeding/seedTypes';
+import {
+  intersectGridRect,
+  type GridCell,
+  type GridRect,
+  type GridStateRegion,
+} from '../selection/gridSelection';
 import { getSeedSourceLineageEncoding } from '../seeding/seedLineages';
 import { getDisplayFragmentShader } from '../shaders/displayFragment';
 import {
@@ -497,6 +503,48 @@ export class AutomataEngine {
     this.render();
   }
 
+  setSelectionBounds(bounds: GridRect | null) {
+    if (this.previewPass.setSelectionBounds(bounds)) {
+      this.render();
+    }
+  }
+
+  setSelectionHandleVisible(visible: boolean) {
+    if (this.previewPass.setSelectionHandleVisible(visible)) {
+      this.render();
+    }
+  }
+
+  getStateRevision() {
+    return this.targets.stateRevision;
+  }
+
+  /** Queue exact state bytes without blocking on the GPU or advancing the simulation. */
+  async captureStateRegion(requestedBounds: GridRect): Promise<GridStateRegion> {
+    const grid = { columns: this.targets.width, rows: this.targets.height };
+    const bounds = intersectGridRect(requestedBounds, grid.columns, grid.rows);
+
+    if (!bounds) {
+      throw new Error('Selection must contain grid cells with valid integer bounds.');
+    }
+
+    const data = new Uint8Array(bounds.width * bounds.height * 4);
+    const result = await this.resources.renderer.readRenderTargetPixelsAsync(
+      this.targets.readTarget,
+      bounds.x,
+      bounds.y,
+      bounds.width,
+      bounds.height,
+      data,
+    );
+
+    if (result !== data) {
+      throw new Error('The grid state is not available for readback.');
+    }
+
+    return { bounds, grid, data };
+  }
+
   zoomViewportAt(point: ViewportPoint, direction: number) {
     const fittedPoint = this.getFittedViewportPoint(point);
 
@@ -553,8 +601,8 @@ export class AutomataEngine {
     }
   }
 
-  getCellFromViewportPoint(point: ViewportPoint) {
-    const fittedPoint = this.getFittedViewportPoint(point);
+  getCellFromViewportPoint(point: ViewportPoint, clampToGrid = false) {
+    const fittedPoint = this.getFittedViewportPoint(point, clampToGrid);
 
     if (!fittedPoint) {
       return null;
@@ -565,6 +613,20 @@ export class AutomataEngine {
       this.targets.width,
       this.targets.height,
     );
+  }
+
+  getViewportPointFromGridPoint(point: GridCell): ViewportPoint {
+    const fittedScale = this.getFlatFittedScale();
+    const viewportPoint = this.viewport.getViewportPointFromGridPoint(
+      point,
+      this.targets.width,
+      this.targets.height,
+    );
+
+    return {
+      x: (1 - fittedScale.x) * 0.5 + viewportPoint.x * fittedScale.x,
+      y: (1 - fittedScale.y) * 0.5 + viewportPoint.y * fittedScale.y,
+    };
   }
 
   clear() {
@@ -644,6 +706,7 @@ export class AutomataEngine {
     }
 
     this.regionOutlinePass.render(this.regionOverlaySettings, 'viewport');
+    this.previewPass.renderSelection();
   }
 
   dispose() {
@@ -793,6 +856,7 @@ export class AutomataEngine {
 
   private resizeGrid(width: number, height: number) {
     this.targets.resize(width, height);
+    this.previewPass.setSelectionBounds(null);
     this.materials.setGridSize(width, height);
     this.viewport.clampOrigin();
     this.viewport.syncUniforms(this.materials);
@@ -878,21 +942,25 @@ export class AutomataEngine {
     this.materials.texture.uniforms.fittedScale.value.copy(fittedScale);
     this.materials.regionOutline.uniforms.fittedScale.value.copy(fittedScale);
     this.materials.previewOverlay.uniforms.fittedScale.value.copy(fittedScale);
+    this.materials.selectionOverlay.uniforms.fittedScale.value.copy(fittedScale);
     this.materials.seedPreview.uniforms.fittedScale.value.copy(fittedScale);
   }
 
-  private getFittedViewportPoint(point: ViewportPoint): ViewportPoint | null {
+  private getFittedViewportPoint(
+    point: ViewportPoint,
+    clampToGrid = false,
+  ): ViewportPoint | null {
     const fittedScale = this.getFlatFittedScale();
     const offsetX = (1 - fittedScale.x) * 0.5;
     const offsetY = (1 - fittedScale.y) * 0.5;
     const x = (point.x - offsetX) / fittedScale.x;
     const y = (point.y - offsetY) / fittedScale.y;
 
-    if (x < 0 || x > 1 || y < 0 || y > 1) {
+    if (!clampToGrid && (x < 0 || x > 1 || y < 0 || y > 1)) {
       return null;
     }
 
-    return { x, y };
+    return { x: Math.min(1, Math.max(0, x)), y: Math.min(1, Math.max(0, y)) };
   }
 
   private getFittedViewportDelta(delta: ViewportPoint): ViewportPoint {

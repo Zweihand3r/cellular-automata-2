@@ -22,7 +22,7 @@
   cursor: not-allowed;
 }
 
-.switch.is-disabled .switch-label,
+.switch.is-disabled .switch-copy,
 .switch.is-disabled .switch-control {
   opacity: 0.52;
 }
@@ -39,6 +39,22 @@
   color: var(--text-control);
   font-size: var(--control-label-size);
   font-weight: var(--control-label-weight);
+  white-space: nowrap;
+}
+
+.switch-copy {
+  display: grid;
+  min-width: 0;
+  gap: 1px;
+}
+
+.switch-summary {
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: var(--control-font-weight);
+  line-height: 1.2;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 

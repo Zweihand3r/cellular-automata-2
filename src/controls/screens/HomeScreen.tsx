@@ -6,6 +6,7 @@ import {
 import { formatRuleNotation } from '../../simulation/rules/ruleNotation';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { BrushSection } from '../sections/BrushSection';
+import { SelectionSection } from '../sections/SelectionSection';
 import { GridSection } from '../sections/GridSection';
 import { LineagesSection } from '../sections/LineagesSection';
 import { PlanetSection } from '../sections/PlanetSection';
@@ -87,10 +88,13 @@ export function HomeScreenSections({
         <LineagesSection />
 
         {displayMode === 'flat' && (
-          <BrushSection
-            onBrushDesignerOpen={onBrushDesignerOpen}
-            onPatternCatalogueOpen={onBrushPatternCatalogueOpen}
-          />
+          <>
+            <BrushSection
+              onBrushDesignerOpen={onBrushDesignerOpen}
+              onPatternCatalogueOpen={onBrushPatternCatalogueOpen}
+            />
+            <SelectionSection />
+          </>
         )}
 
         <PatternsSection onPatternCatalogueOpen={onPatternCatalogueOpen} />

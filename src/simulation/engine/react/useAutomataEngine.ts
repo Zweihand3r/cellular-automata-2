@@ -28,6 +28,8 @@ import type { BrushApplicationMode, BrushCell } from './engineHookTypes';
 import { startEnginePlaybackLoop } from './enginePlayback';
 import { attachEnginePointerInput } from './enginePointerInput';
 import { updatePreviewOverlay } from './enginePreview';
+import { startEngineSelectionReadback } from './engineSelectionReadback';
+import type { GridRect, GridStateRegion } from '../../selection/gridSelection';
 
 export type AutomataControls = {
   isPlaying: boolean;
@@ -66,6 +68,12 @@ export type AutomataControls = {
   seedPreviewVisible: boolean;
   onGridMetricsChange?: (metrics: GridMetrics) => void;
   onViewportZoomChange?: (viewportZoom: number) => void;
+  selectionEnabled: boolean;
+  selectionBounds: GridRect | null;
+  selectionPreviewVisible: boolean;
+  onSelectionBoundsChange: (bounds: GridRect | null) => void;
+  onSelectionCapture: (capture: GridStateRegion) => void;
+  onSelectionCaptureError: (error: string) => void;
 };
 
 export function useAutomataEngine({
@@ -105,6 +113,12 @@ export function useAutomataEngine({
   seedPreviewVisible,
   onGridMetricsChange,
   onViewportZoomChange,
+  selectionEnabled,
+  selectionBounds,
+  selectionPreviewVisible,
+  onSelectionBoundsChange,
+  onSelectionCapture,
+  onSelectionCaptureError,
 }: AutomataControls) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<AutomataEngine | null>(null);
@@ -135,6 +149,15 @@ export function useAutomataEngine({
   const visualSettingsRef = useRef(visualSettings);
   const seedPreviewInspectionModeRef = useRef(seedPreviewInspectionMode);
   const seedPreviewVisibleRef = useRef(seedPreviewVisible);
+  const selectionEnabledRef = useRef(selectionEnabled);
+  const selectionBoundsRef = useRef(selectionBounds);
+  const selectionReadbackPendingRef = useRef(false);
+  const hasSelection = selectionBounds !== null;
+
+  useEffect(() => {
+    selectionEnabledRef.current = selectionEnabled;
+    selectionBoundsRef.current = selectionBounds;
+  }, [selectionEnabled, selectionBounds]);
 
   useEffect(() => {
     controlsRef.current = { isPlaying, speed };
@@ -359,6 +382,9 @@ export function useAutomataEngine({
       brushSizeRef,
       selectedLineageIdRef,
       hoveredBrushCellRef,
+      selectionEnabledRef,
+      selectionBoundsRef,
+      onSelectionBoundsChange,
     });
     const stopPlaybackLoop = startEnginePlaybackLoop({
       engine,
@@ -380,7 +406,29 @@ export function useAutomataEngine({
       engine.dispose();
       engineRef.current = null;
     };
-  }, [cellSize, gridResolution, onGridMetricsChange, onViewportZoomChange]);
+  }, [cellSize, gridResolution, onGridMetricsChange, onViewportZoomChange, onSelectionBoundsChange]);
+
+  useEffect(() => {
+    engineRef.current?.setSelectionBounds(displayMode === 'flat' ? selectionBounds : null);
+    if (!selectionEnabled || displayMode !== 'flat') {
+      engineRef.current?.setSelectionHandleVisible(false);
+    }
+  }, [selectionBounds, selectionEnabled, displayMode, cellSize, gridResolution]);
+
+  useEffect(() => {
+    if (!hasSelection || !selectionPreviewVisible || displayMode !== 'flat') {
+      return;
+    }
+
+    return startEngineSelectionReadback({
+      engineRef,
+      boundsRef: selectionBoundsRef,
+      pendingRef: selectionReadbackPendingRef,
+      onCapture: onSelectionCapture,
+      onError: onSelectionCaptureError,
+    });
+  }, [hasSelection, selectionPreviewVisible, displayMode, cellSize, gridResolution,
+    onSelectionCapture, onSelectionCaptureError]);
 
   useEffect(() => {
     engineRef.current?.setWrapGrid(wrapGrid);

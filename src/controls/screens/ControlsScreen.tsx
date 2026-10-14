@@ -67,6 +67,12 @@ const flatViewControls: ControlReferenceItem[] = [
   { control: { type: 'mouse-button', button: 'middle', label: 'MMB' }, action: 'Pan zoomed view' },
 ];
 
+const selectionControls: ControlReferenceItem[] = [
+  { control: { type: 'mouse-button', button: 'left', label: 'LMB' }, action: 'Drag to select; inside to move; bottom-right handle to resize' },
+  { control: { type: 'mouse-button', button: 'middle', label: 'MMB' }, action: 'Pan zoomed view' },
+  { control: { type: 'key', label: 'Escape' }, action: 'Clear selection' },
+];
+
 const planetViewControls: ControlReferenceItem[] = [
   { control: { type: 'mouse-wheel', label: 'Mouse wheel' }, action: 'Zoom camera' },
   { control: { type: 'mouse-button', button: 'left', label: 'LMB' }, action: 'Orbit camera' },
@@ -90,6 +96,9 @@ export function ControlsScreen({ onBack }: ControlsScreenProps) {
         inset
         ref={contentRef}
       >
+        {displayMode === 'flat' && (
+          <ControlReferenceGroup title="When selection cursor is active" items={selectionControls} />
+        )}
         {displayMode === 'flat' && (
           <ControlReferenceGroup
             title="When brush is active"

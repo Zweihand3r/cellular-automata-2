@@ -18,6 +18,7 @@ import {
   reseedCanvasWithPatternRulePolicy,
 } from '../state/patternSeedActions';
 import { useInstrumentStore } from '../state/useInstrumentStore';
+import { useGridSelectionStore } from '../state/useGridSelectionStore';
 import { useVolumeInstrumentStore } from '../state/useVolumeInstrumentStore';
 import { useVolumeRandomizerStore } from '../state/useVolumeRandomizerStore';
 import {
@@ -206,7 +207,7 @@ export function useInstrumentShortcuts() {
         return;
       }
 
-      if (state.brushEnabled) {
+      if (state.brushEnabled && !useGridSelectionStore.getState().enabled) {
         event.preventDefault();
 
         if (state.brushShape === 'pattern') {

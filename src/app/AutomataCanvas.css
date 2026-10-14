@@ -18,6 +18,24 @@
   touch-action: none;
 }
 
+.automata-canvas.is-selection-enabled {
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.automata-canvas.is-selection-enabled.is-selection-movable {
+  cursor: move;
+}
+
+.automata-canvas.is-selection-enabled.is-selection-moving {
+  cursor: grabbing;
+}
+
+.automata-canvas.is-selection-enabled.is-selection-resizable,
+.automata-canvas.is-selection-enabled.is-selection-resizing {
+  cursor: nwse-resize;
+}
+
 .automata-canvas.is-brush-crosshair-visible {
   cursor: crosshair;
 }
@@ -32,7 +50,8 @@
 
 .automata-canvas.is-view-panning,
 .automata-canvas.is-view-pannable.is-view-panning,
-.automata-canvas.is-brush-enabled.is-view-panning {
+.automata-canvas.is-brush-enabled.is-view-panning,
+.automata-canvas.is-selection-enabled.is-view-panning {
   cursor: grabbing;
 }
 

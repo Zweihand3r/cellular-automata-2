@@ -2,6 +2,7 @@ import { Vector2 } from 'three';
 import { clamp } from '../../../utilities/numberUtils';
 import type { EngineMaterials } from './EngineMaterials';
 import type { ViewportPoint } from '../engineTypes';
+import type { GridCell } from '../../selection/gridSelection';
 
 export class ViewportController {
   private static readonly MIN_VIEWPORT_ZOOM = 1;
@@ -81,6 +82,13 @@ export class ViewportController {
     };
   }
 
+  getViewportPointFromGridPoint(point: GridCell, gridWidth: number, gridHeight: number) {
+    return {
+      x: (point.x / gridWidth - this.origin.x) * this.zoom,
+      y: (point.y / gridHeight - this.origin.y) * this.zoom,
+    };
+  }
+
   syncUniforms(materials: EngineMaterials) {
     materials.texture.uniforms.viewportOrigin.value.copy(this.origin);
     materials.texture.uniforms.viewportZoom.value = this.zoom;
@@ -88,6 +96,8 @@ export class ViewportController {
     materials.regionOutline.uniforms.viewportZoom.value = this.zoom;
     materials.previewOverlay.uniforms.viewportOrigin.value.copy(this.origin);
     materials.previewOverlay.uniforms.viewportZoom.value = this.zoom;
+    materials.selectionOverlay.uniforms.viewportOrigin.value.copy(this.origin);
+    materials.selectionOverlay.uniforms.viewportZoom.value = this.zoom;
     materials.seedPreview.uniforms.viewportOrigin.value.copy(this.origin);
     materials.seedPreview.uniforms.viewportZoom.value = this.zoom;
   }

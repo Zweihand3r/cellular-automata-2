@@ -6,6 +6,7 @@ export type SwitchProps = {
   ariaLabel?: string;
   disabled?: boolean;
   label: string;
+  summary?: string;
   lockControl?: ReactNode;
   onChange: (checked: boolean) => void;
 };
@@ -15,6 +16,7 @@ export function Switch({
   checked,
   disabled = false,
   label,
+  summary,
   lockControl,
   onChange,
 }: SwitchProps) {
@@ -27,17 +29,21 @@ export function Switch({
         }
       }}
     >
-      <span className="switch-label">
-        <span>{label}</span>
-        {lockControl ? (
-          <span onClick={(event) => event.stopPropagation()}>
-            {lockControl}
-          </span>
-        ) : null}
+      <span className="switch-copy">
+        <span className="switch-label">
+          <span>{label}</span>
+          {lockControl ? (
+            <span onClick={(event) => event.stopPropagation()}>
+              {lockControl}
+            </span>
+          ) : null}
+        </span>
+        {summary && <span className="switch-summary">{summary}</span>}
       </span>
       <span className="switch-control">
         <input
           aria-label={ariaLabel ?? label}
+          aria-description={summary}
           type="checkbox"
           checked={checked}
           disabled={disabled}

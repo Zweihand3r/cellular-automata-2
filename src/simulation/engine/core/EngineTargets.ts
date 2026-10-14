@@ -16,6 +16,7 @@ export class EngineTargets {
   effectTarget: WebGLRenderTarget;
   private widthValue: number;
   private heightValue: number;
+  private stateRevisionValue = 0;
 
   constructor(width: number, height: number) {
     this.widthValue = width;
@@ -40,6 +41,15 @@ export class EngineTargets {
     return this.heightValue;
   }
 
+  get stateRevision() {
+    return this.stateRevisionValue;
+  }
+
+  /** Direct writes to the read target (seeding) must also invalidate readback caches. */
+  markStateChanged() {
+    this.stateRevisionValue += 1;
+  }
+
   get readTarget() {
     return this.targets[this.readTargetIndex];
   }
@@ -58,6 +68,7 @@ export class EngineTargets {
 
   swapStateTargets() {
     this.readTargetIndex = 1 - this.readTargetIndex;
+    this.markStateChanged();
   }
 
   swapPersistenceTargets() {
@@ -66,6 +77,7 @@ export class EngineTargets {
 
   resize(width: number, height: number) {
     this.disposeTargets();
+    this.markStateChanged();
     this.widthValue = width;
     this.heightValue = height;
     this.readTargetIndex = 0;
@@ -78,6 +90,9 @@ export class EngineTargets {
 
   clearStateTarget(resources: EngineResources, target: WebGLRenderTarget) {
     resources.clearTarget(target, 0x000000);
+    if (target === this.readTarget) {
+      this.markStateChanged();
+    }
   }
 
   clearPersistenceTargets(resources: EngineResources, backgroundColor: [number, number, number]) {
