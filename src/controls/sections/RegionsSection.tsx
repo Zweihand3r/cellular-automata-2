@@ -1,4 +1,4 @@
-import { SquareSplitVertical } from 'lucide-react';
+import { Eye, EyeOff, SquareSplitVertical } from 'lucide-react';
 import {
   REGION_A_VISUALIZATION_COLOR,
   REGION_B_VISUALIZATION_COLOR,
@@ -105,6 +105,17 @@ export function RegionsSection({ onRuleConfigOpen }: RegionsSectionProps) {
             />
           ),
         },
+          {
+            id: 'region-visualization',
+            icon: EyeOff,
+            label: 'Visualize regions',
+            pressed: isRegionVisualizationEnabled,
+            pressedIcon: Eye,
+            pressedLabel: 'Hide region visualization',
+            visibility: 'collapsed',
+            onToggle: () =>
+              setRegionVisualizationEnabled(!isRegionVisualizationEnabled),
+          },
         {
           id: 'regions-enabled',
           icon: SquareSplitVertical,
@@ -126,7 +137,6 @@ export function RegionsSection({ onRuleConfigOpen }: RegionsSectionProps) {
 
       <Switch
         checked={isRegionVisualizationEnabled}
-        disabled={!ruleSplit.enabled}
         label="Visualize regions"
         onChange={setRegionVisualizationEnabled}
       />
