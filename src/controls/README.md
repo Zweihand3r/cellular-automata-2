@@ -122,6 +122,10 @@ UI changes.
 
 ## Shared interaction paths
 
+- Panel-mode and canvas-tool selectors share `ExpandingToolbarRadioControl` for
+  horizontal expansion, radio selection, keyboard navigation and focus return.
+  Option right-clicks open contextual controls without changing the selected
+  value; they close the expansion before handing off to the toolbar context.
 - Anchored portal popovers use the `PopoverTrigger` foundation described above,
   with direct `useAnchoredPopover` reserved for specialized interactions.
 - Order section-header controls with compact selects or other non-icon triggers

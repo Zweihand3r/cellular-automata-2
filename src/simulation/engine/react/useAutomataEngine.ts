@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import type { CanvasTool } from '../../../constants/canvasTools';
 import type {
   BrushMaskData,
   BrushShape,
@@ -26,7 +27,10 @@ import type { LineageMutation } from '../../lineageEncoding';
 import { runBurstCommand } from '../../playback/runBurstCommand';
 import type { BrushApplicationMode, BrushCell } from './engineHookTypes';
 import { startEnginePlaybackLoop } from './enginePlayback';
-import { attachEnginePointerInput } from './enginePointerInput';
+import {
+  attachEnginePointerInput,
+  type EnginePointerInputBinding,
+} from './enginePointerInput';
 import { updatePreviewOverlay } from './enginePreview';
 import { startEngineSelectionReadback } from './engineSelectionReadback';
 import type { GridRect, GridStateRegion } from '../../selection/gridSelection';
@@ -47,7 +51,7 @@ export type AutomataControls = {
   gridResolution: GridResolutionSettings;
   displayMode: DisplayMode;
   wrapGrid: boolean;
-  brushEnabled: boolean;
+  activeCanvasTool: CanvasTool;
   brushApplicationMode: BrushApplicationMode;
   brushStampPayload: BrushStampPayload | null;
   brushShape: BrushShape;
@@ -68,7 +72,6 @@ export type AutomataControls = {
   seedPreviewVisible: boolean;
   onGridMetricsChange?: (metrics: GridMetrics) => void;
   onViewportZoomChange?: (viewportZoom: number) => void;
-  selectionEnabled: boolean;
   selectionBounds: GridRect | null;
   selectionPreviewVisible: boolean;
   onSelectionBoundsChange: (bounds: GridRect | null) => void;
@@ -91,7 +94,7 @@ export function useAutomataEngine({
   cellSize,
   gridResolution,
   wrapGrid,
-  brushEnabled,
+  activeCanvasTool,
   brushApplicationMode,
   brushStampPayload,
   brushShape,
@@ -113,7 +116,6 @@ export function useAutomataEngine({
   seedPreviewVisible,
   onGridMetricsChange,
   onViewportZoomChange,
-  selectionEnabled,
   selectionBounds,
   selectionPreviewVisible,
   onSelectionBoundsChange,
@@ -126,7 +128,8 @@ export function useAutomataEngine({
   const burstFrameRef = useRef<number | null>(null);
   const controlsRef = useRef({ isPlaying, speed });
   const burstStepsRef = useRef(burstSteps);
-  const brushEnabledRef = useRef(brushEnabled);
+  const activeCanvasToolRef = useRef(activeCanvasTool);
+  const pointerInputRef = useRef<EnginePointerInputBinding | null>(null);
   const brushApplicationModeRef = useRef(brushApplicationMode);
   const brushStampPayloadRef = useRef(brushStampPayload);
   const brushShapeRef = useRef(brushShape);
@@ -149,15 +152,13 @@ export function useAutomataEngine({
   const visualSettingsRef = useRef(visualSettings);
   const seedPreviewInspectionModeRef = useRef(seedPreviewInspectionMode);
   const seedPreviewVisibleRef = useRef(seedPreviewVisible);
-  const selectionEnabledRef = useRef(selectionEnabled);
   const selectionBoundsRef = useRef(selectionBounds);
   const selectionReadbackPendingRef = useRef(false);
   const hasSelection = selectionBounds !== null;
 
-  useEffect(() => {
-    selectionEnabledRef.current = selectionEnabled;
+  useLayoutEffect(() => {
     selectionBoundsRef.current = selectionBounds;
-  }, [selectionEnabled, selectionBounds]);
+  }, [selectionBounds]);
 
   useEffect(() => {
     controlsRef.current = { isPlaying, speed };
@@ -167,18 +168,10 @@ export function useAutomataEngine({
     burstStepsRef.current = burstSteps;
   }, [burstSteps]);
 
-  useEffect(() => {
-    brushEnabledRef.current = brushEnabled;
-    updatePreviewOverlay(
-      engineRef.current,
-      brushEnabled,
-      previewVisibleRef.current,
-      hoveredBrushCellRef.current,
-      brushSizeRef.current,
-      brushShapeRef.current,
-      brushMaskRef.current,
-    );
-  }, [brushEnabled]);
+  useLayoutEffect(() => {
+    activeCanvasToolRef.current = activeCanvasTool;
+    pointerInputRef.current?.resetInteraction();
+  }, [activeCanvasTool, displayMode]);
 
   useEffect(() => {
     brushApplicationModeRef.current = brushApplicationMode;
@@ -192,7 +185,7 @@ export function useAutomataEngine({
     brushShapeRef.current = brushShape;
     updatePreviewOverlay(
       engineRef.current,
-      brushEnabledRef.current,
+      activeCanvasToolRef.current === 'brush',
       previewVisibleRef.current,
       hoveredBrushCellRef.current,
       brushSizeRef.current,
@@ -205,7 +198,7 @@ export function useAutomataEngine({
     brushMaskRef.current = brushMask;
     updatePreviewOverlay(
       engineRef.current,
-      brushEnabledRef.current,
+      activeCanvasToolRef.current === 'brush',
       previewVisibleRef.current,
       hoveredBrushCellRef.current,
       brushSizeRef.current,
@@ -218,7 +211,7 @@ export function useAutomataEngine({
     previewVisibleRef.current = previewVisible;
     updatePreviewOverlay(
       engineRef.current,
-      brushEnabledRef.current,
+      activeCanvasToolRef.current === 'brush',
       previewVisible,
       hoveredBrushCellRef.current,
       brushSizeRef.current,
@@ -231,7 +224,7 @@ export function useAutomataEngine({
     brushSizeRef.current = brushSize;
     updatePreviewOverlay(
       engineRef.current,
-      brushEnabledRef.current,
+      activeCanvasToolRef.current === 'brush',
       previewVisibleRef.current,
       hoveredBrushCellRef.current,
       brushSize,
@@ -373,7 +366,7 @@ export function useAutomataEngine({
       engineRef,
       displayModeRef,
       viewportZoomRef,
-      brushEnabledRef,
+      activeCanvasToolRef,
       brushApplicationModeRef,
       brushStampPayloadRef,
       brushShapeRef,
@@ -382,10 +375,10 @@ export function useAutomataEngine({
       brushSizeRef,
       selectedLineageIdRef,
       hoveredBrushCellRef,
-      selectionEnabledRef,
       selectionBoundsRef,
       onSelectionBoundsChange,
     });
+    pointerInputRef.current = pointerInput;
     const stopPlaybackLoop = startEnginePlaybackLoop({
       engine,
       frameRef,
@@ -402,6 +395,7 @@ export function useAutomataEngine({
       }
 
       pointerInput.detach();
+      pointerInputRef.current = null;
       resizeObserver.disconnect();
       engine.dispose();
       engineRef.current = null;
@@ -410,10 +404,10 @@ export function useAutomataEngine({
 
   useEffect(() => {
     engineRef.current?.setSelectionBounds(displayMode === 'flat' ? selectionBounds : null);
-    if (!selectionEnabled || displayMode !== 'flat') {
+    if (activeCanvasTool !== 'selection' || displayMode !== 'flat') {
       engineRef.current?.setSelectionHandleVisible(false);
     }
-  }, [selectionBounds, selectionEnabled, displayMode, cellSize, gridResolution]);
+  }, [selectionBounds, activeCanvasTool, displayMode, cellSize, gridResolution]);
 
   useEffect(() => {
     if (!hasSelection || !selectionPreviewVisible || displayMode !== 'flat') {

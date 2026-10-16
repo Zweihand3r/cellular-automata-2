@@ -1,19 +1,19 @@
-.panel-mode-toolbar-options {
+.expanding-toolbar-radio-options {
   display: inline-flex;
   align-items: stretch;
 }
 
-.panel-mode-toolbar-option {
+.expanding-toolbar-radio-option {
   position: relative;
   border-radius: 0;
 }
 
-.panel-mode-toolbar-option + .panel-mode-toolbar-option {
+.expanding-toolbar-radio-option + .expanding-toolbar-radio-option {
   margin-left: -1px;
   border-left-color: var(--transparent);
 }
 
-.panel-mode-toolbar-option:first-child {
+.expanding-toolbar-radio-option:first-child {
   border-radius:
     calc(var(--control-toolbar-size) / 2)
     0
@@ -21,7 +21,7 @@
     calc(var(--control-toolbar-size) / 2);
 }
 
-.panel-mode-toolbar-option:last-child {
+.expanding-toolbar-radio-option:last-child {
   border-radius:
     0
     calc(var(--control-toolbar-size) / 2)
@@ -29,7 +29,7 @@
     0;
 }
 
-.panel-mode-toolbar-option[aria-checked='true'] {
+.expanding-toolbar-radio-option[aria-checked='true'] {
   z-index: 1;
   border-color: var(--border-primary-hover);
   background: var(--surface-control-pressed);
@@ -37,24 +37,24 @@
   color: var(--control-primary);
 }
 
-.panel-mode-toolbar-option:hover,
-.panel-mode-toolbar-option:focus-visible {
+.expanding-toolbar-radio-option:hover,
+.expanding-toolbar-radio-option:focus-visible {
   z-index: 2;
   background: var(--surface-control-hover);
   transform: none;
 }
 
-.panel-mode-toolbar-option + .panel-mode-toolbar-option:hover,
-.panel-mode-toolbar-option + .panel-mode-toolbar-option:focus-visible {
+.expanding-toolbar-radio-option + .expanding-toolbar-radio-option:hover,
+.expanding-toolbar-radio-option + .expanding-toolbar-radio-option:focus-visible {
   border-left-color: var(--border-control-hover);
 }
 
-.panel-mode-toolbar-option + .panel-mode-toolbar-option[aria-checked='true'] {
+.expanding-toolbar-radio-option + .expanding-toolbar-radio-option[aria-checked='true'] {
   border-left-color: var(--border-primary-hover);
 }
 
-.panel-mode-toolbar-option[aria-checked='true']:hover,
-.panel-mode-toolbar-option[aria-checked='true']:focus-visible {
+.expanding-toolbar-radio-option[aria-checked='true']:hover,
+.expanding-toolbar-radio-option[aria-checked='true']:focus-visible {
   background: color-mix(
     in srgb,
     var(--surface-control-pressed) 70%,
@@ -62,14 +62,14 @@
   );
 }
 
-.panel-mode-toolbar-option:active {
+.expanding-toolbar-radio-option:active {
   background: var(--surface-control-active);
   transform: none;
 }
 
-.panel-mode-toolbar-option:disabled,
-.panel-mode-toolbar-option:disabled:hover,
-.panel-mode-toolbar-option:disabled:active {
+.expanding-toolbar-radio-option:disabled,
+.expanding-toolbar-radio-option:disabled:hover,
+.expanding-toolbar-radio-option:disabled:active {
   opacity: 0.58;
   background: var(--surface-control);
 }

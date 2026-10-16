@@ -1,4 +1,5 @@
 import type { AgeGradientStop } from '../../constants/visualPresets';
+import type { CanvasTool } from '../../constants/canvasTools';
 import { cloneCellSizingSettings } from '../../constants/cellSizing';
 import { hasMultipleLineages } from '../../constants/lineages';
 import { CELL_SIZE_OPTIONS } from '../../constants/options';
@@ -33,10 +34,12 @@ import {
 export type InstrumentSnapshotInput = Omit<
   FlatInstrumentSnapshotState,
   | 'ageGradientStops'
+  | 'brushEnabled'
   | 'refractoryGradientStops'
   | 'ruleNeighborhood'
   | 'trailGradientStops'
 > & {
+  activeCanvasTool: CanvasTool;
   ageGradientStops: AgeGradientStop[];
   cellSize: number;
   refractoryGradientStops: AgeGradientStop[];
@@ -124,7 +127,7 @@ function cloneSnapshotState(
   return {
     speed: state.speed,
     burstSteps: state.burstSteps,
-    brushEnabled: state.brushEnabled,
+    brushEnabled: state.activeCanvasTool === 'brush',
     previewVisible: state.previewVisible,
     brushApplicationMode: state.brushApplicationMode,
     brushStampMode: state.brushStampMode,
@@ -205,11 +208,12 @@ function createInstrumentStatePatch(
   state: FlatInstrumentSnapshotState,
 ) {
   const lineageFeaturesAvailable = hasMultipleLineages(state.lineages);
+  const activeCanvasTool: CanvasTool = state.brushEnabled ? 'brush' : 'none';
 
   return {
     speed: state.speed,
     burstSteps: state.burstSteps,
-    brushEnabled: state.brushEnabled,
+    activeCanvasTool,
     previewVisible: state.previewVisible,
     brushApplicationMode: state.brushApplicationMode,
     brushStampMode: state.brushStampMode,

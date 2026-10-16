@@ -72,7 +72,7 @@ export function BrushDesignerScreen({
   const { contentRef, scrollbar } = usePanelScreenScroll({
     screen: 'brush-designer',
   });
-  const brushEnabled = useInstrumentStore((state) => state.brushEnabled);
+  const brushEnabled = useInstrumentStore((state) => state.activeCanvasTool === 'brush');
   const brushApplicationMode = useInstrumentStore((state) => state.brushApplicationMode);
   const brushShape = useInstrumentStore((state) => state.brushShape);
   const brushSize = useInstrumentStore((state) => state.brushSize);
@@ -90,7 +90,7 @@ export function BrushDesignerScreen({
   const setCustomBrushSeedValue = useInstrumentStore((state) => state.setCustomBrushSeedValue);
   const setFixedBrushPattern = useInstrumentStore((state) => state.setFixedBrushPattern);
   const setPreviewVisible = useInstrumentStore((state) => state.setPreviewVisible);
-  const toggleBrush = useInstrumentStore((state) => state.toggleBrush);
+  const toggleCanvasTool = useInstrumentStore((state) => state.toggleCanvasTool);
   const activateProceduralBrush = useInstrumentStore((state) => state.useCustomBrush);
   const pattern = getSeedPattern(customBrushPatternId);
   const isProceduralBrush = brushShape === 'custom';
@@ -164,7 +164,7 @@ export function BrushDesignerScreen({
           <Switch
             checked={brushEnabled}
             label="Enabled"
-            onChange={() => toggleBrush()}
+            onChange={() => toggleCanvasTool('brush')}
           />
 
           <Switch

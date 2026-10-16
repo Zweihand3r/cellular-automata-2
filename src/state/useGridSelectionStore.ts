@@ -7,14 +7,13 @@ import {
 } from '../simulation/selection/gridSelection';
 
 type GridSelectionStore = {
-  enabled: boolean;
   bounds: GridRect | null;
   previewInView: boolean;
   grid: { columns: number; rows: number };
   /** Last completed readback; its bounds can lag behind the selection during edits. */
   capture: GridStateRegion | null;
   error: string | null;
-  setEnabled: (enabled: boolean) => void;
+  clearSelection: () => void;
   setBounds: (bounds: GridRect | null) => void;
   setPreviewInView: (inView: boolean) => void;
   setGridDimensions: (columns: number, rows: number) => void;
@@ -23,14 +22,13 @@ type GridSelectionStore = {
 };
 
 // Selection and readback are session state, outside the instrument snapshot contract.
-export const useGridSelectionStore = create<GridSelectionStore>((set) => ({
-  enabled: false,
+export const useGridSelectionStore = create<GridSelectionStore>((set, get) => ({
   bounds: null,
   previewInView: false,
   grid: { columns: 0, rows: 0 },
   capture: null,
   error: null,
-  setEnabled: (enabled) => set({ enabled }),
+  clearSelection: () => get().setBounds(null),
   setPreviewInView: (previewInView) => set((state) => (
     state.previewInView === previewInView ? state : { previewInView }
   )),

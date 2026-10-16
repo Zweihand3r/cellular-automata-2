@@ -1,0 +1,8 @@
+.selection-toolbar-context {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--control-gap-xs);
+}

@@ -4,16 +4,42 @@
 top bounds are exclusive. The canvas pointer path reuses the engine's fitted,
 zoomed viewport mapping; no selection geometry is stored in screen pixels.
 
-`useGridSelectionStore` holds session-only cursor, bounds and latest capture
-state. Enabling selection suspends brush input without changing brush settings.
-Left drag creates a rectangle or moves it when starting inside; middle drag pans
-and Escape clears. Hovering the rectangle reveals an inset L-shaped grip at its
-bottom-right corner. Its size, inset and stroke shrink with the selection's
-shorter screen dimension, capped in CSS pixels. The renderer and hit test share
-these dimensions, keeping the visible grip draggable under fitting, zoom and pan.
+`useInstrumentStore.activeCanvasTool` owns the mutually exclusive `none`, `brush`
+and `selection` modes. Both section switches, the toolbar and shortcuts use the
+same canvas-tool actions. Enabling one tool turns the other off; disabling the
+active tool returns to `none` without restoring a previous tool. Tool changes end
+active gestures and require a fresh pointer press before drawing again.
+Clearing the selection also prevents a held gesture from recreating it.
+
+The toolbar's Tools slot shows the current tool and expands into Pointer (`none`),
+Selection and Brush radio options. Choosing the current option does not turn it
+off. Right-clicking Brush opens its existing controls; Selection opens a context
+with Clear selection. Right-clicks do not activate tools. Both the section and
+toolbar use `useGridSelectionStore.clearSelection`, which delegates to the bounds
+setter to clear the rectangle, capture and error without touching grid cells or
+the active tool. Clear is disabled in the toolbar when there is no selection.
+
+`useGridSelectionStore` holds session-only bounds and latest capture state, not
+tool activation. Switching tools preserves brush settings, the selection bounds
+and the last capture. In flat view outside Selection mode, the rectangle remains
+visible but cannot be moved or resized and its hover grip stays hidden. The
+diagnostic preview can continue reading its bounds while visible, including while
+brushing.
+
+With Selection active, left drag creates a rectangle or moves it when starting
+inside; middle drag pans and Escape clears. Hovering the rectangle reveals an
+inset L-shaped grip at its bottom-right corner. Its size, inset and stroke shrink
+with the selection's shorter screen dimension, capped in CSS pixels. The renderer
+and hit test share these dimensions, keeping the visible grip draggable under
+fitting, zoom and pan.
 Resizing snaps to cells, keeps the top-left fixed, and clamps to at least one cell
 and the grid edge.
 A grid dimension change clears the selection and capture.
+
+Snapshots keep the existing serialized `brushEnabled` boolean: capture derives it
+from `activeCanvasTool === 'brush'`, and restore maps it to `brush` or `none`.
+Selection mode and geometry are not serialized, and there is no duplicate enabled
+flag in the runtime stores. This keeps the current snapshot schema unchanged.
 
 `AutomataEngine.captureStateRegion(bounds)` intersects valid integer bounds with
 the current grid and rejects empty or invalid areas. It returns a Promise using

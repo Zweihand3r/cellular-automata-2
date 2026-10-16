@@ -29,7 +29,6 @@ export type MutableValueRef<T> = {
 export type EngineRef = MutableValueRef<AutomataEngine | null>;
 
 export type BrushStateRefs = {
-  brushEnabledRef: MutableValueRef<boolean>;
   brushApplicationModeRef: MutableValueRef<BrushApplicationMode>;
   brushStampPayloadRef: MutableValueRef<BrushStampPayload | null>;
   brushShapeRef: MutableValueRef<BrushShape>;

@@ -1,5 +1,6 @@
 import { Scan } from 'lucide-react';
 import { useGridSelectionStore } from '../../state/useGridSelectionStore';
+import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { SelectionPreview } from '../components/domain/selection/SelectionPreview';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ControlSummary } from '../components/layout/ControlSummary';
@@ -7,11 +8,10 @@ import { Button } from '../components/ui/Button';
 import { Switch } from '../components/ui/Switch';
 
 export function SelectionSection() {
-  const enabled = useGridSelectionStore((state) => state.enabled);
+  const enabled = useInstrumentStore((state) => state.activeCanvasTool === 'selection');
   const bounds = useGridSelectionStore((state) => state.bounds);
-  const setEnabled = useGridSelectionStore((state) => state.setEnabled);
-  const setBounds = useGridSelectionStore((state) => state.setBounds);
-  const clearSelection = () => setBounds(null);
+  const toggleCanvasTool = useInstrumentStore((state) => state.toggleCanvasTool);
+  const clearSelection = useGridSelectionStore((state) => state.clearSelection);
 
   return (
     <CollapsibleSection
@@ -24,14 +24,14 @@ export function SelectionSection() {
         pressed: enabled,
         pressedLabel: 'Disable selection cursor',
         visibility: 'collapsed',
-        onToggle: () => setEnabled(!enabled),
+        onToggle: () => toggleCanvasTool('selection'),
       }]}
     >
       <Switch
         checked={enabled}
         label="Selection cursor"
         summary={enabled ? 'Drag to select, drag inside to move.' : undefined}
-        onChange={setEnabled}
+        onChange={() => toggleCanvasTool('selection')}
       />
       {bounds && (
         <ControlSummary

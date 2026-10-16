@@ -29,7 +29,6 @@ import {
 } from '../patternPayloadActions';
 
 export const createBrushSlice: InstrumentSliceCreator<BrushSlice> = (set, get) => ({
-  brushEnabled: false,
   previewVisible: true,
   brushApplicationMode: 'stroke',
   brushStampMode: DEFAULT_BRUSH_STAMP_MODE,
@@ -46,9 +45,6 @@ export const createBrushSlice: InstrumentSliceCreator<BrushSlice> = (set, get) =
   fixedBrushPattern: normalizeFixedPatternSelection(
     DEFAULT_FIXED_PATTERN_SELECTION,
   ),
-  toggleBrush: () => {
-    set((state) => ({ brushEnabled: !state.brushEnabled }));
-  },
   setBrushApplicationMode: (brushApplicationMode) => {
     set({ brushApplicationMode });
   },

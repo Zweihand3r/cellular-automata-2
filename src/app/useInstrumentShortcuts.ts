@@ -18,7 +18,6 @@ import {
   reseedCanvasWithPatternRulePolicy,
 } from '../state/patternSeedActions';
 import { useInstrumentStore } from '../state/useInstrumentStore';
-import { useGridSelectionStore } from '../state/useGridSelectionStore';
 import { useVolumeInstrumentStore } from '../state/useVolumeInstrumentStore';
 import { useVolumeRandomizerStore } from '../state/useVolumeRandomizerStore';
 import {
@@ -38,7 +37,7 @@ const VISUAL_COMPOSITION_SHORTCUTS: Partial<
 };
 const REFRACTORY_LAYER_SHORTCUT = 5;
 const ACTION_SHORTCUTS: Record<string, () => void> = {
-  b: () => useInstrumentStore.getState().toggleBrush(),
+  b: () => useInstrumentStore.getState().toggleCanvasTool('brush'),
   c: () => useInstrumentStore.getState().clearCanvas(),
   r: () => useRandomizerStore.getState().randomizeInstrument(),
   t: reseedCanvasWithPatternRulePolicy,
@@ -104,7 +103,7 @@ export function useInstrumentShortcuts() {
         const digit = getDigitShortcut(event);
 
         if (digit !== null && !event.altKey) {
-          if (state.brushEnabled && state.displayMode !== 'planet') {
+          if (state.activeCanvasTool === 'brush' && state.displayMode !== 'planet') {
             const brushShape = BRUSH_SHAPE_SHORTCUTS[digit];
 
             if (!brushShape) {
@@ -207,7 +206,7 @@ export function useInstrumentShortcuts() {
         return;
       }
 
-      if (state.brushEnabled && !useGridSelectionStore.getState().enabled) {
+      if (state.activeCanvasTool === 'brush') {
         event.preventDefault();
 
         if (state.brushShape === 'pattern') {

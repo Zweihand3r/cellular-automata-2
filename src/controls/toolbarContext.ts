@@ -10,6 +10,7 @@ export type PanelToolbarContext =
   | { type: 'seed'; page: SeedToolbarPage }
   | { type: 'rule'; page: RuleToolbarPage }
   | { type: 'brush'; page: BrushToolbarPage }
+  | { type: 'selection' }
   | { type: 'visual-presets' }
   | { type: 'visual-timing'; layer: VisualTimingLayer }
   | null;

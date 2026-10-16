@@ -29,7 +29,6 @@ import type { GridMetrics } from '../simulation/engine/engineTypes';
 import './AutomataCanvas.css';
 
 export function AutomataCanvas() {
-  const selectionEnabled = useGridSelectionStore((state) => state.enabled);
   const selectionBounds = useGridSelectionStore((state) => state.bounds);
   const selectionPreviewInView = useGridSelectionStore((state) => state.previewInView);
   const selectionPreviewVisible = useUiStore((state) => (
@@ -52,7 +51,7 @@ export function AutomataCanvas() {
   const canvasTransformType = useInstrumentStore((state) => state.canvasTransformType);
   const lineageMutation = useInstrumentStore((state) => state.lineageMutation);
   const lineageMutationToken = useInstrumentStore((state) => state.lineageMutationToken);
-  const brushEnabled = useInstrumentStore((state) => state.brushEnabled);
+  const activeCanvasTool = useInstrumentStore((state) => state.activeCanvasTool);
   const brushApplicationMode = useInstrumentStore((state) => state.brushApplicationMode);
   const brushStampMode = useInstrumentStore((state) => state.brushStampMode);
   const brushAgeStep = useInstrumentStore((state) => state.brushAgeStep);
@@ -142,8 +141,9 @@ export function AutomataCanvas() {
   const persistenceAmount = useInstrumentStore((state) => state.persistenceAmount);
   const setViewportZoom = useInstrumentStore((state) => state.setViewportZoom);
   const effectiveBrushSize = brushSizeOverride ?? brushSize;
-  const effectiveSelectionEnabled = displayMode === 'flat' && selectionEnabled;
-  const effectiveBrushEnabled = displayMode === 'flat' && brushEnabled && !effectiveSelectionEnabled;
+  const effectiveCanvasTool = displayMode === 'flat' ? activeCanvasTool : 'none';
+  const effectiveSelectionEnabled = effectiveCanvasTool === 'selection';
+  const effectiveBrushEnabled = effectiveCanvasTool === 'brush';
   const seedLineageIds = useMemo(() => {
     if (seedLineageStampMode === 'selected') {
       return [selectedLineageId];
@@ -387,7 +387,7 @@ export function AutomataCanvas() {
   const canvasRef = useAutomataEngine({
     cellSize,
     gridResolution,
-    brushEnabled: effectiveBrushEnabled,
+    activeCanvasTool: effectiveCanvasTool,
     brushApplicationMode,
     brushStampPayload,
     brushShape,
@@ -409,7 +409,6 @@ export function AutomataCanvas() {
     lineageMutationToken,
     isPlaying,
     onGridMetricsChange: handleGridMetricsChange,
-    selectionEnabled: effectiveSelectionEnabled,
     selectionBounds,
     selectionPreviewVisible: selectionPreviewVisible && selectionPreviewInView,
     onSelectionBoundsChange: setSelectionBounds,

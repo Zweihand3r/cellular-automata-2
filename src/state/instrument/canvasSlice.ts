@@ -7,9 +7,18 @@ export const createCanvasSlice: InstrumentSliceCreator<CanvasSlice> = (
   set,
   get,
 ) => ({
+  activeCanvasTool: 'none',
   clearToken: 0,
   canvasTransformToken: 0,
   canvasTransformType: 'invert',
+  setActiveCanvasTool: (activeCanvasTool) => {
+    set({ activeCanvasTool });
+  },
+  toggleCanvasTool: (tool) => {
+    set((state) => ({
+      activeCanvasTool: state.activeCanvasTool === tool ? 'none' : tool,
+    }));
+  },
   clearCanvas: () => {
     set((state) => ({ clearToken: state.clearToken + 1 }));
   },

@@ -1,4 +1,5 @@
 import type { StateCreator } from 'zustand';
+import type { CanvasTool } from '../../constants/canvasTools';
 import type { DisplayMode } from '../../constants/displayModes';
 import type { CellShape } from '../../constants/cellShapes';
 import type {
@@ -91,12 +92,15 @@ export type TransportActions = {
 };
 
 export type CanvasState = {
+  activeCanvasTool: CanvasTool;
   clearToken: number;
   canvasTransformToken: number;
   canvasTransformType: CanvasTransformType;
 };
 
 export type CanvasActions = {
+  setActiveCanvasTool: (tool: CanvasTool) => void;
+  toggleCanvasTool: (tool: Exclude<CanvasTool, 'none'>) => void;
   clearCanvas: () => void;
   invertCanvas: () => void;
   transformCanvas: (transformType: CanvasTransformType) => void;
@@ -265,7 +269,6 @@ export type SeedActions = {
 };
 
 export type BrushState = {
-  brushEnabled: boolean;
   previewVisible: boolean;
   brushApplicationMode: BrushApplicationMode;
   brushStampMode: BrushStampMode;
@@ -283,7 +286,6 @@ export type BrushState = {
 };
 
 export type BrushActions = {
-  toggleBrush: () => void;
   setBrushApplicationMode: (brushApplicationMode: BrushApplicationMode) => void;
   setBrushStampMode: (brushStampMode: BrushStampMode) => void;
   setBrushAgeStep: (brushAgeStep: number) => void;
