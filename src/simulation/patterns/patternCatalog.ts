@@ -8,6 +8,13 @@ import {
   decodePatternRle,
   type DecodedPattern,
 } from './decodePatternRle';
+import {
+  decodeEmbeddedPattern,
+  encodeEmbeddedPattern,
+  isUserPatternId,
+  type UserPatternMetadata,
+  type EmbeddedUserPattern,
+} from './userPattern';
 
 export const DEFAULT_PATTERN_ID: PatternId = 'life-b3s23-glider';
 
@@ -16,6 +23,8 @@ const decodedPatterns = new Map<string, DecodedPattern>();
 const patternLoads = new Map<string, Promise<DecodedPattern>>();
 const patternLoadErrors = new Map<string, Error>();
 const patternLoadListeners = new Set<() => void>();
+const userPatterns = new Map<string, { metadata: UserPatternMetadata; load: () => Promise<DecodedPattern> }>();
+const embeddedPatternCells = new Map<string, string>();
 const patternPayloadModules = import.meta.glob<string>(
   '../../assets/patterns/*.rle',
   {
@@ -45,7 +54,68 @@ for (const payloadPath of Object.keys(patternPayloadModules)) {
 }
 
 export function isPatternId(value: unknown): value is PatternId {
-  return typeof value === 'string' && definitionsById.has(value);
+  return typeof value === 'string' && (definitionsById.has(value) || isUserPatternId(value));
+}
+
+export function getAvailablePatternDefinitions() {
+  return [...definitionsById.values()];
+}
+
+export function registerUserPattern(
+  metadata: UserPatternMetadata,
+  load: () => Promise<DecodedPattern>,
+  decoded?: DecodedPattern,
+) {
+  const id = metadata.definition.id;
+  const existing = userPatterns.get(id)?.metadata.definition;
+  assertCompatibleUserPattern(existing, metadata.definition);
+  const cached = decodedPatterns.get(id);
+  if (decoded && cached && (cached.sourceStates.length !== decoded.sourceStates.length
+    || cached.sourceStates.some((state, index) => state !== decoded.sourceStates[index]))) {
+    throw new Error('Custom pattern cells are immutable; save a new pattern instead.');
+  }
+  userPatterns.set(id, { metadata, load });
+  definitionsById.set(id, metadata.definition);
+  if (decoded) decodedPatterns.set(id, decoded);
+  notifyPatternLoadListeners();
+}
+
+function assertCompatibleUserPattern(existing: PatternDefinition | undefined, incoming: PatternDefinition) {
+  if (existing && (JSON.stringify(existing.capturedRule) !== JSON.stringify(incoming.capturedRule)
+    || existing.width !== incoming.width || existing.height !== incoming.height
+    || existing.occupiedCellCount !== incoming.occupiedCellCount || existing.maxSourceState !== incoming.maxSourceState)) {
+    throw new Error('A different custom pattern already uses this ID.');
+  }
+}
+
+export function captureEmbeddedUserPattern(patternId: PatternId): EmbeddedUserPattern[] {
+  if (!isUserPatternId(patternId)) return [];
+  const entry = userPatterns.get(patternId);
+  if (!entry) throw new Error('The custom pattern is unavailable.');
+  let cells = embeddedPatternCells.get(patternId);
+  if (cells === undefined) {
+    cells = encodeEmbeddedPattern(entry.metadata, getLoadedDecodedPattern(patternId)).cells;
+    embeddedPatternCells.set(patternId, cells);
+  }
+  return [{ metadata: structuredClone(entry.metadata), cells }];
+}
+
+export async function restoreEmbeddedUserPatterns(patterns: readonly EmbeddedUserPattern[]) {
+  for (const embedded of patterns) {
+    const { metadata, decoded } = decodeEmbeddedPattern(embedded);
+    const id = metadata.definition.id;
+    if (userPatterns.has(id)) {
+      assertCompatibleUserPattern(userPatterns.get(id)!.metadata.definition, metadata.definition);
+      const existing = await loadDecodedPattern(id);
+      if (existing.sourceStates.length !== decoded.sourceStates.length
+        || existing.sourceStates.some((value, index) => value !== decoded.sourceStates[index])) {
+        throw new Error('A different custom pattern already uses this ID.');
+      }
+      // A snapshot must not undo a later rename in the user's library.
+      continue;
+    }
+    registerUserPattern(metadata, () => Promise.resolve(decoded), decoded);
+  }
 }
 
 export function getPatternDefinition(patternId: PatternId | string) {
@@ -119,9 +189,10 @@ export function loadDecodedPattern(
     return pending;
   }
 
+  const userPattern = userPatterns.get(definition.id);
   const payloadModule = getPatternPayloadModule(definition.id);
 
-  if (!payloadModule) {
+  if (!payloadModule && !userPattern) {
     return Promise.reject(
       new Error(`Missing pattern payload: ${definition.id}.rle.`),
     );
@@ -131,10 +202,9 @@ export function loadDecodedPattern(
     notifyPatternLoadListeners();
   }
 
-  const load = payloadModule()
-    .then((rle) => {
-      const decoded = decodePatternRle(rle);
-
+  const payload = userPattern ? userPattern.load() : payloadModule!().then(decodePatternRle);
+  const load = payload
+    .then((decoded) => {
       validateDecodedPattern(definition, decoded);
       decodedPatterns.set(definition.id, decoded);
       patternLoads.delete(definition.id);

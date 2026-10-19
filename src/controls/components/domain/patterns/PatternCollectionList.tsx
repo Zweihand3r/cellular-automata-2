@@ -2,6 +2,7 @@ import { BookOpen } from 'lucide-react';
 import { useState } from 'react';
 import type { PatternId } from '../../../../constants/patterns/patternDefinitions';
 import { usePatternCatalogueStore } from '../../../../state/usePatternCatalogueStore';
+import { useUserPatternStore } from '../../../../state/useUserPatternStore';
 import { Button } from '../../ui/Button';
 import { CompactActionList } from '../../ui/CompactActionList';
 import { PatternCollectionToggle } from './PatternCollectionToggle';
@@ -24,6 +25,7 @@ export function PatternCollectionList({
   selectedPatternId?: PatternId;
   showBrowse?: boolean;
 }) {
+  useUserPatternStore((state) => state.entries);
   const [requestedCollection, setRequestedCollection] =
     useState<PatternCollection>('favorites');
   const favoritePatternIds = usePatternCatalogueStore(

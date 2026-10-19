@@ -23,10 +23,12 @@ export function PatternPreviewStatus({
   error,
   onRetry,
   secondaryAction,
+  loadingLabel = 'Loading pattern...',
 }: {
   error: Error | null;
-  onRetry: () => void;
+  onRetry?: () => void;
   secondaryAction?: PatternPreviewSecondaryAction;
+  loadingLabel?: string;
 }) {
   return (
     <div className={[
@@ -39,8 +41,8 @@ export function PatternPreviewStatus({
         className="pattern-preview-status"
         role={error ? 'alert' : 'status'}
       >
-        <span>{error ? error.message : 'Loading pattern...'}</span>
-        {error && (
+        <span>{error ? error.message : loadingLabel}</span>
+        {error && onRetry && (
           <button type="button" onClick={onRetry}>
             Retry
           </button>
@@ -75,9 +77,13 @@ type PatternPreviewProps = {
   mode?: PatternPreviewMode;
   pattern: TransformedSourcePattern;
   secondaryAction?: PatternPreviewSecondaryAction;
+} & ({
   transform: PatternTransform;
   onTransform: (operation: PatternTransformOperation) => void;
-};
+} | {
+  transform?: never;
+  onTransform?: never;
+});
 
 export function PatternPreview({
   definition,
@@ -166,7 +172,7 @@ export function PatternPreview({
   }, [mode, pattern]);
 
   return (
-    <div className="pattern-preview">
+    <div className={`pattern-preview${!onTransform && !secondaryAction ? ' has-no-controls' : ''}`}>
       <div ref={stageRef} className="pattern-preview-stage">
         <canvas
           ref={canvasRef}
@@ -182,16 +188,16 @@ export function PatternPreview({
           }}
         />
       </div>
-      <aside
+      {(onTransform || secondaryAction) && <aside
         aria-label={`${definition.name} preview controls`}
         className="pattern-preview-control-rail"
       >
-        <PatternTransformControls
+        {onTransform && transform && <PatternTransformControls
           ariaLabel={`${definition.name} transform controls`}
           className="pattern-preview-control-group"
           transform={transform}
           onTransform={onTransform}
-        />
+        />}
         {secondaryAction && (
           <div className="pattern-preview-secondary-control">
             <button
@@ -207,7 +213,7 @@ export function PatternPreview({
             </button>
           </div>
         )}
-      </aside>
+      </aside>}
     </div>
   );
 }

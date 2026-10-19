@@ -1,0 +1,25 @@
+.user-pattern-actions-popover {
+  width: min(260px, calc(100vw - 16px));
+}
+
+.user-pattern-actions-content,
+.user-pattern-rename-form {
+  display: grid;
+  gap: var(--control-gap-md);
+  min-width: 0;
+  margin: 0;
+}
+
+.user-pattern-actions-buttons {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--control-gap-sm);
+}
+
+.user-pattern-actions-message {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}

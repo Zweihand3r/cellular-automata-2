@@ -1,5 +1,7 @@
 import type { InstrumentMode } from '../../constants/instrumentModes';
 import { useInstrumentModeStore } from '../useInstrumentModeStore';
+import { restoreEmbeddedUserPatterns } from '../../simulation/patterns/patternCatalog';
+import { useUserPatternStore } from '../useUserPatternStore';
 import { useInstrumentStore } from '../useInstrumentStore';
 import { useRandomizerStore } from '../useRandomizerStore';
 import { useVolumeInstrumentStore } from '../useVolumeInstrumentStore';
@@ -35,11 +37,20 @@ export async function applyInstrumentSnapshot(
   options: { applyGrid?: boolean } = {},
 ): Promise<boolean> {
   const applyVersion = ++snapshotApplyVersion;
+  cancelPendingPatternPayload('seed');
+  cancelPendingPatternPayload('brush');
+  const seedPayloadVersion = getPatternPayloadVersion('seed');
+  const initialBrushPayloadVersion = getPatternPayloadVersion('brush');
+  if (snapshot.type === '2d' && snapshot.userPatterns.length > 0) {
+    await useUserPatternStore.getState().load();
+    await restoreEmbeddedUserPatterns(snapshot.userPatterns);
+    if (applyVersion !== snapshotApplyVersion
+      || seedPayloadVersion !== getPatternPayloadVersion('seed')
+      || initialBrushPayloadVersion !== getPatternPayloadVersion('brush')) return false;
+  }
   const needsBrushPayload = snapshot.type === '2d'
     && snapshot.state.brushShape === 'pattern';
 
-  cancelPendingPatternPayload('seed');
-  const seedPayloadVersion = getPatternPayloadVersion('seed');
   const brushPayloadReady = needsBrushPayload
     ? prepareLatestPatternPayload(
         'brush',
@@ -47,9 +58,6 @@ export async function applyInstrumentSnapshot(
       )
     : Promise.resolve(true);
 
-  if (!needsBrushPayload) {
-    cancelPendingPatternPayload('brush');
-  }
   const brushPayloadVersion = getPatternPayloadVersion('brush');
   const brushReady = await brushPayloadReady;
 

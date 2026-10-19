@@ -1,4 +1,9 @@
 export const PATTERN_RIGHTS = {
+  user: {
+    attribution: 'User-created pattern',
+    license: 'Saved locally',
+    url: null,
+  },
   golly: {
     attribution: 'The Golly Gang',
     license: 'GPL-2.0-or-later',

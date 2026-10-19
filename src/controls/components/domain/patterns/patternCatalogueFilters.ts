@@ -6,9 +6,6 @@ import {
   type PatternTag,
 } from '../../../../constants/patterns/patternDefinitions';
 import {
-  getPatternDefinition,
-} from '../../../../simulation/patterns/patternCatalog';
-import {
   getPatternDocumentedRule,
   matchesPatternDocumentedRule,
 } from '../../../../simulation/patterns/patternRules';
@@ -37,17 +34,15 @@ export type PatternCatalogueFilters = {
   states: PatternCatalogueStateFilter;
 };
 
-const catalogueDefinitions: readonly PatternCatalogueDefinition[] =
-  PATTERN_DEFINITIONS;
-
 export function filterPatternDefinitions(
   filters: PatternCatalogueFilters,
   activeRule: OuterTotalisticRule,
   activeNeighborhoodMask: RuleNeighborhoodMask,
+  definitions: readonly PatternCatalogueDefinition[] = PATTERN_DEFINITIONS,
 ): PatternCatalogueDefinition[] {
   const queryTerms = normalizeSearchTerms(filters.query);
 
-  return getCollectionDefinitions(filters).filter((definition) => {
+  return getCollectionDefinitions(filters, definitions).filter((definition) => {
     if (filters.category !== 'all'
       && definition.category !== filters.category) {
       return false;
@@ -100,20 +95,21 @@ function getCollectionDefinitions({
 }: Pick<
   PatternCatalogueFilters,
   'collection' | 'favoritePatternIds' | 'recentPatternIds'
->) {
+>, definitions: readonly PatternCatalogueDefinition[]) {
   if (collection === 'recent') {
-    return recentPatternIds.map(getPatternDefinition);
+    const byId = new Map(definitions.map((definition) => [definition.id, definition]));
+    return recentPatternIds.flatMap((id) => byId.has(id) ? [byId.get(id)!] : []);
   }
 
   if (collection === 'favorites') {
     const favoriteIds = new Set(favoritePatternIds);
 
-    return catalogueDefinitions.filter((definition) => (
+    return definitions.filter((definition) => (
       favoriteIds.has(definition.id)
     ));
   }
 
-  return [...catalogueDefinitions];
+  return [...definitions];
 }
 
 function matchesPatternSearch(

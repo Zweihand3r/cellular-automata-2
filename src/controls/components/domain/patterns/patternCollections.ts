@@ -1,8 +1,7 @@
 import {
-  PATTERN_DEFINITIONS,
   type PatternId,
 } from '../../../../constants/patterns/patternDefinitions';
-import { getPatternDefinition } from '../../../../simulation/patterns/patternCatalog';
+import { getAvailablePatternDefinitions } from '../../../../simulation/patterns/patternCatalog';
 
 export type PatternCollection = 'favorites' | 'recent';
 
@@ -31,7 +30,7 @@ export function getFavoritePatternDefinitions(
 ) {
   const favoriteIds = new Set(favoritePatternIds);
 
-  return PATTERN_DEFINITIONS.filter((definition) => (
+  return getAvailablePatternDefinitions().filter((definition) => (
     favoriteIds.has(definition.id)
   ));
 }
@@ -39,5 +38,6 @@ export function getFavoritePatternDefinitions(
 export function getRecentPatternDefinitions(
   recentPatternIds: readonly PatternId[],
 ) {
-  return recentPatternIds.map(getPatternDefinition);
+  const byId = new Map(getAvailablePatternDefinitions().map((definition) => [definition.id, definition]));
+  return recentPatternIds.flatMap((id) => byId.has(id) ? [byId.get(id)!] : []);
 }

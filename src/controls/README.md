@@ -139,3 +139,15 @@ UI changes.
 - Seed and brush parameter editors render definitions with the store-free
   `SeedParameterControls`; store-specific wrappers own preview and mutation
   behavior.
+- Pattern cards and selection-capture drafts share the store-free
+  `PatternProperties` grid. `PatternPreview` can omit transform controls for a
+  read-only draft. Pattern capture uses the ordinary anchored popover foundation,
+  with a stable header control ID and a fresh draft on each opening. The same
+  popover is available from My patterns (`+ Add`) and the main panel's Pattern
+  Catalog shortcut (icon only). Its persistent Refresh action replaces the draft
+  only after a successful readback, retaining the name and previous preview while
+  capturing or on failure; Save always uses the displayed draft.
+- Pattern cards keep caller-specific actions on one row. Locally saved patterns
+  add a trailing overflow button; its anchored dialog uses `ControlPopover` for
+  the action list and switches in place to rename or delete confirmation. Cancel
+  returns to the list, while Escape/outside dismissal discards unsaved editing.

@@ -1,5 +1,6 @@
 import type { PatternId } from '../../../../constants/patterns/patternDefinitions';
 import { usePatternCatalogueStore } from '../../../../state/usePatternCatalogueStore';
+import { useUserPatternStore } from '../../../../state/useUserPatternStore';
 import { Button } from '../../ui/Button';
 import { getRecentPatternDefinitions } from './patternCollections';
 import './RecentPatternGrid.css';
@@ -11,6 +12,7 @@ export function RecentPatternGrid({
 }: {
   onSelect: (patternId: PatternId) => void;
 }) {
+  useUserPatternStore((state) => state.entries);
   const recentPatternIds = usePatternCatalogueStore(
     (state) => state.recentPatternIds,
   );

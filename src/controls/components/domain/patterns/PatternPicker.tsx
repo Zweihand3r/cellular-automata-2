@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { PatternId } from '../../../../constants/patterns/patternDefinitions';
 import { getPatternDefinition } from '../../../../simulation/patterns/patternCatalog';
 import { usePatternCatalogueStore } from '../../../../state/usePatternCatalogueStore';
+import { useUserPatternStore } from '../../../../state/useUserPatternStore';
 import { Picker } from '../../ui/select/Picker';
 import { PatternCollectionToggle } from './PatternCollectionToggle';
 import { PatternRulePolicySwitch } from './PatternRulePolicySwitch';
@@ -24,6 +25,7 @@ export function PatternPicker({
   patternId: PatternId;
   rulePolicyLabel?: string;
 }) {
+  useUserPatternStore((state) => state.entries);
   const [requestedCollection, setRequestedCollection] =
     useState<PatternCollection>('favorites');
   const favoritePatternIds = usePatternCatalogueStore(

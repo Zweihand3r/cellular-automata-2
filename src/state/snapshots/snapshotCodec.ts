@@ -19,6 +19,7 @@ import {
 } from '../../constants/cellSizing';
 import { CELL_SHAPES } from '../../constants/cellShapes';
 import { isPatternId } from '../../simulation/patterns/patternCatalog';
+import { decodeEmbeddedPattern, isUserPatternId } from '../../simulation/patterns/userPattern';
 import {
   CUSTOM_RULE_NEIGHBORHOOD_ID,
   getActiveRuleNeighborCount,
@@ -86,7 +87,7 @@ import {
   DEFAULT_VOLUME_INSTRUMENT_SNAPSHOT,
 } from './volumeInstrumentSnapshot';
 
-const ENVELOPE_KEYS = new Set(['grid', 'state', 'type', 'version']);
+const ENVELOPE_KEYS = new Set(['grid', 'state', 'type', 'version', 'userPatterns']);
 const DYNAMIC_PARAMETER_PATHS = new Set([
   'state.customBrushParameters',
   'state.seedParameters',
@@ -152,6 +153,7 @@ function validateInstrumentSnapshot(
   }
 
   if (value.type === '3d') {
+    if (value.userPatterns !== undefined) throw new Error('3D snapshots cannot contain user patterns.');
     validateVolumeGrid(value.grid);
     validateRecord(
       value.state,
@@ -174,6 +176,7 @@ function validateInstrumentSnapshot(
   validateFlatEnums(value.state);
   validateSnapshotCollections(value.state, '2d');
   validateFlatStateRelations(value.state);
+  validateUserPatternDependencies(value);
 
   return value as unknown as InstrumentSnapshot;
 }
@@ -207,6 +210,7 @@ function validatePartialInstrumentSnapshot(
   }
 
   if (value.type === '3d') {
+    if (value.userPatterns !== undefined) throw new Error('3D snapshots cannot contain user patterns.');
     validateVolumeGrid(value.grid);
 
     if (value.state !== undefined) {
@@ -225,6 +229,11 @@ function validatePartialInstrumentSnapshot(
 
   validateFlatGrid(value.grid);
 
+  if (value.userPatterns !== undefined
+    && (!Array.isArray(value.userPatterns) || value.userPatterns.length > 1)) {
+    throw new Error('Invalid snapshot user pattern dependencies.');
+  }
+
   if (value.state !== undefined) {
     validateRecord(
       value.state,
@@ -237,6 +246,20 @@ function validatePartialInstrumentSnapshot(
   }
 
   return value as unknown as PartialInstrumentSnapshot;
+}
+
+function validateUserPatternDependencies(snapshot: Record<string, unknown>) {
+  const patterns = snapshot.userPatterns;
+  if (!Array.isArray(patterns) || patterns.length > 1) throw new Error('Invalid snapshot user pattern dependencies.');
+  const state = snapshot.state as Record<string, unknown>;
+  const patternId = (state.fixedBrushPattern as Record<string, unknown>).patternId;
+  if (isUserPatternId(patternId)) {
+    if (patterns.length !== 1 || decodeEmbeddedPattern(patterns[0]).metadata.definition.id !== patternId) {
+      throw new Error('Snapshot must include its custom pattern brush payload.');
+    }
+  } else if (patterns.length > 0) {
+    throw new Error('Snapshot contains an unused custom pattern payload.');
+  }
 }
 
 function validateFlatGrid(value: unknown) {

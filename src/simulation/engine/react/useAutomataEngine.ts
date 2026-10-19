@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CanvasTool } from '../../../constants/canvasTools';
 import type {
   BrushMaskData,
@@ -34,6 +34,13 @@ import {
 import { updatePreviewOverlay } from './enginePreview';
 import { startEngineSelectionReadback } from './engineSelectionReadback';
 import type { GridRect, GridStateRegion } from '../../selection/gridSelection';
+import { equalGridRects } from '../../selection/gridSelection';
+import { registerSelectionCaptureProvider } from '../../selection/selectionCapture';
+import { createSelectionReadbackGate } from './selectionReadbackGate';
+import {
+  MOORE24_RULE_NEIGHBORHOOD_OFFSETS,
+  RULE_NEIGHBORHOOD_OFFSETS,
+} from '../../rules/ruleNeighborhood';
 
 export type AutomataControls = {
   isPlaying: boolean;
@@ -153,7 +160,7 @@ export function useAutomataEngine({
   const seedPreviewInspectionModeRef = useRef(seedPreviewInspectionMode);
   const seedPreviewVisibleRef = useRef(seedPreviewVisible);
   const selectionBoundsRef = useRef(selectionBounds);
-  const selectionReadbackPendingRef = useRef(false);
+  const [selectionReadbackGate] = useState(createSelectionReadbackGate);
   const hasSelection = selectionBounds !== null;
 
   useLayoutEffect(() => {
@@ -409,6 +416,28 @@ export function useAutomataEngine({
     }
   }, [selectionBounds, activeCanvasTool, displayMode, cellSize, gridResolution]);
 
+  useEffect(() => registerSelectionCaptureProvider((bounds) => selectionReadbackGate.fresh(async (read) => {
+    const engine = engineRef.current;
+    if (!engine || displayModeRef.current !== 'flat' || !equalGridRects(selectionBoundsRef.current, bounds)) {
+      throw new Error('The selection is no longer available in the flat grid.');
+    }
+    const masks = ruleMasksRef.current;
+    const offsets = masks.neighborhoodId === 'custom'
+      ? MOORE24_RULE_NEIGHBORHOOD_OFFSETS.filter((_, index) => masks.customNeighborhoodMask[index] > 0)
+      : RULE_NEIGHBORHOOD_OFFSETS[masks.neighborhoodId];
+    const rule = {
+      // Custom masks can retain enabled counts that their current offsets cannot reach.
+      birth: masks.birth.flatMap((enabled, count) => enabled > 0 && count <= offsets.length ? [count] : []),
+      survival: masks.survival.flatMap((enabled, count) => enabled > 0 && count <= offsets.length ? [count] : []),
+      stateCount: masks.stateCount,
+      neighborhoodOffsets: offsets.map(([x, y]) => [x, y] as const),
+    };
+    const splitEnabled = ruleSplitSettingsRef.current.enabled;
+    const region = await read(engine, bounds);
+    if (engineRef.current !== engine) throw new Error('The grid changed during capture. Please try again.');
+    return { region, rule, splitEnabled };
+  })), [selectionReadbackGate, cellSize, gridResolution]);
+
   useEffect(() => {
     if (!hasSelection || !selectionPreviewVisible || displayMode !== 'flat') {
       return;
@@ -417,12 +446,12 @@ export function useAutomataEngine({
     return startEngineSelectionReadback({
       engineRef,
       boundsRef: selectionBoundsRef,
-      pendingRef: selectionReadbackPendingRef,
+      gate: selectionReadbackGate,
       onCapture: onSelectionCapture,
       onError: onSelectionCaptureError,
     });
   }, [hasSelection, selectionPreviewVisible, displayMode, cellSize, gridResolution,
-    onSelectionCapture, onSelectionCaptureError]);
+    onSelectionCapture, onSelectionCaptureError, selectionReadbackGate]);
 
   useEffect(() => {
     engineRef.current?.setWrapGrid(wrapGrid);

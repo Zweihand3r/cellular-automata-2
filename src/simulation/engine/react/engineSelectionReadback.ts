@@ -5,11 +5,12 @@ import {
   type GridStateRegion,
 } from '../../selection/gridSelection';
 import type { EngineRef, MutableValueRef } from './engineHookTypes';
+import type { SelectionReadbackGate } from './selectionReadbackGate';
 
 type SelectionReadbackOptions = {
   engineRef: EngineRef;
   boundsRef: MutableValueRef<GridRect | null>;
-  pendingRef: MutableValueRef<boolean>;
+  gate: SelectionReadbackGate;
   onCapture: (capture: GridStateRegion) => void;
   onError: (error: string) => void;
 };
@@ -18,7 +19,7 @@ type SelectionReadbackOptions = {
 export function startEngineSelectionReadback({
   engineRef,
   boundsRef,
-  pendingRef,
+  gate,
   onCapture,
   onError,
 }: SelectionReadbackOptions) {
@@ -54,20 +55,18 @@ export function startEngineSelectionReadback({
     }
 
     const revision = engine.getStateRevision();
-    if (pendingRef.current || (lastCapture?.engine === engine
+    if (gate.busy || (lastCapture?.engine === engine
       && lastCapture.revision === revision && equalGridRects(lastCapture.bounds, bounds))) {
       scheduleCapture();
       return;
     }
 
-    // The shared guard survives effect restarts, so reads never build up during rapid UI changes.
-    pendingRef.current = true;
     const requestedBounds = { ...bounds };
     const isCurrentRequest = () => !stopped && !document.hidden
       && engineRef.current === engine && equalGridRects(boundsRef.current, requestedBounds);
 
     try {
-      const capture = await engine.captureStateRegion(requestedBounds);
+      const capture = await gate.preview(engine, requestedBounds);
       if (isCurrentRequest()) {
         lastCapture = { engine, bounds: requestedBounds, revision };
         onCapture(capture);
@@ -77,7 +76,6 @@ export function startEngineSelectionReadback({
         onError(error instanceof Error ? error.message : 'Could not read selected cells.');
       }
     } finally {
-      pendingRef.current = false;
       scheduleCapture();
     }
   };

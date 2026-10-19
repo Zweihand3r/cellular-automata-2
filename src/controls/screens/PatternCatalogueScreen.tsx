@@ -1,6 +1,6 @@
 import { Search, X } from 'lucide-react';
 import { useMemo, useRef } from 'react';
-import type { PatternId } from '../../constants/patterns/patternDefinitions';
+import { PATTERN_DEFINITIONS, type PatternId } from '../../constants/patterns/patternDefinitions';
 import { getPatternDefinition } from '../../simulation/patterns/patternCatalog';
 import type { FixedPatternSelection } from '../../simulation/patterns/fixedPattern';
 import {
@@ -15,6 +15,11 @@ import {
 } from '../../state/patternSeedActions';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { usePatternCatalogueStore } from '../../state/usePatternCatalogueStore';
+import { useUserPatternStore } from '../../state/useUserPatternStore';
+import { UserPatternCapturePopover } from '../components/domain/patterns/UserPatternCapturePopover';
+import { UserPatternLibraryStatus } from '../components/domain/patterns/UserPatternLibraryStatus';
+import { CollapsibleSection, CollapsibleSectionStack } from '../components/layout/CollapsibleSection';
+import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
 import { PatternCatalogueList } from '../components/domain/patterns/PatternCatalogueList';
 import { PatternCatalogueFilterPopover } from '../components/domain/patterns/PatternCatalogueFilterPopover';
 import { PatternRulePolicySwitch } from '../components/domain/patterns/PatternRulePolicySwitch';
@@ -45,6 +50,7 @@ export function PatternCatalogueScreen({
   onSeedDesignerOpen,
   role,
 }: PatternCatalogueScreenProps) {
+  const userEntries = useUserPatternStore((state) => state.entries);
   const fixedSeedPattern = useInstrumentStore((state) => state.fixedSeedPattern);
   const fixedBrushPattern = useInstrumentStore((state) => state.fixedBrushPattern);
   const activeRule = useInstrumentStore((state) => state.rule);
@@ -107,7 +113,10 @@ export function PatternCatalogueScreen({
     rule: ruleFilter,
     selectedTags: selectedTagFilters,
     states: stateFilter,
-  }, activeRule, activeNeighborhoodMask), [
+  }, activeRule, activeNeighborhoodMask, [
+    ...PATTERN_DEFINITIONS, ...userEntries.map((entry) => entry.metadata.definition),
+  ]), [
+    userEntries,
     activeNeighborhoodMask,
     activeRule,
     categoryFilter,
@@ -242,6 +251,7 @@ export function PatternCatalogueScreen({
     <PanelScreen>
       <PanelScreenHeader
         title={isDesignerContext ? 'Choose Pattern' : 'Pattern Catalogue'}
+        actions={<CollapseSectionsButton sectionIds={['patterns-user', 'patterns-built-in']} />}
         onBack={onBack}
       />
 
@@ -288,21 +298,32 @@ export function PatternCatalogueScreen({
         </PanelScreenInset>
 
         <div ref={contentRef} className="pattern-catalogue-list-scroll">
-          <PanelScreenInset>
-            <PatternCatalogueList
-              definitions={filteredDefinitions}
-              role={role}
-              selectedPatternId={role !== 'browse'
-                ? activePattern.patternId
-                : undefined}
-              onPatternApply={handlePatternApply}
-              onPatternBrush={handlePatternBrush}
-              onPatternOpenSeedDesigner={handlePatternOpenSeedDesigner}
-              onPatternSeed={handlePatternSeed}
-              onPatternSelect={handlePatternSelect}
-              onPatternTransform={handlePatternTransform}
-            />
-          </PanelScreenInset>
+          <CollapsibleSectionStack>
+            {(['user', 'built-in'] as const).map((source) => (
+              <CollapsibleSection
+                key={source}
+                sectionId={source === 'user' ? 'patterns-user' : 'patterns-built-in'}
+                title={source === 'user' ? 'My patterns' : 'Built-in patterns'}
+                controls={source === 'user' ? [{
+                  id: 'add-pattern-from-selection',
+                  content: <UserPatternCapturePopover />,
+                }] : undefined}
+              >
+                {source === 'user' && <UserPatternLibraryStatus />}
+                <PatternCatalogueList
+                  definitions={filteredDefinitions.filter((definition) => (definition.rights === 'user') === (source === 'user'))}
+                  role={role}
+                  selectedPatternId={role !== 'browse' ? activePattern.patternId : undefined}
+                  onPatternApply={handlePatternApply}
+                  onPatternBrush={handlePatternBrush}
+                  onPatternOpenSeedDesigner={handlePatternOpenSeedDesigner}
+                  onPatternSeed={handlePatternSeed}
+                  onPatternSelect={handlePatternSelect}
+                  onPatternTransform={handlePatternTransform}
+                />
+              </CollapsibleSection>
+            ))}
+          </CollapsibleSectionStack>
         </div>
 
         {isDesignerContext && (

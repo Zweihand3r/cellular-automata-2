@@ -14,12 +14,9 @@ import {
 } from '../../ui/ButtonGroup';
 import { Toggle } from '../../ui/Toggle';
 import type { PatternCatalogueRole } from './patternCatalogueRoles';
-import {
-  formatPatternCategory,
-  formatPatternTag,
-  getPatternRulePresentation,
-} from './patternPresentation';
+import { PatternProperties } from './PatternProperties';
 import './PatternDefinitionDetails.css';
+import { UserPatternActions } from './UserPatternActions';
 
 type PatternDefinitionDetailsProps = {
   definition: PatternCatalogueDefinition;
@@ -59,7 +56,6 @@ export function PatternDefinitionDetails({
     (state) => state.patternRulePolicy,
   );
   const rights = PATTERN_RIGHTS[definition.rights];
-  const rule = getPatternRulePresentation(definition);
   const isFavorite = favoritePatternIds.includes(definition.id);
   const favoriteIsOnlyAction = role !== 'browse' && role !== 'seed';
   const isDocumentedRuleActive = matchesPatternDocumentedRule(
@@ -74,39 +70,10 @@ export function PatternDefinitionDetails({
     gridMetrics.columns,
     gridMetrics.rows,
   );
-  const details = [
-    { label: 'Rule', value: `${rule.name} \u00b7 ${rule.notation}` },
-    { label: 'Neighborhood', value: rule.neighborhood },
-    {
-      label: 'Category',
-      value: formatPatternCategory(definition.category),
-    },
-    { label: 'Size', value: `${patternWidth} \u00d7 ${patternHeight}` },
-    { label: 'Occupied', value: String(definition.occupiedCellCount) },
-    ...(definition.tags?.length
-      ? [{
-          label: 'Tags',
-          value: definition.tags.map(formatPatternTag).join(', '),
-        }]
-      : []),
-    ...(definition.period === undefined
-      ? []
-      : [{ label: 'Period', value: String(definition.period) }]),
-    ...(definition.credit === undefined
-      ? []
-      : [{ label: 'Credit', value: definition.credit }]),
-  ];
 
   return (
     <div className="pattern-definition-details">
-      <div className="pattern-definition-details-grid">
-        {details.map((detail) => (
-          <div key={detail.label} className="pattern-definition-details-row">
-            <span>{detail.label}</span>
-            <span>{detail.value}</span>
-          </div>
-        ))}
-      </div>
+      <PatternProperties definition={definition} width={patternWidth} height={patternHeight} />
 
       {gridIsReady && !gridFit.fits && (
         <p className="pattern-definition-grid-status">
@@ -118,9 +85,9 @@ export function PatternDefinitionDetails({
 
       <div className="pattern-definition-source">
         <span>{rights.attribution} \u00b7 {rights.license}</span>
-        <a href={rights.url} target="_blank" rel="noreferrer">
+        {rights.url && <a href={rights.url} target="_blank" rel="noreferrer">
           Rights and license
-        </a>
+        </a>}
       </div>
 
       {!isDocumentedRuleActive && (
@@ -219,6 +186,7 @@ export function PatternDefinitionDetails({
             </ButtonGroupButton>
           </ButtonGroup>
         )}
+        {definition.rights === 'user' && <UserPatternActions definition={definition} />}
       </div>
     </div>
   );

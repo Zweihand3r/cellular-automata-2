@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { AutomataCanvas } from './app/AutomataCanvas';
 import { CaConsole } from './app/console/CaConsole';
 import { FpsCounter } from './app/FpsCounter';
@@ -9,11 +10,13 @@ import { VolumeAutomataCanvas } from './app/VolumeAutomataCanvas';
 import { ControlPanel } from './controls/ControlPanel';
 import { useInstrumentModeStore } from './state/useInstrumentModeStore';
 import { useUiStore } from './state/useUiStore';
+import { useUserPatternStore } from './state/useUserPatternStore';
 import './App.css';
 
 function App() {
   useInstrumentShortcuts();
   useRuleSafetyNotifications();
+  useEffect(() => { void useUserPatternStore.getState().load(); }, []);
   const instrumentMode = useInstrumentModeStore(
     (state) => state.instrumentMode,
   );

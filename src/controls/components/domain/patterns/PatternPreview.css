@@ -46,7 +46,7 @@
   color: var(--text-primary);
 }
 
-.pattern-preview.is-status.has-no-controls {
+.pattern-preview.has-no-controls {
   grid-template-columns: minmax(0, 1fr);
 }
 

@@ -1,5 +1,6 @@
 import type { AgeGradientStop } from '../../constants/visualPresets';
 import type { CanvasTool } from '../../constants/canvasTools';
+import { captureEmbeddedUserPattern } from '../../simulation/patterns/patternCatalog';
 import { cloneCellSizingSettings } from '../../constants/cellSizing';
 import { hasMultipleLineages } from '../../constants/lineages';
 import { CELL_SIZE_OPTIONS } from '../../constants/options';
@@ -55,6 +56,7 @@ export function createInstrumentSnapshot(
   return {
     version: INSTRUMENT_SNAPSHOT_VERSION,
     type: '2d',
+    userPatterns: captureEmbeddedUserPattern(state.fixedBrushPattern.patternId),
     ...(grid ? { grid } : {}),
     state: cloneSnapshotState(state),
   };

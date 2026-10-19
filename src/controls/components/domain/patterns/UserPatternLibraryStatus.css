@@ -1,0 +1,13 @@
+.user-pattern-library-status {
+  display: grid;
+  gap: var(--control-gap-sm);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.user-pattern-library-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--control-gap-sm);
+}

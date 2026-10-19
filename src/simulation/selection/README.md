@@ -78,5 +78,10 @@ The rectangle is a transparent final overlay owned by `PreviewPass`, after
 seed/brush previews and region outlines. It stays outside Glow and Persistence
 and follows the same fitted scale, viewport origin and zoom uniforms.
 
-Pattern encoding, library persistence and seed/brush application are future
-consumers of these cell-space bounds and captures.
+`selectionCapture.ts` exposes a lifecycle-bound one-shot capture provider for
+other modules without exposing the engine instance or depending on the preview's
+cached data. Pattern recording is its first consumer; it captures Region A rule
+metadata alongside the request. The shared readback gate prioritizes manual
+capture over preview polling and prevents overlapping GPU reads.
+Regional seed/brush application remains a future consumer of these cell-space
+bounds and captures.

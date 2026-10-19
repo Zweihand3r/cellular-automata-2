@@ -1,4 +1,12 @@
 import type { PatternRightsId } from './patternRights';
+import type { RuleNeighborhoodOffset } from '../../simulation/rules/ruleNeighborhood';
+
+export type CapturedPatternRule = {
+  birth: number[];
+  survival: number[];
+  stateCount: number;
+  neighborhoodOffsets: RuleNeighborhoodOffset[];
+};
 
 export const PATTERN_CATEGORIES = [
   'still-life',
@@ -35,6 +43,7 @@ export type PatternDefinition = {
   ruleKey: string;
   tags?: readonly PatternTag[];
   width: number;
+  capturedRule?: CapturedPatternRule;
 };
 
 export const PATTERN_DEFINITIONS = [
@@ -1752,7 +1761,9 @@ export const PATTERN_DEFINITIONS = [
   },
 ] as const satisfies readonly PatternDefinition[];
 
-export type PatternId = (typeof PATTERN_DEFINITIONS)[number]['id'];
+export type BuiltInPatternId = (typeof PATTERN_DEFINITIONS)[number]['id'];
+export type UserPatternId = `user:${string}`;
+export type PatternId = BuiltInPatternId | UserPatternId;
 export type PatternCatalogueDefinition = PatternDefinition & {
   id: PatternId;
 };

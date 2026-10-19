@@ -44,6 +44,7 @@ import type { VolumeRule } from '../../simulation/volume/rules/volumeRule';
 import type { VolumeSeedPatternId } from '../../simulation/volume/seeding/volumeSeedTypes';
 import type { CellShape } from '../../constants/cellShapes';
 import type { CellSizingSettings } from '../../constants/cellSizing';
+import type { EmbeddedUserPattern } from '../../simulation/patterns/userPattern';
 
 export const INSTRUMENT_SNAPSHOT_VERSION = 11;
 
@@ -133,6 +134,7 @@ export type FlatInstrumentSnapshot = {
   type: '2d';
   grid?: FlatInstrumentSnapshotGrid;
   state: FlatInstrumentSnapshotState;
+  userPatterns: EmbeddedUserPattern[];
 };
 
 export type PartialFlatInstrumentSnapshot = {
@@ -140,6 +142,7 @@ export type PartialFlatInstrumentSnapshot = {
   type: '2d';
   grid?: FlatInstrumentSnapshotGrid;
   state?: Partial<FlatInstrumentSnapshotState>;
+  userPatterns?: EmbeddedUserPattern[];
 };
 
 export type FlatInstrumentSnapshotGrid = {

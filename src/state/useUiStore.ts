@@ -33,6 +33,8 @@ export type ControlSectionId =
   | 'brush'
   | 'selection'
   | 'patterns'
+  | 'patterns-user'
+  | 'patterns-built-in'
   | 'lineages'
   | 'randomizer'
   | 'randomizer-regions'
@@ -117,6 +119,8 @@ const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   brush: true,
   selection: false,
   patterns: false,
+  'patterns-user': false,
+  'patterns-built-in': false,
   lineages: true,
   randomizer: true,
   'randomizer-regions': false,

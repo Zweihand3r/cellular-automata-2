@@ -1,4 +1,5 @@
 import { BookOpen } from 'lucide-react';
+import { UserPatternCapturePopover } from '../components/domain/patterns/UserPatternCapturePopover';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 
 type PatternsSectionProps = {
@@ -12,6 +13,10 @@ export function PatternsSection({
     <CollapsibleSection
       sectionId="patterns"
       title="Pattern Catalog"
+      controls={[{
+        id: 'add-pattern-from-selection',
+        content: <UserPatternCapturePopover iconOnly />,
+      }]}
       titleAction={{
         icon: BookOpen,
         iconSize: 12,

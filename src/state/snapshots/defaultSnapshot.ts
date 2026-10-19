@@ -53,6 +53,7 @@ import {
 export const DEFAULT_INSTRUMENT_SNAPSHOT: FlatInstrumentSnapshot = {
   version: INSTRUMENT_SNAPSHOT_VERSION,
   type: '2d',
+  userPatterns: [],
   state: {
     speed: DEFAULT_SPEED_STEPS_PER_SECOND,
     burstSteps: DEFAULT_BURST_STEPS,
@@ -148,6 +149,7 @@ export function createSnapshotFromPartial(
   return {
     version: INSTRUMENT_SNAPSHOT_VERSION,
     type: '2d',
+    userPatterns: structuredClone(snapshot.userPatterns ?? []),
     ...(snapshot.grid ? { grid: { ...snapshot.grid } } : {}),
     state: {
       ...state,

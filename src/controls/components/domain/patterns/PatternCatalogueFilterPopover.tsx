@@ -8,6 +8,7 @@ import {
   type PatternTag,
 } from '../../../../constants/patterns/patternDefinitions';
 import { usePatternCatalogueStore } from '../../../../state/usePatternCatalogueStore';
+import { useUserPatternStore } from '../../../../state/useUserPatternStore';
 import { Button } from '../../ui/Button';
 import {
   ButtonGroup,
@@ -26,22 +27,15 @@ import {
 } from './patternPresentation';
 import './PatternCatalogueFilterPopover.css';
 
-const catalogueDefinitions: readonly PatternCatalogueDefinition[] =
-  PATTERN_DEFINITIONS;
-const categoryCounts = countPatternValues<PatternCategory>(
-  catalogueDefinitions.map((definition) => definition.category),
-);
-const tagCounts = countPatternValues<PatternTag>(
-  catalogueDefinitions.flatMap((definition) => definition.tags ?? []),
-);
-const availableCategories = PATTERN_CATEGORIES.filter(
-  (category) => (categoryCounts.get(category) ?? 0) > 0,
-);
-const availableTags = PATTERN_TAGS.filter(
-  (tag) => (tagCounts.get(tag) ?? 0) > 0,
-);
-
 export function PatternCatalogueFilterPopover() {
+  const entries = useUserPatternStore((state) => state.entries);
+  const catalogueDefinitions: readonly PatternCatalogueDefinition[] = [
+    ...PATTERN_DEFINITIONS, ...entries.map((entry) => entry.metadata.definition),
+  ];
+  const categoryCounts = countPatternValues<PatternCategory>(catalogueDefinitions.map((definition) => definition.category));
+  const tagCounts = countPatternValues<PatternTag>(catalogueDefinitions.flatMap((definition) => definition.tags ?? []));
+  const availableCategories = PATTERN_CATEGORIES.filter((category) => (categoryCounts.get(category) ?? 0) > 0);
+  const availableTags = PATTERN_TAGS.filter((tag) => (tagCounts.get(tag) ?? 0) > 0);
   const categoryFilter = usePatternCatalogueStore(
     (state) => state.categoryFilter,
   );

@@ -4,31 +4,6 @@
   min-width: 0;
 }
 
-.pattern-definition-details-grid {
-  display: grid;
-  gap: 3px;
-}
-
-.pattern-definition-details-row {
-  display: grid;
-  grid-template-columns: 68px minmax(0, 1fr);
-  gap: var(--control-gap-lg);
-  align-items: baseline;
-  font-size: 11px;
-  font-weight: var(--control-font-weight);
-  line-height: 1.2;
-}
-
-.pattern-definition-details-row > span:first-child {
-  color: var(--text-secondary);
-}
-
-.pattern-definition-details-row > span:last-child {
-  min-width: 0;
-  color: var(--text-control);
-  overflow-wrap: anywhere;
-}
-
 .pattern-definition-source {
   display: grid;
   gap: 3px;
@@ -60,33 +35,28 @@
 }
 
 .pattern-definition-actions {
-  display: grid;
-  grid-template-columns: auto;
+  display: flex;
   gap: var(--control-gap-sm);
   align-items: stretch;
-  width: max-content;
+  width: 100%;
   max-width: 100%;
 }
 
-.pattern-definition-actions.is-browse {
-  grid-template-columns: auto auto minmax(0, 1fr);
-  width: 100%;
+.pattern-definition-actions > .button-group {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
-.pattern-definition-actions.is-seed {
-  grid-template-columns: auto minmax(0, 1fr);
-  width: 100%;
+.pattern-definition-actions.has-favorite-only > .control-toggle {
+  flex: 1 1 0;
+  width: auto;
 }
 
-.pattern-definition-actions.has-favorite-only {
-  width: 100%;
-}
-
-.pattern-definition-actions.is-seed
-  .pattern-seed-action-group > .control-button {
+.pattern-definition-actions > .button-group > .control-button {
   flex: 1 1 auto;
 }
 
 .pattern-definition-actions > .control-button {
+  flex-shrink: 0;
   min-width: var(--control-icon-size);
 }

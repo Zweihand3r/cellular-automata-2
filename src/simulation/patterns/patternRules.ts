@@ -10,6 +10,7 @@ import {
 } from '../rules/ruleCatalog';
 import {
   getRuleNeighborhood,
+  getRuleNeighborhoodId,
   matchesRuleNeighborhoodOffsets,
   RULE_NEIGHBORHOOD_OFFSETS,
   type RuleNeighborhoodMask,
@@ -68,8 +69,30 @@ const documentedRules = new Map<string, PatternDocumentedRule>([
 ]);
 
 export function getPatternDocumentedRule(
-  definition: Pick<PatternDefinition, 'name' | 'ruleKey'>,
-) {
+  definition: Pick<PatternDefinition, 'name' | 'ruleKey' | 'capturedRule'>,
+): PatternDocumentedRule {
+  if (definition.capturedRule) {
+    const rule = definition.capturedRule;
+    const normalizedRule = normalizeOuterTotalisticRule(rule, rule.neighborhoodOffsets.length);
+
+    for (const namedRule of documentedRules.values()) {
+      if (namedRule.stateCount === normalizedRule.stateCount
+        && matchesCounts(namedRule.birth, normalizedRule.birth)
+        && matchesCounts(namedRule.survival, normalizedRule.survival)
+        && matchesRuleNeighborhoodOffsets(namedRule.neighborhoodOffsets, rule.neighborhoodOffsets)) {
+        return namedRule;
+      }
+    }
+
+    const neighborhoodId = getRuleNeighborhoodId({ offsets: rule.neighborhoodOffsets });
+    return {
+      ...normalizedRule, key: definition.ruleKey, name: 'Custom',
+      maxNeighborCount: rule.neighborhoodOffsets.length,
+      neighborhoodLabel: getRuleNeighborhood(neighborhoodId).label,
+      neighborhoodOffsets: rule.neighborhoodOffsets,
+      presetSource: null,
+    };
+  }
   const rule = documentedRules.get(definition.ruleKey);
 
   if (!rule) {
@@ -82,7 +105,7 @@ export function getPatternDocumentedRule(
 }
 
 export function matchesPatternDocumentedRule(
-  definition: Pick<PatternDefinition, 'name' | 'ruleKey'>,
+  definition: Pick<PatternDefinition, 'name' | 'ruleKey' | 'capturedRule'>,
   activeRule: OuterTotalisticRule,
   activeNeighborhoodMask: RuleNeighborhoodMask,
 ) {
