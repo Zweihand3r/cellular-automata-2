@@ -36,6 +36,18 @@ Resizing snaps to cells, keeps the top-left fixed, and clamps to at least one ce
 and the grid edge.
 A grid dimension change clears the selection and capture.
 
+Right-clicking an actual selected cell in flat Selection mode opens a React-owned
+context dialog at the pointer, with Add to patterns and Clear selection. The
+pointer layer only reports client coordinates; it neither opens UI nor reads GPU
+state. Hit testing reuses the fitted/zoomed cell mapping, not resize-handle padding.
+Brush right-erase and the non-interactive retained overlay outside Selection mode
+are unchanged. The menu closes on outside click, Escape, bounds/tool/view changes
+or zoom, and returns focus to the canvas on explicit close/Escape. Escape dismisses
+the dialog without clearing the selection. Selection's section overflow exposes
+the same Add shortcut beside its existing Clear action. Both shortcuts reuse the
+Patterns-owned form in the same dialog; only choosing Add starts a capture.
+Dismissal is scoped to each opening so an older callback cannot close a newer menu.
+
 Snapshots keep the existing serialized `brushEnabled` boolean: capture derives it
 from `activeCanvasTool === 'brush'`, and restore maps it to `brush` or `none`.
 Selection mode and geometry are not serialized, and there is no duplicate enabled
@@ -65,6 +77,9 @@ operation. The simulation does not wait for the preview.
 Turning off the cursor keeps the bounds; a visible preview still follows those
 bounds. Moving or resizing keeps the last completed capture and its counts visible
 until a matching readback replaces it.
+Dimensions are the section summary's title; live and refractory counts are its
+color-coded detail instead of the origin. Counts and preview pixels are derived
+together from the last completed capture, with no additional GPU reads or scans.
 The retained capture carries its original bounds; consumers that need the current
 selection must compare those bounds. Clearing the selection or changing grid
 dimensions clears the capture. Readback errors leave the last preview visible.

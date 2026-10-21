@@ -8,6 +8,9 @@ import type { BrushOperation } from '../engineTypes';
 
 export type BrushApplicationMode = 'stroke' | 'continuous';
 
+/** Transient client coordinates for selection UI, not grid-local geometry. */
+export type SelectionContextMenuPoint = { x: number; y: number };
+
 export type BrushCell = {
   x: number;
   y: number;

@@ -57,6 +57,9 @@ read-only `PatternPreview` and shared `PatternProperties` grid show exactly what
 will be saved. Category remains read-only Other; no category selector is exposed.
 The preview's transform rail is omitted because this form saves the captured
 orientation. The section body retains library counts, size and storage errors.
+`UserPatternCaptureForm` owns this workflow independently of its trigger. Selection
+menus reuse it in place as a shortcut; their action lists do not start a capture
+or move the user to the catalogue.
 
 Draft capture requests fresh bytes through `selectionCapture.ts`, even if
 the diagnostic preview is hidden or Selection mode is off. The engine captures

@@ -41,19 +41,3 @@
 .selection-preview-placeholder[role='alert'] {
   color: var(--text-danger);
 }
-
-.selection-preview-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--control-gap-md);
-  font-size: var(--control-font-size);
-  font-variant-numeric: tabular-nums;
-}
-
-.selection-preview-live {
-  color: var(--text-primary);
-}
-
-.selection-preview-refractory {
-  color: var(--control-primary);
-}

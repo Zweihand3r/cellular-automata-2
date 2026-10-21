@@ -1,17 +1,12 @@
 import { Scan } from 'lucide-react';
-import { useGridSelectionStore } from '../../state/useGridSelectionStore';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
-import { SelectionPreview } from '../components/domain/selection/SelectionPreview';
+import { SelectionInspectionControls } from '../components/domain/selection/SelectionInspectionControls';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
-import { ControlSummary } from '../components/layout/ControlSummary';
-import { Button } from '../components/ui/Button';
 import { Switch } from '../components/ui/Switch';
 
 export function SelectionSection() {
   const enabled = useInstrumentStore((state) => state.activeCanvasTool === 'selection');
-  const bounds = useGridSelectionStore((state) => state.bounds);
   const toggleCanvasTool = useInstrumentStore((state) => state.toggleCanvasTool);
-  const clearSelection = useGridSelectionStore((state) => state.clearSelection);
 
   return (
     <CollapsibleSection
@@ -33,15 +28,7 @@ export function SelectionSection() {
         summary={enabled ? 'Drag to select, drag inside to move.' : undefined}
         onChange={() => toggleCanvasTool('selection')}
       />
-      {bounds && (
-        <ControlSummary
-          title={`${bounds.width} × ${bounds.height} cells`}
-          detail={`Origin: ${bounds.x}, ${bounds.y} (bottom-left)`}
-        >
-          <Button onClick={clearSelection}>Clear</Button>
-        </ControlSummary>
-      )}
-      <SelectionPreview />
+      <SelectionInspectionControls />
     </CollapsibleSection>
   );
 }

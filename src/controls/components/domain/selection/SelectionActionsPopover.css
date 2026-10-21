@@ -1,0 +1,8 @@
+.selection-actions-popover {
+  width: max-content;
+  max-width: calc(100vw - 16px);
+}
+
+.selection-actions-popover:has(.user-pattern-capture-form) {
+  width: min(300px, calc(100vw - 16px));
+}

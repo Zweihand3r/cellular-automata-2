@@ -9,6 +9,7 @@ import type {
   ContinuousBrushCell,
   EngineRef,
   MutableValueRef,
+  SelectionContextMenuPoint,
 } from './engineHookTypes';
 import { updatePreviewOverlay } from './enginePreview';
 import { getSelectionResizeHandleGeometry } from '../../selection/selectionResizeHandle';
@@ -28,6 +29,7 @@ export type AttachEnginePointerInputOptions = BrushStateRefs & {
   activeCanvasToolRef: MutableValueRef<CanvasTool>;
   selectionBoundsRef: MutableValueRef<GridRect | null>;
   onSelectionBoundsChange: (bounds: GridRect | null) => void;
+  onSelectionContextMenu?: (point: SelectionContextMenuPoint) => void;
 };
 
 export type EnginePointerInputBinding = {
@@ -52,6 +54,7 @@ export function attachEnginePointerInput({
   activeCanvasToolRef,
   selectionBoundsRef,
   onSelectionBoundsChange,
+  onSelectionContextMenu,
 }: AttachEnginePointerInputOptions): EnginePointerInputBinding {
   let lastPaintedCellKey: string | null = null;
   let activeBrushOperation: BrushOperation = 'paint';
@@ -111,7 +114,7 @@ export function attachEnginePointerInput({
   };
 
   const getBrushCellFromPointer = (
-    event: PointerEvent,
+    event: Pick<MouseEvent, 'clientX' | 'clientY'>,
     clampToGrid = false,
   ): BrushCell | null => {
     const engine = engineRef.current;
@@ -475,6 +478,19 @@ export function attachEnginePointerInput({
   const handleContextMenu = (event: MouseEvent) => {
     if (displayModeRef.current === 'planet') {
       event.preventDefault();
+      return;
+    }
+
+    if (activeCanvasToolRef.current === 'selection' && onSelectionContextMenu) {
+      const bounds = selectionBoundsRef.current;
+      const cell = getBrushCellFromPointer(event);
+      if (!selectionGesture && activePanPointerId === null && bounds && cell
+        && cell.x >= bounds.x && cell.x < bounds.x + bounds.width
+        && cell.y >= bounds.y && cell.y < bounds.y + bounds.height) {
+        event.preventDefault();
+        updateSelectionHover(null);
+        onSelectionContextMenu({ x: event.clientX, y: event.clientY });
+      }
       return;
     }
 

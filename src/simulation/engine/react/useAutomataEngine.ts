@@ -25,7 +25,7 @@ import type {
 } from '../engineTypes';
 import type { LineageMutation } from '../../lineageEncoding';
 import { runBurstCommand } from '../../playback/runBurstCommand';
-import type { BrushApplicationMode, BrushCell } from './engineHookTypes';
+import type { BrushApplicationMode, BrushCell, SelectionContextMenuPoint } from './engineHookTypes';
 import { startEnginePlaybackLoop } from './enginePlayback';
 import {
   attachEnginePointerInput,
@@ -82,6 +82,7 @@ export type AutomataControls = {
   selectionBounds: GridRect | null;
   selectionPreviewVisible: boolean;
   onSelectionBoundsChange: (bounds: GridRect | null) => void;
+  onSelectionContextMenu?: (point: SelectionContextMenuPoint) => void;
   onSelectionCapture: (capture: GridStateRegion) => void;
   onSelectionCaptureError: (error: string) => void;
 };
@@ -126,6 +127,7 @@ export function useAutomataEngine({
   selectionBounds,
   selectionPreviewVisible,
   onSelectionBoundsChange,
+  onSelectionContextMenu,
   onSelectionCapture,
   onSelectionCaptureError,
 }: AutomataControls) {
@@ -160,12 +162,17 @@ export function useAutomataEngine({
   const seedPreviewInspectionModeRef = useRef(seedPreviewInspectionMode);
   const seedPreviewVisibleRef = useRef(seedPreviewVisible);
   const selectionBoundsRef = useRef(selectionBounds);
+  const selectionContextMenuRef = useRef(onSelectionContextMenu);
   const [selectionReadbackGate] = useState(createSelectionReadbackGate);
   const hasSelection = selectionBounds !== null;
 
   useLayoutEffect(() => {
     selectionBoundsRef.current = selectionBounds;
   }, [selectionBounds]);
+
+  useLayoutEffect(() => {
+    selectionContextMenuRef.current = onSelectionContextMenu;
+  }, [onSelectionContextMenu]);
 
   useEffect(() => {
     controlsRef.current = { isPlaying, speed };
@@ -384,6 +391,7 @@ export function useAutomataEngine({
       hoveredBrushCellRef,
       selectionBoundsRef,
       onSelectionBoundsChange,
+      onSelectionContextMenu: (point) => selectionContextMenuRef.current?.(point),
     });
     pointerInputRef.current = pointerInput;
     const stopPlaybackLoop = startEnginePlaybackLoop({

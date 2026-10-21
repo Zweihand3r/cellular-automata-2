@@ -1,22 +1,23 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { createSelectionPreviewPixels } from '../../../../simulation/selection/selectionPreview';
-import { useGridSelectionStore } from '../../../../state/useGridSelectionStore';
-import { useUiStore } from '../../../../state/useUiStore';
-import { parseHexColor } from '../../../../utilities/colorUtils';
+import { useEffect, useLayoutEffect, useRef } from 'react';
+import type { GridRect, GridStateRegion } from '../../../../simulation/selection/gridSelection';
+import type { SelectionPreviewData } from '../../../../simulation/selection/selectionPreview';
 import './SelectionPreview.css';
 
-export function SelectionPreview() {
+export function SelectionPreview({
+  bounds,
+  capture,
+  error,
+  onPreviewInView,
+  preview,
+}: {
+  bounds: GridRect | null;
+  capture: GridStateRegion | null;
+  error: string | null;
+  onPreviewInView: (inView: boolean) => void;
+  preview: SelectionPreviewData | null;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
-  const bounds = useGridSelectionStore((state) => state.bounds);
-  const capture = useGridSelectionStore((state) => state.capture);
-  const error = useGridSelectionStore((state) => state.error);
-  const setPreviewInView = useGridSelectionStore((state) => state.setPreviewInView);
-  const primaryColor = useUiStore((state) => state.primaryColor);
-  const preview = useMemo(() => capture
-    ? createSelectionPreviewPixels(capture,
-      parseHexColor('#e9eef0'), parseHexColor(primaryColor))
-    : null, [capture, primaryColor]);
 
   useEffect(() => {
     const previewElement = previewRef.current;
@@ -25,15 +26,15 @@ export function SelectionPreview() {
     }
 
     const observer = new IntersectionObserver(([entry]) => {
-      setPreviewInView(entry.isIntersecting && entry.intersectionRatio > 0);
+      onPreviewInView(entry.isIntersecting && entry.intersectionRatio > 0);
     });
     observer.observe(previewElement);
 
     return () => {
       observer.disconnect();
-      setPreviewInView(false);
+      onPreviewInView(false);
     };
-  }, [setPreviewInView]);
+  }, [onPreviewInView]);
 
   useLayoutEffect(() => {
     const context = canvasRef.current?.getContext('2d');
@@ -60,10 +61,6 @@ export function SelectionPreview() {
             {error ?? 'No selection.'}
           </p>
         ) : null}
-      </div>
-      <div className="selection-preview-legend">
-        <span className="selection-preview-live">{preview?.livingCells ?? 0} live</span>
-        <span className="selection-preview-refractory">{preview?.refractoryCells ?? 0} refractory</span>
       </div>
       {capture && error && (
         <p className="selection-preview-placeholder" role="alert">{error}</p>

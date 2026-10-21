@@ -58,6 +58,9 @@ identity colors, Pattern Catalogue filters, and compact Seed area settings
 follow this path. Direct `useAnchoredPopover` consumers are justified for
 `ColorPicker` (dismissal decides commit or cancel) and `Select` / `Picker`
 (specialized listbox focus, keyboard state, sizing, and empty/disabled behavior).
+`PointPopover` uses that same foundation for pointer-anchored dialogs. Its
+separate focus-return target is not an inside-click target: clicking the canvas
+outside a canvas menu still dismisses it. Element-anchored behavior is unchanged.
 
 `ToolbarSelect` is the compact select surface. `ToolbarOptionPanelButton`
 navigates to a replacement inline `ToolbarOptionPanel` page and unmounts; it
@@ -151,3 +154,8 @@ UI changes.
   add a trailing overflow button; its anchored dialog uses `ControlPopover` for
   the action list and switches in place to rename or delete confirmation. Cancel
   returns to the list, while Escape/outside dismissal discards unsaved editing.
+- Selection's section overflow and canvas context menu share
+  `SelectionActionsContent`. Add to patterns switches the current dialog to the
+  Patterns-owned `UserPatternCaptureForm`; opening the action list does not
+  capture. The section's dimensions/count summary and image reuse one preview
+  conversion, retaining the last capture during edits without a duplicate legend.

@@ -30,7 +30,7 @@
   line-height: 1.1;
 }
 
-.control-summary-row .control-button {
+.control-summary-row .control-button:not(.is-icon-only) {
   min-width: 0;
   padding-inline: 8px;
 }

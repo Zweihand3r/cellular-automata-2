@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { DEFAULT_PLANET_DISTANCE, DEFAULT_PLANET_TILT } from '../constants/defaults';
 import { MAX_LINEAGES } from '../constants/lineages';
 import {
@@ -26,9 +26,23 @@ import {
 import { useUiStore } from '../state/useUiStore';
 import { useGridSelectionStore } from '../state/useGridSelectionStore';
 import type { GridMetrics } from '../simulation/engine/engineTypes';
+import type { SelectionContextMenuPoint } from '../simulation/engine/react/engineHookTypes';
+import { SelectionCanvasContextMenu } from '../controls/components/domain/selection/SelectionCanvasContextMenu';
 import './AutomataCanvas.css';
 
 export function AutomataCanvas() {
+  const [selectionMenu, setSelectionMenu] = useState<{
+    point: SelectionContextMenuPoint;
+    id: number;
+  } | null>(null);
+  const selectionMenuId = useRef(0);
+  const openSelectionMenu = useCallback((point: SelectionContextMenuPoint) => {
+    setSelectionMenu({ point, id: ++selectionMenuId.current });
+  }, []);
+  const currentSelectionMenuId = selectionMenu?.id;
+  const closeSelectionMenu = useCallback(() => {
+    setSelectionMenu((current) => current?.id === currentSelectionMenuId ? null : current);
+  }, [currentSelectionMenuId]);
   const selectionBounds = useGridSelectionStore((state) => state.bounds);
   const selectionPreviewInView = useGridSelectionStore((state) => state.previewInView);
   const selectionPreviewVisible = useUiStore((state) => (
@@ -412,6 +426,7 @@ export function AutomataCanvas() {
     selectionBounds,
     selectionPreviewVisible: selectionPreviewVisible && selectionPreviewInView,
     onSelectionBoundsChange: setSelectionBounds,
+    onSelectionContextMenu: openSelectionMenu,
     onSelectionCapture: setSelectionCapture,
     onSelectionCaptureError: setSelectionCaptureError,
     seedApplyToken,
@@ -448,7 +463,10 @@ export function AutomataCanvas() {
         ref={canvasRef}
         className={canvasClassName}
         aria-label="Shader-rendered cellular automata grid"
+        tabIndex={-1}
       />
+      {selectionMenu && <SelectionCanvasContextMenu key={selectionMenu.id}
+        point={selectionMenu.point} canvasRef={canvasRef} onClose={closeSelectionMenu} />}
     </section>
   );
 }

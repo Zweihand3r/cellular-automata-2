@@ -35,3 +35,5 @@ export function createSelectionPreviewPixels(
 
   return { pixels, livingCells, refractoryCells };
 }
+
+export type SelectionPreviewData = ReturnType<typeof createSelectionPreviewPixels>;

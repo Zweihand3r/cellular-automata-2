@@ -1,0 +1,17 @@
+.selection-inspection-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--control-gap-sm);
+}
+
+.selection-inspection-counts {
+  font-variant-numeric: tabular-nums;
+}
+
+.selection-inspection-live {
+  color: var(--text-primary);
+}
+
+.selection-inspection-refractory {
+  color: var(--control-primary);
+}

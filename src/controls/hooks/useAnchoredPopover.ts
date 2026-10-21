@@ -4,6 +4,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type RefObject,
 } from 'react';
 import { clamp } from '../../utilities/numberUtils';
 
@@ -15,7 +16,11 @@ export type AnchoredPopoverDismissReason =
   | 'focus-out'
   | 'outside-pointer';
 
+export type PopoverAnchorPoint = { x: number; y: number };
+
 type UseAnchoredPopoverOptions = {
+  anchorPoint?: PopoverAnchorPoint;
+  focusReturnRef?: RefObject<HTMLElement | null>;
   gap?: number;
   viewportPadding?: number;
   onDismiss?: (reason: AnchoredPopoverDismissReason) => void;
@@ -33,6 +38,8 @@ export function useAnchoredPopover<
   TTrigger extends HTMLElement = HTMLButtonElement,
   TPopover extends HTMLElement = HTMLDivElement,
 >({
+  anchorPoint,
+  focusReturnRef,
   gap = DEFAULT_POPOVER_GAP,
   onDismiss,
   viewportPadding = DEFAULT_VIEWPORT_PADDING,
@@ -56,9 +63,9 @@ export function useAnchoredPopover<
     setIsOpen(false);
 
     if (restoreFocus) {
-      triggerRef.current?.focus();
+      (focusReturnRef?.current ?? triggerRef.current)?.focus();
     }
-  }, []);
+  }, [focusReturnRef]);
 
   const openPopover = useCallback(({
     focusPopover = false,
@@ -71,31 +78,33 @@ export function useAnchoredPopover<
   const updatePosition = useCallback(() => {
     const trigger = triggerRef.current;
     const popover = popoverRef.current;
+    const anchorRect = anchorPoint
+      ? { left: anchorPoint.x, right: anchorPoint.x, top: anchorPoint.y, bottom: anchorPoint.y }
+      : trigger?.getBoundingClientRect();
 
-    if (!trigger || !popover) {
+    if (!anchorRect || !popover) {
       return;
     }
 
-    const triggerRect = trigger.getBoundingClientRect();
     const popoverRect = popover.getBoundingClientRect();
     const maxLeft = window.innerWidth - popoverRect.width - viewportPadding;
     const maxTop = window.innerHeight - popoverRect.height - viewportPadding;
     const left = clamp(
-      triggerRect.right - popoverRect.width,
+      anchorPoint ? anchorPoint.x : anchorRect.right - popoverRect.width,
       viewportPadding,
       Math.max(viewportPadding, maxLeft),
     );
-    const belowTop = triggerRect.bottom + gap;
+    const belowTop = anchorRect.bottom + gap;
     const top = belowTop <= maxTop
       ? belowTop
       : clamp(
-          triggerRect.top - popoverRect.height - gap,
+          anchorRect.top - popoverRect.height - gap,
           viewportPadding,
           Math.max(viewportPadding, maxTop),
         );
 
     setPosition({ left, top });
-  }, [gap, viewportPadding]);
+  }, [anchorPoint, gap, viewportPadding]);
 
   useLayoutEffect(() => {
     if (!isOpen) {
