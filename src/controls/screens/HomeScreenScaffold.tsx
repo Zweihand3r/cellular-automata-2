@@ -30,6 +30,7 @@ const homeSectionIds: ControlSectionId[] = [
   'brush',
   'selection',
   'snapshots',
+  'export',
   'settings',
 ];
 
@@ -43,6 +44,7 @@ const volumeHomeSectionIds: ControlSectionId[] = [
   'volume-lineages',
   'volume-visual',
   'snapshots',
+  'export',
   'settings',
 ];
 

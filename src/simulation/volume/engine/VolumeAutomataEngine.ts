@@ -6,6 +6,8 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { LineageMutation } from '../../lineageEncoding';
+import type { ImageExportSettings } from '../../../constants/imageExport';
+import { captureCanvasImage } from '../../export/canvasImage';
 import { VolumeSimulation } from './core/VolumeSimulation';
 import { VolumeSeedPreviewTexture } from './core/VolumeSeedPreviewTexture';
 import { VolumeVoxelPresenter } from './core/VolumeVoxelPresenter';
@@ -188,6 +190,31 @@ export class VolumeAutomataEngine {
     }
 
     this.controls.update(deltaSeconds);
+  }
+
+  captureImage(settings: ImageExportSettings) {
+    if (!this.stateInitialized || this.renderer.getContext().isContextLost()) {
+      throw new Error('The canvas is not ready for image export.');
+    }
+
+    const exportSettings = {
+      ...this.settings,
+      boundsVisible: false,
+      seedDesignerPreviewActive: false,
+    };
+
+    try {
+      this.voxelPresenter.setPresentationSettings(exportSettings);
+      this.voxelPresenter.setStateTexture(this.simulation.stateTexture);
+      this.syncBackgroundColor(exportSettings);
+      this.render();
+      return captureCanvasImage(this.renderer.domElement, settings);
+    } finally {
+      this.voxelPresenter.setPresentationSettings(this.settings);
+      this.voxelPresenter.setStateTexture(this.seedPreview?.texture ?? this.simulation.stateTexture);
+      this.syncBackgroundColor(this.settings);
+      this.render();
+    }
   }
 
   dispose() {

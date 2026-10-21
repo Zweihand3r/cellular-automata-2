@@ -38,6 +38,10 @@ import { equalGridRects } from '../../selection/gridSelection';
 import { registerSelectionCaptureProvider } from '../../selection/selectionCapture';
 import { createSelectionReadbackGate } from './selectionReadbackGate';
 import {
+  registerCanvasExportSource,
+  updateCanvasExportSize,
+} from '../../../state/useCanvasExportStore';
+import {
   MOORE24_RULE_NEIGHBORHOOD_OFFSETS,
   RULE_NEIGHBORHOOD_OFFSETS,
 } from '../../rules/ruleNeighborhood';
@@ -255,11 +259,13 @@ export function useAutomataEngine({
   useEffect(() => {
     viewportZoomRef.current = viewportZoom;
     engineRef.current?.setViewportZoom(viewportZoom);
+    if (canvasRef.current) updateCanvasExportSize(canvasRef.current);
   }, [viewportZoom]);
 
   useEffect(() => {
     displayModeRef.current = displayMode;
     engineRef.current?.setDisplayMode(displayMode);
+    if (canvasRef.current) updateCanvasExportSize(canvasRef.current);
   }, [displayMode]);
 
   useEffect(() => {
@@ -363,6 +369,12 @@ export function useAutomataEngine({
       },
     });
     engineRef.current = engine;
+    const unregisterCanvasExport = registerCanvasExportSource({
+      canvas,
+      instrumentMode: '2d',
+      captureImage: (settings, selection) => engine.captureImage(settings, selection),
+      getSelectionSize: (bounds) => engine.getSelectionImageSize(bounds),
+    });
     engine.setSeedPreviewOverlay({
       inspectionMode: seedPreviewInspectionModeRef.current,
       visible: seedPreviewVisibleRef.current,
@@ -372,6 +384,7 @@ export function useAutomataEngine({
     const resizeObserver = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
       engine.resize(width, height);
+      updateCanvasExportSize(canvas);
     });
     resizeObserver.observe(canvas);
 
@@ -412,6 +425,7 @@ export function useAutomataEngine({
       pointerInput.detach();
       pointerInputRef.current = null;
       resizeObserver.disconnect();
+      unregisterCanvasExport();
       engine.dispose();
       engineRef.current = null;
     };

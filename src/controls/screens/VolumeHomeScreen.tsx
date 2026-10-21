@@ -1,4 +1,5 @@
 import { SettingsSection } from '../sections/SettingsSection';
+import { ExportSection } from '../sections/ExportSection';
 import { VolumeGridSection } from '../volume/VolumeGridSection';
 import { VolumeCameraSection } from '../volume/VolumeCameraSection';
 import { VolumeLineageSection } from '../volume/VolumeLineageSection';
@@ -43,6 +44,7 @@ export function VolumeHomeScreenSections({
         <VolumeLineageSection />
         <VolumeCameraSection />
         <SnapshotsSection onSnapshotsOpen={onSnapshotsOpen} />
+        <ExportSection />
         <SettingsSection onControlsOpen={onControlsOpen} />
     </>
   );

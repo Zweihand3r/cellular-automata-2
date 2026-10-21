@@ -80,6 +80,10 @@ independently visible Alive color. Refractory has priority over at-death Trails
 while both are visible; after-refractory Trails remain hidden until release.
 Layer visibility never changes phase advancement or reseeds the Volume.
 
+Image export reuses this presentation at the current canvas pixel size, hiding
+bounds and seed preview without stepping the simulation or updating the camera.
+See [canvas image export](../export/README.md) for the shared capture contract.
+
 Cell sizing uses independent Living, Refractory, and Trails profiles. Fixed,
 grow, and shrink are available for every profile; Living and Trails also
 support pulse. Living follows the Age phase whether it uses Alive or Age color,

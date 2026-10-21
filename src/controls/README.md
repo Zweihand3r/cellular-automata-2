@@ -159,3 +159,14 @@ UI changes.
   Patterns-owned `UserPatternCaptureForm`; opening the action list does not
   capture. The section's dimensions/count summary and image reuse one preview
   conversion, retaining the last capture during edits without a duplicate legend.
+- The shared Export section follows Snapshots on both home screens. It shows
+  Image with a compact View / Selection segment and actual output pixel dimensions
+  above one Format / Quality / Save row. Selection is available for a flat-grid
+  selection; losing that selection returns the area to View. PNG is
+  the default and shows Lossless in the quality slot; JPEG/WebP show a remembered
+  percentage, initially 95. Only formats supported by native encoding are offered.
+  Its collapsed-header action uses the selected area, format and quality.
+  The selection action menu's Save PNG command exports Selection/PNG without
+  changing those panel preferences. Export
+  feedback uses the existing notification center. See
+  `src/simulation/export/README.md` for the capture contract.

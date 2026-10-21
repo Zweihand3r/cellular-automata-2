@@ -1,8 +1,9 @@
-import { Plus, X } from 'lucide-react';
+import { ImageDown, Plus, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useGridSelectionStore } from '../../../../state/useGridSelectionStore';
 import { useInstrumentStore } from '../../../../state/useInstrumentStore';
 import { useUserPatternStore } from '../../../../state/useUserPatternStore';
+import { useCanvasExportStore } from '../../../../state/useCanvasExportStore';
 import { ControlPopover, type ControlPopoverButtonItem } from '../../ui/control-popover/ControlPopover';
 import type { PopoverTriggerContentRenderProps } from '../../ui/PopoverTrigger';
 import { UserPatternCaptureForm } from '../patterns/UserPatternCaptureForm';
@@ -17,6 +18,9 @@ export function SelectionActionsContent({
   const clearSelection = useGridSelectionStore((state) => state.clearSelection);
   const flat = useInstrumentStore((state) => state.displayMode === 'flat');
   const busy = useUserPatternStore((state) => state.busy);
+  const isExporting = useCanvasExportStore((state) => state.isExporting);
+  const selectionSize = useCanvasExportStore((state) => state.selectionSize);
+  const saveSelectionPng = useCanvasExportStore((state) => state.saveSelectionPng);
 
   useEffect(() => {
     actionsRef.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
@@ -33,6 +37,13 @@ export function SelectionActionsContent({
     label: 'Add to patterns…',
     disabled: !hasSelection || !flat || busy,
     onSelect: () => setAddingPattern(true),
+  }, {
+    id: 'save-selection-png',
+    type: 'button',
+    icon: <ImageDown aria-hidden="true" size={14} strokeWidth={2.2} />,
+    label: 'Save PNG',
+    disabled: !hasSelection || !flat || !selectionSize || isExporting,
+    onSelect: () => { void saveSelectionPng(); },
   }];
 
   if (includeClear) items.push({

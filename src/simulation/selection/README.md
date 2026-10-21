@@ -37,15 +37,20 @@ and the grid edge.
 A grid dimension change clears the selection and capture.
 
 Right-clicking an actual selected cell in flat Selection mode opens a React-owned
-context dialog at the pointer, with Add to patterns and Clear selection. The
-pointer layer only reports client coordinates; it neither opens UI nor reads GPU
+context dialog at the pointer, with Add to patterns, Save PNG and Clear selection.
+The pointer layer only reports client coordinates; it neither opens UI nor reads GPU
 state. Hit testing reuses the fitted/zoomed cell mapping, not resize-handle padding.
 Brush right-erase and the non-interactive retained overlay outside Selection mode
 are unchanged. The menu closes on outside click, Escape, bounds/tool/view changes
 or zoom, and returns focus to the canvas on explicit close/Escape. Escape dismisses
 the dialog without clearing the selection. Selection's section overflow exposes
 the same Add shortcut beside its existing Clear action. Both shortcuts reuse the
-Patterns-owned form in the same dialog; only choosing Add starts a capture.
+Patterns-owned form in the same dialog; only choosing Add starts a pattern capture.
+Save PNG exports the complete selected artwork through the shared image-export
+action, without changing the export panel's format, quality or area. It also
+appears in the section overflow. It uses composed display pixels, independently
+of the diagnostic preview and raw cell-state capture. See
+[canvas image export](../export/README.md) for sizing and rendering details.
 Dismissal is scoped to each opening so an older callback cannot close a newer menu.
 
 Snapshots keep the existing serialized `brushEnabled` boolean: capture derives it

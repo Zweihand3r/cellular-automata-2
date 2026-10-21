@@ -10,10 +10,12 @@ const REPEAT_INTERVAL_MS = 72;
 export type CompactNumericInputProps = {
   'aria-label': string;
   autoFocus?: boolean;
+  autoWidth?: boolean;
   className?: string;
   disabled?: boolean;
   max: number;
   min: number;
+  prefix?: string;
   step?: number;
   suffix?: string;
   value: number;
@@ -26,6 +28,7 @@ export type CompactNumericInputProps = {
 export function CompactNumericInput({
   'aria-label': ariaLabel,
   autoFocus = false,
+  autoWidth = false,
   className,
   disabled = false,
   max,
@@ -34,6 +37,7 @@ export function CompactNumericInput({
   onChange,
   onInteractionEnd,
   onInteractionStart,
+  prefix,
   step = 1,
   suffix,
   value,
@@ -90,6 +94,8 @@ export function CompactNumericInput({
     <span
       className={[
         'compact-numeric-input',
+        autoWidth ? 'is-auto-width' : '',
+        prefix ? 'has-prefix' : '',
         suffix ? 'has-suffix' : '',
         disabled ? 'is-disabled' : '',
         className ?? '',
@@ -105,6 +111,11 @@ export function CompactNumericInput({
       >
         <ChevronLeft size={13} strokeWidth={2.35} />
       </StepButton>
+      {prefix && (
+        <span className="compact-numeric-input-prefix" aria-hidden="true">
+          {prefix}
+        </span>
+      )}
       <span className="compact-numeric-input-field">
         <input
           ref={inputRef}
@@ -113,6 +124,9 @@ export function CompactNumericInput({
           max={max}
           min={min}
           step={step}
+          style={autoWidth ? {
+            width: `${Math.max(String(value).length, String(min).length, String(max).length) + 0.5}ch`,
+          } : undefined}
           type="number"
           value={value}
           onFocus={onInteractionStart}

@@ -227,11 +227,8 @@ export class PlanetPresenter {
     ruleSplitSelector: RuleSplitSelector,
     gridWidth: number,
     gridHeight: number,
+    advanceAnimation = true,
   ) {
-    const now = performance.now();
-    const deltaSeconds = Math.min(0.25, (now - this.lastRenderTime) / 1000);
-    this.lastRenderTime = now;
-
     const surfaceMaterial = regionOverlaySettings.visible
       ? this.getRegionMaterial(ruleSplitSelector)
       : this.material;
@@ -250,9 +247,14 @@ export class PlanetPresenter {
     }
 
     this.moodMaterial.uniforms.planetTexture.value = texture;
-    this.rotationY += (this.planetViewSettings.spinRpm * Math.PI * 2 * deltaSeconds) / 60;
-    this.applyRotation();
-    this.controls.update();
+    if (advanceAnimation) {
+      const now = performance.now();
+      const deltaSeconds = Math.min(0.25, (now - this.lastRenderTime) / 1000);
+      this.lastRenderTime = now;
+      this.rotationY += (this.planetViewSettings.spinRpm * Math.PI * 2 * deltaSeconds) / 60;
+      this.applyRotation();
+      this.controls.update();
+    }
     this.atmosphereMesh.quaternion.copy(this.camera.quaternion);
     this.renderMoodTexture(renderer);
     renderer.setRenderTarget(null);

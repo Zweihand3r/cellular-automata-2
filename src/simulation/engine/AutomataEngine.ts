@@ -63,6 +63,9 @@ import {
   createLineageColorUniforms,
   createVector,
 } from './core/engineUniforms';
+import type { ImageExportSettings } from '../../constants/imageExport';
+import { captureCanvasImage } from '../export/canvasImage';
+import { captureSelectionImage } from '../export/selectionImage';
 
 export class AutomataEngine {
   private readonly resources: EngineResources;
@@ -682,31 +685,50 @@ export class AutomataEngine {
     this.renderDisplayTarget();
     const outputTexture = this.renderOutputTexture();
     this.latestOutputTexture = outputTexture;
+    this.presentOutputTexture(outputTexture);
+  }
 
-    if (this.displayMode === 'planet' && this.planetViewSettings.projection === 'sphere') {
-      this.resources.renderPlanetTexture(
-        outputTexture,
-        this.regionOverlaySettings,
-        this.ruleSplitSettings.selector,
-        this.targets.width,
-        this.targets.height,
-      );
-      return;
+  getSelectionImageSize(requestedBounds: GridRect) {
+    if (this.displayMode !== 'flat' || this.canvasWidth <= 0 || this.canvasHeight <= 0) return null;
+    const bounds = intersectGridRect(requestedBounds, this.targets.width, this.targets.height);
+    if (!bounds) return null;
+    const fittedScale = this.getFlatFittedScale();
+    const { width, height } = this.resources.renderer.domElement;
+    const zoom = this.viewport.viewportZoom;
+    return {
+      width: Math.max(1, Math.round(bounds.width / this.targets.width * width * fittedScale.x * zoom)),
+      height: Math.max(1, Math.round(bounds.height / this.targets.height * height * fittedScale.y * zoom)),
+    };
+  }
+
+  captureImage(settings: ImageExportSettings, selection?: GridRect) {
+    const outputTexture = this.latestOutputTexture;
+    if (!outputTexture || this.resources.renderer.getContext().isContextLost()) {
+      throw new Error('The canvas is not ready for image export.');
     }
 
-    if (this.displayMode === 'planet') {
-      this.renderFittedTexture(outputTexture);
-      this.regionOutlinePass.render(this.regionOverlaySettings, 'fitted');
-      return;
+    if (selection) {
+      const bounds = intersectGridRect(selection, this.targets.width, this.targets.height);
+      const size = bounds ? this.getSelectionImageSize(bounds) : null;
+      if (!bounds || !size) throw new Error('Select cells in the flat grid to export a selection image.');
+      return captureSelectionImage(this.resources, {
+        sourceTexture: outputTexture,
+        bounds,
+        grid: { columns: this.targets.width, rows: this.targets.height },
+        size,
+        cellBackgroundColor: this.materials.texture.uniforms.cellBackgroundColor.value,
+        cellShape: this.materials.texture.uniforms.cellShape.value,
+      }, settings);
     }
 
-    this.renderViewportTexture(outputTexture);
-    if (!this.seedPreviewPass.render(outputTexture, this.visualSettings)) {
-      this.previewPass.render(outputTexture);
+    try {
+      // Re-present the composed image without advancing simulation or Persistence history.
+      this.presentOutputTexture(outputTexture, { overlays: false, advanceAnimation: false });
+      return captureCanvasImage(this.resources.renderer.domElement, settings);
+    } finally {
+      // toBlob has already copied the clean frame, so editing overlays can return immediately.
+      this.presentOutputTexture(outputTexture, { advanceAnimation: false });
     }
-
-    this.regionOutlinePass.render(this.regionOverlaySettings, 'viewport');
-    this.previewPass.renderSelection();
   }
 
   dispose() {
@@ -732,6 +754,41 @@ export class AutomataEngine {
       maxColumns: maxGridSize.width,
       maxRows: maxGridSize.height,
     };
+  }
+
+  private presentOutputTexture(
+    outputTexture: Texture,
+    { overlays = true, advanceAnimation = true }: {
+      overlays?: boolean;
+      advanceAnimation?: boolean;
+    } = {},
+  ) {
+    if (this.displayMode === 'planet' && this.planetViewSettings.projection === 'sphere') {
+      this.resources.renderPlanetTexture(
+        outputTexture,
+        overlays ? this.regionOverlaySettings : { ...this.regionOverlaySettings, visible: false },
+        this.ruleSplitSettings.selector,
+        this.targets.width,
+        this.targets.height,
+        advanceAnimation,
+      );
+      return;
+    }
+
+    if (this.displayMode === 'planet') {
+      this.renderFittedTexture(outputTexture);
+      if (overlays) this.regionOutlinePass.render(this.regionOverlaySettings, 'fitted');
+      return;
+    }
+
+    this.renderViewportTexture(outputTexture);
+    if (!overlays) return;
+    if (!this.seedPreviewPass.render(outputTexture, this.visualSettings)) {
+      this.previewPass.render(outputTexture);
+    }
+
+    this.regionOutlinePass.render(this.regionOverlaySettings, 'viewport');
+    this.previewPass.renderSelection();
   }
 
   private renderDisplayTarget() {

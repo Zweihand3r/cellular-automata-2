@@ -8,6 +8,10 @@ import type {
   VolumePlaybackSettings,
 } from '../volumeEngineTypes';
 import { startVolumeEnginePlaybackLoop } from './volumeEnginePlayback';
+import {
+  registerCanvasExportSource,
+  updateCanvasExportSize,
+} from '../../../../state/useCanvasExportStore';
 
 export function useVolumeAutomataEngine(
   settings: VolumeEngineSettings,
@@ -35,10 +39,16 @@ export function useVolumeAutomataEngine(
       ...initialSettingsRef.current,
     });
     engineRef.current = engine;
+    const unregisterCanvasExport = registerCanvasExportSource({
+      canvas,
+      instrumentMode: '3d',
+      captureImage: (settings) => engine.captureImage(settings),
+    });
 
     const resizeObserver = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
       engine.resize(width, height);
+      updateCanvasExportSize(canvas);
     });
     resizeObserver.observe(canvas);
 
@@ -51,6 +61,7 @@ export function useVolumeAutomataEngine(
     return () => {
       stopPlaybackLoop();
       resizeObserver.disconnect();
+      unregisterCanvasExport();
       engine.dispose();
       engineRef.current = null;
     };

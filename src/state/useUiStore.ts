@@ -28,6 +28,7 @@ export type ControlSectionId =
   | 'snapshots-quick'
   | 'snapshots-clipboard'
   | 'snapshots-randomizer'
+  | 'export'
   | 'grid'
   | 'planet'
   | 'brush'
@@ -114,6 +115,7 @@ const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   'snapshots-quick': false,
   'snapshots-clipboard': false,
   'snapshots-randomizer': false,
+  export: true,
   grid: true,
   planet: false,
   brush: true,

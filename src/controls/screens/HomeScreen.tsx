@@ -7,6 +7,7 @@ import { formatRuleNotation } from '../../simulation/rules/ruleNotation';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { BrushSection } from '../sections/BrushSection';
 import { SelectionSection } from '../sections/SelectionSection';
+import { ExportSection } from '../sections/ExportSection';
 import { GridSection } from '../sections/GridSection';
 import { LineagesSection } from '../sections/LineagesSection';
 import { PlanetSection } from '../sections/PlanetSection';
@@ -100,6 +101,8 @@ export function HomeScreenSections({
         <PatternsSection onPatternCatalogueOpen={onPatternCatalogueOpen} />
 
         <SnapshotsSection onSnapshotsOpen={onSnapshotsOpen} />
+
+        <ExportSection />
 
         <SettingsSection
           onControlsOpen={onControlsOpen}

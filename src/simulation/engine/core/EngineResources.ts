@@ -70,6 +70,7 @@ export class EngineResources {
     ruleSplitSelector: RuleSplitSelector,
     gridWidth: number,
     gridHeight: number,
+    advanceAnimation = true,
   ) {
     this.planetPresenter.render(
       this.renderer,
@@ -78,6 +79,7 @@ export class EngineResources {
       ruleSplitSelector,
       gridWidth,
       gridHeight,
+      advanceAnimation,
     );
   }
 
