@@ -39,13 +39,6 @@ const generalControls: ControlReferenceItem[] = [
   { control: createKeyCombo('Shift', '4'), action: 'Moore 24 neighborhood' },
   { control: createKeyCombo('Shift', 'Q'), action: 'Previous neighborhood' },
   { control: createKeyCombo('Shift', 'E'), action: 'Next neighborhood' },
-  {
-    control: createControlCombo(
-      { type: 'key', label: 'Shift' },
-      { type: 'mouse-wheel', label: 'Mouse wheel' },
-    ),
-    action: 'Speed up/down',
-  },
 ];
 
 const visualControls: ControlReferenceItem[] = [
@@ -59,6 +52,13 @@ const visualControls: ControlReferenceItem[] = [
 const flatGeneralControls: ControlReferenceItem[] = [
   { control: { type: 'key', label: 'B' }, action: 'Activate/deactivate brush' },
   ...generalControls,
+  {
+    control: createControlCombo(
+      { type: 'key', label: 'Shift' },
+      { type: 'mouse-wheel', label: 'Mouse wheel' },
+    ),
+    action: 'Speed up/down',
+  },
 ];
 
 const flatViewControls: ControlReferenceItem[] = [
@@ -76,6 +76,11 @@ const selectionControls: ControlReferenceItem[] = [
 const planetViewControls: ControlReferenceItem[] = [
   { control: { type: 'mouse-wheel', label: 'Mouse wheel' }, action: 'Zoom camera' },
   { control: { type: 'mouse-button', button: 'left', label: 'LMB' }, action: 'Orbit camera' },
+];
+
+const landscapeViewControls: ControlReferenceItem[] = [
+  ...planetViewControls,
+  { control: { type: 'mouse-button', button: 'right', label: 'RMB' }, action: 'Pan camera' },
 ];
 
 export function ControlsScreen({ onBack }: ControlsScreenProps) {
@@ -106,8 +111,8 @@ export function ControlsScreen({ onBack }: ControlsScreenProps) {
           />
         )}
         <ControlReferenceGroup
-          title={displayMode === 'planet' ? 'Planet view' : 'Flat view'}
-          items={displayMode === 'planet' ? planetViewControls : flatViewControls}
+          title={displayMode === 'landscape' ? 'Landscape view' : displayMode === 'planet' ? 'Planet view' : 'Flat view'}
+          items={displayMode === 'landscape' ? landscapeViewControls : displayMode === 'planet' ? planetViewControls : flatViewControls}
         />
         <ControlReferenceGroup
           title="Visual"
@@ -115,7 +120,7 @@ export function ControlsScreen({ onBack }: ControlsScreenProps) {
         />
         <ControlReferenceGroup
           title="General"
-          items={displayMode === 'planet' ? generalControls : flatGeneralControls}
+          items={displayMode === 'flat' ? flatGeneralControls : generalControls}
         />
       </PanelScreenContent>
       {scrollbar}

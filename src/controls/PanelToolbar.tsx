@@ -51,6 +51,8 @@ import {
 } from '../state/useUiStore';
 import { BrushToolbarContext } from './components/domain/brush/BrushToolbarContext';
 import { CanvasToolToolbarControl } from './components/domain/canvas/CanvasToolToolbarControl';
+import { LandscapeCameraToolbarControl } from './components/domain/camera/LandscapeCameraToolbarControl';
+import { LandscapeCameraToolbarContext } from './components/domain/camera/LandscapeCameraToolbarContext';
 import { PanelModeToolbarControl } from './components/domain/panel/PanelModeToolbarControl';
 import { RandomizeToolbarContext } from './components/domain/randomizer/RandomizeToolbarContext';
 import {
@@ -176,6 +178,10 @@ export function PanelToolbar({
     (state) => state.setRandomizerStrategy,
   );
   const activeCanvasTool = useInstrumentStore((state) => state.activeCanvasTool);
+  const displayMode = useInstrumentStore((state) => state.displayMode);
+  const landscapeCameraProjection = useInstrumentStore((state) => state.landscapeCameraProjection);
+  const setLandscapeCameraProjection = useInstrumentStore((state) => state.setLandscapeCameraProjection);
+  const resetLandscapeCamera = useInstrumentStore((state) => state.resetLandscapeCamera);
   const brushApplicationMode = useInstrumentStore(
     (state) => state.brushApplicationMode,
   );
@@ -341,6 +347,12 @@ export function PanelToolbar({
     guardToolbarHover('transition');
     setToolbarContext({ type: 'selection' });
   }, [guardToolbarHover]);
+  const openCameraContext = useCallback((event: MouseEvent<HTMLButtonElement>) => {
+    setExpandedControl(null);
+    setToolContextAutoFocus(event.button === 0);
+    guardToolbarHover('transition');
+    setToolbarContext({ type: 'camera' });
+  }, [guardToolbarHover]);
   const closeToolContext = useCallback((restoreFocus = false) => {
     setToolbarContext(null);
 
@@ -492,6 +504,7 @@ export function PanelToolbar({
         : activeToolbarContextType === 'rule'
           ? ruleContextAutoFocus
           : activeToolbarContextType === 'brush' || activeToolbarContextType === 'selection'
+            || activeToolbarContextType === 'camera'
             ? toolContextAutoFocus
             : activeToolbarContextType === 'visual-presets'
               || activeToolbarContextType === 'visual-timing'
@@ -517,9 +530,11 @@ export function PanelToolbar({
               ? '.brush-toolbar-tip-trigger'
               : activeToolbarContextType === 'selection'
                 ? '.selection-toolbar-context button:not(:disabled)'
-                : activeToolbarContextType === 'visual-timing'
-                  ? '.visual-timing-toolbar-context button:not(:disabled), .visual-timing-toolbar-context input:not(:disabled)'
-                  : undefined;
+                : activeToolbarContextType === 'camera'
+                  ? '.landscape-camera-toolbar-context button:not(:disabled)'
+                  : activeToolbarContextType === 'visual-timing'
+                    ? '.visual-timing-toolbar-context button:not(:disabled), .visual-timing-toolbar-context input:not(:disabled)'
+                    : undefined;
   const closeActiveToolbarContext = useCallback((restoreFocus = false) => {
     if (activeToolbarContextType === 'transport') {
       closeTransportContext(restoreFocus);
@@ -529,7 +544,8 @@ export function PanelToolbar({
       closeSeedContext(restoreFocus);
     } else if (activeToolbarContextType === 'rule') {
       closeRuleContext(restoreFocus);
-    } else if (activeToolbarContextType === 'brush' || activeToolbarContextType === 'selection') {
+    } else if (activeToolbarContextType === 'brush' || activeToolbarContextType === 'selection'
+      || activeToolbarContextType === 'camera') {
       closeToolContext(restoreFocus);
     } else if (
       activeToolbarContextType === 'visual-presets'
@@ -753,6 +769,22 @@ export function PanelToolbar({
               onRequestClose={closeToolContext}
             />
           </motion.div>
+        ) : toolbarContext?.type === 'camera' ? (
+          <motion.div
+            key="camera"
+            animate={{ opacity: 1 }}
+            className="panel-toolbar-page"
+            exit={{ opacity: 0 }}
+            initial={{ opacity: 0 }}
+            transition={activeToolbarPageTransition}
+          >
+            <LandscapeCameraToolbarContext
+              projection={landscapeCameraProjection}
+              onProjectionChange={setLandscapeCameraProjection}
+              onReset={resetLandscapeCamera}
+              onRequestClose={closeToolContext}
+            />
+          </motion.div>
         ) : toolbarContext?.type === 'visual-presets' ? (
           <motion.div
             key="visual-presets"
@@ -876,14 +908,24 @@ export function PanelToolbar({
               </div>
 
               <div className="toolbar-button-slot canvas-tools-toolbar-slot">
-                <CanvasToolToolbarControl
-                  buttonRef={toolsButtonRef}
-                  tool={activeCanvasTool}
-                  onBrushContextMenu={openBrushContext}
-                  onExpandedChange={handleToolsExpandedChange}
-                  onSelectionContextMenu={openSelectionContext}
-                  onToolChange={setActiveCanvasTool}
-                />
+                {displayMode === 'landscape' ? (
+                  <LandscapeCameraToolbarControl
+                    buttonRef={toolsButtonRef}
+                    projection={landscapeCameraProjection}
+                    onContextMenu={openCameraContext}
+                    onExpandedChange={handleToolsExpandedChange}
+                    onProjectionChange={setLandscapeCameraProjection}
+                  />
+                ) : (
+                  <CanvasToolToolbarControl
+                    buttonRef={toolsButtonRef}
+                    tool={activeCanvasTool}
+                    onBrushContextMenu={openBrushContext}
+                    onExpandedChange={handleToolsExpandedChange}
+                    onSelectionContextMenu={openSelectionContext}
+                    onToolChange={setActiveCanvasTool}
+                  />
+                )}
               </div>
 
               <div className="toolbar-button-slot">

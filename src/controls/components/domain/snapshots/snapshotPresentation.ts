@@ -403,7 +403,9 @@ function createGridLabel(snapshot: InstrumentSnapshot) {
   const dimensions = snapshot.grid
     ? `${snapshot.grid.columns} × ${snapshot.grid.rows}`
     : 'Current size';
-  const display = snapshot.state.displayMode === 'planet' ? 'Planet' : 'Flat';
+  const display = snapshot.state.displayMode === 'landscape'
+    ? 'Landscape (2.5D)'
+    : snapshot.state.displayMode === 'planet' ? 'Planet' : 'Flat';
   const boundary = snapshot.state.wrapGrid ? 'wrap' : 'bounded';
 
   return `${dimensions} · ${display} · ${boundary}`;

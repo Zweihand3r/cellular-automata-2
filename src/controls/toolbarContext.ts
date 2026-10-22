@@ -11,6 +11,7 @@ export type PanelToolbarContext =
   | { type: 'rule'; page: RuleToolbarPage }
   | { type: 'brush'; page: BrushToolbarPage }
   | { type: 'selection' }
+  | { type: 'camera' }
   | { type: 'visual-presets' }
   | { type: 'visual-timing'; layer: VisualTimingLayer }
   | null;

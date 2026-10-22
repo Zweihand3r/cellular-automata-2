@@ -36,6 +36,13 @@ Resizing snaps to cells, keeps the top-left fixed, and clamps to at least one ce
 and the grid edge.
 A grid dimension change clears the selection and capture.
 
+The visible 2.5D mode shares this grid through Landscape but does not expose
+brush or selection editing. Its camera controls replace the toolbar Tools slot;
+brush/selection sections and catalogue brush/capture actions are hidden. The
+active tool and bounds remain remembered for returning to 2D. Display changes
+cancel active pointer gestures, and Flat-only shortcut/input guards remain
+authoritative even when a tool is remembered.
+
 Right-clicking an actual selected cell in flat Selection mode opens a React-owned
 context dialog at the pointer, with Add to patterns, Save PNG and Clear selection.
 The pointer layer only reports client coordinates; it neither opens UI nor reads GPU

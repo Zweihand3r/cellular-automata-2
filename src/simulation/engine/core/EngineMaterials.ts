@@ -164,7 +164,8 @@ export class EngineMaterials {
         },
         ...createRuleSplitSelectorMaterialUniforms(ruleSplitSettings.selector),
         cellSizingEnabled: {
-          value: visualSettings.cellSizingEnabled && displayMode === 'flat',
+          value: visualSettings.outputMode === 'composed'
+            && visualSettings.cellSizingEnabled && displayMode !== 'planet',
         },
         livingCellSizingMode: {
           value: cellSizingModeToUniform(visualSettings.cellSizing.living.mode),

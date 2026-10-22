@@ -18,6 +18,7 @@ import {
   MIN_CELL_FILL,
 } from '../../constants/cellSizing';
 import { CELL_SHAPES } from '../../constants/cellShapes';
+import { MIN_CELL_HEIGHT, MAX_CELL_HEIGHT } from '../../constants/landscape';
 import { isPatternId } from '../../simulation/patterns/patternCatalog';
 import { decodeEmbeddedPattern, isUserPatternId } from '../../simulation/patterns/userPattern';
 import {
@@ -809,7 +810,18 @@ function validateFlatEnums(value: unknown) {
     return;
   }
 
-  assertEnum(value, 'displayMode', ['flat', 'planet']);
+  assertEnum(value, 'displayMode', ['flat', 'landscape', 'planet']);
+  assertEnum(value, 'landscapeCameraProjection', ['perspective', 'orthographic']);
+  if (isRecord(value.landscape)) {
+    for (const layer of ['living', 'refractory', 'trails']) {
+      const profile = value.landscape[layer];
+      if (isRecord(profile)) {
+        assertEnum(profile, 'mode', layer === 'refractory'
+          ? ['fixed', 'grow', 'shrink']
+          : ['fixed', 'grow', 'shrink', 'pulse']);
+      }
+    }
+  }
   assertEnum(
     value,
     'ruleNeighborhood',
@@ -1032,6 +1044,16 @@ function validateFlatStateRelations(value: Record<string, unknown>) {
   );
   assertNumberInRange(value, 'lineageMixAmount', 0, 1);
   assertNumberInRange(value, 'persistenceAmount', 0, 1);
+  if (isRecord(value.landscape)) {
+    for (const layer of ['living', 'refractory', 'trails']) {
+      const profile = value.landscape[layer];
+      if (isRecord(profile)) {
+        const path = `state.landscape.${layer}`;
+        assertNumberInRange(profile, 'minHeight', MIN_CELL_HEIGHT, MAX_CELL_HEIGHT, path);
+        assertNumberInRange(profile, 'maxHeight', Number(profile.minHeight), MAX_CELL_HEIGHT, path);
+      }
+    }
+  }
 
   validateCellSizingRelations(value);
 

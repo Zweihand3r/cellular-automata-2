@@ -31,19 +31,19 @@ uniform vec2 trailCellSizingRange;`
     visualSource == VOLUME_VISUAL_SOURCE_AGE ||
     visualSource == VOLUME_VISUAL_SOURCE_MONO
   ) {
-    instanceVoxelFill = cellFillFor(
+    instanceVoxelFill = cellSizingValueFor(
       livingCellSizingMode,
       livingCellSizingRange,
       phase
     );
   } else if (visualSource == VOLUME_VISUAL_SOURCE_REFRACTORY) {
-    instanceVoxelFill = cellFillFor(
+    instanceVoxelFill = cellSizingValueFor(
       refractoryCellSizingMode,
       refractoryCellSizingRange,
       refractoryProgress
     );
   } else if (visualSource == VOLUME_VISUAL_SOURCE_TRAILS) {
-    instanceVoxelFill = cellFillFor(
+    instanceVoxelFill = cellSizingValueFor(
       trailCellSizingMode,
       trailCellSizingRange,
       phase

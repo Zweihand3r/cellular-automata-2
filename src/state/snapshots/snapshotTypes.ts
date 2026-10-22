@@ -1,4 +1,5 @@
 import type { DisplayMode } from '../../constants/displayModes';
+import type { LandscapeCameraProjection, LandscapeSettings } from '../../constants/landscape';
 import type { Lineage } from '../../constants/lineages';
 import type {
   TrailOnset,
@@ -88,6 +89,8 @@ export type FlatInstrumentSnapshotState = {
   lineages: Lineage[];
   selectedLineageId: number;
   displayMode: DisplayMode;
+  landscape: LandscapeSettings;
+  landscapeCameraProjection: LandscapeCameraProjection;
   wrapGrid: boolean;
   viewportZoom: number;
   planetAtmosphereMode: PlanetAtmosphereMode;

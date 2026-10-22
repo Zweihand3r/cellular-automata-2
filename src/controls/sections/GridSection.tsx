@@ -30,6 +30,7 @@ const GRID_RESOLUTION_SHORT_LABELS: Record<GridResolutionMode, string> = {
 
 export function GridSection() {
   const cellSize = useInstrumentStore((state) => state.cellSize);
+  const displayMode = useInstrumentStore((state) => state.displayMode);
   const gridResolutionMode = useInstrumentStore((state) => state.gridResolutionMode);
   const manualGridColumns = useInstrumentStore((state) => state.manualGridColumns);
   const manualGridRows = useInstrumentStore((state) => state.manualGridRows);
@@ -142,17 +143,19 @@ export function GridSection() {
         label="Wrap grid"
         onChange={setWrapGrid}
       />
-      <ControlRow as="label">
-        <span>Zoom</span>
-        <Slider
-          min="1"
-          max="24"
-          step="0.1"
-          value={viewportZoom}
-          onChange={(event) => setViewportZoom(Number(event.currentTarget.value))}
-        />
-        <output>{viewportZoom.toFixed(1)}x</output>
-      </ControlRow>
+      {displayMode === 'flat' && (
+        <ControlRow as="label">
+          <span>Zoom</span>
+          <Slider
+            min="1"
+            max="24"
+            step="0.1"
+            value={viewportZoom}
+            onChange={(event) => setViewportZoom(Number(event.currentTarget.value))}
+          />
+          <output>{viewportZoom.toFixed(1)}x</output>
+        </ControlRow>
+      )}
     </CollapsibleSection>
   );
 }

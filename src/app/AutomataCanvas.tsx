@@ -89,6 +89,9 @@ export function AutomataCanvas() {
   const manualGridColumns = useInstrumentStore((state) => state.manualGridColumns);
   const manualGridRows = useInstrumentStore((state) => state.manualGridRows);
   const displayMode = useInstrumentStore((state) => state.displayMode);
+  const landscape = useInstrumentStore((state) => state.landscape);
+  const landscapeCameraProjection = useInstrumentStore((state) => state.landscapeCameraProjection);
+  const landscapeCameraResetToken = useInstrumentStore((state) => state.landscapeCameraResetToken);
   const wrapGrid = useInstrumentStore((state) => state.wrapGrid);
   const viewportZoom = useInstrumentStore((state) => state.viewportZoom);
   const planetAtmosphereMode = useInstrumentStore((state) => state.planetAtmosphereMode);
@@ -345,6 +348,8 @@ export function AutomataCanvas() {
         cellShape,
         cellSizing,
         cellSizingEnabled,
+        landscape,
+        landscapeCameraProjection,
         indexedLineageCount: lineages.length,
         lineageColorEnabled,
         deathLineagesEnabled,
@@ -378,6 +383,8 @@ export function AutomataCanvas() {
       cellShape,
       cellSizing,
       cellSizingEnabled,
+      landscape,
+      landscapeCameraProjection,
       trailGradientStops,
       trailLength,
       trailLoop,
@@ -413,6 +420,7 @@ export function AutomataCanvas() {
     seedSourceAvailable,
     retainedImageSeedAsset: imageSeedAsset,
     displayMode,
+    landscapeCameraResetToken,
     planetViewSettings,
     burstSteps,
     burstToken,

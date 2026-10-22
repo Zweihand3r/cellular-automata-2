@@ -90,6 +90,70 @@ Background. Glow and Persistence are paused without changing their stored
 settings while sizing is enabled in Flat display. Planet output does not
 currently apply cell sizing.
 
+### Landscape (2.5D)
+
+The mode picker presents 2D, 2.5D, and 3D. Internally there are two simulation
+families: `InstrumentMode` remains `2d | 3d`, while the visible
+`InstrumentViewMode` is derived from that family and the current display.
+Landscape selects 2.5D; returning to 2D selects Flat. Mode changes use
+`setInstrumentViewMode`, and snapshots retain their existing 2D/3D types.
+Restoring a 2D snapshot containing Landscape therefore also selects 2.5D in
+the picker without a separate serialized UI-mode flag.
+
+Landscape is a spatial presentation of the existing 2D instrument. It shares
+the same live state texture, rules, grid, lifecycle
+timing, seeds, colors, and transport. Switching Flat/Landscape does not recreate
+the engine, resize the grid, or reseed it. Both views use the same grid-resolution
+policy; explicit resolution changes and canvas resizes retain ordinary 2D behavior.
+
+`LandscapePresenter` lazily creates one GPU-driven box instance per grid cell.
+The existing display pass supplies composed colors (including lineage) and
+footprint fill. Landscape uses square footprints, independently controlled by
+Cell sizing. Living, Refractory, and Trails height profiles reuse the shared
+Fixed/Grow/Shrink/Pulse curves and the same layer visibility, precedence, onset,
+and regional state-count interpretation as Flat. Refractory excludes Pulse.
+Heights are measured in cell widths, from zero to 32, and columns are anchored
+to the ground. Zero-height cells are clipped. Terminal Trails with nonzero
+minimum height remain visible until rebirth or clearing; height is not expiry.
+
+Perspective (the default) and Orthographic cameras share Orbit controls for
+rotation, zoom, pan, and reset, including while simulation is paused.
+Camera damping advances once per animation frame, independently of simulation
+speed and burst stepping. Rendering and export do not advance it. Switching
+projection preserves the orbit target, viewing direction, and vertical span at
+the target. Camera projection is serialized as the additive top-level
+`landscapeCameraProjection` setting; camera pose remains session-only. The View section owns
+height controls, while Cell sizing continues to own footprints. Brush,
+selection, and Seed Designer overlays remain Flat-only; seeds can still be
+explicitly applied in Landscape. Region visualization uses the shared analytic
+layout and grid aspect on both columns and ground.
+
+The View section appears in 2.5D and selects its presentation type, currently
+Landscape. The toolbar replaces canvas tools with camera projection controls;
+right-clicking opens projection and Reset controls. Changing views remounts
+only the toolbar, dismissing its old contexts without recreating the engine.
+Brush settings, active tool, and selection bounds are retained for returning to
+Flat; tool sections, catalogue brush/capture actions, shortcuts, and pointer
+editing are unavailable in Landscape.
+
+Planet integration into 2.5D is deferred. It remains on the existing console
+and snapshot path with its existing grid-sizing behavior. A later integration
+should make Planet consume the shared grid without implicitly resizing or
+reseeding it, then expose it as another View type and remember the last spatial
+type when leaving 2.5D. Do not add a third simulation store or snapshot family.
+
+Glow and Persistence are paused in Landscape without changing their settings.
+View image export includes the current geometry and camera, omits region
+visualization, and does not advance simulation or camera damping. The console
+state-texture override uses raw RGB with fixed one-cell heights and full
+footprints, retaining the stored height settings for composed output.
+
+Snapshots capture the complete additive top-level `landscape` configuration
+and `displayMode: 'landscape'` within the current 2D schema. Omitted Landscape
+configuration in partial current-version imports comes from defaults; supplied
+profiles must be complete. No history slices or additional simulation channels
+are stored.
+
 Volume presentation keeps one indexed cube instance per coordinate, clips
 hidden instances in the vertex shader, uses an opaque discard-free fragment
 path, and traverses from the camera-facing corner. Its Cell sizing profiles

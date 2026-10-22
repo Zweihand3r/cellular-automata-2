@@ -103,7 +103,7 @@ export function useInstrumentShortcuts() {
         const digit = getDigitShortcut(event);
 
         if (digit !== null && !event.altKey) {
-          if (state.activeCanvasTool === 'brush' && state.displayMode !== 'planet') {
+          if (state.activeCanvasTool === 'brush' && state.displayMode === 'flat') {
             const brushShape = BRUSH_SHAPE_SHORTCUTS[digit];
 
             if (!brushShape) {
@@ -146,7 +146,7 @@ export function useInstrumentShortcuts() {
       const state = useInstrumentStore.getState();
 
       if (shortcutAction) {
-        if (state.displayMode === 'planet' && event.key.toLowerCase() === 'b') {
+        if (state.displayMode !== 'flat' && event.key.toLowerCase() === 'b') {
           return;
         }
 
@@ -192,7 +192,7 @@ export function useInstrumentShortcuts() {
       const direction = event.deltaY < 0 ? 1 : -1;
       const state = useInstrumentStore.getState();
 
-      if (state.displayMode === 'planet') {
+      if (state.displayMode !== 'flat') {
         return;
       }
 

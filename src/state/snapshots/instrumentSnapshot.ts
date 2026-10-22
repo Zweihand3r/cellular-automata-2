@@ -2,6 +2,7 @@ import type { AgeGradientStop } from '../../constants/visualPresets';
 import type { CanvasTool } from '../../constants/canvasTools';
 import { captureEmbeddedUserPattern } from '../../simulation/patterns/patternCatalog';
 import { cloneCellSizingSettings } from '../../constants/cellSizing';
+import { cloneLandscapeSettings } from '../../constants/landscape';
 import { hasMultipleLineages } from '../../constants/lineages';
 import { CELL_SIZE_OPTIONS } from '../../constants/options';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
@@ -153,6 +154,8 @@ function cloneSnapshotState(
     lineages: state.lineages.map((lineage) => ({ ...lineage })),
     selectedLineageId: state.selectedLineageId,
     displayMode: state.displayMode,
+    landscape: cloneLandscapeSettings(state.landscape),
+    landscapeCameraProjection: state.landscapeCameraProjection,
     wrapGrid: state.wrapGrid,
     viewportZoom: state.viewportZoom,
     planetAtmosphereMode: state.planetAtmosphereMode,
@@ -235,6 +238,8 @@ function createInstrumentStatePatch(
     lineages: state.lineages.map((lineage) => ({ ...lineage })),
     selectedLineageId: state.selectedLineageId,
     displayMode: state.displayMode,
+    landscape: cloneLandscapeSettings(state.landscape),
+    landscapeCameraProjection: state.landscapeCameraProjection,
     wrapGrid: state.wrapGrid,
     viewportZoom: state.viewportZoom,
     planetAtmosphereMode: state.planetAtmosphereMode,

@@ -9,13 +9,15 @@ export function VisualEffectsControls() {
     (state) => state.cellSizingEnabled,
   );
   const displayMode = useInstrumentStore((state) => state.displayMode);
-  const effectsPaused = cellSizingEnabled && displayMode === 'flat';
+  const effectsPaused = displayMode === 'landscape' || (cellSizingEnabled && displayMode === 'flat');
 
   return (
     <div className="visual-effects-controls">
       {effectsPaused && (
         <ControlOverrideNote>
-          Glow and Persistence are paused while cell sizing is enabled.
+          {displayMode === 'landscape'
+            ? 'Glow and Persistence are paused in Landscape view.'
+            : 'Glow and Persistence are paused while cell sizing is enabled.'}
         </ControlOverrideNote>
       )}
       <fieldset

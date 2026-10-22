@@ -1,6 +1,7 @@
 import type { StateCreator } from 'zustand';
 import type { CanvasTool } from '../../constants/canvasTools';
 import type { DisplayMode } from '../../constants/displayModes';
+import type { LandscapeCameraProjection, LandscapeSettings } from '../../constants/landscape';
 import type { CellShape } from '../../constants/cellShapes';
 import type {
   CellSizingLayerId,
@@ -128,6 +129,9 @@ export type GridActions = {
 
 export type DisplayState = {
   displayMode: DisplayMode;
+  landscape: LandscapeSettings;
+  landscapeCameraProjection: LandscapeCameraProjection;
+  landscapeCameraResetToken: number;
   planetAtmosphereMode: PlanetAtmosphereMode;
   planetMapWidth: number;
   planetProjection: PlanetProjectionMode;
@@ -136,6 +140,11 @@ export type DisplayState = {
 
 export type DisplayActions = {
   setDisplayMode: (displayMode: DisplayMode) => void;
+  setLandscapeCameraProjection: (projection: LandscapeCameraProjection) => void;
+  setLandscapeHeightMode: (layer: CellSizingLayerId, mode: CellSizingMode) => void;
+  setLandscapeMinHeight: (layer: CellSizingLayerId, height: number) => void;
+  setLandscapeMaxHeight: (layer: CellSizingLayerId, height: number) => void;
+  resetLandscapeCamera: () => void;
   setPlanetAtmosphereMode: (planetAtmosphereMode: PlanetAtmosphereMode) => void;
   setPlanetMapWidth: (planetMapWidth: number) => void;
   setPlanetProjection: (planetProjection: PlanetProjectionMode) => void;

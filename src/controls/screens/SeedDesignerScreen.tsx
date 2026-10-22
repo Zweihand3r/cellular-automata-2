@@ -17,6 +17,7 @@ import { PatternCollectionList } from '../components/domain/patterns/PatternColl
 import { Button } from '../components/ui/Button';
 import { CompactActionList } from '../components/ui/CompactActionList';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
+import { ControlOverrideNote } from '../components/layout/ControlOverrideNote';
 import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
 import { Switch } from '../components/ui/Switch';
 import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
@@ -123,6 +124,11 @@ export function SeedDesignerScreen({
       >
         {!isPlanetMode && (
           <PanelScreenInset className="seed-designer-editor">
+            {displayMode === 'landscape' && (
+              <ControlOverrideNote>
+                Seed preview is available in Flat view. Apply to seed the Landscape grid.
+              </ControlOverrideNote>
+            )}
             <ControlFieldRow
               label={<ControlLockLabel label="Mode" target="seedMode" />}
             >

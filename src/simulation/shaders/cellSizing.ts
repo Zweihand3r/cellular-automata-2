@@ -54,8 +54,8 @@ float cellSizingFactor(float mode, float phase) {
   return smoothCellSizingUnit(pulse);
 }
 
-float cellFillFor(float mode, vec2 fillRange, float phase) {
-  return mix(fillRange.x, fillRange.y, cellSizingFactor(mode, phase));
+float cellSizingValueFor(float mode, vec2 valueRange, float phase) {
+  return mix(valueRange.x, valueRange.y, cellSizingFactor(mode, phase));
 }
 `;
 

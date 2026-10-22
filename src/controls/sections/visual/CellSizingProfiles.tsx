@@ -11,9 +11,8 @@ import {
   REFRACTORY_CELL_SIZING_SELECT_OPTIONS,
 } from '../../components/domain/visual/cellSizingMotionOptions';
 import { ControlOverrideNote } from '../../components/layout/ControlOverrideNote';
-import { ControlRow } from '../../components/layout/ControlRow';
-import { Select, type SelectItem } from '../../components/ui/select/Select';
-import { Slider } from '../../components/ui/Slider';
+import type { SelectItem } from '../../components/ui/select/Select';
+import { CellMotionProfileControls } from '../../components/domain/visual/CellMotionProfileControls';
 import { Switch } from '../../components/ui/Switch';
 import './CellSizingControls.css';
 
@@ -139,68 +138,26 @@ function CellSizingProfileControls({
   onMinFillChange,
   onModeChange,
 }: CellSizingProfileControlsProps) {
-  const fixed = profile.mode === 'fixed';
-
   return (
-    <div
-      aria-label={`${label} sizing`}
-      className="cell-sizing-profile"
-      role="group"
+    <CellMotionProfileControls
+      label={label}
+      mode={profile.mode}
+      modeOptions={modeOptions}
+      minimum={Math.round(profile.minFill * 100)}
+      maximum={Math.round(profile.maxFill * 100)}
+      range={{
+        min: MIN_CELL_FILL * 100,
+        max: MAX_CELL_FILL * 100,
+        step: 1,
+        suffix: '%',
+        label: 'cell fill',
+        fixedLabel: 'Fill',
+      }}
+      onModeChange={(mode) => onModeChange(layer, mode)}
+      onMinimumChange={(value) => onMinFillChange(layer, value / 100)}
+      onMaximumChange={(value) => onMaxFillChange(layer, value / 100)}
     >
-      <div className="cell-sizing-profile-heading">
-        <h3>{label}</h3>
-        <Select
-          ariaLabel={`${label} sizing motion`}
-          options={modeOptions}
-          value={profile.mode}
-          onChange={(mode) => onModeChange(layer, mode)}
-        />
-      </div>
-
-      {!fixed && (
-        <FillControl
-          label="Minimum"
-          max={profile.maxFill}
-          value={profile.minFill}
-          onChange={(value) => onMinFillChange(layer, value)}
-        />
-      )}
-
-      <FillControl
-        label={fixed ? 'Fill' : 'Maximum'}
-        max={MAX_CELL_FILL}
-        value={profile.maxFill}
-        onChange={(value) => onMaxFillChange(layer, value)}
-      />
-
       {children}
-    </div>
-  );
-}
-
-type FillControlProps = {
-  label: string;
-  max: number;
-  value: number;
-  onChange: (value: number) => void;
-};
-
-function FillControl({ label, max, value, onChange }: FillControlProps) {
-  return (
-    <ControlRow>
-      <span>{label}</span>
-      <Slider
-        aria-label={`${label} cell fill`}
-        max={max * 100}
-        min={MIN_CELL_FILL * 100}
-        step={1}
-        value={Math.round(value * 100)}
-        valueInput={{
-          ariaLabel: `${label} cell fill value`,
-          onChange: (nextValue) => onChange(nextValue / 100),
-          suffix: '%',
-        }}
-      />
-    </ControlRow>
+    </CellMotionProfileControls>
   );
 }

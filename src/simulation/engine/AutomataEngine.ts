@@ -658,7 +658,19 @@ export class AutomataEngine {
     this.render();
   }
 
-  renderPlanetAnimationFrame(automataFrameRendered = false) {
+  resetLandscapeCamera() {
+    this.resources.resetLandscapeCamera();
+    this.render();
+  }
+
+  renderViewAnimationFrame(automataFrameRendered = false) {
+    if (this.displayMode === 'landscape') {
+      // Camera damping runs once per animation frame, independent of simulation steps.
+      if (this.latestOutputTexture && this.resources.updateLandscapeCamera()) {
+        this.presentOutputTexture(this.latestOutputTexture, { advanceAnimation: false });
+      }
+      return;
+    }
     if (
       this.displayMode !== 'planet' ||
       this.planetViewSettings.projection !== 'sphere' ||
@@ -763,6 +775,18 @@ export class AutomataEngine {
       advanceAnimation?: boolean;
     } = {},
   ) {
+    if (this.displayMode === 'landscape') {
+      this.resources.renderLandscapeTexture(
+        this.targets.readTarget.texture,
+        outputTexture,
+        this.targets.width,
+        this.targets.height,
+        this.visualSettings,
+        this.ruleSplitSettings,
+        overlays ? this.regionOverlaySettings : { ...this.regionOverlaySettings, visible: false },
+      );
+      return;
+    }
     if (this.displayMode === 'planet' && this.planetViewSettings.projection === 'sphere') {
       this.resources.renderPlanetTexture(
         outputTexture,
@@ -817,7 +841,7 @@ export class AutomataEngine {
   private renderOutputTexture(): Texture {
     let outputTexture = this.targets.displayTarget.texture;
 
-    if (this.visualSettings.outputMode === 'state-texture') {
+    if (this.visualSettings.outputMode === 'state-texture' || this.displayMode === 'landscape') {
       this.persistenceWasEnabled = false;
       return outputTexture;
     }
@@ -861,7 +885,7 @@ export class AutomataEngine {
   private isCellSizingEffective() {
     return this.visualSettings.outputMode === 'composed'
       && this.visualSettings.cellSizingEnabled
-      && this.displayMode === 'flat';
+      && this.displayMode !== 'planet';
   }
 
   private syncCellPresentationUniforms() {

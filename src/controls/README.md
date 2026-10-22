@@ -125,6 +125,13 @@ UI changes.
 
 ## Shared interaction paths
 
+- The instrument picker exposes 2D / 2.5D / 3D. Its visible mode is derived from
+  the simulation family and display state through `useInstrumentViewMode`;
+  `setInstrumentViewMode` is the shared mode action. 2D and 2.5D keep the same
+  canvas/engine mounted. 2.5D currently exposes Landscape in the View section,
+  with camera projection and Reset controls replacing the toolbar Tools slot.
+  Changing display remounts only the toolbar to dismiss stale tool contexts.
+  Planet integration remains deferred; see `src/visual/README.md`.
 - Panel-mode and canvas-tool selectors share `ExpandingToolbarRadioControl` for
   horizontal expansion, radio selection, keyboard navigation and focus return.
   Option right-clicks open contextual controls without changing the selected

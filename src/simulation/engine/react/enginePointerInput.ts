@@ -262,7 +262,7 @@ export function attachEnginePointerInput({
   };
 
   const handlePointerDown = (event: PointerEvent) => {
-    if (displayModeRef.current === 'planet') {
+    if (displayModeRef.current !== 'flat') {
       return;
     }
 
@@ -476,7 +476,7 @@ export function attachEnginePointerInput({
   };
 
   const handleContextMenu = (event: MouseEvent) => {
-    if (displayModeRef.current === 'planet') {
+    if (displayModeRef.current !== 'flat') {
       event.preventDefault();
       return;
     }
@@ -508,7 +508,7 @@ export function attachEnginePointerInput({
   };
 
   const handleWheel = (event: WheelEvent) => {
-    if (displayModeRef.current === 'planet') {
+    if (displayModeRef.current !== 'flat') {
       return;
     }
 

@@ -400,7 +400,7 @@ function PatternExpandedContent({
           <PatternDefinitionDetails
             definition={definition}
             onApply={() => onApply?.(selection)}
-            onBrush={() => onBrush?.(selection)}
+            onBrush={onBrush ? () => onBrush(selection) : undefined}
             onOpenSeedDesigner={() => onOpenSeedDesigner?.(selection)}
             onSeed={() => onSeed?.(selection)}
             payloadAvailable={decoded !== null}

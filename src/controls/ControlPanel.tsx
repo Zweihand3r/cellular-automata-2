@@ -11,6 +11,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { InstrumentMode } from '../constants/instrumentModes';
 import { useInstrumentModeStore } from '../state/useInstrumentModeStore';
+import { useInstrumentStore } from '../state/useInstrumentStore';
 import { useUiStore, type ControlPanelScreen } from '../state/useUiStore';
 import type { PatternCatalogueRole } from './components/domain/patterns/patternCatalogueRoles';
 import { usePanelScreenScroll } from './hooks/usePanelScreenScroll';
@@ -84,6 +85,7 @@ export function ControlPanel() {
   const instrumentMode = useInstrumentModeStore(
     (state) => state.instrumentMode,
   );
+  const displayMode = useInstrumentStore((state) => state.displayMode);
   const screen = useUiStore((state) => state.activePanelScreen);
   const controlPanelMode = useUiStore((state) => state.controlPanelMode);
   const isDocked = controlPanelMode === 'docked';
@@ -98,15 +100,23 @@ export function ControlPanel() {
     : panelLayoutTransition;
   const isPanelVisible = isOpen || isDocked;
   const isPanelBodyVisible = isPanelVisible && !isToolbarOnly;
+  const isUnavailableBrushScreen = displayMode === 'landscape' && instrumentMode === '2d' && (
+    screen === 'brush-designer'
+    || (screen === 'pattern-catalogue' && (
+      patternCatalogueRole === 'brush' || patternCatalogueRole === 'brush-designer'
+    ))
+  );
   const renderedScreen =
-    instrumentMode === '3d' &&
-    screen !== 'home' &&
-    screen !== 'controls' &&
-    screen !== 'randomizer' &&
-    screen !== 'rule-config' &&
-    screen !== 'seed-designer' &&
-    screen !== 'snapshots' &&
-    screen !== 'visual-customization'
+    isUnavailableBrushScreen || (
+      instrumentMode === '3d'
+      && screen !== 'home'
+      && screen !== 'controls'
+      && screen !== 'randomizer'
+      && screen !== 'rule-config'
+      && screen !== 'seed-designer'
+      && screen !== 'snapshots'
+      && screen !== 'visual-customization'
+    )
       ? 'home'
       : screen;
   const seedDesignerPreviewRequested =
@@ -602,6 +612,7 @@ export function ControlPanel() {
                 )
               : (
                   <PanelToolbar
+                    key={displayMode}
                     controlPanelMode={controlPanelMode}
                     onClose={closePanel}
                   />

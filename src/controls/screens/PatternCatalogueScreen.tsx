@@ -51,6 +51,7 @@ export function PatternCatalogueScreen({
   role,
 }: PatternCatalogueScreenProps) {
   const userEntries = useUserPatternStore((state) => state.entries);
+  const flatView = useInstrumentStore((state) => state.displayMode === 'flat');
   const fixedSeedPattern = useInstrumentStore((state) => state.fixedSeedPattern);
   const fixedBrushPattern = useInstrumentStore((state) => state.fixedBrushPattern);
   const activeRule = useInstrumentStore((state) => state.rule);
@@ -304,7 +305,7 @@ export function PatternCatalogueScreen({
                 key={source}
                 sectionId={source === 'user' ? 'patterns-user' : 'patterns-built-in'}
                 title={source === 'user' ? 'My patterns' : 'Built-in patterns'}
-                controls={source === 'user' ? [{
+                controls={source === 'user' && flatView ? [{
                   id: 'add-pattern-from-selection',
                   content: <UserPatternCapturePopover />,
                 }] : undefined}
@@ -315,7 +316,7 @@ export function PatternCatalogueScreen({
                   role={role}
                   selectedPatternId={role !== 'browse' ? activePattern.patternId : undefined}
                   onPatternApply={handlePatternApply}
-                  onPatternBrush={handlePatternBrush}
+                  onPatternBrush={flatView ? handlePatternBrush : undefined}
                   onPatternOpenSeedDesigner={handlePatternOpenSeedDesigner}
                   onPatternSeed={handlePatternSeed}
                   onPatternSelect={handlePatternSelect}

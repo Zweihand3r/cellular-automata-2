@@ -21,6 +21,11 @@ import {
 } from '../../constants/defaults';
 import { DEFAULT_DISPLAY_MODE } from '../../constants/displayModes';
 import {
+  cloneLandscapeSettings,
+  DEFAULT_LANDSCAPE,
+  DEFAULT_LANDSCAPE_CAMERA_PROJECTION,
+} from '../../constants/landscape';
+import {
   DEFAULT_BRUSH_AGE_STEP,
   DEFAULT_BRUSH_REFRACTORY_STATE,
   DEFAULT_BRUSH_STAMP_MODE,
@@ -76,6 +81,8 @@ export const DEFAULT_INSTRUMENT_SNAPSHOT: FlatInstrumentSnapshot = {
     lineages: DEFAULT_LINEAGES.map((lineage) => ({ ...lineage })),
     selectedLineageId: 0,
     displayMode: DEFAULT_DISPLAY_MODE,
+    landscape: cloneLandscapeSettings(DEFAULT_LANDSCAPE),
+    landscapeCameraProjection: DEFAULT_LANDSCAPE_CAMERA_PROJECTION,
     wrapGrid: DEFAULT_WRAP_GRID,
     viewportZoom: 1,
     planetAtmosphereMode: DEFAULT_PLANET_ATMOSPHERE_MODE,
@@ -176,6 +183,7 @@ export function createSnapshotFromPartial(
       seedParameters: { ...state.seedParameters },
       seedRegion: { ...state.seedRegion },
       cellSizing: cloneCellSizingSettings(state.cellSizing),
+      landscape: cloneLandscapeSettings(state.landscape),
       visualLayers: { ...state.visualLayers },
       ageGradientStops: cloneGradientStops(state.ageGradientStops),
       trailGradientStops: cloneGradientStops(state.trailGradientStops),

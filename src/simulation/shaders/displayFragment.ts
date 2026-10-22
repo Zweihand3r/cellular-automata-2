@@ -208,19 +208,19 @@ ${applyDeathLineage}
 
   if (cellSizingEnabled) {
     if (visibleLive > 0.5) {
-      cellFill = cellFillFor(
+      cellFill = cellSizingValueFor(
         livingCellSizingMode,
         livingCellSizingRange,
         phase
       );
     } else if (showsRefractory > 0.5) {
-      cellFill = cellFillFor(
+      cellFill = cellSizingValueFor(
         refractoryCellSizingMode,
         refractoryCellSizingRange,
         refractoryProgress
       );
     } else if (showsTrails > 0.5) {
-      cellFill = cellFillFor(
+      cellFill = cellSizingValueFor(
         trailCellSizingMode,
         trailCellSizingRange,
         phase

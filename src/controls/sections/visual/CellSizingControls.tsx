@@ -50,9 +50,15 @@ export function CellSizingControls() {
         </ControlOverrideNote>
       )}
 
-      {displayMode !== 'flat' && (
+      {displayMode === 'planet' && (
         <ControlOverrideNote>
-          Cell sizing is currently available only in the Flat display.
+          Cell sizing is available in Flat and Landscape views.
+        </ControlOverrideNote>
+      )}
+      {displayMode === 'landscape' && (
+        <ControlOverrideNote>
+          Cell sizing changes column footprints. Height profiles are in the View section.
+          Landscape columns use square footprints.
         </ControlOverrideNote>
       )}
 

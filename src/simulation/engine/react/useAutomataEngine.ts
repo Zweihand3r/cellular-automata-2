@@ -61,6 +61,7 @@ export type AutomataControls = {
   cellSize: number;
   gridResolution: GridResolutionSettings;
   displayMode: DisplayMode;
+  landscapeCameraResetToken: number;
   wrapGrid: boolean;
   activeCanvasTool: CanvasTool;
   brushApplicationMode: BrushApplicationMode;
@@ -119,6 +120,7 @@ export function useAutomataEngine({
   retainedImageSeedAsset,
   viewportZoom,
   displayMode,
+  landscapeCameraResetToken,
   planetViewSettings,
   ruleMasks,
   ruleSplitSettings,
@@ -272,6 +274,10 @@ export function useAutomataEngine({
     planetViewSettingsRef.current = planetViewSettings;
     engineRef.current?.setPlanetViewSettings(planetViewSettings);
   }, [planetViewSettings]);
+
+  useEffect(() => {
+    if (landscapeCameraResetToken > 0) engineRef.current?.resetLandscapeCamera();
+  }, [landscapeCameraResetToken]);
 
   useEffect(() => {
     wrapGridRef.current = wrapGrid;

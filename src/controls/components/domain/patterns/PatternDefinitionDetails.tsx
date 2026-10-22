@@ -135,13 +135,15 @@ export function PatternDefinitionDetails({
 
         {role === 'browse' && (
           <>
-            <Button
-              aria-label={`Use ${definition.name} as a brush`}
-              disabled={!payloadAvailable}
-              onClick={onBrush}
-            >
-              Brush
-            </Button>
+            {onBrush && (
+              <Button
+                aria-label={`Use ${definition.name} as a brush`}
+                disabled={!payloadAvailable}
+                onClick={onBrush}
+              >
+                Brush
+              </Button>
+            )}
             <ButtonGroup
               ariaLabel={`${definition.name} seed actions`}
               fullWidth

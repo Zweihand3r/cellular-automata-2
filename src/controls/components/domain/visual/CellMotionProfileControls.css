@@ -1,0 +1,26 @@
+.cell-motion-profile {
+  display: grid;
+  min-width: 0;
+  gap: var(--control-gap-md);
+  padding-top: var(--control-gap-lg);
+}
+
+.cell-motion-profile + .cell-motion-profile {
+  margin-top: var(--control-gap-lg);
+  border-top: 1px solid var(--panel-border);
+}
+
+.cell-motion-profile h3 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.cell-motion-profile-heading {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--control-gap-md);
+}

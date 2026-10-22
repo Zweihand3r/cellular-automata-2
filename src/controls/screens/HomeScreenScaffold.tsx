@@ -21,6 +21,7 @@ const homeSectionIds: ControlSectionId[] = [
   'simulation',
   'randomizer',
   'grid',
+  'view',
   'planet',
   'rule',
   'seed',

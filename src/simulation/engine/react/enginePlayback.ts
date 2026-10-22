@@ -40,7 +40,7 @@ export function startEnginePlaybackLoop({
     }
 
     automataFrameRendered = applyContinuousBrush() || automataFrameRendered;
-    engine.renderPlanetAnimationFrame(automataFrameRendered);
+    engine.renderViewAnimationFrame(automataFrameRendered);
     frameRef.current = requestAnimationFrame(tick);
   };
 

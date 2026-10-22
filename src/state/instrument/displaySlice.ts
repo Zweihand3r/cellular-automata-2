@@ -8,6 +8,13 @@ import {
 } from '../../constants/defaults';
 import { DEFAULT_DISPLAY_MODE } from '../../constants/displayModes';
 import {
+  cloneLandscapeSettings,
+  DEFAULT_LANDSCAPE,
+  DEFAULT_LANDSCAPE_CAMERA_PROJECTION,
+  setCellHeightMode,
+  setCellHeightRange,
+} from '../../constants/landscape';
+import {
   PLANET_ATMOSPHERE_OPTIONS,
   PLANET_DETAIL_OPTIONS,
 } from '../../constants/options';
@@ -22,12 +29,30 @@ export const createDisplaySlice: InstrumentSliceCreator<DisplaySlice> = (
   set,
 ) => ({
   displayMode: DEFAULT_DISPLAY_MODE,
+  landscape: cloneLandscapeSettings(DEFAULT_LANDSCAPE),
+  landscapeCameraProjection: DEFAULT_LANDSCAPE_CAMERA_PROJECTION,
+  landscapeCameraResetToken: 0,
   planetAtmosphereMode: DEFAULT_PLANET_ATMOSPHERE_MODE,
   planetMapWidth: DEFAULT_PLANET_MAP_WIDTH,
   planetProjection: DEFAULT_PLANET_PROJECTION,
   planetSpinRpm: DEFAULT_PLANET_SPIN_RPM,
   setDisplayMode: (displayMode) => {
     set({ displayMode });
+  },
+  setLandscapeCameraProjection: (landscapeCameraProjection) => {
+    set({ landscapeCameraProjection });
+  },
+  setLandscapeHeightMode: (layer, mode) => {
+    set((state) => ({ landscape: setCellHeightMode(state.landscape, layer, mode) }));
+  },
+  setLandscapeMinHeight: (layer, height) => {
+    set((state) => ({ landscape: setCellHeightRange(state.landscape, layer, 'minHeight', height) }));
+  },
+  setLandscapeMaxHeight: (layer, height) => {
+    set((state) => ({ landscape: setCellHeightRange(state.landscape, layer, 'maxHeight', height) }));
+  },
+  resetLandscapeCamera: () => {
+    set((state) => ({ landscapeCameraResetToken: state.landscapeCameraResetToken + 1 }));
   },
   setPlanetAtmosphereMode: (planetAtmosphereMode) => {
     set({ planetAtmosphereMode: clampPlanetAtmosphereMode(planetAtmosphereMode) });
