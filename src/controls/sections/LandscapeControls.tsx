@@ -1,6 +1,4 @@
-import { RotateCcw } from 'lucide-react';
 import {
-  LANDSCAPE_CAMERA_PROJECTION_OPTIONS,
   MAX_CELL_HEIGHT,
   MIN_CELL_HEIGHT,
 } from '../../constants/landscape';
@@ -9,40 +7,25 @@ import { selectMaximumActiveRuleStateCount, useInstrumentStore } from '../../sta
 import { CellMotionProfileControls } from '../components/domain/visual/CellMotionProfileControls';
 import { CELL_SIZING_SELECT_OPTIONS, REFRACTORY_CELL_SIZING_SELECT_OPTIONS } from '../components/domain/visual/cellSizingMotionOptions';
 import { ControlOverrideNote } from '../components/layout/ControlOverrideNote';
-import { ControlFieldRow } from '../components/layout/ControlFieldRow';
-import { Button } from '../components/ui/Button';
 import { Switch } from '../components/ui/Switch';
-import { Select } from '../components/ui/select/Select';
 import './LandscapeControls.css';
 
 export function LandscapeControls() {
   const landscape = useInstrumentStore((state) => state.landscape);
-  const cameraProjection = useInstrumentStore((state) => state.landscapeCameraProjection);
-  const setCameraProjection = useInstrumentStore((state) => state.setLandscapeCameraProjection);
   const ageLoop = useInstrumentStore((state) => state.ageLoop);
   const trailLoop = useInstrumentStore((state) => state.trailLoop);
   const stateCount = useInstrumentStore(selectMaximumActiveRuleStateCount);
   const setMode = useInstrumentStore((state) => state.setLandscapeHeightMode);
   const setMinimum = useInstrumentStore((state) => state.setLandscapeMinHeight);
   const setMaximum = useInstrumentStore((state) => state.setLandscapeMaxHeight);
-  const resetCamera = useInstrumentStore((state) => state.resetLandscapeCamera);
   const setAgeLoop = useInstrumentStore((state) => state.setAgeLoop);
   const setTrailLoop = useInstrumentStore((state) => state.setTrailLoop);
   const refractoryStates = getRefractoryStateCount(stateCount);
 
   return (
     <div className="landscape-controls">
-      <ControlFieldRow label="Camera">
-        <Select
-          ariaLabel="Landscape camera projection"
-          options={LANDSCAPE_CAMERA_PROJECTION_OPTIONS}
-          value={cameraProjection}
-          onChange={setCameraProjection}
-        />
-      </ControlFieldRow>
-      <Button icon={<RotateCcw size={16} />} onClick={resetCamera}>Reset camera</Button>
       <ControlOverrideNote>
-        Drag to orbit, scroll to zoom, and right-drag to pan. Heights are in cell widths
+        Heights are in cell widths
         and follow the existing Age and Trails timing. Cell sizing controls the footprint.
       </ControlOverrideNote>
       <div>

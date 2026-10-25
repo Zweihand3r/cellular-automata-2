@@ -123,7 +123,7 @@ color-link preferences, and reproducible seed values belong to the Volume
 randomizer store. Resolution, wrapping, lineages, seed inversion, and camera
 configuration remain direct controls.
 
-Version-7 typed snapshots store reproducible instrument configuration and
+Current-version typed snapshots store reproducible instrument configuration and
 optional resolved grid dimensions, but not live cell textures. Camera mode and
 fly tuning are serialized; transient pose, velocity, held keys, and
 pointer-lock state are not. Applying a snapshot of the other instrument type
@@ -131,10 +131,13 @@ switches the active instrument before restoring its configuration.
 
 ## Camera Navigation
 
-Orbit mode provides rotation, zoom, pan, optional auto-rotation, and reset.
+Normal navigation (stored as `orbit`) provides rotation, zoom, pan, optional
+Auto orbit, and reset. Navigation and projection are separate concepts.
 Fly mode uses pointer-lock look plus keyboard thrust. Velocity remains in world
 space when the camera turns, while speed, acceleration, and braking control new
 movement. Acceleration and braking are expressed relative to maximum speed.
+The Fly controller and UI controls are shared with Landscape; instrument state
+and camera pose remain independent. See [shared camera navigation](../camera/README.md).
 
 Switching modes preserves the current pose. Leaving Fly clears velocity and
 establishes an Orbit target in the current look direction. Camera reset clears
@@ -160,7 +163,7 @@ the [3D volume milestone archive](../../../milestones/3d-volume-instrument.md).
 - `domain/`: shared CPU world-shape tests.
 - `engine/core/`: simulation targets, mutation passes, previews, and voxel
   presentation.
-- `engine/controls/`: non-React camera behavior.
+- `../camera/`: shared non-React Fly navigation and Orbit handoff helpers.
 - `engine/react/`: React lifecycle, playback, and command synchronization.
 - `rules/`: volume rule validation and random generation.
 - `seeding/`: native patterns, presets, age stamps, and seed-state creation.

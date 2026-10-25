@@ -6,6 +6,7 @@ import type {
   BrushStampPayload,
 } from '../../brush/brushTypes';
 import type { DisplayMode } from '../../../constants/displayModes';
+import type { CameraNavigationSettings } from '../../../constants/camera';
 import type { NeighborhoodRuleMasks } from '../../rules/ruleNeighborhood';
 import type {
   ImageSeedAsset,
@@ -61,6 +62,7 @@ export type AutomataControls = {
   cellSize: number;
   gridResolution: GridResolutionSettings;
   displayMode: DisplayMode;
+  cameraNavigation: CameraNavigationSettings;
   landscapeCameraResetToken: number;
   wrapGrid: boolean;
   activeCanvasTool: CanvasTool;
@@ -120,6 +122,7 @@ export function useAutomataEngine({
   retainedImageSeedAsset,
   viewportZoom,
   displayMode,
+  cameraNavigation,
   landscapeCameraResetToken,
   planetViewSettings,
   ruleMasks,
@@ -160,6 +163,7 @@ export function useAutomataEngine({
   const planetViewSettingsRef = useRef(planetViewSettings);
   const hoveredBrushCellRef = useRef<BrushCell | null>(null);
   const displayModeRef = useRef(displayMode);
+  const cameraNavigationRef = useRef(cameraNavigation);
   const wrapGridRef = useRef(wrapGrid);
   const ruleMasksRef = useRef(ruleMasks);
   const ruleSplitSettingsRef = useRef(ruleSplitSettings);
@@ -276,6 +280,11 @@ export function useAutomataEngine({
   }, [planetViewSettings]);
 
   useEffect(() => {
+    cameraNavigationRef.current = cameraNavigation;
+    engineRef.current?.setCameraNavigation(cameraNavigation);
+  }, [cameraNavigation]);
+
+  useEffect(() => {
     if (landscapeCameraResetToken > 0) engineRef.current?.resetLandscapeCamera();
   }, [landscapeCameraResetToken]);
 
@@ -360,6 +369,7 @@ export function useAutomataEngine({
       cellSize,
       gridResolution,
       displayMode: displayModeRef.current,
+      cameraNavigation: cameraNavigationRef.current,
       planetViewSettings: planetViewSettingsRef.current,
       wrapGrid: wrapGridRef.current,
       ruleMasks: ruleMasksRef.current,

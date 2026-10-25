@@ -20,7 +20,8 @@ import { SettingsSection } from '../sections/SettingsSection';
 import { SimulationSection } from '../sections/SimulationSection';
 import { SnapshotsSection } from '../sections/SnapshotsSection';
 import { VisualSection } from '../sections/VisualSection';
-import { ViewSection } from '../sections/ViewSection';
+import { SceneSection } from '../sections/SceneSection';
+import { CameraSection } from '../sections/CameraSection';
 export type HomeScreenSectionsProps = {
   onBrushDesignerOpen: () => void;
   onBrushPatternCatalogueOpen: () => void;
@@ -71,7 +72,12 @@ export function HomeScreenSections({
 
         {displayMode === 'planet' ? <PlanetSection /> : <GridSection />}
 
-        {displayMode === 'landscape' && <ViewSection />}
+        {displayMode === 'landscape' && (
+          <>
+            <SceneSection />
+            <CameraSection />
+          </>
+        )}
 
         <RuleSection
           onRuleConfigOpen={onRuleConfigOpen}

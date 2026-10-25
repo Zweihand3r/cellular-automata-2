@@ -1,3 +1,12 @@
+import {
+  DEFAULT_CAMERA_NAVIGATION,
+  MAX_FLY_CAMERA_ACCELERATION,
+  MAX_FLY_CAMERA_BRAKING,
+  MAX_FLY_CAMERA_SPEED,
+  MIN_FLY_CAMERA_ACCELERATION,
+  MIN_FLY_CAMERA_BRAKING,
+  MIN_FLY_CAMERA_SPEED,
+} from '../constants/camera';
 import { create } from 'zustand';
 import {
   DEFAULT_BURST_STEPS,
@@ -33,11 +42,7 @@ import {
 } from '../constants/cellSizing';
 import { getVisualCompositionRecipe } from '../constants/visualCompositions';
 import {
-  DEFAULT_VOLUME_CAMERA_MODE,
   DEFAULT_VOLUME_LINEAGE_MIX_AMOUNT,
-  DEFAULT_VOLUME_FLY_CAMERA_ACCELERATION,
-  DEFAULT_VOLUME_FLY_CAMERA_BRAKING,
-  DEFAULT_VOLUME_FLY_CAMERA_SPEED,
   DEFAULT_VOLUME_NEIGHBORHOOD,
   DEFAULT_VOLUME_MONO_COLOR,
   DEFAULT_VOLUME_RESOLUTION,
@@ -46,14 +51,8 @@ import {
   DEFAULT_VOLUME_WORLD_SHAPE,
   getVolumeMaxNeighborCount,
   MAX_VOLUME_RESOLUTION,
-  MAX_VOLUME_FLY_CAMERA_ACCELERATION,
-  MAX_VOLUME_FLY_CAMERA_BRAKING,
-  MAX_VOLUME_FLY_CAMERA_SPEED,
   MAX_VOLUME_SPEED,
   MIN_VOLUME_RESOLUTION,
-  MIN_VOLUME_FLY_CAMERA_ACCELERATION,
-  MIN_VOLUME_FLY_CAMERA_BRAKING,
-  MIN_VOLUME_FLY_CAMERA_SPEED,
   MIN_VOLUME_SPEED,
 } from '../constants/volumeDefaults';
 import { createSeedValue } from '../simulation/seeding/seedRandom';
@@ -112,14 +111,14 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   burstSteps: DEFAULT_BURST_STEPS,
   burstToken: 0,
   cameraResetToken: 0,
-  cameraMode: DEFAULT_VOLUME_CAMERA_MODE,
+  cameraMode: DEFAULT_CAMERA_NAVIGATION.mode,
   cellSizing: cloneCellSizingSettings(DEFAULT_CELL_SIZING),
   cellSizingEnabled: DEFAULT_CELL_SIZING_ENABLED,
   clearToken: 0,
   gridDimensions: initialVolumeGridDimensions,
-  flyCameraAcceleration: DEFAULT_VOLUME_FLY_CAMERA_ACCELERATION,
-  flyCameraBraking: DEFAULT_VOLUME_FLY_CAMERA_BRAKING,
-  flyCameraSpeed: DEFAULT_VOLUME_FLY_CAMERA_SPEED,
+  flyCameraAcceleration: DEFAULT_CAMERA_NAVIGATION.acceleration,
+  flyCameraBraking: DEFAULT_CAMERA_NAVIGATION.braking,
+  flyCameraSpeed: DEFAULT_CAMERA_NAVIGATION.speed,
   isPlaying: true,
   lineageColorEnabled: false,
   lineageMixAmount: DEFAULT_VOLUME_LINEAGE_MIX_AMOUNT,
@@ -522,29 +521,32 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
     set({ cameraMode });
   },
   setFlyCameraAcceleration: (flyCameraAcceleration) => {
+    if (!Number.isFinite(flyCameraAcceleration)) return;
     set({
       flyCameraAcceleration: clamp(
         flyCameraAcceleration,
-        MIN_VOLUME_FLY_CAMERA_ACCELERATION,
-        MAX_VOLUME_FLY_CAMERA_ACCELERATION,
+        MIN_FLY_CAMERA_ACCELERATION,
+        MAX_FLY_CAMERA_ACCELERATION,
       ),
     });
   },
   setFlyCameraBraking: (flyCameraBraking) => {
+    if (!Number.isFinite(flyCameraBraking)) return;
     set({
       flyCameraBraking: clamp(
         flyCameraBraking,
-        MIN_VOLUME_FLY_CAMERA_BRAKING,
-        MAX_VOLUME_FLY_CAMERA_BRAKING,
+        MIN_FLY_CAMERA_BRAKING,
+        MAX_FLY_CAMERA_BRAKING,
       ),
     });
   },
   setFlyCameraSpeed: (flyCameraSpeed) => {
+    if (!Number.isFinite(flyCameraSpeed)) return;
     set({
       flyCameraSpeed: clamp(
         flyCameraSpeed,
-        MIN_VOLUME_FLY_CAMERA_SPEED,
-        MAX_VOLUME_FLY_CAMERA_SPEED,
+        MIN_FLY_CAMERA_SPEED,
+        MAX_FLY_CAMERA_SPEED,
       ),
     });
   },

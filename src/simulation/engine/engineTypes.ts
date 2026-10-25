@@ -5,7 +5,8 @@ import type {
 import type { CellShape } from '../../constants/cellShapes';
 import type { CellSizingSettings } from '../../constants/cellSizing';
 import type { DisplayMode } from '../../constants/displayModes';
-import type { LandscapeCameraProjection, LandscapeSettings } from '../../constants/landscape';
+import type { CameraNavigationSettings, CameraProjection } from '../../constants/camera';
+import type { LandscapeSettings } from '../../constants/landscape';
 import type { VisualOutputMode } from '../../constants/visualOutputModes';
 import type { TrailOnset, VisualLayers } from '../../constants/visualLayers';
 import type {
@@ -25,6 +26,7 @@ export type AutomataEngineOptions = {
   cellSize: number;
   gridResolution: GridResolutionSettings;
   displayMode: DisplayMode;
+  cameraNavigation: CameraNavigationSettings;
   planetViewSettings: PlanetViewSettings;
   wrapGrid: boolean;
   ruleMasks: NeighborhoodRuleMasks;
@@ -51,7 +53,7 @@ export type EngineRegionOverlaySettings = {
 
 export type EngineVisualSettings = {
   landscape: LandscapeSettings;
-  landscapeCameraProjection: LandscapeCameraProjection;
+  landscapeCameraProjection: CameraProjection;
   cellShape: CellShape;
   cellSizing: CellSizingSettings;
   cellSizingEnabled: boolean;

@@ -3,7 +3,7 @@ import {
   Grid2x2X,
   Pause,
   Play,
-  Rocket,
+  Repeat2,
   Shuffle,
   Sprout,
   X,
@@ -42,6 +42,8 @@ import { useVolumeRandomizerStore } from '../state/useVolumeRandomizerStore';
 import { useSnapshotStore } from '../state/useSnapshotStore';
 import type { VolumeNeighborhoodId } from '../state/volume/volumeTypes';
 import { PanelModeToolbarControl } from './components/domain/panel/PanelModeToolbarControl';
+import { CameraToolbarControl } from './components/domain/camera/CameraToolbarControl';
+import { CameraToolbarContext } from './components/domain/camera/CameraToolbarContext';
 import { RandomizeToolbarContext } from './components/domain/randomizer/RandomizeToolbarContext';
 import {
   RuleToolbarContext,
@@ -62,6 +64,7 @@ import {
   type ToolbarContextHoverGuard,
 } from './hooks/useToolbarContextDismissal';
 import type {
+  CameraToolbarSubpage,
   PanelToolbarContext,
   RuleToolbarPage,
   SeedToolbarSubpage,
@@ -74,7 +77,7 @@ type VolumePanelToolbarProps = {
   onClose: () => void;
 };
 
-type ExpandedToolbarControl = 'panel-mode' | 'visual' | null;
+type ExpandedToolbarControl = 'panel-mode' | 'visual' | 'camera' | null;
 const toolbarPageTransition = { duration: 0.14, ease: 'easeOut' as const };
 
 export function VolumePanelToolbar({
@@ -86,6 +89,9 @@ export function VolumePanelToolbar({
   const seedButtonRef = useRef<HTMLButtonElement>(null);
   const ruleButtonRef = useRef<HTMLButtonElement>(null);
   const visualButtonRef = useRef<HTMLButtonElement>(null);
+  const cameraButtonRef = useRef<HTMLButtonElement>(null);
+  const [cameraContextAutoFocus, setCameraContextAutoFocus] = useState(false);
+  const [cameraContextFocusPage, setCameraContextFocusPage] = useState<CameraToolbarSubpage>('navigation');
   const [expandedControl, setExpandedControl] =
     useState<ExpandedToolbarControl>(null);
   const [toolbarContext, setToolbarContext] =
@@ -157,9 +163,12 @@ export function VolumePanelToolbar({
     (state) => state.setSurvivalCounts,
   );
   const cameraMode = useVolumeInstrumentStore((state) => state.cameraMode);
-  const toggleCameraMode = useVolumeInstrumentStore(
-    (state) => state.toggleCameraMode,
-  );
+  const setCameraMode = useVolumeInstrumentStore((state) => state.setCameraMode);
+  const flyCameraSpeed = useVolumeInstrumentStore((state) => state.flyCameraSpeed);
+  const setFlyCameraSpeed = useVolumeInstrumentStore((state) => state.setFlyCameraSpeed);
+  const autoRotate = useVolumeInstrumentStore((state) => state.autoRotate);
+  const setAutoRotate = useVolumeInstrumentStore((state) => state.setAutoRotate);
+  const resetCamera = useVolumeInstrumentStore((state) => state.resetCamera);
   const togglePlaying = useVolumeInstrumentStore(
     (state) => state.togglePlaying,
   );
@@ -332,6 +341,31 @@ export function VolumePanelToolbar({
       expanded ? 'panel-mode' : current === 'panel-mode' ? null : current
     ));
   }, []);
+  const handleCameraExpandedChange = useCallback((expanded: boolean) => {
+    setExpandedControl((current) => expanded ? 'camera' : current === 'camera' ? null : current);
+  }, []);
+  const openCameraContext = useCallback((event: MouseEvent<HTMLButtonElement>) => {
+    setExpandedControl(null);
+    setCameraContextAutoFocus(event.button === 0);
+    setCameraContextFocusPage('navigation');
+    guardToolbarHover('transition');
+    setToolbarContext({ type: 'camera', page: 'controls' });
+  }, [guardToolbarHover]);
+  const openCameraPage = useCallback((page: CameraToolbarSubpage, autoFocus: boolean) => {
+    setCameraContextAutoFocus(autoFocus);
+    setCameraContextFocusPage(page);
+    guardToolbarHover('transition');
+    setToolbarContext({ type: 'camera', page });
+  }, [guardToolbarHover]);
+  const returnToCameraControls = useCallback((restoreFocus = false) => {
+    setCameraContextAutoFocus(restoreFocus);
+    guardToolbarHover('return');
+    setToolbarContext({ type: 'camera', page: 'controls' });
+  }, [guardToolbarHover]);
+  const closeCameraContext = useCallback((restoreFocus = false) => {
+    setToolbarContext(null);
+    if (restoreFocus) requestAnimationFrame(() => cameraButtonRef.current?.focus());
+  }, []);
   const activeSnapshotId = useSnapshotStore(
     (state) => state.activeSnapshotId,
   );
@@ -396,7 +430,8 @@ export function VolumePanelToolbar({
       toolbarContext?.type === 'seed'
       && toolbarContext.page !== 'controls'
     )
-    || toolbarContext?.type === 'rule';
+    || toolbarContext?.type === 'rule'
+    || (toolbarContext?.type === 'camera' && toolbarContext.page !== 'controls');
   const activeToolbarContextType = toolbarContext?.type ?? null;
   const toolbarContextAutoFocus = activeToolbarContextType === 'transport'
     ? transportContextAutoFocus
@@ -409,7 +444,7 @@ export function VolumePanelToolbar({
           : activeToolbarContextType === 'visual-presets'
             || activeToolbarContextType === 'visual-timing'
             ? visualContextAutoFocus
-            : false;
+            : activeToolbarContextType === 'camera' ? cameraContextAutoFocus : false;
   const seedControlsFocusSelector = seedContextFocusPage === 'age-stamp'
     ? '.seed-toolbar-age-trigger'
     : `.seed-toolbar-${seedContextFocusPage}-trigger`;
@@ -427,7 +462,8 @@ export function VolumePanelToolbar({
             ? '.rule-toolbar-neighborhoods [role="radio"][aria-checked="true"]'
             : activeToolbarContextType === 'visual-timing'
               ? '.visual-timing-toolbar-context button:not(:disabled), .visual-timing-toolbar-context input:not(:disabled)'
-              : undefined;
+              : toolbarContext?.type === 'camera' && toolbarContext.page === 'controls'
+                ? `.camera-toolbar-${cameraContextFocusPage}-trigger` : undefined;
   const closeActiveToolbarContext = useCallback((restoreFocus = false) => {
     if (activeToolbarContextType === 'transport') {
       closeTransportContext(restoreFocus);
@@ -437,6 +473,8 @@ export function VolumePanelToolbar({
       closeSeedContext(restoreFocus);
     } else if (activeToolbarContextType === 'rule') {
       closeRuleContext(restoreFocus);
+    } else if (activeToolbarContextType === 'camera') {
+      closeCameraContext(restoreFocus);
     } else if (
       activeToolbarContextType === 'visual-presets'
       || activeToolbarContextType === 'visual-timing'
@@ -450,6 +488,7 @@ export function VolumePanelToolbar({
     closeSeedContext,
     closeTransportContext,
     closeVisualContext,
+    closeCameraContext,
   ]);
   const {
     rootRef: toolbarRootRef,
@@ -595,6 +634,40 @@ export function VolumePanelToolbar({
               onSurvivalChange={setSurvivalCounts}
             />
           </motion.div>
+        ) : toolbarContext?.type === 'camera' ? (
+          <motion.div
+            key={`camera-${toolbarContext.page}`}
+            animate={{ opacity: 1 }}
+            className="panel-toolbar-page"
+            exit={{ opacity: 0 }}
+            initial={{ opacity: 0 }}
+            transition={activeToolbarPageTransition}
+          >
+            <CameraToolbarContext
+              mode={cameraMode}
+              speed={flyCameraSpeed}
+              autoFocus={cameraContextAutoFocus}
+              page={toolbarContext.page}
+              onOpenPage={openCameraPage}
+              onReturnToControls={returnToCameraControls}
+              onModeChange={setCameraMode}
+              onSpeedChange={setFlyCameraSpeed}
+              onReset={resetCamera}
+              onRequestClose={closeCameraContext}
+              normalControls={(
+                <ToolbarToggle
+                  className="camera-toolbar-text-action"
+                  text="Auto orbit"
+                  label="Enable camera auto orbit"
+                  pressedLabel="Disable camera auto orbit"
+                  pressed={autoRotate}
+                  onToggle={() => setAutoRotate(!autoRotate)}
+                >
+                  <Repeat2 size={18} />
+                </ToolbarToggle>
+              )}
+            />
+          </motion.div>
         ) : toolbarContext?.type === 'visual-presets' ? (
           <motion.div
             key="visual-presets"
@@ -717,15 +790,14 @@ export function VolumePanelToolbar({
                 />
               </div>
 
-              <div className="toolbar-button-slot">
-                <ToolbarToggle
-                  label="Enable fly camera"
-                  pressed={cameraMode === 'fly'}
-                  pressedLabel="Use orbit camera"
-                  onToggle={toggleCameraMode}
-                >
-                  <Rocket size={18} strokeWidth={2.25} />
-                </ToolbarToggle>
+              <div className="toolbar-button-slot camera-toolbar-slot">
+                <CameraToolbarControl
+                  buttonRef={cameraButtonRef}
+                  mode={cameraMode}
+                  onModeChange={setCameraMode}
+                  onContextMenu={openCameraContext}
+                  onExpandedChange={handleCameraExpandedChange}
+                />
               </div>
 
               <div className="toolbar-button-slot">

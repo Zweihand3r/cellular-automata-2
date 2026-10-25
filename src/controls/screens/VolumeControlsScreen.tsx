@@ -1,3 +1,4 @@
+import { NORMAL_CAMERA_CONTROLS, FLY_CAMERA_CONTROLS, CAMERA_SHORTCUTS } from '../components/domain/camera/cameraReference';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
 import {
   ControlReferenceGroup,
@@ -14,42 +15,6 @@ import './VolumeControlsScreen.css';
 type VolumeControlsScreenProps = {
   onBack: () => void;
 };
-
-const orbitViewControls: ControlReferenceItem[] = [
-  {
-    control: { type: 'mouse-button', button: 'left', label: 'LMB' },
-    action: 'Orbit camera',
-  },
-  {
-    control: { type: 'mouse-wheel', label: 'Mouse wheel' },
-    action: 'Zoom camera',
-  },
-  {
-    control: { type: 'mouse-button', button: 'right', label: 'RMB' },
-    action: 'Pan camera',
-  },
-];
-
-const flyViewControls: ControlReferenceItem[] = [
-  {
-    control: { type: 'key', label: 'WASD' },
-    action: 'Fly forward, left, back, and right',
-  },
-  {
-    control: { type: 'key', label: 'Q / E' },
-    action: 'Fly down and up',
-  },
-  {
-    control: { type: 'mouse-button', button: 'left', label: 'LMB' },
-    action: 'Capture mouse look',
-  },
-  { control: { type: 'key', label: 'Esc' }, action: 'Release mouse look' },
-];
-
-const commonViewControls: ControlReferenceItem[] = [
-  { control: { type: 'key', label: 'F' }, action: 'Toggle orbit/fly camera' },
-  { control: { type: 'key', label: 'V' }, action: 'Reset camera' },
-];
 
 const volumeSimulationControls: ControlReferenceItem[] = [
   {
@@ -110,8 +75,8 @@ export function VolumeControlsScreen({
   });
   const cameraMode = useVolumeInstrumentStore((state) => state.cameraMode);
   const volumeViewControls = [
-    ...(cameraMode === 'fly' ? flyViewControls : orbitViewControls),
-    ...commonViewControls,
+    ...(cameraMode === 'fly' ? FLY_CAMERA_CONTROLS : NORMAL_CAMERA_CONTROLS),
+    ...CAMERA_SHORTCUTS,
   ];
 
   return (

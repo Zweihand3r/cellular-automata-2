@@ -11,6 +11,7 @@ import {
   type WebGLRenderTarget,
 } from 'three';
 import type { DisplayMode } from '../../../constants/displayModes';
+import type { CameraNavigationSettings } from '../../../constants/camera';
 import type { RuleSplitSelector } from '../../rules/ruleSplit';
 import type {
   EngineRegionOverlaySettings,
@@ -29,6 +30,7 @@ export class EngineResources {
   private readonly planetPresenter: PlanetPresenter;
   private landscapePresenter: LandscapePresenter | null = null;
   private displayMode: DisplayMode;
+  private cameraNavigation: CameraNavigationSettings;
   private width = 1;
   private height = 1;
 
@@ -37,8 +39,10 @@ export class EngineResources {
     initialMaterial: ShaderMaterial,
     planetViewSettings: PlanetViewSettings,
     displayMode: DisplayMode,
+    cameraNavigation: CameraNavigationSettings,
   ) {
     this.displayMode = displayMode;
+    this.cameraNavigation = cameraNavigation;
     this.renderer = new WebGLRenderer({
       canvas,
       antialias: false,
@@ -114,7 +118,12 @@ export class EngineResources {
     overlay: EngineRegionOverlaySettings,
   ) {
     if (!this.landscapePresenter) {
-      this.landscapePresenter = new LandscapePresenter(this.renderer.domElement, split, this.displayMode);
+      this.landscapePresenter = new LandscapePresenter(
+        this.renderer.domElement,
+        split,
+        this.displayMode,
+        this.cameraNavigation,
+      );
       this.landscapePresenter.setSize(this.width, this.height);
     }
     this.landscapePresenter.render(this.renderer, state, colors, width, height, visual, split, overlay);
@@ -124,8 +133,13 @@ export class EngineResources {
     this.landscapePresenter?.resetCamera();
   }
 
-  updateLandscapeCamera() {
-    return this.landscapePresenter?.updateCamera() ?? false;
+  setCameraNavigation(settings: CameraNavigationSettings) {
+    this.cameraNavigation = settings;
+    this.landscapePresenter?.setCameraNavigation(settings);
+  }
+
+  updateLandscapeCamera(deltaSeconds: number) {
+    return this.landscapePresenter?.updateCamera(deltaSeconds) ?? false;
   }
 
   clearTarget(target: WebGLRenderTarget, color: ColorRepresentation) {

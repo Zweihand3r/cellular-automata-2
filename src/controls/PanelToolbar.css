@@ -37,6 +37,7 @@
 
 .panel-toolbar[data-expanded-control='visual'] .visual-toolbar-slot,
 .panel-toolbar[data-expanded-control='panel-mode'] .panel-mode-toolbar-slot,
+.panel-toolbar[data-expanded-control='camera'] .camera-toolbar-slot,
 .panel-toolbar[data-expanded-control='tools'] .canvas-tools-toolbar-slot {
   z-index: 4;
   opacity: 1;
@@ -56,6 +57,7 @@
 
 .visual-toolbar-slot,
 .panel-mode-toolbar-slot,
+.camera-toolbar-slot,
 .canvas-tools-toolbar-slot {
   position: relative;
   z-index: 3;

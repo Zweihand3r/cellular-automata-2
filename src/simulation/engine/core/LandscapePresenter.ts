@@ -3,10 +3,7 @@ import {
   Color,
   GLSL3,
   InstancedBufferGeometry,
-  MathUtils,
   Mesh,
-  OrthographicCamera,
-  PerspectiveCamera,
   PlaneGeometry,
   RawShaderMaterial,
   Scene,
@@ -17,12 +14,9 @@ import {
   type Texture,
   type WebGLRenderer,
 } from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { LandscapeCameraController } from '../controls/LandscapeCameraController';
+import type { CameraNavigationSettings } from '../../../constants/camera';
 import type { DisplayMode } from '../../../constants/displayModes';
-import {
-  DEFAULT_LANDSCAPE_CAMERA_PROJECTION,
-  type LandscapeCameraProjection,
-} from '../../../constants/landscape';
 import { areLivingCellColorsVisible } from '../../../visual/livingCellColors';
 import { cellSizingModeToUniform } from '../../shaders/cellSizing';
 import { createLandscapeVertexShader } from '../../shaders/landscapeVertex';
@@ -45,11 +39,7 @@ const LIGHT_DIRECTION = new Vector3(-0.45, 0.85, 0.6).normalize();
 
 export class LandscapePresenter {
   private readonly scene = new Scene();
-  private readonly orthographicCamera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 10000);
-  private readonly perspectiveCamera = new PerspectiveCamera(45, 1, 0.1, 10000);
-  private camera: OrthographicCamera | PerspectiveCamera = this.perspectiveCamera;
-  private cameraProjection: LandscapeCameraProjection = DEFAULT_LANDSCAPE_CAMERA_PROJECTION;
-  private readonly controls: OrbitControls;
+  private readonly cameraController: LandscapeCameraController;
   private readonly geometry = createColumnGeometry();
   private readonly material: RawShaderMaterial;
   private readonly columns: Mesh<InstancedBufferGeometry, RawShaderMaterial>;
@@ -64,22 +54,15 @@ export class LandscapePresenter {
   private readonly viewLightDirection = new Vector3();
   private readonly backgroundClearColor = new Color();
   private readonly previousClearColor = new Color();
-  private aspect = 1;
-  private maximumHeight = 6;
   private shaderKey = '';
-  private cameraChanged = true;
-  private readonly handleCameraChange = () => { this.cameraChanged = true; };
 
-  constructor(canvas: HTMLCanvasElement, split: EngineRuleSplitSettings, displayMode: DisplayMode) {
-    this.controls = new OrbitControls(this.camera, canvas);
-    this.controls.enabled = displayMode === 'landscape';
-    this.controls.enableDamping = true;
-    this.controls.minZoom = 0.25;
-    this.controls.maxZoom = 40;
-    this.controls.maxPolarAngle = Math.PI * 0.5 - 0.02;
-    this.controls.rotateSpeed = 0.65;
-    this.controls.zoomSpeed = 0.8;
-    this.controls.addEventListener('change', this.handleCameraChange);
+  constructor(
+    canvas: HTMLCanvasElement,
+    split: EngineRuleSplitSettings,
+    displayMode: DisplayMode,
+    navigation: CameraNavigationSettings,
+  ) {
+    this.cameraController = new LandscapeCameraController(canvas, displayMode, navigation);
     const regionUniforms = createRuleSplitSelectorMaterialUniforms(split.selector);
     this.material = new RawShaderMaterial({
       glslVersion: GLSL3,
@@ -125,41 +108,23 @@ export class LandscapePresenter {
   }
 
   setDisplayMode(mode: DisplayMode) {
-    this.controls.enabled = mode === 'landscape';
+    this.cameraController.setDisplayMode(mode);
+  }
+
+  setCameraNavigation(settings: CameraNavigationSettings) {
+    this.cameraController.setNavigation(settings);
   }
 
   setSize(width: number, height: number) {
-    const previousSpan = this.orthographicCamera.top - this.orthographicCamera.bottom;
-    this.aspect = width / Math.max(height, 1);
-    this.updateFrustum();
-    if (this.gridSize.x > 0 && this.camera instanceof PerspectiveCamera) {
-      const span = this.orthographicCamera.top - this.orthographicCamera.bottom;
-      this.camera.position.sub(this.controls.target).multiplyScalar(span / previousSpan).add(this.controls.target);
-    }
-    this.cameraChanged = true;
+    this.cameraController.setSize(width, height);
   }
 
-  updateCamera() {
-    if (!this.controls.enabled) return false;
-    this.controls.update();
-    return this.cameraChanged;
+  updateCamera(deltaSeconds: number) {
+    return this.cameraController.update(deltaSeconds);
   }
 
   resetCamera() {
-    const damping = this.controls.enableDamping;
-    this.controls.enableDamping = false;
-    this.controls.update();
-    this.controls.target.set(0, this.maximumHeight * 0.25, 0);
-    const distance = this.updateFrustum();
-    this.camera.position.copy(this.controls.target).add(
-      new Vector3(0.85, 1.1, 1.1).normalize().multiplyScalar(distance),
-    );
-    this.camera.zoom = 1;
-    this.camera.lookAt(this.controls.target);
-    this.camera.updateProjectionMatrix();
-    this.controls.saveState();
-    this.controls.reset();
-    this.controls.enableDamping = damping;
+    this.cameraController.reset();
   }
 
   render(
@@ -174,17 +139,13 @@ export class LandscapePresenter {
   ) {
     const gridChanged = this.gridSize.x !== width || this.gridSize.y !== height;
     const maximumHeight = Math.max(...Object.values(visual.landscape).map((profile) => profile.maxHeight));
-    const heightChanged = this.maximumHeight !== maximumHeight;
-    this.maximumHeight = maximumHeight;
     if (gridChanged) {
       this.gridSize.set(width, height);
       this.geometry.instanceCount = width * height;
       this.ground.scale.set(width, height, 1);
-      this.resetCamera();
-    } else if (heightChanged) {
-      this.updateClippingPlanes();
     }
-    this.setCameraProjection(visual.landscapeCameraProjection);
+    this.cameraController.setScene(width, height, maximumHeight, visual.landscapeCameraProjection);
+    const camera = this.cameraController.camera;
     const regionKind = getRegionalRuleStateCountSelectorKind(visual.stateCount, split);
     const outlineKind = overlay.visible ? getRuleSplitSelectorShaderKind(split.selector) : 'none';
     const shaderKey = `${regionKind}|${outlineKind}`;
@@ -223,8 +184,8 @@ export class LandscapePresenter {
     this.groundMaterial.uniforms.backgroundColor.value.set(...visual.backgroundColor);
     this.groundOutlineMaterial.uniforms.backgroundColor.value.set(...visual.backgroundColor);
     this.ground.material = overlay.visible ? this.groundOutlineMaterial : this.groundMaterial;
-    this.camera.updateMatrixWorld();
-    this.viewLightDirection.copy(LIGHT_DIRECTION).transformDirection(this.camera.matrixWorldInverse);
+    camera.updateMatrixWorld();
+    this.viewLightDirection.copy(LIGHT_DIRECTION).transformDirection(camera.matrixWorldInverse);
     renderer.getClearColor(this.previousClearColor);
     const previousClearAlpha = renderer.getClearAlpha();
     renderer.setRenderTarget(null);
@@ -232,77 +193,20 @@ export class LandscapePresenter {
     this.backgroundClearColor.setRGB(...visual.backgroundColor, SRGBColorSpace);
     renderer.setClearColor(this.backgroundClearColor, 1);
     try {
-      renderer.render(this.scene, this.camera);
+      renderer.render(this.scene, camera);
     } finally {
       renderer.setClearColor(this.previousClearColor, previousClearAlpha);
     }
-    this.cameraChanged = false;
+    this.cameraController.markPresented();
   }
 
   dispose() {
-    this.controls.removeEventListener('change', this.handleCameraChange);
-    this.controls.dispose();
+    this.cameraController.dispose();
     this.geometry.dispose();
     this.material.dispose();
     this.ground.geometry.dispose();
     this.groundMaterial.dispose();
     this.groundOutlineMaterial.dispose();
-  }
-
-  private updateFrustum() {
-    const span = Math.max(this.gridSize.x, this.gridSize.y, 1) * 1.55 + this.maximumHeight * 2;
-    const verticalSpan = span / Math.min(this.aspect, 1);
-    this.orthographicCamera.left = -verticalSpan * this.aspect * 0.5;
-    this.orthographicCamera.right = verticalSpan * this.aspect * 0.5;
-    this.orthographicCamera.top = verticalSpan * 0.5;
-    this.orthographicCamera.bottom = -verticalSpan * 0.5;
-    this.perspectiveCamera.aspect = this.aspect;
-    const distance = verticalSpan / (2 * Math.tan(MathUtils.degToRad(this.perspectiveCamera.fov) * 0.5));
-    this.controls.minDistance = Math.max(0.25, distance / 40);
-    this.controls.maxDistance = distance * 4;
-    this.updateClippingPlanes();
-    return distance;
-  }
-
-  private updateClippingPlanes() {
-    const worldSpan = Math.max(this.gridSize.x, this.gridSize.y, this.maximumHeight * 2, 1);
-    const far = Math.max(worldSpan * 10, this.controls.maxDistance + worldSpan * 2);
-    for (const camera of [this.orthographicCamera, this.perspectiveCamera]) {
-      camera.far = far;
-      camera.updateProjectionMatrix();
-    }
-  }
-
-  private setCameraProjection(projection: LandscapeCameraProjection) {
-    if (projection === this.cameraProjection) return;
-    const damping = this.controls.enableDamping;
-    this.controls.enableDamping = false;
-    this.controls.update();
-    const previous = this.camera;
-    const target = this.controls.target;
-    const visibleHeight = previous instanceof OrthographicCamera
-      ? (previous.top - previous.bottom) / previous.zoom
-      : 2 * previous.position.distanceTo(target)
-        * Math.tan(MathUtils.degToRad(previous.fov) * 0.5) / previous.zoom;
-
-    this.camera = projection === 'perspective' ? this.perspectiveCamera : this.orthographicCamera;
-    this.cameraProjection = projection;
-    this.camera.position.copy(previous.position);
-    this.camera.quaternion.copy(previous.quaternion);
-    this.controls.object = this.camera;
-    // Match the vertical span at the orbit target when changing projection.
-    if (this.camera instanceof OrthographicCamera) {
-      this.camera.zoom = (this.camera.top - this.camera.bottom) / visibleHeight;
-    } else {
-      this.camera.zoom = 1;
-      const distance = visibleHeight / (2 * Math.tan(MathUtils.degToRad(this.camera.fov) * 0.5));
-      const direction = previous.position.clone().sub(target).normalize();
-      this.camera.position.copy(target).addScaledVector(direction, distance);
-    }
-    this.camera.updateProjectionMatrix();
-    this.controls.update();
-    this.controls.enableDamping = damping;
-    this.cameraChanged = true;
   }
 }
 

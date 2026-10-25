@@ -1,5 +1,4 @@
 import type {
-  VolumeCameraMode,
   VolumeNeighborhoodId,
   VolumeWorldShape,
 } from '../state/volume/volumeTypes';
@@ -10,16 +9,6 @@ export const DEFAULT_VOLUME_RESOLUTION = 64;
 export const MIN_VOLUME_RESOLUTION = 32;
 export const MAX_VOLUME_RESOLUTION = 128;
 export const VOLUME_RESOLUTION_WARNING_THRESHOLD = 80;
-export const DEFAULT_VOLUME_CAMERA_MODE: VolumeCameraMode = 'orbit';
-export const DEFAULT_VOLUME_FLY_CAMERA_SPEED = 1.2;
-export const MIN_VOLUME_FLY_CAMERA_SPEED = 0.1;
-export const MAX_VOLUME_FLY_CAMERA_SPEED = 4;
-export const DEFAULT_VOLUME_FLY_CAMERA_ACCELERATION = 3;
-export const MIN_VOLUME_FLY_CAMERA_ACCELERATION = 0.25;
-export const MAX_VOLUME_FLY_CAMERA_ACCELERATION = 8;
-export const DEFAULT_VOLUME_FLY_CAMERA_BRAKING = 4;
-export const MIN_VOLUME_FLY_CAMERA_BRAKING = 0.1;
-export const MAX_VOLUME_FLY_CAMERA_BRAKING = 8;
 export const DEFAULT_VOLUME_MONO_COLOR = DEFAULT_MONO_COLOR;
 export const DEFAULT_VOLUME_NEIGHBORHOOD: VolumeNeighborhoodId = 'moore-26';
 export const DEFAULT_VOLUME_LINEAGE_MIX_AMOUNT = 0.7;

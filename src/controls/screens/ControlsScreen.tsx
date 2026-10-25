@@ -11,6 +11,7 @@ import {
 } from '../components/domain/reference/controlReferenceModel';
 import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import './ControlsScreen.css';
+import { NORMAL_CAMERA_CONTROLS, FLY_CAMERA_CONTROLS, CAMERA_SHORTCUTS } from '../components/domain/camera/cameraReference';
 
 type ControlsScreenProps = {
   onBack: () => void;
@@ -78,16 +79,16 @@ const planetViewControls: ControlReferenceItem[] = [
   { control: { type: 'mouse-button', button: 'left', label: 'LMB' }, action: 'Orbit camera' },
 ];
 
-const landscapeViewControls: ControlReferenceItem[] = [
-  ...planetViewControls,
-  { control: { type: 'mouse-button', button: 'right', label: 'RMB' }, action: 'Pan camera' },
-];
-
 export function ControlsScreen({ onBack }: ControlsScreenProps) {
   const { contentRef, scrollbar } = usePanelScreenScroll({
     screen: 'controls',
   });
   const displayMode = useInstrumentStore((state) => state.displayMode);
+  const cameraMode = useInstrumentStore((state) => state.cameraNavigation.mode);
+  const landscapeViewControls = [
+    ...(cameraMode === 'fly' ? FLY_CAMERA_CONTROLS : NORMAL_CAMERA_CONTROLS),
+    ...CAMERA_SHORTCUTS,
+  ];
 
   return (
     <PanelScreen>

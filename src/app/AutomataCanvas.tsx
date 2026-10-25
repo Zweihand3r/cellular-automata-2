@@ -89,6 +89,7 @@ export function AutomataCanvas() {
   const manualGridColumns = useInstrumentStore((state) => state.manualGridColumns);
   const manualGridRows = useInstrumentStore((state) => state.manualGridRows);
   const displayMode = useInstrumentStore((state) => state.displayMode);
+  const cameraNavigation = useInstrumentStore((state) => state.cameraNavigation);
   const landscape = useInstrumentStore((state) => state.landscape);
   const landscapeCameraProjection = useInstrumentStore((state) => state.landscapeCameraProjection);
   const landscapeCameraResetToken = useInstrumentStore((state) => state.landscapeCameraResetToken);
@@ -420,6 +421,7 @@ export function AutomataCanvas() {
     seedSourceAvailable,
     retainedImageSeedAsset: imageSeedAsset,
     displayMode,
+    cameraNavigation,
     landscapeCameraResetToken,
     planetViewSettings,
     burstSteps,

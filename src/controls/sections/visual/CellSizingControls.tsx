@@ -57,7 +57,7 @@ export function CellSizingControls() {
       )}
       {displayMode === 'landscape' && (
         <ControlOverrideNote>
-          Cell sizing changes column footprints. Height profiles are in the View section.
+          Cell sizing changes column footprints. Height profiles are in the Scene section.
           Landscape columns use square footprints.
         </ControlOverrideNote>
       )}

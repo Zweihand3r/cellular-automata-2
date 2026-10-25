@@ -1,4 +1,3 @@
-import { RotateCcw } from 'lucide-react';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
@@ -6,36 +5,28 @@ import { Select } from '../components/ui/select/Select';
 import { ToolbarSelect } from '../components/ui/select/ToolbarSelect';
 import { LandscapeControls } from './LandscapeControls';
 
-const VIEW_OPTIONS = [
+const SCENE_OPTIONS = [
   { value: 'landscape', label: 'Landscape' },
 ] as const;
 
-export function ViewSection() {
+export function SceneSection() {
   const displayMode = useInstrumentStore((state) => state.displayMode);
   const setDisplayMode = useInstrumentStore((state) => state.setDisplayMode);
-  const resetCamera = useInstrumentStore((state) => state.resetLandscapeCamera);
 
   return (
     <CollapsibleSection
-      sectionId="view"
-      title="View"
+      sectionId="scene"
+      title="Scene"
       controls={[
         {
-          id: 'view-mode',
+          id: 'scene-type',
           visibility: 'collapsed',
-          content: <ToolbarSelect ariaLabel="2.5D view type" options={VIEW_OPTIONS} value={displayMode} onChange={setDisplayMode} />,
+          content: <ToolbarSelect ariaLabel="Scene type" options={SCENE_OPTIONS} value={displayMode} onChange={setDisplayMode} />,
         },
-        ...(displayMode === 'landscape' ? [{
-          id: 'landscape-camera-reset',
-          visibility: 'collapsed' as const,
-          icon: RotateCcw,
-          label: 'Reset landscape camera',
-          onClick: resetCamera,
-        }] : []),
       ]}
     >
       <ControlFieldRow label="Type">
-        <Select ariaLabel="2.5D view type" options={VIEW_OPTIONS} value={displayMode} onChange={setDisplayMode} />
+        <Select ariaLabel="Scene type" options={SCENE_OPTIONS} value={displayMode} onChange={setDisplayMode} />
       </ControlFieldRow>
       {displayMode === 'landscape' && <LandscapeControls />}
     </CollapsibleSection>

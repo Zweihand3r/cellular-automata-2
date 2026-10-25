@@ -1,4 +1,5 @@
 import type { Lineage } from '../../constants/lineages';
+import type { CameraNavigationMode } from '../../constants/camera';
 import type {
   SeedAgeStampMode,
   SeedLineageStampMode,
@@ -38,7 +39,7 @@ export type VolumeGridDimensions = {
 };
 
 export type VolumeNeighborhoodId = 'von-neumann-6' | 'moore-26';
-export type VolumeCameraMode = 'orbit' | 'fly';
+export type VolumeCameraMode = CameraNavigationMode;
 export type VolumeWorldShape = 'cube' | 'sphere';
 export type VolumeSeedInspectionMode =
   | 'whole'

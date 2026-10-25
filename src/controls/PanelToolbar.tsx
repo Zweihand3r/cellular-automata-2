@@ -51,8 +51,8 @@ import {
 } from '../state/useUiStore';
 import { BrushToolbarContext } from './components/domain/brush/BrushToolbarContext';
 import { CanvasToolToolbarControl } from './components/domain/canvas/CanvasToolToolbarControl';
-import { LandscapeCameraToolbarControl } from './components/domain/camera/LandscapeCameraToolbarControl';
-import { LandscapeCameraToolbarContext } from './components/domain/camera/LandscapeCameraToolbarContext';
+import { CameraToolbarControl } from './components/domain/camera/CameraToolbarControl';
+import { CameraToolbarContext } from './components/domain/camera/CameraToolbarContext';
 import { PanelModeToolbarControl } from './components/domain/panel/PanelModeToolbarControl';
 import { RandomizeToolbarContext } from './components/domain/randomizer/RandomizeToolbarContext';
 import {
@@ -87,6 +87,7 @@ import {
 } from './hooks/useToolbarContextDismissal';
 import type {
   BrushToolbarPage,
+  CameraToolbarSubpage,
   PanelToolbarContext,
   RuleToolbarPage,
   SeedToolbarSubpage,
@@ -128,6 +129,7 @@ export function PanelToolbar({
   const [ruleContextAutoFocus, setRuleContextAutoFocus] = useState(false);
   const [visualContextAutoFocus, setVisualContextAutoFocus] = useState(false);
   const [toolContextAutoFocus, setToolContextAutoFocus] = useState(false);
+  const [cameraContextFocusPage, setCameraContextFocusPage] = useState<CameraToolbarSubpage>('navigation');
   const isPlaying = useInstrumentStore((state) => state.isPlaying);
   const speed = useInstrumentStore((state) => state.speed);
   const seedDesignerPreviewActive = useInstrumentStore((state) => state.seedDesignerPreviewActive);
@@ -179,6 +181,9 @@ export function PanelToolbar({
   );
   const activeCanvasTool = useInstrumentStore((state) => state.activeCanvasTool);
   const displayMode = useInstrumentStore((state) => state.displayMode);
+  const cameraNavigation = useInstrumentStore((state) => state.cameraNavigation);
+  const setCameraMode = useInstrumentStore((state) => state.setCameraMode);
+  const setFlyCameraSpeed = useInstrumentStore((state) => state.setFlyCameraSpeed);
   const landscapeCameraProjection = useInstrumentStore((state) => state.landscapeCameraProjection);
   const setLandscapeCameraProjection = useInstrumentStore((state) => state.setLandscapeCameraProjection);
   const resetLandscapeCamera = useInstrumentStore((state) => state.resetLandscapeCamera);
@@ -350,8 +355,20 @@ export function PanelToolbar({
   const openCameraContext = useCallback((event: MouseEvent<HTMLButtonElement>) => {
     setExpandedControl(null);
     setToolContextAutoFocus(event.button === 0);
+    setCameraContextFocusPage('navigation');
     guardToolbarHover('transition');
-    setToolbarContext({ type: 'camera' });
+    setToolbarContext({ type: 'camera', page: 'controls' });
+  }, [guardToolbarHover]);
+  const openCameraPage = useCallback((page: CameraToolbarSubpage, autoFocus: boolean) => {
+    setToolContextAutoFocus(autoFocus);
+    setCameraContextFocusPage(page);
+    guardToolbarHover('transition');
+    setToolbarContext({ type: 'camera', page });
+  }, [guardToolbarHover]);
+  const returnToCameraControls = useCallback((restoreFocus = false) => {
+    setToolContextAutoFocus(restoreFocus);
+    guardToolbarHover('return');
+    setToolbarContext({ type: 'camera', page: 'controls' });
   }, [guardToolbarHover]);
   const closeToolContext = useCallback((restoreFocus = false) => {
     setToolbarContext(null);
@@ -490,6 +507,7 @@ export function PanelToolbar({
       && toolbarContext.page !== 'controls'
     )
     || toolbarContext?.type === 'rule'
+    || (toolbarContext?.type === 'camera' && toolbarContext.page !== 'controls')
     || (
       toolbarContext?.type === 'brush'
       && toolbarContext.page === 'tip'
@@ -530,8 +548,8 @@ export function PanelToolbar({
               ? '.brush-toolbar-tip-trigger'
               : activeToolbarContextType === 'selection'
                 ? '.selection-toolbar-context button:not(:disabled)'
-                : activeToolbarContextType === 'camera'
-                  ? '.landscape-camera-toolbar-context button:not(:disabled)'
+                : toolbarContext?.type === 'camera' && toolbarContext.page === 'controls'
+                  ? `.camera-toolbar-${cameraNavigation.mode === 'fly' ? 'navigation' : cameraContextFocusPage}-trigger`
                   : activeToolbarContextType === 'visual-timing'
                     ? '.visual-timing-toolbar-context button:not(:disabled), .visual-timing-toolbar-context input:not(:disabled)'
                     : undefined;
@@ -771,16 +789,24 @@ export function PanelToolbar({
           </motion.div>
         ) : toolbarContext?.type === 'camera' ? (
           <motion.div
-            key="camera"
+            key={`camera-${toolbarContext.page}`}
             animate={{ opacity: 1 }}
             className="panel-toolbar-page"
             exit={{ opacity: 0 }}
             initial={{ opacity: 0 }}
             transition={activeToolbarPageTransition}
           >
-            <LandscapeCameraToolbarContext
+            <CameraToolbarContext
+              autoFocus={toolContextAutoFocus}
+              page={toolbarContext.page}
+              mode={cameraNavigation.mode}
+              speed={cameraNavigation.speed}
+              onModeChange={setCameraMode}
+              onSpeedChange={setFlyCameraSpeed}
               projection={landscapeCameraProjection}
               onProjectionChange={setLandscapeCameraProjection}
+              onOpenPage={openCameraPage}
+              onReturnToControls={returnToCameraControls}
               onReset={resetLandscapeCamera}
               onRequestClose={closeToolContext}
             />
@@ -909,12 +935,12 @@ export function PanelToolbar({
 
               <div className="toolbar-button-slot canvas-tools-toolbar-slot">
                 {displayMode === 'landscape' ? (
-                  <LandscapeCameraToolbarControl
+                  <CameraToolbarControl
                     buttonRef={toolsButtonRef}
-                    projection={landscapeCameraProjection}
+                    mode={cameraNavigation.mode}
                     onContextMenu={openCameraContext}
                     onExpandedChange={handleToolsExpandedChange}
-                    onProjectionChange={setLandscapeCameraProjection}
+                    onModeChange={setCameraMode}
                   />
                 ) : (
                   <CanvasToolToolbarControl

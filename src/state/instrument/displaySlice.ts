@@ -8,9 +8,13 @@ import {
 } from '../../constants/defaults';
 import { DEFAULT_DISPLAY_MODE } from '../../constants/displayModes';
 import {
+  DEFAULT_CAMERA_PROJECTION,
+  DEFAULT_CAMERA_NAVIGATION,
+  setFlyCameraValue,
+} from '../../constants/camera';
+import {
   cloneLandscapeSettings,
   DEFAULT_LANDSCAPE,
-  DEFAULT_LANDSCAPE_CAMERA_PROJECTION,
   setCellHeightMode,
   setCellHeightRange,
 } from '../../constants/landscape';
@@ -28,9 +32,28 @@ import type {
 export const createDisplaySlice: InstrumentSliceCreator<DisplaySlice> = (
   set,
 ) => ({
+  cameraNavigation: { ...DEFAULT_CAMERA_NAVIGATION },
+  setCameraMode: (mode) => {
+    set((state) => ({ cameraNavigation: { ...state.cameraNavigation, mode } }));
+  },
+  setFlyCameraSpeed: (value) => {
+    set((state) => ({
+      cameraNavigation: setFlyCameraValue(state.cameraNavigation, 'speed', value),
+    }));
+  },
+  setFlyCameraAcceleration: (value) => {
+    set((state) => ({
+      cameraNavigation: setFlyCameraValue(state.cameraNavigation, 'acceleration', value),
+    }));
+  },
+  setFlyCameraBraking: (value) => {
+    set((state) => ({
+      cameraNavigation: setFlyCameraValue(state.cameraNavigation, 'braking', value),
+    }));
+  },
   displayMode: DEFAULT_DISPLAY_MODE,
   landscape: cloneLandscapeSettings(DEFAULT_LANDSCAPE),
-  landscapeCameraProjection: DEFAULT_LANDSCAPE_CAMERA_PROJECTION,
+  landscapeCameraProjection: DEFAULT_CAMERA_PROJECTION,
   landscapeCameraResetToken: 0,
   planetAtmosphereMode: DEFAULT_PLANET_ATMOSPHERE_MODE,
   planetMapWidth: DEFAULT_PLANET_MAP_WIDTH,

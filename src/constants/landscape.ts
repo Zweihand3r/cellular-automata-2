@@ -1,14 +1,6 @@
 import type { CellSizingLayerId, CellSizingMode, RefractoryCellSizingMode } from './cellSizing';
 import { clamp } from '../utilities/numberUtils';
 
-export type LandscapeCameraProjection = 'perspective' | 'orthographic';
-
-export const DEFAULT_LANDSCAPE_CAMERA_PROJECTION: LandscapeCameraProjection = 'perspective';
-export const LANDSCAPE_CAMERA_PROJECTION_OPTIONS = [
-  { value: 'perspective', label: 'Perspective' },
-  { value: 'orthographic', label: 'Orthographic' },
-] as const;
-
 export type CellHeightProfile<TMode extends CellSizingMode = CellSizingMode> = {
   mode: TMode;
   minHeight: number;

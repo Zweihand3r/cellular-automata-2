@@ -11,20 +11,23 @@ import { captureCanvasImage } from '../../export/canvasImage';
 import { VolumeSimulation } from './core/VolumeSimulation';
 import { VolumeSeedPreviewTexture } from './core/VolumeSeedPreviewTexture';
 import { VolumeVoxelPresenter } from './core/VolumeVoxelPresenter';
-import { VolumeFlyCameraController } from './controls/VolumeFlyCameraController';
+import { FlyCameraController } from '../../camera/FlyCameraController';
+import { clearOrbitCameraMotion } from '../../camera/orbitCameraMotion';
 import type {
   VolumeAutomataEngineOptions,
   VolumeEngineSettings,
 } from './volumeEngineTypes';
 
 const SEED_PREVIEW_BACKGROUND_COLOR = 0x000000;
+const MIN_CAMERA_FAR = 100;
 
 export class VolumeAutomataEngine {
   private readonly renderer: WebGLRenderer;
   private readonly scene = new Scene();
-  private readonly camera = new PerspectiveCamera(42, 1, 0.01, 100);
+  private readonly camera = new PerspectiveCamera(42, 1, 0.01, MIN_CAMERA_FAR);
   private readonly controls: OrbitControls;
-  private readonly flyCameraController: VolumeFlyCameraController;
+  private readonly flyCameraController: FlyCameraController;
+  private normalCameraDistance = 3;
   private readonly cameraDirection = new Vector3();
   private readonly voxelPresenter: VolumeVoxelPresenter;
   private simulation: VolumeSimulation;
@@ -54,7 +57,7 @@ export class VolumeAutomataEngine {
     this.controls.rotateSpeed = 0.55;
     this.controls.zoomSpeed = 0.75;
     this.controls.autoRotateSpeed = 0.5;
-    this.flyCameraController = new VolumeFlyCameraController(
+    this.flyCameraController = new FlyCameraController(
       this.camera,
       canvas,
       getFlyCameraSettings(settings),
@@ -165,14 +168,12 @@ export class VolumeAutomataEngine {
 
   resetCamera() {
     this.flyCameraController.resetMotion();
-    const dampingEnabled = this.controls.enableDamping;
-
-    this.controls.enableDamping = false;
-    this.controls.update();
+    clearOrbitCameraMotion(this.controls);
     this.camera.position.set(3.1, 2.35, 3.1);
     this.controls.target.set(0, 0, 0);
-    this.controls.update();
-    this.controls.enableDamping = dampingEnabled;
+    this.camera.lookAt(this.controls.target);
+    this.normalCameraDistance = this.controls.getDistance();
+    this.updateCameraClipping();
     this.render();
   }
 
@@ -186,10 +187,20 @@ export class VolumeAutomataEngine {
   updateCamera(deltaSeconds: number) {
     if (this.settings.cameraMode === 'fly') {
       this.flyCameraController.update(deltaSeconds);
-      return;
+    } else {
+      this.controls.update(deltaSeconds);
     }
 
-    this.controls.update(deltaSeconds);
+    this.updateCameraClipping();
+  }
+
+  private updateCameraClipping() {
+    const far = Math.max(MIN_CAMERA_FAR, this.camera.position.length() + 4);
+
+    if (this.camera.far !== far) {
+      this.camera.far = far;
+      this.camera.updateProjectionMatrix();
+    }
   }
 
   captureImage(settings: ImageExportSettings) {
@@ -248,17 +259,22 @@ export class VolumeAutomataEngine {
     const isFlyCamera = cameraMode === 'fly';
 
     if (isFlyCamera) {
+      clearOrbitCameraMotion(this.controls);
+      this.normalCameraDistance = this.controls.getDistance();
       this.controls.enabled = false;
       this.flyCameraController.setEnabled(true);
       return;
     }
 
     this.flyCameraController.setEnabled(false);
+    clearOrbitCameraMotion(this.controls);
     this.controls.target
       .copy(this.camera.position)
-      .addScaledVector(this.camera.getWorldDirection(this.cameraDirection), 3);
+      .addScaledVector(
+        this.camera.getWorldDirection(this.cameraDirection),
+        this.normalCameraDistance,
+      );
     this.controls.enabled = true;
-    this.controls.update();
   }
 
   private syncBackgroundColor(settings: VolumeEngineSettings) {

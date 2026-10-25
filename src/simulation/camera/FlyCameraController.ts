@@ -1,5 +1,6 @@
-import { Vector3, type PerspectiveCamera } from 'three';
+import { Quaternion, Vector3, type PerspectiveCamera } from 'three';
 import { PointerLockControls } from 'three/examples/jsm/controls/PointerLockControls.js';
+import type { FlyCameraSettings } from '../../constants/camera';
 
 const MAX_FRAME_DELTA_SECONDS = 0.05;
 const MOVEMENT_CODES = new Set([
@@ -11,13 +12,7 @@ const MOVEMENT_CODES = new Set([
   'KeyE',
 ]);
 
-type FlyCameraSettings = {
-  acceleration: number;
-  braking: number;
-  speed: number;
-};
-
-export class VolumeFlyCameraController {
+export class FlyCameraController {
   private readonly controls: PointerLockControls;
   private readonly pressedKeys = new Set<string>();
   private readonly velocity = new Vector3();
@@ -26,9 +21,14 @@ export class VolumeFlyCameraController {
   private readonly right = new Vector3();
   private readonly targetVelocity = new Vector3();
   private readonly velocityDelta = new Vector3();
+  private readonly previousPosition = new Vector3();
+  private readonly previousQuaternion = new Quaternion();
   private readonly camera: PerspectiveCamera;
   private readonly canvas: HTMLCanvasElement;
   private enabled = false;
+  private disposed = false;
+  private lockPending = false;
+  private lockRevision = 0;
   private settings: FlyCameraSettings;
 
   constructor(
@@ -45,7 +45,7 @@ export class VolumeFlyCameraController {
     this.controls.maxPolarAngle = Math.PI - 0.02;
 
     canvas.addEventListener('click', this.handleCanvasClick);
-    window.addEventListener('keydown', this.handleKeyDown);
+    window.addEventListener('keydown', this.handleKeyDown, true);
     window.addEventListener('keyup', this.handleKeyUp);
     window.addEventListener('blur', this.resetMotion);
     document.addEventListener('visibilitychange', this.handleVisibilityChange);
@@ -53,7 +53,7 @@ export class VolumeFlyCameraController {
   }
 
   setEnabled(enabled: boolean) {
-    if (this.enabled === enabled) {
+    if (this.disposed || this.enabled === enabled) {
       return;
     }
 
@@ -61,11 +61,9 @@ export class VolumeFlyCameraController {
     this.controls.enabled = enabled;
 
     if (!enabled) {
+      this.lockRevision += 1;
       this.resetMotion();
-
-      if (this.controls.isLocked) {
-        this.controls.unlock();
-      }
+      this.releasePointerLock();
     }
   }
 
@@ -74,9 +72,8 @@ export class VolumeFlyCameraController {
   }
 
   update(deltaSeconds: number) {
-    if (!this.enabled || !this.controls.isLocked) {
-      return;
-    }
+    if (!this.enabled) return false;
+    if (!this.controls.isLocked) return this.consumeCameraChange();
 
     const delta = Math.min(
       Math.max(deltaSeconds, 0),
@@ -106,6 +103,7 @@ export class VolumeFlyCameraController {
     }
 
     this.camera.position.addScaledVector(this.velocity, delta);
+    return this.consumeCameraChange();
   }
 
   resetMotion = () => {
@@ -115,8 +113,9 @@ export class VolumeFlyCameraController {
 
   dispose() {
     this.setEnabled(false);
+    this.disposed = true;
     this.canvas.removeEventListener('click', this.handleCanvasClick);
-    window.removeEventListener('keydown', this.handleKeyDown);
+    window.removeEventListener('keydown', this.handleKeyDown, true);
     window.removeEventListener('keyup', this.handleKeyUp);
     window.removeEventListener('blur', this.resetMotion);
     document.removeEventListener(
@@ -144,22 +143,55 @@ export class VolumeFlyCameraController {
       .addScaledVector(this.camera.up, upInput);
   }
 
-  private handleCanvasClick = () => {
+  private consumeCameraChange() {
+    const changed = !this.previousPosition.equals(this.camera.position)
+      || !this.previousQuaternion.equals(this.camera.quaternion);
+    this.previousPosition.copy(this.camera.position);
+    this.previousQuaternion.copy(this.camera.quaternion);
+    return changed;
+  }
+
+  private releasePointerLock() {
+    const ownerDocument = this.canvas.ownerDocument;
+
+    if (ownerDocument.pointerLockElement === this.canvas) {
+      ownerDocument.exitPointerLock();
+    }
+  }
+
+  private handleCanvasClick = async () => {
     if (
       !this.enabled
+      || this.disposed
+      || this.lockPending
       || this.controls.isLocked
       || typeof this.canvas.requestPointerLock !== 'function'
     ) {
       return;
     }
 
-    this.controls.lock();
+    const revision = this.lockRevision;
+    this.lockPending = true;
+
+    try {
+      await this.canvas.requestPointerLock();
+
+      // A grant may arrive after this view was disabled or disposed.
+      if (!this.enabled || this.disposed || revision !== this.lockRevision) {
+        this.releasePointerLock();
+      }
+    } catch {
+      // Denied requests leave Fly available for the next canvas click.
+    } finally {
+      this.lockPending = false;
+    }
   };
 
   private handleKeyDown = (event: KeyboardEvent) => {
     if (
       !this.enabled
       || !this.controls.isLocked
+      || event.ctrlKey || event.metaKey || event.altKey
       || !MOVEMENT_CODES.has(event.code)
     ) {
       return;

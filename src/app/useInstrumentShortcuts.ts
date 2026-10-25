@@ -145,6 +145,19 @@ export function useInstrumentShortcuts() {
       const shortcutAction = ACTION_SHORTCUTS[event.key.toLowerCase()];
       const state = useInstrumentStore.getState();
 
+      if (state.displayMode === 'landscape') {
+        const key = event.key.toLowerCase();
+        if (key === 'f' || key === 'v') {
+          event.preventDefault();
+          if (key === 'f') {
+            state.setCameraMode(state.cameraNavigation.mode === 'fly' ? 'orbit' : 'fly');
+          } else {
+            state.resetLandscapeCamera();
+          }
+          return;
+        }
+      }
+
       if (shortcutAction) {
         if (state.displayMode !== 'flat' && event.key.toLowerCase() === 'b') {
           return;

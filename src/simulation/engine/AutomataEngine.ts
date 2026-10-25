@@ -1,5 +1,6 @@
 import { DataTexture, Vector2, type Texture } from 'three';
 import type { DisplayMode } from '../../constants/displayModes';
+import type { CameraNavigationSettings } from '../../constants/camera';
 import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
 import { clampInteger } from '../../utilities/numberUtils';
 import { areLivingCellColorsVisible } from '../../visual/livingCellColors';
@@ -105,6 +106,7 @@ export class AutomataEngine {
     cellSize,
     gridResolution,
     displayMode,
+    cameraNavigation,
     planetViewSettings,
     wrapGrid,
     ruleMasks,
@@ -152,6 +154,7 @@ export class AutomataEngine {
       this.materials.display,
       planetViewSettings,
       displayMode,
+      cameraNavigation,
     );
     this.simulationPass = new SimulationPass(
       this.resources,
@@ -663,10 +666,15 @@ export class AutomataEngine {
     this.render();
   }
 
-  renderViewAnimationFrame(automataFrameRendered = false) {
+  setCameraNavigation(settings: CameraNavigationSettings) {
+    this.resources.setCameraNavigation(settings);
+    this.render();
+  }
+
+  renderViewAnimationFrame(automataFrameRendered = false, deltaSeconds = 0) {
     if (this.displayMode === 'landscape') {
       // Camera damping runs once per animation frame, independent of simulation steps.
-      if (this.latestOutputTexture && this.resources.updateLandscapeCamera()) {
+      if (this.latestOutputTexture && this.resources.updateLandscapeCamera(deltaSeconds)) {
         this.presentOutputTexture(this.latestOutputTexture, { advanceAnimation: false });
       }
       return;

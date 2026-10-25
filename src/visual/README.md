@@ -116,21 +116,29 @@ Heights are measured in cell widths, from zero to 32, and columns are anchored
 to the ground. Zero-height cells are clipped. Terminal Trails with nonzero
 minimum height remain visible until rebirth or clearing; height is not expiry.
 
-Perspective (the default) and Orthographic cameras share Orbit controls for
-rotation, zoom, pan, and reset, including while simulation is paused.
-Camera damping advances once per animation frame, independently of simulation
-speed and burst stepping. Rendering and export do not advance it. Switching
+Normal navigation provides rotation, zoom, pan, and reset with Perspective
+(the default) or Orthographic projection. Fly shares the native 3D instrument's
+pointer-lock controller and movement tuning, scaled to Landscape's grid span.
+Fly uses Perspective and retains the chosen Normal projection for returning.
+Mode handoffs clear residual motion and preserve the current view; rotation
+can cover the full scene, including views below the ground plane.
+Camera navigation advances once per animation frame, independently of simulation
+speed and burst stepping, including while paused. Rendering and export do not advance it. Switching
 projection preserves the orbit target, viewing direction, and vertical span at
 the target. Camera projection is serialized as the additive top-level
-`landscapeCameraProjection` setting; camera pose remains session-only. The View section owns
-height controls, while Cell sizing continues to own footprints. Brush,
+`landscapeCameraProjection` setting; camera pose remains session-only. The additive
+`cameraNavigation` snapshot field stores mode, speed, acceleration, and braking.
+`LandscapeCameraController` owns framing, projection, and navigation separately
+from `LandscapePresenter` drawing. Scene owns height controls, while Cell sizing
+continues to own footprints. Brush,
 selection, and Seed Designer overlays remain Flat-only; seeds can still be
 explicitly applied in Landscape. Region visualization uses the shared analytic
 layout and grid aspect on both columns and ground.
 
-The View section appears in 2.5D and selects its presentation type, currently
-Landscape. The toolbar replaces canvas tools with camera projection controls;
-right-clicking opens projection and Reset controls. Changing views remounts
+Scene appears in 2.5D and selects its presentation type, currently Landscape.
+The separate Camera section and toolbar share Normal/Fly controls with Volume;
+right-clicking the toolbar picker opens navigation, projection or Fly speed,
+and Reset controls. Changing views remounts
 only the toolbar, dismissing its old contexts without recreating the engine.
 Brush settings, active tool, and selection bounds are retained for returning to
 Flat; tool sections, catalogue brush/capture actions, shortcuts, and pointer
@@ -139,7 +147,7 @@ editing are unavailable in Landscape.
 Planet integration into 2.5D is deferred. It remains on the existing console
 and snapshot path with its existing grid-sizing behavior. A later integration
 should make Planet consume the shared grid without implicitly resizing or
-reseeding it, then expose it as another View type and remember the last spatial
+reseeding it, then expose it as another Scene type and remember the last spatial
 type when leaving 2.5D. Do not add a third simulation store or snapshot family.
 
 Glow and Persistence are paused in Landscape without changing their settings.

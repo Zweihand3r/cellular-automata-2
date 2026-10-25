@@ -19,6 +19,14 @@ import {
 } from '../../constants/cellSizing';
 import { CELL_SHAPES } from '../../constants/cellShapes';
 import { MIN_CELL_HEIGHT, MAX_CELL_HEIGHT } from '../../constants/landscape';
+import {
+  MAX_FLY_CAMERA_ACCELERATION,
+  MAX_FLY_CAMERA_BRAKING,
+  MAX_FLY_CAMERA_SPEED,
+  MIN_FLY_CAMERA_ACCELERATION,
+  MIN_FLY_CAMERA_BRAKING,
+  MIN_FLY_CAMERA_SPEED,
+} from '../../constants/camera';
 import { isPatternId } from '../../simulation/patterns/patternCatalog';
 import { decodeEmbeddedPattern, isUserPatternId } from '../../simulation/patterns/userPattern';
 import {
@@ -811,6 +819,9 @@ function validateFlatEnums(value: unknown) {
   }
 
   assertEnum(value, 'displayMode', ['flat', 'landscape', 'planet']);
+  if (isRecord(value.cameraNavigation)) {
+    assertEnum(value.cameraNavigation, 'mode', ['orbit', 'fly']);
+  }
   assertEnum(value, 'landscapeCameraProjection', ['perspective', 'orthographic']);
   if (isRecord(value.landscape)) {
     for (const layer of ['living', 'refractory', 'trails']) {
@@ -1044,6 +1055,29 @@ function validateFlatStateRelations(value: Record<string, unknown>) {
   );
   assertNumberInRange(value, 'lineageMixAmount', 0, 1);
   assertNumberInRange(value, 'persistenceAmount', 0, 1);
+  if (isRecord(value.cameraNavigation)) {
+    assertNumberInRange(
+      value.cameraNavigation,
+      'speed',
+      MIN_FLY_CAMERA_SPEED,
+      MAX_FLY_CAMERA_SPEED,
+      'state.cameraNavigation',
+    );
+    assertNumberInRange(
+      value.cameraNavigation,
+      'acceleration',
+      MIN_FLY_CAMERA_ACCELERATION,
+      MAX_FLY_CAMERA_ACCELERATION,
+      'state.cameraNavigation',
+    );
+    assertNumberInRange(
+      value.cameraNavigation,
+      'braking',
+      MIN_FLY_CAMERA_BRAKING,
+      MAX_FLY_CAMERA_BRAKING,
+      'state.cameraNavigation',
+    );
+  }
   if (isRecord(value.landscape)) {
     for (const layer of ['living', 'refractory', 'trails']) {
       const profile = value.landscape[layer];
