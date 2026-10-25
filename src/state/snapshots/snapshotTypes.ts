@@ -1,6 +1,6 @@
 import type { DisplayMode } from '../../constants/displayModes';
 import type { CameraNavigationSettings, CameraProjection } from '../../constants/camera';
-import type { LandscapeSettings } from '../../constants/landscape';
+import type { LandscapeGroundMode, LandscapeSettings, LandscapeShadowQuality } from '../../constants/landscape';
 import type { Lineage } from '../../constants/lineages';
 import type {
   TrailOnset,
@@ -48,7 +48,7 @@ import type { CellShape } from '../../constants/cellShapes';
 import type { CellSizingSettings } from '../../constants/cellSizing';
 import type { EmbeddedUserPattern } from '../../simulation/patterns/userPattern';
 
-export const INSTRUMENT_SNAPSHOT_VERSION = 11;
+export const INSTRUMENT_SNAPSHOT_VERSION = 13;
 
 export type InstrumentSnapshotGradientStop = [
   color: string,
@@ -92,6 +92,11 @@ export type FlatInstrumentSnapshotState = {
   displayMode: DisplayMode;
   cameraNavigation: CameraNavigationSettings;
   landscape: LandscapeSettings;
+  landscapeGroundMode: LandscapeGroundMode;
+  landscapePlatformThickness: number;
+  landscapePlatformPadding: number;
+  landscapeShadowQuality: LandscapeShadowQuality;
+  landscapeClayEnabled: boolean;
   landscapeCameraProjection: CameraProjection;
   wrapGrid: boolean;
   viewportZoom: number;

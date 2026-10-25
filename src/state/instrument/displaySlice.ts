@@ -15,6 +15,15 @@ import {
 import {
   cloneLandscapeSettings,
   DEFAULT_LANDSCAPE,
+  DEFAULT_LANDSCAPE_GROUND_MODE,
+  DEFAULT_LANDSCAPE_PLATFORM_THICKNESS,
+  DEFAULT_LANDSCAPE_PLATFORM_PADDING,
+  MIN_LANDSCAPE_PLATFORM_THICKNESS,
+  MAX_LANDSCAPE_PLATFORM_THICKNESS,
+  MIN_LANDSCAPE_PLATFORM_PADDING,
+  MAX_LANDSCAPE_PLATFORM_PADDING,
+  DEFAULT_LANDSCAPE_SHADOW_QUALITY,
+  DEFAULT_LANDSCAPE_CLAY_ENABLED,
   setCellHeightMode,
   setCellHeightRange,
 } from '../../constants/landscape';
@@ -53,6 +62,11 @@ export const createDisplaySlice: InstrumentSliceCreator<DisplaySlice> = (
   },
   displayMode: DEFAULT_DISPLAY_MODE,
   landscape: cloneLandscapeSettings(DEFAULT_LANDSCAPE),
+  landscapeGroundMode: DEFAULT_LANDSCAPE_GROUND_MODE,
+  landscapePlatformThickness: DEFAULT_LANDSCAPE_PLATFORM_THICKNESS,
+  landscapePlatformPadding: DEFAULT_LANDSCAPE_PLATFORM_PADDING,
+  landscapeShadowQuality: DEFAULT_LANDSCAPE_SHADOW_QUALITY,
+  landscapeClayEnabled: DEFAULT_LANDSCAPE_CLAY_ENABLED,
   landscapeCameraProjection: DEFAULT_CAMERA_PROJECTION,
   landscapeCameraResetToken: 0,
   planetAtmosphereMode: DEFAULT_PLANET_ATMOSPHERE_MODE,
@@ -64,6 +78,31 @@ export const createDisplaySlice: InstrumentSliceCreator<DisplaySlice> = (
   },
   setLandscapeCameraProjection: (landscapeCameraProjection) => {
     set({ landscapeCameraProjection });
+  },
+  setLandscapeGroundMode: (landscapeGroundMode) => {
+    set({ landscapeGroundMode });
+  },
+  setLandscapePlatformThickness: (thickness) => {
+    if (!Number.isFinite(thickness)) return;
+    set({
+      landscapePlatformThickness: clamp(
+        thickness, MIN_LANDSCAPE_PLATFORM_THICKNESS, MAX_LANDSCAPE_PLATFORM_THICKNESS,
+      ),
+    });
+  },
+  setLandscapePlatformPadding: (padding) => {
+    if (!Number.isFinite(padding)) return;
+    set({
+      landscapePlatformPadding: clamp(
+        padding, MIN_LANDSCAPE_PLATFORM_PADDING, MAX_LANDSCAPE_PLATFORM_PADDING,
+      ),
+    });
+  },
+  setLandscapeShadowQuality: (landscapeShadowQuality) => {
+    set({ landscapeShadowQuality });
+  },
+  setLandscapeClayEnabled: (landscapeClayEnabled) => {
+    set({ landscapeClayEnabled });
   },
   setLandscapeHeightMode: (layer, mode) => {
     set((state) => ({ landscape: setCellHeightMode(state.landscape, layer, mode) }));

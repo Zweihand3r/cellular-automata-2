@@ -1,13 +1,22 @@
 import { cellPhaseShader } from '../cellPhase';
 import { cellStateShader } from '../cellState';
 import { cellSizingFactorShader } from './cellSizing';
+import { landscapeShadowVertexUniformsShader } from './landscapeShadow';
 import {
   createRuleSplitSelectorFunctions,
   createRuleSplitSelectorUniforms,
   type RuleSplitSelectorShaderKind,
 } from './ruleSplitSelector';
 
-export function createLandscapeVertexShader(selectorKind: 'none' | RuleSplitSelectorShaderKind) {
+export type LandscapeShaderFeatures = {
+  shadows?: boolean;
+  fog?: boolean;
+};
+
+export function createLandscapeVertexShader(
+  selectorKind: 'none' | RuleSplitSelectorShaderKind,
+  { shadows = false, fog = false }: LandscapeShaderFeatures = {},
+) {
   const regional = selectorKind !== 'none';
   return /* glsl */ `
 precision highp float;
@@ -16,6 +25,7 @@ precision highp int;
 in vec3 position;
 in vec3 normal;
 uniform mat4 modelViewMatrix;
+${shadows ? 'uniform mat4 modelMatrix;' : ''}
 uniform mat4 projectionMatrix;
 uniform mat3 normalMatrix;
 uniform sampler2D stateTexture;
@@ -33,12 +43,15 @@ uniform float refractoryHeightMode;
 uniform vec2 refractoryHeightRange;
 uniform float trailsHeightMode;
 uniform vec2 trailsHeightRange;
+${shadows ? landscapeShadowVertexUniformsShader : ''}
 ${regional ? `uniform float secondaryStateCount;
 ${createRuleSplitSelectorUniforms(selectorKind)}` : ''}
 
 flat out vec3 vColor;
 out vec3 vNormal;
 out vec2 vGridUv;
+${fog ? 'out float vViewDepth;' : ''}
+${shadows ? 'out vec4 vShadowCoord;' : ''}
 
 ${cellStateShader}
 ${cellPhaseShader}
@@ -90,8 +103,12 @@ void main() {
   vGridUv = vec2(worldPosition.x, -worldPosition.z) / gridSize + 0.5;
   vColor = color.rgb;
   vNormal = normalize(normalMatrix * normal);
+  ${shadows ? `vShadowCoord = landscapeShadowMatrix
+    * (modelMatrix * vec4(worldPosition + normal * landscapeShadowNormalBias, 1.0));` : ''}
+  vec4 viewPosition = modelViewMatrix * vec4(worldPosition, 1.0);
+  ${fog ? 'vViewDepth = -viewPosition.z;' : ''}
   gl_Position = height > 0.00001
-    ? projectionMatrix * modelViewMatrix * vec4(worldPosition, 1.0)
+    ? projectionMatrix * viewPosition
     : vec4(2.0, 2.0, 2.0, 1.0);
 }
 `;

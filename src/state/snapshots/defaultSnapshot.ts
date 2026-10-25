@@ -24,6 +24,11 @@ import { DEFAULT_CAMERA_PROJECTION, DEFAULT_CAMERA_NAVIGATION } from '../../cons
 import {
   cloneLandscapeSettings,
   DEFAULT_LANDSCAPE,
+  DEFAULT_LANDSCAPE_GROUND_MODE,
+  DEFAULT_LANDSCAPE_PLATFORM_THICKNESS,
+  DEFAULT_LANDSCAPE_PLATFORM_PADDING,
+  DEFAULT_LANDSCAPE_SHADOW_QUALITY,
+  DEFAULT_LANDSCAPE_CLAY_ENABLED,
 } from '../../constants/landscape';
 import {
   DEFAULT_BRUSH_AGE_STEP,
@@ -83,6 +88,11 @@ export const DEFAULT_INSTRUMENT_SNAPSHOT: FlatInstrumentSnapshot = {
     displayMode: DEFAULT_DISPLAY_MODE,
     cameraNavigation: { ...DEFAULT_CAMERA_NAVIGATION },
     landscape: cloneLandscapeSettings(DEFAULT_LANDSCAPE),
+    landscapeGroundMode: DEFAULT_LANDSCAPE_GROUND_MODE,
+    landscapePlatformThickness: DEFAULT_LANDSCAPE_PLATFORM_THICKNESS,
+    landscapePlatformPadding: DEFAULT_LANDSCAPE_PLATFORM_PADDING,
+    landscapeShadowQuality: DEFAULT_LANDSCAPE_SHADOW_QUALITY,
+    landscapeClayEnabled: DEFAULT_LANDSCAPE_CLAY_ENABLED,
     landscapeCameraProjection: DEFAULT_CAMERA_PROJECTION,
     wrapGrid: DEFAULT_WRAP_GRID,
     viewportZoom: 1,

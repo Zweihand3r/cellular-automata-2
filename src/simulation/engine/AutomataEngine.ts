@@ -100,6 +100,7 @@ export class AutomataEngine {
   private regionOverlaySettings: EngineRegionOverlaySettings;
   private latestOutputTexture: Texture | null = null;
   private persistenceWasEnabled = false;
+  private landscapeRenderPending = false;
 
   constructor({
     canvas,
@@ -661,6 +662,17 @@ export class AutomataEngine {
     this.render();
   }
 
+  stepForAnimationFrame() {
+    // Flat effects advance per step; Landscape can present the batch's final state.
+    if (this.displayMode !== 'landscape') {
+      this.step();
+      return;
+    }
+
+    this.simulationPass.step();
+    this.landscapeRenderPending = true;
+  }
+
   resetLandscapeCamera() {
     this.resources.resetLandscapeCamera();
     this.render();
@@ -674,7 +686,10 @@ export class AutomataEngine {
   renderViewAnimationFrame(automataFrameRendered = false, deltaSeconds = 0) {
     if (this.displayMode === 'landscape') {
       // Camera damping runs once per animation frame, independent of simulation steps.
-      if (this.latestOutputTexture && this.resources.updateLandscapeCamera(deltaSeconds)) {
+      const cameraChanged = this.resources.updateLandscapeCamera(deltaSeconds);
+      if (this.landscapeRenderPending) {
+        this.render();
+      } else if (this.latestOutputTexture && cameraChanged) {
         this.presentOutputTexture(this.latestOutputTexture, { advanceAnimation: false });
       }
       return;
@@ -702,10 +717,12 @@ export class AutomataEngine {
   }
 
   render() {
+    this.resources.invalidateLandscapeShadows();
     this.renderDisplayTarget();
     const outputTexture = this.renderOutputTexture();
     this.latestOutputTexture = outputTexture;
     this.presentOutputTexture(outputTexture);
+    this.landscapeRenderPending = false;
   }
 
   getSelectionImageSize(requestedBounds: GridRect) {
@@ -722,8 +739,10 @@ export class AutomataEngine {
   }
 
   captureImage(settings: ImageExportSettings, selection?: GridRect) {
+    const contextLost = this.resources.renderer.getContext().isContextLost();
+    if (this.landscapeRenderPending && !contextLost) this.render();
     const outputTexture = this.latestOutputTexture;
-    if (!outputTexture || this.resources.renderer.getContext().isContextLost()) {
+    if (!outputTexture || contextLost) {
       throw new Error('The canvas is not ready for image export.');
     }
 

@@ -133,6 +133,10 @@ export class EngineResources {
     this.landscapePresenter?.resetCamera();
   }
 
+  invalidateLandscapeShadows() {
+    this.landscapePresenter?.invalidateShadows();
+  }
+
   setCameraNavigation(settings: CameraNavigationSettings) {
     this.cameraNavigation = settings;
     this.landscapePresenter?.setCameraNavigation(settings);

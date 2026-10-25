@@ -6,7 +6,7 @@ import type { CellShape } from '../../constants/cellShapes';
 import type { CellSizingSettings } from '../../constants/cellSizing';
 import type { DisplayMode } from '../../constants/displayModes';
 import type { CameraNavigationSettings, CameraProjection } from '../../constants/camera';
-import type { LandscapeSettings } from '../../constants/landscape';
+import type { LandscapeGroundMode, LandscapeSettings, LandscapeShadowQuality } from '../../constants/landscape';
 import type { VisualOutputMode } from '../../constants/visualOutputModes';
 import type { TrailOnset, VisualLayers } from '../../constants/visualLayers';
 import type {
@@ -53,6 +53,11 @@ export type EngineRegionOverlaySettings = {
 
 export type EngineVisualSettings = {
   landscape: LandscapeSettings;
+  landscapeGroundMode: LandscapeGroundMode;
+  landscapePlatformThickness: number;
+  landscapePlatformPadding: number;
+  landscapeShadowQuality: LandscapeShadowQuality;
+  landscapeClayEnabled: boolean;
   landscapeCameraProjection: CameraProjection;
   cellShape: CellShape;
   cellSizing: CellSizingSettings;

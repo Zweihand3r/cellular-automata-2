@@ -27,6 +27,8 @@ export class LandscapeCameraController {
   private readonly direction = new Vector3();
   private aspect = 1;
   private maximumHeight = 0;
+  private platformPadding = 0;
+  private platformThickness = 0;
   private normalDistance = 1;
   private navigationMode: CameraNavigationSettings['mode'] = 'orbit';
   private displayMode: DisplayMode;
@@ -97,15 +99,20 @@ export class LandscapeCameraController {
     height: number,
     maximumHeight: number,
     projection: CameraProjection,
+    platformPadding = 0,
+    platformThickness = 0,
   ) {
     const gridChanged = this.grid.x !== width || this.grid.y !== height;
-    const heightChanged = this.maximumHeight !== maximumHeight;
+    const boundsChanged = this.maximumHeight !== maximumHeight
+      || this.platformPadding !== platformPadding || this.platformThickness !== platformThickness;
     this.maximumHeight = maximumHeight;
+    this.platformPadding = platformPadding;
+    this.platformThickness = platformThickness;
     this.normalProjection = projection;
     if (gridChanged) {
       this.grid.set(width, height);
       this.reset();
-    } else if (heightChanged) {
+    } else if (boundsChanged) {
       this.updateClippingPlanes();
     }
     this.syncNavigation();
@@ -183,7 +190,11 @@ export class LandscapeCameraController {
   }
 
   private updateFrustum() {
-    const span = Math.max(this.grid.x, this.grid.y, 1) * 1.55 + this.maximumHeight * 2;
+    const span = Math.max(
+      this.grid.x + this.platformPadding * 2,
+      this.grid.y + this.platformPadding * 2,
+      1,
+    ) * 1.55 + (this.maximumHeight + this.platformThickness) * 2;
     const verticalSpan = span / Math.min(this.aspect, 1);
     this.orthographic.left = -verticalSpan * this.aspect * 0.5;
     this.orthographic.right = verticalSpan * this.aspect * 0.5;
@@ -198,7 +209,12 @@ export class LandscapeCameraController {
   }
 
   private updateClippingPlanes() {
-    const worldSpan = Math.max(this.grid.x, this.grid.y, this.maximumHeight * 2, 1);
+    const worldSpan = Math.max(
+      this.grid.x + this.platformPadding * 2,
+      this.grid.y + this.platformPadding * 2,
+      (this.maximumHeight + this.platformThickness) * 2,
+      1,
+    );
     const far = Math.max(
       worldSpan * 10,
       this.controls.maxDistance + worldSpan * 2,

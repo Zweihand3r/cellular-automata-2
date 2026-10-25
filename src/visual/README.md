@@ -116,6 +116,90 @@ Heights are measured in cell widths, from zero to 32, and columns are anchored
 to the ground. Zero-height cells are clipped. Terminal Trails with nonzero
 minimum height remain visible until rebirth or clearing; height is not expiry.
 
+Column and ground shader variants omit shadow transforms, coordinates, depth
+comparisons and derivatives when Shadows is Off. Fog code and view-depth
+varyings are generated only for composed Endless output. Raw state-texture
+output omits both features. Shadow quality changes between Low, Medium and
+High resize the map without changing the shader variant.
+
+Scene's Ground setting offers Off, Platform (the default), and Endless. Platform
+has Thickness (0.25–32 cells, default 6) and Padding (0–32 cells, default 0) sliders
+beneath Ground. Both use the same cell-width units as column heights: one cell
+width is one scene unit, independent of grid dimensions, viewport pixels and
+animated column footprints. Padding extends beyond each grid edge. Fractional
+cell widths are supported, and zero padding gives a flush edge. Platform is a
+closed box slab whose top meets cell bases at y = 0, and its thickness extends
+downward. All six faces
+share the ground's color and directional lighting; region outlines apply only
+to the top. Endless follows the camera horizontally and covers the frustum's
+horizontal bounds using the same two-triangle mesh at y = 0. A small polygon
+depth offset keeps ground surfaces behind coincident cells without introducing
+a geometric gap. Endless retains the existing camera clipping range and always
+fades ground, columns, and region visualization into Background using smooth depth
+fog, starting halfway through
+the clipping range and reaching full opacity at 90%, before the far cutoff.
+Fog uses view depth for both camera projections, is disabled for Off and Platform,
+and is bypassed alongside lighting in raw state-texture output. The simulation
+grid remains finite, and region visualization stays aligned to that grid in
+either mode. Ground uses Background as its base color and shares the columns'
+ambient and directional face shading. Lighting is bypassed in raw state-texture
+output. Ground remains one mesh and draw, reusing its plane or box geometry when
+switching modes; both geometries are disposed with the presenter.
+
+Ground mode is serialized in the additive top-level `landscapeGroundMode` field.
+Omitted values in partial current-version snapshots default to Platform. Ground
+extent and position are derived from the grid and camera rather than serialized.
+The `landscapePlatformThickness` and `landscapePlatformPadding` snapshot fields
+store cell-width multipliers (6 and 0 by default). The settings are retained while
+Ground is Off or Endless. Snapshot version 13 replaces the former grid-ratio
+fields; older versions and keys are rejected without migration. Omitted dimensions
+in partial current-version snapshots use the defaults; supplied values must be
+finite and within range.
+Camera Reset and initial framing include the platform's padding and thickness.
+Changing the sliders preserves the current view and updates clipping bounds;
+Fly movement speed continues to use the simulation grid dimensions.
+
+Scene's Shadows selector offers Off, Low (1024), Medium (2048, the default),
+and High (4096). One fixed-direction square depth map is resized for the chosen
+quality, capped by the device's maximum texture size. Columns cast onto ground
+and other columns; shadowing reduces directional illumination while preserving
+ambient light. Four depth comparisons filter the edges. Each tap uses the receiver
+plane's depth at its texel center to avoid self-shadow stripes and checkerboard
+patterns on roofs and walls. Screen derivatives are evaluated before per-fragment
+bounds and lighting branches; degenerate receiver planes use a finite fallback.
+Depth and normal offsets scale with world units per shadow texel and are capped
+to limit detached shadows. The shadow camera fits tightly to the finite grid
+and configured height range, with padding for filtering and normal offsets.
+Ground shadow projections extend its depth range without expanding its XY
+coverage: points along the same light ray share a map position. This preserves
+detail while covering surrounding shadow reach even with Endless ground. The
+map does not follow the view camera or cover the entire floor.
+`LandscapeShadowPass` shares column geometry, uniforms, and the generated vertex
+shader with the display pass, keeping heights, footprints and regional rules
+aligned without CPU cell readback. Ordinary engine renders invalidate the map;
+camera-only redraws and exports reuse it. Quality changes resize the target,
+refit its padding and update texel-dependent filtering and bias before redrawing.
+Off releases the map; raw state-texture output skips the depth pass without
+changing the selected quality. Render-target state is restored after shadow
+drawing, and the pass owns disposal of its material and target, not shared geometry.
+The `landscapeShadowQuality` snapshot field stores the selection, replacing the
+earlier boolean field. Older snapshot versions are rejected without migration.
+Omitted quality in partial current-version snapshots defaults
+to Medium. The depth map, light camera and cache remain transient. FPS must be
+evaluated in the running app for the intended grid size and device.
+
+Scene's Clay view switch replaces rendered cell colors, ground, Background and
+Endless fog with one warm off-white base color while keeping lighting and cast
+shadows. It defaults off. The override is applied in Landscape presentation;
+the composed color texture and its footprint alpha, palette settings, layer
+visibility, height profiles, and lifecycle timing are unchanged. Palette edits
+made while Clay view is active appear when it is disabled. Region visualization
+remains available as a diagnostic overlay. Raw state-texture output bypasses Clay
+view. View exports capture the active appearance, and the additive top-level
+`landscapeClayEnabled` snapshot field stores the switch alongside the original
+palette. Omitted values in partial current-version snapshots default to off.
+No additional render pass is used.
+
 Normal navigation provides rotation, zoom, pan, and reset with Perspective
 (the default) or Orthographic projection. Fly shares the native 3D instrument's
 pointer-lock controller and movement tuning, scaled to Landscape's grid span.
@@ -123,7 +207,15 @@ Fly uses Perspective and retains the chosen Normal projection for returning.
 Mode handoffs clear residual motion and preserve the current view; rotation
 can cover the full scene, including views below the ground plane.
 Camera navigation advances once per animation frame, independently of simulation
-speed and burst stepping, including while paused. Rendering and export do not advance it. Switching
+speed and burst stepping, including while paused. Landscape playback and bursts
+use `stepForAnimationFrame` to advance every simulation step while deferring
+display composition, shadow-map refresh and scene presentation until after the
+camera update. Multiple steps and camera movement therefore share one final
+presentation per playback frame. Camera-only frames reuse composed colors and
+the shadow map. Manual single steps still render immediately, and exports flush
+any pending Landscape state before capture. Flat retains per-step rendering so
+Persistence continues to advance at its existing cadence. Rendering and export
+do not advance the camera. Switching
 projection preserves the orbit target, viewing direction, and vertical span at
 the target. Camera projection is serialized as the additive top-level
 `landscapeCameraProjection` setting; camera pose remains session-only. The additive

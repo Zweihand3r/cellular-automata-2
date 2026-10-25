@@ -2,7 +2,7 @@ import type { StateCreator } from 'zustand';
 import type { CanvasTool } from '../../constants/canvasTools';
 import type { DisplayMode } from '../../constants/displayModes';
 import type { CameraNavigationMode, CameraNavigationSettings, CameraProjection } from '../../constants/camera';
-import type { LandscapeSettings } from '../../constants/landscape';
+import type { LandscapeGroundMode, LandscapeSettings, LandscapeShadowQuality } from '../../constants/landscape';
 import type { CellShape } from '../../constants/cellShapes';
 import type {
   CellSizingLayerId,
@@ -132,6 +132,11 @@ export type DisplayState = {
   cameraNavigation: CameraNavigationSettings;
   displayMode: DisplayMode;
   landscape: LandscapeSettings;
+  landscapeGroundMode: LandscapeGroundMode;
+  landscapePlatformThickness: number;
+  landscapePlatformPadding: number;
+  landscapeShadowQuality: LandscapeShadowQuality;
+  landscapeClayEnabled: boolean;
   landscapeCameraProjection: CameraProjection;
   landscapeCameraResetToken: number;
   planetAtmosphereMode: PlanetAtmosphereMode;
@@ -147,6 +152,11 @@ export type DisplayActions = {
   setFlyCameraBraking: (braking: number) => void;
   setDisplayMode: (displayMode: DisplayMode) => void;
   setLandscapeCameraProjection: (projection: CameraProjection) => void;
+  setLandscapeGroundMode: (mode: LandscapeGroundMode) => void;
+  setLandscapePlatformThickness: (thickness: number) => void;
+  setLandscapePlatformPadding: (padding: number) => void;
+  setLandscapeShadowQuality: (quality: LandscapeShadowQuality) => void;
+  setLandscapeClayEnabled: (enabled: boolean) => void;
   setLandscapeHeightMode: (layer: CellSizingLayerId, mode: CellSizingMode) => void;
   setLandscapeMinHeight: (layer: CellSizingLayerId, height: number) => void;
   setLandscapeMaxHeight: (layer: CellSizingLayerId, height: number) => void;

@@ -18,7 +18,15 @@ import {
   MIN_CELL_FILL,
 } from '../../constants/cellSizing';
 import { CELL_SHAPES } from '../../constants/cellShapes';
-import { MIN_CELL_HEIGHT, MAX_CELL_HEIGHT } from '../../constants/landscape';
+import {
+  MIN_CELL_HEIGHT,
+  MAX_CELL_HEIGHT,
+  LANDSCAPE_SHADOW_OPTIONS,
+  MIN_LANDSCAPE_PLATFORM_THICKNESS,
+  MAX_LANDSCAPE_PLATFORM_THICKNESS,
+  MIN_LANDSCAPE_PLATFORM_PADDING,
+  MAX_LANDSCAPE_PLATFORM_PADDING,
+} from '../../constants/landscape';
 import {
   MAX_FLY_CAMERA_ACCELERATION,
   MAX_FLY_CAMERA_BRAKING,
@@ -823,6 +831,8 @@ function validateFlatEnums(value: unknown) {
     assertEnum(value.cameraNavigation, 'mode', ['orbit', 'fly']);
   }
   assertEnum(value, 'landscapeCameraProjection', ['perspective', 'orthographic']);
+  assertEnum(value, 'landscapeGroundMode', ['off', 'platform', 'endless']);
+  assertEnum(value, 'landscapeShadowQuality', LANDSCAPE_SHADOW_OPTIONS.map((option) => option.value));
   if (isRecord(value.landscape)) {
     for (const layer of ['living', 'refractory', 'trails']) {
       const profile = value.landscape[layer];
@@ -1004,6 +1014,14 @@ function validateSnapshotCollections(
 }
 
 function validateFlatStateRelations(value: Record<string, unknown>) {
+  assertNumberInRange(
+    value, 'landscapePlatformThickness',
+    MIN_LANDSCAPE_PLATFORM_THICKNESS, MAX_LANDSCAPE_PLATFORM_THICKNESS,
+  );
+  assertNumberInRange(
+    value, 'landscapePlatformPadding',
+    MIN_LANDSCAPE_PLATFORM_PADDING, MAX_LANDSCAPE_PLATFORM_PADDING,
+  );
   assertWholeNumberInRange(
     value,
     'ageLength',

@@ -6,6 +6,7 @@ type MutableValueRef<T> = {
 
 type BurstStepper = {
   step: () => void;
+  stepForAnimationFrame?: () => void;
 };
 
 export function runBurstCommand<TEngine extends BurstStepper>({
@@ -42,7 +43,11 @@ export function runBurstCommand<TEngine extends BurstStepper>({
     );
 
     for (let step = 0; step < stepsThisFrame; step += 1) {
-      engine.step();
+      if (engine.stepForAnimationFrame) {
+        engine.stepForAnimationFrame();
+      } else {
+        engine.step();
+      }
     }
 
     remainingSteps -= stepsThisFrame;

@@ -1,0 +1,170 @@
+import {
+  Box3,
+  DepthTexture,
+  GLSL3,
+  Matrix4,
+  Mesh,
+  NearestFilter,
+  OrthographicCamera,
+  RawShaderMaterial,
+  Scene,
+  Vector2,
+  Vector3,
+  WebGLRenderTarget,
+  type InstancedBufferGeometry,
+  type WebGLRenderer,
+} from 'three';
+import { landscapeShadowDepthFragmentShader } from '../../shaders/landscapeShadow';
+
+export class LandscapeShadowPass {
+  readonly matrix = new Matrix4();
+  private readonly depthTexture = new DepthTexture(1, 1);
+  private readonly target = new WebGLRenderTarget(1, 1, {
+    depthTexture: this.depthTexture,
+    minFilter: NearestFilter,
+    magFilter: NearestFilter,
+    generateMipmaps: false,
+    stencilBuffer: false,
+  });
+  private readonly camera = new OrthographicCamera();
+  private readonly scene = new Scene();
+  private readonly material: RawShaderMaterial;
+  private readonly displayMaterial: RawShaderMaterial;
+  private readonly lightDirection: Vector3;
+  private readonly gridSize = new Vector2();
+  private readonly corner = new Vector3();
+  private readonly bounds = new Box3();
+  private readonly center = new Vector3();
+  private maximumHeight = -1;
+  private dirty = true;
+
+  constructor(
+    geometry: InstancedBufferGeometry,
+    displayMaterial: RawShaderMaterial,
+    lightDirection: Vector3,
+  ) {
+    this.displayMaterial = displayMaterial;
+    this.lightDirection = lightDirection;
+    // Reuse the display deformation so lifecycle, regional rules and footprints agree.
+    this.material = new RawShaderMaterial({
+      glslVersion: GLSL3,
+      vertexShader: displayMaterial.vertexShader,
+      fragmentShader: landscapeShadowDepthFragmentShader,
+      uniforms: displayMaterial.uniforms,
+      colorWrite: false,
+    });
+    const columns = new Mesh(geometry, this.material);
+    columns.frustumCulled = false;
+    this.scene.add(columns);
+  }
+
+  get texture() {
+    return this.depthTexture;
+  }
+
+  get mapSize() {
+    return this.target.width;
+  }
+
+  get depthBias() {
+    const worldBias = Math.min(0.02, Math.max(0.002, this.worldUnitsPerTexel * 0.01));
+    // The unsigned-int DepthTexture attachment uses normalized 24-bit depth.
+    return worldBias / (this.camera.far - this.camera.near) + 2 / 0xffffff;
+  }
+
+  get normalBias() {
+    return Math.min(0.04, Math.max(0.005, this.worldUnitsPerTexel * 0.05));
+  }
+
+  private get worldUnitsPerTexel() {
+    return Math.max(
+      this.camera.right - this.camera.left,
+      this.camera.top - this.camera.bottom,
+    ) / this.mapSize;
+  }
+
+  invalidate() {
+    this.dirty = true;
+  }
+
+  render(renderer: WebGLRenderer, width: number, height: number, maximumHeight: number, requestedMapSize: number) {
+    const mapSize = Math.min(requestedMapSize, renderer.capabilities.maxTextureSize);
+    const mapChanged = this.mapSize !== mapSize;
+    if (mapChanged) this.target.setSize(mapSize, mapSize);
+    if (this.material.vertexShader !== this.displayMaterial.vertexShader) {
+      this.material.vertexShader = this.displayMaterial.vertexShader;
+      this.material.needsUpdate = true;
+      this.dirty = true;
+    }
+    if (mapChanged || this.gridSize.x !== width || this.gridSize.y !== height || this.maximumHeight !== maximumHeight) {
+      this.gridSize.set(width, height);
+      this.maximumHeight = maximumHeight;
+      this.fitCamera(width, height, maximumHeight);
+      this.dirty = true;
+    }
+    if (!this.dirty) return;
+
+    const previousTarget = renderer.getRenderTarget();
+    const previousAutoClear = renderer.autoClear;
+    try {
+      renderer.autoClear = false;
+      renderer.setRenderTarget(this.target);
+      renderer.clear(false, true, false);
+      renderer.render(this.scene, this.camera);
+      this.dirty = false;
+    } finally {
+      renderer.setRenderTarget(previousTarget);
+      renderer.autoClear = previousAutoClear;
+    }
+  }
+
+  private fitCamera(width: number, height: number, maximumHeight: number) {
+    const halfWidth = width * 0.5;
+    const halfDepth = height * 0.5;
+    const groundY = 0;
+    const radius = Math.hypot(halfWidth, halfDepth, maximumHeight);
+    this.center.set(0, maximumHeight * 0.5, 0);
+    this.camera.position.copy(this.lightDirection).multiplyScalar(radius * 3).add(this.center);
+    this.camera.lookAt(this.center);
+    this.camera.updateMatrixWorld();
+
+    this.bounds.makeEmpty();
+    for (const x of [-halfWidth, halfWidth]) {
+      for (const y of [groundY, maximumHeight]) {
+        for (const z of [-halfDepth, halfDepth]) {
+          this.corner.set(x, y, z).applyMatrix4(this.camera.matrixWorldInverse);
+          this.bounds.expandByPoint(this.corner);
+          // Ground projections share the caster's light-space XY; only depth extends.
+          const groundDistance = (y - groundY) / this.lightDirection.y;
+          this.corner.set(
+            x - this.lightDirection.x * groundDistance,
+            groundY,
+            z - this.lightDirection.z * groundDistance,
+          ).applyMatrix4(this.camera.matrixWorldInverse);
+          this.bounds.expandByPoint(this.corner);
+        }
+      }
+    }
+    const { min, max } = this.bounds;
+    // Reserve space for normal offsets and filtering without diluting map detail.
+    const padding = 0.05 + 2 * Math.max(max.x - min.x, max.y - min.y) / this.mapSize;
+    this.camera.left = min.x - padding;
+    this.camera.right = max.x + padding;
+    this.camera.bottom = min.y - padding;
+    this.camera.top = max.y + padding;
+    this.camera.near = Math.max(0.1, -max.z - 1);
+    this.camera.far = Math.max(this.camera.near + 1, -min.z + 1);
+    this.camera.updateProjectionMatrix();
+    this.matrix.set(
+      0.5, 0, 0, 0.5,
+      0, 0.5, 0, 0.5,
+      0, 0, 0.5, 0.5,
+      0, 0, 0, 1,
+    ).multiply(this.camera.projectionMatrix).multiply(this.camera.matrixWorldInverse);
+  }
+
+  dispose() {
+    this.material.dispose();
+    this.target.dispose();
+  }
+}

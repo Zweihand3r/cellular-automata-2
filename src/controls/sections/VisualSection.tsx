@@ -25,6 +25,7 @@ import {
 import { VisualRandomizerButton } from '../components/domain/visual/VisualRandomizerButton';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
+import { ControlOverrideNote } from '../components/layout/ControlOverrideNote';
 import { ColorPicker } from '../components/ui/color-picker/ColorPicker';
 import { StatusIcon } from '../components/ui/StatusIcon';
 import { MonoVisualControls } from './visual/MonoVisualControls';
@@ -60,6 +61,7 @@ function ComposedVisualSection({
   onVisualCustomizationOpen,
 }: VisualSectionProps) {
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
+  const clayActive = useInstrumentStore((state) => state.displayMode === 'landscape' && state.landscapeClayEnabled);
   const visualLayers = useInstrumentStore((state) => state.visualLayers);
   const noCellColorsVisible = useInstrumentStore(selectNoCellColorsVisible);
   const trailOnset = useInstrumentStore((state) => state.trailOnset);
@@ -180,6 +182,11 @@ function ComposedVisualSection({
       }}
       title="Visual"
     >
+      {clayActive && (
+        <ControlOverrideNote>
+          Clay view is displaying neutral colors. Palette edits will appear when you turn it off in Scene.
+        </ControlOverrideNote>
+      )}
       <ControlFieldRow
         label={<ControlLockLabel label="Background" target="backgroundColor" />}
       >

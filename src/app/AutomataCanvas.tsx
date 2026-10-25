@@ -91,6 +91,11 @@ export function AutomataCanvas() {
   const displayMode = useInstrumentStore((state) => state.displayMode);
   const cameraNavigation = useInstrumentStore((state) => state.cameraNavigation);
   const landscape = useInstrumentStore((state) => state.landscape);
+  const landscapeGroundMode = useInstrumentStore((state) => state.landscapeGroundMode);
+  const landscapePlatformThickness = useInstrumentStore((state) => state.landscapePlatformThickness);
+  const landscapePlatformPadding = useInstrumentStore((state) => state.landscapePlatformPadding);
+  const landscapeShadowQuality = useInstrumentStore((state) => state.landscapeShadowQuality);
+  const landscapeClayEnabled = useInstrumentStore((state) => state.landscapeClayEnabled);
   const landscapeCameraProjection = useInstrumentStore((state) => state.landscapeCameraProjection);
   const landscapeCameraResetToken = useInstrumentStore((state) => state.landscapeCameraResetToken);
   const wrapGrid = useInstrumentStore((state) => state.wrapGrid);
@@ -350,6 +355,11 @@ export function AutomataCanvas() {
         cellSizing,
         cellSizingEnabled,
         landscape,
+        landscapeGroundMode,
+        landscapePlatformThickness,
+        landscapePlatformPadding,
+        landscapeShadowQuality,
+        landscapeClayEnabled,
         landscapeCameraProjection,
         indexedLineageCount: lineages.length,
         lineageColorEnabled,
@@ -385,6 +395,11 @@ export function AutomataCanvas() {
       cellSizing,
       cellSizingEnabled,
       landscape,
+      landscapeGroundMode,
+      landscapePlatformThickness,
+      landscapePlatformPadding,
+      landscapeShadowQuality,
+      landscapeClayEnabled,
       landscapeCameraProjection,
       trailGradientStops,
       trailLength,
