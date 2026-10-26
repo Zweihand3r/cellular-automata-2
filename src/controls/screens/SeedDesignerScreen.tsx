@@ -124,9 +124,9 @@ export function SeedDesignerScreen({
       >
         {!isPlanetMode && (
           <PanelScreenInset className="seed-designer-editor">
-            {displayMode === 'landscape' && (
+            {displayMode === 'spatial' && (
               <ControlOverrideNote>
-                Seed preview is available in Flat view. Apply to seed the Landscape grid.
+                Seed preview is available in Flat view. Apply to seed the shared grid.
               </ControlOverrideNote>
             )}
             <ControlFieldRow

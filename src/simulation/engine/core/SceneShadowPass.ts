@@ -11,12 +11,12 @@ import {
   Vector2,
   Vector3,
   WebGLRenderTarget,
-  type InstancedBufferGeometry,
+  type BufferGeometry,
   type WebGLRenderer,
 } from 'three';
-import { landscapeShadowDepthFragmentShader } from '../../shaders/landscapeShadow';
+import { sceneShadowDepthFragmentShader } from '../../shaders/sceneShadow';
 
-export class LandscapeShadowPass {
+export class SceneShadowPass {
   readonly matrix = new Matrix4();
   private readonly depthTexture = new DepthTexture(1, 1);
   private readonly target = new WebGLRenderTarget(1, 1, {
@@ -39,9 +39,10 @@ export class LandscapeShadowPass {
   private dirty = true;
 
   constructor(
-    geometry: InstancedBufferGeometry,
+    geometry: BufferGeometry,
     displayMaterial: RawShaderMaterial,
     lightDirection: Vector3,
+    fragmentShader = sceneShadowDepthFragmentShader,
   ) {
     this.displayMaterial = displayMaterial;
     this.lightDirection = lightDirection;
@@ -49,13 +50,13 @@ export class LandscapeShadowPass {
     this.material = new RawShaderMaterial({
       glslVersion: GLSL3,
       vertexShader: displayMaterial.vertexShader,
-      fragmentShader: landscapeShadowDepthFragmentShader,
+      fragmentShader,
       uniforms: displayMaterial.uniforms,
       colorWrite: false,
     });
-    const columns = new Mesh(geometry, this.material);
-    columns.frustumCulled = false;
-    this.scene.add(columns);
+    const surface = new Mesh(geometry, this.material);
+    surface.frustumCulled = false;
+    this.scene.add(surface);
   }
 
   get texture() {

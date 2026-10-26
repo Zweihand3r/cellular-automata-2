@@ -19,6 +19,7 @@ export function CellSizingControls() {
     (state) => state.cellSizingEnabled,
   );
   const displayMode = useInstrumentStore((state) => state.displayMode);
+  const surfaceType = useInstrumentStore((state) => state.surfaceType);
   const cellSize = useInstrumentStore((state) => state.cellSize);
   const ageLoop = useInstrumentStore((state) => state.ageLoop);
   const trailLoop = useInstrumentStore((state) => state.trailLoop);
@@ -52,13 +53,14 @@ export function CellSizingControls() {
 
       {displayMode === 'planet' && (
         <ControlOverrideNote>
-          Cell sizing is available in Flat and Landscape views.
+          Cell sizing is available in Flat and Cityscape views.
         </ControlOverrideNote>
       )}
-      {displayMode === 'landscape' && (
+      {displayMode === 'spatial' && (
         <ControlOverrideNote>
-          Cell sizing changes column footprints. Height profiles are in the Scene section.
-          Landscape columns use square footprints.
+          {surfaceType === 'smooth'
+            ? 'Landscape uses a connected surface. Cell sizing is inactive; its settings are retained for Flat and Cityscape.'
+            : 'Cell sizing changes square column footprints. Height profiles are in the Scene section.'}
         </ControlOverrideNote>
       )}
 

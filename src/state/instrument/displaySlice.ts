@@ -13,20 +13,28 @@ import {
   setFlyCameraValue,
 } from '../../constants/camera';
 import {
-  cloneLandscapeSettings,
-  DEFAULT_LANDSCAPE,
-  DEFAULT_LANDSCAPE_GROUND_MODE,
-  DEFAULT_LANDSCAPE_PLATFORM_THICKNESS,
-  DEFAULT_LANDSCAPE_PLATFORM_PADDING,
-  MIN_LANDSCAPE_PLATFORM_THICKNESS,
-  MAX_LANDSCAPE_PLATFORM_THICKNESS,
-  MIN_LANDSCAPE_PLATFORM_PADDING,
-  MAX_LANDSCAPE_PLATFORM_PADDING,
-  DEFAULT_LANDSCAPE_SHADOW_QUALITY,
-  DEFAULT_LANDSCAPE_CLAY_ENABLED,
+  cloneSurfaceHeights,
+  DEFAULT_SURFACE_HEIGHTS,
+  DEFAULT_SURFACE_TYPE,
+  DEFAULT_SURFACE_COLOR_MODE,
+  DEFAULT_SURFACE_SMOOTHNESS,
+  DEFAULT_SURFACE_COLOR_SMOOTHNESS,
+  MIN_SURFACE_SMOOTHNESS,
+  MAX_SURFACE_SMOOTHNESS,
   setCellHeightMode,
   setCellHeightRange,
-} from '../../constants/landscape';
+} from '../../constants/surface';
+import {
+  DEFAULT_SCENE_GROUND_MODE,
+  DEFAULT_SCENE_PLATFORM_THICKNESS,
+  DEFAULT_SCENE_PLATFORM_PADDING,
+  MIN_SCENE_PLATFORM_THICKNESS,
+  MAX_SCENE_PLATFORM_THICKNESS,
+  MIN_SCENE_PLATFORM_PADDING,
+  MAX_SCENE_PLATFORM_PADDING,
+  DEFAULT_SCENE_SHADOW_QUALITY,
+  DEFAULT_SCENE_CLAY_ENABLED,
+} from '../../constants/scene';
 import {
   PLANET_ATMOSPHERE_OPTIONS,
   PLANET_DETAIL_OPTIONS,
@@ -61,14 +69,18 @@ export const createDisplaySlice: InstrumentSliceCreator<DisplaySlice> = (
     }));
   },
   displayMode: DEFAULT_DISPLAY_MODE,
-  landscape: cloneLandscapeSettings(DEFAULT_LANDSCAPE),
-  landscapeGroundMode: DEFAULT_LANDSCAPE_GROUND_MODE,
-  landscapePlatformThickness: DEFAULT_LANDSCAPE_PLATFORM_THICKNESS,
-  landscapePlatformPadding: DEFAULT_LANDSCAPE_PLATFORM_PADDING,
-  landscapeShadowQuality: DEFAULT_LANDSCAPE_SHADOW_QUALITY,
-  landscapeClayEnabled: DEFAULT_LANDSCAPE_CLAY_ENABLED,
-  landscapeCameraProjection: DEFAULT_CAMERA_PROJECTION,
-  landscapeCameraResetToken: 0,
+  surfaceHeights: cloneSurfaceHeights(DEFAULT_SURFACE_HEIGHTS),
+  surfaceType: DEFAULT_SURFACE_TYPE,
+  surfaceColorMode: DEFAULT_SURFACE_COLOR_MODE,
+  surfaceSmoothness: DEFAULT_SURFACE_SMOOTHNESS,
+  surfaceColorSmoothness: DEFAULT_SURFACE_COLOR_SMOOTHNESS,
+  sceneGroundMode: DEFAULT_SCENE_GROUND_MODE,
+  scenePlatformThickness: DEFAULT_SCENE_PLATFORM_THICKNESS,
+  scenePlatformPadding: DEFAULT_SCENE_PLATFORM_PADDING,
+  sceneShadowQuality: DEFAULT_SCENE_SHADOW_QUALITY,
+  sceneClayEnabled: DEFAULT_SCENE_CLAY_ENABLED,
+  sceneCameraProjection: DEFAULT_CAMERA_PROJECTION,
+  sceneCameraResetToken: 0,
   planetAtmosphereMode: DEFAULT_PLANET_ATMOSPHERE_MODE,
   planetMapWidth: DEFAULT_PLANET_MAP_WIDTH,
   planetProjection: DEFAULT_PLANET_PROJECTION,
@@ -76,45 +88,63 @@ export const createDisplaySlice: InstrumentSliceCreator<DisplaySlice> = (
   setDisplayMode: (displayMode) => {
     set({ displayMode });
   },
-  setLandscapeCameraProjection: (landscapeCameraProjection) => {
-    set({ landscapeCameraProjection });
+  setSceneCameraProjection: (sceneCameraProjection) => {
+    set({ sceneCameraProjection });
   },
-  setLandscapeGroundMode: (landscapeGroundMode) => {
-    set({ landscapeGroundMode });
+  setSceneGroundMode: (sceneGroundMode) => {
+    set({ sceneGroundMode });
   },
-  setLandscapePlatformThickness: (thickness) => {
+  setSurfaceType: (surfaceType) => {
+    set({ surfaceType });
+  },
+  setSceneColorMode: (colorMode) => {
+    if (colorMode === 'clay') {
+      set({ sceneClayEnabled: true });
+      return;
+    }
+    set((state) => ({
+      sceneClayEnabled: false,
+      ...(state.surfaceType === 'smooth' ? { surfaceColorMode: colorMode } : {}),
+    }));
+  },
+  setSurfaceSmoothness: (smoothness) => {
+    if (!Number.isFinite(smoothness)) return;
+    set({ surfaceSmoothness: clamp(smoothness, MIN_SURFACE_SMOOTHNESS, MAX_SURFACE_SMOOTHNESS) });
+  },
+  setSurfaceColorSmoothness: (smoothness) => {
+    if (!Number.isFinite(smoothness)) return;
+    set({ surfaceColorSmoothness: clamp(smoothness, MIN_SURFACE_SMOOTHNESS, MAX_SURFACE_SMOOTHNESS) });
+  },
+  setScenePlatformThickness: (thickness) => {
     if (!Number.isFinite(thickness)) return;
     set({
-      landscapePlatformThickness: clamp(
-        thickness, MIN_LANDSCAPE_PLATFORM_THICKNESS, MAX_LANDSCAPE_PLATFORM_THICKNESS,
+      scenePlatformThickness: clamp(
+        thickness, MIN_SCENE_PLATFORM_THICKNESS, MAX_SCENE_PLATFORM_THICKNESS,
       ),
     });
   },
-  setLandscapePlatformPadding: (padding) => {
+  setScenePlatformPadding: (padding) => {
     if (!Number.isFinite(padding)) return;
     set({
-      landscapePlatformPadding: clamp(
-        padding, MIN_LANDSCAPE_PLATFORM_PADDING, MAX_LANDSCAPE_PLATFORM_PADDING,
+      scenePlatformPadding: clamp(
+        padding, MIN_SCENE_PLATFORM_PADDING, MAX_SCENE_PLATFORM_PADDING,
       ),
     });
   },
-  setLandscapeShadowQuality: (landscapeShadowQuality) => {
-    set({ landscapeShadowQuality });
+  setSceneShadowQuality: (sceneShadowQuality) => {
+    set({ sceneShadowQuality });
   },
-  setLandscapeClayEnabled: (landscapeClayEnabled) => {
-    set({ landscapeClayEnabled });
+  setSurfaceHeightMode: (layer, mode) => {
+    set((state) => ({ surfaceHeights: setCellHeightMode(state.surfaceHeights, layer, mode) }));
   },
-  setLandscapeHeightMode: (layer, mode) => {
-    set((state) => ({ landscape: setCellHeightMode(state.landscape, layer, mode) }));
+  setSurfaceMinHeight: (layer, height) => {
+    set((state) => ({ surfaceHeights: setCellHeightRange(state.surfaceHeights, layer, 'minHeight', height) }));
   },
-  setLandscapeMinHeight: (layer, height) => {
-    set((state) => ({ landscape: setCellHeightRange(state.landscape, layer, 'minHeight', height) }));
+  setSurfaceMaxHeight: (layer, height) => {
+    set((state) => ({ surfaceHeights: setCellHeightRange(state.surfaceHeights, layer, 'maxHeight', height) }));
   },
-  setLandscapeMaxHeight: (layer, height) => {
-    set((state) => ({ landscape: setCellHeightRange(state.landscape, layer, 'maxHeight', height) }));
-  },
-  resetLandscapeCamera: () => {
-    set((state) => ({ landscapeCameraResetToken: state.landscapeCameraResetToken + 1 }));
+  resetSceneCamera: () => {
+    set((state) => ({ sceneCameraResetToken: state.sceneCameraResetToken + 1 }));
   },
   setPlanetAtmosphereMode: (planetAtmosphereMode) => {
     set({ planetAtmosphereMode: clampPlanetAtmosphereMode(planetAtmosphereMode) });

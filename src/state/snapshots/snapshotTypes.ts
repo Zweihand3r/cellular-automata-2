@@ -1,6 +1,14 @@
 import type { DisplayMode } from '../../constants/displayModes';
 import type { CameraNavigationSettings, CameraProjection } from '../../constants/camera';
-import type { LandscapeGroundMode, LandscapeSettings, LandscapeShadowQuality } from '../../constants/landscape';
+import type {
+  SurfaceHeightSettings,
+  SurfaceType,
+  SurfaceColorMode,
+} from '../../constants/surface';
+import type {
+  SceneGroundMode,
+  SceneShadowQuality,
+} from '../../constants/scene';
 import type { Lineage } from '../../constants/lineages';
 import type {
   TrailOnset,
@@ -48,7 +56,7 @@ import type { CellShape } from '../../constants/cellShapes';
 import type { CellSizingSettings } from '../../constants/cellSizing';
 import type { EmbeddedUserPattern } from '../../simulation/patterns/userPattern';
 
-export const INSTRUMENT_SNAPSHOT_VERSION = 13;
+export const INSTRUMENT_SNAPSHOT_VERSION = 14;
 
 export type InstrumentSnapshotGradientStop = [
   color: string,
@@ -91,13 +99,17 @@ export type FlatInstrumentSnapshotState = {
   selectedLineageId: number;
   displayMode: DisplayMode;
   cameraNavigation: CameraNavigationSettings;
-  landscape: LandscapeSettings;
-  landscapeGroundMode: LandscapeGroundMode;
-  landscapePlatformThickness: number;
-  landscapePlatformPadding: number;
-  landscapeShadowQuality: LandscapeShadowQuality;
-  landscapeClayEnabled: boolean;
-  landscapeCameraProjection: CameraProjection;
+  surfaceHeights: SurfaceHeightSettings;
+  surfaceType: SurfaceType;
+  surfaceSmoothness: number;
+  surfaceColorMode: SurfaceColorMode;
+  surfaceColorSmoothness: number;
+  sceneGroundMode: SceneGroundMode;
+  scenePlatformThickness: number;
+  scenePlatformPadding: number;
+  sceneShadowQuality: SceneShadowQuality;
+  sceneClayEnabled: boolean;
+  sceneCameraProjection: CameraProjection;
   wrapGrid: boolean;
   viewportZoom: number;
   planetAtmosphereMode: PlanetAtmosphereMode;

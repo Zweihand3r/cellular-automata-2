@@ -72,7 +72,7 @@ export function HomeScreenSections({
 
         {displayMode === 'planet' ? <PlanetSection /> : <GridSection />}
 
-        {displayMode === 'landscape' && (
+        {displayMode === 'spatial' && (
           <>
             <SceneSection />
             <CameraSection />

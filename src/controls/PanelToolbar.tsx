@@ -184,9 +184,9 @@ export function PanelToolbar({
   const cameraNavigation = useInstrumentStore((state) => state.cameraNavigation);
   const setCameraMode = useInstrumentStore((state) => state.setCameraMode);
   const setFlyCameraSpeed = useInstrumentStore((state) => state.setFlyCameraSpeed);
-  const landscapeCameraProjection = useInstrumentStore((state) => state.landscapeCameraProjection);
-  const setLandscapeCameraProjection = useInstrumentStore((state) => state.setLandscapeCameraProjection);
-  const resetLandscapeCamera = useInstrumentStore((state) => state.resetLandscapeCamera);
+  const sceneCameraProjection = useInstrumentStore((state) => state.sceneCameraProjection);
+  const setSceneCameraProjection = useInstrumentStore((state) => state.setSceneCameraProjection);
+  const resetSceneCamera = useInstrumentStore((state) => state.resetSceneCamera);
   const brushApplicationMode = useInstrumentStore(
     (state) => state.brushApplicationMode,
   );
@@ -803,11 +803,11 @@ export function PanelToolbar({
               speed={cameraNavigation.speed}
               onModeChange={setCameraMode}
               onSpeedChange={setFlyCameraSpeed}
-              projection={landscapeCameraProjection}
-              onProjectionChange={setLandscapeCameraProjection}
+              projection={sceneCameraProjection}
+              onProjectionChange={setSceneCameraProjection}
               onOpenPage={openCameraPage}
               onReturnToControls={returnToCameraControls}
-              onReset={resetLandscapeCamera}
+              onReset={resetSceneCamera}
               onRequestClose={closeToolContext}
             />
           </motion.div>
@@ -934,7 +934,7 @@ export function PanelToolbar({
               </div>
 
               <div className="toolbar-button-slot canvas-tools-toolbar-slot">
-                {displayMode === 'landscape' ? (
+                {displayMode === 'spatial' ? (
                   <CameraToolbarControl
                     buttonRef={toolsButtonRef}
                     mode={cameraNavigation.mode}

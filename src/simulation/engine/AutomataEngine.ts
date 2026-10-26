@@ -100,7 +100,7 @@ export class AutomataEngine {
   private regionOverlaySettings: EngineRegionOverlaySettings;
   private latestOutputTexture: Texture | null = null;
   private persistenceWasEnabled = false;
-  private landscapeRenderPending = false;
+  private spatialRenderPending = false;
 
   constructor({
     canvas,
@@ -663,18 +663,18 @@ export class AutomataEngine {
   }
 
   stepForAnimationFrame() {
-    // Flat effects advance per step; Landscape can present the batch's final state.
-    if (this.displayMode !== 'landscape') {
+    // Flat effects advance per step; spatial display can present the batch's final state.
+    if (this.displayMode !== 'spatial') {
       this.step();
       return;
     }
 
     this.simulationPass.step();
-    this.landscapeRenderPending = true;
+    this.spatialRenderPending = true;
   }
 
-  resetLandscapeCamera() {
-    this.resources.resetLandscapeCamera();
+  resetSceneCamera() {
+    this.resources.resetSceneCamera();
     this.render();
   }
 
@@ -684,10 +684,10 @@ export class AutomataEngine {
   }
 
   renderViewAnimationFrame(automataFrameRendered = false, deltaSeconds = 0) {
-    if (this.displayMode === 'landscape') {
+    if (this.displayMode === 'spatial') {
       // Camera damping runs once per animation frame, independent of simulation steps.
-      const cameraChanged = this.resources.updateLandscapeCamera(deltaSeconds);
-      if (this.landscapeRenderPending) {
+      const cameraChanged = this.resources.updateSceneCamera(deltaSeconds);
+      if (this.spatialRenderPending) {
         this.render();
       } else if (this.latestOutputTexture && cameraChanged) {
         this.presentOutputTexture(this.latestOutputTexture, { advanceAnimation: false });
@@ -717,12 +717,12 @@ export class AutomataEngine {
   }
 
   render() {
-    this.resources.invalidateLandscapeShadows();
+    this.resources.invalidateSurfacePresentation();
     this.renderDisplayTarget();
     const outputTexture = this.renderOutputTexture();
     this.latestOutputTexture = outputTexture;
     this.presentOutputTexture(outputTexture);
-    this.landscapeRenderPending = false;
+    this.spatialRenderPending = false;
   }
 
   getSelectionImageSize(requestedBounds: GridRect) {
@@ -740,7 +740,7 @@ export class AutomataEngine {
 
   captureImage(settings: ImageExportSettings, selection?: GridRect) {
     const contextLost = this.resources.renderer.getContext().isContextLost();
-    if (this.landscapeRenderPending && !contextLost) this.render();
+    if (this.spatialRenderPending && !contextLost) this.render();
     const outputTexture = this.latestOutputTexture;
     if (!outputTexture || contextLost) {
       throw new Error('The canvas is not ready for image export.');
@@ -802,8 +802,8 @@ export class AutomataEngine {
       advanceAnimation?: boolean;
     } = {},
   ) {
-    if (this.displayMode === 'landscape') {
-      this.resources.renderLandscapeTexture(
+    if (this.displayMode === 'spatial') {
+      this.resources.renderSurfaceTexture(
         this.targets.readTarget.texture,
         outputTexture,
         this.targets.width,
@@ -868,7 +868,7 @@ export class AutomataEngine {
   private renderOutputTexture(): Texture {
     let outputTexture = this.targets.displayTarget.texture;
 
-    if (this.visualSettings.outputMode === 'state-texture' || this.displayMode === 'landscape') {
+    if (this.visualSettings.outputMode === 'state-texture' || this.displayMode === 'spatial') {
       this.persistenceWasEnabled = false;
       return outputTexture;
     }
@@ -912,6 +912,7 @@ export class AutomataEngine {
   private isCellSizingEffective() {
     return this.visualSettings.outputMode === 'composed'
       && this.visualSettings.cellSizingEnabled
+      && !(this.displayMode === 'spatial' && this.visualSettings.surfaceType === 'smooth')
       && this.displayMode !== 'planet';
   }
 

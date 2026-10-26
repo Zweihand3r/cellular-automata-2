@@ -63,7 +63,7 @@ export type AutomataControls = {
   gridResolution: GridResolutionSettings;
   displayMode: DisplayMode;
   cameraNavigation: CameraNavigationSettings;
-  landscapeCameraResetToken: number;
+  sceneCameraResetToken: number;
   wrapGrid: boolean;
   activeCanvasTool: CanvasTool;
   brushApplicationMode: BrushApplicationMode;
@@ -123,7 +123,7 @@ export function useAutomataEngine({
   viewportZoom,
   displayMode,
   cameraNavigation,
-  landscapeCameraResetToken,
+  sceneCameraResetToken,
   planetViewSettings,
   ruleMasks,
   ruleSplitSettings,
@@ -285,8 +285,8 @@ export function useAutomataEngine({
   }, [cameraNavigation]);
 
   useEffect(() => {
-    if (landscapeCameraResetToken > 0) engineRef.current?.resetLandscapeCamera();
-  }, [landscapeCameraResetToken]);
+    if (sceneCameraResetToken > 0) engineRef.current?.resetSceneCamera();
+  }, [sceneCameraResetToken]);
 
   useEffect(() => {
     wrapGridRef.current = wrapGrid;

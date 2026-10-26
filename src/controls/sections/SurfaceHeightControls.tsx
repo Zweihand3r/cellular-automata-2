@@ -1,36 +1,40 @@
 import {
   MAX_CELL_HEIGHT,
   MIN_CELL_HEIGHT,
-} from '../../constants/landscape';
+} from '../../constants/surface';
 import { getRefractoryStateCount } from '../../simulation/rules/ruleStateCount';
 import { selectMaximumActiveRuleStateCount, useInstrumentStore } from '../../state/useInstrumentStore';
 import { CellMotionProfileControls } from '../components/domain/visual/CellMotionProfileControls';
 import { CELL_SIZING_SELECT_OPTIONS, REFRACTORY_CELL_SIZING_SELECT_OPTIONS } from '../components/domain/visual/cellSizingMotionOptions';
 import { ControlOverrideNote } from '../components/layout/ControlOverrideNote';
 import { Switch } from '../components/ui/Switch';
-import './LandscapeControls.css';
+import './SurfaceHeightControls.css';
 
-export function LandscapeControls() {
-  const landscape = useInstrumentStore((state) => state.landscape);
+export function SurfaceHeightControls() {
+  const surfaceHeights = useInstrumentStore((state) => state.surfaceHeights);
+  const surface = useInstrumentStore((state) => state.surfaceType);
   const ageLoop = useInstrumentStore((state) => state.ageLoop);
   const trailLoop = useInstrumentStore((state) => state.trailLoop);
   const stateCount = useInstrumentStore(selectMaximumActiveRuleStateCount);
-  const setMode = useInstrumentStore((state) => state.setLandscapeHeightMode);
-  const setMinimum = useInstrumentStore((state) => state.setLandscapeMinHeight);
-  const setMaximum = useInstrumentStore((state) => state.setLandscapeMaxHeight);
+  const setMode = useInstrumentStore((state) => state.setSurfaceHeightMode);
+  const setMinimum = useInstrumentStore((state) => state.setSurfaceMinHeight);
+  const setMaximum = useInstrumentStore((state) => state.setSurfaceMaxHeight);
   const setAgeLoop = useInstrumentStore((state) => state.setAgeLoop);
   const setTrailLoop = useInstrumentStore((state) => state.setTrailLoop);
   const refractoryStates = getRefractoryStateCount(stateCount);
 
   return (
-    <div className="landscape-controls">
+    <div className="surface-height-controls">
       <ControlOverrideNote>
         Heights are in cell widths
-        and follow the existing Age and Trails timing. Cell sizing controls the footprint.
+        and follow the existing Age and Trails timing.
+        {surface === 'columns'
+          ? ' Cell sizing controls the footprint.'
+          : ' Landscape joins neighboring heights into a continuous surface.'}
       </ControlOverrideNote>
       <div>
         {(['living', 'refractory', 'trails'] as const).map((layer) => {
-          const profile = landscape[layer];
+          const profile = surfaceHeights[layer];
           const label = layer === 'living' ? 'Living cells' : layer === 'refractory' ? 'Refractory' : 'Trails';
           return (
             <CellMotionProfileControls

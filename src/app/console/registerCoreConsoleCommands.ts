@@ -225,7 +225,7 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
       id: 'view.mode',
       category: 'view',
       description: 'Set or inspect the display mode.',
-      usage: 'view.mode [flat|landscape|planet|toggle]',
+      usage: 'view.mode [flat|spatial|planet|toggle]',
       execute: (context, args) => {
         const [rawMode] = args;
         const state = useInstrumentStore.getState();
@@ -238,7 +238,7 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
         const nextDisplayMode = getNextDisplayMode(rawMode, state.displayMode);
 
         if (nextDisplayMode === null) {
-          throw new Error('Display mode must be flat, landscape, planet, or toggle.');
+          throw new Error('Display mode must be flat, spatial, planet, or toggle.');
         }
 
         state.setDisplayMode(nextDisplayMode);
@@ -246,7 +246,7 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
       },
       complete: (_context, args) => {
         return createSingleArgumentSuggestions(
-          ['flat', 'landscape', 'planet', 'toggle'].map((value) => ({
+          ['flat', 'spatial', 'planet', 'toggle'].map((value) => ({
             value,
             detail: `set display mode ${value}`,
           })),
@@ -384,7 +384,7 @@ function isColorSwatchQueue(value: string): value is ColorSwatchQueue {
 function getNextDisplayMode(rawMode: string, currentDisplayMode: DisplayMode) {
   const normalizedMode = rawMode.toLowerCase();
 
-  if (normalizedMode === 'flat' || normalizedMode === 'landscape' || normalizedMode === 'planet') {
+  if (normalizedMode === 'flat' || normalizedMode === 'spatial' || normalizedMode === 'planet') {
     return normalizedMode;
   }
 

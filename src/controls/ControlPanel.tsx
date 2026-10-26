@@ -100,7 +100,7 @@ export function ControlPanel() {
     : panelLayoutTransition;
   const isPanelVisible = isOpen || isDocked;
   const isPanelBodyVisible = isPanelVisible && !isToolbarOnly;
-  const isUnavailableBrushScreen = displayMode === 'landscape' && instrumentMode === '2d' && (
+  const isUnavailableBrushScreen = displayMode === 'spatial' && instrumentMode === '2d' && (
     screen === 'brush-designer'
     || (screen === 'pattern-catalogue' && (
       patternCatalogueRole === 'brush' || patternCatalogueRole === 'brush-designer'

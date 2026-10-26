@@ -1,39 +1,49 @@
 import {
-  LANDSCAPE_GROUND_OPTIONS,
-  LANDSCAPE_SHADOW_OPTIONS,
-  LANDSCAPE_PLATFORM_STEP,
-  MIN_LANDSCAPE_PLATFORM_THICKNESS,
-  MAX_LANDSCAPE_PLATFORM_THICKNESS,
-  MIN_LANDSCAPE_PLATFORM_PADDING,
-  MAX_LANDSCAPE_PLATFORM_PADDING,
-} from '../../constants/landscape';
+  SURFACE_OPTIONS,
+  MIN_SURFACE_SMOOTHNESS,
+  MAX_SURFACE_SMOOTHNESS,
+  SURFACE_SMOOTHNESS_STEP,
+} from '../../constants/surface';
+import {
+  SCENE_GROUND_OPTIONS,
+  SCENE_SHADOW_OPTIONS,
+  SCENE_PLATFORM_STEP,
+  MIN_SCENE_PLATFORM_THICKNESS,
+  MAX_SCENE_PLATFORM_THICKNESS,
+  MIN_SCENE_PLATFORM_PADDING,
+  MAX_SCENE_PLATFORM_PADDING,
+  SCENE_COLOR_OPTIONS,
+  CITYSCAPE_COLOR_OPTIONS,
+} from '../../constants/scene';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlRow } from '../components/layout/ControlRow';
 import { Select } from '../components/ui/select/Select';
 import { ToolbarSelect } from '../components/ui/select/ToolbarSelect';
-import { Switch } from '../components/ui/Switch';
 import { Slider } from '../components/ui/Slider';
-import { LandscapeControls } from './LandscapeControls';
-
-const SCENE_OPTIONS = [
-  { value: 'landscape', label: 'Landscape' },
-] as const;
+import { SurfaceHeightControls } from './SurfaceHeightControls';
 
 export function SceneSection() {
-  const displayMode = useInstrumentStore((state) => state.displayMode);
-  const setDisplayMode = useInstrumentStore((state) => state.setDisplayMode);
-  const groundMode = useInstrumentStore((state) => state.landscapeGroundMode);
-  const setGroundMode = useInstrumentStore((state) => state.setLandscapeGroundMode);
-  const thickness = useInstrumentStore((state) => state.landscapePlatformThickness);
-  const padding = useInstrumentStore((state) => state.landscapePlatformPadding);
-  const setThickness = useInstrumentStore((state) => state.setLandscapePlatformThickness);
-  const setPadding = useInstrumentStore((state) => state.setLandscapePlatformPadding);
-  const shadowQuality = useInstrumentStore((state) => state.landscapeShadowQuality);
-  const setShadowQuality = useInstrumentStore((state) => state.setLandscapeShadowQuality);
-  const clayEnabled = useInstrumentStore((state) => state.landscapeClayEnabled);
-  const setClayEnabled = useInstrumentStore((state) => state.setLandscapeClayEnabled);
+  const surface = useInstrumentStore((state) => state.surfaceType);
+  const setSurface = useInstrumentStore((state) => state.setSurfaceType);
+  const smoothness = useInstrumentStore((state) => state.surfaceSmoothness);
+  const setSmoothness = useInstrumentStore((state) => state.setSurfaceSmoothness);
+  const colorMode = useInstrumentStore((state) => {
+    if (state.sceneClayEnabled) return 'clay';
+    return state.surfaceType === 'columns' ? 'cells' : state.surfaceColorMode;
+  });
+  const setColorMode = useInstrumentStore((state) => state.setSceneColorMode);
+  const colorSmoothness = useInstrumentStore((state) => state.surfaceColorSmoothness);
+  const setColorSmoothness = useInstrumentStore((state) => state.setSurfaceColorSmoothness);
+  const groundMode = useInstrumentStore((state) => state.sceneGroundMode);
+  const setGroundMode = useInstrumentStore((state) => state.setSceneGroundMode);
+  const thickness = useInstrumentStore((state) => state.scenePlatformThickness);
+  const padding = useInstrumentStore((state) => state.scenePlatformPadding);
+  const setThickness = useInstrumentStore((state) => state.setScenePlatformThickness);
+  const setPadding = useInstrumentStore((state) => state.setScenePlatformPadding);
+  const shadowQuality = useInstrumentStore((state) => state.sceneShadowQuality);
+  const setShadowQuality = useInstrumentStore((state) => state.setSceneShadowQuality);
 
   return (
     <CollapsibleSection
@@ -41,18 +51,17 @@ export function SceneSection() {
       title="Scene"
       controls={[
         {
-          id: 'scene-type',
+          id: 'surface-type',
           visibility: 'collapsed',
-          content: <ToolbarSelect ariaLabel="Scene type" options={SCENE_OPTIONS} value={displayMode} onChange={setDisplayMode} />,
+          content: <ToolbarSelect ariaLabel="Surface type" options={SURFACE_OPTIONS} value={surface} onChange={setSurface} />,
         },
         {
           id: 'ground-mode',
           visibility: 'collapsed',
-          hidden: displayMode !== 'landscape',
           content: (
             <ToolbarSelect
               ariaLabel="Ground"
-              options={LANDSCAPE_GROUND_OPTIONS}
+              options={SCENE_GROUND_OPTIONS}
               value={groundMode}
               onChange={setGroundMode}
             />
@@ -61,11 +70,10 @@ export function SceneSection() {
         {
           id: 'shadow-quality',
           visibility: 'collapsed',
-          hidden: displayMode !== 'landscape',
           content: (
             <ToolbarSelect
               ariaLabel="Shadows"
-              options={LANDSCAPE_SHADOW_OPTIONS}
+              options={SCENE_SHADOW_OPTIONS}
               value={shadowQuality}
               onChange={setShadowQuality}
             />
@@ -73,57 +81,87 @@ export function SceneSection() {
         },
       ]}
     >
-      <ControlFieldRow label="Type">
-        <Select ariaLabel="Scene type" options={SCENE_OPTIONS} value={displayMode} onChange={setDisplayMode} />
+      <ControlFieldRow label="Surface">
+        <Select ariaLabel="Surface type" options={SURFACE_OPTIONS} value={surface} onChange={setSurface} />
       </ControlFieldRow>
-      {displayMode === 'landscape' && (
+      {surface === 'smooth' && (
+        <ControlRow>
+          <span title="Height smoothing">Smoothness</span>
+          <Slider
+            aria-label="Surface height smoothing"
+            min={MIN_SURFACE_SMOOTHNESS}
+            max={MAX_SURFACE_SMOOTHNESS}
+            step={SURFACE_SMOOTHNESS_STEP}
+            value={smoothness}
+            valueInput={{ ariaLabel: 'Surface height smoothing value', suffix: ' cells', onChange: setSmoothness }}
+          />
+        </ControlRow>
+      )}
+      <ControlFieldRow label="Color">
+        <Select
+          ariaLabel="Scene color"
+          title={colorMode === 'auto-blend' ? 'Uses the height smoothing amount' : undefined}
+          options={surface === 'smooth' ? SCENE_COLOR_OPTIONS : CITYSCAPE_COLOR_OPTIONS}
+          value={colorMode}
+          onChange={setColorMode}
+        />
+      </ControlFieldRow>
+      {surface === 'smooth' && colorMode === 'blended' && (
+        <ControlRow>
+          <span title="Color smoothing">Blend</span>
+          <Slider
+            aria-label="Surface color smoothing"
+            min={MIN_SURFACE_SMOOTHNESS}
+            max={MAX_SURFACE_SMOOTHNESS}
+            step={SURFACE_SMOOTHNESS_STEP}
+            value={colorSmoothness}
+            valueInput={{ ariaLabel: 'Surface color smoothing value', suffix: ' cells', onChange: setColorSmoothness }}
+          />
+        </ControlRow>
+      )}
+      <ControlFieldRow label="Ground">
+        <Select
+          ariaLabel="Ground"
+          options={SCENE_GROUND_OPTIONS}
+          value={groundMode}
+          onChange={setGroundMode}
+        />
+      </ControlFieldRow>
+      {groundMode === 'platform' && (
         <>
-          <ControlFieldRow label="Ground">
-            <Select
-              ariaLabel="Ground"
-              options={LANDSCAPE_GROUND_OPTIONS}
-              value={groundMode}
-              onChange={setGroundMode}
+          <ControlRow>
+            <span>Thickness</span>
+            <Slider
+              aria-label="Platform thickness"
+              min={MIN_SCENE_PLATFORM_THICKNESS}
+              max={MAX_SCENE_PLATFORM_THICKNESS}
+              step={SCENE_PLATFORM_STEP}
+              value={thickness}
+              valueInput={{ ariaLabel: 'Platform thickness value', suffix: ' cells', onChange: setThickness }}
             />
-          </ControlFieldRow>
-          {groundMode === 'platform' && (
-            <>
-              <ControlRow>
-                <span>Thickness</span>
-                <Slider
-                  aria-label="Platform thickness"
-                  min={MIN_LANDSCAPE_PLATFORM_THICKNESS}
-                  max={MAX_LANDSCAPE_PLATFORM_THICKNESS}
-                  step={LANDSCAPE_PLATFORM_STEP}
-                  value={thickness}
-                  valueInput={{ ariaLabel: 'Platform thickness value', suffix: ' cells', onChange: setThickness }}
-                />
-              </ControlRow>
-              <ControlRow>
-                <span>Padding</span>
-                <Slider
-                  aria-label="Platform padding"
-                  min={MIN_LANDSCAPE_PLATFORM_PADDING}
-                  max={MAX_LANDSCAPE_PLATFORM_PADDING}
-                  step={LANDSCAPE_PLATFORM_STEP}
-                  value={padding}
-                  valueInput={{ ariaLabel: 'Platform padding value', suffix: ' cells', onChange: setPadding }}
-                />
-              </ControlRow>
-            </>
-          )}
-          <ControlFieldRow label="Shadows">
-            <Select
-              ariaLabel="Shadows"
-              options={LANDSCAPE_SHADOW_OPTIONS}
-              value={shadowQuality}
-              onChange={setShadowQuality}
+          </ControlRow>
+          <ControlRow>
+            <span>Padding</span>
+            <Slider
+              aria-label="Platform padding"
+              min={MIN_SCENE_PLATFORM_PADDING}
+              max={MAX_SCENE_PLATFORM_PADDING}
+              step={SCENE_PLATFORM_STEP}
+              value={padding}
+              valueInput={{ ariaLabel: 'Platform padding value', suffix: ' cells', onChange: setPadding }}
             />
-          </ControlFieldRow>
-          <Switch label="Clay view" checked={clayEnabled} onChange={setClayEnabled} />
-          <LandscapeControls />
+          </ControlRow>
         </>
       )}
+      <ControlFieldRow label="Shadows">
+        <Select
+          ariaLabel="Shadows"
+          options={SCENE_SHADOW_OPTIONS}
+          value={shadowQuality}
+          onChange={setShadowQuality}
+        />
+      </ControlFieldRow>
+      <SurfaceHeightControls />
     </CollapsibleSection>
   );
 }

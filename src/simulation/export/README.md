@@ -14,14 +14,14 @@ defaulting to 95, passed to the native encoder as 0.01 to 1. PNG ignores quality
 WebP's native quality setting does not promise a portable lossless encoding mode.
 
 `AutomataEngine.captureImage(settings)` re-presents the latest composed output
-texture through the existing Flat, Landscape, or Planet presentation. This preserves
+texture through the existing Flat, spatial, or Planet presentation. This preserves
 colors, Glow, Persistence, cell shapes, sizing, zoom, pan, fitting and projection.
-Capture reuses composition unless Landscape has simulation steps pending presentation;
+Capture reuses composition unless spatial display has simulation steps pending presentation;
 in that case it first composes and presents their final state, including shadows.
 It does not advance Persistence history, step the simulation or advance Planet
 rotation/camera damping. Brush/seed previews,
 selection overlays and region outlines are omitted from the image.
-Landscape export reads the same current state for column heights and retains
+Spatial export reads the same current state for surface heights and retains
 the current orbit pose without updating camera damping.
 
 Flat 2D also supports Selection export. Its bounds reuse the existing integer

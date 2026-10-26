@@ -90,14 +90,18 @@ export function AutomataCanvas() {
   const manualGridRows = useInstrumentStore((state) => state.manualGridRows);
   const displayMode = useInstrumentStore((state) => state.displayMode);
   const cameraNavigation = useInstrumentStore((state) => state.cameraNavigation);
-  const landscape = useInstrumentStore((state) => state.landscape);
-  const landscapeGroundMode = useInstrumentStore((state) => state.landscapeGroundMode);
-  const landscapePlatformThickness = useInstrumentStore((state) => state.landscapePlatformThickness);
-  const landscapePlatformPadding = useInstrumentStore((state) => state.landscapePlatformPadding);
-  const landscapeShadowQuality = useInstrumentStore((state) => state.landscapeShadowQuality);
-  const landscapeClayEnabled = useInstrumentStore((state) => state.landscapeClayEnabled);
-  const landscapeCameraProjection = useInstrumentStore((state) => state.landscapeCameraProjection);
-  const landscapeCameraResetToken = useInstrumentStore((state) => state.landscapeCameraResetToken);
+  const surfaceHeights = useInstrumentStore((state) => state.surfaceHeights);
+  const surfaceType = useInstrumentStore((state) => state.surfaceType);
+  const surfaceSmoothness = useInstrumentStore((state) => state.surfaceSmoothness);
+  const surfaceColorMode = useInstrumentStore((state) => state.surfaceColorMode);
+  const surfaceColorSmoothness = useInstrumentStore((state) => state.surfaceColorSmoothness);
+  const sceneGroundMode = useInstrumentStore((state) => state.sceneGroundMode);
+  const scenePlatformThickness = useInstrumentStore((state) => state.scenePlatformThickness);
+  const scenePlatformPadding = useInstrumentStore((state) => state.scenePlatformPadding);
+  const sceneShadowQuality = useInstrumentStore((state) => state.sceneShadowQuality);
+  const sceneClayEnabled = useInstrumentStore((state) => state.sceneClayEnabled);
+  const sceneCameraProjection = useInstrumentStore((state) => state.sceneCameraProjection);
+  const sceneCameraResetToken = useInstrumentStore((state) => state.sceneCameraResetToken);
   const wrapGrid = useInstrumentStore((state) => state.wrapGrid);
   const viewportZoom = useInstrumentStore((state) => state.viewportZoom);
   const planetAtmosphereMode = useInstrumentStore((state) => state.planetAtmosphereMode);
@@ -354,13 +358,17 @@ export function AutomataCanvas() {
         cellShape,
         cellSizing,
         cellSizingEnabled,
-        landscape,
-        landscapeGroundMode,
-        landscapePlatformThickness,
-        landscapePlatformPadding,
-        landscapeShadowQuality,
-        landscapeClayEnabled,
-        landscapeCameraProjection,
+        surfaceHeights,
+        surfaceType,
+        surfaceSmoothness,
+        surfaceColorMode,
+        surfaceColorSmoothness,
+        sceneGroundMode,
+        scenePlatformThickness,
+        scenePlatformPadding,
+        sceneShadowQuality,
+        sceneClayEnabled,
+        sceneCameraProjection,
         indexedLineageCount: lineages.length,
         lineageColorEnabled,
         deathLineagesEnabled,
@@ -394,13 +402,17 @@ export function AutomataCanvas() {
       cellShape,
       cellSizing,
       cellSizingEnabled,
-      landscape,
-      landscapeGroundMode,
-      landscapePlatformThickness,
-      landscapePlatformPadding,
-      landscapeShadowQuality,
-      landscapeClayEnabled,
-      landscapeCameraProjection,
+      surfaceHeights,
+      surfaceType,
+      surfaceSmoothness,
+      surfaceColorMode,
+      surfaceColorSmoothness,
+      sceneGroundMode,
+      scenePlatformThickness,
+      scenePlatformPadding,
+      sceneShadowQuality,
+      sceneClayEnabled,
+      sceneCameraProjection,
       trailGradientStops,
       trailLength,
       trailLoop,
@@ -437,7 +449,7 @@ export function AutomataCanvas() {
     retainedImageSeedAsset: imageSeedAsset,
     displayMode,
     cameraNavigation,
-    landscapeCameraResetToken,
+    sceneCameraResetToken,
     planetViewSettings,
     burstSteps,
     burstToken,

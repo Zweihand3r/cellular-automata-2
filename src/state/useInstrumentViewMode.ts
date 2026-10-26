@@ -10,7 +10,7 @@ export function useInstrumentViewMode() {
 
 export function setInstrumentViewMode(mode: InstrumentViewMode) {
   if (mode !== '3d') {
-    useInstrumentStore.getState().setDisplayMode(mode === '2.5d' ? 'landscape' : 'flat');
+    useInstrumentStore.getState().setDisplayMode(mode === '2.5d' ? 'spatial' : 'flat');
   }
   useInstrumentModeStore.getState().setInstrumentMode(mode === '3d' ? '3d' : '2d');
 }

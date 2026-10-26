@@ -2,7 +2,9 @@ import type { AgeGradientStop } from '../../constants/visualPresets';
 import type { CanvasTool } from '../../constants/canvasTools';
 import { captureEmbeddedUserPattern } from '../../simulation/patterns/patternCatalog';
 import { cloneCellSizingSettings } from '../../constants/cellSizing';
-import { cloneLandscapeSettings } from '../../constants/landscape';
+import {
+  cloneSurfaceHeights,
+} from '../../constants/surface';
 import { hasMultipleLineages } from '../../constants/lineages';
 import { CELL_SIZE_OPTIONS } from '../../constants/options';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
@@ -155,13 +157,17 @@ function cloneSnapshotState(
     selectedLineageId: state.selectedLineageId,
     displayMode: state.displayMode,
     cameraNavigation: { ...state.cameraNavigation },
-    landscape: cloneLandscapeSettings(state.landscape),
-    landscapeGroundMode: state.landscapeGroundMode,
-    landscapePlatformThickness: state.landscapePlatformThickness,
-    landscapePlatformPadding: state.landscapePlatformPadding,
-    landscapeShadowQuality: state.landscapeShadowQuality,
-    landscapeClayEnabled: state.landscapeClayEnabled,
-    landscapeCameraProjection: state.landscapeCameraProjection,
+    surfaceHeights: cloneSurfaceHeights(state.surfaceHeights),
+    surfaceType: state.surfaceType,
+    surfaceColorMode: state.surfaceColorMode,
+    surfaceSmoothness: state.surfaceSmoothness,
+    surfaceColorSmoothness: state.surfaceColorSmoothness,
+    sceneGroundMode: state.sceneGroundMode,
+    scenePlatformThickness: state.scenePlatformThickness,
+    scenePlatformPadding: state.scenePlatformPadding,
+    sceneShadowQuality: state.sceneShadowQuality,
+    sceneClayEnabled: state.sceneClayEnabled,
+    sceneCameraProjection: state.sceneCameraProjection,
     wrapGrid: state.wrapGrid,
     viewportZoom: state.viewportZoom,
     planetAtmosphereMode: state.planetAtmosphereMode,
@@ -245,13 +251,17 @@ function createInstrumentStatePatch(
     selectedLineageId: state.selectedLineageId,
     displayMode: state.displayMode,
     cameraNavigation: { ...state.cameraNavigation },
-    landscape: cloneLandscapeSettings(state.landscape),
-    landscapeGroundMode: state.landscapeGroundMode,
-    landscapePlatformThickness: state.landscapePlatformThickness,
-    landscapePlatformPadding: state.landscapePlatformPadding,
-    landscapeShadowQuality: state.landscapeShadowQuality,
-    landscapeClayEnabled: state.landscapeClayEnabled,
-    landscapeCameraProjection: state.landscapeCameraProjection,
+    surfaceHeights: cloneSurfaceHeights(state.surfaceHeights),
+    surfaceType: state.surfaceType,
+    surfaceColorMode: state.surfaceColorMode,
+    surfaceSmoothness: state.surfaceSmoothness,
+    surfaceColorSmoothness: state.surfaceColorSmoothness,
+    sceneGroundMode: state.sceneGroundMode,
+    scenePlatformThickness: state.scenePlatformThickness,
+    scenePlatformPadding: state.scenePlatformPadding,
+    sceneShadowQuality: state.sceneShadowQuality,
+    sceneClayEnabled: state.sceneClayEnabled,
+    sceneCameraProjection: state.sceneCameraProjection,
     wrapGrid: state.wrapGrid,
     viewportZoom: state.viewportZoom,
     planetAtmosphereMode: state.planetAtmosphereMode,

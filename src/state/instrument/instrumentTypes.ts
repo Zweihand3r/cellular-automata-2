@@ -2,7 +2,16 @@ import type { StateCreator } from 'zustand';
 import type { CanvasTool } from '../../constants/canvasTools';
 import type { DisplayMode } from '../../constants/displayModes';
 import type { CameraNavigationMode, CameraNavigationSettings, CameraProjection } from '../../constants/camera';
-import type { LandscapeGroundMode, LandscapeSettings, LandscapeShadowQuality } from '../../constants/landscape';
+import type {
+  SurfaceHeightSettings,
+  SurfaceType,
+  SurfaceColorMode,
+} from '../../constants/surface';
+import type {
+  SceneGroundMode,
+  SceneShadowQuality,
+  SceneColorMode,
+} from '../../constants/scene';
 import type { CellShape } from '../../constants/cellShapes';
 import type {
   CellSizingLayerId,
@@ -131,14 +140,18 @@ export type GridActions = {
 export type DisplayState = {
   cameraNavigation: CameraNavigationSettings;
   displayMode: DisplayMode;
-  landscape: LandscapeSettings;
-  landscapeGroundMode: LandscapeGroundMode;
-  landscapePlatformThickness: number;
-  landscapePlatformPadding: number;
-  landscapeShadowQuality: LandscapeShadowQuality;
-  landscapeClayEnabled: boolean;
-  landscapeCameraProjection: CameraProjection;
-  landscapeCameraResetToken: number;
+  surfaceHeights: SurfaceHeightSettings;
+  surfaceType: SurfaceType;
+  surfaceSmoothness: number;
+  surfaceColorMode: SurfaceColorMode;
+  surfaceColorSmoothness: number;
+  sceneGroundMode: SceneGroundMode;
+  scenePlatformThickness: number;
+  scenePlatformPadding: number;
+  sceneShadowQuality: SceneShadowQuality;
+  sceneClayEnabled: boolean;
+  sceneCameraProjection: CameraProjection;
+  sceneCameraResetToken: number;
   planetAtmosphereMode: PlanetAtmosphereMode;
   planetMapWidth: number;
   planetProjection: PlanetProjectionMode;
@@ -151,16 +164,19 @@ export type DisplayActions = {
   setFlyCameraAcceleration: (acceleration: number) => void;
   setFlyCameraBraking: (braking: number) => void;
   setDisplayMode: (displayMode: DisplayMode) => void;
-  setLandscapeCameraProjection: (projection: CameraProjection) => void;
-  setLandscapeGroundMode: (mode: LandscapeGroundMode) => void;
-  setLandscapePlatformThickness: (thickness: number) => void;
-  setLandscapePlatformPadding: (padding: number) => void;
-  setLandscapeShadowQuality: (quality: LandscapeShadowQuality) => void;
-  setLandscapeClayEnabled: (enabled: boolean) => void;
-  setLandscapeHeightMode: (layer: CellSizingLayerId, mode: CellSizingMode) => void;
-  setLandscapeMinHeight: (layer: CellSizingLayerId, height: number) => void;
-  setLandscapeMaxHeight: (layer: CellSizingLayerId, height: number) => void;
-  resetLandscapeCamera: () => void;
+  setSceneCameraProjection: (projection: CameraProjection) => void;
+  setSceneGroundMode: (mode: SceneGroundMode) => void;
+  setSurfaceType: (surface: SurfaceType) => void;
+  setSceneColorMode: (mode: SceneColorMode) => void;
+  setSurfaceSmoothness: (smoothness: number) => void;
+  setSurfaceColorSmoothness: (smoothness: number) => void;
+  setScenePlatformThickness: (thickness: number) => void;
+  setScenePlatformPadding: (padding: number) => void;
+  setSceneShadowQuality: (quality: SceneShadowQuality) => void;
+  setSurfaceHeightMode: (layer: CellSizingLayerId, mode: CellSizingMode) => void;
+  setSurfaceMinHeight: (layer: CellSizingLayerId, height: number) => void;
+  setSurfaceMaxHeight: (layer: CellSizingLayerId, height: number) => void;
+  resetSceneCamera: () => void;
   setPlanetAtmosphereMode: (planetAtmosphereMode: PlanetAtmosphereMode) => void;
   setPlanetMapWidth: (planetMapWidth: number) => void;
   setPlanetProjection: (planetProjection: PlanetProjectionMode) => void;

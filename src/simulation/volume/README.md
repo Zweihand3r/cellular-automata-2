@@ -136,7 +136,7 @@ Auto orbit, and reset. Navigation and projection are separate concepts.
 Fly mode uses pointer-lock look plus keyboard thrust. Velocity remains in world
 space when the camera turns, while speed, acceleration, and braking control new
 movement. Acceleration and braking are expressed relative to maximum speed.
-The Fly controller and UI controls are shared with Landscape; instrument state
+The Fly controller and UI controls are shared with 2.5D; instrument state
 and camera pose remain independent. See [shared camera navigation](../camera/README.md).
 
 Switching modes preserves the current pose. Leaving Fly clears velocity and

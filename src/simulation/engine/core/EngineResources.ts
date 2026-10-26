@@ -20,7 +20,7 @@ import type {
   PlanetViewSettings,
 } from '../engineTypes';
 import { PlanetPresenter } from './PlanetPresenter';
-import { LandscapePresenter } from './LandscapePresenter';
+import { SurfacePresenter } from './SurfacePresenter';
 
 export class EngineResources {
   readonly renderer: WebGLRenderer;
@@ -28,7 +28,7 @@ export class EngineResources {
   private readonly scene = new Scene();
   private readonly mesh: Mesh<PlaneGeometry, ShaderMaterial>;
   private readonly planetPresenter: PlanetPresenter;
-  private landscapePresenter: LandscapePresenter | null = null;
+  private surfacePresenter: SurfacePresenter | null = null;
   private displayMode: DisplayMode;
   private cameraNavigation: CameraNavigationSettings;
   private width = 1;
@@ -62,7 +62,7 @@ export class EngineResources {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(width, height, false);
     this.planetPresenter.setSize(width, height);
-    this.landscapePresenter?.setSize(width, height);
+    this.surfacePresenter?.setSize(width, height);
   }
 
   renderMaterial(material: ShaderMaterial, target: WebGLRenderTarget | null = null) {
@@ -105,10 +105,10 @@ export class EngineResources {
   setDisplayMode(displayMode: DisplayMode) {
     this.displayMode = displayMode;
     this.planetPresenter.setDisplayMode(displayMode);
-    this.landscapePresenter?.setDisplayMode(displayMode);
+    this.surfacePresenter?.setDisplayMode(displayMode);
   }
 
-  renderLandscapeTexture(
+  renderSurfaceTexture(
     state: Texture,
     colors: Texture,
     width: number,
@@ -117,33 +117,33 @@ export class EngineResources {
     split: EngineRuleSplitSettings,
     overlay: EngineRegionOverlaySettings,
   ) {
-    if (!this.landscapePresenter) {
-      this.landscapePresenter = new LandscapePresenter(
+    if (!this.surfacePresenter) {
+      this.surfacePresenter = new SurfacePresenter(
         this.renderer.domElement,
         split,
         this.displayMode,
         this.cameraNavigation,
       );
-      this.landscapePresenter.setSize(this.width, this.height);
+      this.surfacePresenter.setSize(this.width, this.height);
     }
-    this.landscapePresenter.render(this.renderer, state, colors, width, height, visual, split, overlay);
+    this.surfacePresenter.render(this.renderer, state, colors, width, height, visual, split, overlay);
   }
 
-  resetLandscapeCamera() {
-    this.landscapePresenter?.resetCamera();
+  resetSceneCamera() {
+    this.surfacePresenter?.resetCamera();
   }
 
-  invalidateLandscapeShadows() {
-    this.landscapePresenter?.invalidateShadows();
+  invalidateSurfacePresentation() {
+    this.surfacePresenter?.invalidatePresentation();
   }
 
   setCameraNavigation(settings: CameraNavigationSettings) {
     this.cameraNavigation = settings;
-    this.landscapePresenter?.setCameraNavigation(settings);
+    this.surfacePresenter?.setCameraNavigation(settings);
   }
 
-  updateLandscapeCamera(deltaSeconds: number) {
-    return this.landscapePresenter?.updateCamera(deltaSeconds) ?? false;
+  updateSceneCamera(deltaSeconds: number) {
+    return this.surfacePresenter?.updateCamera(deltaSeconds) ?? false;
   }
 
   clearTarget(target: WebGLRenderTarget, color: ColorRepresentation) {
@@ -160,7 +160,7 @@ export class EngineResources {
   dispose() {
     this.mesh.geometry.dispose();
     this.planetPresenter.dispose();
-    this.landscapePresenter?.dispose();
+    this.surfacePresenter?.dispose();
     this.renderer.dispose();
   }
 }

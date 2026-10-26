@@ -21,12 +21,18 @@ import { CELL_SHAPES } from '../../constants/cellShapes';
 import {
   MIN_CELL_HEIGHT,
   MAX_CELL_HEIGHT,
-  LANDSCAPE_SHADOW_OPTIONS,
-  MIN_LANDSCAPE_PLATFORM_THICKNESS,
-  MAX_LANDSCAPE_PLATFORM_THICKNESS,
-  MIN_LANDSCAPE_PLATFORM_PADDING,
-  MAX_LANDSCAPE_PLATFORM_PADDING,
-} from '../../constants/landscape';
+  SURFACE_OPTIONS,
+  SURFACE_COLOR_OPTIONS,
+  MIN_SURFACE_SMOOTHNESS,
+  MAX_SURFACE_SMOOTHNESS,
+} from '../../constants/surface';
+import {
+  SCENE_SHADOW_OPTIONS,
+  MIN_SCENE_PLATFORM_THICKNESS,
+  MAX_SCENE_PLATFORM_THICKNESS,
+  MIN_SCENE_PLATFORM_PADDING,
+  MAX_SCENE_PLATFORM_PADDING,
+} from '../../constants/scene';
 import {
   MAX_FLY_CAMERA_ACCELERATION,
   MAX_FLY_CAMERA_BRAKING,
@@ -826,16 +832,18 @@ function validateFlatEnums(value: unknown) {
     return;
   }
 
-  assertEnum(value, 'displayMode', ['flat', 'landscape', 'planet']);
+  assertEnum(value, 'displayMode', ['flat', 'spatial', 'planet']);
   if (isRecord(value.cameraNavigation)) {
     assertEnum(value.cameraNavigation, 'mode', ['orbit', 'fly']);
   }
-  assertEnum(value, 'landscapeCameraProjection', ['perspective', 'orthographic']);
-  assertEnum(value, 'landscapeGroundMode', ['off', 'platform', 'endless']);
-  assertEnum(value, 'landscapeShadowQuality', LANDSCAPE_SHADOW_OPTIONS.map((option) => option.value));
-  if (isRecord(value.landscape)) {
+  assertEnum(value, 'sceneCameraProjection', ['perspective', 'orthographic']);
+  assertEnum(value, 'sceneGroundMode', ['off', 'platform', 'endless']);
+  assertEnum(value, 'surfaceType', SURFACE_OPTIONS.map((option) => option.value));
+  assertEnum(value, 'surfaceColorMode', SURFACE_COLOR_OPTIONS.map((option) => option.value));
+  assertEnum(value, 'sceneShadowQuality', SCENE_SHADOW_OPTIONS.map((option) => option.value));
+  if (isRecord(value.surfaceHeights)) {
     for (const layer of ['living', 'refractory', 'trails']) {
-      const profile = value.landscape[layer];
+      const profile = value.surfaceHeights[layer];
       if (isRecord(profile)) {
         assertEnum(profile, 'mode', layer === 'refractory'
           ? ['fixed', 'grow', 'shrink']
@@ -1014,13 +1022,15 @@ function validateSnapshotCollections(
 }
 
 function validateFlatStateRelations(value: Record<string, unknown>) {
+  assertNumberInRange(value, 'surfaceSmoothness', MIN_SURFACE_SMOOTHNESS, MAX_SURFACE_SMOOTHNESS);
+  assertNumberInRange(value, 'surfaceColorSmoothness', MIN_SURFACE_SMOOTHNESS, MAX_SURFACE_SMOOTHNESS);
   assertNumberInRange(
-    value, 'landscapePlatformThickness',
-    MIN_LANDSCAPE_PLATFORM_THICKNESS, MAX_LANDSCAPE_PLATFORM_THICKNESS,
+    value, 'scenePlatformThickness',
+    MIN_SCENE_PLATFORM_THICKNESS, MAX_SCENE_PLATFORM_THICKNESS,
   );
   assertNumberInRange(
-    value, 'landscapePlatformPadding',
-    MIN_LANDSCAPE_PLATFORM_PADDING, MAX_LANDSCAPE_PLATFORM_PADDING,
+    value, 'scenePlatformPadding',
+    MIN_SCENE_PLATFORM_PADDING, MAX_SCENE_PLATFORM_PADDING,
   );
   assertWholeNumberInRange(
     value,
@@ -1096,11 +1106,11 @@ function validateFlatStateRelations(value: Record<string, unknown>) {
       'state.cameraNavigation',
     );
   }
-  if (isRecord(value.landscape)) {
+  if (isRecord(value.surfaceHeights)) {
     for (const layer of ['living', 'refractory', 'trails']) {
-      const profile = value.landscape[layer];
+      const profile = value.surfaceHeights[layer];
       if (isRecord(profile)) {
-        const path = `state.landscape.${layer}`;
+        const path = `state.surfaceHeights.${layer}`;
         assertNumberInRange(profile, 'minHeight', MIN_CELL_HEIGHT, MAX_CELL_HEIGHT, path);
         assertNumberInRange(profile, 'maxHeight', Number(profile.minHeight), MAX_CELL_HEIGHT, path);
       }

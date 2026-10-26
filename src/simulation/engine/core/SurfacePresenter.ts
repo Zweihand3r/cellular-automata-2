@@ -13,27 +13,30 @@ import {
   Vector2,
   Vector3,
   type Camera,
+  type BufferGeometry,
   type Texture,
   type WebGLRenderer,
 } from 'three';
-import { LandscapeCameraController } from '../controls/LandscapeCameraController';
+import { SceneCameraController } from '../controls/SceneCameraController';
 import type { CameraNavigationSettings } from '../../../constants/camera';
 import type { DisplayMode } from '../../../constants/displayModes';
 import {
-  LANDSCAPE_FOG_START_RATIO,
-  LANDSCAPE_FOG_END_RATIO,
-  LANDSCAPE_SHADOW_MAP_SIZES,
-  LANDSCAPE_CLAY_COLOR,
-} from '../../../constants/landscape';
+  SCENE_FOG_START_RATIO,
+  SCENE_FOG_END_RATIO,
+  SCENE_SHADOW_MAP_SIZES,
+  SCENE_CLAY_COLOR,
+} from '../../../constants/scene';
 import { areLivingCellColorsVisible } from '../../../visual/livingCellColors';
 import { hexToRgb } from '../../../constants/visualPresets';
 import { cellSizingModeToUniform } from '../../shaders/cellSizing';
-import { createLandscapeVertexShader } from '../../shaders/landscapeVertex';
+import { createColumnSurfaceVertexShader } from '../../shaders/surfaceVertex';
+import { createSmoothSurfaceVertexShader } from '../../shaders/smoothSurfaceVertex';
+import { smoothSurfaceShadowDepthFragmentShader } from '../../shaders/sceneShadow';
 import {
-  createLandscapeFragmentShader,
-  createLandscapeGroundFragmentShader,
-  createLandscapeGroundVertexShader,
-} from '../../shaders/landscapeFragment';
+  createSurfaceFragmentShader,
+  createSceneGroundFragmentShader,
+  createSceneGroundVertexShader,
+} from '../../shaders/surfaceFragment';
 import { getRuleSplitSelectorShaderKind } from '../../shaders/ruleSplitSelector';
 import type {
   EngineRegionOverlaySettings,
@@ -42,27 +45,31 @@ import type {
 } from '../engineTypes';
 import { getRegionalRuleStateCountSelectorKind } from '../ruleSplitConfiguration';
 import { applyRuleSplitSelectorUniforms, createRuleSplitSelectorMaterialUniforms } from './ruleSplitUniforms';
-import { LandscapeShadowPass } from './LandscapeShadowPass';
+import { SceneShadowPass } from './SceneShadowPass';
+import { SurfaceMapPass } from './SurfaceMapPass';
+import { createSmoothSurfaceGeometry } from './smoothSurfaceGeometry';
 
 const LIGHT_DIRECTION = new Vector3(-0.45, 0.85, 0.6).normalize();
-const CLAY_COLOR = hexToRgb(LANDSCAPE_CLAY_COLOR);
+const CLAY_COLOR = hexToRgb(SCENE_CLAY_COLOR);
 
-export class LandscapePresenter {
+export class SurfacePresenter {
   private readonly scene = new Scene();
-  private readonly cameraController: LandscapeCameraController;
-  private readonly geometry = createColumnGeometry();
+  private readonly cameraController: SceneCameraController;
+  private readonly columnGeometry = createColumnGeometry();
   private readonly material: RawShaderMaterial;
-  private readonly columns: Mesh<InstancedBufferGeometry, RawShaderMaterial>;
+  private readonly surface: Mesh<BufferGeometry, RawShaderMaterial>;
+  private smoothGeometry: BufferGeometry | null = null;
+  private surfacePass: SurfaceMapPass | null = null;
   private readonly gridSize = new Vector2();
   private readonly viewLightDirection = new Vector3();
-  private shadows: LandscapeShadowPass | null = null;
+  private shadows: SceneShadowPass | null = null;
   private readonly shadowUniforms = {
-    landscapeShadowsEnabled: { value: false },
-    landscapeShadowMap: { value: null as Texture | null },
-    landscapeShadowMatrix: { value: new Matrix4() },
-    landscapeShadowBias: { value: 0 },
-    landscapeShadowNormalBias: { value: 0 },
-    landscapeShadowTexelSize: { value: new Vector2(1, 1) },
+    sceneShadowsEnabled: { value: false },
+    sceneShadowMap: { value: null as Texture | null },
+    sceneShadowMatrix: { value: new Matrix4() },
+    sceneShadowBias: { value: 0 },
+    sceneShadowNormalBias: { value: 0 },
+    sceneShadowTexelSize: { value: new Vector2(1, 1) },
   };
   private readonly fogUniforms = {
     fogEnabled: { value: false },
@@ -70,8 +77,8 @@ export class LandscapePresenter {
     fogRange: { value: new Vector2() },
   };
   private readonly groundMaterial = new ShaderMaterial({
-    vertexShader: createLandscapeGroundVertexShader(),
-    fragmentShader: createLandscapeGroundFragmentShader('none'),
+    vertexShader: createSceneGroundVertexShader(),
+    fragmentShader: createSceneGroundFragmentShader('none'),
     // Resolve coincident depths without separating the ground from cell bases.
     polygonOffset: true,
     polygonOffsetFactor: 1,
@@ -100,15 +107,18 @@ export class LandscapePresenter {
     displayMode: DisplayMode,
     navigation: CameraNavigationSettings,
   ) {
-    this.cameraController = new LandscapeCameraController(canvas, displayMode, navigation);
+    this.cameraController = new SceneCameraController(canvas, displayMode, navigation);
     const regionUniforms = createRuleSplitSelectorMaterialUniforms(split.selector);
     this.material = new RawShaderMaterial({
       glslVersion: GLSL3,
-      vertexShader: createLandscapeVertexShader('none'),
-      fragmentShader: createLandscapeFragmentShader('none'),
+      vertexShader: createColumnSurfaceVertexShader('none'),
+      fragmentShader: createSurfaceFragmentShader('none'),
       uniforms: {
         stateTexture: { value: null },
         colorTexture: { value: null },
+        heightTexture: { value: null },
+        blendedColorTexture: { value: null },
+        backgroundColor: this.fogUniforms.fogColor,
         gridSize: { value: this.gridSize },
         stateCount: { value: 2 },
         secondaryStateCount: { value: 2 },
@@ -117,8 +127,8 @@ export class LandscapePresenter {
         trailsLayerEnabled: { value: false },
         trailAfterRefractory: { value: false },
         rawStateOutput: { value: false },
-        landscapeClayEnabled: { value: false },
-        landscapeClayColor: { value: new Vector3(...CLAY_COLOR) },
+        sceneClayEnabled: { value: false },
+        sceneClayColor: { value: new Vector3(...CLAY_COLOR) },
         ...this.fogUniforms,
         ...this.shadowUniforms,
         lightDirection: { value: this.viewLightDirection },
@@ -132,8 +142,8 @@ export class LandscapePresenter {
       },
     });
     this.groundOutlineMaterial = new ShaderMaterial({
-      vertexShader: createLandscapeGroundVertexShader(),
-      fragmentShader: createLandscapeGroundFragmentShader(getRuleSplitSelectorShaderKind(split.selector)),
+      vertexShader: createSceneGroundVertexShader(),
+      fragmentShader: createSceneGroundFragmentShader(getRuleSplitSelectorShaderKind(split.selector)),
       polygonOffset: true,
       polygonOffsetFactor: 1,
       polygonOffsetUnits: 1,
@@ -144,9 +154,9 @@ export class LandscapePresenter {
         ...createRuleSplitSelectorMaterialUniforms(split.selector),
       },
     });
-    this.columns = new Mesh(this.geometry, this.material);
-    this.columns.frustumCulled = false;
-    this.scene.add(this.ground, this.columns);
+    this.surface = new Mesh(this.columnGeometry, this.material);
+    this.surface.frustumCulled = false;
+    this.scene.add(this.ground, this.surface);
   }
 
   setDisplayMode(mode: DisplayMode) {
@@ -169,7 +179,8 @@ export class LandscapePresenter {
     this.cameraController.reset();
   }
 
-  invalidateShadows() {
+  invalidatePresentation() {
+    this.surfacePass?.invalidate();
     this.shadows?.invalidate();
   }
 
@@ -184,35 +195,50 @@ export class LandscapePresenter {
     overlay: EngineRegionOverlaySettings,
   ) {
     const gridChanged = this.gridSize.x !== width || this.gridSize.y !== height;
-    const maximumHeight = Math.max(...Object.values(visual.landscape).map((profile) => profile.maxHeight));
+    const maximumHeight = Math.max(...Object.values(visual.surfaceHeights).map((profile) => profile.maxHeight));
     if (gridChanged) {
       this.gridSize.set(width, height);
-      this.geometry.instanceCount = width * height;
+      this.columnGeometry.instanceCount = width * height;
+      this.smoothGeometry?.dispose();
+      this.smoothGeometry = null;
     }
-    const platformVisible = visual.landscapeGroundMode === 'platform';
+    const smoothSurface = visual.surfaceType === 'smooth';
+    const geometry = smoothSurface
+      ? (this.smoothGeometry ??= createSmoothSurfaceGeometry(width, height))
+      : this.columnGeometry;
+    if (this.surface.geometry !== geometry) {
+      this.surface.geometry = geometry;
+      this.shadows?.dispose();
+      this.shadows = null;
+    }
+    const platformVisible = visual.sceneGroundMode === 'platform';
     this.cameraController.setScene(
-      width, height, maximumHeight, visual.landscapeCameraProjection,
-      platformVisible ? visual.landscapePlatformPadding : 0,
-      platformVisible ? visual.landscapePlatformThickness : 0,
+      width, height, maximumHeight, visual.sceneCameraProjection,
+      platformVisible ? visual.scenePlatformPadding : 0,
+      platformVisible ? visual.scenePlatformThickness : 0,
     );
     const camera = this.cameraController.camera;
     const regionKind = getRegionalRuleStateCountSelectorKind(visual.stateCount, split);
     const outlineKind = overlay.visible ? getRuleSplitSelectorShaderKind(split.selector) : 'none';
     const composedOutput = visual.outputMode !== 'state-texture';
-    const shadowsEnabled = visual.landscapeShadowQuality !== 'off' && composedOutput;
-    const fogEnabled = visual.landscapeGroundMode === 'endless' && composedOutput;
-    const shaderKey = `${regionKind}|${outlineKind}|${shadowsEnabled}|${fogEnabled}`;
+    const shadowsEnabled = visual.sceneShadowQuality !== 'off' && composedOutput;
+    const fogEnabled = visual.sceneGroundMode === 'endless' && composedOutput;
+    const blendedColors = smoothSurface && visual.surfaceColorMode !== 'cells'
+      && composedOutput && !visual.sceneClayEnabled;
+    const shaderKey = `${smoothSurface}|${regionKind}|${outlineKind}|${shadowsEnabled}|${fogEnabled}|${blendedColors}`;
     if (shaderKey !== this.shaderKey) {
-      const features = { shadows: shadowsEnabled, fog: fogEnabled };
-      this.material.vertexShader = createLandscapeVertexShader(regionKind, features);
-      this.material.fragmentShader = createLandscapeFragmentShader(outlineKind, features);
+      const features = { shadows: shadowsEnabled, fog: fogEnabled, blendedColors };
+      this.material.vertexShader = smoothSurface
+        ? createSmoothSurfaceVertexShader(features)
+        : createColumnSurfaceVertexShader(regionKind, features);
+      this.material.fragmentShader = createSurfaceFragmentShader(outlineKind, features, smoothSurface);
       this.material.needsUpdate = true;
-      const groundVertexShader = createLandscapeGroundVertexShader(features);
+      const groundVertexShader = createSceneGroundVertexShader(features);
       this.groundMaterial.vertexShader = groundVertexShader;
-      this.groundMaterial.fragmentShader = createLandscapeGroundFragmentShader('none', features);
+      this.groundMaterial.fragmentShader = createSceneGroundFragmentShader('none', features);
       this.groundMaterial.needsUpdate = true;
       this.groundOutlineMaterial.vertexShader = groundVertexShader;
-      this.groundOutlineMaterial.fragmentShader = createLandscapeGroundFragmentShader(outlineKind, features);
+      this.groundOutlineMaterial.fragmentShader = createSceneGroundFragmentShader(outlineKind, features);
       this.groundOutlineMaterial.needsUpdate = true;
       this.shaderKey = shaderKey;
     }
@@ -229,11 +255,12 @@ export class LandscapePresenter {
     uniforms.trailsLayerEnabled.value = visual.visualLayers.trails;
     uniforms.trailAfterRefractory.value = visual.trailOnset === 'after-refractory';
     uniforms.rawStateOutput.value = visual.outputMode === 'state-texture';
-    const clayActive = visual.landscapeClayEnabled && !uniforms.rawStateOutput.value;
-    uniforms.landscapeClayEnabled.value = clayActive;
+    const clayActive = visual.sceneClayEnabled && !uniforms.rawStateOutput.value;
+    uniforms.sceneClayEnabled.value = clayActive;
     const presentationBackground = clayActive ? CLAY_COLOR : visual.backgroundColor;
+    uniforms.backgroundColor.value.set(...presentationBackground);
     for (const layer of ['living', 'refractory', 'trails'] as const) {
-      const profile = visual.landscape[layer];
+      const profile = visual.surfaceHeights[layer];
       uniforms[`${layer}HeightMode`].value = cellSizingModeToUniform(profile.mode);
       uniforms[`${layer}HeightRange`].value.set(profile.minHeight, profile.maxHeight);
     }
@@ -241,6 +268,22 @@ export class LandscapePresenter {
     uniforms.regionBColor.value.set(...overlay.regionBColor);
     applyRuleSplitSelectorUniforms(this.material, split.selector);
     applyRuleSplitSelectorUniforms(this.groundOutlineMaterial, split.selector);
+    if (smoothSurface) {
+      const colorSmoothness = visual.surfaceColorMode === 'auto-blend'
+        ? visual.surfaceSmoothness : visual.surfaceColorSmoothness;
+      this.surfacePass ??= new SurfaceMapPass(this.material);
+      this.surfacePass.render(
+        renderer, width, height, regionKind,
+        visual.surfaceSmoothness, colorSmoothness, blendedColors,
+      );
+      uniforms.heightTexture.value = this.surfacePass.texture;
+      uniforms.blendedColorTexture.value = this.surfacePass.colorTexture;
+    } else {
+      this.surfacePass?.dispose();
+      this.surfacePass = null;
+      uniforms.heightTexture.value = null;
+      uniforms.blendedColorTexture.value = null;
+    }
     this.groundMaterial.uniforms.backgroundColor.value.set(...presentationBackground);
     this.groundMaterial.uniforms.rawStateOutput.value = uniforms.rawStateOutput.value;
     this.ground.material = overlay.visible ? this.groundOutlineMaterial : this.groundMaterial;
@@ -249,26 +292,29 @@ export class LandscapePresenter {
     this.fogUniforms.fogEnabled.value = fogEnabled;
     const depthRange = camera.far - camera.near;
     this.fogUniforms.fogRange.value.set(
-      camera.near + depthRange * LANDSCAPE_FOG_START_RATIO,
-      camera.near + depthRange * LANDSCAPE_FOG_END_RATIO,
+      camera.near + depthRange * SCENE_FOG_START_RATIO,
+      camera.near + depthRange * SCENE_FOG_END_RATIO,
     );
     this.viewLightDirection.copy(LIGHT_DIRECTION).transformDirection(camera.matrixWorldInverse);
-    const shadowMapSize = visual.landscapeShadowQuality === 'off'
+    const shadowMapSize = visual.sceneShadowQuality === 'off'
       ? 0
-      : LANDSCAPE_SHADOW_MAP_SIZES[visual.landscapeShadowQuality];
-    this.shadowUniforms.landscapeShadowsEnabled.value = shadowsEnabled;
-    if (this.shadowUniforms.landscapeShadowsEnabled.value) {
-      this.shadows ??= new LandscapeShadowPass(this.geometry, this.material, LIGHT_DIRECTION);
+      : SCENE_SHADOW_MAP_SIZES[visual.sceneShadowQuality];
+    this.shadowUniforms.sceneShadowsEnabled.value = shadowsEnabled;
+    if (this.shadowUniforms.sceneShadowsEnabled.value) {
+      this.shadows ??= new SceneShadowPass(
+        geometry, this.material, LIGHT_DIRECTION,
+        smoothSurface ? smoothSurfaceShadowDepthFragmentShader : undefined,
+      );
       this.shadows.render(renderer, width, height, maximumHeight, shadowMapSize);
-      this.shadowUniforms.landscapeShadowMap.value = this.shadows.texture;
-      this.shadowUniforms.landscapeShadowMatrix.value.copy(this.shadows.matrix);
-      this.shadowUniforms.landscapeShadowBias.value = this.shadows.depthBias;
-      this.shadowUniforms.landscapeShadowNormalBias.value = this.shadows.normalBias;
-      this.shadowUniforms.landscapeShadowTexelSize.value.setScalar(1 / this.shadows.mapSize);
-    } else if (visual.landscapeShadowQuality === 'off') {
+      this.shadowUniforms.sceneShadowMap.value = this.shadows.texture;
+      this.shadowUniforms.sceneShadowMatrix.value.copy(this.shadows.matrix);
+      this.shadowUniforms.sceneShadowBias.value = this.shadows.depthBias;
+      this.shadowUniforms.sceneShadowNormalBias.value = this.shadows.normalBias;
+      this.shadowUniforms.sceneShadowTexelSize.value.setScalar(1 / this.shadows.mapSize);
+    } else if (visual.sceneShadowQuality === 'off') {
       this.shadows?.dispose();
       this.shadows = null;
-      this.shadowUniforms.landscapeShadowMap.value = null;
+      this.shadowUniforms.sceneShadowMap.value = null;
     }
     renderer.getClearColor(this.previousClearColor);
     const previousClearAlpha = renderer.getClearAlpha();
@@ -285,7 +331,7 @@ export class LandscapePresenter {
   }
 
   private updateGround(camera: Camera, visual: EngineVisualSettings) {
-    const mode = visual.landscapeGroundMode;
+    const mode = visual.sceneGroundMode;
     this.ground.visible = mode !== 'off';
     if (!this.ground.visible) return;
 
@@ -312,8 +358,8 @@ export class LandscapePresenter {
     }
 
     const { x: width, y: height } = this.gridSize;
-    const padding = visual.landscapePlatformPadding;
-    const thickness = visual.landscapePlatformThickness;
+    const padding = visual.scenePlatformPadding;
+    const thickness = visual.scenePlatformThickness;
     this.ground.geometry = this.platformGeometry;
     this.ground.rotation.x = 0;
     // Keep the top at cell bases (y = 0), extending the slab downward.
@@ -324,7 +370,9 @@ export class LandscapePresenter {
   dispose() {
     this.cameraController.dispose();
     this.shadows?.dispose();
-    this.geometry.dispose();
+    this.surfacePass?.dispose();
+    this.smoothGeometry?.dispose();
+    this.columnGeometry.dispose();
     this.material.dispose();
     this.groundPlaneGeometry.dispose();
     this.platformGeometry.dispose();

@@ -6,7 +6,15 @@ import type { CellShape } from '../../constants/cellShapes';
 import type { CellSizingSettings } from '../../constants/cellSizing';
 import type { DisplayMode } from '../../constants/displayModes';
 import type { CameraNavigationSettings, CameraProjection } from '../../constants/camera';
-import type { LandscapeGroundMode, LandscapeSettings, LandscapeShadowQuality } from '../../constants/landscape';
+import type {
+  SurfaceHeightSettings,
+  SurfaceType,
+  SurfaceColorMode,
+} from '../../constants/surface';
+import type {
+  SceneGroundMode,
+  SceneShadowQuality,
+} from '../../constants/scene';
 import type { VisualOutputMode } from '../../constants/visualOutputModes';
 import type { TrailOnset, VisualLayers } from '../../constants/visualLayers';
 import type {
@@ -52,13 +60,17 @@ export type EngineRegionOverlaySettings = {
 };
 
 export type EngineVisualSettings = {
-  landscape: LandscapeSettings;
-  landscapeGroundMode: LandscapeGroundMode;
-  landscapePlatformThickness: number;
-  landscapePlatformPadding: number;
-  landscapeShadowQuality: LandscapeShadowQuality;
-  landscapeClayEnabled: boolean;
-  landscapeCameraProjection: CameraProjection;
+  surfaceHeights: SurfaceHeightSettings;
+  surfaceType: SurfaceType;
+  surfaceSmoothness: number;
+  surfaceColorMode: SurfaceColorMode;
+  surfaceColorSmoothness: number;
+  sceneGroundMode: SceneGroundMode;
+  scenePlatformThickness: number;
+  scenePlatformPadding: number;
+  sceneShadowQuality: SceneShadowQuality;
+  sceneClayEnabled: boolean;
+  sceneCameraProjection: CameraProjection;
   cellShape: CellShape;
   cellSizing: CellSizingSettings;
   cellSizingEnabled: boolean;

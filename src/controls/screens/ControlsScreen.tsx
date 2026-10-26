@@ -85,7 +85,7 @@ export function ControlsScreen({ onBack }: ControlsScreenProps) {
   });
   const displayMode = useInstrumentStore((state) => state.displayMode);
   const cameraMode = useInstrumentStore((state) => state.cameraNavigation.mode);
-  const landscapeViewControls = [
+  const spatialViewControls = [
     ...(cameraMode === 'fly' ? FLY_CAMERA_CONTROLS : NORMAL_CAMERA_CONTROLS),
     ...CAMERA_SHORTCUTS,
   ];
@@ -112,8 +112,8 @@ export function ControlsScreen({ onBack }: ControlsScreenProps) {
           />
         )}
         <ControlReferenceGroup
-          title={displayMode === 'landscape' ? 'Landscape view' : displayMode === 'planet' ? 'Planet view' : 'Flat view'}
-          items={displayMode === 'landscape' ? landscapeViewControls : displayMode === 'planet' ? planetViewControls : flatViewControls}
+          title={displayMode === 'spatial' ? '2.5D view' : displayMode === 'planet' ? 'Planet view' : 'Flat view'}
+          items={displayMode === 'spatial' ? spatialViewControls : displayMode === 'planet' ? planetViewControls : flatViewControls}
         />
         <ControlReferenceGroup
           title="Visual"

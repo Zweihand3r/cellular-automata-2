@@ -90,25 +90,48 @@ Background. Glow and Persistence are paused without changing their stored
 settings while sizing is enabled in Flat display. Planet output does not
 currently apply cell sizing.
 
-### Landscape (2.5D)
+### Spatial surfaces (2.5D)
 
 The mode picker presents 2D, 2.5D, and 3D. Internally there are two simulation
 families: `InstrumentMode` remains `2d | 3d`, while the visible
 `InstrumentViewMode` is derived from that family and the current display.
-Landscape selects 2.5D; returning to 2D selects Flat. Mode changes use
+`displayMode: 'spatial'` selects 2.5D; returning to 2D selects Flat. Mode changes use
 `setInstrumentViewMode`, and snapshots retain their existing 2D/3D types.
-Restoring a 2D snapshot containing Landscape therefore also selects 2.5D in
+Restoring a 2D snapshot containing spatial display therefore also selects 2.5D in
 the picker without a separate serialized UI-mode flag.
 
-Landscape is a spatial presentation of the existing 2D instrument. It shares
+Spatial display presents the existing 2D instrument in 2.5D. It shares
 the same live state texture, rules, grid, lifecycle
-timing, seeds, colors, and transport. Switching Flat/Landscape does not recreate
+timing, seeds, colors, and transport. Switching Flat/spatial display does not recreate
 the engine, resize the grid, or reseed it. Both views use the same grid-resolution
 policy; explicit resolution changes and canvas resizes retain ordinary 2D behavior.
 
-`LandscapePresenter` lazily creates one GPU-driven box instance per grid cell.
+Scene's Surface selector offers Cityscape (independent columns, the default) and
+Landscape (a connected height surface). Both retain `displayMode: 'spatial'` internally,
+share height profiles and camera pose, and preserve the same live simulation
+when switching. `surfaceType: 'columns' | 'smooth'` selects the geometry;
+`surfaceSmoothness` stores Gaussian smoothing in cell widths, from zero to
+four, defaulting to 1.5. Omitted values in
+current-version imports restore Cityscape and the default smoothing amount.
+
+Naming follows responsibility: `surface*` covers surface selection, lifecycle
+heights and color blending, while `scene*` covers ground, shadows, Clay and camera
+settings shared by both surfaces. Defaults, types and options live in
+`constants/surface.ts` and `constants/scene.ts`. Landscape names only the smooth
+surface in the UI; it is not an internal name for all spatial presentation.
+`SurfacePresenter`, `SurfaceMapPass`, `SceneShadowPass` and `SceneCameraController`
+use the same distinction, as do their shader functions and uniforms.
+
+Snapshot version 14 stores the renamed `surfaceHeights`, `surfaceType`,
+`surfaceSmoothness`, `surfaceColorMode`, `surfaceColorSmoothness` and `scene*`
+fields, and the `spatial` display value. Older snapshot versions and former keys
+are rejected without migrations or aliases. Current-version partial imports
+still merge omitted top-level fields from defaults; supplied height profiles
+must be complete. Console `view.mode spatial` selects the existing 2.5D display.
+
+For Cityscape, `SurfacePresenter` creates one GPU-driven box instance per cell.
 The existing display pass supplies composed colors (including lineage) and
-footprint fill. Landscape uses square footprints, independently controlled by
+footprint fill. Cityscape uses square footprints, independently controlled by
 Cell sizing. Living, Refractory, and Trails height profiles reuse the shared
 Fixed/Grow/Shrink/Pulse curves and the same layer visibility, precedence, onset,
 and regional state-count interpretation as Flat. Refractory excludes Pulse.
@@ -116,7 +139,68 @@ Heights are measured in cell widths, from zero to 32, and columns are anchored
 to the ground. Zero-height cells are clipped. Terminal Trails with nonzero
 minimum height remain visible until rebirth or clearing; height is not expiry.
 
-Column and ground shader variants omit shadow transforms, coordinates, depth
+Landscape reuses the same decoded lifecycle height function through
+`SurfaceMapPass`. It resolves heights into a presentation-only RGBA8
+target, with a 16-bit height in RG over the zero-to-32-cell range. A separable
+Gaussian filter smooths these decoded heights through two alternating targets;
+packed simulation bytes are never filtered or modified. Zero height smoothing
+retains a connected surface; the blur passes are skipped when both active
+smoothing amounts are zero. Border samples clamp to the finite grid,
+independently of the simulation's Wrap setting.
+
+The indexed surface mesh samples the height map after decoding its bytes, with
+up to two segments per cell and a maximum of 512 segments on the longer edge.
+Mesh density does not increase with Smoothness. Normal vectors come from height
+differences in world cell units. Perimeter skirts close the surface down to
+y = 0, including with zero platform padding. Zero-height fragments are omitted
+after evaluating shadow and outline derivatives. Cell sizing is inactive
+for Landscape, with its settings retained for Flat and Cityscape. Raw output
+retains the selected surface and smoothing, using the existing one-cell decoded
+heights and raw RGB colors while bypassing lighting, Clay, shadows and fog.
+
+Scene's Color selector groups Unblended, Auto blend, Custom blend, and Clay.
+Cityscape offers only Unblended and Clay, preserving Landscape's remembered
+blend choice when switching surfaces. Unblended samples the original composed
+color texture at cell boundaries. Auto blend (Landscape's default) follows the
+height Smoothness control, which defaults to 1.5 cell widths. Custom blend exposes
+the independent Blend slider in cell widths (zero to four, default 0.5). Its amount is retained
+while Auto blend, Unblended, or Clay is selected. Both blend options weight each
+cell's linear-RGB color by its decoded height.
+Zero-height cells contribute no color. The surface pass writes height and
+normalized color to separate RGBA8 attachments in the
+same resolve and horizontal/vertical filter draws. Normalized colors are stored
+as display RGB between passes and decoded to linear RGB for each blend, retaining
+byte precision around sparse features without requiring float render targets.
+The height attachment's spare BA channels carry a separate 16-bit contribution
+height for color, so its normalization stays independent of geometry smoothing
+through both filters and final interpolation. Both filters share height-texture
+reads and restrict color reads and decoding to the color neighborhood. Separate
+radii add no targets or draws. Final surface sampling interpolates colors in
+linear RGB with their own contribution weights, falling back to Background where
+the color neighborhood contains no contributing cells. Near ground level it
+mixes toward Background over the first half cell of height.
+It then returns to display RGB for the existing lighting, shadows and fog, whose
+strengths and color-space behavior remain unchanged. Clay and raw output bypass
+color blending. Unblended, Clay and raw output use height-only targets; color
+attachments exist only while a blend option is active. Camera-only draws and
+exports reuse the cached color map. `surfaceColorMode` stores `cells` for
+Unblended, `auto-blend` for Auto blend, and `blended` for Custom blend; the
+existing `blended` value retains its independent smoothing behavior. Omitted
+current-version fields default to Auto blend.
+`surfaceColorSmoothness` stores the independent color amount as an additive
+snapshot field, defaulting to 0.5 when omitted. The slider appears only for Custom
+blend. Clay remains an override through `sceneClayEnabled`, preserving the
+remembered palette mode. `setSceneColorMode` composes the color and Clay state
+atomically; choosing Unblended in Cityscape clears Clay without replacing
+Landscape's remembered blend choice.
+
+Height maps and shadows refresh on full engine renders and reuse their cached
+results during camera-only presentation and export. Changing surface geometry
+recreates its shadow pass; returning to Cityscape releases height-map targets.
+Grid changes rebuild the bounded surface mesh and resize its targets. All
+surface geometry and height-pass resources are disposed with the presenter.
+
+Column, terrain and ground shader variants omit shadow transforms, coordinates, depth
 comparisons and derivatives when Shadows is Off. Fog code and view-depth
 varyings are generated only for composed Endless output. Raw state-texture
 output omits both features. Shadow quality changes between Low, Medium and
@@ -146,13 +230,12 @@ ambient and directional face shading. Lighting is bypassed in raw state-texture
 output. Ground remains one mesh and draw, reusing its plane or box geometry when
 switching modes; both geometries are disposed with the presenter.
 
-Ground mode is serialized in the additive top-level `landscapeGroundMode` field.
+Ground mode is serialized in the top-level `sceneGroundMode` field.
 Omitted values in partial current-version snapshots default to Platform. Ground
 extent and position are derived from the grid and camera rather than serialized.
-The `landscapePlatformThickness` and `landscapePlatformPadding` snapshot fields
+The `scenePlatformThickness` and `scenePlatformPadding` snapshot fields
 store cell-width multipliers (6 and 0 by default). The settings are retained while
-Ground is Off or Endless. Snapshot version 13 replaces the former grid-ratio
-fields; older versions and keys are rejected without migration. Omitted dimensions
+Ground is Off or Endless. Omitted dimensions
 in partial current-version snapshots use the defaults; supplied values must be
 finite and within range.
 Camera Reset and initial framing include the platform's padding and thickness.
@@ -174,82 +257,88 @@ Ground shadow projections extend its depth range without expanding its XY
 coverage: points along the same light ray share a map position. This preserves
 detail while covering surrounding shadow reach even with Endless ground. The
 map does not follow the view camera or cover the entire floor.
-`LandscapeShadowPass` shares column geometry, uniforms, and the generated vertex
-shader with the display pass, keeping heights, footprints and regional rules
-aligned without CPU cell readback. Ordinary engine renders invalidate the map;
+`SceneShadowPass` shares the active surface geometry, uniforms, and generated
+vertex shader with the display pass, keeping heights, footprints and regional
+rules aligned without CPU cell readback. Terrain uses the same zero-height
+discard in its depth pass. Ordinary engine renders invalidate the map;
 camera-only redraws and exports reuse it. Quality changes resize the target,
 refit its padding and update texel-dependent filtering and bias before redrawing.
 Off releases the map; raw state-texture output skips the depth pass without
 changing the selected quality. Render-target state is restored after shadow
 drawing, and the pass owns disposal of its material and target, not shared geometry.
-The `landscapeShadowQuality` snapshot field stores the selection, replacing the
-earlier boolean field. Older snapshot versions are rejected without migration.
+The `sceneShadowQuality` snapshot field stores the selection.
 Omitted quality in partial current-version snapshots defaults
 to Medium. The depth map, light camera and cache remain transient. FPS must be
 evaluated in the running app for the intended grid size and device.
 
-Scene's Clay view switch replaces rendered cell colors, ground, Background and
+Scene's Clay color option replaces rendered cell colors, ground, Background and
 Endless fog with one warm off-white base color while keeping lighting and cast
-shadows. It defaults off. The override is applied in Landscape presentation;
+shadows. It defaults off. The override is applied in spatial presentation;
 the composed color texture and its footprint alpha, palette settings, layer
 visibility, height profiles, and lifecycle timing are unchanged. Palette edits
 made while Clay view is active appear when it is disabled. Region visualization
 remains available as a diagnostic overlay. Raw state-texture output bypasses Clay
-view. View exports capture the active appearance, and the additive top-level
-`landscapeClayEnabled` snapshot field stores the switch alongside the original
+view. View exports capture the active appearance, and the top-level
+`sceneClayEnabled` snapshot field stores the override alongside the original
 palette. Omitted values in partial current-version snapshots default to off.
 No additional render pass is used.
 
 Normal navigation provides rotation, zoom, pan, and reset with Perspective
 (the default) or Orthographic projection. Fly shares the native 3D instrument's
-pointer-lock controller and movement tuning, scaled to Landscape's grid span.
+pointer-lock controller and movement tuning, scaled to the scene's grid span.
 Fly uses Perspective and retains the chosen Normal projection for returning.
 Mode handoffs clear residual motion and preserve the current view; rotation
 can cover the full scene, including views below the ground plane.
 Camera navigation advances once per animation frame, independently of simulation
-speed and burst stepping, including while paused. Landscape playback and bursts
+speed and burst stepping, including while paused. Spatial playback and bursts
 use `stepForAnimationFrame` to advance every simulation step while deferring
 display composition, shadow-map refresh and scene presentation until after the
 camera update. Multiple steps and camera movement therefore share one final
 presentation per playback frame. Camera-only frames reuse composed colors and
 the shadow map. Manual single steps still render immediately, and exports flush
-any pending Landscape state before capture. Flat retains per-step rendering so
+any pending spatial state before capture. Flat retains per-step rendering so
 Persistence continues to advance at its existing cadence. Rendering and export
 do not advance the camera. Switching
 projection preserves the orbit target, viewing direction, and vertical span at
-the target. Camera projection is serialized as the additive top-level
-`landscapeCameraProjection` setting; camera pose remains session-only. The additive
+the target. Camera projection is serialized as the top-level
+`sceneCameraProjection` setting; camera pose remains session-only. The additive
 `cameraNavigation` snapshot field stores mode, speed, acceleration, and braking.
-`LandscapeCameraController` owns framing, projection, and navigation separately
-from `LandscapePresenter` drawing. Scene owns height controls, while Cell sizing
+`SceneCameraController` owns framing, projection, and navigation separately
+from `SurfacePresenter` drawing. Scene owns height controls, while Cell sizing
 continues to own footprints. Brush,
 selection, and Seed Designer overlays remain Flat-only; seeds can still be
-explicitly applied in Landscape. Region visualization uses the shared analytic
+explicitly applied in either spatial surface. Region visualization uses the shared analytic
 layout and grid aspect on both columns and ground.
 
-Scene appears in 2.5D and selects its presentation type, currently Landscape.
+Scene appears in 2.5D and its Surface selector selects Cityscape or Landscape.
 The separate Camera section and toolbar share Normal/Fly controls with Volume;
 right-clicking the toolbar picker opens navigation, projection or Fly speed,
 and Reset controls. Changing views remounts
 only the toolbar, dismissing its old contexts without recreating the engine.
 Brush settings, active tool, and selection bounds are retained for returning to
 Flat; tool sections, catalogue brush/capture actions, shortcuts, and pointer
-editing are unavailable in Landscape.
+editing are unavailable in spatial display.
 
-Planet integration into 2.5D is deferred. It remains on the existing console
-and snapshot path with its existing grid-sizing behavior. A later integration
-should make Planet consume the shared grid without implicitly resizing or
-reseeding it, then expose it as another Scene type and remember the last spatial
-type when leaving 2.5D. Do not add a third simulation store or snapshot family.
+View and Form controls are deferred. The intended Scene hierarchy separates
+Present/History views from Plane/Planet forms, with Surface describing how cells
+become geometry. History will have its own recording and layout controls rather
+than implying every form/surface combination is available. No View or Form state
+is introduced by the surface naming cleanup.
 
-Glow and Persistence are paused in Landscape without changing their settings.
+Planet remains on the existing console and snapshot path with its existing
+grid-sizing behavior. Later integration should consume the shared grid without
+implicitly resizing or reseeding it, expose Planet as a Form, and retain spatial
+configuration when leaving 2.5D. A first pass may offer Plain and Landscape on
+Planet, deferring Cityscape. Do not add a third simulation store or snapshot family.
+
+Glow and Persistence are paused in spatial display without changing their settings.
 View image export includes the current geometry and camera, omits region
 visualization, and does not advance simulation or camera damping. The console
 state-texture override uses raw RGB with fixed one-cell heights and full
 footprints, retaining the stored height settings for composed output.
 
-Snapshots capture the complete additive top-level `landscape` configuration
-and `displayMode: 'landscape'` within the current 2D schema. Omitted Landscape
+Snapshots capture the complete top-level `surfaceHeights` configuration
+and `displayMode: 'spatial'` within the current 2D schema. Omitted surface
 configuration in partial current-version imports comes from defaults; supplied
 profiles must be complete. No history slices or additional simulation channels
 are stored.

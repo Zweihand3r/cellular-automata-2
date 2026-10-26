@@ -128,14 +128,15 @@ UI changes.
 - The instrument picker exposes 2D / 2.5D / 3D. Its visible mode is derived from
   the simulation family and display state through `useInstrumentViewMode`;
   `setInstrumentViewMode` is the shared mode action. 2D and 2.5D keep the same
-  canvas/engine mounted. 2.5D currently exposes Landscape in Scene, with a
-  separate Camera section. Its camera navigation picker replaces the Tools slot.
+  canvas/engine mounted. 2.5D exposes Cityscape and Landscape in Scene's Surface
+  selector, with a separate Camera section. Its camera navigation picker replaces
+  the Tools slot.
   Changing display remounts only the toolbar to dismiss stale tool contexts.
   Planet integration remains deferred; see `src/visual/README.md`.
-- Landscape and Volume compose the same `CameraSectionView`, Fly controls,
+- 2.5D and Volume compose the same `CameraSectionView`, Fly controls,
   Normal/Fly toolbar picker, and inline camera context. Instrument wrappers own
-  their state: Landscape adds Normal projection, while Volume adds Auto orbit.
-  Fly always uses Perspective; Landscape retains its stored Normal projection.
+  their state: 2.5D adds Normal projection, while Volume adds Auto orbit.
+  Fly always uses Perspective; 2.5D retains its stored Normal projection.
   `F` changes navigation and `V` resets the camera in either spatial instrument.
   Camera context selectors use replacement inline option pages with the same
   keyboard focus return and hover guards as Seed. Projection or Auto orbit fills

@@ -9,7 +9,7 @@ export function getInstrumentViewMode(
   instrumentMode: InstrumentMode,
   displayMode: DisplayMode,
 ): InstrumentViewMode {
-  return instrumentMode === '2d' && displayMode === 'landscape'
+  return instrumentMode === '2d' && displayMode === 'spatial'
     ? '2.5d'
     : instrumentMode;
 }

@@ -61,7 +61,7 @@ function ComposedVisualSection({
   onVisualCustomizationOpen,
 }: VisualSectionProps) {
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
-  const clayActive = useInstrumentStore((state) => state.displayMode === 'landscape' && state.landscapeClayEnabled);
+  const clayActive = useInstrumentStore((state) => state.displayMode === 'spatial' && state.sceneClayEnabled);
   const visualLayers = useInstrumentStore((state) => state.visualLayers);
   const noCellColorsVisible = useInstrumentStore(selectNoCellColorsVisible);
   const trailOnset = useInstrumentStore((state) => state.trailOnset);
@@ -184,7 +184,7 @@ function ComposedVisualSection({
     >
       {clayActive && (
         <ControlOverrideNote>
-          Clay view is displaying neutral colors. Palette edits will appear when you turn it off in Scene.
+          Clay is displaying neutral colors. Choose another Color option in Scene to see palette edits.
         </ControlOverrideNote>
       )}
       <ControlFieldRow

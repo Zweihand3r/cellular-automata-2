@@ -7,13 +7,13 @@ import { ToolbarSelect } from '../components/ui/select/ToolbarSelect';
 
 export function CameraSection() {
   const navigation = useInstrumentStore((state) => state.cameraNavigation);
-  const projection = useInstrumentStore((state) => state.landscapeCameraProjection);
-  const setProjection = useInstrumentStore((state) => state.setLandscapeCameraProjection);
+  const projection = useInstrumentStore((state) => state.sceneCameraProjection);
+  const setProjection = useInstrumentStore((state) => state.setSceneCameraProjection);
   const setMode = useInstrumentStore((state) => state.setCameraMode);
   const setSpeed = useInstrumentStore((state) => state.setFlyCameraSpeed);
   const setAcceleration = useInstrumentStore((state) => state.setFlyCameraAcceleration);
   const setBraking = useInstrumentStore((state) => state.setFlyCameraBraking);
-  const reset = useInstrumentStore((state) => state.resetLandscapeCamera);
+  const reset = useInstrumentStore((state) => state.resetSceneCamera);
 
   return (
     <CameraSectionView

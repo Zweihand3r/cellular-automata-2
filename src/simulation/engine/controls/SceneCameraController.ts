@@ -15,7 +15,7 @@ import {
 import { FlyCameraController } from '../../camera/FlyCameraController';
 import { clearOrbitCameraMotion } from '../../camera/orbitCameraMotion';
 
-export class LandscapeCameraController {
+export class SceneCameraController {
   private readonly orthographic = new OrthographicCamera(-1, 1, 1, -1, 0.1, 10000);
   private readonly perspective = new PerspectiveCamera(45, 1, 0.1, 10000);
   private activeCamera: OrthographicCamera | PerspectiveCamera = this.perspective;
@@ -119,7 +119,7 @@ export class LandscapeCameraController {
   }
 
   update(deltaSeconds: number) {
-    if (this.displayMode !== 'landscape') return false;
+    if (this.displayMode !== 'spatial') return false;
     if (this.navigationMode === 'fly') {
       if (this.fly.update(deltaSeconds)) {
         this.changed = true;
@@ -179,14 +179,14 @@ export class LandscapeCameraController {
       this.setProjection(this.navigationMode === 'fly' ? 'perspective' : this.normalProjection);
     }
     if (enteringFly) this.normalDistance = this.controls.getDistance();
-    // Volume occupies two world units; scale Landscape movement to the same relative span.
+    // Volume occupies two world units; scale scene movement to the same relative span.
     const movementScale = Math.max(this.grid.x, this.grid.y, 1) / 2;
     this.fly.setSettings({
       ...this.navigation,
       speed: this.navigation.speed * movementScale,
     });
-    this.controls.enabled = this.displayMode === 'landscape' && this.navigationMode === 'orbit';
-    this.fly.setEnabled(this.displayMode === 'landscape' && this.navigationMode === 'fly');
+    this.controls.enabled = this.displayMode === 'spatial' && this.navigationMode === 'orbit';
+    this.fly.setEnabled(this.displayMode === 'spatial' && this.navigationMode === 'fly');
   }
 
   private updateFrustum() {
