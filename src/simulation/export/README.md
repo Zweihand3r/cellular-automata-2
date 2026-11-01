@@ -19,12 +19,13 @@ colors, Glow, Persistence, cell shapes, sizing, zoom, pan, fitting and projectio
 Flat captures include the full-window zoomed grid and the visual Background in
 any uncovered margins, using the same viewport transform as normal drawing.
 Capture reuses composition unless spatial display has simulation steps pending
-presentation. Plane then composes and presents the final state, including shadows;
-Planet flushes the already-composed per-step effects without advancing them again.
+presentation. Plane and Planet Landscape then compose and present the final state,
+including shadows; Plain Planet flushes its already-composed per-step effects
+without advancing them again.
 It does not advance Persistence history, step the simulation or advance Planet
 rotation/camera damping. Brush/seed previews,
 selection overlays and region outlines are omitted from the image.
-Plane export reads the same current state for surface heights. Both forms retain
+Raised surfaces read the same current state for heights. Both forms retain
 the current camera pose without updating damping or Planet spin. The independent
 Seed Designer inspector is omitted and restored after capture.
 

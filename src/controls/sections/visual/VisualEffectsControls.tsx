@@ -10,14 +10,16 @@ export function VisualEffectsControls() {
   );
   const displayMode = useInstrumentStore((state) => state.displayMode);
   const form = useInstrumentStore((state) => state.sceneForm);
-  const effectsPaused = (displayMode === 'spatial' && form === 'plane') || (cellSizingEnabled && displayMode === 'flat');
+  const planetSurface = useInstrumentStore((state) => state.planetSurfaceType);
+  const effectsPaused = (displayMode === 'spatial' && (form === 'plane' || planetSurface === 'smooth'))
+    || (cellSizingEnabled && displayMode === 'flat');
 
   return (
     <div className="visual-effects-controls">
       {effectsPaused && (
         <ControlOverrideNote>
           {displayMode === 'spatial'
-            ? 'Glow and Persistence are paused on raised Plane surfaces.'
+            ? 'Glow and Persistence are paused on raised surfaces.'
             : 'Glow and Persistence are paused while cell sizing is enabled.'}
         </ControlOverrideNote>
       )}

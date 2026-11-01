@@ -1,5 +1,4 @@
 import {
-  AdditiveBlending,
   Color,
   LinearFilter,
   MathUtils,
@@ -9,6 +8,7 @@ import {
   PlaneGeometry,
   Scene,
   ShaderMaterial,
+  SRGBColorSpace,
   SphereGeometry,
   type Texture,
   type WebGLRenderer,
@@ -25,14 +25,25 @@ import { fullscreenVertexShader } from '../../shaders/fullscreenVertex';
 import {
   planetTextureVertexShader,
   planetTextureFragmentShader,
+  planetMoodFragmentShader,
+  planetAtmosphereVertexShader,
   atmosphereFragmentShader,
   createPlanetMoodAverageFragmentShader,
   getPlanetRegionFragmentShader,
 } from '../../shaders/planet';
 import type {
   EngineRegionOverlaySettings,
+  EngineRuleSplitSettings,
+  EngineVisualSettings,
   PlanetViewSettings,
 } from '../engineTypes';
+import {
+  PLANET_ATMOSPHERE_QUAD_SIZE,
+  PLANET_BLACK_BACKGROUND_COLOR,
+  SCENE_CLAY_COLOR,
+} from '../../../constants/scene';
+import { hexToRgb } from '../../../constants/visualPresets';
+import { PlanetLandscape, getPlanetLandscapeRadius } from './PlanetLandscape';
 import {
   applyRuleSplitSelectorUniforms,
   createRuleSplitSelectorMaterialUniforms,
@@ -42,6 +53,7 @@ const VISIBLE_TEXTURE_SIZE = 128;
 const MOOD_GRID_SIZE = 12;
 const MOOD_TILE_SAMPLE_COUNT = 6;
 const MOOD_CAMERA_DISTANCE = 4.8;
+const CLAY_COLOR = hexToRgb(SCENE_CLAY_COLOR);
 
 export class PlanetPresenter {
   private readonly scene = new Scene();
@@ -52,7 +64,7 @@ export class PlanetPresenter {
   private readonly cameraController: SceneCameraController;
   private readonly material = createPlanetTextureMaterial();
   private regionMaterial: ShaderMaterial | null = null;
-  private readonly moodMaterial = createPlanetTextureMaterial();
+  private readonly moodMaterial = createPlanetTextureMaterial(planetMoodFragmentShader);
   private readonly visibleTarget = createLinearRenderTarget(
     VISIBLE_TEXTURE_SIZE,
     VISIBLE_TEXTURE_SIZE,
@@ -67,13 +79,12 @@ export class PlanetPresenter {
   });
   private readonly moodAverageQuad: Mesh<PlaneGeometry, ShaderMaterial>;
   private readonly atmosphereMaterial = new ShaderMaterial({
-    vertexShader: planetTextureVertexShader,
+    vertexShader: planetAtmosphereVertexShader,
     fragmentShader: atmosphereFragmentShader,
     uniforms: {
       atmosphereMode: { value: 1 },
       moodTexture: { value: this.moodTarget.texture },
     },
-    blending: AdditiveBlending,
     depthTest: false,
     depthWrite: false,
     transparent: true,
@@ -84,6 +95,11 @@ export class PlanetPresenter {
   private planetViewSettings: PlanetViewSettings;
   private displayMode: DisplayMode;
   private rotationY = -0.35;
+  private landscape: PlanetLandscape | null = null;
+  private projection: CameraProjection = 'perspective';
+  private maximumDisplacement = 0;
+  private readonly previousClearColor = new Color();
+  private readonly backgroundColor = new Color();
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -100,7 +116,10 @@ export class PlanetPresenter {
     this.mesh = new Mesh(new SphereGeometry(1, 96, 48), this.material);
     this.moodMesh = new Mesh(new SphereGeometry(1, 96, 48), this.moodMaterial);
     this.mesh.renderOrder = 1;
-    this.atmosphereMesh = new Mesh(new PlaneGeometry(3.1, 3.1), this.atmosphereMaterial);
+    this.atmosphereMesh = new Mesh(
+      new PlaneGeometry(PLANET_ATMOSPHERE_QUAD_SIZE, PLANET_ATMOSPHERE_QUAD_SIZE),
+      this.atmosphereMaterial,
+    );
     this.atmosphereMesh.renderOrder = 0;
     this.moodAverageQuad = new Mesh(new PlaneGeometry(2, 2), this.moodAverageMaterial);
     this.applyRotation();
@@ -119,7 +138,8 @@ export class PlanetPresenter {
   }
 
   setCameraProjection(projection: CameraProjection) {
-    this.cameraController.setScene(2, 2, 0, projection);
+    this.projection = projection;
+    this.cameraController.setScene(2, 2, this.maximumDisplacement, projection);
   }
 
   resetCamera() {
@@ -144,7 +164,9 @@ export class PlanetPresenter {
     ruleSplitSelector: RuleSplitSelector,
     gridWidth: number,
     gridHeight: number,
+    background: EngineVisualSettings['backgroundColor'],
   ) {
+    this.releaseLandscapeResources();
     const surfaceMaterial = regionOverlaySettings.visible
       ? this.getRegionMaterial(ruleSplitSelector)
       : this.material;
@@ -163,15 +185,78 @@ export class PlanetPresenter {
     }
 
     this.moodMaterial.uniforms.planetTexture.value = texture;
+    this.present(renderer, background);
+  }
+
+  renderLandscape(
+    renderer: WebGLRenderer,
+    state: Texture,
+    colors: Texture,
+    width: number,
+    height: number,
+    visual: EngineVisualSettings,
+    split: EngineRuleSplitSettings,
+    overlay: EngineRegionOverlaySettings,
+  ) {
+    if (!this.landscape) {
+      this.landscape = new PlanetLandscape(split, width, height);
+      this.scene.add(this.landscape.surface);
+      this.moodScene.add(this.landscape.mood);
+      this.applyRotation();
+    }
+    this.mesh.visible = this.moodMesh.visible = false;
+    const radius = getPlanetLandscapeRadius(height, visual);
+    if (this.maximumDisplacement !== radius - 1 || this.projection !== visual.sceneCameraProjection) {
+      this.maximumDisplacement = radius - 1;
+      this.setCameraProjection(visual.sceneCameraProjection);
+    }
+    this.cameraController.camera.updateMatrixWorld();
+    this.landscape.surface.updateMatrixWorld();
+    this.landscape.update(renderer, state, colors, width, height, visual, split, overlay, this.cameraController.camera, radius);
+    this.atmosphereMesh.scale.setScalar(radius);
+    const background = visual.sceneClayEnabled && visual.outputMode !== 'state-texture'
+      ? CLAY_COLOR : visual.backgroundColor;
+    this.present(renderer, background);
+  }
+
+  invalidatePresentation() {
+    this.landscape?.invalidate();
+  }
+
+  releaseLandscapeResources() {
+    if (!this.landscape) return;
+    this.landscape.surface.removeFromParent();
+    this.landscape.mood.removeFromParent();
+    this.landscape.dispose();
+    this.landscape = null;
+    this.mesh.visible = this.moodMesh.visible = true;
+    this.maximumDisplacement = 0;
+    this.atmosphereMesh.scale.setScalar(1);
+    this.setCameraProjection(this.projection);
+  }
+
+  private present(renderer: WebGLRenderer, background: EngineVisualSettings['backgroundColor']) {
     const camera = this.cameraController.camera;
     camera.updateMatrixWorld();
     this.atmosphereMesh.quaternion.copy(camera.quaternion);
     this.atmosphereMesh.visible = this.planetViewSettings.atmosphereMode !== 'none';
     if (this.atmosphereMesh.visible) this.renderMoodTexture(renderer);
+    renderer.getClearColor(this.previousClearColor);
+    const alpha = renderer.getClearAlpha();
+    if (this.planetViewSettings.blackBackground) {
+      this.backgroundColor.setHex(PLANET_BLACK_BACKGROUND_COLOR);
+    } else {
+      this.backgroundColor.setRGB(...background, SRGBColorSpace);
+    }
     renderer.setRenderTarget(null);
-    renderer.clear();
-    renderer.render(this.scene, camera);
-    this.cameraController.markPresented();
+    renderer.setClearColor(this.backgroundColor, 1);
+    try {
+      renderer.clear();
+      renderer.render(this.scene, camera);
+      this.cameraController.markPresented();
+    } finally {
+      renderer.setClearColor(this.previousClearColor, alpha);
+    }
   }
 
   setDisplayMode(displayMode: DisplayMode) {
@@ -186,6 +271,7 @@ export class PlanetPresenter {
   }
 
   dispose() {
+    this.releaseLandscapeResources();
     this.cameraController.dispose();
     this.mesh.geometry.dispose();
     this.moodMesh.geometry.dispose();
@@ -204,6 +290,8 @@ export class PlanetPresenter {
     this.mesh.rotation.x = MathUtils.degToRad(this.planetViewSettings.tilt);
     this.mesh.rotation.y = this.rotationY;
     this.moodMesh.rotation.copy(this.mesh.rotation);
+    this.landscape?.surface.rotation.copy(this.mesh.rotation);
+    this.landscape?.mood.rotation.copy(this.mesh.rotation);
   }
 
   private getRegionMaterial(selector: RuleSplitSelector) {
@@ -236,19 +324,24 @@ export class PlanetPresenter {
     const previousClearColor = renderer.getClearColor(new Color());
     const previousClearAlpha = renderer.getClearAlpha();
 
-    this.moodCamera.position.copy(this.cameraController.camera.position).setLength(MOOD_CAMERA_DISTANCE);
+    const radius = 1 + this.maximumDisplacement;
+    this.moodCamera.position.copy(this.cameraController.camera.position).setLength(MOOD_CAMERA_DISTANCE * radius);
+    this.moodCamera.far = 10 * radius;
     this.moodCamera.lookAt(0, 0, 0);
     this.moodCamera.aspect = 1;
     this.moodCamera.updateProjectionMatrix();
     renderer.setRenderTarget(this.visibleTarget);
-    renderer.setClearColor(0x000000, 1);
-    renderer.clear();
-    renderer.render(this.moodScene, this.moodCamera);
-    this.moodAverageMaterial.uniforms.visibleTexture.value = this.visibleTarget.texture;
-    renderer.setRenderTarget(this.moodTarget);
-    renderer.render(this.averageScene, this.averageCamera);
-    renderer.setRenderTarget(previousRenderTarget);
-    renderer.setClearColor(previousClearColor, previousClearAlpha);
+    // Alpha marks sphere coverage independently of its colors and the scene background.
+    renderer.setClearColor(0x000000, 0);
+    try {
+      renderer.clear();
+      renderer.render(this.moodScene, this.moodCamera);
+      renderer.setRenderTarget(this.moodTarget);
+      renderer.render(this.averageScene, this.averageCamera);
+    } finally {
+      renderer.setRenderTarget(previousRenderTarget);
+      renderer.setClearColor(previousClearColor, previousClearAlpha);
+    }
   }
 }
 
@@ -264,10 +357,10 @@ function getAtmosphereModeUniform(mode: PlanetViewSettings['atmosphereMode']) {
   return mode === 'bulb' ? 3 : 1;
 }
 
-function createPlanetTextureMaterial() {
+function createPlanetTextureMaterial(fragmentShader = planetTextureFragmentShader) {
   return new ShaderMaterial({
     vertexShader: planetTextureVertexShader,
-    fragmentShader: planetTextureFragmentShader,
+    fragmentShader,
     uniforms: {
       planetTexture: { value: null as Texture | null },
     },

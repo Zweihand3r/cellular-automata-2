@@ -3,6 +3,7 @@ import type { CameraNavigationSettings, CameraProjection } from '../../constants
 import type {
   SurfaceHeightSettings,
   SurfaceType,
+  PlanetSurfaceType,
   SurfaceColorMode,
 } from '../../constants/surface';
 import type {
@@ -102,6 +103,7 @@ export type FlatInstrumentSnapshotState = {
   cameraNavigation: CameraNavigationSettings;
   surfaceHeights: SurfaceHeightSettings;
   surfaceType: SurfaceType;
+  planetSurfaceType: PlanetSurfaceType;
   surfaceSmoothness: number;
   surfaceColorMode: SurfaceColorMode;
   surfaceColorSmoothness: number;
@@ -114,6 +116,7 @@ export type FlatInstrumentSnapshotState = {
   wrapGrid: boolean;
   viewportZoom: number;
   planetAtmosphereMode: PlanetAtmosphereMode;
+  planetBlackBackground: boolean;
   planetSpinRpm: number;
   rule: Moore8Rule;
   ruleNeighborhood: RuleNeighborhoodId;

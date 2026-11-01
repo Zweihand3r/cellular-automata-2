@@ -47,8 +47,10 @@ export class SurfaceMapPass {
   private smoothness = -1;
   private colorSmoothness = -1;
   private dirty = true;
+  private readonly planet: boolean;
 
-  constructor(displayMaterial: RawShaderMaterial) {
+  constructor(displayMaterial: RawShaderMaterial, planet = false) {
+    this.planet = planet;
     this.resolveMaterial = new ShaderMaterial({
       glslVersion: GLSL3,
       vertexShader: fullscreenVertexShader,
@@ -103,7 +105,7 @@ export class SurfaceMapPass {
     if (shaderKey !== this.shaderKey) {
       this.resolveMaterial.fragmentShader = createSurfaceHeightFragmentShader(selectorKind, blendColors);
       this.resolveMaterial.needsUpdate = true;
-      this.blurMaterial.fragmentShader = createSurfaceBlurFragmentShader(blendColors);
+      this.blurMaterial.fragmentShader = createSurfaceBlurFragmentShader(blendColors, this.planet);
       this.blurMaterial.needsUpdate = true;
       this.shaderKey = shaderKey;
       this.dirty = true;

@@ -5,18 +5,25 @@ import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlRow } from '../components/layout/ControlRow';
 import { Select } from '../components/ui/select/Select';
 import { Slider } from '../components/ui/Slider';
+import { Switch } from '../components/ui/Switch';
 
 const ATMOSPHERE_LABELS = { none: 'None', rim: 'Rim', haze: 'Haze', bulb: 'Bulb' };
 
 export function PlanetControls() {
   const atmosphere = useInstrumentStore((state) => state.planetAtmosphereMode);
+  const blackBackground = useInstrumentStore((state) => state.planetBlackBackground);
   const spin = useInstrumentStore((state) => state.planetSpinRpm);
   const setAtmosphere = useInstrumentStore((state) => state.setPlanetAtmosphereMode);
+  const setBlackBackground = useInstrumentStore((state) => state.setPlanetBlackBackground);
   const setSpin = useInstrumentStore((state) => state.setPlanetSpinRpm);
 
   return (
     <>
-      <ControlFieldRow label="Surface"><span>Plain</span></ControlFieldRow>
+      <Switch
+        label="Black background"
+        checked={blackBackground}
+        onChange={setBlackBackground}
+      />
       <ControlFieldRow label="Atmosphere">
         <Select
           ariaLabel="Planet atmosphere"

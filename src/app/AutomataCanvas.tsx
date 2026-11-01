@@ -93,6 +93,7 @@ export function AutomataCanvas() {
   const cameraNavigation = useInstrumentStore((state) => state.cameraNavigation);
   const surfaceHeights = useInstrumentStore((state) => state.surfaceHeights);
   const surfaceType = useInstrumentStore((state) => state.surfaceType);
+  const planetSurfaceType = useInstrumentStore((state) => state.planetSurfaceType);
   const surfaceSmoothness = useInstrumentStore((state) => state.surfaceSmoothness);
   const surfaceColorMode = useInstrumentStore((state) => state.surfaceColorMode);
   const surfaceColorSmoothness = useInstrumentStore((state) => state.surfaceColorSmoothness);
@@ -106,6 +107,7 @@ export function AutomataCanvas() {
   const wrapGrid = useInstrumentStore((state) => state.wrapGrid);
   const viewportZoom = useInstrumentStore((state) => state.viewportZoom);
   const planetAtmosphereMode = useInstrumentStore((state) => state.planetAtmosphereMode);
+  const planetBlackBackground = useInstrumentStore((state) => state.planetBlackBackground);
   const planetSpinRpm = useInstrumentStore((state) => state.planetSpinRpm);
   const rule = useInstrumentStore((state) => state.rule);
   const ruleNeighborhoodMask = useInstrumentStore(
@@ -283,10 +285,11 @@ export function AutomataCanvas() {
   const planetViewSettings = useMemo(
     () => ({
       atmosphereMode: planetAtmosphereMode,
+      blackBackground: planetBlackBackground,
       spinRpm: planetSpinRpm,
       tilt: DEFAULT_PLANET_TILT,
     }),
-    [planetAtmosphereMode, planetSpinRpm],
+    [planetAtmosphereMode, planetBlackBackground, planetSpinRpm],
   );
   const customBrushMask = useMemo(
     () =>
@@ -356,6 +359,7 @@ export function AutomataCanvas() {
         cellSizingEnabled,
         surfaceHeights,
         surfaceType,
+        planetSurfaceType,
         surfaceSmoothness,
         surfaceColorMode,
         surfaceColorSmoothness,
@@ -400,6 +404,7 @@ export function AutomataCanvas() {
       cellSizingEnabled,
       surfaceHeights,
       surfaceType,
+      planetSurfaceType,
       surfaceSmoothness,
       surfaceColorMode,
       surfaceColorSmoothness,

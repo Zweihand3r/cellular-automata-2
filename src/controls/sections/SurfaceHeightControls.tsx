@@ -24,7 +24,9 @@ const HEIGHT_RANGE: CellMotionRange = {
 
 export function SurfaceHeightControls() {
   const surfaceHeights = useInstrumentStore((state) => state.surfaceHeights);
-  const surface = useInstrumentStore((state) => state.surfaceType);
+  const surface = useInstrumentStore((state) => state.sceneForm === 'planet'
+    ? state.planetSurfaceType : state.surfaceType);
+  const planet = useInstrumentStore((state) => state.sceneForm === 'planet');
   const ageLength = useInstrumentStore((state) => state.ageLength);
   const ageLoop = useInstrumentStore((state) => state.ageLoop);
   const trailLength = useInstrumentStore((state) => state.trailLength);
@@ -45,7 +47,7 @@ export function SurfaceHeightControls() {
   return (
     <div className="surface-height-controls">
       <ControlOverrideNote>
-        Heights are in cell widths
+        Heights are in {planet ? 'latitude cell widths' : 'cell widths'}
         and follow the existing Age and Trails timing.
         {surface === 'columns'
           ? ' Cityscape uses fixed, full-cell footprints.'

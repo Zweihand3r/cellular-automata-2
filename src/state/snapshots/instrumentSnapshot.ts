@@ -159,6 +159,7 @@ function cloneSnapshotState(
     cameraNavigation: { ...state.cameraNavigation },
     surfaceHeights: cloneSurfaceHeights(state.surfaceHeights),
     surfaceType: state.surfaceType,
+    planetSurfaceType: state.planetSurfaceType,
     surfaceColorMode: state.surfaceColorMode,
     surfaceSmoothness: state.surfaceSmoothness,
     surfaceColorSmoothness: state.surfaceColorSmoothness,
@@ -171,6 +172,7 @@ function cloneSnapshotState(
     wrapGrid: state.wrapGrid,
     viewportZoom: state.viewportZoom,
     planetAtmosphereMode: state.planetAtmosphereMode,
+    planetBlackBackground: state.planetBlackBackground,
     planetSpinRpm: state.planetSpinRpm,
     rule: {
       ...state.rule,
@@ -252,6 +254,7 @@ function createInstrumentStatePatch(
     cameraNavigation: { ...state.cameraNavigation },
     surfaceHeights: cloneSurfaceHeights(state.surfaceHeights),
     surfaceType: state.surfaceType,
+    planetSurfaceType: state.planetSurfaceType,
     surfaceColorMode: state.surfaceColorMode,
     surfaceSmoothness: state.surfaceSmoothness,
     surfaceColorSmoothness: state.surfaceColorSmoothness,
@@ -264,6 +267,7 @@ function createInstrumentStatePatch(
     wrapGrid: state.wrapGrid,
     viewportZoom: state.viewportZoom,
     planetAtmosphereMode: state.planetAtmosphereMode,
+    planetBlackBackground: state.planetBlackBackground,
     planetSpinRpm: state.planetSpinRpm,
     rule: {
       ...state.rule,

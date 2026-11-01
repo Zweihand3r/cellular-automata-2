@@ -24,6 +24,7 @@ import {
   MIN_CELL_HEIGHT,
   MAX_CELL_HEIGHT,
   SURFACE_OPTIONS,
+  PLANET_SURFACE_OPTIONS,
   SURFACE_COLOR_OPTIONS,
   MIN_SURFACE_SMOOTHNESS,
   MAX_SURFACE_SMOOTHNESS,
@@ -842,6 +843,7 @@ function validateFlatEnums(value: unknown) {
   assertEnum(value, 'sceneCameraProjection', ['perspective', 'orthographic']);
   assertEnum(value, 'sceneGroundMode', ['off', 'platform', 'endless']);
   assertEnum(value, 'surfaceType', SURFACE_OPTIONS.map((option) => option.value));
+  assertEnum(value, 'planetSurfaceType', PLANET_SURFACE_OPTIONS.map((option) => option.value));
   assertEnum(value, 'surfaceColorMode', SURFACE_COLOR_OPTIONS.map((option) => option.value));
   assertEnum(value, 'sceneShadowQuality', SCENE_SHADOW_OPTIONS.map((option) => option.value));
   if (isRecord(value.surfaceHeights)) {

@@ -25,10 +25,9 @@ import {
   SCENE_FOG_END_RATIO,
   SCENE_SHADOW_MAP_SIZES,
   SCENE_CLAY_COLOR,
+  SCENE_LIGHT_DIRECTION,
 } from '../../../constants/scene';
-import { areLivingCellColorsVisible } from '../../../visual/livingCellColors';
 import { hexToRgb } from '../../../constants/visualPresets';
-import { cellSizingModeToUniform } from '../../shaders/cellSizing';
 import { createColumnSurfaceVertexShader } from '../../shaders/surfaceVertex';
 import { createSmoothSurfaceVertexShader } from '../../shaders/smoothSurfaceVertex';
 import { smoothSurfaceShadowDepthFragmentShader } from '../../shaders/sceneShadow';
@@ -48,8 +47,9 @@ import { applyRuleSplitSelectorUniforms, createRuleSplitSelectorMaterialUniforms
 import { SceneShadowPass } from './SceneShadowPass';
 import { SurfaceMapPass } from './SurfaceMapPass';
 import { createSmoothSurfaceGeometry } from './smoothSurfaceGeometry';
+import { createSurfaceHeightUniforms, updateSurfaceHeightUniforms } from './surfaceHeightUniforms';
 
-const LIGHT_DIRECTION = new Vector3(-0.45, 0.85, 0.6).normalize();
+const LIGHT_DIRECTION = new Vector3(...SCENE_LIGHT_DIRECTION).normalize();
 const CLAY_COLOR = hexToRgb(SCENE_CLAY_COLOR);
 
 export class SurfacePresenter {
@@ -114,19 +114,11 @@ export class SurfacePresenter {
       vertexShader: createColumnSurfaceVertexShader('none'),
       fragmentShader: createSurfaceFragmentShader('none'),
       uniforms: {
-        stateTexture: { value: null },
+        ...createSurfaceHeightUniforms(this.gridSize),
         colorTexture: { value: null },
         heightTexture: { value: null },
         blendedColorTexture: { value: null },
         backgroundColor: this.fogUniforms.fogColor,
-        gridSize: { value: this.gridSize },
-        stateCount: { value: 2 },
-        secondaryStateCount: { value: 2 },
-        liveCellsVisible: { value: true },
-        refractoryLayerEnabled: { value: false },
-        trailsLayerEnabled: { value: false },
-        trailAfterRefractory: { value: false },
-        rawStateOutput: { value: false },
         sceneClayEnabled: { value: false },
         sceneClayColor: { value: new Vector3(...CLAY_COLOR) },
         ...this.fogUniforms,
@@ -134,10 +126,6 @@ export class SurfacePresenter {
         lightDirection: { value: this.viewLightDirection },
         regionAColor: { value: new Vector3() },
         regionBColor: { value: new Vector3() },
-        ...Object.fromEntries(['living', 'refractory', 'trails'].flatMap((layer) => [
-          [`${layer}HeightMode`, { value: 0 }],
-          [`${layer}HeightRange`, { value: new Vector2(0, 1) }],
-        ])),
         ...regionUniforms,
       },
     });
@@ -257,27 +245,12 @@ export class SurfacePresenter {
       this.shaderKey = shaderKey;
     }
     const uniforms = this.material.uniforms;
-    uniforms.stateTexture.value = state;
+    updateSurfaceHeightUniforms(uniforms, state, visual, split);
     uniforms.colorTexture.value = colors;
-    uniforms.stateCount.value = visual.stateCount;
-    uniforms.secondaryStateCount.value = split.secondaryRuleMasks.stateCount;
-    uniforms.liveCellsVisible.value = areLivingCellColorsVisible({
-      ageLayerEnabled: visual.visualLayers.age,
-      monoColorEnabled: visual.monoColorEnabled,
-    });
-    uniforms.refractoryLayerEnabled.value = visual.visualLayers.refractory;
-    uniforms.trailsLayerEnabled.value = visual.visualLayers.trails;
-    uniforms.trailAfterRefractory.value = visual.trailOnset === 'after-refractory';
-    uniforms.rawStateOutput.value = visual.outputMode === 'state-texture';
     const clayActive = visual.sceneClayEnabled && !uniforms.rawStateOutput.value;
     uniforms.sceneClayEnabled.value = clayActive;
     const presentationBackground = clayActive ? CLAY_COLOR : visual.backgroundColor;
     uniforms.backgroundColor.value.set(...presentationBackground);
-    for (const layer of ['living', 'refractory', 'trails'] as const) {
-      const profile = visual.surfaceHeights[layer];
-      uniforms[`${layer}HeightMode`].value = cellSizingModeToUniform(profile.mode);
-      uniforms[`${layer}HeightRange`].value.set(profile.minHeight, profile.maxHeight);
-    }
     uniforms.regionAColor.value.set(...overlay.regionAColor);
     uniforms.regionBColor.value.set(...overlay.regionBColor);
     applyRuleSplitSelectorUniforms(this.material, split.selector);

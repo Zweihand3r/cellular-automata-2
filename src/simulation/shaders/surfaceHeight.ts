@@ -6,6 +6,7 @@ import { cellPhaseShader } from '../cellPhase';
 import { cellStateShader } from '../cellState';
 import { cellSizingFactorShader } from './cellSizing';
 import { surfaceColorSpaceShader } from './surfaceColor';
+import { planetSurfaceCellShader } from './surfaceSampling';
 import {
   createRuleSplitSelectorFunctions,
   createRuleSplitSelectorUniforms,
@@ -104,7 +105,7 @@ void main() {
 `;
 }
 
-export function createSurfaceBlurFragmentShader(blendColors = false) {
+export function createSurfaceBlurFragmentShader(blendColors = false, planet = false) {
   return /* glsl */ `
 layout(location = 0) out vec4 heightOutput;
 ${blendColors ? `layout(location = 1) out vec4 colorOutput;
@@ -116,6 +117,7 @@ uniform highp sampler2D heightTexture;
 uniform vec2 gridSize;
 uniform vec2 blurDirection;
 uniform float smoothness;
+${planet ? planetSurfaceCellShader : ''}
 ${surfaceHeightPackingShader}
 void main() {
   ivec2 cell = ivec2(gl_FragCoord.xy);
@@ -133,7 +135,9 @@ void main() {
   for (int offset = -${MAX_SURFACE_SMOOTHNESS * 2}; offset <= ${MAX_SURFACE_SMOOTHNESS * 2}; offset++) {
     float distance = float(offset);
     if (abs(distance) > sampleRadius) continue;
-    ivec2 sampleCell = clamp(cell + ivec2(blurDirection) * offset, ivec2(0), maximumCell);
+    ivec2 sampleCell = ${planet
+      ? 'planetSurfaceCell(cell + ivec2(blurDirection) * offset)'
+      : 'clamp(cell + ivec2(blurDirection) * offset, ivec2(0), maximumCell)'};
     vec4 sampleHeight = texelFetch(heightTexture, sampleCell, 0);
     if (abs(distance) <= radius) {
       float weight = exp(-0.5 * distance * distance / (sigma * sigma));
@@ -159,19 +163,26 @@ void main() {
 `;
 }
 
-export const surfaceHeightSamplingShader = /* glsl */ `
+export function createSurfaceHeightSamplingShader(planet = false) {
+  const sample = (offset: string) => planet
+    ? `planetSurfaceCell(${offset})` : `clamp(${offset}, ivec2(0), maximumCell)`;
+  return /* glsl */ `
 uniform highp sampler2D heightTexture;
 ${surfaceHeightPackingShader}
+${planet ? planetSurfaceCellShader : ''}
 float sampleSurfaceHeight(vec2 uv) {
   vec2 samplePosition = uv * gridSize - 0.5;
   ivec2 cell = ivec2(floor(samplePosition));
   ivec2 maximumCell = ivec2(gridSize) - 1;
   vec2 blend = fract(samplePosition);
   // Decode before interpolation: filtering the packed bytes would corrupt heights.
-  float a = unpackSurfaceHeight(texelFetch(heightTexture, clamp(cell, ivec2(0), maximumCell), 0));
-  float b = unpackSurfaceHeight(texelFetch(heightTexture, clamp(cell + ivec2(1, 0), ivec2(0), maximumCell), 0));
-  float c = unpackSurfaceHeight(texelFetch(heightTexture, clamp(cell + ivec2(0, 1), ivec2(0), maximumCell), 0));
-  float d = unpackSurfaceHeight(texelFetch(heightTexture, clamp(cell + ivec2(1, 1), ivec2(0), maximumCell), 0));
+  float a = unpackSurfaceHeight(texelFetch(heightTexture, ${sample('cell')}, 0));
+  float b = unpackSurfaceHeight(texelFetch(heightTexture, ${sample('cell + ivec2(1, 0)')}, 0));
+  float c = unpackSurfaceHeight(texelFetch(heightTexture, ${sample('cell + ivec2(0, 1)')}, 0));
+  float d = unpackSurfaceHeight(texelFetch(heightTexture, ${sample('cell + ivec2(1, 1)')}, 0));
   return mix(mix(a, b, blend.x), mix(c, d, blend.x), blend.y);
 }
 `;
+}
+
+export const surfaceHeightSamplingShader = createSurfaceHeightSamplingShader();

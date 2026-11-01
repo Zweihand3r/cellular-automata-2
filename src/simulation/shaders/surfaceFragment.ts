@@ -8,7 +8,7 @@ import {
 import { surfaceHeightPackingShader } from './surfaceHeight';
 import { surfaceBlendedColorSamplingShader } from './surfaceColor';
 
-function createSceneLightingShader(shadows: boolean) {
+export function createSceneLightingShader(shadows: boolean) {
   return /* glsl */ `
 vec3 lightSceneSurface(vec3 color, vec3 surfaceNormal${shadows ? ', vec4 shadowCoord' : ''}) {
   float diffuse = max(dot(normalize(surfaceNormal), lightDirection), 0.0);

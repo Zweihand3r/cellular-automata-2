@@ -30,6 +30,7 @@ export class SceneShadowPass {
   private readonly scene = new Scene();
   private readonly material: RawShaderMaterial;
   private readonly displayMaterial: RawShaderMaterial;
+  private readonly surface: Mesh;
   private readonly lightDirection: Vector3;
   private readonly gridSize = new Vector2();
   private readonly corner = new Vector3();
@@ -37,6 +38,8 @@ export class SceneShadowPass {
   private readonly center = new Vector3();
   private maximumHeight = -1;
   private dirty = true;
+  private sphereRadius = -1;
+  private unitScale = 1;
 
   constructor(
     geometry: BufferGeometry,
@@ -54,9 +57,9 @@ export class SceneShadowPass {
       uniforms: displayMaterial.uniforms,
       colorWrite: false,
     });
-    const surface = new Mesh(geometry, this.material);
-    surface.frustumCulled = false;
-    this.scene.add(surface);
+    this.surface = new Mesh(geometry, this.material);
+    this.surface.frustumCulled = false;
+    this.scene.add(this.surface);
   }
 
   get texture() {
@@ -68,13 +71,13 @@ export class SceneShadowPass {
   }
 
   get depthBias() {
-    const worldBias = Math.min(0.02, Math.max(0.002, this.worldUnitsPerTexel * 0.01));
+    const worldBias = Math.min(0.02 * this.unitScale, Math.max(0.002 * this.unitScale, this.worldUnitsPerTexel * 0.01));
     // The unsigned-int DepthTexture attachment uses normalized 24-bit depth.
     return worldBias / (this.camera.far - this.camera.near) + 2 / 0xffffff;
   }
 
   get normalBias() {
-    return Math.min(0.04, Math.max(0.005, this.worldUnitsPerTexel * 0.05));
+    return Math.min(0.04 * this.unitScale, Math.max(0.005 * this.unitScale, this.worldUnitsPerTexel * 0.05));
   }
 
   private get worldUnitsPerTexel() {
@@ -89,18 +92,57 @@ export class SceneShadowPass {
   }
 
   render(renderer: WebGLRenderer, width: number, height: number, maximumHeight: number, requestedMapSize: number) {
+    this.unitScale = 1;
     const mapSize = Math.min(requestedMapSize, renderer.capabilities.maxTextureSize);
     const mapChanged = this.mapSize !== mapSize;
     if (mapChanged) this.target.setSize(mapSize, mapSize);
-    if (this.material.vertexShader !== this.displayMaterial.vertexShader) {
-      this.material.vertexShader = this.displayMaterial.vertexShader;
-      this.material.needsUpdate = true;
-      this.dirty = true;
-    }
     if (mapChanged || this.gridSize.x !== width || this.gridSize.y !== height || this.maximumHeight !== maximumHeight) {
       this.gridSize.set(width, height);
       this.maximumHeight = maximumHeight;
       this.fitCamera(width, height, maximumHeight);
+      this.dirty = true;
+    }
+    this.renderDepth(renderer);
+  }
+
+  renderSphere(
+    renderer: WebGLRenderer,
+    radius: number,
+    transform: Matrix4,
+    requestedMapSize: number,
+    cellWidth: number,
+  ) {
+    this.unitScale = cellWidth;
+    const mapSize = Math.min(requestedMapSize, renderer.capabilities.maxTextureSize);
+    const mapChanged = this.mapSize !== mapSize;
+    if (mapChanged) this.target.setSize(mapSize, mapSize);
+    if (!this.surface.matrix.equals(transform)) {
+      this.surface.matrixAutoUpdate = false;
+      this.surface.matrix.copy(transform);
+      this.surface.matrixWorldNeedsUpdate = true;
+      this.dirty = true;
+    }
+    if (mapChanged || radius !== this.sphereRadius) {
+      this.sphereRadius = radius;
+      const padding = 0.05 * cellWidth + radius * 4 / mapSize;
+      this.camera.position.copy(this.lightDirection).multiplyScalar(radius * 3);
+      this.camera.lookAt(0, 0, 0);
+      this.camera.updateMatrixWorld();
+      this.camera.left = this.camera.bottom = -radius - padding;
+      this.camera.right = this.camera.top = radius + padding;
+      this.camera.near = Math.max(0.001, radius * 2 - padding);
+      this.camera.far = radius * 4 + padding;
+      this.camera.updateProjectionMatrix();
+      this.updateShadowMatrix();
+      this.dirty = true;
+    }
+    this.renderDepth(renderer);
+  }
+
+  private renderDepth(renderer: WebGLRenderer) {
+    if (this.material.vertexShader !== this.displayMaterial.vertexShader) {
+      this.material.vertexShader = this.displayMaterial.vertexShader;
+      this.material.needsUpdate = true;
       this.dirty = true;
     }
     if (!this.dirty) return;
@@ -156,6 +198,10 @@ export class SceneShadowPass {
     this.camera.near = Math.max(0.1, -max.z - 1);
     this.camera.far = Math.max(this.camera.near + 1, -min.z + 1);
     this.camera.updateProjectionMatrix();
+    this.updateShadowMatrix();
+  }
+
+  private updateShadowMatrix() {
     this.matrix.set(
       0.5, 0, 0, 0.5,
       0, 0.5, 0, 0.5,

@@ -110,7 +110,10 @@ policy; explicit resolution changes and canvas resizes retain ordinary 2D behavi
 Scene's Form selector offers Plane and Planet. Plane's Surface selector offers Cityscape (independent columns, the default) and
 Landscape (a connected height surface). Both retain `displayMode: 'spatial'` internally,
 share height profiles and camera pose, and preserve the same live simulation
-when switching. `surfaceType: 'columns' | 'smooth'` selects the geometry;
+when switching. Planet offers Plain and Landscape through an independent
+`planetSurfaceType: 'plain' | 'smooth'`, defaulting to Plain. Landscape shares the
+same height, smoothing, color and shadow settings across both forms. Plane's
+`surfaceType: 'columns' | 'smooth'` selects its geometry;
 `surfaceSmoothness` stores Gaussian smoothing in cell widths, from zero to
 four, defaulting to 1.5. Omitted values in
 current-version imports restore Cityscape and the default smoothing amount.
@@ -123,7 +126,7 @@ surface in the UI; it is not an internal name for all spatial presentation.
 `SurfacePresenter`, `SurfaceMapPass`, `SceneShadowPass` and `SceneCameraController`
 use the same distinction, as do their shader functions and uniforms.
 
-Snapshot version 15 stores `sceneForm`, the shared resolved grid, and the `surfaceHeights`, `surfaceType`,
+Snapshot version 15 stores `sceneForm`, `planetSurfaceType`, the shared resolved grid, and the `surfaceHeights`, `surfaceType`,
 `surfaceSmoothness`, `surfaceColorMode`, `surfaceColorSmoothness` and `scene*`
 fields, and the `flat | spatial` display value. The separate Planet resolution and
 Map projection fields no longer exist. Older snapshot versions and former keys
@@ -313,7 +316,7 @@ inspection overlay over any selected form; seeds apply to the same simulation. R
 layout and grid aspect on both columns and ground.
 
 Scene appears in 2.5D. Form selects Plane or Planet; Plane's Surface selector
-selects Cityscape or Landscape.
+selects Cityscape or Landscape, while Planet selects Plain or Landscape.
 The separate Camera section and toolbar share Normal/Fly controls with Volume;
 right-clicking the toolbar picker opens navigation, projection or Fly speed,
 and Reset controls. Changing views remounts
@@ -322,7 +325,7 @@ Brush settings, active tool, and selection bounds are retained for returning to
 Flat; tool sections, catalogue brush/capture actions, shortcuts, and pointer
 editing are unavailable in spatial display.
 
-### Shared grid and Plain Planet
+### Shared grid and Planet surfaces
 
 Grid sizing is independent of Form. All presentations use the same integer
 dimensions and state texture; switching display or form never resizes or reseeds.
@@ -360,8 +363,8 @@ in Grid for automatic resolution. Image Seed Designer uses a Resolution select
 with the shared Grid presets and an Image size option; choosing one sets a
 fixed Manual grid.
 
-Planet's Plain surface retains its 96 × 48 sphere, unlit composed texture and
-existing atmosphere treatment. It allocates no terrain maps or shadow targets.
+Planet's Plain surface is a separate fast path retaining its 96 × 48 sphere and
+unlit composed texture. It allocates no terrain maps or shadow targets.
 Switching from Plane releases its terrain maps, dense mesh and shadow target
 while preserving its camera pose and surface configuration. Atmosphere None
 skips the visible-color and averaging passes. Planet maps the whole grid over
@@ -370,10 +373,33 @@ ordinary rectangular-map distortion. Simulation topology and Wrap are unchanged.
 The former Planet Map projection and map-width setting have been removed:
 2D is the flat counterpart of either form.
 
+Both Planet surfaces use the visual Background color; Landscape retains the
+Clay background override. Planet's Black background switch overrides either with
+the original dark space color (`#06070a`), independently of surface and atmosphere.
+It defaults off, preserves profile/Clay colors and has no effect on Plane or 2D.
+Snapshots capture `planetBlackBackground`; omitted current-version fields default
+to false without a version change. Planet setting edits re-present the current
+output without advancing Glow/Persistence history.
+Their shared atmosphere uses ordinary alpha blending
+so its color can tint light backgrounds as well as appear against dark ones.
+The existing 128 × 128 visible-color pass records sphere coverage in alpha,
+independently of scene background or texture alpha. Its 12 × 12 mood map averages
+coverage-weighted linear RGB and stores it premultiplied by coverage for clean
+interpolation. The halo recovers the color and applies coverage and its selected
+Rim/Haze/Bulb falloff through opacity. The radial envelope is squared to retain
+the original atmosphere's concentrated fade and visible extent, independently
+of the sampled color. No extra passes or targets are introduced;
+Atmosphere None skips both sampling passes. White atmospheres remain subtle on
+white backgrounds. Presentation restores the renderer's clear color and alpha.
+The atmosphere quad includes padding beyond the radial fade's outer limit.
+Halo coordinates follow local positions independently of that padding, preserving
+the effect's size and color sampling as its drawing bounds grow. Fully transparent
+pixels outside the fade return before sampling the mood map.
+
 Both forms use shared Normal/Fly controls and Perspective/Orthographic projection.
 Planet has its own unit-sphere framing and session camera pose. Spin remains
 object rotation, separate from camera movement. Camera damping and spin advance
-once per animation frame even when simulation is paused. Planet preserves its
+once per animation frame even when simulation is paused. Plain Planet preserves its
 per-simulation-step Glow/Persistence chain while deferring sphere presentation
 until after the frame's camera update. Exports flush pending presentation without
 advancing effects, camera or spin. Plain uses no Landscape shader branches.
@@ -388,12 +414,37 @@ sphere/terrain behind it. Preview edits remain separate from applied state.
 The existing pause-on-entry/restore-on-exit behavior is retained. View exports
 omit the inspector and preserve the selected form and normal view.
 
-Planet Landscape and Cityscape are deferred. View/History controls remain
+Planet Landscape displaces a bounded sphere with the shared `SurfaceMapPass`.
+Height is radial, using one latitude cell's angular width (`PI / rows`) as the
+world-space height unit on a unit sphere. Height/color interpolation and Gaussian
+filtering wrap longitude and clamp latitude, independently of simulation Wrap.
+Displacement fades to the base radius across the first/last latitude cell so all
+pole vertices meet. Normals follow finite differences of displaced sphere positions.
+The mesh uses up to two segments per grid cell, capped at 512 on either axis;
+atmosphere color sampling keeps its inexpensive 96 × 48 sphere.
+
+Landscape is lit and supports Unblended/Auto blend/Custom blend/Clay, the shared
+lifecycle height profiles, regional interpretation and optional cast shadows.
+Clay bypasses cell-color sampling; raw state output bypasses lighting. The
+atmosphere's sampling material changes only when its color-blending variant does,
+and drawing does not reapply unchanged camera bounds or projection.
+Ground/platform/fog controls remain Plane-only. Terrain maps and shadow targets
+are allocated lazily and disposed when returning to Plain or selecting Plane.
+Camera-only draws and exports reuse the height/color maps and stationary shadow
+map. Spin rotates the globe in world lighting, so it refreshes shadows each
+frame while retaining height/color maps. Shadows Off omits its shader path and
+allocates no shadow target. Plain retains its original sphere geometry, surface
+shaders and pass counts and never allocates terrain resources. Omitted `planetSurfaceType`
+in current-version imports defaults to Plain without changing snapshot version.
+
+Planet Cityscape is deferred. View/History controls remain
 deferred; history will have its own recording and layout controls. No additional
 simulation store, snapshot family, or state-texture channel is introduced.
 
-Glow and Persistence are paused on raised Plane surfaces without changing their
+Glow and Persistence are paused on raised surfaces without changing their
 settings; Plain Planet retains its existing texture effects.
+Both Plane and Planet Landscape compose and present the final simulation state
+once per animation frame after the shared camera update.
 View image export includes the current geometry and camera, omits region
 visualization, and does not advance simulation or camera damping. The console
 state-texture override uses raw RGB with fixed one-cell heights and full

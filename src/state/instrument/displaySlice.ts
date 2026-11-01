@@ -1,5 +1,6 @@
 import {
   DEFAULT_PLANET_ATMOSPHERE_MODE,
+  DEFAULT_PLANET_BLACK_BACKGROUND,
   DEFAULT_PLANET_SPIN_RPM,
   MAX_PLANET_SPIN_RPM,
   MIN_PLANET_SPIN_RPM,
@@ -14,6 +15,7 @@ import {
   cloneSurfaceHeights,
   DEFAULT_SURFACE_HEIGHTS,
   DEFAULT_SURFACE_TYPE,
+  DEFAULT_PLANET_SURFACE_TYPE,
   DEFAULT_SURFACE_COLOR_MODE,
   DEFAULT_SURFACE_SMOOTHNESS,
   DEFAULT_SURFACE_COLOR_SMOOTHNESS,
@@ -69,6 +71,7 @@ export const createDisplaySlice: InstrumentSliceCreator<DisplaySlice> = (
   sceneForm: DEFAULT_SCENE_FORM,
   surfaceHeights: cloneSurfaceHeights(DEFAULT_SURFACE_HEIGHTS),
   surfaceType: DEFAULT_SURFACE_TYPE,
+  planetSurfaceType: DEFAULT_PLANET_SURFACE_TYPE,
   surfaceColorMode: DEFAULT_SURFACE_COLOR_MODE,
   surfaceSmoothness: DEFAULT_SURFACE_SMOOTHNESS,
   surfaceColorSmoothness: DEFAULT_SURFACE_COLOR_SMOOTHNESS,
@@ -80,6 +83,7 @@ export const createDisplaySlice: InstrumentSliceCreator<DisplaySlice> = (
   sceneCameraProjection: DEFAULT_CAMERA_PROJECTION,
   sceneCameraResetToken: 0,
   planetAtmosphereMode: DEFAULT_PLANET_ATMOSPHERE_MODE,
+  planetBlackBackground: DEFAULT_PLANET_BLACK_BACKGROUND,
   planetSpinRpm: DEFAULT_PLANET_SPIN_RPM,
   setDisplayMode: (displayMode) => {
     set({ displayMode });
@@ -96,6 +100,9 @@ export const createDisplaySlice: InstrumentSliceCreator<DisplaySlice> = (
   setSurfaceType: (surfaceType) => {
     set({ surfaceType });
   },
+  setPlanetSurfaceType: (planetSurfaceType) => {
+    set({ planetSurfaceType });
+  },
   setSceneColorMode: (colorMode) => {
     if (colorMode === 'clay') {
       set({ sceneClayEnabled: true });
@@ -103,7 +110,8 @@ export const createDisplaySlice: InstrumentSliceCreator<DisplaySlice> = (
     }
     set((state) => ({
       sceneClayEnabled: false,
-      ...(state.surfaceType === 'smooth' ? { surfaceColorMode: colorMode } : {}),
+      ...((state.sceneForm === 'planet' ? state.planetSurfaceType : state.surfaceType) === 'smooth'
+        ? { surfaceColorMode: colorMode } : {}),
     }));
   },
   setSurfaceSmoothness: (smoothness) => {
@@ -141,6 +149,9 @@ export const createDisplaySlice: InstrumentSliceCreator<DisplaySlice> = (
   },
   setPlanetAtmosphereMode: (planetAtmosphereMode) => {
     set({ planetAtmosphereMode: clampPlanetAtmosphereMode(planetAtmosphereMode) });
+  },
+  setPlanetBlackBackground: (planetBlackBackground) => {
+    set({ planetBlackBackground });
   },
   setPlanetSpinRpm: (planetSpinRpm) => {
     set({ planetSpinRpm: clampPlanetSpinRpm(planetSpinRpm) });

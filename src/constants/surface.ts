@@ -14,6 +14,12 @@ export type SurfaceHeightSettings = {
 };
 
 export type SurfaceType = 'columns' | 'smooth';
+export type PlanetSurfaceType = 'plain' | 'smooth';
+export const DEFAULT_PLANET_SURFACE_TYPE: PlanetSurfaceType = 'plain';
+export const PLANET_SURFACE_OPTIONS = [
+  { value: 'plain', label: 'Plain' },
+  { value: 'smooth', label: 'Landscape' },
+] as const;
 export type SurfaceColorMode = 'cells' | 'auto-blend' | 'blended';
 
 export const SURFACE_COLOR_OPTIONS = [

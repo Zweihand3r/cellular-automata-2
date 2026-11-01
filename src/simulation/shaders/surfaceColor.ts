@@ -1,3 +1,5 @@
+import { planetSurfaceCellShader } from './surfaceSampling';
+
 export const surfaceColorSpaceShader = /* glsl */ `
 vec3 surfaceSrgbToLinear(vec3 color) {
   return mix(color / 12.92, pow((color + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), color));
@@ -8,19 +10,23 @@ vec3 surfaceLinearToSrgb(vec3 color) {
 }
 `;
 
-export const surfaceBlendedColorSamplingShader = /* glsl */ `
+export function createSurfaceBlendedColorSamplingShader(planet = false) {
+  const sample = (offset: string) => planet
+    ? `planetSurfaceCell(${offset})` : `clamp(${offset}, ivec2(0), maximumCell)`;
+  return /* glsl */ `
 uniform highp sampler2D heightTexture;
 uniform highp sampler2D blendedColorTexture;
 uniform vec3 backgroundColor;
 ${surfaceColorSpaceShader}
+${planet ? planetSurfaceCellShader : ''}
 vec3 sampleSurfaceBlendedColor(vec2 uv) {
   vec2 samplePosition = uv * gridSize - 0.5;
   ivec2 cell = ivec2(floor(samplePosition));
   ivec2 maximumCell = ivec2(gridSize) - 1;
-  ivec2 a = clamp(cell, ivec2(0), maximumCell);
-  ivec2 b = clamp(cell + ivec2(1, 0), ivec2(0), maximumCell);
-  ivec2 c = clamp(cell + ivec2(0, 1), ivec2(0), maximumCell);
-  ivec2 d = clamp(cell + ivec2(1, 1), ivec2(0), maximumCell);
+  ivec2 a = ${sample('cell')};
+  ivec2 b = ${sample('cell + ivec2(1, 0)')};
+  ivec2 c = ${sample('cell + ivec2(0, 1)')};
+  ivec2 d = ${sample('cell + ivec2(1, 1)')};
   vec2 blend = fract(samplePosition);
   vec4 colorHeights = vec4(
     unpackSurfaceHeight(texelFetch(heightTexture, a, 0).ba),
@@ -41,3 +47,6 @@ vec3 sampleSurfaceBlendedColor(vec2 uv) {
   return weight > 0.0 ? color / weight : surfaceSrgbToLinear(backgroundColor);
 }
 `;
+}
+
+export const surfaceBlendedColorSamplingShader = createSurfaceBlendedColorSamplingShader();

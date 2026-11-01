@@ -7,6 +7,12 @@ export const SCENE_FORM_OPTIONS = [
   { value: 'planet', label: 'Planet' },
 ] as const;
 
+export const PLANET_ATMOSPHERE_COORDINATE_SIZE = 3.1;
+export const PLANET_ATMOSPHERE_OUTER_RADIUS = 0.59;
+export const PLANET_ATMOSPHERE_QUAD_SIZE =
+  2 * PLANET_ATMOSPHERE_COORDINATE_SIZE * (PLANET_ATMOSPHERE_OUTER_RADIUS + 0.01);
+export const PLANET_BLACK_BACKGROUND_COLOR = 0x06070a;
+
 export type SceneGroundMode = 'off' | 'platform' | 'endless';
 export type SceneShadowQuality = 'off' | 'low' | 'medium' | 'high';
 export type SceneColorMode = SurfaceColorMode | 'clay';
@@ -51,3 +57,4 @@ export const MAX_SCENE_PLATFORM_PADDING = 32;
 export const SCENE_PLATFORM_STEP = 0.25;
 export const SCENE_FOG_START_RATIO = 0.5;
 export const SCENE_FOG_END_RATIO = 0.9;
+export const SCENE_LIGHT_DIRECTION = [-0.45, 0.85, 0.6] as const;

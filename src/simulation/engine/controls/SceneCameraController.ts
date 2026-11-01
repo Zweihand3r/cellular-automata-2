@@ -118,7 +118,8 @@ export class SceneCameraController {
       this.grid.set(width, height);
       this.reset();
     } else if (boundsChanged) {
-      this.updateClippingPlanes();
+      if (this.form === 'planet') this.updateFrustum();
+      else this.updateClippingPlanes();
     }
     this.syncNavigation();
   }
@@ -143,7 +144,7 @@ export class SceneCameraController {
   reset() {
     this.fly.resetMotion();
     clearOrbitCameraMotion(this.controls);
-    this.controls.target.set(0, this.maximumHeight * 0.25, 0);
+    this.controls.target.set(0, this.form === 'planet' ? 0 : this.maximumHeight * 0.25, 0);
     const distance = this.updateFrustum();
     this.activeCamera.position.copy(this.controls.target).add(
       (this.form === 'planet'
@@ -197,7 +198,7 @@ export class SceneCameraController {
   }
 
   private updateFrustum() {
-    const span = this.form === 'planet' ? 2.35 : Math.max(
+    const span = this.form === 'planet' ? 2.35 * (1 + this.maximumHeight) : Math.max(
       this.grid.x + this.platformPadding * 2,
       this.grid.y + this.platformPadding * 2,
       1,
@@ -209,7 +210,7 @@ export class SceneCameraController {
     this.orthographic.bottom = -verticalSpan * 0.5;
     this.perspective.aspect = this.aspect;
     const distance = verticalSpan / (2 * Math.tan(MathUtils.degToRad(this.perspective.fov) * 0.5));
-    this.controls.minDistance = this.form === 'planet' ? 1.05 : Math.max(0.25, distance / 40);
+    this.controls.minDistance = this.form === 'planet' ? 1.05 * (1 + this.maximumHeight) : Math.max(0.25, distance / 40);
     this.controls.maxDistance = distance * 4;
     this.updateClippingPlanes();
     return distance;

@@ -316,6 +316,7 @@ export class AutomataEngine {
   }
 
   setVisualSettings(visualSettings: EngineVisualSettings) {
+    this.resources.setPlanetSurfaceType(visualSettings.planetSurfaceType);
     this.resources.setCameraProjection(visualSettings.sceneCameraProjection);
     this.visualSettings = visualSettings;
     this.simulationPass.setVisualSettings(visualSettings);
@@ -603,7 +604,7 @@ export class AutomataEngine {
 
   setPlanetViewSettings(settings: PlanetViewSettings) {
     this.resources.setPlanetViewSettings(settings);
-    this.render();
+    this.presentLatestOutput();
   }
 
   panViewportBy(delta: ViewportPoint) {
@@ -663,7 +664,7 @@ export class AutomataEngine {
 
     this.simulationPass.step();
     // Plain Planet retains per-step texture effects, but presents once per frame.
-    if (this.sceneForm === 'planet') {
+    if (this.sceneForm === 'planet' && this.visualSettings.planetSurfaceType === 'plain') {
       this.renderDisplayTarget();
       this.latestOutputTexture = this.renderOutputTexture();
     }
@@ -691,7 +692,7 @@ export class AutomataEngine {
   }
 
   private flushPendingPresentation() {
-    if (this.sceneForm === 'planet' && this.latestOutputTexture) {
+    if (this.sceneForm === 'planet' && this.visualSettings.planetSurfaceType === 'plain' && this.latestOutputTexture) {
       this.presentOutputTexture(this.latestOutputTexture);
       this.spatialRenderPending = false;
     } else {
@@ -805,9 +806,11 @@ export class AutomataEngine {
         this.resources.renderPlanetTexture(
           outputTexture,
           overlays ? this.regionOverlaySettings : { ...this.regionOverlaySettings, visible: false },
-          this.ruleSplitSettings.selector,
+          this.ruleSplitSettings,
           this.targets.width,
           this.targets.height,
+          this.targets.readTarget.texture,
+          this.visualSettings,
         );
       } else {
         this.resources.renderSurfaceTexture(
@@ -858,7 +861,8 @@ export class AutomataEngine {
     let outputTexture = this.targets.displayTarget.texture;
 
     if (this.visualSettings.outputMode === 'state-texture'
-      || (this.displayMode === 'spatial' && this.sceneForm === 'plane')) {
+      || (this.displayMode === 'spatial'
+        && (this.sceneForm === 'plane' || this.visualSettings.planetSurfaceType === 'smooth'))) {
       this.persistenceWasEnabled = false;
       return outputTexture;
     }

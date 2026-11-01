@@ -12,8 +12,8 @@ import {
 } from 'three';
 import type { DisplayMode } from '../../../constants/displayModes';
 import type { SceneForm } from '../../../constants/scene';
+import type { PlanetSurfaceType } from '../../../constants/surface';
 import type { CameraNavigationSettings, CameraProjection } from '../../../constants/camera';
-import type { RuleSplitSelector } from '../../rules/ruleSplit';
 import type {
   EngineRegionOverlaySettings,
   EngineRuleSplitSettings,
@@ -91,22 +91,35 @@ export class EngineResources {
   renderPlanetTexture(
     texture: Texture,
     regionOverlaySettings: EngineRegionOverlaySettings,
-    ruleSplitSelector: RuleSplitSelector,
+    split: EngineRuleSplitSettings,
     gridWidth: number,
     gridHeight: number,
+    state: Texture,
+    visual: EngineVisualSettings,
   ) {
+    if (visual.planetSurfaceType === 'smooth') {
+      this.planetPresenter.renderLandscape(
+        this.renderer, state, texture, gridWidth, gridHeight, visual, split, regionOverlaySettings,
+      );
+      return;
+    }
     this.planetPresenter.render(
       this.renderer,
       texture,
       regionOverlaySettings,
-      ruleSplitSelector,
+      split.selector,
       gridWidth,
       gridHeight,
+      visual.backgroundColor,
     );
   }
 
   setPlanetViewSettings(planetViewSettings: PlanetViewSettings) {
     this.planetPresenter.setPlanetViewSettings(planetViewSettings);
+  }
+
+  setPlanetSurfaceType(surface: PlanetSurfaceType) {
+    if (surface === 'plain') this.planetPresenter.releaseLandscapeResources();
   }
 
   setDisplayMode(displayMode: DisplayMode) {
@@ -117,6 +130,7 @@ export class EngineResources {
   setSceneForm(form: SceneForm) {
     this.sceneForm = form;
     if (form === 'planet') this.surfacePresenter?.releaseSurfaceResources();
+    else this.planetPresenter.releaseLandscapeResources();
     this.syncControllers();
   }
 
@@ -164,6 +178,7 @@ export class EngineResources {
 
   invalidateSurfacePresentation() {
     this.surfacePresenter?.invalidatePresentation();
+    this.planetPresenter.invalidatePresentation();
   }
 
   setCameraNavigation(settings: CameraNavigationSettings) {

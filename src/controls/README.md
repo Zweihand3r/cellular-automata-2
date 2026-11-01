@@ -138,7 +138,11 @@ UI changes.
   the simulation family and display state through `useInstrumentViewMode`;
   `setInstrumentViewMode` is the shared mode action. 2D and 2.5D keep the same
   canvas/engine mounted. Scene's Form selector offers Plane and Planet. Plane
-  retains Cityscape/Landscape; Planet currently has Plain. Both use the separate
+  retains Cityscape/Landscape; Planet offers Plain/Landscape. Each form remembers
+  its own surface choice; Landscape shares height, smoothing, color and shadow
+  controls. Planet's Black background switch applies to both surfaces and
+  overrides the profile/Clay background without changing their colors.
+  Planet omits Plane's ground controls. Both use the separate
   Camera section. Its camera navigation picker replaces
   the Tools slot.
   Changing display remounts only the toolbar to dismiss stale tool contexts.
