@@ -24,8 +24,7 @@ const HEIGHT_RANGE: CellMotionRange = {
 
 export function SurfaceHeightControls() {
   const surfaceHeights = useInstrumentStore((state) => state.surfaceHeights);
-  const surface = useInstrumentStore((state) => state.sceneForm === 'planet'
-    ? state.planetSurfaceType : state.surfaceType);
+  const surface = useInstrumentStore((state) => state.surfaceType);
   const planet = useInstrumentStore((state) => state.sceneForm === 'planet');
   const ageLength = useInstrumentStore((state) => state.ageLength);
   const ageLoop = useInstrumentStore((state) => state.ageLoop);

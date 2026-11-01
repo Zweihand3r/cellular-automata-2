@@ -1,6 +1,4 @@
 import {
-  SURFACE_OPTIONS,
-  PLANET_SURFACE_OPTIONS,
   MIN_SURFACE_SMOOTHNESS,
   MAX_SURFACE_SMOOTHNESS,
   SURFACE_SMOOTHNESS_STEP,
@@ -18,6 +16,7 @@ import {
   CITYSCAPE_COLOR_OPTIONS,
 } from '../../constants/scene';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
+import { SurfaceControl, SurfaceToolbarControl } from '../components/domain/scene/SurfaceControl';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlRow } from '../components/layout/ControlRow';
@@ -31,16 +30,14 @@ export function SceneSection() {
   const form = useInstrumentStore((state) => state.sceneForm);
   const setForm = useInstrumentStore((state) => state.setSceneForm);
   const surface = useInstrumentStore((state) => state.surfaceType);
-  const setSurface = useInstrumentStore((state) => state.setSurfaceType);
-  const planetSurface = useInstrumentStore((state) => state.planetSurfaceType);
-  const setPlanetSurface = useInstrumentStore((state) => state.setPlanetSurfaceType);
-  const smoothSurface = (form === 'planet' ? planetSurface : surface) === 'smooth';
+  const planetPlain = useInstrumentStore((state) => state.planetPlain);
+  const plain = form === 'planet' && planetPlain;
+  const smoothSurface = surface === 'smooth';
   const smoothness = useInstrumentStore((state) => state.surfaceSmoothness);
   const setSmoothness = useInstrumentStore((state) => state.setSurfaceSmoothness);
   const colorMode = useInstrumentStore((state) => {
     if (state.sceneClayEnabled) return 'clay';
-    return state.sceneForm === 'plane' && state.surfaceType === 'columns'
-      ? 'cells' : state.surfaceColorMode;
+    return state.surfaceType === 'columns' ? 'cells' : state.surfaceColorMode;
   });
   const setColorMode = useInstrumentStore((state) => state.setSceneColorMode);
   const colorSmoothness = useInstrumentStore((state) => state.surfaceColorSmoothness);
@@ -67,9 +64,7 @@ export function SceneSection() {
         {
           id: 'surface-type',
           visibility: 'collapsed',
-          content: form === 'planet'
-            ? <ToolbarSelect ariaLabel="Surface type" options={PLANET_SURFACE_OPTIONS} value={planetSurface} onChange={setPlanetSurface} />
-            : <ToolbarSelect ariaLabel="Surface type" options={SURFACE_OPTIONS} value={surface} onChange={setSurface} />,
+          content: <SurfaceToolbarControl />,
         },
       ]}
     >
@@ -77,12 +72,10 @@ export function SceneSection() {
         <Select ariaLabel="Scene form" options={SCENE_FORM_OPTIONS} value={form} onChange={setForm} />
       </ControlFieldRow>
       <ControlFieldRow label="Surface">
-        {form === 'planet'
-          ? <Select ariaLabel="Surface type" options={PLANET_SURFACE_OPTIONS} value={planetSurface} onChange={setPlanetSurface} />
-          : <Select ariaLabel="Surface type" options={SURFACE_OPTIONS} value={surface} onChange={setSurface} />}
+        <SurfaceControl />
       </ControlFieldRow>
       {form === 'planet' && <PlanetControls />}
-      {(form === 'plane' || smoothSurface) && (
+      {!plain && (
         <>
           {smoothSurface && (
             <ControlRow>

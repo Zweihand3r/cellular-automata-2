@@ -2,7 +2,6 @@ import {
   BoxGeometry,
   Color,
   GLSL3,
-  InstancedBufferGeometry,
   Matrix4,
   Mesh,
   PlaneGeometry,
@@ -47,6 +46,7 @@ import { applyRuleSplitSelectorUniforms, createRuleSplitSelectorMaterialUniforms
 import { SceneShadowPass } from './SceneShadowPass';
 import { SurfaceMapPass } from './SurfaceMapPass';
 import { createSmoothSurfaceGeometry } from './smoothSurfaceGeometry';
+import { createColumnSurfaceGeometry } from './columnSurfaceGeometry';
 import { createSurfaceHeightUniforms, updateSurfaceHeightUniforms } from './surfaceHeightUniforms';
 
 const LIGHT_DIRECTION = new Vector3(...SCENE_LIGHT_DIRECTION).normalize();
@@ -55,7 +55,7 @@ const CLAY_COLOR = hexToRgb(SCENE_CLAY_COLOR);
 export class SurfacePresenter {
   private readonly scene = new Scene();
   private readonly cameraController: SceneCameraController;
-  private readonly columnGeometry = createColumnGeometry();
+  private readonly columnGeometry = createColumnSurfaceGeometry();
   private readonly material: RawShaderMaterial;
   private readonly surface: Mesh<BufferGeometry, RawShaderMaterial>;
   private smoothGeometry: BufferGeometry | null = null;
@@ -366,15 +366,4 @@ export class SurfacePresenter {
     this.groundMaterial.dispose();
     this.groundOutlineMaterial.dispose();
   }
-}
-
-function createColumnGeometry() {
-  const source = new BoxGeometry(1, 1, 1);
-  const geometry = new InstancedBufferGeometry();
-  geometry.setIndex(source.getIndex()?.clone() ?? null);
-  geometry.setAttribute('position', source.getAttribute('position').clone());
-  geometry.setAttribute('normal', source.getAttribute('normal').clone());
-  geometry.instanceCount = 0;
-  source.dispose();
-  return geometry;
 }

@@ -4,6 +4,7 @@ import { Toggle, type ToggleProps } from './Toggle';
 import './ButtonGroup.css';
 
 export type ButtonGroupProps = {
+  as?: 'div' | 'span';
   children: ReactNode;
   ariaLabel?: string;
   className?: string;
@@ -12,6 +13,7 @@ export type ButtonGroupProps = {
 };
 
 export function ButtonGroup({
+  as: Element = 'div',
   ariaLabel,
   children,
   className,
@@ -28,13 +30,13 @@ export function ButtonGroup({
     .join(' ');
 
   return (
-    <div
+    <Element
       className={classes}
       role="group"
       aria-label={ariaLabel}
     >
       {children}
-    </div>
+    </Element>
   );
 }
 

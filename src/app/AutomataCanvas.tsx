@@ -93,7 +93,7 @@ export function AutomataCanvas() {
   const cameraNavigation = useInstrumentStore((state) => state.cameraNavigation);
   const surfaceHeights = useInstrumentStore((state) => state.surfaceHeights);
   const surfaceType = useInstrumentStore((state) => state.surfaceType);
-  const planetSurfaceType = useInstrumentStore((state) => state.planetSurfaceType);
+  const planetPlain = useInstrumentStore((state) => state.planetPlain);
   const surfaceSmoothness = useInstrumentStore((state) => state.surfaceSmoothness);
   const surfaceColorMode = useInstrumentStore((state) => state.surfaceColorMode);
   const surfaceColorSmoothness = useInstrumentStore((state) => state.surfaceColorSmoothness);
@@ -359,7 +359,7 @@ export function AutomataCanvas() {
         cellSizingEnabled,
         surfaceHeights,
         surfaceType,
-        planetSurfaceType,
+        planetPlain,
         surfaceSmoothness,
         surfaceColorMode,
         surfaceColorSmoothness,
@@ -404,7 +404,7 @@ export function AutomataCanvas() {
       cellSizingEnabled,
       surfaceHeights,
       surfaceType,
-      planetSurfaceType,
+      planetPlain,
       surfaceSmoothness,
       surfaceColorMode,
       surfaceColorSmoothness,

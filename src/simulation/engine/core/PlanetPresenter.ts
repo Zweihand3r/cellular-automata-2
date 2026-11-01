@@ -43,7 +43,7 @@ import {
   SCENE_CLAY_COLOR,
 } from '../../../constants/scene';
 import { hexToRgb } from '../../../constants/visualPresets';
-import { PlanetLandscape, getPlanetLandscapeRadius } from './PlanetLandscape';
+import { PlanetSurface, getPlanetSurfaceRadius } from './PlanetSurface';
 import {
   applyRuleSplitSelectorUniforms,
   createRuleSplitSelectorMaterialUniforms,
@@ -95,7 +95,7 @@ export class PlanetPresenter {
   private planetViewSettings: PlanetViewSettings;
   private displayMode: DisplayMode;
   private rotationY = -0.35;
-  private landscape: PlanetLandscape | null = null;
+  private raisedSurface: PlanetSurface | null = null;
   private projection: CameraProjection = 'perspective';
   private maximumDisplacement = 0;
   private readonly previousClearColor = new Color();
@@ -166,7 +166,7 @@ export class PlanetPresenter {
     gridHeight: number,
     background: EngineVisualSettings['backgroundColor'],
   ) {
-    this.releaseLandscapeResources();
+    this.releaseSurfaceResources();
     const surfaceMaterial = regionOverlaySettings.visible
       ? this.getRegionMaterial(ruleSplitSelector)
       : this.material;
@@ -188,7 +188,7 @@ export class PlanetPresenter {
     this.present(renderer, background);
   }
 
-  renderLandscape(
+  renderSurface(
     renderer: WebGLRenderer,
     state: Texture,
     colors: Texture,
@@ -198,21 +198,23 @@ export class PlanetPresenter {
     split: EngineRuleSplitSettings,
     overlay: EngineRegionOverlaySettings,
   ) {
-    if (!this.landscape) {
-      this.landscape = new PlanetLandscape(split, width, height);
-      this.scene.add(this.landscape.surface);
-      this.moodScene.add(this.landscape.mood);
+    const type = visual.surfaceType;
+    if (this.raisedSurface?.type !== type) {
+      this.releaseSurfaceResources();
+      this.raisedSurface = new PlanetSurface(split, width, height, type);
+      this.scene.add(this.raisedSurface.surface);
+      this.moodScene.add(this.raisedSurface.mood);
       this.applyRotation();
     }
     this.mesh.visible = this.moodMesh.visible = false;
-    const radius = getPlanetLandscapeRadius(height, visual);
+    const radius = getPlanetSurfaceRadius(height, visual);
     if (this.maximumDisplacement !== radius - 1 || this.projection !== visual.sceneCameraProjection) {
       this.maximumDisplacement = radius - 1;
       this.setCameraProjection(visual.sceneCameraProjection);
     }
     this.cameraController.camera.updateMatrixWorld();
-    this.landscape.surface.updateMatrixWorld();
-    this.landscape.update(renderer, state, colors, width, height, visual, split, overlay, this.cameraController.camera, radius);
+    this.raisedSurface.surface.updateMatrixWorld();
+    this.raisedSurface.update(renderer, state, colors, width, height, visual, split, overlay, this.cameraController.camera, radius);
     this.atmosphereMesh.scale.setScalar(radius);
     const background = visual.sceneClayEnabled && visual.outputMode !== 'state-texture'
       ? CLAY_COLOR : visual.backgroundColor;
@@ -220,15 +222,15 @@ export class PlanetPresenter {
   }
 
   invalidatePresentation() {
-    this.landscape?.invalidate();
+    this.raisedSurface?.invalidate();
   }
 
-  releaseLandscapeResources() {
-    if (!this.landscape) return;
-    this.landscape.surface.removeFromParent();
-    this.landscape.mood.removeFromParent();
-    this.landscape.dispose();
-    this.landscape = null;
+  releaseSurfaceResources() {
+    if (!this.raisedSurface) return;
+    this.raisedSurface.surface.removeFromParent();
+    this.raisedSurface.mood.removeFromParent();
+    this.raisedSurface.dispose();
+    this.raisedSurface = null;
     this.mesh.visible = this.moodMesh.visible = true;
     this.maximumDisplacement = 0;
     this.atmosphereMesh.scale.setScalar(1);
@@ -271,7 +273,7 @@ export class PlanetPresenter {
   }
 
   dispose() {
-    this.releaseLandscapeResources();
+    this.releaseSurfaceResources();
     this.cameraController.dispose();
     this.mesh.geometry.dispose();
     this.moodMesh.geometry.dispose();
@@ -290,8 +292,8 @@ export class PlanetPresenter {
     this.mesh.rotation.x = MathUtils.degToRad(this.planetViewSettings.tilt);
     this.mesh.rotation.y = this.rotationY;
     this.moodMesh.rotation.copy(this.mesh.rotation);
-    this.landscape?.surface.rotation.copy(this.mesh.rotation);
-    this.landscape?.mood.rotation.copy(this.mesh.rotation);
+    this.raisedSurface?.surface.rotation.copy(this.mesh.rotation);
+    this.raisedSurface?.mood.rotation.copy(this.mesh.rotation);
   }
 
   private getRegionMaterial(selector: RuleSplitSelector) {

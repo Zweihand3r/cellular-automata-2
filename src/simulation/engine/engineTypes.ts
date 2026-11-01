@@ -9,7 +9,6 @@ import type { CameraNavigationSettings, CameraProjection } from '../../constants
 import type {
   SurfaceHeightSettings,
   SurfaceType,
-  PlanetSurfaceType,
   SurfaceColorMode,
 } from '../../constants/surface';
 import type {
@@ -66,7 +65,7 @@ export type EngineRegionOverlaySettings = {
 export type EngineVisualSettings = {
   surfaceHeights: SurfaceHeightSettings;
   surfaceType: SurfaceType;
-  planetSurfaceType: PlanetSurfaceType;
+  planetPlain: boolean;
   surfaceSmoothness: number;
   surfaceColorMode: SurfaceColorMode;
   surfaceColorSmoothness: number;

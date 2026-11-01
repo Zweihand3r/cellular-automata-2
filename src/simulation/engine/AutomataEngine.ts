@@ -316,7 +316,7 @@ export class AutomataEngine {
   }
 
   setVisualSettings(visualSettings: EngineVisualSettings) {
-    this.resources.setPlanetSurfaceType(visualSettings.planetSurfaceType);
+    this.resources.setPlanetPlain(visualSettings.planetPlain);
     this.resources.setCameraProjection(visualSettings.sceneCameraProjection);
     this.visualSettings = visualSettings;
     this.simulationPass.setVisualSettings(visualSettings);
@@ -664,7 +664,7 @@ export class AutomataEngine {
 
     this.simulationPass.step();
     // Plain Planet retains per-step texture effects, but presents once per frame.
-    if (this.sceneForm === 'planet' && this.visualSettings.planetSurfaceType === 'plain') {
+    if (this.sceneForm === 'planet' && this.visualSettings.planetPlain) {
       this.renderDisplayTarget();
       this.latestOutputTexture = this.renderOutputTexture();
     }
@@ -692,7 +692,7 @@ export class AutomataEngine {
   }
 
   private flushPendingPresentation() {
-    if (this.sceneForm === 'planet' && this.visualSettings.planetSurfaceType === 'plain' && this.latestOutputTexture) {
+    if (this.sceneForm === 'planet' && this.visualSettings.planetPlain && this.latestOutputTexture) {
       this.presentOutputTexture(this.latestOutputTexture);
       this.spatialRenderPending = false;
     } else {
@@ -862,7 +862,7 @@ export class AutomataEngine {
 
     if (this.visualSettings.outputMode === 'state-texture'
       || (this.displayMode === 'spatial'
-        && (this.sceneForm === 'plane' || this.visualSettings.planetSurfaceType === 'smooth'))) {
+        && (this.sceneForm === 'plane' || !this.visualSettings.planetPlain))) {
       this.persistenceWasEnabled = false;
       return outputTexture;
     }

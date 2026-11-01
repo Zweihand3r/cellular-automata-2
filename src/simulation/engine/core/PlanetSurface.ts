@@ -1,14 +1,16 @@
 import {
-  GLSL3, Matrix4, Mesh, RawShaderMaterial, SphereGeometry, Vector2, Vector3,
-  type Camera, type Texture, type WebGLRenderer,
+  GLSL3, InstancedBufferGeometry, Matrix4, Mesh, RawShaderMaterial, SphereGeometry, Vector2, Vector3,
+  type BufferGeometry, type Camera, type Texture, type WebGLRenderer,
 } from 'three';
 import { SCENE_CLAY_COLOR, SCENE_LIGHT_DIRECTION, SCENE_SHADOW_MAP_SIZES } from '../../../constants/scene';
-import { MAX_SMOOTH_SURFACE_SEGMENTS } from '../../../constants/surface';
+import { MAX_SMOOTH_SURFACE_SEGMENTS, type SurfaceType } from '../../../constants/surface';
 import { hexToRgb } from '../../../constants/visualPresets';
 import {
   createPlanetLandscapeFragmentShader,
   createPlanetLandscapeVertexShader,
 } from '../../shaders/planetLandscape';
+import { createPlanetColumnVertexShader, planetColumnMoodFragmentShader } from '../../shaders/planetColumns';
+import { createSurfaceFragmentShader } from '../../shaders/surfaceFragment';
 import { getRuleSplitSelectorShaderKind } from '../../shaders/ruleSplitSelector';
 import { sceneShadowDepthFragmentShader } from '../../shaders/sceneShadow';
 import type { EngineRegionOverlaySettings, EngineRuleSplitSettings, EngineVisualSettings } from '../engineTypes';
@@ -17,12 +19,14 @@ import { applyRuleSplitSelectorUniforms, createRuleSplitSelectorMaterialUniforms
 import { SceneShadowPass } from './SceneShadowPass';
 import { SurfaceMapPass } from './SurfaceMapPass';
 import { createSurfaceHeightUniforms, updateSurfaceHeightUniforms } from './surfaceHeightUniforms';
+import { createColumnSurfaceGeometry } from './columnSurfaceGeometry';
 
 const LIGHT_DIRECTION = new Vector3(...SCENE_LIGHT_DIRECTION).normalize();
 const CLAY_COLOR = hexToRgb(SCENE_CLAY_COLOR);
 
-export class PlanetLandscape {
-  readonly surface: Mesh<SphereGeometry, RawShaderMaterial>;
+export class PlanetSurface {
+  readonly type: SurfaceType;
+  readonly surface: Mesh<BufferGeometry, RawShaderMaterial>;
   readonly mood: Mesh<SphereGeometry, RawShaderMaterial>;
   private readonly material: RawShaderMaterial;
   private readonly moodMaterial: RawShaderMaterial;
@@ -31,12 +35,14 @@ export class PlanetLandscape {
   private readonly gridSize = new Vector2();
   private shaderKey = '';
 
-  constructor(split: EngineRuleSplitSettings, width: number, height: number) {
+  constructor(split: EngineRuleSplitSettings, width: number, height: number, type: SurfaceType) {
+    this.type = type;
     this.gridSize.set(width, height);
     this.material = new RawShaderMaterial({
       glslVersion: GLSL3,
-      vertexShader: createPlanetLandscapeVertexShader(),
-      fragmentShader: createPlanetLandscapeFragmentShader('none', false),
+      vertexShader: type === 'smooth' ? createPlanetLandscapeVertexShader() : createPlanetColumnVertexShader(),
+      fragmentShader: type === 'smooth'
+        ? createPlanetLandscapeFragmentShader('none', false) : createSurfaceFragmentShader('none'),
       uniforms: {
         ...createSurfaceHeightUniforms(this.gridSize),
         ...createRuleSplitSelectorMaterialUniforms(split.selector),
@@ -61,10 +67,13 @@ export class PlanetLandscape {
     this.moodMaterial = new RawShaderMaterial({
       glslVersion: GLSL3,
       vertexShader: createPlanetLandscapeVertexShader(false, false),
-      fragmentShader: createPlanetLandscapeFragmentShader('none', false, false, false),
+      fragmentShader: type === 'smooth'
+        ? createPlanetLandscapeFragmentShader('none', false, false, false) : planetColumnMoodFragmentShader,
       uniforms: this.material.uniforms,
     });
-    this.surface = new Mesh(createPlanetLandscapeGeometry(width, height), this.material);
+    const geometry = type === 'smooth' ? createPlanetLandscapeGeometry(width, height) : createColumnSurfaceGeometry();
+    if (geometry instanceof InstancedBufferGeometry) geometry.instanceCount = width * height;
+    this.surface = new Mesh(geometry, this.material);
     this.mood = new Mesh(new SphereGeometry(1, 96, 48), this.moodMaterial);
     this.surface.frustumCulled = this.mood.frustumCulled = false;
     this.surface.renderOrder = 1;
@@ -90,22 +99,33 @@ export class PlanetLandscape {
   ) {
     if (this.gridSize.x !== width || this.gridSize.y !== height) {
       this.gridSize.set(width, height);
-      this.surface.geometry.dispose();
-      this.surface.geometry = createPlanetLandscapeGeometry(width, height);
-      this.shadows?.dispose();
-      this.shadows = null;
+      if (this.surface.geometry instanceof InstancedBufferGeometry) {
+        this.surface.geometry.instanceCount = width * height;
+        this.shadows?.invalidate();
+      } else {
+        this.surface.geometry.dispose();
+        this.surface.geometry = createPlanetLandscapeGeometry(width, height);
+        this.shadows?.dispose();
+        this.shadows = null;
+      }
     }
     const composed = visual.outputMode !== 'state-texture';
     const shadowMapSize = visual.sceneShadowQuality === 'off' ? 0 : SCENE_SHADOW_MAP_SIZES[visual.sceneShadowQuality];
     const shadows = composed && shadowMapSize > 0;
-    const blended = composed && !visual.sceneClayEnabled && visual.surfaceColorMode !== 'cells';
+    const smooth = this.type === 'smooth';
+    const blended = smooth && composed && !visual.sceneClayEnabled && visual.surfaceColorMode !== 'cells';
+    const smoothness = smooth ? visual.surfaceSmoothness : 0;
+    const colorSmoothness = visual.surfaceColorMode === 'auto-blend' ? smoothness : visual.surfaceColorSmoothness;
     const outline = overlay.visible ? getRuleSplitSelectorShaderKind(split.selector) : 'none';
     const shaderKey = `${shadows}|${blended}|${outline}`;
     if (shaderKey !== this.shaderKey) {
-      this.material.vertexShader = createPlanetLandscapeVertexShader(shadows);
-      this.material.fragmentShader = createPlanetLandscapeFragmentShader(outline, blended, shadows);
+      this.material.vertexShader = smooth ? createPlanetLandscapeVertexShader(shadows) : createPlanetColumnVertexShader(shadows);
+      this.material.fragmentShader = smooth
+        ? createPlanetLandscapeFragmentShader(outline, blended, shadows)
+        : createSurfaceFragmentShader(outline, { shadows });
       this.material.needsUpdate = true;
-      const moodFragmentShader = createPlanetLandscapeFragmentShader('none', blended, false, false);
+      const moodFragmentShader = smooth
+        ? createPlanetLandscapeFragmentShader('none', blended, false, false) : planetColumnMoodFragmentShader;
       if (this.moodMaterial.fragmentShader !== moodFragmentShader) {
         this.moodMaterial.fragmentShader = moodFragmentShader;
         this.moodMaterial.needsUpdate = true;
@@ -124,9 +144,7 @@ export class PlanetLandscape {
     applyRuleSplitSelectorUniforms(this.material, split.selector);
     this.maps.render(
       renderer, width, height, getRegionalRuleStateCountSelectorKind(visual.stateCount, split),
-      visual.surfaceSmoothness,
-      visual.surfaceColorMode === 'auto-blend' ? visual.surfaceSmoothness : visual.surfaceColorSmoothness,
-      blended,
+      smoothness, blended ? colorSmoothness : 0, blended,
     );
     uniforms.heightTexture.value = this.maps.texture;
     uniforms.blendedColorTexture.value = this.maps.colorTexture;
@@ -165,7 +183,7 @@ export function createPlanetLandscapeGeometry(width: number, height: number) {
   return new SphereGeometry(1, Math.max(8, Math.ceil(width * density)), Math.max(4, Math.ceil(height * density)));
 }
 
-export function getPlanetLandscapeRadius(height: number, visual: EngineVisualSettings) {
+export function getPlanetSurfaceRadius(height: number, visual: EngineVisualSettings) {
   const profiles = visual.surfaceHeights;
   const maximumHeight = visual.outputMode === 'state-texture'
     ? 1 : Math.max(profiles.living.maxHeight, profiles.refractory.maxHeight, profiles.trails.maxHeight);

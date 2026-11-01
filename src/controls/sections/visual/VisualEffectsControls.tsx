@@ -10,8 +10,8 @@ export function VisualEffectsControls() {
   );
   const displayMode = useInstrumentStore((state) => state.displayMode);
   const form = useInstrumentStore((state) => state.sceneForm);
-  const planetSurface = useInstrumentStore((state) => state.planetSurfaceType);
-  const effectsPaused = (displayMode === 'spatial' && (form === 'plane' || planetSurface === 'smooth'))
+  const planetPlain = useInstrumentStore((state) => state.planetPlain);
+  const effectsPaused = (displayMode === 'spatial' && (form === 'plane' || !planetPlain))
     || (cellSizingEnabled && displayMode === 'flat');
 
   return (

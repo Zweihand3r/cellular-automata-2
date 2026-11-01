@@ -6,7 +6,6 @@ import type {
   CellHeightProfile,
   SurfaceHeightSettings,
   SurfaceType,
-  PlanetSurfaceType,
   SurfaceColorMode,
 } from '../../constants/surface';
 import type {
@@ -147,7 +146,7 @@ export type DisplayState = {
   sceneForm: SceneForm;
   surfaceHeights: SurfaceHeightSettings;
   surfaceType: SurfaceType;
-  planetSurfaceType: PlanetSurfaceType;
+  planetPlain: boolean;
   surfaceSmoothness: number;
   surfaceColorMode: SurfaceColorMode;
   surfaceColorSmoothness: number;
@@ -173,7 +172,7 @@ export type DisplayActions = {
   setSceneCameraProjection: (projection: CameraProjection) => void;
   setSceneGroundMode: (mode: SceneGroundMode) => void;
   setSurfaceType: (surface: SurfaceType) => void;
-  setPlanetSurfaceType: (surface: PlanetSurfaceType) => void;
+  setPlanetPlain: (plain: boolean) => void;
   setSceneColorMode: (mode: SceneColorMode) => void;
   setSurfaceSmoothness: (smoothness: number) => void;
   setSurfaceColorSmoothness: (smoothness: number) => void;

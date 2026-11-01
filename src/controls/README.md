@@ -75,6 +75,7 @@ outside a canvas menu still dismisses it. Element-anchored behavior is unchanged
 navigates to a replacement inline `ToolbarOptionPanel` page and unmounts; it
 does not advertise `aria-haspopup`, `aria-expanded`, or `aria-controls`.
 The navigation caller uses activation event detail to request keyboard focus.
+`ButtonGroup` defaults to a `div`; use `as="span"` for segments inside section headings.
 
 Keep select triggers automatically sized. Feature CSS must not add a fixed
 `width` or any `min-width` to `Select`, `ToolbarSelect`, `SummarySelect`, or
@@ -137,10 +138,18 @@ UI changes.
 - The instrument picker exposes 2D / 2.5D / 3D. Its visible mode is derived from
   the simulation family and display state through `useInstrumentViewMode`;
   `setInstrumentViewMode` is the shared mode action. 2D and 2.5D keep the same
-  canvas/engine mounted. Scene's Form selector offers Plane and Planet. Plane
-  retains Cityscape/Landscape; Planet offers Plain/Landscape. Each form remembers
-  its own surface choice; Landscape shares height, smoothing, color and shadow
-  controls. Planet's Black background switch applies to both surfaces and
+  canvas/engine mounted. Scene's Form selector offers Plane and Planet. Both use
+  one shared Cityscape/Landscape selection, defaulting to Cityscape. Surface uses
+  icon segments in both expanded controls and the collapsed header: Building2
+  for Cityscape, Mountain for Landscape, and a Planet-only Plain segment using
+  the custom flagless LandPlot icon. `SurfaceControl` and `SurfaceToolbarControl`
+  derive the active segment from `surfaceType` and `planetPlain`. Plain hides
+  height, color and shadow controls while retaining the shared surface selection.
+  Choosing a raised segment on Planet updates its surface and clears Plain
+  atomically. Plane ignores and retains Planet's Plain flag.
+  Raised surfaces share height, color and shadow controls; smoothing and color
+  blending apply only to Landscape.
+  Planet's Black background switch applies to all surfaces and
   overrides the profile/Clay background without changing their colors.
   Planet omits Plane's ground controls. Both use the separate
   Camera section. Its camera navigation picker replaces

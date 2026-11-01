@@ -12,7 +12,6 @@ import {
 } from 'three';
 import type { DisplayMode } from '../../../constants/displayModes';
 import type { SceneForm } from '../../../constants/scene';
-import type { PlanetSurfaceType } from '../../../constants/surface';
 import type { CameraNavigationSettings, CameraProjection } from '../../../constants/camera';
 import type {
   EngineRegionOverlaySettings,
@@ -97,8 +96,8 @@ export class EngineResources {
     state: Texture,
     visual: EngineVisualSettings,
   ) {
-    if (visual.planetSurfaceType === 'smooth') {
-      this.planetPresenter.renderLandscape(
+    if (!visual.planetPlain) {
+      this.planetPresenter.renderSurface(
         this.renderer, state, texture, gridWidth, gridHeight, visual, split, regionOverlaySettings,
       );
       return;
@@ -118,8 +117,8 @@ export class EngineResources {
     this.planetPresenter.setPlanetViewSettings(planetViewSettings);
   }
 
-  setPlanetSurfaceType(surface: PlanetSurfaceType) {
-    if (surface === 'plain') this.planetPresenter.releaseLandscapeResources();
+  setPlanetPlain(plain: boolean) {
+    if (plain) this.planetPresenter.releaseSurfaceResources();
   }
 
   setDisplayMode(displayMode: DisplayMode) {
@@ -130,7 +129,7 @@ export class EngineResources {
   setSceneForm(form: SceneForm) {
     this.sceneForm = form;
     if (form === 'planet') this.surfacePresenter?.releaseSurfaceResources();
-    else this.planetPresenter.releaseLandscapeResources();
+    else this.planetPresenter.releaseSurfaceResources();
     this.syncControllers();
   }
 

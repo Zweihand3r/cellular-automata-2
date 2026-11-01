@@ -3,7 +3,6 @@ import type { CameraNavigationSettings, CameraProjection } from '../../constants
 import type {
   SurfaceHeightSettings,
   SurfaceType,
-  PlanetSurfaceType,
   SurfaceColorMode,
 } from '../../constants/surface';
 import type {
@@ -57,7 +56,7 @@ import type { CellShape } from '../../constants/cellShapes';
 import type { CellSizingSettings } from '../../constants/cellSizing';
 import type { EmbeddedUserPattern } from '../../simulation/patterns/userPattern';
 
-export const INSTRUMENT_SNAPSHOT_VERSION = 15;
+export const INSTRUMENT_SNAPSHOT_VERSION = 16;
 
 export type InstrumentSnapshotGradientStop = [
   color: string,
@@ -103,7 +102,7 @@ export type FlatInstrumentSnapshotState = {
   cameraNavigation: CameraNavigationSettings;
   surfaceHeights: SurfaceHeightSettings;
   surfaceType: SurfaceType;
-  planetSurfaceType: PlanetSurfaceType;
+  planetPlain: boolean;
   surfaceSmoothness: number;
   surfaceColorMode: SurfaceColorMode;
   surfaceColorSmoothness: number;

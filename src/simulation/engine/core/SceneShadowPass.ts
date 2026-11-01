@@ -112,6 +112,7 @@ export class SceneShadowPass {
     requestedMapSize: number,
     cellWidth: number,
   ) {
+    const scaleChanged = this.unitScale !== cellWidth;
     this.unitScale = cellWidth;
     const mapSize = Math.min(requestedMapSize, renderer.capabilities.maxTextureSize);
     const mapChanged = this.mapSize !== mapSize;
@@ -122,7 +123,7 @@ export class SceneShadowPass {
       this.surface.matrixWorldNeedsUpdate = true;
       this.dirty = true;
     }
-    if (mapChanged || radius !== this.sphereRadius) {
+    if (mapChanged || radius !== this.sphereRadius || scaleChanged) {
       this.sphereRadius = radius;
       const padding = 0.05 * cellWidth + radius * 4 / mapSize;
       this.camera.position.copy(this.lightDirection).multiplyScalar(radius * 3);

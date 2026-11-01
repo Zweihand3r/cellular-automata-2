@@ -1,7 +1,7 @@
 import { SURFACE_GROUND_COLOR_BLEND_HEIGHT } from '../../constants/surface';
 import { createSurfaceBlendedColorSamplingShader } from './surfaceColor';
 import { createSurfaceHeightSamplingShader, surfaceHeightPackingShader } from './surfaceHeight';
-import { planetSurfaceCellShader } from './surfaceSampling';
+import { planetDirectionShader, planetSurfaceCellShader } from './surfaceSampling';
 import { createSceneLightingShader } from './surfaceFragment';
 import { sceneShadowFragmentShader, sceneShadowVertexUniformsShader } from './sceneShadow';
 import { getRegionOutlineFunctionsShader, getRegionOutlineUniformsShader } from './regionOutline';
@@ -25,11 +25,7 @@ out vec2 vGridUv;
 out float vSurfaceHeight;
 ${createSurfaceHeightSamplingShader(true)}
 
-vec3 planetDirection(vec2 point) {
-  float longitude = fract(point.x) * 6.283185307179586;
-  float latitude = (1.0 - clamp(point.y, 0.0, 1.0)) * 3.141592653589793;
-  return vec3(-cos(longitude) * sin(latitude), cos(latitude), sin(longitude) * sin(latitude));
-}
+${planetDirectionShader}
 
 float planetHeight(vec2 point) {
   // Close both poles at the base radius, fading displacement over one latitude cell.
