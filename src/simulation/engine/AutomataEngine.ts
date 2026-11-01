@@ -243,7 +243,7 @@ export class AutomataEngine {
     }
 
     this.emitGridMetrics();
-    this.render();
+    this.presentLatestOutput();
   }
 
   setWrapGrid(wrapGrid: boolean) {
@@ -312,7 +312,7 @@ export class AutomataEngine {
     regionOverlaySettings: EngineRegionOverlaySettings,
   ) {
     this.regionOverlaySettings = regionOverlaySettings;
-    this.render();
+    this.presentLatestOutput();
   }
 
   setVisualSettings(visualSettings: EngineVisualSettings) {
@@ -516,7 +516,7 @@ export class AutomataEngine {
 
   setPreviewOverlay(previewOverlay: PreviewOverlay) {
     this.previewPass.setPreviewOverlay(previewOverlay);
-    this.render();
+    this.presentLatestOutput();
   }
 
   setSeedPreviewOverlay(seedPreviewOverlay: SeedPreviewOverlay) {
@@ -524,19 +524,18 @@ export class AutomataEngine {
     this.seedPreviewPass.setPreviewOverlay(seedPreviewOverlay);
     this.resources.setPreviewActive(this.seedPreviewPass.isVisible);
     if (!wasVisible && this.seedPreviewPass.isVisible) this.previewViewport.setZoom(1);
-    this.viewport.syncUniforms(this.materials);
-    this.render();
+    this.presentLatestOutput();
   }
 
   setSelectionBounds(bounds: GridRect | null) {
     if (this.previewPass.setSelectionBounds(bounds)) {
-      this.render();
+      this.presentLatestOutput();
     }
   }
 
   setSelectionHandleVisible(visible: boolean) {
     if (this.previewPass.setSelectionHandleVisible(visible)) {
-      this.render();
+      this.presentLatestOutput();
     }
   }
 
@@ -571,26 +570,16 @@ export class AutomataEngine {
   }
 
   zoomViewportAt(point: ViewportPoint, direction: number) {
-    const fittedPoint = this.getFittedViewportPoint(point);
-
-    if (!fittedPoint) {
-      return;
-    }
-
-    if (this.viewport.zoomAt(fittedPoint, direction)) {
-      this.viewport.syncUniforms(this.materials);
+    if (this.viewport.zoomAt(point, direction)) {
       if (!this.seedPreviewPass.isVisible) this.onViewportZoomChange?.(this.viewport.viewportZoom);
-      this.render();
+      this.presentLatestOutput();
     }
   }
 
   setViewportZoom(viewportZoom: number, anchor: ViewportPoint = { x: 0.5, y: 0.5 }) {
-    const fittedAnchor = this.getFittedViewportPoint(anchor) ?? { x: 0.5, y: 0.5 };
-
-    if (this.flatViewport.setZoom(viewportZoom, fittedAnchor)) {
-      this.viewport.syncUniforms(this.materials);
+    if (this.flatViewport.setZoom(viewportZoom, anchor)) {
       if (!this.seedPreviewPass.isVisible) this.onViewportZoomChange?.(this.viewport.viewportZoom);
-      this.render();
+      this.presentLatestOutput();
     }
   }
 
@@ -618,38 +607,26 @@ export class AutomataEngine {
   }
 
   panViewportBy(delta: ViewportPoint) {
-    if (this.viewport.panBy(this.getFittedViewportDelta(delta))) {
-      this.viewport.syncUniforms(this.materials);
-      this.render();
+    if (this.viewport.panBy(delta)) {
+      this.presentLatestOutput();
     }
   }
 
   getCellFromViewportPoint(point: ViewportPoint, clampToGrid = false) {
-    const fittedPoint = this.getFittedViewportPoint(point, clampToGrid);
-
-    if (!fittedPoint) {
-      return null;
-    }
-
     return this.viewport.getCellFromViewportPoint(
-      fittedPoint,
+      point,
       this.targets.width,
       this.targets.height,
+      clampToGrid,
     );
   }
 
   getViewportPointFromGridPoint(point: GridCell): ViewportPoint {
-    const fittedScale = this.getFlatFittedScale();
-    const viewportPoint = this.viewport.getViewportPointFromGridPoint(
+    return this.viewport.getViewportPointFromGridPoint(
       point,
       this.targets.width,
       this.targets.height,
     );
-
-    return {
-      x: (1 - fittedScale.x) * 0.5 + viewportPoint.x * fittedScale.x,
-      y: (1 - fittedScale.y) * 0.5 + viewportPoint.y * fittedScale.y,
-    };
   }
 
   clear() {
@@ -719,6 +696,15 @@ export class AutomataEngine {
       this.spatialRenderPending = false;
     } else {
       this.render();
+    }
+  }
+
+  private presentLatestOutput() {
+    if (this.spatialRenderPending) {
+      this.flushPendingPresentation();
+    } else if (this.latestOutputTexture) {
+      // Navigation and editing overlays reuse composition without advancing Persistence.
+      this.presentOutputTexture(this.latestOutputTexture);
     }
   }
 
@@ -810,8 +796,7 @@ export class AutomataEngine {
     } = {},
   ) {
     if (overlays && this.seedPreviewPass.isVisible) {
-      this.syncFittedScaleUniforms();
-      this.viewport.syncUniforms(this.materials);
+      this.syncViewportUniforms(true);
       this.seedPreviewPass.render(outputTexture, this.visualSettings);
       return;
     }
@@ -941,8 +926,7 @@ export class AutomataEngine {
 
   private renderViewportTexture(sourceTexture: Texture) {
     this.materials.texture.uniforms.sourceTexture.value = sourceTexture;
-    this.syncFittedScaleUniforms(false);
-    this.flatViewport.syncUniforms(this.materials);
+    this.syncViewportUniforms(false);
     this.resources.renderMaterial(this.materials.texture);
   }
 
@@ -950,8 +934,6 @@ export class AutomataEngine {
     this.targets.resize(width, height);
     this.previewPass.setSelectionBounds(null);
     this.materials.setGridSize(width, height);
-    this.viewport.clampOrigin();
-    this.viewport.syncUniforms(this.materials);
     this.emitGridMetrics();
     this.applySeed(this.seedSource);
   }
@@ -1003,45 +985,14 @@ export class AutomataEngine {
     return { width: maximum, height: maximum };
   }
 
-  private syncFittedScaleUniforms(preview = this.seedPreviewPass.isVisible) {
-    const fittedScale = this.getFlatFittedScale(preview);
-
-    this.materials.texture.uniforms.fittedScale.value.copy(fittedScale);
-    this.materials.regionOutline.uniforms.fittedScale.value.copy(fittedScale);
-    this.materials.previewOverlay.uniforms.fittedScale.value.copy(fittedScale);
-    this.materials.selectionOverlay.uniforms.fittedScale.value.copy(fittedScale);
-    this.materials.seedPreview.uniforms.fittedScale.value.copy(fittedScale);
+  private syncViewportUniforms(preview: boolean) {
+    const viewport = preview ? this.previewViewport : this.flatViewport;
+    viewport.setFittedScale(this.getFlatFittedScale(preview));
+    viewport.syncUniforms(this.materials);
   }
 
-  private getFittedViewportPoint(
-    point: ViewportPoint,
-    clampToGrid = false,
-  ): ViewportPoint | null {
-    const fittedScale = this.getFlatFittedScale();
-    const offsetX = (1 - fittedScale.x) * 0.5;
-    const offsetY = (1 - fittedScale.y) * 0.5;
-    const x = (point.x - offsetX) / fittedScale.x;
-    const y = (point.y - offsetY) / fittedScale.y;
-
-    if (!clampToGrid && (x < 0 || x > 1 || y < 0 || y > 1)) {
-      return null;
-    }
-
-    return { x: Math.min(1, Math.max(0, x)), y: Math.min(1, Math.max(0, y)) };
-  }
-
-  private getFittedViewportDelta(delta: ViewportPoint): ViewportPoint {
-    const fittedScale = this.getFlatFittedScale();
-
-    return {
-      x: delta.x / fittedScale.x,
-      y: delta.y / fittedScale.y,
-    };
-  }
-
-  private getFlatFittedScale(preview = this.seedPreviewPass.isVisible) {
+  private getFlatFittedScale(preview: boolean) {
     if (
-      (!preview && this.displayMode !== 'flat') ||
       (!preview && this.gridResolution.mode !== 'manual') ||
       this.canvasWidth <= 0 ||
       this.canvasHeight <= 0

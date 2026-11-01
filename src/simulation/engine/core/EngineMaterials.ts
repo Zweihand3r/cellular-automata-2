@@ -47,8 +47,6 @@ import {
   createRuleSplitSelectorMaterialUniforms,
 } from './ruleSplitUniforms';
 
-const CANVAS_BACKGROUND_COLOR: [number, number, number] = [6 / 255, 7 / 255, 10 / 255];
-
 export type EngineMaterialsOptions = {
   displayMode: DisplayMode;
   targets: EngineTargets;
@@ -305,7 +303,6 @@ export class EngineMaterials {
         viewportOrigin: { value: viewportOrigin.clone() },
         viewportZoom: { value: viewportZoom },
         fittedScale: { value: new Vector2(1, 1) },
-        backgroundColor: { value: createVector(CANVAS_BACKGROUND_COLOR) },
         cellBackgroundColor: {
           value: createVector(visualSettings.backgroundColor),
         },
@@ -341,7 +338,6 @@ export class EngineMaterials {
         viewportZoom: { value: viewportZoom },
         fittedScale: { value: new Vector2(1, 1) },
         gridSize: { value: gridSize.clone() },
-        backgroundColor: { value: createVector(CANVAS_BACKGROUND_COLOR) },
         cellBackgroundColor: {
           value: createVector(visualSettings.backgroundColor),
         },
@@ -400,7 +396,6 @@ export class EngineMaterials {
         viewportZoom: { value: viewportZoom },
         fittedScale: { value: new Vector2(1, 1) },
         gridSize: { value: gridSize.clone() },
-        backgroundColor: { value: createVector(CANVAS_BACKGROUND_COLOR) },
         cellBackgroundColor: {
           value: createVector(visualSettings.backgroundColor),
         },

@@ -1,3 +1,5 @@
+import { viewportTransformShader } from './viewportTransform';
+
 export const selectionOverlayFragmentShader = /* glsl */ `
 uniform vec2 gridSize;
 uniform vec2 selectionMin;
@@ -6,10 +8,9 @@ uniform bool resizeHandleVisible;
 uniform float resizeHandleSize;
 uniform float resizeHandleInset;
 uniform float resizeHandleStroke;
-uniform vec2 viewportOrigin;
-uniform float viewportZoom;
-uniform vec2 fittedScale;
 varying vec2 vUv;
+
+${viewportTransformShader}
 
 float resizeHandleDistance(vec2 point) {
   float handleEnd = resizeHandleInset + resizeHandleSize;
@@ -25,8 +26,8 @@ float resizeHandleDistance(vec2 point) {
 }
 
 void main() {
-  vec2 fittedUv = (vUv - (vec2(1.0) - fittedScale) * 0.5) / fittedScale;
-  vec2 cellPoint = (viewportOrigin + fittedUv / viewportZoom) * gridSize;
+  vec2 worldUv = viewportGridUv(vUv);
+  vec2 cellPoint = worldUv * gridSize;
   vec2 pixelSize = max(fwidth(cellPoint), vec2(0.0001));
   vec2 edgeDistance = min(
     cellPoint - selectionMin,
@@ -35,8 +36,7 @@ void main() {
   float insideDistance = min(edgeDistance.x, edgeDistance.y);
   float outline = 1.0 - smoothstep(1.0, 2.0, abs(insideDistance));
 
-  if (fittedUv.x < 0.0 || fittedUv.x > 1.0
-    || fittedUv.y < 0.0 || fittedUv.y > 1.0) {
+  if (outsideGridBounds(worldUv)) {
     discard;
   }
 

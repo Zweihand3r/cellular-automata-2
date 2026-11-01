@@ -339,8 +339,12 @@ Explicit resolution changes retain ordinary reseeding behavior. Metadata-only
 grid updates do not reapply seeds or reconcile grid-local configuration.
 
 Flat fits manual grids at their original aspect, including when cells occupy
-less than one screen pixel. Fit/zoom changes sampling, never simulation
-resolution. Pixel Cell size is shown only for automatic sizing. Snapshots restore
+less than one screen pixel. Zoom enlarges the entire grid across the window;
+clipping follows the transformed grid bounds rather than its original fitted
+rectangle. Uncovered space uses the visual Background color. Pan limits keep
+each axis centered until it fills the window, then allow navigation to its grid
+edges. Fit/zoom changes sampling, never simulation resolution. Pixel Cell size
+is shown only for automatic sizing. Snapshots restore
 their resolved integer dimensions without adapting them to the receiving window.
 Restoring a grid establishes those dimensions before seed configuration is
 reconciled, preserving partial seed regions from larger snapshots. Cell size
@@ -375,7 +379,8 @@ advancing effects, camera or spin. Plain uses no Landscape shader branches.
 Seed Designer uses the existing seed texture and grid-space preview pass for
 both forms. It does not change `displayMode` or `sceneForm`. Its flat inspector
 has a separate transient viewport, aspect-preserving fit and wheel/drag
-navigation. Scene controls release input and pointer lock while it is visible;
+navigation using the same full-window projection. Scene controls release input
+and pointer lock while it is visible;
 the opaque inspector replaces scene drawing rather than rendering a hidden
 sphere/terrain behind it. Preview edits remain separate from applied state.
 The existing pause-on-entry/restore-on-exit behavior is retained. View exports

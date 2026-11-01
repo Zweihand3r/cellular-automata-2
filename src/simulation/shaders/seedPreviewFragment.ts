@@ -1,4 +1,5 @@
 import type { LineageEncoding } from '../lineageEncoding';
+import { viewportTransformShader } from './viewportTransform';
 import { cellPhaseShader } from '../cellPhase';
 import { createLineageColorShader } from './lineageColor';
 import { cellFillMaskShader } from './cellSizing';
@@ -29,11 +30,7 @@ function createSeedPreviewFragmentShader(
   return /* glsl */ `
 uniform sampler2D sourceTexture;
 uniform sampler2D seedTexture;
-uniform vec2 viewportOrigin;
-uniform float viewportZoom;
-uniform vec2 fittedScale;
 uniform vec2 gridSize;
-uniform vec3 backgroundColor;
 uniform vec3 cellBackgroundColor;
 uniform float cellShape;
 uniform float baseDim;
@@ -47,22 +44,15 @@ const float BYTE_SCALE = 255.0;
 ${createLineageColorShader(lineageEncoding)}
 ${cellPhaseShader}
 ${cellFillMaskShader}
+${viewportTransformShader}
 
 void main() {
-  vec2 offset = (vec2(1.0) - fittedScale) * 0.5;
-  vec2 fittedUv = (vUv - offset) / fittedScale;
-
-  if (
-    fittedUv.x < 0.0 ||
-    fittedUv.x > 1.0 ||
-    fittedUv.y < 0.0 ||
-    fittedUv.y > 1.0
-  ) {
-    gl_FragColor = vec4(backgroundColor, 1.0);
+  vec2 worldUv = viewportGridUv(vUv);
+  if (outsideGridBounds(worldUv)) {
+    gl_FragColor = vec4(cellBackgroundColor, 1.0);
     return;
   }
 
-  vec2 worldUv = viewportOrigin + fittedUv / viewportZoom;
   vec4 sourceColor = texture2D(sourceTexture, worldUv);
   vec4 baseColor = vec4(
     applyCellFillMask(

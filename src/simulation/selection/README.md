@@ -3,6 +3,13 @@
 `GridRect` uses integer cell coordinates with a bottom-left origin. Right and
 top bounds are exclusive. The canvas pointer path reuses the engine's fitted,
 zoomed viewport mapping; no selection geometry is stored in screen pixels.
+`ViewportController` owns fitted scale, zoom, pan limits and both mapping
+directions. It accepts coordinates normalized to the full window. Picking
+rejects points outside the transformed grid; an active selection drag clamps
+in grid space. Drawing shares `shaders/viewportTransform.ts`, so selection,
+brush previews and region outlines extend into former fitted margins on zoom.
+Viewport navigation, manual-grid window resizes and editing overlays re-present
+the cached composed texture without advancing Persistence or simulation state.
 
 `useInstrumentStore.activeCanvasTool` owns the mutually exclusive `none`, `brush`
 and `selection` modes. Both section switches, the toolbar and shortcuts use the

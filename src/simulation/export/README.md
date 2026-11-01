@@ -16,6 +16,8 @@ WebP's native quality setting does not promise a portable lossless encoding mode
 `AutomataEngine.captureImage(settings)` re-presents the latest composed output
 texture through Flat or the selected 2.5D Plane/Planet presentation. This preserves
 colors, Glow, Persistence, cell shapes, sizing, zoom, pan, fitting and projection.
+Flat captures include the full-window zoomed grid and the visual Background in
+any uncovered margins, using the same viewport transform as normal drawing.
 Capture reuses composition unless spatial display has simulation steps pending
 presentation. Plane then composes and presents the final state, including shadows;
 Planet flushes the already-composed per-step effects without advancing them again.

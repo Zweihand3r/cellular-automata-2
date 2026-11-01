@@ -1,3 +1,4 @@
+import { viewportTransformShader } from './viewportTransform';
 import {
   createRuleSplitContinuousSelectorFunctions,
   createRuleSplitSelectorUniforms,
@@ -101,9 +102,7 @@ export function getRegionOutlineFragmentShader(
   const shader = /* glsl */ `
 precision highp float;
 
-uniform vec2 fittedScale;
-uniform vec2 viewportOrigin;
-uniform float viewportZoom;
+${viewportTransformShader}
 ${getRegionOutlineUniformsShader(selectorKind)}
 
 varying vec2 vUv;
@@ -111,22 +110,11 @@ varying vec2 vUv;
 ${getRegionOutlineFunctionsShader(selectorKind)}
 
 void main() {
-  vec2 offset = (vec2(1.0) - fittedScale) * 0.5;
-  vec2 fittedUv = (vUv - offset) / fittedScale;
-
-  if (
-    fittedUv.x < 0.0 ||
-    fittedUv.x > 1.0 ||
-    fittedUv.y < 0.0 ||
-    fittedUv.y > 1.0
-  ) {
-    discard;
-  }
-
-  vec2 regionUv = viewportOrigin + fittedUv / viewportZoom;
+  vec2 regionUv = viewportGridUv(vUv);
+  // Evaluate derivatives before clipping so strokes stay stable at grid edges.
   vec4 outline = regionOutlineForUv(regionUv);
 
-  if (outline.a <= 0.001) {
+  if (outsideGridBounds(regionUv) || outline.a <= 0.001) {
     discard;
   }
 

@@ -265,7 +265,7 @@ export function attachEnginePointerInput({
 
   const handlePointerDown = (event: PointerEvent) => {
     if (seedPreviewVisibleRef.current) {
-      if ((event.button === 0 || event.button === 1) && getBrushCellFromPointer(event)) {
+      if ((event.button === 0 || event.button === 1) && getViewportPointFromPointer(event)) {
         event.preventDefault();
         startPan(event);
       }
@@ -317,7 +317,7 @@ export function attachEnginePointerInput({
       (event.button === 0 && activeCanvasToolRef.current === 'none'
         && viewportZoomRef.current > 1)
     ) {
-      if (!getBrushCellFromPointer(event)) {
+      if (!getViewportPointFromPointer(event)) {
         return;
       }
 

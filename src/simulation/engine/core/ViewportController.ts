@@ -9,10 +9,17 @@ export class ViewportController {
   private static readonly MAX_VIEWPORT_ZOOM = 24;
   private static readonly VIEWPORT_ZOOM_STEP = 1.14;
   readonly origin = new Vector2(0, 0);
+  readonly fittedScale = new Vector2(1, 1);
   private zoom = ViewportController.MIN_VIEWPORT_ZOOM;
 
   get viewportZoom() {
     return this.zoom;
+  }
+
+  setFittedScale(scale: Vector2) {
+    if (this.fittedScale.equals(scale)) return;
+    this.fittedScale.copy(scale);
+    this.clampOrigin();
   }
 
   zoomAt(point: ViewportPoint, direction: number) {
@@ -43,12 +50,12 @@ export class ViewportController {
       return false;
     }
 
-    const screenUv = normalizeViewportPoint(anchor);
-    const previousWorldUv = this.screenToWorldUv(screenUv);
+    const fittedAnchor = this.getFittedPoint(normalizeViewportPoint(anchor));
+    const previousWorldUv = this.fittedToWorldUv(fittedAnchor);
 
     this.zoom = nextZoom;
     this.origin.copy(
-      previousWorldUv.sub(screenUv.clone().multiplyScalar(this.visibleViewportSize)),
+      previousWorldUv.sub(fittedAnchor.multiplyScalar(this.inverseZoom)),
     );
     this.clampOrigin();
 
@@ -60,19 +67,25 @@ export class ViewportController {
       return false;
     }
 
-    const visibleSize = this.visibleViewportSize;
+    const previousX = this.origin.x;
+    const previousY = this.origin.y;
 
-    this.origin.x -= delta.x * visibleSize;
-    this.origin.y -= delta.y * visibleSize;
+    this.origin.x -= delta.x / (this.fittedScale.x * this.zoom);
+    this.origin.y -= delta.y / (this.fittedScale.y * this.zoom);
     this.clampOrigin();
 
-    return true;
+    return this.origin.x !== previousX || this.origin.y !== previousY;
   }
 
-  getCellFromViewportPoint(point: ViewportPoint, gridWidth: number, gridHeight: number) {
-    const worldUv = this.screenToWorldUv(normalizeViewportPoint(point));
+  getCellFromViewportPoint(
+    point: ViewportPoint,
+    gridWidth: number,
+    gridHeight: number,
+    clampToGrid = false,
+  ) {
+    const worldUv = this.fittedToWorldUv(this.getFittedPoint(point));
 
-    if (worldUv.x < 0 || worldUv.x > 1 || worldUv.y < 0 || worldUv.y > 1) {
+    if (!clampToGrid && (worldUv.x < 0 || worldUv.x > 1 || worldUv.y < 0 || worldUv.y > 1)) {
       return null;
     }
 
@@ -84,40 +97,51 @@ export class ViewportController {
 
   getViewportPointFromGridPoint(point: GridCell, gridWidth: number, gridHeight: number) {
     return {
-      x: (point.x / gridWidth - this.origin.x) * this.zoom,
-      y: (point.y / gridHeight - this.origin.y) * this.zoom,
+      x: (1 - this.fittedScale.x) * 0.5
+        + (point.x / gridWidth - this.origin.x) * this.zoom * this.fittedScale.x,
+      y: (1 - this.fittedScale.y) * 0.5
+        + (point.y / gridHeight - this.origin.y) * this.zoom * this.fittedScale.y,
     };
   }
 
   syncUniforms(materials: EngineMaterials) {
-    materials.texture.uniforms.viewportOrigin.value.copy(this.origin);
-    materials.texture.uniforms.viewportZoom.value = this.zoom;
-    materials.regionOutline.uniforms.viewportOrigin.value.copy(this.origin);
-    materials.regionOutline.uniforms.viewportZoom.value = this.zoom;
-    materials.previewOverlay.uniforms.viewportOrigin.value.copy(this.origin);
-    materials.previewOverlay.uniforms.viewportZoom.value = this.zoom;
-    materials.selectionOverlay.uniforms.viewportOrigin.value.copy(this.origin);
-    materials.selectionOverlay.uniforms.viewportZoom.value = this.zoom;
-    materials.seedPreview.uniforms.viewportOrigin.value.copy(this.origin);
-    materials.seedPreview.uniforms.viewportZoom.value = this.zoom;
+    for (const material of [
+      materials.texture,
+      materials.regionOutline,
+      materials.previewOverlay,
+      materials.selectionOverlay,
+      materials.seedPreview,
+    ]) {
+      material.uniforms.fittedScale.value.copy(this.fittedScale);
+      material.uniforms.viewportOrigin.value.copy(this.origin);
+      material.uniforms.viewportZoom.value = this.zoom;
+    }
   }
 
-  clampOrigin() {
-    const maxOrigin = 1 - this.visibleViewportSize;
-
+  private clampOrigin() {
+    const center = (1 - this.inverseZoom) * 0.5;
+    // An axis that cannot cover the window stays centered; otherwise pan to its true grid edges.
+    const travelX = Math.max(0, 1 - 1 / (this.fittedScale.x * this.zoom)) * 0.5;
+    const travelY = Math.max(0, 1 - 1 / (this.fittedScale.y * this.zoom)) * 0.5;
     this.origin.set(
-      clamp(this.origin.x, 0, maxOrigin),
-      clamp(this.origin.y, 0, maxOrigin),
+      clamp(this.origin.x, center - travelX, center + travelX),
+      clamp(this.origin.y, center - travelY, center + travelY),
     );
   }
 
-  private screenToWorldUv(screenUv: Vector2) {
-    return this.origin.clone().add(
-      screenUv.clone().multiplyScalar(this.visibleViewportSize),
+  private getFittedPoint(point: ViewportPoint) {
+    // Keep CPU picking aligned with shaders/viewportTransform.ts.
+    return new Vector2(
+      (point.x - 0.5) / this.fittedScale.x + 0.5,
+      (point.y - 0.5) / this.fittedScale.y + 0.5,
     );
   }
 
-  private get visibleViewportSize() {
+  private fittedToWorldUv(fittedUv: Vector2) {
+    return this.origin.clone().addScaledVector(fittedUv, this.inverseZoom);
+  }
+
+  private get inverseZoom() {
     return 1 / this.zoom;
   }
 }
