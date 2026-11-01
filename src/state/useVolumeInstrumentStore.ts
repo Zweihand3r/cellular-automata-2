@@ -36,8 +36,7 @@ import {
   cloneCellSizingSettings,
   DEFAULT_CELL_SIZING,
   DEFAULT_CELL_SIZING_ENABLED,
-  setCellSizingProfileMaxFill,
-  setCellSizingProfileMinFill,
+  setCellSizingProfile,
   setCellSizingProfileMode,
 } from '../constants/cellSizing';
 import { getVisualCompositionRecipe } from '../constants/visualCompositions';
@@ -707,22 +706,9 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
       cellSizing: setCellSizingProfileMode(state.cellSizing, layer, mode),
     }));
   },
-  setCellSizingMinFill: (layer, minFill) => {
+  setCellSizingProfile: (layer, profile) => {
     set((state) => ({
-      cellSizing: setCellSizingProfileMinFill(
-        state.cellSizing,
-        layer,
-        minFill,
-      ),
-    }));
-  },
-  setCellSizingMaxFill: (layer, maxFill) => {
-    set((state) => ({
-      cellSizing: setCellSizingProfileMaxFill(
-        state.cellSizing,
-        layer,
-        maxFill,
-      ),
+      cellSizing: setCellSizingProfile(state.cellSizing, layer, profile),
     }));
   },
   setVisualLayerEnabled: (layer, enabled) => {

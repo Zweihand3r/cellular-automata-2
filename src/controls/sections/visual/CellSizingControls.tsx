@@ -21,19 +21,15 @@ export function CellSizingControls() {
   const displayMode = useInstrumentStore((state) => state.displayMode);
   const surfaceType = useInstrumentStore((state) => state.surfaceType);
   const cellSize = useInstrumentStore((state) => state.cellSize);
+  const ageLength = useInstrumentStore((state) => state.ageLength);
   const ageLoop = useInstrumentStore((state) => state.ageLoop);
+  const trailLength = useInstrumentStore((state) => state.trailLength);
   const trailLoop = useInstrumentStore((state) => state.trailLoop);
   const stateCount = useInstrumentStore(selectMaximumActiveRuleStateCount);
   const setAgeLoop = useInstrumentStore((state) => state.setAgeLoop);
   const setCellSize = useInstrumentStore((state) => state.setCellSize);
-  const setCellSizingMode = useInstrumentStore(
-    (state) => state.setCellSizingMode,
-  );
-  const setCellSizingMinFill = useInstrumentStore(
-    (state) => state.setCellSizingMinFill,
-  );
-  const setCellSizingMaxFill = useInstrumentStore(
-    (state) => state.setCellSizingMaxFill,
+  const setCellSizingProfile = useInstrumentStore(
+    (state) => state.setCellSizingProfile,
   );
   const setTrailLoop = useInstrumentStore((state) => state.setTrailLoop);
   const refractoryStateCount = getRefractoryStateCount(stateCount);
@@ -67,15 +63,15 @@ export function CellSizingControls() {
       <CellSizeControl />
 
       <CellSizingProfiles
+        ageLength={ageLength}
         ageLoop={ageLoop}
         cellSizing={cellSizing}
         enabled={cellSizingEnabled}
         refractoryStateCount={refractoryStateCount}
+        trailLength={trailLength}
         trailLoop={trailLoop}
         onAgeLoopChange={setAgeLoop}
-        onMaxFillChange={setCellSizingMaxFill}
-        onMinFillChange={setCellSizingMinFill}
-        onModeChange={setCellSizingMode}
+        onProfileChange={setCellSizingProfile}
         onTrailLoopChange={setTrailLoop}
       />
     </div>

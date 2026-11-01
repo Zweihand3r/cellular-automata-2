@@ -27,6 +27,15 @@ Use these names for reusable section boundaries:
 - `XSectionShell` provides a header or container and accepts arbitrary section
   contents.
 
+Cell motion profiles (Flat and Volume Cell sizing, Scene heights) share
+`CellMotionProfileControls` and its `CellMotionCurveEditor`. The editor plots
+the profile over its phase and edits the existing `{ mode, min, max }` values.
+A Fixed / Grow / Shrink / Pulse segment picks the mode directly; dragging the
+start/end handles also sets Grow, Shrink, or Fixed from their order, and Pulse
+uses base/peak handles. `cellMotionCurve.ts` owns that mapping.
+The plotted curve samples `cellSizingFactor`, the CPU copy of the shader curve
+in `simulation/shaders/cellSizing.ts`; keep the two identical.
+
 ## Control surfaces
 
 Control surfaces use unprefixed names for normal content and names containing

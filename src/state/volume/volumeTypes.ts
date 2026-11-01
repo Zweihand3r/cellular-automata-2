@@ -18,6 +18,7 @@ import type { VisualCompositionId } from '../../constants/visualCompositions';
 import type {
   CellSizingLayerId,
   CellSizingMode,
+  CellSizingProfile,
   CellSizingSettings,
 } from '../../constants/cellSizing';
 import type { GradientStopsUpdater } from '../../utilities/gradientUtils';
@@ -150,13 +151,9 @@ export type VolumeInstrumentActions = {
     layer: CellSizingLayerId,
     mode: CellSizingMode,
   ) => void;
-  setCellSizingMinFill: (
+  setCellSizingProfile: (
     layer: CellSizingLayerId,
-    minFill: number,
-  ) => void;
-  setCellSizingMaxFill: (
-    layer: CellSizingLayerId,
-    maxFill: number,
+    profile: CellSizingProfile,
   ) => void;
   setFlyCameraAcceleration: (flyCameraAcceleration: number) => void;
   setFlyCameraBraking: (flyCameraBraking: number) => void;

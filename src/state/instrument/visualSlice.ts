@@ -17,8 +17,7 @@ import {
   cloneCellSizingSettings,
   DEFAULT_CELL_SIZING,
   DEFAULT_CELL_SIZING_ENABLED,
-  setCellSizingProfileMaxFill,
-  setCellSizingProfileMinFill,
+  setCellSizingProfile,
   setCellSizingProfileMode,
 } from '../../constants/cellSizing';
 import { DEFAULT_CELL_SHAPE } from '../../constants/cellShapes';
@@ -67,22 +66,9 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
       cellSizing: setCellSizingProfileMode(state.cellSizing, layer, mode),
     }));
   },
-  setCellSizingMinFill: (layer, minFill) => {
+  setCellSizingProfile: (layer, profile) => {
     set((state) => ({
-      cellSizing: setCellSizingProfileMinFill(
-        state.cellSizing,
-        layer,
-        minFill,
-      ),
-    }));
-  },
-  setCellSizingMaxFill: (layer, maxFill) => {
-    set((state) => ({
-      cellSizing: setCellSizingProfileMaxFill(
-        state.cellSizing,
-        layer,
-        maxFill,
-      ),
+      cellSizing: setCellSizingProfile(state.cellSizing, layer, profile),
     }));
   },
   setMonoColor: (monoColor) => {

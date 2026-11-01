@@ -21,8 +21,7 @@ import {
   DEFAULT_SURFACE_COLOR_SMOOTHNESS,
   MIN_SURFACE_SMOOTHNESS,
   MAX_SURFACE_SMOOTHNESS,
-  setCellHeightMode,
-  setCellHeightRange,
+  setCellHeightProfile,
 } from '../../constants/surface';
 import {
   DEFAULT_SCENE_GROUND_MODE,
@@ -134,14 +133,8 @@ export const createDisplaySlice: InstrumentSliceCreator<DisplaySlice> = (
   setSceneShadowQuality: (sceneShadowQuality) => {
     set({ sceneShadowQuality });
   },
-  setSurfaceHeightMode: (layer, mode) => {
-    set((state) => ({ surfaceHeights: setCellHeightMode(state.surfaceHeights, layer, mode) }));
-  },
-  setSurfaceMinHeight: (layer, height) => {
-    set((state) => ({ surfaceHeights: setCellHeightRange(state.surfaceHeights, layer, 'minHeight', height) }));
-  },
-  setSurfaceMaxHeight: (layer, height) => {
-    set((state) => ({ surfaceHeights: setCellHeightRange(state.surfaceHeights, layer, 'maxHeight', height) }));
+  setSurfaceHeightProfile: (layer, profile) => {
+    set((state) => ({ surfaceHeights: setCellHeightProfile(state.surfaceHeights, layer, profile) }));
   },
   resetSceneCamera: () => {
     set((state) => ({ sceneCameraResetToken: state.sceneCameraResetToken + 1 }));

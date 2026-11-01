@@ -40,9 +40,9 @@ export const MIN_CELL_HEIGHT = 0;
 export const MAX_CELL_HEIGHT = 32;
 
 export const DEFAULT_SURFACE_HEIGHTS: SurfaceHeightSettings = {
-  living: { mode: 'grow', minHeight: 0.5, maxHeight: 6 },
-  refractory: { mode: 'shrink', minHeight: 0.25, maxHeight: 3 },
-  trails: { mode: 'shrink', minHeight: 0, maxHeight: 2 },
+  living: { mode: 'grow', minHeight: 0.5, maxHeight: 8 },
+  refractory: { mode: 'shrink', minHeight: 0.25, maxHeight: 4 },
+  trails: { mode: 'shrink', minHeight: 0, maxHeight: 6 },
 };
 
 export function cloneSurfaceHeights(settings: SurfaceHeightSettings): SurfaceHeightSettings {
@@ -53,28 +53,27 @@ export function cloneSurfaceHeights(settings: SurfaceHeightSettings): SurfaceHei
   };
 }
 
-export function setCellHeightMode(
+export function setCellHeightProfile(
   settings: SurfaceHeightSettings,
   layer: CellSizingLayerId,
-  mode: CellSizingMode,
+  profile: CellHeightProfile,
 ): SurfaceHeightSettings {
-  if (layer === 'refractory' && mode === 'pulse') return settings;
-  return { ...settings, [layer]: { ...settings[layer], mode } };
-}
+  if (
+    (layer === 'refractory' && profile.mode === 'pulse')
+    || !Number.isFinite(profile.minHeight)
+    || !Number.isFinite(profile.maxHeight)
+  ) {
+    return settings;
+  }
 
-export function setCellHeightRange(
-  settings: SurfaceHeightSettings,
-  layer: CellSizingLayerId,
-  bound: 'minHeight' | 'maxHeight',
-  value: number,
-): SurfaceHeightSettings {
-  if (!Number.isFinite(value)) return settings;
-  const profile = settings[layer];
-  const height = clamp(value, MIN_CELL_HEIGHT, MAX_CELL_HEIGHT);
+  const maxHeight = clamp(profile.maxHeight, MIN_CELL_HEIGHT, MAX_CELL_HEIGHT);
+
   return {
     ...settings,
-    [layer]: bound === 'minHeight'
-      ? { ...profile, minHeight: Math.min(height, profile.maxHeight) }
-      : { ...profile, minHeight: Math.min(profile.minHeight, height), maxHeight: height },
+    [layer]: {
+      mode: profile.mode,
+      minHeight: clamp(profile.minHeight, MIN_CELL_HEIGHT, maxHeight),
+      maxHeight,
+    },
   };
 }

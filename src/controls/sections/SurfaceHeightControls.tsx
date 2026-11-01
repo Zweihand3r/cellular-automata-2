@@ -5,23 +5,42 @@ import {
 import { getRefractoryStateCount } from '../../simulation/rules/ruleStateCount';
 import { selectMaximumActiveRuleStateCount, useInstrumentStore } from '../../state/useInstrumentStore';
 import { CellMotionProfileControls } from '../components/domain/visual/CellMotionProfileControls';
-import { CELL_SIZING_SELECT_OPTIONS, REFRACTORY_CELL_SIZING_SELECT_OPTIONS } from '../components/domain/visual/cellSizingMotionOptions';
+import {
+  getCellMotionPhase,
+  type CellMotionRange,
+} from '../components/domain/visual/cellMotionCurve';
 import { ControlOverrideNote } from '../components/layout/ControlOverrideNote';
 import { Switch } from '../components/ui/Switch';
 import './SurfaceHeightControls.css';
 
+const HEIGHT_RANGE: CellMotionRange = {
+  min: MIN_CELL_HEIGHT,
+  max: MAX_CELL_HEIGHT,
+  step: 0.25,
+  suffix: ' cells',
+  label: 'height',
+  kind: 'height',
+};
+
 export function SurfaceHeightControls() {
   const surfaceHeights = useInstrumentStore((state) => state.surfaceHeights);
   const surface = useInstrumentStore((state) => state.surfaceType);
+  const ageLength = useInstrumentStore((state) => state.ageLength);
   const ageLoop = useInstrumentStore((state) => state.ageLoop);
+  const trailLength = useInstrumentStore((state) => state.trailLength);
   const trailLoop = useInstrumentStore((state) => state.trailLoop);
   const stateCount = useInstrumentStore(selectMaximumActiveRuleStateCount);
-  const setMode = useInstrumentStore((state) => state.setSurfaceHeightMode);
-  const setMinimum = useInstrumentStore((state) => state.setSurfaceMinHeight);
-  const setMaximum = useInstrumentStore((state) => state.setSurfaceMaxHeight);
+  const setProfile = useInstrumentStore((state) => state.setSurfaceHeightProfile);
   const setAgeLoop = useInstrumentStore((state) => state.setAgeLoop);
   const setTrailLoop = useInstrumentStore((state) => state.setTrailLoop);
   const refractoryStates = getRefractoryStateCount(stateCount);
+  const phaseOptions = {
+    ageLength,
+    ageLoop,
+    refractoryStateCount: refractoryStates,
+    trailLength,
+    trailLoop,
+  };
 
   return (
     <div className="surface-height-controls">
@@ -36,25 +55,24 @@ export function SurfaceHeightControls() {
         {(['living', 'refractory', 'trails'] as const).map((layer) => {
           const profile = surfaceHeights[layer];
           const label = layer === 'living' ? 'Living cells' : layer === 'refractory' ? 'Refractory' : 'Trails';
+          const loop = layer === 'living' ? ageLoop : trailLoop;
           return (
             <CellMotionProfileControls
               key={layer}
+              allowPulse={layer !== 'refractory'}
               label={label}
-              mode={profile.mode}
-              modeOptions={layer === 'refractory' ? REFRACTORY_CELL_SIZING_SELECT_OPTIONS : CELL_SIZING_SELECT_OPTIONS}
-              minimum={profile.minHeight}
-              maximum={profile.maxHeight}
-              range={{
-                min: MIN_CELL_HEIGHT,
-                max: MAX_CELL_HEIGHT,
-                step: 0.25,
-                suffix: ' cells',
-                label: 'height',
-                fixedLabel: 'Height',
+              phase={getCellMotionPhase(layer, phaseOptions)}
+              profile={{
+                mode: profile.mode,
+                minimum: profile.minHeight,
+                maximum: profile.maxHeight,
               }}
-              onModeChange={(mode) => setMode(layer, mode)}
-              onMinimumChange={(value) => setMinimum(layer, value)}
-              onMaximumChange={(value) => setMaximum(layer, value)}
+              range={HEIGHT_RANGE}
+              onProfileChange={(next) => setProfile(layer, {
+                mode: next.mode,
+                minHeight: next.minimum,
+                maxHeight: next.maximum,
+              })}
             >
               {layer === 'refractory' && refractoryStates < 2 && (
                 <ControlOverrideNote>
@@ -66,13 +84,15 @@ export function SurfaceHeightControls() {
               {profile.mode === 'pulse' && layer !== 'refractory' && (
                 <>
                   <Switch
-                    checked={layer === 'living' ? ageLoop : trailLoop}
+                    checked={loop}
                     label={layer === 'living' ? 'Age loop' : 'Trails loop'}
                     onChange={layer === 'living' ? setAgeLoop : setTrailLoop}
                   />
-                  <ControlOverrideNote>
-                    Pulse follows this shared lifecycle loop. Without looping, it settles at minimum height.
-                  </ControlOverrideNote>
+                  {!loop && (
+                    <ControlOverrideNote>
+                      Pulse plays once, then holds at the base.
+                    </ControlOverrideNote>
+                  )}
                 </>
               )}
             </CellMotionProfileControls>

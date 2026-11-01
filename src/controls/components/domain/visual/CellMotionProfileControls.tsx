@@ -1,74 +1,75 @@
 import type { ReactNode } from 'react';
-import type { CellSizingMode } from '../../../../constants/cellSizing';
-import { ControlRow } from '../../layout/ControlRow';
-import { Select, type SelectItem } from '../../ui/select/Select';
-import { Slider } from '../../ui/Slider';
+import { ButtonGroup, ButtonGroupToggle } from '../../ui/ButtonGroup';
+import { CellMotionCurveEditor } from './CellMotionCurveEditor';
+import {
+  type CellMotionPhase,
+  type CellMotionRange,
+  switchCellMotionMode,
+  type CellMotionProfileValue,
+} from './cellMotionCurve';
+import {
+  CELL_SIZING_SELECT_OPTIONS,
+  REFRACTORY_CELL_SIZING_SELECT_OPTIONS,
+} from './cellSizingMotionOptions';
 import './CellMotionProfileControls.css';
 
 type CellMotionProfileControlsProps = {
+  allowPulse: boolean;
   children?: ReactNode;
+  disabled?: boolean;
   label: string;
-  mode: CellSizingMode;
-  modeOptions: readonly SelectItem<CellSizingMode>[];
-  minimum: number;
-  maximum: number;
-  range: {
-    min: number;
-    max: number;
-    step: number;
-    suffix: string;
-    label: string;
-    fixedLabel: string;
-  };
-  onModeChange: (mode: CellSizingMode) => void;
-  onMinimumChange: (value: number) => void;
-  onMaximumChange: (value: number) => void;
+  phase: CellMotionPhase;
+  profile: CellMotionProfileValue;
+  range: CellMotionRange;
+  showValueInputs?: boolean;
+  onProfileChange: (profile: CellMotionProfileValue) => void;
 };
 
 export function CellMotionProfileControls({
+  allowPulse,
   children,
+  disabled = false,
   label,
-  mode,
-  modeOptions,
-  minimum,
-  maximum,
+  phase,
+  profile,
   range,
-  onModeChange,
-  onMinimumChange,
-  onMaximumChange,
+  showValueInputs,
+  onProfileChange,
 }: CellMotionProfileControlsProps) {
-  const fixed = mode === 'fixed';
-  const rangeControl = (name: string, value: number, max: number, onChange: (value: number) => void) => (
-    <ControlRow>
-      <span>{name}</span>
-      <Slider
-        aria-label={`${label} ${name.toLowerCase()} ${range.label}`}
-        min={range.min}
-        max={max}
-        step={range.step}
-        value={value}
-        valueInput={{
-          ariaLabel: `${label} ${name.toLowerCase()} ${range.label} value`,
-          onChange,
-          suffix: range.suffix,
-        }}
-      />
-    </ControlRow>
-  );
+  const modeOptions = allowPulse
+    ? CELL_SIZING_SELECT_OPTIONS
+    : REFRACTORY_CELL_SIZING_SELECT_OPTIONS;
 
   return (
     <div aria-label={`${label} ${range.label}`} className="cell-motion-profile" role="group">
       <div className="cell-motion-profile-heading">
         <h3>{label}</h3>
-        <Select
+        <ButtonGroup
           ariaLabel={`${label} ${range.label} motion`}
-          options={modeOptions}
-          value={mode}
-          onChange={onModeChange}
-        />
+          sizing="content"
+        >
+          {modeOptions.map(({ value, label: optionLabel, icon: Icon }) => (
+            <ButtonGroupToggle
+              key={value}
+              aria-label={optionLabel}
+              disabled={disabled}
+              icon={Icon && <Icon aria-hidden="true" />}
+              pressed={profile.mode === value}
+              title={optionLabel}
+              onToggle={() => onProfileChange(switchCellMotionMode(profile, value, range))}
+            />
+          ))}
+        </ButtonGroup>
       </div>
-      {!fixed && rangeControl('Minimum', minimum, maximum, onMinimumChange)}
-      {rangeControl(fixed ? range.fixedLabel : 'Maximum', maximum, range.max, onMaximumChange)}
+      <CellMotionCurveEditor
+        disabled={disabled}
+        label={label}
+        phase={phase}
+        profile={profile}
+        range={range}
+        showValueInputs={showValueInputs}
+        onChange={onProfileChange}
+      />
       {children}
     </div>
   );

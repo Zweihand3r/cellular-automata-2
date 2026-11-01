@@ -3,6 +3,7 @@ import type { CanvasTool } from '../../constants/canvasTools';
 import type { DisplayMode } from '../../constants/displayModes';
 import type { CameraNavigationMode, CameraNavigationSettings, CameraProjection } from '../../constants/camera';
 import type {
+  CellHeightProfile,
   SurfaceHeightSettings,
   SurfaceType,
   SurfaceColorMode,
@@ -16,6 +17,7 @@ import type { CellShape } from '../../constants/cellShapes';
 import type {
   CellSizingLayerId,
   CellSizingMode,
+  CellSizingProfile,
   CellSizingSettings,
 } from '../../constants/cellSizing';
 import type { Lineage } from '../../constants/lineages';
@@ -173,9 +175,7 @@ export type DisplayActions = {
   setScenePlatformThickness: (thickness: number) => void;
   setScenePlatformPadding: (padding: number) => void;
   setSceneShadowQuality: (quality: SceneShadowQuality) => void;
-  setSurfaceHeightMode: (layer: CellSizingLayerId, mode: CellSizingMode) => void;
-  setSurfaceMinHeight: (layer: CellSizingLayerId, height: number) => void;
-  setSurfaceMaxHeight: (layer: CellSizingLayerId, height: number) => void;
+  setSurfaceHeightProfile: (layer: CellSizingLayerId, profile: CellHeightProfile) => void;
   resetSceneCamera: () => void;
   setPlanetAtmosphereMode: (planetAtmosphereMode: PlanetAtmosphereMode) => void;
   setPlanetMapWidth: (planetMapWidth: number) => void;
@@ -401,13 +401,9 @@ export type VisualActions = {
     layer: CellSizingLayerId,
     mode: CellSizingMode,
   ) => void;
-  setCellSizingMinFill: (
+  setCellSizingProfile: (
     layer: CellSizingLayerId,
-    minFill: number,
-  ) => void;
-  setCellSizingMaxFill: (
-    layer: CellSizingLayerId,
-    maxFill: number,
+    profile: CellSizingProfile,
   ) => void;
   setMonoColor: (monoColor: string) => void;
   setMonoColorEnabled: (monoColorEnabled: boolean) => void;

@@ -2,55 +2,64 @@ import {
   MAX_CELL_FILL,
   MIN_CELL_FILL,
   type CellSizingLayerId,
-  type CellSizingMode,
   type CellSizingProfile,
   type CellSizingSettings,
 } from '../../../constants/cellSizing';
-import {
-  CELL_SIZING_SELECT_OPTIONS,
-  REFRACTORY_CELL_SIZING_SELECT_OPTIONS,
-} from '../../components/domain/visual/cellSizingMotionOptions';
 import { ControlOverrideNote } from '../../components/layout/ControlOverrideNote';
-import type { SelectItem } from '../../components/ui/select/Select';
 import { CellMotionProfileControls } from '../../components/domain/visual/CellMotionProfileControls';
+import {
+  getCellMotionPhase,
+  type CellMotionPhase,
+  type CellMotionRange,
+} from '../../components/domain/visual/cellMotionCurve';
 import { Switch } from '../../components/ui/Switch';
 import './CellSizingControls.css';
 
+const FILL_RANGE: CellMotionRange = {
+  min: MIN_CELL_FILL * 100,
+  max: MAX_CELL_FILL * 100,
+  step: 1,
+  suffix: '%',
+  label: 'cell fill',
+  kind: 'fill',
+};
+
 export type CellSizingProfilesProps = {
+  ageLength: number;
   ageLoop: boolean;
   cellSizing: CellSizingSettings;
   enabled: boolean;
   refractoryStateCount: number;
+  trailLength: number;
   trailLoop: boolean;
   onAgeLoopChange: (enabled: boolean) => void;
-  onMaxFillChange: (layer: CellSizingLayerId, value: number) => void;
-  onMinFillChange: (layer: CellSizingLayerId, value: number) => void;
-  onModeChange: (layer: CellSizingLayerId, mode: CellSizingMode) => void;
+  onProfileChange: (layer: CellSizingLayerId, profile: CellSizingProfile) => void;
   onTrailLoopChange: (enabled: boolean) => void;
 };
 
 export function CellSizingProfiles({
+  ageLength,
   ageLoop,
   cellSizing,
   enabled,
   refractoryStateCount,
+  trailLength,
   trailLoop,
   onAgeLoopChange,
-  onMaxFillChange,
-  onMinFillChange,
-  onModeChange,
+  onProfileChange,
   onTrailLoopChange,
 }: CellSizingProfilesProps) {
+  const phaseOptions = { ageLength, ageLoop, refractoryStateCount, trailLength, trailLoop };
+
   return (
     <fieldset className="cell-sizing-profiles" disabled={!enabled}>
       <CellSizingProfileControls
+        disabled={!enabled}
         layer="living"
         label="Living cells"
-        modeOptions={CELL_SIZING_SELECT_OPTIONS}
+        phase={getCellMotionPhase('living', phaseOptions)}
         profile={cellSizing.living}
-        onMaxFillChange={onMaxFillChange}
-        onMinFillChange={onMinFillChange}
-        onModeChange={onModeChange}
+        onProfileChange={onProfileChange}
       >
         {cellSizing.living.mode === 'pulse' && (
           <>
@@ -59,23 +68,22 @@ export function CellSizingProfiles({
               label="Age loop"
               onChange={onAgeLoopChange}
             />
-            <ControlOverrideNote>
-              {ageLoop
-                ? 'Pulse repeats seamlessly with Age Loop.'
-                : 'Pulse runs once and settles at minimum. Enable Age Loop for continuous motion.'}
-            </ControlOverrideNote>
+            {!ageLoop && (
+              <ControlOverrideNote>
+                Pulse plays once, then holds at the base.
+              </ControlOverrideNote>
+            )}
           </>
         )}
       </CellSizingProfileControls>
 
       <CellSizingProfileControls
+        disabled={!enabled}
         layer="refractory"
         label="Refractory"
-        modeOptions={REFRACTORY_CELL_SIZING_SELECT_OPTIONS}
+        phase={getCellMotionPhase('refractory', phaseOptions)}
         profile={cellSizing.refractory}
-        onMaxFillChange={onMaxFillChange}
-        onMinFillChange={onMinFillChange}
-        onModeChange={onModeChange}
+        onProfileChange={onProfileChange}
       >
         {refractoryStateCount === 0 && (
           <ControlOverrideNote>
@@ -90,13 +98,12 @@ export function CellSizingProfiles({
       </CellSizingProfileControls>
 
       <CellSizingProfileControls
+        disabled={!enabled}
         layer="trails"
         label="Trails"
-        modeOptions={CELL_SIZING_SELECT_OPTIONS}
+        phase={getCellMotionPhase('trails', phaseOptions)}
         profile={cellSizing.trails}
-        onMaxFillChange={onMaxFillChange}
-        onMinFillChange={onMinFillChange}
-        onModeChange={onModeChange}
+        onProfileChange={onProfileChange}
       >
         {cellSizing.trails.mode === 'pulse' && (
           <>
@@ -105,11 +112,11 @@ export function CellSizingProfiles({
               label="Trails loop"
               onChange={onTrailLoopChange}
             />
-            <ControlOverrideNote>
-              {trailLoop
-                ? 'Pulse repeats seamlessly with Trails Loop.'
-                : 'Pulse runs once and settles at minimum. Enable Trails Loop for continuous motion.'}
-            </ControlOverrideNote>
+            {!trailLoop && (
+              <ControlOverrideNote>
+                Pulse plays once, then holds at the base.
+              </ControlOverrideNote>
+            )}
           </>
         )}
       </CellSizingProfileControls>
@@ -119,43 +126,41 @@ export function CellSizingProfiles({
 
 type CellSizingProfileControlsProps = {
   children?: React.ReactNode;
+  disabled: boolean;
   label: string;
   layer: CellSizingLayerId;
-  modeOptions: readonly SelectItem<CellSizingMode>[];
+  phase: CellMotionPhase;
   profile: CellSizingProfile;
-  onMaxFillChange: (layer: CellSizingLayerId, value: number) => void;
-  onMinFillChange: (layer: CellSizingLayerId, value: number) => void;
-  onModeChange: (layer: CellSizingLayerId, mode: CellSizingMode) => void;
+  onProfileChange: (layer: CellSizingLayerId, profile: CellSizingProfile) => void;
 };
 
 function CellSizingProfileControls({
   children,
+  disabled,
   label,
   layer,
-  modeOptions,
+  phase,
   profile,
-  onMaxFillChange,
-  onMinFillChange,
-  onModeChange,
+  onProfileChange,
 }: CellSizingProfileControlsProps) {
   return (
     <CellMotionProfileControls
+      allowPulse={layer !== 'refractory'}
+      disabled={disabled}
       label={label}
-      mode={profile.mode}
-      modeOptions={modeOptions}
-      minimum={Math.round(profile.minFill * 100)}
-      maximum={Math.round(profile.maxFill * 100)}
-      range={{
-        min: MIN_CELL_FILL * 100,
-        max: MAX_CELL_FILL * 100,
-        step: 1,
-        suffix: '%',
-        label: 'cell fill',
-        fixedLabel: 'Fill',
+      phase={phase}
+      profile={{
+        mode: profile.mode,
+        minimum: Math.round(profile.minFill * 100),
+        maximum: Math.round(profile.maxFill * 100),
       }}
-      onModeChange={(mode) => onModeChange(layer, mode)}
-      onMinimumChange={(value) => onMinFillChange(layer, value / 100)}
-      onMaximumChange={(value) => onMaxFillChange(layer, value / 100)}
+      range={FILL_RANGE}
+      showValueInputs={false}
+      onProfileChange={(next) => onProfileChange(layer, {
+        mode: next.mode,
+        minFill: next.minimum / 100,
+        maxFill: next.maximum / 100,
+      })}
     >
       {children}
     </CellMotionProfileControls>

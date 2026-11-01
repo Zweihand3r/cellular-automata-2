@@ -27,6 +27,38 @@ export function cellSizingModeToUniform(mode: CellSizingMode) {
   }
 }
 
+function smoothCellSizingUnit(value: number) {
+  const normalizedValue = Math.min(1, Math.max(0, value));
+
+  return normalizedValue * normalizedValue * (3 - 2 * normalizedValue);
+}
+
+// CPU copy of the GLSL curve below, used by control previews.
+// Keep both versions identical.
+export function cellSizingFactor(mode: CellSizingMode, phase: number) {
+  switch (mode) {
+    case 'grow':
+      return smoothCellSizingUnit(phase);
+    case 'shrink':
+      return 1 - smoothCellSizingUnit(phase);
+    case 'pulse':
+      return smoothCellSizingUnit(
+        1 - Math.abs(2 * Math.min(1, Math.max(0, phase)) - 1),
+      );
+    default:
+      return 1;
+  }
+}
+
+export function cellSizingValue(
+  mode: CellSizingMode,
+  minimum: number,
+  maximum: number,
+  phase: number,
+) {
+  return minimum + (maximum - minimum) * cellSizingFactor(mode, phase);
+}
+
 export const cellSizingFactorShader = /* glsl */ `
 float smoothCellSizingUnit(float value) {
   float normalizedValue = clamp(value, 0.0, 1.0);

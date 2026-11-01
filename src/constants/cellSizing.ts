@@ -97,37 +97,27 @@ export function setCellSizingProfileMode(
       };
 }
 
-export function setCellSizingProfileMinFill(
+export function setCellSizingProfile(
   settings: CellSizingSettings,
   layer: CellSizingLayerId,
-  minFill: number,
+  profile: CellSizingProfile,
 ): CellSizingSettings {
-  return {
-    ...settings,
-    [layer]: {
-      ...settings[layer],
-      minFill: clamp(
-        minFill,
-        MIN_CELL_FILL,
-        settings[layer].maxFill,
-      ),
-    },
-  };
-}
+  if (
+    (layer === 'refractory' && profile.mode === 'pulse')
+    || !Number.isFinite(profile.minFill)
+    || !Number.isFinite(profile.maxFill)
+  ) {
+    return settings;
+  }
 
-export function setCellSizingProfileMaxFill(
-  settings: CellSizingSettings,
-  layer: CellSizingLayerId,
-  maxFill: number,
-): CellSizingSettings {
-  const nextMaxFill = clamp(maxFill, MIN_CELL_FILL, MAX_CELL_FILL);
+  const maxFill = clamp(profile.maxFill, MIN_CELL_FILL, MAX_CELL_FILL);
 
   return {
     ...settings,
     [layer]: {
-      ...settings[layer],
-      minFill: Math.min(settings[layer].minFill, nextMaxFill),
-      maxFill: nextMaxFill,
+      mode: profile.mode,
+      minFill: clamp(profile.minFill, MIN_CELL_FILL, maxFill),
+      maxFill,
     },
   };
 }
