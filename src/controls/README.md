@@ -152,6 +152,12 @@ UI changes.
   labels show dimensions only. Window resizing refreshes suggestions without changing a
   Manual grid. Visual Cell sizing offers a 16px recommendation for Auto or a
   viewport-derived Manual resolution, rather than another Cell size slider.
+  Image Seed Designer offers one Resolution select in both Auto and Manual
+  using the same Grid presets, with Image size as its final option. Its trigger
+  shows current dimensions without inserting custom sizes into the options.
+  Choosing any option sets a fixed Manual grid. Image size is disabled until an
+  image is available and shows its achievable dimensions and any grid-limit
+  adjustment directly in the option label.
   See `src/visual/README.md`.
 - 2.5D and Volume compose the same `CameraSectionView`, Fly controls,
   Normal/Fly toolbar picker, and inline camera context. Both 2.5D forms use

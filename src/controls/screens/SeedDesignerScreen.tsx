@@ -136,7 +136,7 @@ export function SeedDesignerScreen({
           {isImageMode ? (
             <ImageSeedControls
               liveApply={false}
-              showCellSizeControl
+              showGridSizeControls
             />
           ) : (
             <>

@@ -8,7 +8,7 @@ import type {
 } from '../../simulation/seeding/seedTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { Button } from '../components/ui/Button';
-import { CellSizeControl } from '../components/domain/grid/CellSizeControl';
+import { ImageSeedGridControls } from '../components/domain/seeding/ImageSeedGridControls';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlRow } from '../components/layout/ControlRow';
 import { ControlSummary } from '../components/layout/ControlSummary';
@@ -36,18 +36,17 @@ const IMAGE_FIT_OPTIONS = [
 
 export type ImageSeedControlsProps = {
   liveApply: boolean;
-  showCellSizeControl?: boolean;
+  showGridSizeControls?: boolean;
 };
 
 export function ImageSeedControls({
   liveApply,
-  showCellSizeControl = false,
+  showGridSizeControls = false,
 }: ImageSeedControlsProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isDecoding, setIsDecoding] = useState(false);
   const imageSeedAsset = useInstrumentStore((state) => state.imageSeedAsset);
-  const autoResolution = useInstrumentStore((state) => state.gridResolutionMode !== 'manual');
   const imageSeedFit = useInstrumentStore((state) => state.imageSeedFit);
   const imageSeedInterpretation = useInstrumentStore(
     (state) => state.imageSeedInterpretation,
@@ -179,6 +178,8 @@ export function ImageSeedControls({
         <p className="image-seed-error" role="alert">{uploadError}</p>
       )}
 
+      {showGridSizeControls && <ImageSeedGridControls />}
+
       <ControlFieldRow label="Stamp style">
         <Select
           ariaLabel="Image stamp style"
@@ -228,10 +229,6 @@ export function ImageSeedControls({
           onPointerUp={finishLiveAdjustment}
         />
       </ControlRow>
-
-      {showCellSizeControl && autoResolution && (
-        <CellSizeControl />
-      )}
 
       <Switch
         checked={seedInverted}

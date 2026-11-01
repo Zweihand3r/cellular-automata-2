@@ -355,8 +355,10 @@ Visual Cell sizing recommends 16px cells for Auto or a viewport-derived Manual
 resolution targeting the same size at Fit. The Manual recommendation follows
 the viewport aspect, independently of the current grid aspect or zoom. Minimum
 grid dimensions can prevent 16px cells on small viewports; suggestions show the
-achievable size, and zoom remains an alternative. The convenience Cell size
-slider remains in Grid and the Image Seed Designer for automatic resolution.
+achievable size, and zoom remains an alternative. The Cell size slider remains
+in Grid for automatic resolution. Image Seed Designer uses a Resolution select
+with the shared Grid presets and an Image size option; choosing one sets a
+fixed Manual grid.
 
 Planet's Plain surface retains its 96 × 48 sphere, unlit composed texture and
 existing atmosphere treatment. It allocates no terrain maps or shadow targets.

@@ -1,8 +1,12 @@
 import { MINIMUM_GRID_CELLS } from '../../../../constants/defaults';
+import type { DisplayMode } from '../../../../constants/displayModes';
 import {
   MAX_GRID_DIMENSION,
+  PLANET_GRID_PRESETS,
+  SQUARE_GRID_PRESETS,
   VIEWPORT_GRID_CELL_SIZES,
 } from '../../../../constants/grid';
+import type { SceneForm } from '../../../../constants/scene';
 import type { GridMetrics } from '../../../../simulation/engine/engineTypes';
 import { clampInteger } from '../../../../utilities/numberUtils';
 
@@ -53,4 +57,19 @@ export function getViewportGridPresets(metrics: GridMetrics) {
   return presets.filter((preset, index) => presets.findIndex((other) => (
     other.columns === preset.columns && other.rows === preset.rows
   )) === index).sort((a, b) => a.columns - b.columns || a.rows - b.rows);
+}
+
+export function getGridResolutionPresets(
+  metrics: GridMetrics,
+  displayMode: DisplayMode,
+  sceneForm: SceneForm,
+) {
+  const presets = displayMode === 'flat'
+    ? getViewportGridPresets(metrics)
+    : sceneForm === 'planet' ? PLANET_GRID_PRESETS : SQUARE_GRID_PRESETS;
+
+  return presets.filter((preset) => (
+    preset.columns <= (metrics.maxColumns || MAX_GRID_DIMENSION)
+    && preset.rows <= (metrics.maxRows || MAX_GRID_DIMENSION)
+  ));
 }

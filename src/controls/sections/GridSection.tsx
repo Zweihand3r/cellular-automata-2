@@ -1,12 +1,12 @@
 import { Grid3x3, Repeat2, Scaling, X } from 'lucide-react';
 import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
 import { MAX_CELL_SIZE, MIN_CELL_SIZE } from '../../constants/options';
-import { MAX_GRID_DIMENSION, PLANET_GRID_PRESETS, SQUARE_GRID_PRESETS } from '../../constants/grid';
+import { MAX_GRID_DIMENSION } from '../../constants/grid';
 import type { GridResolutionMode } from '../../simulation/engine/engineTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { usePauseSimulationInteraction } from '../hooks/usePauseSimulationInteraction';
 import { CellSizeControl } from '../components/domain/grid/CellSizeControl';
-import { getViewportGridPresets } from '../components/domain/grid/gridResolutionPresets';
+import { getGridResolutionPresets } from '../components/domain/grid/gridResolutionPresets';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlRow } from '../components/layout/ControlRow';
 import { Switch } from '../components/ui/Switch';
@@ -63,11 +63,7 @@ export function GridSection() {
   const displayedRows = isAutoResolution
     ? gridMetrics.rows || autoRows
     : manualGridRows;
-  const presets = (displayMode === 'flat'
-    ? getViewportGridPresets(gridMetrics)
-    : sceneForm === 'planet' ? PLANET_GRID_PRESETS : SQUARE_GRID_PRESETS
-  ).filter((preset) => preset.columns <= (gridMetrics.maxColumns || MAX_GRID_DIMENSION)
-    && preset.rows <= (gridMetrics.maxRows || MAX_GRID_DIMENSION));
+  const presets = getGridResolutionPresets(gridMetrics, displayMode, sceneForm);
   const selectedPreset = !isAutoResolution
     ? presets.find((preset) => preset.columns === displayedColumns && preset.rows === displayedRows)
     : undefined;
