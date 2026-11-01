@@ -11,7 +11,8 @@ import {
   type WebGLRenderTarget,
 } from 'three';
 import type { DisplayMode } from '../../../constants/displayModes';
-import type { CameraNavigationSettings } from '../../../constants/camera';
+import type { SceneForm } from '../../../constants/scene';
+import type { CameraNavigationSettings, CameraProjection } from '../../../constants/camera';
 import type { RuleSplitSelector } from '../../rules/ruleSplit';
 import type {
   EngineRegionOverlaySettings,
@@ -30,6 +31,8 @@ export class EngineResources {
   private readonly planetPresenter: PlanetPresenter;
   private surfacePresenter: SurfacePresenter | null = null;
   private displayMode: DisplayMode;
+  private sceneForm: SceneForm;
+  private previewActive = false;
   private cameraNavigation: CameraNavigationSettings;
   private width = 1;
   private height = 1;
@@ -39,9 +42,12 @@ export class EngineResources {
     initialMaterial: ShaderMaterial,
     planetViewSettings: PlanetViewSettings,
     displayMode: DisplayMode,
+    sceneForm: SceneForm,
     cameraNavigation: CameraNavigationSettings,
+    projection: CameraProjection,
   ) {
     this.displayMode = displayMode;
+    this.sceneForm = sceneForm;
     this.cameraNavigation = cameraNavigation;
     this.renderer = new WebGLRenderer({
       canvas,
@@ -53,7 +59,10 @@ export class EngineResources {
 
     this.mesh = new Mesh(new PlaneGeometry(2, 2), initialMaterial);
     this.scene.add(this.mesh);
-    this.planetPresenter = new PlanetPresenter(canvas, planetViewSettings, displayMode);
+    this.planetPresenter = new PlanetPresenter(
+      canvas, planetViewSettings, 'flat', cameraNavigation, projection,
+    );
+    this.syncControllers();
   }
 
   setSize(width: number, height: number) {
@@ -85,7 +94,6 @@ export class EngineResources {
     ruleSplitSelector: RuleSplitSelector,
     gridWidth: number,
     gridHeight: number,
-    advanceAnimation = true,
   ) {
     this.planetPresenter.render(
       this.renderer,
@@ -94,7 +102,6 @@ export class EngineResources {
       ruleSplitSelector,
       gridWidth,
       gridHeight,
-      advanceAnimation,
     );
   }
 
@@ -104,8 +111,28 @@ export class EngineResources {
 
   setDisplayMode(displayMode: DisplayMode) {
     this.displayMode = displayMode;
-    this.planetPresenter.setDisplayMode(displayMode);
-    this.surfacePresenter?.setDisplayMode(displayMode);
+    this.syncControllers();
+  }
+
+  setSceneForm(form: SceneForm) {
+    this.sceneForm = form;
+    if (form === 'planet') this.surfacePresenter?.releaseSurfaceResources();
+    this.syncControllers();
+  }
+
+  setPreviewActive(active: boolean) {
+    this.previewActive = active;
+    this.syncControllers();
+  }
+
+  setCameraProjection(projection: CameraProjection) {
+    this.planetPresenter.setCameraProjection(projection);
+  }
+
+  private syncControllers() {
+    const spatial = this.displayMode === 'spatial' && !this.previewActive;
+    this.planetPresenter.setDisplayMode(spatial && this.sceneForm === 'planet' ? 'spatial' : 'flat');
+    this.surfacePresenter?.setDisplayMode(spatial && this.sceneForm === 'plane' ? 'spatial' : 'flat');
   }
 
   renderSurfaceTexture(
@@ -121,16 +148,18 @@ export class EngineResources {
       this.surfacePresenter = new SurfacePresenter(
         this.renderer.domElement,
         split,
-        this.displayMode,
+        'flat',
         this.cameraNavigation,
       );
       this.surfacePresenter.setSize(this.width, this.height);
+      this.syncControllers();
     }
     this.surfacePresenter.render(this.renderer, state, colors, width, height, visual, split, overlay);
   }
 
   resetSceneCamera() {
-    this.surfacePresenter?.resetCamera();
+    if (this.sceneForm === 'planet') this.planetPresenter.resetCamera();
+    else this.surfacePresenter?.resetCamera();
   }
 
   invalidateSurfacePresentation() {
@@ -139,11 +168,15 @@ export class EngineResources {
 
   setCameraNavigation(settings: CameraNavigationSettings) {
     this.cameraNavigation = settings;
+    this.planetPresenter.setCameraNavigation(settings);
     this.surfacePresenter?.setCameraNavigation(settings);
   }
 
   updateSceneCamera(deltaSeconds: number) {
-    return this.surfacePresenter?.updateCamera(deltaSeconds) ?? false;
+    if (this.previewActive) return false;
+    return this.sceneForm === 'planet'
+      ? this.planetPresenter.update(deltaSeconds)
+      : this.surfacePresenter?.updateCamera(deltaSeconds) ?? false;
   }
 
   clearTarget(target: WebGLRenderTarget, color: ColorRepresentation) {

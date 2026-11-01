@@ -23,7 +23,6 @@ const homeSectionIds: ControlSectionId[] = [
   'grid',
   'scene',
   'camera',
-  'planet',
   'rule',
   'seed',
   'visual',

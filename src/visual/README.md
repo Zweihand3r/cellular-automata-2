@@ -12,8 +12,8 @@ The GPU state texture is authoritative for both simulation and presentation:
 - `R = 0` is empty, `R = 255` is alive, and `R = C - 2 ... 1` is the
   refractory countdown for a rule with `C` states. Only alive cells count as
   neighbours; only empty cells can be born.
-- `G+B` pack one tagged 16-bit lifecycle code. `0–32767` carry a 15-bit Age
-  payload; `32768–65535` carry a 15-bit Trails payload. Code `32768` is a real
+- `G+B` pack one tagged 16-bit lifecycle code. `0â€“32767` carry a 15-bit Age
+  payload; `32768â€“65535` carry a 15-bit Trails payload. Code `32768` is a real
   zero-phase Trail, so a waiting or wrapped Trail is never confused with an
   empty cell.
 - `A` carries lineage data. The default shaders remain lineage-free; generated
@@ -55,12 +55,12 @@ enabled in configuration but has no cells to display.
 exclusive render modes. Applying a recipe copies its flags and, where defined,
 its recommended Trails onset; toggling a layer directly preserves the current
 onset. Disabled layers retain their gradients and timing so they can be shown
-again without regeneration. Keyboard shortcuts `1–4` select Base, Age,
+again without regeneration. Keyboard shortcuts `1â€“4` select Base, Age,
 Age + Trails, and Trails while preserving Refractory; `5` toggles Refractory.
 
 2D composes the display first, then optional Glow, then optional Persistence.
-Glow samples only displayed living cells—Age when enabled, otherwise Alive
-color—and never Refractory or Trails. Persistence accepts any composition and
+Glow samples only displayed living cellsâ€”Age when enabled, otherwise Alive
+colorâ€”and never Refractory or Trails. Persistence accepts any composition and
 must use separate read/write targets. Planet projection consumes the composed
 result. Volume has no Glow or Persistence. Volume seed preview intentionally
 overrides normal visual composition and uses full-size cubes.
@@ -95,7 +95,8 @@ currently apply cell sizing.
 The mode picker presents 2D, 2.5D, and 3D. Internally there are two simulation
 families: `InstrumentMode` remains `2d | 3d`, while the visible
 `InstrumentViewMode` is derived from that family and the current display.
-`displayMode: 'spatial'` selects 2.5D; returning to 2D selects Flat. Mode changes use
+`displayMode: 'flat' | 'spatial'` selects 2D/2.5D, and
+`sceneForm: 'plane' | 'planet'` retains the 2.5D form while viewing Flat. Mode changes use
 `setInstrumentViewMode`, and snapshots retain their existing 2D/3D types.
 Restoring a 2D snapshot containing spatial display therefore also selects 2.5D in
 the picker without a separate serialized UI-mode flag.
@@ -106,7 +107,7 @@ timing, seeds, colors, and transport. Switching Flat/spatial display does not re
 the engine, resize the grid, or reseed it. Both views use the same grid-resolution
 policy; explicit resolution changes and canvas resizes retain ordinary 2D behavior.
 
-Scene's Surface selector offers Cityscape (independent columns, the default) and
+Scene's Form selector offers Plane and Planet. Plane's Surface selector offers Cityscape (independent columns, the default) and
 Landscape (a connected height surface). Both retain `displayMode: 'spatial'` internally,
 share height profiles and camera pose, and preserve the same live simulation
 when switching. `surfaceType: 'columns' | 'smooth'` selects the geometry;
@@ -122,17 +123,19 @@ surface in the UI; it is not an internal name for all spatial presentation.
 `SurfacePresenter`, `SurfaceMapPass`, `SceneShadowPass` and `SceneCameraController`
 use the same distinction, as do their shader functions and uniforms.
 
-Snapshot version 14 stores the renamed `surfaceHeights`, `surfaceType`,
+Snapshot version 15 stores `sceneForm`, the shared resolved grid, and the `surfaceHeights`, `surfaceType`,
 `surfaceSmoothness`, `surfaceColorMode`, `surfaceColorSmoothness` and `scene*`
-fields, and the `spatial` display value. Older snapshot versions and former keys
+fields, and the `flat | spatial` display value. The separate Planet resolution and
+Map projection fields no longer exist. Older snapshot versions and former keys
 are rejected without migrations or aliases. Current-version partial imports
 still merge omitted top-level fields from defaults; supplied height profiles
 must be complete. Console `view.mode spatial` selects the existing 2.5D display.
 
 For Cityscape, `SurfacePresenter` creates one GPU-driven box instance per cell.
-The existing display pass supplies composed colors (including lineage) and
-footprint fill. Cityscape uses square footprints, independently controlled by
-Cell sizing. Living, Refractory, and Trails height profiles reuse the shared
+The existing display pass supplies composed colors (including lineage).
+Cityscape uses fixed full-cell square footprints; Cell sizing is inactive
+throughout 2.5D, with its configuration preserved for Flat. Living, Refractory,
+and Trails height profiles reuse the shared
 Fixed/Grow/Shrink/Pulse curves and the same layer visibility, precedence, onset,
 and regional state-count interpretation as Flat. Refractory excludes Pulse.
 Heights are measured in cell widths, from zero to 32, and columns are anchored
@@ -154,7 +157,7 @@ Mesh density does not increase with Smoothness. Normal vectors come from height
 differences in world cell units. Perimeter skirts close the surface down to
 y = 0, including with zero platform padding. Zero-height fragments are omitted
 after evaluating shadow and outline derivatives. Cell sizing is inactive
-for Landscape, with its settings retained for Flat and Cityscape. Raw output
+throughout 2.5D, with its settings retained for Flat. Raw output
 retains the selected surface and smoothing, using the existing one-cell decoded
 heights and raw RGB colors while bypassing lighting, Clay, shadows and fog.
 
@@ -207,7 +210,7 @@ output omits both features. Shadow quality changes between Low, Medium and
 High resize the map without changing the shader variant.
 
 Scene's Ground setting offers Off, Platform (the default), and Endless. Platform
-has Thickness (0.25–32 cells, default 6) and Padding (0–32 cells, default 0) sliders
+has Thickness (0.25â€“32 cells, default 6) and Padding (0â€“32 cells, default 0) sliders
 beneath Ground. Both use the same cell-width units as column heights: one cell
 width is one scene unit, independent of grid dimensions, viewport pixels and
 animated column footprints. Padding extends beyond each grid edge. Fractional
@@ -304,13 +307,13 @@ the target. Camera projection is serialized as the top-level
 `sceneCameraProjection` setting; camera pose remains session-only. The additive
 `cameraNavigation` snapshot field stores mode, speed, acceleration, and braking.
 `SceneCameraController` owns framing, projection, and navigation separately
-from `SurfacePresenter` drawing. Scene owns height controls, while Cell sizing
-continues to own footprints. Brush,
-selection, and Seed Designer overlays remain Flat-only; seeds can still be
-explicitly applied in either spatial surface. Region visualization uses the shared analytic
+from presentation. Scene owns height controls. Brush and selection editing
+remain Flat-only. Seed Designer presents the shared grid as an independent flat
+inspection overlay over any selected form; seeds apply to the same simulation. Region visualization uses the shared analytic
 layout and grid aspect on both columns and ground.
 
-Scene appears in 2.5D and its Surface selector selects Cityscape or Landscape.
+Scene appears in 2.5D. Form selects Plane or Planet; Plane's Surface selector
+selects Cityscape or Landscape.
 The separate Camera section and toolbar share Normal/Fly controls with Volume;
 right-clicking the toolbar picker opens navigation, projection or Fly speed,
 and Reset controls. Changing views remounts
@@ -319,19 +322,71 @@ Brush settings, active tool, and selection bounds are retained for returning to
 Flat; tool sections, catalogue brush/capture actions, shortcuts, and pointer
 editing are unavailable in spatial display.
 
-View and Form controls are deferred. The intended Scene hierarchy separates
-Present/History views from Plane/Planet forms, with Surface describing how cells
-become geometry. History will have its own recording and layout controls rather
-than implying every form/surface combination is available. No View or Form state
-is introduced by the surface naming cleanup.
+### Shared grid and Plain Planet
 
-Planet remains on the existing console and snapshot path with its existing
-grid-sizing behavior. Later integration should consume the shared grid without
-implicitly resizing or reseeding it, expose Planet as a Form, and retain spatial
-configuration when leaving 2.5D. A first pass may offer Plain and Landscape on
-Planet, deferring Cityscape. Do not add a third simulation store or snapshot family.
+Grid sizing is independent of Form. All presentations use the same integer
+dimensions and state texture; switching display or form never resizes or reseeds.
+Automatic Odd/Even sizing retains its viewport/pixel-cell-size policy. Manual
+dimensions are independent of the viewport and capped by the smaller of the
+device texture limit and `MAX_GRID_DIMENSION` (4096). The Grid section offers
+viewport-derived presets on Flat, square presets on Plane and 2:1 presets on
+Planet through one atomic `setGridDimensions` action. Flat suggestions target
+1/2/3/4/5/6/8/10/12/16/24px cells using the canvas dimensions in CSS pixels.
+Quick size opens from the Scaling icon beside the dimensions; its labels show
+only the resulting resolution after grid limits. Selecting a preset fixes the Manual
+dimensions; window resizing refreshes suggestions without changing that grid.
+Explicit resolution changes retain ordinary reseeding behavior. Metadata-only
+grid updates do not reapply seeds or reconcile grid-local configuration.
 
-Glow and Persistence are paused in spatial display without changing their settings.
+Flat fits manual grids at their original aspect, including when cells occupy
+less than one screen pixel. Fit/zoom changes sampling, never simulation
+resolution. Pixel Cell size is shown only for automatic sizing. Snapshots restore
+their resolved integer dimensions without adapting them to the receiving window.
+Restoring a grid establishes those dimensions before seed configuration is
+reconciled, preserving partial seed regions from larger snapshots. Cell size
+metadata uses the same integer 1–32px range as the automatic sizing control.
+Recreating the engine for a grid change retains the stored 2D zoom.
+
+Visual Cell sizing recommends 16px cells for Auto or a viewport-derived Manual
+resolution targeting the same size at Fit. The Manual recommendation follows
+the viewport aspect, independently of the current grid aspect or zoom. Minimum
+grid dimensions can prevent 16px cells on small viewports; suggestions show the
+achievable size, and zoom remains an alternative. The convenience Cell size
+slider remains in Grid and the Image Seed Designer for automatic resolution.
+
+Planet's Plain surface retains its 96 × 48 sphere, unlit composed texture and
+existing atmosphere treatment. It allocates no terrain maps or shadow targets.
+Switching from Plane releases its terrain maps, dense mesh and shadow target
+while preserving its camera pose and surface configuration. Atmosphere None
+skips the visible-color and averaging passes. Planet maps the whole grid over
+longitude/latitude regardless of aspect; 2:1 is a suggestion, and poles retain
+ordinary rectangular-map distortion. Simulation topology and Wrap are unchanged.
+The former Planet Map projection and map-width setting have been removed:
+2D is the flat counterpart of either form.
+
+Both forms use shared Normal/Fly controls and Perspective/Orthographic projection.
+Planet has its own unit-sphere framing and session camera pose. Spin remains
+object rotation, separate from camera movement. Camera damping and spin advance
+once per animation frame even when simulation is paused. Planet preserves its
+per-simulation-step Glow/Persistence chain while deferring sphere presentation
+until after the frame's camera update. Exports flush pending presentation without
+advancing effects, camera or spin. Plain uses no Landscape shader branches.
+
+Seed Designer uses the existing seed texture and grid-space preview pass for
+both forms. It does not change `displayMode` or `sceneForm`. Its flat inspector
+has a separate transient viewport, aspect-preserving fit and wheel/drag
+navigation. Scene controls release input and pointer lock while it is visible;
+the opaque inspector replaces scene drawing rather than rendering a hidden
+sphere/terrain behind it. Preview edits remain separate from applied state.
+The existing pause-on-entry/restore-on-exit behavior is retained. View exports
+omit the inspector and preserve the selected form and normal view.
+
+Planet Landscape and Cityscape are deferred. View/History controls remain
+deferred; history will have its own recording and layout controls. No additional
+simulation store, snapshot family, or state-texture channel is introduced.
+
+Glow and Persistence are paused on raised Plane surfaces without changing their
+settings; Plain Planet retains its existing texture effects.
 View image export includes the current geometry and camera, omits region
 visualization, and does not advance simulation or camera damping. The console
 state-texture override uses raw RGB with fixed one-cell heights and full
@@ -398,9 +453,9 @@ the current contract.
 
 ## Snapshots and ownership boundaries
 
-Snapshots store reproducible instrument configuration—including layer flags,
+Snapshots store reproducible instrument configurationâ€”including layer flags,
 onset, complete gradients, timing, Alive visibility, Cell sizing, 2D cell
-shape, and 2D effects—but never live GPU cells or
+shape, and 2D effectsâ€”but never live GPU cells or
 `VisualGenerationContext`. Only the current schema is accepted. Partial
 current-version imports merge omitted top-level state from that instrument's
 default snapshot, not the current state; supplied nested objects must be

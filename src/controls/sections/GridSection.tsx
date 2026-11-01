@@ -1,10 +1,12 @@
-import { Grid3x3, Repeat2, X } from 'lucide-react';
+import { Grid3x3, Repeat2, Scaling, X } from 'lucide-react';
 import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
 import { MAX_CELL_SIZE, MIN_CELL_SIZE } from '../../constants/options';
+import { MAX_GRID_DIMENSION, PLANET_GRID_PRESETS, SQUARE_GRID_PRESETS } from '../../constants/grid';
 import type { GridResolutionMode } from '../../simulation/engine/engineTypes';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { usePauseSimulationInteraction } from '../hooks/usePauseSimulationInteraction';
 import { CellSizeControl } from '../components/domain/grid/CellSizeControl';
+import { getViewportGridPresets } from '../components/domain/grid/gridResolutionPresets';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlRow } from '../components/layout/ControlRow';
 import { Switch } from '../components/ui/Switch';
@@ -31,6 +33,7 @@ const GRID_RESOLUTION_SHORT_LABELS: Record<GridResolutionMode, string> = {
 export function GridSection() {
   const cellSize = useInstrumentStore((state) => state.cellSize);
   const displayMode = useInstrumentStore((state) => state.displayMode);
+  const sceneForm = useInstrumentStore((state) => state.sceneForm);
   const gridResolutionMode = useInstrumentStore((state) => state.gridResolutionMode);
   const manualGridColumns = useInstrumentStore((state) => state.manualGridColumns);
   const manualGridRows = useInstrumentStore((state) => state.manualGridRows);
@@ -41,6 +44,7 @@ export function GridSection() {
   const setGridResolutionMode = useInstrumentStore((state) => state.setGridResolutionMode);
   const setManualGridColumns = useInstrumentStore((state) => state.setManualGridColumns);
   const setManualGridRows = useInstrumentStore((state) => state.setManualGridRows);
+  const setGridDimensions = useInstrumentStore((state) => state.setGridDimensions);
   const setViewportZoom = useInstrumentStore((state) => state.setViewportZoom);
   const setWrapGrid = useInstrumentStore((state) => state.setWrapGrid);
   const { beginInteraction, endInteraction } = usePauseSimulationInteraction();
@@ -55,10 +59,22 @@ export function GridSection() {
   const isAutoResolution = gridResolutionMode !== 'manual';
   const displayedColumns = isAutoResolution
     ? gridMetrics.columns || autoColumns
-    : Math.min(autoColumns, manualGridColumns);
+    : manualGridColumns;
   const displayedRows = isAutoResolution
     ? gridMetrics.rows || autoRows
-    : Math.min(autoRows, manualGridRows);
+    : manualGridRows;
+  const presets = (displayMode === 'flat'
+    ? getViewportGridPresets(gridMetrics)
+    : sceneForm === 'planet' ? PLANET_GRID_PRESETS : SQUARE_GRID_PRESETS
+  ).filter((preset) => preset.columns <= (gridMetrics.maxColumns || MAX_GRID_DIMENSION)
+    && preset.rows <= (gridMetrics.maxRows || MAX_GRID_DIMENSION));
+  const selectedPreset = !isAutoResolution
+    ? presets.find((preset) => preset.columns === displayedColumns && preset.rows === displayedRows)
+    : undefined;
+  const applyPreset = (value: number) => {
+    const preset = presets.find((option) => option.value === value);
+    if (preset) setGridDimensions(preset.columns, preset.rows);
+  };
 
   return (
     <CollapsibleSection
@@ -81,6 +97,7 @@ export function GridSection() {
         },
         {
           id: 'grid-cell-size',
+          hidden: !isAutoResolution,
           visibility: 'collapsed',
           content: (
             <ToolbarSliderPopover
@@ -99,6 +116,23 @@ export function GridSection() {
           ),
         },
         {
+          id: 'grid-quick-size',
+          hidden: isAutoResolution,
+          visibility: 'collapsed',
+          content: (
+            <ToolbarSelect
+              ariaLabel="Grid resolution shortcut"
+              disabled={presets.length === 0}
+              title="Quick size — changing resolution reapplies the current seed"
+              triggerIcon={Scaling}
+              triggerLabel={selectedPreset?.label ?? 'Custom'}
+              options={presets}
+              value={selectedPreset?.value ?? 0}
+              onChange={applyPreset}
+            />
+          ),
+        },
+        {
           icon: Repeat2,
           label: 'Enable wrap grid',
           pressed: wrapGrid,
@@ -110,7 +144,6 @@ export function GridSection() {
       sectionId="grid"
       title="Grid"
     >
-      <CellSizeControl />
       <ControlFieldRow label="Resolution">
         <Select
           ariaLabel="Grid size mode"
@@ -123,7 +156,7 @@ export function GridSection() {
         <NumericInput
           aria-label="Columns"
           min={MINIMUM_GRID_CELLS}
-          max={autoColumns}
+          max={gridMetrics.maxColumns || MAX_GRID_DIMENSION}
           readOnly={isAutoResolution}
           value={displayedColumns}
           onChange={setManualGridColumns}
@@ -132,12 +165,22 @@ export function GridSection() {
         <NumericInput
           aria-label="Rows"
           min={MINIMUM_GRID_CELLS}
-          max={autoRows}
+          max={gridMetrics.maxRows || MAX_GRID_DIMENSION}
           readOnly={isAutoResolution}
           value={displayedRows}
           onChange={setManualGridRows}
         />
+        <Select
+          ariaLabel="Grid resolution shortcut"
+          disabled={presets.length === 0}
+          title="Quick size — changing resolution reapplies the current seed"
+          triggerIcon={Scaling}
+          options={presets}
+          value={selectedPreset?.value ?? 0}
+          onChange={applyPreset}
+        />
       </div>
+      {isAutoResolution && <CellSizeControl />}
       <Switch
         checked={wrapGrid}
         label="Wrap grid"

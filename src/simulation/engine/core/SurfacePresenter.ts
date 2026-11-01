@@ -184,6 +184,20 @@ export class SurfacePresenter {
     this.shadows?.invalidate();
   }
 
+  releaseSurfaceResources() {
+    this.surfacePass?.dispose();
+    this.surfacePass = null;
+    this.shadows?.dispose();
+    this.shadows = null;
+    this.smoothGeometry?.dispose();
+    this.smoothGeometry = null;
+    this.surface.geometry = this.columnGeometry;
+    this.material.uniforms.heightTexture.value = null;
+    this.material.uniforms.blendedColorTexture.value = null;
+    this.shadowUniforms.sceneShadowMap.value = null;
+    this.shadowUniforms.sceneShadowsEnabled.value = false;
+  }
+
   render(
     renderer: WebGLRenderer,
     state: Texture,

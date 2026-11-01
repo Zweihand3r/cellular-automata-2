@@ -5,6 +5,7 @@ import {
   MINIMUM_GRID_CELLS,
 } from '../../constants/defaults';
 import { MAX_CELL_SIZE, MIN_CELL_SIZE } from '../../constants/options';
+import { MAX_GRID_DIMENSION } from '../../constants/grid';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import { clampFixedPatternPlacement } from '../../simulation/patterns/fixedPattern';
 import { clampSeedParameters } from '../../simulation/seeding/seedPatterns';
@@ -27,6 +28,8 @@ const initialGridMetrics: GridMetrics = {
   autoRows: 0,
   maxColumns: 0,
   maxRows: 0,
+  viewportWidth: 0,
+  viewportHeight: 0,
 };
 
 export const createGridSlice: InstrumentSliceCreator<GridSlice> = (set) => ({
@@ -41,13 +44,29 @@ export const createGridSlice: InstrumentSliceCreator<GridSlice> = (set) => ({
     set({ cellSize: clampInteger(cellSize, MIN_CELL_SIZE, MAX_CELL_SIZE) });
   },
   setGridResolutionMode: (gridResolutionMode) => {
-    set({ gridResolutionMode });
+    set((state) => {
+      if (state.gridResolutionMode === gridResolutionMode) return state;
+      return {
+        gridResolutionMode,
+        ...(gridResolutionMode === 'manual' ? {
+          manualGridColumns: state.gridMetrics.columns || state.manualGridColumns,
+          manualGridRows: state.gridMetrics.rows || state.manualGridRows,
+        } : {}),
+      };
+    });
+  },
+  setGridDimensions: (columns, rows) => {
+    set((state) => ({
+      gridResolutionMode: 'manual',
+      manualGridColumns: clampManualGridCellCount(columns, state.gridMetrics.maxColumns),
+      manualGridRows: clampManualGridCellCount(rows, state.gridMetrics.maxRows),
+    }));
   },
   setManualGridColumns: (manualGridColumns) => {
     set((state) => ({
       manualGridColumns: clampManualGridCellCount(
         manualGridColumns,
-        state.gridMetrics.autoColumns,
+        state.gridMetrics.maxColumns,
       ),
     }));
   },
@@ -55,7 +74,7 @@ export const createGridSlice: InstrumentSliceCreator<GridSlice> = (set) => ({
     set((state) => ({
       manualGridRows: clampManualGridCellCount(
         manualGridRows,
-        state.gridMetrics.autoRows,
+        state.gridMetrics.maxRows,
       ),
     }));
   },
@@ -76,10 +95,16 @@ export const createGridSlice: InstrumentSliceCreator<GridSlice> = (set) => ({
         gridMetrics.autoColumns === nextGridMetrics.autoColumns &&
         gridMetrics.autoRows === nextGridMetrics.autoRows &&
         gridMetrics.maxColumns === nextGridMetrics.maxColumns &&
-        gridMetrics.maxRows === nextGridMetrics.maxRows
+        gridMetrics.maxRows === nextGridMetrics.maxRows &&
+        gridMetrics.viewportWidth === nextGridMetrics.viewportWidth &&
+        gridMetrics.viewportHeight === nextGridMetrics.viewportHeight
       ) {
         return state;
       }
+
+      const dimensionsChanged = gridMetrics.columns !== nextGridMetrics.columns
+        || gridMetrics.rows !== nextGridMetrics.rows;
+      if (!dimensionsChanged) return { gridMetrics: nextGridMetrics };
 
       const appliesSeed = !state.seedDesignerPreviewActive;
       const nextLineageEncoding = appliesSeed
@@ -103,9 +128,7 @@ export const createGridSlice: InstrumentSliceCreator<GridSlice> = (set) => ({
         ),
         gridMetrics: nextGridMetrics,
         lineageEncoding: nextLineageEncoding ?? state.lineageEncoding,
-        seedApplyToken: state.seedDesignerPreviewActive
-          ? state.seedApplyToken
-          : state.seedApplyToken + 1,
+        seedApplyToken: appliesSeed ? state.seedApplyToken + 1 : state.seedApplyToken,
         seedRegion,
         seedParameters: clampSeedParameters(
           state.seedPatternId,
@@ -124,7 +147,7 @@ function clampManualGridCellCount(value: number, maxValue: number) {
   const finiteValue = Number.isFinite(value) ? value : MINIMUM_GRID_CELLS;
   const finiteMaxValue = Number.isFinite(maxValue) && maxValue > 0
     ? maxValue
-    : Number.POSITIVE_INFINITY;
+    : MAX_GRID_DIMENSION;
 
   return clampInteger(finiteValue, MINIMUM_GRID_CELLS, finiteMaxValue);
 }

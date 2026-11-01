@@ -1,5 +1,12 @@
 import { SURFACE_COLOR_OPTIONS, type SurfaceColorMode } from './surface';
 
+export type SceneForm = 'plane' | 'planet';
+export const DEFAULT_SCENE_FORM: SceneForm = 'plane';
+export const SCENE_FORM_OPTIONS = [
+  { value: 'plane', label: 'Plane' },
+  { value: 'planet', label: 'Planet' },
+] as const;
+
 export type SceneGroundMode = 'off' | 'platform' | 'endless';
 export type SceneShadowQuality = 'off' | 'low' | 'medium' | 'high';
 export type SceneColorMode = SurfaceColorMode | 'clay';

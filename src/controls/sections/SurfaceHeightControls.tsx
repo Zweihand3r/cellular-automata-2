@@ -48,7 +48,7 @@ export function SurfaceHeightControls() {
         Heights are in cell widths
         and follow the existing Age and Trails timing.
         {surface === 'columns'
-          ? ' Cell sizing controls the footprint.'
+          ? ' Cityscape uses fixed, full-cell footprints.'
           : ' Landscape joins neighboring heights into a continuous surface.'}
       </ControlOverrideNote>
       <div>

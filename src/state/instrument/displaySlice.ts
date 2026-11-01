@@ -1,7 +1,5 @@
 import {
   DEFAULT_PLANET_ATMOSPHERE_MODE,
-  DEFAULT_PLANET_MAP_WIDTH,
-  DEFAULT_PLANET_PROJECTION,
   DEFAULT_PLANET_SPIN_RPM,
   MAX_PLANET_SPIN_RPM,
   MIN_PLANET_SPIN_RPM,
@@ -24,6 +22,7 @@ import {
   setCellHeightProfile,
 } from '../../constants/surface';
 import {
+  DEFAULT_SCENE_FORM,
   DEFAULT_SCENE_GROUND_MODE,
   DEFAULT_SCENE_PLATFORM_THICKNESS,
   DEFAULT_SCENE_PLATFORM_PADDING,
@@ -36,7 +35,6 @@ import {
 } from '../../constants/scene';
 import {
   PLANET_ATMOSPHERE_OPTIONS,
-  PLANET_DETAIL_OPTIONS,
 } from '../../constants/options';
 import type { PlanetAtmosphereMode } from '../../simulation/engine/engineTypes';
 import { clamp } from '../../utilities/numberUtils';
@@ -68,6 +66,7 @@ export const createDisplaySlice: InstrumentSliceCreator<DisplaySlice> = (
     }));
   },
   displayMode: DEFAULT_DISPLAY_MODE,
+  sceneForm: DEFAULT_SCENE_FORM,
   surfaceHeights: cloneSurfaceHeights(DEFAULT_SURFACE_HEIGHTS),
   surfaceType: DEFAULT_SURFACE_TYPE,
   surfaceColorMode: DEFAULT_SURFACE_COLOR_MODE,
@@ -81,11 +80,12 @@ export const createDisplaySlice: InstrumentSliceCreator<DisplaySlice> = (
   sceneCameraProjection: DEFAULT_CAMERA_PROJECTION,
   sceneCameraResetToken: 0,
   planetAtmosphereMode: DEFAULT_PLANET_ATMOSPHERE_MODE,
-  planetMapWidth: DEFAULT_PLANET_MAP_WIDTH,
-  planetProjection: DEFAULT_PLANET_PROJECTION,
   planetSpinRpm: DEFAULT_PLANET_SPIN_RPM,
   setDisplayMode: (displayMode) => {
     set({ displayMode });
+  },
+  setSceneForm: (sceneForm) => {
+    set({ sceneForm });
   },
   setSceneCameraProjection: (sceneCameraProjection) => {
     set({ sceneCameraProjection });
@@ -142,28 +142,10 @@ export const createDisplaySlice: InstrumentSliceCreator<DisplaySlice> = (
   setPlanetAtmosphereMode: (planetAtmosphereMode) => {
     set({ planetAtmosphereMode: clampPlanetAtmosphereMode(planetAtmosphereMode) });
   },
-  setPlanetMapWidth: (planetMapWidth) => {
-    set({ planetMapWidth: clampPlanetMapWidth(planetMapWidth) });
-  },
-  setPlanetProjection: (planetProjection) => {
-    set({ planetProjection });
-  },
   setPlanetSpinRpm: (planetSpinRpm) => {
     set({ planetSpinRpm: clampPlanetSpinRpm(planetSpinRpm) });
   },
 });
-
-function clampPlanetMapWidth(mapWidth: number) {
-  if (!Number.isFinite(mapWidth)) {
-    return DEFAULT_PLANET_MAP_WIDTH;
-  }
-
-  return PLANET_DETAIL_OPTIONS.reduce((closestOption, option) =>
-    Math.abs(option - mapWidth) < Math.abs(closestOption - mapWidth)
-      ? option
-      : closestOption,
-  );
-}
 
 function clampPlanetAtmosphereMode(mode: PlanetAtmosphereMode) {
   return PLANET_ATMOSPHERE_OPTIONS.includes(mode)

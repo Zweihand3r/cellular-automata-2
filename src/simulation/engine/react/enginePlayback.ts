@@ -22,7 +22,6 @@ export function startEnginePlaybackLoop({
     const { isPlaying: playing, speed: stepsPerSecond } = controlsRef.current;
     const stepDuration = 1000 / stepsPerSecond;
     const delta = time - lastTime;
-    let automataChanged = false;
     lastTime = time;
 
     if (playing) {
@@ -31,7 +30,6 @@ export function startEnginePlaybackLoop({
 
       while (elapsed >= stepDuration && steps < MAX_STEPS_PER_FRAME) {
         engine.stepForAnimationFrame();
-        automataChanged = true;
         elapsed -= stepDuration;
         steps += 1;
       }
@@ -39,9 +37,8 @@ export function startEnginePlaybackLoop({
       elapsed = 0;
     }
 
-    automataChanged = applyContinuousBrush() || automataChanged;
+    applyContinuousBrush();
     engine.renderViewAnimationFrame(
-      automataChanged,
       Math.max(0, Math.min(delta, MAX_FRAME_DELTA_MS)) / 1000,
     );
     frameRef.current = requestAnimationFrame(tick);

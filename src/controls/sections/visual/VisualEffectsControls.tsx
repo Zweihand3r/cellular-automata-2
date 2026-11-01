@@ -9,14 +9,15 @@ export function VisualEffectsControls() {
     (state) => state.cellSizingEnabled,
   );
   const displayMode = useInstrumentStore((state) => state.displayMode);
-  const effectsPaused = displayMode === 'spatial' || (cellSizingEnabled && displayMode === 'flat');
+  const form = useInstrumentStore((state) => state.sceneForm);
+  const effectsPaused = (displayMode === 'spatial' && form === 'plane') || (cellSizingEnabled && displayMode === 'flat');
 
   return (
     <div className="visual-effects-controls">
       {effectsPaused && (
         <ControlOverrideNote>
           {displayMode === 'spatial'
-            ? 'Glow and Persistence are paused in 2.5D views.'
+            ? 'Glow and Persistence are paused on raised Plane surfaces.'
             : 'Glow and Persistence are paused while cell sizing is enabled.'}
         </ControlOverrideNote>
       )}

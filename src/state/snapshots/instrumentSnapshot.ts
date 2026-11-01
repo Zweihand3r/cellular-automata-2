@@ -6,7 +6,6 @@ import {
   cloneSurfaceHeights,
 } from '../../constants/surface';
 import { hasMultipleLineages } from '../../constants/lineages';
-import { CELL_SIZE_OPTIONS } from '../../constants/options';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import {
   createRuleNeighborhoodMask,
@@ -156,6 +155,7 @@ function cloneSnapshotState(
     lineages: state.lineages.map((lineage) => ({ ...lineage })),
     selectedLineageId: state.selectedLineageId,
     displayMode: state.displayMode,
+    sceneForm: state.sceneForm,
     cameraNavigation: { ...state.cameraNavigation },
     surfaceHeights: cloneSurfaceHeights(state.surfaceHeights),
     surfaceType: state.surfaceType,
@@ -171,8 +171,6 @@ function cloneSnapshotState(
     wrapGrid: state.wrapGrid,
     viewportZoom: state.viewportZoom,
     planetAtmosphereMode: state.planetAtmosphereMode,
-    planetMapWidth: state.planetMapWidth,
-    planetProjection: state.planetProjection,
     planetSpinRpm: state.planetSpinRpm,
     rule: {
       ...state.rule,
@@ -250,6 +248,7 @@ function createInstrumentStatePatch(
     lineages: state.lineages.map((lineage) => ({ ...lineage })),
     selectedLineageId: state.selectedLineageId,
     displayMode: state.displayMode,
+    sceneForm: state.sceneForm,
     cameraNavigation: { ...state.cameraNavigation },
     surfaceHeights: cloneSurfaceHeights(state.surfaceHeights),
     surfaceType: state.surfaceType,
@@ -265,8 +264,6 @@ function createInstrumentStatePatch(
     wrapGrid: state.wrapGrid,
     viewportZoom: state.viewportZoom,
     planetAtmosphereMode: state.planetAtmosphereMode,
-    planetMapWidth: state.planetMapWidth,
-    planetProjection: state.planetProjection,
     planetSpinRpm: state.planetSpinRpm,
     rule: {
       ...state.rule,
@@ -329,13 +326,24 @@ function createSnapshotGridPatch(
     return {};
   }
 
-  const cellSize = selectSnapshotCellSize(snapshot.grid, options.gridMetrics);
+  const maximumColumns = options.gridMetrics?.maxColumns;
+  const maximumRows = options.gridMetrics?.maxRows;
+  if ((maximumColumns && snapshot.grid.columns > maximumColumns)
+    || (maximumRows && snapshot.grid.rows > maximumRows)) {
+    throw new Error('The snapshot grid exceeds this device’s supported resolution.');
+  }
+
+  const { cellSize, columns, rows } = snapshot.grid;
 
   return {
     cellSize,
     gridResolutionMode: 'manual' as const,
-    manualGridColumns: snapshot.grid.columns,
-    manualGridRows: snapshot.grid.rows,
+    manualGridColumns: columns,
+    manualGridRows: rows,
+    // Seed settings already use the restored dimensions; the engine must not reconcile them from the old grid.
+    ...(options.gridMetrics ? {
+      gridMetrics: { ...options.gridMetrics, cellSize, columns, rows },
+    } : {}),
   };
 }
 
@@ -359,52 +367,6 @@ function resolveSnapshotTargetGridMetrics(
     maxRows: snapshot.grid.rows,
     rows: snapshot.grid.rows,
   };
-}
-
-function selectSnapshotCellSize(
-  grid: NonNullable<FlatInstrumentSnapshot['grid']>,
-  gridMetrics?: GridMetrics,
-) {
-  const snapshotCellSize = normalizeCellSize(grid.cellSize);
-
-  if (!gridMetrics || canSupportGrid(grid, snapshotCellSize, gridMetrics)) {
-    return snapshotCellSize;
-  }
-
-  const supportedCellSize = [...CELL_SIZE_OPTIONS]
-    .sort((left, right) => right - left)
-    .find((cellSize) => canSupportGrid(grid, cellSize, gridMetrics));
-
-  return supportedCellSize ?? CELL_SIZE_OPTIONS[0] ?? 1;
-}
-
-function normalizeCellSize(cellSize: number) {
-  return CELL_SIZE_OPTIONS.includes(cellSize)
-    ? cellSize
-    : CELL_SIZE_OPTIONS.reduce((closestOption, option) =>
-        Math.abs(option - cellSize) < Math.abs(closestOption - cellSize)
-          ? option
-          : closestOption,
-      );
-}
-
-function canSupportGrid(
-  grid: NonNullable<FlatInstrumentSnapshot['grid']>,
-  cellSize: number,
-  gridMetrics: GridMetrics,
-) {
-  const estimatedAutoColumns = estimateAutoCellCount(gridMetrics.maxColumns, cellSize);
-  const estimatedAutoRows = estimateAutoCellCount(gridMetrics.maxRows, cellSize);
-
-  return grid.columns <= estimatedAutoColumns && grid.rows <= estimatedAutoRows;
-}
-
-function estimateAutoCellCount(maxCellCount: number, cellSize: number) {
-  if (!Number.isFinite(maxCellCount) || maxCellCount <= 0) {
-    return Number.POSITIVE_INFINITY;
-  }
-
-  return Math.max(1, Math.ceil(maxCellCount / cellSize));
 }
 
 function encodeGradientStops(

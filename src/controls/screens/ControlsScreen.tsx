@@ -74,11 +74,6 @@ const selectionControls: ControlReferenceItem[] = [
   { control: { type: 'key', label: 'Escape' }, action: 'Clear selection' },
 ];
 
-const planetViewControls: ControlReferenceItem[] = [
-  { control: { type: 'mouse-wheel', label: 'Mouse wheel' }, action: 'Zoom camera' },
-  { control: { type: 'mouse-button', button: 'left', label: 'LMB' }, action: 'Orbit camera' },
-];
-
 export function ControlsScreen({ onBack }: ControlsScreenProps) {
   const { contentRef, scrollbar } = usePanelScreenScroll({
     screen: 'controls',
@@ -112,8 +107,8 @@ export function ControlsScreen({ onBack }: ControlsScreenProps) {
           />
         )}
         <ControlReferenceGroup
-          title={displayMode === 'spatial' ? '2.5D view' : displayMode === 'planet' ? 'Planet view' : 'Flat view'}
-          items={displayMode === 'spatial' ? spatialViewControls : displayMode === 'planet' ? planetViewControls : flatViewControls}
+          title={displayMode === 'spatial' ? '2.5D view' : 'Flat view'}
+          items={displayMode === 'spatial' ? spatialViewControls : flatViewControls}
         />
         <ControlReferenceGroup
           title="Visual"

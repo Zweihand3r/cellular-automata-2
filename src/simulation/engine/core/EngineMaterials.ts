@@ -15,7 +15,6 @@ import {
   cellShapeToUniform,
   cellSizingModeToUniform,
 } from '../../shaders/cellSizing';
-import { fitTextureFragmentShader } from '../../shaders/fitTextureFragment';
 import { fullscreenVertexShader } from '../../shaders/fullscreenVertex';
 import { glowFragmentShader } from '../../shaders/glowFragment';
 import { lineageMutationFragmentShader } from '../../shaders/lineageMutationFragment';
@@ -79,7 +78,6 @@ export class EngineMaterials {
   readonly persistence: ShaderMaterial;
   readonly regionOutline: ShaderMaterial;
   readonly texture: ShaderMaterial;
-  readonly fittedTexture: ShaderMaterial;
 
   constructor({
     displayMode,
@@ -98,7 +96,7 @@ export class EngineMaterials {
       ageLayerEnabled: visualSettings.visualLayers.age,
       monoColorEnabled: visualSettings.monoColorEnabled,
     });
-    const cellShape = displayMode === 'flat'
+    const cellShape = displayMode === 'flat' && visualSettings.outputMode === 'composed'
       ? cellShapeToUniform(visualSettings.cellShape)
       : 0;
     const regionSelectorKind = getRuleSplitSelectorShaderKind(
@@ -165,7 +163,7 @@ export class EngineMaterials {
         ...createRuleSplitSelectorMaterialUniforms(ruleSplitSettings.selector),
         cellSizingEnabled: {
           value: visualSettings.outputMode === 'composed'
-            && visualSettings.cellSizingEnabled && displayMode !== 'planet',
+            && visualSettings.cellSizingEnabled && displayMode === 'flat',
         },
         livingCellSizingMode: {
           value: cellSizingModeToUniform(visualSettings.cellSizing.living.mode),
@@ -385,7 +383,6 @@ export class EngineMaterials {
         fittedScale: { value: new Vector2(1, 1) },
         viewportOrigin: { value: viewportOrigin.clone() },
         viewportZoom: { value: viewportZoom },
-        useViewportTransform: { value: 1 },
         regionAColor: { value: createVector(regionOverlaySettings.regionAColor) },
         regionBColor: { value: createVector(regionOverlaySettings.regionBColor) },
         ...createRuleSplitSelectorMaterialUniforms(ruleSplitSettings.selector),
@@ -408,15 +405,6 @@ export class EngineMaterials {
           value: createVector(visualSettings.backgroundColor),
         },
         cellShape: { value: cellShape },
-      },
-    });
-    this.fittedTexture = new ShaderMaterial({
-      vertexShader: fullscreenVertexShader,
-      fragmentShader: fitTextureFragmentShader,
-      uniforms: {
-        sourceTexture: { value: targets.persistenceReadTarget.texture },
-        fittedScale: { value: new Vector2(1, 1) },
-        backgroundColor: { value: createVector(CANVAS_BACKGROUND_COLOR) },
       },
     });
   }
@@ -471,6 +459,5 @@ export class EngineMaterials {
     this.persistence.dispose();
     this.regionOutline.dispose();
     this.texture.dispose();
-    this.fittedTexture.dispose();
   }
 }

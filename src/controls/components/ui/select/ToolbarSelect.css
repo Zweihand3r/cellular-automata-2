@@ -27,6 +27,10 @@
   color: var(--text-primary);
 }
 
+.custom-select.toolbar-select.is-icon-only {
+  padding: 0 5px;
+}
+
 .custom-select.toolbar-select .custom-select-chevron {
   width: 11px;
   height: 11px;

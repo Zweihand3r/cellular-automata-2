@@ -24,6 +24,7 @@ import {
 export type AttachEnginePointerInputOptions = BrushStateRefs & {
   canvas: HTMLCanvasElement;
   displayModeRef: MutableValueRef<DisplayMode>;
+  seedPreviewVisibleRef: MutableValueRef<boolean>;
   engineRef: EngineRef;
   viewportZoomRef: MutableValueRef<number>;
   activeCanvasToolRef: MutableValueRef<CanvasTool>;
@@ -41,6 +42,7 @@ export type EnginePointerInputBinding = {
 export function attachEnginePointerInput({
   canvas,
   displayModeRef,
+  seedPreviewVisibleRef,
   engineRef,
   viewportZoomRef,
   brushApplicationModeRef,
@@ -133,7 +135,7 @@ export function attachEnginePointerInput({
     const engine = engineRef.current;
     const bounds = selectionBoundsRef.current;
 
-    if (activeCanvasToolRef.current !== 'selection' || displayModeRef.current !== 'flat'
+    if (seedPreviewVisibleRef.current || activeCanvasToolRef.current !== 'selection' || displayModeRef.current !== 'flat'
       || !engine || !bounds || !getViewportPointFromPointer(event)) {
       return null;
     }
@@ -262,6 +264,13 @@ export function attachEnginePointerInput({
   };
 
   const handlePointerDown = (event: PointerEvent) => {
+    if (seedPreviewVisibleRef.current) {
+      if ((event.button === 0 || event.button === 1) && getBrushCellFromPointer(event)) {
+        event.preventDefault();
+        startPan(event);
+      }
+      return;
+    }
     if (displayModeRef.current !== 'flat') {
       return;
     }
@@ -395,6 +404,8 @@ export function attachEnginePointerInput({
       return;
     }
 
+    if (seedPreviewVisibleRef.current) return;
+
     if (activeCanvasToolRef.current !== 'brush') {
       updateSelectionHover(event);
       return;
@@ -476,7 +487,7 @@ export function attachEnginePointerInput({
   };
 
   const handleContextMenu = (event: MouseEvent) => {
-    if (displayModeRef.current !== 'flat') {
+    if (seedPreviewVisibleRef.current || displayModeRef.current !== 'flat') {
       event.preventDefault();
       return;
     }
@@ -508,7 +519,7 @@ export function attachEnginePointerInput({
   };
 
   const handleWheel = (event: WheelEvent) => {
-    if (displayModeRef.current !== 'flat') {
+    if (!seedPreviewVisibleRef.current && displayModeRef.current !== 'flat') {
       return;
     }
 
@@ -521,7 +532,7 @@ export function attachEnginePointerInput({
       return;
     }
 
-    if (activeCanvasToolRef.current === 'brush') {
+    if (!seedPreviewVisibleRef.current && activeCanvasToolRef.current === 'brush') {
       return;
     }
 

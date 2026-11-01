@@ -47,6 +47,7 @@ export function ImageSeedControls({
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isDecoding, setIsDecoding] = useState(false);
   const imageSeedAsset = useInstrumentStore((state) => state.imageSeedAsset);
+  const autoResolution = useInstrumentStore((state) => state.gridResolutionMode !== 'manual');
   const imageSeedFit = useInstrumentStore((state) => state.imageSeedFit);
   const imageSeedInterpretation = useInstrumentStore(
     (state) => state.imageSeedInterpretation,
@@ -228,7 +229,7 @@ export function ImageSeedControls({
         />
       </ControlRow>
 
-      {showCellSizeControl && (
+      {showCellSizeControl && autoResolution && (
         <CellSizeControl />
       )}
 

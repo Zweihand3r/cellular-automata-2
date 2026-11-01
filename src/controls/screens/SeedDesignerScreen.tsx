@@ -17,7 +17,6 @@ import { PatternCollectionList } from '../components/domain/patterns/PatternColl
 import { Button } from '../components/ui/Button';
 import { CompactActionList } from '../components/ui/CompactActionList';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
-import { ControlOverrideNote } from '../components/layout/ControlOverrideNote';
 import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
 import { Switch } from '../components/ui/Switch';
 import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
@@ -69,9 +68,7 @@ export function SeedDesignerScreen({
   const fixedSeedPatternId = useInstrumentStore(
     (state) => state.fixedSeedPattern.patternId,
   );
-  const displayMode = useInstrumentStore((state) => state.displayMode);
   const selectSeedMode = useInstrumentStore((state) => state.selectSeedMode);
-  const selectSeedPreset = useInstrumentStore((state) => state.selectSeedPreset);
   const selectSeedPresetPreview = useInstrumentStore((state) => state.selectSeedPresetPreview);
   const selectFixedSeedPatternPreview = useInstrumentStore(
     (state) => state.selectFixedSeedPatternPreview,
@@ -83,7 +80,6 @@ export function SeedDesignerScreen({
   const pattern = getSeedPattern(seedPatternId);
   const isImageMode = seedModeId === 'image';
   const isFixedMode = seedModeId === 'fixed';
-  const isPlanetMode = displayMode === 'planet';
   const visiblePresets = showCurrentModeOnly
     ? isImageMode || isFixedMode
       ? []
@@ -106,12 +102,7 @@ export function SeedDesignerScreen({
       <PanelScreenHeader
         actions={(
           <CollapseSectionsButton
-            sectionIds={isPlanetMode
-              ? ['seed-designer-presets']
-              : [
-                  'seed-designer-patterns',
-                  'seed-designer-presets',
-                ]}
+            sectionIds={['seed-designer-patterns', 'seed-designer-presets']}
           />
         )}
         title="Seed Designer"
@@ -122,138 +113,129 @@ export function SeedDesignerScreen({
         className="seed-designer-content"
         ref={contentRef}
       >
-        {!isPlanetMode && (
-          <PanelScreenInset className="seed-designer-editor">
-            {displayMode === 'spatial' && (
-              <ControlOverrideNote>
-                Seed preview is available in Flat view. Apply to seed the shared grid.
-              </ControlOverrideNote>
-            )}
-            <ControlFieldRow
-              label={<ControlLockLabel label="Mode" target="seedMode" />}
-            >
-              <Select
-                ariaLabel="Seed designer mode"
-                value={seedModeId}
-                options={[
-                  ...SEED_PATTERNS.map((seedPattern) => ({
-                    value: seedPattern.id,
-                    label: seedPattern.name,
-                  })),
-                  { value: 'fixed', label: 'Fixed' },
-                  { value: 'image', label: 'Image' },
-                ]}
-                onChange={(nextModeId) =>
-                  selectSeedMode(nextModeId as SeedModeId)}
-              />
-            </ControlFieldRow>
+        <PanelScreenInset className="seed-designer-editor">
+          <ControlFieldRow
+            label={<ControlLockLabel label="Mode" target="seedMode" />}
+          >
+            <Select
+              ariaLabel="Seed designer mode"
+              value={seedModeId}
+              options={[
+                ...SEED_PATTERNS.map((seedPattern) => ({
+                  value: seedPattern.id,
+                  label: seedPattern.name,
+                })),
+                { value: 'fixed', label: 'Fixed' },
+                { value: 'image', label: 'Image' },
+              ]}
+              onChange={(nextModeId) =>
+                selectSeedMode(nextModeId as SeedModeId)}
+            />
+          </ControlFieldRow>
 
-            {isImageMode ? (
-              <ImageSeedControls
-                liveApply={false}
-                showCellSizeControl
-              />
-            ) : (
-              <>
-                {isFixedMode ? (
-                  <InstrumentFixedSeedDesignerControls
-                    onPatternCatalogueOpen={onPatternCatalogueOpen}
-                  />
-                ) : (
-                  <>
-                    {pattern.stochastic && (
-                      <SeedValueControl
-                        actionIcon={<Dices size={18} strokeWidth={2.25} />}
-                        actionLabel="New seed value"
-                        value={seedValue}
-                        onChange={setSeedValue}
-                        onReroll={randomizeSeedValue}
-                      />
-                    )}
-
-                    <InstrumentSeedParameterControls
-                      gridMetrics={gridMetrics}
-                      liveApply={false}
-                      parameters={seedParameters}
-                      patternId={seedPatternId}
-                      region={seedRegion}
-                    />
-
-                    <InstrumentSeedRegionControls
-                      gridMetrics={gridMetrics}
-                      liveApply={false}
-                      region={seedRegion}
-                    />
-
-                    <Switch
-                      checked={seedInverted}
-                      label="Invert seed"
-                      onChange={setSeedInverted}
-                    />
-                  </>
-                )}
-
-                <ControlFieldRow
-                  label={(
-                    <ControlLockLabel
-                      label="Age Stamp"
-                      target="seedAgeStamp"
+          {isImageMode ? (
+            <ImageSeedControls
+              liveApply={false}
+              showCellSizeControl
+            />
+          ) : (
+            <>
+              {isFixedMode ? (
+                <InstrumentFixedSeedDesignerControls
+                  onPatternCatalogueOpen={onPatternCatalogueOpen}
+                />
+              ) : (
+                <>
+                  {pattern.stochastic && (
+                    <SeedValueControl
+                      actionIcon={<Dices size={18} strokeWidth={2.25} />}
+                      actionLabel="New seed value"
+                      value={seedValue}
+                      onChange={setSeedValue}
+                      onReroll={randomizeSeedValue}
                     />
                   )}
-                >
-                  <Select
-                    ariaLabel="Seed designer age stamp"
-                    value={seedAgeStampMode}
-                    options={SEED_AGE_STAMP_OPTIONS}
-                    onChange={(nextAgeStampMode) =>
-                      setSeedAgeStampMode(nextAgeStampMode as SeedAgeStampMode)
-                    }
+
+                  <InstrumentSeedParameterControls
+                    gridMetrics={gridMetrics}
+                    liveApply={false}
+                    parameters={seedParameters}
+                    patternId={seedPatternId}
+                    region={seedRegion}
                   />
-                </ControlFieldRow>
-              </>
-            )}
 
-            {(!isImageMode || imageSeedInterpretation !== 'hue') && (
-              <SeedLineageStampControl hideWhenSingleLineage />
-            )}
+                  <InstrumentSeedRegionControls
+                    gridMetrics={gridMetrics}
+                    liveApply={false}
+                    region={seedRegion}
+                  />
 
-            <div className="seed-designer-actions">
-              <Button
-                icon={<Grid2x2Check size={14} strokeWidth={2.4} />}
-                onClick={handleApply}
+                  <Switch
+                    checked={seedInverted}
+                    label="Invert seed"
+                    onChange={setSeedInverted}
+                  />
+                </>
+              )}
+
+              <ControlFieldRow
+                label={(
+                  <ControlLockLabel
+                    label="Age Stamp"
+                    target="seedAgeStamp"
+                  />
+                )}
               >
-                Apply
-              </Button>
-              <Button
-                icon={<CornerDownLeft size={14} strokeWidth={2.4} />}
-                onClick={handleApplyAndBack}
-              >
-                Apply & Back
-              </Button>
-            </div>
+                <Select
+                  ariaLabel="Seed designer age stamp"
+                  value={seedAgeStampMode}
+                  options={SEED_AGE_STAMP_OPTIONS}
+                  onChange={(nextAgeStampMode) =>
+                    setSeedAgeStampMode(nextAgeStampMode as SeedAgeStampMode)
+                  }
+                />
+              </ControlFieldRow>
+            </>
+          )}
 
-            <div className="seed-designer-divider" />
+          {(!isImageMode || imageSeedInterpretation !== 'hue') && (
+            <SeedLineageStampControl hideWhenSingleLineage />
+          )}
 
-            <SeedLockBehaviorControl />
-          </PanelScreenInset>
-        )}
+          <div className="seed-designer-actions">
+            <Button
+              icon={<Grid2x2Check size={14} strokeWidth={2.4} />}
+              onClick={handleApply}
+            >
+              Apply
+            </Button>
+            <Button
+              icon={<CornerDownLeft size={14} strokeWidth={2.4} />}
+              onClick={handleApplyAndBack}
+            >
+              Apply & Back
+            </Button>
+          </div>
+
+          <div className="seed-designer-divider" />
+
+          <SeedLockBehaviorControl />
+        </PanelScreenInset>
 
         <CollapsibleSectionStack>
-          {!isPlanetMode && (
-            <CollapsibleSection
-              sectionId="seed-designer-patterns"
-              title="Patterns"
-            >
-              <PatternCollectionList
-                onBrowse={onPatternCatalogueOpen}
-                onSelect={(patternId) => {
-                  if (!isFixedMode || patternId !== fixedSeedPatternId) {
-                    selectFixedSeedPatternPreview(patternId);
-                  }
-                }}
-              />
-            </CollapsibleSection>
-          )}
+          <CollapsibleSection
+            sectionId="seed-designer-patterns"
+            title="Patterns"
+          >
+            <PatternCollectionList
+              onBrowse={onPatternCatalogueOpen}
+              onSelect={(patternId) => {
+                if (!isFixedMode || patternId !== fixedSeedPatternId) {
+                  selectFixedSeedPatternPreview(patternId);
+                }
+              }}
+            />
+          </CollapsibleSection>
 
           <CollapsibleSection
             sectionId="seed-designer-presets"
@@ -262,7 +244,7 @@ export function SeedDesignerScreen({
             {!isImageMode && !isFixedMode && (
               <InstrumentSeedRegionControls
                 gridMetrics={gridMetrics}
-                liveApply={isPlanetMode}
+                liveApply={false}
                 region={seedRegion}
                 variant="compact"
               />
@@ -281,11 +263,6 @@ export function SeedDesignerScreen({
                 id: preset.id,
                 label: preset.name,
                 onSelect: () => {
-                  if (isPlanetMode) {
-                    selectSeedPreset(preset);
-                    return;
-                  }
-
                   selectSeedPresetPreview(preset);
                 },
               }))}

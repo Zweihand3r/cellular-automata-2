@@ -32,7 +32,6 @@ export type ControlSectionId =
   | 'grid'
   | 'scene'
   | 'camera'
-  | 'planet'
   | 'brush'
   | 'selection'
   | 'patterns'
@@ -121,7 +120,6 @@ const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   grid: true,
   scene: true,
   camera: true,
-  planet: false,
   brush: true,
   selection: false,
   patterns: false,

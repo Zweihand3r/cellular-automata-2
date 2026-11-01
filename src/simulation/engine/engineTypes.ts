@@ -12,6 +12,7 @@ import type {
   SurfaceColorMode,
 } from '../../constants/surface';
 import type {
+  SceneForm,
   SceneGroundMode,
   SceneShadowQuality,
 } from '../../constants/scene';
@@ -33,7 +34,9 @@ export type AutomataEngineOptions = {
   canvas: HTMLCanvasElement;
   cellSize: number;
   gridResolution: GridResolutionSettings;
+  viewportZoom: number;
   displayMode: DisplayMode;
+  sceneForm: SceneForm;
   cameraNavigation: CameraNavigationSettings;
   planetViewSettings: PlanetViewSettings;
   wrapGrid: boolean;
@@ -99,15 +102,11 @@ export type EngineVisualSettings = {
 
 export type PlanetViewSettings = {
   atmosphereMode: PlanetAtmosphereMode;
-  distance: number;
-  mapWidth: number;
-  projection: PlanetProjectionMode;
   spinRpm: number;
   tilt: number;
 };
 
 export type PlanetAtmosphereMode = 'none' | 'rim' | 'haze' | 'bulb';
-export type PlanetProjectionMode = 'sphere' | 'plane';
 
 export type GridMetrics = {
   columns: number;
@@ -117,6 +116,8 @@ export type GridMetrics = {
   autoRows: number;
   maxColumns: number;
   maxRows: number;
+  viewportWidth?: number;
+  viewportHeight?: number;
 };
 
 export type GridResolutionMode = 'manual' | 'auto-odd' | 'auto-even';

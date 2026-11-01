@@ -6,6 +6,7 @@ import type {
   SurfaceColorMode,
 } from '../../constants/surface';
 import type {
+  SceneForm,
   SceneGroundMode,
   SceneShadowQuality,
 } from '../../constants/scene';
@@ -16,7 +17,6 @@ import type {
 } from '../../constants/visualLayers';
 import type {
   PlanetAtmosphereMode,
-  PlanetProjectionMode,
 } from '../../simulation/engine/engineTypes';
 import type {
   BrushShape,
@@ -56,7 +56,7 @@ import type { CellShape } from '../../constants/cellShapes';
 import type { CellSizingSettings } from '../../constants/cellSizing';
 import type { EmbeddedUserPattern } from '../../simulation/patterns/userPattern';
 
-export const INSTRUMENT_SNAPSHOT_VERSION = 14;
+export const INSTRUMENT_SNAPSHOT_VERSION = 15;
 
 export type InstrumentSnapshotGradientStop = [
   color: string,
@@ -98,6 +98,7 @@ export type FlatInstrumentSnapshotState = {
   lineages: Lineage[];
   selectedLineageId: number;
   displayMode: DisplayMode;
+  sceneForm: SceneForm;
   cameraNavigation: CameraNavigationSettings;
   surfaceHeights: SurfaceHeightSettings;
   surfaceType: SurfaceType;
@@ -113,8 +114,6 @@ export type FlatInstrumentSnapshotState = {
   wrapGrid: boolean;
   viewportZoom: number;
   planetAtmosphereMode: PlanetAtmosphereMode;
-  planetMapWidth: number;
-  planetProjection: PlanetProjectionMode;
   planetSpinRpm: number;
   rule: Moore8Rule;
   ruleNeighborhood: RuleNeighborhoodId;

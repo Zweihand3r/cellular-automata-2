@@ -61,7 +61,8 @@ function ComposedVisualSection({
   onVisualCustomizationOpen,
 }: VisualSectionProps) {
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
-  const clayActive = useInstrumentStore((state) => state.displayMode === 'spatial' && state.sceneClayEnabled);
+  const displayMode = useInstrumentStore((state) => state.displayMode);
+  const clayActive = useInstrumentStore((state) => state.displayMode === 'spatial' && state.sceneForm === 'plane' && state.sceneClayEnabled);
   const visualLayers = useInstrumentStore((state) => state.visualLayers);
   const noCellColorsVisible = useInstrumentStore(selectNoCellColorsVisible);
   const trailOnset = useInstrumentStore((state) => state.trailOnset);
@@ -320,7 +321,7 @@ function ComposedVisualSection({
         title="Trails"
       />
 
-      <CompactCellSizingSummary />
+      {displayMode === 'flat' && <CompactCellSizingSummary />}
     </CollapsibleSection>
   );
 }

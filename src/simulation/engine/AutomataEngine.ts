@@ -1,4 +1,6 @@
 import { DataTexture, Vector2, type Texture } from 'three';
+import type { SceneForm } from '../../constants/scene';
+import { MAX_GRID_DIMENSION } from '../../constants/grid';
 import type { DisplayMode } from '../../constants/displayModes';
 import type { CameraNavigationSettings } from '../../constants/camera';
 import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
@@ -81,16 +83,17 @@ export class AutomataEngine {
   private readonly previewPass: PreviewPass;
   private readonly seedPreviewPass: SeedPreviewPass;
   private readonly regionOutlinePass: RegionOutlinePass;
-  private readonly viewport: ViewportController;
+  private readonly flatViewport: ViewportController;
+  private readonly previewViewport = new ViewportController();
   private readonly emptyMaskTexture: DataTexture;
   private readonly onGridMetricsChange?: (metrics: GridMetrics) => void;
   private readonly onViewportZoomChange?: (viewportZoom: number) => void;
   private readonly cellSize: number;
   private readonly gridResolution: GridResolutionSettings;
   private displayMode: DisplayMode;
+  private sceneForm: SceneForm;
   private canvasWidth = 0;
   private canvasHeight = 0;
-  private planetViewSettings: PlanetViewSettings;
   private visualSettings: EngineVisualSettings;
   private seedSource: SeedSource;
   private selectedLineageId: number;
@@ -106,7 +109,9 @@ export class AutomataEngine {
     canvas,
     cellSize,
     gridResolution,
+    viewportZoom,
     displayMode,
+    sceneForm,
     cameraNavigation,
     planetViewSettings,
     wrapGrid,
@@ -122,7 +127,7 @@ export class AutomataEngine {
     this.cellSize = cellSize;
     this.gridResolution = gridResolution;
     this.displayMode = displayMode;
-    this.planetViewSettings = planetViewSettings;
+    this.sceneForm = sceneForm;
     this.visualSettings = visualSettings;
     this.seedSource = seedSource;
     this.selectedLineageId = selectedLineageId;
@@ -131,7 +136,8 @@ export class AutomataEngine {
     this.regionOverlaySettings = regionOverlaySettings;
     this.onGridMetricsChange = onGridMetricsChange;
     this.onViewportZoomChange = onViewportZoomChange;
-    this.viewport = new ViewportController();
+    this.flatViewport = new ViewportController();
+    this.flatViewport.setZoom(viewportZoom);
     this.emptyMaskTexture = createMaskTexture({
       width: 1,
       height: 1,
@@ -147,15 +153,17 @@ export class AutomataEngine {
       ruleSplitSettings,
       regionOverlaySettings,
       visualSettings,
-      viewportOrigin: this.viewport.origin,
-      viewportZoom: this.viewport.viewportZoom,
+      viewportOrigin: this.flatViewport.origin,
+      viewportZoom: this.flatViewport.viewportZoom,
     });
     this.resources = new EngineResources(
       canvas,
       this.materials.display,
       planetViewSettings,
       displayMode,
+      sceneForm,
       cameraNavigation,
+      visualSettings.sceneCameraProjection,
     );
     this.simulationPass = new SimulationPass(
       this.resources,
@@ -214,6 +222,10 @@ export class AutomataEngine {
     this.applySeed(this.seedSource);
   }
 
+  private get viewport() {
+    return this.seedPreviewPass.isVisible ? this.previewViewport : this.flatViewport;
+  }
+
   resize(width: number, height: number) {
     if (width <= 0 || height <= 0) {
       return;
@@ -230,6 +242,7 @@ export class AutomataEngine {
       return;
     }
 
+    this.emitGridMetrics();
     this.render();
   }
 
@@ -303,6 +316,7 @@ export class AutomataEngine {
   }
 
   setVisualSettings(visualSettings: EngineVisualSettings) {
+    this.resources.setCameraProjection(visualSettings.sceneCameraProjection);
     this.visualSettings = visualSettings;
     this.simulationPass.setVisualSettings(visualSettings);
     const liveCellsVisible = areLivingCellColorsVisible({
@@ -506,7 +520,11 @@ export class AutomataEngine {
   }
 
   setSeedPreviewOverlay(seedPreviewOverlay: SeedPreviewOverlay) {
+    const wasVisible = this.seedPreviewPass.isVisible;
     this.seedPreviewPass.setPreviewOverlay(seedPreviewOverlay);
+    this.resources.setPreviewActive(this.seedPreviewPass.isVisible);
+    if (!wasVisible && this.seedPreviewPass.isVisible) this.previewViewport.setZoom(1);
+    this.viewport.syncUniforms(this.materials);
     this.render();
   }
 
@@ -561,7 +579,7 @@ export class AutomataEngine {
 
     if (this.viewport.zoomAt(fittedPoint, direction)) {
       this.viewport.syncUniforms(this.materials);
-      this.onViewportZoomChange?.(this.viewport.viewportZoom);
+      if (!this.seedPreviewPass.isVisible) this.onViewportZoomChange?.(this.viewport.viewportZoom);
       this.render();
     }
   }
@@ -569,9 +587,9 @@ export class AutomataEngine {
   setViewportZoom(viewportZoom: number, anchor: ViewportPoint = { x: 0.5, y: 0.5 }) {
     const fittedAnchor = this.getFittedViewportPoint(anchor) ?? { x: 0.5, y: 0.5 };
 
-    if (this.viewport.setZoom(viewportZoom, fittedAnchor)) {
+    if (this.flatViewport.setZoom(viewportZoom, fittedAnchor)) {
       this.viewport.syncUniforms(this.materials);
-      this.onViewportZoomChange?.(this.viewport.viewportZoom);
+      if (!this.seedPreviewPass.isVisible) this.onViewportZoomChange?.(this.viewport.viewportZoom);
       this.render();
     }
   }
@@ -584,20 +602,18 @@ export class AutomataEngine {
     this.displayMode = displayMode;
     this.syncCellPresentationUniforms();
     this.resources.setDisplayMode(displayMode);
-    this.resizeToCurrentMode();
+    this.render();
   }
 
-  setPlanetViewSettings(planetViewSettings: PlanetViewSettings) {
-    const previousMapWidth = this.planetViewSettings.mapWidth;
+  setSceneForm(sceneForm: SceneForm) {
+    if (sceneForm === this.sceneForm) return;
+    this.sceneForm = sceneForm;
+    this.resources.setSceneForm(sceneForm);
+    this.render();
+  }
 
-    this.planetViewSettings = planetViewSettings;
-    this.resources.setPlanetViewSettings(planetViewSettings);
-
-    if (this.displayMode === 'planet' && planetViewSettings.mapWidth !== previousMapWidth) {
-      this.resizeToCurrentMode();
-      return;
-    }
-
+  setPlanetViewSettings(settings: PlanetViewSettings) {
+    this.resources.setPlanetViewSettings(settings);
     this.render();
   }
 
@@ -663,13 +679,17 @@ export class AutomataEngine {
   }
 
   stepForAnimationFrame() {
-    // Flat effects advance per step; spatial display can present the batch's final state.
-    if (this.displayMode !== 'spatial') {
+    if (this.displayMode === 'flat') {
       this.step();
       return;
     }
 
     this.simulationPass.step();
+    // Plain Planet retains per-step texture effects, but presents once per frame.
+    if (this.sceneForm === 'planet') {
+      this.renderDisplayTarget();
+      this.latestOutputTexture = this.renderOutputTexture();
+    }
     this.spatialRenderPending = true;
   }
 
@@ -683,37 +703,23 @@ export class AutomataEngine {
     this.render();
   }
 
-  renderViewAnimationFrame(automataFrameRendered = false, deltaSeconds = 0) {
-    if (this.displayMode === 'spatial') {
-      // Camera damping runs once per animation frame, independent of simulation steps.
-      const cameraChanged = this.resources.updateSceneCamera(deltaSeconds);
-      if (this.spatialRenderPending) {
-        this.render();
-      } else if (this.latestOutputTexture && cameraChanged) {
-        this.presentOutputTexture(this.latestOutputTexture, { advanceAnimation: false });
-      }
-      return;
+  renderViewAnimationFrame(deltaSeconds = 0) {
+    if (this.displayMode !== 'spatial' || this.seedPreviewPass.isVisible) return;
+    const viewChanged = this.resources.updateSceneCamera(deltaSeconds);
+    if (this.spatialRenderPending) {
+      this.flushPendingPresentation();
+    } else if (this.latestOutputTexture && viewChanged) {
+      this.presentOutputTexture(this.latestOutputTexture);
     }
-    if (
-      this.displayMode !== 'planet' ||
-      this.planetViewSettings.projection !== 'sphere' ||
-      automataFrameRendered
-    ) {
-      return;
-    }
+  }
 
-    if (!this.latestOutputTexture) {
+  private flushPendingPresentation() {
+    if (this.sceneForm === 'planet' && this.latestOutputTexture) {
+      this.presentOutputTexture(this.latestOutputTexture);
+      this.spatialRenderPending = false;
+    } else {
       this.render();
-      return;
     }
-
-    this.resources.renderPlanetTexture(
-      this.latestOutputTexture,
-      this.regionOverlaySettings,
-      this.ruleSplitSettings.selector,
-      this.targets.width,
-      this.targets.height,
-    );
   }
 
   render() {
@@ -729,9 +735,9 @@ export class AutomataEngine {
     if (this.displayMode !== 'flat' || this.canvasWidth <= 0 || this.canvasHeight <= 0) return null;
     const bounds = intersectGridRect(requestedBounds, this.targets.width, this.targets.height);
     if (!bounds) return null;
-    const fittedScale = this.getFlatFittedScale();
+    const fittedScale = this.getFlatFittedScale(false);
     const { width, height } = this.resources.renderer.domElement;
-    const zoom = this.viewport.viewportZoom;
+    const zoom = this.flatViewport.viewportZoom;
     return {
       width: Math.max(1, Math.round(bounds.width / this.targets.width * width * fittedScale.x * zoom)),
       height: Math.max(1, Math.round(bounds.height / this.targets.height * height * fittedScale.y * zoom)),
@@ -740,7 +746,7 @@ export class AutomataEngine {
 
   captureImage(settings: ImageExportSettings, selection?: GridRect) {
     const contextLost = this.resources.renderer.getContext().isContextLost();
-    if (this.spatialRenderPending && !contextLost) this.render();
+    if (this.spatialRenderPending && !contextLost) this.flushPendingPresentation();
     const outputTexture = this.latestOutputTexture;
     if (!outputTexture || contextLost) {
       throw new Error('The canvas is not ready for image export.');
@@ -762,11 +768,11 @@ export class AutomataEngine {
 
     try {
       // Re-present the composed image without advancing simulation or Persistence history.
-      this.presentOutputTexture(outputTexture, { overlays: false, advanceAnimation: false });
+      this.presentOutputTexture(outputTexture, { overlays: false });
       return captureCanvasImage(this.resources.renderer.domElement, settings);
     } finally {
       // toBlob has already copied the clean frame, so editing overlays can return immediately.
-      this.presentOutputTexture(outputTexture, { advanceAnimation: false });
+      this.presentOutputTexture(outputTexture);
     }
   }
 
@@ -792,53 +798,51 @@ export class AutomataEngine {
       autoRows: autoGridSize.height,
       maxColumns: maxGridSize.width,
       maxRows: maxGridSize.height,
+      viewportWidth: this.canvasWidth,
+      viewportHeight: this.canvasHeight,
     };
   }
 
   private presentOutputTexture(
     outputTexture: Texture,
-    { overlays = true, advanceAnimation = true }: {
+    { overlays = true }: {
       overlays?: boolean;
-      advanceAnimation?: boolean;
     } = {},
   ) {
+    if (overlays && this.seedPreviewPass.isVisible) {
+      this.syncFittedScaleUniforms();
+      this.viewport.syncUniforms(this.materials);
+      this.seedPreviewPass.render(outputTexture, this.visualSettings);
+      return;
+    }
     if (this.displayMode === 'spatial') {
-      this.resources.renderSurfaceTexture(
-        this.targets.readTarget.texture,
-        outputTexture,
-        this.targets.width,
-        this.targets.height,
-        this.visualSettings,
-        this.ruleSplitSettings,
-        overlays ? this.regionOverlaySettings : { ...this.regionOverlaySettings, visible: false },
-      );
-      return;
-    }
-    if (this.displayMode === 'planet' && this.planetViewSettings.projection === 'sphere') {
-      this.resources.renderPlanetTexture(
-        outputTexture,
-        overlays ? this.regionOverlaySettings : { ...this.regionOverlaySettings, visible: false },
-        this.ruleSplitSettings.selector,
-        this.targets.width,
-        this.targets.height,
-        advanceAnimation,
-      );
-      return;
-    }
-
-    if (this.displayMode === 'planet') {
-      this.renderFittedTexture(outputTexture);
-      if (overlays) this.regionOutlinePass.render(this.regionOverlaySettings, 'fitted');
+      if (this.sceneForm === 'planet') {
+        this.resources.renderPlanetTexture(
+          outputTexture,
+          overlays ? this.regionOverlaySettings : { ...this.regionOverlaySettings, visible: false },
+          this.ruleSplitSettings.selector,
+          this.targets.width,
+          this.targets.height,
+        );
+      } else {
+        this.resources.renderSurfaceTexture(
+          this.targets.readTarget.texture,
+          outputTexture,
+          this.targets.width,
+          this.targets.height,
+          this.visualSettings,
+          this.ruleSplitSettings,
+          overlays ? this.regionOverlaySettings : { ...this.regionOverlaySettings, visible: false },
+        );
+      }
       return;
     }
 
     this.renderViewportTexture(outputTexture);
     if (!overlays) return;
-    if (!this.seedPreviewPass.render(outputTexture, this.visualSettings)) {
-      this.previewPass.render(outputTexture);
-    }
+    this.previewPass.render(outputTexture);
 
-    this.regionOutlinePass.render(this.regionOverlaySettings, 'viewport');
+    this.regionOutlinePass.render(this.regionOverlaySettings);
     this.previewPass.renderSelection();
   }
 
@@ -868,7 +872,8 @@ export class AutomataEngine {
   private renderOutputTexture(): Texture {
     let outputTexture = this.targets.displayTarget.texture;
 
-    if (this.visualSettings.outputMode === 'state-texture' || this.displayMode === 'spatial') {
+    if (this.visualSettings.outputMode === 'state-texture'
+      || (this.displayMode === 'spatial' && this.sceneForm === 'plane')) {
       this.persistenceWasEnabled = false;
       return outputTexture;
     }
@@ -911,9 +916,7 @@ export class AutomataEngine {
 
   private isCellSizingEffective() {
     return this.visualSettings.outputMode === 'composed'
-      && this.visualSettings.cellSizingEnabled
-      && !(this.displayMode === 'spatial' && this.visualSettings.surfaceType === 'smooth')
-      && this.displayMode !== 'planet';
+      && this.visualSettings.cellSizingEnabled && this.displayMode === 'flat';
   }
 
   private syncCellPresentationUniforms() {
@@ -938,29 +941,9 @@ export class AutomataEngine {
 
   private renderViewportTexture(sourceTexture: Texture) {
     this.materials.texture.uniforms.sourceTexture.value = sourceTexture;
-    this.syncFittedScaleUniforms();
-    this.viewport.syncUniforms(this.materials);
+    this.syncFittedScaleUniforms(false);
+    this.flatViewport.syncUniforms(this.materials);
     this.resources.renderMaterial(this.materials.texture);
-  }
-
-  private renderFittedTexture(sourceTexture: Texture) {
-    const canvasAspect = this.canvasHeight > 0 ? this.canvasWidth / this.canvasHeight : 1;
-    const textureAspect = this.targets.width / this.targets.height;
-    const fittedScale =
-      canvasAspect > textureAspect
-        ? { x: textureAspect / canvasAspect, y: 1 }
-        : { x: 1, y: canvasAspect / textureAspect };
-
-    this.materials.fittedTexture.uniforms.sourceTexture.value = sourceTexture;
-    this.materials.fittedTexture.uniforms.fittedScale.value.set(
-      fittedScale.x,
-      fittedScale.y,
-    );
-    this.materials.regionOutline.uniforms.fittedScale.value.set(
-      fittedScale.x,
-      fittedScale.y,
-    );
-    this.resources.renderMaterial(this.materials.fittedTexture);
   }
 
   private resizeGrid(width: number, height: number) {
@@ -977,37 +960,13 @@ export class AutomataEngine {
     this.onGridMetricsChange?.(this.getGridMetrics());
   }
 
-  private resizeToCurrentMode() {
-    if (this.canvasWidth <= 0 || this.canvasHeight <= 0) {
-      return;
-    }
-
-    const { width, height } = this.getTargetGridSize();
-
-    if (width !== this.targets.width || height !== this.targets.height) {
-      this.resizeGrid(width, height);
-      return;
-    }
-
-    this.render();
-  }
-
   private getTargetGridSize() {
     const autoGridSize = this.getAutoGridSize();
 
-    if (this.displayMode === 'planet') {
-      const mapWidth = Math.max(MINIMUM_GRID_CELLS * 2, this.planetViewSettings.mapWidth);
-
-      return {
-        width: mapWidth,
-        height: Math.max(MINIMUM_GRID_CELLS, Math.floor(mapWidth / 2)),
-      };
-    }
-
     if (this.gridResolution.mode === 'manual') {
       return {
-        width: clampGridCellCount(this.gridResolution.manualColumns, autoGridSize.width),
-        height: clampGridCellCount(this.gridResolution.manualRows, autoGridSize.height),
+        width: clampGridCellCount(this.gridResolution.manualColumns, this.getMaxGridSize().width),
+        height: clampGridCellCount(this.gridResolution.manualRows, this.getMaxGridSize().height),
       };
     }
 
@@ -1015,8 +974,9 @@ export class AutomataEngine {
   }
 
   private getAutoGridSize() {
-    const baseWidth = Math.max(MINIMUM_GRID_CELLS, Math.ceil(this.canvasWidth / this.cellSize));
-    const baseHeight = Math.max(MINIMUM_GRID_CELLS, Math.ceil(this.canvasHeight / this.cellSize));
+    const maximum = this.getMaxGridSize();
+    const baseWidth = clampInteger(Math.ceil(this.canvasWidth / this.cellSize), MINIMUM_GRID_CELLS, maximum.width);
+    const baseHeight = clampInteger(Math.ceil(this.canvasHeight / this.cellSize), MINIMUM_GRID_CELLS, maximum.height);
 
     if (this.gridResolution.mode === 'auto-odd') {
       return {
@@ -1039,14 +999,12 @@ export class AutomataEngine {
   }
 
   private getMaxGridSize() {
-    return {
-      width: Math.max(MINIMUM_GRID_CELLS, Math.ceil(this.canvasWidth)),
-      height: Math.max(MINIMUM_GRID_CELLS, Math.ceil(this.canvasHeight)),
-    };
+    const maximum = Math.min(MAX_GRID_DIMENSION, this.resources.renderer.capabilities.maxTextureSize);
+    return { width: maximum, height: maximum };
   }
 
-  private syncFittedScaleUniforms() {
-    const fittedScale = this.getFlatFittedScale();
+  private syncFittedScaleUniforms(preview = this.seedPreviewPass.isVisible) {
+    const fittedScale = this.getFlatFittedScale(preview);
 
     this.materials.texture.uniforms.fittedScale.value.copy(fittedScale);
     this.materials.regionOutline.uniforms.fittedScale.value.copy(fittedScale);
@@ -1081,10 +1039,10 @@ export class AutomataEngine {
     };
   }
 
-  private getFlatFittedScale() {
+  private getFlatFittedScale(preview = this.seedPreviewPass.isVisible) {
     if (
-      this.displayMode !== 'flat' ||
-      this.gridResolution.mode !== 'manual' ||
+      (!preview && this.displayMode !== 'flat') ||
+      (!preview && this.gridResolution.mode !== 'manual') ||
       this.canvasWidth <= 0 ||
       this.canvasHeight <= 0
     ) {

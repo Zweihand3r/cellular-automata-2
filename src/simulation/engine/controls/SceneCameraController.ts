@@ -7,6 +7,7 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { DisplayMode } from '../../../constants/displayModes';
+import type { SceneForm } from '../../../constants/scene';
 import {
   DEFAULT_CAMERA_PROJECTION,
   type CameraNavigationSettings,
@@ -33,6 +34,7 @@ export class SceneCameraController {
   private navigationMode: CameraNavigationSettings['mode'] = 'orbit';
   private displayMode: DisplayMode;
   private navigation: CameraNavigationSettings;
+  private readonly form: SceneForm;
   private changed = true;
   private readonly handleChange = () => {
     this.changed = true;
@@ -42,9 +44,12 @@ export class SceneCameraController {
     canvas: HTMLCanvasElement,
     displayMode: DisplayMode,
     navigation: CameraNavigationSettings,
+    form: SceneForm = 'plane',
   ) {
     this.displayMode = displayMode;
     this.navigation = navigation;
+    this.form = form;
+    if (form === 'planet') this.perspective.fov = 38;
     this.controls = new OrbitControls(this.activeCamera, canvas);
     this.controls.enabled = false;
     this.controls.enableDamping = true;
@@ -141,7 +146,9 @@ export class SceneCameraController {
     this.controls.target.set(0, this.maximumHeight * 0.25, 0);
     const distance = this.updateFrustum();
     this.activeCamera.position.copy(this.controls.target).add(
-      this.direction.set(0.85, 1.1, 1.1).normalize().multiplyScalar(distance),
+      (this.form === 'planet'
+        ? this.direction.set(0, 0, 1)
+        : this.direction.set(0.85, 1.1, 1.1).normalize()).multiplyScalar(distance),
     );
     this.activeCamera.zoom = 1;
     this.activeCamera.lookAt(this.controls.target);
@@ -190,7 +197,7 @@ export class SceneCameraController {
   }
 
   private updateFrustum() {
-    const span = Math.max(
+    const span = this.form === 'planet' ? 2.35 : Math.max(
       this.grid.x + this.platformPadding * 2,
       this.grid.y + this.platformPadding * 2,
       1,
@@ -202,7 +209,7 @@ export class SceneCameraController {
     this.orthographic.bottom = -verticalSpan * 0.5;
     this.perspective.aspect = this.aspect;
     const distance = verticalSpan / (2 * Math.tan(MathUtils.degToRad(this.perspective.fov) * 0.5));
-    this.controls.minDistance = Math.max(0.25, distance / 40);
+    this.controls.minDistance = this.form === 'planet' ? 1.05 : Math.max(0.25, distance / 40);
     this.controls.maxDistance = distance * 4;
     this.updateClippingPlanes();
     return distance;

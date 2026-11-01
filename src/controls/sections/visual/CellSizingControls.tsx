@@ -1,17 +1,19 @@
+import { RECOMMENDED_SIZING_CELL_PIXELS } from '../../../constants/grid';
 import { getRefractoryStateCount } from '../../../simulation/rules/ruleStateCount';
 import {
   selectMaximumActiveRuleStateCount,
   useInstrumentStore,
 } from '../../../state/useInstrumentStore';
-import { CellSizeControl } from '../../components/domain/grid/CellSizeControl';
+import {
+  formatCellPixels,
+  getFittedCellSize,
+  getViewportGridPreset,
+} from '../../components/domain/grid/gridResolutionPresets';
 import {
   ControlOverrideNote,
   ControlOverrideNoteButton,
 } from '../../components/layout/ControlOverrideNote';
 import { CellSizingProfiles } from './CellSizingProfiles';
-
-const MOIRE_TOOLTIP =
-  'A large-scale interference pattern created when similar repeating patterns overlap with a slight offset, rotation, or spacing difference.';
 
 export function CellSizingControls() {
   const cellSizing = useInstrumentStore((state) => state.cellSizing);
@@ -19,48 +21,21 @@ export function CellSizingControls() {
     (state) => state.cellSizingEnabled,
   );
   const displayMode = useInstrumentStore((state) => state.displayMode);
-  const surfaceType = useInstrumentStore((state) => state.surfaceType);
-  const cellSize = useInstrumentStore((state) => state.cellSize);
   const ageLength = useInstrumentStore((state) => state.ageLength);
   const ageLoop = useInstrumentStore((state) => state.ageLoop);
   const trailLength = useInstrumentStore((state) => state.trailLength);
   const trailLoop = useInstrumentStore((state) => state.trailLoop);
   const stateCount = useInstrumentStore(selectMaximumActiveRuleStateCount);
   const setAgeLoop = useInstrumentStore((state) => state.setAgeLoop);
-  const setCellSize = useInstrumentStore((state) => state.setCellSize);
   const setCellSizingProfile = useInstrumentStore(
     (state) => state.setCellSizingProfile,
   );
   const setTrailLoop = useInstrumentStore((state) => state.setTrailLoop);
   const refractoryStateCount = getRefractoryStateCount(stateCount);
-  const cellSizeGuidance = cellSizingEnabled && displayMode === 'flat'
-    ? getCellSizeGuidance(cellSize, setCellSize)
-    : null;
 
   return (
     <div className="cell-sizing-controls">
-      {cellSizeGuidance && (
-        <ControlOverrideNote>
-          {cellSizeGuidance.message}
-          {cellSizeGuidance.showZoomHint
-            && ' Zoom in for a better effect.'}
-        </ControlOverrideNote>
-      )}
-
-      {displayMode === 'planet' && (
-        <ControlOverrideNote>
-          Cell sizing is available in Flat and Cityscape views.
-        </ControlOverrideNote>
-      )}
-      {displayMode === 'spatial' && (
-        <ControlOverrideNote>
-          {surfaceType === 'smooth'
-            ? 'Landscape uses a connected surface. Cell sizing is inactive; its settings are retained for Flat and Cityscape.'
-            : 'Cell sizing changes square column footprints. Height profiles are in the Scene section.'}
-        </ControlOverrideNote>
-      )}
-
-      <CellSizeControl />
+      {cellSizingEnabled && displayMode === 'flat' && <CellSizingResolutionNote />}
 
       <CellSizingProfiles
         ageLength={ageLength}
@@ -78,71 +53,50 @@ export function CellSizingControls() {
   );
 }
 
-function getCellSizeGuidance(
-  cellSize: number,
-  setCellSize: (cellSize: number) => void,
-) {
-  if (cellSize === 1) {
-    return {
-      message: 'At 1px, size changes may only become visible after zooming.',
-      showZoomHint: false,
-    };
+function CellSizingResolutionNote() {
+  const cellSize = useInstrumentStore((state) => state.cellSize);
+  const autoResolution = useInstrumentStore((state) => state.gridResolutionMode !== 'manual');
+  const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
+  const columns = useInstrumentStore((state) => state.manualGridColumns);
+  const rows = useInstrumentStore((state) => state.manualGridRows);
+  const setCellSize = useInstrumentStore((state) => state.setCellSize);
+  const setGridDimensions = useInstrumentStore((state) => state.setGridDimensions);
+
+  if (autoResolution) {
+    if (cellSize >= RECOMMENDED_SIZING_CELL_PIXELS) return null;
+    return (
+      <ControlOverrideNote>
+        For clearer sizing, use{' '}
+        <ControlOverrideNoteButton
+          aria-label={`Set cell size to ${RECOMMENDED_SIZING_CELL_PIXELS}px`}
+          onClick={() => setCellSize(RECOMMENDED_SIZING_CELL_PIXELS)}
+        >
+          {RECOMMENDED_SIZING_CELL_PIXELS}px
+        </ControlOverrideNoteButton>
+        {' cells or zoom in.'}
+      </ControlOverrideNote>
+    );
   }
 
-  if (cellSize <= 5) {
-    return {
-      message: (
-        <>
-          Small-cell rendering is pixel-limited. At 5px and below, sizing can
-          produce uneven or{' '}
-          <ControlOverrideNoteButton
-            aria-description={MOIRE_TOOLTIP}
-            aria-label="What is a moiré pattern?"
-            tooltip={MOIRE_TOOLTIP}
-          >
-            moiré
-          </ControlOverrideNoteButton>
-          -like patterns.
-        </>
-      ),
-      showZoomHint: true,
-    };
+  const currentCellPixels = getFittedCellSize(gridMetrics, columns, rows);
+  if (currentCellPixels === null || currentCellPixels >= RECOMMENDED_SIZING_CELL_PIXELS) return null;
+
+  const recommended = getViewportGridPreset(gridMetrics, RECOMMENDED_SIZING_CELL_PIXELS);
+  if (!recommended || recommended.cellPixels <= currentCellPixels) {
+    return <ControlOverrideNote>Zoom in for clearer cell sizing.</ControlOverrideNote>;
   }
 
-  if (cellSize <= 11) {
-    return {
-      message: (
-        <>
-          <ControlOverrideNoteButton
-            aria-label="Set cell size to 12px"
-            onClick={() => setCellSize(12)}
-          >
-            12px
-          </ControlOverrideNoteButton>
-          {' is the minimum recommended cell size for clear sizing.'}
-        </>
-      ),
-      showZoomHint: true,
-    };
-  }
-
-  if (cellSize <= 23) {
-    return {
-      message: (
-        <>
-          Cell sizes of{' '}
-          <ControlOverrideNoteButton
-            aria-label="Set cell size to 24px"
-            onClick={() => setCellSize(24)}
-          >
-            24px
-          </ControlOverrideNoteButton>
-          {' and above are recommended for the strongest sizing effect.'}
-        </>
-      ),
-      showZoomHint: false,
-    };
-  }
-
-  return null;
+  return (
+    <ControlOverrideNote>
+      For clearer sizing, use{' '}
+      <ControlOverrideNoteButton
+        aria-label={`Set grid resolution to ${recommended.columns} by ${recommended.rows}`}
+        title="Changing resolution reapplies the current seed"
+        onClick={() => setGridDimensions(recommended.columns, recommended.rows)}
+      >
+        {recommended.columns} × {recommended.rows}
+      </ControlOverrideNoteButton>
+      {` (~${formatCellPixels(recommended.cellPixels)} cells at Fit) or zoom in.`}
+    </ControlOverrideNote>
+  );
 }

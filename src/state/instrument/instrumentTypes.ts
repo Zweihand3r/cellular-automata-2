@@ -9,6 +9,7 @@ import type {
   SurfaceColorMode,
 } from '../../constants/surface';
 import type {
+  SceneForm,
   SceneGroundMode,
   SceneShadowQuality,
   SceneColorMode,
@@ -55,7 +56,6 @@ import type {
   GridMetrics,
   GridResolutionMode,
   PlanetAtmosphereMode,
-  PlanetProjectionMode,
 } from '../../simulation/engine/engineTypes';
 import type {
   Moore8Rule,
@@ -132,6 +132,7 @@ export type GridState = {
 export type GridActions = {
   setCellSize: (cellSize: number) => void;
   setGridResolutionMode: (gridResolutionMode: GridResolutionMode) => void;
+  setGridDimensions: (columns: number, rows: number) => void;
   setManualGridColumns: (manualGridColumns: number) => void;
   setManualGridRows: (manualGridRows: number) => void;
   setWrapGrid: (wrapGrid: boolean) => void;
@@ -142,6 +143,7 @@ export type GridActions = {
 export type DisplayState = {
   cameraNavigation: CameraNavigationSettings;
   displayMode: DisplayMode;
+  sceneForm: SceneForm;
   surfaceHeights: SurfaceHeightSettings;
   surfaceType: SurfaceType;
   surfaceSmoothness: number;
@@ -155,8 +157,6 @@ export type DisplayState = {
   sceneCameraProjection: CameraProjection;
   sceneCameraResetToken: number;
   planetAtmosphereMode: PlanetAtmosphereMode;
-  planetMapWidth: number;
-  planetProjection: PlanetProjectionMode;
   planetSpinRpm: number;
 };
 
@@ -166,6 +166,7 @@ export type DisplayActions = {
   setFlyCameraAcceleration: (acceleration: number) => void;
   setFlyCameraBraking: (braking: number) => void;
   setDisplayMode: (displayMode: DisplayMode) => void;
+  setSceneForm: (form: SceneForm) => void;
   setSceneCameraProjection: (projection: CameraProjection) => void;
   setSceneGroundMode: (mode: SceneGroundMode) => void;
   setSurfaceType: (surface: SurfaceType) => void;
@@ -178,8 +179,6 @@ export type DisplayActions = {
   setSurfaceHeightProfile: (layer: CellSizingLayerId, profile: CellHeightProfile) => void;
   resetSceneCamera: () => void;
   setPlanetAtmosphereMode: (planetAtmosphereMode: PlanetAtmosphereMode) => void;
-  setPlanetMapWidth: (planetMapWidth: number) => void;
-  setPlanetProjection: (planetProjection: PlanetProjectionMode) => void;
   setPlanetSpinRpm: (planetSpinRpm: number) => void;
 };
 

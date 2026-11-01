@@ -38,12 +38,11 @@ void main() {
   ivec2 cell = ivec2(gl_InstanceID % columns, gl_InstanceID / columns);
   vec4 color = texelFetch(colorTexture, cell, 0);
   float height = surfaceHeightForCell(cell);
-  float footprint = color.a;
   // Lift the center by half the height so every column stays anchored to y = 0.
   vec3 worldPosition = vec3(
-    float(cell.x) + 0.5 - gridSize.x * 0.5 + position.x * footprint,
+    float(cell.x) + 0.5 - gridSize.x * 0.5 + position.x,
     (position.y + 0.5) * height,
-    -(float(cell.y) + 0.5 - gridSize.y * 0.5) + position.z * footprint
+    -(float(cell.y) + 0.5 - gridSize.y * 0.5) + position.z
   );
   vGridUv = vec2(worldPosition.x, -worldPosition.z) / gridSize + 0.5;
   vColor = color.rgb;

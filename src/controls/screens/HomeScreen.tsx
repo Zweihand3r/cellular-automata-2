@@ -10,7 +10,6 @@ import { SelectionSection } from '../sections/SelectionSection';
 import { ExportSection } from '../sections/ExportSection';
 import { GridSection } from '../sections/GridSection';
 import { LineagesSection } from '../sections/LineagesSection';
-import { PlanetSection } from '../sections/PlanetSection';
 import { PatternsSection } from '../sections/PatternsSection';
 import { RandomizerSection } from '../sections/RandomizerSection';
 import { RuleSection } from '../sections/RuleSection';
@@ -70,7 +69,7 @@ export function HomeScreenSections({
 
         <RandomizerSection onRandomizerOpen={onRandomizerOpen} />
 
-        {displayMode === 'planet' ? <PlanetSection /> : <GridSection />}
+        <GridSection />
 
         {displayMode === 'spatial' && (
           <>

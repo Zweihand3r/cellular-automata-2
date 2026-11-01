@@ -137,13 +137,25 @@ UI changes.
 - The instrument picker exposes 2D / 2.5D / 3D. Its visible mode is derived from
   the simulation family and display state through `useInstrumentViewMode`;
   `setInstrumentViewMode` is the shared mode action. 2D and 2.5D keep the same
-  canvas/engine mounted. 2.5D exposes Cityscape and Landscape in Scene's Surface
-  selector, with a separate Camera section. Its camera navigation picker replaces
+  canvas/engine mounted. Scene's Form selector offers Plane and Planet. Plane
+  retains Cityscape/Landscape; Planet currently has Plain. Both use the separate
+  Camera section. Its camera navigation picker replaces
   the Tools slot.
   Changing display remounts only the toolbar to dismiss stale tool contexts.
-  Planet integration remains deferred; see `src/visual/README.md`.
+  The shared Grid section offers viewport-derived shortcuts for Flat, square
+  shortcuts for Plane and 2:1 shortcuts for Planet; choosing a form never changes
+  grid dimensions. The Scaling icon beside the dimension fields opens Quick size.
+  Manual mode also exposes this icon in the collapsed Grid toolbar. Both menus
+  use the same options, ordered by resolution from smallest to largest.
+  Flat shortcuts target the former discrete Cell size stops
+  (1/2/3/4/5/6/8/10/12/16/24px) and select a fixed Manual resolution. The menu
+  labels show dimensions only. Window resizing refreshes suggestions without changing a
+  Manual grid. Visual Cell sizing offers a 16px recommendation for Auto or a
+  viewport-derived Manual resolution, rather than another Cell size slider.
+  See `src/visual/README.md`.
 - 2.5D and Volume compose the same `CameraSectionView`, Fly controls,
-  Normal/Fly toolbar picker, and inline camera context. Instrument wrappers own
+  Normal/Fly toolbar picker, and inline camera context. Both 2.5D forms use
+  these controls; planetary Spin rotates the object separately. Instrument wrappers own
   their state: 2.5D adds Normal projection, while Volume adds Auto orbit.
   Fly always uses Perspective; 2.5D retains its stored Normal projection.
   `F` changes navigation and `V` resets the camera in either spatial instrument.

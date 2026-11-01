@@ -1,5 +1,6 @@
 import {
   ChevronDown,
+  type LucideIcon,
 } from 'lucide-react';
 import {
   useCallback,
@@ -38,6 +39,7 @@ export type SelectProps<TValue extends SelectValue = SelectValue> = {
   disabled?: boolean;
   options: readonly SelectItem<TValue>[];
   title?: string;
+  triggerIcon?: LucideIcon;
   triggerLabel?: string;
   value: TValue;
   onChange: (value: TValue) => void;
@@ -50,6 +52,7 @@ export function Select<TValue extends SelectValue>({
   disabled = false,
   options,
   title,
+  triggerIcon: TriggerIcon,
   triggerLabel,
   value,
   onChange,
@@ -81,6 +84,7 @@ export function Select<TValue extends SelectValue>({
   );
   const classes = [
     'custom-select',
+    TriggerIcon ? 'is-icon-only' : '',
     className ?? '',
     isOpen ? 'is-open' : '',
   ]
@@ -111,7 +115,7 @@ export function Select<TValue extends SelectValue>({
     resizeObserver.observe(labelElement);
 
     return () => resizeObserver.disconnect();
-  }, [selectedOption?.label, triggerLabel]);
+  }, [selectedOption?.label, triggerLabel, TriggerIcon]);
 
   const openMenu = useCallback((nextActiveIndex?: number) => {
     if (disabled || flatOptions.length === 0) {
@@ -254,20 +258,26 @@ export function Select<TValue extends SelectValue>({
         }}
         onKeyDown={handleKeyDown}
       >
-        <span className="custom-select-value">
-          {SelectedIcon && (
-            <SelectedIcon
-              aria-hidden="true"
-              className="custom-select-value-icon"
-              size={14}
-              strokeWidth={2.2}
-            />
-          )}
-          <span ref={labelRef} className={labelClasses}>
-            {triggerLabel ?? selectedOption?.label ?? ''}
-          </span>
-        </span>
-        <ChevronDown className="custom-select-chevron" size={14} strokeWidth={2.25} />
+        {TriggerIcon ? (
+          <TriggerIcon aria-hidden="true" size={14} strokeWidth={2.25} />
+        ) : (
+          <>
+            <span className="custom-select-value">
+              {SelectedIcon && (
+                <SelectedIcon
+                  aria-hidden="true"
+                  className="custom-select-value-icon"
+                  size={14}
+                  strokeWidth={2.2}
+                />
+              )}
+              <span ref={labelRef} className={labelClasses}>
+                {triggerLabel ?? selectedOption?.label ?? ''}
+              </span>
+            </span>
+            <ChevronDown className="custom-select-chevron" size={14} strokeWidth={2.25} />
+          </>
+        )}
       </button>
 
       {isOpen && createPortal(

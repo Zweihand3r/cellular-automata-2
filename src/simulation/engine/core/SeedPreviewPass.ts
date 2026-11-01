@@ -45,6 +45,10 @@ export class SeedPreviewPass {
     this.cellSize = cellSize;
   }
 
+  get isVisible() {
+    return this.previewOverlay.visible && this.previewOverlay.source !== null;
+  }
+
   setPreviewOverlay(previewOverlay: SeedPreviewOverlay) {
     this.previewOverlay = {
       inspectionMode: previewOverlay.inspectionMode,

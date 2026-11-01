@@ -145,7 +145,7 @@ export function useInstrumentShortcuts() {
       const shortcutAction = ACTION_SHORTCUTS[event.key.toLowerCase()];
       const state = useInstrumentStore.getState();
 
-      if (state.displayMode === 'spatial') {
+      if (state.displayMode === 'spatial' && !state.seedDesignerPreviewActive) {
         const key = event.key.toLowerCase();
         if (key === 'f' || key === 'v') {
           event.preventDefault();

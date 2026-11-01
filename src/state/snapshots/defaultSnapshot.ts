@@ -13,8 +13,6 @@ import {
 import {
   DEFAULT_BURST_STEPS,
   DEFAULT_PLANET_ATMOSPHERE_MODE,
-  DEFAULT_PLANET_MAP_WIDTH,
-  DEFAULT_PLANET_PROJECTION,
   DEFAULT_PLANET_SPIN_RPM,
   DEFAULT_SPEED_STEPS_PER_SECOND,
   DEFAULT_WRAP_GRID,
@@ -30,6 +28,7 @@ import {
   DEFAULT_SURFACE_COLOR_SMOOTHNESS,
 } from '../../constants/surface';
 import {
+  DEFAULT_SCENE_FORM,
   DEFAULT_SCENE_GROUND_MODE,
   DEFAULT_SCENE_PLATFORM_THICKNESS,
   DEFAULT_SCENE_PLATFORM_PADDING,
@@ -92,6 +91,7 @@ export const DEFAULT_INSTRUMENT_SNAPSHOT: FlatInstrumentSnapshot = {
     lineages: DEFAULT_LINEAGES.map((lineage) => ({ ...lineage })),
     selectedLineageId: 0,
     displayMode: DEFAULT_DISPLAY_MODE,
+    sceneForm: DEFAULT_SCENE_FORM,
     cameraNavigation: { ...DEFAULT_CAMERA_NAVIGATION },
     surfaceHeights: cloneSurfaceHeights(DEFAULT_SURFACE_HEIGHTS),
     surfaceType: DEFAULT_SURFACE_TYPE,
@@ -107,8 +107,6 @@ export const DEFAULT_INSTRUMENT_SNAPSHOT: FlatInstrumentSnapshot = {
     wrapGrid: DEFAULT_WRAP_GRID,
     viewportZoom: 1,
     planetAtmosphereMode: DEFAULT_PLANET_ATMOSPHERE_MODE,
-    planetMapWidth: DEFAULT_PLANET_MAP_WIDTH,
-    planetProjection: DEFAULT_PLANET_PROJECTION,
     planetSpinRpm: DEFAULT_PLANET_SPIN_RPM,
     rule: {
       ...DEFAULT_MOORE8_RULE,

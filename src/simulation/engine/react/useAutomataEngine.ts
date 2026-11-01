@@ -5,6 +5,7 @@ import type {
   BrushShape,
   BrushStampPayload,
 } from '../../brush/brushTypes';
+import type { SceneForm } from '../../../constants/scene';
 import type { DisplayMode } from '../../../constants/displayModes';
 import type { CameraNavigationSettings } from '../../../constants/camera';
 import type { NeighborhoodRuleMasks } from '../../rules/ruleNeighborhood';
@@ -62,6 +63,7 @@ export type AutomataControls = {
   cellSize: number;
   gridResolution: GridResolutionSettings;
   displayMode: DisplayMode;
+  sceneForm: SceneForm;
   cameraNavigation: CameraNavigationSettings;
   sceneCameraResetToken: number;
   wrapGrid: boolean;
@@ -122,6 +124,7 @@ export function useAutomataEngine({
   retainedImageSeedAsset,
   viewportZoom,
   displayMode,
+  sceneForm,
   cameraNavigation,
   sceneCameraResetToken,
   planetViewSettings,
@@ -163,6 +166,7 @@ export function useAutomataEngine({
   const planetViewSettingsRef = useRef(planetViewSettings);
   const hoveredBrushCellRef = useRef<BrushCell | null>(null);
   const displayModeRef = useRef(displayMode);
+  const sceneFormRef = useRef(sceneForm);
   const cameraNavigationRef = useRef(cameraNavigation);
   const wrapGridRef = useRef(wrapGrid);
   const ruleMasksRef = useRef(ruleMasks);
@@ -194,8 +198,9 @@ export function useAutomataEngine({
 
   useLayoutEffect(() => {
     activeCanvasToolRef.current = activeCanvasTool;
+    seedPreviewVisibleRef.current = seedPreviewVisible;
     pointerInputRef.current?.resetInteraction();
-  }, [activeCanvasTool, displayMode]);
+  }, [activeCanvasTool, displayMode, seedPreviewVisible]);
 
   useEffect(() => {
     brushApplicationModeRef.current = brushApplicationMode;
@@ -273,6 +278,11 @@ export function useAutomataEngine({
     engineRef.current?.setDisplayMode(displayMode);
     if (canvasRef.current) updateCanvasExportSize(canvasRef.current);
   }, [displayMode]);
+
+  useEffect(() => {
+    sceneFormRef.current = sceneForm;
+    engineRef.current?.setSceneForm(sceneForm);
+  }, [sceneForm]);
 
   useEffect(() => {
     planetViewSettingsRef.current = planetViewSettings;
@@ -368,7 +378,9 @@ export function useAutomataEngine({
       canvas,
       cellSize,
       gridResolution,
+      viewportZoom: viewportZoomRef.current,
       displayMode: displayModeRef.current,
+      sceneForm: sceneFormRef.current,
       cameraNavigation: cameraNavigationRef.current,
       planetViewSettings: planetViewSettingsRef.current,
       wrapGrid: wrapGridRef.current,
@@ -408,6 +420,7 @@ export function useAutomataEngine({
       canvas,
       engineRef,
       displayModeRef,
+      seedPreviewVisibleRef,
       viewportZoomRef,
       activeCanvasToolRef,
       brushApplicationModeRef,

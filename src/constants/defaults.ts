@@ -9,14 +9,9 @@ export const DEFAULT_CELL_SIZE = 5;
 export const DEFAULT_GRID_RESOLUTION_MODE = 'auto-odd';
 export const DEFAULT_WRAP_GRID = false;
 export const MAX_BRUSH_SIZE_CELLS = 101;
-export const DEFAULT_PLANET_DISTANCE = 3.4;
 export const DEFAULT_PLANET_ATMOSPHERE_MODE = 'rim';
-export const DEFAULT_PLANET_MAP_WIDTH = 512;
-export const DEFAULT_PLANET_PROJECTION = 'sphere';
 export const DEFAULT_PLANET_SPIN_RPM = 0.5;
 export const DEFAULT_PLANET_TILT = 12;
-export const MIN_PLANET_DISTANCE = 1.7;
-export const MAX_PLANET_DISTANCE = 4.6;
 export const MIN_PLANET_SPIN_RPM = 0;
 export const MAX_PLANET_SPIN_RPM = 4;
 

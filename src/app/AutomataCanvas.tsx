@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { DEFAULT_PLANET_DISTANCE, DEFAULT_PLANET_TILT } from '../constants/defaults';
+import { DEFAULT_PLANET_TILT } from '../constants/defaults';
 import { MAX_LINEAGES } from '../constants/lineages';
 import {
   REGION_A_VISUALIZATION_COLOR,
@@ -89,6 +89,7 @@ export function AutomataCanvas() {
   const manualGridColumns = useInstrumentStore((state) => state.manualGridColumns);
   const manualGridRows = useInstrumentStore((state) => state.manualGridRows);
   const displayMode = useInstrumentStore((state) => state.displayMode);
+  const sceneForm = useInstrumentStore((state) => state.sceneForm);
   const cameraNavigation = useInstrumentStore((state) => state.cameraNavigation);
   const surfaceHeights = useInstrumentStore((state) => state.surfaceHeights);
   const surfaceType = useInstrumentStore((state) => state.surfaceType);
@@ -105,8 +106,6 @@ export function AutomataCanvas() {
   const wrapGrid = useInstrumentStore((state) => state.wrapGrid);
   const viewportZoom = useInstrumentStore((state) => state.viewportZoom);
   const planetAtmosphereMode = useInstrumentStore((state) => state.planetAtmosphereMode);
-  const planetMapWidth = useInstrumentStore((state) => state.planetMapWidth);
-  const planetProjection = useInstrumentStore((state) => state.planetProjection);
   const planetSpinRpm = useInstrumentStore((state) => state.planetSpinRpm);
   const rule = useInstrumentStore((state) => state.rule);
   const ruleNeighborhoodMask = useInstrumentStore(
@@ -168,7 +167,7 @@ export function AutomataCanvas() {
   const persistenceAmount = useInstrumentStore((state) => state.persistenceAmount);
   const setViewportZoom = useInstrumentStore((state) => state.setViewportZoom);
   const effectiveBrushSize = brushSizeOverride ?? brushSize;
-  const effectiveCanvasTool = displayMode === 'flat' ? activeCanvasTool : 'none';
+  const effectiveCanvasTool = displayMode === 'flat' && !seedDesignerPreviewActive ? activeCanvasTool : 'none';
   const effectiveSelectionEnabled = effectiveCanvasTool === 'selection';
   const effectiveBrushEnabled = effectiveCanvasTool === 'brush';
   const seedLineageIds = useMemo(() => {
@@ -284,13 +283,10 @@ export function AutomataCanvas() {
   const planetViewSettings = useMemo(
     () => ({
       atmosphereMode: planetAtmosphereMode,
-      distance: DEFAULT_PLANET_DISTANCE,
-      mapWidth: planetMapWidth,
-      projection: planetProjection,
       spinRpm: planetSpinRpm,
       tilt: DEFAULT_PLANET_TILT,
     }),
-    [planetAtmosphereMode, planetMapWidth, planetProjection, planetSpinRpm],
+    [planetAtmosphereMode, planetSpinRpm],
   );
   const customBrushMask = useMemo(
     () =>
@@ -448,6 +444,7 @@ export function AutomataCanvas() {
     seedSourceAvailable,
     retainedImageSeedAsset: imageSeedAsset,
     displayMode,
+    sceneForm,
     cameraNavigation,
     sceneCameraResetToken,
     planetViewSettings,
@@ -470,7 +467,6 @@ export function AutomataCanvas() {
     seedPreviewInspectionMode,
     seedPreviewVisible:
       seedDesignerPreviewActive &&
-      displayMode === 'flat' &&
       (seedModeId !== 'image' || Boolean(imageSeedAsset)),
     ruleMasks,
     ruleSplitSettings,

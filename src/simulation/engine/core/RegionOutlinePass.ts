@@ -2,8 +2,6 @@ import type { EngineRegionOverlaySettings } from '../engineTypes';
 import type { EngineMaterials } from './EngineMaterials';
 import type { EngineResources } from './EngineResources';
 
-export type RegionOutlinePresentation = 'fitted' | 'viewport';
-
 export class RegionOutlinePass {
   private readonly resources: EngineResources;
   private readonly materials: EngineMaterials;
@@ -16,10 +14,7 @@ export class RegionOutlinePass {
     this.materials = materials;
   }
 
-  render(
-    settings: EngineRegionOverlaySettings,
-    presentation: RegionOutlinePresentation,
-  ) {
+  render(settings: EngineRegionOverlaySettings) {
     if (!settings.visible) {
       return;
     }
@@ -30,8 +25,6 @@ export class RegionOutlinePass {
     this.materials.regionOutline.uniforms.regionBColor.value.set(
       ...settings.regionBColor,
     );
-    this.materials.regionOutline.uniforms.useViewportTransform.value =
-      presentation === 'viewport' ? 1 : 0;
     this.resources.renderOverlayMaterial(this.materials.regionOutline);
   }
 }

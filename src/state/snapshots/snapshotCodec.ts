@@ -3,7 +3,9 @@ import {
   MAX_VOLUME_RESOLUTION,
   MIN_VOLUME_RESOLUTION,
 } from '../../constants/volumeDefaults';
-import { MAX_BRUSH_SIZE_CELLS } from '../../constants/defaults';
+import { MAX_BRUSH_SIZE_CELLS, MINIMUM_GRID_CELLS } from '../../constants/defaults';
+import { MAX_GRID_DIMENSION } from '../../constants/grid';
+import { MAX_CELL_SIZE, MIN_CELL_SIZE } from '../../constants/options';
 import { MAX_LINEAGES } from '../../constants/lineages';
 import {
   MAX_AGE_GRADIENT_STOPS,
@@ -297,13 +299,13 @@ function validateFlatGrid(value: unknown) {
     'grid',
   );
 
-  if (!Number.isFinite(grid.cellSize) || Number(grid.cellSize) <= 0) {
-    throw new Error('Snapshot grid.cellSize must be a positive number.');
+  if (!Number.isInteger(grid.cellSize) || Number(grid.cellSize) < MIN_CELL_SIZE || Number(grid.cellSize) > MAX_CELL_SIZE) {
+    throw new Error(`Snapshot grid.cellSize must be a whole number between ${MIN_CELL_SIZE} and ${MAX_CELL_SIZE}.`);
   }
 
   for (const key of ['columns', 'rows']) {
-    if (!Number.isInteger(grid[key]) || Number(grid[key]) <= 0) {
-      throw new Error(`Snapshot grid.${key} must be a positive whole number.`);
+    if (!Number.isInteger(grid[key]) || Number(grid[key]) < MINIMUM_GRID_CELLS || Number(grid[key]) > MAX_GRID_DIMENSION) {
+      throw new Error(`Snapshot grid.${key} must be a whole number between ${MINIMUM_GRID_CELLS} and ${MAX_GRID_DIMENSION}.`);
     }
   }
 }
@@ -832,7 +834,8 @@ function validateFlatEnums(value: unknown) {
     return;
   }
 
-  assertEnum(value, 'displayMode', ['flat', 'spatial', 'planet']);
+  assertEnum(value, 'displayMode', ['flat', 'spatial']);
+  assertEnum(value, 'sceneForm', ['plane', 'planet']);
   if (isRecord(value.cameraNavigation)) {
     assertEnum(value.cameraNavigation, 'mode', ['orbit', 'fly']);
   }
@@ -886,7 +889,6 @@ function validateFlatEnums(value: unknown) {
     'pattern',
   ]);
   assertEnum(value, 'planetAtmosphereMode', ['none', 'rim', 'haze', 'bulb']);
-  assertEnum(value, 'planetProjection', ['sphere', 'plane']);
   assertEnum(value, 'cellShape', CELL_SHAPES);
 
   validateCellSizingEnums(value);

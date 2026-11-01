@@ -225,7 +225,7 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
       id: 'view.mode',
       category: 'view',
       description: 'Set or inspect the display mode.',
-      usage: 'view.mode [flat|spatial|planet|toggle]',
+      usage: 'view.mode [flat|spatial|toggle]',
       execute: (context, args) => {
         const [rawMode] = args;
         const state = useInstrumentStore.getState();
@@ -238,7 +238,7 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
         const nextDisplayMode = getNextDisplayMode(rawMode, state.displayMode);
 
         if (nextDisplayMode === null) {
-          throw new Error('Display mode must be flat, spatial, planet, or toggle.');
+          throw new Error('Display mode must be flat, spatial, or toggle.');
         }
 
         state.setDisplayMode(nextDisplayMode);
@@ -246,13 +246,30 @@ function createCoreConsoleCommands(): CaConsoleCommand[] {
       },
       complete: (_context, args) => {
         return createSingleArgumentSuggestions(
-          ['flat', 'spatial', 'planet', 'toggle'].map((value) => ({
+          ['flat', 'spatial', 'toggle'].map((value) => ({
             value,
             detail: `set display mode ${value}`,
           })),
           args,
         );
       },
+    },
+    {
+      id: 'view.form',
+      category: 'view',
+      description: 'Set or inspect the remembered 2.5D form.',
+      usage: 'view.form [plane|planet]',
+      execute: (context, args) => {
+        const form = args[0]?.toLowerCase();
+        if (form !== undefined) {
+          if (form !== 'plane' && form !== 'planet') throw new Error('Scene form must be plane or planet.');
+          useInstrumentStore.getState().setSceneForm(form);
+        }
+        context.log('Scene form', createDisplayModePayload());
+      },
+      complete: (_context, args) => createSingleArgumentSuggestions(
+        ['plane', 'planet'].map((value) => ({ value, detail: `set scene form ${value}` })), args,
+      ),
     },
     {
       id: 'visual.output',
@@ -384,12 +401,12 @@ function isColorSwatchQueue(value: string): value is ColorSwatchQueue {
 function getNextDisplayMode(rawMode: string, currentDisplayMode: DisplayMode) {
   const normalizedMode = rawMode.toLowerCase();
 
-  if (normalizedMode === 'flat' || normalizedMode === 'spatial' || normalizedMode === 'planet') {
+  if (normalizedMode === 'flat' || normalizedMode === 'spatial') {
     return normalizedMode;
   }
 
   if (normalizedMode === 'toggle') {
-    return currentDisplayMode === 'planet' ? 'flat' : 'planet';
+    return currentDisplayMode === 'spatial' ? 'flat' : 'spatial';
   }
 
   return null;
@@ -398,6 +415,7 @@ function getNextDisplayMode(rawMode: string, currentDisplayMode: DisplayMode) {
 function createDisplayModePayload() {
   return {
     displayMode: useInstrumentStore.getState().displayMode,
+    sceneForm: useInstrumentStore.getState().sceneForm,
   };
 }
 

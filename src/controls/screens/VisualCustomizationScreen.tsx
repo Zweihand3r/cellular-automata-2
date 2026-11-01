@@ -468,35 +468,37 @@ function ComposedVisualCustomizationScreen({
             <TrailVisualControls />
           </CollapsibleSection>
 
-          <CollapsibleSection
-            controls={[
-              {
-                content: (
-                  <ToolbarToggle
-                    label="Enable cell sizing"
-                    pressed={cellSizingEnabled}
-                    pressedChildren={(
-                      <Eye aria-hidden="true" strokeWidth={2.4} />
-                    )}
-                    pressedLabel="Disable cell sizing"
-                    pressedText="On"
-                    size={LAYER_HEADER_CONTROL_SIZE}
-                    text="Off"
-                    onToggle={() => (
-                      setCellSizingEnabled(!cellSizingEnabled)
-                    )}
-                  >
-                    <EyeOff aria-hidden="true" strokeWidth={2.4} />
-                  </ToolbarToggle>
-                ),
-                id: 'visual-cell-sizing-enabled',
-              },
-            ]}
-            sectionId="visual-cell-sizing"
-            title="Cell sizing"
-          >
-            <CellSizingControls />
-          </CollapsibleSection>
+          {displayMode === 'flat' && (
+            <CollapsibleSection
+              controls={[
+                {
+                  content: (
+                    <ToolbarToggle
+                      label="Enable cell sizing"
+                      pressed={cellSizingEnabled}
+                      pressedChildren={(
+                        <Eye aria-hidden="true" strokeWidth={2.4} />
+                      )}
+                      pressedLabel="Disable cell sizing"
+                      pressedText="On"
+                      size={LAYER_HEADER_CONTROL_SIZE}
+                      text="Off"
+                      onToggle={() => (
+                        setCellSizingEnabled(!cellSizingEnabled)
+                      )}
+                    >
+                      <EyeOff aria-hidden="true" strokeWidth={2.4} />
+                    </ToolbarToggle>
+                  ),
+                  id: 'visual-cell-sizing-enabled',
+                },
+              ]}
+              sectionId="visual-cell-sizing"
+              title="Cell sizing"
+            >
+              <CellSizingControls />
+            </CollapsibleSection>
+          )}
 
           <CollapsibleSection
             sectionId="visual-effects"

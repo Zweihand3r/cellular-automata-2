@@ -5,6 +5,7 @@ import {
   SURFACE_SMOOTHNESS_STEP,
 } from '../../constants/surface';
 import {
+  SCENE_FORM_OPTIONS,
   SCENE_GROUND_OPTIONS,
   SCENE_SHADOW_OPTIONS,
   SCENE_PLATFORM_STEP,
@@ -23,8 +24,11 @@ import { Select } from '../components/ui/select/Select';
 import { ToolbarSelect } from '../components/ui/select/ToolbarSelect';
 import { Slider } from '../components/ui/Slider';
 import { SurfaceHeightControls } from './SurfaceHeightControls';
+import { PlanetControls } from './PlanetControls';
 
 export function SceneSection() {
+  const form = useInstrumentStore((state) => state.sceneForm);
+  const setForm = useInstrumentStore((state) => state.setSceneForm);
   const surface = useInstrumentStore((state) => state.surfaceType);
   const setSurface = useInstrumentStore((state) => state.setSurfaceType);
   const smoothness = useInstrumentStore((state) => state.surfaceSmoothness);
@@ -51,117 +55,106 @@ export function SceneSection() {
       title="Scene"
       controls={[
         {
+          id: 'scene-form',
+          visibility: 'collapsed',
+          content: <ToolbarSelect ariaLabel="Scene form" options={SCENE_FORM_OPTIONS} value={form} onChange={setForm} />,
+        },
+        {
           id: 'surface-type',
+          hidden: form === 'planet',
           visibility: 'collapsed',
           content: <ToolbarSelect ariaLabel="Surface type" options={SURFACE_OPTIONS} value={surface} onChange={setSurface} />,
         },
-        {
-          id: 'ground-mode',
-          visibility: 'collapsed',
-          content: (
-            <ToolbarSelect
+      ]}
+    >
+      <ControlFieldRow label="Form">
+        <Select ariaLabel="Scene form" options={SCENE_FORM_OPTIONS} value={form} onChange={setForm} />
+      </ControlFieldRow>
+      {form === 'planet' ? <PlanetControls /> : (
+        <>
+          <ControlFieldRow label="Surface">
+            <Select ariaLabel="Surface type" options={SURFACE_OPTIONS} value={surface} onChange={setSurface} />
+          </ControlFieldRow>
+          {surface === 'smooth' && (
+            <ControlRow>
+              <span title="Height smoothing">Smoothness</span>
+              <Slider
+                aria-label="Surface height smoothing"
+                min={MIN_SURFACE_SMOOTHNESS}
+                max={MAX_SURFACE_SMOOTHNESS}
+                step={SURFACE_SMOOTHNESS_STEP}
+                value={smoothness}
+                valueInput={{ ariaLabel: 'Surface height smoothing value', suffix: ' cells', onChange: setSmoothness }}
+              />
+            </ControlRow>
+          )}
+          <ControlFieldRow label="Color">
+            <Select
+              ariaLabel="Scene color"
+              title={colorMode === 'auto-blend' ? 'Uses the height smoothing amount' : undefined}
+              options={surface === 'smooth' ? SCENE_COLOR_OPTIONS : CITYSCAPE_COLOR_OPTIONS}
+              value={colorMode}
+              onChange={setColorMode}
+            />
+          </ControlFieldRow>
+          {surface === 'smooth' && colorMode === 'blended' && (
+            <ControlRow>
+              <span title="Color smoothing">Blend</span>
+              <Slider
+                aria-label="Surface color smoothing"
+                min={MIN_SURFACE_SMOOTHNESS}
+                max={MAX_SURFACE_SMOOTHNESS}
+                step={SURFACE_SMOOTHNESS_STEP}
+                value={colorSmoothness}
+                valueInput={{ ariaLabel: 'Surface color smoothing value', suffix: ' cells', onChange: setColorSmoothness }}
+              />
+            </ControlRow>
+          )}
+          <ControlFieldRow label="Ground">
+            <Select
               ariaLabel="Ground"
               options={SCENE_GROUND_OPTIONS}
               value={groundMode}
               onChange={setGroundMode}
             />
-          ),
-        },
-        {
-          id: 'shadow-quality',
-          visibility: 'collapsed',
-          content: (
-            <ToolbarSelect
+          </ControlFieldRow>
+          {groundMode === 'platform' && (
+            <>
+              <ControlRow>
+                <span>Thickness</span>
+                <Slider
+                  aria-label="Platform thickness"
+                  min={MIN_SCENE_PLATFORM_THICKNESS}
+                  max={MAX_SCENE_PLATFORM_THICKNESS}
+                  step={SCENE_PLATFORM_STEP}
+                  value={thickness}
+                  valueInput={{ ariaLabel: 'Platform thickness value', suffix: ' cells', onChange: setThickness }}
+                />
+              </ControlRow>
+              <ControlRow>
+                <span>Padding</span>
+                <Slider
+                  aria-label="Platform padding"
+                  min={MIN_SCENE_PLATFORM_PADDING}
+                  max={MAX_SCENE_PLATFORM_PADDING}
+                  step={SCENE_PLATFORM_STEP}
+                  value={padding}
+                  valueInput={{ ariaLabel: 'Platform padding value', suffix: ' cells', onChange: setPadding }}
+                />
+              </ControlRow>
+            </>
+          )}
+          <ControlFieldRow label="Shadows">
+            <Select
               ariaLabel="Shadows"
               options={SCENE_SHADOW_OPTIONS}
               value={shadowQuality}
               onChange={setShadowQuality}
             />
-          ),
-        },
-      ]}
-    >
-      <ControlFieldRow label="Surface">
-        <Select ariaLabel="Surface type" options={SURFACE_OPTIONS} value={surface} onChange={setSurface} />
-      </ControlFieldRow>
-      {surface === 'smooth' && (
-        <ControlRow>
-          <span title="Height smoothing">Smoothness</span>
-          <Slider
-            aria-label="Surface height smoothing"
-            min={MIN_SURFACE_SMOOTHNESS}
-            max={MAX_SURFACE_SMOOTHNESS}
-            step={SURFACE_SMOOTHNESS_STEP}
-            value={smoothness}
-            valueInput={{ ariaLabel: 'Surface height smoothing value', suffix: ' cells', onChange: setSmoothness }}
-          />
-        </ControlRow>
-      )}
-      <ControlFieldRow label="Color">
-        <Select
-          ariaLabel="Scene color"
-          title={colorMode === 'auto-blend' ? 'Uses the height smoothing amount' : undefined}
-          options={surface === 'smooth' ? SCENE_COLOR_OPTIONS : CITYSCAPE_COLOR_OPTIONS}
-          value={colorMode}
-          onChange={setColorMode}
-        />
-      </ControlFieldRow>
-      {surface === 'smooth' && colorMode === 'blended' && (
-        <ControlRow>
-          <span title="Color smoothing">Blend</span>
-          <Slider
-            aria-label="Surface color smoothing"
-            min={MIN_SURFACE_SMOOTHNESS}
-            max={MAX_SURFACE_SMOOTHNESS}
-            step={SURFACE_SMOOTHNESS_STEP}
-            value={colorSmoothness}
-            valueInput={{ ariaLabel: 'Surface color smoothing value', suffix: ' cells', onChange: setColorSmoothness }}
-          />
-        </ControlRow>
-      )}
-      <ControlFieldRow label="Ground">
-        <Select
-          ariaLabel="Ground"
-          options={SCENE_GROUND_OPTIONS}
-          value={groundMode}
-          onChange={setGroundMode}
-        />
-      </ControlFieldRow>
-      {groundMode === 'platform' && (
-        <>
-          <ControlRow>
-            <span>Thickness</span>
-            <Slider
-              aria-label="Platform thickness"
-              min={MIN_SCENE_PLATFORM_THICKNESS}
-              max={MAX_SCENE_PLATFORM_THICKNESS}
-              step={SCENE_PLATFORM_STEP}
-              value={thickness}
-              valueInput={{ ariaLabel: 'Platform thickness value', suffix: ' cells', onChange: setThickness }}
-            />
-          </ControlRow>
-          <ControlRow>
-            <span>Padding</span>
-            <Slider
-              aria-label="Platform padding"
-              min={MIN_SCENE_PLATFORM_PADDING}
-              max={MAX_SCENE_PLATFORM_PADDING}
-              step={SCENE_PLATFORM_STEP}
-              value={padding}
-              valueInput={{ ariaLabel: 'Platform padding value', suffix: ' cells', onChange: setPadding }}
-            />
-          </ControlRow>
+          </ControlFieldRow>
+          <SurfaceHeightControls />
         </>
       )}
-      <ControlFieldRow label="Shadows">
-        <Select
-          ariaLabel="Shadows"
-          options={SCENE_SHADOW_OPTIONS}
-          value={shadowQuality}
-          onChange={setShadowQuality}
-        />
-      </ControlFieldRow>
-      <SurfaceHeightControls />
     </CollapsibleSection>
   );
 }

@@ -104,7 +104,6 @@ precision highp float;
 uniform vec2 fittedScale;
 uniform vec2 viewportOrigin;
 uniform float viewportZoom;
-uniform float useViewportTransform;
 ${getRegionOutlineUniformsShader(selectorKind)}
 
 varying vec2 vUv;
@@ -124,8 +123,7 @@ void main() {
     discard;
   }
 
-  vec2 viewportUv = viewportOrigin + fittedUv / viewportZoom;
-  vec2 regionUv = mix(fittedUv, viewportUv, useViewportTransform);
+  vec2 regionUv = viewportOrigin + fittedUv / viewportZoom;
   vec4 outline = regionOutlineForUv(regionUv);
 
   if (outline.a <= 0.001) {
