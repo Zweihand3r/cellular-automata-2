@@ -1,0 +1,29 @@
+/* Landscape Color: the palette blend select joined to the Clay toggle. */
+.scene-color-split {
+  display: inline-flex;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.scene-color-split > .custom-select {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.scene-color-split > .custom-select.is-muted {
+  color: var(--text-muted);
+}
+
+.scene-color-split > .scene-color-clay-toggle.control-button {
+  position: relative;
+  min-width: 0;
+  margin-left: -1px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.scene-color-split > .scene-color-clay-toggle.control-button:hover,
+.scene-color-split > .scene-color-clay-toggle.control-button:focus-visible,
+.scene-color-split > .scene-color-clay-toggle.control-button.is-pressed {
+  z-index: 1;
+}

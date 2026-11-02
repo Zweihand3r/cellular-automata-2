@@ -12,7 +12,6 @@ import type {
   SceneForm,
   SceneGroundMode,
   SceneShadowQuality,
-  SceneColorMode,
 } from '../../constants/scene';
 import type { CellShape } from '../../constants/cellShapes';
 import type {
@@ -173,7 +172,9 @@ export type DisplayActions = {
   setSceneGroundMode: (mode: SceneGroundMode) => void;
   setSurfaceType: (surface: SurfaceType) => void;
   setPlanetPlain: (plain: boolean) => void;
-  setSceneColorMode: (mode: SceneColorMode) => void;
+  setSceneClayEnabled: (enabled: boolean) => void;
+  /** Uses palette colors (turning Clay off) with this Landscape blend mode. */
+  setSceneColorMode: (mode: SurfaceColorMode) => void;
   setSurfaceSmoothness: (smoothness: number) => void;
   setSurfaceColorSmoothness: (smoothness: number) => void;
   setScenePlatformThickness: (thickness: number) => void;

@@ -76,3 +76,10 @@ export function selectLivingCellColorsVisible(
     monoColorEnabled: state.monoColorEnabled,
   });
 }
+
+/** Plain planets have no raised surface, so only form and planet controls apply. */
+export function selectScenePlain(
+  state: Pick<InstrumentState, 'sceneForm' | 'planetPlain'>,
+) {
+  return state.sceneForm === 'planet' && state.planetPlain;
+}

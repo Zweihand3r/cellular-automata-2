@@ -85,6 +85,7 @@ export function HomeScreenScaffold({
   onPatternCatalogueOpen,
   onSeedPatternCatalogueOpen,
   onRuleConfigOpen,
+  onSceneEditorOpen,
   onSeedDesignerOpen,
   onSnapshotsOpen,
   onVisualCustomizationOpen,
@@ -140,6 +141,7 @@ export function HomeScreenScaffold({
                         onPatternCatalogueOpen={onPatternCatalogueOpen}
                         onSeedPatternCatalogueOpen={onSeedPatternCatalogueOpen}
                         onRuleConfigOpen={onRuleConfigOpen}
+                        onSceneEditorOpen={onSceneEditorOpen}
                         onSeedDesignerOpen={onSeedDesignerOpen}
                         onSnapshotsOpen={onSnapshotsOpen}
                         onVisualCustomizationOpen={onVisualCustomizationOpen}

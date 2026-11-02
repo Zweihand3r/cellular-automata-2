@@ -1,0 +1,13 @@
+.cell-motion-curve-thumbnail {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
+.cell-motion-curve-thumbnail path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}

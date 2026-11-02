@@ -1,0 +1,18 @@
+.scene-editor-screen {
+  position: relative;
+}
+
+.scene-editor-content {
+  gap: var(--control-gap-lg);
+}
+
+.scene-editor-base-controls {
+  display: grid;
+  min-width: 0;
+  gap: var(--control-gap-md);
+}
+
+.scene-editor-sections {
+  min-width: 0;
+  padding-bottom: var(--control-gap-lg);
+}

@@ -23,6 +23,7 @@ import { HomeScreenScaffold } from './screens/HomeScreenScaffold';
 import { PatternCatalogueScreen } from './screens/PatternCatalogueScreen';
 import { RandomizerScreen } from './screens/RandomizerScreen';
 import { RuleConfigScreen } from './screens/RuleConfigScreen';
+import { SceneEditorScreen } from './screens/SceneEditorScreen';
 import { SeedDesignerScreen } from './screens/SeedDesignerScreen';
 import { SnapshotsScreen } from './screens/SnapshotsScreen';
 import { VisualCustomizationScreen } from './screens/VisualCustomizationScreen';
@@ -106,8 +107,9 @@ export function ControlPanel() {
       patternCatalogueRole === 'brush' || patternCatalogueRole === 'brush-designer'
     ))
   );
+  const isUnavailableSceneScreen = screen === 'scene-editor' && displayMode !== 'spatial';
   const renderedScreen =
-    isUnavailableBrushScreen || (
+    isUnavailableBrushScreen || isUnavailableSceneScreen || (
       instrumentMode === '3d'
       && screen !== 'home'
       && screen !== 'controls'
@@ -394,6 +396,10 @@ export function ControlPanel() {
     navigateToScreen('visual-customization', 'forward');
   };
 
+  const openSceneEditor = () => {
+    navigateToScreen('scene-editor', 'forward');
+  };
+
   const openControls = () => {
     navigateToScreen('controls', 'forward');
   };
@@ -539,6 +545,7 @@ export function ControlPanel() {
                           : remember3dHomeScrollTop}
                         onSeedDesignerOpen={openSeedDesigner}
                         onVisualCustomizationOpen={openVisualCustomization}
+                        onSceneEditorOpen={openSceneEditor}
                         onRandomizerOpen={openRandomizer}
                         onPatternCatalogueOpen={openPatternCatalogue}
                         onSeedPatternCatalogueOpen={openSeedPatternCatalogue}
@@ -577,6 +584,9 @@ export function ControlPanel() {
                     )}
                     {instrumentMode === '2d' && renderedScreen === 'visual-customization' && (
                       <VisualCustomizationScreen onBack={goBack} />
+                    )}
+                    {instrumentMode === '2d' && renderedScreen === 'scene-editor' && (
+                      <SceneEditorScreen onBack={goBack} />
                     )}
                     {instrumentMode === '2d' && renderedScreen === 'controls' && (
                       <ControlsScreen onBack={goBack} />

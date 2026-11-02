@@ -13,6 +13,7 @@ import { applyVisualPreset } from '../../state/applyVisualPreset';
 import { selectNoCellColorsVisible } from '../../state/instrument/selectors';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
+import { SceneClayNote } from '../components/domain/scene/SceneClayNote';
 import { VisualCompositionSelectView } from '../components/domain/visual/VisualCompositionSelectView';
 import { VisualFamilyActionRow } from '../components/domain/visual/VisualFamilyActionRow';
 import { VisualLayerButtonToggle } from '../components/domain/visual/VisualLayerButtonToggle';
@@ -25,7 +26,6 @@ import {
 import { VisualRandomizerButton } from '../components/domain/visual/VisualRandomizerButton';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
-import { ControlOverrideNote } from '../components/layout/ControlOverrideNote';
 import { ColorPicker } from '../components/ui/color-picker/ColorPicker';
 import { StatusIcon } from '../components/ui/StatusIcon';
 import { MonoVisualControls } from './visual/MonoVisualControls';
@@ -62,7 +62,6 @@ function ComposedVisualSection({
 }: VisualSectionProps) {
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
   const displayMode = useInstrumentStore((state) => state.displayMode);
-  const clayActive = useInstrumentStore((state) => state.displayMode === 'spatial' && state.sceneForm === 'plane' && state.sceneClayEnabled);
   const visualLayers = useInstrumentStore((state) => state.visualLayers);
   const noCellColorsVisible = useInstrumentStore(selectNoCellColorsVisible);
   const trailOnset = useInstrumentStore((state) => state.trailOnset);
@@ -183,11 +182,7 @@ function ComposedVisualSection({
       }}
       title="Visual"
     >
-      {clayActive && (
-        <ControlOverrideNote>
-          Clay is displaying neutral colors. Choose another Color option in Scene to see palette edits.
-        </ControlOverrideNote>
-      )}
+      <SceneClayNote />
       <ControlFieldRow
         label={<ControlLockLabel label="Background" target="backgroundColor" />}
       >

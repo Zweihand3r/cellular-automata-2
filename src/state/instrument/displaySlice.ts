@@ -103,11 +103,10 @@ export const createDisplaySlice: InstrumentSliceCreator<DisplaySlice> = (
   setPlanetPlain: (planetPlain) => {
     set({ planetPlain });
   },
+  setSceneClayEnabled: (sceneClayEnabled) => {
+    set({ sceneClayEnabled });
+  },
   setSceneColorMode: (colorMode) => {
-    if (colorMode === 'clay') {
-      set({ sceneClayEnabled: true });
-      return;
-    }
     set((state) => ({
       sceneClayEnabled: false,
       ...(state.surfaceType === 'smooth'

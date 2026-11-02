@@ -35,6 +35,7 @@ start/end handles also sets Grow, Shrink, or Fixed from their order, and Pulse
 uses base/peak handles. `cellMotionCurve.ts` owns that mapping.
 The plotted curve samples `cellSizingFactor`, the CPU copy of the shader curve
 in `simulation/shaders/cellSizing.ts`; keep the two identical.
+`CellMotionCurveThumbnail` draws the same curve at chip size for compact rows.
 
 ## Control surfaces
 
@@ -154,6 +155,15 @@ UI changes.
   Planet omits Plane's ground controls. Both use the separate
   Camera section. Its camera navigation picker replaces
   the Tools slot.
+  The home Scene section keeps the most-used controls in this order: Form and
+  Surface; the shared surface rows (smoothing, Color with its Clay toggle, and
+  Blend for Custom blend); the form's own rows (Plane's Ground, or Planet's atmosphere and spin);
+  and last a Heights row of curve chips that each open that layer's curve
+  editor in a popover. The editor uses the same order and ends with its Heights
+  section. The Scene editor screen (title right-click or Open scene editor)
+  holds every Scene control plus the full Heights section. Both compose the rows
+  in `sections/scene/SceneControls.tsx`; each row hides itself where it does not
+  apply. The editor falls back to home outside 2.5D.
   Changing display remounts only the toolbar to dismiss stale tool contexts.
   The shared Grid section offers viewport-derived shortcuts for Flat, square
   shortcuts for Plane and 2:1 shortcuts for Planet; choosing a form never changes

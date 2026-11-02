@@ -4,6 +4,7 @@ import { cellSizingValue } from '../../../../simulation/shaders/cellSizing';
 import { clamp, roundToStep } from '../../../../utilities/numberUtils';
 import { CompactNumericInput } from '../../ui/CompactNumericInput';
 import {
+  buildCellMotionPath,
   handlesToProfile,
   profileToHandles,
   type CellMotionHandles,
@@ -243,16 +244,16 @@ export function CellMotionCurveEditor({
             />
             <path
               className="cell-motion-curve-after"
-              d={buildCurvePath(1, 1 / (1 - AFTER_STRIP_SHARE), toX, (value) => (
+              d={buildCellMotionPath(1, 1 / (1 - AFTER_STRIP_SHARE), toX, (value) => (
                 toY(valueAt(phase.loop ? value - 1 : 1))
-              ))}
+              ), CURVE_SAMPLES)}
             />
           </>
         )}
 
         <path
           className="cell-motion-curve-line"
-          d={buildCurvePath(0, 1, toX, (value) => toY(valueAt(value)))}
+          d={buildCellMotionPath(0, 1, toX, (value) => toY(valueAt(value)), CURVE_SAMPLES)}
         />
 
         {logicalHandles.flatMap((handle) => handle.phases.map((value) => (
@@ -391,22 +392,6 @@ function findNearestHandle(
   }
 
   return nearest;
-}
-
-function buildCurvePath(
-  from: number,
-  to: number,
-  toX: (value: number) => number,
-  toY: (value: number) => number,
-) {
-  let path = '';
-
-  for (let index = 0; index <= CURVE_SAMPLES; index += 1) {
-    const value = from + ((to - from) * index) / CURVE_SAMPLES;
-    path += `${index === 0 ? 'M' : 'L'}${toX(value).toFixed(2)} ${toY(value).toFixed(2)}`;
-  }
-
-  return path;
 }
 
 function formatValue(value: number) {

@@ -126,6 +126,24 @@ export function switchCellMotionMode(
   return { mode, minimum: maximum, maximum: range.max };
 }
 
+/** SVG polyline through `samples + 1` evenly spaced phases from `from` to `to`. */
+export function buildCellMotionPath(
+  from: number,
+  to: number,
+  toX: (phase: number) => number,
+  toY: (phase: number) => number,
+  samples: number,
+) {
+  let path = '';
+
+  for (let index = 0; index <= samples; index += 1) {
+    const phase = from + ((to - from) * index) / samples;
+    path += `${index === 0 ? 'M' : 'L'}${toX(phase).toFixed(2)} ${toY(phase).toFixed(2)}`;
+  }
+
+  return path;
+}
+
 export type CellMotionPhaseOptions = {
   ageLength: number;
   ageLoop: boolean;

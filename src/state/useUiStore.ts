@@ -14,6 +14,7 @@ export type ControlPanelScreen =
   | 'snapshots'
   | 'randomizer'
   | 'visual-customization'
+  | 'scene-editor'
   | 'controls';
 
 export type ControlPanelMode =
@@ -31,6 +32,7 @@ export type ControlSectionId =
   | 'export'
   | 'grid'
   | 'scene'
+  | 'scene-heights'
   | 'camera'
   | 'brush'
   | 'selection'
@@ -119,6 +121,7 @@ const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   export: true,
   grid: true,
   scene: true,
+  'scene-heights': false,
   camera: true,
   brush: true,
   selection: false,

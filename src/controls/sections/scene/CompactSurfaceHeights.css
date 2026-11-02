@@ -1,0 +1,32 @@
+.compact-surface-heights {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--control-gap-xs);
+  min-width: 0;
+}
+
+.compact-surface-height-chip.control-button {
+  min-width: 0;
+  min-height: var(--control-height-small);
+  gap: 5px;
+  padding: 0 7px;
+  font-variant-numeric: tabular-nums;
+}
+
+.compact-surface-height-chip .cell-motion-curve-thumbnail {
+  width: 20px;
+  height: 12px;
+  color: var(--control-primary);
+}
+
+.compact-surface-height-chip.is-inactive {
+  color: var(--text-muted);
+}
+
+.compact-surface-height-chip.is-inactive .cell-motion-curve-thumbnail {
+  color: var(--text-muted);
+}
+
+.compact-surface-height-popover .cell-motion-profile {
+  padding-top: 0;
+}

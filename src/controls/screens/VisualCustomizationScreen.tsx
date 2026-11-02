@@ -18,6 +18,7 @@ import { selectNoCellColorsVisible } from '../../state/instrument/selectors';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
 import { RandomizerLockToolbarButton } from '../components/domain/randomizer/RandomizerLockToolbarButton';
+import { SceneClayNote } from '../components/domain/scene/SceneClayNote';
 import { PhaseLengthToolbarControl } from '../components/domain/visual/PhaseLengthToolbarControl';
 import { VisualCompositionSelectView } from '../components/domain/visual/VisualCompositionSelectView';
 import { VisualLayerToolbarToggle } from '../components/domain/visual/VisualLayerToolbarToggle';
@@ -199,6 +200,7 @@ function ComposedVisualCustomizationScreen({
         ref={contentRef}
       >
         <PanelScreenInset className="visual-customization-base-controls">
+          <SceneClayNote />
           <ControlFieldRow
             label={(
               <ControlLockLabel

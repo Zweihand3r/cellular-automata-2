@@ -29,6 +29,7 @@ export type HomeScreenSectionsProps = {
   onPatternCatalogueOpen: () => void;
   onSeedPatternCatalogueOpen: () => void;
   onRuleConfigOpen: () => void;
+  onSceneEditorOpen: () => void;
   onSeedDesignerOpen: () => void;
   onSnapshotsOpen: () => void;
   onVisualCustomizationOpen: () => void;
@@ -42,6 +43,7 @@ export function HomeScreenSections({
   onPatternCatalogueOpen,
   onSeedPatternCatalogueOpen,
   onRuleConfigOpen,
+  onSceneEditorOpen,
   onSeedDesignerOpen,
   onSnapshotsOpen,
   onVisualCustomizationOpen,
@@ -73,7 +75,7 @@ export function HomeScreenSections({
 
         {displayMode === 'spatial' && (
           <>
-            <SceneSection />
+            <SceneSection onSceneEditorOpen={onSceneEditorOpen} />
             <CameraSection />
           </>
         )}

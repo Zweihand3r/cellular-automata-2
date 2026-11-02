@@ -1,5 +1,3 @@
-import { SURFACE_COLOR_OPTIONS, type SurfaceColorMode } from './surface';
-
 export type SceneForm = 'plane' | 'planet';
 export const DEFAULT_SCENE_FORM: SceneForm = 'plane';
 export const SCENE_FORM_OPTIONS = [
@@ -15,15 +13,6 @@ export const PLANET_BLACK_BACKGROUND_COLOR = 0x06070a;
 
 export type SceneGroundMode = 'off' | 'platform' | 'endless';
 export type SceneShadowQuality = 'off' | 'low' | 'medium' | 'high';
-export type SceneColorMode = SurfaceColorMode | 'clay';
-
-export const SCENE_COLOR_OPTIONS = [
-  ...SURFACE_COLOR_OPTIONS,
-  { value: 'clay', label: 'Clay' },
-] as const;
-export const CITYSCAPE_COLOR_OPTIONS = SCENE_COLOR_OPTIONS.filter(
-  (option) => option.value === 'cells' || option.value === 'clay',
-);
 
 export const SCENE_GROUND_OPTIONS = [
   { value: 'off', label: 'Off' },

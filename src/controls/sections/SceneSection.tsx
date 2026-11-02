@@ -1,60 +1,45 @@
-import {
-  MIN_SURFACE_SMOOTHNESS,
-  MAX_SURFACE_SMOOTHNESS,
-  SURFACE_SMOOTHNESS_STEP,
-} from '../../constants/surface';
-import {
-  SCENE_FORM_OPTIONS,
-  SCENE_GROUND_OPTIONS,
-  SCENE_SHADOW_OPTIONS,
-  SCENE_PLATFORM_STEP,
-  MIN_SCENE_PLATFORM_THICKNESS,
-  MAX_SCENE_PLATFORM_THICKNESS,
-  MIN_SCENE_PLATFORM_PADDING,
-  MAX_SCENE_PLATFORM_PADDING,
-  SCENE_COLOR_OPTIONS,
-  CITYSCAPE_COLOR_OPTIONS,
-} from '../../constants/scene';
-import { useInstrumentStore } from '../../state/useInstrumentStore';
-import { SurfaceControl, SurfaceToolbarControl } from '../components/domain/scene/SurfaceControl';
+import { Settings2 } from 'lucide-react';
+import { SCENE_FORM_OPTIONS } from '../../constants/scene';
+import { selectScenePlain, useInstrumentStore } from '../../state/useInstrumentStore';
+import { SurfaceToolbarControl } from '../components/domain/scene/SurfaceControl';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
-import { ControlFieldRow } from '../components/layout/ControlFieldRow';
-import { ControlRow } from '../components/layout/ControlRow';
-import { Select } from '../components/ui/select/Select';
+import { Button } from '../components/ui/Button';
 import { ToolbarSelect } from '../components/ui/select/ToolbarSelect';
-import { Slider } from '../components/ui/Slider';
-import { SurfaceHeightControls } from './SurfaceHeightControls';
-import { PlanetControls } from './PlanetControls';
+import { ToolbarToggle } from '../components/ui/ToolbarToggle';
+import { CompactSurfaceHeights } from './scene/CompactSurfaceHeights';
+import { PlanetAtmosphereControl, PlanetSpinControl } from './scene/PlanetControls';
+import {
+  SceneBlendControl,
+  SceneColorControl,
+  SceneFormControl,
+  SceneGroundControl,
+  SceneSmoothnessControl,
+  SceneSurfaceControl,
+} from './scene/SceneControls';
 
-export function SceneSection() {
+export type SceneSectionProps = {
+  onSceneEditorOpen: () => void;
+};
+
+/**
+ * The most-used Scene controls. Platform size, shadows, the planet background,
+ * and the full height editors live in the Scene editor.
+ */
+export function SceneSection({ onSceneEditorOpen }: SceneSectionProps) {
   const form = useInstrumentStore((state) => state.sceneForm);
   const setForm = useInstrumentStore((state) => state.setSceneForm);
-  const surface = useInstrumentStore((state) => state.surfaceType);
-  const planetPlain = useInstrumentStore((state) => state.planetPlain);
-  const plain = form === 'planet' && planetPlain;
-  const smoothSurface = surface === 'smooth';
-  const smoothness = useInstrumentStore((state) => state.surfaceSmoothness);
-  const setSmoothness = useInstrumentStore((state) => state.setSurfaceSmoothness);
-  const colorMode = useInstrumentStore((state) => {
-    if (state.sceneClayEnabled) return 'clay';
-    return state.surfaceType === 'columns' ? 'cells' : state.surfaceColorMode;
-  });
-  const setColorMode = useInstrumentStore((state) => state.setSceneColorMode);
-  const colorSmoothness = useInstrumentStore((state) => state.surfaceColorSmoothness);
-  const setColorSmoothness = useInstrumentStore((state) => state.setSurfaceColorSmoothness);
-  const groundMode = useInstrumentStore((state) => state.sceneGroundMode);
-  const setGroundMode = useInstrumentStore((state) => state.setSceneGroundMode);
-  const thickness = useInstrumentStore((state) => state.scenePlatformThickness);
-  const padding = useInstrumentStore((state) => state.scenePlatformPadding);
-  const setThickness = useInstrumentStore((state) => state.setScenePlatformThickness);
-  const setPadding = useInstrumentStore((state) => state.setScenePlatformPadding);
-  const shadowQuality = useInstrumentStore((state) => state.sceneShadowQuality);
-  const setShadowQuality = useInstrumentStore((state) => state.setSceneShadowQuality);
+  const plain = useInstrumentStore(selectScenePlain);
+  const clay = useInstrumentStore((state) => state.sceneClayEnabled);
+  const setClay = useInstrumentStore((state) => state.setSceneClayEnabled);
 
   return (
     <CollapsibleSection
       sectionId="scene"
       title="Scene"
+      titleContextAction={{
+        label: 'Open scene editor',
+        onClick: onSceneEditorOpen,
+      }}
       controls={[
         {
           id: 'scene-form',
@@ -66,101 +51,47 @@ export function SceneSection() {
           visibility: 'collapsed',
           content: <SurfaceToolbarControl />,
         },
+        ...(plain ? [] : [{
+          id: 'scene-clay',
+          visibility: 'collapsed' as const,
+          content: (
+            <ToolbarToggle
+              label="Use clay"
+              pressed={clay}
+              pressedLabel="Use palette colors"
+              text="Clay"
+              onToggle={() => setClay(!clay)}
+            >
+              {null}
+            </ToolbarToggle>
+          ),
+        }]),
       ]}
     >
-      <ControlFieldRow label="Form">
-        <Select ariaLabel="Scene form" options={SCENE_FORM_OPTIONS} value={form} onChange={setForm} />
-      </ControlFieldRow>
-      <ControlFieldRow label="Surface">
-        <SurfaceControl />
-      </ControlFieldRow>
-      {form === 'planet' && <PlanetControls />}
+      <SceneFormControl />
+      <SceneSurfaceControl />
       {!plain && (
         <>
-          {smoothSurface && (
-            <ControlRow>
-              <span title="Height smoothing">Smoothness</span>
-              <Slider
-                aria-label="Surface height smoothing"
-                min={MIN_SURFACE_SMOOTHNESS}
-                max={MAX_SURFACE_SMOOTHNESS}
-                step={SURFACE_SMOOTHNESS_STEP}
-                value={smoothness}
-                valueInput={{ ariaLabel: 'Surface height smoothing value', suffix: ' cells', onChange: setSmoothness }}
-              />
-            </ControlRow>
-          )}
-          <ControlFieldRow label="Color">
-            <Select
-              ariaLabel="Scene color"
-              title={colorMode === 'auto-blend' ? 'Uses the height smoothing amount' : undefined}
-              options={smoothSurface ? SCENE_COLOR_OPTIONS : CITYSCAPE_COLOR_OPTIONS}
-              value={colorMode}
-              onChange={setColorMode}
-            />
-          </ControlFieldRow>
-          {smoothSurface && colorMode === 'blended' && (
-            <ControlRow>
-              <span title="Color smoothing">Blend</span>
-              <Slider
-                aria-label="Surface color smoothing"
-                min={MIN_SURFACE_SMOOTHNESS}
-                max={MAX_SURFACE_SMOOTHNESS}
-                step={SURFACE_SMOOTHNESS_STEP}
-                value={colorSmoothness}
-                valueInput={{ ariaLabel: 'Surface color smoothing value', suffix: ' cells', onChange: setColorSmoothness }}
-              />
-            </ControlRow>
-          )}
-          {form === 'plane' && (
-            <>
-              <ControlFieldRow label="Ground">
-                <Select
-                  ariaLabel="Ground"
-                  options={SCENE_GROUND_OPTIONS}
-                  value={groundMode}
-                  onChange={setGroundMode}
-                />
-              </ControlFieldRow>
-              {groundMode === 'platform' && (
-                <>
-                  <ControlRow>
-                    <span>Thickness</span>
-                    <Slider
-                      aria-label="Platform thickness"
-                      min={MIN_SCENE_PLATFORM_THICKNESS}
-                      max={MAX_SCENE_PLATFORM_THICKNESS}
-                      step={SCENE_PLATFORM_STEP}
-                      value={thickness}
-                      valueInput={{ ariaLabel: 'Platform thickness value', suffix: ' cells', onChange: setThickness }}
-                    />
-                  </ControlRow>
-                  <ControlRow>
-                    <span>Padding</span>
-                    <Slider
-                      aria-label="Platform padding"
-                      min={MIN_SCENE_PLATFORM_PADDING}
-                      max={MAX_SCENE_PLATFORM_PADDING}
-                      step={SCENE_PLATFORM_STEP}
-                      value={padding}
-                      valueInput={{ ariaLabel: 'Platform padding value', suffix: ' cells', onChange: setPadding }}
-                    />
-                  </ControlRow>
-                </>
-              )}
-            </>
-          )}
-          <ControlFieldRow label="Shadows">
-            <Select
-              ariaLabel="Shadows"
-              options={SCENE_SHADOW_OPTIONS}
-              value={shadowQuality}
-              onChange={setShadowQuality}
-            />
-          </ControlFieldRow>
-          <SurfaceHeightControls />
+          <SceneSmoothnessControl />
+          <SceneColorControl />
+          <SceneBlendControl />
         </>
       )}
+      <SceneGroundControl />
+      {form === 'planet' && (
+        <>
+          <PlanetAtmosphereControl />
+          <PlanetSpinControl />
+        </>
+      )}
+      {!plain && <CompactSurfaceHeights />}
+      <Button
+        fullWidth
+        icon={<Settings2 size={14} strokeWidth={2.4} />}
+        onClick={onSceneEditorOpen}
+      >
+        Open scene editor
+      </Button>
     </CollapsibleSection>
   );
 }

@@ -168,9 +168,11 @@ throughout 2.5D, with its settings retained for Flat. Raw output
 retains the selected surface and smoothing, using the existing one-cell decoded
 heights and raw RGB colors while bypassing lighting, Clay, shadows and fog.
 
-Scene's Color selector groups Unblended, Auto blend, Custom blend, and Clay.
-Cityscape offers only Unblended and Clay, preserving Landscape's remembered
-blend choice when switching surfaces. Unblended samples the original composed
+Scene's Color row pairs palette colors with a Clay toggle. On Landscape the
+palette side is the Unblended / Auto blend / Custom blend select, which stays
+usable but muted while Clay is on. Cityscape shows a Palette | Clay segment,
+preserving Landscape's remembered blend choice when switching surfaces. The
+collapsed Scene header repeats the Clay toggle. Unblended samples the original composed
 color texture at cell boundaries. Auto blend (Landscape's default) follows the
 height Smoothness control, which defaults to 1.5 cell widths. Custom blend exposes
 the independent Blend slider in cell widths (zero to four, default 0.5). Its amount is retained
@@ -200,9 +202,10 @@ current-version fields default to Auto blend.
 `surfaceColorSmoothness` stores the independent color amount as an additive
 snapshot field, defaulting to 0.5 when omitted. The slider appears only for Custom
 blend. Clay remains an override through `sceneClayEnabled`, preserving the
-remembered palette mode. `setSceneColorMode` composes the color and Clay state
-atomically; choosing Unblended in Cityscape clears Clay without replacing
-Landscape's remembered blend choice.
+remembered palette mode. `setSceneClayEnabled` toggles the override alone.
+`setSceneColorMode` picks a palette blend and clears Clay atomically, so
+choosing a blend while Clay is on returns to palette colors; Cityscape's Palette
+clears Clay without replacing Landscape's remembered blend choice.
 
 Height maps and shadows refresh on full engine renders and reuse their cached
 results during camera-only presentation and export. Changing surface geometry
@@ -281,12 +284,14 @@ Omitted quality in partial current-version snapshots defaults
 to Medium. The depth map, light camera and cache remain transient. FPS must be
 evaluated in the running app for the intended grid size and device.
 
-Scene's Clay color option replaces rendered cell colors, ground, Background and
+Scene's Clay toggle replaces rendered cell colors, ground, Background and
 Endless fog with one warm off-white base color while keeping lighting and cast
 shadows. It defaults off. The override is applied in spatial presentation;
 the composed color texture and its footprint alpha, palette settings, layer
 visibility, height profiles, and lifecycle timing are unchanged. Palette edits
-made while Clay view is active appear when it is disabled. Region visualization
+made while Clay view is active appear when it is disabled. While Clay applies
+(2.5D, not a Plain planet), the Visual section and Visual editor show
+`SceneClayNote` with an inline Turn off action. Region visualization
 remains available as a diagnostic overlay. Raw state-texture output bypasses Clay
 view. View exports capture the active appearance, and the top-level
 `sceneClayEnabled` snapshot field stores the override alongside the original
@@ -426,7 +431,7 @@ zero-height caps retaining the base globe. Polar rows retain their full heights;
 there is no cell aggregation or mesh-resolution cap. Large grids therefore cost
 considerably more geometry than Landscape. A single cached height-resolve pass
 reuses the shared lifecycle and regional interpretation without smoothing or
-color-map attachments. Cityscape offers Unblended and Clay. Its atmosphere mood
+color-map attachments. Cityscape offers Palette and Clay. Its atmosphere mood
 uses the coarse displaced sphere rather than drawing all column instances again,
 sampling Background for zero-height cells to match the visible ground caps.
 
@@ -439,7 +444,7 @@ pole vertices meet. Normals follow finite differences of displaced sphere positi
 The mesh uses up to two segments per grid cell, capped at 512 on either axis;
 atmosphere color sampling keeps its inexpensive 96 × 48 sphere.
 
-Landscape supports Unblended/Auto blend/Custom blend/Clay. Both raised surfaces
+Landscape supports Unblended/Auto blend/Custom blend, or Clay. Both raised surfaces
 use lighting, shared lifecycle height profiles, regional interpretation and
 optional cast shadows.
 Clay bypasses cell-color sampling; raw state output bypasses lighting. The
