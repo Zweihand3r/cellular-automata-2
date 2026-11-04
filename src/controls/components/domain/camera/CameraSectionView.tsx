@@ -21,6 +21,7 @@ export function CameraSectionView({
   normalControls,
   normalToolbarControl,
   hint,
+  viewControls,
   onModeChange,
   onSpeedChange,
   onAccelerationChange,
@@ -32,6 +33,7 @@ export function CameraSectionView({
   normalControls?: ReactNode;
   normalToolbarControl?: ReactNode;
   hint?: ReactNode;
+  viewControls?: ReactNode;
   onModeChange: (mode: CameraNavigationMode) => void;
   onSpeedChange: (value: number) => void;
   onAccelerationChange: (value: number) => void;
@@ -82,6 +84,11 @@ export function CameraSectionView({
           onChange={onModeChange}
         />
       </ControlFieldRow>
+      {!flying && viewControls && (
+        <ControlFieldRow label="View">
+          {viewControls}
+        </ControlFieldRow>
+      )}
       {flying ? (
         <FlyCameraControls
           settings={navigation}

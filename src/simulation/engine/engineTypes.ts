@@ -6,6 +6,7 @@ import type { CellShape } from '../../constants/cellShapes';
 import type { CellSizingSettings } from '../../constants/cellSizing';
 import type { DisplayMode } from '../../constants/displayModes';
 import type { CameraNavigationSettings, CameraProjection } from '../../constants/camera';
+import type { SceneCameraPoses } from '../camera/sceneCameraPose';
 import type {
   SurfaceHeightSettings,
   SurfaceType,
@@ -38,6 +39,7 @@ export type AutomataEngineOptions = {
   displayMode: DisplayMode;
   sceneForm: SceneForm;
   cameraNavigation: CameraNavigationSettings;
+  cameraPoses?: SceneCameraPoses;
   planetViewSettings: PlanetViewSettings;
   wrapGrid: boolean;
   ruleMasks: NeighborhoodRuleMasks;

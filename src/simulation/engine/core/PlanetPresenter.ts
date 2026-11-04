@@ -18,6 +18,7 @@ import {
 } from 'three';
 import { SceneCameraController } from '../controls/SceneCameraController';
 import type { CameraNavigationSettings, CameraProjection } from '../../../constants/camera';
+import type { SceneCameraPose } from '../../camera/sceneCameraPose';
 import type { DisplayMode } from '../../../constants/displayModes';
 import type { RuleSplitSelector } from '../../rules/ruleSplit';
 import { getRuleSplitSelectorShaderKind } from '../../shaders/ruleSplitSelector';
@@ -107,10 +108,11 @@ export class PlanetPresenter {
     displayMode: DisplayMode,
     navigation: CameraNavigationSettings,
     projection: CameraProjection,
+    cameraPose?: SceneCameraPose,
   ) {
     this.planetViewSettings = planetViewSettings;
     this.displayMode = displayMode;
-    this.cameraController = new SceneCameraController(canvas, displayMode, navigation, 'planet');
+    this.cameraController = new SceneCameraController(canvas, displayMode, navigation, 'planet', cameraPose);
     this.setCameraProjection(projection);
     this.syncAtmosphereMode();
     this.mesh = new Mesh(new SphereGeometry(1, 96, 48), this.material);
@@ -144,6 +146,10 @@ export class PlanetPresenter {
 
   resetCamera() {
     this.cameraController.reset();
+  }
+
+  captureCameraPose() {
+    return this.cameraController.capturePose();
   }
 
   update(deltaSeconds: number) {

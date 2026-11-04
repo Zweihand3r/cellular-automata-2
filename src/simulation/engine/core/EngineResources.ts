@@ -12,7 +12,9 @@ import {
 } from 'three';
 import type { DisplayMode } from '../../../constants/displayModes';
 import type { SceneForm } from '../../../constants/scene';
-import type { CameraNavigationSettings, CameraProjection } from '../../../constants/camera';
+import type { CameraNavigationSettings, CameraProjection, SceneCameraView } from '../../../constants/camera';
+import type { PlaneCameraFrame } from '../../camera/cameraFraming';
+import type { SceneCameraPoses } from '../../camera/sceneCameraPose';
 import type {
   EngineRegionOverlaySettings,
   EngineRuleSplitSettings,
@@ -28,6 +30,7 @@ export class EngineResources {
   private readonly scene = new Scene();
   private readonly mesh: Mesh<PlaneGeometry, ShaderMaterial>;
   private readonly planetPresenter: PlanetPresenter;
+  private readonly initialCameraPoses: SceneCameraPoses;
   private surfacePresenter: SurfacePresenter | null = null;
   private displayMode: DisplayMode;
   private sceneForm: SceneForm;
@@ -44,10 +47,12 @@ export class EngineResources {
     sceneForm: SceneForm,
     cameraNavigation: CameraNavigationSettings,
     projection: CameraProjection,
+    cameraPoses: SceneCameraPoses = {},
   ) {
     this.displayMode = displayMode;
     this.sceneForm = sceneForm;
     this.cameraNavigation = cameraNavigation;
+    this.initialCameraPoses = cameraPoses;
     this.renderer = new WebGLRenderer({
       canvas,
       antialias: false,
@@ -59,7 +64,7 @@ export class EngineResources {
     this.mesh = new Mesh(new PlaneGeometry(2, 2), initialMaterial);
     this.scene.add(this.mesh);
     this.planetPresenter = new PlanetPresenter(
-      canvas, planetViewSettings, 'flat', cameraNavigation, projection,
+      canvas, planetViewSettings, 'flat', cameraNavigation, projection, cameraPoses.planet,
     );
     this.syncControllers();
   }
@@ -156,6 +161,7 @@ export class EngineResources {
     visual: EngineVisualSettings,
     split: EngineRuleSplitSettings,
     overlay: EngineRegionOverlaySettings,
+    framing: PlaneCameraFrame,
   ) {
     if (!this.surfacePresenter) {
       this.surfacePresenter = new SurfacePresenter(
@@ -163,16 +169,27 @@ export class EngineResources {
         split,
         'flat',
         this.cameraNavigation,
+        this.initialCameraPoses.plane,
       );
       this.surfacePresenter.setSize(this.width, this.height);
       this.syncControllers();
     }
-    this.surfacePresenter.render(this.renderer, state, colors, width, height, visual, split, overlay);
+    this.surfacePresenter.render(this.renderer, state, colors, width, height, visual, split, overlay, framing);
   }
 
-  resetSceneCamera() {
-    if (this.sceneForm === 'planet') this.planetPresenter.resetCamera();
-    else this.surfacePresenter?.resetCamera();
+  applySceneCameraView(view: SceneCameraView, framing: PlaneCameraFrame) {
+    if (this.sceneForm === 'planet') {
+      if (view === 'reset') this.planetPresenter.resetCamera();
+    } else {
+      this.surfacePresenter?.applyCameraView(view, framing);
+    }
+  }
+
+  captureSceneCameraPoses(): SceneCameraPoses {
+    return {
+      plane: this.surfacePresenter?.captureCameraPose() ?? this.initialCameraPoses.plane,
+      planet: this.planetPresenter.captureCameraPose() ?? this.initialCameraPoses.planet,
+    };
   }
 
   invalidateSurfacePresentation() {

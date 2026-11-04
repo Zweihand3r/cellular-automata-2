@@ -1,7 +1,13 @@
 import type { StateCreator } from 'zustand';
 import type { CanvasTool } from '../../constants/canvasTools';
 import type { DisplayMode } from '../../constants/displayModes';
-import type { CameraNavigationMode, CameraNavigationSettings, CameraProjection } from '../../constants/camera';
+import type {
+  CameraNavigationMode,
+  CameraNavigationSettings,
+  CameraProjection,
+  SceneCameraCommand,
+  SceneCameraView,
+} from '../../constants/camera';
 import type {
   CellHeightProfile,
   SurfaceHeightSettings,
@@ -155,7 +161,7 @@ export type DisplayState = {
   sceneShadowQuality: SceneShadowQuality;
   sceneClayEnabled: boolean;
   sceneCameraProjection: CameraProjection;
-  sceneCameraResetToken: number;
+  sceneCameraCommand: SceneCameraCommand;
   planetAtmosphereMode: PlanetAtmosphereMode;
   planetBlackBackground: boolean;
   planetSpinRpm: number;
@@ -182,6 +188,7 @@ export type DisplayActions = {
   setSceneShadowQuality: (quality: SceneShadowQuality) => void;
   setSurfaceHeightProfile: (layer: CellSizingLayerId, profile: CellHeightProfile) => void;
   resetSceneCamera: () => void;
+  applySceneCameraView: (view: SceneCameraView) => void;
   setPlanetAtmosphereMode: (planetAtmosphereMode: PlanetAtmosphereMode) => void;
   setPlanetBlackBackground: (planetBlackBackground: boolean) => void;
   setPlanetSpinRpm: (planetSpinRpm: number) => void;

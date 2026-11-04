@@ -47,6 +47,7 @@ import type {
 
 export const createDisplaySlice: InstrumentSliceCreator<DisplaySlice> = (
   set,
+  get,
 ) => ({
   cameraNavigation: { ...DEFAULT_CAMERA_NAVIGATION },
   setCameraMode: (mode) => {
@@ -81,7 +82,7 @@ export const createDisplaySlice: InstrumentSliceCreator<DisplaySlice> = (
   sceneShadowQuality: DEFAULT_SCENE_SHADOW_QUALITY,
   sceneClayEnabled: DEFAULT_SCENE_CLAY_ENABLED,
   sceneCameraProjection: DEFAULT_CAMERA_PROJECTION,
-  sceneCameraResetToken: 0,
+  sceneCameraCommand: { id: 0, view: 'reset' },
   planetAtmosphereMode: DEFAULT_PLANET_ATMOSPHERE_MODE,
   planetBlackBackground: DEFAULT_PLANET_BLACK_BACKGROUND,
   planetSpinRpm: DEFAULT_PLANET_SPIN_RPM,
@@ -144,7 +145,10 @@ export const createDisplaySlice: InstrumentSliceCreator<DisplaySlice> = (
     set((state) => ({ surfaceHeights: setCellHeightProfile(state.surfaceHeights, layer, profile) }));
   },
   resetSceneCamera: () => {
-    set((state) => ({ sceneCameraResetToken: state.sceneCameraResetToken + 1 }));
+    get().applySceneCameraView('reset');
+  },
+  applySceneCameraView: (view) => {
+    set((state) => ({ sceneCameraCommand: { id: state.sceneCameraCommand.id + 1, view } }));
   },
   setPlanetAtmosphereMode: (planetAtmosphereMode) => {
     set({ planetAtmosphereMode: clampPlanetAtmosphereMode(planetAtmosphereMode) });

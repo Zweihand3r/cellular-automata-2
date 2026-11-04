@@ -188,6 +188,18 @@ UI changes.
   their state: 2.5D adds Normal projection, while Volume adds Auto orbit.
   Fly always uses Perspective; 2.5D retains its stored Normal projection.
   `F` changes navigation and `V` resets the camera in either spatial instrument.
+  Plane's Normal navigation also exposes one-shot View presets:
+  Overhead (default), Aerial, Corner, and Oblique.
+  Projection remains independent. `CameraViewButtons` renders a
+  compact strip of icon action buttons with named tooltips. The Lucide-style
+  custom icons use grid tilt, with a flat grid viewed diagonally for Corner.
+  Buttons have no persistent selected state because each preset is a one-shot
+  action. Reset restores the form's default view.
+  Planet and Volume expose navigation and Reset without view presets.
+  Aerial frames the entire finite Plane grid and platform at an angle. Grid and
+  Scene edits preserve the current camera view; choose a preset again to reframe
+  changed bounds.
+  See `src/simulation/camera/README.md`.
   Camera context selectors use replacement inline option pages with the same
   keyboard focus return and hover guards as Seed. Projection or Auto orbit fills
   the remaining row width, with compact navigation, Reset, and Back controls.

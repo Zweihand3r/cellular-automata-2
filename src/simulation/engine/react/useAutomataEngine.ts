@@ -7,7 +7,10 @@ import type {
 } from '../../brush/brushTypes';
 import type { SceneForm } from '../../../constants/scene';
 import type { DisplayMode } from '../../../constants/displayModes';
-import type { CameraNavigationSettings } from '../../../constants/camera';
+import type {
+  CameraNavigationSettings,
+  SceneCameraCommand,
+} from '../../../constants/camera';
 import type { NeighborhoodRuleMasks } from '../../rules/ruleNeighborhood';
 import type {
   ImageSeedAsset,
@@ -16,6 +19,7 @@ import type {
 } from '../../seeding/seedTypes';
 import { disposeImageSeedAsset } from '../../seeding/imageSeedAsset';
 import { AutomataEngine } from '../AutomataEngine';
+import type { SceneCameraPoses } from '../../camera/sceneCameraPose';
 import type { CanvasTransformType } from '../../canvasTransforms';
 import type {
   EngineRegionOverlaySettings,
@@ -65,7 +69,7 @@ export type AutomataControls = {
   displayMode: DisplayMode;
   sceneForm: SceneForm;
   cameraNavigation: CameraNavigationSettings;
-  sceneCameraResetToken: number;
+  sceneCameraCommand: SceneCameraCommand;
   wrapGrid: boolean;
   activeCanvasTool: CanvasTool;
   brushApplicationMode: BrushApplicationMode;
@@ -126,7 +130,7 @@ export function useAutomataEngine({
   displayMode,
   sceneForm,
   cameraNavigation,
-  sceneCameraResetToken,
+  sceneCameraCommand,
   planetViewSettings,
   ruleMasks,
   ruleSplitSettings,
@@ -144,7 +148,11 @@ export function useAutomataEngine({
   onSelectionCaptureError,
 }: AutomataControls) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const handledCameraCommand = useRef(sceneCameraCommand.id);
+  const cameraCommandRef = useRef(sceneCameraCommand);
+  const cameraReadyRef = useRef(false);
   const engineRef = useRef<AutomataEngine | null>(null);
+  const cameraPosesRef = useRef<SceneCameraPoses>({});
   const frameRef = useRef<number | null>(null);
   const burstFrameRef = useRef<number | null>(null);
   const controlsRef = useRef({ isPlaying, speed });
@@ -295,8 +303,8 @@ export function useAutomataEngine({
   }, [cameraNavigation]);
 
   useEffect(() => {
-    if (sceneCameraResetToken > 0) engineRef.current?.resetSceneCamera();
-  }, [sceneCameraResetToken]);
+    cameraCommandRef.current = sceneCameraCommand;
+  }, [sceneCameraCommand]);
 
   useEffect(() => {
     wrapGridRef.current = wrapGrid;
@@ -382,6 +390,7 @@ export function useAutomataEngine({
       displayMode: displayModeRef.current,
       sceneForm: sceneFormRef.current,
       cameraNavigation: cameraNavigationRef.current,
+      cameraPoses: cameraPosesRef.current,
       planetViewSettings: planetViewSettingsRef.current,
       wrapGrid: wrapGridRef.current,
       ruleMasks: ruleMasksRef.current,
@@ -412,6 +421,10 @@ export function useAutomataEngine({
     const resizeObserver = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
       engine.resize(width, height);
+      if (width > 0 && height > 0) {
+        cameraReadyRef.current = true;
+        applyCameraCommand(engine, cameraCommandRef.current, handledCameraCommand);
+      }
       updateCanvasExportSize(canvas);
     });
     resizeObserver.observe(canvas);
@@ -455,6 +468,8 @@ export function useAutomataEngine({
       pointerInputRef.current = null;
       resizeObserver.disconnect();
       unregisterCanvasExport();
+      cameraReadyRef.current = false;
+      cameraPosesRef.current = engine.captureSceneCameraPoses();
       engine.dispose();
       engineRef.current = null;
     };
@@ -530,6 +545,13 @@ export function useAutomataEngine({
   }, [visualSettings]);
 
   useEffect(() => {
+    const engine = engineRef.current;
+    if (engine && cameraReadyRef.current) {
+      applyCameraCommand(engine, sceneCameraCommand, handledCameraCommand);
+    }
+  }, [sceneCameraCommand]);
+
+  useEffect(() => {
     if (stepToken > 0 && !controlsRef.current.isPlaying) {
       engineRef.current?.step();
     }
@@ -591,6 +613,16 @@ export function useAutomataEngine({
   }, [lineageMutation, lineageMutationToken]);
 
   return canvasRef;
+}
+
+function applyCameraCommand(
+  engine: AutomataEngine,
+  command: SceneCameraCommand,
+  handledId: { current: number },
+) {
+  if (command.id === handledId.current) return;
+  engine.applySceneCameraView(command.view);
+  handledId.current = command.id;
 }
 
 function getImageSeedAsset(source: SeedSource) {

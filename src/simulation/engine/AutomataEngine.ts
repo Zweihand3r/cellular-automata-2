@@ -2,7 +2,9 @@ import { DataTexture, Vector2, type Texture } from 'three';
 import type { SceneForm } from '../../constants/scene';
 import { MAX_GRID_DIMENSION } from '../../constants/grid';
 import type { DisplayMode } from '../../constants/displayModes';
-import type { CameraNavigationSettings } from '../../constants/camera';
+import type { CameraNavigationSettings, SceneCameraView } from '../../constants/camera';
+import type { PlaneCameraFrame } from '../camera/cameraFraming';
+import type { SceneCameraPoses } from '../camera/sceneCameraPose';
 import { MINIMUM_GRID_CELLS } from '../../constants/defaults';
 import { clampInteger } from '../../utilities/numberUtils';
 import { areLivingCellColorsVisible } from '../../visual/livingCellColors';
@@ -113,6 +115,7 @@ export class AutomataEngine {
     displayMode,
     sceneForm,
     cameraNavigation,
+    cameraPoses,
     planetViewSettings,
     wrapGrid,
     ruleMasks,
@@ -164,6 +167,7 @@ export class AutomataEngine {
       sceneForm,
       cameraNavigation,
       visualSettings.sceneCameraProjection,
+      cameraPoses,
     );
     this.simulationPass = new SimulationPass(
       this.resources,
@@ -671,9 +675,13 @@ export class AutomataEngine {
     this.spatialRenderPending = true;
   }
 
-  resetSceneCamera() {
-    this.resources.resetSceneCamera();
+  applySceneCameraView(view: SceneCameraView) {
+    this.resources.applySceneCameraView(view, this.getPlaneCameraFrame());
     this.render();
+  }
+
+  captureSceneCameraPoses(): SceneCameraPoses {
+    return this.resources.captureSceneCameraPoses();
   }
 
   setCameraNavigation(settings: CameraNavigationSettings) {
@@ -796,6 +804,9 @@ export class AutomataEngine {
       overlays?: boolean;
     } = {},
   ) {
+    // The initial seed is composed before ResizeObserver resolves the real grid.
+    // Delay camera framing and presentation until those viewport dimensions exist.
+    if (this.canvasWidth <= 0 || this.canvasHeight <= 0) return;
     if (overlays && this.seedPreviewPass.isVisible) {
       this.syncViewportUniforms(true);
       this.seedPreviewPass.render(outputTexture, this.visualSettings);
@@ -821,6 +832,7 @@ export class AutomataEngine {
           this.visualSettings,
           this.ruleSplitSettings,
           overlays ? this.regionOverlaySettings : { ...this.regionOverlaySettings, visible: false },
+          this.getPlaneCameraFrame(),
         );
       }
       return;
@@ -1012,6 +1024,17 @@ export class AutomataEngine {
     }
 
     return new Vector2(1, canvasAspect / gridAspect);
+  }
+
+  private getPlaneCameraFrame(): PlaneCameraFrame {
+    const viewport = this.flatViewport;
+    viewport.setFittedScale(this.getFlatFittedScale(false));
+    const zoom = viewport.viewportZoom;
+    return {
+      centerX: (viewport.origin.x + 0.5 / zoom - 0.5) * this.targets.width,
+      centerZ: -(viewport.origin.y + 0.5 / zoom - 0.5) * this.targets.height,
+      visibleHeight: this.targets.height / (viewport.fittedScale.y * zoom),
+    };
   }
 
   private getDirectMutationLineageId(indexedLineageId: number) {

@@ -13,6 +13,7 @@ import { VolumeSeedPreviewTexture } from './core/VolumeSeedPreviewTexture';
 import { VolumeVoxelPresenter } from './core/VolumeVoxelPresenter';
 import { FlyCameraController } from '../../camera/FlyCameraController';
 import { clearOrbitCameraMotion } from '../../camera/orbitCameraMotion';
+import { DEFAULT_VOLUME_CAMERA_POSITION } from '../../../constants/camera';
 import type {
   VolumeAutomataEngineOptions,
   VolumeEngineSettings,
@@ -169,8 +170,9 @@ export class VolumeAutomataEngine {
   resetCamera() {
     this.flyCameraController.resetMotion();
     clearOrbitCameraMotion(this.controls);
-    this.camera.position.set(3.1, 2.35, 3.1);
+    this.camera.position.set(...DEFAULT_VOLUME_CAMERA_POSITION);
     this.controls.target.set(0, 0, 0);
+    this.camera.zoom = 1;
     this.camera.lookAt(this.controls.target);
     this.normalCameraDistance = this.controls.getDistance();
     this.updateCameraClipping();

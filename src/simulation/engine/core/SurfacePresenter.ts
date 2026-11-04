@@ -17,7 +17,9 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { SceneCameraController } from '../controls/SceneCameraController';
-import type { CameraNavigationSettings } from '../../../constants/camera';
+import type { CameraNavigationSettings, SceneCameraView } from '../../../constants/camera';
+import type { PlaneCameraFrame } from '../../camera/cameraFraming';
+import type { SceneCameraPose } from '../../camera/sceneCameraPose';
 import type { DisplayMode } from '../../../constants/displayModes';
 import {
   SCENE_FOG_START_RATIO,
@@ -106,8 +108,9 @@ export class SurfacePresenter {
     split: EngineRuleSplitSettings,
     displayMode: DisplayMode,
     navigation: CameraNavigationSettings,
+    cameraPose?: SceneCameraPose,
   ) {
-    this.cameraController = new SceneCameraController(canvas, displayMode, navigation);
+    this.cameraController = new SceneCameraController(canvas, displayMode, navigation, 'plane', cameraPose);
     const regionUniforms = createRuleSplitSelectorMaterialUniforms(split.selector);
     this.material = new RawShaderMaterial({
       glslVersion: GLSL3,
@@ -163,8 +166,12 @@ export class SurfacePresenter {
     return this.cameraController.update(deltaSeconds);
   }
 
-  resetCamera() {
-    this.cameraController.reset();
+  applyCameraView(view: SceneCameraView, framing: PlaneCameraFrame) {
+    this.cameraController.applyView(view, framing);
+  }
+
+  captureCameraPose() {
+    return this.cameraController.capturePose();
   }
 
   invalidatePresentation() {
@@ -195,6 +202,7 @@ export class SurfacePresenter {
     visual: EngineVisualSettings,
     split: EngineRuleSplitSettings,
     overlay: EngineRegionOverlaySettings,
+    framing?: PlaneCameraFrame,
   ) {
     const gridChanged = this.gridSize.x !== width || this.gridSize.y !== height;
     const maximumHeight = Math.max(...Object.values(visual.surfaceHeights).map((profile) => profile.maxHeight));
@@ -218,6 +226,7 @@ export class SurfacePresenter {
       width, height, maximumHeight, visual.sceneCameraProjection,
       platformVisible ? visual.scenePlatformPadding : 0,
       platformVisible ? visual.scenePlatformThickness : 0,
+      framing,
     );
     const camera = this.cameraController.camera;
     const regionKind = getRegionalRuleStateCountSelectorKind(visual.stateCount, split);

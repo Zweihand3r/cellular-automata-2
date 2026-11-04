@@ -103,7 +103,7 @@ export function AutomataCanvas() {
   const sceneShadowQuality = useInstrumentStore((state) => state.sceneShadowQuality);
   const sceneClayEnabled = useInstrumentStore((state) => state.sceneClayEnabled);
   const sceneCameraProjection = useInstrumentStore((state) => state.sceneCameraProjection);
-  const sceneCameraResetToken = useInstrumentStore((state) => state.sceneCameraResetToken);
+  const sceneCameraCommand = useInstrumentStore((state) => state.sceneCameraCommand);
   const wrapGrid = useInstrumentStore((state) => state.wrapGrid);
   const viewportZoom = useInstrumentStore((state) => state.viewportZoom);
   const planetAtmosphereMode = useInstrumentStore((state) => state.planetAtmosphereMode);
@@ -451,7 +451,7 @@ export function AutomataCanvas() {
     displayMode,
     sceneForm,
     cameraNavigation,
-    sceneCameraResetToken,
+    sceneCameraCommand,
     planetViewSettings,
     burstSteps,
     burstToken,

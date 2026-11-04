@@ -1,4 +1,5 @@
 import {
+  Box3,
   MathUtils,
   OrthographicCamera,
   PerspectiveCamera,
@@ -10,11 +11,21 @@ import type { DisplayMode } from '../../../constants/displayModes';
 import type { SceneForm } from '../../../constants/scene';
 import {
   DEFAULT_CAMERA_PROJECTION,
+  DEFAULT_PLANE_CAMERA_VIEW,
+  DEFAULT_PLANET_CAMERA_FILL,
+  PLANE_CAMERA_VIEWS,
   type CameraNavigationSettings,
   type CameraProjection,
+  type SceneCameraView,
 } from '../../../constants/camera';
+import {
+  cameraViewDirection,
+  getBoxCameraFraming,
+  type PlaneCameraFrame,
+} from '../../camera/cameraFraming';
 import { FlyCameraController } from '../../camera/FlyCameraController';
 import { clearOrbitCameraMotion } from '../../camera/orbitCameraMotion';
+import type { SceneCameraPose } from '../../camera/sceneCameraPose';
 
 export class SceneCameraController {
   private readonly orthographic = new OrthographicCamera(-1, 1, 1, -1, 0.1, 10000);
@@ -36,6 +47,9 @@ export class SceneCameraController {
   private navigation: CameraNavigationSettings;
   private readonly form: SceneForm;
   private changed = true;
+  private presented = false;
+  private overheadFrame?: PlaneCameraFrame;
+  private initialPose?: SceneCameraPose;
   private readonly handleChange = () => {
     this.changed = true;
   };
@@ -45,17 +59,19 @@ export class SceneCameraController {
     displayMode: DisplayMode,
     navigation: CameraNavigationSettings,
     form: SceneForm = 'plane',
+    initialPose?: SceneCameraPose,
   ) {
     this.displayMode = displayMode;
     this.navigation = navigation;
     this.form = form;
+    this.initialPose = initialPose;
     if (form === 'planet') this.perspective.fov = 38;
     this.controls = new OrbitControls(this.activeCamera, canvas);
     this.controls.enabled = false;
     this.controls.enableDamping = true;
     this.controls.minZoom = 0.25;
     this.controls.maxZoom = 40;
-    this.controls.minPolarAngle = 0.02;
+    this.controls.minPolarAngle = 0;
     this.controls.maxPolarAngle = Math.PI - 0.02;
     this.controls.rotateSpeed = 0.55;
     this.controls.zoomSpeed = 0.75;
@@ -82,20 +98,10 @@ export class SceneCameraController {
   }
 
   setSize(width: number, height: number) {
-    const previousSpan = this.orthographic.top - this.orthographic.bottom;
+    if (width <= 0 || height <= 0) return;
     this.aspect = width / Math.max(height, 1);
     this.updateFrustum();
-    if (
-      this.grid.x > 0
-      && this.navigationMode === 'orbit'
-      && this.activeCamera instanceof PerspectiveCamera
-    ) {
-      const span = this.orthographic.top - this.orthographic.bottom;
-      this.activeCamera.position
-        .sub(this.controls.target)
-        .multiplyScalar(span / previousSpan)
-        .add(this.controls.target);
-    }
+    if (!this.presented && this.grid.x > 0) this.reset();
     this.changed = true;
   }
 
@@ -106,7 +112,9 @@ export class SceneCameraController {
     projection: CameraProjection,
     platformPadding = 0,
     platformThickness = 0,
+    overheadFrame?: PlaneCameraFrame,
   ) {
+    const initialized = this.grid.x > 0 && this.grid.y > 0;
     const gridChanged = this.grid.x !== width || this.grid.y !== height;
     const boundsChanged = this.maximumHeight !== maximumHeight
       || this.platformPadding !== platformPadding || this.platformThickness !== platformThickness;
@@ -114,12 +122,15 @@ export class SceneCameraController {
     this.platformPadding = platformPadding;
     this.platformThickness = platformThickness;
     this.normalProjection = projection;
-    if (gridChanged) {
-      this.grid.set(width, height);
-      this.reset();
-    } else if (boundsChanged) {
-      if (this.form === 'planet') this.updateFrustum();
-      else this.updateClippingPlanes();
+    this.overheadFrame = overheadFrame;
+    this.grid.set(width, height);
+    if (!initialized && this.initialPose) {
+      this.updateFrustum();
+      this.restorePose(this.initialPose);
+      this.initialPose = undefined;
+    } else if (gridChanged || boundsChanged) {
+      if (!this.presented) this.reset();
+      else this.updateFrustum();
     }
     this.syncNavigation();
   }
@@ -138,22 +149,95 @@ export class SceneCameraController {
   }
 
   markPresented() {
+    this.presented = true;
     this.changed = false;
   }
 
-  reset() {
+  capturePose(): SceneCameraPose | undefined {
+    if (!this.presented) return undefined;
+    return {
+      position: this.activeCamera.position.clone(),
+      quaternion: this.activeCamera.quaternion.clone(),
+      target: this.controls.target.clone(),
+      projection: this.projection,
+      navigationMode: this.navigationMode,
+      zoom: this.activeCamera.zoom,
+      visibleHeight: (this.orthographic.top - this.orthographic.bottom) / this.orthographic.zoom,
+      normalDistance: this.normalDistance,
+    };
+  }
+
+  reset(overheadFrame = this.overheadFrame) {
+    if (this.grid.x <= 0 || this.grid.y <= 0) return;
+    if (this.form === 'plane') {
+      this.applyView(DEFAULT_PLANE_CAMERA_VIEW, overheadFrame);
+      return;
+    }
     this.fly.resetMotion();
     clearOrbitCameraMotion(this.controls);
-    this.controls.target.set(0, this.form === 'planet' ? 0 : this.maximumHeight * 0.25, 0);
-    const distance = this.updateFrustum();
-    this.activeCamera.position.copy(this.controls.target).add(
-      (this.form === 'planet'
-        ? this.direction.set(0, 0, 1)
-        : this.direction.set(0.85, 1.1, 1.1).normalize()).multiplyScalar(distance),
-    );
-    this.activeCamera.zoom = 1;
+    this.updateFrustum();
+    this.controls.target.set(0, 0, 0);
+    const radius = 1 + this.maximumHeight;
+    const verticalSpan = 2 * radius / (DEFAULT_PLANET_CAMERA_FILL * Math.min(this.aspect, 1));
+    // Account for the sphere's silhouette rather than fitting its central cross-section.
+    const crossSectionDistance = verticalSpan / (2 * Math.tan(MathUtils.degToRad(this.perspective.fov) * 0.5));
+    this.setFraming(new Vector3(0, 0, 1), verticalSpan, Math.hypot(crossSectionDistance, radius));
+  }
+
+  applyView(request: SceneCameraView, overheadFrame = this.overheadFrame) {
+    if (request === 'reset') {
+      this.reset(overheadFrame);
+      return;
+    }
+    if (this.form !== 'plane' || this.grid.x <= 0 || this.grid.y <= 0) return;
+    const planePreset = PLANE_CAMERA_VIEWS.find((preset) => preset.value === request);
+    if (!planePreset) return;
+    this.fly.resetMotion();
+    clearOrbitCameraMotion(this.controls);
+    const direction = cameraViewDirection(planePreset.elevation, planePreset.azimuth);
+    this.updateFrustum();
+    let verticalSpan: number;
+    let distance: number;
+    if (request === 'overhead') {
+      this.controls.target.set(overheadFrame?.centerX ?? 0, 0, overheadFrame?.centerZ ?? 0);
+      verticalSpan = overheadFrame?.visibleHeight ?? Math.max(this.grid.y, this.grid.x / this.aspect);
+      distance = Math.max(
+        verticalSpan / (2 * Math.tan(MathUtils.degToRad(this.perspective.fov) * 0.5)),
+        this.maximumHeight + this.activeCamera.near * 2,
+      );
+    } else {
+      const bounds = new Box3(
+        new Vector3(
+          -this.grid.x * 0.5 - this.platformPadding,
+          -this.platformThickness,
+          -this.grid.y * 0.5 - this.platformPadding,
+        ),
+        new Vector3(
+          this.grid.x * 0.5 + this.platformPadding,
+          this.maximumHeight,
+          this.grid.y * 0.5 + this.platformPadding,
+        ),
+      );
+      bounds.getCenter(this.controls.target);
+      const framing = getBoxCameraFraming(bounds, this.controls.target, direction, this.aspect, this.perspective.fov);
+      const scale = planePreset.distanceScale;
+      verticalSpan = framing.verticalSpan * scale;
+      distance = framing.distance * scale;
+    }
+    this.setFraming(direction, verticalSpan, distance);
+  }
+
+  private setFraming(direction: Vector3, verticalSpan: number, distance: number) {
+    // Presets define a fresh frame; choose its projection before setting its span.
+    this.projection = this.navigation.mode === 'fly' ? 'perspective' : this.normalProjection;
+    this.activeCamera = this.projection === 'perspective' ? this.perspective : this.orthographic;
+    this.controls.object = this.activeCamera;
+    this.activeCamera.position.copy(this.controls.target).addScaledVector(direction, distance);
+    this.activeCamera.zoom = this.activeCamera instanceof OrthographicCamera
+      ? (this.orthographic.top - this.orthographic.bottom) / verticalSpan : 1;
     this.activeCamera.lookAt(this.controls.target);
-    this.activeCamera.updateProjectionMatrix();
+    this.controls.maxDistance = Math.max(this.controls.maxDistance, distance * 4);
+    this.updateClippingPlanes();
     this.normalDistance = distance;
     this.changed = true;
   }
@@ -198,22 +282,53 @@ export class SceneCameraController {
   }
 
   private updateFrustum() {
-    const span = this.form === 'planet' ? 2.35 * (1 + this.maximumHeight) : Math.max(
-      this.grid.x + this.platformPadding * 2,
-      this.grid.y + this.platformPadding * 2,
-      1,
-    ) * 1.55 + (this.maximumHeight + this.platformThickness) * 2;
-    const verticalSpan = span / Math.min(this.aspect, 1);
+    const visibleHeight = this.presented && this.activeCamera instanceof OrthographicCamera
+      ? (this.orthographic.top - this.orthographic.bottom) / this.orthographic.zoom : null;
+    const verticalSpan = this.form === 'planet'
+      ? 2 * (1 + this.maximumHeight) / (DEFAULT_PLANET_CAMERA_FILL * Math.min(this.aspect, 1))
+      : Math.max(this.grid.y, this.grid.x / this.aspect, 1);
     this.orthographic.left = -verticalSpan * this.aspect * 0.5;
     this.orthographic.right = verticalSpan * this.aspect * 0.5;
     this.orthographic.top = verticalSpan * 0.5;
     this.orthographic.bottom = -verticalSpan * 0.5;
+    if (visibleHeight !== null) this.orthographic.zoom = verticalSpan / visibleHeight;
     this.perspective.aspect = this.aspect;
-    const distance = verticalSpan / (2 * Math.tan(MathUtils.degToRad(this.perspective.fov) * 0.5));
-    this.controls.minDistance = this.form === 'planet' ? 1.05 * (1 + this.maximumHeight) : Math.max(0.25, distance / 40);
-    this.controls.maxDistance = distance * 4;
+    const tangent = Math.tan(MathUtils.degToRad(this.perspective.fov) * 0.5);
+    const distance = verticalSpan / (2 * tangent);
+    const boundsSpan = this.form === 'planet' ? verticalSpan : Math.max(
+      this.grid.x + this.platformPadding * 2,
+      this.grid.y + this.platformPadding * 2,
+      (this.maximumHeight + this.platformThickness) * 2,
+      1,
+    ) / Math.min(this.aspect, 1);
+    const minDistance = this.form === 'planet'
+      ? 1.05 * (1 + this.maximumHeight) : Math.max(0.25, distance / 40);
+    const currentDistance = this.controls.getDistance();
+    this.controls.minZoom = Math.min(0.25, verticalSpan / boundsSpan * 0.25, this.orthographic.zoom);
+    this.controls.maxZoom = Math.max(40, this.orthographic.zoom);
+    // Bounds edits must not clamp an existing pose on the next Orbit update.
+    this.controls.minDistance = this.presented ? Math.min(minDistance, currentDistance) : minDistance;
+    this.controls.maxDistance = Math.max(
+      Math.max(distance, boundsSpan / (2 * tangent)) * 4,
+      currentDistance,
+    );
     this.updateClippingPlanes();
-    return distance;
+  }
+
+  private restorePose(pose: SceneCameraPose) {
+    this.activeCamera = pose.projection === 'perspective' ? this.perspective : this.orthographic;
+    this.projection = pose.projection;
+    this.navigationMode = pose.navigationMode;
+    this.controls.object = this.activeCamera;
+    this.controls.target.copy(pose.target);
+    this.activeCamera.position.copy(pose.position);
+    this.activeCamera.quaternion.copy(pose.quaternion);
+    this.activeCamera.zoom = this.activeCamera instanceof OrthographicCamera
+      ? (this.orthographic.top - this.orthographic.bottom) / pose.visibleHeight : pose.zoom;
+    this.normalDistance = pose.normalDistance;
+    this.presented = true;
+    this.updateFrustum();
+    this.changed = true;
   }
 
   private updateClippingPlanes() {

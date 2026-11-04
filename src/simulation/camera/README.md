@@ -28,3 +28,47 @@ independent camera poses and form-specific framing. Only the active form owns
 input. Seed Designer disables both controllers while its flat inspector is open.
 Planet spin advances alongside camera navigation once per animation frame;
 drawing, simulation steps, and exports never advance either.
+
+Plane's camera view presets are one-shot pose commands, not saved camera modes.
+Its Camera section exposes View icon buttons in Normal navigation.
+Reset restores the form's default. Commands clear Fly velocity and Orbit
+damping and use the existing engine presentation path without stepping the grid.
+Their command IDs and poses are transient and are not part of snapshots.
+
+Plane defaults to Perspective Overhead. Its ground framing samples the flat
+viewport's current zoom and pan on first use, Reset, and choosing
+Overhead. It retains its own pose between display switches. Perspective retains
+parallax above the ground; Orthographic Overhead aligns the whole surface with
+the flat grid. Aerial shows the complete finite grid at an angle, including
+configured terrain height and platform padding/thickness. Corner and Oblique
+intentionally allow cropping. Their framing uses those same bounds.
+`cameraFraming.ts` computes box framing for presets in both projections.
+Overhead uses OrbitControls' safe polar epsilon to keep the grid upright while
+allowing ordinary rotation away from the top view.
+
+Planet's default framing uses `DEFAULT_PLANET_CAMERA_FILL` in
+`src/constants/camera.ts`: this fraction sets the maximum surface diameter
+relative to the shorter viewport dimension. Increase the fraction to
+zoom in or decrease it to zoom out, then use Reset view to apply the new default.
+Initial raised-surface bounds are resolved before the first presentation, so
+they participate in default framing.
+Subsequent height or surface edits preserve the camera pose; Reset can
+reframe it. Native 3D retains its original diagonal default. Planet and native
+3D expose navigation and Reset without additional view presets.
+
+After the first presentation, grid, height, ground and viewport changes preserve
+the camera's world position, orientation, target and visible vertical extent.
+Only the projection aspect, clipping planes and navigation limits follow the
+new bounds. A resized grid may therefore extend beyond the view until a preset
+or Reset is chosen again. New limits include the current pose so OrbitControls
+cannot silently clamp it on the next frame.
+
+Grid configuration currently recreates the 2D/2.5D engine. The React engine hook
+keeps detached `SceneCameraPoses` checkpoints across those recreations, including
+the inactive form and Fly's Normal handoff distance. Checkpoints are local to the
+canvas lifetime and stay outside instrument snapshots. Unvisited forms retain
+their default framing. Initial presentation waits until the viewport resolves
+the real grid dimensions, so the temporary seed target cannot establish a pose.
+Commands issued during engine recreation wait for its first valid resize, then
+apply once. Ordinary commands run after Scene settings have synchronized, so a
+Reset in the same update uses the new bounds and projection.
