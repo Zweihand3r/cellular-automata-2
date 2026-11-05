@@ -233,3 +233,5 @@ This structure can evolve, but new code should keep clear boundaries between UI,
 - Use `npm run build` when changes affect app wiring, shader modules, render state, package configuration, or other areas where bundling/type integration matters.
 - Avoid ritual verification after tiny documentation-only edits.
 - Do not commit changes unless the user explicitly asks.
+- Commit on the current branch, including `main`. Do not create branches unless
+  the user asks.
