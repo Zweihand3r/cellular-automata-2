@@ -21,6 +21,7 @@ import { ControlRow } from '../../components/layout/ControlRow';
 import { ButtonGroup, ButtonGroupToggle } from '../../components/ui/ButtonGroup';
 import { Select } from '../../components/ui/select/Select';
 import { Slider } from '../../components/ui/Slider';
+import { Switch } from '../../components/ui/Switch';
 import { Toggle } from '../../components/ui/Toggle';
 import { PlanetControls } from './PlanetControls';
 import './SceneControls.css';
@@ -45,6 +46,7 @@ export function SceneControls() {
       <ScenePlatformControls />
       {form === 'planet' && <PlanetControls />}
       {!plain && <SceneShadowsControl />}
+      <SceneBackgroundControl />
     </>
   );
 }
@@ -242,5 +244,18 @@ function SceneShadowsControl() {
         onChange={setShadowQuality}
       />
     </ControlFieldRow>
+  );
+}
+
+function SceneBackgroundControl() {
+  const blackBackground = useInstrumentStore((state) => state.sceneBlackBackground);
+  const setBlackBackground = useInstrumentStore((state) => state.setSceneBlackBackground);
+
+  return (
+    <Switch
+      label="Black background"
+      checked={blackBackground}
+      onChange={setBlackBackground}
+    />
   );
 }

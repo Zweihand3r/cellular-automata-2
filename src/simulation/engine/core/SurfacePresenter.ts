@@ -50,6 +50,7 @@ import { SurfaceMapPass } from './SurfaceMapPass';
 import { createSmoothSurfaceGeometry } from './smoothSurfaceGeometry';
 import { createColumnSurfaceGeometry } from './columnSurfaceGeometry';
 import { createSurfaceHeightUniforms, updateSurfaceHeightUniforms } from './surfaceHeightUniforms';
+import { resolveSceneBackground } from './sceneBackground';
 
 const LIGHT_DIRECTION = new Vector3(...SCENE_LIGHT_DIRECTION).normalize();
 const CLAY_COLOR = hexToRgb(SCENE_CLAY_COLOR);
@@ -86,7 +87,7 @@ export class SurfacePresenter {
     polygonOffsetFactor: 1,
     polygonOffsetUnits: 1,
     uniforms: {
-      backgroundColor: this.fogUniforms.fogColor,
+      backgroundColor: { value: new Vector3() },
       gridSize: { value: this.gridSize },
       lightDirection: { value: this.viewLightDirection },
       rawStateOutput: { value: false },
@@ -121,7 +122,7 @@ export class SurfacePresenter {
         colorTexture: { value: null },
         heightTexture: { value: null },
         blendedColorTexture: { value: null },
-        backgroundColor: this.fogUniforms.fogColor,
+        backgroundColor: this.groundMaterial.uniforms.backgroundColor,
         sceneClayEnabled: { value: false },
         sceneClayColor: { value: new Vector3(...CLAY_COLOR) },
         ...this.fogUniforms,
@@ -202,6 +203,7 @@ export class SurfacePresenter {
     visual: EngineVisualSettings,
     split: EngineRuleSplitSettings,
     overlay: EngineRegionOverlaySettings,
+    blackBackground: boolean,
     framing?: PlaneCameraFrame,
   ) {
     const gridChanged = this.gridSize.x !== width || this.gridSize.y !== height;
@@ -259,7 +261,9 @@ export class SurfacePresenter {
     const clayActive = visual.sceneClayEnabled && !uniforms.rawStateOutput.value;
     uniforms.sceneClayEnabled.value = clayActive;
     const presentationBackground = clayActive ? CLAY_COLOR : visual.backgroundColor;
+    const backdrop = resolveSceneBackground(presentationBackground, blackBackground);
     uniforms.backgroundColor.value.set(...presentationBackground);
+    this.fogUniforms.fogColor.value.set(...backdrop);
     uniforms.regionAColor.value.set(...overlay.regionAColor);
     uniforms.regionBColor.value.set(...overlay.regionBColor);
     applyRuleSplitSelectorUniforms(this.material, split.selector);
@@ -280,7 +284,6 @@ export class SurfacePresenter {
       uniforms.heightTexture.value = null;
       uniforms.blendedColorTexture.value = null;
     }
-    this.groundMaterial.uniforms.backgroundColor.value.set(...presentationBackground);
     this.groundMaterial.uniforms.rawStateOutput.value = uniforms.rawStateOutput.value;
     this.ground.material = overlay.visible ? this.groundOutlineMaterial : this.groundMaterial;
     camera.updateMatrixWorld();
@@ -316,7 +319,7 @@ export class SurfacePresenter {
     const previousClearAlpha = renderer.getClearAlpha();
     renderer.setRenderTarget(null);
     // Composed textures already contain display RGB; the renderer converts clear colors.
-    this.backgroundClearColor.setRGB(...presentationBackground, SRGBColorSpace);
+    this.backgroundClearColor.setRGB(...backdrop, SRGBColorSpace);
     renderer.setClearColor(this.backgroundClearColor, 1);
     try {
       renderer.render(this.scene, camera);

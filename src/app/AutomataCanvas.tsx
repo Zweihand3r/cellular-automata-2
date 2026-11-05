@@ -102,12 +102,12 @@ export function AutomataCanvas() {
   const scenePlatformPadding = useInstrumentStore((state) => state.scenePlatformPadding);
   const sceneShadowQuality = useInstrumentStore((state) => state.sceneShadowQuality);
   const sceneClayEnabled = useInstrumentStore((state) => state.sceneClayEnabled);
+  const sceneBlackBackground = useInstrumentStore((state) => state.sceneBlackBackground);
   const sceneCameraProjection = useInstrumentStore((state) => state.sceneCameraProjection);
   const sceneCameraCommand = useInstrumentStore((state) => state.sceneCameraCommand);
   const wrapGrid = useInstrumentStore((state) => state.wrapGrid);
   const viewportZoom = useInstrumentStore((state) => state.viewportZoom);
   const planetAtmosphereMode = useInstrumentStore((state) => state.planetAtmosphereMode);
-  const planetBlackBackground = useInstrumentStore((state) => state.planetBlackBackground);
   const planetSpinRpm = useInstrumentStore((state) => state.planetSpinRpm);
   const rule = useInstrumentStore((state) => state.rule);
   const ruleNeighborhoodMask = useInstrumentStore(
@@ -285,11 +285,10 @@ export function AutomataCanvas() {
   const planetViewSettings = useMemo(
     () => ({
       atmosphereMode: planetAtmosphereMode,
-      blackBackground: planetBlackBackground,
       spinRpm: planetSpinRpm,
       tilt: DEFAULT_PLANET_TILT,
     }),
-    [planetAtmosphereMode, planetBlackBackground, planetSpinRpm],
+    [planetAtmosphereMode, planetSpinRpm],
   );
   const customBrushMask = useMemo(
     () =>
@@ -450,6 +449,7 @@ export function AutomataCanvas() {
     retainedImageSeedAsset: imageSeedAsset,
     displayMode,
     sceneForm,
+    sceneBlackBackground,
     cameraNavigation,
     sceneCameraCommand,
     planetViewSettings,

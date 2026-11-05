@@ -130,7 +130,8 @@ surface in the UI; it is not an internal name for all spatial presentation.
 `SurfacePresenter`, `SurfaceMapPass`, `SceneShadowPass` and `SceneCameraController`
 use the same distinction, as do their shader functions and uniforms.
 
-Snapshot version 16 stores `sceneForm`, `planetPlain`, the shared resolved grid, and the `surfaceHeights`, `surfaceType`,
+Snapshot version 17 stores `sceneForm`, `planetPlain`, `sceneBlackBackground`,
+the shared resolved grid, and the `surfaceHeights`, `surfaceType`,
 `surfaceSmoothness`, `surfaceColorMode`, `surfaceColorSmoothness` and `scene*`
 fields, and the `flat | spatial` display value. The separate Planet resolution and
 Map projection fields no longer exist. Older snapshot versions and former keys
@@ -382,13 +383,17 @@ ordinary rectangular-map distortion. Simulation topology and Wrap are unchanged.
 The former Planet Map projection and map-width setting have been removed:
 2D is the flat counterpart of either form.
 
-All Planet surfaces use the visual Background color; raised surfaces retain the
-Clay background override. Planet's Black background switch overrides either with
-the original dark space color (`#06070a`), independently of surface and atmosphere.
-It defaults off, preserves profile/Clay colors and has no effect on Plane or 2D.
-Snapshots capture `planetBlackBackground`; omitted current-version fields default
-to false without a version change. Planet setting edits re-present the current
-output without advancing Glow/Persistence history.
+Both spatial forms use the visual Background color, with Clay's background
+override on raised surfaces. The Scene editor's Black background switch appears
+below Shadows and overrides either backdrop with the original dark space color
+(`#06070a`), independently of form, surface and atmosphere. It defaults off,
+preserves profile/Clay ground and cell colors, and has no effect on 2D or Seed
+Designer. Endless-ground fog uses the overridden backdrop while ground and
+Landscape base blending retain the profile/Clay color. Snapshots capture the
+shared `sceneBlackBackground` field; omitted current-version fields default to
+false. This replaces the former Planet-only key in version 17. Background and
+Planet setting edits re-present the current output without advancing
+Glow/Persistence history or invalidating cached terrain and shadows.
 Their shared atmosphere uses ordinary alpha blending
 so its color can tint light backgrounds as well as appear against dark ones.
 The existing 128 × 128 visible-color pass records sphere coverage in alpha,

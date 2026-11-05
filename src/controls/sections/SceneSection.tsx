@@ -22,7 +22,7 @@ export type SceneSectionProps = {
 };
 
 /**
- * The most-used Scene controls. Platform size, shadows, the planet background,
+ * The most-used Scene controls. Platform size, shadows, the scene background,
  * and the full height editors live in the Scene editor.
  */
 export function SceneSection({ onSceneEditorOpen }: SceneSectionProps) {

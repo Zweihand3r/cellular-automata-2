@@ -114,6 +114,7 @@ export class AutomataEngine {
     viewportZoom,
     displayMode,
     sceneForm,
+    sceneBlackBackground,
     cameraNavigation,
     cameraPoses,
     planetViewSettings,
@@ -169,6 +170,7 @@ export class AutomataEngine {
       visualSettings.sceneCameraProjection,
       cameraPoses,
     );
+    this.resources.setSceneBlackBackground(sceneBlackBackground);
     this.simulationPass = new SimulationPass(
       this.resources,
       this.targets,
@@ -608,6 +610,11 @@ export class AutomataEngine {
 
   setPlanetViewSettings(settings: PlanetViewSettings) {
     this.resources.setPlanetViewSettings(settings);
+    this.presentLatestOutput();
+  }
+
+  setSceneBlackBackground(blackBackground: boolean) {
+    this.resources.setSceneBlackBackground(blackBackground);
     this.presentLatestOutput();
   }
 

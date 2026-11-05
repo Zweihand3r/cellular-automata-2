@@ -150,8 +150,9 @@ UI changes.
   atomically. Plane ignores and retains Planet's Plain flag.
   Raised surfaces share height, color and shadow controls; smoothing and color
   blending apply only to Landscape.
-  Planet's Black background switch applies to all surfaces and
-  overrides the profile/Clay background without changing their colors.
+  Scene editor's Black background switch appears below Shadows for either form,
+  including Plain Planet. It overrides the profile/Clay backdrop without changing
+  ground or cell colors. Endless-ground fog fades toward the selected backdrop.
   Planet omits Plane's ground controls. Both use the separate
   Camera section. Its camera navigation picker replaces
   the Tools slot.

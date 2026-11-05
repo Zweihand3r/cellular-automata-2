@@ -9,7 +9,8 @@ export const PLANET_ATMOSPHERE_COORDINATE_SIZE = 3.1;
 export const PLANET_ATMOSPHERE_OUTER_RADIUS = 0.59;
 export const PLANET_ATMOSPHERE_QUAD_SIZE =
   2 * PLANET_ATMOSPHERE_COORDINATE_SIZE * (PLANET_ATMOSPHERE_OUTER_RADIUS + 0.01);
-export const PLANET_BLACK_BACKGROUND_COLOR = 0x06070a;
+export const DEFAULT_SCENE_BLACK_BACKGROUND = false;
+export const SCENE_BLACK_BACKGROUND_COLOR = '#06070a';
 
 export type SceneGroundMode = 'off' | 'platform' | 'endless';
 export type SceneShadowQuality = 'off' | 'low' | 'medium' | 'high';

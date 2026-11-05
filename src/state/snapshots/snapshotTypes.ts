@@ -56,7 +56,7 @@ import type { CellShape } from '../../constants/cellShapes';
 import type { CellSizingSettings } from '../../constants/cellSizing';
 import type { EmbeddedUserPattern } from '../../simulation/patterns/userPattern';
 
-export const INSTRUMENT_SNAPSHOT_VERSION = 16;
+export const INSTRUMENT_SNAPSHOT_VERSION = 17;
 
 export type InstrumentSnapshotGradientStop = [
   color: string,
@@ -111,11 +111,11 @@ export type FlatInstrumentSnapshotState = {
   scenePlatformPadding: number;
   sceneShadowQuality: SceneShadowQuality;
   sceneClayEnabled: boolean;
+  sceneBlackBackground: boolean;
   sceneCameraProjection: CameraProjection;
   wrapGrid: boolean;
   viewportZoom: number;
   planetAtmosphereMode: PlanetAtmosphereMode;
-  planetBlackBackground: boolean;
   planetSpinRpm: number;
   rule: Moore8Rule;
   ruleNeighborhood: RuleNeighborhoodId;

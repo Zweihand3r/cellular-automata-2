@@ -68,6 +68,7 @@ export type AutomataControls = {
   gridResolution: GridResolutionSettings;
   displayMode: DisplayMode;
   sceneForm: SceneForm;
+  sceneBlackBackground: boolean;
   cameraNavigation: CameraNavigationSettings;
   sceneCameraCommand: SceneCameraCommand;
   wrapGrid: boolean;
@@ -129,6 +130,7 @@ export function useAutomataEngine({
   viewportZoom,
   displayMode,
   sceneForm,
+  sceneBlackBackground,
   cameraNavigation,
   sceneCameraCommand,
   planetViewSettings,
@@ -175,6 +177,7 @@ export function useAutomataEngine({
   const hoveredBrushCellRef = useRef<BrushCell | null>(null);
   const displayModeRef = useRef(displayMode);
   const sceneFormRef = useRef(sceneForm);
+  const sceneBlackBackgroundRef = useRef(sceneBlackBackground);
   const cameraNavigationRef = useRef(cameraNavigation);
   const wrapGridRef = useRef(wrapGrid);
   const ruleMasksRef = useRef(ruleMasks);
@@ -298,6 +301,11 @@ export function useAutomataEngine({
   }, [planetViewSettings]);
 
   useEffect(() => {
+    sceneBlackBackgroundRef.current = sceneBlackBackground;
+    engineRef.current?.setSceneBlackBackground(sceneBlackBackground);
+  }, [sceneBlackBackground]);
+
+  useEffect(() => {
     cameraNavigationRef.current = cameraNavigation;
     engineRef.current?.setCameraNavigation(cameraNavigation);
   }, [cameraNavigation]);
@@ -389,6 +397,7 @@ export function useAutomataEngine({
       viewportZoom: viewportZoomRef.current,
       displayMode: displayModeRef.current,
       sceneForm: sceneFormRef.current,
+      sceneBlackBackground: sceneBlackBackgroundRef.current,
       cameraNavigation: cameraNavigationRef.current,
       cameraPoses: cameraPosesRef.current,
       planetViewSettings: planetViewSettingsRef.current,

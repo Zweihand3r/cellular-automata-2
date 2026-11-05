@@ -1,7 +1,6 @@
 import {
   DEFAULT_PLANET_ATMOSPHERE_MODE,
   DEFAULT_PLANET_PLAIN,
-  DEFAULT_PLANET_BLACK_BACKGROUND,
   DEFAULT_PLANET_SPIN_RPM,
   MAX_PLANET_SPIN_RPM,
   MIN_PLANET_SPIN_RPM,
@@ -34,6 +33,7 @@ import {
   MAX_SCENE_PLATFORM_PADDING,
   DEFAULT_SCENE_SHADOW_QUALITY,
   DEFAULT_SCENE_CLAY_ENABLED,
+  DEFAULT_SCENE_BLACK_BACKGROUND,
 } from '../../constants/scene';
 import {
   PLANET_ATMOSPHERE_OPTIONS,
@@ -81,10 +81,10 @@ export const createDisplaySlice: InstrumentSliceCreator<DisplaySlice> = (
   scenePlatformPadding: DEFAULT_SCENE_PLATFORM_PADDING,
   sceneShadowQuality: DEFAULT_SCENE_SHADOW_QUALITY,
   sceneClayEnabled: DEFAULT_SCENE_CLAY_ENABLED,
+  sceneBlackBackground: DEFAULT_SCENE_BLACK_BACKGROUND,
   sceneCameraProjection: DEFAULT_CAMERA_PROJECTION,
   sceneCameraCommand: { id: 0, view: 'reset' },
   planetAtmosphereMode: DEFAULT_PLANET_ATMOSPHERE_MODE,
-  planetBlackBackground: DEFAULT_PLANET_BLACK_BACKGROUND,
   planetSpinRpm: DEFAULT_PLANET_SPIN_RPM,
   setDisplayMode: (displayMode) => {
     set({ displayMode });
@@ -106,6 +106,9 @@ export const createDisplaySlice: InstrumentSliceCreator<DisplaySlice> = (
   },
   setSceneClayEnabled: (sceneClayEnabled) => {
     set({ sceneClayEnabled });
+  },
+  setSceneBlackBackground: (sceneBlackBackground) => {
+    set({ sceneBlackBackground });
   },
   setSceneColorMode: (colorMode) => {
     set((state) => ({
@@ -152,9 +155,6 @@ export const createDisplaySlice: InstrumentSliceCreator<DisplaySlice> = (
   },
   setPlanetAtmosphereMode: (planetAtmosphereMode) => {
     set({ planetAtmosphereMode: clampPlanetAtmosphereMode(planetAtmosphereMode) });
-  },
-  setPlanetBlackBackground: (planetBlackBackground) => {
-    set({ planetBlackBackground });
   },
   setPlanetSpinRpm: (planetSpinRpm) => {
     set({ planetSpinRpm: clampPlanetSpinRpm(planetSpinRpm) });

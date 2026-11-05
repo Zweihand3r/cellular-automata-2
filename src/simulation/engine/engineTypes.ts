@@ -38,6 +38,7 @@ export type AutomataEngineOptions = {
   viewportZoom: number;
   displayMode: DisplayMode;
   sceneForm: SceneForm;
+  sceneBlackBackground: boolean;
   cameraNavigation: CameraNavigationSettings;
   cameraPoses?: SceneCameraPoses;
   planetViewSettings: PlanetViewSettings;
@@ -105,7 +106,6 @@ export type EngineVisualSettings = {
 
 export type PlanetViewSettings = {
   atmosphereMode: PlanetAtmosphereMode;
-  blackBackground: boolean;
   spinRpm: number;
   tilt: number;
 };

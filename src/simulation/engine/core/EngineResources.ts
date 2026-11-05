@@ -11,7 +11,7 @@ import {
   type WebGLRenderTarget,
 } from 'three';
 import type { DisplayMode } from '../../../constants/displayModes';
-import type { SceneForm } from '../../../constants/scene';
+import { DEFAULT_SCENE_BLACK_BACKGROUND, type SceneForm } from '../../../constants/scene';
 import type { CameraNavigationSettings, CameraProjection, SceneCameraView } from '../../../constants/camera';
 import type { PlaneCameraFrame } from '../../camera/cameraFraming';
 import type { SceneCameraPoses } from '../../camera/sceneCameraPose';
@@ -23,6 +23,7 @@ import type {
 } from '../engineTypes';
 import { PlanetPresenter } from './PlanetPresenter';
 import { SurfacePresenter } from './SurfacePresenter';
+import { resolveSceneBackground } from './sceneBackground';
 
 export class EngineResources {
   readonly renderer: WebGLRenderer;
@@ -34,6 +35,7 @@ export class EngineResources {
   private surfacePresenter: SurfacePresenter | null = null;
   private displayMode: DisplayMode;
   private sceneForm: SceneForm;
+  private sceneBlackBackground = DEFAULT_SCENE_BLACK_BACKGROUND;
   private previewActive = false;
   private cameraNavigation: CameraNavigationSettings;
   private width = 1;
@@ -104,6 +106,7 @@ export class EngineResources {
     if (!visual.planetPlain) {
       this.planetPresenter.renderSurface(
         this.renderer, state, texture, gridWidth, gridHeight, visual, split, regionOverlaySettings,
+        this.sceneBlackBackground,
       );
       return;
     }
@@ -114,12 +117,16 @@ export class EngineResources {
       split.selector,
       gridWidth,
       gridHeight,
-      visual.backgroundColor,
+      resolveSceneBackground(visual.backgroundColor, this.sceneBlackBackground),
     );
   }
 
   setPlanetViewSettings(planetViewSettings: PlanetViewSettings) {
     this.planetPresenter.setPlanetViewSettings(planetViewSettings);
+  }
+
+  setSceneBlackBackground(blackBackground: boolean) {
+    this.sceneBlackBackground = blackBackground;
   }
 
   setPlanetPlain(plain: boolean) {
@@ -174,7 +181,10 @@ export class EngineResources {
       this.surfacePresenter.setSize(this.width, this.height);
       this.syncControllers();
     }
-    this.surfacePresenter.render(this.renderer, state, colors, width, height, visual, split, overlay, framing);
+    this.surfacePresenter.render(
+      this.renderer, state, colors, width, height, visual, split, overlay,
+      this.sceneBlackBackground, framing,
+    );
   }
 
   applySceneCameraView(view: SceneCameraView, framing: PlaneCameraFrame) {

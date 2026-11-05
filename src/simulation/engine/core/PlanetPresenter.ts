@@ -40,11 +40,11 @@ import type {
 } from '../engineTypes';
 import {
   PLANET_ATMOSPHERE_QUAD_SIZE,
-  PLANET_BLACK_BACKGROUND_COLOR,
   SCENE_CLAY_COLOR,
 } from '../../../constants/scene';
 import { hexToRgb } from '../../../constants/visualPresets';
 import { PlanetSurface, getPlanetSurfaceRadius } from './PlanetSurface';
+import { resolveSceneBackground } from './sceneBackground';
 import {
   applyRuleSplitSelectorUniforms,
   createRuleSplitSelectorMaterialUniforms,
@@ -203,6 +203,7 @@ export class PlanetPresenter {
     visual: EngineVisualSettings,
     split: EngineRuleSplitSettings,
     overlay: EngineRegionOverlaySettings,
+    blackBackground: boolean,
   ) {
     const type = visual.surfaceType;
     if (this.raisedSurface?.type !== type) {
@@ -224,7 +225,7 @@ export class PlanetPresenter {
     this.atmosphereMesh.scale.setScalar(radius);
     const background = visual.sceneClayEnabled && visual.outputMode !== 'state-texture'
       ? CLAY_COLOR : visual.backgroundColor;
-    this.present(renderer, background);
+    this.present(renderer, resolveSceneBackground(background, blackBackground));
   }
 
   invalidatePresentation() {
@@ -251,11 +252,7 @@ export class PlanetPresenter {
     if (this.atmosphereMesh.visible) this.renderMoodTexture(renderer);
     renderer.getClearColor(this.previousClearColor);
     const alpha = renderer.getClearAlpha();
-    if (this.planetViewSettings.blackBackground) {
-      this.backgroundColor.setHex(PLANET_BLACK_BACKGROUND_COLOR);
-    } else {
-      this.backgroundColor.setRGB(...background, SRGBColorSpace);
-    }
+    this.backgroundColor.setRGB(...background, SRGBColorSpace);
     renderer.setRenderTarget(null);
     renderer.setClearColor(this.backgroundColor, 1);
     try {

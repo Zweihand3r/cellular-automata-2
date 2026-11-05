@@ -160,10 +160,10 @@ export type DisplayState = {
   scenePlatformPadding: number;
   sceneShadowQuality: SceneShadowQuality;
   sceneClayEnabled: boolean;
+  sceneBlackBackground: boolean;
   sceneCameraProjection: CameraProjection;
   sceneCameraCommand: SceneCameraCommand;
   planetAtmosphereMode: PlanetAtmosphereMode;
-  planetBlackBackground: boolean;
   planetSpinRpm: number;
 };
 
@@ -179,6 +179,7 @@ export type DisplayActions = {
   setSurfaceType: (surface: SurfaceType) => void;
   setPlanetPlain: (plain: boolean) => void;
   setSceneClayEnabled: (enabled: boolean) => void;
+  setSceneBlackBackground: (enabled: boolean) => void;
   /** Uses palette colors (turning Clay off) with this Landscape blend mode. */
   setSceneColorMode: (mode: SurfaceColorMode) => void;
   setSurfaceSmoothness: (smoothness: number) => void;
@@ -190,7 +191,6 @@ export type DisplayActions = {
   resetSceneCamera: () => void;
   applySceneCameraView: (view: SceneCameraView) => void;
   setPlanetAtmosphereMode: (planetAtmosphereMode: PlanetAtmosphereMode) => void;
-  setPlanetBlackBackground: (planetBlackBackground: boolean) => void;
   setPlanetSpinRpm: (planetSpinRpm: number) => void;
 };
 

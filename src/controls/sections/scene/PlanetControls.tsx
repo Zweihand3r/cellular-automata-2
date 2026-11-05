@@ -5,7 +5,6 @@ import { ControlFieldRow } from '../../components/layout/ControlFieldRow';
 import { ControlRow } from '../../components/layout/ControlRow';
 import { Select } from '../../components/ui/select/Select';
 import { Slider } from '../../components/ui/Slider';
-import { Switch } from '../../components/ui/Switch';
 
 const ATMOSPHERE_LABELS = { none: 'None', rim: 'Rim', haze: 'Haze', bulb: 'Bulb' };
 const ATMOSPHERE_OPTIONS = PLANET_ATMOSPHERE_OPTIONS.map((value) => ({
@@ -16,23 +15,9 @@ const ATMOSPHERE_OPTIONS = PLANET_ATMOSPHERE_OPTIONS.map((value) => ({
 export function PlanetControls() {
   return (
     <>
-      <PlanetBackgroundControl />
       <PlanetAtmosphereControl />
       <PlanetSpinControl />
     </>
-  );
-}
-
-function PlanetBackgroundControl() {
-  const blackBackground = useInstrumentStore((state) => state.planetBlackBackground);
-  const setBlackBackground = useInstrumentStore((state) => state.setPlanetBlackBackground);
-
-  return (
-    <Switch
-      label="Black background"
-      checked={blackBackground}
-      onChange={setBlackBackground}
-    />
   );
 }
 
