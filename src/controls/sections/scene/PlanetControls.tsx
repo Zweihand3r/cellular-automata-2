@@ -1,16 +1,10 @@
 import { MAX_PLANET_SPIN_RPM, MIN_PLANET_SPIN_RPM } from '../../../constants/defaults';
-import { PLANET_ATMOSPHERE_OPTIONS } from '../../../constants/options';
+import { PLANET_ATMOSPHERE_LABELED_OPTIONS } from '../../../constants/options';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { ControlFieldRow } from '../../components/layout/ControlFieldRow';
 import { ControlRow } from '../../components/layout/ControlRow';
 import { Select } from '../../components/ui/select/Select';
 import { Slider } from '../../components/ui/Slider';
-
-const ATMOSPHERE_LABELS = { none: 'None', rim: 'Rim', haze: 'Haze', bulb: 'Bulb' };
-const ATMOSPHERE_OPTIONS = PLANET_ATMOSPHERE_OPTIONS.map((value) => ({
-  value,
-  label: ATMOSPHERE_LABELS[value],
-}));
 
 export function PlanetControls() {
   return (
@@ -29,7 +23,7 @@ export function PlanetAtmosphereControl() {
     <ControlFieldRow label="Atmosphere">
       <Select
         ariaLabel="Planet atmosphere"
-        options={ATMOSPHERE_OPTIONS}
+        options={PLANET_ATMOSPHERE_LABELED_OPTIONS}
         value={atmosphere}
         onChange={setAtmosphere}
       />

@@ -1,30 +1,34 @@
 import type { LucideIcon } from 'lucide-react';
 import { PLANE_CAMERA_VIEWS, type PlaneCameraPreset } from '../../../../constants/camera';
 import { ButtonGroup, ButtonGroupButton } from '../../ui/ButtonGroup';
-import {
-  ViewAerialIcon,
-  ViewCornerIcon,
-  ViewObliqueIcon,
-  ViewOverheadIcon,
-} from '../../ui/icons/CameraViewIcons';
+import { CAMERA_VIEW_ICONS } from './cameraViewIcons';
 import './CameraViewButtons.css';
 
-const VIEW_ICONS = {
-  overhead: ViewOverheadIcon,
-  aerial: ViewAerialIcon,
-  corner: ViewCornerIcon,
-  oblique: ViewObliqueIcon,
-} satisfies Record<PlaneCameraPreset, LucideIcon>;
-
-export function CameraViewButtons({
-  onChange,
-}: {
+type CameraViewButtonsProps = {
   onChange: (view: PlaneCameraPreset) => void;
-}) {
+};
+
+export function CameraViewButtons(props: CameraViewButtonsProps) {
+  return <CameraViewButtonsContent {...props} />;
+}
+
+export function CameraViewToolbarButtons(props: CameraViewButtonsProps) {
+  return <CameraViewButtonsContent {...props} toolbar />;
+}
+
+function CameraViewButtonsContent({
+  onChange,
+  toolbar = false,
+}: CameraViewButtonsProps & { toolbar?: boolean }) {
   return (
-    <ButtonGroup ariaLabel="Camera view presets" className="camera-view-buttons" sizing="content">
+    <ButtonGroup
+      as={toolbar ? 'span' : 'div'}
+      ariaLabel="Camera view presets"
+      className={toolbar ? 'camera-view-toolbar-buttons' : 'camera-view-buttons'}
+      sizing="content"
+    >
       {PLANE_CAMERA_VIEWS.map(({ value, label }) => {
-        const Icon: LucideIcon = VIEW_ICONS[value];
+        const Icon: LucideIcon = CAMERA_VIEW_ICONS[value];
         return (
           <ButtonGroupButton
             key={value}

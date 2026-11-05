@@ -2,11 +2,9 @@ import { ArrowLeft, RotateCcw } from 'lucide-react';
 import type { ReactNode } from 'react';
 import {
   CAMERA_NAVIGATION_OPTIONS,
-  CAMERA_PROJECTION_OPTIONS,
   MAX_FLY_CAMERA_SPEED,
   MIN_FLY_CAMERA_SPEED,
   type CameraNavigationMode,
-  type CameraProjection,
 } from '../../../../constants/camera';
 import type { CameraToolbarPage, CameraToolbarSubpage } from '../../../toolbarContext';
 import { ToolbarButton } from '../../ui/ToolbarButton';
@@ -20,10 +18,8 @@ export function CameraToolbarContext({
   page,
   mode,
   speed,
-  projection,
   normalControls,
   onModeChange,
-  onProjectionChange,
   onOpenPage,
   onSpeedChange,
   onReset,
@@ -34,10 +30,8 @@ export function CameraToolbarContext({
   page: CameraToolbarPage;
   mode: CameraNavigationMode;
   speed: number;
-  projection?: CameraProjection;
   normalControls?: ReactNode;
   onModeChange: (mode: CameraNavigationMode) => void;
-  onProjectionChange?: (projection: CameraProjection) => void;
   onOpenPage: (page: CameraToolbarSubpage, autoFocus: boolean) => void;
   onSpeedChange: (value: number) => void;
   onReset: () => void;
@@ -48,9 +42,6 @@ export function CameraToolbarContext({
   const selectedModeLabel = CAMERA_NAVIGATION_OPTIONS.find(
     (option) => option.value === mode,
   )?.label ?? mode;
-  const selectedProjectionLabel = CAMERA_PROJECTION_OPTIONS.find(
-    (option) => option.value === projection,
-  )?.label;
 
   return (
     <div className="camera-toolbar-context">
@@ -69,24 +60,6 @@ export function CameraToolbarContext({
           onBack={onReturnToControls}
           onSelect={(item, event) => {
             onModeChange(item.value);
-            onReturnToControls(event.detail === 0);
-          }}
-        />
-      ) : page === 'projection' && onProjectionChange ? (
-        <ToolbarOptionPanel
-          ariaLabel="Camera projection"
-          title="Projection"
-          autoFocus={autoFocus}
-          items={CAMERA_PROJECTION_OPTIONS.map((option) => ({
-            id: option.value,
-            value: option.value,
-            content: option.label,
-            ariaLabel: option.label,
-            selected: option.value === projection,
-          }))}
-          onBack={onReturnToControls}
-          onSelect={(item, event) => {
-            onProjectionChange(item.value);
             onReturnToControls(event.detail === 0);
           }}
         />
@@ -114,19 +87,7 @@ export function CameraToolbarContext({
               value={speed}
               onChange={onSpeedChange}
             />
-          ) : (
-            <>
-              {selectedProjectionLabel && onProjectionChange && (
-                <ToolbarOptionPanelButton
-                  className="camera-toolbar-projection-trigger"
-                  label={`Camera projection: ${selectedProjectionLabel}`}
-                  text={selectedProjectionLabel}
-                  onClick={(event) => onOpenPage('projection', event.detail === 0)}
-                />
-              )}
-              {normalControls}
-            </>
-          )}
+          ) : normalControls}
           <ToolbarButton
             className="camera-toolbar-icon-action"
             label="Reset camera view"

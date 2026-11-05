@@ -11,13 +11,9 @@
   gap: var(--control-gap-xs);
 }
 
-.camera-toolbar-controls.is-normal .camera-toolbar-projection-trigger,
 .camera-toolbar-controls .camera-toolbar-text-action {
   flex: 1 1 auto;
   min-width: 0;
-}
-
-.camera-toolbar-controls .camera-toolbar-text-action {
   justify-content: center;
 }
 

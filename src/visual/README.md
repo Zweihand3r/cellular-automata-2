@@ -327,9 +327,10 @@ layout and grid aspect on both columns and ground.
 
 Scene appears in 2.5D. Form selects Plane or Planet; Surface icon segments select
 Cityscape or Landscape, with Plain as an additional choice on Planet.
-The separate Camera section and toolbar share Normal/Fly controls with Volume;
-right-clicking the toolbar picker opens navigation, projection or Fly speed,
-and Reset controls. Changing views remounts
+The separate Camera section shares Normal/Fly controls with Volume. The 2.5D
+toolbar's Scene slot picks the form on left click; right click opens Form,
+Surface, Clay, Ground or Atmosphere, and a camera action (Plane view presets or
+Planet reset). See `src/controls/README.md`. Changing views remounts
 only the toolbar, dismissing its old contexts without recreating the engine.
 Brush settings, active tool, and selection bounds are retained for returning to
 Flat; tool sections, catalogue brush/capture actions, shortcuts, and pointer

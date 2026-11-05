@@ -1,0 +1,42 @@
+.expanding-toolbar-action-options {
+  display: inline-flex;
+  align-items: stretch;
+}
+
+.expanding-toolbar-action-option {
+  position: relative;
+  border-radius: 0;
+}
+
+.expanding-toolbar-action-option + .expanding-toolbar-action-option {
+  margin-left: -1px;
+  border-left-color: var(--border-control-hover);
+}
+
+.expanding-toolbar-action-option:first-child {
+  border-radius:
+    calc(var(--control-toolbar-size) / 2)
+    0
+    0
+    calc(var(--control-toolbar-size) / 2);
+}
+
+.expanding-toolbar-action-option:last-child {
+  border-radius:
+    0
+    calc(var(--control-toolbar-size) / 2)
+    calc(var(--control-toolbar-size) / 2)
+    0;
+}
+
+.expanding-toolbar-action-option:hover,
+.expanding-toolbar-action-option:focus-visible {
+  z-index: 1;
+  background: var(--surface-control-hover);
+  transform: none;
+}
+
+.expanding-toolbar-action-option:active {
+  background: var(--surface-control-active);
+  transform: none;
+}

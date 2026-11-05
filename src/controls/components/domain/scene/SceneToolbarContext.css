@@ -1,0 +1,39 @@
+.scene-toolbar-context {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--control-gap-xs);
+}
+
+.scene-toolbar-context .scene-toolbar-form-trigger {
+  flex: 0 1 auto;
+}
+
+/* Ground or Atmosphere stretches so the row never leaves a gap. */
+.scene-toolbar-context .scene-toolbar-option-trigger {
+  flex: 1 1 auto;
+}
+
+.scene-toolbar-context .scene-toolbar-icon-action {
+  flex: 0 0 var(--control-toolbar-size);
+}
+
+.scene-toolbar-context .scene-toolbar-camera {
+  flex: 0 0 var(--control-toolbar-size);
+  /* The view strip grows from the camera button's center, then slides left
+     just enough to end at the row's right edge (past the gap and Back). */
+  --expanding-toolbar-control-shift: max(
+    0px,
+    calc(
+      (var(--expanding-toolbar-control-width) - var(--control-toolbar-size)) / 2
+      - var(--control-gap-xs) - var(--control-toolbar-size)
+    )
+  );
+}
+
+/* While the Plane view strip is open, dim the controls it overlaps. */
+.scene-toolbar-context.is-camera-expanded > :not(.scene-toolbar-camera) {
+  opacity: 0.35;
+  pointer-events: none;
+}

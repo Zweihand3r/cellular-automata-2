@@ -51,8 +51,6 @@ import {
 } from '../state/useUiStore';
 import { BrushToolbarContext } from './components/domain/brush/BrushToolbarContext';
 import { CanvasToolToolbarControl } from './components/domain/canvas/CanvasToolToolbarControl';
-import { CameraToolbarControl } from './components/domain/camera/CameraToolbarControl';
-import { CameraToolbarContext } from './components/domain/camera/CameraToolbarContext';
 import { PanelModeToolbarControl } from './components/domain/panel/PanelModeToolbarControl';
 import { RandomizeToolbarContext } from './components/domain/randomizer/RandomizeToolbarContext';
 import {
@@ -72,6 +70,8 @@ import {
   type RuleNeighborhoodControlValue,
   useRuleNeighborhoodControl,
 } from './components/domain/rules/useRuleNeighborhoodControl';
+import { SceneToolbarContext } from './components/domain/scene/SceneToolbarContext';
+import { SceneToolbarControl } from './components/domain/scene/SceneToolbarControl';
 import { SeedRegionShortcutControls } from './components/domain/seeding/SeedRegionShortcutControls';
 import { SeedToolbarContext } from './components/domain/seeding/SeedToolbarContext';
 import { SEED_MODE_OPTIONS } from './components/domain/seeding/seedControlOptions';
@@ -87,9 +87,9 @@ import {
 } from './hooks/useToolbarContextDismissal';
 import type {
   BrushToolbarPage,
-  CameraToolbarSubpage,
   PanelToolbarContext,
   RuleToolbarPage,
+  SceneToolbarSubpage,
   SeedToolbarSubpage,
   VisualTimingLayer,
 } from './toolbarContext';
@@ -129,7 +129,9 @@ export function PanelToolbar({
   const [ruleContextAutoFocus, setRuleContextAutoFocus] = useState(false);
   const [visualContextAutoFocus, setVisualContextAutoFocus] = useState(false);
   const [toolContextAutoFocus, setToolContextAutoFocus] = useState(false);
-  const [cameraContextFocusPage, setCameraContextFocusPage] = useState<CameraToolbarSubpage>('navigation');
+  // Scene-row trigger that receives focus when the row opens or a page returns.
+  const [sceneContextFocusTarget, setSceneContextFocusTarget] =
+    useState<SceneToolbarSubpage>('form');
   const isPlaying = useInstrumentStore((state) => state.isPlaying);
   const speed = useInstrumentStore((state) => state.speed);
   const seedDesignerPreviewActive = useInstrumentStore((state) => state.seedDesignerPreviewActive);
@@ -181,12 +183,8 @@ export function PanelToolbar({
   );
   const activeCanvasTool = useInstrumentStore((state) => state.activeCanvasTool);
   const displayMode = useInstrumentStore((state) => state.displayMode);
-  const cameraNavigation = useInstrumentStore((state) => state.cameraNavigation);
-  const setCameraMode = useInstrumentStore((state) => state.setCameraMode);
-  const setFlyCameraSpeed = useInstrumentStore((state) => state.setFlyCameraSpeed);
-  const sceneCameraProjection = useInstrumentStore((state) => state.sceneCameraProjection);
-  const setSceneCameraProjection = useInstrumentStore((state) => state.setSceneCameraProjection);
-  const resetSceneCamera = useInstrumentStore((state) => state.resetSceneCamera);
+  const sceneForm = useInstrumentStore((state) => state.sceneForm);
+  const setSceneForm = useInstrumentStore((state) => state.setSceneForm);
   const brushApplicationMode = useInstrumentStore(
     (state) => state.brushApplicationMode,
   );
@@ -352,23 +350,23 @@ export function PanelToolbar({
     guardToolbarHover('transition');
     setToolbarContext({ type: 'selection' });
   }, [guardToolbarHover]);
-  const openCameraContext = useCallback((event: MouseEvent<HTMLButtonElement>) => {
+  const openSceneContext = useCallback((event: MouseEvent<HTMLButtonElement>) => {
     setExpandedControl(null);
     setToolContextAutoFocus(event.button === 0);
-    setCameraContextFocusPage('navigation');
+    setSceneContextFocusTarget('form');
     guardToolbarHover('transition');
-    setToolbarContext({ type: 'camera', page: 'controls' });
+    setToolbarContext({ type: 'scene', page: 'controls' });
   }, [guardToolbarHover]);
-  const openCameraPage = useCallback((page: CameraToolbarSubpage, autoFocus: boolean) => {
+  const openScenePage = useCallback((page: SceneToolbarSubpage, autoFocus: boolean) => {
     setToolContextAutoFocus(autoFocus);
-    setCameraContextFocusPage(page);
+    setSceneContextFocusTarget(page);
     guardToolbarHover('transition');
-    setToolbarContext({ type: 'camera', page });
+    setToolbarContext({ type: 'scene', page });
   }, [guardToolbarHover]);
-  const returnToCameraControls = useCallback((restoreFocus = false) => {
+  const returnToSceneControls = useCallback((restoreFocus = false) => {
     setToolContextAutoFocus(restoreFocus);
     guardToolbarHover('return');
-    setToolbarContext({ type: 'camera', page: 'controls' });
+    setToolbarContext({ type: 'scene', page: 'controls' });
   }, [guardToolbarHover]);
   const closeToolContext = useCallback((restoreFocus = false) => {
     setToolbarContext(null);
@@ -507,7 +505,7 @@ export function PanelToolbar({
       && toolbarContext.page !== 'controls'
     )
     || toolbarContext?.type === 'rule'
-    || (toolbarContext?.type === 'camera' && toolbarContext.page !== 'controls')
+    || (toolbarContext?.type === 'scene' && toolbarContext.page !== 'controls')
     || (
       toolbarContext?.type === 'brush'
       && toolbarContext.page === 'tip'
@@ -522,7 +520,7 @@ export function PanelToolbar({
         : activeToolbarContextType === 'rule'
           ? ruleContextAutoFocus
           : activeToolbarContextType === 'brush' || activeToolbarContextType === 'selection'
-            || activeToolbarContextType === 'camera'
+            || activeToolbarContextType === 'scene'
             ? toolContextAutoFocus
             : activeToolbarContextType === 'visual-presets'
               || activeToolbarContextType === 'visual-timing'
@@ -531,6 +529,7 @@ export function PanelToolbar({
   const seedControlsFocusSelector = seedContextFocusPage === 'age-stamp'
     ? '.seed-toolbar-age-trigger'
     : `.seed-toolbar-${seedContextFocusPage}-trigger`;
+  const sceneControlsFocusSelector = `.scene-toolbar-${sceneContextFocusTarget}-trigger`;
   const toolbarContextInitialFocusSelector =
     activeToolbarContextType === 'transport'
       ? '.transport-toolbar-context button:not(:disabled), .transport-toolbar-context input:not(:disabled)'
@@ -548,8 +547,8 @@ export function PanelToolbar({
               ? '.brush-toolbar-tip-trigger'
               : activeToolbarContextType === 'selection'
                 ? '.selection-toolbar-context button:not(:disabled)'
-                : toolbarContext?.type === 'camera' && toolbarContext.page === 'controls'
-                  ? `.camera-toolbar-${cameraNavigation.mode === 'fly' ? 'navigation' : cameraContextFocusPage}-trigger`
+                : toolbarContext?.type === 'scene' && toolbarContext.page === 'controls'
+                  ? sceneControlsFocusSelector
                   : activeToolbarContextType === 'visual-timing'
                     ? '.visual-timing-toolbar-context button:not(:disabled), .visual-timing-toolbar-context input:not(:disabled)'
                     : undefined;
@@ -563,7 +562,7 @@ export function PanelToolbar({
     } else if (activeToolbarContextType === 'rule') {
       closeRuleContext(restoreFocus);
     } else if (activeToolbarContextType === 'brush' || activeToolbarContextType === 'selection'
-      || activeToolbarContextType === 'camera') {
+      || activeToolbarContextType === 'scene') {
       closeToolContext(restoreFocus);
     } else if (
       activeToolbarContextType === 'visual-presets'
@@ -787,28 +786,21 @@ export function PanelToolbar({
               onRequestClose={closeToolContext}
             />
           </motion.div>
-        ) : toolbarContext?.type === 'camera' ? (
+        ) : toolbarContext?.type === 'scene' ? (
           <motion.div
-            key={`camera-${toolbarContext.page}`}
+            key={`scene-${toolbarContext.page}`}
             animate={{ opacity: 1 }}
             className="panel-toolbar-page"
             exit={{ opacity: 0 }}
             initial={{ opacity: 0 }}
             transition={activeToolbarPageTransition}
           >
-            <CameraToolbarContext
+            <SceneToolbarContext
               autoFocus={toolContextAutoFocus}
               page={toolbarContext.page}
-              mode={cameraNavigation.mode}
-              speed={cameraNavigation.speed}
-              onModeChange={setCameraMode}
-              onSpeedChange={setFlyCameraSpeed}
-              projection={sceneCameraProjection}
-              onProjectionChange={setSceneCameraProjection}
-              onOpenPage={openCameraPage}
-              onReturnToControls={returnToCameraControls}
-              onReset={resetSceneCamera}
+              onOpenPage={openScenePage}
               onRequestClose={closeToolContext}
+              onReturnToControls={returnToSceneControls}
             />
           </motion.div>
         ) : toolbarContext?.type === 'visual-presets' ? (
@@ -935,12 +927,12 @@ export function PanelToolbar({
 
               <div className="toolbar-button-slot canvas-tools-toolbar-slot">
                 {displayMode === 'spatial' ? (
-                  <CameraToolbarControl
+                  <SceneToolbarControl
                     buttonRef={toolsButtonRef}
-                    mode={cameraNavigation.mode}
-                    onContextMenu={openCameraContext}
+                    form={sceneForm}
+                    onContextMenu={openSceneContext}
                     onExpandedChange={handleToolsExpandedChange}
-                    onModeChange={setCameraMode}
+                    onFormChange={setSceneForm}
                   />
                 ) : (
                   <CanvasToolToolbarControl

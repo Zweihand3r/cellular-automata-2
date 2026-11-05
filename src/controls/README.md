@@ -154,8 +154,19 @@ UI changes.
   including Plain Planet. It overrides the profile/Clay backdrop without changing
   ground or cell colors. Endless-ground fog fades toward the selected backdrop.
   Planet omits Plane's ground controls. Both use the separate
-  Camera section. Its camera navigation picker replaces
-  the Tools slot.
+  Camera section.
+  In 2.5D the main toolbar's Tools slot becomes the Scene slot. Left click
+  expands a Plane / Planet form picker; right click opens a compact Scene row:
+  a Form option page, Surface, the Amphora `SceneClayToolbarToggle` (hidden
+  for Plain; the collapsed Scene header uses the same toggle), the form's own
+  option page (Plane Ground or Planet Atmosphere), and one camera action. The
+  Ground/Atmosphere trigger stretches so the row has no gaps. On Plane the
+  camera action expands from its center into the four one-shot view presets
+  through `ExpandingToolbarActionControl`, shifted so its right edge meets the
+  row's; on Planet it resets the camera. Navigation,
+  projection and Fly speed stay in the Camera section, and `F` / `V` still
+  switch navigation and reset the camera. Smoothing, blend, shadows, platform
+  size, background, spin and heights stay in the panel.
   The home Scene section keeps the most-used controls in this order: Form and
   Surface; the shared surface rows (smoothing, Color with its Clay toggle, and
   Blend for Custom blend); the form's own rows (Plane's Ground, or Planet's atmosphere and spin);
@@ -183,15 +194,21 @@ UI changes.
   image is available and shows its achievable dimensions and any grid-limit
   adjustment directly in the option label.
   See `src/visual/README.md`.
-- 2.5D and Volume compose the same `CameraSectionView`, Fly controls,
-  Normal/Fly toolbar picker, and inline camera context. Both 2.5D forms use
+- 2.5D and Volume compose the same `CameraSectionView` and Fly controls.
+  Volume's toolbar keeps the Normal/Fly picker and inline camera context;
+  2.5D's toolbar offers only the Scene slot's camera action. Both 2.5D forms use
   these controls; planetary Spin rotates the object separately. Instrument wrappers own
   their state: 2.5D adds Normal projection, while Volume adds Auto orbit.
   Fly always uses Perspective; 2.5D retains its stored Normal projection.
+  Icons: Video for Normal navigation and camera views, Rocket for Fly, Orbit
+  for Volume's Auto orbit toggle.
   `F` changes navigation and `V` resets the camera in either spatial instrument.
   Plane's Normal navigation also exposes one-shot View presets:
   Overhead (default), Aerial, Corner, and Oblique.
-  Projection remains independent. `CameraViewButtons` renders a
+  Projection remains independent. The 2.5D collapsed Camera header omits
+  Projection (it stays in the expanded section) and uses a narrower navigation
+  select. On Plane in Normal it shows `CameraViewToolbarButtons` and drops the
+  header Reset, since Overhead is the default view. `CameraViewButtons` renders a
   compact strip of icon action buttons with named tooltips. The Lucide-style
   custom icons use grid tilt, with a flat grid viewed diagonally for Corner.
   Buttons have no persistent selected state because each preset is a one-shot
@@ -201,15 +218,18 @@ UI changes.
   Scene edits preserve the current camera view; choose a preset again to reframe
   changed bounds.
   See `src/simulation/camera/README.md`.
-  Camera context selectors use replacement inline option pages with the same
-  keyboard focus return and hover guards as Seed. Projection or Auto orbit fills
-  the remaining row width, with compact navigation, Reset, and Back controls.
+  Volume's camera context uses a replacement inline navigation page with the
+  same keyboard focus return and hover guards as Seed. Auto orbit fills the
+  remaining row width, with compact navigation, Reset, and Back controls.
   Fly exposes speed directly through `ToolbarSliderField`, matching
   the transport context. Collapsed section headers retain the speed popover.
 - Panel-mode and canvas-tool selectors share `ExpandingToolbarRadioControl` for
   horizontal expansion, radio selection, keyboard navigation and focus return.
   Option right-clicks open contextual controls without changing the selected
   value; they close the expansion before handing off to the toolbar context.
+  `ExpandingToolbarActionControl` is the one-shot variant: no selected state,
+  no context menu, and arrows move focus without acting. Either variant's
+  parent may set `--expanding-toolbar-control-shift` to slide the open strip left.
 - Anchored portal popovers use the `PopoverTrigger` foundation described above,
   with direct `useAnchoredPopover` reserved for specialized interactions.
 - Order section-header controls with compact selects or other non-icon triggers

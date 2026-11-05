@@ -1,4 +1,4 @@
-import { Repeat2 } from 'lucide-react';
+import { Orbit } from 'lucide-react';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
 import { CameraSectionView } from '../components/domain/camera/CameraSectionView';
 import { Switch } from '../components/ui/Switch';
@@ -34,7 +34,7 @@ export function VolumeCameraSection() {
           pressed={autoRotate}
           onToggle={() => setAutoRotate(!autoRotate)}
         >
-          <Repeat2 size={16} />
+          <Orbit aria-hidden="true" size={16} />
         </ToolbarToggle>
       )}
     />

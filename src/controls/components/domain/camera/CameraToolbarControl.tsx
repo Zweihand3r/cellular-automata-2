@@ -1,4 +1,4 @@
-import { Orbit, Rocket } from 'lucide-react';
+import { Rocket, Video } from 'lucide-react';
 import type { MouseEventHandler, RefObject } from 'react';
 import type { CameraNavigationMode } from '../../../../constants/camera';
 import { ExpandingToolbarRadioControl } from '../../ui/ExpandingToolbarRadioControl';
@@ -25,7 +25,7 @@ export function CameraToolbarControl({
         {
           value: 'orbit',
           label: 'Normal',
-          icon: <Orbit aria-hidden="true" size={18} strokeWidth={2.25} />,
+          icon: <Video aria-hidden="true" size={18} strokeWidth={2.25} />,
           contextMenuLabel: 'Camera controls',
           onContextMenu,
         },

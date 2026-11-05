@@ -21,6 +21,8 @@ export function CameraSectionView({
   normalControls,
   normalToolbarControl,
   hint,
+  navigationToolbarMaxWidth,
+  showToolbarReset = true,
   viewControls,
   onModeChange,
   onSpeedChange,
@@ -33,6 +35,9 @@ export function CameraSectionView({
   normalControls?: ReactNode;
   normalToolbarControl?: ReactNode;
   hint?: ReactNode;
+  /** Narrows the collapsed-header navigation select to save header space. */
+  navigationToolbarMaxWidth?: number;
+  showToolbarReset?: boolean;
   viewControls?: ReactNode;
   onModeChange: (mode: CameraNavigationMode) => void;
   onSpeedChange: (value: number) => void;
@@ -53,6 +58,7 @@ export function CameraSectionView({
           content: (
             <ToolbarSelect
               ariaLabel="Camera navigation"
+              maxWidth={navigationToolbarMaxWidth}
               options={CAMERA_NAVIGATION_OPTIONS}
               value={navigation.mode}
               onChange={onModeChange}
@@ -73,6 +79,7 @@ export function CameraSectionView({
           icon: RotateCcw,
           label: 'Reset camera view',
           onClick: onReset,
+          hidden: !showToolbarReset,
         },
       ]}
     >

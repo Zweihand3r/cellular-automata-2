@@ -1,11 +1,11 @@
 import { Settings2 } from 'lucide-react';
 import { SCENE_FORM_OPTIONS } from '../../constants/scene';
 import { selectScenePlain, useInstrumentStore } from '../../state/useInstrumentStore';
+import { SceneClayToolbarToggle } from '../components/domain/scene/SceneClayToolbarToggle';
 import { SurfaceToolbarControl } from '../components/domain/scene/SurfaceControl';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { Button } from '../components/ui/Button';
 import { ToolbarSelect } from '../components/ui/select/ToolbarSelect';
-import { ToolbarToggle } from '../components/ui/ToolbarToggle';
 import { CompactSurfaceHeights } from './scene/CompactSurfaceHeights';
 import { PlanetAtmosphereControl, PlanetSpinControl } from './scene/PlanetControls';
 import {
@@ -29,8 +29,6 @@ export function SceneSection({ onSceneEditorOpen }: SceneSectionProps) {
   const form = useInstrumentStore((state) => state.sceneForm);
   const setForm = useInstrumentStore((state) => state.setSceneForm);
   const plain = useInstrumentStore(selectScenePlain);
-  const clay = useInstrumentStore((state) => state.sceneClayEnabled);
-  const setClay = useInstrumentStore((state) => state.setSceneClayEnabled);
 
   return (
     <CollapsibleSection
@@ -54,17 +52,7 @@ export function SceneSection({ onSceneEditorOpen }: SceneSectionProps) {
         ...(plain ? [] : [{
           id: 'scene-clay',
           visibility: 'collapsed' as const,
-          content: (
-            <ToolbarToggle
-              label="Use clay"
-              pressed={clay}
-              pressedLabel="Use palette colors"
-              text="Clay"
-              onToggle={() => setClay(!clay)}
-            >
-              {null}
-            </ToolbarToggle>
-          ),
+          content: <SceneClayToolbarToggle />,
         }]),
       ]}
     >

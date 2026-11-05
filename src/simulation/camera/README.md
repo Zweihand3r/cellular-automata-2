@@ -30,7 +30,8 @@ Planet spin advances alongside camera navigation once per animation frame;
 drawing, simulation steps, and exports never advance either.
 
 Plane's camera view presets are one-shot pose commands, not saved camera modes.
-Its Camera section exposes View icon buttons in Normal navigation.
+Its Camera section exposes View icon buttons in Normal navigation, and the
+2.5D toolbar's Scene row offers them as an expanding strip.
 Reset restores the form's default. Commands clear Fly velocity and Orbit
 damping and use the existing engine presentation path without stepping the grid.
 Their command IDs and poses are transient and are not part of snapshots.

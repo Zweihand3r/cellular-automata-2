@@ -1,9 +1,9 @@
 import {
   Binary,
   Grid2x2X,
+  Orbit,
   Pause,
   Play,
-  Repeat2,
   Shuffle,
   Sprout,
   X,
@@ -663,7 +663,7 @@ export function VolumePanelToolbar({
                   pressed={autoRotate}
                   onToggle={() => setAutoRotate(!autoRotate)}
                 >
-                  <Repeat2 size={18} />
+                  <Orbit aria-hidden="true" size={18} />
                 </ToolbarToggle>
               )}
             />

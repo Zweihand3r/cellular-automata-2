@@ -1,3 +1,10 @@
 .camera-view-buttons {
   --control-glyph-size: 18px;
 }
+
+.camera-view-toolbar-buttons {
+  --control-height: var(--control-toolbar-size);
+  --control-icon-size: var(--control-toolbar-size);
+  --control-glyph-size: var(--control-toolbar-glyph-size);
+  --control-radius: calc(var(--control-toolbar-size) / 2);
+}
