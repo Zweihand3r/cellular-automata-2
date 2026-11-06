@@ -36,6 +36,19 @@ Reset restores the form's default. Commands clear Fly velocity and Orbit
 damping and use the existing engine presentation path without stepping the grid.
 Their command IDs and poses are transient and are not part of snapshots.
 
+In Normal navigation, presets and Reset (Plane, Planet and Volume) ease to their
+pose over `CAMERA_TRANSITION_SECONDS` through `CameraTransition`. The framing
+code computes the destination as before; the transition then restores the
+captured start pose and advances inside each controller's per-frame camera
+update, which already runs while paused. The target moves straight, and the
+camera orbits it as OrbitControls does: azimuth around world up and polar angle
+ease separately, so Overhead's on-screen rotation stays continuous instead of
+snapping at the pole. Distance and zoom ease geometrically.
+OrbitControls (and Auto orbit) stays idle during the move. Any drag, pan or
+zoom cancels it in place. Grid, bounds, size, projection, navigation or display
+changes and pose capture finish it at the destination first. The first framing,
+Fly, a projection switch inside the command, and reduced motion jump instead.
+
 Plane defaults to Perspective Overhead. Its ground framing samples the flat
 viewport's current zoom and pan on first use, Reset, and choosing
 Overhead. It retains its own pose between display switches. Perspective retains

@@ -23,6 +23,12 @@ import {
   getBoxCameraFraming,
   type PlaneCameraFrame,
 } from '../../camera/cameraFraming';
+import {
+  CameraTransition,
+  captureCameraTransitionStart,
+  prefersReducedCameraMotion,
+  type CameraTransitionStart,
+} from '../../camera/cameraTransition';
 import { FlyCameraController } from '../../camera/FlyCameraController';
 import { clearOrbitCameraMotion } from '../../camera/orbitCameraMotion';
 import type { SceneCameraPose } from '../../camera/sceneCameraPose';
@@ -35,6 +41,7 @@ export class SceneCameraController {
   private normalProjection = DEFAULT_CAMERA_PROJECTION;
   private readonly controls: OrbitControls;
   private readonly fly: FlyCameraController;
+  private readonly transition = new CameraTransition();
   private readonly grid = new Vector2();
   private readonly direction = new Vector3();
   private aspect = 1;
@@ -52,6 +59,10 @@ export class SceneCameraController {
   private initialPose?: SceneCameraPose;
   private readonly handleChange = () => {
     this.changed = true;
+  };
+  // Any drag, pan or zoom takes over from an eased preset move where it is.
+  private readonly handleInteractionStart = () => {
+    this.transition.cancel();
   };
 
   constructor(
@@ -76,6 +87,7 @@ export class SceneCameraController {
     this.controls.rotateSpeed = 0.55;
     this.controls.zoomSpeed = 0.75;
     this.controls.addEventListener('change', this.handleChange);
+    this.controls.addEventListener('start', this.handleInteractionStart);
     this.fly = new FlyCameraController(this.perspective, canvas, navigation);
   }
 
@@ -85,6 +97,7 @@ export class SceneCameraController {
 
   setDisplayMode(mode: DisplayMode) {
     if (mode !== this.displayMode) {
+      this.transition.finish();
       clearOrbitCameraMotion(this.controls);
       this.fly.resetMotion();
     }
@@ -99,6 +112,7 @@ export class SceneCameraController {
 
   setSize(width: number, height: number) {
     if (width <= 0 || height <= 0) return;
+    this.transition.finish();
     this.aspect = width / Math.max(height, 1);
     this.updateFrustum();
     if (!this.presented && this.grid.x > 0) this.reset();
@@ -118,6 +132,7 @@ export class SceneCameraController {
     const gridChanged = this.grid.x !== width || this.grid.y !== height;
     const boundsChanged = this.maximumHeight !== maximumHeight
       || this.platformPadding !== platformPadding || this.platformThickness !== platformThickness;
+    if (gridChanged || boundsChanged) this.transition.finish();
     this.maximumHeight = maximumHeight;
     this.platformPadding = platformPadding;
     this.platformThickness = platformThickness;
@@ -137,7 +152,13 @@ export class SceneCameraController {
 
   update(deltaSeconds: number) {
     if (this.displayMode !== 'spatial') return false;
-    if (this.navigationMode === 'fly') {
+    if (this.transition.active) {
+      // OrbitControls stays idle while the eased move owns the camera.
+      this.transition.update(deltaSeconds);
+      if (!this.transition.active) clearOrbitCameraMotion(this.controls);
+      this.updateClippingPlanes();
+      this.changed = true;
+    } else if (this.navigationMode === 'fly') {
       if (this.fly.update(deltaSeconds)) {
         this.changed = true;
         this.updateClippingPlanes();
@@ -155,6 +176,7 @@ export class SceneCameraController {
 
   capturePose(): SceneCameraPose | undefined {
     if (!this.presented) return undefined;
+    this.transition.finish();
     return {
       position: this.activeCamera.position.clone(),
       quaternion: this.activeCamera.quaternion.clone(),
@@ -173,6 +195,7 @@ export class SceneCameraController {
       this.applyView(DEFAULT_PLANE_CAMERA_VIEW, overheadFrame);
       return;
     }
+    const from = this.captureTransitionStart();
     this.fly.resetMotion();
     clearOrbitCameraMotion(this.controls);
     this.updateFrustum();
@@ -181,7 +204,7 @@ export class SceneCameraController {
     const verticalSpan = 2 * radius / (DEFAULT_PLANET_CAMERA_FILL * Math.min(this.aspect, 1));
     // Account for the sphere's silhouette rather than fitting its central cross-section.
     const crossSectionDistance = verticalSpan / (2 * Math.tan(MathUtils.degToRad(this.perspective.fov) * 0.5));
-    this.setFraming(new Vector3(0, 0, 1), verticalSpan, Math.hypot(crossSectionDistance, radius));
+    this.setFraming(new Vector3(0, 0, 1), verticalSpan, Math.hypot(crossSectionDistance, radius), from);
   }
 
   applyView(request: SceneCameraView, overheadFrame = this.overheadFrame) {
@@ -192,6 +215,7 @@ export class SceneCameraController {
     if (this.form !== 'plane' || this.grid.x <= 0 || this.grid.y <= 0) return;
     const planePreset = PLANE_CAMERA_VIEWS.find((preset) => preset.value === request);
     if (!planePreset) return;
+    const from = this.captureTransitionStart();
     this.fly.resetMotion();
     clearOrbitCameraMotion(this.controls);
     const direction = cameraViewDirection(planePreset.elevation, planePreset.azimuth);
@@ -224,10 +248,30 @@ export class SceneCameraController {
       verticalSpan = framing.verticalSpan * scale;
       distance = framing.distance * scale;
     }
-    this.setFraming(direction, verticalSpan, distance);
+    this.setFraming(direction, verticalSpan, distance, from);
   }
 
-  private setFraming(direction: Vector3, verticalSpan: number, distance: number) {
+  /**
+   * Start pose for an eased preset or Reset, or undefined to jump: before the
+   * first presentation, outside the spatial view, in Fly, or for reduced motion.
+   */
+  private captureTransitionStart() {
+    this.transition.cancel();
+    const animate = this.presented
+      && this.displayMode === 'spatial'
+      && this.navigation.mode === 'orbit'
+      && this.navigationMode === 'orbit'
+      && !prefersReducedCameraMotion();
+    return animate ? captureCameraTransitionStart(this.activeCamera, this.controls.target) : undefined;
+  }
+
+  private setFraming(
+    direction: Vector3,
+    verticalSpan: number,
+    distance: number,
+    from?: CameraTransitionStart,
+  ) {
+    const previousCamera = this.activeCamera;
     // Presets define a fresh frame; choose its projection before setting its span.
     this.projection = this.navigation.mode === 'fly' ? 'perspective' : this.normalProjection;
     this.activeCamera = this.projection === 'perspective' ? this.perspective : this.orthographic;
@@ -240,17 +284,24 @@ export class SceneCameraController {
     this.updateClippingPlanes();
     this.normalDistance = distance;
     this.changed = true;
+    // A projection switch changes cameras, so that frame jumps instead.
+    if (from && this.activeCamera === previousCamera) {
+      this.transition.start(this.activeCamera, this.controls.target, from);
+    }
   }
 
   dispose() {
+    this.transition.cancel();
     this.fly.dispose();
     this.controls.removeEventListener('change', this.handleChange);
+    this.controls.removeEventListener('start', this.handleInteractionStart);
     this.controls.dispose();
   }
 
   private syncNavigation() {
     const enteringFly = this.navigation.mode === 'fly' && this.navigationMode !== 'fly';
     if (this.navigation.mode !== this.navigationMode) {
+      this.transition.finish();
       clearOrbitCameraMotion(this.controls);
       if (this.navigation.mode !== 'fly') {
         this.fly.setEnabled(false);
@@ -351,6 +402,7 @@ export class SceneCameraController {
 
   private setProjection(projection: CameraProjection) {
     if (projection === this.projection) return;
+    this.transition.finish();
     clearOrbitCameraMotion(this.controls);
     const previous = this.activeCamera;
     const target = this.controls.target;

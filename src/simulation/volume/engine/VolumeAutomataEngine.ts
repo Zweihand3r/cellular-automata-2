@@ -11,6 +11,11 @@ import { captureCanvasImage } from '../../export/canvasImage';
 import { VolumeSimulation } from './core/VolumeSimulation';
 import { VolumeSeedPreviewTexture } from './core/VolumeSeedPreviewTexture';
 import { VolumeVoxelPresenter } from './core/VolumeVoxelPresenter';
+import {
+  CameraTransition,
+  captureCameraTransitionStart,
+  prefersReducedCameraMotion,
+} from '../../camera/cameraTransition';
 import { FlyCameraController } from '../../camera/FlyCameraController';
 import { clearOrbitCameraMotion } from '../../camera/orbitCameraMotion';
 import { DEFAULT_VOLUME_CAMERA_POSITION } from '../../../constants/camera';
@@ -28,6 +33,11 @@ export class VolumeAutomataEngine {
   private readonly camera = new PerspectiveCamera(42, 1, 0.01, MIN_CAMERA_FAR);
   private readonly controls: OrbitControls;
   private readonly flyCameraController: FlyCameraController;
+  private readonly cameraTransition = new CameraTransition();
+  // Any drag, pan or zoom takes over from an eased Reset where it is.
+  private readonly handleCameraInteractionStart = () => {
+    this.cameraTransition.cancel();
+  };
   private normalCameraDistance = 3;
   private readonly cameraDirection = new Vector3();
   private readonly voxelPresenter: VolumeVoxelPresenter;
@@ -58,6 +68,7 @@ export class VolumeAutomataEngine {
     this.controls.rotateSpeed = 0.55;
     this.controls.zoomSpeed = 0.75;
     this.controls.autoRotateSpeed = 0.5;
+    this.controls.addEventListener('start', this.handleCameraInteractionStart);
     this.flyCameraController = new FlyCameraController(
       this.camera,
       canvas,
@@ -71,7 +82,7 @@ export class VolumeAutomataEngine {
       settings,
     );
 
-    this.resetCamera();
+    this.resetCamera(false);
     this.controls.enabled = settings.cameraMode === 'orbit';
     this.flyCameraController.setEnabled(settings.cameraMode === 'fly');
     this.setSettings(settings);
@@ -167,7 +178,14 @@ export class VolumeAutomataEngine {
     this.render();
   }
 
-  resetCamera() {
+  /** Restores the default view, easing there in Normal navigation. */
+  resetCamera(animate = true) {
+    this.cameraTransition.cancel();
+    const from = animate
+      && this.settings.cameraMode === 'orbit'
+      && !prefersReducedCameraMotion()
+      ? captureCameraTransitionStart(this.camera, this.controls.target)
+      : undefined;
     this.flyCameraController.resetMotion();
     clearOrbitCameraMotion(this.controls);
     this.camera.position.set(...DEFAULT_VOLUME_CAMERA_POSITION);
@@ -175,6 +193,7 @@ export class VolumeAutomataEngine {
     this.camera.zoom = 1;
     this.camera.lookAt(this.controls.target);
     this.normalCameraDistance = this.controls.getDistance();
+    if (from) this.cameraTransition.start(this.camera, this.controls.target, from);
     this.updateCameraClipping();
     this.render();
   }
@@ -187,7 +206,11 @@ export class VolumeAutomataEngine {
   }
 
   updateCamera(deltaSeconds: number) {
-    if (this.settings.cameraMode === 'fly') {
+    if (this.cameraTransition.active) {
+      // OrbitControls (and Auto orbit) stays idle while the eased Reset owns the camera.
+      this.cameraTransition.update(deltaSeconds);
+      if (!this.cameraTransition.active) clearOrbitCameraMotion(this.controls);
+    } else if (this.settings.cameraMode === 'fly') {
       this.flyCameraController.update(deltaSeconds);
     } else {
       this.controls.update(deltaSeconds);
@@ -234,7 +257,9 @@ export class VolumeAutomataEngine {
     this.disposeSeedPreview();
     this.simulation.dispose();
     this.voxelPresenter.dispose();
+    this.cameraTransition.cancel();
     this.flyCameraController.dispose();
+    this.controls.removeEventListener('start', this.handleCameraInteractionStart);
     this.controls.dispose();
     this.renderer.dispose();
   }
@@ -259,6 +284,7 @@ export class VolumeAutomataEngine {
 
   private setCameraMode(cameraMode: VolumeEngineSettings['cameraMode']) {
     const isFlyCamera = cameraMode === 'fly';
+    this.cameraTransition.finish();
 
     if (isFlyCamera) {
       clearOrbitCameraMotion(this.controls);
