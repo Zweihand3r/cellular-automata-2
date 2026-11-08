@@ -1,0 +1,72 @@
+# Rules, neighbourhoods, and regions
+
+This directory owns CPU rule models, validation, matching, neighbourhood masks,
+and rule generation. GPU evolution is generated under
+[shaders/rules](../shaders/rules/); [shared cell semantics](../README.md) apply
+to both 2D and Volume.
+
+## Identity and authoring
+
+- [ruleCatalog.ts](ruleCatalog.ts) defines complete outer-totalistic B/S/C
+  rules, provenance, naming origin, caution flags, and randomizer eligibility.
+  A preset belongs to its exact neighbourhood and state count. Mutations must
+  never retain a documented preset's identity.
+- [ruleNeighborhood.ts](ruleNeighborhood.ts) owns the four standard 2D
+  stencils and the editable subset of the range-two Moore box. Extended
+  catalogue entries in [extendedRulePresets.ts](../../constants/extendedRulePresets.ts)
+  apply exact custom masks. Match actual offsets as well as B/S/C when
+  resolving arbitrary captured rules.
+- [ruleNotation.ts](ruleNotation.ts) formats complete B/S/C.
+  [ruleStateCount.ts](ruleStateCount.ts) owns C2..C256 normalization.
+  Birth/survival edits preserve C; state-count edits preserve B/S.
+  Catalogue/generator counts fit their neighbourhood. Runtime 2D masks may
+  retain enabled counts above the current stencil's size when the stencil
+  changes; those counts are unreachable. Captured pattern rules omit them.
+- Standard preset data lives in
+  [rulePresets.ts](../../constants/rulePresets.ts); native Volume rules and
+  generators live under [volume/rules](../volume/rules/).
+  [ruleSafety.ts](ruleSafety.ts) supplies behavior cautions. B0/strobing
+  presets stay outside default curated pools.
+
+## Split rules
+
+[ruleSplit.ts](ruleSplit.ts) defines Region B's complete transition and a
+shared selector. Both regions use one state texture and one neighbourhood.
+All living neighbours contribute to the same count; evaluate the selector for
+the current cell to choose its B/S/C transition. Ordinary non-split shaders
+must remain free of split logic. Directional coupling requires a dedicated
+future variant rather than changing this shared-neighbour contract.
+
+Before birth/survival evaluation, clamp a nonliving cell's stored R to its
+current region's maximum refractory state. C2 therefore treats inherited
+refractory state as empty. State-count mutations, display, height/sizing,
+brush stamping, and previews must use the same regional interpretation.
+
+Selectors are analytic generated shader variants, including deterministic
+organic layouts. Parameter edits change uniforms; layout kinds select cached
+variants. Keep them texture-free. Pattern aspect is resolved from the current
+grid and must agree across simulation, mutations, brush, and every projected
+region outline. The shared implementation is
+[ruleSplitSelector.ts](../shaders/ruleSplitSelector.ts), with wiring in
+[ruleSplitConfiguration.ts](../engine/ruleSplitConfiguration.ts) and
+[ruleSplitUniforms.ts](../engine/core/ruleSplitUniforms.ts).
+
+## Rule generation
+
+[ruleRandomizerContract.ts](ruleRandomizerContract.ts) shares requests, results,
+and selection; 2D and Volume retain domain-specific variation/procedural
+generators. UI modes are Curated, Variations, Procedural, and Any (internal
+`mixed`). Results record exact-preset, variation-anchor, or procedural origin.
+
+Selection proceeds neighbourhood -> Binary/Generations family -> preset after
+eligibility filtering. This prevents a large catalogue from biasing
+neighbourhood choice. Curated applies exact rules; Variations and Procedural
+return Custom. Named weights/chances are per instrument in
+[randomizerConfig.ts](../../constants/randomizerConfig.ts); state-count bands
+and actual mutation/generation remain here.
+
+Orchestration, lock policy, and regional randomization belong to
+[state/randomizer](../../state/randomizer/README.md). Runtime code must not
+read research documents or caches. Consult the
+[dated research set](../../../docs/ca-rule-pattern-research/README.md) when
+researching new presets or source provenance.

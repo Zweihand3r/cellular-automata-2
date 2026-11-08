@@ -1,88 +1,78 @@
 # Camera navigation
 
-`FlyCameraController` is shared by native 3D and 2.5D. It owns pointer-lock
-look, keyboard thrust, world-space velocity, acceleration, braking, and input
-cleanup. Call `update(deltaSeconds)` once per animation frame; rendering, export,
-and simulation stepping must not advance navigation. Its return value reports
-position or rotation changes so paused 2.5D can redraw without recomposing.
+[FlyCameraController.ts](FlyCameraController.ts) is shared by native 3D and
+2.5D: pointer-lock look, keyboard thrust, world-space velocity, acceleration,
+braking, and input cleanup. Renderers own framing, clipping, orbit targets,
+and reset. [SceneCameraController](../engine/controls/SceneCameraController.ts)
+coordinates Plane/Planet, each with an independent session pose.
 
-Disable the controller when leaving a spatial view. Disabling or disposing
-releases pointer lock and clears movement; unlocking, blur, and hidden documents
-also clear held keys and velocity. Pending lock grants are released if the view
-has since been disabled or disposed. Movement key handling runs during capture so
-modified Q/E input cannot also trigger simulation shortcuts.
+## Frame timing and input
 
-`clearOrbitCameraMotion` drains residual OrbitControls damping while preserving
-the camera pose and target. Each renderer owns framing, clipping, its normal
-navigation target, and reset. Controllers receive world-unit movement speed;
-Plane scales shared speed settings by half its maximum grid dimension to
-match the two-world-unit Volume bounds. Planet has unit radius and uses the
-same relative movement scale as Volume.
+Call update(deltaSeconds) once per animation frame; its result reports pose
+changes so paused scenes can redraw without recomposing. Simulation steps,
+drawing, and exports never advance navigation or Planet spin. Spin is object
+rotation, updated alongside navigation.
 
-Normal/Fly uses the existing `orbit | fly` values; Normal is the UI label for
-manual target-based navigation. Auto orbit remains a separate Volume setting.
-2.5D temporarily uses Perspective for Fly and retains its Normal projection.
-Camera settings are serialized per instrument; pose, keys, velocity, and pointer
-lock remain transient. Plane and Planet share `SceneCameraController`, with
-independent camera poses and form-specific framing. Only the active form owns
-input. Seed Designer disables both controllers while its flat inspector is open.
-Planet spin advances alongside camera navigation once per animation frame;
-drawing, simulation steps, and exports never advance either.
+Disable on leaving spatial view. Disable/dispose releases pointer lock and
+clears movement; unlock, blur, and hidden documents clear keys/velocity.
+Release pending lock grants when their view has since been disabled/disposed.
+Capture-phase movement keys prevent modified Q/E also triggering shortcuts.
+Only the active form owns input; Seed Designer disables both scene controllers.
 
-Plane's camera view presets are one-shot pose commands, not saved camera modes.
-Its Camera section exposes View icon buttons in Normal navigation, and the
-2.5D toolbar's Scene row offers them as an expanding strip.
-Reset restores the form's default. Commands clear Fly velocity and Orbit
-damping and use the existing engine presentation path without stepping the grid.
-Their command IDs and poses are transient and are not part of snapshots.
+[clearOrbitCameraMotion](orbitCameraMotion.ts) drains Orbit damping without
+changing pose/target. Fly velocity stays in world space when looking around.
+Controllers receive world-unit speed: Plane scales settings by half its maximum
+grid span to match Volume's two-unit bounds; unit-radius Planet uses Volume's
+relative scale.
 
-In Normal navigation, presets and Reset (Plane, Planet and Volume) ease to their
-pose over `CAMERA_TRANSITION_SECONDS` through `CameraTransition`. The framing
-code computes the destination as before; the transition then restores the
-captured start pose and advances inside each controller's per-frame camera
-update, which already runs while paused. The target moves straight, and the
-camera orbits it as OrbitControls does: azimuth around world up and polar angle
-ease separately, so Overhead's on-screen rotation stays continuous instead of
-snapping at the pole. Distance and zoom ease geometrically.
-OrbitControls (and Auto orbit) stays idle during the move. Any drag, pan or
-zoom cancels it in place. Grid, bounds, size, projection, navigation or display
-changes and pose capture finish it at the destination first. The first framing,
-Fly, a projection switch inside the command, and reduced motion jump instead.
+## Navigation, projection, and commands
 
-Plane defaults to Perspective Overhead. Its ground framing samples the flat
-viewport's current zoom and pan on first use, Reset, and choosing
-Overhead. It retains its own pose between display switches. Perspective retains
-parallax above the ground; Orthographic Overhead aligns the whole surface with
-the flat grid. Aerial shows the complete finite grid at an angle, including
-configured terrain height and platform padding/thickness. Corner and Oblique
-intentionally allow cropping. Their framing uses those same bounds.
-`cameraFraming.ts` computes box framing for presets in both projections.
-Overhead uses OrbitControls' safe polar epsilon to keep the grid upright while
-allowing ordinary rotation away from the top view.
+Normal/Fly uses internal orbit/fly values; Normal is manual target-based
+navigation. Volume Auto orbit is separate. 2.5D Fly uses Perspective while
+retaining Normal's chosen projection. Handoffs preserve pose and clear residual
+motion; leaving Fly establishes an Orbit target in the current look direction.
+Navigation/tuning are serialized; pose, velocity, keys, and pointer lock are not.
 
-Planet's default framing uses `DEFAULT_PLANET_CAMERA_FILL` in
-`src/constants/camera.ts`: this fraction sets the maximum surface diameter
-relative to the shorter viewport dimension. Increase the fraction to
-zoom in or decrease it to zoom out, then use Reset view to apply the new default.
-Initial raised-surface bounds are resolved before the first presentation, so
-they participate in default framing.
-Subsequent height or surface edits preserve the camera pose; Reset can
-reframe it. Native 3D retains its original diagonal default. Planet and native
-3D expose navigation and Reset without additional view presets.
+Plane offers one-shot Overhead/Aerial/Corner/Oblique commands, with no saved
+selected mode. Reset returns each form to its default; Planet/Volume have no
+additional presets. Commands clear Fly velocity/damping without stepping.
+[Camera UI](../../controls/README.md) shares actions across compact/full controls.
 
-After the first presentation, grid, height, ground and viewport changes preserve
-the camera's world position, orientation, target and visible vertical extent.
-Only the projection aspect, clipping planes and navigation limits follow the
-new bounds. A resized grid may therefore extend beyond the view until a preset
-or Reset is chosen again. New limits include the current pose so OrbitControls
-cannot silently clamp it on the next frame.
+In Normal, presets/Reset ease through [CameraTransition](cameraTransition.ts)
+over CAMERA_TRANSITION_SECONDS. Target moves linearly; azimuth/polar angles
+ease around world up, with geometric distance/zoom interpolation. This preserves
+Overhead's screen orientation at the pole. Orbit/Auto orbit remains idle during
+transition; drag/pan/zoom cancels in place. Bounds/grid/size/projection/navigation/
+display changes and pose capture finish at the destination first. Initial
+framing, Fly, reduced motion, and commands switching projection jump directly.
 
-Grid configuration currently recreates the 2D/2.5D engine. The React engine hook
-keeps detached `SceneCameraPoses` checkpoints across those recreations, including
-the inactive form and Fly's Normal handoff distance. Checkpoints are local to the
-canvas lifetime and stay outside instrument snapshots. Unvisited forms retain
-their default framing. Initial presentation waits until the viewport resolves
-the real grid dimensions, so the temporary seed target cannot establish a pose.
-Commands issued during engine recreation wait for its first valid resize, then
-apply once. Ordinary commands run after Scene settings have synchronized, so a
-Reset in the same update uses the new bounds and projection.
+## Framing and bounds
+
+Plane defaults to Perspective Overhead. Initial framing, Reset, and Overhead
+sample Flat's current zoom/pan. Orthographic Overhead aligns with the flat
+grid; Perspective keeps height parallax. Aerial fits finite grid, terrain,
+platform padding/thickness. Corner/Oblique permit cropping using the same
+bounds. [cameraFraming.ts](cameraFraming.ts) computes projection-aware box
+framing; Overhead uses Orbit's safe polar epsilon.
+
+Planet uses DEFAULT_PLANET_CAMERA_FILL in
+[camera.ts](../../constants/camera.ts), a maximum surface-diameter fraction of
+the shorter viewport edge. Initial raised bounds participate before first
+presentation. Reset applies changed framing defaults. Volume keeps its
+diagonal default.
+
+After initial presentation, grid/height/ground/viewport edits preserve world
+position, orientation, target, and visible vertical extent. Update only aspect,
+clipping, and navigation limits; limits include the current pose to avoid
+silent clamping. A changed grid may extend offscreen until a preset/Reset.
+
+## Engine recreation
+
+Grid configuration recreates the 2D engine. Its React hook retains detached
+[SceneCameraPoses](sceneCameraPose.ts) checkpoints for both forms and Fly's
+Normal handoff distance across recreation, within canvas lifetime. These stay
+outside snapshots; unvisited forms keep default framing.
+
+Wait for a valid viewport/grid resize before establishing initial pose or
+consuming queued commands. Ordinary commands run after Scene settings sync,
+so a Reset issued with new bounds/projection uses those settings.

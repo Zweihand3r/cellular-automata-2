@@ -157,10 +157,10 @@ Golly also supports Weighted (`NW`) and Gaussian (`NG`) neighborhoods. Even
 with two states, their transition totals are weighted sums rather than counts
 of an unweighted set of neighbors, so they are outside this research scope.
 
-## Missing Moore-8 C2 Rules
+## Moore-8 C2 Rules Absent From The Audited Baseline
 
-The current LifeWiki list contains the following exact rules absent from the
-project. Priority reflects research value, not a proposed UI order.
+At the audit date, the LifeWiki list contained the following exact rules absent
+from the project baseline. Priority reflects research value, not a proposed UI order.
 
 | Priority | Name | Rule | Reason to retain |
 | --- | --- | --- | --- |
@@ -195,10 +195,10 @@ Sources: [LifeWiki Life-like rule list](https://conwaylife.com/wiki/List_of_Life
 [B378/S2458 discovery thread](https://conwaylife.com/forums/viewtopic.php?p=96710),
 and [LifeWiki rule-finding tutorial](https://conwaylife.com/wiki/Tutorials/Finding_rules).
 
-## Missing Moore-8 Generations Rules
+## Moore-8 Generations Rules Absent From The Audited Baseline
 
-These five standard Generations rules are absent from the current catalog and
-have exact shipped Golly patterns.
+These five standard Generations rules were absent from the audited catalog and
+had exact shipped Golly patterns. Later implementation does not change this baseline.
 
 | Priority | Rule | Golly evidence | Initial size |
 | --- | --- | --- | ---: |

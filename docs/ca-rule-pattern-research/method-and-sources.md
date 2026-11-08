@@ -119,7 +119,7 @@ obligations; neither should be inferred from the other.
 
 ## Checks Performed
 
-- Loaded the project's exported catalog and counted 155 entries.
+- Loaded the project's 2026-08-12 exported catalog and counted 155 entries.
 - Grouped entries by complete neighborhood, birth set, survival set, and state
   count: zero exact duplicate configurations were found.
 - Checked every neighbor count against the current neighborhood maximum.

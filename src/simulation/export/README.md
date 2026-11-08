@@ -13,21 +13,19 @@ with the wrong extension. JPEG files use `.jpg`; PNG and WebP use `.png` and
 defaulting to 95, passed to the native encoder as 0.01 to 1. PNG ignores quality.
 WebP's native quality setting does not promise a portable lossless encoding mode.
 
-`AutomataEngine.captureImage(settings)` re-presents the latest composed output
-texture through Flat or the selected 2.5D Plane/Planet presentation. This preserves
-colors, Glow, Persistence, cell shapes, sizing, zoom, pan, fitting and projection.
+`AutomataEngine.captureImage(settings)` re-presents the latest output through
+Flat or the selected 2.5D form, preserving its active appearance and viewport.
+See the [engine](../engine/README.md) for effect/shape/sizing availability.
 Flat captures include the full-window zoomed grid and the visual Background in
 any uncovered margins, using the same viewport transform as normal drawing.
 Capture reuses composition unless spatial display has simulation steps pending
 presentation. Plane and raised Planet surfaces then compose and present the final state,
 including shadows; Plain Planet flushes its already-composed per-step effects
 without advancing them again.
-It does not advance Persistence history, step the simulation or advance Planet
-rotation/camera damping. Brush/seed previews,
-selection overlays and region outlines are omitted from the image.
-Raised surfaces read the same current state for heights. Both forms retain
-the current camera pose without updating damping or Planet spin. The independent
-Seed Designer inspector is omitted and restored after capture.
+Capture never steps simulation or advances effects, camera damping, or Planet
+spin. Raised heights use the same current state. Brush/seed previews, selection
+overlays, region outlines, and the independent Designer inspector are omitted;
+normal editing presentation is restored after capture.
 
 Flat 2D also supports Selection export. Its bounds reuse the existing integer
 cell-space rectangle. `getSelectionImageSize` computes output pixels from the
@@ -36,8 +34,9 @@ exported even when some selected cells are outside the current viewport; pan
 does not change its dimensions. Selection is disabled without valid flat-grid
 bounds, and clearing the selection or leaving flat view returns export to View.
 
-`selectionImage.ts` draws the selected UV rectangle from the cached composed
-texture into a temporary render target. Its dedicated presentation shader reuses
+`selectionImage.ts` draws the selected UV rectangle from the cached output
+texture into a temporary render target, including a console raw-texture override.
+Its dedicated presentation shader reuses
 the existing cell shape/fill mask, so selection export preserves visual effects
 without re-running composition or copying editing overlays. An asynchronous
 readback is queued before yielding, then rows are flipped for a detached 2D

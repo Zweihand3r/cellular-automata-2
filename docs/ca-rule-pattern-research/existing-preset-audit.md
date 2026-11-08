@@ -60,9 +60,9 @@ The earlier research draft overstated the strength of some Moore-24 sources.
 The rules are exact, but only the first active rule has a primary, downloadable
 finite-object collection comparable to CAViewer's other catalogs.
 
-## Complete Current Ledger
+## Audited Ledger — 2026-08-12
 
-The tables below record every current entry after notation normalization. All
+The tables below record every baseline entry after notation normalization. All
 rule values match the cited LifeWiki, Golly, MCell, CAViewer, or community
 source used for the catalog. The single name issue is marked inline.
 

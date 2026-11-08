@@ -1,73 +1,72 @@
-# React + TypeScript + Vite
+# Cellular automata art instrument
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A generative art instrument built with React, TypeScript, Zustand, Three.js,
+and GPU shader passes. It combines configurable cellular automata rules with
+lifecycle colors, lineage, procedural/image/fixed seeds, brush tools, and
+reproducible configuration snapshots.
 
-Currently, two official plugins are available:
+2D is a flat grid; 2.5D presents that same live simulation as Plane or Planet
+surfaces. Native 3D is an independent volumetric automaton. The canvas stays
+central, with a dismissible control panel.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Development
 
-## React Compiler
+Install dependencies with `npm install`. Available commands:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Vite development server, normally http://localhost:5173 |
+| `npm run lint` | ESLint |
+| `npm run build` | TypeScript project build and Vite production bundle |
+| `npm run preview` | Preview the built bundle |
 
-## Expanding the ESLint configuration
+The user owns the visible development server. Agents must follow
+[AGENTS.md](AGENTS.md) for task scope, server/browser authorization, and checks.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Application map
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+[App.tsx](src/App.tsx) selects the 2D or Volume canvas and hosts panel, console,
+notifications, theme, and shortcuts. [AutomataCanvas.tsx](src/app/AutomataCanvas.tsx)
+and [VolumeAutomataCanvas.tsx](src/app/VolumeAutomataCanvas.tsx) adapt state to
+their engine hooks. React owns configuration; engines own live cells and GPU
+resources. Current implementation context is maintained in these READMEs:
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+| Area | Start here |
+| --- | --- |
+| Store ownership, commands, lifetime, mode routing | [State](src/state/README.md) |
+| Cell encoding, lifecycle, lineage, shared GPU rules | [Simulation](src/simulation/README.md) |
+| 2D/2.5D engine, grid, viewport, effects, preview integration | [Engine](src/simulation/engine/README.md) |
+| Surface geometry/maps, lighting, shadows, atmosphere | [Spatial GPU passes](src/simulation/engine/core/README.md) |
+| B/S/C, neighbourhoods, regions, preset identity, rule generation | [Rules](src/simulation/rules/README.md) |
+| Procedural/image/fixed seeding and Designer | [Seeding](src/simulation/seeding/README.md) |
+| Local masks, state stamps, Stroke/Continuous input | [Brushes](src/simulation/brush/README.md) |
+| Runtime catalogue, lazy payloads, captured patterns | [Patterns](src/simulation/patterns/README.md) |
+| Cell-space selection, diagnostics, asynchronous readback | [Selection](src/simulation/selection/README.md) |
+| Normal/Fly navigation, framing, transitions | [Camera](src/simulation/camera/README.md) |
+| Native volumetric simulation and voxels | [Volume](src/simulation/volume/README.md) |
+| Color/gradient families, presets, generation context | [Visual generation](src/visual/README.md) |
+| Randomizer ownership, weights, eligibility, locks | [Runtime randomizer](src/state/randomizer/README.md) |
+| Versioned configuration capture, validation, restore | [Snapshots](src/state/snapshots/README.md) |
+| View/Selection image capture and encoding | [Export](src/simulation/export/README.md) |
+| IndexedDB user library and byte accounting | [Storage](src/storage/README.md) |
+| Component boundaries, interactions, accessibility, CSS | [Controls](src/controls/README.md) |
+| Shared Scene rows and conditional surface controls | [Scene controls](src/controls/sections/scene/README.md) |
+| Randomizer preferences and lock controls | [Randomizer screen](src/controls/screens/randomizer/README.md) |
+| Debug/experimentation commands | [Console](src/app/console/README.md) |
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+[Constants](src/constants/) hold typed defaults/options/presets.
+[Utilities](src/utilities/) hold shared color, gradient, palette, number,
+random, and download helpers. Shader implementations stay under
+[2D shaders](src/simulation/shaders/) and [Volume shaders](src/simulation/volume/shaders/).
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Read the relevant module README and follow its links as needed. Update current
+contracts in their owning README when changing behavior. Longer decision notes
+can hold supporting rationale, with the current requirement summarized locally.
+Historical task records are outside the normal development reading path.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Rule and pattern research
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+The [dated research set](docs/ca-rule-pattern-research/README.md) preserves
+source pins, evidence, candidate coverage, and promotion history. Consult it
+for rule/pattern research; runtime data and current module READMEs define the
+implemented catalogue and maintenance contract.

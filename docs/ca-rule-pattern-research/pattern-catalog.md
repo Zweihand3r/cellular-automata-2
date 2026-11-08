@@ -5,14 +5,9 @@ listed file has already been converted into the app's seed format.
 
 The post-first-tranche bulk review is in
 [Pattern catalogue expansion, September 2026](catalogue-expansion-2026-09.md).
-It adds a dynamic-first queue, breeder coverage, an updated duplicate audit,
-separate rights/topology gates, and current runtime-promotion counts without
-turning this document into a second runtime manifest.
-
-As of 2026-09-19, 112 expansion candidates have been promoted, bringing the
-runtime catalogue to 138 patterns and leaving 79 candidates in the main
-technical queue. The expansion report is authoritative for that changing
-promotion status.
+It owns the dynamic-first queue, dated runtime-promotion status, duplicate audit,
+and separate rights/topology gates. This document owns source-pattern inventories
+and coverage gaps.
 
 The labels *current* and *new* refer to the preset snapshot audited on
 2026-08-12. Later runtime catalogue work does not change the historical
@@ -58,14 +53,19 @@ These are all in Golly's pinned `Patterns/Life` corpus.
 
 | Source file | Type | Initial box | Band |
 | --- | --- | ---: | --- |
-| `Breeders/20-cell-quadratic-growth.rle` | compact quadratic growth | `97 x 33` | Seed |
+| `Breeders/20-cell-quadratic-growth.rle` | small-population quadratic-growth seed | `97 x 33` | Seed |
+| `Breeders/breeder.lif` | Gosper's original breeder | `749 x 338` | Showcase |
+| `Breeders/c4-diag-switch-engines.rle` | diagonal switch-engine breeder | `152 x 94` | Seed |
+| `Breeders/p100-H-channel-breeder.rle` | c/2 Herschel-channel breeder | `647 x 262` | Showcase |
+| `Breeders/pi-blink-breeder1.rle` | quadratic-growth breeder | `741 x 205` | Showcase |
+| `Breeders/pi-blink-breeder2.rle` | second pi/blinker breeder | `957 x 237` | Showcase |
 | `Breeders/spacefiller.rle` | quadratic spacefiller | `49 x 26` | Brush |
-| `Breeders/quartermax.rle` | quadratic spacefiller | `108 x 60` | Seed |
-| `Breeders/switch-engine-breeder.rle` | breeder | `85 x 164` | Seed |
-| `Breeders/switch-engine-breeder-MR.rle` | breeder | `221 x 173` | Seed |
-| `Breeders/p90-rake-factory.rle` | rake factory/breeder | `288 x 129` | Seed |
-| `Breeders/rake-breeder.rle` | breeder | `398 x 405` | Seed |
-| `Breeders/LWSS-breeder.rle` | breeder | `1640 x 619` | Showcase |
+| `Breeders/quartermax.rle` | quarter-plane quadratic spacefiller | `108 x 60` | Seed |
+| `Breeders/switch-engine-breeder.rle` | switch-engine breeder | `85 x 164` | Seed |
+| `Breeders/switch-engine-breeder-MR.rle` | block-based switch-engine breeder construction | `221 x 173` | Seed |
+| `Breeders/p90-rake-factory.rle` | stationary rake-factory breeder | `288 x 129` | Seed |
+| `Breeders/rake-breeder.rle` | type-MMM rake breeder | `398 x 405` | Seed |
+| `Breeders/LWSS-breeder.rle` | LWSS breeder | `1640 x 619` | Showcase |
 | `Puffers/puffer-train.rle` | classic puffer | `5 x 18` | Brush |
 | `Rakes/basic-rakes.rle` | rake collection | `263 x 79` | Seed |
 | `Rakes/spider-rake.rle` | rake | `500 x 127` | Seed |

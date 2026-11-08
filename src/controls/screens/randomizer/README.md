@@ -1,40 +1,26 @@
-# Randomizer Screen Notes
+# Randomizer screen
 
-This folder is for randomizer controls, not regular instrument editing.
+This folder edits randomization behavior: field/section locks, Rule modes,
+Instrument focus, gradient Styles, and section/full-instrument roll actions.
+Ordinary instrument values remain in their normal editors.
 
-Use this screen for:
+Both instruments group user choices in a typed `strategies` object. Rule uses
+Any/Curated/Variations/Procedural, instrument strategy is labelled Focus, and
+visual strategies are labelled Styles. Runtime weighting, regional generation,
+eligibility, and lock semantics belong to
+[state/randomizer](../../../state/randomizer/README.md).
 
-- section and field locks
-- rule modes, instrument focus, and gradient styles
-- section and full-instrument randomization actions
+## Adding controls
 
-Both instruments keep their user-selected randomization behavior in one
-`strategies` object. Rule strategy uses the shared
-`Any / Curated / Variations / Procedural` modes, instrument strategy is shown
-as Focus, and visual generator strategies are shown as gradient Styles.
+- Field locks use `RandomizerFieldLock` here and compact `LockToggle` beside
+  the ordinary editor. Switch/phase-length controls receive the matching lock.
+- Section locks stay on section headers and randomizer target sections.
+- Region A uses the normal Rule lock; Region B has its own Rule lock. Region
+  layout exposes one lock for the complete selector.
+- Store-free action bars, screen scaffold, target sections, gradient rows,
+  field-lock controls, and seed-lock views live under
+  [components/domain/randomizer](../../components/domain/randomizer/).
+  2D and Volume wrappers subscribe to their own stores and supply labels.
 
-For 2D regions, Region A uses the normal Rule lock and Region B has its own
-rule lock. Global instrument randomization independently generates both
-unlocked rules from the shared Rule strategy when regions are enabled, with a
-short retry when Region B exactly matches Region A. The Rule section's local
-randomize action continues to target Region A only.
-Region layout has one lock for the complete selector. Global randomization
-changes its layout and parameters while preserving inversion; Structured focus
-omits organic layouts. Centerable layouts remain centered two-thirds of the
-time and use a visible offset for the remaining third.
-
-Put the actual field editor where the instrument normally controls that value.
-
-When adding a field lock:
-
-- add `RandomizerFieldLock` on this screen
-- add compact `LockToggle` beside the normal control
-- pass the appropriate lock control into switch- or phase-length-style fields
-
-Section locks are different: keep them on section headers and randomizer target
-sections.
-
-The reusable action bar, target section, field-lock row, gradient row, and
-seed-lock behavior view live under `src/controls/components`. Their 2D and 3D
-wrappers subscribe to their own stores and supply instrument-specific labels;
-the shared components must remain store-agnostic.
+Keep shared components store-agnostic. Follow
+[control conventions](../../README.md) for layout, popovers, and focus behavior.

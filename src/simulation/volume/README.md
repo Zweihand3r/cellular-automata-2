@@ -1,174 +1,95 @@
-# Volume Instrument
+# Volume instrument
 
-This directory owns the three-dimensional cellular automata subsystem. The
-volume instrument shares product concepts with the primary 2D instrument, but
-it is not a display mode or a branch of the 2D simulation engine.
+This directory owns native three-dimensional cellular automata, with its own
+store, randomizer context, engine, GPU targets, and controls. It shares pure
+helpers and product concepts with 2D. Projected 2.5D belongs to the 2D engine.
 
-## System Shape
+## Ownership and cell state
 
-- React and `useVolumeInstrumentStore` own editable instrument configuration
-  and command tokens.
-- `VolumeAutomataCanvas` converts store state into engine settings and owns the
-  React-facing engine lifecycle.
-- `VolumeAutomataEngine` owns the Three.js renderer, perspective camera,
-  simulation, voxel presentation, and camera controllers.
-- `VolumeSimulation` owns live GPU state and mutation passes. Presentation code
-  reads the current state texture but never mutates it.
-- `VolumeVoxelPresenter` owns disposable geometry, materials, bounds, and
-  presentation-only shader uniforms.
+| Owner | Responsibility |
+| --- | --- |
+| [useVolumeInstrumentStore](../../state/useVolumeInstrumentStore.ts) | Configuration and command tokens |
+| [VolumeAutomataCanvas](../../app/VolumeAutomataCanvas.tsx), [engine/react](engine/react/) | React lifecycle, state adaptation, playback/commands |
+| [VolumeAutomataEngine](engine/VolumeAutomataEngine.ts) | Renderer, simulation, presentation, camera controllers |
+| [VolumeSimulation](engine/core/VolumeSimulation.ts) | Live GPU targets and mutation passes |
+| [VolumeVoxelPresenter](engine/core/VolumeVoxelPresenter.ts) | Disposable geometry/materials, bounds, presentation uniforms |
 
-The volume store, randomizer store, GPU targets, engine, and controls remain
-separate from their 2D counterparts. Shared seed parameters, gradients,
-lineage semantics, random utilities, and small UI components are reused where
-their behavior genuinely matches.
+The [shared cell contract](../README.md) applies: R is exact empty/alive/
+refractory state, G+B tagged Age/Trails, and A indexed lineage. Only alive cells
+count or inherit; only empty cells can be born. Refractory blocks birth.
+Changing C normalizes countdown without clearing valid phase/lineage.
+Layer visibility never gates lifecycle evolution or reseeds.
 
-## Cell-State Contract
+Native neighbourhoods are Von Neumann-6 and Moore-26. Cube/sphere worlds share
+one cubic state volume; Wrap is cube-only. Keep CPU [domain](domain/) and shader
+world-shape tests aligned.
 
-Volume state uses unsigned-byte RGBA textures:
+## Simulation pipeline
 
-- `R = 0`: empty and eligible for birth.
-- `R = 255`: alive, counted as a neighbour, and eligible for survival.
-- `R = C - 2 ... 1`: refractory countdown states for a Generations rule with
-  state count `C`.
-- `G+B`: one tagged 16-bit lifecycle value. Codes `0-32767` carry Age and
-  codes `32768-65535` carry Trails, including a distinguishable zero phase.
-- `A`: indexed lineage ID.
+[atlas](atlas/) maps XYZ to tiled 2D RGBA8 textures, one tile per Z slice.
+A fullscreen pass evolves valid cells into the spare target, then swaps.
+Generate shaders for neighbourhood/lineage strategy; keep the default path
+lineage-free.
 
-Only living cells participate in neighbour counts and lineage inheritance.
-Failed survival starts the refractory countdown when `C > 2`. Refractory cells
-block birth until they reach zero, while Trails advance either from death or
-from refractory release. Non-looping Trails hold their terminal phase
-permanently until rebirth; matching the Background color is not expiry.
-Changing `C` immediately normalizes existing countdown states without clearing
-the tagged lifecycle value or lineage.
+CPU seeds upload through temporary DataTextures and copy to both targets.
+Clear, world-mask, lineage removal, and state-count normalization use isolated
+mutation passes. The engine never reads live volume cells back to the CPU.
 
-The supported native neighbourhoods are Von Neumann-6 and Moore-26. Cube and
-sphere worlds share the same cubic state volume; wrapping is cube-only. CPU and
-shader domain tests must remain aligned whenever world geometry changes.
+Playback uses a capped animation-frame accumulator; paused time is discarded.
+Manual step is one pass; exact bursts share
+[runBurstCommand](../playback/runBurstCommand.ts) and the per-frame cap.
+Camera navigation advances once per animation frame, independently of stepping.
 
-## Simulation Pipeline
+## Voxel presentation
 
-`volumeAtlasLayout` maps XYZ coordinates into a tiled 2D texture atlas with one
-tile per Z slice. Two RGBA render targets hold the ping-pong state. A fullscreen
-fragment pass evolves every valid cell, and the targets swap after each exact
-automata step.
+One indexed instanced-cube draw covers every coordinate.
+Vertex code derives XYZ/atlas UV from gl_InstanceID, traverses from the
+camera-facing corner, and clips invisible instances before rasterization.
+Keep the opaque fragment path discard-free; geometry does not rebuild as cells
+evolve or cameras move. Lineage tinting uses generated variants.
 
-The simulation shader is generated for the selected neighbourhood and lineage
-strategy. The default path remains lineage-free. Indexed lineage variants are
-compiled only when the active configuration requires inheritance data.
+Age/Refractory/Trails compose over independently visible Alive color using
+[shared precedence](../README.md). Cell sizing has independent Living,
+Refractory, and Trails profiles with [shared modes](../README.md#lifecycle-and-presentation).
+Sizing off compiles a dedicated full-cube vertex shader without sizing uniforms,
+mode branches, or interpolation. Designer also uses full-size cubes with
+diagnostic grayscale, overriding ordinary visual composition.
+Lighting combines face normals with ambient/directional illumination.
+Volume has no Glow, Persistence, or console raw-texture output override.
 
-Seeds are generated on the CPU, uploaded through a temporary `DataTexture`, and
-copied into both ping-pong targets. Clear, world-mask, lineage-removal, and
-state-count-normalization operations use isolated fullscreen mutation passes;
-the engine never reads live volume state back to the CPU.
+[Image export](../export/README.md) uses current camera/visuals, omits bounds and
+seed preview, and never steps or advances navigation.
 
-Playback uses a requestAnimationFrame accumulator capped at four automata steps
-per rendered frame. Pausing clears elapsed time, manual stepping maps to one
-pass, and bursts use the shared exact-step runner with the same per-frame cap.
+## Seeds, rules, and state
 
-## Voxel Presentation
+[seeding](seeding/) provides noise, planes, lattice, and shapes. Modules own
+metadata, parameters, cell/lineage-slot evaluation, and stochastic behavior.
+Shared seed regions use voxel dimensions/offsets. Deterministic modes hide
+irrelevant seed fields. Compact edits can apply directly; Designer previews
+remain separate until Apply. Whole/cutaway/slice inspection reveals proposed
+seed data without mutating live targets.
 
-The presenter issues one indexed instanced-cube draw covering every volume
-coordinate. The vertex shader derives XYZ and atlas coordinates from
-`gl_InstanceID`, flips traversal per axis to begin at the camera-facing corner,
-and fetches the corresponding cell. Invisible instances are clipped in the
-vertex shader so the opaque fragment path remains discard-free. No geometry is
-rebuilt as cells evolve or as the camera moves.
+[rules](rules/) owns native B/S/C generation/validation; C is 2..256.
+[Shared rule contracts](../rules/README.md) cover catalogue identity and origin.
+[Volume randomization](../../state/volumeRandomizer/) applies rule, seed, and
+visual patches with its own strategies/locks/context, reusing
+[visual generation](../../visual/README.md). Resolution, Wrap, lineage
+configuration, and inversion remain direct controls.
 
-Presentation composes independent Age, Refractory, and Trails layers over an
-independently visible Alive color. Refractory has priority over at-death Trails
-while both are visible; after-refractory Trails remain hidden until release.
-Layer visibility never changes phase advancement or reseeds the Volume.
+[Snapshots](../../state/snapshots/README.md) store portable configuration and
+optional resolved grid dimensions, excluding live cells and transient poses.
+Restoration uses the shared application boundary and selects the family.
 
-Image export reuses this presentation at the current canvas pixel size, hiding
-bounds and seed preview without stepping the simulation or updating the camera.
-See [canvas image export](../export/README.md) for the shared capture contract.
+## Navigation and performance
 
-Cell sizing uses independent Living, Refractory, and Trails profiles. Fixed,
-grow, and shrink are available for every profile; Living and Trails also
-support pulse. Living follows the Age phase whether it uses Alive or Age color,
-Refractory follows countdown progress, and Trails follows its own phase. The
-disabled path compiles a dedicated full-cube vertex shader without sizing
-uniforms, mode branches, or fill interpolation. Seed Designer preview also uses
-that full-cube path. Lighting uses face normals plus ambient and directional
-illumination. Lineage tinting is a generated shader variant rather than a
-branch in the default material.
+[Shared camera navigation](../camera/README.md) owns Normal/Fly handoffs,
+pointer lock, input cleanup, and transitions. Volume adds Auto orbit and its
+own framing/pose. Navigation settings are serialized; motion and pose are not.
 
-## Seeds And Preview
-
-Native seed modules live under `seeding/` and currently cover noise, planes,
-lattice, and volumetric shapes. Each module owns its metadata, parameters, cell
-evaluation, lineage-slot evaluation, and stochastic behavior.
-
-Seed regions constrain generation locally in voxel coordinates. Stochastic
-configurations retain editable seed values; deterministic configurations do not
-expose meaningless seed controls. Compact controls apply directly, while the
-Seed Designer keeps edits in a temporary preview until Apply.
-
-Designer preview uses a disposable texture and never mutates the live targets.
-Its white/grayscale coloring is independent of the active visual composition.
-Whole, cutaway, and slice inspection exist only to reveal the proposed volume
-seed.
-
-## Rules, Randomization, And Persistence
-
-Volume rules use `B.../S.../C...` notation with `C` limited to `2-256`.
-Presets, direct editing, matching, formatting, and random generation all use
-the same rule model.
-
-Volume randomization follows the 2D instrument boundary and reuses its visual
-family, composition, and dedicated layer generators. Volume keeps a separate
-session-only visual generation context, while locks, strategy preferences,
-color-link preferences, and reproducible seed values belong to the Volume
-randomizer store. Resolution, wrapping, lineages, seed inversion, and camera
-configuration remain direct controls.
-
-Current-version typed snapshots store reproducible instrument configuration and
-optional resolved grid dimensions, but not live cell textures. Camera mode and
-fly tuning are serialized; transient pose, velocity, held keys, and
-pointer-lock state are not. Applying a snapshot of the other instrument type
-switches the active instrument before restoring its configuration.
-
-## Camera Navigation
-
-Normal navigation (stored as `orbit`) provides rotation, zoom, pan, optional
-Auto orbit, and reset. Navigation and projection are separate concepts.
-Fly mode uses pointer-lock look plus keyboard thrust. Velocity remains in world
-space when the camera turns, while speed, acceleration, and braking control new
-movement. Acceleration and braking are expressed relative to maximum speed.
-The Fly controller and UI controls are shared with 2.5D; instrument state
-and camera pose remain independent. See [shared camera navigation](../camera/README.md).
-
-Switching modes preserves the current pose. Leaving Fly clears velocity and
-establishes an Orbit target in the current look direction. Camera reset clears
-motion and restores the canonical view. Controller disposal releases pointer
-lock and removes every document and window listener.
-
-## Performance Envelope
-
-The configurable cubic range is `32³-128³`, with a warning above `80³`.
-`48³-64³` remains the comfortable baseline; the upper range is experimental.
-Memory, simulation samples, and instance work all grow cubically, and Moore-26
-is substantially more expensive than Von Neumann-6.
-
-The renderer caps device pixel ratio at 2. Atlas targets use byte RGBA data,
-nearest filtering, no mipmaps, and no depth or stencil buffers. Future tuning
-should retain the current state contract and verify real before-and-after gains
-rather than adding alternate state pathways. Deferred ideas are recorded in
-the [3D volume milestone archive](../../../milestones/3d-volume-instrument.md).
-
-## Extension Map
-
-- `atlas/`: volume dimensions and XYZ-to-atlas addressing.
-- `domain/`: shared CPU world-shape tests.
-- `engine/core/`: simulation targets, mutation passes, previews, and voxel
-  presentation.
-- `../camera/`: shared non-React Fly navigation and Orbit handoff helpers.
-- `engine/react/`: React lifecycle, playback, and command synchronization.
-- `rules/`: volume rule validation and random generation.
-- `seeding/`: native patterns, presets, age stamps, and seed-state creation.
-- `shaders/`: isolated simulation, mutation, domain, and presentation shaders.
-
-When extending the instrument, preserve the boundaries between store state,
-simulation state, and presentation state. Reuse the existing rule, seed,
-gradient, lineage, snapshot, and control pathways before adding parallel ones.
+Resolution is cubic and grows memory/sampling/instance work cubically. Current
+limits are in [volumeDefaults.ts](../../constants/volumeDefaults.ts); 48³–64³
+is the practical baseline, with warnings/experimental upper sizes. Moore-26
+costs substantially more than Von Neumann-6. Device pixel ratio is capped at 2;
+atlas textures use nearest filtering, no mipmaps/depth/stencil.
+Preserve these contracts and measure representative before/after performance
+when tuning; extend existing paths before adding alternate state systems.

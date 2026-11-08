@@ -1,106 +1,76 @@
-# Runtime Pattern Catalogue
+# Runtime pattern catalogue
 
-The pattern catalogue separates small, eagerly loaded metadata from the RLE
-payloads used to create previews and simulation masks.
+The catalogue separates eager typed metadata from lazy cell payloads. It is
+shared by fixed seeds, brushes, previews, and captured user patterns.
 
-- `src/constants/patterns/patternDefinitions.ts` is the single typed metadata
-  catalogue. Dimensions, occupied-cell counts, maximum source state, rule
-  keys, rights, tags, and presentation data are available without loading an
-  RLE.
-- `src/assets/patterns/<pattern-id>.rle` stores one normalized payload for each
-  catalogue entry.
-- `patternCatalog.ts` discovers those assets with Vite's lazy `import.meta.glob`
-  imports. `loadDecodedPattern` deduplicates concurrent requests, validates the
-  decoded payload against its metadata, caches it, and notifies preview
-  subscribers.
-- `fixedPattern.ts` derives footprints from metadata. Its synchronous mask and
-  transformed-pattern readers require the requested payload to have been
-  loaded first.
+## Loading and activation
 
-Pattern selection and application actions therefore load a payload before
-activating a fixed seed or pattern brush. Target-scoped request versions keep
-a slow earlier import from replacing a newer seed, brush, or snapshot choice.
-Load failures leave the previous selection intact and are surfaced through the
-notification or preview retry UI.
+- [patternDefinitions.ts](../../constants/patterns/patternDefinitions.ts) owns
+  bundled dimensions, occupied counts, maximum source state, exact rule keys,
+  rights, tags, and presentation data.
+- [assets/patterns](../../assets/patterns/) holds one normalized RLE per bundled
+  entry. [patternCatalog.ts](patternCatalog.ts) discovers them with lazy Vite
+  imports, deduplicates requests, validates metadata, caches decoded data, and
+  notifies preview subscribers.
+- [fixedPattern.ts](fixedPattern.ts) derives transformed footprints from metadata
+  and owns D4 transforms, clipping, tiling, and source-state masks. Synchronous
+  transformed/mask readers require an already loaded payload.
+- Seed/brush activation and snapshot restore await `loadDecodedPattern` through
+  [target-versioned actions](../../state/patternPayloadActions.ts). Slow earlier
+  loads cannot replace newer choices; failures retain prior selection and
+  surface through notification/retry UI.
 
-To add a pattern:
+To add a bundled pattern, add metadata plus its normalized RLE, keep dimensions/
+occupied count/maximum state synchronized, and validate the exact documented
+rule and every supported transform. Never import payload assets directly from
+UI/state modules. Source evidence and promotion methodology live in the
+[research set](../../../docs/ca-rule-pattern-research/README.md).
 
-1. Add its metadata entry to `patternDefinitions.ts`.
-2. Add the normalized RLE as `src/assets/patterns/<id>.rle`.
-3. Keep the metadata dimensions, occupied-cell count, and maximum source state
-   synchronized with the decoded payload.
-4. Validate the source states against the documented rule and exercise every
-   supported transform before shipping.
+## User patterns and capture
 
-Do not import payload assets directly from UI or state modules. Use
-`loadDecodedPattern` at asynchronous activation boundaries and the synchronous
-loaded-pattern readers only after that promise resolves.
+[useUserPatternStore.ts](../../state/useUserPatternStore.ts) loads local-library
+metadata into the same catalogue and owns save/rename/delete. IDs are
+`user:<uuid>`; payloads stay lazy. Favorites, recents, transforms, placement,
+previews, seeds, and brushes use the existing paths for both sources.
 
-## Captured user patterns
+Stored inline rule/neighbourhood data is authoritative. Runtime names resolve
+against exact B/S/C and offsets, including extended presets; unmatched rules
+display Custom. Renaming catalogue presets must not change saved rule data.
 
-The Pattern Catalogue has separate collapsible My patterns and Built-in patterns
-groups. `useUserPatternStore` loads IndexedDB metadata, registers it with the same
-catalogue lookup, and provides save, rename and delete actions. Payload loading
-is still lazy. User IDs are namespaced `user:<uuid>`; bundled IDs stay unchanged.
-Favorites, recent choices, rule policies, transforms, placement, previews, seeds
-and brushes share the existing paths for both sources.
+[UserPatternCaptureForm](../../controls/components/domain/patterns/UserPatternCaptureForm.tsx)
+is shared by catalogue and selection entry points. Opening the form captures a
+draft; opening a selection action list does not.
+[captureUserPatternDraft.ts](../../state/captureUserPatternDraft.ts) uses
+[selectionCapture.ts](../selection/selectionCapture.ts) for fresh bytes even
+when the diagnostic preview or Selection tool is off. Manual capture reserves
+the next read behind an in-flight preview; polling skips while the gate is busy.
 
-Captured rules resolve to the same catalogue names and preset sources as built-in
-patterns when B/S counts, state count and neighborhood offsets match exactly.
-This includes extended-neighborhood catalogue rules. Unmatched configurations
-are labelled Custom, with their B/S/C notation shown in pattern properties.
-Names are resolved at runtime; the stored inline rule remains authoritative.
+Capture freezes cells, Region A's applied rule and actual offsets, grid metadata,
+and split notice at request time. Omit enabled counts that exceed the actual
+neighbour count. Selection/grid changes during readback reject the draft.
+Later simulation/rule changes cannot alter Save. Refresh replaces the displayed
+draft only on success; failures retain it and its name.
 
-The My patterns header's Add button opens an anchored popover and immediately
-captures a temporary draft through `captureUserPatternDraft.ts`. The name field,
-read-only `PatternPreview` and shared `PatternProperties` grid show exactly what
-will be saved. Category remains read-only Other; no category selector is exposed.
-The preview's transform rail is omitted because this form saves the captured
-orientation. The section body retains library counts, size and storage errors.
-`UserPatternCaptureForm` owns this workflow independently of its trigger. Selection
-menus reuse it in place as a shortcut; their action lists do not start a capture
-or move the user to the catalogue.
+Save writes the displayed draft without another GPU read. Failed saves retain
+it for retry; dismissal discards unsaved work. An already-started write can
+finish after dismissal. Capture effects reuse pending requests during Strict
+Mode replay and ignore completions after unmount. Saving never mutates cells,
+selection, or tool mode.
 
-Draft capture requests fresh bytes through `selectionCapture.ts`, even if
-the diagnostic preview is hidden or Selection mode is off. The engine captures
-Region A's applied rule masks and actual neighborhood offsets at read-request
-time. Enabled B/S counts above the captured neighborhood's actual neighbor count
-are omitted because the simulation cannot reach them. Manual requests reserve
-the next read after any in-flight preview read;
-preview polling skips while the shared gate is busy. No new polling loop is added.
-Changing selection or grid during the read rejects the draft rather than capturing
-an unrelated area. After capture, the draft's cells, rule, neighborhood and split
-notice are frozen; later simulation, rule or selection changes do not affect Save.
-`useUserPatternStore.savePattern` writes that draft without another GPU read.
-Failed saves retain the draft/name for retry. Cancel or popover dismissal discards
-an unsaved draft; no pattern is registered or persisted until Save. A write already
-started by Save can finish after dismissal. Saving never mutates the grid, tool
-mode or selection. The form reuses its pending capture during Strict Mode effect
-replay and ignores captures completed after it unmounts.
+## Payload semantics and lifetime
 
-`createUserPattern` clamps refractory countdowns to Region A's C-2 maximum (C2
-therefore removes them), preserves living cells, then crops empty outer rows and
-columns. Interior gaps remain. Empty normalized captures are rejected. The result
-uses the existing top-down source-state representation: 0 empty, 1 live, and C-R
-for refractory countdown R. This supports the full C256 range without routing
-user payloads through the bundled RLE decoder. Captures include source grid
-dimensions as metadata, but do not reproduce regional layout, original location,
-Age, Trails, lineage or visual settings. The save UI warns when split rules are on.
+[createUserPattern](userPattern.ts) clamps refractory R to Region A's C-2,
+preserves alive cells, crops empty outer margins, and rejects an empty result.
+Interior gaps remain. Source storage is top-down, one byte per cell:
+0 empty, 1 alive, C-R for refractory countdown R, supporting C256 without the
+bundled RLE decoder. Age, Trails, lineage, original location, regional layout,
+and visual settings are excluded. Split capture warns about Region A semantics.
 
-User cell payloads/rules are immutable; rename changes only the name. Deleting a
-library entry removes its persisted bytes and collection references. Already
-loaded copies remain available for active tools and snapshots for the session.
-Storage behavior and byte accounting are documented in `src/storage/README.md`.
+Cells/rules are immutable; rename updates only the name. Deletion removes
+persisted data and collection references, but loaded copies remain usable by
+active tools and session snapshots. [Storage](../../storage/README.md) owns
+transactions/byte accounting; [snapshots](../../state/snapshots/README.md) owns
+portable fixed-brush dependencies and session-only restore.
 
-2D snapshots now include an additive `userPatterns` dependency array, empty for
-built-in brushes. A custom fixed-brush reference carries validated metadata and
-base64 logical cells, so deleting the library entry or moving the snapshot does
-not break it. Encoding is cached for unchanged cells. Snapshot restore uses a
-session copy, never silently imports into My patterns, preserves an existing
-library rename, and rejects conflicting IDs. The schema version stays unchanged:
-omitted dependencies default to [] for older current-version configurations with
-built-in references. Fixed-pattern seed snapshot support remains outside this
-first pass; snapshots still restore procedural seed settings.
-
-RLE file import/export and editable categories are deferred. The existing RLE
-body decoder remains the starting point for that later import feature.
+RLE file import/export and editable user categories are not implemented.
+The existing body decoder is the extension point for future import work.

@@ -43,12 +43,9 @@ This leaves 79 candidates in the main technical queue: 72 dynamic Conway
 phases or collections and 7 current-rule non-Conway phases. The 78 gated or
 deferred phases remain separate from that count.
 
-The runtime metadata lives in one typed catalogue definition file. As of
-2026-09-19, all 138 normalized RLE payloads live in individual asset files and
-are imported on demand when a preview, seed, brush, or snapshot first needs
-one. Eager metadata keeps search, filtering, footprint checks, and catalogue
-counts synchronous. Loaded payloads are checked against that metadata before
-use and cached for the session.
+The current loading and maintenance contract is documented in the
+[patterns README](../../src/simulation/patterns/README.md); runtime metadata and
+payloads remain authoritative there.
 
 The payloads were regenerated from the pinned source phases and checked for
 exact source agreement, valid documented-rule state ranges, unique IDs,
@@ -135,25 +132,12 @@ number-theoretic growth, wickstretchers, and fifteen breeder-directory or
 quadratic-growth phases.
 
 Twelve of those fifteen are explicitly documented breeders; the other three
-are closely related quadratic-growth or space-filling demonstrations:
-
-| Source phase | Initial box | Source characterization |
-| --- | ---: | --- |
-| `20-cell-quadratic-growth.rle` | `97 x 33` | Small population quadratic-growth seed |
-| `breeder.lif` | `749 x 338` | Gosper's classic original breeder |
-| `c4-diag-switch-engines.rle` | `152 x 94` | Diagonal switch-engine breeder |
-| `LWSS-breeder.rle` | `1640 x 619` | LWSS breeder |
-| `p100-H-channel-breeder.rle` | `647 x 262` | c/2 Herschel-channel breeder |
-| `p90-rake-factory.rle` | `288 x 129` | Stationary rake-factory breeder |
-| `pi-blink-breeder1.rle` | `741 x 205` | Quadratic-growth breeder |
-| `pi-blink-breeder2.rle` | `957 x 237` | Second pi/blinker breeder |
-| `quartermax.rle` | `108 x 60` | Quarter-plane spacefiller |
-| `rake-breeder.rle` | `398 x 405` | Type-MMM rake breeder |
-| `spacefiller.rle` | `49 x 26` | Compact quadratic spacefiller |
-| `switch-engine-breeder-MR.rle` | `221 x 173` | Block-based switch-engine breeder construction |
-| `switch-engine-breeder.rle` | `85 x 164` | Switch-engine breeder |
-| `b3-s23-g3-spaceship-breeder.rle` | `1332 x 1903` | `B3/S23/C3` spaceship breeder |
-| `g3b3s23-breeder.rle` | `1443 x 1705` | Alternative `B3/S23/C3` breeder |
+are quadratic-growth or space-filling demonstrations. Source phases and
+dimensions are maintained in the pattern catalog's
+[Life growth inventory](pattern-catalog.md#screen-fit-life-growth-patterns)
+(thirteen phases) and
+[Generations inventory](pattern-catalog.md#moore-8-generations-exact-golly-candidates)
+(the two B3/S23/C3 breeders).
 
 All fifteen fit the initial screen limit at 1 cell per pixel. The two
 Generations breeders leave little margin on a 2K-tall grid and should be

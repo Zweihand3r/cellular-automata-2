@@ -1,0 +1,79 @@
+# Seeding and pattern generation
+
+Seeding converts configuration into cell data. It is mask-oriented: whole-grid
+seeds, local procedural brushes, fixed patterns, and previews reuse generation
+logic. [seedTypes.ts](seedTypes.ts) defines the discriminated `SeedSource`:
+procedural pattern, image, or fixed pattern. Native Volume generation lives in
+[volume/seeding](../volume/seeding/), sharing parameters and helpers where
+semantics agree.
+
+## Extension points
+
+| Module | Responsibility |
+| --- | --- |
+| [seedPatterns.ts](seedPatterns.ts), [patterns/seedPatternModule.ts](patterns/seedPatternModule.ts) | Procedural definitions, parameter visibility, cell evaluation, lineage-slot evaluation |
+| [seedParameters.ts](seedParameters.ts), [seedRegion.ts](seedRegion.ts) | Parameter validation, centered cell-space bounds, grid reconciliation |
+| [seedData.ts](seedData.ts), [seedAgeStamp.ts](seedAgeStamp.ts), [seedPhase.ts](seedPhase.ts) | Procedural cell packing and initial Age |
+| [seedLineages.ts](seedLineages.ts) | Seed lineage assignment and applied encoding selection |
+| [seedPresets.ts](seedPresets.ts), [seedPresetRandomizer.ts](seedPresetRandomizer.ts) | Composable presets and parameter rolls |
+| [imageSeedAsset.ts](imageSeedAsset.ts), [imageSeedData.ts](imageSeedData.ts) | Image lifetime, fitting, mask interpretation, brightness-age/hue conversion |
+| [fixedPatternSeedData.ts](fixedPatternSeedData.ts) | Fixed source states and placement converted to shared engine bytes |
+
+To add a procedural mode, extend the typed pattern IDs and provide its
+`SeedPatternModule`: definition, bounds-dependent parameters, cell test, and
+lineage-slot test. Register it in `seedPatterns.ts`; extend existing presets,
+controls, and randomizer weights only where applicable. Reuse shared math and
+RNG helpers. [Brush masks](../brush/README.md) evaluate these same modules over
+brush-sized local bounds.
+
+## Reproducibility and application
+
+Stochastic modes expose an editable/rerollable seed value; deterministic modes
+hide irrelevant seed controls. Use [seedRandom.ts](seedRandom.ts) and existing
+coordinate-based generation so previews and applied data agree.
+Regions use cell dimensions and offsets from centered placement, resolved by
+`resolveSeedBounds`. Clamp parameters against the resolved region dimensions,
+not arbitrary viewport pixels.
+
+[seedSlice.ts](../../state/instrument/seedSlice.ts) separates configuration
+selection from application. Custom mode/parameter edits alone do not write the
+grid. Explicit Apply, presets, and compact controls may apply immediately through
+the existing actions. Sprout rerolls stochastic sources and reapplies
+deterministic, image, or fixed sources. Shuffle invokes broader instrument
+randomization.
+
+Source application replaces the grid. Use shared
+[state/phase packing](../README.md), configured Age stamps, and applied lineage
+encoding. Inversion and direct mutations must remain consistent with this
+contract. Grid changes reconcile regions and parameters as described under
+[grid and viewport](../engine/README.md#grid-and-viewport).
+
+## Fixed patterns and images
+
+Load fixed payloads before activating synchronous mask readers. Shared
+[fixedPattern.ts](../patterns/fixedPattern.ts) owns D4 transforms, footprints,
+clipping, and single/repeated placement. Preserve refractory source states for
+whole-grid seeds: state 1 is alive; standard Generations source state k maps
+to documented countdown C-k. Different target state counts remap its remaining
+countdown progress across the target range; C2 removes refractory cells.
+Catalogue rule application is explicit and undoable. See [patterns](../patterns/README.md).
+
+Image masks support luminance/alpha, fit policies, and binary, brightness-age,
+or hue interpretation. Hue-saturation lineage decoding belongs to generated
+shader variants, not the default display path. Keep configured preview images
+separate from the source already applied to live cells. The engine hook retains
+needed image assets and disposes retired bitmaps only after all source
+references release them.
+
+## Preview boundary
+
+Seed Designer pauses on entry and restores prior playback on exit. Its edits
+update preview data; Apply commits through the normal seed path. Age/Refractory
+inspection is diagnostic, separate from the live visual composition.
+Preview targets never replace or mutate the live ping-pong textures.
+
+In spatial display, Designer uses an independent flat inspector and transient
+viewport without changing display/form. It replaces scene drawing and releases
+scene camera input while open. Exports omit the inspector. Preview rendering
+uses [SeedPreviewPass.ts](../engine/core/SeedPreviewPass.ts); local brush and
+selection overlays share the engine's broader preview infrastructure.
