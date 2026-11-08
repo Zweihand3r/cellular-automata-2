@@ -34,6 +34,8 @@ import {
   MAX_SCENE_PLATFORM_THICKNESS,
   MIN_SCENE_PLATFORM_PADDING,
   MAX_SCENE_PLATFORM_PADDING,
+  MIN_SCENE_NIGHT_AMOUNT,
+  MAX_SCENE_NIGHT_AMOUNT,
 } from '../../constants/scene';
 import {
   MAX_FLY_CAMERA_ACCELERATION,
@@ -1034,6 +1036,7 @@ function validateFlatStateRelations(value: Record<string, unknown>) {
     value, 'scenePlatformPadding',
     MIN_SCENE_PLATFORM_PADDING, MAX_SCENE_PLATFORM_PADDING,
   );
+  assertNumberInRange(value, 'sceneNightAmount', MIN_SCENE_NIGHT_AMOUNT, MAX_SCENE_NIGHT_AMOUNT);
   assertWholeNumberInRange(
     value,
     'ageLength',

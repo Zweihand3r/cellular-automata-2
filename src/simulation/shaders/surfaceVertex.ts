@@ -6,6 +6,8 @@ export type SurfaceShaderFeatures = {
   shadows?: boolean;
   fog?: boolean;
   blendedColors?: boolean;
+  /** Planet surfaces light night and the planet's own shadow from each point's local up. */
+  planet?: boolean;
 };
 
 export function createColumnSurfaceVertexShader(

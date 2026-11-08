@@ -65,6 +65,7 @@ export class SurfacePresenter {
   private surfacePass: SurfaceMapPass | null = null;
   private readonly gridSize = new Vector2();
   private readonly viewLightDirection = new Vector3();
+  private readonly nightAmount = { value: 0 };
   private shadows: SceneShadowPass | null = null;
   private readonly shadowUniforms = {
     sceneShadowsEnabled: { value: false },
@@ -90,6 +91,7 @@ export class SurfacePresenter {
       backgroundColor: { value: new Vector3() },
       gridSize: { value: this.gridSize },
       lightDirection: { value: this.viewLightDirection },
+      sceneNightAmount: this.nightAmount,
       rawStateOutput: { value: false },
       ...this.fogUniforms,
       ...this.shadowUniforms,
@@ -128,6 +130,7 @@ export class SurfacePresenter {
         ...this.fogUniforms,
         ...this.shadowUniforms,
         lightDirection: { value: this.viewLightDirection },
+        sceneNightAmount: this.nightAmount,
         regionAColor: { value: new Vector3() },
         regionBColor: { value: new Vector3() },
         ...regionUniforms,
@@ -295,6 +298,7 @@ export class SurfacePresenter {
       camera.near + depthRange * SCENE_FOG_END_RATIO,
     );
     this.viewLightDirection.copy(LIGHT_DIRECTION).transformDirection(camera.matrixWorldInverse);
+    this.nightAmount.value = visual.sceneNightAmount;
     const shadowMapSize = visual.sceneShadowQuality === 'off'
       ? 0
       : SCENE_SHADOW_MAP_SIZES[visual.sceneShadowQuality];

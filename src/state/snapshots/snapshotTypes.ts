@@ -110,6 +110,7 @@ export type FlatInstrumentSnapshotState = {
   scenePlatformThickness: number;
   scenePlatformPadding: number;
   sceneShadowQuality: SceneShadowQuality;
+  sceneNightAmount: number;
   sceneClayEnabled: boolean;
   sceneBlackBackground: boolean;
   sceneCameraProjection: CameraProjection;

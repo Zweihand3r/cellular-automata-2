@@ -32,6 +32,9 @@ import {
   MIN_SCENE_PLATFORM_PADDING,
   MAX_SCENE_PLATFORM_PADDING,
   DEFAULT_SCENE_SHADOW_QUALITY,
+  DEFAULT_SCENE_NIGHT_AMOUNT,
+  MIN_SCENE_NIGHT_AMOUNT,
+  MAX_SCENE_NIGHT_AMOUNT,
   DEFAULT_SCENE_CLAY_ENABLED,
   DEFAULT_SCENE_BLACK_BACKGROUND,
 } from '../../constants/scene';
@@ -80,6 +83,7 @@ export const createDisplaySlice: InstrumentSliceCreator<DisplaySlice> = (
   scenePlatformThickness: DEFAULT_SCENE_PLATFORM_THICKNESS,
   scenePlatformPadding: DEFAULT_SCENE_PLATFORM_PADDING,
   sceneShadowQuality: DEFAULT_SCENE_SHADOW_QUALITY,
+  sceneNightAmount: DEFAULT_SCENE_NIGHT_AMOUNT,
   sceneClayEnabled: DEFAULT_SCENE_CLAY_ENABLED,
   sceneBlackBackground: DEFAULT_SCENE_BLACK_BACKGROUND,
   sceneCameraProjection: DEFAULT_CAMERA_PROJECTION,
@@ -143,6 +147,10 @@ export const createDisplaySlice: InstrumentSliceCreator<DisplaySlice> = (
   },
   setSceneShadowQuality: (sceneShadowQuality) => {
     set({ sceneShadowQuality });
+  },
+  setSceneNightAmount: (amount) => {
+    if (!Number.isFinite(amount)) return;
+    set({ sceneNightAmount: clamp(amount, MIN_SCENE_NIGHT_AMOUNT, MAX_SCENE_NIGHT_AMOUNT) });
   },
   setSurfaceHeightProfile: (layer, profile) => {
     set((state) => ({ surfaceHeights: setCellHeightProfile(state.surfaceHeights, layer, profile) }));

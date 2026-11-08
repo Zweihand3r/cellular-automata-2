@@ -285,6 +285,26 @@ Omitted quality in partial current-version snapshots defaults
 to Medium. The depth map, light camera and cache remain transient. FPS must be
 evaluated in the running app for the intended grid size and device.
 
+Raised-surface lighting is one fixed sun in display (sRGB) color:
+`color × (48% + 52% × sun × shadow)`, shared by `createSceneLightingShader` in
+`sceneLighting.ts`. Scene's Night slider (below Shadows, hidden for Plain) only
+changes the 48% ambient term on surfaces turned away from the sun: it lowers the
+floor toward 10%, desaturates toward luminance and adds a cool moonlight tint,
+blending in across the terminator. Lit faces and their cast shadows keep the day
+look. It applies to every palette color mode and Clay on both forms; on Plane, with
+its high fixed sun, it mainly darkens walls facing away.
+
+Planet surfaces judge night by where a point sits rather than which way its face
+points: each vertex passes the sun's height above its local horizon (`vSunHeight`),
+taken from the cell center for Cityscape, so a building's walls share its roof's
+day or night, and from the sphere direction for Landscape. Judging by face normal
+left Cityscape walls that face the sun from the night side at the day floor. The
+same height cuts direct sunlight as the sun sets below the local horizon, the
+planet's own shadow, so those walls stay unlit even with Shadows Off. Off (0)
+matches the original lighting apart from that correction. The `sceneNightAmount`
+snapshot field stores 0–1; omitted values in partial current-version snapshots
+default to Off.
+
 Scene's Clay toggle replaces rendered cell colors, ground, Background and
 Endless fog with one warm off-white base color while keeping lighting and cast
 shadows. It defaults off. The override is applied in spatial presentation;
@@ -378,7 +398,7 @@ Planet's Plain surface is a separate fast path retaining its 96 × 48 sphere and
 unlit composed texture. It allocates no terrain maps or shadow targets.
 Switching from Plane releases its terrain maps, dense mesh and shadow target
 while preserving its camera pose and surface configuration. Atmosphere None
-skips the visible-color and averaging passes. Planet maps the whole grid over
+skips the mood-map passes. Planet maps the whole grid over
 longitude/latitude regardless of aspect; 2:1 is a suggestion, and poles retain
 ordinary rectangular-map distortion. Simulation topology and Wrap are unchanged.
 The former Planet Map projection and map-width setting have been removed:
@@ -395,21 +415,66 @@ shared `sceneBlackBackground` field; omitted current-version fields default to
 false. This replaces the former Planet-only key in version 17. Background and
 Planet setting edits re-present the current output without advancing
 Glow/Persistence history or invalidating cached terrain and shadows.
-Their shared atmosphere uses ordinary alpha blending
-so its color can tint light backgrounds as well as appear against dark ones.
-The existing 128 × 128 visible-color pass records sphere coverage in alpha,
-independently of scene background or texture alpha. Its 12 × 12 mood map averages
-coverage-weighted linear RGB and stores it premultiplied by coverage for clean
-interpolation. The halo recovers the color and applies coverage and its selected
-Rim/Haze/Bulb falloff through opacity. The radial envelope is squared to retain
-the original atmosphere's concentrated fade and visible extent, independently
-of the sampled color. No extra passes or targets are introduced;
-Atmosphere None skips both sampling passes. White atmospheres remain subtle on
-white backgrounds. Presentation restores the renderer's clear color and alpha.
-The atmosphere quad includes padding beyond the radial fade's outer limit.
-Halo coordinates follow local positions independently of that padding, preserving
-the effect's size and color sampling as its drawing bounds grow. Fully transparent
-pixels outside the fade return before sampling the mood map.
+Their shared atmosphere is a shell traced per pixel around the planet center,
+so its outline and thickness stay correct at any camera distance, in either
+projection, and from inside the shell in Fly. It draws the shell sphere's back
+faces after the planet, without depth testing, using ordinary alpha blending so
+its color can tint light backgrounds as well as appear against dark ones. Each
+view ray is intersected with the shell and the ground; optical depth through an
+exponentially thinning density sets opacity, and squaring the resulting haze
+keeps the glow concentrated near the planet like the original halo. Haze over the
+planet's face therefore thickens toward its edge. Rim, Haze and Bulb are shell
+presets (scale height and density, in base-sphere radii) in
+`PLANET_ATMOSPHERE_SHAPES`; the shell ends four scale heights above the tallest
+possible terrain.
+
+The air rests on the local average terrain height rather than the base sphere or
+the tallest possible terrain. Resting on the tallest terrain left a visible gap
+above lower Cityscape columns; resting on the base sphere painted dense low air
+over column tops. Each ray first finds the grid beneath it on the base sphere,
+then reads that region's average height. Raised terrain has gaps, so rays grazing
+that ground still collect the air beyond it, from where they leave the ground to the
+shell. That far-side air blends in by closest distance across the terrain band, from
+the solid base sphere to the average terrain; a hard switch drew a ring at the ground
+outline. Plain has no band, so the step lands on the planet's own edge. The ground's
+interior never counts: measuring the far side from where rays enter the ground ran
+through the solid planet at full density and drew a bright ring inside the edge on
+pale palettes. Near-side air takes 12 midpoint samples of its own, and the far side
+takes 8 more only inside the blend band. Spreading one sample set over the longer
+ray instead shifted the near-side estimate the moment blending began, which drew
+a faint ring inside the edge. Plain rests on the unit sphere.
+
+Atmosphere color comes from a grid-space mood map rather than a camera capture,
+built in two full-screen passes. First, one quad reduces the grid into a 192 × 96
+mood source: each texel area-averages every grid cell it covers, with fractional
+weights where the grid is not a multiple of the source, so fine cellular patterns
+cannot alias whatever the grid size. RGB is average linear color; alpha is the
+average decoded terrain height as a share of the tallest possible terrain (zero on
+Plain). Heights are decoded from the packed RG bytes before averaging, never
+filtered packed. Cell colors match each surface kind: Plain's composed texture,
+Cityscape's colors with Background on zero-height caps, Landscape's colors, or
+blended Landscape's color faded into Background over low ground, with Clay
+overriding raised kinds. The earlier per-texel nearest samples could turn a
+50/50 stripe pattern entirely red or entirely blue as it shifted by two cells.
+The source has mipmaps. Second, a 24 × 12 longitude/latitude map averages a
+footprint two tiles across around each tile, so neighbours overlap into a smooth
+map that wraps in longitude. Rows narrow toward the poles, so longitude footprints
+widen to cover at least a similar arc of the sphere, following each row's
+pole-side edge: both polar rows average their whole cap and meet in one color.
+Without this the air pinched into streaks at the poles, which the former
+screen-space capture never had. Each tile takes 8 × 4 samples from mip levels as
+wide as their spacing, so every source texel in the footprint contributes however
+wide polar spans grow; a fixed lattice of single cells let banded terrain read as
+full height or none. Both targets are 8-bit linear color, like the former mood map.
+Each pixel reads the color beneath its ray's closest approach to the planet,
+through the planet's spin and tilt, so the air keeps the colors of the grid below
+it. The map changes only with grid colors: full engine renders and Plain's
+per-step output invalidate it, while camera moves and spin reuse it. Atmosphere
+None skips both mood passes and refreshes the map when the atmosphere returns. On raised surfaces with composed output, the air
+follows the sun and Night: it keeps the surfaces' 48% floor on the side turned
+away, stays lit slightly past the terminator, and brightens when backlit by the
+sun. Plain and raw state-texture output keep it unlit. White atmospheres remain
+subtle on white backgrounds. Presentation restores the renderer's clear color and alpha.
 
 Both forms use shared Normal/Fly controls and Perspective/Orthographic projection.
 Planet has its own unit-sphere framing and session camera pose. Spin remains

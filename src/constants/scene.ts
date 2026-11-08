@@ -5,10 +5,6 @@ export const SCENE_FORM_OPTIONS = [
   { value: 'planet', label: 'Planet' },
 ] as const;
 
-export const PLANET_ATMOSPHERE_COORDINATE_SIZE = 3.1;
-export const PLANET_ATMOSPHERE_OUTER_RADIUS = 0.59;
-export const PLANET_ATMOSPHERE_QUAD_SIZE =
-  2 * PLANET_ATMOSPHERE_COORDINATE_SIZE * (PLANET_ATMOSPHERE_OUTER_RADIUS + 0.01);
 export const DEFAULT_SCENE_BLACK_BACKGROUND = false;
 export const SCENE_BLACK_BACKGROUND_COLOR = '#06070a';
 
@@ -48,3 +44,25 @@ export const SCENE_PLATFORM_STEP = 0.25;
 export const SCENE_FOG_START_RATIO = 0.5;
 export const SCENE_FOG_END_RATIO = 0.9;
 export const SCENE_LIGHT_DIRECTION = [-0.45, 0.85, 0.6] as const;
+
+// Raised surfaces keep this share of their color on the side facing away from the sun.
+export const SCENE_DAY_AMBIENT = 0.48;
+// Night darkens, greys and cools surfaces where the sun is low or set; 0 keeps the day look.
+export const DEFAULT_SCENE_NIGHT_AMOUNT = 0;
+export const MIN_SCENE_NIGHT_AMOUNT = 0;
+export const MAX_SCENE_NIGHT_AMOUNT = 1;
+export const SCENE_NIGHT_AMBIENT = 0.1;
+export const SCENE_NIGHT_DESATURATION = 0.9;
+export const SCENE_NIGHT_TINT_STRENGTH = 0.5;
+export const SCENE_MOONLIGHT_COLOR = [0.55, 0.68, 1] as const;
+
+// Planet atmosphere shells, in base-sphere radii. Opacity follows optical depth through
+// an exponentially thinning shell; the shell ends where density becomes negligible.
+export type PlanetAtmosphereShape = { scaleHeight: number; density: number };
+export const PLANET_ATMOSPHERE_SHAPES = {
+  rim: { scaleHeight: 0.2, density: 2.45 },
+  haze: { scaleHeight: 0.24, density: 3.2 },
+  bulb: { scaleHeight: 0.3, density: 5 },
+} as const satisfies Record<'rim' | 'haze' | 'bulb', PlanetAtmosphereShape>;
+export const PLANET_ATMOSPHERE_SCALE_HEIGHTS = 4;
+export const PLANET_ATMOSPHERE_MAX_OPACITY = 0.78;

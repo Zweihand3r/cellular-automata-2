@@ -159,6 +159,7 @@ export type DisplayState = {
   scenePlatformThickness: number;
   scenePlatformPadding: number;
   sceneShadowQuality: SceneShadowQuality;
+  sceneNightAmount: number;
   sceneClayEnabled: boolean;
   sceneBlackBackground: boolean;
   sceneCameraProjection: CameraProjection;
@@ -187,6 +188,7 @@ export type DisplayActions = {
   setScenePlatformThickness: (thickness: number) => void;
   setScenePlatformPadding: (padding: number) => void;
   setSceneShadowQuality: (quality: SceneShadowQuality) => void;
+  setSceneNightAmount: (amount: number) => void;
   setSurfaceHeightProfile: (layer: CellSizingLayerId, profile: CellHeightProfile) => void;
   resetSceneCamera: () => void;
   applySceneCameraView: (view: SceneCameraView) => void;

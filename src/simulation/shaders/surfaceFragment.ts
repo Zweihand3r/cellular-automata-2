@@ -7,16 +7,7 @@ import {
 } from '../../constants/surface';
 import { surfaceHeightPackingShader } from './surfaceHeight';
 import { surfaceBlendedColorSamplingShader } from './surfaceColor';
-
-export function createSceneLightingShader(shadows: boolean) {
-  return /* glsl */ `
-vec3 lightSceneSurface(vec3 color, vec3 surfaceNormal${shadows ? ', vec4 shadowCoord' : ''}) {
-  float diffuse = max(dot(normalize(surfaceNormal), lightDirection), 0.0);
-  ${shadows ? 'float visibility = sceneShadowVisibility(shadowCoord, diffuse);' : ''}
-  return color * (0.48 + 0.52 * diffuse${shadows ? ' * visibility' : ''});
-}
-`;
-}
+import { createSceneLightingShader } from './sceneLighting';
 
 const sceneFogShader = /* glsl */ `
 uniform bool fogEnabled;
@@ -32,7 +23,7 @@ vec3 applySceneFog(vec3 color, float viewDepth) {
 
 export function createSurfaceFragmentShader(
   outlineKind: 'none' | RuleSplitSelectorShaderKind,
-  { shadows = false, fog = false, blendedColors = false }: SurfaceShaderFeatures = {},
+  { shadows = false, fog = false, blendedColors = false, planet = false }: SurfaceShaderFeatures = {},
   smoothSurface = false,
 ) {
   return /* glsl */ `
@@ -45,6 +36,7 @@ in vec3 vNormal;
 in vec2 vGridUv;
 ${fog ? 'in float vViewDepth;' : ''}
 ${shadows ? 'in vec4 vShadowCoord;' : ''}
+${planet ? 'in float vSunHeight;' : ''}
 uniform vec3 lightDirection;
 uniform bool rawStateOutput;
 uniform bool sceneClayEnabled;
@@ -53,7 +45,7 @@ out vec4 outputColor;
 ${outlineKind === 'none' ? '' : getRegionOutlineUniformsShader(outlineKind)}
 ${outlineKind === 'none' ? '' : getRegionOutlineFunctionsShader(outlineKind)}
 ${shadows ? sceneShadowFragmentShader : ''}
-${createSceneLightingShader(shadows)}
+${createSceneLightingShader(shadows, planet)}
 ${fog ? sceneFogShader : ''}
 ${smoothSurface && blendedColors ? surfaceHeightPackingShader + surfaceBlendedColorSamplingShader : ''}
 
@@ -64,7 +56,9 @@ void main() {
   float groundBlend = smoothstep(0.0, ${SURFACE_GROUND_COLOR_BLEND_HEIGHT.toFixed(1)}, vSurfaceHeight);
   vColor = surfaceLinearToSrgb(mix(surfaceSrgbToLinear(backgroundColor), linearColor, groundBlend));` : ''}
   vec3 baseColor = sceneClayEnabled ? sceneClayColor : vColor;
-  vec3 color = rawStateOutput ? vColor : lightSceneSurface(baseColor, vNormal${shadows ? ', vShadowCoord' : ''});
+  vec3 color = rawStateOutput
+    ? vColor
+    : lightSceneSurface(baseColor, vNormal${planet ? ', vSunHeight' : ''}${shadows ? ', vShadowCoord' : ''});
   ${outlineKind === 'none' ? '' : `vec4 outline = regionOutlineForUv(vGridUv);
   color = mix(color, outline.rgb, outline.a);`}
   ${smoothSurface ? '// Evaluate shadow and outline derivatives before discarding zero-height fragments.\n  if (vSurfaceHeight <= 0.00001) discard;' : ''}

@@ -1,5 +1,5 @@
 import { surfaceHeightPackingShader } from './surfaceHeight';
-import { planetDirectionShader, planetSurfaceCellShader } from './surfaceSampling';
+import { planetDirectionShader } from './surfaceSampling';
 import { sceneShadowVertexUniformsShader } from './sceneShadow';
 
 export function createPlanetColumnVertexShader(shadows = false) {
@@ -19,12 +19,14 @@ uniform vec3 backgroundColor;
 uniform bool rawStateOutput;
 uniform bool sceneClayEnabled;
 uniform vec3 sceneClayColor;
+uniform vec3 lightDirection;
 ${shadows ? `uniform mat4 modelMatrix;
 ${sceneShadowVertexUniformsShader}
 out vec4 vShadowCoord;` : ''}
 flat out vec3 vColor;
 out vec3 vNormal;
 out vec2 vGridUv;
+out float vSunHeight;
 ${surfaceHeightPackingShader}
 ${planetDirectionShader}
 
@@ -63,6 +65,8 @@ void main() {
   }
   surfaceNormal = normalize(surfaceNormal);
   vNormal = normalize(normalMatrix * surfaceNormal);
+  // Walls share their cell's local up, so a building is in day or night as a whole.
+  vSunHeight = dot(normalize(normalMatrix * planetDirection(center)), lightDirection);
   vColor = backgroundColor;
   if (!rawStateOutput && sceneClayEnabled) vColor = sceneClayColor;
   else if (height > 0.00001) vColor = texelFetch(colorTexture, cell, 0).rgb;
@@ -72,32 +76,3 @@ void main() {
 }
 `;
 }
-
-export const planetColumnMoodFragmentShader = /* glsl */ `
-precision highp float;
-precision highp int;
-uniform vec2 gridSize;
-uniform highp sampler2D heightTexture;
-uniform sampler2D colorTexture;
-uniform vec3 backgroundColor;
-uniform bool rawStateOutput;
-uniform bool sceneClayEnabled;
-uniform vec3 sceneClayColor;
-in vec2 vGridUv;
-out vec4 outputColor;
-${surfaceHeightPackingShader}
-${planetSurfaceCellShader}
-
-void main() {
-  vec3 color = backgroundColor;
-  if (!rawStateOutput && sceneClayEnabled) {
-    color = sceneClayColor;
-  } else {
-    ivec2 cell = planetSurfaceCell(ivec2(floor(vGridUv * gridSize)));
-    if (unpackSurfaceHeight(texelFetch(heightTexture, cell, 0)) > 0.00001) {
-      color = texelFetch(colorTexture, cell, 0).rgb;
-    }
-  }
-  outputColor = vec4(color, 1.0);
-}
-`;

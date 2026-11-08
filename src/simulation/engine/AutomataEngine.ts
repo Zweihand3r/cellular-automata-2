@@ -678,6 +678,8 @@ export class AutomataEngine {
     if (this.sceneForm === 'planet' && this.visualSettings.planetPlain) {
       this.renderDisplayTarget();
       this.latestOutputTexture = this.renderOutputTexture();
+      // New colors must reach cached presentation data such as the atmosphere's mood map.
+      this.resources.invalidateSurfacePresentation();
     }
     this.spatialRenderPending = true;
   }

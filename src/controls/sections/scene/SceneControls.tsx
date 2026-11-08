@@ -13,6 +13,8 @@ import {
   MAX_SCENE_PLATFORM_THICKNESS,
   MIN_SCENE_PLATFORM_PADDING,
   MAX_SCENE_PLATFORM_PADDING,
+  MIN_SCENE_NIGHT_AMOUNT,
+  MAX_SCENE_NIGHT_AMOUNT,
 } from '../../../constants/scene';
 import { selectScenePlain, useInstrumentStore } from '../../../state/useInstrumentStore';
 import { SurfaceControl } from '../../components/domain/scene/SurfaceControl';
@@ -45,7 +47,12 @@ export function SceneControls() {
       <SceneGroundControl />
       <ScenePlatformControls />
       {form === 'planet' && <PlanetControls />}
-      {!plain && <SceneShadowsControl />}
+      {!plain && (
+        <>
+          <SceneShadowsControl />
+          <SceneNightControl />
+        </>
+      )}
       <SceneBackgroundControl />
     </>
   );
@@ -244,6 +251,27 @@ function SceneShadowsControl() {
         onChange={setShadowQuality}
       />
     </ControlFieldRow>
+  );
+}
+
+/** Darkens, greys and cools the night side of raised surfaces. */
+function SceneNightControl() {
+  const nightAmount = useInstrumentStore((state) => state.sceneNightAmount);
+  const setNightAmount = useInstrumentStore((state) => state.setSceneNightAmount);
+  const nightLabel = nightAmount === 0 ? 'Off' : `${Math.round(nightAmount * 100)}%`;
+
+  return (
+    <ControlRow as="label">
+      <span title="Darkens, greys and cools the side turned away from the sun">Night</span>
+      <Slider
+        min={MIN_SCENE_NIGHT_AMOUNT}
+        max={MAX_SCENE_NIGHT_AMOUNT}
+        step="0.01"
+        value={nightAmount}
+        onChange={(event) => setNightAmount(Number(event.currentTarget.value))}
+      />
+      <output>{nightLabel}</output>
+    </ControlRow>
   );
 }
 

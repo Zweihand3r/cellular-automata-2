@@ -101,6 +101,7 @@ export function AutomataCanvas() {
   const scenePlatformThickness = useInstrumentStore((state) => state.scenePlatformThickness);
   const scenePlatformPadding = useInstrumentStore((state) => state.scenePlatformPadding);
   const sceneShadowQuality = useInstrumentStore((state) => state.sceneShadowQuality);
+  const sceneNightAmount = useInstrumentStore((state) => state.sceneNightAmount);
   const sceneClayEnabled = useInstrumentStore((state) => state.sceneClayEnabled);
   const sceneBlackBackground = useInstrumentStore((state) => state.sceneBlackBackground);
   const sceneCameraProjection = useInstrumentStore((state) => state.sceneCameraProjection);
@@ -366,6 +367,7 @@ export function AutomataCanvas() {
         scenePlatformThickness,
         scenePlatformPadding,
         sceneShadowQuality,
+        sceneNightAmount,
         sceneClayEnabled,
         sceneCameraProjection,
         indexedLineageCount: lineages.length,
@@ -411,6 +413,7 @@ export function AutomataCanvas() {
       scenePlatformThickness,
       scenePlatformPadding,
       sceneShadowQuality,
+      sceneNightAmount,
       sceneClayEnabled,
       sceneCameraProjection,
       trailGradientStops,

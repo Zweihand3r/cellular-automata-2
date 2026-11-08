@@ -76,6 +76,7 @@ export type EngineVisualSettings = {
   scenePlatformThickness: number;
   scenePlatformPadding: number;
   sceneShadowQuality: SceneShadowQuality;
+  sceneNightAmount: number;
   sceneClayEnabled: boolean;
   sceneCameraProjection: CameraProjection;
   cellShape: CellShape;

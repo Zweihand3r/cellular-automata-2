@@ -9,7 +9,8 @@ import {
   createPlanetLandscapeFragmentShader,
   createPlanetLandscapeVertexShader,
 } from '../../shaders/planetLandscape';
-import { createPlanetColumnVertexShader, planetColumnMoodFragmentShader } from '../../shaders/planetColumns';
+import { createPlanetColumnVertexShader } from '../../shaders/planetColumns';
+import type { PlanetMoodSourceKind } from '../../shaders/planet';
 import { createSurfaceFragmentShader } from '../../shaders/surfaceFragment';
 import { getRuleSplitSelectorShaderKind } from '../../shaders/ruleSplitSelector';
 import { sceneShadowDepthFragmentShader } from '../../shaders/sceneShadow';
@@ -27,9 +28,8 @@ const CLAY_COLOR = hexToRgb(SCENE_CLAY_COLOR);
 export class PlanetSurface {
   readonly type: SurfaceType;
   readonly surface: Mesh<BufferGeometry, RawShaderMaterial>;
-  readonly mood: Mesh<SphereGeometry, RawShaderMaterial>;
   private readonly material: RawShaderMaterial;
-  private readonly moodMaterial: RawShaderMaterial;
+  private blended = false;
   private readonly maps: SurfaceMapPass;
   private shadows: SceneShadowPass | null = null;
   private readonly gridSize = new Vector2();
@@ -42,7 +42,7 @@ export class PlanetSurface {
       glslVersion: GLSL3,
       vertexShader: type === 'smooth' ? createPlanetLandscapeVertexShader() : createPlanetColumnVertexShader(),
       fragmentShader: type === 'smooth'
-        ? createPlanetLandscapeFragmentShader('none', false) : createSurfaceFragmentShader('none'),
+        ? createPlanetLandscapeFragmentShader('none', false) : createSurfaceFragmentShader('none', { planet: true }),
       uniforms: {
         ...createSurfaceHeightUniforms(this.gridSize),
         ...createRuleSplitSelectorMaterialUniforms(split.selector),
@@ -54,6 +54,7 @@ export class PlanetSurface {
         sceneClayEnabled: { value: false },
         sceneClayColor: { value: new Vector3(...CLAY_COLOR) },
         lightDirection: { value: new Vector3() },
+        sceneNightAmount: { value: 0 },
         regionAColor: { value: new Vector3() },
         regionBColor: { value: new Vector3() },
         sceneShadowsEnabled: { value: false },
@@ -64,20 +65,28 @@ export class PlanetSurface {
         sceneShadowTexelSize: { value: new Vector2(1, 1) },
       },
     });
-    this.moodMaterial = new RawShaderMaterial({
-      glslVersion: GLSL3,
-      vertexShader: createPlanetLandscapeVertexShader(false, false),
-      fragmentShader: type === 'smooth'
-        ? createPlanetLandscapeFragmentShader('none', false, false, false) : planetColumnMoodFragmentShader,
-      uniforms: this.material.uniforms,
-    });
     const geometry = type === 'smooth' ? createPlanetLandscapeGeometry(width, height) : createColumnSurfaceGeometry();
     if (geometry instanceof InstancedBufferGeometry) geometry.instanceCount = width * height;
     this.surface = new Mesh(geometry, this.material);
-    this.mood = new Mesh(new SphereGeometry(1, 96, 48), this.moodMaterial);
-    this.surface.frustumCulled = this.mood.frustumCulled = false;
+    this.surface.frustumCulled = false;
     this.surface.renderOrder = 1;
     this.maps = new SurfaceMapPass(this.material, true);
+  }
+
+  /** Grid-space inputs for the atmosphere's mood map, matching this surface's colors. */
+  get moodSource() {
+    const uniforms = this.material.uniforms;
+    let kind: PlanetMoodSourceKind = 'columns';
+    if (this.type === 'smooth') kind = this.blended ? 'landscape-blended' : 'landscape';
+    return {
+      kind,
+      colorTexture: uniforms.colorTexture.value as Texture | null,
+      heightTexture: this.maps.texture,
+      blendedColorTexture: this.maps.colorTexture,
+      backgroundColor: uniforms.backgroundColor.value as Vector3,
+      clay: uniforms.sceneClayEnabled.value as boolean,
+      rawStateOutput: uniforms.rawStateOutput.value as boolean,
+    };
   }
 
   invalidate() {
@@ -114,6 +123,7 @@ export class PlanetSurface {
     const shadows = composed && shadowMapSize > 0;
     const smooth = this.type === 'smooth';
     const blended = smooth && composed && !visual.sceneClayEnabled && visual.surfaceColorMode !== 'cells';
+    this.blended = blended;
     const smoothness = smooth ? visual.surfaceSmoothness : 0;
     const colorSmoothness = visual.surfaceColorMode === 'auto-blend' ? smoothness : visual.surfaceColorSmoothness;
     const outline = overlay.visible ? getRuleSplitSelectorShaderKind(split.selector) : 'none';
@@ -122,14 +132,8 @@ export class PlanetSurface {
       this.material.vertexShader = smooth ? createPlanetLandscapeVertexShader(shadows) : createPlanetColumnVertexShader(shadows);
       this.material.fragmentShader = smooth
         ? createPlanetLandscapeFragmentShader(outline, blended, shadows)
-        : createSurfaceFragmentShader(outline, { shadows });
+        : createSurfaceFragmentShader(outline, { shadows, planet: true });
       this.material.needsUpdate = true;
-      const moodFragmentShader = smooth
-        ? createPlanetLandscapeFragmentShader('none', blended, false, false) : planetColumnMoodFragmentShader;
-      if (this.moodMaterial.fragmentShader !== moodFragmentShader) {
-        this.moodMaterial.fragmentShader = moodFragmentShader;
-        this.moodMaterial.needsUpdate = true;
-      }
       this.shaderKey = shaderKey;
     }
     const uniforms = this.material.uniforms;
@@ -141,6 +145,7 @@ export class PlanetSurface {
     uniforms.regionAColor.value.set(...overlay.regionAColor);
     uniforms.regionBColor.value.set(...overlay.regionBColor);
     uniforms.lightDirection.value.copy(LIGHT_DIRECTION).transformDirection(camera.matrixWorldInverse);
+    uniforms.sceneNightAmount.value = visual.sceneNightAmount;
     applyRuleSplitSelectorUniforms(this.material, split.selector);
     this.maps.render(
       renderer, width, height, getRegionalRuleStateCountSelectorKind(visual.stateCount, split),
@@ -172,9 +177,7 @@ export class PlanetSurface {
     this.shadows?.dispose();
     this.maps.dispose();
     this.surface.geometry.dispose();
-    this.mood.geometry.dispose();
     this.material.dispose();
-    this.moodMaterial.dispose();
   }
 }
 
