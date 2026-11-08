@@ -64,6 +64,7 @@ export type ControlSectionId =
   | 'volume-randomizer-visual'
   | 'volume-simulation'
   | 'volume-grid'
+  | 'volume-scene'
   | 'volume-camera'
   | 'volume-rule'
   | 'volume-seed'
@@ -153,6 +154,7 @@ const initialCollapsedSections: Record<ControlSectionId, boolean> = {
   'volume-randomizer-visual': false,
   'volume-simulation': false,
   'volume-grid': false,
+  'volume-scene': false,
   'volume-camera': false,
   'volume-rule': false,
   'volume-seed': false,

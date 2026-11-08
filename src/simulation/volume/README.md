@@ -57,6 +57,31 @@ diagnostic grayscale, overriding ordinary visual composition.
 Lighting combines face normals with ambient/directional illumination.
 Volume has no Glow, Persistence, or console raw-texture output override.
 
+Shadows default to Off and reuse the shared
+[SceneShadowPass](../shadows/SceneShadowPass.ts) with the 2.5D Low/Medium/High
+map sizes. Off generates the unshadowed voxel shaders exactly and allocates no
+pass or map; keep it that way. On, a depth pass redraws the voxel instances from
+the fixed world-space light with the display vertex shader and uniforms, so
+casters match visible cells, sizing, and inspection. Shadow dims only the
+directional term. The map refreshes at most once per rendered frame after state
+or presentation changes, never for camera-only frames.
+
+Ground defaults to Off. [VolumeGround](engine/core/VolumeGround.ts) draws a floor
+colored like the 2.5D ground (Background lit in display RGB), so it reads darker
+than the backdrop even without shadows. It catches voxel shadows and fades into
+the backdrop instead of ending at an edge. Lift lowers the floor by a share of the
+volume's height so framing stays on the volume; the fade radius grows with the
+shadow's travel. With Shadows on, the shadow map extends only its depth range to
+reach the floor; its light-space XY already covers the shadow. The floor never
+casts. Off removes the mesh; Seed Designer preview hides it.
+
+Clay defaults to Off and, as in 2.5D, replaces cell, ground, and backdrop colors
+with [SCENE_CLAY_COLOR](../../constants/scene.ts) while retaining palette
+configuration. Its voxel shader variant skips gradient and lineage color work;
+palette shaders are unchanged. Seed Designer preview keeps its diagnostic
+colors. [volumeBackdrop.ts](engine/core/volumeBackdrop.ts) resolves the clear
+color that the ground fades into.
+
 [Image export](../export/README.md) uses current camera/visuals, omits bounds and
 seed preview, and never steps or advances navigation.
 
@@ -89,7 +114,8 @@ own framing/pose. Navigation settings are serialized; motion and pose are not.
 Resolution is cubic and grows memory/sampling/instance work cubically. Current
 limits are in [volumeDefaults.ts](../../constants/volumeDefaults.ts); 48³–64³
 is the practical baseline, with warnings/experimental upper sizes. Moore-26
-costs substantially more than Von Neumann-6. Device pixel ratio is capped at 2;
+costs substantially more than Von Neumann-6. Shadows add one more instanced
+voxel draw on frames where cells change. Device pixel ratio is capped at 2;
 atlas textures use nearest filtering, no mipmaps/depth/stencil.
 Preserve these contracts and measure representative before/after performance
 when tuning; extend existing paths before adding alternate state systems.

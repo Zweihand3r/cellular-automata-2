@@ -11,6 +11,7 @@ import { captureCanvasImage } from '../../export/canvasImage';
 import { VolumeSimulation } from './core/VolumeSimulation';
 import { VolumeSeedPreviewTexture } from './core/VolumeSeedPreviewTexture';
 import { VolumeVoxelPresenter } from './core/VolumeVoxelPresenter';
+import { resolveVolumeBackdrop } from './core/volumeBackdrop';
 import {
   CameraTransition,
   captureCameraTransitionStart,
@@ -24,7 +25,6 @@ import type {
   VolumeEngineSettings,
 } from './volumeEngineTypes';
 
-const SEED_PREVIEW_BACKGROUND_COLOR = 0x000000;
 const MIN_CAMERA_FAR = 100;
 
 export class VolumeAutomataEngine {
@@ -201,6 +201,7 @@ export class VolumeAutomataEngine {
   render() {
     this.camera.getWorldDirection(this.cameraDirection);
     this.voxelPresenter.setCameraDirection(this.cameraDirection);
+    this.voxelPresenter.renderShadows(this.renderer);
     this.renderer.setRenderTarget(null);
     this.renderer.render(this.scene, this.camera);
   }
@@ -306,12 +307,7 @@ export class VolumeAutomataEngine {
   }
 
   private syncBackgroundColor(settings: VolumeEngineSettings) {
-    this.renderer.setClearColor(
-      settings.seedDesignerPreviewActive
-        ? SEED_PREVIEW_BACKGROUND_COLOR
-        : settings.backgroundColor,
-      1,
-    );
+    this.renderer.setClearColor(resolveVolumeBackdrop(settings), 1);
   }
 
   private disposeSeedPreview() {

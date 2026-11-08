@@ -1,5 +1,6 @@
 import type { Lineage } from '../../constants/lineages';
 import type { CameraNavigationMode } from '../../constants/camera';
+import type { SceneShadowQuality } from '../../constants/scene';
 import type {
   SeedAgeStampMode,
   SeedLineageStampMode,
@@ -55,6 +56,10 @@ export type VolumeInstrumentState = {
   autoRotate: boolean;
   backgroundColor: string;
   boundsVisible: boolean;
+  shadowQuality: SceneShadowQuality;
+  groundEnabled: boolean;
+  groundLift: number;
+  clayEnabled: boolean;
   birth: number[];
   burstSteps: number;
   burstToken: number;
@@ -143,6 +148,10 @@ export type VolumeInstrumentActions = {
   setAutoRotate: (autoRotate: boolean) => void;
   setBackgroundColor: (backgroundColor: string) => void;
   setBoundsVisible: (boundsVisible: boolean) => void;
+  setShadowQuality: (shadowQuality: SceneShadowQuality) => void;
+  setGroundEnabled: (groundEnabled: boolean) => void;
+  setGroundLift: (groundLift: number) => void;
+  setClayEnabled: (clayEnabled: boolean) => void;
   setBurstSteps: (burstSteps: number) => void;
   setCubicResolution: (resolution: number) => void;
   setCameraMode: (cameraMode: VolumeCameraMode) => void;

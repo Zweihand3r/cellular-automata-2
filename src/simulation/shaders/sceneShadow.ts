@@ -17,8 +17,9 @@ float compareSceneShadowDepth(vec2 uv, vec3 projected, vec2 depthGradient) {
   return step(depth, texture(sceneShadowMap, sampleUv).r);
 }
 
+// Callers skip lighting entirely for raw output, so only the enabled flag gates sampling.
 float sceneShadowVisibility(vec4 shadowCoord, float diffuse) {
-  if (!sceneShadowsEnabled || rawStateOutput) return 1.0;
+  if (!sceneShadowsEnabled) return 1.0;
   vec3 projected = shadowCoord.xyz / shadowCoord.w;
   // Derivatives must precede per-fragment branches, including the light-facing test.
   vec3 receiverNormal = cross(dFdx(projected), dFdy(projected));

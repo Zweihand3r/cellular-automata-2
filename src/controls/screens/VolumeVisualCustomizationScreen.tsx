@@ -31,6 +31,7 @@ import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import { VisualRandomizerControls } from '../sections/visual/VisualRandomizerControls';
 import { VolumeAgeVisualControls } from '../volume/VolumeAgeVisualControls';
 import { VolumeCellSizingControls } from '../volume/VolumeCellSizingControls';
+import { VolumeClayNote } from '../volume/VolumeClayNote';
 import { VolumeControlLockLabel } from '../volume/VolumeControlLockLabel';
 import { VolumeLineageStrengthControl } from '../volume/VolumeLineageStrengthControl';
 import { VolumeMonoVisualControls } from '../volume/VolumeMonoVisualControls';
@@ -74,6 +75,7 @@ export function VolumeVisualCustomizationScreen({ onBack }: { onBack: () => void
 
       <PanelScreenContent className="visual-customization-content" ref={contentRef}>
         <PanelScreenInset className="visual-customization-base-controls">
+          <VolumeClayNote />
           <ControlFieldRow
             label={<VolumeControlLockLabel label="Background" target="backgroundColor" />}
           >

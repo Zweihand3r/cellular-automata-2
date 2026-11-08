@@ -26,6 +26,14 @@ export function VolumeAutomataCanvas() {
   const boundsVisible = useVolumeInstrumentStore(
     (state) => state.boundsVisible,
   );
+  const shadowQuality = useVolumeInstrumentStore(
+    (state) => state.shadowQuality,
+  );
+  const groundEnabled = useVolumeInstrumentStore(
+    (state) => state.groundEnabled,
+  );
+  const groundLift = useVolumeInstrumentStore((state) => state.groundLift);
+  const clayEnabled = useVolumeInstrumentStore((state) => state.clayEnabled);
   const birth = useVolumeInstrumentStore((state) => state.birth);
   const burstSteps = useVolumeInstrumentStore((state) => state.burstSteps);
   const burstToken = useVolumeInstrumentStore((state) => state.burstToken);
@@ -146,6 +154,10 @@ export function VolumeAutomataCanvas() {
       cellSizingEnabled,
       backgroundColor,
       boundsVisible,
+      shadowQuality,
+      groundEnabled,
+      groundLift,
+      clayEnabled,
       birth,
       gridDimensions,
       flyCameraAcceleration,
@@ -197,6 +209,10 @@ export function VolumeAutomataCanvas() {
       cellSizingEnabled,
       backgroundColor,
       boundsVisible,
+      shadowQuality,
+      groundEnabled,
+      groundLift,
+      clayEnabled,
       birth,
       gridDimensions,
       flyCameraAcceleration,

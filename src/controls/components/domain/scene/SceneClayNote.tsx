@@ -13,12 +13,17 @@ export function SceneClayNote() {
 
   if (!visible) return null;
 
+  return <SceneClayNoteView onTurnOff={() => setClay(false)} />;
+}
+
+/** Store-free Clay note, shared with Volume. */
+export function SceneClayNoteView({ onTurnOff }: { onTurnOff: () => void }) {
   return (
     <ControlOverrideNote>
       Clay is hiding palette colors.{' '}
       <ControlOverrideNoteButton
         aria-label="Turn off Clay"
-        onClick={() => setClay(false)}
+        onClick={onTurnOff}
       >
         Turn off
       </ControlOverrideNoteButton>

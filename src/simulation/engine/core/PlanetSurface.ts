@@ -17,7 +17,7 @@ import { sceneShadowDepthFragmentShader } from '../../shaders/sceneShadow';
 import type { EngineRegionOverlaySettings, EngineRuleSplitSettings, EngineVisualSettings } from '../engineTypes';
 import { getRegionalRuleStateCountSelectorKind } from '../ruleSplitConfiguration';
 import { applyRuleSplitSelectorUniforms, createRuleSplitSelectorMaterialUniforms } from './ruleSplitUniforms';
-import { SceneShadowPass } from './SceneShadowPass';
+import { SceneShadowPass } from '../../shadows/SceneShadowPass';
 import { SurfaceMapPass } from './SurfaceMapPass';
 import { createSurfaceHeightUniforms, updateSurfaceHeightUniforms } from './surfaceHeightUniforms';
 import { createColumnSurfaceGeometry } from './columnSurfaceGeometry';

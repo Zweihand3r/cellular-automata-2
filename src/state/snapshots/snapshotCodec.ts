@@ -1,6 +1,8 @@
 import {
   getVolumeMaxNeighborCount,
+  MAX_VOLUME_GROUND_LIFT,
   MAX_VOLUME_RESOLUTION,
+  MIN_VOLUME_GROUND_LIFT,
   MIN_VOLUME_RESOLUTION,
 } from '../../constants/volumeDefaults';
 import { MAX_BRUSH_SIZE_CELLS, MINIMUM_GRID_CELLS } from '../../constants/defaults';
@@ -811,6 +813,7 @@ function validateVolumeEnums(value: unknown) {
 
   assertEnum(value, 'worldShape', ['cube', 'sphere']);
   assertEnum(value, 'cameraMode', ['orbit', 'fly']);
+  assertEnum(value, 'shadowQuality', SCENE_SHADOW_OPTIONS.map((option) => option.value));
   assertEnum(value, 'ruleNeighborhood', ['von-neumann-6', 'moore-26']);
   assertEnum(value, 'seedPatternId', [
     'noise',
@@ -1169,6 +1172,7 @@ function validateVolumeStateRelations(value: Record<string, unknown>) {
     MAX_PHASE_LENGTH_STEPS,
   );
   assertNumberInRange(value, 'lineageMixAmount', 0, 1);
+  assertNumberInRange(value, 'groundLift', MIN_VOLUME_GROUND_LIFT, MAX_VOLUME_GROUND_LIFT);
   validateCellSizingRelations(value);
 }
 

@@ -45,7 +45,7 @@ import type {
 } from '../engineTypes';
 import { getRegionalRuleStateCountSelectorKind } from '../ruleSplitConfiguration';
 import { applyRuleSplitSelectorUniforms, createRuleSplitSelectorMaterialUniforms } from './ruleSplitUniforms';
-import { SceneShadowPass } from './SceneShadowPass';
+import { SceneShadowPass } from '../../shadows/SceneShadowPass';
 import { SurfaceMapPass } from './SurfaceMapPass';
 import { createSmoothSurfaceGeometry } from './smoothSurfaceGeometry';
 import { createColumnSurfaceGeometry } from './columnSurfaceGeometry';

@@ -27,6 +27,7 @@ import { CompactGradientSummary } from '../sections/visual/CompactGradientSummar
 import { CompactCellSizingSummaryView } from '../sections/visual/CompactCellSizingSummaryView';
 import { CompactPhaseTimingControl } from '../sections/visual/CompactPhaseTimingControl';
 import { RefractoryStateSummary } from '../sections/visual/RefractoryStateSummary';
+import { VolumeClayNote } from './VolumeClayNote';
 import { VolumeControlLockLabel } from './VolumeControlLockLabel';
 import { VolumeMonoVisualControls } from './VolumeMonoVisualControls';
 
@@ -89,6 +90,7 @@ export function VolumeVisualSection({
       }}
       title="Visual"
     >
+      <VolumeClayNote />
       <ControlFieldRow
         label={<VolumeControlLockLabel label="Background" target="backgroundColor" />}
       >

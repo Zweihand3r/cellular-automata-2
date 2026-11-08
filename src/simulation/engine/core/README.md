@@ -13,7 +13,7 @@ not additional automata state. Shader source stays under
 | [EngineResources.ts](EngineResources.ts) | Renderer, active presentation, shared draw helpers, camera coordination |
 | [SurfacePresenter.ts](SurfacePresenter.ts) | Plane columns/landscape and ground resources |
 | [SurfaceMapPass.ts](SurfaceMapPass.ts) | Decoded lifecycle heights and optional blended colors |
-| [SceneShadowPass.ts](SceneShadowPass.ts) | Depth map using the displayed surface's geometry/vertex shader |
+| [SceneShadowPass.ts](../../shadows/SceneShadowPass.ts) | Shared depth map using the displayed geometry/vertex shader (also used by Volume) |
 | [PlanetPresenter.ts](PlanetPresenter.ts) | Plain globe, raised-surface integration, atmosphere and mood maps |
 | [PlanetSurface.ts](PlanetSurface.ts) | Planet Cityscape/Landscape resources |
 
@@ -100,10 +100,11 @@ On Planet, local sun height comes from cell-center direction for columns and
 sphere direction for Landscape. It controls day/night and suppresses direct
 sun below the local horizon even with cast Shadows Off.
 
-Shadows use one fixed-direction depth map. Quality changes resize it within
-device limits without changing shader variants. Fit it to finite grid/height
-bounds, including filter padding; surrounding ground extends depth coverage
-along light rays without expanding map XY to the whole floor.
+Shadows use one fixed-direction depth map, from the pass Volume shares. Quality
+changes resize it within device limits without changing shader variants. Fit it
+to finite grid/height bounds, including filter padding; surrounding ground
+extends depth coverage along light rays without expanding map XY to the whole
+floor.
 Receiver-plane depth comparisons and texel-scaled capped offsets avoid stripes
 and detached shadows. Evaluate derivatives before divergent bounds/discard
 branches and use finite fallbacks for degenerate receivers.

@@ -76,6 +76,7 @@ See [2D presentation](engine/README.md) and [visual generation](../visual/README
 | Cell-space selection and readback | [selection](selection/README.md) |
 | Camera navigation | [camera](camera/README.md) |
 | Image capture | [export](export/README.md) |
+| Fixed-sun shadow maps (2.5D and Volume) | [SceneShadowPass.ts](shadows/SceneShadowPass.ts) |
 | Native volumetric automata | [volume](volume/README.md) |
 
 Playback accumulators live in engine React adapters. Exact bursts share

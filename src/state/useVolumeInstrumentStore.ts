@@ -48,6 +48,13 @@ import {
   DEFAULT_VOLUME_RULES,
   DEFAULT_VOLUME_SPEED,
   DEFAULT_VOLUME_WORLD_SHAPE,
+  DEFAULT_VOLUME_BOUNDS_VISIBLE,
+  DEFAULT_VOLUME_SHADOW_QUALITY,
+  DEFAULT_VOLUME_GROUND_ENABLED,
+  DEFAULT_VOLUME_GROUND_LIFT,
+  DEFAULT_VOLUME_CLAY_ENABLED,
+  MAX_VOLUME_GROUND_LIFT,
+  MIN_VOLUME_GROUND_LIFT,
   getVolumeMaxNeighborCount,
   MAX_VOLUME_RESOLUTION,
   MAX_VOLUME_SPEED,
@@ -105,7 +112,11 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   ageLoop: startupVolumeVisualProfile.ageLoop,
   autoRotate: false,
   backgroundColor: startupVolumeVisualProfile.backgroundColor,
-  boundsVisible: true,
+  boundsVisible: DEFAULT_VOLUME_BOUNDS_VISIBLE,
+  shadowQuality: DEFAULT_VOLUME_SHADOW_QUALITY,
+  groundEnabled: DEFAULT_VOLUME_GROUND_ENABLED,
+  groundLift: DEFAULT_VOLUME_GROUND_LIFT,
+  clayEnabled: DEFAULT_VOLUME_CLAY_ENABLED,
   birth: [...DEFAULT_VOLUME_RULES[DEFAULT_VOLUME_NEIGHBORHOOD].birth],
   burstSteps: DEFAULT_BURST_STEPS,
   burstToken: 0,
@@ -476,6 +487,19 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   },
   setBoundsVisible: (boundsVisible) => {
     set({ boundsVisible });
+  },
+  setShadowQuality: (shadowQuality) => {
+    set({ shadowQuality });
+  },
+  setGroundEnabled: (groundEnabled) => {
+    set({ groundEnabled });
+  },
+  setGroundLift: (groundLift) => {
+    if (!Number.isFinite(groundLift)) return;
+    set({ groundLift: clamp(groundLift, MIN_VOLUME_GROUND_LIFT, MAX_VOLUME_GROUND_LIFT) });
+  },
+  setClayEnabled: (clayEnabled) => {
+    set({ clayEnabled });
   },
   setBurstSteps: (burstSteps) => {
     set({

@@ -1,12 +1,30 @@
 import { cellPhaseShader } from '../../cellPhase';
 import { CELL_STATE_ALIVE_BYTE } from '../../cellState';
 import { cellSizingFactorShader } from '../../shaders/cellSizing';
+import { sceneShadowVertexUniformsShader } from '../../shaders/sceneShadow';
 import { volumeVisualSourceShader } from './volumeVisualSourceShader';
 
+/** Shadows off compiles no shadow uniforms, outputs or math, matching the unshadowed shader. */
 export function createVolumeVoxelVertexShader(
   lineageColorsEnabled: boolean,
   cellSizingEnabled: boolean,
+  shadows = false,
 ) {
+  const shadowUniforms = shadows
+    ? `
+uniform mat4 modelMatrix;${sceneShadowVertexUniformsShader.trimEnd()}`
+    : '';
+  const shadowOutput = shadows ? `
+out vec4 vShadowCoord;` : '';
+  const shadowAssignment = shadows
+    ? `
+  // Offset along the world normal so lit faces do not shadow themselves.
+  vShadowCoord = sceneShadowMatrix * vec4(
+    (modelMatrix * vec4(voxelPosition, 1.0)).xyz
+      + normalize(mat3(modelMatrix) * normal) * sceneShadowNormalBias,
+    1.0
+  );`
+    : '';
   const lineageOutput = lineageColorsEnabled
     ? 'flat out float vLineage;'
     : '';
@@ -79,14 +97,14 @@ uniform vec3 lightDirection;
 uniform mat4 modelViewMatrix;
 uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;
-uniform mat3 normalMatrix;
+uniform mat3 normalMatrix;${shadowUniforms}
 
 flat out float vPhase;
 flat out float vRefractoryProgress;
 flat out int vVisualSource;
 ${lineageOutput}
 out vec3 vNormal;
-out vec3 vLightDirection;
+out vec3 vLightDirection;${shadowOutput}
 
 const float BYTE_SCALE = 255.0;
 const int ALIVE_STATE = ${CELL_STATE_ALIVE_BYTE};
@@ -206,7 +224,7 @@ ${resolveVoxelFill}
   vVisualSource = visualSource;
 ${lineageAssignment}
   vNormal = normalize(normalMatrix * normal);
-  vLightDirection = normalize(mat3(viewMatrix) * lightDirection);
+  vLightDirection = normalize(mat3(viewMatrix) * lightDirection);${shadowAssignment}
 
   gl_Position = visible > 0.5
     ? projectionMatrix * modelViewMatrix * vec4(voxelPosition, 1.0)

@@ -19,17 +19,11 @@ import { ToolbarSliderPopover } from '../components/ui/ToolbarSliderPopover';
 import './VolumeGridSection.css';
 
 export function VolumeGridSection() {
-  const boundsVisible = useVolumeInstrumentStore(
-    (state) => state.boundsVisible,
-  );
   const gridDimensions = useVolumeInstrumentStore(
     (state) => state.gridDimensions,
   );
   const worldShape = useVolumeInstrumentStore((state) => state.worldShape);
   const wrapVolume = useVolumeInstrumentStore((state) => state.wrapVolume);
-  const setBoundsVisible = useVolumeInstrumentStore(
-    (state) => state.setBoundsVisible,
-  );
   const setCubicResolution = useVolumeInstrumentStore(
     (state) => state.setCubicResolution,
   );
@@ -145,11 +139,6 @@ export function VolumeGridSection() {
         disabled={worldShape === 'sphere'}
         label="Wrap world"
         onChange={setWrapVolume}
-      />
-      <Switch
-        checked={boundsVisible}
-        label="Show bounds"
-        onChange={setBoundsVisible}
       />
 
     </CollapsibleSection>

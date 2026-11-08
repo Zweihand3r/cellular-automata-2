@@ -1,10 +1,52 @@
+import { VOLUME_AMBIENT_LIGHT } from '../../../constants/volumeDefaults';
 import { createLineageColorShader } from '../../shaders/lineageColor';
 import { gradientColorShader } from '../../shaders/gradientColor';
+import { sceneShadowFragmentShader } from '../../shaders/sceneShadow';
 import { volumeVisualSourceShader } from './volumeVisualSourceShader';
 
+/**
+ * Shadows dim only the directional term. Off compiles no shadow sampling, matching the
+ * unshadowed shader. Clay replaces every palette color, so its variant skips gradient and
+ * lineage tint work even if lineage colors are requested.
+ */
 export function createVolumeVoxelFragmentShader(
   lineageColorsEnabled: boolean,
+  shadows = false,
+  clay = false,
 ) {
+  const baseColorSelection = clay
+    ? '  vec3 baseColor = clayColor;'
+    : /* glsl */ `  float previewLuminance = seedPreviewShowsAgeStamp
+    ? mix(0.2, 1.0, vPhase)
+    : 1.0;
+  vec3 baseColor = monoColor;
+
+  if (vVisualSource == VOLUME_VISUAL_SOURCE_PREVIEW) {
+    baseColor = vec3(previewLuminance);
+  } else if (vVisualSource == VOLUME_VISUAL_SOURCE_AGE) {
+    baseColor = colorForGradient(
+      vPhase,
+      ageColors,
+      agePositions,
+      ageStopCount
+    );
+  } else if (
+    vVisualSource == VOLUME_VISUAL_SOURCE_REFRACTORY
+  ) {
+    baseColor = colorForGradient(
+      vRefractoryProgress,
+      refractoryColors,
+      refractoryPositions,
+      refractoryStopCount
+    );
+  } else if (vVisualSource == VOLUME_VISUAL_SOURCE_TRAILS) {
+    baseColor = colorForGradient(
+      vPhase,
+      trailColors,
+      trailPositions,
+      trailStopCount
+    );
+  }`;
   const lineageShader = lineageColorsEnabled
     ? createLineageColorShader('indexed')
     : '';
@@ -18,7 +60,7 @@ float luminanceFor(vec3 color) {
 }
 `
     : '';
-  const lineageMix = lineageColorsEnabled
+  const lineageMix = lineageColorsEnabled && !clay
     ? /* glsl */ `
   vec3 lineageColor = colorForLineage(vLineage);
   if (vVisualSource == VOLUME_VISUAL_SOURCE_PREVIEW) {
@@ -49,9 +91,11 @@ flat in float vRefractoryProgress;
 flat in int vVisualSource;
 ${lineageInput}
 in vec3 vNormal;
-in vec3 vLightDirection;
+in vec3 vLightDirection;${shadows ? `
+in vec4 vShadowCoord;` : ''}
 
-uniform vec3 monoColor;
+uniform vec3 monoColor;${clay ? `
+uniform vec3 clayColor;` : ''}
 uniform bool seedPreviewShowsAgeStamp;
 uniform vec3 ageColors[12];
 uniform float agePositions[12];
@@ -69,7 +113,7 @@ out vec4 outputColor;
 ${lineageColorsEnabled ? 'const float BYTE_SCALE = 255.0;' : ''}
 
 ${lineageShader}
-${volumeVisualSourceShader}
+${volumeVisualSourceShader}${shadows ? sceneShadowFragmentShader : ''}
 
 vec3 linearToSrgb(vec3 color) {
   vec3 lower = color * 12.92;
@@ -91,38 +135,9 @@ void main() {
     dot(normalize(vNormal), normalize(vLightDirection)),
     0.0
   );
-  float illumination = 0.28 + diffuse * 0.72;
-  float previewLuminance = seedPreviewShowsAgeStamp
-    ? mix(0.2, 1.0, vPhase)
-    : 1.0;
-  vec3 baseColor = monoColor;
-
-  if (vVisualSource == VOLUME_VISUAL_SOURCE_PREVIEW) {
-    baseColor = vec3(previewLuminance);
-  } else if (vVisualSource == VOLUME_VISUAL_SOURCE_AGE) {
-    baseColor = colorForGradient(
-      vPhase,
-      ageColors,
-      agePositions,
-      ageStopCount
-    );
-  } else if (
-    vVisualSource == VOLUME_VISUAL_SOURCE_REFRACTORY
-  ) {
-    baseColor = colorForGradient(
-      vRefractoryProgress,
-      refractoryColors,
-      refractoryPositions,
-      refractoryStopCount
-    );
-  } else if (vVisualSource == VOLUME_VISUAL_SOURCE_TRAILS) {
-    baseColor = colorForGradient(
-      vPhase,
-      trailColors,
-      trailPositions,
-      trailStopCount
-    );
-  }
+  float illumination = ${VOLUME_AMBIENT_LIGHT.toFixed(2)} + diffuse * ${(1 - VOLUME_AMBIENT_LIGHT).toFixed(2)}${shadows
+    ? ' * sceneShadowVisibility(vShadowCoord, diffuse)' : ''};
+${baseColorSelection}
 ${lineageMix}
   vec3 litColor = baseColor * illumination;
 

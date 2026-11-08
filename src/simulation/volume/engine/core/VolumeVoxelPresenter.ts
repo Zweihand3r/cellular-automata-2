@@ -8,25 +8,31 @@ import {
   InstancedBufferGeometry,
   LineBasicMaterial,
   LineSegments,
+  Matrix4,
   Mesh,
   RawShaderMaterial,
   Scene,
   type Texture,
   Vector2,
   Vector3,
+  type WebGLRenderer,
 } from 'three';
 import { MAX_LINEAGES } from '../../../../constants/lineages';
 import {
   MAX_AGE_GRADIENT_STOPS,
   type CompiledGradient,
 } from '../../../../constants/visualPresets';
+import { SCENE_CLAY_COLOR, SCENE_SHADOW_MAP_SIZES } from '../../../../constants/scene';
+import { VOLUME_LIGHT_DIRECTION } from '../../../../constants/volumeDefaults';
 import { cellSizingModeToUniform } from '../../../shaders/cellSizing';
+import { SceneShadowPass } from '../../../shadows/SceneShadowPass';
 import type { VolumeAtlasLayout } from '../../atlas/volumeAtlasLayout';
 import { createVolumeVoxelFragmentShader } from '../../shaders/volumeVoxelFragment';
 import { createVolumeVoxelVertexShader } from '../../shaders/volumeVoxelVertex';
 import type { VolumeEngineSettings } from '../volumeEngineTypes';
+import { VolumeGround } from './VolumeGround';
 
-const LIGHT_DIRECTION = new Vector3(0.55, 0.9, 0.4).normalize();
+const LIGHT_DIRECTION = new Vector3(...VOLUME_LIGHT_DIRECTION).normalize();
 
 export class VolumeVoxelPresenter {
   private readonly scene: Scene;
@@ -34,11 +40,19 @@ export class VolumeVoxelPresenter {
   private bounds: LineSegments<BufferGeometry, LineBasicMaterial> | null = null;
   private lineageColorsEnabled = false;
   private cellSizingActive = false;
+  private clayActive = false;
+  // 0 while shadows are Off: no shadow shader variant, pass, or map.
+  private shadowMapSize = 0;
+  private shadows: SceneShadowPass | null = null;
+  private boundingRadius = 1;
+  private volumeHalfHeight = 1;
+  private readonly ground: VolumeGround;
   private volumeKey = '';
   private boundsKey = '';
 
   constructor(scene: Scene) {
     this.scene = scene;
+    this.ground = new VolumeGround(scene);
   }
 
   setVolume(
@@ -67,7 +81,38 @@ export class VolumeVoxelPresenter {
   setStateTexture(stateTexture: Texture) {
     if (this.mesh) {
       this.mesh.material.uniforms.stateTexture.value = stateTexture;
+      // Cells may have changed even when the texture object is the same.
+      this.shadows?.invalidate();
     }
+  }
+
+  /** Refreshes the fixed-sun shadow map when visible cells changed. Off does no work. */
+  renderShadows(renderer: WebGLRenderer) {
+    if (!this.mesh || this.shadowMapSize === 0) {
+      return;
+    }
+
+    const uniforms = this.mesh.material.uniforms;
+    // The light is fixed in world space, so camera moves never invalidate the map.
+    this.shadows ??= new SceneShadowPass(
+      this.mesh.geometry,
+      this.mesh.material,
+      LIGHT_DIRECTION,
+    );
+    this.shadows.renderSphere(
+      renderer,
+      this.boundingRadius,
+      this.mesh.matrixWorld,
+      this.shadowMapSize,
+      uniforms.cellScale.value as number,
+      this.ground.receiverPlaneY,
+    );
+    uniforms.sceneShadowMap.value = this.shadows.texture;
+    uniforms.sceneShadowMatrix.value.copy(this.shadows.matrix);
+    uniforms.sceneShadowBias.value = this.shadows.depthBias;
+    uniforms.sceneShadowNormalBias.value = this.shadows.normalBias;
+    uniforms.sceneShadowTexelSize.value.setScalar(1 / this.shadows.mapSize);
+    this.ground.applyShadowMap(this.shadows);
   }
 
   setCameraDirection(direction: Vector3) {
@@ -96,22 +141,46 @@ export class VolumeVoxelPresenter {
     if (this.mesh) {
       const lineageColorsEnabled = hasVolumeLineageColors(settings);
       const cellSizingActive = isVolumeCellSizingActive(settings);
+      const clayActive = isVolumeClayActive(settings);
+      const shadowMapSize = getVolumeShadowMapSize(settings);
+      const shadowsActive = shadowMapSize > 0;
 
       if (
         lineageColorsEnabled !== this.lineageColorsEnabled ||
-        cellSizingActive !== this.cellSizingActive
+        cellSizingActive !== this.cellSizingActive ||
+        clayActive !== this.clayActive ||
+        shadowsActive !== (this.shadowMapSize > 0)
       ) {
         this.lineageColorsEnabled = lineageColorsEnabled;
         this.cellSizingActive = cellSizingActive;
-        this.mesh.material.fragmentShader =
-          createVolumeVoxelFragmentShader(lineageColorsEnabled);
+        this.clayActive = clayActive;
+        this.mesh.material.fragmentShader = createVolumeVoxelFragmentShader(
+          lineageColorsEnabled,
+          shadowsActive,
+          clayActive,
+        );
         this.mesh.material.vertexShader =
           createVolumeVoxelVertexShader(
             lineageColorsEnabled,
             cellSizingActive,
+            shadowsActive,
           );
         this.mesh.material.needsUpdate = true;
       }
+
+      this.shadowMapSize = shadowMapSize;
+      // Off releases the map; any presentation change can change which cells cast.
+      if (shadowsActive) {
+        this.shadows?.invalidate();
+      } else {
+        this.disposeShadows();
+      }
+      this.ground.sync(
+        settings,
+        this.volumeHalfHeight,
+        this.boundingRadius,
+        shadowsActive,
+      );
 
       this.mesh.material.uniforms.ageLayerEnabled.value =
         settings.visualLayers.age;
@@ -177,6 +246,7 @@ export class VolumeVoxelPresenter {
   dispose() {
     this.disposeVoxelMesh();
     this.disposeBounds();
+    this.ground.dispose();
   }
 
   private replaceVoxelMesh(
@@ -192,6 +262,13 @@ export class VolumeVoxelPresenter {
       layout.dimensions.depth,
     );
     const cellScale = 2 / maxDimension;
+    // The shadow map's light view fits this bounding sphere of the voxel box.
+    this.boundingRadius = Math.hypot(
+      layout.dimensions.width,
+      layout.dimensions.height,
+      layout.dimensions.depth,
+    ) * cellScale / 2;
+    this.volumeHalfHeight = layout.dimensions.height * cellScale / 2;
     const geometry = createVoxelGeometry(
       layout.dimensions.width *
       layout.dimensions.height *
@@ -199,9 +276,13 @@ export class VolumeVoxelPresenter {
     );
     this.lineageColorsEnabled = hasVolumeLineageColors(settings);
     this.cellSizingActive = isVolumeCellSizingActive(settings);
+    this.clayActive = isVolumeClayActive(settings);
+    this.shadowMapSize = getVolumeShadowMapSize(settings);
     const material = new RawShaderMaterial({
       fragmentShader: createVolumeVoxelFragmentShader(
         this.lineageColorsEnabled,
+        this.shadowMapSize > 0,
+        this.clayActive,
       ),
       glslVersion: GLSL3,
       uniforms: {
@@ -221,6 +302,7 @@ export class VolumeVoxelPresenter {
           value: new Vector2(layout.tileColumns, layout.tileRows),
         },
         cellScale: { value: cellScale },
+        clayColor: { value: new Color(SCENE_CLAY_COLOR) },
         lightDirection: { value: LIGHT_DIRECTION.clone() },
         lineageColors: {
           value: createVolumeLineageColorUniforms(settings.lineageColors),
@@ -258,6 +340,12 @@ export class VolumeVoxelPresenter {
         refractoryCellSizingRange: {
           value: createCellSizingRange(settings.cellSizing.refractory),
         },
+        sceneShadowBias: { value: 0 },
+        sceneShadowMap: { value: null },
+        sceneShadowMatrix: { value: new Matrix4() },
+        sceneShadowNormalBias: { value: 0 },
+        sceneShadowsEnabled: { value: true },
+        sceneShadowTexelSize: { value: new Vector2(1, 1) },
         stateTexture: { value: stateTexture },
         stateCount: { value: settings.stateCount },
         seedInspectionAxis: {
@@ -311,6 +399,7 @@ export class VolumeVoxelPresenter {
       vertexShader: createVolumeVoxelVertexShader(
         this.lineageColorsEnabled,
         this.cellSizingActive,
+        this.shadowMapSize > 0,
       ),
     });
     this.mesh = new Mesh(geometry, material);
@@ -345,11 +434,23 @@ export class VolumeVoxelPresenter {
   }
 
   private disposeVoxelMesh() {
+    // The shadow pass draws this mesh's geometry, so it goes with the mesh.
+    this.disposeShadows();
+
     if (this.mesh) {
       this.scene.remove(this.mesh);
       this.mesh.geometry.dispose();
       this.mesh.material.dispose();
       this.mesh = null;
+    }
+  }
+
+  private disposeShadows() {
+    this.shadows?.dispose();
+    this.shadows = null;
+
+    if (this.mesh) {
+      this.mesh.material.uniforms.sceneShadowMap.value = null;
     }
   }
 
@@ -469,11 +570,17 @@ function createSphereBoundsGeometry(radius: number) {
 function hasVolumeLineageColors(settings: VolumeEngineSettings) {
   return (
     settings.indexedLineageCount > 1 &&
+    !isVolumeClayActive(settings) &&
     (
       settings.lineageColorEnabled ||
       settings.seedDesignerPreviewActive
     )
   );
+}
+
+// The diagnostic Seed Designer preview keeps its own colors under Clay.
+function isVolumeClayActive(settings: VolumeEngineSettings) {
+  return settings.clayEnabled && !settings.seedDesignerPreviewActive;
 }
 
 function createVolumeLineageColorUniforms(colors: readonly string[]) {
@@ -507,6 +614,12 @@ function createVolumeGradientPositionUniforms(
 
 function isVolumeCellSizingActive(settings: VolumeEngineSettings) {
   return settings.cellSizingEnabled && !settings.seedDesignerPreviewActive;
+}
+
+function getVolumeShadowMapSize(settings: VolumeEngineSettings) {
+  return settings.shadowQuality === 'off'
+    ? 0
+    : SCENE_SHADOW_MAP_SIZES[settings.shadowQuality];
 }
 
 function createCellSizingRange(

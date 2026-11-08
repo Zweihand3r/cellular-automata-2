@@ -186,6 +186,10 @@ export type VolumeInstrumentSnapshotState = {
   flyCameraBraking: number;
   flyCameraSpeed: number;
   boundsVisible: boolean;
+  shadowQuality: SceneShadowQuality;
+  groundEnabled: boolean;
+  groundLift: number;
+  clayEnabled: boolean;
   worldShape: VolumeWorldShape;
   wrapVolume: boolean;
   rule: VolumeRule;

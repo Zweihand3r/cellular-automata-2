@@ -14,8 +14,13 @@ import {
   type BufferGeometry,
   type WebGLRenderer,
 } from 'three';
-import { sceneShadowDepthFragmentShader } from '../../shaders/sceneShadow';
+import { sceneShadowDepthFragmentShader } from '../shaders/sceneShadow';
 
+/**
+ * Fixed-sun depth map for scene shadows, shared by the 2.5D surfaces and Volume voxels. It
+ * draws the displayed geometry with the display vertex shader and uniforms, so casters
+ * always match what is visible. Callers invalidate it when visible geometry changes.
+ */
 export class SceneShadowPass {
   readonly matrix = new Matrix4();
   private readonly depthTexture = new DepthTexture(1, 1);
@@ -39,6 +44,7 @@ export class SceneShadowPass {
   private maximumHeight = -1;
   private dirty = true;
   private sphereRadius = -1;
+  private receiverPlaneY: number | undefined;
   private unitScale = 1;
 
   constructor(
@@ -105,12 +111,18 @@ export class SceneShadowPass {
     this.renderDepth(renderer);
   }
 
+  /**
+   * Fits the light's view to a sphere around the origin: planets and Volume worlds. A
+   * horizontal receiver plane below it, such as Volume's ground, extends only the depth
+   * range: shadows on it share the casters' light-space XY.
+   */
   renderSphere(
     renderer: WebGLRenderer,
     radius: number,
     transform: Matrix4,
     requestedMapSize: number,
     cellWidth: number,
+    receiverPlaneY?: number,
   ) {
     const scaleChanged = this.unitScale !== cellWidth;
     this.unitScale = cellWidth;
@@ -123,8 +135,9 @@ export class SceneShadowPass {
       this.surface.matrixWorldNeedsUpdate = true;
       this.dirty = true;
     }
-    if (mapChanged || radius !== this.sphereRadius || scaleChanged) {
+    if (mapChanged || radius !== this.sphereRadius || scaleChanged || receiverPlaneY !== this.receiverPlaneY) {
       this.sphereRadius = radius;
+      this.receiverPlaneY = receiverPlaneY;
       const padding = 0.05 * cellWidth + radius * 4 / mapSize;
       this.camera.position.copy(this.lightDirection).multiplyScalar(radius * 3);
       this.camera.lookAt(0, 0, 0);
@@ -132,12 +145,23 @@ export class SceneShadowPass {
       this.camera.left = this.camera.bottom = -radius - padding;
       this.camera.right = this.camera.top = radius + padding;
       this.camera.near = Math.max(0.001, radius * 2 - padding);
-      this.camera.far = radius * 4 + padding;
+      this.camera.far = radius * 4 + padding + this.receiverPlaneDepth(radius, receiverPlaneY);
       this.camera.updateProjectionMatrix();
       this.updateShadowMatrix();
       this.dirty = true;
     }
     this.renderDepth(renderer);
+  }
+
+  /**
+   * Depth beyond the sphere's far side needed to reach a plane at `planeY`, within the
+   * casters' footprint: a disc of the sphere's radius around the light axis.
+   */
+  private receiverPlaneDepth(radius: number, planeY: number | undefined) {
+    if (planeY === undefined) return 0;
+    const lightHeight = Math.max(this.lightDirection.y, 0.01);
+    const footprintRise = radius * Math.sqrt(Math.max(0, 1 - lightHeight * lightHeight));
+    return Math.max(0, (footprintRise - planeY) / lightHeight - radius);
   }
 
   private renderDepth(renderer: WebGLRenderer) {

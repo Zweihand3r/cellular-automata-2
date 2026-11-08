@@ -7,6 +7,7 @@ import type {
   VolumeWorldShape,
 } from '../../../state/volume/volumeTypes';
 import type { CellSizingSettings } from '../../../constants/cellSizing';
+import type { SceneShadowQuality } from '../../../constants/scene';
 import type { TrailOnset, VisualLayers } from '../../../constants/visualLayers';
 import type { SeedAgeStampMode } from '../../../constants/seedOptions';
 import type {
@@ -32,6 +33,10 @@ export type VolumeEngineSettings = {
   flyCameraSpeed: number;
   backgroundColor: string;
   boundsVisible: boolean;
+  shadowQuality: SceneShadowQuality;
+  groundEnabled: boolean;
+  groundLift: number;
+  clayEnabled: boolean;
   birth: number[];
   gridDimensions: VolumeGridDimensions;
   indexedLineageCount: number;

@@ -70,6 +70,11 @@ allows. `usePanelScreenScroll` owns screen scroll memory and overlay scrollbars.
 - [Scene controls](sections/scene/README.md) own Home/editor row composition and
   surface visibility; [camera](../simulation/camera/README.md) owns navigation
   semantics. CameraSectionView/Fly controls are shared with Volume.
+- Volume's Scene section mirrors 2.5D Scene for presentation-only settings:
+  Palette/Clay color, Ground with Lift, Shadows, and bounds. Clay reuses the
+  store-free `SceneClayToolbarToggleView` and `SceneClayNoteView`. World shape
+  stays in Grid because it masks simulation cells and gates Wrap; palettes and
+  Background stay in Visual.
 - Grid shortcuts and image-resolution choices reuse
   [gridResolutionPresets.ts](components/domain/grid/gridResolutionPresets.ts).
   Suggestions never resize a Manual grid until selected. Cell sizing's 16px

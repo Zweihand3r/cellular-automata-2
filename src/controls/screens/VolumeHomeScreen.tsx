@@ -5,6 +5,7 @@ import { VolumeCameraSection } from '../volume/VolumeCameraSection';
 import { VolumeLineageSection } from '../volume/VolumeLineageSection';
 import { VolumeRuleSection } from '../volume/VolumeRuleSection';
 import { VolumeRandomizerSection } from '../volume/VolumeRandomizerSection';
+import { VolumeSceneSection } from '../volume/VolumeSceneSection';
 import { VolumeSeedSection } from '../volume/VolumeSeedSection';
 import '../volume/VolumeSections.css';
 import { VolumeSimulationSection } from '../volume/VolumeSimulationSection';
@@ -34,6 +35,8 @@ export function VolumeHomeScreenSections({
           onRandomizerOpen={onRandomizerOpen}
         />
         <VolumeGridSection />
+        <VolumeSceneSection />
+        <VolumeCameraSection />
         <VolumeRuleSection onRuleConfigOpen={onRuleConfigOpen} />
         <VolumeSeedSection
           onSeedDesignerOpen={onSeedDesignerOpen}
@@ -42,7 +45,6 @@ export function VolumeHomeScreenSections({
           onVisualCustomizationOpen={onVisualCustomizationOpen}
         />
         <VolumeLineageSection />
-        <VolumeCameraSection />
         <SnapshotsSection onSnapshotsOpen={onSnapshotsOpen} />
         <ExportSection />
         <SettingsSection onControlsOpen={onControlsOpen} />
