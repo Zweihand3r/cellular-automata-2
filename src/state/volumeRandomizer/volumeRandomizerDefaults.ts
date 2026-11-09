@@ -40,6 +40,8 @@ export const initialVolumeRandomizerStrategies: VolumeRandomizerStrategies = {
   visualFamily: 'any',
 };
 
+export const initialVolumePreferCuratedRules = true;
+
 export const initialVolumeSeedLockBehavior: VolumeSeedLockBehavior =
   'keep-volume';
 

@@ -2,6 +2,7 @@ import { RANDOMIZER_CONFIG } from '../../../constants/randomizerConfig';
 import {
   getVolumeRuleResearchProfiles,
   type VolumeRulePreset,
+  type VolumeRuleResearchProfileId,
 } from '../../../constants/volumeRulePresets';
 import { getVolumeMaxNeighborCount } from '../../../constants/volumeDefaults';
 import type { RuleStateFamily } from '../../rules/ruleCatalog';
@@ -14,7 +15,7 @@ import {
 import type {
   VolumeNeighborhoodId,
 } from '../../../state/volume/volumeTypes';
-import { pickWeightedKey } from '../../../utilities/randomUtils';
+import { pickWeightedKey, type Weights } from '../../../utilities/randomUtils';
 import {
   createResearchCalibratedVolumeRuleVariation,
 } from './volumeRuleVariationGenerator';
@@ -22,14 +23,10 @@ import {
 export function createProceduralVolumeRule(
   neighborhoodId: VolumeNeighborhoodId,
   stateFamily: RuleStateFamily,
-  structured = false,
+  profileWeights: Weights<VolumeRuleResearchProfileId>,
 ) {
   const maxNeighborCount = getVolumeMaxNeighborCount(neighborhoodId);
-  const profileId = pickWeightedKey(
-    RANDOMIZER_CONFIG['3d'].rule.proceduralProfileWeights[
-      structured ? 'structured' : 'random'
-    ],
-  );
+  const profileId = pickWeightedKey(profileWeights);
   const rule = createRandomRuleForNeighborCount(
     maxNeighborCount,
     profileId,

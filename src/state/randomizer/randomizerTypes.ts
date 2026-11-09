@@ -55,6 +55,7 @@ export type RandomizerState = {
   visualGenerationContext: VisualGenerationContext;
   locks: RandomizerLocks;
   strategies: RandomizerStrategies;
+  preferCuratedRules: boolean;
   seedLockBehavior: SeedLockBehavior;
   visualLayerColorLinks: VisualLayerColorLinks;
   visualRandomizerOverride: VisualRandomizerOverride;
@@ -79,8 +80,8 @@ export type RandomizerActions = {
     target: TTarget,
     strategy: RandomizerStrategies[TTarget],
   ) => void;
-  resetRandomizerStrategies: () => void;
   resetRandomizerLocks: () => void;
+  setPreferCuratedRules: (preferCuratedRules: boolean) => void;
   setSeedLockBehavior: (behavior: SeedLockBehavior) => void;
   setVisualLayerColorLinked: (
     layer: VisualLayerId,

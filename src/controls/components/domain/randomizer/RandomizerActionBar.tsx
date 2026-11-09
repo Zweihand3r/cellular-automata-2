@@ -4,6 +4,7 @@ import {
 } from '../../../../state/useRandomizerStore';
 import { Button } from '../../ui/Button';
 import { Select } from '../../ui/select/Select';
+import { Switch } from '../../ui/Switch';
 import {
   RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS,
   type RandomizerFocusOption,
@@ -12,37 +13,41 @@ import './RandomizerActionBar.css';
 
 export type RandomizerActionBarProps = {
   onConfigure?: () => void;
-  showResetActions?: boolean;
+  showResetLocks?: boolean;
 };
 
 export type RandomizerActionBarViewProps<TFocus extends string> = {
   focusOptions: readonly RandomizerFocusOption<TFocus>[];
   onConfigure?: () => void;
+  onForceRandomize: () => void;
   onInstrumentFocusChange: (focus: TFocus) => void;
+  onPreferCuratedRulesChange: (preferCuratedRules: boolean) => void;
   onRandomize: () => void;
-  onRandomizeAll: () => void;
-  onResetStrategies: () => void;
   onResetLocks: () => void;
+  preferCuratedRules: boolean;
   selectedInstrumentFocus: TFocus;
-  showResetActions?: boolean;
+  showResetLocks?: boolean;
 };
 
 export function RandomizerActionBar({
   onConfigure,
-  showResetActions = true,
+  showResetLocks = true,
 }: RandomizerActionBarProps) {
   const randomizeAllInstrument = useRandomizerStore(
     (state) => state.randomizeAllInstrument,
   );
   const randomizeInstrument = useRandomizerStore((state) => state.randomizeInstrument);
-  const resetRandomizerStrategies = useRandomizerStore(
-    (state) => state.resetRandomizerStrategies,
+  const preferCuratedRules = useRandomizerStore(
+    (state) => state.preferCuratedRules,
   );
   const resetRandomizerLocks = useRandomizerStore(
     (state) => state.resetRandomizerLocks,
   );
   const selectedInstrumentFocus = useRandomizerStore(
     (state) => state.strategies.instrument,
+  );
+  const setPreferCuratedRules = useRandomizerStore(
+    (state) => state.setPreferCuratedRules,
   );
   const setRandomizerStrategy = useRandomizerStore(
     (state) => state.setRandomizerStrategy,
@@ -52,83 +57,84 @@ export function RandomizerActionBar({
     <RandomizerActionBarView
       focusOptions={RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS}
       onConfigure={onConfigure}
+      onForceRandomize={randomizeAllInstrument}
       onInstrumentFocusChange={(nextFocus) =>
         setRandomizerStrategy('instrument', nextFocus)}
+      onPreferCuratedRulesChange={setPreferCuratedRules}
       onRandomize={randomizeInstrument}
-      onRandomizeAll={randomizeAllInstrument}
-      onResetStrategies={resetRandomizerStrategies}
       onResetLocks={resetRandomizerLocks}
+      preferCuratedRules={preferCuratedRules}
       selectedInstrumentFocus={selectedInstrumentFocus}
-      showResetActions={showResetActions}
+      showResetLocks={showResetLocks}
     />
   );
 }
 
+// The Focus row matches the other select + shuffle rows. Force Randomize is the
+// same roll with every lock treated as off; the locks themselves are kept.
 export function RandomizerActionBarView<TFocus extends string>({
   focusOptions,
   onConfigure,
+  onForceRandomize,
   onInstrumentFocusChange,
+  onPreferCuratedRulesChange,
   onRandomize,
-  onRandomizeAll,
-  onResetStrategies,
   onResetLocks,
+  preferCuratedRules,
   selectedInstrumentFocus,
-  showResetActions = true,
+  showResetLocks = true,
 }: RandomizerActionBarViewProps<TFocus>) {
   return (
     <div className="randomizer-action-bar">
-      <div className="randomizer-instrument-row">
-        <span>Instrument</span>
-        <div className="randomizer-instrument-controls">
+      <div className="randomizer-focus-row">
+        <span>Focus</span>
+        <div className="randomizer-focus-controls">
           <Select
-            ariaLabel="Instrument randomizer focus"
+            ariaLabel="Randomizer focus"
             className="randomizer-focus-select"
             value={selectedInstrumentFocus}
             options={focusOptions}
             onChange={onInstrumentFocusChange}
           />
-          {onConfigure && (
-            <Button
-              icon={<Settings2 size={14} strokeWidth={2.4} />}
-              onClick={onConfigure}
-            >
-              Configure
-            </Button>
-          )}
+          <Button
+            aria-label="Randomize"
+            icon={<Shuffle size={18} strokeWidth={2.25} />}
+            onClick={onRandomize}
+          />
         </div>
       </div>
+
+      <Switch
+        checked={preferCuratedRules}
+        label="Prefer curated rules"
+        onChange={onPreferCuratedRulesChange}
+      />
 
       <div className="randomizer-action-row">
         <Button
           icon={<Dices size={14} strokeWidth={2.4} />}
-          onClick={onRandomizeAll}
+          title="Randomize, ignoring locks"
+          onClick={onForceRandomize}
         >
-          Randomize All
+          Force Randomize
         </Button>
-        <Button
-          icon={<Shuffle size={14} strokeWidth={2.4} />}
-          onClick={onRandomize}
-        >
-          Randomize
-        </Button>
-      </div>
-
-      {showResetActions && (
-        <div className="randomizer-action-row">
+        {onConfigure && (
+          <Button
+            icon={<Settings2 size={14} strokeWidth={2.4} />}
+            onClick={onConfigure}
+          >
+            Configure Locks
+          </Button>
+        )}
+        {showResetLocks && (
           <Button
             icon={<RotateCcw size={14} strokeWidth={2.4} />}
             onClick={onResetLocks}
           >
             Reset Locks
           </Button>
-          <Button
-            icon={<RotateCcw size={14} strokeWidth={2.4} />}
-            onClick={onResetStrategies}
-          >
-            Reset Choices
-          </Button>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

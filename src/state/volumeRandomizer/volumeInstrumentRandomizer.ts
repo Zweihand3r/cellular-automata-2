@@ -1,14 +1,13 @@
 import type {
   VolumeInstrumentState,
 } from '../volume/volumeTypes';
-import { createRandomVolumeRulePatch } from './volumeRuleRandomizer';
+import { createFocusVolumeRulePatch } from './volumeRuleRandomizer';
 import {
+  createFocusVolumeSeedPatch,
   createLockedVolumeSeedPatch,
-  createRandomVolumeSeedPatch,
-  createStructuredVolumeSeedPatch,
 } from './volumeSeedRandomizer';
 import type {
-  VolumeRandomizerStrategies,
+  VolumeRandomizerFocus,
   VolumeRandomizerLocks,
   VolumeSeedLockBehavior,
 } from './volumeRandomizerTypes';
@@ -17,10 +16,13 @@ import {
 } from './volumeVisualRandomizer';
 import type { VisualFamilyGenerationPlan } from '../randomizer/visualFamilyRandomizer';
 
+// Global rolls read only the Focus, the curated-rule preference, and locks;
+// section selectors steer their own shuffles.
 export function createRandomVolumeInstrumentPatch(
   state: VolumeInstrumentState,
   locks: VolumeRandomizerLocks,
-  strategies: VolumeRandomizerStrategies,
+  focus: VolumeRandomizerFocus,
+  preferCuratedRules: boolean,
   seedLockBehavior: VolumeSeedLockBehavior,
   visualFamilyPlan?: VisualFamilyGenerationPlan,
 ): Partial<VolumeInstrumentState> {
@@ -34,39 +36,21 @@ export function createRandomVolumeInstrumentPatch(
   };
 
   if (!locks.rule) {
-    applyPatch(createRandomVolumeRulePatch(
-      workingState,
-      locks,
-      strategies.rule,
-      { structured: strategies.instrument === 'structured' },
-    ));
+    applyPatch(createFocusVolumeRulePatch(workingState, locks, {
+      focus,
+      preferCuratedRules,
+    }));
   }
 
-  if (locks.seed) {
-    applyPatch(createLockedVolumeSeedPatch(
-      workingState,
-      seedLockBehavior,
-    ));
-  } else {
-    applyPatch(
-      strategies.instrument === 'structured'
-        ? createStructuredVolumeSeedPatch(
-            workingState,
-            locks,
-          )
-        : createRandomVolumeSeedPatch(
-            workingState,
-            locks,
-          ),
-    );
-  }
+  applyPatch(locks.seed
+    ? createLockedVolumeSeedPatch(workingState, seedLockBehavior)
+    : createFocusVolumeSeedPatch(workingState, locks, focus));
 
   if (!locks.visual) {
     applyPatch(createRandomVolumeVisualPatch(
       workingState,
       locks,
-      strategies,
-      strategies.instrument,
+      focus,
       visualFamilyPlan,
     ));
   }

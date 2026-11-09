@@ -15,6 +15,13 @@ export function normalizeRandomizerFocus<TFocus extends string>(
   return focusIds.find((focusId) => focusId === value) ?? fallback;
 }
 
+export function normalizeRandomizerPreference(
+  value: unknown,
+  fallback: boolean,
+): boolean {
+  return typeof value === 'boolean' ? value : fallback;
+}
+
 export function normalizeRuleRandomizerStrategy(
   value: unknown,
   fallback: RuleRandomizerMode,

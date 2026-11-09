@@ -10,8 +10,8 @@ export function RandomizerSectionView<TFocus extends string>({
   actionBar,
   focusOptions,
   onConfigure,
+  onForceRandomize,
   onRandomize,
-  onRandomizeAll,
   selectedInstrumentFocus,
   sectionId,
   onInstrumentFocusChange,
@@ -19,9 +19,9 @@ export function RandomizerSectionView<TFocus extends string>({
   actionBar: ReactNode;
   focusOptions: readonly RandomizerFocusOption<TFocus>[];
   onConfigure: () => void;
+  onForceRandomize: () => void;
   onInstrumentFocusChange: (focus: TFocus) => void;
   onRandomize: () => void;
-  onRandomizeAll: () => void;
   selectedInstrumentFocus: TFocus;
   sectionId: ControlSectionId;
 }) {
@@ -33,7 +33,7 @@ export function RandomizerSectionView<TFocus extends string>({
           visibility: 'collapsed',
           content: (
             <ToolbarSelect
-              ariaLabel="Instrument randomizer focus"
+              ariaLabel="Randomizer focus"
               maxWidth={76}
               options={focusOptions}
               value={selectedInstrumentFocus}
@@ -42,16 +42,16 @@ export function RandomizerSectionView<TFocus extends string>({
           ),
         },
         {
-          icon: Dices,
-          label: 'Randomize all',
-          visibility: 'collapsed',
-          onClick: onRandomizeAll,
-        },
-        {
           icon: Shuffle,
-          label: 'Randomize instrument',
+          label: 'Randomize',
           visibility: 'collapsed',
           onClick: onRandomize,
+        },
+        {
+          icon: Dices,
+          label: 'Force randomize (ignores locks)',
+          visibility: 'collapsed',
+          onClick: onForceRandomize,
         },
       ]}
       className="randomizer-section-view"

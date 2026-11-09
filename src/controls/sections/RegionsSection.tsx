@@ -227,7 +227,7 @@ export function RegionsSection({ onRuleConfigOpen }: RegionsSectionProps) {
         >
           Neighborhood
         </ControlOverrideNoteButton>{' '}
-        and randomizer mode are shared.
+        is shared.
       </ControlOverrideNote>
     </CollapsibleSection>
   );

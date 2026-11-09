@@ -99,8 +99,10 @@ export function VolumeRandomizerSeedSection() {
         }
       />
       <VolumeRandomizerFieldLock
-        detail={hasVariant ? variantControl.label : undefined}
-        disabled={!hasVariant}
+        // Locking Variant locks Mode at once, even without a variant to keep.
+        detail={`${hasVariant
+          ? variantControl.label
+          : 'No variants'} · Locks Mode too`}
         lockTarget="seedVariant"
         title="Variant"
         value={variantValue}

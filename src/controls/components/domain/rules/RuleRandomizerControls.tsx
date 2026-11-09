@@ -38,7 +38,7 @@ export function RuleRandomizerControls() {
 
   return (
     <RuleRandomizerControlsView
-      ariaLabel="Rule randomizer mode"
+      ariaLabel="Randomize rule from"
       mode={effectiveMode}
       modeDisabled={isCustomNeighborhood}
       isRandomizeDisabled={isRandomizeDisabled}
@@ -73,7 +73,7 @@ export function RuleRandomizerControlsView({
 }) {
   return (
     <div className="rule-randomizer-row">
-      <span>Mode</span>
+      <span>Randomize</span>
       <div className="rule-randomizer-controls">
         <Select
           ariaLabel={ariaLabel}

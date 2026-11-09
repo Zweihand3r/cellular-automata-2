@@ -84,10 +84,10 @@ export function createRandomVisualFamilyPatch(
 }
 
 export function resolveVisualFamilyStrategy(
-  strategies: { visualFamily: 'any' | VisualFamilyStrategyId },
+  selection: 'any' | VisualFamilyStrategyId,
   instrumentId: RandomizerInstrumentId,
 ): VisualFamilyStrategyId {
-  return strategies.visualFamily === 'any'
+  return selection === 'any'
     ? pickRandomVisualFamilyStrategy(instrumentId)
-    : strategies.visualFamily;
+    : selection;
 }

@@ -12,6 +12,7 @@ import {
   createCuratedRuleRandomizerResult,
   createProceduralRuleRandomizerResult,
   createVariationRuleRandomizerResult,
+  resolveFocusRuleRandomizerSource,
   resolveRuleRandomizerSource,
   selectCuratedRulePreset,
   selectRuleRandomizerNeighborhood,
@@ -19,6 +20,7 @@ import {
   type RandomSource,
   type RuleRandomizerMode,
   type RuleRandomizerResult,
+  type RuleRandomizerSource,
 } from '../../simulation/rules/ruleRandomizerContract';
 import {
   createProceduralVolumeRule,
@@ -29,77 +31,66 @@ import type {
   VolumeNeighborhoodId,
 } from '../volume/volumeTypes';
 import type {
+  VolumeRandomizerFocus,
   VolumeRandomizerLocks,
 } from './volumeRandomizerTypes';
+
+type VolumeRuleRandomizerResult =
+  RuleRandomizerResult<'3d', VolumeNeighborhoodId>;
+type VolumeRuleCatalogEntry = (typeof VOLUME_RULE_CATALOG)[number];
+type FocusVolumeRuleOptions = {
+  focus: VolumeRandomizerFocus;
+  preferCuratedRules: boolean;
+};
 
 const VOLUME_NEIGHBORHOODS = [
   'von-neumann-6',
   'moore-26',
 ] as const satisfies readonly VolumeNeighborhoodId[];
 
-type VolumeRuleRandomizationOptions = {
-  structured?: boolean;
-};
-
-export function createRandomVolumeRulePatch(
-  state: VolumeInstrumentState,
-  locks: VolumeRandomizerLocks,
-  mode: RuleRandomizerMode,
-  options: VolumeRuleRandomizationOptions = {},
-): Partial<VolumeInstrumentState> {
-  return createVolumeRulePatch(
-    createVolumeRuleRandomizerResult(
-      mode,
-      locks.ruleNeighborhood
-        ? [state.neighborhoodId]
-        : VOLUME_NEIGHBORHOODS,
-      options,
-    ),
-  );
-}
-
+// Rule shuffles follow the Randomize selector and keep the neighbourhood.
 export function createRandomVolumeRuleForCurrentNeighborhoodPatch(
   state: VolumeInstrumentState,
   mode: RuleRandomizerMode,
 ): Partial<VolumeInstrumentState> {
   return createVolumeRulePatch(
-    createVolumeRuleRandomizerResult(
-      mode,
-      [state.neighborhoodId],
+    createVolumeRuleRandomizerResult(mode, state.neighborhoodId),
+  );
+}
+
+// Global and section rolls follow the Focus and curated preference, not
+// the Randomize selector.
+export function createFocusVolumeRulePatch(
+  state: VolumeInstrumentState,
+  locks: VolumeRandomizerLocks,
+  options: FocusVolumeRuleOptions,
+): Partial<VolumeInstrumentState> {
+  return createVolumeRulePatch(
+    createFocusVolumeRuleRandomizerResult(
+      options,
+      resolveCandidateNeighborhoods(state, locks),
     ),
   );
 }
 
+// Shuffles stay in the current neighbourhood; only Any falls back to
+// Procedural when it has no anchor.
 export function createVolumeRuleRandomizerResult(
   mode: RuleRandomizerMode,
-  neighborhoodIds: readonly VolumeNeighborhoodId[],
-  options: VolumeRuleRandomizationOptions = {},
+  neighborhoodId: VolumeNeighborhoodId,
   random: RandomSource = Math.random,
-): RuleRandomizerResult<'3d', VolumeNeighborhoodId> | undefined {
+): VolumeRuleRandomizerResult | undefined {
   const source = resolveRuleRandomizerSource(mode, '3d', random);
 
-  if (source === 'curated' || source === 'variation') {
+  if (source !== 'procedural') {
     const anchor = selectCuratedRulePreset(
       VOLUME_RULE_CATALOG,
-      {
-        instrumentId: '3d',
-        neighborhoodIds,
-        neighborhoodWeights: RANDOMIZER_CONFIG['3d'].rule.neighborhoodWeights,
-      },
+      { instrumentId: '3d', neighborhoodIds: [neighborhoodId] },
       random,
     );
 
     if (anchor !== undefined) {
-      return source === 'curated'
-        ? createCuratedRuleRandomizerResult(anchor)
-        : createVariationRuleRandomizerResult(
-            ensureCustomVolumeRule(
-              createVolumeRuleVariation(anchor),
-              anchor.neighborhoodId,
-              anchor.maxNeighborCount,
-            ),
-            anchor,
-          );
+      return createAnchoredVolumeRuleRandomizerResult(anchor, source);
     }
 
     if (mode !== 'mixed') {
@@ -107,6 +98,19 @@ export function createVolumeRuleRandomizerResult(
     }
   }
 
+  return createProceduralVolumeRuleRandomizerResult(
+    neighborhoodId,
+    'random',
+    random,
+  );
+}
+
+// The neighbourhood is chosen before the source, as in 2D focus rolls.
+function createFocusVolumeRuleRandomizerResult(
+  { focus, preferCuratedRules }: FocusVolumeRuleOptions,
+  neighborhoodIds: readonly VolumeNeighborhoodId[],
+  random: RandomSource = Math.random,
+): VolumeRuleRandomizerResult | undefined {
   const neighborhoodId = selectRuleRandomizerNeighborhood(
     {
       neighborhoodIds,
@@ -114,28 +118,91 @@ export function createVolumeRuleRandomizerResult(
     },
     random,
   );
+
+  if (neighborhoodId === undefined) {
+    return undefined;
+  }
+
+  const anchor = selectCuratedRulePreset(
+    VOLUME_RULE_CATALOG,
+    {
+      instrumentId: '3d',
+      neighborhoodIds: [neighborhoodId],
+    },
+    random,
+  );
+  const source = resolveFocusRuleRandomizerSource(
+    {
+      anchorAvailable: anchor !== undefined,
+      preferCuratedRules,
+      sourceWeights: RANDOMIZER_CONFIG['3d'].rule.sourceWeights[focus],
+    },
+    random,
+  );
+
+  return anchor !== undefined && source !== 'procedural'
+    ? createAnchoredVolumeRuleRandomizerResult(anchor, source)
+    : createProceduralVolumeRuleRandomizerResult(
+        neighborhoodId,
+        focus,
+        random,
+      );
+}
+
+function resolveCandidateNeighborhoods(
+  state: VolumeInstrumentState,
+  locks: VolumeRandomizerLocks,
+): readonly VolumeNeighborhoodId[] {
+  return locks.ruleNeighborhood
+    ? [state.neighborhoodId]
+    : VOLUME_NEIGHBORHOODS;
+}
+
+function createAnchoredVolumeRuleRandomizerResult(
+  anchor: VolumeRuleCatalogEntry,
+  source: Exclude<RuleRandomizerSource, 'procedural'>,
+) {
+  return source === 'curated'
+    ? createCuratedRuleRandomizerResult(anchor)
+    : createVariationRuleRandomizerResult(
+        ensureCustomVolumeRule(
+          createVolumeRuleVariation(anchor),
+          anchor.neighborhoodId,
+          anchor.maxNeighborCount,
+        ),
+        anchor,
+      );
+}
+
+function createProceduralVolumeRuleRandomizerResult(
+  neighborhoodId: VolumeNeighborhoodId,
+  focus: VolumeRandomizerFocus,
+  random: RandomSource,
+): VolumeRuleRandomizerResult | undefined {
   const stateFamily = selectRuleStateFamily(
     { instrumentId: '3d' },
     random,
   );
 
-  if (neighborhoodId === undefined || stateFamily === undefined) {
+  if (stateFamily === undefined) {
     return undefined;
   }
+
+  const maxNeighborCount = getVolumeMaxNeighborCount(neighborhoodId);
 
   return createProceduralRuleRandomizerResult(
     ensureCustomVolumeRule(
       createProceduralVolumeRule(
         neighborhoodId,
         stateFamily,
-        options.structured,
+        RANDOMIZER_CONFIG['3d'].rule.proceduralProfileWeights[focus],
       ),
       neighborhoodId,
-      getVolumeMaxNeighborCount(neighborhoodId),
+      maxNeighborCount,
     ),
     {
       instrumentId: '3d',
-      maxNeighborCount: getVolumeMaxNeighborCount(neighborhoodId),
+      maxNeighborCount,
       neighborhoodId,
     },
   );
@@ -166,7 +233,7 @@ function matchesNamedVolumeRule(
 }
 
 function createVolumeRulePatch(
-  result: RuleRandomizerResult<'3d', VolumeNeighborhoodId> | undefined,
+  result: VolumeRuleRandomizerResult | undefined,
 ): Partial<VolumeInstrumentState> {
   if (result === undefined) {
     return {};

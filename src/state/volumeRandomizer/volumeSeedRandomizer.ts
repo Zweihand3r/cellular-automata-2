@@ -17,6 +17,7 @@ import type {
   VolumeInstrumentState,
 } from '../volume/volumeTypes';
 import type {
+  VolumeRandomizerFocus,
   VolumeRandomizerLocks,
   VolumeSeedLockBehavior,
 } from './volumeRandomizerTypes';
@@ -38,7 +39,21 @@ const STRUCTURED_VOLUME_SEED_PRESETS = VOLUME_SEED_PRESETS.filter(
   ),
 );
 
-export function createRandomVolumeSeedPatch(
+// Global and section seed rolls pick their preset pool from the Focus.
+export function createFocusVolumeSeedPatch(
+  state: VolumeInstrumentState,
+  locks: VolumeRandomizerLocks,
+  focus: VolumeRandomizerFocus,
+): Partial<VolumeInstrumentState> {
+  switch (focus) {
+    case 'random':
+      return createRandomVolumeSeedPatch(state, locks);
+    case 'structured':
+      return createStructuredVolumeSeedPatch(state, locks);
+  }
+}
+
+function createRandomVolumeSeedPatch(
   state: VolumeInstrumentState,
   locks: VolumeRandomizerLocks,
 ): Partial<VolumeInstrumentState> {
@@ -50,7 +65,7 @@ export function createRandomVolumeSeedPatch(
   );
 }
 
-export function createStructuredVolumeSeedPatch(
+function createStructuredVolumeSeedPatch(
   state: VolumeInstrumentState,
   locks: VolumeRandomizerLocks,
 ): Partial<VolumeInstrumentState> {

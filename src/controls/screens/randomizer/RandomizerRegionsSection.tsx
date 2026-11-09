@@ -2,6 +2,7 @@ import {
   getRuleNeighborhoodId,
 } from '../../../simulation/rules/ruleNeighborhood';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
+import { ControlOverrideNote } from '../../components/layout/ControlOverrideNote';
 import { RandomizerSectionShell } from '../../components/domain/randomizer/RandomizerSectionShell';
 import {
   REGION_LAYOUT_LABELS,
@@ -29,6 +30,11 @@ export function RandomizerRegionsSection() {
       sectionId="randomizer-regions"
       title="Regions"
     >
+      {!ruleSplit.enabled && (
+        <ControlOverrideNote>
+          Regions are off. These locks apply once they're on.
+        </ControlOverrideNote>
+      )}
       <RandomizerFieldLock
         lockTarget="regionLayout"
         title="Region layout"

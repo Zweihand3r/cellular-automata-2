@@ -6,11 +6,13 @@ import {
 } from '../../visual/visualLayerRandomizerContract';
 import {
   normalizeRandomizerFocus,
+  normalizeRandomizerPreference,
   normalizeRandomizerStyle,
   normalizeRuleRandomizerStrategy,
 } from '../randomizer/randomizerStrategyPersistence';
 import { VOLUME_RANDOMIZER_FOCUS_IDS } from '../randomizer/randomizerStrategyTypes';
 import {
+  initialVolumePreferCuratedRules,
   initialVolumeRandomizerStrategies,
   initialVolumeSeedLockBehavior,
 } from './volumeRandomizerDefaults';
@@ -24,7 +26,7 @@ import type {
 
 type PersistedVolumeRandomizerState = Pick<
   Partial<VolumeRandomizerState>,
-  'seedLockBehavior' | 'visualLayerColorLinks'
+  'preferCuratedRules' | 'seedLockBehavior' | 'visualLayerColorLinks'
 > & {
   locks?: Partial<VolumeRandomizerState['locks']>;
   strategies?: Partial<VolumeRandomizerStrategies>;
@@ -71,6 +73,10 @@ export function mergePersistedVolumeRandomizerState(
         initialVolumeRandomizerStrategies.visualFamily,
       ),
     },
+    preferCuratedRules: normalizeRandomizerPreference(
+      persisted?.preferCuratedRules,
+      initialVolumePreferCuratedRules,
+    ),
     seedLockBehavior: normalizeSeedLockBehavior(persisted?.seedLockBehavior),
     visualLayerColorLinks: {
       age: persisted?.visualLayerColorLinks?.age === true,

@@ -19,6 +19,7 @@ import {
 import type { VolumeInstrumentState } from './volume/volumeTypes';
 import {
   forceUnlockedVolumeRandomizerLocks,
+  initialVolumePreferCuratedRules,
   initialVolumeRandomizerStrategies,
   initialVolumeRandomizerLocks,
   initialVolumeSeedLockBehavior,
@@ -30,14 +31,14 @@ import {
 import { toggleVolumeRandomizerLock } from './volumeRandomizer/volumeRandomizerLockPolicy';
 import { mergePersistedVolumeRandomizerState } from './volumeRandomizer/volumeRandomizerPersistence';
 import type {
+  VisualFamilyStrategySelection,
   VolumeRandomizerStore,
-  VolumeRandomizerStrategies,
 } from './volumeRandomizer/volumeRandomizerTypes';
 import {
+  createFocusVolumeRulePatch,
   createRandomVolumeRuleForCurrentNeighborhoodPatch,
-  createRandomVolumeRulePatch,
 } from './volumeRandomizer/volumeRuleRandomizer';
-import { createRandomVolumeSeedPatch } from './volumeRandomizer/volumeSeedRandomizer';
+import { createFocusVolumeSeedPatch } from './volumeRandomizer/volumeSeedRandomizer';
 import {
   createRandomVolumeAgeGradientPatch,
   createRandomVolumeAgeGradientStopColorsPatch,
@@ -73,6 +74,7 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
       visualGenerationContext: createInitialVolumeVisualGenerationContext(),
       strategies: { ...initialVolumeRandomizerStrategies },
       locks: { ...initialVolumeRandomizerLocks },
+      preferCuratedRules: initialVolumePreferCuratedRules,
       seedLockBehavior: initialVolumeSeedLockBehavior,
       visualLayerColorLinks: { ...initialVolumeVisualLayerColorLinks },
       randomizeAgeGradient: () => {
@@ -100,16 +102,17 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
         );
       },
       randomizeAllInstrument: () => {
-        const { strategies } = get();
+        const { strategies, preferCuratedRules } = get();
         const familyPlan = createVolumeVisualFamilyGeneration(
-          strategies,
+          'any',
           createRandomBackgroundColor(),
         );
         applyVolumeInstrumentRandomizerPatch('instrument-randomizer', (state) =>
           createRandomVolumeInstrumentPatch(
             state,
             forceUnlockedVolumeRandomizerLocks,
-            strategies,
+            strategies.instrument,
+            preferCuratedRules,
             initialVolumeSeedLockBehavior,
             familyPlan,
           ));
@@ -120,10 +123,15 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
         });
       },
       randomizeInstrument: () => {
-        const { strategies, locks, seedLockBehavior } = get();
+        const {
+          strategies,
+          locks,
+          preferCuratedRules,
+          seedLockBehavior,
+        } = get();
         const familyPlan = !locks.visual
           ? createVolumeVisualFamilyGeneration(
-              strategies,
+              'any',
               locks.backgroundColor
                 ? useVolumeInstrumentStore.getState().backgroundColor
                 : createRandomBackgroundColor(),
@@ -133,7 +141,8 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
           createRandomVolumeInstrumentPatch(
             state,
             locks,
-            strategies,
+            strategies.instrument,
+            preferCuratedRules,
             seedLockBehavior,
             familyPlan,
           ));
@@ -195,7 +204,7 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
       randomizeVisualFamily: () => {
         const { locks, strategies } = get();
         const familyPlan = createVolumeVisualFamilyGeneration(
-          strategies,
+          strategies.visualFamily,
           useVolumeInstrumentStore.getState().backgroundColor,
         );
         applyVolumeInstrumentRandomizerPatch('visual-randomizer', (state) =>
@@ -211,20 +220,25 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
         applyVolumeRuleRandomizerPatch((state) =>
           createRandomVolumeRuleForCurrentNeighborhoodPatch(state, strategies.rule));
       },
+      // Section rolls are global rolls limited to one section; they run
+      // even when that section is locked but keep its field locks.
       randomizeRuleSection: () => {
-        const { locks, strategies } = get();
+        const { locks, preferCuratedRules, strategies } = get();
         applyVolumeRuleRandomizerPatch((state) =>
-          createRandomVolumeRulePatch(state, locks, strategies.rule));
+          createFocusVolumeRulePatch(state, locks, {
+            focus: strategies.instrument,
+            preferCuratedRules,
+          }));
       },
       randomizeSeedSection: () => {
-        const { locks } = get();
+        const { locks, strategies } = get();
         applyVolumeInstrumentRandomizerPatch('seed-randomizer', (state) =>
-          createRandomVolumeSeedPatch(state, locks));
+          createFocusVolumeSeedPatch(state, locks, strategies.instrument));
       },
       randomizeVisualSection: () => {
         const { locks, strategies } = get();
         const familyPlan = createVolumeVisualFamilyGeneration(
-          strategies,
+          'any',
           locks.backgroundColor
             ? useVolumeInstrumentStore.getState().backgroundColor
             : createRandomBackgroundColor(),
@@ -233,7 +247,6 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
           createRandomVolumeVisualPatch(
             state,
             locks,
-            strategies,
             strategies.instrument,
             familyPlan,
           ));
@@ -243,16 +256,11 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
           ),
         });
       },
-      resetRandomizerStrategies: () => {
-        set({
-          strategies: { ...initialVolumeRandomizerStrategies },
-          visualLayerColorLinks: { ...initialVolumeVisualLayerColorLinks },
-        });
-      },
       resetRandomizerLocks: () => set({ locks: { ...initialVolumeRandomizerLocks } }),
       setRandomizerStrategy: (target, strategy) => {
         set((state) => ({ strategies: { ...state.strategies, [target]: strategy } }));
       },
+      setPreferCuratedRules: (preferCuratedRules) => set({ preferCuratedRules }),
       setSeedLockBehavior: (seedLockBehavior) => set({ seedLockBehavior }),
       setVisualLayerColorLinked: (layer, linked) => {
         set((state) => ({
@@ -274,6 +282,7 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
       partialize: (state) => ({
         strategies: state.strategies,
         locks: state.locks,
+        preferCuratedRules: state.preferCuratedRules,
         seedLockBehavior: state.seedLockBehavior,
         visualLayerColorLinks: state.visualLayerColorLinks,
       }),
@@ -293,13 +302,15 @@ function applyVolumeRuleRandomizerPatch(
   }
 }
 
+// Global and section rolls pass 'any'; Visual style shuffles pass the
+// selector.
 function createVolumeVisualFamilyGeneration(
-  strategies: VolumeRandomizerStrategies,
+  selection: VisualFamilyStrategySelection,
   backgroundColor: string,
 ) {
   return {
     backgroundColor,
-    strategy: resolveVisualFamilyStrategy(strategies, '3d'),
+    strategy: resolveVisualFamilyStrategy(selection, '3d'),
   };
 }
 

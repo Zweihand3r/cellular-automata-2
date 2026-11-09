@@ -23,15 +23,15 @@ export function RandomizerSection({ onRandomizerOpen }: RandomizerSectionProps) 
       actionBar={(
         <RandomizerActionBar
           onConfigure={onRandomizerOpen}
-          showResetActions={false}
+          showResetLocks={false}
         />
       )}
       focusOptions={RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS}
       onConfigure={onRandomizerOpen}
+      onForceRandomize={randomizeAllInstrument}
       onInstrumentFocusChange={(focus) =>
         setRandomizerStrategy('instrument', focus)}
       onRandomize={randomizeInstrument}
-      onRandomizeAll={randomizeAllInstrument}
       selectedInstrumentFocus={selectedInstrumentFocus}
       sectionId="randomizer"
     />

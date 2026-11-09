@@ -22,6 +22,7 @@ import {
 import { toggleLockWithDependencies } from './randomizer/lockPolicy';
 import {
   forceUnlockedRandomizerLocks,
+  initialPreferCuratedRules,
   initialRandomizerStrategies,
   initialRandomizerLocks,
   initialSeedLockBehavior,
@@ -30,17 +31,18 @@ import {
 } from './randomizer/randomizerDefaults';
 import { mergePersistedRandomizerState } from './randomizer/randomizerPersistence';
 import {
+  createFocusRulePatch,
   createRandomRulePatch,
 } from './randomizer/ruleRandomizer';
-import { createRandomSeedPatch } from './randomizer/seedRandomizer';
+import { createFocusSeedPatch } from './randomizer/seedRandomizer';
 import type {
-  RandomizerStrategies,
   RandomizerStore,
+  VisualFamilyStrategySelection,
   VisualRandomizerOverride,
 } from './randomizer/randomizerTypes';
 import {
+  createGlobalVisualPatch,
   createLineageTonalGradientPatch,
-  createSectionVisualPatch,
 } from './randomizer/visualRandomizer';
 import {
   createRandomVisualFamilyPatch,
@@ -81,6 +83,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
       visualGenerationContext: createInitialVisualGenerationContext(),
       locks: initialRandomizerLocks,
       strategies: initialRandomizerStrategies,
+      preferCuratedRules: initialPreferCuratedRules,
       seedLockBehavior: initialSeedLockBehavior,
       visualLayerColorLinks: { ...initialVisualLayerColorLinks },
       visualRandomizerOverride: initialVisualRandomizerOverride,
@@ -88,6 +91,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
         const {
           strategies,
           locks,
+          preferCuratedRules,
           seedLockBehavior,
           visualRandomizerOverride,
         } = get();
@@ -96,7 +100,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
           visualRandomizerOverride,
         )
           ? createVisualFamilyGeneration(
-              strategies,
+              'any',
               resolveVisualFamilyBackground(locks.backgroundColor),
             )
           : undefined;
@@ -105,7 +109,8 @@ export const useRandomizerStore = create<RandomizerStore>()(
           createRandomInstrumentPatch(
             state,
             locks,
-            strategies,
+            strategies.instrument,
+            preferCuratedRules,
             seedLockBehavior,
             visualRandomizerOverride,
             familyGeneration,
@@ -121,13 +126,17 @@ export const useRandomizerStore = create<RandomizerStore>()(
         }
       },
       randomizeAllInstrument: () => {
-        const { strategies, visualRandomizerOverride } = get();
+        const {
+          strategies,
+          preferCuratedRules,
+          visualRandomizerOverride,
+        } = get();
         const familyGeneration = usesVisualFamilyGenerator(
           useInstrumentStore.getState(),
           visualRandomizerOverride,
         )
           ? createVisualFamilyGeneration(
-              strategies,
+              'any',
               createRandomBackgroundColor(),
             )
           : undefined;
@@ -136,7 +145,8 @@ export const useRandomizerStore = create<RandomizerStore>()(
           createRandomInstrumentPatch(
             state,
             forceUnlockedRandomizerLocks,
-            strategies,
+            strategies.instrument,
+            preferCuratedRules,
             initialSeedLockBehavior,
             visualRandomizerOverride,
             familyGeneration,
@@ -151,11 +161,13 @@ export const useRandomizerStore = create<RandomizerStore>()(
           });
         }
       },
+      // Section rolls are global rolls limited to one section; they run
+      // even when that section is locked but keep its field locks.
       randomizeSeedSection: () => {
-        const { locks } = get();
+        const { locks, strategies } = get();
 
         applyInstrumentRandomizerPatch('seed-randomizer', (state) =>
-          createRandomSeedPatch(state, locks),
+          createFocusSeedPatch(state, locks, strategies.instrument),
         );
       },
       randomizeVisualSection: () => {
@@ -165,16 +177,16 @@ export const useRandomizerStore = create<RandomizerStore>()(
           visualRandomizerOverride,
         )
           ? createVisualFamilyGeneration(
-              strategies,
+              'any',
               resolveVisualFamilyBackground(locks.backgroundColor),
             )
           : undefined;
 
         applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
-          createSectionVisualPatch(
+          createGlobalVisualPatch(
             state,
             locks,
-            strategies,
+            strategies.instrument,
             visualRandomizerOverride,
             familyGeneration,
           ),
@@ -189,10 +201,12 @@ export const useRandomizerStore = create<RandomizerStore>()(
         }
       },
       randomizeRuleSection: () => {
-        const { locks, strategies } = get();
+        const { locks, preferCuratedRules, strategies } = get();
 
         applyRuleRandomizerPatch((state) =>
-          createRandomRulePatch(state, strategies.rule, {
+          createFocusRulePatch(state, {
+            focus: strategies.instrument,
+            preferCuratedRules,
             randomizeNeighborhood: !locks.ruleNeighborhood,
           }),
         );
@@ -201,9 +215,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
         const { strategies } = get();
 
         applyRuleRandomizerPatch((state) =>
-          createRandomRulePatch(state, strategies.rule, {
-            randomizeNeighborhood: false,
-          }),
+          createRandomRulePatch(state, strategies.rule),
         );
       },
       randomizeAgeGradient: () => {
@@ -281,7 +293,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
       randomizeVisualFamily: () => {
         const { locks, strategies } = get();
         const familyGeneration = createVisualFamilyGeneration(
-          strategies,
+          strategies.visualFamily,
           useInstrumentStore.getState().backgroundColor,
         );
 
@@ -370,14 +382,11 @@ export const useRandomizerStore = create<RandomizerStore>()(
           },
         }));
       },
-      resetRandomizerStrategies: () => {
-        set({
-          strategies: { ...initialRandomizerStrategies },
-          visualLayerColorLinks: { ...initialVisualLayerColorLinks },
-        });
-      },
       resetRandomizerLocks: () => {
         set({ locks: { ...initialRandomizerLocks } });
+      },
+      setPreferCuratedRules: (preferCuratedRules) => {
+        set({ preferCuratedRules });
       },
       setSeedLockBehavior: (seedLockBehavior) => {
         set({ seedLockBehavior });
@@ -413,6 +422,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
       partialize: (state) => ({
         locks: state.locks,
         strategies: state.strategies,
+        preferCuratedRules: state.preferCuratedRules,
         seedLockBehavior: state.seedLockBehavior,
         visualLayerColorLinks: state.visualLayerColorLinks,
         visualRandomizerOverride: state.visualRandomizerOverride,
@@ -456,13 +466,15 @@ function applyRuleRandomizerPatch(
   applyInstrumentRandomizerPatch('rule-randomizer', () => patch);
 }
 
+// Global and section rolls pass 'any'; Visual style shuffles pass the
+// selector.
 function createVisualFamilyGeneration(
-  strategies: RandomizerStrategies,
+  selection: VisualFamilyStrategySelection,
   backgroundColor: string,
 ) {
   return {
     backgroundColor,
-    strategy: resolveVisualFamilyStrategy(strategies, '2d'),
+    strategy: resolveVisualFamilyStrategy(selection, '2d'),
   };
 }
 

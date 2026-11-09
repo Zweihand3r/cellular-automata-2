@@ -3,7 +3,7 @@
   gap: var(--control-gap-sm);
 }
 
-.randomizer-instrument-row {
+.randomizer-focus-row {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: var(--control-gap-md);
@@ -13,7 +13,7 @@
   font-weight: var(--control-label-weight);
 }
 
-.randomizer-instrument-controls {
+.randomizer-focus-controls {
   display: flex;
   justify-content: flex-end;
   gap: var(--control-gap-sm);
@@ -33,6 +33,6 @@
 }
 
 .randomizer-action-row .control-button,
-.randomizer-instrument-controls .control-button {
+.randomizer-focus-controls .control-button {
   min-width: 0;
 }

@@ -8,12 +8,10 @@ type RandomizerFieldLockProps = {
   title: string;
   value: string;
   detail?: string;
-  disabled?: boolean;
 };
 
 export function RandomizerFieldLock({
   detail,
-  disabled = false,
   lockTarget,
   title,
   value,
@@ -24,7 +22,6 @@ export function RandomizerFieldLock({
   return (
     <RandomizerFieldLockControl
       detail={detail}
-      disabled={disabled}
       isLocked={isLocked}
       title={title}
       value={value}

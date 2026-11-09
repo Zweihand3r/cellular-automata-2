@@ -29,14 +29,13 @@ import type { VolumeInstrumentState } from '../volume/volumeTypes';
 import type {
   VolumeRandomizerFocus,
   VolumeRandomizerLocks,
-  VolumeRandomizerStrategies,
 } from './volumeRandomizerTypes';
 
+// Global and section rolls ignore the Visual style selector.
 export function createRandomVolumeVisualPatch(
   state: VolumeInstrumentState,
   locks: VolumeRandomizerLocks,
-  strategies: VolumeRandomizerStrategies,
-  instrumentFocus: VolumeRandomizerFocus = 'random',
+  instrumentFocus: VolumeRandomizerFocus,
   visualFamilyPlan?: VisualFamilyGenerationPlan,
 ): Partial<VolumeInstrumentState> {
   const composition = locks.composition
@@ -59,7 +58,7 @@ export function createRandomVolumeVisualPatch(
     backgroundColor: visualFamilyPlan?.backgroundColor,
     stateCount: state.stateCount,
     strategy: visualFamilyPlan?.strategy
-      ?? resolveVisualFamilyStrategy(strategies, '3d'),
+      ?? resolveVisualFamilyStrategy('any', '3d'),
     trailOnset,
   });
 

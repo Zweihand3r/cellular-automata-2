@@ -7,6 +7,7 @@ import {
 } from '../../visual/visualLayerRandomizerContract';
 import { normalizeRandomizerLocks } from './lockPolicy';
 import {
+  initialPreferCuratedRules,
   initialRandomizerStrategies,
   initialSeedLockBehavior,
   initialVisualLayerColorLinks,
@@ -14,6 +15,7 @@ import {
 } from './randomizerDefaults';
 import {
   normalizeRandomizerFocus,
+  normalizeRandomizerPreference,
   normalizeRandomizerStyle,
   normalizeRuleRandomizerStrategy,
 } from './randomizerStrategyPersistence';
@@ -29,6 +31,7 @@ import type {
 type PersistedRandomizerState =
   & Pick<
       Partial<RandomizerState>,
+      | 'preferCuratedRules'
       | 'seedLockBehavior'
       | 'visualLayerColorLinks'
       | 'visualRandomizerOverride'
@@ -92,6 +95,10 @@ export function mergePersistedRandomizerState(
         initialRandomizerStrategies.visualFamily,
       ),
     },
+    preferCuratedRules: normalizeRandomizerPreference(
+      persisted?.preferCuratedRules,
+      initialPreferCuratedRules,
+    ),
     seedLockBehavior: normalizeSeedLockBehavior(
       persisted?.seedLockBehavior,
     ),

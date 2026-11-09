@@ -8,13 +8,11 @@ import {
 
 export function VolumeRandomizerFieldLock({
   detail,
-  disabled = false,
   lockTarget,
   title,
   value,
 }: {
   detail?: string;
-  disabled?: boolean;
   lockTarget: VolumeRandomizerLockSection;
   title: string;
   value: string;
@@ -29,7 +27,6 @@ export function VolumeRandomizerFieldLock({
   return (
     <RandomizerFieldLockControl
       detail={detail}
-      disabled={disabled}
       isLocked={isLocked}
       title={title}
       value={value}

@@ -1,18 +1,15 @@
 import type { InstrumentState } from '../instrument/instrumentTypes';
 import { createRandomRegionLayoutPatch } from './regionRandomizer';
 import {
-  createRandomRegionBRulePatch,
-  createRandomRulePatch,
+  createFocusRegionBRulePatch,
+  createFocusRulePatch,
 } from './ruleRandomizer';
 import {
-  createBloomSeedPatch,
+  createFocusSeedPatch,
   createLockedSeedPatch,
-  createRandomSeedPatch,
-  createStructuredSeedPatch,
 } from './seedRandomizer';
 import type {
   InstrumentRandomizerFocus,
-  RandomizerStrategies,
   RandomizerLocks,
   SeedLockBehavior,
   VisualRandomizerOverride,
@@ -20,29 +17,17 @@ import type {
 import { createGlobalVisualPatch } from './visualRandomizer';
 import type { VisualFamilyGenerationPlan } from './visualFamilyRandomizer';
 
-type GlobalRandomizerContext = {
-  instrumentFocus: InstrumentRandomizerFocus;
-  locks: RandomizerLocks;
-  strategies: RandomizerStrategies;
-  seedLockBehavior: SeedLockBehavior;
-  visualRandomizerOverride: VisualRandomizerOverride;
-};
-
+// Global rolls read only the Focus, the curated-rule preference, and locks;
+// section selectors steer their own shuffles.
 export function createRandomInstrumentPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
-  strategies: RandomizerStrategies,
+  focus: InstrumentRandomizerFocus,
+  preferCuratedRules: boolean,
   seedLockBehavior: SeedLockBehavior,
   visualRandomizerOverride: VisualRandomizerOverride,
   visualFamilyPlan?: VisualFamilyGenerationPlan,
 ): Partial<InstrumentState> {
-  const context: GlobalRandomizerContext = {
-    instrumentFocus: strategies.instrument,
-    locks,
-    strategies,
-    seedLockBehavior,
-    visualRandomizerOverride,
-  };
   const patch: Partial<InstrumentState> = {};
   let workingState = state;
   const applySectionPatch = (sectionPatch: Partial<InstrumentState>) => {
@@ -51,29 +36,37 @@ export function createRandomInstrumentPatch(
   };
 
   if (!locks.rule) {
-    applySectionPatch(createGlobalRulePatch(workingState, context));
+    applySectionPatch(createFocusRulePatch(workingState, {
+      focus,
+      preferCuratedRules,
+      randomizeNeighborhood: !locks.ruleNeighborhood,
+    }));
   }
 
   if (workingState.ruleSplit.enabled && !locks.regionBRule) {
-    applySectionPatch(createGlobalRegionBRulePatch(workingState, context));
+    applySectionPatch(createFocusRegionBRulePatch(workingState, {
+      focus,
+      preferCuratedRules,
+    }));
   }
 
   if (workingState.ruleSplit.enabled && !locks.regionLayout) {
-    applySectionPatch(createRandomRegionLayoutPatch(
-      workingState,
-      context.instrumentFocus,
-    ));
+    applySectionPatch(createRandomRegionLayoutPatch(workingState, focus));
   }
 
-  applySectionPatch(createGlobalSeedPatch(workingState, context));
+  applySectionPatch(createGlobalSeedPatch(
+    workingState,
+    locks,
+    focus,
+    seedLockBehavior,
+  ));
 
   if (!locks.visual) {
     applySectionPatch(createGlobalVisualPatch(
       workingState,
-      context.locks,
-      context.strategies,
-      context.instrumentFocus,
-      context.visualRandomizerOverride,
+      locks,
+      focus,
+      visualRandomizerOverride,
       visualFamilyPlan,
     ));
   }
@@ -81,47 +74,13 @@ export function createRandomInstrumentPatch(
   return patch;
 }
 
-function createGlobalRulePatch(
-  state: InstrumentState,
-  context: GlobalRandomizerContext,
-): Partial<InstrumentState> {
-  return createRandomRulePatch(
-    state,
-    context.strategies.rule,
-    {
-      focus: context.instrumentFocus,
-      randomizeNeighborhood: !context.locks.ruleNeighborhood,
-    },
-  );
-}
-
-function createGlobalRegionBRulePatch(
-  state: InstrumentState,
-  context: GlobalRandomizerContext,
-): Partial<InstrumentState> {
-  return createRandomRegionBRulePatch(
-    state,
-    context.strategies.rule,
-    {
-      focus: context.instrumentFocus,
-    },
-  );
-}
-
 function createGlobalSeedPatch(
   state: InstrumentState,
-  context: GlobalRandomizerContext,
+  locks: RandomizerLocks,
+  focus: InstrumentRandomizerFocus,
+  seedLockBehavior: SeedLockBehavior,
 ): Partial<InstrumentState> {
-  if (context.locks.seed) {
-    return createLockedSeedPatch(state, context.seedLockBehavior);
-  }
-
-  switch (context.instrumentFocus) {
-    case 'random':
-      return createRandomSeedPatch(state, context.locks);
-    case 'structured':
-      return createStructuredSeedPatch(state, context.locks);
-    case 'bloom':
-      return createBloomSeedPatch(state, context.locks);
-  }
+  return locks.seed
+    ? createLockedSeedPatch(state, seedLockBehavior)
+    : createFocusSeedPatch(state, locks, focus);
 }

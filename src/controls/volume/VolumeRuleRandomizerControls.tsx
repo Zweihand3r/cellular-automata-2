@@ -17,7 +17,7 @@ export function VolumeRuleRandomizerControls() {
 
   return (
     <RuleRandomizerControlsView
-      ariaLabel="Volume rule randomizer mode"
+      ariaLabel="Randomize volume rule from"
       mode={mode}
       onModeChange={(nextMode) =>
         setRandomizerStrategy('rule', nextMode)}

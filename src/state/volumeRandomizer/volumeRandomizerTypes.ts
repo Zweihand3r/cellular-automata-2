@@ -52,6 +52,7 @@ export type VolumeRandomizerState = {
   visualGenerationContext: VisualGenerationContext;
   strategies: VolumeRandomizerStrategies;
   locks: VolumeRandomizerLocks;
+  preferCuratedRules: boolean;
   seedLockBehavior: VolumeSeedLockBehavior;
   visualLayerColorLinks: VolumeVisualLayerColorLinks;
 };
@@ -70,12 +71,12 @@ export type VolumeRandomizerActions = {
   randomizeRuleSection: () => void;
   randomizeSeedSection: () => void;
   randomizeVisualSection: () => void;
-  resetRandomizerStrategies: () => void;
   resetRandomizerLocks: () => void;
   setRandomizerStrategy: <TTarget extends VolumeRandomizerStrategyTarget>(
     target: TTarget,
     strategy: VolumeRandomizerStrategies[TTarget],
   ) => void;
+  setPreferCuratedRules: (preferCuratedRules: boolean) => void;
   setSeedLockBehavior: (behavior: VolumeSeedLockBehavior) => void;
   setVisualLayerColorLinked: (
     layer: VisualLayerId,

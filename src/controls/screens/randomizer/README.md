@@ -1,21 +1,42 @@
 # Randomizer screen
 
-This folder edits randomization behavior: field/section locks, Rule modes,
-Instrument focus, gradient Styles, and section/full-instrument roll actions.
-Ordinary instrument values remain in their normal editors.
+This folder edits randomization behavior: field/section locks, Rule
+Randomize sources, Focus and Prefer curated rules, gradient Styles, and
+section/full-instrument roll actions. Ordinary instrument values remain in
+their normal editors.
 
-Both instruments group user choices in a typed `strategies` object. Rule uses
-Any/Curated/Variations/Procedural, instrument strategy is labelled Focus, and
-visual strategies are labelled Styles. Focus options differ per instrument
-(2D adds Bloom), so 2D and Volume wrappers pass their own option list to the
-shared Focus views. Runtime weighting, regional generation,
-eligibility, and lock semantics belong to
+Both instruments group user choices in a typed `strategies` object. Rule's
+Randomize selector offers Any/Curated/Variations/Procedural (the internal rule
+`mode`), instrument strategy is labelled Focus, and visual strategies are
+labelled Styles. Focus options differ per instrument (2D adds Bloom), so 2D and
+Volume wrappers pass their own option list to the shared Focus views.
+
+Only Focus, Prefer curated rules, and locks shape global and section rolls; a
+section roll is a global roll limited to that section. The switch sits under
+Focus in the shared action bar and steers only those rule rolls; it is neither
+a lock nor a shuffle selector. Every other selector sits beside its own
+shuffle button and steers only that shuffle; anything that should survive a
+roll needs a lock, not a selector.
+
+The shared action bar follows the same row pattern: Focus sits beside the
+Randomize shuffle, and Force Randomize runs that roll with every lock treated
+as off, leaving the locks set. The home panel pairs it with Configure Locks,
+which opens this screen; this screen pairs it with Reset Locks. There is no
+bulk reset for selectors: each one is visible beside its own shuffle. Runtime
+weighting, regional generation, eligibility, and lock semantics belong to
 [state/randomizer](../../../state/randomizer/README.md).
 
 ## Adding controls
 
 - Field locks use `RandomizerFieldLock` here and compact `LockToggle` beside
   the ordinary editor. Switch/phase-length controls receive the matching lock.
+- This screen shows every lock in one place, always clickable, even when its
+  field or feature does not apply right now (regions off, Image or Fixed
+  seeds, patterns without variants). Show N/A or a short note instead of
+  disabling the lock. Such a lock usually waits until its field is next used;
+  a lock with an immediate side effect says so in its note. Variant's note
+  always ends "Locks Mode too" because of the
+  [Variant/Mode dependency](../../../state/randomizer/README.md#seed-weights-and-locks).
 - Section locks stay on section headers and randomizer target sections.
 - Region A uses the normal Rule lock; Region B has its own Rule lock. Region
   layout exposes one lock for the complete selector.

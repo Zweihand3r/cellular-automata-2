@@ -20,6 +20,7 @@ import {
 } from '../../utilities/randomUtils';
 import type { InstrumentState } from '../instrument/instrumentTypes';
 import type {
+  InstrumentRandomizerFocus,
   RandomizerLocks,
   SeedLockBehavior,
 } from './randomizerTypes';
@@ -60,7 +61,23 @@ const POINT_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
   preset.id === 'filled-rectangle',
 );
 
-export function createRandomSeedPatch(
+// Global and section seed rolls pick their preset pool from the Focus.
+export function createFocusSeedPatch(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+  focus: InstrumentRandomizerFocus,
+): Partial<InstrumentState> {
+  switch (focus) {
+    case 'random':
+      return createRandomSeedPatch(state, locks);
+    case 'structured':
+      return createStructuredSeedPatch(state, locks);
+    case 'bloom':
+      return createBloomSeedPatch(state, locks);
+  }
+}
+
+function createRandomSeedPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
 ): Partial<InstrumentState> {
@@ -76,7 +93,7 @@ export function createLockedSeedPatch(
     : {};
 }
 
-export function createStructuredSeedPatch(
+function createStructuredSeedPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
 ): Partial<InstrumentState> {
@@ -85,7 +102,7 @@ export function createStructuredSeedPatch(
 
 // Bloom grows from one small centred patch, or from a single cell when every
 // active rule can birth from one neighbour.
-export function createBloomSeedPatch(
+function createBloomSeedPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
 ): Partial<InstrumentState> {

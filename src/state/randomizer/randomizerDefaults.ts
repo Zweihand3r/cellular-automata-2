@@ -59,6 +59,7 @@ export const initialRandomizerStrategies: RandomizerStrategies = {
   visualFamily: 'any',
 };
 
+export const initialPreferCuratedRules = true;
 export const initialSeedLockBehavior: SeedLockBehavior = 'keep-grid';
 export const initialVisualLayerColorLinks: VisualLayerColorLinks = {
   age: false,

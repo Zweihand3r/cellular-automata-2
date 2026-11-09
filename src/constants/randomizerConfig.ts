@@ -40,7 +40,7 @@ type RuleRollConfig<
   Profile extends string,
   Focus extends string,
 > = {
-  sourceWeights: Weights<RuleRandomizerSource>;
+  sourceWeights: ByFocus<Focus, Weights<RuleRandomizerSource>>;
   neighborhoodWeights: Weights<Neighborhood>;
   stateFamilyWeights: Weights<RuleStateFamily>;
   stateCountBandWeights: Weights<RuleStateCountBandId>;
@@ -177,7 +177,14 @@ export const RANDOMIZER_CONFIG = {
       },
     },
     rule: {
-      sourceWeights: { curated: 0.55, variation: 0.3, procedural: 0.15 },
+      // With Prefer curated rules off, global and section rolls pick a
+      // source per focus; Random is also the Any shuffle mix. Keep Procedural
+      // above zero: every neighbourhood can supply it.
+      sourceWeights: {
+        random: { curated: 0.55, variation: 0.3, procedural: 0.15 },
+        structured: { curated: 0.55, variation: 0.3, procedural: 0.15 },
+        bloom: { curated: 0.45, variation: 0.25, procedural: 0.3 },
+      },
       neighborhoodWeights: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
       stateFamilyWeights: { binary: 0.6, generations: 0.4 },
       stateCountBandWeights: { short: 0.68, medium: 0.24, long: 0.08 },
@@ -304,7 +311,10 @@ export const RANDOMIZER_CONFIG = {
       afterRefractoryChance: { random: 0.65, structured: 1 },
     },
     rule: {
-      sourceWeights: { curated: 0.55, variation: 0.3, procedural: 0.15 },
+      sourceWeights: {
+        random: { curated: 0.55, variation: 0.3, procedural: 0.15 },
+        structured: { curated: 0.55, variation: 0.3, procedural: 0.15 },
+      },
       neighborhoodWeights: { 'von-neumann-6': 1, 'moore-26': 1 },
       stateFamilyWeights: { binary: 0.6, generations: 0.4 },
       stateCountBandWeights: { short: 0.68, medium: 0.24, long: 0.08 },

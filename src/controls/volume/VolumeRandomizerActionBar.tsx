@@ -6,10 +6,10 @@ import { VOLUME_RANDOMIZER_FOCUS_OPTIONS } from '../components/domain/randomizer
 
 export function VolumeRandomizerActionBar({
   onConfigure,
-  showResetActions = true,
+  showResetLocks = true,
 }: {
   onConfigure?: () => void;
-  showResetActions?: boolean;
+  showResetLocks?: boolean;
 }) {
   const randomizeAllInstrument = useVolumeRandomizerStore(
     (state) => state.randomizeAllInstrument,
@@ -17,14 +17,17 @@ export function VolumeRandomizerActionBar({
   const randomizeInstrument = useVolumeRandomizerStore(
     (state) => state.randomizeInstrument,
   );
-  const resetRandomizerStrategies = useVolumeRandomizerStore(
-    (state) => state.resetRandomizerStrategies,
+  const preferCuratedRules = useVolumeRandomizerStore(
+    (state) => state.preferCuratedRules,
   );
   const resetRandomizerLocks = useVolumeRandomizerStore(
     (state) => state.resetRandomizerLocks,
   );
   const selectedInstrumentFocus = useVolumeRandomizerStore(
     (state) => state.strategies.instrument,
+  );
+  const setPreferCuratedRules = useVolumeRandomizerStore(
+    (state) => state.setPreferCuratedRules,
   );
   const setRandomizerStrategy = useVolumeRandomizerStore(
     (state) => state.setRandomizerStrategy,
@@ -34,14 +37,15 @@ export function VolumeRandomizerActionBar({
     <RandomizerActionBarView
       focusOptions={VOLUME_RANDOMIZER_FOCUS_OPTIONS}
       onConfigure={onConfigure}
+      onForceRandomize={randomizeAllInstrument}
       onInstrumentFocusChange={(focus) =>
         setRandomizerStrategy('instrument', focus)}
+      onPreferCuratedRulesChange={setPreferCuratedRules}
       onRandomize={randomizeInstrument}
-      onRandomizeAll={randomizeAllInstrument}
-      onResetStrategies={resetRandomizerStrategies}
       onResetLocks={resetRandomizerLocks}
+      preferCuratedRules={preferCuratedRules}
       selectedInstrumentFocus={selectedInstrumentFocus}
-      showResetActions={showResetActions}
+      showResetLocks={showResetLocks}
     />
   );
 }

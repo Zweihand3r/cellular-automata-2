@@ -62,13 +62,20 @@ Spiral layout; layout rolls retain both straight spokes and 1..6-arm spirals.
 
 [ruleRandomizerContract.ts](ruleRandomizerContract.ts) shares requests, results,
 and selection; 2D and Volume retain domain-specific variation/procedural
-generators. UI modes are Curated, Variations, Procedural, and Any (internal
-`mixed`). Results record exact-preset, variation-anchor, or procedural origin.
+generators. The Randomize selector offers Curated, Variations, Procedural, and
+Any (internal `mode`, Any as `mixed`); only rule shuffles use it, and they
+keep the current neighbourhood. Global and section rolls apply an exact
+eligible preset when Prefer curated rules is on, falling back to Procedural,
+and otherwise take source weights from the Focus. Results record
+exact-preset, variation-anchor, or procedural origin.
 
 Selection proceeds neighbourhood -> Binary/Generations family -> preset after
 eligibility filtering. This prevents a large catalogue from biasing
-neighbourhood choice. Curated applies exact rules; Variations and Procedural
-return Custom. Named weights/chances are per instrument in
+neighbourhood choice. Shuffles keep the current neighbourhood; focus rolls
+resolve the neighbourhood first and keep only sources with an eligible anchor
+there, so a filtered focus catalogue cannot bias it either.
+Curated applies exact rules; Variations and Procedural return Custom. Named
+weights/chances are per instrument in
 [randomizerConfig.ts](../../constants/randomizerConfig.ts); state-count bands
 and actual mutation/generation remain here.
 

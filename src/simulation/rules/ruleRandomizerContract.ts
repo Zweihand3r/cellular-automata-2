@@ -1,5 +1,10 @@
 import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
-import { pickWeighted, pickWeightedKey, type RandomSource } from '../../utilities/randomUtils';
+import {
+  pickWeighted,
+  pickWeightedKey,
+  type RandomSource,
+  type Weights,
+} from '../../utilities/randomUtils';
 import {
   getRuleCatalogEntryKey,
   normalizeOuterTotalisticRule,
@@ -111,14 +116,41 @@ export function resolveRuleRandomizerSource(
   random: RandomSource = Math.random,
 ): RuleRandomizerSource {
   if (mode === 'mixed') {
+    // Any shuffles use the broad Random focus mix.
     return pickWeightedKey(
-      RANDOMIZER_CONFIG[instrumentId].rule.sourceWeights,
+      RANDOMIZER_CONFIG[instrumentId].rule.sourceWeights.random,
       undefined,
       random,
     );
   }
 
   return mode === 'variations' ? 'variation' : mode;
+}
+
+// Focus rolls choose the neighbourhood first, then a source it can supply.
+// Procedural is always available. Preferring curated rules takes the exact
+// preset whenever an eligible anchor exists and skips the source weights.
+export function resolveFocusRuleRandomizerSource(
+  {
+    anchorAvailable,
+    preferCuratedRules,
+    sourceWeights,
+  }: {
+    anchorAvailable: boolean;
+    preferCuratedRules: boolean;
+    sourceWeights: Weights<RuleRandomizerSource>;
+  },
+  random: RandomSource = Math.random,
+): RuleRandomizerSource {
+  if (preferCuratedRules) {
+    return anchorAvailable ? 'curated' : 'procedural';
+  }
+
+  return pickWeightedKey(
+    sourceWeights,
+    anchorAvailable ? undefined : ['procedural'],
+    random,
+  );
 }
 
 export function isRuleRandomizerMode(

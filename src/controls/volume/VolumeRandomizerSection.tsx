@@ -26,15 +26,15 @@ export function VolumeRandomizerSection({
       actionBar={(
         <VolumeRandomizerActionBar
           onConfigure={onRandomizerOpen}
-          showResetActions={false}
+          showResetLocks={false}
         />
       )}
       focusOptions={VOLUME_RANDOMIZER_FOCUS_OPTIONS}
       onConfigure={onRandomizerOpen}
+      onForceRandomize={randomizeAllInstrument}
       onInstrumentFocusChange={(focus) =>
         setRandomizerStrategy('instrument', focus)}
       onRandomize={randomizeInstrument}
-      onRandomizeAll={randomizeAllInstrument}
       selectedInstrumentFocus={selectedInstrumentFocus}
       sectionId="volume-randomizer"
     />

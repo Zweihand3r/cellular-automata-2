@@ -60,7 +60,7 @@ export function RandomizeToolbarContext<TFocus extends string>({
     >
       {page === 'strategy' ? (
         <ToolbarOptionPanel
-          ariaLabel="Instrument randomizer focus"
+          ariaLabel="Randomizer focus"
           autoFocus={autoFocus}
           items={focusItems}
           title="Randomizer focus"

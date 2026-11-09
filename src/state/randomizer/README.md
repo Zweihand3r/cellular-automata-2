@@ -37,24 +37,45 @@ target or expand focus eligibility to recover. Fixed/image retention,
 region clamping, parameter mutation/stabilization, and application remain in
 their owners. Per-call `mutationChance` overrides remain supported.
 
+Variant is tied to Mode in both instruments ([lockPolicy.ts](lockPolicy.ts) and
+its Volume twin): locking Variant also locks Mode at once, and unlocking Mode
+also unlocks Variant. With Image or Fixed seeds, or a pattern without variants,
+a Variant lock therefore keeps the current seed source or pattern from the
+next roll; the Randomizer screen's Variant note says so.
+
 ## Global focus
 
-Global rolls take the instrument strategy labelled Focus; section rolls use
-Random. Random is the broad roll. Other focuses shape every unlocked section
-toward one family of behaviour without bypassing locks, retained fixed/image
-seeds, or the current region on/off state. 2D offers Random, Structured, and
-Bloom; Volume offers Random and Structured. A later Any will pick among the
-other focuses. Focus-keyed config records need an entry for every focus of
-their instrument.
+A global roll reads only the Focus, Prefer curated rules, and the locks; Force
+Randomize is the same roll with every lock treated as off, leaving the locks
+set. A section roll (Rule, Seed, or Visual, from a section header or the
+toolbar) is the same roll limited to that section: it runs even when that
+section is locked but keeps its field locks. Rule Randomize, Visual style,
+Tonal style, and layer Styles steer only their own shuffle buttons; to keep
+something through a global or section roll, lock it. Random is the broad roll.
+Other focuses shape every unlocked section toward one family of behaviour
+without bypassing locks, retained fixed/image seeds, or the current region
+on/off state. 2D offers Random, Structured, and Bloom; Volume offers Random and
+Structured. A later Any will pick among the other focuses. Focus-keyed config
+records need an entry for every focus of their instrument.
+
+Focus rule rolls respect the action's locks, pick or keep the neighbourhood,
+then find that focus's eligible anchors there. Prefer curated rules (on by
+default, persisted per instrument) applies an exact eligible preset whenever
+one exists and the focus's procedural profile otherwise, so Variations are
+skipped. With it off, the roll picks Curated, Variation, or Procedural from
+that focus's `rule.sourceWeights`, and a source without an eligible anchor
+drops out. Either way catalogue coverage cannot skew neighbourhood choice, and
+a locked neighbourhood always gets a rule, though small curated pools may
+repeat. Every focus needs a nonzero Procedural weight. Random's weights are
+also the mix for Any rule shuffles.
 
 - **Structured:** geometric seed subset, balanced/maze/sparse-geometry
   procedural profiles, no organic region layouts, age-led compositions with
   short unlooped age.
 - **Bloom (2D):** Curated and Variation anchors come from presets tagged
   `blooming` (Life without Death family, H-trees, Coral, Ulam-Warburton,
-  and similar growth rules); Procedural uses the `bloom` profile. A locked
-  neighbourhood without blooming presets leaves Curated/Variations unchanged,
-  while Any falls back to Procedural. The seed is a small centred square of
+  and similar growth rules); Procedural uses the `bloom` profile and is the
+  only source where no preset is tagged. The seed is a small centred square of
   compact presets, or a single cell when every active rule births from one
   neighbour and seed mode, region, and inversion are free. Visuals favour age:
   short looped age draws growth rings, long unlooped age a gradient behind the
@@ -68,11 +89,11 @@ domain-specific mutation stay Rule-owned. Volume variation-profile weights are
 independent of procedural weights.
 
 With 2D regions enabled, global randomization independently generates both
-unlocked rules from the shared Rule strategy; Region B has a separate lock and
-a short retry when it exactly matches A. Rule-section randomization targets A.
-The layout lock protects the whole selector. Layout rolls preserve inversion;
-Structured excludes organic layouts. Position distributions and other region
-parameters belong to [regionRandomizer.ts](regionRandomizer.ts).
+unlocked rules from the Focus and curated preference; Region B has a separate
+lock and a short retry when it exactly matches A. Rule-section randomization
+targets A. The layout lock protects the whole selector. Layout rolls preserve
+inversion; Structured excludes organic layouts. Position distributions and
+other region parameters belong to [regionRandomizer.ts](regionRandomizer.ts).
 
 ## Visuals and ownership
 

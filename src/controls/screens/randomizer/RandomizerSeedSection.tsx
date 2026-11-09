@@ -25,6 +25,12 @@ export function RandomizerSeedSection() {
   const pattern = getSeedPattern(seedPatternId);
   const isImageMode = seedModeId === 'image';
   const isFixedMode = seedModeId === 'fixed';
+  // Locks stay clickable when the current seed ignores a field; this says why.
+  const retainedSeedNote = isImageMode
+    ? 'Not used by Image seeds'
+    : isFixedMode
+      ? 'Not used by Fixed seeds'
+      : undefined;
   const fixedPatternName = isFixedMode
     ? getPatternDefinition(fixedSeedPattern.patternId).name
     : undefined;
@@ -39,6 +45,11 @@ export function RandomizerSeedSection() {
         (option) => option.value === seedParameters[variantControl.id],
       )?.label ?? String(seedParameters[variantControl.id] ?? variantControl.defaultValue)
     : 'N/A';
+  // Locking Variant locks Mode at once (see lockPolicy), even when there is
+  // no variant to keep, so the note always says so.
+  const variantNote = `${hasVariant
+    ? variantControl.label
+    : retainedSeedNote ?? 'No variants'} · Locks Mode too`;
   const ageStampLabel = SEED_AGE_STAMP_OPTIONS.find(
     (option) => option.value === seedAgeStampMode,
   )?.label ?? seedAgeStampMode;
@@ -59,31 +70,27 @@ export function RandomizerSeedSection() {
         value={isImageMode ? 'Image' : isFixedMode ? 'Fixed' : pattern.name}
       />
       <RandomizerFieldLock
-        disabled={isImageMode || isFixedMode}
         lockTarget="seedRegion"
         title="Area"
-        value={isImageMode || isFixedMode
+        value={retainedSeedNote
           ? 'N/A'
           : seedRegionIsFull(seedRegion, gridMetrics)
             ? 'Full grid'
             : `${seedRegion.width} × ${seedRegion.height}`}
-        detail={
-          !isImageMode
-          && !isFixedMode
-          && (seedRegion.xOffset !== 0 || seedRegion.yOffset !== 0)
+        detail={retainedSeedNote ?? (
+          seedRegion.xOffset !== 0 || seedRegion.yOffset !== 0
             ? `Offset ${seedRegion.xOffset}, ${seedRegion.yOffset}`
             : undefined
-        }
+        )}
       />
       <RandomizerFieldLock
-        detail={hasVariant ? variantControl.label : undefined}
-        disabled={!hasVariant}
+        detail={variantNote}
         lockTarget="seedVariant"
         title="Variant"
         value={variantValue}
       />
       <RandomizerFieldLock
-        disabled={isImageMode}
+        detail={isImageMode ? retainedSeedNote : undefined}
         lockTarget="seedAgeStamp"
         title="Age Stamp"
         value={isImageMode ? 'N/A' : ageStampLabel}

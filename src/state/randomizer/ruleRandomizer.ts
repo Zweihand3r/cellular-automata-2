@@ -24,6 +24,7 @@ import {
   createCuratedRuleRandomizerResult,
   createProceduralRuleRandomizerResult,
   createVariationRuleRandomizerResult,
+  resolveFocusRuleRandomizerSource,
   resolveRuleRandomizerSource,
   selectCuratedRulePreset,
   selectRuleRandomizerNeighborhood,
@@ -31,6 +32,7 @@ import {
   type RandomSource,
   type RuleRandomizerMode,
   type RuleRandomizerResult,
+  type RuleRandomizerSource,
 } from '../../simulation/rules/ruleRandomizerContract';
 import {
   RULE_NEIGHBORHOODS,
@@ -53,8 +55,20 @@ import type { InstrumentRandomizerFocus } from './randomizerStrategyTypes';
 
 type RuleRandomizationOptions = {
   randomizeNeighborhood: boolean;
-  focus?: InstrumentRandomizerFocus;
 };
+
+type FocusRuleOptions = {
+  focus: InstrumentRandomizerFocus;
+  preferCuratedRules: boolean;
+};
+
+type FocusRuleRandomizationOptions = RuleRandomizationOptions
+  & FocusRuleOptions;
+
+type InstrumentRuleRandomizerResult =
+  RuleRandomizerResult<'2d', RuleNeighborhoodId>;
+type StandardRuleCatalogEntry =
+  RuleCatalogEntry<'2d', StandardRuleNeighborhoodId>;
 
 const REGION_B_DISTINCT_RULE_ATTEMPTS = 4;
 
@@ -67,61 +81,40 @@ const FOCUS_CURATED_RULE_TRAITS: Readonly<
   bloom: ['blooming'],
 };
 
+// Rule shuffles follow the Randomize selector and keep the neighbourhood.
 export function createRandomRulePatch(
   state: InstrumentState,
   mode: RuleRandomizerMode,
-  options: RuleRandomizationOptions,
 ): Partial<InstrumentState> {
-  const result = createRuleRandomizerResult(
+  return createRulePatch(
     state,
-    mode,
-    options,
+    createRuleRandomizerResult(state, mode),
   );
-
-  if (result === undefined) {
-    return {};
-  }
-
-  const nextNeighborhoodId = result.domain.neighborhoodId;
-  const currentNeighborhoodId = getRuleNeighborhoodId(
-    state.ruleNeighborhoodMask,
-  );
-
-  if (!isStandardRuleNeighborhoodId(nextNeighborhoodId)) {
-    return {
-      rule: createInstrumentRule(result),
-      rulePresetSource: null,
-    };
-  }
-
-  return {
-    rule: createInstrumentRule(result),
-    rulePresetSource: createRandomRulePresetSource(result),
-    previousCustomRuleNeighborhoodMask:
-      currentNeighborhoodId === 'custom'
-        ? createRuleNeighborhoodMask(state.ruleNeighborhoodMask.offsets)
-        : state.previousCustomRuleNeighborhoodMask,
-    ruleNeighborhoodMask: createRuleNeighborhoodPresetMask(
-      nextNeighborhoodId,
-    ),
-  };
 }
 
-export function createRandomRegionBRulePatch(
+// Global and section rolls follow the Focus and curated preference, not the
+// Randomize selector.
+export function createFocusRulePatch(
   state: InstrumentState,
-  mode: RuleRandomizerMode,
-  options: Pick<RuleRandomizationOptions, 'focus'> = {},
+  options: FocusRuleRandomizationOptions,
+): Partial<InstrumentState> {
+  return createRulePatch(
+    state,
+    createFocusRuleRandomizerResult(state, options),
+  );
+}
+
+export function createFocusRegionBRulePatch(
+  state: InstrumentState,
+  options: FocusRuleOptions,
   random: RandomSource = Math.random,
 ): Partial<InstrumentState> {
-  let result = createRuleRandomizerResult(
+  const createResult = () => createFocusRuleRandomizerResult(
     state,
-    mode,
-    {
-      randomizeNeighborhood: false,
-      ...options,
-    },
+    { ...options, randomizeNeighborhood: false },
     random,
   );
+  let result = createResult();
 
   for (
     let attempt = 1;
@@ -130,15 +123,7 @@ export function createRandomRegionBRulePatch(
       && attempt < REGION_B_DISTINCT_RULE_ATTEMPTS;
     attempt += 1
   ) {
-    result = createRuleRandomizerResult(
-      state,
-      mode,
-      {
-        randomizeNeighborhood: false,
-        ...options,
-      },
-      random,
-    );
+    result = createResult();
   }
 
   if (result === undefined) {
@@ -154,54 +139,34 @@ export function createRandomRegionBRulePatch(
   };
 }
 
+// Shuffles stay in the current neighbourhood; only Any falls back to
+// Procedural when it has no anchor.
 export function createRuleRandomizerResult(
   state: InstrumentState,
   mode: RuleRandomizerMode,
-  options: RuleRandomizationOptions,
   random: RandomSource = Math.random,
-): RuleRandomizerResult<'2d', RuleNeighborhoodId> | undefined {
-  const currentNeighborhoodId = getRuleNeighborhoodId(
-    state.ruleNeighborhoodMask,
-  );
+): InstrumentRuleRandomizerResult | undefined {
+  const neighborhoodId = getRuleNeighborhoodId(state.ruleNeighborhoodMask);
 
-  if (!options.randomizeNeighborhood && currentNeighborhoodId === 'custom') {
+  if (!isStandardRuleNeighborhoodId(neighborhoodId)) {
     return createCustomNeighborhoodRuleRandomizerResult(
       state,
-      options,
+      'random',
       random,
     );
   }
 
-  const neighborhoodIds = options.randomizeNeighborhood
-    ? RULE_NEIGHBORHOODS.map((neighborhood) => neighborhood.id)
-    : currentNeighborhoodId === 'custom'
-      ? []
-      : [currentNeighborhoodId];
-  const focus = options.focus ?? 'random';
   const source = resolveRuleRandomizerSource(mode, '2d', random);
 
-  if (source === 'curated' || source === 'variation') {
+  if (source !== 'procedural') {
     const anchor = selectCuratedRulePreset(
-      getFocusRuleCatalog(focus),
-      {
-        instrumentId: '2d',
-        neighborhoodIds,
-        neighborhoodWeights: RANDOMIZER_CONFIG['2d'].rule.neighborhoodWeights,
-      },
+      RULE_CATALOG,
+      { instrumentId: '2d', neighborhoodIds: [neighborhoodId] },
       random,
     );
 
     if (anchor !== undefined) {
-      return source === 'curated'
-        ? createCuratedRuleRandomizerResult(anchor)
-        : createVariationRuleRandomizerResult(
-            ensureCustomRuleForNeighborhood(
-              createRuleVariation(anchor, random),
-              anchor.neighborhoodId,
-              anchor.maxNeighborCount,
-            ),
-            anchor,
-          );
+      return createAnchoredRuleRandomizerResult(anchor, source, random);
     }
 
     if (mode !== 'mixed') {
@@ -209,19 +174,114 @@ export function createRuleRandomizerResult(
     }
   }
 
+  return createProceduralRuleRandomizerResultForNeighborhood(
+    neighborhoodId,
+    'random',
+    random,
+  );
+}
+
+// The neighbourhood is chosen before the source so thin catalogue coverage
+// cannot skew it; a neighbourhood without anchors uses the focus profile.
+function createFocusRuleRandomizerResult(
+  state: InstrumentState,
+  options: FocusRuleRandomizationOptions,
+  random: RandomSource = Math.random,
+): InstrumentRuleRandomizerResult | undefined {
+  const currentNeighborhoodId = getRuleNeighborhoodId(
+    state.ruleNeighborhoodMask,
+  );
+
+  if (!options.randomizeNeighborhood && currentNeighborhoodId === 'custom') {
+    return createCustomNeighborhoodRuleRandomizerResult(
+      state,
+      options.focus,
+      random,
+    );
+  }
+
   const neighborhoodId = selectRuleRandomizerNeighborhood(
     {
-      neighborhoodIds,
+      neighborhoodIds: resolveCandidateNeighborhoods(
+        options.randomizeNeighborhood,
+        currentNeighborhoodId,
+      ),
       neighborhoodWeights: RANDOMIZER_CONFIG['2d'].rule.neighborhoodWeights,
     },
     random,
   );
+
+  if (neighborhoodId === undefined) {
+    return undefined;
+  }
+
+  const anchor = selectCuratedRulePreset(
+    getFocusRuleCatalog(options.focus),
+    {
+      instrumentId: '2d',
+      neighborhoodIds: [neighborhoodId],
+    },
+    random,
+  );
+  const source = resolveFocusRuleRandomizerSource(
+    {
+      anchorAvailable: anchor !== undefined,
+      preferCuratedRules: options.preferCuratedRules,
+      sourceWeights: RANDOMIZER_CONFIG['2d'].rule.sourceWeights[options.focus],
+    },
+    random,
+  );
+
+  return anchor !== undefined && source !== 'procedural'
+    ? createAnchoredRuleRandomizerResult(anchor, source, random)
+    : createProceduralRuleRandomizerResultForNeighborhood(
+        neighborhoodId,
+        options.focus,
+        random,
+      );
+}
+
+function resolveCandidateNeighborhoods(
+  randomizeNeighborhood: boolean,
+  currentNeighborhoodId: RuleNeighborhoodId,
+): StandardRuleNeighborhoodId[] {
+  if (randomizeNeighborhood) {
+    return RULE_NEIGHBORHOODS.map((neighborhood) => neighborhood.id);
+  }
+
+  return isStandardRuleNeighborhoodId(currentNeighborhoodId)
+    ? [currentNeighborhoodId]
+    : [];
+}
+
+function createAnchoredRuleRandomizerResult(
+  anchor: StandardRuleCatalogEntry,
+  source: Exclude<RuleRandomizerSource, 'procedural'>,
+  random: RandomSource,
+) {
+  return source === 'curated'
+    ? createCuratedRuleRandomizerResult(anchor)
+    : createVariationRuleRandomizerResult(
+        ensureCustomRuleForNeighborhood(
+          createRuleVariation(anchor, random),
+          anchor.neighborhoodId,
+          anchor.maxNeighborCount,
+        ),
+        anchor,
+      );
+}
+
+function createProceduralRuleRandomizerResultForNeighborhood(
+  neighborhoodId: StandardRuleNeighborhoodId,
+  focus: InstrumentRandomizerFocus,
+  random: RandomSource,
+) {
   const stateFamily = selectRuleStateFamily(
     { instrumentId: '2d' },
     random,
   );
 
-  if (neighborhoodId === undefined || stateFamily === undefined) {
+  if (stateFamily === undefined) {
     return undefined;
   }
 
@@ -269,6 +329,39 @@ function selectFocusRuleProfile(
   );
 }
 
+function createRulePatch(
+  state: InstrumentState,
+  result: InstrumentRuleRandomizerResult | undefined,
+): Partial<InstrumentState> {
+  if (result === undefined) {
+    return {};
+  }
+
+  const nextNeighborhoodId = result.domain.neighborhoodId;
+  const currentNeighborhoodId = getRuleNeighborhoodId(
+    state.ruleNeighborhoodMask,
+  );
+
+  if (!isStandardRuleNeighborhoodId(nextNeighborhoodId)) {
+    return {
+      rule: createInstrumentRule(result),
+      rulePresetSource: null,
+    };
+  }
+
+  return {
+    rule: createInstrumentRule(result),
+    rulePresetSource: createRandomRulePresetSource(result),
+    previousCustomRuleNeighborhoodMask:
+      currentNeighborhoodId === 'custom'
+        ? createRuleNeighborhoodMask(state.ruleNeighborhoodMask.offsets)
+        : state.previousCustomRuleNeighborhoodMask,
+    ruleNeighborhoodMask: createRuleNeighborhoodPresetMask(
+      nextNeighborhoodId,
+    ),
+  };
+}
+
 function ensureCustomRuleForNeighborhood(
   rule: OuterTotalisticRule,
   neighborhoodId: StandardRuleNeighborhoodId,
@@ -285,7 +378,7 @@ function ensureCustomRuleForNeighborhood(
 }
 
 function createRuleVariation(
-  anchor: RuleCatalogEntry<'2d', StandardRuleNeighborhoodId>,
+  anchor: StandardRuleCatalogEntry,
   random: RandomSource,
 ): OuterTotalisticRule {
   const mutateBirth = random() < 0.55;
@@ -309,7 +402,7 @@ function createRuleVariation(
 
 function createCustomNeighborhoodRuleRandomizerResult(
   state: InstrumentState,
-  options: RuleRandomizationOptions,
+  focus: InstrumentRandomizerFocus,
   random: RandomSource,
 ): RuleRandomizerResult<'2d', 'custom'> {
   const maxNeighborCount = getActiveRuleNeighborCount(
@@ -318,7 +411,7 @@ function createCustomNeighborhoodRuleRandomizerResult(
   const stateFamily = selectRuleStateFamily({ instrumentId: '2d' }, random) ?? 'binary';
   const generatedRule = createRandomRuleForNeighborCount(
     maxNeighborCount,
-    selectFocusRuleProfile(options.focus ?? 'random', random),
+    selectFocusRuleProfile(focus, random),
   );
 
   return createProceduralRuleRandomizerResult(
@@ -372,7 +465,7 @@ function toggleNeighborCount(
 }
 
 function createInstrumentRule(
-  result: RuleRandomizerResult<'2d', RuleNeighborhoodId>,
+  result: InstrumentRuleRandomizerResult,
 ): Moore8Rule {
   return {
     birth: [...result.rule.birth] as RuleNeighborCount[],
@@ -384,7 +477,7 @@ function createInstrumentRule(
 }
 
 function createRandomRulePresetSource(
-  result: RuleRandomizerResult<'2d', RuleNeighborhoodId>,
+  result: InstrumentRuleRandomizerResult,
 ) {
   return result.origin.kind === 'curated'
     && isStandardRuleNeighborhoodId(result.domain.neighborhoodId)
