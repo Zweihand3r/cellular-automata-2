@@ -6,7 +6,7 @@ import { Button } from '../../ui/Button';
 import { Select } from '../../ui/select/Select';
 import {
   RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS,
-  type InstrumentRandomizerFocus,
+  type RandomizerFocusOption,
 } from './randomizerControlOptions';
 import './RandomizerActionBar.css';
 
@@ -15,16 +15,15 @@ export type RandomizerActionBarProps = {
   showResetActions?: boolean;
 };
 
-export type RandomizerActionBarViewProps = {
+export type RandomizerActionBarViewProps<TFocus extends string> = {
+  focusOptions: readonly RandomizerFocusOption<TFocus>[];
   onConfigure?: () => void;
-  onInstrumentFocusChange: (
-    focus: InstrumentRandomizerFocus,
-  ) => void;
+  onInstrumentFocusChange: (focus: TFocus) => void;
   onRandomize: () => void;
   onRandomizeAll: () => void;
   onResetStrategies: () => void;
   onResetLocks: () => void;
-  selectedInstrumentFocus: InstrumentRandomizerFocus;
+  selectedInstrumentFocus: TFocus;
   showResetActions?: boolean;
 };
 
@@ -51,6 +50,7 @@ export function RandomizerActionBar({
 
   return (
     <RandomizerActionBarView
+      focusOptions={RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS}
       onConfigure={onConfigure}
       onInstrumentFocusChange={(nextFocus) =>
         setRandomizerStrategy('instrument', nextFocus)}
@@ -64,7 +64,8 @@ export function RandomizerActionBar({
   );
 }
 
-export function RandomizerActionBarView({
+export function RandomizerActionBarView<TFocus extends string>({
+  focusOptions,
   onConfigure,
   onInstrumentFocusChange,
   onRandomize,
@@ -73,7 +74,7 @@ export function RandomizerActionBarView({
   onResetLocks,
   selectedInstrumentFocus,
   showResetActions = true,
-}: RandomizerActionBarViewProps) {
+}: RandomizerActionBarViewProps<TFocus>) {
   return (
     <div className="randomizer-action-bar">
       <div className="randomizer-instrument-row">
@@ -83,7 +84,7 @@ export function RandomizerActionBarView({
             ariaLabel="Instrument randomizer focus"
             className="randomizer-focus-select"
             value={selectedInstrumentFocus}
-            options={RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS}
+            options={focusOptions}
             onChange={onInstrumentFocusChange}
           />
           {onConfigure && (

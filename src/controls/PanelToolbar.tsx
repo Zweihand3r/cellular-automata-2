@@ -53,6 +53,7 @@ import { BrushToolbarContext } from './components/domain/brush/BrushToolbarConte
 import { CanvasToolToolbarControl } from './components/domain/canvas/CanvasToolToolbarControl';
 import { PanelModeToolbarControl } from './components/domain/panel/PanelModeToolbarControl';
 import { RandomizeToolbarContext } from './components/domain/randomizer/RandomizeToolbarContext';
+import { RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS } from './components/domain/randomizer/randomizerControlOptions';
 import {
   RuleToolbarContext,
   type RuleToolbarNeighborhoodOption,
@@ -641,6 +642,7 @@ export function PanelToolbar({
             <RandomizeToolbarContext
               autoFocus={randomizeContextAutoFocus}
               canApplyPreviousSnapshot={canApplyPreviousSnapshot}
+              focusOptions={RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS}
               page={toolbarContext.page}
               selectedFocus={randomizerFocus}
               onApplyPreviousSnapshot={applyPreviousSnapshot}

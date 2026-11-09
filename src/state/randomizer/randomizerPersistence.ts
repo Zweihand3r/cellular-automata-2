@@ -13,10 +13,11 @@ import {
   initialVisualRandomizerOverride,
 } from './randomizerDefaults';
 import {
-  normalizeInstrumentRandomizerFocus,
+  normalizeRandomizerFocus,
   normalizeRandomizerStyle,
   normalizeRuleRandomizerStrategy,
 } from './randomizerStrategyPersistence';
+import { INSTRUMENT_RANDOMIZER_FOCUS_IDS } from './randomizerStrategyTypes';
 import type {
   RandomizerState,
   RandomizerStore,
@@ -70,8 +71,10 @@ export function mergePersistedRandomizerState(
     strategies: {
       ageGradient,
       trailGradient,
-      instrument: normalizeInstrumentRandomizerFocus(
+      instrument: normalizeRandomizerFocus(
         readStrategy('instrument'),
+        INSTRUMENT_RANDOMIZER_FOCUS_IDS,
+        initialRandomizerStrategies.instrument,
       ),
       refractoryGradient,
       rule: normalizeRuleRandomizerStrategy(

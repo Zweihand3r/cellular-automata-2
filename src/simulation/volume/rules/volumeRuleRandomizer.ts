@@ -27,7 +27,7 @@ export function createProceduralVolumeRule(
   const maxNeighborCount = getVolumeMaxNeighborCount(neighborhoodId);
   const profileId = pickWeightedKey(
     RANDOMIZER_CONFIG['3d'].rule.proceduralProfileWeights[
-      structured ? 'structured' : 'any'
+      structured ? 'structured' : 'random'
     ],
   );
   const rule = createRandomRuleForNeighborCount(

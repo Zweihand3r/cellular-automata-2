@@ -6,34 +6,45 @@ import type { NativeRuleProfileId } from '../simulation/rules/neighborhoodRuleRa
 import type { RuleStateCountBandId } from '../simulation/rules/ruleStateCountRandomizer';
 import type { SeedPatternId } from '../simulation/seeding/seedTypes';
 import type { VolumeSeedPatternId } from '../simulation/volume/seeding/volumeSeedTypes';
-import type { InstrumentRandomizerFocus } from '../state/randomizer/randomizerStrategyTypes';
+import type {
+  InstrumentRandomizerFocus,
+  VolumeRandomizerFocus,
+} from '../state/randomizer/randomizerStrategyTypes';
 import type { VolumeNeighborhoodId } from '../state/volume/volumeTypes';
 import type { Weights } from '../utilities/randomUtils';
 import type { RefractoryLayerStyleId } from '../visual/refractoryLayerRandomizer';
-import type { TonalGradientStyleId } from '../visual/tonalGradientGenerator';
+import type {
+  TonalGradientProfile,
+  TonalGradientStyleId,
+} from '../visual/tonalGradientGenerator';
 import type { SeedAgeStampMode } from './seedOptions';
 import type { VisualCompositionId } from './visualCompositions';
 import type { AgeGradientStyleId, TrailGradientStyleId, VisualFamilyStrategyId } from './visualPresets';
 import type { VolumeRuleResearchProfileId } from './volumeRulePresets';
 
 export type RandomizerInstrumentId = RuleInstrumentId;
-type ByFocus<T> = Readonly<Record<InstrumentRandomizerFocus, T>>;
+type ByFocus<Focus extends string, T> = Readonly<Record<Focus, T>>;
+type ByTonalProfile<T> = Readonly<Record<TonalGradientProfile, T>>;
 
-type VisualRollConfig = {
-  compositionWeights: ByFocus<Weights<VisualCompositionId>>;
+type VisualRollConfig<Focus extends string> = {
+  compositionWeights: ByFocus<Focus, Weights<VisualCompositionId>>;
   familyStrategyWeights: Weights<VisualFamilyStrategyId>;
   ageArchetypeWeights: Weights<AgeGradientStyleId>;
   refractoryArchetypeWeights: Weights<RefractoryLayerStyleId>;
   trailsArchetypeWeights: Weights<TrailGradientStyleId>;
-  afterRefractoryChance: ByFocus<number>;
+  afterRefractoryChance: ByFocus<Focus, number>;
 };
 
-type RuleRollConfig<Neighborhood extends string, Profile extends string> = {
+type RuleRollConfig<
+  Neighborhood extends string,
+  Profile extends string,
+  Focus extends string,
+> = {
   sourceWeights: Weights<RuleRandomizerSource>;
   neighborhoodWeights: Weights<Neighborhood>;
   stateFamilyWeights: Weights<RuleStateFamily>;
   stateCountBandWeights: Weights<RuleStateCountBandId>;
-  proceduralProfileWeights: ByFocus<Weights<Profile>>;
+  proceduralProfileWeights: ByFocus<Focus, Weights<Profile>>;
 };
 
 type SeedRollConfig<Pattern extends string> = {
@@ -45,19 +56,23 @@ type SeedRollConfig<Pattern extends string> = {
 type RegionRollConfig = {
   centeredLayoutChance: number;
   equalAreaChance: number;
-  equalAspectChance: ByFocus<number>;
-  layoutWeights: ByFocus<Weights<RuleSplitLayout>>;
+  equalAspectChance: ByFocus<InstrumentRandomizerFocus, number>;
+  layoutWeights: ByFocus<InstrumentRandomizerFocus, Weights<RuleSplitLayout>>;
 };
 
 type RandomizerConfig = {
   '2d': {
-    visual: VisualRollConfig & {
+    visual: VisualRollConfig<InstrumentRandomizerFocus> & {
       tonal: {
-        styleWeights: ByFocus<Weights<TonalGradientStyleId>>;
-        refractoryChance: ByFocus<number>;
+        styleWeights: ByTonalProfile<Weights<TonalGradientStyleId>>;
+        refractoryChance: ByTonalProfile<number>;
       };
     };
-    rule: RuleRollConfig<StandardRuleNeighborhoodId, NativeRuleProfileId>;
+    rule: RuleRollConfig<
+      StandardRuleNeighborhoodId,
+      NativeRuleProfileId,
+      InstrumentRandomizerFocus
+    >;
     region: RegionRollConfig;
     seed: SeedRollConfig<SeedPatternId> & {
       region: {
@@ -66,11 +81,22 @@ type RandomizerConfig = {
         squareChanceWithinBounded: number;
         offsetChanceWithinBounded: number;
       };
+      bloom: {
+        // Square side as a fraction of the shorter grid side.
+        regionSideRange: readonly [min: number, max: number];
+        minimumRegionSide: number;
+        // Used only when every active rule can birth from one neighbour.
+        pointSeedChance: number;
+      };
     };
   };
   '3d': {
-    visual: VisualRollConfig;
-    rule: RuleRollConfig<VolumeNeighborhoodId, VolumeRuleResearchProfileId> & {
+    visual: VisualRollConfig<VolumeRandomizerFocus>;
+    rule: RuleRollConfig<
+      VolumeNeighborhoodId,
+      VolumeRuleResearchProfileId,
+      VolumeRandomizerFocus
+    > & {
       variationProfileWeights: Weights<VolumeRuleResearchProfileId>;
     };
     seed: SeedRollConfig<VolumeSeedPatternId> & {
@@ -89,7 +115,7 @@ export const RANDOMIZER_CONFIG = {
   '2d': {
     visual: {
       compositionWeights: {
-        any: {
+        random: {
           'base-only': 5,
           age: 15,
           refractory: 8,
@@ -109,6 +135,17 @@ export const RANDOMIZER_CONFIG = {
           'refractory-trails': 0,
           'all-layers': 25,
         },
+        // Growth rules rarely kill cells, so age carries the picture.
+        bloom: {
+          'base-only': 0,
+          age: 40,
+          refractory: 0,
+          trails: 0,
+          'age-refractory': 25,
+          'age-trails': 10,
+          'refractory-trails': 0,
+          'all-layers': 25,
+        },
       },
       familyStrategyWeights: {
         cycle: 0.14,
@@ -124,10 +161,10 @@ export const RANDOMIZER_CONFIG = {
       ageArchetypeWeights: { pulse: 0.35, flow: 0.25, rise: 0.2, flare: 0.2 },
       refractoryArchetypeWeights: { flow: 0.42, fade: 0.33, stain: 0.25 },
       trailsArchetypeWeights: { fade: 0.5, echo: 0.25, stain: 0.25 },
-      afterRefractoryChance: { any: 0.65, structured: 1 },
+      afterRefractoryChance: { random: 0.65, structured: 1, bloom: 0.65 },
       tonal: {
         styleWeights: {
-          any: {
+          default: {
             contrast: 1, rise: 1, pulse: 1, flare: 1, fade: 1, echo: 1,
             'rise-fall': 1, 'flare-echo': 1, 'loop-fade': 1,
           },
@@ -136,7 +173,7 @@ export const RANDOMIZER_CONFIG = {
             'rise-fall': 1, 'flare-echo': 0, 'loop-fade': 0,
           },
         },
-        refractoryChance: { any: 0.45, structured: 0.55 },
+        refractoryChance: { default: 0.45, structured: 0.55 },
       },
     },
     rule: {
@@ -145,7 +182,7 @@ export const RANDOMIZER_CONFIG = {
       stateFamilyWeights: { binary: 0.6, generations: 0.4 },
       stateCountBandWeights: { short: 0.68, medium: 0.24, long: 0.08 },
       proceduralProfileWeights: {
-        any: {
+        random: {
           balanced: 0.25, maze: 0.18, bloom: 0.15, 'sparse-geometry': 0.15,
           domain: 0.12, phoenix: 0.1, parity: 0.05,
         },
@@ -153,14 +190,18 @@ export const RANDOMIZER_CONFIG = {
           balanced: 1, maze: 1, bloom: 0, 'sparse-geometry': 1,
           domain: 0, phoenix: 0, parity: 0,
         },
+        bloom: {
+          balanced: 0, maze: 0, bloom: 1, 'sparse-geometry': 0,
+          domain: 0, phoenix: 0, parity: 0,
+        },
       },
     },
     region: {
       centeredLayoutChance: 2 / 3,
       equalAreaChance: 0.65,
-      equalAspectChance: { any: 0.75, structured: 0.9 },
+      equalAspectChance: { random: 0.75, structured: 0.9, bloom: 0.9 },
       layoutWeights: {
-        any: {
+        random: {
           line: 1,
           band: 1,
           wave: 1,
@@ -186,6 +227,20 @@ export const RANDOMIZER_CONFIG = {
           marble: 0,
           cracks: 0,
         },
+        // Radial layouts let a bloom cross concentric rule boundaries.
+        bloom: {
+          line: 1,
+          band: 1,
+          wave: 1,
+          ellipse: 1,
+          rectangle: 1,
+          diamond: 1,
+          rings: 2,
+          spokes: 2,
+          'clustered-noise': 1,
+          marble: 1,
+          cracks: 1,
+        },
       },
     },
     seed: {
@@ -201,12 +256,17 @@ export const RANDOMIZER_CONFIG = {
         squareChanceWithinBounded: 0.75,
         offsetChanceWithinBounded: 0.25,
       },
+      bloom: {
+        regionSideRange: [0.03, 0.12],
+        minimumRegionSide: 4,
+        pointSeedChance: 0.4,
+      },
     },
   },
   '3d': {
     visual: {
       compositionWeights: {
-        any: {
+        random: {
           'base-only': 5,
           age: 15,
           refractory: 8,
@@ -241,7 +301,7 @@ export const RANDOMIZER_CONFIG = {
       ageArchetypeWeights: { pulse: 0.35, flow: 0.25, rise: 0.2, flare: 0.2 },
       refractoryArchetypeWeights: { flow: 0.42, fade: 0.33, stain: 0.25 },
       trailsArchetypeWeights: { fade: 0.5, echo: 0.25, stain: 0.25 },
-      afterRefractoryChance: { any: 0.65, structured: 1 },
+      afterRefractoryChance: { random: 0.65, structured: 1 },
     },
     rule: {
       sourceWeights: { curated: 0.55, variation: 0.3, procedural: 0.15 },
@@ -249,7 +309,7 @@ export const RANDOMIZER_CONFIG = {
       stateFamilyWeights: { binary: 0.6, generations: 0.4 },
       stateCountBandWeights: { short: 0.68, medium: 0.24, long: 0.08 },
       proceduralProfileWeights: {
-        any: {
+        random: {
           balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1,
           domain: 1, phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1,
         },

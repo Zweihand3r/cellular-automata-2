@@ -6,7 +6,22 @@ import type {
   RuleRandomizerMode,
 } from '../../simulation/rules/ruleRandomizerContract';
 
-export type InstrumentRandomizerFocus = 'any' | 'structured';
+// Global randomizer strategies. Random is the broad roll; the others shape
+// every unlocked section toward one family of behaviour. Volume has no Bloom.
+export const INSTRUMENT_RANDOMIZER_FOCUS_IDS = [
+  'random',
+  'structured',
+  'bloom',
+] as const;
+export const VOLUME_RANDOMIZER_FOCUS_IDS = [
+  'random',
+  'structured',
+] as const;
+
+export type InstrumentRandomizerFocus =
+  (typeof INSTRUMENT_RANDOMIZER_FOCUS_IDS)[number];
+export type VolumeRandomizerFocus =
+  (typeof VOLUME_RANDOMIZER_FOCUS_IDS)[number];
 export type AgeGradientStyleSelection = 'any' | AgeGradientStyleId;
 export type VisualFamilyStrategySelection =
   | 'any'
@@ -14,6 +29,5 @@ export type VisualFamilyStrategySelection =
 
 export type SharedRandomizerStrategies = {
   ageGradient: AgeGradientStyleSelection;
-  instrument: InstrumentRandomizerFocus;
   rule: RuleRandomizerMode;
 };

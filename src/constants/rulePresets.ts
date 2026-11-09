@@ -15,9 +15,11 @@ import {
 } from '../simulation/rules/ruleCatalog';
 import type { RuleNeighborCount } from '../simulation/rules/ruleTypes';
 
-type RuleTrait =
+export type RuleTrait =
   | 'balanced'
   | 'block-invariant'
+  // Grows steadily outward from a small seed.
+  | 'blooming'
   | 'branching'
   | 'complement'
   | 'compartmentalized'
@@ -56,25 +58,30 @@ const MOORE8_RULE_TRAITS: Partial<
   anneal: ['complement', 'domain', 'smoothing'],
   'anti-life': ['complement', 'strobing'],
   assimilation: ['block-invariant', 'dense', 'diamond-domain', 'domain'],
+  'b1-s1-c5': ['blooming'],
+  'b2-s34568-c10': ['blooming'],
   'b25-s4': ['explosive', 'replicative', 'structured'],
   bacteria: ['dense', 'organic'],
-  coagulations: ['dense', 'expanding', 'organic', 'saturating'],
-  coral: ['dense', 'expanding', 'saturating'],
+  coagulations: ['blooming', 'dense', 'expanding', 'organic', 'saturating'],
+  coral: ['blooming', 'dense', 'expanding', 'saturating'],
   'day-and-night': ['balanced', 'complement'],
   diamoeba: ['block-invariant', 'dense', 'diamond-growth', 'expanding', 'organic'],
   'dot-life': ['expanding', 'explosive', 'life-like'],
   'dry-life': ['expanding', 'explosive', 'life-like'],
+  'drylife-without-death': ['blooming', 'immortal'],
   'eight-life': ['balanced', 'life-like'],
   flock: ['oscillatory', 'settling'],
   fredkin: ['parity', 'replicative', 'structured'],
   gnarl: ['branching', 'explosive', 'geometric', 'structured'],
   'grounded-life': ['balanced', 'life-like'],
+  'h-trees': ['blooming', 'geometric', 'immortal'],
   'high-life': ['balanced', 'life-like', 'replicative'],
   iceballs: ['dense', 'diamond-growth', 'organic'],
   'inverse-life': ['complement', 'strobing'],
-  'life-without-death': ['expanding', 'immortal', 'saturating'],
+  'life-without-death': ['blooming', 'expanding', 'immortal', 'saturating'],
   'live-free-or-die': ['explosive', 'phoenix'],
   'long-life': ['geometric', 'oscillatory', 'settling', 'structured'],
+  'lowdeath-without-death': ['blooming', 'immortal'],
   'majority-vote': ['dense', 'domain', 'smoothing'],
   maze: ['expanding', 'geometric', 'maze'],
   'maze-with-mice': ['expanding', 'geometric', 'maze', 'mobile'],
@@ -82,13 +89,23 @@ const MOORE8_RULE_TRAITS: Partial<
   'morley-move': ['fast-settling', 'mobile', 'spaceship-rich', 'structured'],
   'oscillators-rule': ['oscillatory', 'settling', 'structured'],
   'pedestrian-life': ['balanced', 'life-like'],
+  'pedestrian-life-without-death': ['blooming', 'immortal'],
+  'plow-world': ['blooming', 'immortal'],
   'pseudo-life': ['balanced', 'life-like'],
   replicator: ['geometric', 'parity', 'replicative', 'structured'],
   seeds: ['explosive', 'phoenix'],
   serviettes: ['branching', 'explosive', 'phoenix'],
+  'spiral-and-polygonal-growth': ['blooming'],
   stains: ['domain', 'saturating'],
   'star-trek': ['mobile', 'spaceship-rich', 'structured'],
   'walled-cities': ['compartmentalized', 'domain', 'maze'],
+};
+
+const VON_NEUMANN4_RULE_TRAITS: Partial<
+  Record<string, readonly RuleTrait[]>
+> = {
+  'frost-n': ['blooming'],
+  'ulam-warburton': ['blooming', 'immortal'],
 };
 
 type RulePresetGroup = {
@@ -731,9 +748,14 @@ function createPresetDefinition(
 function getRulePresetTraits(
   definition: RulePresetDefinition<StandardRuleNeighborhoodId>,
 ) {
-  return definition.neighborhoodId === 'moore8'
-    ? MOORE8_RULE_TRAITS[definition.id]
-    : undefined;
+  switch (definition.neighborhoodId) {
+    case 'moore8':
+      return MOORE8_RULE_TRAITS[definition.id];
+    case 'von-neumann4':
+      return VON_NEUMANN4_RULE_TRAITS[definition.id];
+    default:
+      return undefined;
+  }
 }
 
 function getRequiredRuleCatalogEntry(

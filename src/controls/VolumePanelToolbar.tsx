@@ -45,6 +45,7 @@ import { PanelModeToolbarControl } from './components/domain/panel/PanelModeTool
 import { CameraToolbarControl } from './components/domain/camera/CameraToolbarControl';
 import { CameraToolbarContext } from './components/domain/camera/CameraToolbarContext';
 import { RandomizeToolbarContext } from './components/domain/randomizer/RandomizeToolbarContext';
+import { VOLUME_RANDOMIZER_FOCUS_OPTIONS } from './components/domain/randomizer/randomizerControlOptions';
 import {
   RuleToolbarContext,
   type RuleToolbarNeighborhoodOption,
@@ -552,6 +553,7 @@ export function VolumePanelToolbar({
             <RandomizeToolbarContext
               autoFocus={randomizeContextAutoFocus}
               canApplyPreviousSnapshot={canApplyPreviousSnapshot}
+              focusOptions={VOLUME_RANDOMIZER_FOCUS_OPTIONS}
               page={toolbarContext.page}
               selectedFocus={randomizerFocus}
               onApplyPreviousSnapshot={applyPreviousSnapshot}

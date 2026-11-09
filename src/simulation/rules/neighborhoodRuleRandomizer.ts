@@ -97,35 +97,11 @@ export function createRandomRuleForNeighborCount(
   );
 }
 
-export function createRandomStructuredNeighborhoodRule(
-  neighborhoodId: StandardRuleNeighborhoodId,
-): Moore8Rule {
-  return createRandomStructuredRuleForNeighborCount(
-    getRuleNeighborhood(neighborhoodId).maxNeighborCount,
-  );
-}
-
-export function createRandomStructuredRuleForNeighborCount(
-  maxNeighborCount: number,
-): Moore8Rule {
-  const context = {
-    maxNeighborCount: Math.max(1, Math.floor(maxNeighborCount)),
-  };
-  const nativeProfile = pickWeightedKey(
-    RANDOMIZER_CONFIG['2d'].rule.proceduralProfileWeights.structured,
-  );
-
-  return normalizeRule(
-    createRuleForProfile(context, nativeProfile),
-    context,
-  );
-}
-
 function resolveRuleProfile(
   profile: RuleGenerationProfileHint | undefined,
 ): ResolvedRuleProfileId {
   if (!profile) {
-    return pickWeightedKey(RANDOMIZER_CONFIG['2d'].rule.proceduralProfileWeights.any);
+    return pickWeightedKey(RANDOMIZER_CONFIG['2d'].rule.proceduralProfileWeights.random);
   }
 
   if (isVolumeRuleProfile(profile)) {

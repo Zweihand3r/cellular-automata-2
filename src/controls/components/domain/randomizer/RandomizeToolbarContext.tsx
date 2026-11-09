@@ -4,28 +4,19 @@ import {
   Undo,
 } from 'lucide-react';
 import type { MouseEvent } from 'react';
-import type {
-  InstrumentRandomizerFocus,
-} from '../../../../state/randomizer/randomizerStrategyTypes';
 import { ToolbarButton } from '../../ui/ToolbarButton';
 import { ToolbarOptionPanelButton } from '../../ui/ToolbarOptionPanelButton';
 import {
   ToolbarOptionPanel,
   type ToolbarOptionPanelItem,
 } from '../../ui/ToolbarOptionPanel';
-import { RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS } from './randomizerControlOptions';
+import type { RandomizerFocusOption } from './randomizerControlOptions';
 import './RandomizeToolbarContext.css';
 
-const focusLabels = Object.fromEntries(
-  RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS.map((option) => [
-    option.value,
-    option.label,
-  ]),
-) as Record<InstrumentRandomizerFocus, string>;
-
-export function RandomizeToolbarContext({
+export function RandomizeToolbarContext<TFocus extends string>({
   autoFocus = false,
   canApplyPreviousSnapshot,
+  focusOptions,
   page,
   selectedFocus,
   onApplyPreviousSnapshot,
@@ -39,10 +30,11 @@ export function RandomizeToolbarContext({
 }: {
   autoFocus?: boolean;
   canApplyPreviousSnapshot: boolean;
+  focusOptions: readonly RandomizerFocusOption<TFocus>[];
   page: 'controls' | 'strategy';
-  selectedFocus: InstrumentRandomizerFocus;
+  selectedFocus: TFocus;
   onApplyPreviousSnapshot: () => void;
-  onFocusChange: (focus: InstrumentRandomizerFocus) => void;
+  onFocusChange: (focus: TFocus) => void;
   onOpenStrategy: (autoFocus: boolean) => void;
   onRandomizeRule: () => void;
   onRandomizeSeed: () => void;
@@ -50,8 +42,11 @@ export function RandomizeToolbarContext({
   onRequestClose: (restoreFocus?: boolean) => void;
   onReturnToControls: (restoreFocus?: boolean) => void;
 }) {
-  const focusItems: readonly ToolbarOptionPanelItem<InstrumentRandomizerFocus>[] =
-    RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS.map((option) => ({
+  const selectedFocusLabel = focusOptions.find(
+    (option) => option.value === selectedFocus,
+  )?.label ?? selectedFocus;
+  const focusItems: readonly ToolbarOptionPanelItem<TFocus>[] =
+    focusOptions.map((option) => ({
       ariaLabel: option.label,
       content: option.label,
       id: option.value,
@@ -83,8 +78,8 @@ export function RandomizeToolbarContext({
         >
           <ToolbarOptionPanelButton
             className="randomize-toolbar-strategy-trigger"
-            label={`Randomizer focus: ${focusLabels[selectedFocus]}`}
-            text={focusLabels[selectedFocus]}
+            label={`Randomizer focus: ${selectedFocusLabel}`}
+            text={selectedFocusLabel}
             onClick={(event) => onOpenStrategy(event.detail === 0)}
           />
 

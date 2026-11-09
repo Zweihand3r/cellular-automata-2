@@ -1,5 +1,6 @@
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { RandomizerActionBar } from '../components/domain/randomizer/RandomizerActionBar';
+import { RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS } from '../components/domain/randomizer/randomizerControlOptions';
 import { RandomizerSectionView } from '../components/domain/randomizer/RandomizerSectionView';
 
 export type RandomizerSectionProps = {
@@ -25,6 +26,7 @@ export function RandomizerSection({ onRandomizerOpen }: RandomizerSectionProps) 
           showResetActions={false}
         />
       )}
+      focusOptions={RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS}
       onConfigure={onRandomizerOpen}
       onInstrumentFocusChange={(focus) =>
         setRandomizerStrategy('instrument', focus)}

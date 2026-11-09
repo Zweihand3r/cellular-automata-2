@@ -7,6 +7,7 @@ import type {
   TrailLayerRandomizerStyleSelection,
 } from '../../visual/visualLayerRandomizerContract';
 import type {
+  InstrumentRandomizerFocus,
   SharedRandomizerStrategies,
   VisualFamilyStrategySelection,
 } from './randomizerStrategyTypes';
@@ -41,6 +42,7 @@ export type RandomizerStrategies = Omit<
   'ageGradient'
 > & {
   ageGradient: AgeLayerRandomizerStyleSelection;
+  instrument: InstrumentRandomizerFocus;
   refractoryGradient: RefractoryLayerRandomizerStyleSelection;
   trailGradient: TrailLayerRandomizerStyleSelection;
   tonalGradient: TonalGradientStyleSelection;

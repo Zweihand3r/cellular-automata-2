@@ -2,13 +2,12 @@ import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
 import {
   findMatchingRuleCatalogEntry,
   RULE_CATALOG,
+  type RuleTrait,
 } from '../../constants/rulePresets';
 import type { Moore8Rule } from '../../simulation/rules/moore8Rule';
 import {
   createRandomNeighborhoodRule,
   createRandomRuleForNeighborCount,
-  createRandomStructuredNeighborhoodRule,
-  createRandomStructuredRuleForNeighborCount,
 } from '../../simulation/rules/neighborhoodRuleRandomizer';
 import {
   createRulePresetSource,
@@ -48,14 +47,25 @@ import {
 import {
   createRandomRuleStateCount,
 } from '../../simulation/rules/ruleStateCountRandomizer';
+import { pickWeightedKey } from '../../utilities/randomUtils';
 import type { InstrumentState } from '../instrument/instrumentTypes';
+import type { InstrumentRandomizerFocus } from './randomizerStrategyTypes';
 
 type RuleRandomizationOptions = {
   randomizeNeighborhood: boolean;
-  structured?: boolean;
+  focus?: InstrumentRandomizerFocus;
 };
 
 const REGION_B_DISTINCT_RULE_ATTEMPTS = 4;
+
+// Curated and Variation anchors each focus may use; null keeps the whole catalogue.
+const FOCUS_CURATED_RULE_TRAITS: Readonly<
+  Record<InstrumentRandomizerFocus, readonly RuleTrait[] | null>
+> = {
+  random: null,
+  structured: null,
+  bloom: ['blooming'],
+};
 
 export function createRandomRulePatch(
   state: InstrumentState,
@@ -100,7 +110,7 @@ export function createRandomRulePatch(
 export function createRandomRegionBRulePatch(
   state: InstrumentState,
   mode: RuleRandomizerMode,
-  options: Pick<RuleRandomizationOptions, 'structured'> = {},
+  options: Pick<RuleRandomizationOptions, 'focus'> = {},
   random: RandomSource = Math.random,
 ): Partial<InstrumentState> {
   let result = createRuleRandomizerResult(
@@ -167,11 +177,12 @@ export function createRuleRandomizerResult(
     : currentNeighborhoodId === 'custom'
       ? []
       : [currentNeighborhoodId];
+  const focus = options.focus ?? 'random';
   const source = resolveRuleRandomizerSource(mode, '2d', random);
 
   if (source === 'curated' || source === 'variation') {
     const anchor = selectCuratedRulePreset(
-      RULE_CATALOG,
+      getFocusRuleCatalog(focus),
       {
         instrumentId: '2d',
         neighborhoodIds,
@@ -215,9 +226,10 @@ export function createRuleRandomizerResult(
   }
 
   const neighborhood = getRuleNeighborhood(neighborhoodId);
-  const generatedRule = options.structured
-    ? createRandomStructuredNeighborhoodRule(neighborhoodId)
-    : createRandomNeighborhoodRule(neighborhoodId);
+  const generatedRule = createRandomNeighborhoodRule(
+    neighborhoodId,
+    selectFocusRuleProfile(focus, random),
+  );
 
   return createProceduralRuleRandomizerResult(
     ensureCustomRuleForNeighborhood({
@@ -230,6 +242,30 @@ export function createRuleRandomizerResult(
       maxNeighborCount: neighborhood.maxNeighborCount,
       neighborhoodId,
     },
+  );
+}
+
+function getFocusRuleCatalog(focus: InstrumentRandomizerFocus) {
+  const traits = FOCUS_CURATED_RULE_TRAITS[focus];
+
+  if (traits === null) {
+    return RULE_CATALOG;
+  }
+
+  const focusTraits = new Set<string>(traits);
+
+  return RULE_CATALOG.filter((entry) =>
+    entry.traits?.some((trait) => focusTraits.has(trait)) ?? false);
+}
+
+function selectFocusRuleProfile(
+  focus: InstrumentRandomizerFocus,
+  random: RandomSource,
+) {
+  return pickWeightedKey(
+    RANDOMIZER_CONFIG['2d'].rule.proceduralProfileWeights[focus],
+    undefined,
+    random,
   );
 }
 
@@ -280,9 +316,10 @@ function createCustomNeighborhoodRuleRandomizerResult(
     state.ruleNeighborhoodMask,
   );
   const stateFamily = selectRuleStateFamily({ instrumentId: '2d' }, random) ?? 'binary';
-  const generatedRule = options.structured
-    ? createRandomStructuredRuleForNeighborCount(maxNeighborCount)
-    : createRandomRuleForNeighborCount(maxNeighborCount);
+  const generatedRule = createRandomRuleForNeighborCount(
+    maxNeighborCount,
+    selectFocusRuleProfile(options.focus ?? 'random', random),
+  );
 
   return createProceduralRuleRandomizerResult(
     {

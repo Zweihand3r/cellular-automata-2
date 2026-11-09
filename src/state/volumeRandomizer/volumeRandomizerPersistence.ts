@@ -5,10 +5,11 @@ import {
   TRAIL_LAYER_RANDOMIZER_STYLES,
 } from '../../visual/visualLayerRandomizerContract';
 import {
-  normalizeInstrumentRandomizerFocus,
+  normalizeRandomizerFocus,
   normalizeRandomizerStyle,
   normalizeRuleRandomizerStrategy,
 } from '../randomizer/randomizerStrategyPersistence';
+import { VOLUME_RANDOMIZER_FOCUS_IDS } from '../randomizer/randomizerStrategyTypes';
 import {
   initialVolumeRandomizerStrategies,
   initialVolumeSeedLockBehavior,
@@ -45,7 +46,11 @@ export function mergePersistedVolumeRandomizerState(
         AGE_LAYER_RANDOMIZER_STYLES,
         initialVolumeRandomizerStrategies.ageGradient,
       ),
-      instrument: normalizeInstrumentRandomizerFocus(strategies?.instrument),
+      instrument: normalizeRandomizerFocus(
+        strategies?.instrument,
+        VOLUME_RANDOMIZER_FOCUS_IDS,
+        initialVolumeRandomizerStrategies.instrument,
+      ),
       refractoryGradient: normalizeRandomizerStyle(
         strategies?.refractoryGradient,
         REFRACTORY_LAYER_RANDOMIZER_STYLES,

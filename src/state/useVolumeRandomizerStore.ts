@@ -52,11 +52,11 @@ import { resolveVisualFamilyStrategy } from './randomizer/visualFamilyRandomizer
 
 export type {
   AgeLayerRandomizerStyleSelection,
-  InstrumentRandomizerFocus,
   RefractoryLayerRandomizerStyleSelection,
   TrailLayerRandomizerStyleSelection,
   VisualFamilyStrategySelection,
   VolumeRandomizerActions,
+  VolumeRandomizerFocus,
   VolumeRandomizerStrategies,
   VolumeRandomizerStrategyTarget,
   VolumeRandomizerLocks,

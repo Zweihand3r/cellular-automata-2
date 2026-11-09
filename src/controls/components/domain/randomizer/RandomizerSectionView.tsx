@@ -3,14 +3,12 @@ import type { ReactNode } from 'react';
 import type { ControlSectionId } from '../../../../state/useUiStore';
 import { CollapsibleSection } from '../../layout/CollapsibleSection';
 import { ToolbarSelect } from '../../ui/select/ToolbarSelect';
-import {
-  RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS,
-  type InstrumentRandomizerFocus,
-} from './randomizerControlOptions';
+import type { RandomizerFocusOption } from './randomizerControlOptions';
 import './RandomizerSectionView.css';
 
-export function RandomizerSectionView({
+export function RandomizerSectionView<TFocus extends string>({
   actionBar,
+  focusOptions,
   onConfigure,
   onRandomize,
   onRandomizeAll,
@@ -19,11 +17,12 @@ export function RandomizerSectionView({
   onInstrumentFocusChange,
 }: {
   actionBar: ReactNode;
+  focusOptions: readonly RandomizerFocusOption<TFocus>[];
   onConfigure: () => void;
-  onInstrumentFocusChange: (focus: InstrumentRandomizerFocus) => void;
+  onInstrumentFocusChange: (focus: TFocus) => void;
   onRandomize: () => void;
   onRandomizeAll: () => void;
-  selectedInstrumentFocus: InstrumentRandomizerFocus;
+  selectedInstrumentFocus: TFocus;
   sectionId: ControlSectionId;
 }) {
   return (
@@ -36,7 +35,7 @@ export function RandomizerSectionView({
             <ToolbarSelect
               ariaLabel="Instrument randomizer focus"
               maxWidth={76}
-              options={RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS}
+              options={focusOptions}
               value={selectedInstrumentFocus}
               onChange={onInstrumentFocusChange}
             />

@@ -5,6 +5,7 @@ import {
   createRandomRulePatch,
 } from './ruleRandomizer';
 import {
+  createBloomSeedPatch,
   createLockedSeedPatch,
   createRandomSeedPatch,
   createStructuredSeedPatch,
@@ -88,8 +89,8 @@ function createGlobalRulePatch(
     state,
     context.strategies.rule,
     {
+      focus: context.instrumentFocus,
       randomizeNeighborhood: !context.locks.ruleNeighborhood,
-      structured: context.instrumentFocus === 'structured',
     },
   );
 }
@@ -102,7 +103,7 @@ function createGlobalRegionBRulePatch(
     state,
     context.strategies.rule,
     {
-      structured: context.instrumentFocus === 'structured',
+      focus: context.instrumentFocus,
     },
   );
 }
@@ -116,9 +117,11 @@ function createGlobalSeedPatch(
   }
 
   switch (context.instrumentFocus) {
-    case 'any':
+    case 'random':
       return createRandomSeedPatch(state, context.locks);
     case 'structured':
       return createStructuredSeedPatch(state, context.locks);
+    case 'bloom':
+      return createBloomSeedPatch(state, context.locks);
   }
 }

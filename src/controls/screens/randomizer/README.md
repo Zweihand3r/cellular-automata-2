@@ -6,7 +6,9 @@ Ordinary instrument values remain in their normal editors.
 
 Both instruments group user choices in a typed `strategies` object. Rule uses
 Any/Curated/Variations/Procedural, instrument strategy is labelled Focus, and
-visual strategies are labelled Styles. Runtime weighting, regional generation,
+visual strategies are labelled Styles. Focus options differ per instrument
+(2D adds Bloom), so 2D and Volume wrappers pass their own option list to the
+shared Focus views. Runtime weighting, regional generation,
 eligibility, and lock semantics belong to
 [state/randomizer](../../../state/randomizer/README.md).
 

@@ -72,6 +72,13 @@ return Custom. Named weights/chances are per instrument in
 [randomizerConfig.ts](../../constants/randomizerConfig.ts); state-count bands
 and actual mutation/generation remain here.
 
+Preset traits in [rulePresets.ts](../../constants/rulePresets.ts) describe
+behaviour for selection; only Moore 8 and Von Neumann 4 presets carry them.
+Global randomizer focuses may limit Curated/Variation anchors to presets with
+given traits, so an untagged preset stays out of those pools. Tag a preset
+only for behaviour it reliably shows, e.g. `blooming` for steady outward growth
+from a small seed.
+
 Orchestration, lock policy, and regional randomization belong to
 [state/randomizer](../../state/randomizer/README.md). Runtime code must not
 read research documents or caches. Consult the

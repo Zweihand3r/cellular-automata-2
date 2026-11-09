@@ -2,6 +2,7 @@ import { useVolumeRandomizerStore } from '../../state/useVolumeRandomizerStore';
 import {
   RandomizerActionBarView,
 } from '../components/domain/randomizer/RandomizerActionBar';
+import { VOLUME_RANDOMIZER_FOCUS_OPTIONS } from '../components/domain/randomizer/randomizerControlOptions';
 
 export function VolumeRandomizerActionBar({
   onConfigure,
@@ -31,6 +32,7 @@ export function VolumeRandomizerActionBar({
 
   return (
     <RandomizerActionBarView
+      focusOptions={VOLUME_RANDOMIZER_FOCUS_OPTIONS}
       onConfigure={onConfigure}
       onInstrumentFocusChange={(focus) =>
         setRandomizerStrategy('instrument', focus)}

@@ -2,18 +2,17 @@ import {
   isRuleRandomizerMode,
   type RuleRandomizerMode,
 } from '../../simulation/rules/ruleRandomizerContract';
-import type {
-  InstrumentRandomizerFocus,
-} from './randomizerStrategyTypes';
 
 type StyleOption<TStyleId extends string> = {
   id: TStyleId;
 };
 
-export function normalizeInstrumentRandomizerFocus(
+export function normalizeRandomizerFocus<TFocus extends string>(
   value: unknown,
-): InstrumentRandomizerFocus {
-  return value === 'structured' ? value : 'any';
+  focusIds: readonly TFocus[],
+  fallback: TFocus,
+): TFocus {
+  return focusIds.find((focusId) => focusId === value) ?? fallback;
 }
 
 export function normalizeRuleRandomizerStrategy(

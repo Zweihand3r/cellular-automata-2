@@ -8,6 +8,7 @@ import type {
 import type {
   SharedRandomizerStrategies,
   VisualFamilyStrategySelection,
+  VolumeRandomizerFocus,
 } from '../randomizer/randomizerStrategyTypes';
 
 export type VolumeRandomizerLockSection =
@@ -39,6 +40,7 @@ export type VolumeRandomizerStrategies = Omit<
   'ageGradient'
 > & {
   ageGradient: AgeLayerRandomizerStyleSelection;
+  instrument: VolumeRandomizerFocus;
   refractoryGradient: RefractoryLayerRandomizerStyleSelection;
   trailGradient: TrailLayerRandomizerStyleSelection;
   visualFamily: VisualFamilyStrategySelection;
@@ -85,8 +87,8 @@ export type VolumeRandomizerActions = {
 export type VolumeRandomizerStore = VolumeRandomizerState & VolumeRandomizerActions;
 
 export type {
-  InstrumentRandomizerFocus,
   VisualFamilyStrategySelection,
+  VolumeRandomizerFocus,
 } from '../randomizer/randomizerStrategyTypes';
 export type {
   AgeLayerRandomizerStyleSelection,

@@ -1,8 +1,11 @@
+import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
 import {
+  BLOOM_VISUAL_RING_AGE_LENGTH_RANGE,
+  BLOOM_VISUAL_SWEEP_AGE_LENGTH_RANGE,
   STRUCTURED_VISUAL_AGE_LENGTH_RANGE,
   type VisualFamilyStrategyId,
 } from '../../constants/visualPresets';
-import { randomInteger } from '../../utilities/randomUtils';
+import { randomInteger, rollChance } from '../../utilities/randomUtils';
 import {
   createTonalGradientVisual,
   type TonalGradientProfile,
@@ -31,23 +34,36 @@ import type {
 import {
   createRandomVisualComposition,
   createTonalVisualComposition,
-  type VisualCompositionRandomizerProfile,
 } from './visualCompositionRandomizer';
 
+type AgeLengthRange = readonly [min: number, max: number];
+
 type GlobalVisualRandomizerProfile = {
-  composition: VisualCompositionRandomizerProfile;
-  ageLengthRange?: readonly [min: number, max: number];
-  ageLoop?: boolean;
+  focus: InstrumentRandomizerFocus;
+  // Omitted keeps the visual family's age loop.
+  ageLoopChance?: number;
+  ageLengthRange?: AgeLengthRange;
+  // Replaces ageLengthRange when age loops.
+  loopedAgeLengthRange?: AgeLengthRange;
 };
 
-const ANY_GLOBAL_VISUAL_PROFILE: GlobalVisualRandomizerProfile = {
-  composition: 'any',
-};
-
-const STRUCTURED_GLOBAL_VISUAL_PROFILE: GlobalVisualRandomizerProfile = {
-  composition: 'structured',
-  ageLengthRange: STRUCTURED_VISUAL_AGE_LENGTH_RANGE,
-  ageLoop: false,
+const GLOBAL_VISUAL_PROFILES: Readonly<
+  Record<InstrumentRandomizerFocus, GlobalVisualRandomizerProfile>
+> = {
+  random: { focus: 'random' },
+  structured: {
+    focus: 'structured',
+    ageLoopChance: 0,
+    ageLengthRange: STRUCTURED_VISUAL_AGE_LENGTH_RANGE,
+  },
+  // Growth rules keep most cells alive, so age records when each cell was
+  // born: looped age draws growth rings, unlooped age a gradient behind the edge.
+  bloom: {
+    focus: 'bloom',
+    ageLoopChance: 0.55,
+    ageLengthRange: BLOOM_VISUAL_SWEEP_AGE_LENGTH_RANGE,
+    loopedAgeLengthRange: BLOOM_VISUAL_RING_AGE_LENGTH_RANGE,
+  },
 };
 
 const TONAL_REFRACTORY_STYLES: Record<
@@ -73,10 +89,6 @@ export function createGlobalVisualPatch(
   visualRandomizerOverride: VisualRandomizerOverride,
   visualFamilyPlan?: VisualFamilyGenerationPlan,
 ): Partial<InstrumentState> {
-  const profile = instrumentFocus === 'structured'
-    ? STRUCTURED_GLOBAL_VISUAL_PROFILE
-    : ANY_GLOBAL_VISUAL_PROFILE;
-
   if (
     visualRandomizerOverride === 'lineage-tonal' &&
     selectIndexedLineageControlsAvailable(state)
@@ -85,7 +97,7 @@ export function createGlobalVisualPatch(
       state,
       locks,
       strategies.tonalGradient,
-      instrumentFocus === 'structured' ? 'structured' : 'default',
+      instrumentFocus,
     );
   }
 
@@ -93,7 +105,7 @@ export function createGlobalVisualPatch(
     state,
     locks,
     strategies,
-    profile,
+    GLOBAL_VISUAL_PROFILES[instrumentFocus],
     visualFamilyPlan,
   );
 }
@@ -120,7 +132,7 @@ export function createSectionVisualPatch(
     state,
     locks,
     strategies,
-    ANY_GLOBAL_VISUAL_PROFILE,
+    GLOBAL_VISUAL_PROFILES.random,
     visualFamilyPlan,
   );
 }
@@ -129,8 +141,11 @@ export function createLineageTonalGradientPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
   style: TonalGradientStyleSelection,
-  profile: TonalGradientProfile = 'default',
+  focus: InstrumentRandomizerFocus = 'random',
 ): Partial<InstrumentState> {
+  const profile: TonalGradientProfile = focus === 'structured'
+    ? 'structured'
+    : 'default';
   const stateCount = selectMaximumActiveRuleStateCount(state);
   const backgroundColor = locks.backgroundColor
     ? state.backgroundColor
@@ -147,9 +162,11 @@ export function createLineageTonalGradientPatch(
         visualLayers: state.visualLayers,
       }
     : createTonalVisualComposition({
+        afterRefractoryChance:
+          RANDOMIZER_CONFIG['2d'].visual.afterRefractoryChance[focus],
         baseCompositionId: visual.baseCompositionId,
         currentTrailOnset: state.trailOnset,
-        profile: profile === 'structured' ? 'structured' : 'any',
+        profile,
         stateCount,
       });
   const trailOnset = locks.trailOnset
@@ -203,10 +220,11 @@ function createRandomVisualPatch(
         visualLayers: state.visualLayers,
       }
     : createRandomVisualComposition({
-        instrumentId: '2d',
+        afterRefractoryChance:
+          RANDOMIZER_CONFIG['2d'].visual.afterRefractoryChance[profile.focus],
         currentTrailOnset: state.trailOnset,
-        profile: profile.composition,
         stateCount,
+        weights: RANDOMIZER_CONFIG['2d'].visual.compositionWeights[profile.focus],
       });
   const trailOnset = locks.trailOnset
     ? state.trailOnset
@@ -230,20 +248,31 @@ function createRandomVisualPatch(
       ? { visualLayers: { ...composition.visualLayers } }
       : {}),
     ...(!locks.composition && !locks.trailOnset ? { trailOnset } : {}),
-    ...createGlobalVisualProfilePatch(locks, profile),
+    ...createGlobalVisualProfilePatch(
+      locks,
+      profile,
+      familyPatch.ageLoop ?? state.ageLoop,
+    ),
   };
 }
 
 function createGlobalVisualProfilePatch(
   locks: RandomizerLocks,
   profile: GlobalVisualRandomizerProfile,
+  currentAgeLoop: boolean,
 ): Partial<InstrumentState> {
+  const ageLoopChance = locks.ageLoop ? undefined : profile.ageLoopChance;
+  const ageLoop = ageLoopChance === undefined
+    ? currentAgeLoop
+    : rollChance(ageLoopChance);
+  const ageLengthRange = ageLoop
+    ? profile.loopedAgeLengthRange ?? profile.ageLengthRange
+    : profile.ageLengthRange;
+
   return {
-    ...(!locks.ageLength && profile.ageLengthRange
-      ? { ageLength: randomInteger(...profile.ageLengthRange) }
+    ...(!locks.ageLength && ageLengthRange
+      ? { ageLength: randomInteger(...ageLengthRange) }
       : {}),
-    ...(!locks.ageLoop && profile.ageLoop !== undefined
-      ? { ageLoop: profile.ageLoop }
-      : {}),
+    ...(ageLoopChance === undefined ? {} : { ageLoop }),
   };
 }

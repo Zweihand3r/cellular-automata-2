@@ -1,42 +1,70 @@
 import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
+import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import {
   createRandomizedSeedSettings,
   type SeedRandomizerTarget,
 } from '../../simulation/seeding/seedPresetRandomizer';
 import { getSeedPattern } from '../../simulation/seeding/seedPatterns';
 import { SEED_PRESETS } from '../../simulation/seeding/seedPresets';
+import { clampSeedRegion } from '../../simulation/seeding/seedRegion';
 import { resolveConfiguredSeedLineageEncoding } from '../../simulation/seeding/seedLineages';
-import type { SeedSettings } from '../../simulation/seeding/seedTypes';
-import { pickWeightedKey } from '../../utilities/randomUtils';
+import type {
+  SeedPreset,
+  SeedRegion,
+  SeedSettings,
+} from '../../simulation/seeding/seedTypes';
+import {
+  pickWeightedKey,
+  randomFloat,
+  rollChance,
+} from '../../utilities/randomUtils';
 import type { InstrumentState } from '../instrument/instrumentTypes';
 import type {
   RandomizerLocks,
   SeedLockBehavior,
 } from './randomizerTypes';
 
+const STRUCTURED_SEED_PRESET_IDS = new Set([
+  'horizontal-bars',
+  'nested-rectangles',
+  'rectangle-frame',
+  'single-horizontal',
+  'single-vertical',
+  'vertical-bars',
+  'starburst',
+  'broad-spokes',
+]);
+const STRUCTURED_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
+  STRUCTURED_SEED_PRESET_IDS.has(preset.id) ||
+  (preset.patternId === 'lattice' && preset.id !== 'offset-cross'),
+);
+
+// Compact presets that read as one starting point inside a small region.
+const BLOOM_SEED_PRESET_IDS = new Set([
+  'balanced-random',
+  'dense-random',
+  'soft-clusters',
+  'bullseye',
+  'diamond-frame',
+  'filled-diamond',
+  'filled-ellipse',
+  'filled-rectangle',
+  'pinwheel',
+  'starburst',
+  'center-cross',
+]);
+const BLOOM_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
+  BLOOM_SEED_PRESET_IDS.has(preset.id),
+);
+const POINT_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
+  preset.id === 'filled-rectangle',
+);
+
 export function createRandomSeedPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
 ): Partial<InstrumentState> {
-  const retainedModePatch = resolveRetainedSeedModePatch(state, locks);
-
-  if (retainedModePatch) {
-    return retainedModePatch;
-  }
-
-  const seedSettings = createRandomizedSeedSettings({
-    ageStampMode: resolveRandomSeedAgeStampMode(state, locks),
-    gridMetrics: state.gridMetrics,
-    inverted: state.seedInverted,
-    region: locks.seedRegion ? state.seedRegion : undefined,
-    target: resolveSeedRandomizerTarget(state, locks),
-  });
-
-  return {
-    lineageEncoding: 'indexed',
-    seedApplyToken: state.seedApplyToken + 1,
-    ...createSeedStatePatch(seedSettings),
-  };
+  return createPresetPoolSeedPatch(state, locks, SEED_PRESETS);
 }
 
 export function createLockedSeedPatch(
@@ -52,33 +80,49 @@ export function createStructuredSeedPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
 ): Partial<InstrumentState> {
+  return createPresetPoolSeedPatch(state, locks, STRUCTURED_SEED_PRESETS);
+}
+
+// Bloom grows from one small centred patch, or from a single cell when every
+// active rule can birth from one neighbour.
+export function createBloomSeedPatch(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+): Partial<InstrumentState> {
+  const pointSeed = !locks.seedMode
+    && !locks.seedRegion
+    && !state.seedInverted
+    && activeRulesBirthFromOneNeighbor(state)
+    && rollChance(RANDOMIZER_CONFIG['2d'].seed.bloom.pointSeedChance);
+
+  return createPresetPoolSeedPatch(
+    state,
+    locks,
+    pointSeed ? POINT_SEED_PRESETS : BLOOM_SEED_PRESETS,
+    createBloomSeedRegion(state.gridMetrics, pointSeed),
+  );
+}
+
+function createPresetPoolSeedPatch(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+  presets: readonly SeedPreset[],
+  region?: SeedRegion,
+): Partial<InstrumentState> {
   const retainedModePatch = resolveRetainedSeedModePatch(state, locks);
 
   if (retainedModePatch) {
     return retainedModePatch;
   }
 
-  const structuredPresetIds = new Set([
-    'horizontal-bars',
-    'nested-rectangles',
-    'rectangle-frame',
-    'single-horizontal',
-    'single-vertical',
-    'vertical-bars',
-    'starburst',
-    'broad-spokes',
-  ]);
-  const structuredPresets = SEED_PRESETS.filter((preset) =>
-    structuredPresetIds.has(preset.id) ||
-    (preset.patternId === 'lattice' && preset.id !== 'offset-cross'),
-  );
   const target = resolveSeedRandomizerTarget(state, locks);
   const seedSettings = createRandomizedSeedSettings({
     ageStampMode: resolveRandomSeedAgeStampMode(state, locks),
     gridMetrics: state.gridMetrics,
     inverted: state.seedInverted,
-    region: locks.seedRegion ? state.seedRegion : undefined,
-    presets: target ? SEED_PRESETS : structuredPresets,
+    region: locks.seedRegion ? state.seedRegion : region,
+    // A locked seed mode keeps its whole pattern family, not the focus subset.
+    presets: target ? SEED_PRESETS : presets,
     target,
   });
 
@@ -87,6 +131,39 @@ export function createStructuredSeedPatch(
     seedApplyToken: state.seedApplyToken + 1,
     ...createSeedStatePatch(seedSettings),
   };
+}
+
+function createBloomSeedRegion(
+  gridMetrics: GridMetrics,
+  pointSeed: boolean,
+): SeedRegion {
+  const {
+    minimumRegionSide,
+    regionSideRange,
+  } = RANDOMIZER_CONFIG['2d'].seed.bloom;
+  const shorterSide = Math.max(
+    1,
+    Math.min(gridMetrics.columns, gridMetrics.rows),
+  );
+  const side = pointSeed
+    ? 1
+    : Math.max(
+        minimumRegionSide,
+        Math.round(shorterSide * randomFloat(...regionSideRange)),
+      );
+
+  return clampSeedRegion(
+    { height: side, width: side, xOffset: 0, yOffset: 0 },
+    gridMetrics,
+  );
+}
+
+function activeRulesBirthFromOneNeighbor(state: InstrumentState) {
+  const births: readonly (readonly number[])[] = state.ruleSplit.enabled
+    ? [state.rule.birth, state.ruleSplit.secondaryRule.birth]
+    : [state.rule.birth];
+
+  return births.every((birth) => birth.includes(1));
 }
 
 function resolveRandomSeedAgeStampMode(

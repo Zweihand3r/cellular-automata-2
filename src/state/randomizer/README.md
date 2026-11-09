@@ -30,12 +30,35 @@ belongs to that shared utility.
 A family with N presets of weight W has total weight N × W; this is not a fixed
 marginal family share. Adding a preset changes its effective probability.
 
-Seed adapters own Structured subsets and lock targets. Resolve
+Seed adapters own focus subsets (Structured, Bloom) and lock targets. Resolve
 variant/pattern/source fallback pools before weighting. A nonempty all-zero
 pool is a configuration error, including for locked patterns; never relax a
-target or expand Structured eligibility to recover. Fixed/image retention,
+target or expand focus eligibility to recover. Fixed/image retention,
 region clamping, parameter mutation/stabilization, and application remain in
 their owners. Per-call `mutationChance` overrides remain supported.
+
+## Global focus
+
+Global rolls take the instrument strategy labelled Focus; section rolls use
+Random. Random is the broad roll. Other focuses shape every unlocked section
+toward one family of behaviour without bypassing locks, retained fixed/image
+seeds, or the current region on/off state. 2D offers Random, Structured, and
+Bloom; Volume offers Random and Structured. A later Any will pick among the
+other focuses. Focus-keyed config records need an entry for every focus of
+their instrument.
+
+- **Structured:** geometric seed subset, balanced/maze/sparse-geometry
+  procedural profiles, no organic region layouts, age-led compositions with
+  short unlooped age.
+- **Bloom (2D):** Curated and Variation anchors come from presets tagged
+  `blooming` (Life without Death family, H-trees, Coral, Ulam-Warburton,
+  and similar growth rules); Procedural uses the `bloom` profile. A locked
+  neighbourhood without blooming presets leaves Curated/Variations unchanged,
+  while Any falls back to Procedural. The seed is a small centred square of
+  compact presets, or a single cell when every active rule births from one
+  neighbour and seed mode, region, and inversion are free. Visuals favour age:
+  short looped age draws growth rings, long unlooped age a gradient behind the
+  growing edge. Radial region layouts are weighted up when regions are on.
 
 ## Rules and regions
 

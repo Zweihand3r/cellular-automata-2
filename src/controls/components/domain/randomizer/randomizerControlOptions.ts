@@ -1,15 +1,20 @@
 import type {
   InstrumentRandomizerFocus,
+  VolumeRandomizerFocus,
 } from '../../../../state/randomizer/randomizerStrategyTypes';
+
+export type RandomizerFocusOption<TFocus extends string> = {
+  label: string;
+  value: TFocus;
+};
 
 export const RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS = [
-  { value: 'any', label: 'Any' },
+  { value: 'random', label: 'Random' },
   { value: 'structured', label: 'Structured' },
-] as const satisfies readonly {
-  label: string;
-  value: InstrumentRandomizerFocus;
-}[];
+  { value: 'bloom', label: 'Bloom' },
+] as const satisfies readonly RandomizerFocusOption<InstrumentRandomizerFocus>[];
 
-export type {
-  InstrumentRandomizerFocus,
-} from '../../../../state/randomizer/randomizerStrategyTypes';
+export const VOLUME_RANDOMIZER_FOCUS_OPTIONS = [
+  { value: 'random', label: 'Random' },
+  { value: 'structured', label: 'Structured' },
+] as const satisfies readonly RandomizerFocusOption<VolumeRandomizerFocus>[];

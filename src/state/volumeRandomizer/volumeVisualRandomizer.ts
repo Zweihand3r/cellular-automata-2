@@ -1,3 +1,4 @@
+import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
 import {
   STRUCTURED_VISUAL_AGE_LENGTH_RANGE,
 } from '../../constants/visualPresets';
@@ -26,7 +27,7 @@ import {
 } from '../randomizer/visualFamilyRandomizer';
 import type { VolumeInstrumentState } from '../volume/volumeTypes';
 import type {
-  InstrumentRandomizerFocus,
+  VolumeRandomizerFocus,
   VolumeRandomizerLocks,
   VolumeRandomizerStrategies,
 } from './volumeRandomizerTypes';
@@ -35,7 +36,7 @@ export function createRandomVolumeVisualPatch(
   state: VolumeInstrumentState,
   locks: VolumeRandomizerLocks,
   strategies: VolumeRandomizerStrategies,
-  instrumentFocus: InstrumentRandomizerFocus = 'any',
+  instrumentFocus: VolumeRandomizerFocus = 'random',
   visualFamilyPlan?: VisualFamilyGenerationPlan,
 ): Partial<VolumeInstrumentState> {
   const composition = locks.composition
@@ -44,10 +45,11 @@ export function createRandomVolumeVisualPatch(
         visualLayers: state.visualLayers,
       }
     : createRandomVisualComposition({
-        instrumentId: '3d',
+        afterRefractoryChance:
+          RANDOMIZER_CONFIG['3d'].visual.afterRefractoryChance[instrumentFocus],
         currentTrailOnset: state.trailOnset,
-        profile: instrumentFocus,
         stateCount: state.stateCount,
+        weights: RANDOMIZER_CONFIG['3d'].visual.compositionWeights[instrumentFocus],
       });
   const trailOnset = locks.trailOnset
     ? state.trailOnset

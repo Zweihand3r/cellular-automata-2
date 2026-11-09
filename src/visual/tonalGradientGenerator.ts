@@ -112,9 +112,7 @@ function resolveTonalGradientStyle(
   }
 
   return pickWeightedKey(
-    RANDOMIZER_CONFIG['2d'].visual.tonal.styleWeights[
-      profile === 'structured' ? 'structured' : 'any'
-    ],
+    RANDOMIZER_CONFIG['2d'].visual.tonal.styleWeights[profile],
   );
 }
 
