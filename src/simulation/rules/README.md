@@ -51,6 +51,13 @@ region outline. The shared implementation is
 [ruleSplitConfiguration.ts](../engine/ruleSplitConfiguration.ts) and
 [ruleSplitUniforms.ts](../engine/core/ruleSplitUniforms.ts).
 
+Spokes includes signed Twist: zero gives straight wedges and nonzero values
+give spirals. Count supports 1..32 arms; Thickness remains an angular duty
+fraction. Twist measures pattern cycles per shorter grid side in Equal aspect
+(per normalized grid coordinate in Fit). Rotation turns the entire pattern
+counterclockwise in degrees, independently of spoke count. There is no separate
+Spiral layout; layout rolls retain both straight spokes and 1..6-arm spirals.
+
 ## Rule generation
 
 [ruleRandomizerContract.ts](ruleRandomizerContract.ts) shares requests, results,

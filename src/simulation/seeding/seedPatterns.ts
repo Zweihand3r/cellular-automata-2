@@ -5,6 +5,7 @@ import { linesPattern } from './patterns/linesPattern';
 import { noisePattern } from './patterns/noisePattern';
 import type { SeedPatternModule } from './patterns/seedPatternModule';
 import { shapePattern } from './patterns/shapePattern';
+import { spokesPattern } from './patterns/spokesPattern';
 import {
   clampSeedParameterValues,
   getDefaultSeedParameterValues,
@@ -22,6 +23,7 @@ const SEED_PATTERN_MODULES: SeedPatternModule[] = [
   linesPattern,
   latticePattern,
   shapePattern,
+  spokesPattern,
 ];
 const SEED_PATTERN_MODULES_BY_ID = Object.fromEntries(
   SEED_PATTERN_MODULES.map((patternModule) => [

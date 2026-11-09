@@ -11,6 +11,10 @@ types. [defaultSnapshot.ts](defaultSnapshot.ts) and
 [volumeInstrumentSnapshot.ts](volumeInstrumentSnapshot.ts) supply complete
 per-instrument defaults.
 
+Current version is 20. Spokes requires signed `twist` and replaces the former
+Spiral layout. Its rotation is counterclockwise degrees for the whole pattern,
+independent of spoke count. Procedural seed/custom-brush IDs include Spokes.
+
 - Support only the current version. Reject old/mismatched versions and unknown
   keys with clear errors. Do not add migrations or legacy aliases.
 - Bump the version when an existing serialized key changes type or meaning,

@@ -20,7 +20,6 @@ import {
   ClusteredNoiseRegionControls,
   MarbleRegionControls,
   RingsRegionControls,
-  SpiralRegionControls,
   SpokesRegionControls,
 } from './RegionPatternLayoutControls';
 import {
@@ -100,8 +99,6 @@ function SelectedLayoutControls({
       return <RingsRegionControls selector={selector} onChange={onChange} />;
     case 'spokes':
       return <SpokesRegionControls selector={selector} onChange={onChange} />;
-    case 'spiral':
-      return <SpiralRegionControls selector={selector} onChange={onChange} />;
     case 'clustered-noise':
       return (
         <ClusteredNoiseRegionControls

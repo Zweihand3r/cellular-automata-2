@@ -186,9 +186,31 @@ function mutateSeedParameters(
     case 'shape':
       mutateShape(nextParameters);
       break;
+    case 'spokes':
+      mutateSpokes(nextParameters);
+      break;
   }
 
   return nextParameters;
+}
+
+function mutateSpokes(parameters: SeedParameterValues) {
+  runMutationActions([
+    () => setNumber(parameters, 'count', jitterInteger(numberValue(parameters, 'count'), 2)),
+    () => {
+      if (parameters.widthMode === 'proportional') {
+        setNumber(parameters, 'coverage', jitterInteger(numberValue(parameters, 'coverage'), 10));
+      } else {
+        setNumber(parameters, 'thickness', jitterPositiveInteger(numberValue(parameters, 'thickness'), 0.4));
+      }
+    },
+    () => setNumber(parameters, 'rotation', jitterInteger(numberValue(parameters, 'rotation'), 30)),
+    () => {
+      const twist = numberValue(parameters, 'twist');
+
+      parameters.twist = twist === 0 ? 0 : twist + (Math.random() < 0.5 ? -0.5 : 0.5);
+    },
+  ]);
 }
 
 function mutateNoise(parameters: SeedParameterValues) {

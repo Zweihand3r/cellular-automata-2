@@ -3,7 +3,6 @@ import {
   createRuleSplitAnalyticClusteredNoiseSelector,
   createRuleSplitAnalyticMarbleSelector,
   createRuleSplitAnalyticRingsSelector,
-  createRuleSplitAnalyticSpiralSelector,
   createRuleSplitAnalyticSpokesSelector,
   RULE_SPLIT_CRACK_IRREGULARITY_MAX,
   RULE_SPLIT_CRACK_IRREGULARITY_MIN,
@@ -21,8 +20,6 @@ import {
   RULE_SPLIT_ORGANIC_SCALE_MIN,
   RULE_SPLIT_ORGANIC_SEED_MAX,
   RULE_SPLIT_ORGANIC_SEED_MIN,
-  RULE_SPLIT_SPIRAL_ARM_COUNT_MAX,
-  RULE_SPLIT_SPIRAL_ARM_COUNT_MIN,
   RULE_SPLIT_SPIRAL_TWIST_MAX,
   RULE_SPLIT_SPIRAL_TWIST_MIN,
   RULE_SPLIT_SPOKE_COUNT_MAX,
@@ -33,7 +30,6 @@ import {
   type RuleSplitAnalyticClusteredNoiseSelector,
   type RuleSplitAnalyticMarbleSelector,
   type RuleSplitAnalyticRingsSelector,
-  type RuleSplitAnalyticSpiralSelector,
   type RuleSplitAnalyticSpokesSelector,
   type RuleSplitPatternAspect,
   type RuleSplitSelector,
@@ -139,57 +135,6 @@ export function SpokesRegionControls({
         step={1}
         value={selector.count}
         onChange={(count) => setSelectorValue({ count })}
-      />
-      <DegreeSlider
-        label="Rotation"
-        value={selector.rotationDegrees}
-        onChange={(rotationDegrees) => setSelectorValue({ rotationDegrees })}
-      />
-      <PercentSlider
-        label="Thickness"
-        max={RULE_SPLIT_THICKNESS_MAX * 100}
-        min={RULE_SPLIT_THICKNESS_MIN * 100}
-        value={selector.thickness * 100}
-        onChange={(thickness) => setSelectorValue({
-          thickness: thickness / 100,
-        })}
-      />
-    </>
-  );
-}
-
-export function SpiralRegionControls({
-  selector,
-  onChange,
-}: RegionLayoutControlProps<RuleSplitAnalyticSpiralSelector>) {
-  const setSelectorValue = (
-    values: Partial<RuleSplitAnalyticSpiralSelector>,
-  ) => {
-    onChange(createRuleSplitAnalyticSpiralSelector({
-      ...selector,
-      ...values,
-    }));
-  };
-
-  return (
-    <>
-      <CenterControls
-        centerX={selector.centerX}
-        centerY={selector.centerY}
-        onCenterXChange={(centerX) => setSelectorValue({ centerX })}
-        onCenterYChange={(centerY) => setSelectorValue({ centerY })}
-      />
-      <PatternAspectControls
-        aspect={selector.aspect}
-        onChange={(aspect) => setSelectorValue({ aspect })}
-      />
-      <NumberSlider
-        label="Arms"
-        max={RULE_SPLIT_SPIRAL_ARM_COUNT_MAX}
-        min={RULE_SPLIT_SPIRAL_ARM_COUNT_MIN}
-        step={1}
-        value={selector.arms}
-        onChange={(arms) => setSelectorValue({ arms })}
       />
       <DegreeSlider
         label="Rotation"

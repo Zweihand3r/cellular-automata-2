@@ -29,7 +29,7 @@ export function createRuleSplitSelectorMaterialUniforms(
     ruleSplitPhase: { value: 0 },
     ruleSplitRotation: { value: 0 },
     ruleSplitSize: { value: new Vector2(0.5, 0.5) },
-    ruleSplitSpiralTwist: { value: 2 },
+    ruleSplitSpiralTwist: { value: 0 },
     ruleSplitWaveAmplitude: { value: 0.2 },
     ruleSplitWaveLength: { value: 0.35 },
   };
@@ -99,18 +99,6 @@ export function applyRuleSplitSelectorUniforms(
         selector.centerY,
       );
       material.uniforms.ruleSplitPatternCount.value = selector.count;
-      material.uniforms.ruleSplitPatternThickness.value = selector.thickness;
-      material.uniforms.ruleSplitRotation.value =
-        selector.rotationDegrees / 360;
-      return;
-    case 'spiral':
-      material.uniforms.ruleSplitAspectEqual.value =
-        selector.aspect === 'equal' ? 1 : 0;
-      material.uniforms.ruleSplitCenter.value.set(
-        selector.centerX,
-        selector.centerY,
-      );
-      material.uniforms.ruleSplitPatternCount.value = selector.arms;
       material.uniforms.ruleSplitPatternThickness.value = selector.thickness;
       material.uniforms.ruleSplitRotation.value =
         selector.rotationDegrees / 360;

@@ -90,8 +90,6 @@ import {
   RULE_SPLIT_PATTERN_ASPECTS,
   RULE_SPLIT_PHASE_MAX,
   RULE_SPLIT_PHASE_MIN,
-  RULE_SPLIT_SPIRAL_ARM_COUNT_MAX,
-  RULE_SPLIT_SPIRAL_ARM_COUNT_MIN,
   RULE_SPLIT_SPIRAL_TWIST_MAX,
   RULE_SPLIT_SPIRAL_TWIST_MIN,
   RULE_SPLIT_SPOKE_COUNT_MAX,
@@ -543,17 +541,6 @@ function validateRuleSplitSelector(value: unknown, path: string) {
         'count',
         'rotationDegrees',
         'thickness',
-      ];
-      break;
-    case 'spiral':
-      selectorKeys = [
-        ...sharedKeys,
-        'arms',
-        'aspect',
-        'centerX',
-        'centerY',
-        'rotationDegrees',
-        'thickness',
         'twist',
       ];
       break;
@@ -752,22 +739,6 @@ function validateRuleSplitSelector(value: unknown, path: string) {
         RULE_SPLIT_PHASE_MAX,
       );
       validateThickness();
-      return;
-    case 'spiral':
-      validatePatternAspect();
-      validateCenter();
-      validateNumber(
-        'arms',
-        RULE_SPLIT_SPIRAL_ARM_COUNT_MIN,
-        RULE_SPLIT_SPIRAL_ARM_COUNT_MAX,
-        true,
-      );
-      validateNumber(
-        'rotationDegrees',
-        RULE_SPLIT_PHASE_MIN,
-        RULE_SPLIT_PHASE_MAX,
-      );
-      validateThickness();
       validateNumber(
         'twist',
         RULE_SPLIT_SPIRAL_TWIST_MIN,
@@ -867,13 +838,8 @@ function validateFlatEnums(value: unknown) {
       CUSTOM_RULE_NEIGHBORHOOD_ID,
     ],
   );
-  assertEnum(value, 'seedPatternId', ['noise', 'lines', 'lattice', 'shape']);
-  assertEnum(value, 'customBrushPatternId', [
-    'noise',
-    'lines',
-    'lattice',
-    'shape',
-  ]);
+  assertEnum(value, 'seedPatternId', ['noise', 'lines', 'lattice', 'shape', 'spokes']);
+  assertEnum(value, 'customBrushPatternId', ['noise', 'lines', 'lattice', 'shape', 'spokes']);
   assertEnum(value, 'seedAgeStampMode', [
     'none',
     'random',

@@ -26,6 +26,20 @@ controls, and randomizer weights only where applicable. Reuse shared math and
 RNG helpers. [Brush masks](../brush/README.md) evaluate these same modules over
 brush-sized local bounds.
 
+2D procedural families are Noise, Lines, Lattice, Shape, and Spokes.
+Spokes offers Cells and Proportional width modes; signed Twist bends either
+into spirals (zero gives straight spokes). Cells measures Thickness in cells.
+Proportional measures Thickness as the filled percentage of each angular repeat:
+50% gives equal spoke and gap widths at every radius, including twisted patterns.
+Twist is angular-pattern cycles per shorter region side, matching the region
+selector's phase convention. Rotation turns the entire pattern counterclockwise
+in degrees, independently of spoke count. Starburst, Spiral, Counter Spiral, and
+Single Coil keep thin cell-width rays. Pinwheel, Twin Spiral, Broad Spokes, and
+Broad Spiral use 50% proportional width. Both width modes share region bounds,
+Age/lineage packing, Designer, and custom-brush paths. Width mode is the lockable variant;
+randomizer mutations adjust only its active width control. Omitted width mode
+defaults to Cells, preserving the existing dynamic-parameter snapshot meaning.
+
 ## Reproducibility and application
 
 Stochastic modes expose an editable/rerollable seed value; deterministic modes

@@ -19,10 +19,8 @@ export const RULE_SPLIT_THICKNESS_MIN = 0.01;
 export const RULE_SPLIT_THICKNESS_MAX = 0.99;
 export const RULE_SPLIT_WAVE_AMPLITUDE_MIN = 0;
 export const RULE_SPLIT_WAVE_AMPLITUDE_MAX = 1;
-export const RULE_SPLIT_SPOKE_COUNT_MIN = 2;
+export const RULE_SPLIT_SPOKE_COUNT_MIN = 1;
 export const RULE_SPLIT_SPOKE_COUNT_MAX = 32;
-export const RULE_SPLIT_SPIRAL_ARM_COUNT_MIN = 1;
-export const RULE_SPLIT_SPIRAL_ARM_COUNT_MAX = 12;
 export const RULE_SPLIT_SPIRAL_TWIST_MIN = -8;
 export const RULE_SPLIT_SPIRAL_TWIST_MAX = 8;
 export const RULE_SPLIT_ORGANIC_SEED_MIN = 0;
@@ -49,7 +47,6 @@ export const RULE_SPLIT_LAYOUTS = [
   'diamond',
   'rings',
   'spokes',
-  'spiral',
   'clustered-noise',
   'marble',
   'cracks',
@@ -122,16 +119,6 @@ export type RuleSplitAnalyticSpokesSelector = RuleSplitSelectorBase & {
   layout: 'spokes';
   rotationDegrees: number;
   thickness: number;
-};
-
-export type RuleSplitAnalyticSpiralSelector = RuleSplitSelectorBase & {
-  arms: number;
-  aspect: RuleSplitPatternAspect;
-  centerX: number;
-  centerY: number;
-  layout: 'spiral';
-  rotationDegrees: number;
-  thickness: number;
   twist: number;
 };
 
@@ -172,7 +159,6 @@ export type RuleSplitSelector =
   | RuleSplitAnalyticAreaSelector
   | RuleSplitAnalyticRingsSelector
   | RuleSplitAnalyticSpokesSelector
-  | RuleSplitAnalyticSpiralSelector
   | RuleSplitAnalyticClusteredNoiseSelector
   | RuleSplitAnalyticMarbleSelector
   | RuleSplitAnalyticCracksSelector;
@@ -331,6 +317,7 @@ export function createRuleSplitAnalyticSpokesSelector({
   inverted = false,
   rotationDegrees,
   thickness,
+  twist,
 }: {
   aspect: RuleSplitPatternAspect;
   centerX: number;
@@ -339,6 +326,7 @@ export function createRuleSplitAnalyticSpokesSelector({
   inverted?: boolean;
   rotationDegrees: number;
   thickness: number;
+  twist: number;
 }): RuleSplitAnalyticSpokesSelector {
   return {
     aspect,
@@ -352,42 +340,6 @@ export function createRuleSplitAnalyticSpokesSelector({
     inverted,
     kind: 'analytic',
     layout: 'spokes',
-    rotationDegrees: normalizePhaseDegrees(rotationDegrees),
-    thickness: normalizeThickness(thickness),
-  };
-}
-
-export function createRuleSplitAnalyticSpiralSelector({
-  arms,
-  aspect,
-  centerX,
-  centerY,
-  inverted = false,
-  rotationDegrees,
-  thickness,
-  twist,
-}: {
-  arms: number;
-  aspect: RuleSplitPatternAspect;
-  centerX: number;
-  centerY: number;
-  inverted?: boolean;
-  rotationDegrees: number;
-  thickness: number;
-  twist: number;
-}): RuleSplitAnalyticSpiralSelector {
-  return {
-    arms: normalizeWholeNumber(
-      arms,
-      RULE_SPLIT_SPIRAL_ARM_COUNT_MIN,
-      RULE_SPLIT_SPIRAL_ARM_COUNT_MAX,
-    ),
-    aspect,
-    centerX: normalizeLayoutCenter(centerX),
-    centerY: normalizeLayoutCenter(centerY),
-    inverted,
-    kind: 'analytic',
-    layout: 'spiral',
     rotationDegrees: normalizePhaseDegrees(rotationDegrees),
     thickness: normalizeThickness(thickness),
     twist: clamp(
@@ -552,17 +504,7 @@ export function createDefaultRuleSplitSelector(
         inverted,
         rotationDegrees: 0,
         thickness: 0.5,
-      });
-    case 'spiral':
-      return createRuleSplitAnalyticSpiralSelector({
-        arms: 3,
-        aspect: 'equal',
-        centerX: 0.5,
-        centerY: 0.5,
-        inverted,
-        rotationDegrees: 0,
-        thickness: 0.5,
-        twist: 2,
+        twist: 0,
       });
     case 'clustered-noise':
       return createRuleSplitAnalyticClusteredNoiseSelector({
@@ -673,8 +615,6 @@ export function cloneRuleSplitSelector(
       return createRuleSplitAnalyticRingsSelector(selector);
     case 'spokes':
       return createRuleSplitAnalyticSpokesSelector(selector);
-    case 'spiral':
-      return createRuleSplitAnalyticSpiralSelector(selector);
     case 'clustered-noise':
       return createRuleSplitAnalyticClusteredNoiseSelector(selector);
     case 'marble':

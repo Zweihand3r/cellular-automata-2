@@ -7,7 +7,6 @@ import {
   createRuleSplitAnalyticLineSelector,
   createRuleSplitAnalyticMarbleSelector,
   createRuleSplitAnalyticRingsSelector,
-  createRuleSplitAnalyticSpiralSelector,
   createRuleSplitAnalyticSpokesSelector,
   createRuleSplitAnalyticWaveSelector,
   type RuleSplitPatternAspect,
@@ -109,27 +108,18 @@ export function createRandomRegionSelector(
     }
     case 'spokes': {
       const center = createRandomCenter(random);
+      const twisted = random() < 0.5;
 
       return createRuleSplitAnalyticSpokesSelector({
         ...center,
         aspect: createRandomPatternAspect(focus, random),
-        count: randomInteger(3, 18, random),
+        count: twisted
+          ? randomInteger(1, 6, random)
+          : randomInteger(3, 18, random),
         inverted,
         rotationDegrees: randomInteger(0, 359, random),
         thickness: randomFloat(0.2, 0.65, random),
-      });
-    }
-    case 'spiral': {
-      const center = createRandomCenter(random);
-
-      return createRuleSplitAnalyticSpiralSelector({
-        ...center,
-        arms: randomInteger(1, 6, random),
-        aspect: createRandomPatternAspect(focus, random),
-        inverted,
-        rotationDegrees: randomInteger(0, 359, random),
-        thickness: randomFloat(0.2, 0.65, random),
-        twist: createRandomSignedMagnitude(0.75, 4.5, random),
+        twist: twisted ? createRandomSignedMagnitude(0.75, 4.5, random) : 0,
       });
     }
     case 'clustered-noise':

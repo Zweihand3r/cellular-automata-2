@@ -56,7 +56,7 @@ import type { CellShape } from '../../constants/cellShapes';
 import type { CellSizingSettings } from '../../constants/cellSizing';
 import type { EmbeddedUserPattern } from '../../simulation/patterns/userPattern';
 
-export const INSTRUMENT_SNAPSHOT_VERSION = 17;
+export const INSTRUMENT_SNAPSHOT_VERSION = 20;
 
 export type InstrumentSnapshotGradientStop = [
   color: string,

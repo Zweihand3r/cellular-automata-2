@@ -65,6 +65,8 @@ export function createStructuredSeedPatch(
     'single-horizontal',
     'single-vertical',
     'vertical-bars',
+    'starburst',
+    'broad-spokes',
   ]);
   const structuredPresets = SEED_PRESETS.filter((preset) =>
     structuredPresetIds.has(preset.id) ||

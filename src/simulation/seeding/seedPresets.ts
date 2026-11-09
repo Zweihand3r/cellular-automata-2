@@ -378,6 +378,98 @@ export const SEED_PRESETS: SeedPreset[] = [
       gap: clampPresetValue(Math.floor(minGridSide(grid) / 18), 2, 8),
     }),
   },
+  {
+    id: 'starburst',
+    name: 'Starburst',
+    patternId: 'spokes',
+    parameters: () => ({
+      count: 12,
+      thickness: 1,
+      rotation: 0,
+      twist: 0,
+    }),
+  },
+  {
+    id: 'spiral',
+    name: 'Spiral',
+    patternId: 'spokes',
+    parameters: () => ({
+      count: 3,
+      thickness: 2,
+      rotation: 0,
+      twist: 4,
+    }),
+  },
+  {
+    id: 'counter-spiral',
+    name: 'Counter Spiral',
+    patternId: 'spokes',
+    parameters: () => ({
+      count: 5,
+      thickness: 1,
+      rotation: 0,
+      twist: -4,
+    }),
+  },
+  {
+    id: 'pinwheel',
+    name: 'Pinwheel',
+    patternId: 'spokes',
+    parameters: () => ({
+      widthMode: 'proportional',
+      count: 6,
+      coverage: 50,
+      rotation: 0,
+      twist: 2,
+    }),
+  },
+  {
+    id: 'single-coil',
+    name: 'Single Coil',
+    patternId: 'spokes',
+    parameters: () => ({
+      count: 1,
+      thickness: 1,
+      rotation: 0,
+      twist: 6,
+    }),
+  },
+  {
+    id: 'twin-spiral',
+    name: 'Twin Spiral',
+    patternId: 'spokes',
+    parameters: () => ({
+      widthMode: 'proportional',
+      count: 2,
+      coverage: 50,
+      rotation: 0,
+      twist: 8,
+    }),
+  },
+  {
+    id: 'broad-spokes',
+    name: 'Broad Spokes',
+    patternId: 'spokes',
+    parameters: () => ({
+      widthMode: 'proportional',
+      count: 8,
+      coverage: 50,
+      rotation: 0,
+      twist: 0,
+    }),
+  },
+  {
+    id: 'broad-spiral',
+    name: 'Broad Spiral',
+    patternId: 'spokes',
+    parameters: () => ({
+      widthMode: 'proportional',
+      count: 3,
+      coverage: 50,
+      rotation: 0,
+      twist: 4,
+    }),
+  },
 ];
 
 export function resolveSeedPresetParameters(

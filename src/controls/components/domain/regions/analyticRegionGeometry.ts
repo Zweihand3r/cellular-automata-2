@@ -3,7 +3,6 @@ import {
   createRuleSplitAnalyticBandSelector,
   createRuleSplitAnalyticLineSelector,
   createRuleSplitAnalyticRingsSelector,
-  createRuleSplitAnalyticSpiralSelector,
   createRuleSplitAnalyticSpokesSelector,
   createRuleSplitAnalyticWaveSelector,
   type RuleSplitAnalyticAreaSelector,
@@ -56,12 +55,6 @@ export function centerAnalyticRegionSelector(
         centerX: 0.5,
         centerY: 0.5,
       });
-    case 'spiral':
-      return createRuleSplitAnalyticSpiralSelector({
-        ...selector,
-        centerX: 0.5,
-        centerY: 0.5,
-      });
     case 'clustered-noise':
     case 'marble':
     case 'cracks':
@@ -82,7 +75,6 @@ export function isAnalyticRegionSelectorCentered(
     case 'diamond':
     case 'rings':
     case 'spokes':
-    case 'spiral':
       return approximatelyEqual(selector.centerX, 0.5)
         && approximatelyEqual(selector.centerY, 0.5);
     case 'clustered-noise':

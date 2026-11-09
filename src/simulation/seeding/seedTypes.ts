@@ -6,7 +6,8 @@ export type SeedPatternId =
   | 'noise'
   | 'lines'
   | 'lattice'
-  | 'shape';
+  | 'shape'
+  | 'spokes';
 
 export type SeedModeId = SeedPatternId | 'fixed' | 'image';
 export type SeedPreviewInspectionMode = 'age' | 'refractory';

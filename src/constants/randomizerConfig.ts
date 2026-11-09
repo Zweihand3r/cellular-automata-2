@@ -169,7 +169,6 @@ export const RANDOMIZER_CONFIG = {
           diamond: 1,
           rings: 1,
           spokes: 1,
-          spiral: 1,
           'clustered-noise': 1,
           marble: 1,
           cracks: 1,
@@ -183,7 +182,6 @@ export const RANDOMIZER_CONFIG = {
           diamond: 1,
           rings: 1,
           spokes: 1,
-          spiral: 1,
           'clustered-noise': 0,
           marble: 0,
           cracks: 0,
@@ -192,7 +190,7 @@ export const RANDOMIZER_CONFIG = {
     },
     seed: {
       // Every eligible preset gets its pattern's weight, preserving catalog-size bias.
-      presetWeightByPattern: { noise: 1, lines: 1, lattice: 1, shape: 1 },
+      presetWeightByPattern: { noise: 1, lines: 1, lattice: 1, shape: 1, spokes: 1 },
       ageStampWeights: {
         none: 0.5, random: 0.1, horizontal: 0.1, vertical: 0.1, diagonal: 0.1, radial: 0.1,
       },

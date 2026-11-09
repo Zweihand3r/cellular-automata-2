@@ -21,7 +21,6 @@ export const REGION_LAYOUT_LABELS = {
   diamond: 'Diamond',
   rings: 'Rings',
   spokes: 'Spokes',
-  spiral: 'Spiral',
   'clustered-noise': 'Clustered Noise',
   marble: 'Marble',
   cracks: 'Cracks',
@@ -52,7 +51,6 @@ export const REGION_LAYOUT_OPTIONS: readonly SelectItem<RuleSplitLayout>[] = [
     options: [
       { label: REGION_LAYOUT_LABELS.rings, value: 'rings' },
       { label: REGION_LAYOUT_LABELS.spokes, value: 'spokes' },
-      { label: REGION_LAYOUT_LABELS.spiral, value: 'spiral' },
     ],
   },
   {

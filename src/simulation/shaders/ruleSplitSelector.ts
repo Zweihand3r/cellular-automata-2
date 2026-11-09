@@ -52,13 +52,6 @@ uniform float ruleSplitAspectEqual;`;
 uniform float ruleSplitPatternCount;
 uniform float ruleSplitPatternThickness;
 uniform float ruleSplitRotation;
-uniform float ruleSplitAspectEqual;`;
-      break;
-    case 'analytic-spiral':
-      layoutUniforms = `uniform vec2 ruleSplitCenter;
-uniform float ruleSplitPatternCount;
-uniform float ruleSplitPatternThickness;
-uniform float ruleSplitRotation;
 uniform float ruleSplitSpiralTwist;
 uniform float ruleSplitAspectEqual;`;
       break;
@@ -157,11 +150,6 @@ function createRuleSplitSignedDistanceFunction(
       helperFunctions = `${createPatternAspectFunctions()}
 ${createPeriodicBandDistanceFunction()}`;
       distanceExpression = createSpokesDistanceExpression();
-      break;
-    case 'analytic-spiral':
-      helperFunctions = `${createPatternAspectFunctions()}
-${createPeriodicBandDistanceFunction()}`;
-      distanceExpression = createSpiralDistanceExpression();
       break;
     case 'analytic-clustered-noise':
       helperFunctions = `${createPatternAspectFunctions()}
@@ -304,25 +292,15 @@ function createSpokesDistanceExpression() {
     position,
     ruleSplitCenter
   );
-  float anglePhase = atan(centeredPosition.y, centeredPosition.x)
-    / 6.28318530718;
-  float signedDistance = ruleSplitPeriodicBandDistance(
-    anglePhase * ruleSplitPatternCount + ruleSplitRotation
-  );`;
-}
-
-function createSpiralDistanceExpression() {
-  return /* glsl */ `  vec2 centeredPosition = ruleSplitPatternDelta(
-    position,
-    ruleSplitCenter
-  );
-  float anglePhase = atan(centeredPosition.y, centeredPosition.x)
-    / 6.28318530718;
   float radialDistance = length(centeredPosition);
+  // The center has no angle; avoid GLSL's undefined atan(0, 0).
+  float anglePhase = radialDistance > 0.0
+    ? atan(centeredPosition.y, centeredPosition.x) / 6.28318530718
+    : 0.0;
   float signedDistance = ruleSplitPeriodicBandDistance(
     anglePhase * ruleSplitPatternCount
     - radialDistance * ruleSplitSpiralTwist
-    + ruleSplitRotation
+    - ruleSplitRotation * ruleSplitPatternCount
   );`;
 }
 
