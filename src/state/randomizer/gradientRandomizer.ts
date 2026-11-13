@@ -24,6 +24,7 @@ import {
   createRandomVisualFamilyLayerGradient,
 } from '../../visual/visualFamilyLayerGenerator';
 import { applyReusableGradientColors } from '../../visual/gradientColorReuse';
+import { scalePhaseLength } from '../../visual/phaseLengthScale';
 import type { AgeGradientStop } from '../../constants/visualPresets';
 import type { TrailOnset } from '../../constants/visualLayers';
 import type { VisualGenerationContext } from '../../visual/visualGenerationContext';
@@ -55,6 +56,8 @@ export function createRandomAgeGradientPatch(
   useVisualColors: boolean,
   visualGenerationContext: VisualGenerationContext,
   instrumentId: RandomizerInstrumentId,
+  // Grid scale for the rolled length; Volume passes 1.
+  lengthScale: number,
 ): Partial<VisualGradientRandomizerState> {
   if (usesVisualGenerationContext(selection)) {
     return createRandomVisualFamilyLayerPatch(
@@ -63,6 +66,7 @@ export function createRandomAgeGradientPatch(
       'age',
       visualGenerationContext,
       useVisualColors,
+      lengthScale,
     );
   }
 
@@ -77,7 +81,9 @@ export function createRandomAgeGradientPatch(
 
   return {
     ageGradientStops: visual.ageGradientStops,
-    ...(locks.ageLength ? {} : { ageLength: visual.ageLength }),
+    ...(locks.ageLength
+      ? {}
+      : { ageLength: scalePhaseLength(visual.ageLength, lengthScale) }),
     ...(locks.ageLoop ? {} : { ageLoop: visual.ageLoop }),
   };
 }
@@ -100,6 +106,8 @@ export function createRandomTrailGradientPatch(
   useVisualColors: boolean,
   visualGenerationContext: VisualGenerationContext,
   instrumentId: RandomizerInstrumentId,
+  // Grid scale for the rolled length; Volume passes 1.
+  lengthScale: number,
 ): Partial<VisualGradientRandomizerState> {
   if (usesVisualGenerationContext(selection)) {
     return createRandomVisualFamilyLayerPatch(
@@ -108,6 +116,7 @@ export function createRandomTrailGradientPatch(
       'trails',
       visualGenerationContext,
       useVisualColors,
+      lengthScale,
     );
   }
 
@@ -122,7 +131,9 @@ export function createRandomTrailGradientPatch(
 
   return {
     trailGradientStops: visual.trailGradientStops,
-    ...(locks.trailLength ? {} : { trailLength: visual.trailLength }),
+    ...(locks.trailLength
+      ? {}
+      : { trailLength: scalePhaseLength(visual.trailLength, lengthScale) }),
     ...(locks.trailLoop ? {} : { trailLoop: visual.trailLoop }),
   };
 }
@@ -222,6 +233,7 @@ function createRandomVisualFamilyLayerPatch(
   layer: 'age' | 'trails',
   visualGenerationContext: VisualGenerationContext,
   useVisualColors: boolean,
+  lengthScale: number,
 ): Partial<VisualGradientRandomizerState> {
   switch (layer) {
     case 'age': {
@@ -239,7 +251,9 @@ function createRandomVisualFamilyLayerPatch(
               { preservedColors: [state.backgroundColor] },
             )
           : visual.gradientStops,
-        ...(locks.ageLength ? {} : { ageLength: visual.length }),
+        ...(locks.ageLength
+          ? {}
+          : { ageLength: scalePhaseLength(visual.length, lengthScale) }),
         ...(locks.ageLoop ? {} : { ageLoop: visual.loop }),
       };
     }
@@ -258,7 +272,9 @@ function createRandomVisualFamilyLayerPatch(
               { preservedColors: [state.backgroundColor] },
             )
           : visual.gradientStops,
-        ...(locks.trailLength ? {} : { trailLength: visual.length }),
+        ...(locks.trailLength
+          ? {}
+          : { trailLength: scalePhaseLength(visual.length, lengthScale) }),
         ...(locks.trailLoop ? {} : { trailLoop: visual.loop }),
       };
     }

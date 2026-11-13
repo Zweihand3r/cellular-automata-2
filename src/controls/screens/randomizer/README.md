@@ -8,8 +8,9 @@ their normal editors.
 Both instruments group user choices in a typed `strategies` object. Rule's
 Randomize selector offers Any/Curated/Variations/Procedural (the internal rule
 `mode`), instrument strategy is labelled Focus, and visual strategies are
-labelled Styles. Focus options differ per instrument (2D adds Bloom), so 2D and
-Volume wrappers pass their own option list to the shared Focus views.
+labelled Styles. Focus options differ per instrument (2D has Maze and Bloom,
+Volume has Structured), so 2D and Volume wrappers pass their own option list
+to the shared Focus views.
 
 Only Focus, Prefer curated rules, and locks shape global and section rolls; a
 section roll is a global roll limited to that section. The switch sits under

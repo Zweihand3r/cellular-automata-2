@@ -4,10 +4,8 @@ import type {
   VisualFamilyStrategyId,
 } from '../../constants/visualPresets';
 import type { TrailOnset } from '../../constants/visualLayers';
+import { pickWeightedKey, type Weights } from '../../utilities/randomUtils';
 import { createRandomVisualFamily } from '../../visual/visualFamilyRandomizer';
-import {
-  pickRandomVisualFamilyStrategy,
-} from '../../visual/visualFamilyStrategyGenerator';
 
 export type VisualFamilyRandomizerState = {
   ageGradientStops: AgeGradientStop[];
@@ -37,6 +35,8 @@ type RandomVisualFamilyPatchOptions = {
   stateCount: number;
   strategy?: VisualFamilyStrategyId;
   trailOnset?: TrailOnset;
+  // Grid scale for the rolled age and trail lengths; Volume passes 1.
+  lengthScale: number;
 };
 
 export type VisualFamilyGenerationPlan = {
@@ -54,6 +54,7 @@ export function createRandomVisualFamilyPatch(
     stateCount,
     strategy,
     trailOnset = state.trailOnset,
+    lengthScale,
   }: RandomVisualFamilyPatchOptions,
 ): Partial<VisualFamilyRandomizerState> {
   const preserveBackground = backgroundBehavior === 'preserve'
@@ -66,6 +67,7 @@ export function createRandomVisualFamilyPatch(
       : backgroundColor,
     stateCount,
     trailOnset,
+    lengthScale,
   });
 
   return {
@@ -83,11 +85,13 @@ export function createRandomVisualFamilyPatch(
   };
 }
 
+// 'any' draws from the given weights: the Focus's for global and section
+// rolls, Random's for Visual style shuffles.
 export function resolveVisualFamilyStrategy(
   selection: 'any' | VisualFamilyStrategyId,
-  instrumentId: RandomizerInstrumentId,
+  weights: Weights<VisualFamilyStrategyId>,
 ): VisualFamilyStrategyId {
   return selection === 'any'
-    ? pickRandomVisualFamilyStrategy(instrumentId)
+    ? pickWeightedKey(weights)
     : selection;
 }

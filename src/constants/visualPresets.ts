@@ -70,8 +70,6 @@ export const MAX_PHASE_LENGTH_STEPS = 4096;
 export const DEFAULT_BACKGROUND_COLOR = '#000000';
 export const DEFAULT_MONO_COLOR = '#ffffff';
 export const STRUCTURED_VISUAL_AGE_LENGTH_RANGE = [6, 28] as const;
-export const BLOOM_VISUAL_RING_AGE_LENGTH_RANGE = [12, 48] as const;
-export const BLOOM_VISUAL_SWEEP_AGE_LENGTH_RANGE = [120, 360] as const;
 export const AGE_GRADIENT_STYLES: AgeGradientStyleOption[] = [
   { id: 'pulse', label: 'Pulse' },
   { id: 'flow', label: 'Flow' },

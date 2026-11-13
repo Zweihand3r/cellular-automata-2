@@ -25,19 +25,32 @@ import type {
   SeedLockBehavior,
 } from './randomizerTypes';
 
-const STRUCTURED_SEED_PRESET_IDS = new Set([
-  'horizontal-bars',
-  'nested-rectangles',
-  'rectangle-frame',
-  'single-horizontal',
-  'single-vertical',
-  'vertical-bars',
+// Seeds that grow irregular corridors under maze rules. Straight lines,
+// rectangles, and fine lattices print regular stripes or grids instead.
+const MAZE_SEED_PRESET_IDS = new Set([
+  'sparse-random',
+  'balanced-random',
+  'dense-random',
+  'soft-clusters',
+  'large-islands',
+  'cloud-gaps',
+  'block-mesh',
+  'large-tiles',
+  'diamond-frame',
+  'ellipse-frame',
+  'filled-ellipse',
+  'bullseye',
   'starburst',
+  'spiral',
+  'counter-spiral',
+  'pinwheel',
+  'single-coil',
+  'twin-spiral',
   'broad-spokes',
+  'broad-spiral',
 ]);
-const STRUCTURED_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
-  STRUCTURED_SEED_PRESET_IDS.has(preset.id) ||
-  (preset.patternId === 'lattice' && preset.id !== 'offset-cross'),
+const MAZE_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
+  MAZE_SEED_PRESET_IDS.has(preset.id),
 );
 
 // Compact presets that read as one starting point inside a small region.
@@ -70,8 +83,8 @@ export function createFocusSeedPatch(
   switch (focus) {
     case 'random':
       return createRandomSeedPatch(state, locks);
-    case 'structured':
-      return createStructuredSeedPatch(state, locks);
+    case 'maze':
+      return createMazeSeedPatch(state, locks);
     case 'bloom':
       return createBloomSeedPatch(state, locks);
   }
@@ -93,11 +106,11 @@ export function createLockedSeedPatch(
     : {};
 }
 
-function createStructuredSeedPatch(
+function createMazeSeedPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
 ): Partial<InstrumentState> {
-  return createPresetPoolSeedPatch(state, locks, STRUCTURED_SEED_PRESETS);
+  return createPresetPoolSeedPatch(state, locks, MAZE_SEED_PRESETS);
 }
 
 // Bloom grows from one small centred patch, or from a single cell when every

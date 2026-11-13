@@ -1,4 +1,3 @@
-import { RANDOMIZER_CONFIG } from '../constants/randomizerConfig';
 import { type AgeGradientStop } from '../constants/visualPresets';
 import type { VisualCompositionId } from '../constants/visualCompositions';
 import {
@@ -6,7 +5,12 @@ import {
   mixHexColors,
   parseHexColor,
 } from '../utilities/colorUtils';
-import { choose, pickWeightedKey, randomInteger } from '../utilities/randomUtils';
+import {
+  choose,
+  pickWeightedKey,
+  randomInteger,
+  type Weights,
+} from '../utilities/randomUtils';
 import { createGradientStopsWithRandomDistribution } from './gradientDistributionGenerator';
 import {
   createPulsingGradientStops,
@@ -25,7 +29,6 @@ export type TonalGradientStyleId =
   | 'loop-fade';
 
 export type TonalGradientStyleSelection = 'any' | TonalGradientStyleId;
-export type TonalGradientProfile = 'default' | 'structured';
 
 export type TonalGradientStyleOption = {
   id: TonalGradientStyleId;
@@ -53,7 +56,8 @@ type TonalGradientPatch = Omit<TonalGradientVisual, 'style'>;
 export type TonalGradientOptions = {
   backgroundColor?: string;
   style: TonalGradientStyleSelection;
-  profile?: TonalGradientProfile;
+  // Used when style is 'any'.
+  styleWeights: Weights<TonalGradientStyleId>;
   purpose: TonalGradientPurpose;
 };
 
@@ -82,53 +86,23 @@ export const TONAL_GRADIENT_STYLES: readonly TonalGradientStyleOption[] = [
 export function createTonalGradientVisual({
   backgroundColor,
   style,
-  profile = 'default',
+  styleWeights,
   purpose,
 }: TonalGradientOptions): TonalGradientVisual {
-  const resolvedStyle = resolveTonalGradientStyle(style, profile);
+  const resolvedStyle = style === 'any'
+    ? pickWeightedKey(styleWeights)
+    : style;
 
   switch (purpose) {
-    case 'lineage': {
-      const visual = createLineageTonalVisual(
-        resolvedStyle,
-        createTonalPalette(backgroundColor),
-      );
-
-      const profiledVisual = profile === 'structured'
-        ? applyStructuredTonalProfile(visual, resolvedStyle)
-        : visual;
-
-      return { ...profiledVisual, style: resolvedStyle };
-    }
+    case 'lineage':
+      return {
+        ...createLineageTonalVisual(
+          resolvedStyle,
+          createTonalPalette(backgroundColor),
+        ),
+        style: resolvedStyle,
+      };
   }
-}
-
-function resolveTonalGradientStyle(
-  style: TonalGradientStyleSelection,
-  profile: TonalGradientProfile,
-): TonalGradientStyleId {
-  if (style !== 'any') {
-    return style;
-  }
-
-  return pickWeightedKey(
-    RANDOMIZER_CONFIG['2d'].visual.tonal.styleWeights[profile],
-  );
-}
-
-function applyStructuredTonalProfile(
-  visual: TonalGradientPatch,
-  style: TonalGradientStyleId,
-): TonalGradientPatch {
-  const hasLoopingAge = style === 'pulse' || style === 'loop-fade';
-
-  return {
-    ...visual,
-    ageLength: hasLoopingAge
-      ? randomInteger(12, 40)
-      : randomInteger(6, 28),
-    trailLength: randomInteger(24, 72),
-  };
 }
 
 function createLineageTonalVisual(

@@ -14,7 +14,6 @@ import {
   rollChance,
   type Weights,
 } from '../../utilities/randomUtils';
-import type { TonalGradientProfile } from '../../visual/tonalGradientGenerator';
 
 export type RandomVisualComposition = {
   trailOnset: TrailOnset;
@@ -55,13 +54,11 @@ export function createTonalVisualComposition({
   afterRefractoryChance,
   baseCompositionId,
   currentTrailOnset,
-  profile,
   stateCount,
 }: {
   afterRefractoryChance: number;
   baseCompositionId: VisualCompositionId;
   currentTrailOnset: TrailOnset;
-  profile: TonalGradientProfile;
   stateCount: number;
 }): RandomVisualComposition {
   const recipe = getVisualCompositionRecipe(baseCompositionId);
@@ -69,7 +66,7 @@ export function createTonalVisualComposition({
   const visualLayers = {
     ...recipe.visualLayers,
     refractory: refractoryAvailable && rollChance(
-      RANDOMIZER_CONFIG['2d'].visual.tonal.refractoryChance[profile],
+      RANDOMIZER_CONFIG['2d'].visual.tonal.refractoryChance,
     ),
   };
 

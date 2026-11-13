@@ -6,6 +6,7 @@ import type {
 import type { TrailOnset } from '../constants/visualLayers';
 import { createRandomBackgroundColor } from './backgroundColorRandomizer';
 import { createRandomMonoColor } from './monoColorRandomizer';
+import { scalePhaseLengths } from './phaseLengthScale';
 import { createVisualFamilyRefractoryGradient } from './visualFamilyRefractoryGenerator';
 import { createRandomVisualFamilyGradient } from './visualFamilyStrategyGenerator';
 
@@ -27,6 +28,8 @@ export type RandomVisualFamilyOptions = {
   backgroundColor?: string;
   stateCount: number;
   trailOnset: TrailOnset;
+  // Multiplies the rolled age and trail lengths; 1 keeps them as generated.
+  lengthScale: number;
 };
 
 export function createRandomVisualFamily({
@@ -35,12 +38,17 @@ export function createRandomVisualFamily({
   backgroundColor = createRandomBackgroundColor(),
   stateCount,
   trailOnset,
+  lengthScale,
 }: RandomVisualFamilyOptions): RandomVisualFamily {
-  const familyGradient = createRandomVisualFamilyGradient({
-    instrumentId,
-    backgroundColor,
-    strategy,
-  });
+  // Scale before the refractory gradient reads the trail length.
+  const familyGradient = scalePhaseLengths(
+    createRandomVisualFamilyGradient({
+      instrumentId,
+      backgroundColor,
+      strategy,
+    }),
+    lengthScale,
+  );
   const monoColor = createRandomMonoColor(backgroundColor, [
     ...familyGradient.ageGradientStops,
     ...familyGradient.trailGradientStops,

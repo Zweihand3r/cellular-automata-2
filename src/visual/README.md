@@ -17,6 +17,7 @@ results. See [shared lifecycle/composition](../simulation/README.md) and
 | [visualGenerationContext.ts](visualGenerationContext.ts), [gradientColorReuse.ts](gradientColorReuse.ts) | Remembered strategy/colors, rebasing, color reuse |
 | [flowGradientGenerator.ts](flowGradientGenerator.ts), [directionalGradientGenerator.ts](directionalGradientGenerator.ts), [pulsingGradientGenerator.ts](pulsingGradientGenerator.ts), [gradientDistributionGenerator.ts](gradientDistributionGenerator.ts) | Reusable color paths, topology, and stop distribution |
 | [tonalGradientGenerator.ts](tonalGradientGenerator.ts) | 2D indexed-lineage tonal override |
+| [phaseLengthScale.ts](phaseLengthScale.ts) | Grid-size scaling for rolled Age/Trails lengths ([rules](../state/randomizer/README.md#visuals-and-ownership)) |
 | [livingCellColors.ts](livingCellColors.ts) | Shared living/any-color visibility predicates |
 
 Use [colorUtils](../utilities/colorUtils.ts),

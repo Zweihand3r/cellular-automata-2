@@ -114,7 +114,7 @@ function createFocusVolumeRuleRandomizerResult(
   const neighborhoodId = selectRuleRandomizerNeighborhood(
     {
       neighborhoodIds,
-      neighborhoodWeights: RANDOMIZER_CONFIG['3d'].rule.neighborhoodWeights,
+      neighborhoodWeights: RANDOMIZER_CONFIG['3d'].rule.neighborhoodWeights[focus],
     },
     random,
   );

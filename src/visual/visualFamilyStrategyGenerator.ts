@@ -357,6 +357,9 @@ function createPlasmaFamily(
   };
 }
 
+// Focus-free picks use the Random focus weights.
 export function pickRandomVisualFamilyStrategy(instrumentId: RandomizerInstrumentId) {
-  return pickWeightedKey(RANDOMIZER_CONFIG[instrumentId].visual.familyStrategyWeights);
+  return pickWeightedKey(
+    RANDOMIZER_CONFIG[instrumentId].visual.familyStrategyWeights.random,
+  );
 }

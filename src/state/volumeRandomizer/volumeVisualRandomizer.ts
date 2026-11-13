@@ -31,6 +31,10 @@ import type {
   VolumeRandomizerLocks,
 } from './volumeRandomizerTypes';
 
+// Volume grids stay below the reference size for rolled age and trail
+// lengths, so Volume rolls keep the generated lengths.
+const VOLUME_PHASE_LENGTH_SCALE = 1;
+
 // Global and section rolls ignore the Visual style selector.
 export function createRandomVolumeVisualPatch(
   state: VolumeInstrumentState,
@@ -58,8 +62,12 @@ export function createRandomVolumeVisualPatch(
     backgroundColor: visualFamilyPlan?.backgroundColor,
     stateCount: state.stateCount,
     strategy: visualFamilyPlan?.strategy
-      ?? resolveVisualFamilyStrategy('any', '3d'),
+      ?? resolveVisualFamilyStrategy(
+        'any',
+        RANDOMIZER_CONFIG['3d'].visual.familyStrategyWeights[instrumentFocus],
+      ),
     trailOnset,
+    lengthScale: VOLUME_PHASE_LENGTH_SCALE,
   });
 
   return {
@@ -87,6 +95,7 @@ export function createRandomVolumeVisualFamilyPatch(
     backgroundBehavior: 'preserve',
     ...visualFamilyPlan,
     stateCount: state.stateCount,
+    lengthScale: VOLUME_PHASE_LENGTH_SCALE,
   });
 }
 
@@ -104,6 +113,7 @@ export function createRandomVolumeAgeGradientPatch(
     useVisualColors,
     context,
     '3d',
+    VOLUME_PHASE_LENGTH_SCALE,
   );
 }
 
@@ -149,6 +159,7 @@ export function createRandomVolumeTrailGradientPatch(
     useVisualColors,
     context,
     '3d',
+    VOLUME_PHASE_LENGTH_SCALE,
   );
 }
 

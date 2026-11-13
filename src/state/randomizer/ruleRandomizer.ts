@@ -77,7 +77,7 @@ const FOCUS_CURATED_RULE_TRAITS: Readonly<
   Record<InstrumentRandomizerFocus, readonly RuleTrait[] | null>
 > = {
   random: null,
-  structured: null,
+  maze: ['maze'],
   bloom: ['blooming'],
 };
 
@@ -183,6 +183,8 @@ export function createRuleRandomizerResult(
 
 // The neighbourhood is chosen before the source so thin catalogue coverage
 // cannot skew it; a neighbourhood without anchors uses the focus profile.
+// Focus weights apply only to a free neighbourhood: a kept one is used as is,
+// even one the focus never picks.
 function createFocusRuleRandomizerResult(
   state: InstrumentState,
   options: FocusRuleRandomizationOptions,
@@ -200,16 +202,18 @@ function createFocusRuleRandomizerResult(
     );
   }
 
-  const neighborhoodId = selectRuleRandomizerNeighborhood(
-    {
-      neighborhoodIds: resolveCandidateNeighborhoods(
-        options.randomizeNeighborhood,
-        currentNeighborhoodId,
-      ),
-      neighborhoodWeights: RANDOMIZER_CONFIG['2d'].rule.neighborhoodWeights,
-    },
-    random,
-  );
+  const neighborhoodId = options.randomizeNeighborhood
+    ? selectRuleRandomizerNeighborhood(
+        {
+          neighborhoodIds: RULE_NEIGHBORHOODS.map((neighborhood) => neighborhood.id),
+          neighborhoodWeights:
+            RANDOMIZER_CONFIG['2d'].rule.neighborhoodWeights[options.focus],
+        },
+        random,
+      )
+    : isStandardRuleNeighborhoodId(currentNeighborhoodId)
+      ? currentNeighborhoodId
+      : undefined;
 
   if (neighborhoodId === undefined) {
     return undefined;
@@ -239,19 +243,6 @@ function createFocusRuleRandomizerResult(
         options.focus,
         random,
       );
-}
-
-function resolveCandidateNeighborhoods(
-  randomizeNeighborhood: boolean,
-  currentNeighborhoodId: RuleNeighborhoodId,
-): StandardRuleNeighborhoodId[] {
-  if (randomizeNeighborhood) {
-    return RULE_NEIGHBORHOODS.map((neighborhood) => neighborhood.id);
-  }
-
-  return isStandardRuleNeighborhoodId(currentNeighborhoodId)
-    ? [currentNeighborhoodId]
-    : [];
 }
 
 function createAnchoredRuleRandomizerResult(

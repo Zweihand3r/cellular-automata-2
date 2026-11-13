@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { RANDOMIZER_CONFIG } from '../constants/randomizerConfig';
 import type { VisualFamilyStrategyId } from '../constants/visualPresets';
 import type { VisualLayerId } from '../constants/visualLayers';
 import { createRandomBackgroundColor } from '../visual/backgroundColorRandomizer';
@@ -32,6 +33,7 @@ import { toggleVolumeRandomizerLock } from './volumeRandomizer/volumeRandomizerL
 import { mergePersistedVolumeRandomizerState } from './volumeRandomizer/volumeRandomizerPersistence';
 import type {
   VisualFamilyStrategySelection,
+  VolumeRandomizerFocus,
   VolumeRandomizerStore,
 } from './volumeRandomizer/volumeRandomizerTypes';
 import {
@@ -106,6 +108,7 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
         const familyPlan = createVolumeVisualFamilyGeneration(
           'any',
           createRandomBackgroundColor(),
+          strategies.instrument,
         );
         applyVolumeInstrumentRandomizerPatch('instrument-randomizer', (state) =>
           createRandomVolumeInstrumentPatch(
@@ -135,6 +138,7 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
               locks.backgroundColor
                 ? useVolumeInstrumentStore.getState().backgroundColor
                 : createRandomBackgroundColor(),
+              strategies.instrument,
             )
           : undefined;
         applyVolumeInstrumentRandomizerPatch('instrument-randomizer', (state) =>
@@ -206,6 +210,7 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
         const familyPlan = createVolumeVisualFamilyGeneration(
           strategies.visualFamily,
           useVolumeInstrumentStore.getState().backgroundColor,
+          'random',
         );
         applyVolumeInstrumentRandomizerPatch('visual-randomizer', (state) =>
           createRandomVolumeVisualFamilyPatch(state, locks, familyPlan));
@@ -242,6 +247,7 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
           locks.backgroundColor
             ? useVolumeInstrumentStore.getState().backgroundColor
             : createRandomBackgroundColor(),
+          strategies.instrument,
         );
         applyVolumeInstrumentRandomizerPatch('visual-randomizer', (state) =>
           createRandomVolumeVisualPatch(
@@ -302,15 +308,19 @@ function applyVolumeRuleRandomizerPatch(
   }
 }
 
-// Global and section rolls pass 'any'; Visual style shuffles pass the
-// selector.
+// Global and section rolls pass 'any' with the Focus; Visual style shuffles
+// pass the selector with Random, whose weights serve their 'any'.
 function createVolumeVisualFamilyGeneration(
   selection: VisualFamilyStrategySelection,
   backgroundColor: string,
+  focus: VolumeRandomizerFocus,
 ) {
   return {
     backgroundColor,
-    strategy: resolveVisualFamilyStrategy(selection, '3d'),
+    strategy: resolveVisualFamilyStrategy(
+      selection,
+      RANDOMIZER_CONFIG['3d'].visual.familyStrategyWeights[focus],
+    ),
   };
 }
 

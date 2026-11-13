@@ -13,10 +13,7 @@ import type {
 import type { VolumeNeighborhoodId } from '../state/volume/volumeTypes';
 import type { Weights } from '../utilities/randomUtils';
 import type { RefractoryLayerStyleId } from '../visual/refractoryLayerRandomizer';
-import type {
-  TonalGradientProfile,
-  TonalGradientStyleId,
-} from '../visual/tonalGradientGenerator';
+import type { TonalGradientStyleId } from '../visual/tonalGradientGenerator';
 import type { SeedAgeStampMode } from './seedOptions';
 import type { VisualCompositionId } from './visualCompositions';
 import type { AgeGradientStyleId, TrailGradientStyleId, VisualFamilyStrategyId } from './visualPresets';
@@ -24,11 +21,12 @@ import type { VolumeRuleResearchProfileId } from './volumeRulePresets';
 
 export type RandomizerInstrumentId = RuleInstrumentId;
 type ByFocus<Focus extends string, T> = Readonly<Record<Focus, T>>;
-type ByTonalProfile<T> = Readonly<Record<TonalGradientProfile, T>>;
 
 type VisualRollConfig<Focus extends string> = {
   compositionWeights: ByFocus<Focus, Weights<VisualCompositionId>>;
-  familyStrategyWeights: Weights<VisualFamilyStrategyId>;
+  // Global and section rolls pick the visual style from their focus's
+  // weights; Visual style shuffles use Random's.
+  familyStrategyWeights: ByFocus<Focus, Weights<VisualFamilyStrategyId>>;
   ageArchetypeWeights: Weights<AgeGradientStyleId>;
   refractoryArchetypeWeights: Weights<RefractoryLayerStyleId>;
   trailsArchetypeWeights: Weights<TrailGradientStyleId>;
@@ -41,7 +39,9 @@ type RuleRollConfig<
   Focus extends string,
 > = {
   sourceWeights: ByFocus<Focus, Weights<RuleRandomizerSource>>;
-  neighborhoodWeights: Weights<Neighborhood>;
+  // Used only when the neighbourhood is free; a kept neighbourhood is used
+  // as is, even one its focus gives zero weight.
+  neighborhoodWeights: ByFocus<Focus, Weights<Neighborhood>>;
   stateFamilyWeights: Weights<RuleStateFamily>;
   stateCountBandWeights: Weights<RuleStateCountBandId>;
   proceduralProfileWeights: ByFocus<Focus, Weights<Profile>>;
@@ -64,8 +64,17 @@ type RandomizerConfig = {
   '2d': {
     visual: VisualRollConfig<InstrumentRandomizerFocus> & {
       tonal: {
-        styleWeights: ByTonalProfile<Weights<TonalGradientStyleId>>;
-        refractoryChance: ByTonalProfile<number>;
+        // Lineage-colour rolls pick the tonal style from their focus's
+        // weights; Tonal style shuffles use Random's.
+        styleWeights: ByFocus<InstrumentRandomizerFocus, Weights<TonalGradientStyleId>>;
+        refractoryChance: number;
+      };
+      phaseLengthScale: {
+        // Grid size, as √(columns × rows), whose rolled age and trail
+        // lengths are used as written; larger grids scale them up.
+        referenceGridSize: number;
+        // Chance a roll uses a smaller scale than the grid's, for finer detail.
+        finerChance: number;
       };
     };
     rule: RuleRollConfig<
@@ -109,6 +118,41 @@ type RandomizerConfig = {
   };
 };
 
+// Bloom and Maze grow out and then mostly hold still, rarely killing cells,
+// so age carries the picture.
+const GROWTH_COMPOSITION_WEIGHTS = {
+  'base-only': 0,
+  age: 40,
+  refractory: 0,
+  trails: 0,
+  'age-refractory': 25,
+  'age-trails': 10,
+  'refractory-trails': 0,
+  'all-layers': 25,
+} as const satisfies Weights<VisualCompositionId>;
+
+// Growth focuses favour styles whose age gradients are built to loop, so about
+// three in four rolls loop age: Cycle and Loop/Fade always, Plasma in its
+// Swim-loop variant, Burn-in sometimes. The rest lean on long unlooped sweeps;
+// Flare/Echo's short age would only light the growing edge.
+const GROWTH_FAMILY_STRATEGY_WEIGHTS = {
+  cycle: 0.32,
+  'loop-fade': 0.32,
+  plasma: 0.16,
+  'burn-in': 0.08,
+  'rise-fall': 0.04,
+  divergence: 0.04,
+  heatmap: 0.02,
+  polarity: 0.02,
+  'flare-echo': 0,
+} as const satisfies Weights<VisualFamilyStrategyId>;
+
+// Pulse and Loop/Fade loop age; Rise and Rise/Fall are long age-led sweeps.
+const GROWTH_TONAL_STYLE_WEIGHTS = {
+  pulse: 3, 'loop-fade': 3, rise: 1, 'rise-fall': 1,
+  contrast: 0, flare: 0, fade: 0, echo: 0, 'flare-echo': 0,
+} as const satisfies Weights<TonalGradientStyleId>;
+
 // Static developer tuning. Weights are relative; chances are in [0, 1].
 // Keep instrument entries independent, including initially identical values.
 export const RANDOMIZER_CONFIG = {
@@ -125,56 +169,40 @@ export const RANDOMIZER_CONFIG = {
           'refractory-trails': 10,
           'all-layers': 20,
         },
-        structured: {
-          'base-only': 0,
-          age: 30,
-          refractory: 0,
-          trails: 0,
-          'age-refractory': 25,
-          'age-trails': 20,
-          'refractory-trails': 0,
-          'all-layers': 25,
-        },
-        // Growth rules rarely kill cells, so age carries the picture.
-        bloom: {
-          'base-only': 0,
-          age: 40,
-          refractory: 0,
-          trails: 0,
-          'age-refractory': 25,
-          'age-trails': 10,
-          'refractory-trails': 0,
-          'all-layers': 25,
-        },
+        maze: GROWTH_COMPOSITION_WEIGHTS,
+        bloom: GROWTH_COMPOSITION_WEIGHTS,
       },
       familyStrategyWeights: {
-        cycle: 0.14,
-        'rise-fall': 0.16,
-        'flare-echo': 0.13,
-        'loop-fade': 0.13,
-        'burn-in': 0.1,
-        divergence: 0.12,
-        polarity: 0.1,
-        heatmap: 0.07,
-        plasma: 0.05,
+        random: {
+          cycle: 0.14,
+          'rise-fall': 0.16,
+          'flare-echo': 0.13,
+          'loop-fade': 0.13,
+          'burn-in': 0.1,
+          divergence: 0.12,
+          polarity: 0.1,
+          heatmap: 0.07,
+          plasma: 0.05,
+        },
+        maze: GROWTH_FAMILY_STRATEGY_WEIGHTS,
+        bloom: GROWTH_FAMILY_STRATEGY_WEIGHTS,
       },
       ageArchetypeWeights: { pulse: 0.35, flow: 0.25, rise: 0.2, flare: 0.2 },
       refractoryArchetypeWeights: { flow: 0.42, fade: 0.33, stain: 0.25 },
       trailsArchetypeWeights: { fade: 0.5, echo: 0.25, stain: 0.25 },
-      afterRefractoryChance: { random: 0.65, structured: 1, bloom: 0.65 },
+      afterRefractoryChance: { random: 0.65, maze: 0.65, bloom: 0.65 },
       tonal: {
         styleWeights: {
-          default: {
+          random: {
             contrast: 1, rise: 1, pulse: 1, flare: 1, fade: 1, echo: 1,
             'rise-fall': 1, 'flare-echo': 1, 'loop-fade': 1,
           },
-          structured: {
-            contrast: 1, rise: 1, pulse: 0, flare: 1, fade: 0, echo: 0,
-            'rise-fall': 1, 'flare-echo': 0, 'loop-fade': 0,
-          },
+          maze: GROWTH_TONAL_STYLE_WEIGHTS,
+          bloom: GROWTH_TONAL_STYLE_WEIGHTS,
         },
-        refractoryChance: { default: 0.45, structured: 0.55 },
+        refractoryChance: 0.45,
       },
+      phaseLengthScale: { referenceGridSize: 500, finerChance: 0.2 },
     },
     rule: {
       // With Prefer curated rules off, global and section rolls pick a
@@ -182,10 +210,17 @@ export const RANDOMIZER_CONFIG = {
       // above zero: every neighbourhood can supply it.
       sourceWeights: {
         random: { curated: 0.55, variation: 0.3, procedural: 0.15 },
-        structured: { curated: 0.55, variation: 0.3, procedural: 0.15 },
+        // The maze profile grows mazes about as reliably as the presets, so
+        // it gets an equal share; Variations are untested and kept small.
+        maze: { curated: 0.45, variation: 0.1, procedural: 0.45 },
         bloom: { curated: 0.45, variation: 0.25, procedural: 0.3 },
       },
-      neighborhoodWeights: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
+      neighborhoodWeights: {
+        random: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
+        // Moore 24 maze rules dissolve or turn to speckle instead of corridors.
+        maze: { 'von-neumann4': 1, moore8: 2, 'von-neumann12': 1, moore24: 0 },
+        bloom: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
+      },
       stateFamilyWeights: { binary: 0.6, generations: 0.4 },
       stateCountBandWeights: { short: 0.68, medium: 0.24, long: 0.08 },
       proceduralProfileWeights: {
@@ -193,8 +228,8 @@ export const RANDOMIZER_CONFIG = {
           balanced: 0.25, maze: 0.18, bloom: 0.15, 'sparse-geometry': 0.15,
           domain: 0.12, phoenix: 0.1, parity: 0.05,
         },
-        structured: {
-          balanced: 1, maze: 1, bloom: 0, 'sparse-geometry': 1,
+        maze: {
+          balanced: 0, maze: 1, bloom: 0, 'sparse-geometry': 0,
           domain: 0, phoenix: 0, parity: 0,
         },
         bloom: {
@@ -206,7 +241,7 @@ export const RANDOMIZER_CONFIG = {
     region: {
       centeredLayoutChance: 2 / 3,
       equalAreaChance: 0.65,
-      equalAspectChance: { random: 0.75, structured: 0.9, bloom: 0.9 },
+      equalAspectChance: { random: 0.75, maze: 0.9, bloom: 0.9 },
       layoutWeights: {
         random: {
           line: 1,
@@ -221,7 +256,7 @@ export const RANDOMIZER_CONFIG = {
           marble: 1,
           cracks: 1,
         },
-        structured: {
+        maze: {
           line: 1,
           band: 1,
           wave: 1,
@@ -295,15 +330,28 @@ export const RANDOMIZER_CONFIG = {
         },
       },
       familyStrategyWeights: {
-        cycle: 0.14,
-        'rise-fall': 0.16,
-        'flare-echo': 0.13,
-        'loop-fade': 0.13,
-        'burn-in': 0.1,
-        divergence: 0.12,
-        polarity: 0.1,
-        heatmap: 0.07,
-        plasma: 0.05,
+        random: {
+          cycle: 0.14,
+          'rise-fall': 0.16,
+          'flare-echo': 0.13,
+          'loop-fade': 0.13,
+          'burn-in': 0.1,
+          divergence: 0.12,
+          polarity: 0.1,
+          heatmap: 0.07,
+          plasma: 0.05,
+        },
+        structured: {
+          cycle: 0.14,
+          'rise-fall': 0.16,
+          'flare-echo': 0.13,
+          'loop-fade': 0.13,
+          'burn-in': 0.1,
+          divergence: 0.12,
+          polarity: 0.1,
+          heatmap: 0.07,
+          plasma: 0.05,
+        },
       },
       ageArchetypeWeights: { pulse: 0.35, flow: 0.25, rise: 0.2, flare: 0.2 },
       refractoryArchetypeWeights: { flow: 0.42, fade: 0.33, stain: 0.25 },
@@ -315,7 +363,10 @@ export const RANDOMIZER_CONFIG = {
         random: { curated: 0.55, variation: 0.3, procedural: 0.15 },
         structured: { curated: 0.55, variation: 0.3, procedural: 0.15 },
       },
-      neighborhoodWeights: { 'von-neumann-6': 1, 'moore-26': 1 },
+      neighborhoodWeights: {
+        random: { 'von-neumann-6': 1, 'moore-26': 1 },
+        structured: { 'von-neumann-6': 1, 'moore-26': 1 },
+      },
       stateFamilyWeights: { binary: 0.6, generations: 0.4 },
       stateCountBandWeights: { short: 0.68, medium: 0.24, long: 0.08 },
       proceduralProfileWeights: {

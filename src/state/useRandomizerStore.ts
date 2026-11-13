@@ -1,8 +1,10 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { RANDOMIZER_CONFIG } from '../constants/randomizerConfig';
 import type { VisualFamilyStrategyId } from '../constants/visualPresets';
 import type { VisualLayerId } from '../constants/visualLayers';
 import { createRandomBackgroundColor } from '../visual/backgroundColorRandomizer';
+import { rollPhaseLengthScale } from '../visual/phaseLengthScale';
 import { getStartupSessionVisualStrategy } from '../visual/startupVisualProfile';
 import {
   captureVisualGenerationContext,
@@ -36,6 +38,7 @@ import {
 } from './randomizer/ruleRandomizer';
 import { createFocusSeedPatch } from './randomizer/seedRandomizer';
 import type {
+  InstrumentRandomizerFocus,
   RandomizerStore,
   VisualFamilyStrategySelection,
   VisualRandomizerOverride,
@@ -102,6 +105,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
           ? createVisualFamilyGeneration(
               'any',
               resolveVisualFamilyBackground(locks.backgroundColor),
+              strategies.instrument,
             )
           : undefined;
 
@@ -138,6 +142,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
           ? createVisualFamilyGeneration(
               'any',
               createRandomBackgroundColor(),
+              strategies.instrument,
             )
           : undefined;
 
@@ -179,6 +184,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
           ? createVisualFamilyGeneration(
               'any',
               resolveVisualFamilyBackground(locks.backgroundColor),
+              strategies.instrument,
             )
           : undefined;
 
@@ -234,6 +240,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
             visualLayerColorLinks.age,
             visualGenerationContext,
             '2d',
+            rollPhaseLengthScale(state.gridMetrics),
           ),
         );
 
@@ -270,6 +277,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
             visualLayerColorLinks.trails,
             visualGenerationContext,
             '2d',
+            rollPhaseLengthScale(state.gridMetrics),
           ),
         );
 
@@ -295,6 +303,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
         const familyGeneration = createVisualFamilyGeneration(
           strategies.visualFamily,
           useInstrumentStore.getState().backgroundColor,
+          'random',
         );
 
         applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
@@ -306,6 +315,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
               backgroundBehavior: 'preserve',
               ...familyGeneration,
               stateCount: selectMaximumActiveRuleStateCount(state),
+              lengthScale: rollPhaseLengthScale(state.gridMetrics),
             },
           ),
         );
@@ -466,15 +476,19 @@ function applyRuleRandomizerPatch(
   applyInstrumentRandomizerPatch('rule-randomizer', () => patch);
 }
 
-// Global and section rolls pass 'any'; Visual style shuffles pass the
-// selector.
+// Global and section rolls pass 'any' with the Focus; Visual style shuffles
+// pass the selector with Random, whose weights serve their 'any'.
 function createVisualFamilyGeneration(
   selection: VisualFamilyStrategySelection,
   backgroundColor: string,
+  focus: InstrumentRandomizerFocus,
 ) {
   return {
     backgroundColor,
-    strategy: resolveVisualFamilyStrategy(selection, '2d'),
+    strategy: resolveVisualFamilyStrategy(
+      selection,
+      RANDOMIZER_CONFIG['2d'].visual.familyStrategyWeights[focus],
+    ),
   };
 }
 

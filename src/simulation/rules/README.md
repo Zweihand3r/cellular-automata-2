@@ -72,8 +72,9 @@ exact-preset, variation-anchor, or procedural origin.
 Selection proceeds neighbourhood -> Binary/Generations family -> preset after
 eligibility filtering. This prevents a large catalogue from biasing
 neighbourhood choice. Shuffles keep the current neighbourhood; focus rolls
-resolve the neighbourhood first and keep only sources with an eligible anchor
-there, so a filtered focus catalogue cannot bias it either.
+resolve the neighbourhood first (from per-focus weights when it is free) and
+keep only sources with an eligible anchor there, so a filtered focus
+catalogue cannot bias it either.
 Curated applies exact rules; Variations and Procedural return Custom. Named
 weights/chances are per instrument in
 [randomizerConfig.ts](../../constants/randomizerConfig.ts); state-count bands
@@ -84,7 +85,7 @@ behaviour for selection; only Moore 8 and Von Neumann 4 presets carry them.
 Global randomizer focuses may limit Curated/Variation anchors to presets with
 given traits, so an untagged preset stays out of those pools. Tag a preset
 only for behaviour it reliably shows, e.g. `blooming` for steady outward growth
-from a small seed.
+from a small seed or `maze` for corridors that grow and settle.
 
 Orchestration, lock policy, and regional randomization belong to
 [state/randomizer](../../state/randomizer/README.md). Runtime code must not

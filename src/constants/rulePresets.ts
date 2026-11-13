@@ -45,22 +45,22 @@ export type RuleTrait =
   | 'settling'
   | 'smoothing'
   | 'spaceship-rich'
-  | 'strobing'
-  | 'structured';
+  | 'strobing';
 
 const MOORE8_RULE_TRAITS: Partial<
   Record<string, readonly RuleTrait[]>
 > = {
   conway: ['balanced', 'life-like'],
-  '2x2': ['balanced', 'block-invariant', 'geometric', 'structured'],
+  '2x2': ['balanced', 'block-invariant', 'geometric'],
   '34-life': ['expanding', 'explosive', 'life-like', 'oscillator-rich', 'spaceship-rich'],
   amoeba: ['dense', 'organic'],
   anneal: ['complement', 'domain', 'smoothing'],
   'anti-life': ['complement', 'strobing'],
   assimilation: ['block-invariant', 'dense', 'diamond-domain', 'domain'],
   'b1-s1-c5': ['blooming'],
+  'b2-s2345': ['maze'],
   'b2-s34568-c10': ['blooming'],
-  'b25-s4': ['explosive', 'replicative', 'structured'],
+  'b25-s4': ['explosive', 'replicative'],
   bacteria: ['dense', 'organic'],
   coagulations: ['blooming', 'dense', 'expanding', 'organic', 'saturating'],
   coral: ['blooming', 'dense', 'expanding', 'saturating'],
@@ -71,8 +71,8 @@ const MOORE8_RULE_TRAITS: Partial<
   'drylife-without-death': ['blooming', 'immortal'],
   'eight-life': ['balanced', 'life-like'],
   flock: ['oscillatory', 'settling'],
-  fredkin: ['parity', 'replicative', 'structured'],
-  gnarl: ['branching', 'explosive', 'geometric', 'structured'],
+  fredkin: ['parity', 'replicative'],
+  gnarl: ['branching', 'explosive', 'geometric'],
   'grounded-life': ['balanced', 'life-like'],
   'h-trees': ['blooming', 'geometric', 'immortal'],
   'high-life': ['balanced', 'life-like', 'replicative'],
@@ -80,25 +80,25 @@ const MOORE8_RULE_TRAITS: Partial<
   'inverse-life': ['complement', 'strobing'],
   'life-without-death': ['blooming', 'expanding', 'immortal', 'saturating'],
   'live-free-or-die': ['explosive', 'phoenix'],
-  'long-life': ['geometric', 'oscillatory', 'settling', 'structured'],
+  'long-life': ['geometric', 'oscillatory', 'settling'],
   'lowdeath-without-death': ['blooming', 'immortal'],
   'majority-vote': ['dense', 'domain', 'smoothing'],
   maze: ['expanding', 'geometric', 'maze'],
   'maze-with-mice': ['expanding', 'geometric', 'maze', 'mobile'],
   mazectric: ['geometric', 'maze'],
-  'morley-move': ['fast-settling', 'mobile', 'spaceship-rich', 'structured'],
-  'oscillators-rule': ['oscillatory', 'settling', 'structured'],
+  'morley-move': ['fast-settling', 'mobile', 'spaceship-rich'],
+  'oscillators-rule': ['oscillatory', 'settling'],
   'pedestrian-life': ['balanced', 'life-like'],
   'pedestrian-life-without-death': ['blooming', 'immortal'],
   'plow-world': ['blooming', 'immortal'],
   'pseudo-life': ['balanced', 'life-like'],
-  replicator: ['geometric', 'parity', 'replicative', 'structured'],
+  replicator: ['geometric', 'parity', 'replicative'],
   seeds: ['explosive', 'phoenix'],
   serviettes: ['branching', 'explosive', 'phoenix'],
   'spiral-and-polygonal-growth': ['blooming'],
   stains: ['domain', 'saturating'],
-  'star-trek': ['mobile', 'spaceship-rich', 'structured'],
-  'walled-cities': ['compartmentalized', 'domain', 'maze'],
+  'star-trek': ['mobile', 'spaceship-rich'],
+  'walled-cities': ['compartmentalized', 'domain'],
 };
 
 const VON_NEUMANN4_RULE_TRAITS: Partial<

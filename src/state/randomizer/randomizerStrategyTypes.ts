@@ -7,10 +7,11 @@ import type {
 } from '../../simulation/rules/ruleRandomizerContract';
 
 // Global randomizer strategies. Random is the broad roll; the others shape
-// every unlocked section toward one family of behaviour. Volume has no Bloom.
+// every unlocked section toward one family of behaviour. 2D and Volume keep
+// separate lists: Maze and Bloom are 2D only, Structured is Volume only.
 export const INSTRUMENT_RANDOMIZER_FOCUS_IDS = [
   'random',
-  'structured',
+  'maze',
   'bloom',
 ] as const;
 export const VOLUME_RANDOMIZER_FOCUS_IDS = [

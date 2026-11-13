@@ -10,7 +10,7 @@ export type RandomizerFocusOption<TFocus extends string> = {
 
 export const RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS = [
   { value: 'random', label: 'Random' },
-  { value: 'structured', label: 'Structured' },
+  { value: 'maze', label: 'Maze' },
   { value: 'bloom', label: 'Bloom' },
 ] as const satisfies readonly RandomizerFocusOption<InstrumentRandomizerFocus>[];
 

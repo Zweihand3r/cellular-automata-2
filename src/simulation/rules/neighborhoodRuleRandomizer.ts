@@ -242,9 +242,11 @@ function createBalancedRule(context: NativeRuleContext) {
   };
 }
 
+// A birth centre under 0.37 of the neighbours drops the counts that seldom
+// grow corridors (B2 of 4, B5 of 12, B10 of 24); Moore 8 keeps B2 and B3.
 function createMazeRule(context: NativeRuleContext) {
   return {
-    birth: createDensityCluster(context, 0.3, 0.42, 0),
+    birth: createDensityCluster(context, 0.3, 0.37, 0),
     survival: createRandomDensityBand(context, [0.06, 0.2], [0.48, 0.74], {
       minCount: 1,
       minDensitySpan: 0.36,
