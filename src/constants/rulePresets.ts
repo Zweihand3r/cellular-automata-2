@@ -21,6 +21,8 @@ export type RuleTrait =
   // Grows steadily outward from a small seed.
   | 'blooming'
   | 'branching'
+  // Leaves lasting bars and pads of live cells on a refractory wave board.
+  | 'circuit'
   | 'complement'
   | 'compartmentalized'
   | 'dense'
@@ -45,7 +47,9 @@ export type RuleTrait =
   | 'settling'
   | 'smoothing'
   | 'spaceship-rich'
-  | 'strobing';
+  | 'strobing'
+  // Moving shapes leave lasting tracks that trails reveal as a board.
+  | 'traces';
 
 const MOORE8_RULE_TRAITS: Partial<
   Record<string, readonly RuleTrait[]>
@@ -60,8 +64,14 @@ const MOORE8_RULE_TRAITS: Partial<
   'b1-s1-c5': ['blooming'],
   'b2-s2345': ['maze'],
   'b2-s34568-c10': ['blooming'],
+  'b23-s0145678-c8': ['circuit'],
+  'b23-s145678-c6': ['circuit'],
+  'b23-s145678-c7': ['circuit'],
   'b25-s4': ['explosive', 'replicative'],
   bacteria: ['dense', 'organic'],
+  'belzhab-sediment': ['circuit'],
+  bombers: ['traces'],
+  'brians-brain': ['traces'],
   coagulations: ['blooming', 'dense', 'expanding', 'organic', 'saturating'],
   coral: ['blooming', 'dense', 'expanding', 'saturating'],
   'day-and-night': ['balanced', 'complement'],
@@ -72,6 +82,7 @@ const MOORE8_RULE_TRAITS: Partial<
   'eight-life': ['balanced', 'life-like'],
   flock: ['oscillatory', 'settling'],
   fredkin: ['parity', 'replicative'],
+  glissergy: ['traces'],
   gnarl: ['branching', 'explosive', 'geometric'],
   'grounded-life': ['balanced', 'life-like'],
   'h-trees': ['blooming', 'geometric', 'immortal'],
@@ -87,6 +98,7 @@ const MOORE8_RULE_TRAITS: Partial<
   'maze-with-mice': ['expanding', 'geometric', 'maze', 'mobile'],
   mazectric: ['geometric', 'maze'],
   'morley-move': ['fast-settling', 'mobile', 'spaceship-rich'],
+  orthogo: ['traces'],
   'oscillators-rule': ['oscillatory', 'settling'],
   'pedestrian-life': ['balanced', 'life-like'],
   'pedestrian-life-without-death': ['blooming', 'immortal'],
@@ -95,9 +107,14 @@ const MOORE8_RULE_TRAITS: Partial<
   replicator: ['geometric', 'parity', 'replicative'],
   seeds: ['explosive', 'phoenix'],
   serviettes: ['branching', 'explosive', 'phoenix'],
+  snake: ['traces'],
   'spiral-and-polygonal-growth': ['blooming'],
   stains: ['domain', 'saturating'],
   'star-trek': ['mobile', 'spaceship-rich'],
+  'star-wars': ['traces'],
+  sticks: ['traces'],
+  transers: ['traces'],
+  'transers-2': ['traces'],
   'walled-cities': ['compartmentalized', 'domain'],
 };
 
@@ -161,6 +178,17 @@ const MOORE8_GENERATIONS_MCELL_LIFEWIKI_PROVENANCE:
     'https://conwaylife.com/wiki/Generations',
   ],
   tier: 'catalogued',
+};
+
+// State-count and S0 variants of MCell's BelZhab Sediment, chosen by this
+// app's own rule survey for the Circuit focus.
+const MOORE8_GENERATIONS_SEDIMENT_VARIANT_PROVENANCE: RulePresetProvenance = {
+  nameOrigin: 'notation',
+  sourceLabel: 'App survey of MCell BelZhab Sediment variants',
+  sourceUrls: [
+    'https://github.com/MiDevel/mcell-webapp/blob/main/data/rules.txt',
+  ],
+  tier: 'experiment',
 };
 
 const MOORE8_GENERATIONS_NOTATION_PROVENANCE: RulePresetProvenance = {
@@ -510,6 +538,37 @@ const RULE_PRESET_GROUPS = [
       ),
     ],
     provenance: MOORE8_GENERATIONS_NOTATION_PROVENANCE,
+  },
+  {
+    // Moore 8 · Generations · BelZhab Sediment variants (6 to 8 states, so
+    // the Circuit generator's 9 to 24 states never reproduce them)
+    definitions: [
+      createMoore8GenerationsDefinition(
+        'b23-s145678-c6',
+        'B23/S145678/C6',
+        '23',
+        '145678',
+        6,
+        'App survey · Dense circuit board',
+      ),
+      createMoore8GenerationsDefinition(
+        'b23-s145678-c7',
+        'B23/S145678/C7',
+        '23',
+        '145678',
+        7,
+        'App survey · Circuit board',
+      ),
+      createMoore8GenerationsDefinition(
+        'b23-s0145678-c8',
+        'B23/S0145678/C8',
+        '23',
+        '0145678',
+        8,
+        'App survey · Circuit board with more pads',
+      ),
+    ],
+    provenance: MOORE8_GENERATIONS_SEDIMENT_VARIANT_PROVENANCE,
   },
   {
     // Von Neumann 4 · Binary

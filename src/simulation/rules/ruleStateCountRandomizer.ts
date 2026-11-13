@@ -1,5 +1,5 @@
 import { RANDOMIZER_CONFIG, type RandomizerInstrumentId } from '../../constants/randomizerConfig';
-import { pickWeightedKey } from '../../utilities/randomUtils';
+import { pickWeightedKey, type Weights } from '../../utilities/randomUtils';
 import type { RuleStateFamily } from './ruleCatalog';
 import type { RandomSource } from './ruleRandomizerContract';
 
@@ -11,20 +11,19 @@ const STATE_COUNT_BANDS = {
   long: [25, 64],
 } as const satisfies Record<RuleStateCountBandId, readonly [number, number]>;
 
+// Focus rolls pass their focus's band weights; other picks use Random's.
 export function createRandomRuleStateCount(
   stateFamily: RuleStateFamily,
   instrumentId: RandomizerInstrumentId,
   random: RandomSource = Math.random,
+  bandWeights: Weights<RuleStateCountBandId> =
+    RANDOMIZER_CONFIG[instrumentId].rule.stateCountBandWeights.random,
 ) {
   if (stateFamily === 'binary') {
     return 2;
   }
 
-  const band = pickWeightedKey(
-    RANDOMIZER_CONFIG[instrumentId].rule.stateCountBandWeights,
-    undefined,
-    random,
-  );
+  const band = pickWeightedKey(bandWeights, undefined, random);
   const [min, max] = STATE_COUNT_BANDS[band];
   return randomInteger(min, max, random);
 }

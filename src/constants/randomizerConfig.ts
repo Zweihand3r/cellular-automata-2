@@ -42,8 +42,10 @@ type RuleRollConfig<
   // Used only when the neighbourhood is free; a kept neighbourhood is used
   // as is, even one its focus gives zero weight.
   neighborhoodWeights: ByFocus<Focus, Weights<Neighborhood>>;
-  stateFamilyWeights: Weights<RuleStateFamily>;
-  stateCountBandWeights: Weights<RuleStateCountBandId>;
+  // Procedural rolls only; curated picks keep their preset's states, and
+  // focus-free picks (shuffles) use Random's.
+  stateFamilyWeights: ByFocus<Focus, Weights<RuleStateFamily>>;
+  stateCountBandWeights: ByFocus<Focus, Weights<RuleStateCountBandId>>;
   proceduralProfileWeights: ByFocus<Focus, Weights<Profile>>;
 };
 
@@ -153,6 +155,74 @@ const GROWTH_TONAL_STYLE_WEIGHTS = {
   contrast: 0, flare: 0, fade: 0, echo: 0, 'flare-echo': 0,
 } as const satisfies Weights<TonalGradientStyleId>;
 
+// Circuit's lasting bars are live cells over a refractory wave board, so age
+// and refractory carry the picture; trails would crowd the board.
+const CIRCUIT_COMPOSITION_WEIGHTS = {
+  'base-only': 0,
+  age: 25,
+  refractory: 15,
+  trails: 0,
+  'age-refractory': 50,
+  'age-trails': 0,
+  'refractory-trails': 0,
+  'all-layers': 10,
+} as const satisfies Weights<VisualCompositionId>;
+
+// Mostly long unlooped age, so finished bars settle into steady colours; about
+// one roll in five loops age (Cycle, Loop/Fade, Plasma's Swim-loop, Burn-in).
+const CIRCUIT_FAMILY_STRATEGY_WEIGHTS = {
+  'rise-fall': 0.22,
+  'burn-in': 0.16,
+  divergence: 0.16,
+  heatmap: 0.12,
+  polarity: 0.12,
+  cycle: 0.08,
+  'loop-fade': 0.08,
+  plasma: 0.06,
+  'flare-echo': 0,
+} as const satisfies Weights<VisualFamilyStrategyId>;
+
+// Age-led tonal styles; Fade and Echo are trail-led.
+const CIRCUIT_TONAL_STYLE_WEIGHTS = {
+  rise: 3, flare: 2, 'rise-fall': 2, contrast: 1, pulse: 1, 'loop-fade': 1,
+  fade: 0, echo: 0, 'flare-echo': 0,
+} as const satisfies Weights<TonalGradientStyleId>;
+
+// Traces boards are tracks left by moving shapes, so trails carry the picture.
+const TRACES_COMPOSITION_WEIGHTS = {
+  'base-only': 0,
+  age: 0,
+  refractory: 0,
+  trails: 30,
+  'age-refractory': 0,
+  'age-trails': 25,
+  'refractory-trails': 25,
+  'all-layers': 20,
+} as const satisfies Weights<VisualCompositionId>;
+
+// Long unlooped trails keep old tracks visible; a few styles loop trails so
+// tracks sometimes cycle colour (Cycle, Flare/Echo, Plasma's Swim-loop).
+const TRACES_FAMILY_STRATEGY_WEIGHTS = {
+  'burn-in': 0.22,
+  divergence: 0.2,
+  'rise-fall': 0.18,
+  'loop-fade': 0.12,
+  heatmap: 0.08,
+  polarity: 0.08,
+  cycle: 0.06,
+  'flare-echo': 0.03,
+  plasma: 0.03,
+} as const satisfies Weights<VisualFamilyStrategyId>;
+
+// Trail-led tonal styles (Fade, Echo) and age-and-trails sweeps.
+const TRACES_TONAL_STYLE_WEIGHTS = {
+  fade: 3, echo: 2, 'rise-fall': 2, 'loop-fade': 1, 'flare-echo': 1,
+  contrast: 0, rise: 0, pulse: 0, flare: 0,
+} as const satisfies Weights<TonalGradientStyleId>;
+
+const DEFAULT_STATE_FAMILY_WEIGHTS = { binary: 0.6, generations: 0.4 } as const;
+const DEFAULT_STATE_COUNT_BAND_WEIGHTS = { short: 0.68, medium: 0.24, long: 0.08 } as const;
+
 // Static developer tuning. Weights are relative; chances are in [0, 1].
 // Keep instrument entries independent, including initially identical values.
 export const RANDOMIZER_CONFIG = {
@@ -171,6 +241,8 @@ export const RANDOMIZER_CONFIG = {
         },
         maze: GROWTH_COMPOSITION_WEIGHTS,
         bloom: GROWTH_COMPOSITION_WEIGHTS,
+        circuit: CIRCUIT_COMPOSITION_WEIGHTS,
+        traces: TRACES_COMPOSITION_WEIGHTS,
       },
       familyStrategyWeights: {
         random: {
@@ -186,11 +258,16 @@ export const RANDOMIZER_CONFIG = {
         },
         maze: GROWTH_FAMILY_STRATEGY_WEIGHTS,
         bloom: GROWTH_FAMILY_STRATEGY_WEIGHTS,
+        circuit: CIRCUIT_FAMILY_STRATEGY_WEIGHTS,
+        traces: TRACES_FAMILY_STRATEGY_WEIGHTS,
       },
       ageArchetypeWeights: { pulse: 0.35, flow: 0.25, rise: 0.2, flare: 0.2 },
       refractoryArchetypeWeights: { flow: 0.42, fade: 0.33, stain: 0.25 },
       trailsArchetypeWeights: { fade: 0.5, echo: 0.25, stain: 0.25 },
-      afterRefractoryChance: { random: 0.65, maze: 0.65, bloom: 0.65 },
+      // Traces mostly starts trails at death, so tracks appear at once.
+      afterRefractoryChance: {
+        random: 0.65, maze: 0.65, bloom: 0.65, circuit: 0.65, traces: 0.25,
+      },
       tonal: {
         styleWeights: {
           random: {
@@ -199,6 +276,8 @@ export const RANDOMIZER_CONFIG = {
           },
           maze: GROWTH_TONAL_STYLE_WEIGHTS,
           bloom: GROWTH_TONAL_STYLE_WEIGHTS,
+          circuit: CIRCUIT_TONAL_STYLE_WEIGHTS,
+          traces: TRACES_TONAL_STYLE_WEIGHTS,
         },
         refractoryChance: 0.45,
       },
@@ -214,34 +293,67 @@ export const RANDOMIZER_CONFIG = {
         // it gets an equal share; Variations are untested and kept small.
         maze: { curated: 0.45, variation: 0.1, procedural: 0.45 },
         bloom: { curated: 0.45, variation: 0.25, procedural: 0.3 },
+        // Changing one count of a Circuit rule almost always loses the look.
+        circuit: { curated: 0.5, variation: 0, procedural: 0.5 },
+        // The traces profile matches the presets; Variations keep the look
+        // about half as often.
+        traces: { curated: 0.5, variation: 0.1, procedural: 0.4 },
       },
       neighborhoodWeights: {
         random: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
         // Moore 24 maze rules dissolve or turn to speckle instead of corridors.
         maze: { 'von-neumann4': 1, moore8: 2, 'von-neumann12': 1, moore24: 0 },
         bloom: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
+        // Only Moore 8 keeps the circuit look.
+        circuit: { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
+        // Every trail-drawn preset is Moore 8.
+        traces: { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
       },
-      stateFamilyWeights: { binary: 0.6, generations: 0.4 },
-      stateCountBandWeights: { short: 0.68, medium: 0.24, long: 0.08 },
+      stateFamilyWeights: {
+        random: DEFAULT_STATE_FAMILY_WEIGHTS,
+        maze: DEFAULT_STATE_FAMILY_WEIGHTS,
+        bloom: DEFAULT_STATE_FAMILY_WEIGHTS,
+        circuit: { binary: 0, generations: 1 },
+        traces: { binary: 0, generations: 1 },
+      },
+      stateCountBandWeights: {
+        random: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
+        maze: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
+        bloom: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
+        // 9 to 24 states; presets cover 6 to 8, and 5 or fewer flood the grid.
+        circuit: { short: 0, medium: 1, long: 0 },
+        // Both 3-8 and 9-24 states keep tracks; only 3 itself fails.
+        traces: { short: 0.6, medium: 0.4, long: 0 },
+      },
       proceduralProfileWeights: {
         random: {
           balanced: 0.25, maze: 0.18, bloom: 0.15, 'sparse-geometry': 0.15,
-          domain: 0.12, phoenix: 0.1, parity: 0.05,
+          domain: 0.12, phoenix: 0.1, parity: 0.05, circuit: 0, traces: 0,
         },
         maze: {
           balanced: 0, maze: 1, bloom: 0, 'sparse-geometry': 0,
-          domain: 0, phoenix: 0, parity: 0,
+          domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0,
         },
         bloom: {
           balanced: 0, maze: 0, bloom: 1, 'sparse-geometry': 0,
-          domain: 0, phoenix: 0, parity: 0,
+          domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0,
+        },
+        circuit: {
+          balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0,
+          domain: 0, phoenix: 0, parity: 0, circuit: 1, traces: 0,
+        },
+        traces: {
+          balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0,
+          domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 1,
         },
       },
     },
     region: {
       centeredLayoutChance: 2 / 3,
       equalAreaChance: 0.65,
-      equalAspectChance: { random: 0.75, maze: 0.9, bloom: 0.9 },
+      equalAspectChance: {
+        random: 0.75, maze: 0.9, bloom: 0.9, circuit: 0.75, traces: 0.75,
+      },
       layoutWeights: {
         random: {
           line: 1,
@@ -279,6 +391,32 @@ export const RANDOMIZER_CONFIG = {
           diamond: 1,
           rings: 2,
           spokes: 2,
+          'clustered-noise': 1,
+          marble: 1,
+          cracks: 1,
+        },
+        circuit: {
+          line: 1,
+          band: 1,
+          wave: 1,
+          ellipse: 1,
+          rectangle: 1,
+          diamond: 1,
+          rings: 1,
+          spokes: 1,
+          'clustered-noise': 1,
+          marble: 1,
+          cracks: 1,
+        },
+        traces: {
+          line: 1,
+          band: 1,
+          wave: 1,
+          ellipse: 1,
+          rectangle: 1,
+          diamond: 1,
+          rings: 1,
+          spokes: 1,
           'clustered-noise': 1,
           marble: 1,
           cracks: 1,
@@ -367,8 +505,14 @@ export const RANDOMIZER_CONFIG = {
         random: { 'von-neumann-6': 1, 'moore-26': 1 },
         structured: { 'von-neumann-6': 1, 'moore-26': 1 },
       },
-      stateFamilyWeights: { binary: 0.6, generations: 0.4 },
-      stateCountBandWeights: { short: 0.68, medium: 0.24, long: 0.08 },
+      stateFamilyWeights: {
+        random: { binary: 0.6, generations: 0.4 },
+        structured: { binary: 0.6, generations: 0.4 },
+      },
+      stateCountBandWeights: {
+        random: { short: 0.68, medium: 0.24, long: 0.08 },
+        structured: { short: 0.68, medium: 0.24, long: 0.08 },
+      },
       proceduralProfileWeights: {
         random: {
           balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1,

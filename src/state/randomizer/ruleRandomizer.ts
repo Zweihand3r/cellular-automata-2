@@ -13,6 +13,7 @@ import {
   createRulePresetSource,
   type OuterTotalisticRule,
   type RuleCatalogEntry,
+  type RuleStateFamily,
 } from '../../simulation/rules/ruleCatalog';
 import {
   createRuleSplitTransition,
@@ -79,6 +80,8 @@ const FOCUS_CURATED_RULE_TRAITS: Readonly<
   random: null,
   maze: ['maze'],
   bloom: ['blooming'],
+  circuit: ['circuit'],
+  traces: ['traces'],
 };
 
 // Rule shuffles follow the Randomize selector and keep the neighbourhood.
@@ -262,37 +265,81 @@ function createAnchoredRuleRandomizerResult(
       );
 }
 
+// Narrow profiles (Traces' B2/S345 core) can land on a named preset such as
+// Star Wars. Toggling a count to make it Custom adds birth 1 first, which
+// usually explodes, so a repeat is rerolled from the same profile first.
+const PRESET_REPEAT_REROLLS = 8;
+
 function createProceduralRuleRandomizerResultForNeighborhood(
   neighborhoodId: StandardRuleNeighborhoodId,
   focus: InstrumentRandomizerFocus,
   random: RandomSource,
 ) {
-  const stateFamily = selectRuleStateFamily(
-    { instrumentId: '2d' },
-    random,
-  );
+  const stateFamily = selectFocusRuleStateFamily(focus, random);
 
   if (stateFamily === undefined) {
     return undefined;
   }
 
   const neighborhood = getRuleNeighborhood(neighborhoodId);
-  const generatedRule = createRandomNeighborhoodRule(
-    neighborhoodId,
-    selectFocusRuleProfile(focus, random),
-  );
+  const profile = selectFocusRuleProfile(focus, random);
+  const createCandidate = (): OuterTotalisticRule => {
+    const generatedRule = createRandomNeighborhoodRule(neighborhoodId, profile);
+
+    return {
+      birth: generatedRule.birth,
+      stateCount: createFocusRuleStateCount(stateFamily, focus, random),
+      survival: generatedRule.survival,
+    };
+  };
+  let rule = createCandidate();
+
+  for (
+    let reroll = 0;
+    reroll < PRESET_REPEAT_REROLLS
+      && findMatchingRuleCatalogEntry(neighborhoodId, rule) !== undefined;
+    reroll += 1
+  ) {
+    rule = createCandidate();
+  }
 
   return createProceduralRuleRandomizerResult(
-    ensureCustomRuleForNeighborhood({
-      birth: generatedRule.birth,
-      stateCount: createRandomRuleStateCount(stateFamily, '2d', random),
-      survival: generatedRule.survival,
-    }, neighborhoodId, neighborhood.maxNeighborCount),
+    ensureCustomRuleForNeighborhood(
+      rule,
+      neighborhoodId,
+      neighborhood.maxNeighborCount,
+    ),
     {
       instrumentId: '2d',
       maxNeighborCount: neighborhood.maxNeighborCount,
       neighborhoodId,
     },
+  );
+}
+
+function selectFocusRuleStateFamily(
+  focus: InstrumentRandomizerFocus,
+  random: RandomSource,
+) {
+  return selectRuleStateFamily(
+    {
+      instrumentId: '2d',
+      stateFamilyWeights: RANDOMIZER_CONFIG['2d'].rule.stateFamilyWeights[focus],
+    },
+    random,
+  );
+}
+
+function createFocusRuleStateCount(
+  stateFamily: RuleStateFamily,
+  focus: InstrumentRandomizerFocus,
+  random: RandomSource,
+) {
+  return createRandomRuleStateCount(
+    stateFamily,
+    '2d',
+    random,
+    RANDOMIZER_CONFIG['2d'].rule.stateCountBandWeights[focus],
   );
 }
 
@@ -399,7 +446,7 @@ function createCustomNeighborhoodRuleRandomizerResult(
   const maxNeighborCount = getActiveRuleNeighborCount(
     state.ruleNeighborhoodMask,
   );
-  const stateFamily = selectRuleStateFamily({ instrumentId: '2d' }, random) ?? 'binary';
+  const stateFamily = selectFocusRuleStateFamily(focus, random) ?? 'binary';
   const generatedRule = createRandomRuleForNeighborCount(
     maxNeighborCount,
     selectFocusRuleProfile(focus, random),
@@ -408,7 +455,7 @@ function createCustomNeighborhoodRuleRandomizerResult(
   return createProceduralRuleRandomizerResult(
     {
       birth: generatedRule.birth,
-      stateCount: createRandomRuleStateCount(stateFamily, '2d', random),
+      stateCount: createFocusRuleStateCount(stateFamily, focus, random),
       survival: generatedRule.survival,
     },
     {

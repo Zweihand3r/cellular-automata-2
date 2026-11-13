@@ -180,7 +180,10 @@ function createProceduralVolumeRuleRandomizerResult(
   random: RandomSource,
 ): VolumeRuleRandomizerResult | undefined {
   const stateFamily = selectRuleStateFamily(
-    { instrumentId: '3d' },
+    {
+      instrumentId: '3d',
+      stateFamilyWeights: RANDOMIZER_CONFIG['3d'].rule.stateFamilyWeights[focus],
+    },
     random,
   );
 
@@ -196,6 +199,7 @@ function createProceduralVolumeRuleRandomizerResult(
         neighborhoodId,
         stateFamily,
         RANDOMIZER_CONFIG['3d'].rule.proceduralProfileWeights[focus],
+        RANDOMIZER_CONFIG['3d'].rule.stateCountBandWeights[focus],
       ),
       neighborhoodId,
       maxNeighborCount,

@@ -201,8 +201,9 @@ export function selectRuleStateFamily(
   return pickWeighted(
     availableFamilies.map((value) => ({
       value,
+      // Without request weights, focus-free picks use Random's.
       weight: request.stateFamilyWeights?.[value]
-        ?? RANDOMIZER_CONFIG[request.instrumentId].rule.stateFamilyWeights[value],
+        ?? RANDOMIZER_CONFIG[request.instrumentId].rule.stateFamilyWeights.random[value],
     })),
     random,
   );

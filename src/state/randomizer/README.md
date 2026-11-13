@@ -30,13 +30,13 @@ belongs to that shared utility.
 A family with N presets of weight W has total weight N × W; this is not a fixed
 marginal family share. Adding a preset changes its effective probability.
 
-Seed adapters own focus subsets (Maze, Bloom, Volume Structured) and lock
-targets. Resolve variant/pattern/source fallback pools before weighting. A
-nonempty all-zero pool is a configuration error, including for locked
-patterns; never relax a target or expand focus eligibility to recover.
-Fixed/image retention, region clamping, parameter mutation/stabilization, and
-application remain in their owners. Per-call `mutationChance` overrides
-remain supported.
+Seed adapters own focus subsets (Maze, Bloom, Circuit, Traces, Volume
+Structured) and lock targets. Resolve variant/pattern/source fallback pools
+before weighting. A nonempty all-zero pool is a configuration error,
+including for locked patterns; never relax a target or expand focus
+eligibility to recover. Fixed/image retention, region clamping, parameter
+mutation/stabilization, and application remain in their owners. Per-call
+`mutationChance` overrides remain supported.
 
 Variant is tied to Mode in both instruments ([lockPolicy.ts](lockPolicy.ts) and
 its Volume twin): locking Variant also locks Mode at once, and unlocking Mode
@@ -55,9 +55,9 @@ Tonal style, and layer Styles steer only their own shuffle buttons; to keep
 something through a global or section roll, lock it. Random is the broad roll.
 Other focuses shape every unlocked section toward one family of behaviour
 without bypassing locks, retained fixed/image seeds, or the current region
-on/off state. 2D offers Random, Maze, and Bloom; Volume offers Random and
-Structured. A later Any will pick among the other focuses. Focus-keyed config
-records need an entry for every focus of their instrument.
+on/off state. 2D offers Random, Maze, Bloom, Circuit, and Traces; Volume
+offers Random and Structured. A later Any will pick among the other focuses.
+Focus-keyed config records need an entry for every focus of their instrument.
 
 Focus rule rolls respect the action's locks, pick or keep the neighbourhood,
 then find that focus's eligible anchors there. A free neighbourhood is drawn
@@ -70,7 +70,12 @@ that focus's `rule.sourceWeights`, and a source without an eligible anchor
 drops out. Either way catalogue coverage cannot skew neighbourhood choice, and
 a locked neighbourhood always gets a rule, though small curated pools may
 repeat. Every focus needs a nonzero Procedural weight. Random's weights are
-also the mix for Any rule shuffles.
+also the mix for Any rule shuffles. Procedural rolls also take their state
+family and state-count band from the focus (`rule.stateFamilyWeights`,
+`rule.stateCountBandWeights`); curated picks keep their preset's states. A
+2D procedural roll that repeats a named preset is rerolled from the same
+profile a few times before one count is toggled to make it Custom, because
+the toggle (birth 1 first) usually breaks a narrow profile's look.
 
 - **Maze (2D):** Curated and Variation anchors come from presets tagged
   `maze` (Maze, Mazectric, Maze with Mice, B2/S2345, all Moore 8);
@@ -97,6 +102,32 @@ also the mix for Any rule shuffles.
   lineage colours), so about three in four rolls keep rings moving over the
   finished pattern; the rest are long unlooped sweeps behind the growing
   edge. The chosen style keeps its own loop and lengths.
+- **Circuit (2D):** lasting bars and pads of live cells on a refractory wave
+  board, from the BelZhab Sediment family (B23/S145678, S0 optional, 6+
+  states), which keeps this look only in Moore 8. Free neighbourhoods are
+  Moore 8; a kept other neighbourhood still gets the scaled `circuit`
+  profile, which loses the look. Curated anchors are presets tagged
+  `circuit` (BelZhab Sediment and its 6 to 8 state variants); Procedural is
+  the `circuit` profile with 9 to 24 states, so it never reproduces a
+  preset. Variations are off: changing one count almost always loses the
+  look. Seeds are line grids (meshes, diagonal bands), ellipse outlines, and
+  diamond outlines; filled shapes, tiles, rectangles, and single lines often
+  flood the grid with one solid block. Visuals are age-led over refractory
+  (bars on the board) with mostly unlooped age; trails are mostly off.
+- **Traces (2D):** structure drawn by trails, left behind by moving shapes.
+  Curated anchors are presets tagged `traces` (Glissergy, Star Wars,
+  Transers, Transers II, Bombers, Brian's Brain, OrthoGo, Snake, Sticks, all
+  Moore 8); Procedural is the `traces` profile modelled on them (B2 with an
+  occasional birth from 5 to 8, S345 plus a few of 0, 6, 7, 8), Generations
+  only, with a small Variation share. Free neighbourhoods are Moore 8 only.
+  Seeds are fine noise; clustered noise often stalls generated rules.
+  Visuals are trail-led, trails usually start at death, and styles favour
+  long unlooped trails with a few looping ones.
+
+Survey hit rates at 384×216 (scratch surveys; the measures are strict and
+miss some boards a viewer would accept): Maze 93–95%; Traces 57% with Prefer
+curated rules on and 47% with it off; Circuit about 84% of rolls neither
+flood nor die out.
 
 ## Rules and regions
 

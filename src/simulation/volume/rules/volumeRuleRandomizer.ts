@@ -11,6 +11,7 @@ import {
 } from '../../rules/neighborhoodRuleRandomizer';
 import {
   createRandomRuleStateCount,
+  type RuleStateCountBandId,
 } from '../../rules/ruleStateCountRandomizer';
 import type {
   VolumeNeighborhoodId,
@@ -24,6 +25,7 @@ export function createProceduralVolumeRule(
   neighborhoodId: VolumeNeighborhoodId,
   stateFamily: RuleStateFamily,
   profileWeights: Weights<VolumeRuleResearchProfileId>,
+  stateCountBandWeights: Weights<RuleStateCountBandId>,
 ) {
   const maxNeighborCount = getVolumeMaxNeighborCount(neighborhoodId);
   const profileId = pickWeightedKey(profileWeights);
@@ -34,7 +36,12 @@ export function createProceduralVolumeRule(
 
   return {
     birth: [...rule.birth],
-    stateCount: createRandomRuleStateCount(stateFamily, '3d'),
+    stateCount: createRandomRuleStateCount(
+      stateFamily,
+      '3d',
+      Math.random,
+      stateCountBandWeights,
+    ),
     survival: [...rule.survival],
   };
 }

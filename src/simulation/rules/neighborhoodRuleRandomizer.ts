@@ -10,11 +10,13 @@ import {
 export type NativeRuleProfileId =
   | 'balanced'
   | 'bloom'
+  | 'circuit'
   | 'domain'
   | 'maze'
   | 'parity'
   | 'phoenix'
-  | 'sparse-geometry';
+  | 'sparse-geometry'
+  | 'traces';
 
 export type VolumeRuleProfileId =
   | 'cloud'
@@ -57,6 +59,8 @@ export const NATIVE_RULE_PROFILES: NativeRuleProfileOption[] = [
   { id: 'domain', label: 'Domain' },
   { id: 'phoenix', label: 'Phoenix' },
   { id: 'parity', label: 'Parity' },
+  { id: 'circuit', label: 'Circuit' },
+  { id: 'traces', label: 'Traces' },
 ];
 
 export type RuleGenerationProfileHint =
@@ -153,6 +157,14 @@ function createRuleForProfile(
 
   if (profile === 'bloom') {
     return createBloomRule(context);
+  }
+
+  if (profile === 'circuit') {
+    return createCircuitRule(context);
+  }
+
+  if (profile === 'traces') {
+    return createTracesRule(context);
   }
 
   if (profile === 'domain') {
@@ -253,6 +265,48 @@ function createMazeRule(context: NativeRuleContext) {
       lowerRound: 'floor',
       upperRound: 'ceil',
     }),
+  };
+}
+
+// The BelZhab Sediment family (B23/S145678, S0 optional) scaled by neighbour
+// density. In Moore 8 it builds lasting bars and pads on a wave board from 6+
+// states; scaled versions in other neighbourhoods do not keep that look.
+function createCircuitRule(context: NativeRuleContext) {
+  const maxCount = context.maxNeighborCount;
+  const count = (density: number, round: DensityRoundMode = 'nearest') =>
+    densityToCount(density, maxCount, round) as RuleNeighborCount;
+
+  return {
+    birth: dedupeSortCounts([count(0.25), count(0.375)]),
+    survival: dedupeSortCounts([
+      ...(rollChance(0.5) ? [0 as RuleNeighborCount] : []),
+      count(0.125),
+      ...rangeCounts(count(0.5, 'ceil'), maxCount),
+    ]),
+  };
+}
+
+// Modelled on the trail-drawn presets (Star Wars, Transers, Bombers...): in
+// Moore 8, B2 with an occasional birth from 5 to 8 and survival S345 plus a
+// few of 0, 6, 7, 8. Moving shapes leave lasting tracks behind them; scaled
+// versions in other neighbourhoods are untested.
+function createTracesRule(context: NativeRuleContext) {
+  const maxCount = context.maxNeighborCount;
+  const count = (density: number, round: DensityRoundMode = 'nearest') =>
+    densityToCount(density, maxCount, round) as RuleNeighborCount;
+  const highCounts = rangeCounts(count(0.75), maxCount);
+
+  return {
+    birth: dedupeSortCounts([
+      count(0.25),
+      ...(rollChance(0.25)
+        ? [randomInteger(count(0.625, 'ceil'), maxCount) as RuleNeighborCount]
+        : []),
+    ]),
+    survival: dedupeSortCounts([
+      ...rangeCounts(count(0.375), count(0.625)),
+      ...[0 as RuleNeighborCount, ...highCounts].filter(() => rollChance(0.25)),
+    ]),
   };
 }
 

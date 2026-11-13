@@ -85,7 +85,12 @@ behaviour for selection; only Moore 8 and Von Neumann 4 presets carry them.
 Global randomizer focuses may limit Curated/Variation anchors to presets with
 given traits, so an untagged preset stays out of those pools. Tag a preset
 only for behaviour it reliably shows, e.g. `blooming` for steady outward growth
-from a small seed or `maze` for corridors that grow and settle.
+from a small seed or `maze` for corridors that grow and settle. The
+`circuit` and `traces` procedural profiles are modelled on Moore 8 preset
+families and are 2D only; Volume's research profiles exclude them. Presets
+that this app's own survey derived from a catalogued rule (the BelZhab
+Sediment variants) use the `experiment` tier, notation names, and the source
+rule's reference.
 
 Orchestration, lock policy, and regional randomization belong to
 [state/randomizer](../../state/randomizer/README.md). Runtime code must not

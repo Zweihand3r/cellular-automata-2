@@ -8,11 +8,14 @@ import type {
 
 // Global randomizer strategies. Random is the broad roll; the others shape
 // every unlocked section toward one family of behaviour. 2D and Volume keep
-// separate lists: Maze and Bloom are 2D only, Structured is Volume only.
+// separate lists: Maze, Bloom, Circuit, and Traces are 2D only, Structured
+// is Volume only.
 export const INSTRUMENT_RANDOMIZER_FOCUS_IDS = [
   'random',
   'maze',
   'bloom',
+  'circuit',
+  'traces',
 ] as const;
 export const VOLUME_RANDOMIZER_FOCUS_IDS = [
   'random',

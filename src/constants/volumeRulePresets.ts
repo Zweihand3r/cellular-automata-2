@@ -553,8 +553,9 @@ export const VOLUME_RULE_PRESETS: readonly VolumeRulePreset[] = [
   ...VON_NEUMANN6_VOLUME_RULE_PRESETS,
 ];
 
+// The circuit and traces profiles are tuned for 2D Moore 8 only.
 export type VolumeRuleResearchProfileId =
-  | NativeRuleProfileId
+  | Exclude<NativeRuleProfileId, 'circuit' | 'traces'>
   | VolumeRuleProfileId;
 
 const VOLUME_RULE_RESEARCH_PROFILES:

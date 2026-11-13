@@ -53,6 +53,35 @@ const MAZE_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
   MAZE_SEED_PRESET_IDS.has(preset.id),
 );
 
+// Boxy line grids, ellipse outlines, and diamond outlines leave orthogonal
+// bars and pads on a wave board under Circuit rules. Filled shapes, tiles,
+// rectangles, and single lines often flood the grid with one solid block.
+const CIRCUIT_SEED_PRESET_IDS = new Set([
+  'open-mesh',
+  'wide-mesh',
+  'tall-mesh',
+  'fine-mesh',
+  'diagonal-bands',
+  'ellipse-frame',
+  'bullseye',
+  'diamond-frame',
+  'nested-diamonds',
+]);
+const CIRCUIT_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
+  CIRCUIT_SEED_PRESET_IDS.has(preset.id),
+);
+
+// Trail-drawn rules need moving shapes to spread from fine noise; clustered
+// noise (soft clusters, islands, cloud gaps) often stalls generated rules.
+const TRACES_SEED_PRESET_IDS = new Set([
+  'sparse-random',
+  'balanced-random',
+  'dense-random',
+]);
+const TRACES_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
+  TRACES_SEED_PRESET_IDS.has(preset.id),
+);
+
 // Compact presets that read as one starting point inside a small region.
 const BLOOM_SEED_PRESET_IDS = new Set([
   'balanced-random',
@@ -87,6 +116,10 @@ export function createFocusSeedPatch(
       return createMazeSeedPatch(state, locks);
     case 'bloom':
       return createBloomSeedPatch(state, locks);
+    case 'circuit':
+      return createPresetPoolSeedPatch(state, locks, CIRCUIT_SEED_PRESETS);
+    case 'traces':
+      return createPresetPoolSeedPatch(state, locks, TRACES_SEED_PRESETS);
   }
 }
 
