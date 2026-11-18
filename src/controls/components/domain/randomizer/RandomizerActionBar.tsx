@@ -1,4 +1,5 @@
 import { Dices, RotateCcw, Settings2, Shuffle } from 'lucide-react';
+import type { ReactNode } from 'react';
 import {
   useRandomizerStore,
 } from '../../../../state/useRandomizerStore';
@@ -9,6 +10,7 @@ import {
   RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS,
   type RandomizerFocusOption,
 } from './randomizerControlOptions';
+import { UnsupportedFocusNote } from './UnsupportedFocusNote';
 import './RandomizerActionBar.css';
 
 export type RandomizerActionBarProps = {
@@ -17,6 +19,8 @@ export type RandomizerActionBarProps = {
 };
 
 export type RandomizerActionBarViewProps<TFocus extends string> = {
+  // Shown under the Focus row when rolls cannot follow the Focus.
+  focusNote?: ReactNode;
   focusOptions: readonly RandomizerFocusOption<TFocus>[];
   onConfigure?: () => void;
   onForceRandomize: () => void;
@@ -52,9 +56,9 @@ export function RandomizerActionBar({
   const setRandomizerStrategy = useRandomizerStore(
     (state) => state.setRandomizerStrategy,
   );
-
   return (
     <RandomizerActionBarView
+      focusNote={<UnsupportedFocusNote />}
       focusOptions={RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS}
       onConfigure={onConfigure}
       onForceRandomize={randomizeAllInstrument}
@@ -73,6 +77,7 @@ export function RandomizerActionBar({
 // The Focus row matches the other select + shuffle rows. Force Randomize is the
 // same roll with every lock treated as off; the locks themselves are kept.
 export function RandomizerActionBarView<TFocus extends string>({
+  focusNote,
   focusOptions,
   onConfigure,
   onForceRandomize,
@@ -103,6 +108,7 @@ export function RandomizerActionBarView<TFocus extends string>({
           />
         </div>
       </div>
+      {focusNote}
 
       <Switch
         checked={preferCuratedRules}

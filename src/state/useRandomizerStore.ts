@@ -12,6 +12,10 @@ import {
   type VisualGenerationContext,
 } from '../visual/visualGenerationContext';
 import { usesVisualGenerationContext } from '../visual/visualLayerRandomizerContract';
+import {
+  globalRollKeepsNeighborhood,
+  resolveRollFocus,
+} from './randomizer/focusSupport';
 import { createRandomInstrumentPatch } from './randomizer/instrumentRandomizer';
 import {
   createRandomAgeGradientPatch,
@@ -98,6 +102,11 @@ export const useRandomizerStore = create<RandomizerStore>()(
           seedLockBehavior,
           visualRandomizerOverride,
         } = get();
+        const focus = resolveRollFocus(
+          strategies.instrument,
+          useInstrumentStore.getState().ruleNeighborhoodMask,
+          globalRollKeepsNeighborhood(locks),
+        );
         const familyGeneration = !locks.visual && usesVisualFamilyGenerator(
           useInstrumentStore.getState(),
           visualRandomizerOverride,
@@ -105,7 +114,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
           ? createVisualFamilyGeneration(
               'any',
               resolveVisualFamilyBackground(locks.backgroundColor),
-              strategies.instrument,
+              focus,
             )
           : undefined;
 
@@ -113,7 +122,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
           createRandomInstrumentPatch(
             state,
             locks,
-            strategies.instrument,
+            focus,
             preferCuratedRules,
             seedLockBehavior,
             visualRandomizerOverride,
@@ -167,16 +176,31 @@ export const useRandomizerStore = create<RandomizerStore>()(
         }
       },
       // Section rolls are global rolls limited to one section; they run
-      // even when that section is locked but keep its field locks.
+      // even when that section is locked but keep its field locks. Seed and
+      // Visual rolls keep the neighbourhood, so an unsupported one makes them
+      // use Random.
       randomizeSeedSection: () => {
         const { locks, strategies } = get();
 
         applyInstrumentRandomizerPatch('seed-randomizer', (state) =>
-          createFocusSeedPatch(state, locks, strategies.instrument),
+          createFocusSeedPatch(
+            state,
+            locks,
+            resolveRollFocus(
+              strategies.instrument,
+              state.ruleNeighborhoodMask,
+              true,
+            ),
+          ),
         );
       },
       randomizeVisualSection: () => {
         const { locks, strategies, visualRandomizerOverride } = get();
+        const focus = resolveRollFocus(
+          strategies.instrument,
+          useInstrumentStore.getState().ruleNeighborhoodMask,
+          true,
+        );
         const familyGeneration = usesVisualFamilyGenerator(
           useInstrumentStore.getState(),
           visualRandomizerOverride,
@@ -184,7 +208,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
           ? createVisualFamilyGeneration(
               'any',
               resolveVisualFamilyBackground(locks.backgroundColor),
-              strategies.instrument,
+              focus,
             )
           : undefined;
 
@@ -192,7 +216,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
           createGlobalVisualPatch(
             state,
             locks,
-            strategies.instrument,
+            focus,
             visualRandomizerOverride,
             familyGeneration,
           ),
@@ -211,7 +235,11 @@ export const useRandomizerStore = create<RandomizerStore>()(
 
         applyRuleRandomizerPatch((state) =>
           createFocusRulePatch(state, {
-            focus: strategies.instrument,
+            focus: resolveRollFocus(
+              strategies.instrument,
+              state.ruleNeighborhoodMask,
+              locks.ruleNeighborhood,
+            ),
             preferCuratedRules,
             randomizeNeighborhood: !locks.ruleNeighborhood,
           }),

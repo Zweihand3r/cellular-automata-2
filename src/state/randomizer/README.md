@@ -60,11 +60,19 @@ Volume offers Random and Structured. A later Any will pick among the other
 focuses. Focus-keyed config records need an entry for every focus of their
 instrument.
 
+Each 2D focus supports the neighbourhoods its `rule.neighborhoodWeights` give
+weight ([focusSupport.ts](focusSupport.ts)); Random supports every one,
+custom masks included. Maze, Bloom, Circuit, and Traces support Moore 8 only,
+and Domains the four standard neighbourhoods. A free neighbourhood is drawn
+from those weights, so it is always supported. A roll that keeps an
+unsupported one uses Random for every section it rolls (rule, Region B,
+layout, seed, visuals) and leaves the Focus selection as it is. Global rolls
+keep the neighbourhood when Rule or Neighborhood is locked, Rule section rolls
+when Neighborhood is locked, and Seed and Visual section rolls always.
+
 Focus rule rolls respect the action's locks, pick or keep the neighbourhood,
-then find that focus's eligible anchors there. A free neighbourhood is drawn
-from that focus's `rule.neighborhoodWeights`; a kept one is used as is, even
-one the focus gives zero weight. Prefer curated rules (on by default,
-persisted per instrument) applies an exact eligible preset whenever
+then find that focus's eligible anchors there. Prefer curated rules (on by
+default, persisted per instrument) applies an exact eligible preset whenever
 one exists and the focus's procedural profile otherwise, so Variations are
 skipped. With it off, the roll picks Curated, Variation, or Procedural from
 that focus's `rule.sourceWeights`, and a source without an eligible anchor
@@ -81,22 +89,20 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
 
 - **Maze (2D):** Curated and Variation anchors come from presets tagged
   `maze` (Maze, Mazectric, Maze with Mice, B2/S2345, all Moore 8);
-  Procedural uses only the `maze` profile. Free neighbourhoods favour Moore 8
-  and skip Moore 24, whose maze rules dissolve or turn to speckle; a kept
-  Moore 24 still gets a maze-profile rule. Seeds are presets that grow
-  irregular corridors (noise, spokes, rings, ellipses, diamond frames, coarse
-  tiles); straight lines, rectangles, and fine lattices print stripes or grids
-  instead. No organic region layouts. Visuals: see Growth visuals below.
+  Procedural uses only the `maze` profile. Moore 8 only. Seeds are presets
+  that grow irregular corridors (noise, spokes, rings, ellipses, diamond
+  frames, coarse tiles); straight lines, rectangles, and fine lattices print
+  stripes or grids instead. No organic region layouts. Visuals: see Growth
+  visuals below.
 - **Structured (Volume):** geometric seed subset,
   balanced/sparse-geometry/crystal/filament procedural profiles, age-led
   compositions with short unlooped age.
 - **Bloom (2D):** Curated and Variation anchors come from presets tagged
-  `blooming` (Life without Death family, H-trees, Coral, Ulam-Warburton,
-  and similar growth rules); Procedural uses the `bloom` profile and is the
-  only source where no preset is tagged. The seed is a small centred square of
-  compact presets, or a single cell when every active rule births from one
-  neighbour and seed mode, region, and inversion are free. Radial region
-  layouts are weighted up when regions are on.
+  `blooming` (Life without Death family, H-trees, Coral, and similar Moore 8
+  growth rules); Procedural uses the `bloom` profile. Moore 8 only. The seed
+  is a small centred square of compact presets, or a single cell when every
+  active rule births from one neighbour and seed mode, region, and inversion
+  are free. Radial region layouts are weighted up when regions are on.
 - **Growth visuals (Bloom and Maze):** both grow out and then mostly hold
   still, so age records when each cell was born. They share age-led
   composition weights and visual style weights that favour styles built to
@@ -106,9 +112,8 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   edge. The chosen style keeps its own loop and lengths.
 - **Circuit (2D):** lasting bars and pads of live cells on a refractory wave
   board, from the BelZhab Sediment family (B23/S145678, S0 optional, 6+
-  states), which keeps this look only in Moore 8. Free neighbourhoods are
-  Moore 8; a kept other neighbourhood still gets the scaled `circuit`
-  profile, which loses the look. Curated anchors are presets tagged
+  states), which keeps this look only in Moore 8, so the focus supports
+  Moore 8 only. Curated anchors are presets tagged
   `circuit` (BelZhab Sediment and its 6 to 8 state variants); Procedural is
   the `circuit` profile with 9 to 24 states, so it never reproduces a
   preset. Variations are off: changing one count almost always loses the
@@ -121,7 +126,7 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   Transers, Transers II, Bombers, Brian's Brain, OrthoGo, Snake, Sticks, all
   Moore 8); Procedural is the `traces` profile modelled on them (B2 with an
   occasional birth from 5 to 8, S345 plus a few of 0, 6, 7, 8), Generations
-  only, with a small Variation share. Free neighbourhoods are Moore 8 only.
+  only, with a small Variation share. Moore 8 only.
   Seeds are fine noise; clustered noise often stalls generated rules.
   Visuals are trail-led, trails usually start at death, and styles favour
   long unlooped trails with a few looping ones.
@@ -134,13 +139,13 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   Cities, and Assimilation freeze, flood, or churn, so they are untagged.
   Procedural is the `domain` profile, which in Moore 8 only finds those
   presets. Variations are off: one changed count breaks the symmetry and one
-  side takes the grid. All four neighbourhoods are free, each with its own
-  edge texture. Seeds are Soft Clusters or Large Islands on the full grid
-  with no parameter mutation: fine noise away from 50%, a seed box ringed by
-  dead cells, or density jitter lets one side win. Over a few thousand steps
-  the dead grid edge still slowly wins. Visuals colour both sides (age and
-  trails), and about two rolls in three loop age, trails, or both, drawing
-  contour rings where borders moved.
+  side takes the grid. All four standard neighbourhoods are supported, each
+  with its own edge texture. Seeds are Soft Clusters or Large Islands on the
+  full grid with no parameter mutation: fine noise away from 50%, a seed box
+  ringed by dead cells, or density jitter lets one side win. Over a few
+  thousand steps the dead grid edge still slowly wins. Visuals colour both
+  sides (age and trails), and about two rolls in three loop age, trails, or
+  both, drawing contour rings where borders moved.
 
 Survey hit rates at 384×216 (scratch surveys; the measures are strict and
 miss some boards a viewer would accept): Maze 93–95%; Traces 57% with Prefer

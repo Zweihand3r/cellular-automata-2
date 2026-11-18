@@ -187,8 +187,8 @@ export function createRuleRandomizerResult(
 
 // The neighbourhood is chosen before the source so thin catalogue coverage
 // cannot skew it; a neighbourhood without anchors uses the focus profile.
-// Focus weights apply only to a free neighbourhood: a kept one is used as is,
-// even one the focus never picks.
+// Focus weights apply only to a free neighbourhood. Callers resolve a kept
+// neighbourhood the focus does not support to Random first (focusSupport.ts).
 function createFocusRuleRandomizerResult(
   state: InstrumentState,
   options: FocusRuleRandomizationOptions,

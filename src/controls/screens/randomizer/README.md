@@ -12,6 +12,15 @@ labelled Styles. Focus options differ per instrument (2D has Maze, Bloom,
 Circuit, Traces, and Domains; Volume has Structured), so 2D and Volume
 wrappers pass their own option list to the shared Focus views.
 
+When rolls keep a neighbourhood the 2D Focus does not support (see
+[focus support](../../../state/randomizer/README.md#global-focus)), a
+control override note under Focus says rolls there use Random; its
+neighbourhood name (Moore 8 when the Focus supports it) is an inline button
+that switches to it, as the Neighborhood select would. The toolbar Focus
+trigger adds the note's text to its label. It shows only while global rolls
+keep the neighbourhood (Rule or Neighborhood locked); the Focus selection
+itself never changes.
+
 Only Focus, Prefer curated rules, and locks shape global and section rolls; a
 section roll is a global roll limited to that section. The switch sits under
 Focus in the shared action bar and steers only those rule rolls; it is neither

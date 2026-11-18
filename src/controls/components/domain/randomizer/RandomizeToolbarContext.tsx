@@ -16,6 +16,7 @@ import './RandomizeToolbarContext.css';
 export function RandomizeToolbarContext<TFocus extends string>({
   autoFocus = false,
   canApplyPreviousSnapshot,
+  focusNote,
   focusOptions,
   page,
   selectedFocus,
@@ -30,6 +31,8 @@ export function RandomizeToolbarContext<TFocus extends string>({
 }: {
   autoFocus?: boolean;
   canApplyPreviousSnapshot: boolean;
+  // Added to the Focus trigger's label when rolls cannot follow the Focus.
+  focusNote?: string;
   focusOptions: readonly RandomizerFocusOption<TFocus>[];
   page: 'controls' | 'strategy';
   selectedFocus: TFocus;
@@ -78,7 +81,9 @@ export function RandomizeToolbarContext<TFocus extends string>({
         >
           <ToolbarOptionPanelButton
             className="randomize-toolbar-strategy-trigger"
-            label={`Randomizer focus: ${selectedFocusLabel}`}
+            label={focusNote
+              ? `Randomizer focus: ${selectedFocusLabel}. ${focusNote}`
+              : `Randomizer focus: ${selectedFocusLabel}`}
             text={selectedFocusLabel}
             onClick={(event) => onOpenStrategy(event.detail === 0)}
           />

@@ -39,8 +39,9 @@ type RuleRollConfig<
   Focus extends string,
 > = {
   sourceWeights: ByFocus<Focus, Weights<RuleRandomizerSource>>;
-  // Used only when the neighbourhood is free; a kept neighbourhood is used
-  // as is, even one its focus gives zero weight.
+  // Free neighbourhood rolls draw from these. In 2D the nonzero entries are
+  // the focus's supported neighbourhoods: a roll that keeps another one uses
+  // Random (state/randomizer/focusSupport.ts). Volume uses a kept one as is.
   neighborhoodWeights: ByFocus<Focus, Weights<Neighborhood>>;
   // Procedural rolls only; curated picks keep their preset's states, and
   // focus-free picks (shuffles) use Random's.
@@ -344,9 +345,9 @@ export const RANDOMIZER_CONFIG = {
       },
       neighborhoodWeights: {
         random: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
-        // Moore 24 maze rules dissolve or turn to speckle instead of corridors.
-        maze: { 'von-neumann4': 1, moore8: 2, 'von-neumann12': 1, moore24: 0 },
-        bloom: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
+        // Maze and Bloom read best in Moore 8, where all their presets are.
+        maze: { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
+        bloom: { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
         // Only Moore 8 keeps the circuit look.
         circuit: { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
         // Every trail-drawn preset is Moore 8.
