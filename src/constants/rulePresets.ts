@@ -28,6 +28,7 @@ export type RuleTrait =
   | 'dense'
   | 'diamond-domain'
   | 'diamond-growth'
+  // Live and dead territories that keep merging from balanced noise.
   | 'domain'
   | 'expanding'
   | 'explosive'
@@ -60,7 +61,7 @@ const MOORE8_RULE_TRAITS: Partial<
   amoeba: ['dense', 'organic'],
   anneal: ['complement', 'domain', 'smoothing'],
   'anti-life': ['complement', 'strobing'],
-  assimilation: ['block-invariant', 'dense', 'diamond-domain', 'domain'],
+  assimilation: ['block-invariant', 'dense', 'diamond-domain'],
   'b1-s1-c5': ['blooming'],
   'b2-s2345': ['maze'],
   'b2-s34568-c10': ['blooming'],
@@ -74,7 +75,7 @@ const MOORE8_RULE_TRAITS: Partial<
   'brians-brain': ['traces'],
   coagulations: ['blooming', 'dense', 'expanding', 'organic', 'saturating'],
   coral: ['blooming', 'dense', 'expanding', 'saturating'],
-  'day-and-night': ['balanced', 'complement'],
+  'day-and-night': ['balanced', 'complement', 'domain'],
   diamoeba: ['block-invariant', 'dense', 'diamond-growth', 'expanding', 'organic'],
   'dot-life': ['expanding', 'explosive', 'life-like'],
   'dry-life': ['expanding', 'explosive', 'life-like'],
@@ -87,13 +88,14 @@ const MOORE8_RULE_TRAITS: Partial<
   'grounded-life': ['balanced', 'life-like'],
   'h-trees': ['blooming', 'geometric', 'immortal'],
   'high-life': ['balanced', 'life-like', 'replicative'],
+  holstein: ['domain'],
   iceballs: ['dense', 'diamond-growth', 'organic'],
   'inverse-life': ['complement', 'strobing'],
   'life-without-death': ['blooming', 'expanding', 'immortal', 'saturating'],
   'live-free-or-die': ['explosive', 'phoenix'],
   'long-life': ['geometric', 'oscillatory', 'settling'],
   'lowdeath-without-death': ['blooming', 'immortal'],
-  'majority-vote': ['dense', 'domain', 'smoothing'],
+  'majority-vote': ['dense', 'smoothing'],
   maze: ['expanding', 'geometric', 'maze'],
   'maze-with-mice': ['expanding', 'geometric', 'maze', 'mobile'],
   mazectric: ['geometric', 'maze'],
@@ -109,13 +111,13 @@ const MOORE8_RULE_TRAITS: Partial<
   serviettes: ['branching', 'explosive', 'phoenix'],
   snake: ['traces'],
   'spiral-and-polygonal-growth': ['blooming'],
-  stains: ['domain', 'saturating'],
+  stains: ['saturating'],
   'star-trek': ['mobile', 'spaceship-rich'],
   'star-wars': ['traces'],
   sticks: ['traces'],
   transers: ['traces'],
   'transers-2': ['traces'],
-  'walled-cities': ['compartmentalized', 'domain'],
+  'walled-cities': ['compartmentalized'],
 };
 
 const VON_NEUMANN4_RULE_TRAITS: Partial<

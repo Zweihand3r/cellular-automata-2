@@ -75,7 +75,8 @@ neighbourhood choice. Shuffles keep the current neighbourhood; focus rolls
 resolve the neighbourhood first (from per-focus weights when it is free) and
 keep only sources with an eligible anchor there, so a filtered focus
 catalogue cannot bias it either.
-Curated applies exact rules; Variations and Procedural return Custom. Named
+Curated applies exact rules. Variations return Custom; Procedural does too
+unless its rerolls keep landing on a preset, which it then applies. Named
 weights/chances are per instrument in
 [randomizerConfig.ts](../../constants/randomizerConfig.ts); state-count bands
 and actual mutation/generation remain here.
@@ -87,10 +88,13 @@ given traits, so an untagged preset stays out of those pools. Tag a preset
 only for behaviour it reliably shows, e.g. `blooming` for steady outward growth
 from a small seed or `maze` for corridors that grow and settle. The
 `circuit` and `traces` procedural profiles are modelled on Moore 8 preset
-families and are 2D only; Volume's research profiles exclude them. Presets
-that this app's own survey derived from a catalogued rule (the BelZhab
-Sediment variants) use the `experiment` tier, notation names, and the source
-rule's reference.
+families and are 2D only; Volume's research profiles exclude them. The
+`domain` profile writes live/dead-symmetric rules near the majority vote
+(survival mirrors birth), surveyed on the four 2D neighbourhoods; in 3D
+they die out or strobe, so Volume gives it no weight. Presets that this
+app's own survey derived from a catalogued rule (the BelZhab Sediment
+variants) use the `experiment` tier, notation names, and the source rule's
+reference.
 
 Orchestration, lock policy, and regional randomization belong to
 [state/randomizer](../../state/randomizer/README.md). Runtime code must not

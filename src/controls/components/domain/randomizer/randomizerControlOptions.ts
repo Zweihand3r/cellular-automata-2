@@ -14,6 +14,7 @@ export const RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS = [
   { value: 'bloom', label: 'Bloom' },
   { value: 'circuit', label: 'Circuit' },
   { value: 'traces', label: 'Traces' },
+  { value: 'domains', label: 'Domains' },
 ] as const satisfies readonly RandomizerFocusOption<InstrumentRandomizerFocus>[];
 
 export const VOLUME_RANDOMIZER_FOCUS_OPTIONS = [

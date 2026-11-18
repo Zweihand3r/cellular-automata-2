@@ -82,6 +82,7 @@ const FOCUS_CURATED_RULE_TRAITS: Readonly<
   bloom: ['blooming'],
   circuit: ['circuit'],
   traces: ['traces'],
+  domains: ['domain'],
 };
 
 // Rule shuffles follow the Randomize selector and keep the neighbourhood.
@@ -265,9 +266,11 @@ function createAnchoredRuleRandomizerResult(
       );
 }
 
-// Narrow profiles (Traces' B2/S345 core) can land on a named preset such as
-// Star Wars. Toggling a count to make it Custom adds birth 1 first, which
-// usually explodes, so a repeat is rerolled from the same profile first.
+// Narrow profiles can land on a named preset (Traces' B2/S345 core on Star
+// Wars), so a repeat is rerolled from the same profile. A profile that keeps
+// landing on presets applies the preset it found: in Moore 8 every domain
+// rule is one (Anneal, Day & Night, Holstein). Toggling a count to make it
+// Custom would add birth 1 first, which usually floods or explodes.
 const PRESET_REPEAT_REROLLS = 8;
 
 function createProceduralRuleRandomizerResultForNeighborhood(
@@ -303,12 +306,14 @@ function createProceduralRuleRandomizerResultForNeighborhood(
     rule = createCandidate();
   }
 
+  const repeatedPreset = findMatchingRuleCatalogEntry(neighborhoodId, rule);
+
+  if (repeatedPreset !== undefined) {
+    return createCuratedRuleRandomizerResult(repeatedPreset);
+  }
+
   return createProceduralRuleRandomizerResult(
-    ensureCustomRuleForNeighborhood(
-      rule,
-      neighborhoodId,
-      neighborhood.maxNeighborCount,
-    ),
+    rule,
     {
       instrumentId: '2d',
       maxNeighborCount: neighborhood.maxNeighborCount,

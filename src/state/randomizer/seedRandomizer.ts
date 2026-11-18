@@ -6,7 +6,10 @@ import {
 } from '../../simulation/seeding/seedPresetRandomizer';
 import { getSeedPattern } from '../../simulation/seeding/seedPatterns';
 import { SEED_PRESETS } from '../../simulation/seeding/seedPresets';
-import { clampSeedRegion } from '../../simulation/seeding/seedRegion';
+import {
+  clampSeedRegion,
+  createFullSeedRegion,
+} from '../../simulation/seeding/seedRegion';
 import { resolveConfiguredSeedLineageEncoding } from '../../simulation/seeding/seedLineages';
 import type {
   SeedPreset,
@@ -82,6 +85,18 @@ const TRACES_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
   TRACES_SEED_PRESET_IDS.has(preset.id),
 );
 
+// Domain rules treat live and dead alike, so the seed's balance decides the
+// territories. Clustered noise near half keeps that balance; fine noise away
+// from 50%, a seed box ringed by dead cells, or the usual density jitter
+// lets one side take the grid. Domains seeds are full-grid and unmutated.
+const DOMAINS_SEED_PRESET_IDS = new Set([
+  'soft-clusters',
+  'large-islands',
+]);
+const DOMAINS_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
+  DOMAINS_SEED_PRESET_IDS.has(preset.id),
+);
+
 // Compact presets that read as one starting point inside a small region.
 const BLOOM_SEED_PRESET_IDS = new Set([
   'balanced-random',
@@ -120,6 +135,11 @@ export function createFocusSeedPatch(
       return createPresetPoolSeedPatch(state, locks, CIRCUIT_SEED_PRESETS);
     case 'traces':
       return createPresetPoolSeedPatch(state, locks, TRACES_SEED_PRESETS);
+    case 'domains':
+      return createPresetPoolSeedPatch(state, locks, DOMAINS_SEED_PRESETS, {
+        mutationChance: 0,
+        region: createFullSeedRegion(state.gridMetrics),
+      });
   }
 }
 
@@ -162,15 +182,17 @@ function createBloomSeedPatch(
     state,
     locks,
     pointSeed ? POINT_SEED_PRESETS : BLOOM_SEED_PRESETS,
-    createBloomSeedRegion(state.gridMetrics, pointSeed),
+    { region: createBloomSeedRegion(state.gridMetrics, pointSeed) },
   );
 }
 
+// A locked region keeps the current one over the focus's region; an omitted
+// mutation chance uses the configured one.
 function createPresetPoolSeedPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
   presets: readonly SeedPreset[],
-  region?: SeedRegion,
+  options: { mutationChance?: number; region?: SeedRegion } = {},
 ): Partial<InstrumentState> {
   const retainedModePatch = resolveRetainedSeedModePatch(state, locks);
 
@@ -183,7 +205,8 @@ function createPresetPoolSeedPatch(
     ageStampMode: resolveRandomSeedAgeStampMode(state, locks),
     gridMetrics: state.gridMetrics,
     inverted: state.seedInverted,
-    region: locks.seedRegion ? state.seedRegion : region,
+    mutationChance: options.mutationChance,
+    region: locks.seedRegion ? state.seedRegion : options.region,
     // A locked seed mode keeps its whole pattern family, not the focus subset.
     presets: target ? SEED_PRESETS : presets,
     target,

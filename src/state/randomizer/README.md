@@ -30,13 +30,13 @@ belongs to that shared utility.
 A family with N presets of weight W has total weight N × W; this is not a fixed
 marginal family share. Adding a preset changes its effective probability.
 
-Seed adapters own focus subsets (Maze, Bloom, Circuit, Traces, Volume
-Structured) and lock targets. Resolve variant/pattern/source fallback pools
-before weighting. A nonempty all-zero pool is a configuration error,
+Seed adapters own focus subsets (Maze, Bloom, Circuit, Traces, Domains,
+Volume Structured) and lock targets. Resolve variant/pattern/source fallback
+pools before weighting. A nonempty all-zero pool is a configuration error,
 including for locked patterns; never relax a target or expand focus
 eligibility to recover. Fixed/image retention, region clamping, parameter
 mutation/stabilization, and application remain in their owners. Per-call
-`mutationChance` overrides remain supported.
+`mutationChance` overrides remain supported; Domains passes 0.
 
 Variant is tied to Mode in both instruments ([lockPolicy.ts](lockPolicy.ts) and
 its Volume twin): locking Variant also locks Mode at once, and unlocking Mode
@@ -55,9 +55,10 @@ Tonal style, and layer Styles steer only their own shuffle buttons; to keep
 something through a global or section roll, lock it. Random is the broad roll.
 Other focuses shape every unlocked section toward one family of behaviour
 without bypassing locks, retained fixed/image seeds, or the current region
-on/off state. 2D offers Random, Maze, Bloom, Circuit, and Traces; Volume
-offers Random and Structured. A later Any will pick among the other focuses.
-Focus-keyed config records need an entry for every focus of their instrument.
+on/off state. 2D offers Random, Maze, Bloom, Circuit, Traces, and Domains;
+Volume offers Random and Structured. A later Any will pick among the other
+focuses. Focus-keyed config records need an entry for every focus of their
+instrument.
 
 Focus rule rolls respect the action's locks, pick or keep the neighbourhood,
 then find that focus's eligible anchors there. A free neighbourhood is drawn
@@ -74,8 +75,9 @@ also the mix for Any rule shuffles. Procedural rolls also take their state
 family and state-count band from the focus (`rule.stateFamilyWeights`,
 `rule.stateCountBandWeights`); curated picks keep their preset's states. A
 2D procedural roll that repeats a named preset is rerolled from the same
-profile a few times before one count is toggled to make it Custom, because
-the toggle (birth 1 first) usually breaks a narrow profile's look.
+profile a few times; if it still repeats one, it applies that preset.
+Toggling a count to make it Custom (birth 1 first) usually breaks the look,
+and some profiles only write presets in a neighbourhood (domain in Moore 8).
 
 - **Maze (2D):** Curated and Variation anchors come from presets tagged
   `maze` (Maze, Mazectric, Maze with Mice, B2/S2345, all Moore 8);
@@ -123,11 +125,28 @@ the toggle (birth 1 first) usually breaks a narrow profile's look.
   Seeds are fine noise; clustered noise often stalls generated rules.
   Visuals are trail-led, trails usually start at death, and styles favour
   long unlooped trails with a few looping ones.
+- **Domains (2D):** live and dead territories that keep merging from
+  balanced noise; binary only, since Generations versions die out. Rules
+  are live/dead symmetric: swapping live and dead cells gives the same rule,
+  so neither side is favoured and the seed's balance decides the picture.
+  Curated anchors are presets tagged `domain` (Anneal, Day & Night,
+  Holstein, all Moore 8). Majority freezes at once, and Stains, Walled
+  Cities, and Assimilation freeze, flood, or churn, so they are untagged.
+  Procedural is the `domain` profile, which in Moore 8 only finds those
+  presets. Variations are off: one changed count breaks the symmetry and one
+  side takes the grid. All four neighbourhoods are free, each with its own
+  edge texture. Seeds are Soft Clusters or Large Islands on the full grid
+  with no parameter mutation: fine noise away from 50%, a seed box ringed by
+  dead cells, or density jitter lets one side win. Over a few thousand steps
+  the dead grid edge still slowly wins. Visuals colour both sides (age and
+  trails), and about two rolls in three loop age, trails, or both, drawing
+  contour rings where borders moved.
 
 Survey hit rates at 384×216 (scratch surveys; the measures are strict and
 miss some boards a viewer would accept): Maze 93–95%; Traces 57% with Prefer
 curated rules on and 47% with it off; Circuit about 84% of rolls neither
-flood nor die out.
+flood nor die out; Domains 120 of 120 rolls form territories at 1,000 steps,
+and 88 still have both sides at 4,000.
 
 ## Rules and regions
 

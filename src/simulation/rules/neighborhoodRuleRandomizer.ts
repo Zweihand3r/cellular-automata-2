@@ -317,11 +317,47 @@ function createBloomRule(context: NativeRuleContext) {
   };
 }
 
+// Live and dead territories that keep merging from balanced noise. Births
+// are the majority (over half the neighbours) plus one count two below it,
+// never under a third of the neighbours; just below the majority (Von
+// Neumann 4) the majority's lowest count is dropped too, as in a twisted
+// majority. Half the time the lowest majority count left is also dropped.
+// Plain majorities freeze at once and lower births churn. Survival mirrors
+// birth, so neither side is favoured and the seed's balance decides.
 function createDomainRule(context: NativeRuleContext) {
+  const maxCount = context.maxNeighborCount;
+  const majority = Math.floor(maxCount / 2) + 1;
+  const extraBirth = Math.max(Math.ceil(maxCount / 3), majority - 2);
+  const birth = new Set<number>(rangeCounts(majority, maxCount));
+
+  if (extraBirth < majority) {
+    birth.add(extraBirth);
+  }
+
+  if (extraBirth === majority - 1) {
+    birth.delete(majority);
+  }
+
+  const majorityBirths = [...birth].filter((count) => count >= majority);
+
+  if (majorityBirths.length > 1 && rollChance(0.5)) {
+    birth.delete(Math.min(...majorityBirths));
+  }
+
   return {
-    birth: createDensityThreshold(context, randomFloat(0.5, 0.72), { minCount: 1 }),
-    survival: createDensityThreshold(context, randomFloat(0.38, 0.62), { minCount: 1 }),
+    birth: [...birth] as RuleNeighborCount[],
+    survival: createMirroredSurvival(birth, maxCount),
   };
+}
+
+// A live cell with s neighbours survives exactly when a dead cell with
+// maxCount - s neighbours is not born, so swapping live and dead cells gives
+// the same rule.
+function createMirroredSurvival(
+  birth: ReadonlySet<number>,
+  maxCount: number,
+) {
+  return rangeCounts(0, maxCount).filter((count) => !birth.has(maxCount - count));
 }
 
 function createPhoenixRule(context: NativeRuleContext) {
@@ -446,19 +482,6 @@ function createDensityBand(
   );
 
   return rangeCounts(Math.min(start, end), Math.max(start, end));
-}
-
-function createDensityThreshold(
-  context: NativeRuleContext,
-  density: number,
-  options: Pick<DensityBandOptions, 'minCount'> = {},
-) {
-  const start = Math.max(
-    options.minCount ?? 0,
-    densityToCount(density, context.maxNeighborCount, 'ceil'),
-  );
-
-  return rangeCounts(start, context.maxNeighborCount);
 }
 
 function isNativeRuleProfile(

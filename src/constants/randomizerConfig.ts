@@ -220,6 +220,40 @@ const TRACES_TONAL_STYLE_WEIGHTS = {
   contrast: 0, rise: 0, pulse: 0, flare: 0,
 } as const satisfies Weights<TonalGradientStyleId>;
 
+// Domains have two equal sides: live territories (age) and dead ones
+// (trails), so most rolls colour both.
+const DOMAINS_COMPOSITION_WEIGHTS = {
+  'base-only': 0,
+  age: 20,
+  refractory: 0,
+  trails: 15,
+  'age-refractory': 0,
+  'age-trails': 45,
+  'refractory-trails': 0,
+  'all-layers': 20,
+} as const satisfies Weights<VisualCompositionId>;
+
+// Looped age and trails draw contour rings where borders moved and keep a
+// settled board moving. About two rolls in three loop age, trails, or both
+// (Cycle, Loop/Fade, Flare/Echo, Plasma's Swim-loop, some Burn-in).
+const DOMAINS_FAMILY_STRATEGY_WEIGHTS = {
+  cycle: 0.24,
+  'loop-fade': 0.18,
+  plasma: 0.14,
+  'flare-echo': 0.14,
+  'burn-in': 0.1,
+  'rise-fall': 0.08,
+  divergence: 0.06,
+  heatmap: 0.03,
+  polarity: 0.03,
+} as const satisfies Weights<VisualFamilyStrategyId>;
+
+// Pulse and Loop/Fade loop age; Echo and Flare/Echo loop trails.
+const DOMAINS_TONAL_STYLE_WEIGHTS = {
+  pulse: 2, 'loop-fade': 2, echo: 2, 'flare-echo': 2, fade: 1, 'rise-fall': 1,
+  contrast: 0, rise: 0, flare: 0,
+} as const satisfies Weights<TonalGradientStyleId>;
+
 const DEFAULT_STATE_FAMILY_WEIGHTS = { binary: 0.6, generations: 0.4 } as const;
 const DEFAULT_STATE_COUNT_BAND_WEIGHTS = { short: 0.68, medium: 0.24, long: 0.08 } as const;
 
@@ -243,6 +277,7 @@ export const RANDOMIZER_CONFIG = {
         bloom: GROWTH_COMPOSITION_WEIGHTS,
         circuit: CIRCUIT_COMPOSITION_WEIGHTS,
         traces: TRACES_COMPOSITION_WEIGHTS,
+        domains: DOMAINS_COMPOSITION_WEIGHTS,
       },
       familyStrategyWeights: {
         random: {
@@ -260,13 +295,16 @@ export const RANDOMIZER_CONFIG = {
         bloom: GROWTH_FAMILY_STRATEGY_WEIGHTS,
         circuit: CIRCUIT_FAMILY_STRATEGY_WEIGHTS,
         traces: TRACES_FAMILY_STRATEGY_WEIGHTS,
+        domains: DOMAINS_FAMILY_STRATEGY_WEIGHTS,
       },
       ageArchetypeWeights: { pulse: 0.35, flow: 0.25, rise: 0.2, flare: 0.2 },
       refractoryArchetypeWeights: { flow: 0.42, fade: 0.33, stain: 0.25 },
       trailsArchetypeWeights: { fade: 0.5, echo: 0.25, stain: 0.25 },
       // Traces mostly starts trails at death, so tracks appear at once.
+      // Domains rules are binary, so trails always start at death.
       afterRefractoryChance: {
         random: 0.65, maze: 0.65, bloom: 0.65, circuit: 0.65, traces: 0.25,
+        domains: 0.65,
       },
       tonal: {
         styleWeights: {
@@ -278,6 +316,7 @@ export const RANDOMIZER_CONFIG = {
           bloom: GROWTH_TONAL_STYLE_WEIGHTS,
           circuit: CIRCUIT_TONAL_STYLE_WEIGHTS,
           traces: TRACES_TONAL_STYLE_WEIGHTS,
+          domains: DOMAINS_TONAL_STYLE_WEIGHTS,
         },
         refractoryChance: 0.45,
       },
@@ -298,6 +337,10 @@ export const RANDOMIZER_CONFIG = {
         // The traces profile matches the presets; Variations keep the look
         // about half as often.
         traces: { curated: 0.5, variation: 0.1, procedural: 0.4 },
+        // Only Moore 8 has curated domain rules (Anneal, Day & Night,
+        // Holstein), and there the domain profile only finds those presets.
+        // One changed count breaks the live/dead symmetry: no Variations.
+        domains: { curated: 0.6, variation: 0, procedural: 0.4 },
       },
       neighborhoodWeights: {
         random: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
@@ -308,6 +351,8 @@ export const RANDOMIZER_CONFIG = {
         circuit: { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
         // Every trail-drawn preset is Moore 8.
         traces: { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
+        // Every neighbourhood forms domains, each with its own edge texture.
+        domains: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
       },
       stateFamilyWeights: {
         random: DEFAULT_STATE_FAMILY_WEIGHTS,
@@ -315,6 +360,8 @@ export const RANDOMIZER_CONFIG = {
         bloom: DEFAULT_STATE_FAMILY_WEIGHTS,
         circuit: { binary: 0, generations: 1 },
         traces: { binary: 0, generations: 1 },
+        // Generations versions of domain rules die out.
+        domains: { binary: 1, generations: 0 },
       },
       stateCountBandWeights: {
         random: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
@@ -324,6 +371,8 @@ export const RANDOMIZER_CONFIG = {
         circuit: { short: 0, medium: 1, long: 0 },
         // Both 3-8 and 9-24 states keep tracks; only 3 itself fails.
         traces: { short: 0.6, medium: 0.4, long: 0 },
+        // Unused: Domains rules are binary.
+        domains: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
       },
       proceduralProfileWeights: {
         random: {
@@ -346,6 +395,10 @@ export const RANDOMIZER_CONFIG = {
           balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0,
           domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 1,
         },
+        domains: {
+          balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0,
+          domain: 1, phoenix: 0, parity: 0, circuit: 0, traces: 0,
+        },
       },
     },
     region: {
@@ -353,6 +406,7 @@ export const RANDOMIZER_CONFIG = {
       equalAreaChance: 0.65,
       equalAspectChance: {
         random: 0.75, maze: 0.9, bloom: 0.9, circuit: 0.75, traces: 0.75,
+        domains: 0.75,
       },
       layoutWeights: {
         random: {
@@ -409,6 +463,19 @@ export const RANDOMIZER_CONFIG = {
           cracks: 1,
         },
         traces: {
+          line: 1,
+          band: 1,
+          wave: 1,
+          ellipse: 1,
+          rectangle: 1,
+          diamond: 1,
+          rings: 1,
+          spokes: 1,
+          'clustered-noise': 1,
+          marble: 1,
+          cracks: 1,
+        },
+        domains: {
           line: 1,
           band: 1,
           wave: 1,
@@ -513,19 +580,22 @@ export const RANDOMIZER_CONFIG = {
         random: { short: 0.68, medium: 0.24, long: 0.08 },
         structured: { short: 0.68, medium: 0.24, long: 0.08 },
       },
+      // The domain profile writes 2D live/dead-symmetric rules; in Volume
+      // they die out or strobe, so Volume leaves it out.
       proceduralProfileWeights: {
         random: {
           balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1,
-          domain: 1, phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1,
+          domain: 0, phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1,
         },
         structured: {
           balanced: 1, maze: 0, bloom: 0, 'sparse-geometry': 1,
           domain: 0, phoenix: 0, parity: 0, crystal: 1, filament: 1, cloud: 0,
         },
       },
+      // Every preset with the domain research profile also has another one.
       variationProfileWeights: {
         balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1,
-        domain: 1, phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1,
+        domain: 0, phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1,
       },
     },
     seed: {
