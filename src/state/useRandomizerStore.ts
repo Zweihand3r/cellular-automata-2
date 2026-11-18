@@ -14,6 +14,8 @@ import {
 import { usesVisualGenerationContext } from '../visual/visualLayerRandomizerContract';
 import {
   globalRollKeepsNeighborhood,
+  isFocusSupportedInNeighborhood,
+  pickAnyFocus,
   resolveRollFocus,
 } from './randomizer/focusSupport';
 import { createRandomInstrumentPatch } from './randomizer/instrumentRandomizer';
@@ -94,18 +96,19 @@ export const useRandomizerStore = create<RandomizerStore>()(
       seedLockBehavior: initialSeedLockBehavior,
       visualLayerColorLinks: { ...initialVisualLayerColorLinks },
       visualRandomizerOverride: initialVisualRandomizerOverride,
+      lastUsedFocus: null,
       randomizeInstrument: () => {
         const {
-          strategies,
           locks,
           preferCuratedRules,
           seedLockBehavior,
           visualRandomizerOverride,
         } = get();
-        const focus = resolveRollFocus(
-          strategies.instrument,
-          useInstrumentStore.getState().ruleNeighborhoodMask,
+        const focus = takeRandomizeFocus(
+          get,
+          set,
           globalRollKeepsNeighborhood(locks),
+          false,
         );
         const familyGeneration = !locks.visual && usesVisualFamilyGenerator(
           useInstrumentStore.getState(),
@@ -140,10 +143,11 @@ export const useRandomizerStore = create<RandomizerStore>()(
       },
       randomizeAllInstrument: () => {
         const {
-          strategies,
           preferCuratedRules,
           visualRandomizerOverride,
         } = get();
+        // Force Randomize frees the neighbourhood, so any focus applies.
+        const focus = takeRandomizeFocus(get, set, false, false);
         const familyGeneration = usesVisualFamilyGenerator(
           useInstrumentStore.getState(),
           visualRandomizerOverride,
@@ -151,7 +155,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
           ? createVisualFamilyGeneration(
               'any',
               createRandomBackgroundColor(),
-              strategies.instrument,
+              focus,
             )
           : undefined;
 
@@ -159,7 +163,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
           createRandomInstrumentPatch(
             state,
             forceUnlockedRandomizerLocks,
-            strategies.instrument,
+            focus,
             preferCuratedRules,
             initialSeedLockBehavior,
             visualRandomizerOverride,
@@ -180,27 +184,16 @@ export const useRandomizerStore = create<RandomizerStore>()(
       // Visual rolls keep the neighbourhood, so an unsupported one makes them
       // use Random.
       randomizeSeedSection: () => {
-        const { locks, strategies } = get();
+        const { locks } = get();
+        const focus = takeRandomizeFocus(get, set, true, true);
 
         applyInstrumentRandomizerPatch('seed-randomizer', (state) =>
-          createFocusSeedPatch(
-            state,
-            locks,
-            resolveRollFocus(
-              strategies.instrument,
-              state.ruleNeighborhoodMask,
-              true,
-            ),
-          ),
+          createFocusSeedPatch(state, locks, focus),
         );
       },
       randomizeVisualSection: () => {
-        const { locks, strategies, visualRandomizerOverride } = get();
-        const focus = resolveRollFocus(
-          strategies.instrument,
-          useInstrumentStore.getState().ruleNeighborhoodMask,
-          true,
-        );
+        const { locks, visualRandomizerOverride } = get();
+        const focus = takeRandomizeFocus(get, set, true, true);
         const familyGeneration = usesVisualFamilyGenerator(
           useInstrumentStore.getState(),
           visualRandomizerOverride,
@@ -231,15 +224,17 @@ export const useRandomizerStore = create<RandomizerStore>()(
         }
       },
       randomizeRuleSection: () => {
-        const { locks, preferCuratedRules, strategies } = get();
+        const { locks, preferCuratedRules } = get();
+        const focus = takeRandomizeFocus(
+          get,
+          set,
+          locks.ruleNeighborhood,
+          true,
+        );
 
         applyRuleRandomizerPatch((state) =>
           createFocusRulePatch(state, {
-            focus: resolveRollFocus(
-              strategies.instrument,
-              state.ruleNeighborhoodMask,
-              locks.ruleNeighborhood,
-            ),
+            focus,
             preferCuratedRules,
             randomizeNeighborhood: !locks.ruleNeighborhood,
           }),
@@ -518,6 +513,39 @@ function createVisualFamilyGeneration(
       RANDOMIZER_CONFIG['2d'].visual.familyStrategyWeights[focus],
     ),
   };
+}
+
+// The focus a Randomize action uses, recorded as the last used one. A chosen
+// focus falls back to Random in a kept neighbourhood it does not support.
+// Any picks a focus on each full Randomize; its Rule, Seed, and Visual
+// buttons reuse the last used focus while that still supports the
+// neighbourhood they keep, so their sections stay coherent with the rest of
+// the instrument.
+function takeRandomizeFocus(
+  get: () => RandomizerStore,
+  set: (partial: Partial<RandomizerStore>) => void,
+  keepsNeighborhood: boolean,
+  reuseLastUsedFocus: boolean,
+): InstrumentRandomizerFocus {
+  const { lastUsedFocus, strategies } = get();
+  const mask = useInstrumentStore.getState().ruleNeighborhoodMask;
+  let focus: InstrumentRandomizerFocus;
+
+  if (strategies.instrument !== 'any') {
+    focus = resolveRollFocus(strategies.instrument, mask, keepsNeighborhood);
+  } else if (
+    reuseLastUsedFocus
+    && lastUsedFocus !== null
+    && (!keepsNeighborhood || isFocusSupportedInNeighborhood(lastUsedFocus, mask))
+  ) {
+    focus = lastUsedFocus;
+  } else {
+    focus = pickAnyFocus(mask, keepsNeighborhood);
+  }
+
+  set({ lastUsedFocus: focus });
+
+  return focus;
 }
 
 function createInitialVisualGenerationContext() {

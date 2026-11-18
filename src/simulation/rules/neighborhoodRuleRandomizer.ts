@@ -1,5 +1,4 @@
-import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
-import { pickWeightedKey, randomFloat, randomInteger, rollChance } from '../../utilities/randomUtils';
+import { randomFloat, randomInteger, rollChance } from '../../utilities/randomUtils';
 import { createCustomMoore8Rule, type Moore8Rule } from './moore8Rule';
 import {
   getRuleNeighborhood,
@@ -16,23 +15,19 @@ export type NativeRuleProfileId =
   | 'parity'
   | 'phoenix'
   | 'sparse-geometry'
-  | 'traces';
+  | 'traces'
+  | 'unshaped';
 
 export type VolumeRuleProfileId =
   | 'cloud'
   | 'crystal'
   | 'filament';
 
-export type NativeRuleProfileOption = {
-  id: NativeRuleProfileId;
-  label: string;
-};
-
 type NativeRuleContext = {
   maxNeighborCount: number;
 };
 
-type ResolvedRuleProfileId =
+export type RuleGenerationProfileId =
   | NativeRuleProfileId
   | VolumeRuleProfileId;
 
@@ -51,34 +46,9 @@ type RandomDensityBandOptions = DensityBandOptions & {
   minDensitySpan?: number;
 };
 
-export const NATIVE_RULE_PROFILES: NativeRuleProfileOption[] = [
-  { id: 'balanced', label: 'Balanced' },
-  { id: 'maze', label: 'Maze' },
-  { id: 'bloom', label: 'Bloom' },
-  { id: 'sparse-geometry', label: 'Sparse Geometry' },
-  { id: 'domain', label: 'Domain' },
-  { id: 'phoenix', label: 'Phoenix' },
-  { id: 'parity', label: 'Parity' },
-  { id: 'circuit', label: 'Circuit' },
-  { id: 'traces', label: 'Traces' },
-];
-
-export type RuleGenerationProfileHint =
-  | NativeRuleProfileId
-  | VolumeRuleProfileId
-  | 'complement'
-  | 'dense'
-  | 'expanding'
-  | 'explosive'
-  | 'geometric'
-  | 'mobile'
-  | 'organic'
-  | 'replicative'
-  | 'settling';
-
 export function createRandomNeighborhoodRule(
   neighborhoodId: StandardRuleNeighborhoodId,
-  profile?: RuleGenerationProfileHint,
+  profile: RuleGenerationProfileId,
 ): Moore8Rule {
   return createRandomRuleForNeighborCount(
     getRuleNeighborhood(neighborhoodId).maxNeighborCount,
@@ -88,56 +58,21 @@ export function createRandomNeighborhoodRule(
 
 export function createRandomRuleForNeighborCount(
   maxNeighborCount: number,
-  profile?: RuleGenerationProfileHint,
+  profile: RuleGenerationProfileId,
 ): Moore8Rule {
   const context = {
     maxNeighborCount: Math.max(1, Math.floor(maxNeighborCount)),
   };
-  const resolvedProfile = resolveRuleProfile(profile);
 
   return normalizeRule(
-    createRuleForProfile(context, resolvedProfile),
+    createRuleForProfile(context, profile),
     context,
   );
 }
 
-function resolveRuleProfile(
-  profile: RuleGenerationProfileHint | undefined,
-): ResolvedRuleProfileId {
-  if (!profile) {
-    return pickWeightedKey(RANDOMIZER_CONFIG['2d'].rule.proceduralProfileWeights.random);
-  }
-
-  if (isVolumeRuleProfile(profile)) {
-    return profile;
-  }
-
-  if (isNativeRuleProfile(profile)) {
-    return profile;
-  }
-
-  if (profile === 'expanding') {
-    return 'bloom';
-  }
-
-  if (profile === 'dense' || profile === 'organic') {
-    return 'domain';
-  }
-
-  if (profile === 'explosive') {
-    return 'phoenix';
-  }
-
-  if (profile === 'geometric' || profile === 'replicative') {
-    return rollChance(0.55) ? 'sparse-geometry' : 'parity';
-  }
-
-  return 'balanced';
-}
-
 function createRuleForProfile(
   context: NativeRuleContext,
-  profile: ResolvedRuleProfileId,
+  profile: RuleGenerationProfileId,
 ) {
   if (profile === 'crystal') {
     return createCrystalRule(context);
@@ -160,11 +95,15 @@ function createRuleForProfile(
   }
 
   if (profile === 'circuit') {
-    return createCircuitRule(context);
+    return createCircuitRule();
   }
 
   if (profile === 'traces') {
-    return createTracesRule(context);
+    return createTracesRule();
+  }
+
+  if (profile === 'unshaped') {
+    return createUnshapedRule(context);
   }
 
   if (profile === 'domain') {
@@ -254,8 +193,9 @@ function createBalancedRule(context: NativeRuleContext) {
   };
 }
 
-// A birth centre under 0.37 of the neighbours drops the counts that seldom
-// grow corridors (B2 of 4, B5 of 12, B10 of 24); Moore 8 keeps B2 and B3.
+// A birth centre under 0.37 of the neighbours keeps births low enough to grow
+// corridors (B2 and B3 in Moore 8, the Maze focus's only neighbourhood);
+// Volume's maze rules scale the same densities.
 function createMazeRule(context: NativeRuleContext) {
   return {
     birth: createDensityCluster(context, 0.3, 0.37, 0),
@@ -268,45 +208,52 @@ function createMazeRule(context: NativeRuleContext) {
   };
 }
 
-// The BelZhab Sediment family (B23/S145678, S0 optional) scaled by neighbour
-// density. In Moore 8 it builds lasting bars and pads on a wave board from 6+
-// states; scaled versions in other neighbourhoods do not keep that look.
-function createCircuitRule(context: NativeRuleContext) {
-  const maxCount = context.maxNeighborCount;
-  const count = (density: number, round: DensityRoundMode = 'nearest') =>
-    densityToCount(density, maxCount, round) as RuleNeighborCount;
+// Circuit and Traces rules are Moore 8 counts: their focuses support only
+// Moore 8 and no other roll weights these profiles.
 
+// The BelZhab Sediment family, B23/S145678 with S0 half the time: lasting
+// bars and pads on a wave board from 6+ states.
+function createCircuitRule() {
   return {
-    birth: dedupeSortCounts([count(0.25), count(0.375)]),
-    survival: dedupeSortCounts([
-      ...(rollChance(0.5) ? [0 as RuleNeighborCount] : []),
-      count(0.125),
-      ...rangeCounts(count(0.5, 'ceil'), maxCount),
-    ]),
+    birth: [2, 3] as RuleNeighborCount[],
+    survival: [
+      ...(rollChance(0.5) ? [0] : []),
+      1,
+      ...rangeCounts(4, 8),
+    ] as RuleNeighborCount[],
   };
 }
 
-// Modelled on the trail-drawn presets (Star Wars, Transers, Bombers...): in
-// Moore 8, B2 with an occasional birth from 5 to 8 and survival S345 plus a
-// few of 0, 6, 7, 8. Moving shapes leave lasting tracks behind them; scaled
-// versions in other neighbourhoods are untested.
-function createTracesRule(context: NativeRuleContext) {
-  const maxCount = context.maxNeighborCount;
-  const count = (density: number, round: DensityRoundMode = 'nearest') =>
-    densityToCount(density, maxCount, round) as RuleNeighborCount;
-  const highCounts = rangeCounts(count(0.75), maxCount);
-
+// Modelled on the trail-drawn presets (Star Wars, Transers, Bombers...): B2
+// with an occasional birth from 5 to 8, and S345 plus a few of 0, 6, 7, 8.
+// Moving shapes leave lasting tracks behind them.
+function createTracesRule() {
   return {
     birth: dedupeSortCounts([
-      count(0.25),
-      ...(rollChance(0.25)
-        ? [randomInteger(count(0.625, 'ceil'), maxCount) as RuleNeighborCount]
-        : []),
-    ]),
+      2,
+      ...(rollChance(0.25) ? [randomInteger(5, 8)] : []),
+    ] as RuleNeighborCount[]),
     survival: dedupeSortCounts([
-      ...rangeCounts(count(0.375), count(0.625)),
-      ...[0 as RuleNeighborCount, ...highCounts].filter(() => rollChance(0.25)),
-    ]),
+      ...rangeCounts(3, 5),
+      ...[0, 6, 7, 8].filter(() => rollChance(0.25)),
+    ] as RuleNeighborCount[]),
+  };
+}
+
+// No shaping toward any look: each birth (1 to N) and survival (0 to N)
+// count is on independently, at one density per rule between 0.2 and 0.5.
+// Birth 0 is left out because it fills empty space every step. Most rules
+// churn or settle into ash; Random uses it to explore.
+function createUnshapedRule(context: NativeRuleContext) {
+  const maxCount = context.maxNeighborCount;
+  const density = randomFloat(0.2, 0.5);
+  const birth = rangeCounts(1, maxCount).filter(() => rollChance(density));
+
+  return {
+    birth: birth.length > 0
+      ? birth
+      : [randomInteger(1, maxCount) as RuleNeighborCount],
+    survival: rangeCounts(0, maxCount).filter(() => rollChance(density)),
   };
 }
 
@@ -482,20 +429,6 @@ function createDensityBand(
   );
 
   return rangeCounts(Math.min(start, end), Math.max(start, end));
-}
-
-function isNativeRuleProfile(
-  profile: RuleGenerationProfileHint,
-): profile is NativeRuleProfileId {
-  return NATIVE_RULE_PROFILES.some((option) => option.id === profile);
-}
-
-function isVolumeRuleProfile(
-  profile: RuleGenerationProfileHint,
-): profile is VolumeRuleProfileId {
-  return profile === 'cloud'
-    || profile === 'crystal'
-    || profile === 'filament';
 }
 
 function createParityCounts(

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import {
   useRandomizerStore,
 } from '../../../../state/useRandomizerStore';
+import { ControlSummaryDetail } from '../../layout/ControlSummary';
 import { Button } from '../../ui/Button';
 import { Select } from '../../ui/select/Select';
 import { Switch } from '../../ui/Switch';
@@ -11,6 +12,7 @@ import {
   type RandomizerFocusOption,
 } from './randomizerControlOptions';
 import { UnsupportedFocusNote } from './UnsupportedFocusNote';
+import { useLastUsedFocusSummary } from './useLastUsedFocusSummary';
 import './RandomizerActionBar.css';
 
 export type RandomizerActionBarProps = {
@@ -21,6 +23,8 @@ export type RandomizerActionBarProps = {
 export type RandomizerActionBarViewProps<TFocus extends string> = {
   // Shown under the Focus row when rolls cannot follow the Focus.
   focusNote?: ReactNode;
+  // Shown under the Focus label: the focus the last Randomize used.
+  focusSummary?: ReactNode;
   focusOptions: readonly RandomizerFocusOption<TFocus>[];
   onConfigure?: () => void;
   onForceRandomize: () => void;
@@ -56,9 +60,12 @@ export function RandomizerActionBar({
   const setRandomizerStrategy = useRandomizerStore(
     (state) => state.setRandomizerStrategy,
   );
+  const focusSummary = useLastUsedFocusSummary();
+
   return (
     <RandomizerActionBarView
       focusNote={<UnsupportedFocusNote />}
+      focusSummary={focusSummary}
       focusOptions={RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS}
       onConfigure={onConfigure}
       onForceRandomize={randomizeAllInstrument}
@@ -79,6 +86,7 @@ export function RandomizerActionBar({
 export function RandomizerActionBarView<TFocus extends string>({
   focusNote,
   focusOptions,
+  focusSummary,
   onConfigure,
   onForceRandomize,
   onInstrumentFocusChange,
@@ -92,7 +100,12 @@ export function RandomizerActionBarView<TFocus extends string>({
   return (
     <div className="randomizer-action-bar">
       <div className="randomizer-focus-row">
-        <span>Focus</span>
+        <span className="randomizer-focus-label">
+          <span>Focus</span>
+          {focusSummary !== undefined && (
+            <ControlSummaryDetail>{focusSummary}</ControlSummaryDetail>
+          )}
+        </span>
         <div className="randomizer-focus-controls">
           <Select
             ariaLabel="Randomizer focus"

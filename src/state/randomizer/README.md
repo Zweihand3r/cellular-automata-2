@@ -52,13 +52,25 @@ set. A section roll (Rule, Seed, or Visual, from a section header or the
 toolbar) is the same roll limited to that section: it runs even when that
 section is locked but keeps its field locks. Rule Randomize, Visual style,
 Tonal style, and layer Styles steer only their own shuffle buttons; to keep
-something through a global or section roll, lock it. Random is the broad roll.
-Other focuses shape every unlocked section toward one family of behaviour
-without bypassing locks, retained fixed/image seeds, or the current region
-on/off state. 2D offers Random, Maze, Bloom, Circuit, Traces, and Domains;
-Volume offers Random and Structured. A later Any will pick among the other
-focuses. Focus-keyed config records need an entry for every focus of their
-instrument.
+something through a global or section roll, lock it. Random explores without
+steering toward any look: its generated rules leave maze, bloom, domain,
+circuit, and trace rules to their focuses. The other focuses shape every
+unlocked section toward one family of behaviour without bypassing locks,
+retained fixed/image seeds, or the current region on/off state. 2D offers
+Any, Random, Maze, Bloom, Circuit, Traces, and Domains (Any is the default);
+Volume offers Random and Structured. Focus-keyed config records need an entry
+for every focus of their instrument; Any has none of its own.
+
+Any picks one focus for each Randomize and Force Randomize from
+`anyFocusWeights` (Random a third of the time, the others sharing the rest
+equally), among the focuses that support the neighbourhood the roll keeps,
+so a locked Von Neumann 4 picks Random or Domains and a custom mask Random.
+Every Randomize action records the focus it used (`lastUsedFocus`, session
+only): Any's pick, the chosen focus, or its Random fallback. Under Any, the
+Rule, Seed, and Visual buttons reuse it while it still supports the
+neighbourhood they keep, so a Seed roll after a Circuit roll gets Circuit
+seeds; otherwise they pick first. Prefer curated rules applies to whichever
+focus is used, Random included.
 
 Each 2D focus supports the neighbourhoods its `rule.neighborhoodWeights` give
 weight ([focusSupport.ts](focusSupport.ts)); Random supports every one,
@@ -79,7 +91,8 @@ that focus's `rule.sourceWeights`, and a source without an eligible anchor
 drops out. Either way catalogue coverage cannot skew neighbourhood choice, and
 a locked neighbourhood always gets a rule, though small curated pools may
 repeat. Every focus needs a nonzero Procedural weight. Random's weights are
-also the mix for Any rule shuffles. Procedural rolls also take their state
+also the mix for the Rule section's Any and Procedural shuffles, so those
+shuffles are unshaped too. Procedural rolls also take their state
 family and state-count band from the focus (`rule.stateFamilyWeights`,
 `rule.stateCountBandWeights`); curated picks keep their preset's states. A
 2D procedural roll that repeats a named preset is rerolled from the same

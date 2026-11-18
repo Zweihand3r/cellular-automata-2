@@ -27,6 +27,14 @@ export type InstrumentRandomizerFocus =
   (typeof INSTRUMENT_RANDOMIZER_FOCUS_IDS)[number];
 export type VolumeRandomizerFocus =
   (typeof VOLUME_RANDOMIZER_FOCUS_IDS)[number];
+// The 2D Focus selector also offers Any, which picks one of the focuses
+// above for each Randomize.
+export const INSTRUMENT_RANDOMIZER_FOCUS_SELECTIONS = [
+  'any',
+  ...INSTRUMENT_RANDOMIZER_FOCUS_IDS,
+] as const;
+export type InstrumentRandomizerFocusSelection =
+  (typeof INSTRUMENT_RANDOMIZER_FOCUS_SELECTIONS)[number];
 export type AgeGradientStyleSelection = 'any' | AgeGradientStyleId;
 export type VisualFamilyStrategySelection =
   | 'any'

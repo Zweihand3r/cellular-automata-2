@@ -54,6 +54,7 @@ import { CanvasToolToolbarControl } from './components/domain/canvas/CanvasToolT
 import { PanelModeToolbarControl } from './components/domain/panel/PanelModeToolbarControl';
 import { RandomizeToolbarContext } from './components/domain/randomizer/RandomizeToolbarContext';
 import { RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS } from './components/domain/randomizer/randomizerControlOptions';
+import { useLastUsedFocusSummary } from './components/domain/randomizer/useLastUsedFocusSummary';
 import { useUnsupportedFocusNote } from './components/domain/randomizer/useUnsupportedFocusNote';
 import {
   RuleToolbarContext,
@@ -181,6 +182,7 @@ export function PanelToolbar({
     (state) => state.strategies.instrument,
   );
   const randomizerFocusNote = useUnsupportedFocusNote();
+  const randomizerLastUsedFocusSummary = useLastUsedFocusSummary();
   const setRandomizerStrategy = useRandomizerStore(
     (state) => state.setRandomizerStrategy,
   );
@@ -644,7 +646,7 @@ export function PanelToolbar({
             <RandomizeToolbarContext
               autoFocus={randomizeContextAutoFocus}
               canApplyPreviousSnapshot={canApplyPreviousSnapshot}
-              focusNote={randomizerFocusNote?.text}
+              focusNote={randomizerFocusNote?.text ?? randomizerLastUsedFocusSummary}
               focusOptions={RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS}
               page={toolbarContext.page}
               selectedFocus={randomizerFocus}

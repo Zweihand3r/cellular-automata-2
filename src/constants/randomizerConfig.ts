@@ -65,6 +65,9 @@ type RegionRollConfig = {
 
 type RandomizerConfig = {
   '2d': {
+    // Any picks one focus per Randomize from these, among the focuses that
+    // support a kept neighbourhood.
+    anyFocusWeights: Weights<InstrumentRandomizerFocus>;
     visual: VisualRollConfig<InstrumentRandomizerFocus> & {
       tonal: {
         // Lineage-colour rolls pick the tonal style from their focus's
@@ -262,6 +265,10 @@ const DEFAULT_STATE_COUNT_BAND_WEIGHTS = { short: 0.68, medium: 0.24, long: 0.08
 // Keep instrument entries independent, including initially identical values.
 export const RANDOMIZER_CONFIG = {
   '2d': {
+    // Random a third of the time; the tuned looks share the rest equally.
+    anyFocusWeights: {
+      random: 5, maze: 2, bloom: 2, circuit: 2, traces: 2, domains: 2,
+    },
     visual: {
       compositionWeights: {
         random: {
@@ -376,29 +383,33 @@ export const RANDOMIZER_CONFIG = {
         domains: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
       },
       proceduralProfileWeights: {
+        // Random leaves the looks with their own focus (maze, bloom, domain,
+        // circuit, traces) to those focuses: mostly unshaped rules, plus the
+        // families no focus owns.
         random: {
-          balanced: 0.25, maze: 0.18, bloom: 0.15, 'sparse-geometry': 0.15,
-          domain: 0.12, phoenix: 0.1, parity: 0.05, circuit: 0, traces: 0,
+          balanced: 0.25, maze: 0, bloom: 0, 'sparse-geometry': 0.15,
+          domain: 0, phoenix: 0.12, parity: 0.08, circuit: 0, traces: 0,
+          unshaped: 0.4,
         },
         maze: {
           balanced: 0, maze: 1, bloom: 0, 'sparse-geometry': 0,
-          domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0,
+          domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0,
         },
         bloom: {
           balanced: 0, maze: 0, bloom: 1, 'sparse-geometry': 0,
-          domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0,
+          domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0,
         },
         circuit: {
           balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0,
-          domain: 0, phoenix: 0, parity: 0, circuit: 1, traces: 0,
+          domain: 0, phoenix: 0, parity: 0, circuit: 1, traces: 0, unshaped: 0,
         },
         traces: {
           balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0,
-          domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 1,
+          domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 1, unshaped: 0,
         },
         domains: {
           balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0,
-          domain: 1, phoenix: 0, parity: 0, circuit: 0, traces: 0,
+          domain: 1, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0,
         },
       },
     },

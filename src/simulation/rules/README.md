@@ -87,8 +87,12 @@ Global randomizer focuses may limit Curated/Variation anchors to presets with
 given traits, so an untagged preset stays out of those pools. Tag a preset
 only for behaviour it reliably shows, e.g. `blooming` for steady outward growth
 from a small seed or `maze` for corridors that grow and settle. The
-`circuit` and `traces` procedural profiles are modelled on Moore 8 preset
-families and are 2D only; Volume's research profiles exclude them. The
+`circuit` and `traces` procedural profiles write fixed Moore 8 counts
+modelled on Moore 8 preset families, since their focuses support nothing
+else; Volume's research profiles exclude them. The `unshaped` profile turns
+each birth and survival count on independently (one density per rule
+between 0.2 and 0.5, never birth 0); it is 2D Random's and Volume excludes
+it too. The
 `domain` profile writes live/dead-symmetric rules near the majority vote
 (survival mirrors birth), surveyed on the four 2D neighbourhoods; in 3D
 they die out or strobe, so Volume gives it no weight. Presets that this

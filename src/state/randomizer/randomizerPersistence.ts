@@ -19,7 +19,7 @@ import {
   normalizeRandomizerStyle,
   normalizeRuleRandomizerStrategy,
 } from './randomizerStrategyPersistence';
-import { INSTRUMENT_RANDOMIZER_FOCUS_IDS } from './randomizerStrategyTypes';
+import { INSTRUMENT_RANDOMIZER_FOCUS_SELECTIONS } from './randomizerStrategyTypes';
 import type {
   RandomizerState,
   RandomizerStore,
@@ -76,7 +76,7 @@ export function mergePersistedRandomizerState(
       trailGradient,
       instrument: normalizeRandomizerFocus(
         readStrategy('instrument'),
-        INSTRUMENT_RANDOMIZER_FOCUS_IDS,
+        INSTRUMENT_RANDOMIZER_FOCUS_SELECTIONS,
         initialRandomizerStrategies.instrument,
       ),
       refractoryGradient,

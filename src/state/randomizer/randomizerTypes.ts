@@ -8,6 +8,7 @@ import type {
 } from '../../visual/visualLayerRandomizerContract';
 import type {
   InstrumentRandomizerFocus,
+  InstrumentRandomizerFocusSelection,
   SharedRandomizerStrategies,
   VisualFamilyStrategySelection,
 } from './randomizerStrategyTypes';
@@ -42,7 +43,7 @@ export type RandomizerStrategies = Omit<
   'ageGradient'
 > & {
   ageGradient: AgeLayerRandomizerStyleSelection;
-  instrument: InstrumentRandomizerFocus;
+  instrument: InstrumentRandomizerFocusSelection;
   refractoryGradient: RefractoryLayerRandomizerStyleSelection;
   trailGradient: TrailLayerRandomizerStyleSelection;
   tonalGradient: TonalGradientStyleSelection;
@@ -52,6 +53,10 @@ export type RandomizerStrategies = Omit<
 export type RandomizerStrategyTarget = keyof RandomizerStrategies;
 
 export type RandomizerState = {
+  // The focus the last Randomize action used (Any's pick, the chosen focus,
+  // or its Random fallback), kept for the session only; null until the first
+  // Randomize. Any's Rule, Seed, and Visual buttons reuse it.
+  lastUsedFocus: InstrumentRandomizerFocus | null;
   visualGenerationContext: VisualGenerationContext;
   locks: RandomizerLocks;
   strategies: RandomizerStrategies;

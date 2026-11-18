@@ -1,4 +1,5 @@
 import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
+import { pickWeightedKey } from '../../utilities/randomUtils';
 import {
   getRuleNeighborhoodId,
   isStandardRuleNeighborhoodId,
@@ -49,6 +50,22 @@ export function resolveRollFocus(
   return keepsNeighborhood && !isFocusSupportedInNeighborhood(focus, mask)
     ? 'random'
     : focus;
+}
+
+// Any picks one focus per Randomize from `anyFocusWeights`, among the
+// focuses that support the neighbourhood the roll keeps. Random supports
+// every neighbourhood, so one is always eligible.
+export function pickAnyFocus(
+  mask: RuleNeighborhoodMask,
+  keepsNeighborhood: boolean,
+  random: () => number = Math.random,
+): InstrumentRandomizerFocus {
+  const weights = RANDOMIZER_CONFIG['2d'].anyFocusWeights;
+  const eligible = (Object.keys(weights) as InstrumentRandomizerFocus[]).filter(
+    (focus) => !keepsNeighborhood || isFocusSupportedInNeighborhood(focus, mask),
+  );
+
+  return pickWeightedKey(weights, eligible, random);
 }
 
 // Global rolls keep the neighbourhood when Rule or Neighborhood is locked.

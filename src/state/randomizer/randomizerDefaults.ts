@@ -52,7 +52,7 @@ export const forceUnlockedRandomizerLocks: RandomizerLocks = {
 export const initialRandomizerStrategies: RandomizerStrategies = {
   ageGradient: 'any',
   trailGradient: 'any',
-  instrument: 'random',
+  instrument: 'any',
   refractoryGradient: 'any',
   rule: DEFAULT_RULE_RANDOMIZER_MODE,
   tonalGradient: 'any',

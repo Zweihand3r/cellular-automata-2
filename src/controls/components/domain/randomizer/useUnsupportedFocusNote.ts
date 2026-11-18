@@ -34,7 +34,9 @@ export function useUnsupportedFocusNote() {
     (state) => state.ruleNeighborhoodMask,
   );
 
-  return keepsNeighborhood
+  // Any only picks supported focuses, so it never needs this note.
+  return focus !== 'any'
+    && keepsNeighborhood
     && !isFocusSupportedInNeighborhood(focus, neighborhoodMask)
     ? describeUnsupportedFocus(focus)
     : undefined;
