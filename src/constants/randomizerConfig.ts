@@ -8,6 +8,7 @@ import type { SeedPatternId } from '../simulation/seeding/seedTypes';
 import type { VolumeSeedPatternId } from '../simulation/volume/seeding/volumeSeedTypes';
 import type {
   InstrumentRandomizerFocus,
+  InstrumentRandomizerFocusGroup,
   VolumeRandomizerFocus,
 } from '../state/randomizer/randomizerStrategyTypes';
 import type { VolumeNeighborhoodId } from '../state/volume/volumeTypes';
@@ -57,7 +58,7 @@ type SeedRollConfig<Pattern extends string> = {
 };
 
 type RegionRollConfig = {
-  centeredLayoutChance: number;
+  centeredLayoutChance: ByFocus<InstrumentRandomizerFocus, number>;
   equalAreaChance: number;
   equalAspectChance: ByFocus<InstrumentRandomizerFocus, number>;
   layoutWeights: ByFocus<InstrumentRandomizerFocus, Weights<RuleSplitLayout>>;
@@ -65,9 +66,10 @@ type RegionRollConfig = {
 
 type RandomizerConfig = {
   '2d': {
-    // Any picks one focus per Randomize from these, among the focuses that
-    // support a kept neighbourhood.
-    anyFocusWeights: Weights<InstrumentRandomizerFocus>;
+    // Any's group shares: each focus gets its group's weight split evenly
+    // over the whole group, before focuses that do not suit a kept
+    // neighbourhood drop out.
+    anyFocusGroupWeights: Weights<InstrumentRandomizerFocusGroup>;
     visual: VisualRollConfig<InstrumentRandomizerFocus> & {
       tonal: {
         // Lineage-colour rolls pick the tonal style from their focus's
@@ -102,6 +104,10 @@ type RandomizerConfig = {
         minimumRegionSide: number;
         // Used only when every active rule can birth from one neighbour.
         pointSeedChance: number;
+      };
+      kaleidoscope: {
+        // Ages a kaleidoscope's seed may carry; others break its symmetry.
+        ageStampWeights: Weights<SeedAgeStampMode>;
       };
     };
   };
@@ -258,6 +264,37 @@ const DOMAINS_TONAL_STYLE_WEIGHTS = {
   contrast: 0, rise: 0, flare: 0,
 } as const satisfies Weights<TonalGradientStyleId>;
 
+// Structured pictures are ordered and crisp: age-led, mostly unlooped.
+const STRUCTURED_COMPOSITION_WEIGHTS = {
+  'base-only': 0,
+  age: 30,
+  refractory: 0,
+  trails: 0,
+  'age-refractory': 25,
+  'age-trails': 20,
+  'refractory-trails': 0,
+  'all-layers': 25,
+} as const satisfies Weights<VisualCompositionId>;
+
+// Crisp sweeps first; looping styles stay rare.
+const STRUCTURED_FAMILY_STRATEGY_WEIGHTS = {
+  'rise-fall': 0.25,
+  divergence: 0.2,
+  polarity: 0.15,
+  heatmap: 0.15,
+  'burn-in': 0.1,
+  cycle: 0.05,
+  'loop-fade': 0.05,
+  'flare-echo': 0.05,
+  plasma: 0,
+} as const satisfies Weights<VisualFamilyStrategyId>;
+
+// Unlooped, high-contrast tonal styles.
+const STRUCTURED_TONAL_STYLE_WEIGHTS = {
+  contrast: 1, rise: 1, flare: 1, 'rise-fall': 1,
+  pulse: 0, fade: 0, echo: 0, 'flare-echo': 0, 'loop-fade': 0,
+} as const satisfies Weights<TonalGradientStyleId>;
+
 // Waves are thin live fronts trailing refractory bands, so refractory carries
 // the picture; trails starting after it widen each band.
 const WAVES_COMPOSITION_WEIGHTS = {
@@ -291,6 +328,44 @@ const WAVES_TONAL_STYLE_WEIGHTS = {
   contrast: 1, rise: 1, 'loop-fade': 1,
 } as const satisfies Weights<TonalGradientStyleId>;
 
+// Random's broad mixes, shared by the varied Kaleidoscope.
+const RANDOM_COMPOSITION_WEIGHTS = {
+  'base-only': 5,
+  age: 15,
+  refractory: 8,
+  trails: 10,
+  'age-refractory': 15,
+  'age-trails': 17,
+  'refractory-trails': 10,
+  'all-layers': 20,
+} as const satisfies Weights<VisualCompositionId>;
+
+const RANDOM_FAMILY_STRATEGY_WEIGHTS = {
+  cycle: 0.14,
+  'rise-fall': 0.16,
+  'flare-echo': 0.13,
+  'loop-fade': 0.13,
+  'burn-in': 0.1,
+  divergence: 0.12,
+  polarity: 0.1,
+  heatmap: 0.07,
+  plasma: 0.05,
+} as const satisfies Weights<VisualFamilyStrategyId>;
+
+const RANDOM_TONAL_STYLE_WEIGHTS = {
+  contrast: 1, rise: 1, pulse: 1, flare: 1, fade: 1, echo: 1,
+  'rise-fall': 1, 'flare-echo': 1, 'loop-fade': 1,
+} as const satisfies Weights<TonalGradientStyleId>;
+
+// Random leaves the looks with their own focus (maze, bloom, domain, circuit,
+// traces, waves) to those focuses: mostly unshaped rules, plus the families
+// no focus owns.
+const RANDOM_PROCEDURAL_PROFILE_WEIGHTS = {
+  balanced: 0.25, maze: 0, bloom: 0, 'sparse-geometry': 0.15,
+  domain: 0, phoenix: 0.12, parity: 0.08, circuit: 0, traces: 0,
+  unshaped: 0.4, waves: 0,
+} as const satisfies Weights<NativeRuleProfileId>;
+
 const DEFAULT_STATE_FAMILY_WEIGHTS = { binary: 0.6, generations: 0.4 } as const;
 const DEFAULT_STATE_COUNT_BAND_WEIGHTS = { short: 0.68, medium: 0.24, long: 0.08 } as const;
 
@@ -298,47 +373,31 @@ const DEFAULT_STATE_COUNT_BAND_WEIGHTS = { short: 0.68, medium: 0.24, long: 0.08
 // Keep instrument entries independent, including initially identical values.
 export const RANDOMIZER_CONFIG = {
   '2d': {
-    // Random a third of the time; the tuned looks share the rest equally.
-    anyFocusWeights: {
-      random: 6, maze: 2, bloom: 2, circuit: 2, traces: 2, domains: 2, waves: 2,
-    },
+    // Half the time a varied focus (Random, Structured, Kaleidoscope), which
+    // brings more variety; half the time a tuned look.
+    anyFocusGroupWeights: { varied: 1, tuned: 1 },
     visual: {
       compositionWeights: {
-        random: {
-          'base-only': 5,
-          age: 15,
-          refractory: 8,
-          trails: 10,
-          'age-refractory': 15,
-          'age-trails': 17,
-          'refractory-trails': 10,
-          'all-layers': 20,
-        },
+        random: RANDOM_COMPOSITION_WEIGHTS,
         maze: GROWTH_COMPOSITION_WEIGHTS,
         bloom: GROWTH_COMPOSITION_WEIGHTS,
         circuit: CIRCUIT_COMPOSITION_WEIGHTS,
         traces: TRACES_COMPOSITION_WEIGHTS,
         domains: DOMAINS_COMPOSITION_WEIGHTS,
         waves: WAVES_COMPOSITION_WEIGHTS,
+        structured: STRUCTURED_COMPOSITION_WEIGHTS,
+        kaleidoscope: RANDOM_COMPOSITION_WEIGHTS,
       },
       familyStrategyWeights: {
-        random: {
-          cycle: 0.14,
-          'rise-fall': 0.16,
-          'flare-echo': 0.13,
-          'loop-fade': 0.13,
-          'burn-in': 0.1,
-          divergence: 0.12,
-          polarity: 0.1,
-          heatmap: 0.07,
-          plasma: 0.05,
-        },
+        random: RANDOM_FAMILY_STRATEGY_WEIGHTS,
         maze: GROWTH_FAMILY_STRATEGY_WEIGHTS,
         bloom: GROWTH_FAMILY_STRATEGY_WEIGHTS,
         circuit: CIRCUIT_FAMILY_STRATEGY_WEIGHTS,
         traces: TRACES_FAMILY_STRATEGY_WEIGHTS,
         domains: DOMAINS_FAMILY_STRATEGY_WEIGHTS,
         waves: WAVES_FAMILY_STRATEGY_WEIGHTS,
+        structured: STRUCTURED_FAMILY_STRATEGY_WEIGHTS,
+        kaleidoscope: RANDOM_FAMILY_STRATEGY_WEIGHTS,
       },
       ageArchetypeWeights: { pulse: 0.35, flow: 0.25, rise: 0.2, flare: 0.2 },
       refractoryArchetypeWeights: { flow: 0.42, fade: 0.33, stain: 0.25 },
@@ -348,20 +407,19 @@ export const RANDOMIZER_CONFIG = {
       // mostly starts trails after the refractory band, extending it.
       afterRefractoryChance: {
         random: 0.65, maze: 0.65, bloom: 0.65, circuit: 0.65, traces: 0.25,
-        domains: 0.65, waves: 0.9,
+        domains: 0.65, waves: 0.9, structured: 1, kaleidoscope: 0.65,
       },
       tonal: {
         styleWeights: {
-          random: {
-            contrast: 1, rise: 1, pulse: 1, flare: 1, fade: 1, echo: 1,
-            'rise-fall': 1, 'flare-echo': 1, 'loop-fade': 1,
-          },
+          random: RANDOM_TONAL_STYLE_WEIGHTS,
           maze: GROWTH_TONAL_STYLE_WEIGHTS,
           bloom: GROWTH_TONAL_STYLE_WEIGHTS,
           circuit: CIRCUIT_TONAL_STYLE_WEIGHTS,
           traces: TRACES_TONAL_STYLE_WEIGHTS,
           domains: DOMAINS_TONAL_STYLE_WEIGHTS,
           waves: WAVES_TONAL_STYLE_WEIGHTS,
+          structured: STRUCTURED_TONAL_STYLE_WEIGHTS,
+          kaleidoscope: RANDOM_TONAL_STYLE_WEIGHTS,
         },
         refractoryChance: 0.45,
       },
@@ -389,6 +447,10 @@ export const RANDOMIZER_CONFIG = {
         // The waves profile waves about as reliably as the presets; changing
         // one count of a wave rule often stops it, so Variations are off.
         waves: { curated: 0.4, variation: 0, procedural: 0.6 },
+        // Structured and Kaleidoscope shape seeds, regions, and visuals, not
+        // rules, so they take Random's source mix.
+        structured: { curated: 0.55, variation: 0.3, procedural: 0.15 },
+        kaleidoscope: { curated: 0.55, variation: 0.3, procedural: 0.15 },
       },
       neighborhoodWeights: {
         random: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
@@ -402,6 +464,8 @@ export const RANDOMIZER_CONFIG = {
         // Every neighbourhood forms domains, each with its own edge texture.
         domains: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
         waves: { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
+        structured: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
+        kaleidoscope: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
       },
       stateFamilyWeights: {
         random: DEFAULT_STATE_FAMILY_WEIGHTS,
@@ -413,6 +477,8 @@ export const RANDOMIZER_CONFIG = {
         domains: { binary: 1, generations: 0 },
         // Waves need refractory states.
         waves: { binary: 0, generations: 1 },
+        structured: DEFAULT_STATE_FAMILY_WEIGHTS,
+        kaleidoscope: DEFAULT_STATE_FAMILY_WEIGHTS,
       },
       stateCountBandWeights: {
         random: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
@@ -426,16 +492,11 @@ export const RANDOMIZER_CONFIG = {
         domains: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
         // 3 states never wave and 4 only half the time; 5 to 24 wave alike.
         waves: { short: 0.3, medium: 0.7, long: 0 },
+        structured: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
+        kaleidoscope: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
       },
       proceduralProfileWeights: {
-        // Random leaves the looks with their own focus (maze, bloom, domain,
-        // circuit, traces) to those focuses: mostly unshaped rules, plus the
-        // families no focus owns.
-        random: {
-          balanced: 0.25, maze: 0, bloom: 0, 'sparse-geometry': 0.15,
-          domain: 0, phoenix: 0.12, parity: 0.08, circuit: 0, traces: 0,
-          unshaped: 0.4, waves: 0,
-        },
+        random: RANDOM_PROCEDURAL_PROFILE_WEIGHTS,
         maze: {
           balanced: 0, maze: 1, bloom: 0, 'sparse-geometry': 0,
           domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0, waves: 0,
@@ -461,14 +522,27 @@ export const RANDOMIZER_CONFIG = {
           domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0,
           waves: 1,
         },
+        // Families that build ordered structure; Maze has its own focus.
+        structured: {
+          balanced: 0.5, maze: 0, bloom: 0, 'sparse-geometry': 0.5,
+          domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0,
+          waves: 0,
+        },
+        kaleidoscope: RANDOM_PROCEDURAL_PROFILE_WEIGHTS,
       },
     },
     region: {
-      centeredLayoutChance: 2 / 3,
+      // Kaleidoscope layouts always sit on the grid centre, so regions stay
+      // symmetric.
+      centeredLayoutChance: {
+        random: 2 / 3, structured: 2 / 3, kaleidoscope: 1, maze: 2 / 3,
+        bloom: 2 / 3, circuit: 2 / 3, traces: 2 / 3, domains: 2 / 3,
+        waves: 2 / 3,
+      },
       equalAreaChance: 0.65,
       equalAspectChance: {
         random: 0.75, maze: 0.9, bloom: 0.9, circuit: 0.75, traces: 0.75,
-        domains: 0.75, waves: 0.75,
+        domains: 0.75, waves: 0.75, structured: 0.9, kaleidoscope: 0.75,
       },
       layoutWeights: {
         random: {
@@ -563,6 +637,34 @@ export const RANDOMIZER_CONFIG = {
           marble: 1,
           cracks: 1,
         },
+        // No organic layouts.
+        structured: {
+          line: 1,
+          band: 1,
+          wave: 1,
+          ellipse: 1,
+          rectangle: 1,
+          diamond: 1,
+          rings: 1,
+          spokes: 1,
+          'clustered-noise': 0,
+          marble: 0,
+          cracks: 0,
+        },
+        // Only layouts that are mirror-symmetric about the centre.
+        kaleidoscope: {
+          line: 0,
+          band: 0,
+          wave: 0,
+          ellipse: 1,
+          rectangle: 1,
+          diamond: 1,
+          rings: 1,
+          spokes: 0,
+          'clustered-noise': 0,
+          marble: 0,
+          cracks: 0,
+        },
       },
     },
     seed: {
@@ -582,6 +684,11 @@ export const RANDOMIZER_CONFIG = {
         regionSideRange: [0.03, 0.12],
         minimumRegionSide: 4,
         pointSeedChance: 0.4,
+      },
+      kaleidoscope: {
+        ageStampWeights: {
+          none: 0.6, radial: 0.4, random: 0, horizontal: 0, vertical: 0, diagonal: 0,
+        },
       },
     },
   },

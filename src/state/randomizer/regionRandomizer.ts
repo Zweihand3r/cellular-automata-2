@@ -61,13 +61,13 @@ export function createRandomRegionSelector(
       return createRuleSplitAnalyticLineSelector({
         angleDegrees: randomInteger(0, 180, random),
         inverted,
-        position: createRandomPosition(0.4, random),
+        position: createRandomPosition(0.4, focus, random),
       });
     case 'band':
       return createRuleSplitAnalyticBandSelector({
         angleDegrees: randomInteger(0, 180, random),
         inverted,
-        position: createRandomPosition(0.3, random),
+        position: createRandomPosition(0.3, focus, random),
         width: randomFloat(0.12, 0.55, random),
       });
     case 'wave':
@@ -77,13 +77,13 @@ export function createRandomRegionSelector(
         aspect: createRandomPatternAspect(focus, random),
         inverted,
         phaseDegrees: randomInteger(0, 359, random),
-        position: createRandomPosition(0.25, random),
+        position: createRandomPosition(0.25, focus, random),
         wavelength: randomFloat(0.12, 0.65, random),
       });
     case 'ellipse':
     case 'rectangle':
     case 'diamond': {
-      const center = createRandomCenter(random);
+      const center = createRandomCenter(focus, random);
       const size = createRandomAreaSize(dimensions, random);
 
       return createRuleSplitAnalyticAreaSelector({
@@ -95,7 +95,7 @@ export function createRandomRegionSelector(
       });
     }
     case 'rings': {
-      const center = createRandomCenter(random);
+      const center = createRandomCenter(focus, random);
 
       return createRuleSplitAnalyticRingsSelector({
         ...center,
@@ -107,7 +107,7 @@ export function createRandomRegionSelector(
       });
     }
     case 'spokes': {
-      const center = createRandomCenter(random);
+      const center = createRandomCenter(focus, random);
       const twisted = random() < 0.5;
 
       return createRuleSplitAnalyticSpokesSelector({
@@ -157,9 +157,10 @@ export function createRandomRegionSelector(
 
 function createRandomPosition(
   maximumOffset: number,
+  focus: InstrumentRandomizerFocus,
   random: RandomSource,
 ) {
-  return random() < REGION_RANDOMIZER_CONFIG.centeredLayoutChance
+  return random() < REGION_RANDOMIZER_CONFIG.centeredLayoutChance[focus]
     ? 0
     : createRandomSignedMagnitude(
       MINIMUM_POSITION_OFFSET,
@@ -168,8 +169,11 @@ function createRandomPosition(
     );
 }
 
-function createRandomCenter(random: RandomSource) {
-  if (random() < REGION_RANDOMIZER_CONFIG.centeredLayoutChance) {
+function createRandomCenter(
+  focus: InstrumentRandomizerFocus,
+  random: RandomSource,
+) {
+  if (random() < REGION_RANDOMIZER_CONFIG.centeredLayoutChance[focus]) {
     return { centerX: 0.5, centerY: 0.5 };
   }
 

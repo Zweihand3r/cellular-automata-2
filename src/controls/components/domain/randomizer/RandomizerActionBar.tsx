@@ -8,6 +8,7 @@ import { Button } from '../../ui/Button';
 import { Select } from '../../ui/select/Select';
 import { Switch } from '../../ui/Switch';
 import {
+  createFocusSelectItems,
   RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS,
   type RandomizerFocusOption,
 } from './randomizerControlOptions';
@@ -111,7 +112,7 @@ export function RandomizerActionBarView<TFocus extends string>({
             ariaLabel="Randomizer focus"
             className="randomizer-focus-select"
             value={selectedInstrumentFocus}
-            options={focusOptions}
+            options={createFocusSelectItems(focusOptions)}
             onChange={onInstrumentFocusChange}
           />
           <Button

@@ -78,6 +78,8 @@ const FOCUS_CURATED_RULE_TRAITS: Readonly<
   Record<InstrumentRandomizerFocus, readonly RuleTrait[] | null>
 > = {
   random: null,
+  structured: null,
+  kaleidoscope: null,
   maze: ['maze'],
   bloom: ['blooming'],
   circuit: ['circuit'],

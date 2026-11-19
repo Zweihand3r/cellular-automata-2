@@ -3,7 +3,10 @@ import type { ReactNode } from 'react';
 import type { ControlSectionId } from '../../../../state/useUiStore';
 import { CollapsibleSection } from '../../layout/CollapsibleSection';
 import { ToolbarSelect } from '../../ui/select/ToolbarSelect';
-import type { RandomizerFocusOption } from './randomizerControlOptions';
+import {
+  createFocusSelectItems,
+  type RandomizerFocusOption,
+} from './randomizerControlOptions';
 import './RandomizerSectionView.css';
 
 export function RandomizerSectionView<TFocus extends string>({
@@ -35,7 +38,7 @@ export function RandomizerSectionView<TFocus extends string>({
             <ToolbarSelect
               ariaLabel="Randomizer focus"
               maxWidth={76}
-              options={focusOptions}
+              options={createFocusSelectItems(focusOptions)}
               value={selectedInstrumentFocus}
               onChange={onInstrumentFocusChange}
             />

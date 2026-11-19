@@ -50,8 +50,17 @@ export function RandomizeToolbarContext<TFocus extends string>({
   )?.label ?? selectedFocus;
   const focusItems: readonly ToolbarOptionPanelItem<TFocus>[] =
     focusOptions.map((option) => ({
-      ariaLabel: option.label,
-      content: option.label,
+      // Grouped options lead with the group's initial, like rule presets'
+      // B and G.
+      ariaLabel: option.group ? `${option.group}, ${option.label}` : option.label,
+      content: option.group ? (
+        <span className="randomize-toolbar-focus-option">
+          <span className="randomize-toolbar-focus-group">
+            {option.group.charAt(0)}
+          </span>
+          <span>{option.label}</span>
+        </span>
+      ) : option.label,
       id: option.value,
       selected: option.value === selectedFocus,
       value: option.value,

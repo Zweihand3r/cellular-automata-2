@@ -6,21 +6,43 @@ import {
   type RuleNeighborhoodMask,
   type StandardRuleNeighborhoodId,
 } from '../../simulation/rules/ruleNeighborhood';
+import {
+  INSTRUMENT_RANDOMIZER_FOCUS_IDS,
+  INSTRUMENT_RANDOMIZER_VARIED_FOCUS_IDS,
+  type InstrumentRandomizerFocusGroup,
+} from './randomizerStrategyTypes';
 import type {
   InstrumentRandomizerFocus,
   RandomizerLocks,
 } from './randomizerTypes';
 
-// A 2D focus supports the standard neighbourhoods its config gives weight;
-// Random supports every neighbourhood, custom masks included. Free
-// neighbourhood rolls only land on supported ones, and a roll that keeps an
-// unsupported one uses Random for every section it rolls, so focus seeds
-// and visuals never pair with rules the focus was not tuned for.
+const VARIED_FOCUSES: ReadonlySet<InstrumentRandomizerFocus> = new Set(
+  INSTRUMENT_RANDOMIZER_VARIED_FOCUS_IDS,
+);
+const ANY_FOCUS_GROUPS = {
+  varied: INSTRUMENT_RANDOMIZER_VARIED_FOCUS_IDS,
+  tuned: INSTRUMENT_RANDOMIZER_FOCUS_IDS.filter((focus) => !VARIED_FOCUSES.has(focus)),
+} satisfies Record<
+  InstrumentRandomizerFocusGroup,
+  readonly InstrumentRandomizerFocus[]
+>;
+
+// A tuned 2D focus supports the standard neighbourhoods its config gives
+// weight. Varied focuses do not shape rules toward one look, so they support
+// every neighbourhood, custom masks included, except that Kaleidoscope needs
+// a mirror-symmetric mask to keep its seeds symmetric. Free neighbourhood
+// rolls only land on supported ones, and a roll that keeps an unsupported one
+// uses Random for every section it rolls, so focus seeds and visuals never
+// pair with rules the focus was not tuned for.
 export function isFocusSupportedInNeighborhood(
   focus: InstrumentRandomizerFocus,
   mask: RuleNeighborhoodMask,
 ) {
-  if (focus === 'random') {
+  if (focus === 'kaleidoscope') {
+    return isMirrorSymmetricMask(mask);
+  }
+
+  if (VARIED_FOCUSES.has(focus)) {
     return true;
   }
 
@@ -28,6 +50,15 @@ export function isFocusSupportedInNeighborhood(
 
   return isStandardRuleNeighborhoodId(neighborhoodId)
     && RANDOMIZER_CONFIG['2d'].rule.neighborhoodWeights[focus][neighborhoodId] > 0;
+}
+
+// Every standard neighbourhood is; a custom mask is when it holds each
+// offset's left-right and top-bottom mirror.
+function isMirrorSymmetricMask(mask: RuleNeighborhoodMask) {
+  const offsets = new Set(mask.offsets.map(([x, y]) => `${x},${y}`));
+
+  return mask.offsets.every(([x, y]) =>
+    offsets.has(`${-x},${y}`) && offsets.has(`${x},${-y}`));
 }
 
 export function getFocusSupportedNeighborhoodIds(
@@ -52,20 +83,32 @@ export function resolveRollFocus(
     : focus;
 }
 
-// Any picks one focus per Randomize from `anyFocusWeights`, among the
-// focuses that support the neighbourhood the roll keeps. Random supports
-// every neighbourhood, so one is always eligible.
+// Any picks one focus per Randomize. Each focus has a fixed share, its
+// group's `anyFocusGroupWeights` split evenly over the whole group; focuses
+// that do not support the neighbourhood the roll keeps then drop out, so the
+// rest keep their odds relative to each other (a locked Von Neumann 4 does
+// not hand Domains the whole tuned half). Random supports every
+// neighbourhood, so one focus is always eligible.
 export function pickAnyFocus(
   mask: RuleNeighborhoodMask,
   keepsNeighborhood: boolean,
   random: () => number = Math.random,
 ): InstrumentRandomizerFocus {
-  const weights = RANDOMIZER_CONFIG['2d'].anyFocusWeights;
-  const eligible = (Object.keys(weights) as InstrumentRandomizerFocus[]).filter(
-    (focus) => !keepsNeighborhood || isFocusSupportedInNeighborhood(focus, mask),
-  );
+  const groupWeights = RANDOMIZER_CONFIG['2d'].anyFocusGroupWeights;
+  const shares = {} as Record<InstrumentRandomizerFocus, number>;
 
-  return pickWeightedKey(weights, eligible, random);
+  for (const group of ['varied', 'tuned'] as const) {
+    for (const focus of ANY_FOCUS_GROUPS[group]) {
+      shares[focus] = groupWeights[group] / ANY_FOCUS_GROUPS[group].length;
+    }
+  }
+
+  return pickWeightedKey(
+    shares,
+    INSTRUMENT_RANDOMIZER_FOCUS_IDS.filter((focus) =>
+      !keepsNeighborhood || isFocusSupportedInNeighborhood(focus, mask)),
+    random,
+  );
 }
 
 // Global rolls keep the neighbourhood when Rule or Neighborhood is locked.

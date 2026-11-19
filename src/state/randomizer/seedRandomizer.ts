@@ -11,6 +11,7 @@ import {
   createFullSeedRegion,
 } from '../../simulation/seeding/seedRegion';
 import { resolveConfiguredSeedLineageEncoding } from '../../simulation/seeding/seedLineages';
+import type { SeedAgeStampMode } from '../../constants/seedOptions';
 import type {
   SeedPreset,
   SeedRegion,
@@ -20,6 +21,7 @@ import {
   pickWeightedKey,
   randomFloat,
   rollChance,
+  type Weights,
 } from '../../utilities/randomUtils';
 import type { InstrumentState } from '../instrument/instrumentTypes';
 import type {
@@ -97,6 +99,42 @@ const DOMAINS_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
   DOMAINS_SEED_PRESET_IDS.has(preset.id),
 );
 
+// Ordered, geometric seeds: bars, rectangles, single lines, starbursts,
+// spokes, and lattices. Rules stay open, so results vary widely.
+const STRUCTURED_SEED_PRESET_IDS = new Set([
+  'horizontal-bars',
+  'nested-rectangles',
+  'rectangle-frame',
+  'single-horizontal',
+  'single-vertical',
+  'vertical-bars',
+  'starburst',
+  'broad-spokes',
+]);
+const STRUCTURED_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
+  STRUCTURED_SEED_PRESET_IDS.has(preset.id)
+  || (preset.patternId === 'lattice' && preset.id !== 'offset-cross'),
+);
+
+// Shapes that stay mirror-symmetric about the grid centre at every grid size
+// and with parameter mutation; outer-totalistic rules keep that symmetry.
+// Bars, lattices, crosses, and spokes are symmetric only on even or only on
+// odd grids, spirals never, and a smaller box can miss the centre. A filled
+// rectangle overcrowds and dies under most rules, so it is left out.
+const KALEIDOSCOPE_SEED_PRESET_IDS = new Set([
+  'rectangle-frame',
+  'nested-rectangles',
+  'diamond-frame',
+  'filled-diamond',
+  'nested-diamonds',
+  'ellipse-frame',
+  'filled-ellipse',
+  'bullseye',
+]);
+const KALEIDOSCOPE_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
+  KALEIDOSCOPE_SEED_PRESET_IDS.has(preset.id),
+);
+
 // Wave fronts start from broken edges: noise, clustered noise, and spiral
 // shapes. Straight edges and filled boxes send flat fronts that meet and
 // cancel, so the grid often dies.
@@ -148,6 +186,13 @@ export function createFocusSeedPatch(
   switch (focus) {
     case 'random':
       return createRandomSeedPatch(state, locks);
+    case 'structured':
+      return createPresetPoolSeedPatch(state, locks, STRUCTURED_SEED_PRESETS);
+    case 'kaleidoscope':
+      return createPresetPoolSeedPatch(state, locks, KALEIDOSCOPE_SEED_PRESETS, {
+        ageStampWeights: RANDOMIZER_CONFIG['2d'].seed.kaleidoscope.ageStampWeights,
+        region: createFullSeedRegion(state.gridMetrics),
+      });
     case 'maze':
       return createMazeSeedPatch(state, locks);
     case 'bloom':
@@ -210,12 +255,16 @@ function createBloomSeedPatch(
 }
 
 // A locked region keeps the current one over the focus's region; an omitted
-// mutation chance uses the configured one.
+// mutation chance or age-stamp mix uses the configured one.
 function createPresetPoolSeedPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
   presets: readonly SeedPreset[],
-  options: { mutationChance?: number; region?: SeedRegion } = {},
+  options: {
+    ageStampWeights?: Weights<SeedAgeStampMode>;
+    mutationChance?: number;
+    region?: SeedRegion;
+  } = {},
 ): Partial<InstrumentState> {
   const retainedModePatch = resolveRetainedSeedModePatch(state, locks);
 
@@ -225,7 +274,11 @@ function createPresetPoolSeedPatch(
 
   const target = resolveSeedRandomizerTarget(state, locks);
   const seedSettings = createRandomizedSeedSettings({
-    ageStampMode: resolveRandomSeedAgeStampMode(state, locks),
+    ageStampMode: resolveRandomSeedAgeStampMode(
+      state,
+      locks,
+      options.ageStampWeights,
+    ),
     gridMetrics: state.gridMetrics,
     inverted: state.seedInverted,
     mutationChance: options.mutationChance,
@@ -278,10 +331,11 @@ function activeRulesBirthFromOneNeighbor(state: InstrumentState) {
 function resolveRandomSeedAgeStampMode(
   state: InstrumentState,
   locks: RandomizerLocks,
+  weights?: Weights<SeedAgeStampMode>,
 ) {
   return locks.seedAgeStamp
     ? state.seedAgeStampMode
-    : pickRandomSeedAgeStampMode();
+    : pickRandomSeedAgeStampMode(weights);
 }
 
 function resolveSeedRandomizerTarget(
@@ -362,6 +416,8 @@ function resolveRetainedSeedModePatch(
   return null;
 }
 
-function pickRandomSeedAgeStampMode() {
-  return pickWeightedKey(RANDOMIZER_CONFIG['2d'].seed.ageStampWeights);
+function pickRandomSeedAgeStampMode(
+  weights: Weights<SeedAgeStampMode> = RANDOMIZER_CONFIG['2d'].seed.ageStampWeights,
+) {
+  return pickWeightedKey(weights);
 }
