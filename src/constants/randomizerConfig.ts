@@ -258,6 +258,39 @@ const DOMAINS_TONAL_STYLE_WEIGHTS = {
   contrast: 0, rise: 0, flare: 0,
 } as const satisfies Weights<TonalGradientStyleId>;
 
+// Waves are thin live fronts trailing refractory bands, so refractory carries
+// the picture; trails starting after it widen each band.
+const WAVES_COMPOSITION_WEIGHTS = {
+  'base-only': 0,
+  age: 0,
+  refractory: 30,
+  trails: 0,
+  'age-refractory': 20,
+  'age-trails': 0,
+  'refractory-trails': 30,
+  'all-layers': 20,
+} as const satisfies Weights<VisualCompositionId>;
+
+// A broad mix; trail loops (Cycle, Flare/Echo, Plasma's Swim-loop) add rings
+// beyond the refractory bands.
+const WAVES_FAMILY_STRATEGY_WEIGHTS = {
+  cycle: 0.15,
+  'flare-echo': 0.15,
+  'rise-fall': 0.15,
+  plasma: 0.1,
+  'burn-in': 0.1,
+  divergence: 0.1,
+  heatmap: 0.1,
+  polarity: 0.1,
+  'loop-fade': 0.05,
+} as const satisfies Weights<VisualFamilyStrategyId>;
+
+// Trail-led styles first; the rest stay possible.
+const WAVES_TONAL_STYLE_WEIGHTS = {
+  'rise-fall': 2, fade: 2, echo: 2, flare: 1, 'flare-echo': 1, pulse: 1,
+  contrast: 1, rise: 1, 'loop-fade': 1,
+} as const satisfies Weights<TonalGradientStyleId>;
+
 const DEFAULT_STATE_FAMILY_WEIGHTS = { binary: 0.6, generations: 0.4 } as const;
 const DEFAULT_STATE_COUNT_BAND_WEIGHTS = { short: 0.68, medium: 0.24, long: 0.08 } as const;
 
@@ -267,7 +300,7 @@ export const RANDOMIZER_CONFIG = {
   '2d': {
     // Random a third of the time; the tuned looks share the rest equally.
     anyFocusWeights: {
-      random: 5, maze: 2, bloom: 2, circuit: 2, traces: 2, domains: 2,
+      random: 6, maze: 2, bloom: 2, circuit: 2, traces: 2, domains: 2, waves: 2,
     },
     visual: {
       compositionWeights: {
@@ -286,6 +319,7 @@ export const RANDOMIZER_CONFIG = {
         circuit: CIRCUIT_COMPOSITION_WEIGHTS,
         traces: TRACES_COMPOSITION_WEIGHTS,
         domains: DOMAINS_COMPOSITION_WEIGHTS,
+        waves: WAVES_COMPOSITION_WEIGHTS,
       },
       familyStrategyWeights: {
         random: {
@@ -304,15 +338,17 @@ export const RANDOMIZER_CONFIG = {
         circuit: CIRCUIT_FAMILY_STRATEGY_WEIGHTS,
         traces: TRACES_FAMILY_STRATEGY_WEIGHTS,
         domains: DOMAINS_FAMILY_STRATEGY_WEIGHTS,
+        waves: WAVES_FAMILY_STRATEGY_WEIGHTS,
       },
       ageArchetypeWeights: { pulse: 0.35, flow: 0.25, rise: 0.2, flare: 0.2 },
       refractoryArchetypeWeights: { flow: 0.42, fade: 0.33, stain: 0.25 },
       trailsArchetypeWeights: { fade: 0.5, echo: 0.25, stain: 0.25 },
       // Traces mostly starts trails at death, so tracks appear at once.
-      // Domains rules are binary, so trails always start at death.
+      // Domains rules are binary, so trails always start at death. Waves
+      // mostly starts trails after the refractory band, extending it.
       afterRefractoryChance: {
         random: 0.65, maze: 0.65, bloom: 0.65, circuit: 0.65, traces: 0.25,
-        domains: 0.65,
+        domains: 0.65, waves: 0.9,
       },
       tonal: {
         styleWeights: {
@@ -325,6 +361,7 @@ export const RANDOMIZER_CONFIG = {
           circuit: CIRCUIT_TONAL_STYLE_WEIGHTS,
           traces: TRACES_TONAL_STYLE_WEIGHTS,
           domains: DOMAINS_TONAL_STYLE_WEIGHTS,
+          waves: WAVES_TONAL_STYLE_WEIGHTS,
         },
         refractoryChance: 0.45,
       },
@@ -349,6 +386,9 @@ export const RANDOMIZER_CONFIG = {
         // Holstein), and there the domain profile only finds those presets.
         // One changed count breaks the live/dead symmetry: no Variations.
         domains: { curated: 0.6, variation: 0, procedural: 0.4 },
+        // The waves profile waves about as reliably as the presets; changing
+        // one count of a wave rule often stops it, so Variations are off.
+        waves: { curated: 0.4, variation: 0, procedural: 0.6 },
       },
       neighborhoodWeights: {
         random: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
@@ -361,6 +401,7 @@ export const RANDOMIZER_CONFIG = {
         traces: { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
         // Every neighbourhood forms domains, each with its own edge texture.
         domains: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
+        waves: { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
       },
       stateFamilyWeights: {
         random: DEFAULT_STATE_FAMILY_WEIGHTS,
@@ -370,6 +411,8 @@ export const RANDOMIZER_CONFIG = {
         traces: { binary: 0, generations: 1 },
         // Generations versions of domain rules die out.
         domains: { binary: 1, generations: 0 },
+        // Waves need refractory states.
+        waves: { binary: 0, generations: 1 },
       },
       stateCountBandWeights: {
         random: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
@@ -381,6 +424,8 @@ export const RANDOMIZER_CONFIG = {
         traces: { short: 0.6, medium: 0.4, long: 0 },
         // Unused: Domains rules are binary.
         domains: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
+        // 3 states never wave and 4 only half the time; 5 to 24 wave alike.
+        waves: { short: 0.3, medium: 0.7, long: 0 },
       },
       proceduralProfileWeights: {
         // Random leaves the looks with their own focus (maze, bloom, domain,
@@ -389,27 +434,32 @@ export const RANDOMIZER_CONFIG = {
         random: {
           balanced: 0.25, maze: 0, bloom: 0, 'sparse-geometry': 0.15,
           domain: 0, phoenix: 0.12, parity: 0.08, circuit: 0, traces: 0,
-          unshaped: 0.4,
+          unshaped: 0.4, waves: 0,
         },
         maze: {
           balanced: 0, maze: 1, bloom: 0, 'sparse-geometry': 0,
-          domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0,
+          domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0, waves: 0,
         },
         bloom: {
           balanced: 0, maze: 0, bloom: 1, 'sparse-geometry': 0,
-          domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0,
+          domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0, waves: 0,
         },
         circuit: {
           balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0,
-          domain: 0, phoenix: 0, parity: 0, circuit: 1, traces: 0, unshaped: 0,
+          domain: 0, phoenix: 0, parity: 0, circuit: 1, traces: 0, unshaped: 0, waves: 0,
         },
         traces: {
           balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0,
-          domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 1, unshaped: 0,
+          domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 1, unshaped: 0, waves: 0,
         },
         domains: {
           balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0,
-          domain: 1, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0,
+          domain: 1, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0, waves: 0,
+        },
+        waves: {
+          balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0,
+          domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0,
+          waves: 1,
         },
       },
     },
@@ -418,7 +468,7 @@ export const RANDOMIZER_CONFIG = {
       equalAreaChance: 0.65,
       equalAspectChance: {
         random: 0.75, maze: 0.9, bloom: 0.9, circuit: 0.75, traces: 0.75,
-        domains: 0.75,
+        domains: 0.75, waves: 0.75,
       },
       layoutWeights: {
         random: {
@@ -488,6 +538,19 @@ export const RANDOMIZER_CONFIG = {
           cracks: 1,
         },
         domains: {
+          line: 1,
+          band: 1,
+          wave: 1,
+          ellipse: 1,
+          rectangle: 1,
+          diamond: 1,
+          rings: 1,
+          spokes: 1,
+          'clustered-noise': 1,
+          marble: 1,
+          cracks: 1,
+        },
+        waves: {
           line: 1,
           band: 1,
           wave: 1,

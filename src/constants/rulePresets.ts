@@ -50,7 +50,9 @@ export type RuleTrait =
   | 'spaceship-rich'
   | 'strobing'
   // Moving shapes leave lasting tracks that trails reveal as a board.
-  | 'traces';
+  | 'traces'
+  // Live fronts sweep the grid trailing refractory bands: rings and spirals.
+  | 'waves';
 
 const MOORE8_RULE_TRAITS: Partial<
   Record<string, readonly RuleTrait[]>
@@ -81,6 +83,8 @@ const MOORE8_RULE_TRAITS: Partial<
   'dry-life': ['expanding', 'explosive', 'life-like'],
   'drylife-without-death': ['blooming', 'immortal'],
   'eight-life': ['balanced', 'life-like'],
+  fireworks: ['waves'],
+  'flaming-starbows': ['waves'],
   flock: ['oscillatory', 'settling'],
   fredkin: ['parity', 'replicative'],
   glissergy: ['traces'],
@@ -106,11 +110,13 @@ const MOORE8_RULE_TRAITS: Partial<
   'pedestrian-life-without-death': ['blooming', 'immortal'],
   'plow-world': ['blooming', 'immortal'],
   'pseudo-life': ['balanced', 'life-like'],
+  rainzha: ['waves'],
   replicator: ['geometric', 'parity', 'replicative'],
   seeds: ['explosive', 'phoenix'],
   serviettes: ['branching', 'explosive', 'phoenix'],
   snake: ['traces'],
   'spiral-and-polygonal-growth': ['blooming'],
+  spirals: ['waves'],
   stains: ['saturating'],
   'star-trek': ['mobile', 'spaceship-rich'],
   'star-wars': ['traces'],
@@ -118,6 +124,7 @@ const MOORE8_RULE_TRAITS: Partial<
   transers: ['traces'],
   'transers-2': ['traces'],
   'walled-cities': ['compartmentalized'],
+  xtasy: ['waves'],
 };
 
 const VON_NEUMANN4_RULE_TRAITS: Partial<

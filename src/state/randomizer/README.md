@@ -30,11 +30,11 @@ belongs to that shared utility.
 A family with N presets of weight W has total weight N × W; this is not a fixed
 marginal family share. Adding a preset changes its effective probability.
 
-Seed adapters own focus subsets (Maze, Bloom, Circuit, Traces, Domains,
+Seed adapters own focus subsets (Maze, Bloom, Circuit, Traces, Domains, Waves,
 Volume Structured) and lock targets. Resolve variant/pattern/source fallback
 pools before weighting. A nonempty all-zero pool is a configuration error,
-including for locked patterns; never relax a target or expand focus
-eligibility to recover. Fixed/image retention, region clamping, parameter
+including for locked patterns; never relax a target or expand focus eligibility
+to recover. Fixed/image retention, region clamping, parameter
 mutation/stabilization, and application remain in their owners. Per-call
 `mutationChance` overrides remain supported; Domains passes 0.
 
@@ -50,16 +50,16 @@ A global roll reads only the Focus, Prefer curated rules, and the locks; Force
 Randomize is the same roll with every lock treated as off, leaving the locks
 set. A section roll (Rule, Seed, or Visual, from a section header or the
 toolbar) is the same roll limited to that section: it runs even when that
-section is locked but keeps its field locks. Rule Randomize, Visual style,
-Tonal style, and layer Styles steer only their own shuffle buttons; to keep
-something through a global or section roll, lock it. Random explores without
-steering toward any look: its generated rules leave maze, bloom, domain,
-circuit, and trace rules to their focuses. The other focuses shape every
-unlocked section toward one family of behaviour without bypassing locks,
-retained fixed/image seeds, or the current region on/off state. 2D offers
-Any, Random, Maze, Bloom, Circuit, Traces, and Domains (Any is the default);
-Volume offers Random and Structured. Focus-keyed config records need an entry
-for every focus of their instrument; Any has none of its own.
+section is locked but keeps its field locks. Rule Randomize, Visual style, Tonal
+style, and layer Styles steer only their own shuffle buttons; to keep something
+through a global or section roll, lock it. Random explores without steering
+toward any look: its generated rules leave maze, bloom, domain, circuit, trace,
+and wave rules to their focuses. The other focuses shape every unlocked section
+toward one family of behaviour without bypassing locks, retained fixed/image
+seeds, or the current region on/off state. 2D offers Any, Random, Maze, Bloom,
+Circuit, Traces, Domains, and Waves (Any is the default); Volume offers Random
+and Structured. Focus-keyed config records need an entry for every focus of
+their instrument; Any has none of its own.
 
 Any picks one focus for each Randomize and Force Randomize from
 `anyFocusWeights` (Random a third of the time, the others sharing the rest
@@ -73,14 +73,14 @@ seeds; otherwise they pick first. Prefer curated rules applies to whichever
 focus is used, Random included.
 
 Each 2D focus supports the neighbourhoods its `rule.neighborhoodWeights` give
-weight ([focusSupport.ts](focusSupport.ts)); Random supports every one,
-custom masks included. Maze, Bloom, Circuit, and Traces support Moore 8 only,
-and Domains the four standard neighbourhoods. A free neighbourhood is drawn
-from those weights, so it is always supported. A roll that keeps an
-unsupported one uses Random for every section it rolls (rule, Region B,
-layout, seed, visuals) and leaves the Focus selection as it is. Global rolls
-keep the neighbourhood when Rule or Neighborhood is locked, Rule section rolls
-when Neighborhood is locked, and Seed and Visual section rolls always.
+weight ([focusSupport.ts](focusSupport.ts)); Random supports every one, custom
+masks included. Maze, Bloom, Circuit, Traces, and Waves support Moore 8 only,
+and Domains the four standard neighbourhoods. A free neighbourhood is drawn from
+those weights, so it is always supported. A roll that keeps an unsupported one
+uses Random for every section it rolls (rule, Region B, layout, seed, visuals)
+and leaves the Focus selection as it is. Global rolls keep the neighbourhood
+when Rule or Neighborhood is locked, Rule section rolls when Neighborhood is
+locked, and Seed and Visual section rolls always.
 
 Focus rule rolls respect the action's locks, pick or keep the neighbourhood,
 then find that focus's eligible anchors there. Prefer curated rules (on by
@@ -159,12 +159,25 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   thousand steps the dead grid edge still slowly wins. Visuals colour both
   sides (age and trails), and about two rolls in three loop age, trails, or
   both, drawing contour rings where borders moved.
+- **Waves (2D):** excitable media: thin live fronts sweep the grid trailing
+  refractory bands as rings and spirals. Curated anchors are presets tagged
+  `waves` (Spirals, Xtasy, RainZha, Flaming Starbows, Fireworks, all Moore
+  8); Procedural is the `waves` profile modelled on them (births at 2 plus a
+  few of 3 to 6, survival S1, S14, or S1456). Births without 2, or survival
+  without 1, seldom wave. Generations only, 5 to 24 states mostly (3 never
+  waves and 4 only half the time); Variations are off. Moore 8 only. Seeds
+  are noise, clustered noise, and spiral, coil, pinwheel, and bullseye
+  shapes: wave fronts start from broken edges, while straight edges and
+  filled boxes send flat fronts that meet and cancel. Visuals are
+  refractory-led, and trails mostly start after the refractory band.
 
 Survey hit rates at 384×216 (scratch surveys; the measures are strict and
 miss some boards a viewer would accept): Maze 93–95%; Traces 57% with Prefer
 curated rules on and 47% with it off; Circuit about 84% of rolls neither
 flood nor die out; Domains 120 of 120 rolls form territories at 1,000 steps,
-and 88 still have both sides at 4,000.
+and 88 still have both sides at 4,000; Waves 90 of 120 pass the wave measure
+(generated rules 34 of 38), and most misses are Fireworks and Spirals rolls
+that read as waves but fall under its thresholds; 3 died out.
 
 ## Rules and regions
 

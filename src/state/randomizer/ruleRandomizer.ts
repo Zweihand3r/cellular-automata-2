@@ -83,6 +83,7 @@ const FOCUS_CURATED_RULE_TRAITS: Readonly<
   circuit: ['circuit'],
   traces: ['traces'],
   domains: ['domain'],
+  waves: ['waves'],
 };
 
 // Rule shuffles follow the Randomize selector and keep the neighbourhood.

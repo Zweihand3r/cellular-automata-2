@@ -97,6 +97,27 @@ const DOMAINS_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
   DOMAINS_SEED_PRESET_IDS.has(preset.id),
 );
 
+// Wave fronts start from broken edges: noise, clustered noise, and spiral
+// shapes. Straight edges and filled boxes send flat fronts that meet and
+// cancel, so the grid often dies.
+const WAVES_SEED_PRESET_IDS = new Set([
+  'sparse-random',
+  'balanced-random',
+  'dense-random',
+  'soft-clusters',
+  'large-islands',
+  'spiral',
+  'counter-spiral',
+  'single-coil',
+  'twin-spiral',
+  'broad-spiral',
+  'pinwheel',
+  'bullseye',
+]);
+const WAVES_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
+  WAVES_SEED_PRESET_IDS.has(preset.id),
+);
+
 // Compact presets that read as one starting point inside a small region.
 const BLOOM_SEED_PRESET_IDS = new Set([
   'balanced-random',
@@ -140,6 +161,8 @@ export function createFocusSeedPatch(
         mutationChance: 0,
         region: createFullSeedRegion(state.gridMetrics),
       });
+    case 'waves':
+      return createPresetPoolSeedPatch(state, locks, WAVES_SEED_PRESETS);
   }
 }
 

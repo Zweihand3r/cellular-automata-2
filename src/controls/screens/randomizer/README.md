@@ -9,7 +9,7 @@ Both instruments group user choices in a typed `strategies` object. Rule's
 Randomize selector offers Any/Curated/Variations/Procedural (the internal rule
 `mode`), instrument strategy is labelled Focus, and visual strategies are
 labelled Styles. Focus options differ per instrument (2D has Any, Random,
-Maze, Bloom, Circuit, Traces, and Domains; Volume has Random and
+Maze, Bloom, Circuit, Traces, Domains, and Waves; Volume has Random and
 Structured), so 2D and Volume wrappers pass their own option list to the
 shared Focus views. Once a 2D Randomize has run, the Focus label always
 shows the focus it used as a "Last used: Maze" summary, like the visual

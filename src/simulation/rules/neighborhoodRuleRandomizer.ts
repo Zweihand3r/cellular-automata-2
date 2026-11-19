@@ -16,7 +16,8 @@ export type NativeRuleProfileId =
   | 'phoenix'
   | 'sparse-geometry'
   | 'traces'
-  | 'unshaped';
+  | 'unshaped'
+  | 'waves';
 
 export type VolumeRuleProfileId =
   | 'cloud'
@@ -104,6 +105,10 @@ function createRuleForProfile(
 
   if (profile === 'unshaped') {
     return createUnshapedRule(context);
+  }
+
+  if (profile === 'waves') {
+    return createWavesRule();
   }
 
   if (profile === 'domain') {
@@ -237,6 +242,27 @@ function createTracesRule() {
       ...rangeCounts(3, 5),
       ...[0, 6, 7, 8].filter(() => rollChance(0.25)),
     ] as RuleNeighborCount[]),
+  };
+}
+
+// Excitable media in Moore 8 (the Waves focus's only neighbourhood),
+// modelled on Spirals and Xtasy: births at 2 neighbours plus a few of 3 to
+// 6, and survival at 1, often with 4 (and 5, 6). Cells die almost at once, so
+// live fronts sweep the grid trailing refractory bands as rings and spirals.
+// Births without 2, or survival without 1, seldom wave.
+function createWavesRule() {
+  const survivalRoll = Math.random();
+
+  return {
+    birth: dedupeSortCounts([
+      2,
+      ...([[3, 0.5], [4, 0.3], [5, 0.3], [6, 0.2]] as const)
+        .filter(([, chance]) => rollChance(chance))
+        .map(([count]) => count),
+    ] as RuleNeighborCount[]),
+    survival: (survivalRoll < 0.2
+      ? [1]
+      : survivalRoll < 0.7 ? [1, 4] : [1, 4, 5, 6]) as RuleNeighborCount[],
   };
 }
 
