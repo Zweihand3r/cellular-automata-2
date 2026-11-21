@@ -1,4 +1,7 @@
 import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
+import type { SeedAgeStampMode } from '../../constants/seedOptions';
+import { createFullVolumeSeedRegion } from '../../simulation/seeding/seedRegion';
+import type { VolumeSeedRegion } from '../../simulation/seeding/seedTypes';
 import {
   createRandomizedVolumeSeedSettings,
   type VolumeSeedRandomizerTarget,
@@ -9,11 +12,6 @@ import {
 import {
   VOLUME_SEED_PRESETS,
 } from '../../simulation/volume/seeding/volumeSeedPresets';
-import { createFullVolumeSeedRegion } from '../../simulation/seeding/seedRegion';
-import type {
-  VolumeSeedRegion,
-} from '../../simulation/seeding/seedTypes';
-import type { SeedAgeStampMode } from '../../constants/seedOptions';
 import type {
   VolumeSeedPreset,
 } from '../../simulation/volume/seeding/volumeSeedTypes';
@@ -71,9 +69,13 @@ export function createFocusVolumeSeedPatch(
 ): Partial<VolumeInstrumentState> {
   switch (focus) {
     case 'random':
-      return createRandomVolumeSeedPatch(state, locks);
+      return createPresetPoolVolumeSeedPatch(state, locks, VOLUME_SEED_PRESETS);
     case 'structured':
-      return createStructuredVolumeSeedPatch(state, locks);
+      return createPresetPoolVolumeSeedPatch(
+        state,
+        locks,
+        STRUCTURED_VOLUME_SEED_PRESETS,
+      );
     case 'kaleidoscope':
       return createPresetPoolVolumeSeedPatch(
         state,
@@ -112,34 +114,6 @@ function createPresetPoolVolumeSeedPatch(
     target ? VOLUME_SEED_PRESETS : presets,
     target,
     options,
-  );
-}
-
-function createRandomVolumeSeedPatch(
-  state: VolumeInstrumentState,
-  locks: VolumeRandomizerLocks,
-): Partial<VolumeInstrumentState> {
-  return createVolumeSeedPatch(
-    state,
-    locks,
-    VOLUME_SEED_PRESETS,
-    resolveVolumeSeedRandomizerTarget(state, locks),
-  );
-}
-
-function createStructuredVolumeSeedPatch(
-  state: VolumeInstrumentState,
-  locks: VolumeRandomizerLocks,
-): Partial<VolumeInstrumentState> {
-  const target = resolveVolumeSeedRandomizerTarget(state, locks);
-
-  return createVolumeSeedPatch(
-    state,
-    locks,
-    target
-      ? VOLUME_SEED_PRESETS
-      : STRUCTURED_VOLUME_SEED_PRESETS,
-    target,
   );
 }
 

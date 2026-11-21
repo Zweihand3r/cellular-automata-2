@@ -96,7 +96,7 @@ density per rule between 0.2 and 0.5, never birth 0); Random and the Forms draw
 it in both instruments, but no preset is tagged with it. The `domain` profile
 writes live/dead-symmetric rules near the majority vote (survival mirrors
 birth), surveyed on the four 2D neighbourhoods; in 3D they die out or strobe, so
-Volume Variations give it no weight, while Volume Random and Structured keep it
+Volume Variations give it no weight, while Volume Random and the Forms keep it
 for range. Presets that this app's own survey derived from a catalogued rule
 (the BelZhab Sediment variants) use the `experiment` tier, notation names, and
 the source rule's reference.
