@@ -30,8 +30,8 @@ belongs to that shared utility.
 A family with N presets of weight W has total weight N × W; this is not a fixed
 marginal family share. Adding a preset changes its effective probability.
 
-Seed adapters own focus subsets (Structured, Kaleidoscope, Maze, Bloom, Circuit,
-Traces, Domains, Waves, Volume Structured) and lock targets. Resolve
+Seed adapters own focus subsets (Structured, Kaleidoscope, Organic, Maze, Bloom,
+Circuit, Traces, Domains, Waves, Volume Structured) and lock targets. Resolve
 variant/pattern/source fallback pools before weighting. A nonempty all-zero pool
 is a configuration error, including for locked patterns; never relax a target or
 expand focus eligibility to recover. Fixed/image retention, region clamping,
@@ -56,13 +56,13 @@ through a global or section roll, lock it. 2D focuses come in two groups
 (`INSTRUMENT_RANDOMIZER_VARIED_FOCUS_IDS`). Varied focuses keep rules open for
 wide-ranging results: Random explores without steering toward any look (its
 generated rules leave maze, bloom, domain, circuit, trace, and wave rules to
-their focuses), Structured orders seeds and visuals, and Kaleidoscope keeps
-seeds and regions symmetric. Tuned focuses (Maze, Bloom, Circuit, Traces,
-Domains, Waves) shape every unlocked section toward one look. No focus bypasses
-locks, retained fixed/image seeds, or the current region on/off state. 2D offers
-Any (the default) and both groups; Volume offers Random and Structured.
-Focus-keyed config records need an entry for every focus of their instrument;
-Any has none of its own.
+their focuses), Structured orders seeds and visuals, Kaleidoscope keeps seeds
+and regions symmetric, and Organic softens seeds, regions, and visuals. Tuned
+focuses (Maze, Bloom, Circuit, Traces, Domains, Waves) shape every unlocked
+section toward one look. No focus bypasses locks, retained fixed/image seeds, or
+the current region on/off state. 2D offers Any (the default) and both groups;
+Volume offers Random and Structured. Focus-keyed config records need an entry
+for every focus of their instrument; Any has none of its own.
 
 Any picks one focus for each Randomize and Force Randomize by fixed shares: each
 focus gets its group's weight in `anyFocusGroupWeights` split evenly over the
@@ -70,13 +70,13 @@ whole group (varied and tuned half each, so each varied focus comes up more
 often than each tuned one). Focuses that do not support the neighbourhood the
 roll keeps then drop out and the rest keep their relative odds, so a locked Von
 Neumann 4 picks a varied focus or Domains (about 14%) rather than handing
-Domains the whole tuned half; a custom mask picks Random, Structured, or (when
-the mask is mirror-symmetric) Kaleidoscope. Every Randomize action records the
-focus it used (`lastUsedFocus`, session only): Any's pick, the chosen focus, or
-its Random fallback. Under Any, the Rule, Seed, and Visual buttons reuse it
-while it still supports the neighbourhood they keep, so a Seed roll after a
-Circuit roll gets Circuit seeds; otherwise they pick first. Prefer curated rules
-applies to whichever focus is used, Random included.
+Domains the whole tuned half; a custom mask picks Random, Structured, Organic,
+or (when the mask is mirror-symmetric) Kaleidoscope. Every Randomize action
+records the focus it used (`lastUsedFocus`, session only): Any's pick, the
+chosen focus, or its Random fallback. Under Any, the Rule, Seed, and Visual
+buttons reuse it while it still supports the neighbourhood they keep, so a Seed
+roll after a Circuit roll gets Circuit seeds; otherwise they pick first. Prefer
+curated rules applies to whichever focus is used, Random included.
 
 Each 2D focus supports the neighbourhoods its `rule.neighborhoodWeights` give
 weight ([focusSupport.ts](focusSupport.ts)); varied focuses support every one,
@@ -124,6 +124,15 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   are none or radial. Region layouts are centred ellipses, rectangles,
   diamonds, and rings only (`region.centeredLayoutChance` is 1 for it).
   Visuals use Random's mixes.
+- **Organic (2D, varied):** any rule (Random's sources and profiles) on
+  clustered noise (Soft Clusters, Large Islands, Cloud Gaps, with the usual
+  parameter mutation). Region layouts favour clustered noise, marble, and
+  cracks, with soft waves, ellipses, and rings; no straight or angular cuts.
+  Visuals colour both sides with mostly looping, smooth gradients (Plasma,
+  Loop/Fade, Cycle). Rules soon reshape the seed, so the organic character
+  lives mainly in the regions and visuals; presets tagged `organic` mostly
+  flood or stay dense (only Amoeba keeps organic blobs), so they are not
+  favoured.
 - **Maze (2D):** Curated and Variation anchors come from presets tagged
   `maze` (Maze, Mazectric, Maze with Mice, B2/S2345, all Moore 8);
   Procedural uses only the `maze` profile. Moore 8 only. Seeds are presets
@@ -204,7 +213,8 @@ of 38), and most misses are Fireworks and Spirals rolls that read as waves but
 fall under its thresholds; 3 died out. Structured is varied by design: of 96
 rolls, 30 churned, 30 settled or went quiet, 34 died out on thin seeds, and 2
 filled. Kaleidoscope: all 144 rolls stayed symmetric; 44 churned, 47 settled or
-went quiet, 41 died out, and 12 filled.
+went quiet, 41 died out, and 12 filled. Organic: of 96 rolls, 37 churned, 42
+settled or went quiet, 11 died out, and 6 filled.
 
 ## Rules and regions
 
@@ -217,9 +227,9 @@ With 2D regions enabled, global randomization independently generates both
 unlocked rules from the Focus and curated preference; Region B has a separate
 lock and a short retry when it exactly matches A. Rule-section randomization
 targets A. The layout lock protects the whole selector. Layout rolls preserve
-inversion; Maze and Structured exclude organic layouts, and Kaleidoscope uses
-only centred symmetric ones. Position distributions and other region parameters
-belong to [regionRandomizer.ts](regionRandomizer.ts).
+inversion; Maze and Structured exclude organic layouts, Organic favours them,
+and Kaleidoscope uses only centred symmetric ones. Position distributions and
+other region parameters belong to [regionRandomizer.ts](regionRandomizer.ts).
 
 ## Visuals and ownership
 

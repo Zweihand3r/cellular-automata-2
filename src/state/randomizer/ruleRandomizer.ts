@@ -80,6 +80,7 @@ const FOCUS_CURATED_RULE_TRAITS: Readonly<
   random: null,
   structured: null,
   kaleidoscope: null,
+  organic: null,
   maze: ['maze'],
   bloom: ['blooming'],
   circuit: ['circuit'],

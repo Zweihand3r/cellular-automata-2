@@ -135,6 +135,17 @@ const KALEIDOSCOPE_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
   KALEIDOSCOPE_SEED_PRESET_IDS.has(preset.id),
 );
 
+// Soft, clustered noise: blobs, islands, and cloud gaps instead of grain or
+// geometry. Rules stay open, so results vary widely.
+const ORGANIC_SEED_PRESET_IDS = new Set([
+  'soft-clusters',
+  'large-islands',
+  'cloud-gaps',
+]);
+const ORGANIC_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
+  ORGANIC_SEED_PRESET_IDS.has(preset.id),
+);
+
 // Wave fronts start from broken edges: noise, clustered noise, and spiral
 // shapes. Straight edges and filled boxes send flat fronts that meet and
 // cancel, so the grid often dies.
@@ -193,6 +204,8 @@ export function createFocusSeedPatch(
         ageStampWeights: RANDOMIZER_CONFIG['2d'].seed.kaleidoscope.ageStampWeights,
         region: createFullSeedRegion(state.gridMetrics),
       });
+    case 'organic':
+      return createPresetPoolSeedPatch(state, locks, ORGANIC_SEED_PRESETS);
     case 'maze':
       return createMazeSeedPatch(state, locks);
     case 'bloom':

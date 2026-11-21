@@ -328,7 +328,40 @@ const WAVES_TONAL_STYLE_WEIGHTS = {
   contrast: 1, rise: 1, 'loop-fade': 1,
 } as const satisfies Weights<TonalGradientStyleId>;
 
-// Random's broad mixes, shared by the varied Kaleidoscope.
+// Organic pictures are soft and flowing: both sides coloured, gradients
+// that loop so blobs and veins keep shifting.
+const ORGANIC_COMPOSITION_WEIGHTS = {
+  'base-only': 0,
+  age: 20,
+  refractory: 0,
+  trails: 15,
+  'age-refractory': 10,
+  'age-trails': 25,
+  'refractory-trails': 10,
+  'all-layers': 20,
+} as const satisfies Weights<VisualCompositionId>;
+
+// Smooth, looping styles first (Plasma, Loop/Fade, Cycle); crisp sweeps stay
+// rare.
+const ORGANIC_FAMILY_STRATEGY_WEIGHTS = {
+  plasma: 0.2,
+  'loop-fade': 0.2,
+  cycle: 0.2,
+  'burn-in': 0.1,
+  'rise-fall': 0.1,
+  'flare-echo': 0.1,
+  divergence: 0.05,
+  heatmap: 0.025,
+  polarity: 0.025,
+} as const satisfies Weights<VisualFamilyStrategyId>;
+
+// Looping and fading tonal styles; no hard contrast.
+const ORGANIC_TONAL_STYLE_WEIGHTS = {
+  'loop-fade': 2, pulse: 2, fade: 1, echo: 1, 'rise-fall': 1, 'flare-echo': 1,
+  rise: 1, flare: 1, contrast: 0,
+} as const satisfies Weights<TonalGradientStyleId>;
+
+// Random's broad mixes, shared by the varied Kaleidoscope and Organic.
 const RANDOM_COMPOSITION_WEIGHTS = {
   'base-only': 5,
   age: 15,
@@ -387,6 +420,7 @@ export const RANDOMIZER_CONFIG = {
         waves: WAVES_COMPOSITION_WEIGHTS,
         structured: STRUCTURED_COMPOSITION_WEIGHTS,
         kaleidoscope: RANDOM_COMPOSITION_WEIGHTS,
+        organic: ORGANIC_COMPOSITION_WEIGHTS,
       },
       familyStrategyWeights: {
         random: RANDOM_FAMILY_STRATEGY_WEIGHTS,
@@ -398,6 +432,7 @@ export const RANDOMIZER_CONFIG = {
         waves: WAVES_FAMILY_STRATEGY_WEIGHTS,
         structured: STRUCTURED_FAMILY_STRATEGY_WEIGHTS,
         kaleidoscope: RANDOM_FAMILY_STRATEGY_WEIGHTS,
+        organic: ORGANIC_FAMILY_STRATEGY_WEIGHTS,
       },
       ageArchetypeWeights: { pulse: 0.35, flow: 0.25, rise: 0.2, flare: 0.2 },
       refractoryArchetypeWeights: { flow: 0.42, fade: 0.33, stain: 0.25 },
@@ -408,6 +443,7 @@ export const RANDOMIZER_CONFIG = {
       afterRefractoryChance: {
         random: 0.65, maze: 0.65, bloom: 0.65, circuit: 0.65, traces: 0.25,
         domains: 0.65, waves: 0.9, structured: 1, kaleidoscope: 0.65,
+        organic: 0.65,
       },
       tonal: {
         styleWeights: {
@@ -420,6 +456,7 @@ export const RANDOMIZER_CONFIG = {
           waves: WAVES_TONAL_STYLE_WEIGHTS,
           structured: STRUCTURED_TONAL_STYLE_WEIGHTS,
           kaleidoscope: RANDOM_TONAL_STYLE_WEIGHTS,
+          organic: ORGANIC_TONAL_STYLE_WEIGHTS,
         },
         refractoryChance: 0.45,
       },
@@ -447,10 +484,11 @@ export const RANDOMIZER_CONFIG = {
         // The waves profile waves about as reliably as the presets; changing
         // one count of a wave rule often stops it, so Variations are off.
         waves: { curated: 0.4, variation: 0, procedural: 0.6 },
-        // Structured and Kaleidoscope shape seeds, regions, and visuals, not
-        // rules, so they take Random's source mix.
+        // Structured, Kaleidoscope, and Organic shape seeds, regions, and
+        // visuals, not rules, so they take Random's source mix.
         structured: { curated: 0.55, variation: 0.3, procedural: 0.15 },
         kaleidoscope: { curated: 0.55, variation: 0.3, procedural: 0.15 },
+        organic: { curated: 0.55, variation: 0.3, procedural: 0.15 },
       },
       neighborhoodWeights: {
         random: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
@@ -466,6 +504,7 @@ export const RANDOMIZER_CONFIG = {
         waves: { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
         structured: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
         kaleidoscope: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
+        organic: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
       },
       stateFamilyWeights: {
         random: DEFAULT_STATE_FAMILY_WEIGHTS,
@@ -479,6 +518,7 @@ export const RANDOMIZER_CONFIG = {
         waves: { binary: 0, generations: 1 },
         structured: DEFAULT_STATE_FAMILY_WEIGHTS,
         kaleidoscope: DEFAULT_STATE_FAMILY_WEIGHTS,
+        organic: DEFAULT_STATE_FAMILY_WEIGHTS,
       },
       stateCountBandWeights: {
         random: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
@@ -494,6 +534,7 @@ export const RANDOMIZER_CONFIG = {
         waves: { short: 0.3, medium: 0.7, long: 0 },
         structured: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
         kaleidoscope: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
+        organic: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
       },
       proceduralProfileWeights: {
         random: RANDOM_PROCEDURAL_PROFILE_WEIGHTS,
@@ -529,6 +570,7 @@ export const RANDOMIZER_CONFIG = {
           waves: 0,
         },
         kaleidoscope: RANDOM_PROCEDURAL_PROFILE_WEIGHTS,
+        organic: RANDOM_PROCEDURAL_PROFILE_WEIGHTS,
       },
     },
     region: {
@@ -537,12 +579,13 @@ export const RANDOMIZER_CONFIG = {
       centeredLayoutChance: {
         random: 2 / 3, structured: 2 / 3, kaleidoscope: 1, maze: 2 / 3,
         bloom: 2 / 3, circuit: 2 / 3, traces: 2 / 3, domains: 2 / 3,
-        waves: 2 / 3,
+        waves: 2 / 3, organic: 2 / 3,
       },
       equalAreaChance: 0.65,
       equalAspectChance: {
         random: 0.75, maze: 0.9, bloom: 0.9, circuit: 0.75, traces: 0.75,
         domains: 0.75, waves: 0.75, structured: 0.9, kaleidoscope: 0.75,
+        organic: 0.75,
       },
       layoutWeights: {
         random: {
@@ -664,6 +707,21 @@ export const RANDOMIZER_CONFIG = {
           'clustered-noise': 0,
           marble: 0,
           cracks: 0,
+        },
+        // Organic layouts first, with soft waves, ellipses, and rings; no
+        // straight or angular cuts.
+        organic: {
+          line: 0,
+          band: 0,
+          wave: 2,
+          ellipse: 1,
+          rectangle: 0,
+          diamond: 0,
+          rings: 1,
+          spokes: 0,
+          'clustered-noise': 3,
+          marble: 3,
+          cracks: 3,
         },
       },
     },

@@ -37,6 +37,7 @@ export const RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS: readonly RandomizerFocusOption
   createInstrumentFocusOption('random', 'Random'),
   createInstrumentFocusOption('structured', 'Structured'),
   createInstrumentFocusOption('kaleidoscope', 'Kaleidoscope'),
+  createInstrumentFocusOption('organic', 'Organic'),
   createInstrumentFocusOption('maze', 'Maze'),
   createInstrumentFocusOption('bloom', 'Bloom'),
   createInstrumentFocusOption('circuit', 'Circuit'),

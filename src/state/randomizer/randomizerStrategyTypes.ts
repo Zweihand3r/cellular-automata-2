@@ -7,14 +7,15 @@ import type {
 } from '../../simulation/rules/ruleRandomizerContract';
 
 // Global randomizer strategies. Varied focuses (Random, Structured,
-// Kaleidoscope) keep rules open and shape at most seeds and visuals; tuned
-// focuses shape every unlocked section toward one look. 2D and Volume keep
-// separate lists: Maze, Bloom, Circuit, Traces, Domains, and Waves are 2D
-// only, and Volume's Structured is its own focus.
+// Kaleidoscope, Organic) keep rules open and shape at most seeds, regions,
+// and visuals; tuned focuses shape every unlocked section toward one look.
+// 2D and Volume keep separate lists: Maze, Bloom, Circuit, Traces, Domains,
+// and Waves are 2D only, and Volume's Structured is its own focus.
 export const INSTRUMENT_RANDOMIZER_FOCUS_IDS = [
   'random',
   'structured',
   'kaleidoscope',
+  'organic',
   'maze',
   'bloom',
   'circuit',
@@ -35,6 +36,7 @@ export const INSTRUMENT_RANDOMIZER_VARIED_FOCUS_IDS = [
   'random',
   'structured',
   'kaleidoscope',
+  'organic',
 ] as const satisfies readonly InstrumentRandomizerFocus[];
 export type InstrumentRandomizerFocusGroup = 'varied' | 'tuned';
 export type VolumeRandomizerFocus =
