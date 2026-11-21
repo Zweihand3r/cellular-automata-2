@@ -98,8 +98,15 @@ writes live/dead-symmetric rules near the majority vote (survival mirrors
 birth), surveyed on the four 2D neighbourhoods; in 3D they die out or strobe, so
 Volume Variations give it no weight, while Volume Random and the Forms keep it
 for range. Presets that this app's own survey derived from a catalogued rule
-(the BelZhab Sediment variants) use the `experiment` tier, notation names, and
-the source rule's reference.
+(the BelZhab Sediment variants, and Volume's app-survey crystals) use the
+`experiment` tier and the source rule's reference; 2D ones take notation names,
+while Volume's preset select shows names only, so its crystals take descriptive
+ones. Volume Crystal's `crystal-growth` profile, tuned for Von Neumann 6, births
+from one neighbour plus up to two higher counts (never 2 and 3 together, which
+grow a solid block) and keeps every count alive, so a crystal grows from a small
+seed and freezes; it models no preset family, so research tags never use it.
+Volume catalogue traits are look tags for Volume Patterns (`crystal`), separate
+from the research profiles.
 
 Orchestration, lock policy, and regional randomization belong to
 [state/randomizer](../../state/randomizer/README.md). Runtime code must not

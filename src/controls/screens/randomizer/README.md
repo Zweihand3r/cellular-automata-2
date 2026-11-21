@@ -11,23 +11,24 @@ Randomize selector offers Any/Curated/Variations/Procedural (the internal rule
 labelled Styles. Focus options differ per instrument (2D has Any and Random,
 then a Forms group of Structured, Kaleidoscope, and Organic and a Patterns group
 of Maze, Bloom, Circuit, Traces, Domains, and Waves; Volume has Any and Random,
-then a Forms group of Structured, Kaleidoscope, and Organic), so 2D and Volume
-wrappers pass their own option list to the shared Focus views. Focus selects
-show groups as labelled sections (`createFocusSelectItems`), and the toolbar
-Focus list prefixes each grouped option with its group's initial, as rule
-presets show B and G. Once a Randomize has run, the Focus label always shows the
-focus it used as a "Last used: Maze" summary, like the visual style row's, even
-when the select now shows another focus; the toolbar Focus trigger adds it to
-its label.
+then a Forms group of Structured, Kaleidoscope, and Organic and a Patterns group
+of Crystal), so 2D and Volume wrappers pass their own option list to the shared
+Focus views. Focus selects show groups as labelled sections
+(`createFocusSelectItems`), and the toolbar Focus list prefixes each grouped
+option with its group's initial, as rule presets show B and G. Once a Randomize
+has run, the Focus label always shows the focus it used as a "Last used: Maze"
+summary, like the visual style row's, even when the select now shows another
+focus; the toolbar Focus trigger adds it to its label.
 
-When rolls keep a neighbourhood the 2D Focus does not support (see
-[focus support](../../../state/randomizer/README.md#global-focus)), a
-control override note under Focus says rolls there use Random; its
-neighbourhood name (Moore 8 when the Focus supports it) is an inline button
-that switches to it, as the Neighborhood select would. The toolbar Focus
-trigger adds the note's text to its label. It shows only while global rolls
-keep the neighbourhood (Rule or Neighborhood locked); the Focus selection
-itself never changes.
+When rolls keep a neighbourhood the Focus does not support (see [focus
+support](../../../state/randomizer/README.md#global-focus)), a control override
+note under Focus says rolls there use Random; its neighbourhood name (Moore 8
+when the Focus supports it) is an inline button that switches to it, as the
+Neighborhood select would. The toolbar Focus trigger adds the note's text to its
+label. It shows only while global rolls keep the neighbourhood (Rule or
+Neighborhood locked); the Focus selection itself never changes. Volume shows the
+same note (Crystal needs Von Neumann 6); both instruments share
+`UnsupportedFocusNoteView` and its text.
 
 Only Focus, Prefer curated rules, and locks shape global and section rolls; a
 section roll is a global roll limited to that section. The switch sits under

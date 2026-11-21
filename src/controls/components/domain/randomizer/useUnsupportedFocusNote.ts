@@ -11,14 +11,14 @@ import type { InstrumentRandomizerFocus } from '../../../../state/randomizer/ran
 import { useInstrumentStore } from '../../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../../state/useRandomizerStore';
 import { RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS } from './randomizerControlOptions';
+import {
+  describeUnsupportedFocusNote,
+  type UnsupportedFocusNoteViewContent,
+} from './unsupportedFocusNoteText';
 
-export type UnsupportedFocusNoteContent = {
-  focusLabel: string;
-  // True when the suggestion is the only neighbourhood the Focus supports.
-  onlySupportedNeighborhood: boolean;
+export type UnsupportedFocusNoteContent = UnsupportedFocusNoteViewContent & {
   // Moore 8 when the Focus supports it, its first supported one otherwise.
   suggestedNeighborhoodId: StandardRuleNeighborhoodId;
-  suggestedNeighborhoodLabel: string;
   // Plain-text form for labels.
   text: string;
 };
@@ -55,15 +55,15 @@ function describeUnsupportedFocus(
   const suggestedNeighborhoodLabel = getRuleNeighborhood(
     suggestedNeighborhoodId,
   ).label;
-  const onlySupportedNeighborhood = supported.length === 1;
+  const note = {
+    focusLabel,
+    onlySupportedNeighborhood: supported.length === 1,
+    suggestedNeighborhoodLabel,
+  };
 
   return {
-    focusLabel,
-    onlySupportedNeighborhood,
+    ...note,
     suggestedNeighborhoodId,
-    suggestedNeighborhoodLabel,
-    text: onlySupportedNeighborhood
-      ? `${focusLabel} needs ${suggestedNeighborhoodLabel}, so Randomize uses the Random focus.`
-      : `${focusLabel} doesn't support this neighborhood, so Randomize uses the Random focus. Switch to ${suggestedNeighborhoodLabel}.`,
+    text: describeUnsupportedFocusNote(note),
   };
 }

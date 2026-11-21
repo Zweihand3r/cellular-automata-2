@@ -4,6 +4,7 @@ import {
 } from '../components/domain/randomizer/RandomizerActionBar';
 import { VOLUME_RANDOMIZER_FOCUS_OPTIONS } from '../components/domain/randomizer/randomizerControlOptions';
 import { useVolumeLastUsedFocusSummary } from './useVolumeLastUsedFocusSummary';
+import { VolumeUnsupportedFocusNote } from './VolumeUnsupportedFocusNote';
 
 export function VolumeRandomizerActionBar({
   onConfigure,
@@ -37,6 +38,7 @@ export function VolumeRandomizerActionBar({
 
   return (
     <RandomizerActionBarView
+      focusNote={<VolumeUnsupportedFocusNote />}
       focusSummary={focusSummary}
       focusOptions={VOLUME_RANDOMIZER_FOCUS_OPTIONS}
       onConfigure={onConfigure}

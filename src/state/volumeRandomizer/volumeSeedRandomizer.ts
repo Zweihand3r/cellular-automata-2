@@ -42,12 +42,26 @@ const STRUCTURED_VOLUME_SEED_PRESETS = VOLUME_SEED_PRESETS.filter(
   ),
 );
 
+// Focus seed pools may set their own region, age-stamp mix, inversion, and
+// mutation chance; omitted ones use the configured or current value.
+type VolumeSeedPoolOptions = {
+  ageStampWeights?: Weights<SeedAgeStampMode>;
+  inverted?: boolean;
+  mutationChance?: number;
+  region?: VolumeSeedRegion;
+};
+
 // Shapes on the full volume stay mirror-symmetric about its centre, and
 // unchanged when axes swap, at every cube size even with parameter mutation;
 // planes and lattices do so only at some sizes. A filled box fills the whole
 // volume and dies out under most rules.
 const KALEIDOSCOPE_VOLUME_SEED_PRESETS = VOLUME_SEED_PRESETS.filter(
   (preset) => preset.patternId === 'shape' && preset.id !== 'volume-filled-box',
+);
+
+// Crystal grows from a small filled box at the volume's centre.
+const CRYSTAL_VOLUME_SEED_PRESETS = VOLUME_SEED_PRESETS.filter(
+  (preset) => preset.id === 'volume-filled-box',
 );
 
 // Soft, clustered noise: blobs, islands, and cloud gaps instead of grain or
@@ -92,7 +106,35 @@ export function createFocusVolumeSeedPatch(
         locks,
         ORGANIC_VOLUME_SEED_PRESETS,
       );
+    case 'crystal':
+      return createPresetPoolVolumeSeedPatch(
+        state,
+        locks,
+        CRYSTAL_VOLUME_SEED_PRESETS,
+        {
+          ageStampWeights: RANDOMIZER_CONFIG['3d'].seed.crystal.ageStampWeights,
+          // An inverted point seed would fill the volume.
+          inverted: false,
+          mutationChance: 0,
+          region: createCrystalSeedRegion(state.gridDimensions.width),
+        },
+      );
   }
+}
+
+// One or three cells across on odd volume sizes, two or four on even ones,
+// so the box sits exactly on the centre and the crystal stays symmetric.
+function createCrystalSeedRegion(gridSize: number): VolumeSeedRegion {
+  const side = (gridSize % 2) + (Math.random() < 0.5 ? 0 : 2) || 2;
+
+  return {
+    depth: side,
+    height: side,
+    width: side,
+    xOffset: 0,
+    yOffset: 0,
+    zOffset: 0,
+  };
 }
 
 // A locked seed mode keeps its whole pattern family, not the focus subset;
@@ -101,10 +143,7 @@ function createPresetPoolVolumeSeedPatch(
   state: VolumeInstrumentState,
   locks: VolumeRandomizerLocks,
   presets: readonly VolumeSeedPreset[],
-  options: {
-    ageStampWeights?: Weights<SeedAgeStampMode>;
-    region?: VolumeSeedRegion;
-  } = {},
+  options: VolumeSeedPoolOptions = {},
 ): Partial<VolumeInstrumentState> {
   const target = resolveVolumeSeedRandomizerTarget(state, locks);
 
@@ -122,10 +161,7 @@ function createVolumeSeedPatch(
   locks: VolumeRandomizerLocks,
   presets: readonly VolumeSeedPreset[],
   target: VolumeSeedRandomizerTarget | undefined,
-  options: {
-    ageStampWeights?: Weights<SeedAgeStampMode>;
-    region?: VolumeSeedRegion;
-  } = {},
+  options: VolumeSeedPoolOptions = {},
 ) {
   const settings = createRandomizedVolumeSeedSettings({
     ageStampMode: resolveRandomSeedAgeStampMode(
@@ -134,7 +170,8 @@ function createVolumeSeedPatch(
       options.ageStampWeights,
     ),
     dimensions: state.gridDimensions,
-    inverted: state.seedInverted,
+    inverted: options.inverted ?? state.seedInverted,
+    mutationChance: options.mutationChance,
     presets,
     region: locks.seedRegion ? state.seedRegion : options.region,
     target,

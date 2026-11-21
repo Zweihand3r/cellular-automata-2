@@ -31,13 +31,13 @@ A family with N presets of weight W has total weight N × W; this is not a fixed
 marginal family share. Adding a preset changes its effective probability.
 
 Seed adapters own focus subsets (Structured, Kaleidoscope, Organic, Maze, Bloom,
-Circuit, Traces, Domains, Waves, and Volume's Structured, Kaleidoscope, and
-Organic) and lock targets. Resolve variant/pattern/source fallback pools before
-weighting. A nonempty all-zero pool is a configuration error, including for
-locked patterns; never relax a target or expand focus eligibility to recover.
-Fixed/image retention, region clamping, parameter mutation/stabilization, and
-application remain in their owners. Per-call `mutationChance` overrides remain
-supported; Domains passes 0.
+Circuit, Traces, Domains, Waves, and Volume's Structured, Kaleidoscope, Organic,
+and Crystal) and lock targets. Resolve variant/pattern/source fallback pools
+before weighting. A nonempty all-zero pool is a configuration error, including
+for locked patterns; never relax a target or expand focus eligibility to
+recover. Fixed/image retention, region clamping, parameter
+mutation/stabilization, and application remain in their owners. Per-call
+`mutationChance` overrides remain supported; Domains passes 0.
 
 Variant is tied to Mode in both instruments ([lockPolicy.ts](lockPolicy.ts) and
 its Volume twin): locking Variant also locks Mode at once, and unlocking Mode
@@ -64,28 +64,31 @@ Patterns promise a behaviour. Patterns (Maze, Bloom, Circuit, Traces, Domains,
 Waves) shape every unlocked section toward one kind of behaviour. No focus
 bypasses locks, retained fixed/image seeds, or the current region on/off state.
 2D offers Any (the default, a matched roll), Random, and both groups; Volume
-offers Any (the default), Random, and the three Forms
-(`VOLUME_RANDOMIZER_FOCUS_GROUPS`) with its own pools and mixes, and no Patterns
-yet. Focus-keyed config records need an entry for every focus of their
-instrument; Any has none of its own.
+offers Any (the default), Random, the three Forms, and the Crystal Pattern
+(`VOLUME_RANDOMIZER_FOCUS_GROUPS`) with its own pools and mixes. Focus-keyed
+config records need an entry for every focus of their instrument; Any has none
+of its own.
 
 Any picks one focus for each Randomize and Force Randomize by fixed shares: each
 focus gets its pool's weight in `anyFocusGroupWeights` split evenly over the
 whole pool (Random alone 1, Forms 3, Patterns 4, so Random and each Form come up
-one Randomize in eight and each Pattern one in twelve; in Volume, Random and
-each Form come up one Randomize in four). Both instruments share the picking
-([anyFocus.ts](anyFocus.ts)). Focuses that do not support the neighbourhood the
-roll keeps then drop out and the rest keep their relative odds, so a locked Von
-Neumann 4 picks Random, a Form, or Domains (about 14%) rather than handing
-Domains the whole Patterns share; a custom mask picks Random, Structured,
-Organic, or (when the mask is mirror-symmetric) Kaleidoscope. Every Randomize
-action records the focus it used (`lastUsedFocus`, session only): Any's pick,
-the chosen focus, or its Random fallback. Under Any, the Rule, Seed, and Visual
-buttons reuse it while it still supports the neighbourhood they keep, so a Seed
-roll after a Circuit roll gets Circuit seeds; otherwise they pick first. Volume
-records and reuses its pick the same way; its focuses support both
-neighbourhoods, so nothing falls back. Prefer curated rules applies to whichever
-focus is used, Random included.
+one Randomize in eight and each Pattern one in twelve; in Volume, Random, each
+Form, and Crystal come up one Randomize in five while Crystal is its only
+Pattern). Both instruments share the picking ([anyFocus.ts](anyFocus.ts)).
+Focuses that do not support the neighbourhood the roll keeps then drop out and
+the rest keep their relative odds, so a locked Von Neumann 4 picks Random, a
+Form, or Domains (about 14%) rather than handing Domains the whole Patterns
+share; a custom mask picks Random, Structured, Organic, or (when the mask is
+mirror-symmetric) Kaleidoscope. Every Randomize action records the focus it used
+(`lastUsedFocus`, session only): Any's pick, the chosen focus, or its Random
+fallback. Under Any, the Rule, Seed, and Visual buttons reuse it while it still
+supports the neighbourhood they keep, so a Seed roll after a Circuit roll gets
+Circuit seeds; otherwise they pick first. Volume records, reuses, and falls back
+the same way
+([volumeFocusSupport.ts](../volumeRandomizer/volumeFocusSupport.ts)): Random and
+the Forms support both neighbourhoods and Crystal Von Neumann 6 only, so a
+locked Moore 26 makes Crystal use Random and leaves it out of Any. Prefer
+curated rules applies to whichever focus is used, Random included.
 
 Each 2D focus supports the neighbourhoods its `rule.neighborhoodWeights` give
 weight ([focusSupport.ts](focusSupport.ts)); Random and the Forms support every
@@ -180,6 +183,18 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   (Plasma, Loop/Fade, Cycle). Volume has no region layouts, so churning rules
   soon turn the volume into a textured block; the organic character shows best
   on rules that settle or stay sparse.
+- **Crystal (Volume, Pattern):** Von Neumann 6 only; Moore 26 growth fronts are
+  cubic, so its crystals are textured cubes that keep churning. Curated anchors
+  come from presets tagged `crystal`: Crystal Growth 1 (B13) and five app-survey
+  crystals, Octahedron (B1), Faceted (B12), Block (B14), Smooth (B125), and
+  Etched (B135), all with every count surviving. Procedural uses the
+  `crystal-growth` profile (birth from one neighbour plus up to two higher
+  counts, every count surviving), binary only, so grown cells hold. Variations
+  are off. The seed is a small filled box on the centre, one or three cells
+  across on odd volume sizes and two or four on even ones, never inverted or
+  mutated and without an age stamp, so the crystal stays symmetric. Visuals are
+  age-led with mostly looping age, so growth rings repeat across the grown
+  crystal. Crystals grow until they reach the volume's walls and then freeze.
 - **Bloom (2D):** Curated and Variation anchors come from presets tagged
   `blooming` (Life without Death family, H-trees, Coral, and similar Moore 8
   growth rules); Procedural uses the `bloom` profile. Moore 8 only. The seed
@@ -255,7 +270,15 @@ settled or went quiet, 11 died out, and 6 filled. Volume at 40³ and 41³, 200
 steps (128 rolls each): Kaleidoscope boards all stayed symmetric; 61 churned, 1
 settled, 43 died out, and 23 filled. Organic: 85 churned, 5 settled, 25 died
 out, and 13 filled. With the same 60 rule draws on each shape, a filled box died
-out 50 times and the other shapes 15 to 28 times.
+out 50 times and the other shapes 15 to 28 times. Crystal at 48³ and 49³, 80
+steps, Prefer curated rules off: of 72 rolls, 69 grew a crystal that froze, 1
+grew a solid block, and 2 were still growing; every board stayed symmetric. Von
+Neumann 6 Crystal Growth (B1/S12) died from a single cell and kept changing from
+larger seeds, so it is not tagged. With Prefer curated rules on, 56 of 60 rolls
+froze into one of the six tagged crystals and 4 (Smooth Crystal) were still
+filling in at 80 steps. In these crystals births at 5 or 6 neighbours never
+fire, so B15 and B16 grow B1's crystal; B126, B145, and B146 look like Faceted,
+Block, and Etched and were left out.
 
 ## Rules and regions
 

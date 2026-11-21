@@ -74,6 +74,7 @@ export const VOLUME_RANDOMIZER_FOCUS_OPTIONS: readonly RandomizerFocusOption<
     ['structured', 'Structured'],
     ['kaleidoscope', 'Kaleidoscope'],
     ['organic', 'Organic'],
+    ['crystal', 'Crystal'],
   ],
 );
 

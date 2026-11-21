@@ -135,6 +135,9 @@ type RandomizerConfig = {
         // Ages a kaleidoscope's seed may carry; others break its symmetry.
         ageStampWeights: Weights<SeedAgeStampMode>;
       };
+      crystal: {
+        ageStampWeights: Weights<SeedAgeStampMode>;
+      };
     };
   };
 };
@@ -786,8 +789,9 @@ export const RANDOMIZER_CONFIG = {
     },
   },
   '3d': {
-    // Random and each Form come up one Randomize in four.
-    anyFocusGroupWeights: { random: 1, form: 3, pattern: 0 },
+    // Random, each Form, and Crystal come up one Randomize in five while
+    // Crystal is the only Pattern.
+    anyFocusGroupWeights: { random: 1, form: 3, pattern: 1 },
     visual: {
       // Random draws everything at even weights, independently of the rule
       // and seed; focus-free picks (shuffles) use these weights too.
@@ -833,6 +837,18 @@ export const RANDOMIZER_CONFIG = {
           'age-trails': 25,
           'refractory-trails': 10,
           'all-layers': 20,
+        },
+        // Crystal rules are binary and nothing dies, so age carries the
+        // picture: growth rings from the seed outward.
+        crystal: {
+          'base-only': 0,
+          age: 40,
+          refractory: 0,
+          trails: 0,
+          'age-refractory': 25,
+          'age-trails': 10,
+          'refractory-trails': 0,
+          'all-layers': 25,
         },
       },
       familyStrategyWeights: {
@@ -882,12 +898,26 @@ export const RANDOMIZER_CONFIG = {
           heatmap: 0.025,
           polarity: 0.025,
         },
+        // Mostly looping age, so growth rings repeat across a grown crystal,
+        // as in 2D Bloom and Maze.
+        crystal: {
+          cycle: 0.32,
+          'loop-fade': 0.32,
+          plasma: 0.16,
+          'burn-in': 0.08,
+          'rise-fall': 0.04,
+          divergence: 0.04,
+          heatmap: 0.02,
+          polarity: 0.02,
+          'flare-echo': 0,
+        },
       },
       ageArchetypeWeights: { pulse: 0.35, flow: 0.25, rise: 0.2, flare: 0.2 },
       refractoryArchetypeWeights: { flow: 0.42, fade: 0.33, stain: 0.25 },
       trailsArchetypeWeights: { fade: 0.5, echo: 0.25, stain: 0.25 },
       afterRefractoryChance: {
         random: 0.5, structured: 1, kaleidoscope: 0.65, organic: 0.65,
+        crystal: 0.65,
       },
     },
     rule: {
@@ -898,24 +928,35 @@ export const RANDOMIZER_CONFIG = {
         structured: { curated: 0.55, variation: 0.3, procedural: 0.15 },
         kaleidoscope: { curated: 0.55, variation: 0.3, procedural: 0.15 },
         organic: { curated: 0.55, variation: 0.3, procedural: 0.15 },
+        // Two presets carry the look; the crystal-growth generator writes
+        // the same family, so it gets most rolls. Variations are untested
+        // and off.
+        crystal: { curated: 0.3, variation: 0, procedural: 0.7 },
       },
       neighborhoodWeights: {
         random: { 'von-neumann-6': 1, 'moore-26': 1 },
         structured: { 'von-neumann-6': 1, 'moore-26': 1 },
         kaleidoscope: { 'von-neumann-6': 1, 'moore-26': 1 },
         organic: { 'von-neumann-6': 1, 'moore-26': 1 },
+        // Moore 26 growth fronts are cubic: its crystals are textured cubes
+        // that keep churning.
+        crystal: { 'von-neumann-6': 1, 'moore-26': 0 },
       },
       stateFamilyWeights: {
         random: { binary: 1, generations: 1 },
         structured: { binary: 0.6, generations: 0.4 },
         kaleidoscope: { binary: 0.6, generations: 0.4 },
         organic: { binary: 0.6, generations: 0.4 },
+        // Grown cells must hold; Generations cells decay.
+        crystal: { binary: 1, generations: 0 },
       },
       stateCountBandWeights: {
         random: { short: 1, medium: 1, long: 1 },
         structured: { short: 0.68, medium: 0.24, long: 0.08 },
         kaleidoscope: { short: 0.68, medium: 0.24, long: 0.08 },
         organic: { short: 0.68, medium: 0.24, long: 0.08 },
+        // Unused: Crystal rules are binary.
+        crystal: { short: 0.68, medium: 0.24, long: 0.08 },
       },
       // Random and the Forms exclude no profile. Domain rules (2D
       // live/dead-symmetric) die out or strobe in Volume and unshaped rules
@@ -924,18 +965,27 @@ export const RANDOMIZER_CONFIG = {
         random: {
           balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1, domain: 1,
           phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1, unshaped: 1,
+          'crystal-growth': 1,
         },
         structured: {
           balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1, domain: 1,
           phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1, unshaped: 1,
+          'crystal-growth': 1,
         },
         kaleidoscope: {
           balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1, domain: 1,
           phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1, unshaped: 1,
+          'crystal-growth': 1,
         },
         organic: {
           balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1, domain: 1,
           phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1, unshaped: 1,
+          'crystal-growth': 1,
+        },
+        crystal: {
+          balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0, domain: 0,
+          phoenix: 0, parity: 0, crystal: 0, filament: 0, cloud: 0, unshaped: 0,
+          'crystal-growth': 1,
         },
       },
       // Every preset with the domain research profile also has another one.
@@ -958,6 +1008,13 @@ export const RANDOMIZER_CONFIG = {
       kaleidoscope: {
         ageStampWeights: {
           none: 0.6, radial: 0.4, random: 0, horizontal: 0, vertical: 0, diagonal: 0,
+        },
+      },
+      // Growth rings come from age alone; a stamp on a few seed cells adds
+      // nothing.
+      crystal: {
+        ageStampWeights: {
+          none: 1, radial: 0, random: 0, horizontal: 0, vertical: 0, diagonal: 0,
         },
       },
     },

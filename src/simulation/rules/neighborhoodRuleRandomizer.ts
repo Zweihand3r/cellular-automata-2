@@ -28,9 +28,14 @@ type NativeRuleContext = {
   maxNeighborCount: number;
 };
 
+// Volume Crystal's generator. It models no preset family, so research
+// profile tags never use it.
+export type VolumeGrowthRuleProfileId = 'crystal-growth';
+
 export type RuleGenerationProfileId =
   | NativeRuleProfileId
-  | VolumeRuleProfileId;
+  | VolumeRuleProfileId
+  | VolumeGrowthRuleProfileId;
 
 type DensityRoundMode = 'ceil' | 'floor' | 'nearest';
 
@@ -77,6 +82,10 @@ function createRuleForProfile(
 ) {
   if (profile === 'crystal') {
     return createCrystalRule(context);
+  }
+
+  if (profile === 'crystal-growth') {
+    return createCrystalGrowthRule(context);
   }
 
   if (profile === 'filament') {
@@ -128,6 +137,34 @@ function createRuleForProfile(
   }
 
   return createBalancedRule(context);
+}
+
+// Volume Crystal, tuned for Von Neumann 6: births from one neighbour plus
+// up to two higher counts, never 2 and 3 together. More births, or 2 and 3,
+// grow a smooth solid block. Every count survives, so grown cells hold: a
+// faceted, patterned crystal grows from a small seed and freezes once it
+// stops. Elsewhere one or two extra births are too few for that look.
+function createCrystalGrowthRule(context: NativeRuleContext) {
+  const extraCount = rollChance(0.2) ? 0 : rollChance(0.6) ? 1 : 2;
+  const candidates = rangeCounts(2, context.maxNeighborCount);
+  const extraBirths: RuleNeighborCount[] = [];
+
+  while (extraBirths.length < extraCount && candidates.length > 0) {
+    const [count] = candidates.splice(
+      randomInteger(0, candidates.length - 1),
+      1,
+    );
+    const pairsWith = count === 2 ? 3 : count === 3 ? 2 : undefined;
+
+    if (pairsWith === undefined || !extraBirths.includes(pairsWith as RuleNeighborCount)) {
+      extraBirths.push(count);
+    }
+  }
+
+  return {
+    birth: dedupeSortCounts([1 as RuleNeighborCount, ...extraBirths]),
+    survival: rangeCounts(0, context.maxNeighborCount),
+  };
 }
 
 function createCrystalRule(context: NativeRuleContext) {

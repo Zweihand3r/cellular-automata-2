@@ -12,6 +12,7 @@ import {
 } from '../simulation/volume/rules/volumeRule';
 import type {
   NativeRuleProfileId,
+  VolumeGrowthRuleProfileId,
   VolumeRuleProfileId,
 } from '../simulation/rules/neighborhoodRuleRandomizer';
 import {
@@ -52,6 +53,18 @@ const RESEARCH_VOLUME_PROVENANCE: RulePresetProvenance = {
     'https://iris.joshua-becker.com/lab/cellular-automaton-life-3d/',
   ],
   tier: 'community',
+};
+
+// Von Neumann 6 crystals chosen by this app's own rule survey for the
+// Crystal focus, in the family of Softology's Crystal Growth 1: births from
+// one neighbour plus up to two higher counts, every count surviving.
+const APP_SURVEY_VOLUME_PROVENANCE: RulePresetProvenance = {
+  nameOrigin: 'descriptive',
+  sourceLabel: 'App survey of Von Neumann 6 crystal growth',
+  sourceUrls: [
+    'https://softologyblog.wordpress.com/2019/12/28/3d-cellular-automata-3/',
+  ],
+  tier: 'experiment',
 };
 
 // Softology lists survival/birth/state-count/neighborhood. These presets
@@ -535,6 +548,48 @@ const RESEARCH_VON_NEUMANN6_VOLUME_RULE_PRESETS:
   ),
 ];
 
+// Each freezes once grown from a small centred seed. Births at 5 or 6
+// neighbours never fire in these crystals (B15 and B16 grow B1's), and B126,
+// B145, and B146 look like B12, B14, and B135, so they are left out.
+const APP_SURVEY_VON_NEUMANN6_VOLUME_RULE_PRESETS:
+  readonly VolumeRulePreset[] = [
+  createVolumeRulePreset(
+    'von-neumann-6-octahedron-crystal',
+    'Octahedron Crystal',
+    'von-neumann-6',
+    [1],
+    rangeCounts(0, 6),
+  ),
+  createVolumeRulePreset(
+    'von-neumann-6-faceted-crystal',
+    'Faceted Crystal',
+    'von-neumann-6',
+    [1, 2],
+    rangeCounts(0, 6),
+  ),
+  createVolumeRulePreset(
+    'von-neumann-6-block-crystal',
+    'Block Crystal',
+    'von-neumann-6',
+    [1, 4],
+    rangeCounts(0, 6),
+  ),
+  createVolumeRulePreset(
+    'von-neumann-6-smooth-crystal',
+    'Smooth Crystal',
+    'von-neumann-6',
+    [1, 2, 5],
+    rangeCounts(0, 6),
+  ),
+  createVolumeRulePreset(
+    'von-neumann-6-etched-crystal',
+    'Etched Crystal',
+    'von-neumann-6',
+    [1, 3, 5],
+    rangeCounts(0, 6),
+  ),
+];
+
 export const MOORE26_VOLUME_RULE_PRESETS:
   readonly VolumeRulePreset[] = [
   ...SOFTOLOGY_MOORE26_VOLUME_RULE_PRESETS,
@@ -546,6 +601,7 @@ export const VON_NEUMANN6_VOLUME_RULE_PRESETS:
   readonly VolumeRulePreset[] = [
   ...SOFTOLOGY_VON_NEUMANN6_VOLUME_RULE_PRESETS,
   ...RESEARCH_VON_NEUMANN6_VOLUME_RULE_PRESETS,
+  ...APP_SURVEY_VON_NEUMANN6_VOLUME_RULE_PRESETS,
 ];
 
 export const VOLUME_RULE_PRESETS: readonly VolumeRulePreset[] = [
@@ -559,10 +615,26 @@ export const VOLUME_RULE_PRESETS: readonly VolumeRulePreset[] = [
 export type VolumeRuleResearchProfileId =
   | Exclude<NativeRuleProfileId, 'circuit' | 'traces' | 'unshaped' | 'waves'>
   | VolumeRuleProfileId;
-// Procedural rolls may also use the unshaped profile, which models no preset.
+// Procedural rolls may also use the unshaped and crystal-growth profiles,
+// which model no preset family.
 export type VolumeProceduralRuleProfileId =
   | VolumeRuleResearchProfileId
+  | VolumeGrowthRuleProfileId
   | 'unshaped';
+
+// Look traits for Volume Patterns, separate from research profiles; tag a
+// preset only for behaviour it reliably shows. `crystal`: from a small
+// centred seed in Von Neumann 6 it grows a faceted crystal and holds it once
+// grown (surveyed at 48³, 49³, and 64³). Crystal Growth (B1/S12) dies from a
+// single cell and keeps changing from larger seeds, so it is not tagged.
+const VOLUME_RULE_TRAITS: Partial<Record<string, readonly string[]>> = {
+  'von-neumann-6-generations-crystal-growth-1': ['crystal'],
+  'von-neumann-6-octahedron-crystal': ['crystal'],
+  'von-neumann-6-faceted-crystal': ['crystal'],
+  'von-neumann-6-block-crystal': ['crystal'],
+  'von-neumann-6-smooth-crystal': ['crystal'],
+  'von-neumann-6-etched-crystal': ['crystal'],
+};
 
 const VOLUME_RULE_RESEARCH_PROFILES:
   Partial<Record<string, readonly VolumeRuleResearchProfileId[]>> = {
@@ -700,6 +772,12 @@ const VOLUME_RULE_RESEARCH_PROFILES:
     'crystal',
     'filament',
   ],
+  // The app-survey crystals share Crystal Growth 1's family.
+  'von-neumann-6-octahedron-crystal': ['bloom', 'crystal', 'filament'],
+  'von-neumann-6-faceted-crystal': ['bloom', 'crystal', 'filament'],
+  'von-neumann-6-block-crystal': ['bloom', 'crystal', 'filament'],
+  'von-neumann-6-smooth-crystal': ['bloom', 'crystal', 'filament'],
+  'von-neumann-6-etched-crystal': ['bloom', 'crystal', 'filament'],
   'von-neumann-6-generations-crystal-growth-2': [
     'balanced',
     'crystal',
@@ -739,6 +817,10 @@ export const VOLUME_RULE_CATALOG: readonly RuleCatalogEntry<
   ...createVolumeRuleCatalogGroup(
     RESEARCH_VON_NEUMANN6_VOLUME_RULE_PRESETS,
     RESEARCH_VOLUME_PROVENANCE,
+  ),
+  ...createVolumeRuleCatalogGroup(
+    APP_SURVEY_VON_NEUMANN6_VOLUME_RULE_PRESETS,
+    APP_SURVEY_VOLUME_PROVENANCE,
   ),
 ]);
 
@@ -825,7 +907,7 @@ function createVolumeRuleCatalogGroup(
 ) {
   return createRuleCatalogEntries(presets, {
     getMaxNeighborCount: getVolumeMaxNeighborCount,
-    getTraits: (preset) => VOLUME_RULE_RESEARCH_PROFILES[preset.id],
+    getTraits: (preset) => VOLUME_RULE_TRAITS[preset.id],
     instrumentId: '3d',
     provenance,
   });

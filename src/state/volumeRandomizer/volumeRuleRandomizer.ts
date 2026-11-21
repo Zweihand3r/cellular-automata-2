@@ -48,6 +48,25 @@ const VOLUME_NEIGHBORHOODS = [
   'moore-26',
 ] as const satisfies readonly VolumeNeighborhoodId[];
 
+// Patterns draw Curated and Variation anchors only from presets with their
+// trait (`VOLUME_RULE_TRAITS`); Random and the Forms use the whole catalogue.
+const VOLUME_FOCUS_CURATED_RULE_TRAITS: Record<
+  VolumeRandomizerFocus,
+  readonly string[] | null
+> = {
+  random: null,
+  structured: null,
+  kaleidoscope: null,
+  organic: null,
+  crystal: ['crystal'],
+};
+
+// A generated rule that repeats a named preset is rerolled; if it still
+// repeats one, that preset applies as curated. Toggling a count to make it
+// Custom would break the look (Crystal's generator can write Crystal Growth
+// 1 exactly).
+const PRESET_REPEAT_REROLLS = 8;
+
 // Rule shuffles follow the Randomize selector and keep the neighbourhood.
 export function createRandomVolumeRuleForCurrentNeighborhoodPatch(
   state: VolumeInstrumentState,
@@ -124,7 +143,7 @@ function createFocusVolumeRuleRandomizerResult(
   }
 
   const anchor = selectCuratedRulePreset(
-    VOLUME_RULE_CATALOG,
+    getVolumeFocusRuleCatalog(focus),
     {
       instrumentId: '3d',
       neighborhoodIds: [neighborhoodId],
@@ -147,6 +166,19 @@ function createFocusVolumeRuleRandomizerResult(
         focus,
         random,
       );
+}
+
+function getVolumeFocusRuleCatalog(focus: VolumeRandomizerFocus) {
+  const traits = VOLUME_FOCUS_CURATED_RULE_TRAITS[focus];
+
+  if (traits === null) {
+    return VOLUME_RULE_CATALOG;
+  }
+
+  const focusTraits = new Set<string>(traits);
+
+  return VOLUME_RULE_CATALOG.filter((entry) =>
+    entry.traits?.some((trait) => focusTraits.has(trait)) ?? false);
 }
 
 function resolveCandidateNeighborhoods(
@@ -192,18 +224,31 @@ function createProceduralVolumeRuleRandomizerResult(
   }
 
   const maxNeighborCount = getVolumeMaxNeighborCount(neighborhoodId);
+  const createCandidate = () => createProceduralVolumeRule(
+    neighborhoodId,
+    stateFamily,
+    RANDOMIZER_CONFIG['3d'].rule.proceduralProfileWeights[focus],
+    RANDOMIZER_CONFIG['3d'].rule.stateCountBandWeights[focus],
+  );
+  let rule = createCandidate();
+
+  for (
+    let reroll = 0;
+    reroll < PRESET_REPEAT_REROLLS
+      && findNamedVolumeRule(rule, neighborhoodId) !== undefined;
+    reroll += 1
+  ) {
+    rule = createCandidate();
+  }
+
+  const repeatedPreset = findNamedVolumeRule(rule, neighborhoodId);
+
+  if (repeatedPreset !== undefined) {
+    return createCuratedRuleRandomizerResult(repeatedPreset);
+  }
 
   return createProceduralRuleRandomizerResult(
-    ensureCustomVolumeRule(
-      createProceduralVolumeRule(
-        neighborhoodId,
-        stateFamily,
-        RANDOMIZER_CONFIG['3d'].rule.proceduralProfileWeights[focus],
-        RANDOMIZER_CONFIG['3d'].rule.stateCountBandWeights[focus],
-      ),
-      neighborhoodId,
-      maxNeighborCount,
-    ),
+    rule,
     {
       instrumentId: '3d',
       maxNeighborCount,
@@ -228,12 +273,19 @@ function matchesNamedVolumeRule(
   rule: OuterTotalisticRule,
   neighborhoodId: VolumeNeighborhoodId,
 ) {
+  return findNamedVolumeRule(rule, neighborhoodId) !== undefined;
+}
+
+function findNamedVolumeRule(
+  rule: OuterTotalisticRule,
+  neighborhoodId: VolumeNeighborhoodId,
+) {
   return findMatchingVolumeRuleCatalogEntry(
     neighborhoodId,
     rule.birth,
     rule.stateCount,
     rule.survival,
-  ) !== undefined;
+  );
 }
 
 function createVolumeRulePatch(
