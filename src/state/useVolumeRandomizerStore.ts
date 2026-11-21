@@ -34,6 +34,7 @@ import { mergePersistedVolumeRandomizerState } from './volumeRandomizer/volumeRa
 import type {
   VisualFamilyStrategySelection,
   VolumeRandomizerFocus,
+  VolumeRandomizerLocks,
   VolumeRandomizerStore,
 } from './volumeRandomizer/volumeRandomizerTypes';
 import {
@@ -56,7 +57,7 @@ import { pickAnyFocusFromPools, type AnyFocusPool } from './randomizer/anyFocus'
 import { VOLUME_RANDOMIZER_FOCUS_GROUPS } from './randomizer/randomizerStrategyTypes';
 import {
   isVolumeFocusSupportedInNeighborhood,
-  resolveVolumeRollFocus,
+  resolveKnownVolumeRollFocus,
   volumeGlobalRollKeepsNeighborhood,
 } from './volumeRandomizer/volumeFocusSupport';
 
@@ -241,8 +242,15 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
           createRandomVolumeRuleForCurrentNeighborhoodPatch(state, strategies.rule));
       },
       // Section rolls are global rolls limited to one section; they run
-      // even when that section is locked but keep its field locks.
+      // even when that section is locked but keep its field locks. Panel and
+      // toolbar buttons roll Random and leave the last used focus as it is;
+      // the Randomizer screen's buttons (InFocus) follow the Focus and record
+      // the focus they use.
       randomizeRuleSection: () => {
+        const { locks, preferCuratedRules } = get();
+        rollVolumeRuleSection(locks, preferCuratedRules, 'random');
+      },
+      randomizeRuleSectionInFocus: () => {
         const { locks, preferCuratedRules } = get();
         const focus = takeVolumeRandomizeFocus(
           get,
@@ -250,40 +258,26 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
           locks.ruleNeighborhood,
           true,
         );
-        applyVolumeRuleRandomizerPatch((state) =>
-          createFocusVolumeRulePatch(state, locks, {
-            focus,
-            preferCuratedRules,
-          }));
+        rollVolumeRuleSection(locks, preferCuratedRules, focus);
       },
       randomizeSeedSection: () => {
-        const { locks } = get();
-        const focus = takeVolumeRandomizeFocus(get, set, true, true);
-        applyVolumeInstrumentRandomizerPatch('seed-randomizer', (state) =>
-          createFocusVolumeSeedPatch(state, locks, focus));
+        rollVolumeSeedSection(get().locks, 'random');
+      },
+      randomizeSeedSectionInFocus: () => {
+        rollVolumeSeedSection(
+          get().locks,
+          takeVolumeRandomizeFocus(get, set, true, true),
+        );
       },
       randomizeVisualSection: () => {
-        const { locks } = get();
-        const focus = takeVolumeRandomizeFocus(get, set, true, true);
-        const familyPlan = createVolumeVisualFamilyGeneration(
-          'any',
-          locks.backgroundColor
-            ? useVolumeInstrumentStore.getState().backgroundColor
-            : createRandomBackgroundColor(),
-          focus,
+        rollVolumeVisualSection(get().locks, set, 'random');
+      },
+      randomizeVisualSectionInFocus: () => {
+        rollVolumeVisualSection(
+          get().locks,
+          set,
+          takeVolumeRandomizeFocus(get, set, true, true),
         );
-        applyVolumeInstrumentRandomizerPatch('visual-randomizer', (state) =>
-          createRandomVolumeVisualPatch(
-            state,
-            locks,
-            focus,
-            familyPlan,
-          ));
-        set({
-          visualGenerationContext: captureCurrentVolumeVisualGenerationContext(
-            familyPlan.strategy,
-          ),
-        });
       },
       resetRandomizerLocks: () => set({ locks: { ...initialVolumeRandomizerLocks } }),
       setRandomizerStrategy: (target, strategy) => {
@@ -339,8 +333,9 @@ const VOLUME_ANY_FOCUS_POOLS = {
 // The focus a Randomize action uses, recorded as the last used one. A chosen
 // focus falls back to Random in a kept neighbourhood it does not support.
 // Any picks one on each full Randomize (anyFocus.ts), leaving out focuses
-// the kept neighbourhood does not support; its Rule, Seed, and Visual
-// buttons reuse the last used focus while it still supports it.
+// the kept neighbourhood does not support; the Randomizer screen's Rule,
+// Seed, and Visual buttons reuse the last used focus while it still supports
+// it.
 function takeVolumeRandomizeFocus(
   get: () => VolumeRandomizerStore,
   set: (partial: Partial<VolumeRandomizerStore>) => void,
@@ -349,33 +344,67 @@ function takeVolumeRandomizeFocus(
 ): VolumeRandomizerFocus {
   const { lastUsedFocus, strategies } = get();
   const { neighborhoodId } = useVolumeInstrumentStore.getState();
-  const isEligible = (candidate: VolumeRandomizerFocus) => !keepsNeighborhood
-    || isVolumeFocusSupportedInNeighborhood(candidate, neighborhoodId);
-  let focus: VolumeRandomizerFocus;
-
-  if (strategies.instrument !== 'any') {
-    focus = resolveVolumeRollFocus(
-      strategies.instrument,
-      neighborhoodId,
-      keepsNeighborhood,
-    );
-  } else if (
-    reuseLastUsedFocus
-    && lastUsedFocus !== null
-    && isEligible(lastUsedFocus)
-  ) {
-    focus = lastUsedFocus;
-  } else {
-    focus = pickAnyFocusFromPools<VolumeRandomizerFocus>(
-      VOLUME_ANY_FOCUS_POOLS,
-      RANDOMIZER_CONFIG['3d'].anyFocusGroupWeights,
-      isEligible,
-    );
-  }
+  const focus = resolveKnownVolumeRollFocus(
+    strategies.instrument,
+    reuseLastUsedFocus ? lastUsedFocus : null,
+    neighborhoodId,
+    keepsNeighborhood,
+  ) ?? pickAnyFocusFromPools<VolumeRandomizerFocus>(
+    VOLUME_ANY_FOCUS_POOLS,
+    RANDOMIZER_CONFIG['3d'].anyFocusGroupWeights,
+    (candidate) => !keepsNeighborhood
+      || isVolumeFocusSupportedInNeighborhood(candidate, neighborhoodId),
+  );
 
   set({ lastUsedFocus: focus });
 
   return focus;
+}
+
+function rollVolumeRuleSection(
+  locks: VolumeRandomizerLocks,
+  preferCuratedRules: boolean,
+  focus: VolumeRandomizerFocus,
+) {
+  applyVolumeRuleRandomizerPatch((state) =>
+    createFocusVolumeRulePatch(state, locks, {
+      focus,
+      preferCuratedRules,
+    }));
+}
+
+function rollVolumeSeedSection(
+  locks: VolumeRandomizerLocks,
+  focus: VolumeRandomizerFocus,
+) {
+  applyVolumeInstrumentRandomizerPatch('seed-randomizer', (state) =>
+    createFocusVolumeSeedPatch(state, locks, focus));
+}
+
+function rollVolumeVisualSection(
+  locks: VolumeRandomizerLocks,
+  set: (partial: Partial<VolumeRandomizerStore>) => void,
+  focus: VolumeRandomizerFocus,
+) {
+  const familyPlan = createVolumeVisualFamilyGeneration(
+    'any',
+    locks.backgroundColor
+      ? useVolumeInstrumentStore.getState().backgroundColor
+      : createRandomBackgroundColor(),
+    focus,
+  );
+  applyVolumeInstrumentRandomizerPatch('visual-randomizer', (state) =>
+    createRandomVolumeVisualPatch(
+      state,
+      locks,
+      focus,
+      familyPlan,
+    ));
+  set({
+    visualGenerationContext: captureCurrentVolumeVisualGenerationContext(
+      familyPlan.strategy,
+    ),
+  });
 }
 
 // Global and section rolls pass 'any' with the focus they use; Visual style

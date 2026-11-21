@@ -14,6 +14,7 @@ import {
 import {
   useVolumeRandomizerStore,
 } from '../../../state/useVolumeRandomizerStore';
+import { useVolumeSectionRollLabel } from '../../volume/useVolumeSectionRollLabel';
 import {
   RandomizerSectionShell,
 } from '../../components/domain/randomizer/RandomizerSectionShell';
@@ -43,9 +44,10 @@ export function VolumeRandomizerSeedSection() {
   const isLocked = useVolumeRandomizerStore(
     (state) => state.locks.seed,
   );
-  const randomizeSeedSection = useVolumeRandomizerStore(
-    (state) => state.randomizeSeedSection,
+  const randomizeSeedSectionInFocus = useVolumeRandomizerStore(
+    (state) => state.randomizeSeedSectionInFocus,
   );
+  const randomizeLabel = useVolumeSectionRollLabel('Randomize seed', true);
   const toggleRandomizerLock = useVolumeRandomizerStore(
     (state) => state.toggleRandomizerLock,
   );
@@ -73,11 +75,11 @@ export function VolumeRandomizerSeedSection() {
   return (
     <RandomizerSectionShell
       isLocked={isLocked}
-      randomizeLabel="Randomize seed"
+      randomizeLabel={randomizeLabel}
       sectionId="volume-randomizer-seed"
       title="Seed"
       onLockToggle={() => toggleRandomizerLock('seed')}
-      onRandomize={randomizeSeedSection}
+      onRandomize={randomizeSeedSectionInFocus}
     >
       <VolumeRandomizerFieldLock
         lockTarget="seedMode"

@@ -31,16 +31,24 @@ same note (Crystal needs Von Neumann 6); both instruments share
 `UnsupportedFocusNoteView` and its text.
 
 Only Focus, Prefer curated rules, and locks shape global and section rolls; a
-section roll is a global roll limited to that section. The switch sits under
-Focus in the shared action bar and steers only those rule rolls; it is neither
-a lock nor a shuffle selector. Every other selector sits beside its own
+section roll is a global roll limited to that section. This screen's Rule,
+Seed, and Visual section buttons follow the Focus, and their labels name the
+focus they will use ("Randomize seed · Organic"); the same buttons on panel
+section headers and the toolbar roll Random (see
+[section rolls](../../../state/randomizer/README.md#global-focus)). The
+Prefer curated rules switch sits under Focus in the shared action bar and
+steers only those rule rolls; it is neither a lock nor a shuffle selector. Every other selector sits beside its own
 shuffle button and steers only that shuffle; anything that should survive a
 roll needs a lock, not a selector.
 
 The shared action bar follows the same row pattern: Focus sits beside the
 Randomize shuffle, and Force Randomize runs that roll with every lock treated
 as off, leaving the locks set. The home panel pairs it with Configure Locks,
-which opens this screen; this screen pairs it with Reset Locks. There is no
+which opens this screen; this screen pairs it with Reset Locks. In the home
+panel only (`showSectionRolls`), a Rule, Seed, and Visual row of shuffle
+buttons sits above that row: shortcuts for this screen's section buttons, so
+they follow the Focus and their titles name it. This screen has those rolls on
+its section headers instead. There is no
 bulk reset for selectors: each one is visible beside its own shuffle. Runtime
 weighting, regional generation, eligibility, and lock semantics belong to
 [state/randomizer](../../../state/randomizer/README.md).

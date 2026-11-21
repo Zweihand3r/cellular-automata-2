@@ -73,8 +73,11 @@ export type VolumeRandomizerActions = {
   randomizeVisualFamily: () => void;
   randomizeRuleForCurrentNeighborhood: () => void;
   randomizeRuleSection: () => void;
+  randomizeRuleSectionInFocus: () => void;
   randomizeSeedSection: () => void;
+  randomizeSeedSectionInFocus: () => void;
   randomizeVisualSection: () => void;
+  randomizeVisualSectionInFocus: () => void;
   resetRandomizerLocks: () => void;
   setRandomizerStrategy: <TTarget extends VolumeRandomizerStrategyTarget>(
     target: TTarget,

@@ -38,7 +38,14 @@
   gap: var(--control-gap-sm);
 }
 
+.randomizer-section-roll-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--control-gap-sm);
+}
+
 .randomizer-action-row .control-button,
+.randomizer-section-roll-row .control-button,
 .randomizer-focus-controls .control-button {
   min-width: 0;
 }

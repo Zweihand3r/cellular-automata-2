@@ -14,11 +14,24 @@ import {
 } from './randomizerControlOptions';
 import { UnsupportedFocusNote } from './UnsupportedFocusNote';
 import { useLastUsedFocusSummary } from './useLastUsedFocusSummary';
+import { useSectionRollLabel } from './useSectionRollLabel';
 import './RandomizerActionBar.css';
 
 export type RandomizerActionBarProps = {
   onConfigure?: () => void;
   showResetLocks?: boolean;
+  // The home panel's Rule, Seed, and Visual row; the Randomizer screen has
+  // these on its section headers instead.
+  showSectionRolls?: boolean;
+};
+
+// One button of the Rule, Seed, and Visual row: a shortcut for the
+// Randomizer screen's section button, so it follows the Focus and its title
+// names the focus it will use.
+export type RandomizerSectionRoll = {
+  label: string;
+  title: string;
+  onClick: () => void;
 };
 
 export type RandomizerActionBarViewProps<TFocus extends string> = {
@@ -34,6 +47,7 @@ export type RandomizerActionBarViewProps<TFocus extends string> = {
   onRandomize: () => void;
   onResetLocks: () => void;
   preferCuratedRules: boolean;
+  sectionRolls?: readonly RandomizerSectionRoll[];
   selectedInstrumentFocus: TFocus;
   showResetLocks?: boolean;
 };
@@ -41,11 +55,24 @@ export type RandomizerActionBarViewProps<TFocus extends string> = {
 export function RandomizerActionBar({
   onConfigure,
   showResetLocks = true,
+  showSectionRolls = false,
 }: RandomizerActionBarProps) {
   const randomizeAllInstrument = useRandomizerStore(
     (state) => state.randomizeAllInstrument,
   );
   const randomizeInstrument = useRandomizerStore((state) => state.randomizeInstrument);
+  const randomizeRuleSectionInFocus = useRandomizerStore(
+    (state) => state.randomizeRuleSectionInFocus,
+  );
+  const randomizeSeedSectionInFocus = useRandomizerStore(
+    (state) => state.randomizeSeedSectionInFocus,
+  );
+  const randomizeVisualSectionInFocus = useRandomizerStore(
+    (state) => state.randomizeVisualSectionInFocus,
+  );
+  const ruleKeepsNeighborhood = useRandomizerStore(
+    (state) => state.locks.ruleNeighborhood,
+  );
   const preferCuratedRules = useRandomizerStore(
     (state) => state.preferCuratedRules,
   );
@@ -62,6 +89,9 @@ export function RandomizerActionBar({
     (state) => state.setRandomizerStrategy,
   );
   const focusSummary = useLastUsedFocusSummary();
+  const ruleRollLabel = useSectionRollLabel('Randomize rule', ruleKeepsNeighborhood);
+  const seedRollLabel = useSectionRollLabel('Randomize seed', true);
+  const visualRollLabel = useSectionRollLabel('Randomize visual', true);
 
   return (
     <RandomizerActionBarView
@@ -76,6 +106,13 @@ export function RandomizerActionBar({
       onRandomize={randomizeInstrument}
       onResetLocks={resetRandomizerLocks}
       preferCuratedRules={preferCuratedRules}
+      sectionRolls={showSectionRolls
+        ? [
+            { label: 'Rule', title: ruleRollLabel, onClick: randomizeRuleSectionInFocus },
+            { label: 'Seed', title: seedRollLabel, onClick: randomizeSeedSectionInFocus },
+            { label: 'Visual', title: visualRollLabel, onClick: randomizeVisualSectionInFocus },
+          ]
+        : undefined}
       selectedInstrumentFocus={selectedInstrumentFocus}
       showResetLocks={showResetLocks}
     />
@@ -95,6 +132,7 @@ export function RandomizerActionBarView<TFocus extends string>({
   onRandomize,
   onResetLocks,
   preferCuratedRules,
+  sectionRolls,
   selectedInstrumentFocus,
   showResetLocks = true,
 }: RandomizerActionBarViewProps<TFocus>) {
@@ -129,6 +167,25 @@ export function RandomizerActionBarView<TFocus extends string>({
         label="Prefer curated rules"
         onChange={onPreferCuratedRulesChange}
       />
+
+      {sectionRolls && (
+        <div
+          aria-label="Randomize one section"
+          className="randomizer-section-roll-row"
+          role="group"
+        >
+          {sectionRolls.map((roll) => (
+            <Button
+              key={roll.label}
+              icon={<Shuffle size={14} strokeWidth={2.4} />}
+              title={roll.title}
+              onClick={roll.onClick}
+            >
+              {roll.label}
+            </Button>
+          ))}
+        </div>
+      )}
 
       <div className="randomizer-action-row">
         <Button

@@ -24,6 +24,7 @@ export function RandomizerSection({ onRandomizerOpen }: RandomizerSectionProps) 
         <RandomizerActionBar
           onConfigure={onRandomizerOpen}
           showResetLocks={false}
+          showSectionRolls
         />
       )}
       focusOptions={RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS}

@@ -27,6 +27,7 @@ export function VolumeRandomizerSection({
         <VolumeRandomizerActionBar
           onConfigure={onRandomizerOpen}
           showResetLocks={false}
+          showSectionRolls
         />
       )}
       focusOptions={VOLUME_RANDOMIZER_FOCUS_OPTIONS}

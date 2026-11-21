@@ -21,6 +21,7 @@ import { RandomizerControlGroupGap } from '../../components/domain/randomizer/Ra
 import { RandomizerFieldLock } from './RandomizerFieldLock';
 import { RandomizerGradientRow } from '../../components/domain/randomizer/RandomizerGradientRow';
 import { RandomizerSectionShell } from '../../components/domain/randomizer/RandomizerSectionShell';
+import { useSectionRollLabel } from '../../components/domain/randomizer/useSectionRollLabel';
 import { VisualLayerColorLinkToggle } from '../../components/domain/visual/VisualLayerColorLinkToggle';
 import { formatVisualGenerationContext } from '../../components/domain/visual/visualRandomizerPresentation';
 
@@ -57,7 +58,10 @@ export function RandomizerVisualSection() {
   const visualRandomizerOverride = useRandomizerStore(
     (state) => state.visualRandomizerOverride,
   );
-  const randomizeVisualSection = useRandomizerStore((state) => state.randomizeVisualSection);
+  const randomizeVisualSectionInFocus = useRandomizerStore(
+    (state) => state.randomizeVisualSectionInFocus,
+  );
+  const randomizeLabel = useSectionRollLabel('Randomize visual', true);
   const randomizeAgeGradient = useRandomizerStore((state) => state.randomizeAgeGradient);
   const randomizeRefractoryGradient = useRandomizerStore(
     (state) => state.randomizeRefractoryGradient,
@@ -80,11 +84,11 @@ export function RandomizerVisualSection() {
   return (
     <RandomizerSectionShell
       isLocked={isLocked}
-      randomizeLabel="Randomize visual"
+      randomizeLabel={randomizeLabel}
       sectionId="randomizer-visual"
       title="Visual"
       onLockToggle={() => toggleRandomizerLock('visual')}
-      onRandomize={randomizeVisualSection}
+      onRandomize={randomizeVisualSectionInFocus}
     >
       {lineageFeaturesAvailable &&
       visualRandomizerOverride === 'lineage-tonal' ? (

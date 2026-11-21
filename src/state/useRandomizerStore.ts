@@ -14,9 +14,8 @@ import {
 import { usesVisualGenerationContext } from '../visual/visualLayerRandomizerContract';
 import {
   globalRollKeepsNeighborhood,
-  isFocusSupportedInNeighborhood,
   pickAnyFocus,
-  resolveRollFocus,
+  resolveKnownRollFocus,
 } from './randomizer/focusSupport';
 import { createRandomInstrumentPatch } from './randomizer/instrumentRandomizer';
 import {
@@ -45,6 +44,7 @@ import {
 import { createFocusSeedPatch } from './randomizer/seedRandomizer';
 import type {
   InstrumentRandomizerFocus,
+  RandomizerLocks,
   RandomizerStore,
   VisualFamilyStrategySelection,
   VisualRandomizerOverride,
@@ -180,50 +180,29 @@ export const useRandomizerStore = create<RandomizerStore>()(
         }
       },
       // Section rolls are global rolls limited to one section; they run
-      // even when that section is locked but keep its field locks. Seed and
-      // Visual rolls keep the neighbourhood, so an unsupported one makes them
-      // use Random.
+      // even when that section is locked but keep its field locks. Panel and
+      // toolbar buttons roll Random and leave the last used focus as it is;
+      // the Randomizer screen's buttons (InFocus) follow the Focus and record
+      // the focus they use. Seed and Visual rolls keep the neighbourhood, so
+      // an unsupported focus makes them use Random.
       randomizeSeedSection: () => {
-        const { locks } = get();
-        const focus = takeRandomizeFocus(get, set, true, true);
-
-        applyInstrumentRandomizerPatch('seed-randomizer', (state) =>
-          createFocusSeedPatch(state, locks, focus),
-        );
+        rollSeedSection(get().locks, 'random');
+      },
+      randomizeSeedSectionInFocus: () => {
+        rollSeedSection(get().locks, takeRandomizeFocus(get, set, true, true));
       },
       randomizeVisualSection: () => {
-        const { locks, visualRandomizerOverride } = get();
-        const focus = takeRandomizeFocus(get, set, true, true);
-        const familyGeneration = usesVisualFamilyGenerator(
-          useInstrumentStore.getState(),
-          visualRandomizerOverride,
-        )
-          ? createVisualFamilyGeneration(
-              'any',
-              resolveVisualFamilyBackground(locks.backgroundColor),
-              focus,
-            )
-          : undefined;
-
-        applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
-          createGlobalVisualPatch(
-            state,
-            locks,
-            focus,
-            visualRandomizerOverride,
-            familyGeneration,
-          ),
-        );
-
-        if (familyGeneration) {
-          set({
-            visualGenerationContext: captureCurrentVisualGenerationContext(
-              familyGeneration.strategy,
-            ),
-          });
-        }
+        rollVisualSection(get, set, 'random');
+      },
+      randomizeVisualSectionInFocus: () => {
+        rollVisualSection(get, set, takeRandomizeFocus(get, set, true, true));
       },
       randomizeRuleSection: () => {
+        const { locks, preferCuratedRules } = get();
+
+        rollRuleSection(locks, preferCuratedRules, 'random');
+      },
+      randomizeRuleSectionInFocus: () => {
         const { locks, preferCuratedRules } = get();
         const focus = takeRandomizeFocus(
           get,
@@ -232,13 +211,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
           true,
         );
 
-        applyRuleRandomizerPatch((state) =>
-          createFocusRulePatch(state, {
-            focus,
-            preferCuratedRules,
-            randomizeNeighborhood: !locks.ruleNeighborhood,
-          }),
-        );
+        rollRuleSection(locks, preferCuratedRules, focus);
       },
       randomizeRuleForCurrentNeighborhood: () => {
         const { strategies } = get();
@@ -517,10 +490,10 @@ function createVisualFamilyGeneration(
 
 // The focus a Randomize action uses, recorded as the last used one. A chosen
 // focus falls back to Random in a kept neighbourhood it does not support.
-// Any picks a focus on each full Randomize; its Rule, Seed, and Visual
-// buttons reuse the last used focus while that still supports the
-// neighbourhood they keep, so their sections stay coherent with the rest of
-// the instrument.
+// Any picks a focus on each full Randomize; the Randomizer screen's Rule,
+// Seed, and Visual buttons reuse the last used focus while that still
+// supports the neighbourhood they keep, so their sections stay coherent with
+// the rest of the instrument.
 function takeRandomizeFocus(
   get: () => RandomizerStore,
   set: (partial: Partial<RandomizerStore>) => void,
@@ -529,23 +502,75 @@ function takeRandomizeFocus(
 ): InstrumentRandomizerFocus {
   const { lastUsedFocus, strategies } = get();
   const mask = useInstrumentStore.getState().ruleNeighborhoodMask;
-  let focus: InstrumentRandomizerFocus;
-
-  if (strategies.instrument !== 'any') {
-    focus = resolveRollFocus(strategies.instrument, mask, keepsNeighborhood);
-  } else if (
-    reuseLastUsedFocus
-    && lastUsedFocus !== null
-    && (!keepsNeighborhood || isFocusSupportedInNeighborhood(lastUsedFocus, mask))
-  ) {
-    focus = lastUsedFocus;
-  } else {
-    focus = pickAnyFocus(mask, keepsNeighborhood);
-  }
+  const focus = resolveKnownRollFocus(
+    strategies.instrument,
+    reuseLastUsedFocus ? lastUsedFocus : null,
+    mask,
+    keepsNeighborhood,
+  ) ?? pickAnyFocus(mask, keepsNeighborhood);
 
   set({ lastUsedFocus: focus });
 
   return focus;
+}
+
+function rollSeedSection(
+  locks: RandomizerLocks,
+  focus: InstrumentRandomizerFocus,
+) {
+  applyInstrumentRandomizerPatch('seed-randomizer', (state) =>
+    createFocusSeedPatch(state, locks, focus),
+  );
+}
+
+function rollVisualSection(
+  get: () => RandomizerStore,
+  set: (partial: Partial<RandomizerStore>) => void,
+  focus: InstrumentRandomizerFocus,
+) {
+  const { locks, visualRandomizerOverride } = get();
+  const familyGeneration = usesVisualFamilyGenerator(
+    useInstrumentStore.getState(),
+    visualRandomizerOverride,
+  )
+    ? createVisualFamilyGeneration(
+        'any',
+        resolveVisualFamilyBackground(locks.backgroundColor),
+        focus,
+      )
+    : undefined;
+
+  applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
+    createGlobalVisualPatch(
+      state,
+      locks,
+      focus,
+      visualRandomizerOverride,
+      familyGeneration,
+    ),
+  );
+
+  if (familyGeneration) {
+    set({
+      visualGenerationContext: captureCurrentVisualGenerationContext(
+        familyGeneration.strategy,
+      ),
+    });
+  }
+}
+
+function rollRuleSection(
+  locks: RandomizerLocks,
+  preferCuratedRules: boolean,
+  focus: InstrumentRandomizerFocus,
+) {
+  applyRuleRandomizerPatch((state) =>
+    createFocusRulePatch(state, {
+      focus,
+      preferCuratedRules,
+      randomizeNeighborhood: !locks.ruleNeighborhood,
+    }),
+  );
 }
 
 function createInitialVisualGenerationContext() {

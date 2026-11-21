@@ -6,7 +6,10 @@ import {
   type StandardRuleNeighborhoodId,
 } from '../../simulation/rules/ruleNeighborhood';
 import { pickAnyFocusFromPools, type AnyFocusPool } from './anyFocus';
-import { INSTRUMENT_RANDOMIZER_FOCUS_GROUPS } from './randomizerStrategyTypes';
+import {
+  INSTRUMENT_RANDOMIZER_FOCUS_GROUPS,
+  type InstrumentRandomizerFocusSelection,
+} from './randomizerStrategyTypes';
 import type {
   InstrumentRandomizerFocus,
   RandomizerLocks,
@@ -74,6 +77,27 @@ export function resolveRollFocus(
   return keepsNeighborhood && !isFocusSupportedInNeighborhood(focus, mask)
     ? 'random'
     : focus;
+}
+
+// The focus a roll uses without picking one: the chosen focus (or its Random
+// fallback), or under Any the last used focus while it supports a kept
+// neighbourhood. Null means Any picks one. Focus-following section rolls pass
+// the last used focus; full rolls pass null so Any always picks afresh. The
+// Randomizer screen also uses it to name the focus its section buttons follow.
+export function resolveKnownRollFocus(
+  selection: InstrumentRandomizerFocusSelection,
+  lastUsedFocus: InstrumentRandomizerFocus | null,
+  mask: RuleNeighborhoodMask,
+  keepsNeighborhood: boolean,
+): InstrumentRandomizerFocus | null {
+  if (selection !== 'any') {
+    return resolveRollFocus(selection, mask, keepsNeighborhood);
+  }
+
+  return lastUsedFocus !== null
+    && (!keepsNeighborhood || isFocusSupportedInNeighborhood(lastUsedFocus, mask))
+    ? lastUsedFocus
+    : null;
 }
 
 // Any picks one focus per Randomize by fixed shares (anyFocus.ts). Focuses

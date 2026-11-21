@@ -49,9 +49,15 @@ next roll; the Randomizer screen's Variant note says so.
 
 A global roll reads only the Focus, Prefer curated rules, and the locks; Force
 Randomize is the same roll with every lock treated as off, leaving the locks
-set. A section roll (Rule, Seed, or Visual, from a section header or the
-toolbar) is the same roll limited to that section: it runs even when that
-section is locked but keeps its field locks. Rule Randomize, Visual style, Tonal
+set. A section roll (Rule, Seed, or Visual) is the same roll limited to that
+section: it runs even when that section is locked but keeps its field locks.
+Section headers in the panels and the toolbar's section buttons roll Random
+whatever the Focus, so a good instrument can meet seeds, rules, or visuals no
+matched roll would give it; they leave the last used focus as it is. The
+Randomizer screen's section buttons, and their shortcuts in the home Randomizer
+section's Rule, Seed, and Visual row, follow the Focus instead (see Any below),
+and their labels name the focus they will use ("Randomize seed · Organic", or
+Any when Any will pick one). Rule Randomize, Visual style, Tonal
 style, and layer Styles steer only their own shuffle buttons; to keep something
 through a global or section roll, lock it. 2D focuses are Random plus two groups
 (`INSTRUMENT_RANDOMIZER_FOCUS_GROUPS`). Random draws the rule, seed, and visuals
@@ -79,11 +85,13 @@ Focuses that do not support the neighbourhood the roll keeps then drop out and
 the rest keep their relative odds, so a locked Von Neumann 4 picks Random, a
 Form, or Domains (about 14%) rather than handing Domains the whole Patterns
 share; a custom mask picks Random, Structured, Organic, or (when the mask is
-mirror-symmetric) Kaleidoscope. Every Randomize action records the focus it used
-(`lastUsedFocus`, session only): Any's pick, the chosen focus, or its Random
-fallback. Under Any, the Rule, Seed, and Visual buttons reuse it while it still
-supports the neighbourhood they keep, so a Seed roll after a Circuit roll gets
-Circuit seeds; otherwise they pick first. Volume records, reuses, and falls back
+mirror-symmetric) Kaleidoscope. Every full Randomize and every Randomizer screen
+section roll (or its home-panel shortcut) records the focus it used (`lastUsedFocus`, session only): Any's
+pick, the chosen focus, or its Random fallback. Under Any, the Randomizer
+screen's Rule, Seed, and Visual buttons reuse it while it still supports the
+neighbourhood they keep, so a Seed roll there after a Circuit roll gets Circuit
+seeds; otherwise they pick first. Panel and toolbar section rolls use Random
+and record nothing. Volume records, reuses, and falls back
 the same way
 ([volumeFocusSupport.ts](../volumeRandomizer/volumeFocusSupport.ts)): Random and
 the Forms support both neighbourhoods and Crystal Von Neumann 6 only, so a

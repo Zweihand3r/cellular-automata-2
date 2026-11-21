@@ -7,6 +7,7 @@ import { useRandomizerStore } from '../../../state/useRandomizerStore';
 import { RuleRandomizerControls } from '../../components/domain/rules/RuleRandomizerControls';
 import { RandomizerFieldLock } from './RandomizerFieldLock';
 import { RandomizerSectionShell } from '../../components/domain/randomizer/RandomizerSectionShell';
+import { useSectionRollLabel } from '../../components/domain/randomizer/useSectionRollLabel';
 
 export function RandomizerRuleSection() {
   const ruleNeighborhoodMask = useInstrumentStore(
@@ -15,19 +16,23 @@ export function RandomizerRuleSection() {
   const ruleNeighborhood = getRuleNeighborhoodId(ruleNeighborhoodMask);
   const ruleNeighborhoodLabel = getRuleNeighborhood(ruleNeighborhood).label;
   const isLocked = useRandomizerStore((state) => state.locks.rule);
-  const randomizeRuleSection = useRandomizerStore(
-    (state) => state.randomizeRuleSection,
+  const keepsNeighborhood = useRandomizerStore(
+    (state) => state.locks.ruleNeighborhood,
   );
+  const randomizeRuleSectionInFocus = useRandomizerStore(
+    (state) => state.randomizeRuleSectionInFocus,
+  );
+  const randomizeLabel = useSectionRollLabel('Randomize rule', keepsNeighborhood);
   const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
 
   return (
     <RandomizerSectionShell
       isLocked={isLocked}
-      randomizeLabel="Randomize rule"
+      randomizeLabel={randomizeLabel}
       sectionId="randomizer-rule"
       title="Rule"
       onLockToggle={() => toggleRandomizerLock('rule')}
-      onRandomize={randomizeRuleSection}
+      onRandomize={randomizeRuleSectionInFocus}
     >
       <RandomizerFieldLock
         lockTarget="ruleNeighborhood"

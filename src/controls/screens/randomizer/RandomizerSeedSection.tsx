@@ -10,6 +10,7 @@ import { useRandomizerStore } from '../../../state/useRandomizerStore';
 import { SeedLockBehaviorControl } from '../../components/domain/randomizer/SeedLockBehaviorControl';
 import { RandomizerFieldLock } from './RandomizerFieldLock';
 import { RandomizerSectionShell } from '../../components/domain/randomizer/RandomizerSectionShell';
+import { useSectionRollLabel } from '../../components/domain/randomizer/useSectionRollLabel';
 
 export function RandomizerSeedSection() {
   const fixedSeedPattern = useInstrumentStore((state) => state.fixedSeedPattern);
@@ -20,7 +21,10 @@ export function RandomizerSeedSection() {
   const seedPatternId = useInstrumentStore((state) => state.seedPatternId);
   const seedRegion = useInstrumentStore((state) => state.seedRegion);
   const isLocked = useRandomizerStore((state) => state.locks.seed);
-  const randomizeSeedSection = useRandomizerStore((state) => state.randomizeSeedSection);
+  const randomizeSeedSectionInFocus = useRandomizerStore(
+    (state) => state.randomizeSeedSectionInFocus,
+  );
+  const randomizeLabel = useSectionRollLabel('Randomize seed', true);
   const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
   const pattern = getSeedPattern(seedPatternId);
   const isImageMode = seedModeId === 'image';
@@ -57,11 +61,11 @@ export function RandomizerSeedSection() {
   return (
     <RandomizerSectionShell
       isLocked={isLocked}
-      randomizeLabel="Randomize seed"
+      randomizeLabel={randomizeLabel}
       sectionId="randomizer-seed"
       title="Seed"
       onLockToggle={() => toggleRandomizerLock('seed')}
-      onRandomize={randomizeSeedSection}
+      onRandomize={randomizeSeedSectionInFocus}
     >
       <RandomizerFieldLock
         detail={fixedPatternName}

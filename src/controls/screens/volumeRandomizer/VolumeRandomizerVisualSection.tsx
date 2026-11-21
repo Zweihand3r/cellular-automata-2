@@ -3,6 +3,7 @@ import type { TrailOnset } from '../../../constants/visualLayers';
 import { VISUAL_FAMILY_STRATEGIES } from '../../../constants/visualPresets';
 import { useVolumeInstrumentStore } from '../../../state/useVolumeInstrumentStore';
 import { useVolumeRandomizerStore } from '../../../state/useVolumeRandomizerStore';
+import { useVolumeSectionRollLabel } from '../../volume/useVolumeSectionRollLabel';
 import {
   AGE_LAYER_RANDOMIZER_STYLES,
   REFRACTORY_LAYER_RANDOMIZER_STYLES,
@@ -18,6 +19,7 @@ import { VolumeRandomizerFieldLock } from '../../volume/VolumeRandomizerFieldLoc
 export function VolumeRandomizerVisualSection() {
   const state = useVolumeInstrumentStore();
   const randomizer = useVolumeRandomizerStore();
+  const randomizeLabel = useVolumeSectionRollLabel('Randomize visual', true);
   const composition = getVisualCompositionRecipe(
     getVisualCompositionId(state.visualLayers),
   );
@@ -25,11 +27,11 @@ export function VolumeRandomizerVisualSection() {
   return (
     <RandomizerSectionShell
       isLocked={randomizer.locks.visual}
-      randomizeLabel="Randomize visual"
+      randomizeLabel={randomizeLabel}
       sectionId="volume-randomizer-visual"
       title="Visual"
       onLockToggle={() => randomizer.toggleRandomizerLock('visual')}
-      onRandomize={randomizer.randomizeVisualSection}
+      onRandomize={randomizer.randomizeVisualSectionInFocus}
     >
       <VolumeRandomizerFieldLock
         lockTarget="backgroundColor"

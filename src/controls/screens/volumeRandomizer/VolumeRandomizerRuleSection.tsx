@@ -7,6 +7,7 @@ import {
 import {
   useVolumeRandomizerStore,
 } from '../../../state/useVolumeRandomizerStore';
+import { useVolumeSectionRollLabel } from '../../volume/useVolumeSectionRollLabel';
 import {
   RandomizerSectionShell,
 } from '../../components/domain/randomizer/RandomizerSectionShell';
@@ -24,10 +25,16 @@ export function VolumeRandomizerRuleSection() {
   const isLocked = useVolumeRandomizerStore(
     (state) => state.locks.rule,
   );
-  const randomizeRuleSection =
-    useVolumeRandomizerStore(
-      (state) => state.randomizeRuleSection,
-    );
+  const keepsNeighborhood = useVolumeRandomizerStore(
+    (state) => state.locks.ruleNeighborhood,
+  );
+  const randomizeRuleSectionInFocus = useVolumeRandomizerStore(
+    (state) => state.randomizeRuleSectionInFocus,
+  );
+  const randomizeLabel = useVolumeSectionRollLabel(
+    'Randomize rule',
+    keepsNeighborhood,
+  );
   const toggleRandomizerLock = useVolumeRandomizerStore(
     (state) => state.toggleRandomizerLock,
   );
@@ -38,11 +45,11 @@ export function VolumeRandomizerRuleSection() {
   return (
     <RandomizerSectionShell
       isLocked={isLocked}
-      randomizeLabel="Randomize rule"
+      randomizeLabel={randomizeLabel}
       sectionId="volume-randomizer-rule"
       title="Rule"
       onLockToggle={() => toggleRandomizerLock('rule')}
-      onRandomize={randomizeRuleSection}
+      onRandomize={randomizeRuleSectionInFocus}
     >
       <VolumeRandomizerFieldLock
         lockTarget="ruleNeighborhood"

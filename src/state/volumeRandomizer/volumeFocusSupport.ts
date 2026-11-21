@@ -1,4 +1,5 @@
 import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
+import type { VolumeRandomizerFocusSelection } from '../randomizer/randomizerStrategyTypes';
 import type { VolumeNeighborhoodId } from '../volume/volumeTypes';
 import type {
   VolumeRandomizerFocus,
@@ -35,6 +36,25 @@ export function resolveVolumeRollFocus(
     && !isVolumeFocusSupportedInNeighborhood(focus, neighborhoodId)
     ? 'random'
     : focus;
+}
+
+// The focus a roll uses without picking one, as resolveKnownRollFocus in 2D:
+// null means Any picks one.
+export function resolveKnownVolumeRollFocus(
+  selection: VolumeRandomizerFocusSelection,
+  lastUsedFocus: VolumeRandomizerFocus | null,
+  neighborhoodId: VolumeNeighborhoodId,
+  keepsNeighborhood: boolean,
+): VolumeRandomizerFocus | null {
+  if (selection !== 'any') {
+    return resolveVolumeRollFocus(selection, neighborhoodId, keepsNeighborhood);
+  }
+
+  return lastUsedFocus !== null
+    && (!keepsNeighborhood
+      || isVolumeFocusSupportedInNeighborhood(lastUsedFocus, neighborhoodId))
+    ? lastUsedFocus
+    : null;
 }
 
 // Global rolls keep the neighbourhood when Rule or Neighborhood is locked.
