@@ -213,8 +213,10 @@ function createMazeRule(context: NativeRuleContext) {
   };
 }
 
-// Circuit and Traces rules are Moore 8 counts: their focuses support only
-// Moore 8 and no other roll weights these profiles.
+// Circuit, Traces, and Waves rules are Moore 8 counts, since those focuses
+// support only Moore 8. Random and the Forms draw these profiles in every
+// neighbourhood; elsewhere counts above the neighbourhood size drop out and
+// the look is not expected.
 
 // The BelZhab Sediment family, B23/S145678 with S0 half the time: lasting
 // bars and pads on a wave board from 6+ states.
@@ -269,7 +271,7 @@ function createWavesRule() {
 // No shaping toward any look: each birth (1 to N) and survival (0 to N)
 // count is on independently, at one density per rule between 0.2 and 0.5.
 // Birth 0 is left out because it fills empty space every step. Most rules
-// churn or settle into ash; Random uses it to explore.
+// churn or settle into ash; Random and the Forms use it to explore.
 function createUnshapedRule(context: NativeRuleContext) {
   const maxCount = context.maxNeighborCount;
   const density = randomFloat(0.2, 0.5);

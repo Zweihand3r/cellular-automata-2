@@ -7,8 +7,8 @@ import {
   type StandardRuleNeighborhoodId,
 } from '../../simulation/rules/ruleNeighborhood';
 import {
+  INSTRUMENT_RANDOMIZER_FOCUS_GROUPS,
   INSTRUMENT_RANDOMIZER_FOCUS_IDS,
-  INSTRUMENT_RANDOMIZER_VARIED_FOCUS_IDS,
   type InstrumentRandomizerFocusGroup,
 } from './randomizerStrategyTypes';
 import type {
@@ -16,24 +16,25 @@ import type {
   RandomizerLocks,
 } from './randomizerTypes';
 
-const VARIED_FOCUSES: ReadonlySet<InstrumentRandomizerFocus> = new Set(
-  INSTRUMENT_RANDOMIZER_VARIED_FOCUS_IDS,
+const FORM_FOCUSES: ReadonlySet<InstrumentRandomizerFocus> = new Set(
+  INSTRUMENT_RANDOMIZER_FOCUS_GROUPS.form,
 );
-const ANY_FOCUS_GROUPS = {
-  varied: INSTRUMENT_RANDOMIZER_VARIED_FOCUS_IDS,
-  tuned: INSTRUMENT_RANDOMIZER_FOCUS_IDS.filter((focus) => !VARIED_FOCUSES.has(focus)),
+// Any's pools: Random alone, then each group.
+const ANY_FOCUS_POOLS = {
+  random: ['random'],
+  ...INSTRUMENT_RANDOMIZER_FOCUS_GROUPS,
 } satisfies Record<
-  InstrumentRandomizerFocusGroup,
+  'random' | InstrumentRandomizerFocusGroup,
   readonly InstrumentRandomizerFocus[]
 >;
 
-// A tuned 2D focus supports the standard neighbourhoods its config gives
-// weight. Varied focuses do not shape rules toward one look, so they support
-// every neighbourhood, custom masks included, except that Kaleidoscope needs
-// a mirror-symmetric mask to keep its seeds symmetric. Free neighbourhood
-// rolls only land on supported ones, and a roll that keeps an unsupported one
-// uses Random for every section it rolls, so focus seeds and visuals never
-// pair with rules the focus was not tuned for.
+// A Pattern supports the standard neighbourhoods its config gives weight.
+// Random and the Forms do not shape rules toward one behaviour, so they
+// support every neighbourhood, custom masks included, except that
+// Kaleidoscope needs a mirror-symmetric mask to keep its seeds symmetric.
+// Free neighbourhood rolls only land on supported ones, and a roll that keeps
+// an unsupported one uses Random for every section it rolls, so Pattern seeds
+// and visuals never pair with rules the Pattern was not tuned for.
 export function isFocusSupportedInNeighborhood(
   focus: InstrumentRandomizerFocus,
   mask: RuleNeighborhoodMask,
@@ -42,7 +43,7 @@ export function isFocusSupportedInNeighborhood(
     return isMirrorSymmetricMask(mask);
   }
 
-  if (VARIED_FOCUSES.has(focus)) {
+  if (focus === 'random' || FORM_FOCUSES.has(focus)) {
     return true;
   }
 
@@ -84,10 +85,10 @@ export function resolveRollFocus(
 }
 
 // Any picks one focus per Randomize. Each focus has a fixed share, its
-// group's `anyFocusGroupWeights` split evenly over the whole group; focuses
-// that do not support the neighbourhood the roll keeps then drop out, so the
-// rest keep their odds relative to each other (a locked Von Neumann 4 does
-// not hand Domains the whole tuned half). Random supports every
+// pool's `anyFocusGroupWeights` entry split evenly over the whole pool;
+// focuses that do not support the neighbourhood the roll keeps then drop out,
+// so the rest keep their odds relative to each other (a locked Von Neumann 4
+// does not hand Domains the whole Patterns share). Random supports every
 // neighbourhood, so one focus is always eligible.
 export function pickAnyFocus(
   mask: RuleNeighborhoodMask,
@@ -97,9 +98,9 @@ export function pickAnyFocus(
   const groupWeights = RANDOMIZER_CONFIG['2d'].anyFocusGroupWeights;
   const shares = {} as Record<InstrumentRandomizerFocus, number>;
 
-  for (const group of ['varied', 'tuned'] as const) {
-    for (const focus of ANY_FOCUS_GROUPS[group]) {
-      shares[focus] = groupWeights[group] / ANY_FOCUS_GROUPS[group].length;
+  for (const pool of ['random', 'form', 'pattern'] as const) {
+    for (const focus of ANY_FOCUS_POOLS[pool]) {
+      shares[focus] = groupWeights[pool] / ANY_FOCUS_POOLS[pool].length;
     }
   }
 

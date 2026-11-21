@@ -6,22 +6,22 @@ import type {
   RuleRandomizerMode,
 } from '../../simulation/rules/ruleRandomizerContract';
 
-// Global randomizer strategies. Varied focuses (Random, Structured,
-// Kaleidoscope, Organic) keep rules open and shape at most seeds, regions,
-// and visuals; tuned focuses shape every unlocked section toward one look.
-// 2D and Volume keep separate lists: Maze, Bloom, Circuit, Traces, Domains,
-// and Waves are 2D only, and Volume's Structured is its own focus.
+// Global randomizer strategies. Random draws the rule, seed, and visuals
+// independently from everything. Forms (Structured, Kaleidoscope, Organic)
+// arrange seeds, regions, and visuals and leave the rule open; Patterns
+// (Maze, Bloom, Circuit, Traces, Domains, Waves) aim every unlocked section
+// at one kind of behaviour. Focus selects and Any's shares both read these
+// groups. 2D and Volume keep separate lists: only Random and Structured are
+// in Volume, and Volume's Structured is its own focus.
+export type InstrumentRandomizerFocusGroup = 'form' | 'pattern';
+export const INSTRUMENT_RANDOMIZER_FOCUS_GROUPS = {
+  form: ['structured', 'kaleidoscope', 'organic'],
+  pattern: ['maze', 'bloom', 'circuit', 'traces', 'domains', 'waves'],
+} as const satisfies Record<InstrumentRandomizerFocusGroup, readonly string[]>;
 export const INSTRUMENT_RANDOMIZER_FOCUS_IDS = [
   'random',
-  'structured',
-  'kaleidoscope',
-  'organic',
-  'maze',
-  'bloom',
-  'circuit',
-  'traces',
-  'domains',
-  'waves',
+  ...INSTRUMENT_RANDOMIZER_FOCUS_GROUPS.form,
+  ...INSTRUMENT_RANDOMIZER_FOCUS_GROUPS.pattern,
 ] as const;
 export const VOLUME_RANDOMIZER_FOCUS_IDS = [
   'random',
@@ -30,15 +30,6 @@ export const VOLUME_RANDOMIZER_FOCUS_IDS = [
 
 export type InstrumentRandomizerFocus =
   (typeof INSTRUMENT_RANDOMIZER_FOCUS_IDS)[number];
-// The varied group; every other 2D focus is tuned. Focus selects and Any's
-// shares both read this list.
-export const INSTRUMENT_RANDOMIZER_VARIED_FOCUS_IDS = [
-  'random',
-  'structured',
-  'kaleidoscope',
-  'organic',
-] as const satisfies readonly InstrumentRandomizerFocus[];
-export type InstrumentRandomizerFocusGroup = 'varied' | 'tuned';
 export type VolumeRandomizerFocus =
   (typeof VOLUME_RANDOMIZER_FOCUS_IDS)[number];
 // The 2D Focus selector also offers Any, which picks one of the focuses

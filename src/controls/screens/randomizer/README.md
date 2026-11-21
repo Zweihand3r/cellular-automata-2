@@ -8,9 +8,9 @@ their normal editors.
 Both instruments group user choices in a typed `strategies` object. Rule's
 Randomize selector offers Any/Curated/Variations/Procedural (the internal rule
 `mode`), instrument strategy is labelled Focus, and visual strategies are
-labelled Styles. Focus options differ per instrument (2D has Any, then a Varied
-group of Random, Structured, Kaleidoscope, and Organic and a Tuned group of
-Maze, Bloom, Circuit, Traces, Domains, and Waves; Volume has Random and
+labelled Styles. Focus options differ per instrument (2D has Any and Random,
+then a Forms group of Structured, Kaleidoscope, and Organic and a Patterns group
+of Maze, Bloom, Circuit, Traces, Domains, and Waves; Volume has Random and
 Structured), so 2D and Volume wrappers pass their own option list to the shared
 Focus views. Focus selects show groups as labelled sections
 (`createFocusSelectItems`), and the toolbar Focus list prefixes each grouped

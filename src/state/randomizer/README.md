@@ -52,35 +52,38 @@ set. A section roll (Rule, Seed, or Visual, from a section header or the
 toolbar) is the same roll limited to that section: it runs even when that
 section is locked but keeps its field locks. Rule Randomize, Visual style, Tonal
 style, and layer Styles steer only their own shuffle buttons; to keep something
-through a global or section roll, lock it. 2D focuses come in two groups
-(`INSTRUMENT_RANDOMIZER_VARIED_FOCUS_IDS`). Varied focuses keep rules open for
-wide-ranging results: Random explores without steering toward any look (its
-generated rules leave maze, bloom, domain, circuit, trace, and wave rules to
-their focuses), Structured orders seeds and visuals, Kaleidoscope keeps seeds
-and regions symmetric, and Organic softens seeds, regions, and visuals. Tuned
-focuses (Maze, Bloom, Circuit, Traces, Domains, Waves) shape every unlocked
-section toward one look. No focus bypasses locks, retained fixed/image seeds, or
-the current region on/off state. 2D offers Any (the default) and both groups;
-Volume offers Random and Structured. Focus-keyed config records need an entry
-for every focus of their instrument; Any has none of its own.
+through a global or section roll, lock it. 2D focuses are Random plus two groups
+(`INSTRUMENT_RANDOMIZER_FOCUS_GROUPS`). Random draws the rule, seed, and visuals
+independently from everything, so most rolls fail but some reach boards no
+matched roll would. Forms (Structured, Kaleidoscope, Organic) promise an
+arrangement: they leave the rule open with no exclusions and shape seeds,
+regions, and visuals. Structured orders them, Kaleidoscope keeps them symmetric,
+and Organic softens them. A Form can therefore grow a maze or waves; only
+Patterns promise a behaviour. Patterns (Maze, Bloom, Circuit, Traces, Domains,
+Waves) shape every unlocked section toward one kind of behaviour. No focus
+bypasses locks, retained fixed/image seeds, or the current region on/off state.
+2D offers Any (the default, a matched roll), Random, and both groups; Volume
+offers Random and Structured with its own mixes. Focus-keyed config records need
+an entry for every focus of their instrument; Any has none of its own.
 
 Any picks one focus for each Randomize and Force Randomize by fixed shares: each
-focus gets its group's weight in `anyFocusGroupWeights` split evenly over the
-whole group (varied and tuned half each, so each varied focus comes up more
-often than each tuned one). Focuses that do not support the neighbourhood the
-roll keeps then drop out and the rest keep their relative odds, so a locked Von
-Neumann 4 picks a varied focus or Domains (about 14%) rather than handing
-Domains the whole tuned half; a custom mask picks Random, Structured, Organic,
-or (when the mask is mirror-symmetric) Kaleidoscope. Every Randomize action
-records the focus it used (`lastUsedFocus`, session only): Any's pick, the
-chosen focus, or its Random fallback. Under Any, the Rule, Seed, and Visual
-buttons reuse it while it still supports the neighbourhood they keep, so a Seed
-roll after a Circuit roll gets Circuit seeds; otherwise they pick first. Prefer
-curated rules applies to whichever focus is used, Random included.
+focus gets its pool's weight in `anyFocusGroupWeights` split evenly over the
+whole pool (Random alone 1, Forms 3, Patterns 4, so Random and each Form come up
+one Randomize in eight and each Pattern one in twelve). Focuses that do not
+support the neighbourhood the roll keeps then drop out and the rest keep their
+relative odds, so a locked Von Neumann 4 picks Random, a Form, or Domains (about
+14%) rather than handing Domains the whole Patterns share; a custom mask picks
+Random, Structured, Organic, or (when the mask is mirror-symmetric)
+Kaleidoscope. Every Randomize action records the focus it used (`lastUsedFocus`,
+session only): Any's pick, the chosen focus, or its Random fallback. Under Any,
+the Rule, Seed, and Visual buttons reuse it while it still supports the
+neighbourhood they keep, so a Seed roll after a Circuit roll gets Circuit seeds;
+otherwise they pick first. Prefer curated rules applies to whichever focus is
+used, Random included.
 
 Each 2D focus supports the neighbourhoods its `rule.neighborhoodWeights` give
-weight ([focusSupport.ts](focusSupport.ts)); varied focuses support every one,
-custom masks included, except that Kaleidoscope needs a custom mask to be
+weight ([focusSupport.ts](focusSupport.ts)); Random and the Forms support every
+one, custom masks included, except that Kaleidoscope needs a custom mask to be
 mirror-symmetric (left-right and top-bottom). Maze, Bloom, Circuit, Traces, and
 Waves support Moore 8 only, and Domains the four standard neighbourhoods. A free
 neighbourhood is drawn from those weights, so it is always supported. A roll
@@ -99,7 +102,7 @@ drops out. Either way catalogue coverage cannot skew neighbourhood choice, and
 a locked neighbourhood always gets a rule, though small curated pools may
 repeat. Every focus needs a nonzero Procedural weight. Random's weights are
 also the mix for the Rule section's Any and Procedural shuffles, so those
-shuffles are unshaped too. Procedural rolls also take their state
+shuffles are fully random too. Procedural rolls also take their state
 family and state-count band from the focus (`rule.stateFamilyWeights`,
 `rule.stateCountBandWeights`); curated picks keep their preset's states. A
 2D procedural roll that repeats a named preset is rerolled from the same
@@ -107,13 +110,22 @@ profile a few times; if it still repeats one, it applies that preset.
 Toggling a count to make it Custom (birth 1 first) usually breaks the look,
 and some profiles only write presets in a neighbourhood (domain in Moore 8).
 
-- **Structured (2D, varied):** any rule (the whole catalogue with Random's
-  source mix; Procedural uses the balanced and sparse-geometry profiles) on
-  ordered seeds: bars, rectangles, single lines, starbursts, broad spokes,
+- **Random (2D):** rule, seed, and visuals drawn independently at even weights:
+  Curated, Variation, and Procedural a third each with Prefer curated rules off;
+  every neighbourhood, state family, and state-count band; every procedural
+  profile, the Pattern ones included (circuit, traces, and waves counts are
+  Moore 8's, so elsewhere they lose their look); every seed preset with the
+  shared age-stamp and mutation odds; every region layout; and every composition
+  and visual style. Most rolls die out, flood, or churn; Random is for boards no
+  matched roll would reach. Prefer curated rules still applies; turning it off
+  gives the fullest randomness.
+- **Structured (2D, Form):** any rule (the whole catalogue, every procedural
+  profile at even weights, and a source mix that favours presets) on ordered
+  seeds: bars, rectangles, single lines, starbursts, broad spokes,
   and lattices. No organic region layouts. Visuals are crisp and age-led,
   mostly unlooped, with trails starting after the refractory band. Results
   vary widely by design, and thin seeds starve many rules.
-- **Kaleidoscope (2D, varied):** any rule (Random's sources and profiles) on
+- **Kaleidoscope (2D, Form):** any rule (as Structured) on
   shapes that stay mirror-symmetric about the grid centre at every grid size,
   even with parameter mutation: rectangle, diamond, and ellipse frames,
   nested rectangles and diamonds, filled diamonds and ellipses, and bullseye,
@@ -123,8 +135,8 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   centre; a filled rectangle overcrowds and dies under most rules. Age stamps
   are none or radial. Region layouts are centred ellipses, rectangles,
   diamonds, and rings only (`region.centeredLayoutChance` is 1 for it).
-  Visuals use Random's mixes.
-- **Organic (2D, varied):** any rule (Random's sources and profiles) on
+  Visuals use broad mixes that lean toward layered pictures.
+- **Organic (2D, Form):** any rule (as Structured) on
   clustered noise (Soft Clusters, Large Islands, Cloud Gaps, with the usual
   parameter mutation). Region layouts favour clustered noise, marble, and
   cracks, with soft waves, ellipses, and rings; no straight or angular cuts.
@@ -210,7 +222,7 @@ rules on and 47% with it off; Circuit about 84% of rolls neither flood nor die
 out; Domains 120 of 120 rolls form territories at 1,000 steps, and 88 still have
 both sides at 4,000; Waves 90 of 120 pass the wave measure (generated rules 34
 of 38), and most misses are Fireworks and Spirals rolls that read as waves but
-fall under its thresholds; 3 died out. Structured is varied by design: of 96
+fall under its thresholds; 3 died out. Structured varies widely by design: of 96
 rolls, 30 churned, 30 settled or went quiet, 34 died out on thin seeds, and 2
 filled. Kaleidoscope: all 144 rolls stayed symmetric; 44 churned, 47 settled or
 went quiet, 41 died out, and 12 filled. Organic: of 96 rolls, 37 churned, 42

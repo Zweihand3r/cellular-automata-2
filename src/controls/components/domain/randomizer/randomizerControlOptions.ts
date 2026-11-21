@@ -1,6 +1,6 @@
 import {
-  INSTRUMENT_RANDOMIZER_VARIED_FOCUS_IDS,
-  type InstrumentRandomizerFocus,
+  INSTRUMENT_RANDOMIZER_FOCUS_GROUPS,
+  type InstrumentRandomizerFocusGroup,
   type InstrumentRandomizerFocusSelection,
   type VolumeRandomizerFocus,
 } from '../../../../state/randomizer/randomizerStrategyTypes';
@@ -17,23 +17,35 @@ export type RandomizerFocusOption<TFocus extends string> = {
   value: TFocus;
 };
 
-const VARIED_FOCUS_IDS: ReadonlySet<string> = new Set(
-  INSTRUMENT_RANDOMIZER_VARIED_FOCUS_IDS,
+const FOCUS_GROUP_LABELS = {
+  form: 'Forms',
+  pattern: 'Patterns',
+} as const satisfies Record<InstrumentRandomizerFocusGroup, string>;
+
+const FOCUS_GROUP_LABEL_BY_FOCUS = new Map<string, string>(
+  (Object.keys(FOCUS_GROUP_LABELS) as InstrumentRandomizerFocusGroup[]).flatMap(
+    (group) => INSTRUMENT_RANDOMIZER_FOCUS_GROUPS[group].map(
+      (focus) => [focus, FOCUS_GROUP_LABELS[group]] as const,
+    ),
+  ),
 );
 
-// Groups come from the state's varied list, so selects and Any agree: varied
-// focuses keep rolls broad, tuned ones aim at one look.
+// Groups come from the state's focus groups, so selects and Any agree: Forms
+// arrange the picture, Patterns aim at one behaviour. Any and Random belong
+// to neither and stay ungrouped at the top.
 function createInstrumentFocusOption(
-  value: InstrumentRandomizerFocus,
+  value: InstrumentRandomizerFocusSelection,
   label: string,
-): RandomizerFocusOption<InstrumentRandomizerFocus> {
-  return { group: VARIED_FOCUS_IDS.has(value) ? 'Varied' : 'Tuned', label, value };
+): RandomizerFocusOption<InstrumentRandomizerFocusSelection> {
+  const group = FOCUS_GROUP_LABEL_BY_FOCUS.get(value);
+
+  return group === undefined ? { label, value } : { group, label, value };
 }
 
 export const RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS: readonly RandomizerFocusOption<
   InstrumentRandomizerFocusSelection
 >[] = [
-  { value: 'any', label: 'Any' },
+  createInstrumentFocusOption('any', 'Any'),
   createInstrumentFocusOption('random', 'Random'),
   createInstrumentFocusOption('structured', 'Structured'),
   createInstrumentFocusOption('kaleidoscope', 'Kaleidoscope'),
