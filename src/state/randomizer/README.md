@@ -32,7 +32,7 @@ marginal family share. Adding a preset changes its effective probability.
 
 Seed adapters own focus subsets (Structured, Kaleidoscope, Organic, Maze, Bloom,
 Circuit, Traces, Domains, Waves, and Volume's Structured, Kaleidoscope, Organic,
-and Crystal) and lock targets. Resolve variant/pattern/source fallback pools
+Crystal, and Bursts) and lock targets. Resolve variant/pattern/source fallback pools
 before weighting. A nonempty all-zero pool is a configuration error, including
 for locked patterns; never relax a target or expand focus eligibility to
 recover. Fixed/image retention, region clamping, parameter
@@ -70,8 +70,8 @@ Patterns promise a behaviour. Patterns (Maze, Bloom, Circuit, Traces, Domains,
 Waves) shape every unlocked section toward one kind of behaviour. No focus
 bypasses locks, retained fixed/image seeds, or the current region on/off state.
 2D offers Any (the default, a matched roll), Random, and both groups; Volume
-offers Any (the default), Random, the three Forms, and the Crystal Pattern
-(`VOLUME_RANDOMIZER_FOCUS_GROUPS`) with its own pools and mixes. Focus-keyed
+offers Any (the default), Random, the three Forms, and the Crystal and Bursts
+Patterns (`VOLUME_RANDOMIZER_FOCUS_GROUPS`) with its own pools and mixes. Focus-keyed
 config records need an entry for every focus of their instrument; Any has none
 of its own.
 
@@ -79,22 +79,24 @@ Any picks one focus for each Randomize and Force Randomize by fixed shares: each
 focus gets its pool's weight in `anyFocusGroupWeights` split evenly over the
 whole pool (Random alone 1, Forms 3, Patterns 4, so Random and each Form come up
 one Randomize in eight and each Pattern one in twelve; in Volume, Random, each
-Form, and Crystal come up one Randomize in five while Crystal is its only
-Pattern). Both instruments share the picking ([anyFocus.ts](anyFocus.ts)).
+Form, and each Pattern (Crystal, Bursts) come up one Randomize in six). Both
+instruments share the picking ([anyFocus.ts](anyFocus.ts)).
 Focuses that do not support the neighbourhood the roll keeps then drop out and
 the rest keep their relative odds, so a locked Von Neumann 4 picks Random, a
 Form, or Domains (about 14%) rather than handing Domains the whole Patterns
 share; a custom mask picks Random, Structured, Organic, or (when the mask is
 mirror-symmetric) Kaleidoscope. Every full Randomize and every Randomizer screen
-section roll (or its home-panel shortcut) records the focus it used (`lastUsedFocus`, session only): Any's
-pick, the chosen focus, or its Random fallback. Under Any, the Randomizer
+section roll (or its home-panel shortcut) records the focus it used
+(`lastUsedFocus`, session only): Any's pick, the chosen focus, or its Random
+fallback. Under Any, the Randomizer
 screen's Rule, Seed, and Visual buttons reuse it while it still supports the
 neighbourhood they keep, so a Seed roll there after a Circuit roll gets Circuit
 seeds; otherwise they pick first. Panel and toolbar section rolls use Random
 and record nothing. Volume records, reuses, and falls back
 the same way
-([volumeFocusSupport.ts](../volumeRandomizer/volumeFocusSupport.ts)): Random and
-the Forms support both neighbourhoods and Crystal Von Neumann 6 only, so a
+([volumeFocusSupport.ts](../volumeRandomizer/volumeFocusSupport.ts)): Random,
+the Forms, and Bursts support both neighbourhoods and Crystal Von Neumann 6
+only, so a
 locked Moore 26 makes Crystal use Random and leaves it out of Any. Prefer
 curated rules applies to whichever focus is used, Random included.
 
@@ -203,6 +205,31 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   mutated and without an age stamp, so the crystal stays symmetric. Visuals are
   age-led with mostly looping age, so growth rings repeat across the grown
   crystal. Crystals grow until they reach the volume's walls and then freeze.
+- **Bursts (Volume, Pattern):** the volume fires in repeated bursts. Scattered
+  embers ignite into balls that grow, merge into one mass, and fade, leaving
+  embers that fire again once their refractory states run out, so one burst
+  comes every state count plus about seven steps. Both neighbourhoods
+  (Moore 26 weighted 2 to 1, for its wider family). Curated anchors come from
+  presets tagged `bursts` (Ember, Breathing, Ignition, and Lump Bursts in
+  Moore 26; Fuzzy and Octahedral Bursts in Von Neumann 6); Procedural uses the
+  `bursts` profile. Generations only, long state counts (25 to 64): below
+  about 16 states the volume churns instead. Variations are off. From noise
+  the first burst erases the seed's character, so only symmetry lasts. Seeds
+  (`seed.bursts.variantWeights`) are fine noise (sparse, balanced, dense) on
+  the full volume or a box; clustered noise (Soft Clusters, Large Islands,
+  Cloud Gaps) in Moore 26 only, since it freezes some Von Neumann 6 bursts
+  into lumps; or a mirror-symmetric shape on the full volume (octahedra and
+  ellipsoids in Moore 26, ellipsoids in Von Neumann 6; never inverted, age
+  stamps as Kaleidoscope's), whose bursts stay symmetric for good. A
+  symmetric board's embers die together, so shapes go only to rules that keep
+  firing from them: Moore 26 with two or more births and survival at 3, Von
+  Neumann 6 without a birth at 3. Rolls read the rule they just rolled; Seed
+  rolls read the current one. Without an eligible family the others keep
+  their relative odds. A tiny centred seed, planes, boxes, and box or
+  octahedron shells die under most bursts rules. A burst leaves up to nine tenths of the volume refractory and
+  trails mark nearly every cell it reached, so visuals are alive-led (mostly
+  age, some plain) with the refractory layer now and then for an afterglow
+  that fades between bursts; trails are off.
 - **Bloom (2D):** Curated and Variation anchors come from presets tagged
   `blooming` (Life without Death family, H-trees, Coral, and similar Moore 8
   growth rules); Procedural uses the `bloom` profile. Moore 8 only. The seed
@@ -286,7 +313,14 @@ larger seeds, so it is not tagged. With Prefer curated rules on, 56 of 60 rolls
 froze into one of the six tagged crystals and 4 (Smooth Crystal) were still
 filling in at 80 steps. In these crystals births at 5 or 6 neighbours never
 fire, so B15 and B16 grow B1's crystal; B126, B145, and B146 look like Faceted,
-Block, and Etched and were left out.
+Block, and Etched and were left out. Bursts at 40³ and 41³, 400 steps: with
+Prefer curated rules off, 56 of 60 rolls kept bursting, 3 kept firing with a
+shallower lull between bursts, and 1 (Octahedral Bursts from a sparse 22³ box)
+died; with it on, all 30 kept bursting. Any then picked each Volume focus about
+one Randomize in six. With the seed families: 115 of 120 rolls kept bursting
+with Prefer curated rules off (27 on symmetric shapes, 26 of them bursting and
+all still symmetric at 400 steps) and 79 of 80 with it on (11 on shapes, 10
+bursting). Before the rule check, shapes died in about two rolls in five.
 
 ## Rules and regions
 

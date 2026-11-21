@@ -105,8 +105,15 @@ ones. Volume Crystal's `crystal-growth` profile, tuned for Von Neumann 6, births
 from one neighbour plus up to two higher counts (never 2 and 3 together, which
 grow a solid block) and keeps every count alive, so a crystal grows from a small
 seed and freezes; it models no preset family, so research tags never use it.
-Volume catalogue traits are look tags for Volume Patterns (`crystal`), separate
-from the research profiles.
+Volume Bursts' `bursts` profile writes Generations rules whose cells fire
+together from noise: in Moore 26 a run of one to three births starting at 2 to
+4 with survival S23, S34, S345, S456, or S4567; in Von Neumann 6 B1, B12, or
+B123 with S1 or S23. Like `crystal-growth` it is a Pattern generator that
+research tags never use. Its six app-survey presets (Ember, Breathing,
+Ignition, and Lump Bursts in Moore 26; Fuzzy and Octahedral Bursts in Von
+Neumann 6, all 40 states) start from Moore 26 B34/S34/C40, found while playing
+with the instrument. Volume catalogue traits are look tags for Volume Patterns
+(`crystal`, `bursts`), separate from the research profiles.
 
 Orchestration, lock policy, and regional randomization belong to
 [state/randomizer](../../state/randomizer/README.md). Runtime code must not

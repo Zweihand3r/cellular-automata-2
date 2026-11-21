@@ -1,4 +1,7 @@
-import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
+import {
+  RANDOMIZER_CONFIG,
+  type VolumeBurstsSeedVariant,
+} from '../../constants/randomizerConfig';
 import type { SeedAgeStampMode } from '../../constants/seedOptions';
 import { createFullVolumeSeedRegion } from '../../simulation/seeding/seedRegion';
 import type { VolumeSeedRegion } from '../../simulation/seeding/seedTypes';
@@ -64,6 +67,39 @@ const CRYSTAL_VOLUME_SEED_PRESETS = VOLUME_SEED_PRESETS.filter(
   (preset) => preset.id === 'volume-filled-box',
 );
 
+// Bursts fire from fine noise on the full volume or a box.
+const BURSTS_NOISE_VOLUME_SEED_PRESET_IDS = new Set([
+  'volume-sparse-random',
+  'volume-balanced-random',
+  'volume-dense-random',
+]);
+const BURSTS_NOISE_VOLUME_SEED_PRESETS = VOLUME_SEED_PRESETS.filter(
+  (preset) => BURSTS_NOISE_VOLUME_SEED_PRESET_IDS.has(preset.id),
+);
+
+// Symmetric shapes on the full volume keep every burst mirror-symmetric, as
+// Kaleidoscope's boards are. A symmetric board's embers die together, so a
+// rule that thins them dies out: only octahedra and ellipsoids keep firing,
+// and in Von Neumann 6 octahedra die at odd sizes, so it uses ellipsoids.
+// Boxes, box shells, octahedron shells, and filled ellipsoids die under most
+// bursts rules.
+const BURSTS_SYMMETRIC_MOORE26_VOLUME_SEED_PRESET_IDS = new Set([
+  'volume-filled-octahedron',
+  'volume-nested-octahedra',
+  'volume-ellipsoid-shell',
+  'volume-concentric-ellipsoids',
+]);
+const BURSTS_SYMMETRIC_VON_NEUMANN6_VOLUME_SEED_PRESET_IDS = new Set([
+  'volume-ellipsoid-shell',
+  'volume-concentric-ellipsoids',
+]);
+const BURSTS_SYMMETRIC_MOORE26_VOLUME_SEED_PRESETS = VOLUME_SEED_PRESETS.filter(
+  (preset) => BURSTS_SYMMETRIC_MOORE26_VOLUME_SEED_PRESET_IDS.has(preset.id),
+);
+const BURSTS_SYMMETRIC_VON_NEUMANN6_VOLUME_SEED_PRESETS = VOLUME_SEED_PRESETS.filter(
+  (preset) => BURSTS_SYMMETRIC_VON_NEUMANN6_VOLUME_SEED_PRESET_IDS.has(preset.id),
+);
+
 // Soft, clustered noise: blobs, islands, and cloud gaps instead of grain or
 // geometry.
 const ORGANIC_VOLUME_SEED_PRESET_IDS = new Set([
@@ -119,7 +155,66 @@ export function createFocusVolumeSeedPatch(
           region: createCrystalSeedRegion(state.gridDimensions.width),
         },
       );
+    case 'bursts':
+      return createBurstsVolumeSeedPatch(state, locks);
   }
+}
+
+// Clustered noise freezes some Von Neumann 6 bursts into lumps, so it is
+// offered in Moore 26 only; symmetric shapes only for rules that keep firing
+// from them. Global rolls roll the rule first and pass it here; Seed rolls
+// read the current rule.
+function createBurstsVolumeSeedPatch(
+  state: VolumeInstrumentState,
+  locks: VolumeRandomizerLocks,
+): Partial<VolumeInstrumentState> {
+  const isMoore26 = state.neighborhoodId === 'moore-26';
+  const eligibleVariants: VolumeBurstsSeedVariant[] = isMoore26
+    ? ['noise', 'clusters']
+    : ['noise'];
+
+  if (burstsRuleKeepsSymmetricSeeds(state)) {
+    eligibleVariants.push('symmetric');
+  }
+
+  const variant = pickWeightedKey(
+    RANDOMIZER_CONFIG['3d'].seed.bursts.variantWeights,
+    eligibleVariants,
+  );
+
+  if (variant === 'symmetric') {
+    return createPresetPoolVolumeSeedPatch(
+      state,
+      locks,
+      isMoore26
+        ? BURSTS_SYMMETRIC_MOORE26_VOLUME_SEED_PRESETS
+        : BURSTS_SYMMETRIC_VON_NEUMANN6_VOLUME_SEED_PRESETS,
+      {
+        ageStampWeights: RANDOMIZER_CONFIG['3d'].seed.kaleidoscope.ageStampWeights,
+        // An inverted shape fills most of the volume.
+        inverted: false,
+        region: createFullVolumeSeedRegion(state.gridDimensions),
+      },
+    );
+  }
+
+  return createPresetPoolVolumeSeedPatch(
+    state,
+    locks,
+    variant === 'clusters'
+      ? ORGANIC_VOLUME_SEED_PRESETS
+      : BURSTS_NOISE_VOLUME_SEED_PRESETS,
+  );
+}
+
+// Surveyed at 40³ and 41³ on those shapes: Moore 26 bursts with two or more
+// births and survival at 3 kept firing; single births (B3, B4), survival
+// without 3, and S2 alone died out. In Von Neumann 6, births up to 2 kept
+// firing on ellipsoids and any birth at 3 died out.
+function burstsRuleKeepsSymmetricSeeds(state: VolumeInstrumentState) {
+  return state.neighborhoodId === 'moore-26'
+    ? state.birth.length >= 2 && state.survival.includes(3)
+    : !state.birth.includes(3);
 }
 
 // One or three cells across on odd volume sizes, two or four on even ones,

@@ -115,7 +115,7 @@ type RandomizerConfig = {
     };
   };
   '3d': {
-    // As in 2D; Volume has no Patterns yet.
+    // As in 2D.
     anyFocusGroupWeights: Weights<'random' | RandomizerFocusGroup>;
     visual: VisualRollConfig<VolumeRandomizerFocus>;
     rule: RuleRollConfig<
@@ -138,9 +138,16 @@ type RandomizerConfig = {
       crystal: {
         ageStampWeights: Weights<SeedAgeStampMode>;
       };
+      bursts: {
+        variantWeights: Weights<VolumeBurstsSeedVariant>;
+      };
     };
   };
 };
+
+// Bursts seed families: fine noise, clustered noise (Moore 26 only), and
+// mirror-symmetric shapes on the full volume.
+export type VolumeBurstsSeedVariant = 'noise' | 'clusters' | 'symmetric';
 
 // Bloom and Maze grow out and then mostly hold still, rarely killing cells,
 // so age carries the picture.
@@ -789,9 +796,9 @@ export const RANDOMIZER_CONFIG = {
     },
   },
   '3d': {
-    // Random, each Form, and Crystal come up one Randomize in five while
-    // Crystal is the only Pattern.
-    anyFocusGroupWeights: { random: 1, form: 3, pattern: 1 },
+    // Random, each Form, and each Pattern (Crystal, Bursts) come up one
+    // Randomize in six.
+    anyFocusGroupWeights: { random: 1, form: 3, pattern: 2 },
     visual: {
       // Random draws everything at even weights, independently of the rule
       // and seed; focus-free picks (shuffles) use these weights too.
@@ -849,6 +856,20 @@ export const RANDOMIZER_CONFIG = {
           'age-trails': 10,
           'refractory-trails': 0,
           'all-layers': 25,
+        },
+        // A burst leaves up to nine tenths of the volume refractory, and
+        // trails mark nearly every cell it reached, so those layers draw a
+        // solid block; alive cells carry the picture. The refractory layer
+        // still shows now and then as an afterglow that fades between bursts.
+        bursts: {
+          'base-only': 15,
+          age: 65,
+          refractory: 0,
+          trails: 0,
+          'age-refractory': 20,
+          'age-trails': 0,
+          'refractory-trails': 0,
+          'all-layers': 0,
         },
       },
       familyStrategyWeights: {
@@ -911,13 +932,27 @@ export const RANDOMIZER_CONFIG = {
           polarity: 0.02,
           'flare-echo': 0,
         },
+        // Each burst is born at once, so age colours how far a burst has
+        // spread and how long its embers have lasted; bright, flaring
+        // styles lead.
+        bursts: {
+          'flare-echo': 0.2,
+          'burn-in': 0.15,
+          'rise-fall': 0.15,
+          cycle: 0.1,
+          'loop-fade': 0.1,
+          plasma: 0.1,
+          divergence: 0.1,
+          heatmap: 0.05,
+          polarity: 0.05,
+        },
       },
       ageArchetypeWeights: { pulse: 0.35, flow: 0.25, rise: 0.2, flare: 0.2 },
       refractoryArchetypeWeights: { flow: 0.42, fade: 0.33, stain: 0.25 },
       trailsArchetypeWeights: { fade: 0.5, echo: 0.25, stain: 0.25 },
       afterRefractoryChance: {
         random: 0.5, structured: 1, kaleidoscope: 0.65, organic: 0.65,
-        crystal: 0.65,
+        crystal: 0.65, bursts: 0.65,
       },
     },
     rule: {
@@ -932,6 +967,9 @@ export const RANDOMIZER_CONFIG = {
         // the same family, so it gets most rolls. Variations are untested
         // and off.
         crystal: { curated: 0.3, variation: 0, procedural: 0.7 },
+        // The bursts generator writes the surveyed family; Variations are
+        // untested and off.
+        bursts: { curated: 0.3, variation: 0, procedural: 0.7 },
       },
       neighborhoodWeights: {
         random: { 'von-neumann-6': 1, 'moore-26': 1 },
@@ -941,6 +979,8 @@ export const RANDOMIZER_CONFIG = {
         // Moore 26 growth fronts are cubic: its crystals are textured cubes
         // that keep churning.
         crystal: { 'von-neumann-6': 1, 'moore-26': 0 },
+        // Both burst; Moore 26 has the wider family.
+        bursts: { 'von-neumann-6': 1, 'moore-26': 2 },
       },
       stateFamilyWeights: {
         random: { binary: 1, generations: 1 },
@@ -949,6 +989,8 @@ export const RANDOMIZER_CONFIG = {
         organic: { binary: 0.6, generations: 0.4 },
         // Grown cells must hold; Generations cells decay.
         crystal: { binary: 1, generations: 0 },
+        // Refractory states are the pause between bursts.
+        bursts: { binary: 0, generations: 1 },
       },
       stateCountBandWeights: {
         random: { short: 1, medium: 1, long: 1 },
@@ -957,6 +999,9 @@ export const RANDOMIZER_CONFIG = {
         organic: { short: 0.68, medium: 0.24, long: 0.08 },
         // Unused: Crystal rules are binary.
         crystal: { short: 0.68, medium: 0.24, long: 0.08 },
+        // 25 to 64 states: one burst every 30 to 70 steps. Below about 16
+        // the volume churns instead of bursting.
+        bursts: { short: 0, medium: 0, long: 1 },
       },
       // Random and the Forms exclude no profile. Domain rules (2D
       // live/dead-symmetric) die out or strobe in Volume and unshaped rules
@@ -965,27 +1010,32 @@ export const RANDOMIZER_CONFIG = {
         random: {
           balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1, domain: 1,
           phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1, unshaped: 1,
-          'crystal-growth': 1,
+          'crystal-growth': 1, bursts: 1,
         },
         structured: {
           balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1, domain: 1,
           phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1, unshaped: 1,
-          'crystal-growth': 1,
+          'crystal-growth': 1, bursts: 1,
         },
         kaleidoscope: {
           balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1, domain: 1,
           phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1, unshaped: 1,
-          'crystal-growth': 1,
+          'crystal-growth': 1, bursts: 1,
         },
         organic: {
           balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1, domain: 1,
           phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1, unshaped: 1,
-          'crystal-growth': 1,
+          'crystal-growth': 1, bursts: 1,
         },
         crystal: {
           balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0, domain: 0,
           phoenix: 0, parity: 0, crystal: 0, filament: 0, cloud: 0, unshaped: 0,
-          'crystal-growth': 1,
+          'crystal-growth': 1, bursts: 0,
+        },
+        bursts: {
+          balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0, domain: 0,
+          phoenix: 0, parity: 0, crystal: 0, filament: 0, cloud: 0, unshaped: 0,
+          'crystal-growth': 0, bursts: 1,
         },
       },
       // Every preset with the domain research profile also has another one.
@@ -1016,6 +1066,13 @@ export const RANDOMIZER_CONFIG = {
         ageStampWeights: {
           none: 1, radial: 0, random: 0, horizontal: 0, vertical: 0, diagonal: 0,
         },
+      },
+      // After the first burst, noise seeds converge on one look; a symmetric
+      // seed keeps every burst symmetric, so it gets a large share. Clusters
+      // vary the opening burst. Without clusters (Von Neumann 6) noise and
+      // symmetric keep their relative odds.
+      bursts: {
+        variantWeights: { noise: 0.45, clusters: 0.15, symmetric: 0.4 },
       },
     },
   },

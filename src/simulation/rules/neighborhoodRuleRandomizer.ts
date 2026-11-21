@@ -28,14 +28,14 @@ type NativeRuleContext = {
   maxNeighborCount: number;
 };
 
-// Volume Crystal's generator. It models no preset family, so research
-// profile tags never use it.
-export type VolumeGrowthRuleProfileId = 'crystal-growth';
+// Generators for Volume Patterns (Crystal, Bursts). They model no published
+// preset family, so research profile tags never use them.
+export type VolumePatternRuleProfileId = 'bursts' | 'crystal-growth';
 
 export type RuleGenerationProfileId =
   | NativeRuleProfileId
   | VolumeRuleProfileId
-  | VolumeGrowthRuleProfileId;
+  | VolumePatternRuleProfileId;
 
 type DensityRoundMode = 'ceil' | 'floor' | 'nearest';
 
@@ -86,6 +86,10 @@ function createRuleForProfile(
 
   if (profile === 'crystal-growth') {
     return createCrystalGrowthRule(context);
+  }
+
+  if (profile === 'bursts') {
+    return createBurstsRule(context);
   }
 
   if (profile === 'filament') {
@@ -165,6 +169,46 @@ function createCrystalGrowthRule(context: NativeRuleContext) {
     birth: dedupeSortCounts([1 as RuleNeighborCount, ...extraBirths]),
     survival: rangeCounts(0, context.maxNeighborCount),
   };
+}
+
+// Volume Bursts: Generations rules whose cells fire together, so the volume
+// flashes, waits out its refractory states, and fires again from the embers
+// the last burst left. Surveyed from noise at 32³ to 40³: in Moore 26, births
+// from a run of one to three counts starting at 2 to 4 with survival S23,
+// S34, S345, S456, or S4567 pulsed in 44 of 45 combinations; in Von Neumann
+// 6, births B1, B12, or B123 with S1 or S23 did. Other survival bands churn,
+// freeze into lumps, or die. The state count sets the tempo and must be long
+// (Bursts' state-count bands): below about 16 states the volume churns.
+const BURSTS_MOORE26_SURVIVALS: readonly (readonly RuleNeighborCount[])[] = [
+  [2, 3],
+  [3, 4],
+  [3, 4, 5],
+  [4, 5, 6],
+  [4, 5, 6, 7],
+];
+const BURSTS_VON_NEUMANN6_SURVIVALS: readonly (readonly RuleNeighborCount[])[] = [
+  [1],
+  [2, 3],
+];
+
+function createBurstsRule(context: NativeRuleContext) {
+  if (context.maxNeighborCount <= 6) {
+    return {
+      birth: rangeCounts(1, randomInteger(1, 3)),
+      survival: pickCounts(BURSTS_VON_NEUMANN6_SURVIVALS),
+    };
+  }
+
+  const firstBirth = randomInteger(2, 4);
+
+  return {
+    birth: rangeCounts(firstBirth, firstBirth + randomInteger(0, 2)),
+    survival: pickCounts(BURSTS_MOORE26_SURVIVALS),
+  };
+}
+
+function pickCounts(options: readonly (readonly RuleNeighborCount[])[]) {
+  return [...options[randomInteger(0, options.length - 1)]];
 }
 
 function createCrystalRule(context: NativeRuleContext) {

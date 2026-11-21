@@ -12,7 +12,7 @@ import {
 } from '../simulation/volume/rules/volumeRule';
 import type {
   NativeRuleProfileId,
-  VolumeGrowthRuleProfileId,
+  VolumePatternRuleProfileId,
   VolumeRuleProfileId,
 } from '../simulation/rules/neighborhoodRuleRandomizer';
 import {
@@ -61,6 +61,18 @@ const RESEARCH_VOLUME_PROVENANCE: RulePresetProvenance = {
 const APP_SURVEY_VOLUME_PROVENANCE: RulePresetProvenance = {
   nameOrigin: 'descriptive',
   sourceLabel: 'App survey of Von Neumann 6 crystal growth',
+  sourceUrls: [
+    'https://softologyblog.wordpress.com/2019/12/28/3d-cellular-automata-3/',
+  ],
+  tier: 'experiment',
+};
+
+// Generations bursts chosen by this app's own survey from noise seeds,
+// starting from Moore 26 B34/S34/C40, found while playing with the
+// instrument. Softology's 3D write-up is the reference for 3D Generations.
+const APP_SURVEY_BURSTS_VOLUME_PROVENANCE: RulePresetProvenance = {
+  nameOrigin: 'descriptive',
+  sourceLabel: 'App survey of Volume Generations bursts',
   sourceUrls: [
     'https://softologyblog.wordpress.com/2019/12/28/3d-cellular-automata-3/',
   ],
@@ -590,11 +602,72 @@ const APP_SURVEY_VON_NEUMANN6_VOLUME_RULE_PRESETS:
   ),
 ];
 
+// Each fires the volume in repeated bursts from noise: embers ignite into
+// balls that merge, fade, and leave embers for the next burst once the
+// refractory states run out. Forty states give about one burst every 40 to
+// 50 steps.
+const APP_SURVEY_BURSTS_MOORE26_VOLUME_RULE_PRESETS:
+  readonly VolumeRulePreset[] = [
+  createVolumeRulePreset(
+    'moore-26-ember-bursts',
+    'Ember Bursts',
+    'moore-26',
+    [3, 4],
+    [3, 4],
+    40,
+  ),
+  createVolumeRulePreset(
+    'moore-26-breathing-bursts',
+    'Breathing Bursts',
+    'moore-26',
+    [2, 3, 4],
+    [2, 3],
+    40,
+  ),
+  createVolumeRulePreset(
+    'moore-26-ignition-bursts',
+    'Ignition Bursts',
+    'moore-26',
+    [3, 4],
+    [2],
+    40,
+  ),
+  createVolumeRulePreset(
+    'moore-26-lump-bursts',
+    'Lump Bursts',
+    'moore-26',
+    [2],
+    [4, 5, 6, 7],
+    40,
+  ),
+];
+
+const APP_SURVEY_BURSTS_VON_NEUMANN6_VOLUME_RULE_PRESETS:
+  readonly VolumeRulePreset[] = [
+  createVolumeRulePreset(
+    'von-neumann-6-fuzzy-bursts',
+    'Fuzzy Bursts',
+    'von-neumann-6',
+    [1, 2],
+    [1],
+    40,
+  ),
+  createVolumeRulePreset(
+    'von-neumann-6-octahedral-bursts',
+    'Octahedral Bursts',
+    'von-neumann-6',
+    [1, 2, 3],
+    [3, 4, 5],
+    40,
+  ),
+];
+
 export const MOORE26_VOLUME_RULE_PRESETS:
   readonly VolumeRulePreset[] = [
   ...SOFTOLOGY_MOORE26_VOLUME_RULE_PRESETS,
   ...SOFTOLOGY_ARCHIVE_MOORE26_VOLUME_RULE_PRESETS,
   ...RESEARCH_MOORE26_VOLUME_RULE_PRESETS,
+  ...APP_SURVEY_BURSTS_MOORE26_VOLUME_RULE_PRESETS,
 ];
 
 export const VON_NEUMANN6_VOLUME_RULE_PRESETS:
@@ -602,6 +675,7 @@ export const VON_NEUMANN6_VOLUME_RULE_PRESETS:
   ...SOFTOLOGY_VON_NEUMANN6_VOLUME_RULE_PRESETS,
   ...RESEARCH_VON_NEUMANN6_VOLUME_RULE_PRESETS,
   ...APP_SURVEY_VON_NEUMANN6_VOLUME_RULE_PRESETS,
+  ...APP_SURVEY_BURSTS_VON_NEUMANN6_VOLUME_RULE_PRESETS,
 ];
 
 export const VOLUME_RULE_PRESETS: readonly VolumeRulePreset[] = [
@@ -615,11 +689,11 @@ export const VOLUME_RULE_PRESETS: readonly VolumeRulePreset[] = [
 export type VolumeRuleResearchProfileId =
   | Exclude<NativeRuleProfileId, 'circuit' | 'traces' | 'unshaped' | 'waves'>
   | VolumeRuleProfileId;
-// Procedural rolls may also use the unshaped and crystal-growth profiles,
-// which model no preset family.
+// Procedural rolls may also use the unshaped profile and the Pattern
+// generators (crystal-growth, bursts), which model no preset family.
 export type VolumeProceduralRuleProfileId =
   | VolumeRuleResearchProfileId
-  | VolumeGrowthRuleProfileId
+  | VolumePatternRuleProfileId
   | 'unshaped';
 
 // Look traits for Volume Patterns, separate from research profiles; tag a
@@ -627,7 +701,15 @@ export type VolumeProceduralRuleProfileId =
 // centred seed in Von Neumann 6 it grows a faceted crystal and holds it once
 // grown (surveyed at 48³, 49³, and 64³). Crystal Growth (B1/S12) dies from a
 // single cell and keeps changing from larger seeds, so it is not tagged.
+// `bursts`: from noise the volume fires in repeated bursts, one per pass
+// through the refractory states (surveyed at 32³ to 40³).
 const VOLUME_RULE_TRAITS: Partial<Record<string, readonly string[]>> = {
+  'moore-26-ember-bursts': ['bursts'],
+  'moore-26-breathing-bursts': ['bursts'],
+  'moore-26-ignition-bursts': ['bursts'],
+  'moore-26-lump-bursts': ['bursts'],
+  'von-neumann-6-fuzzy-bursts': ['bursts'],
+  'von-neumann-6-octahedral-bursts': ['bursts'],
   'von-neumann-6-generations-crystal-growth-1': ['crystal'],
   'von-neumann-6-octahedron-crystal': ['crystal'],
   'von-neumann-6-faceted-crystal': ['crystal'],
@@ -821,6 +903,14 @@ export const VOLUME_RULE_CATALOG: readonly RuleCatalogEntry<
   ...createVolumeRuleCatalogGroup(
     APP_SURVEY_VON_NEUMANN6_VOLUME_RULE_PRESETS,
     APP_SURVEY_VOLUME_PROVENANCE,
+  ),
+  ...createVolumeRuleCatalogGroup(
+    APP_SURVEY_BURSTS_MOORE26_VOLUME_RULE_PRESETS,
+    APP_SURVEY_BURSTS_VOLUME_PROVENANCE,
+  ),
+  ...createVolumeRuleCatalogGroup(
+    APP_SURVEY_BURSTS_VON_NEUMANN6_VOLUME_RULE_PRESETS,
+    APP_SURVEY_BURSTS_VOLUME_PROVENANCE,
   ),
 ]);
 
