@@ -11,13 +11,14 @@ Randomize selector offers Any/Curated/Variations/Procedural (the internal rule
 labelled Styles. Focus options differ per instrument (2D has Any and Random,
 then a Forms group of Structured, Kaleidoscope, and Organic and a Patterns group
 of Maze, Bloom, Circuit, Traces, Domains, and Waves; Volume has Any and Random,
-then a Forms group of Structured), so 2D and Volume wrappers pass their own
-option list to the shared Focus views. Focus selects show groups as labelled
-sections (`createFocusSelectItems`), and the toolbar Focus list prefixes each
-grouped option with its group's initial, as rule presets show B and G. Once a
-Randomize has run, the Focus label always shows the focus it used as a "Last
-used: Maze" summary, like the visual style row's, even when the select now shows
-another focus; the toolbar Focus trigger adds it to its label.
+then a Forms group of Structured, Kaleidoscope, and Organic), so 2D and Volume
+wrappers pass their own option list to the shared Focus views. Focus selects
+show groups as labelled sections (`createFocusSelectItems`), and the toolbar
+Focus list prefixes each grouped option with its group's initial, as rule
+presets show B and G. Once a Randomize has run, the Focus label always shows the
+focus it used as a "Last used: Maze" summary, like the visual style row's, even
+when the select now shows another focus; the toolbar Focus trigger adds it to
+its label.
 
 When rolls keep a neighbourhood the 2D Focus does not support (see
 [focus support](../../../state/randomizer/README.md#global-focus)), a

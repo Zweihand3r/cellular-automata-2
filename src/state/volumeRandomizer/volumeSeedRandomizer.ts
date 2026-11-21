@@ -9,10 +9,15 @@ import {
 import {
   VOLUME_SEED_PRESETS,
 } from '../../simulation/volume/seeding/volumeSeedPresets';
+import { createFullVolumeSeedRegion } from '../../simulation/seeding/seedRegion';
+import type {
+  VolumeSeedRegion,
+} from '../../simulation/seeding/seedTypes';
+import type { SeedAgeStampMode } from '../../constants/seedOptions';
 import type {
   VolumeSeedPreset,
 } from '../../simulation/volume/seeding/volumeSeedTypes';
-import { pickWeightedKey } from '../../utilities/randomUtils';
+import { pickWeightedKey, type Weights } from '../../utilities/randomUtils';
 import type {
   VolumeInstrumentState,
 } from '../volume/volumeTypes';
@@ -39,6 +44,25 @@ const STRUCTURED_VOLUME_SEED_PRESETS = VOLUME_SEED_PRESETS.filter(
   ),
 );
 
+// Shapes on the full volume stay mirror-symmetric about its centre, and
+// unchanged when axes swap, at every cube size even with parameter mutation;
+// planes and lattices do so only at some sizes. A filled box fills the whole
+// volume and dies out under most rules.
+const KALEIDOSCOPE_VOLUME_SEED_PRESETS = VOLUME_SEED_PRESETS.filter(
+  (preset) => preset.patternId === 'shape' && preset.id !== 'volume-filled-box',
+);
+
+// Soft, clustered noise: blobs, islands, and cloud gaps instead of grain or
+// geometry.
+const ORGANIC_VOLUME_SEED_PRESET_IDS = new Set([
+  'volume-soft-clusters',
+  'volume-large-islands',
+  'volume-cloud-gaps',
+]);
+const ORGANIC_VOLUME_SEED_PRESETS = VOLUME_SEED_PRESETS.filter(
+  (preset) => ORGANIC_VOLUME_SEED_PRESET_IDS.has(preset.id),
+);
+
 // Global and section seed rolls pick their preset pool from the Focus.
 export function createFocusVolumeSeedPatch(
   state: VolumeInstrumentState,
@@ -50,7 +74,45 @@ export function createFocusVolumeSeedPatch(
       return createRandomVolumeSeedPatch(state, locks);
     case 'structured':
       return createStructuredVolumeSeedPatch(state, locks);
+    case 'kaleidoscope':
+      return createPresetPoolVolumeSeedPatch(
+        state,
+        locks,
+        KALEIDOSCOPE_VOLUME_SEED_PRESETS,
+        {
+          ageStampWeights: RANDOMIZER_CONFIG['3d'].seed.kaleidoscope.ageStampWeights,
+          region: createFullVolumeSeedRegion(state.gridDimensions),
+        },
+      );
+    case 'organic':
+      return createPresetPoolVolumeSeedPatch(
+        state,
+        locks,
+        ORGANIC_VOLUME_SEED_PRESETS,
+      );
   }
+}
+
+// A locked seed mode keeps its whole pattern family, not the focus subset;
+// a locked region keeps the current one over the focus's region.
+function createPresetPoolVolumeSeedPatch(
+  state: VolumeInstrumentState,
+  locks: VolumeRandomizerLocks,
+  presets: readonly VolumeSeedPreset[],
+  options: {
+    ageStampWeights?: Weights<SeedAgeStampMode>;
+    region?: VolumeSeedRegion;
+  } = {},
+): Partial<VolumeInstrumentState> {
+  const target = resolveVolumeSeedRandomizerTarget(state, locks);
+
+  return createVolumeSeedPatch(
+    state,
+    locks,
+    target ? VOLUME_SEED_PRESETS : presets,
+    target,
+    options,
+  );
 }
 
 function createRandomVolumeSeedPatch(
@@ -86,13 +148,21 @@ function createVolumeSeedPatch(
   locks: VolumeRandomizerLocks,
   presets: readonly VolumeSeedPreset[],
   target: VolumeSeedRandomizerTarget | undefined,
+  options: {
+    ageStampWeights?: Weights<SeedAgeStampMode>;
+    region?: VolumeSeedRegion;
+  } = {},
 ) {
   const settings = createRandomizedVolumeSeedSettings({
-    ageStampMode: resolveRandomSeedAgeStampMode(state, locks),
+    ageStampMode: resolveRandomSeedAgeStampMode(
+      state,
+      locks,
+      options.ageStampWeights,
+    ),
     dimensions: state.gridDimensions,
     inverted: state.seedInverted,
     presets,
-    region: locks.seedRegion ? state.seedRegion : undefined,
+    region: locks.seedRegion ? state.seedRegion : options.region,
     target,
   });
 
@@ -119,10 +189,11 @@ export function createLockedVolumeSeedPatch(
 function resolveRandomSeedAgeStampMode(
   state: VolumeInstrumentState,
   locks: VolumeRandomizerLocks,
+  ageStampWeights: Weights<SeedAgeStampMode> = RANDOMIZER_CONFIG['3d'].seed.ageStampWeights,
 ) {
   return locks.seedAgeStamp
     ? state.seedAgeStampMode
-    : pickRandomSeedAgeStampMode();
+    : pickWeightedKey(ageStampWeights);
 }
 
 function resolveVolumeSeedRandomizerTarget(
@@ -149,6 +220,3 @@ function resolveVolumeSeedRandomizerTarget(
   return target;
 }
 
-function pickRandomSeedAgeStampMode() {
-  return pickWeightedKey(RANDOMIZER_CONFIG['3d'].seed.ageStampWeights);
-}

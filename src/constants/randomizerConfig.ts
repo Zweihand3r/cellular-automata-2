@@ -131,6 +131,10 @@ type RandomizerConfig = {
         sharedScaleChanceWithinBounded: number;
         offsetChanceWithinBounded: number;
       };
+      kaleidoscope: {
+        // Ages a kaleidoscope's seed may carry; others break its symmetry.
+        ageStampWeights: Weights<SeedAgeStampMode>;
+      };
     };
   };
 };
@@ -782,8 +786,8 @@ export const RANDOMIZER_CONFIG = {
     },
   },
   '3d': {
-    // Random and Structured half each until Volume has more Forms.
-    anyFocusGroupWeights: { random: 1, form: 1, pattern: 0 },
+    // Random and each Form come up one Randomize in four.
+    anyFocusGroupWeights: { random: 1, form: 3, pattern: 0 },
     visual: {
       // Random draws everything at even weights, independently of the rule
       // and seed; focus-free picks (shuffles) use these weights too.
@@ -807,6 +811,28 @@ export const RANDOMIZER_CONFIG = {
           'age-trails': 20,
           'refractory-trails': 0,
           'all-layers': 25,
+        },
+        // Kaleidoscope: every composition, leaning toward layered pictures.
+        kaleidoscope: {
+          'base-only': 5,
+          age: 15,
+          refractory: 8,
+          trails: 10,
+          'age-refractory': 15,
+          'age-trails': 17,
+          'refractory-trails': 10,
+          'all-layers': 20,
+        },
+        // Organic: both sides coloured.
+        organic: {
+          'base-only': 0,
+          age: 20,
+          refractory: 0,
+          trails: 15,
+          'age-refractory': 10,
+          'age-trails': 25,
+          'refractory-trails': 10,
+          'all-layers': 20,
         },
       },
       familyStrategyWeights: {
@@ -833,30 +859,63 @@ export const RANDOMIZER_CONFIG = {
           'flare-echo': 0.05,
           plasma: 0,
         },
+        kaleidoscope: {
+          cycle: 0.14,
+          'rise-fall': 0.16,
+          'flare-echo': 0.13,
+          'loop-fade': 0.13,
+          'burn-in': 0.1,
+          divergence: 0.12,
+          polarity: 0.1,
+          heatmap: 0.07,
+          plasma: 0.05,
+        },
+        // Smooth, looping styles first (Plasma, Loop/Fade, Cycle).
+        organic: {
+          plasma: 0.2,
+          'loop-fade': 0.2,
+          cycle: 0.2,
+          'burn-in': 0.1,
+          'rise-fall': 0.1,
+          'flare-echo': 0.1,
+          divergence: 0.05,
+          heatmap: 0.025,
+          polarity: 0.025,
+        },
       },
       ageArchetypeWeights: { pulse: 0.35, flow: 0.25, rise: 0.2, flare: 0.2 },
       refractoryArchetypeWeights: { flow: 0.42, fade: 0.33, stain: 0.25 },
       trailsArchetypeWeights: { fade: 0.5, echo: 0.25, stain: 0.25 },
-      afterRefractoryChance: { random: 0.5, structured: 1 },
+      afterRefractoryChance: {
+        random: 0.5, structured: 1, kaleidoscope: 0.65, organic: 0.65,
+      },
     },
     rule: {
       sourceWeights: {
         random: { curated: 1, variation: 1, procedural: 1 },
-        // Structured shapes seeds and visuals, not rules; its mix favours
+        // The Forms shape seeds and visuals, not rules; their mix favours
         // presets so the form shows on rules that hold together.
         structured: { curated: 0.55, variation: 0.3, procedural: 0.15 },
+        kaleidoscope: { curated: 0.55, variation: 0.3, procedural: 0.15 },
+        organic: { curated: 0.55, variation: 0.3, procedural: 0.15 },
       },
       neighborhoodWeights: {
         random: { 'von-neumann-6': 1, 'moore-26': 1 },
         structured: { 'von-neumann-6': 1, 'moore-26': 1 },
+        kaleidoscope: { 'von-neumann-6': 1, 'moore-26': 1 },
+        organic: { 'von-neumann-6': 1, 'moore-26': 1 },
       },
       stateFamilyWeights: {
         random: { binary: 1, generations: 1 },
         structured: { binary: 0.6, generations: 0.4 },
+        kaleidoscope: { binary: 0.6, generations: 0.4 },
+        organic: { binary: 0.6, generations: 0.4 },
       },
       stateCountBandWeights: {
         random: { short: 1, medium: 1, long: 1 },
         structured: { short: 0.68, medium: 0.24, long: 0.08 },
+        kaleidoscope: { short: 0.68, medium: 0.24, long: 0.08 },
+        organic: { short: 0.68, medium: 0.24, long: 0.08 },
       },
       // Random and the Forms exclude no profile. Domain rules (2D
       // live/dead-symmetric) die out or strobe in Volume and unshaped rules
@@ -867,6 +926,14 @@ export const RANDOMIZER_CONFIG = {
           phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1, unshaped: 1,
         },
         structured: {
+          balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1, domain: 1,
+          phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1, unshaped: 1,
+        },
+        kaleidoscope: {
+          balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1, domain: 1,
+          phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1, unshaped: 1,
+        },
+        organic: {
           balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1, domain: 1,
           phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1, unshaped: 1,
         },
@@ -887,6 +954,11 @@ export const RANDOMIZER_CONFIG = {
         fullSizeChance: 0.5,
         sharedScaleChanceWithinBounded: 0.65,
         offsetChanceWithinBounded: 0.25,
+      },
+      kaleidoscope: {
+        ageStampWeights: {
+          none: 0.6, radial: 0.4, random: 0, horizontal: 0, vertical: 0, diagonal: 0,
+        },
       },
     },
   },
