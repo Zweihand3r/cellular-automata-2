@@ -9,6 +9,7 @@ import type {
   SharedRandomizerStrategies,
   VisualFamilyStrategySelection,
   VolumeRandomizerFocus,
+  VolumeRandomizerFocusSelection,
 } from '../randomizer/randomizerStrategyTypes';
 
 export type VolumeRandomizerLockSection =
@@ -40,7 +41,7 @@ export type VolumeRandomizerStrategies = Omit<
   'ageGradient'
 > & {
   ageGradient: AgeLayerRandomizerStyleSelection;
-  instrument: VolumeRandomizerFocus;
+  instrument: VolumeRandomizerFocusSelection;
   refractoryGradient: RefractoryLayerRandomizerStyleSelection;
   trailGradient: TrailLayerRandomizerStyleSelection;
   visualFamily: VisualFamilyStrategySelection;
@@ -50,6 +51,9 @@ export type VolumeRandomizerStrategyTarget = keyof VolumeRandomizerStrategies;
 
 export type VolumeRandomizerState = {
   visualGenerationContext: VisualGenerationContext;
+  // The focus the last Randomize action used (session only): Any's pick or
+  // the chosen focus. Any's section rolls reuse it.
+  lastUsedFocus: VolumeRandomizerFocus | null;
   strategies: VolumeRandomizerStrategies;
   locks: VolumeRandomizerLocks;
   preferCuratedRules: boolean;

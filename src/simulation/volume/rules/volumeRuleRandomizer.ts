@@ -1,8 +1,8 @@
 import { RANDOMIZER_CONFIG } from '../../../constants/randomizerConfig';
 import {
   getVolumeRuleResearchProfiles,
+  type VolumeProceduralRuleProfileId,
   type VolumeRulePreset,
-  type VolumeRuleResearchProfileId,
 } from '../../../constants/volumeRulePresets';
 import { getVolumeMaxNeighborCount } from '../../../constants/volumeDefaults';
 import type { RuleStateFamily } from '../../rules/ruleCatalog';
@@ -24,7 +24,7 @@ import {
 export function createProceduralVolumeRule(
   neighborhoodId: VolumeNeighborhoodId,
   stateFamily: RuleStateFamily,
-  profileWeights: Weights<VolumeRuleResearchProfileId>,
+  profileWeights: Weights<VolumeProceduralRuleProfileId>,
   stateCountBandWeights: Weights<RuleStateCountBandId>,
 ) {
   const maxNeighborCount = getVolumeMaxNeighborCount(neighborhoodId);

@@ -33,7 +33,7 @@ export const forceUnlockedVolumeRandomizerLocks: VolumeRandomizerLocks = {
 
 export const initialVolumeRandomizerStrategies: VolumeRandomizerStrategies = {
   ageGradient: 'any',
-  instrument: 'random',
+  instrument: 'any',
   refractoryGradient: 'any',
   rule: DEFAULT_RULE_RANDOMIZER_MODE,
   trailGradient: 'any',

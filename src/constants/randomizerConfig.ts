@@ -8,7 +8,7 @@ import type { SeedPatternId } from '../simulation/seeding/seedTypes';
 import type { VolumeSeedPatternId } from '../simulation/volume/seeding/volumeSeedTypes';
 import type {
   InstrumentRandomizerFocus,
-  InstrumentRandomizerFocusGroup,
+  RandomizerFocusGroup,
   VolumeRandomizerFocus,
 } from '../state/randomizer/randomizerStrategyTypes';
 import type { VolumeNeighborhoodId } from '../state/volume/volumeTypes';
@@ -18,7 +18,10 @@ import type { TonalGradientStyleId } from '../visual/tonalGradientGenerator';
 import type { SeedAgeStampMode } from './seedOptions';
 import type { VisualCompositionId } from './visualCompositions';
 import type { AgeGradientStyleId, TrailGradientStyleId, VisualFamilyStrategyId } from './visualPresets';
-import type { VolumeRuleResearchProfileId } from './volumeRulePresets';
+import type {
+  VolumeProceduralRuleProfileId,
+  VolumeRuleResearchProfileId,
+} from './volumeRulePresets';
 
 export type RandomizerInstrumentId = RuleInstrumentId;
 type ByFocus<Focus extends string, T> = Readonly<Record<Focus, T>>;
@@ -69,7 +72,7 @@ type RandomizerConfig = {
     // Any's shares for Random alone, the Forms, and the Patterns: each
     // entry's weight is split evenly over its focuses, before focuses that do
     // not suit a kept neighbourhood drop out.
-    anyFocusGroupWeights: Weights<'random' | InstrumentRandomizerFocusGroup>;
+    anyFocusGroupWeights: Weights<'random' | RandomizerFocusGroup>;
     visual: VisualRollConfig<InstrumentRandomizerFocus> & {
       tonal: {
         // Lineage-colour rolls pick the tonal style from their focus's
@@ -112,10 +115,12 @@ type RandomizerConfig = {
     };
   };
   '3d': {
+    // As in 2D; Volume has no Patterns yet.
+    anyFocusGroupWeights: Weights<'random' | RandomizerFocusGroup>;
     visual: VisualRollConfig<VolumeRandomizerFocus>;
     rule: RuleRollConfig<
       VolumeNeighborhoodId,
-      VolumeRuleResearchProfileId,
+      VolumeProceduralRuleProfileId,
       VolumeRandomizerFocus
     > & {
       variationProfileWeights: Weights<VolumeRuleResearchProfileId>;
@@ -777,17 +782,21 @@ export const RANDOMIZER_CONFIG = {
     },
   },
   '3d': {
+    // Random and Structured half each until Volume has more Forms.
+    anyFocusGroupWeights: { random: 1, form: 1, pattern: 0 },
     visual: {
+      // Random draws everything at even weights, independently of the rule
+      // and seed; focus-free picks (shuffles) use these weights too.
       compositionWeights: {
         random: {
-          'base-only': 5,
-          age: 15,
-          refractory: 8,
-          trails: 10,
-          'age-refractory': 15,
-          'age-trails': 17,
-          'refractory-trails': 10,
-          'all-layers': 20,
+          'base-only': 1,
+          age: 1,
+          refractory: 1,
+          trails: 1,
+          'age-refractory': 1,
+          'age-trails': 1,
+          'refractory-trails': 1,
+          'all-layers': 1,
         },
         structured: {
           'base-only': 0,
@@ -802,36 +811,39 @@ export const RANDOMIZER_CONFIG = {
       },
       familyStrategyWeights: {
         random: {
-          cycle: 0.14,
-          'rise-fall': 0.16,
-          'flare-echo': 0.13,
-          'loop-fade': 0.13,
-          'burn-in': 0.1,
-          divergence: 0.12,
-          polarity: 0.1,
-          heatmap: 0.07,
-          plasma: 0.05,
+          cycle: 1,
+          'rise-fall': 1,
+          'flare-echo': 1,
+          'loop-fade': 1,
+          'burn-in': 1,
+          divergence: 1,
+          polarity: 1,
+          heatmap: 1,
+          plasma: 1,
         },
+        // Crisp sweeps first; looping styles stay rare.
         structured: {
-          cycle: 0.14,
-          'rise-fall': 0.16,
-          'flare-echo': 0.13,
-          'loop-fade': 0.13,
+          'rise-fall': 0.25,
+          divergence: 0.2,
+          polarity: 0.15,
+          heatmap: 0.15,
           'burn-in': 0.1,
-          divergence: 0.12,
-          polarity: 0.1,
-          heatmap: 0.07,
-          plasma: 0.05,
+          cycle: 0.05,
+          'loop-fade': 0.05,
+          'flare-echo': 0.05,
+          plasma: 0,
         },
       },
       ageArchetypeWeights: { pulse: 0.35, flow: 0.25, rise: 0.2, flare: 0.2 },
       refractoryArchetypeWeights: { flow: 0.42, fade: 0.33, stain: 0.25 },
       trailsArchetypeWeights: { fade: 0.5, echo: 0.25, stain: 0.25 },
-      afterRefractoryChance: { random: 0.65, structured: 1 },
+      afterRefractoryChance: { random: 0.5, structured: 1 },
     },
     rule: {
       sourceWeights: {
-        random: { curated: 0.55, variation: 0.3, procedural: 0.15 },
+        random: { curated: 1, variation: 1, procedural: 1 },
+        // Structured shapes seeds and visuals, not rules; its mix favours
+        // presets so the form shows on rules that hold together.
         structured: { curated: 0.55, variation: 0.3, procedural: 0.15 },
       },
       neighborhoodWeights: {
@@ -839,23 +851,24 @@ export const RANDOMIZER_CONFIG = {
         structured: { 'von-neumann-6': 1, 'moore-26': 1 },
       },
       stateFamilyWeights: {
-        random: { binary: 0.6, generations: 0.4 },
+        random: { binary: 1, generations: 1 },
         structured: { binary: 0.6, generations: 0.4 },
       },
       stateCountBandWeights: {
-        random: { short: 0.68, medium: 0.24, long: 0.08 },
+        random: { short: 1, medium: 1, long: 1 },
         structured: { short: 0.68, medium: 0.24, long: 0.08 },
       },
-      // The domain profile writes 2D live/dead-symmetric rules; in Volume
-      // they die out or strobe, so Volume leaves it out.
+      // Random and the Forms exclude no profile. Domain rules (2D
+      // live/dead-symmetric) die out or strobe in Volume and unshaped rules
+      // mostly churn, but both stay in for the full range.
       proceduralProfileWeights: {
         random: {
-          balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1,
-          domain: 0, phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1,
+          balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1, domain: 1,
+          phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1, unshaped: 1,
         },
         structured: {
-          balanced: 1, maze: 0, bloom: 0, 'sparse-geometry': 1,
-          domain: 0, phoenix: 0, parity: 0, crystal: 1, filament: 1, cloud: 0,
+          balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1, domain: 1,
+          phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1, unshaped: 1,
         },
       },
       // Every preset with the domain research profile also has another one.

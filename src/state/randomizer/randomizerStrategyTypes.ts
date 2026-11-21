@@ -11,35 +11,46 @@ import type {
 // arrange seeds, regions, and visuals and leave the rule open; Patterns
 // (Maze, Bloom, Circuit, Traces, Domains, Waves) aim every unlocked section
 // at one kind of behaviour. Focus selects and Any's shares both read these
-// groups. 2D and Volume keep separate lists: only Random and Structured are
-// in Volume, and Volume's Structured is its own focus.
-export type InstrumentRandomizerFocusGroup = 'form' | 'pattern';
+// groups. 2D and Volume keep separate lists; Volume has the Structured Form
+// only so far, and its Structured is its own focus.
+export type RandomizerFocusGroup = 'form' | 'pattern';
 export const INSTRUMENT_RANDOMIZER_FOCUS_GROUPS = {
   form: ['structured', 'kaleidoscope', 'organic'],
   pattern: ['maze', 'bloom', 'circuit', 'traces', 'domains', 'waves'],
-} as const satisfies Record<InstrumentRandomizerFocusGroup, readonly string[]>;
+} as const satisfies Record<RandomizerFocusGroup, readonly string[]>;
 export const INSTRUMENT_RANDOMIZER_FOCUS_IDS = [
   'random',
   ...INSTRUMENT_RANDOMIZER_FOCUS_GROUPS.form,
   ...INSTRUMENT_RANDOMIZER_FOCUS_GROUPS.pattern,
 ] as const;
+export const VOLUME_RANDOMIZER_FOCUS_GROUPS = {
+  form: ['structured'],
+  pattern: [],
+} as const satisfies Record<RandomizerFocusGroup, readonly string[]>;
 export const VOLUME_RANDOMIZER_FOCUS_IDS = [
   'random',
-  'structured',
+  ...VOLUME_RANDOMIZER_FOCUS_GROUPS.form,
+  ...VOLUME_RANDOMIZER_FOCUS_GROUPS.pattern,
 ] as const;
 
 export type InstrumentRandomizerFocus =
   (typeof INSTRUMENT_RANDOMIZER_FOCUS_IDS)[number];
 export type VolumeRandomizerFocus =
   (typeof VOLUME_RANDOMIZER_FOCUS_IDS)[number];
-// The 2D Focus selector also offers Any, which picks one of the focuses
-// above for each Randomize.
+// Both Focus selectors also offer Any, which picks one of the focuses above
+// for each Randomize.
 export const INSTRUMENT_RANDOMIZER_FOCUS_SELECTIONS = [
   'any',
   ...INSTRUMENT_RANDOMIZER_FOCUS_IDS,
 ] as const;
 export type InstrumentRandomizerFocusSelection =
   (typeof INSTRUMENT_RANDOMIZER_FOCUS_SELECTIONS)[number];
+export const VOLUME_RANDOMIZER_FOCUS_SELECTIONS = [
+  'any',
+  ...VOLUME_RANDOMIZER_FOCUS_IDS,
+] as const;
+export type VolumeRandomizerFocusSelection =
+  (typeof VOLUME_RANDOMIZER_FOCUS_SELECTIONS)[number];
 export type AgeGradientStyleSelection = 'any' | AgeGradientStyleId;
 export type VisualFamilyStrategySelection =
   | 'any'

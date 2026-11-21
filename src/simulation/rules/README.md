@@ -92,13 +92,14 @@ Moore 8 preset families, since their focuses support nothing else; 2D Random and
 the Forms also draw them in other neighbourhoods, where counts above the
 neighbourhood size drop out, and Volume's research profiles exclude them. The
 `unshaped` profile turns each birth and survival count on independently (one
-density per rule between 0.2 and 0.5, never birth 0); 2D Random and the Forms
-draw it, and Volume excludes it too. The `domain` profile writes
-live/dead-symmetric rules near the majority vote (survival mirrors birth),
-surveyed on the four 2D neighbourhoods; in 3D they die out or strobe, so Volume
-gives it no weight. Presets that this app's own survey derived from a catalogued
-rule (the BelZhab Sediment variants) use the `experiment` tier, notation names,
-and the source rule's reference.
+density per rule between 0.2 and 0.5, never birth 0); Random and the Forms draw
+it in both instruments, but no preset is tagged with it. The `domain` profile
+writes live/dead-symmetric rules near the majority vote (survival mirrors
+birth), surveyed on the four 2D neighbourhoods; in 3D they die out or strobe, so
+Volume Variations give it no weight, while Volume Random and Structured keep it
+for range. Presets that this app's own survey derived from a catalogued rule
+(the BelZhab Sediment variants) use the `experiment` tier, notation names, and
+the source rule's reference.
 
 Orchestration, lock policy, and regional randomization belong to
 [state/randomizer](../../state/randomizer/README.md). Runtime code must not

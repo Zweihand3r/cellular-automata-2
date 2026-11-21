@@ -10,7 +10,7 @@ import {
   normalizeRandomizerStyle,
   normalizeRuleRandomizerStrategy,
 } from '../randomizer/randomizerStrategyPersistence';
-import { VOLUME_RANDOMIZER_FOCUS_IDS } from '../randomizer/randomizerStrategyTypes';
+import { VOLUME_RANDOMIZER_FOCUS_SELECTIONS } from '../randomizer/randomizerStrategyTypes';
 import {
   initialVolumePreferCuratedRules,
   initialVolumeRandomizerStrategies,
@@ -50,7 +50,7 @@ export function mergePersistedVolumeRandomizerState(
       ),
       instrument: normalizeRandomizerFocus(
         strategies?.instrument,
-        VOLUME_RANDOMIZER_FOCUS_IDS,
+        VOLUME_RANDOMIZER_FOCUS_SELECTIONS,
         initialVolumeRandomizerStrategies.instrument,
       ),
       refractoryGradient: normalizeRandomizerStyle(

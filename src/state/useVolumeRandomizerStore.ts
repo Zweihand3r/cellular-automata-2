@@ -52,6 +52,8 @@ import {
   createRandomVolumeVisualPatch,
 } from './volumeRandomizer/volumeVisualRandomizer';
 import { resolveVisualFamilyStrategy } from './randomizer/visualFamilyRandomizer';
+import { pickAnyFocusFromPools, type AnyFocusPool } from './randomizer/anyFocus';
+import { VOLUME_RANDOMIZER_FOCUS_GROUPS } from './randomizer/randomizerStrategyTypes';
 
 export type {
   AgeLayerRandomizerStyleSelection,
@@ -74,6 +76,7 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
   persist(
     (set, get) => ({
       visualGenerationContext: createInitialVolumeVisualGenerationContext(),
+      lastUsedFocus: null,
       strategies: { ...initialVolumeRandomizerStrategies },
       locks: { ...initialVolumeRandomizerLocks },
       preferCuratedRules: initialVolumePreferCuratedRules,
@@ -104,17 +107,18 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
         );
       },
       randomizeAllInstrument: () => {
-        const { strategies, preferCuratedRules } = get();
+        const { preferCuratedRules } = get();
+        const focus = takeVolumeRandomizeFocus(get, set, false);
         const familyPlan = createVolumeVisualFamilyGeneration(
           'any',
           createRandomBackgroundColor(),
-          strategies.instrument,
+          focus,
         );
         applyVolumeInstrumentRandomizerPatch('instrument-randomizer', (state) =>
           createRandomVolumeInstrumentPatch(
             state,
             forceUnlockedVolumeRandomizerLocks,
-            strategies.instrument,
+            focus,
             preferCuratedRules,
             initialVolumeSeedLockBehavior,
             familyPlan,
@@ -127,25 +131,25 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
       },
       randomizeInstrument: () => {
         const {
-          strategies,
           locks,
           preferCuratedRules,
           seedLockBehavior,
         } = get();
+        const focus = takeVolumeRandomizeFocus(get, set, false);
         const familyPlan = !locks.visual
           ? createVolumeVisualFamilyGeneration(
               'any',
               locks.backgroundColor
                 ? useVolumeInstrumentStore.getState().backgroundColor
                 : createRandomBackgroundColor(),
-              strategies.instrument,
+              focus,
             )
           : undefined;
         applyVolumeInstrumentRandomizerPatch('instrument-randomizer', (state) =>
           createRandomVolumeInstrumentPatch(
             state,
             locks,
-            strategies.instrument,
+            focus,
             preferCuratedRules,
             seedLockBehavior,
             familyPlan,
@@ -228,32 +232,35 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
       // Section rolls are global rolls limited to one section; they run
       // even when that section is locked but keep its field locks.
       randomizeRuleSection: () => {
-        const { locks, preferCuratedRules, strategies } = get();
+        const { locks, preferCuratedRules } = get();
+        const focus = takeVolumeRandomizeFocus(get, set, true);
         applyVolumeRuleRandomizerPatch((state) =>
           createFocusVolumeRulePatch(state, locks, {
-            focus: strategies.instrument,
+            focus,
             preferCuratedRules,
           }));
       },
       randomizeSeedSection: () => {
-        const { locks, strategies } = get();
+        const { locks } = get();
+        const focus = takeVolumeRandomizeFocus(get, set, true);
         applyVolumeInstrumentRandomizerPatch('seed-randomizer', (state) =>
-          createFocusVolumeSeedPatch(state, locks, strategies.instrument));
+          createFocusVolumeSeedPatch(state, locks, focus));
       },
       randomizeVisualSection: () => {
-        const { locks, strategies } = get();
+        const { locks } = get();
+        const focus = takeVolumeRandomizeFocus(get, set, true);
         const familyPlan = createVolumeVisualFamilyGeneration(
           'any',
           locks.backgroundColor
             ? useVolumeInstrumentStore.getState().backgroundColor
             : createRandomBackgroundColor(),
-          strategies.instrument,
+          focus,
         );
         applyVolumeInstrumentRandomizerPatch('visual-randomizer', (state) =>
           createRandomVolumeVisualPatch(
             state,
             locks,
-            strategies.instrument,
+            focus,
             familyPlan,
           ));
         set({
@@ -308,8 +315,41 @@ function applyVolumeRuleRandomizerPatch(
   }
 }
 
-// Global and section rolls pass 'any' with the Focus; Visual style shuffles
-// pass the selector with Random, whose weights serve their 'any'.
+const VOLUME_ANY_FOCUS_POOLS = {
+  random: ['random'],
+  ...VOLUME_RANDOMIZER_FOCUS_GROUPS,
+} satisfies Record<AnyFocusPool, readonly VolumeRandomizerFocus[]>;
+
+// The focus a Randomize action uses, recorded as the last used one. Any
+// picks one on each full Randomize (anyFocus.ts); its Rule, Seed, and Visual
+// buttons reuse the last used focus. Volume focuses support both
+// neighbourhoods, so nothing falls back.
+function takeVolumeRandomizeFocus(
+  get: () => VolumeRandomizerStore,
+  set: (partial: Partial<VolumeRandomizerStore>) => void,
+  reuseLastUsedFocus: boolean,
+): VolumeRandomizerFocus {
+  const { lastUsedFocus, strategies } = get();
+  let focus: VolumeRandomizerFocus;
+
+  if (strategies.instrument !== 'any') {
+    focus = strategies.instrument;
+  } else if (reuseLastUsedFocus && lastUsedFocus !== null) {
+    focus = lastUsedFocus;
+  } else {
+    focus = pickAnyFocusFromPools<VolumeRandomizerFocus>(
+      VOLUME_ANY_FOCUS_POOLS,
+      RANDOMIZER_CONFIG['3d'].anyFocusGroupWeights,
+    );
+  }
+
+  set({ lastUsedFocus: focus });
+
+  return focus;
+}
+
+// Global and section rolls pass 'any' with the focus they use; Visual style
+// shuffles pass the selector with Random, whose weights serve their 'any'.
 function createVolumeVisualFamilyGeneration(
   selection: VisualFamilyStrategySelection,
   backgroundColor: string,

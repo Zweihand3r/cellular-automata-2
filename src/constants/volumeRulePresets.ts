@@ -553,11 +553,16 @@ export const VOLUME_RULE_PRESETS: readonly VolumeRulePreset[] = [
   ...VON_NEUMANN6_VOLUME_RULE_PRESETS,
 ];
 
-// The circuit, traces, and waves profiles are tuned for 2D Moore 8 only, and
-// the unshaped profile is 2D Random's.
+// Research profiles tag presets with the generators that model them. The
+// circuit, traces, and waves profiles are tuned for 2D Moore 8 only, and no
+// preset is unshaped.
 export type VolumeRuleResearchProfileId =
   | Exclude<NativeRuleProfileId, 'circuit' | 'traces' | 'unshaped' | 'waves'>
   | VolumeRuleProfileId;
+// Procedural rolls may also use the unshaped profile, which models no preset.
+export type VolumeProceduralRuleProfileId =
+  | VolumeRuleResearchProfileId
+  | 'unshaped';
 
 const VOLUME_RULE_RESEARCH_PROFILES:
   Partial<Record<string, readonly VolumeRuleResearchProfileId[]>> = {

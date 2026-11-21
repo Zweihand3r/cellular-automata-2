@@ -1,8 +1,9 @@
 import {
   INSTRUMENT_RANDOMIZER_FOCUS_GROUPS,
-  type InstrumentRandomizerFocusGroup,
+  VOLUME_RANDOMIZER_FOCUS_GROUPS,
   type InstrumentRandomizerFocusSelection,
-  type VolumeRandomizerFocus,
+  type RandomizerFocusGroup,
+  type VolumeRandomizerFocusSelection,
 } from '../../../../state/randomizer/randomizerStrategyTypes';
 import type {
   SelectItem,
@@ -20,48 +21,59 @@ export type RandomizerFocusOption<TFocus extends string> = {
 const FOCUS_GROUP_LABELS = {
   form: 'Forms',
   pattern: 'Patterns',
-} as const satisfies Record<InstrumentRandomizerFocusGroup, string>;
+} as const satisfies Record<RandomizerFocusGroup, string>;
 
-const FOCUS_GROUP_LABEL_BY_FOCUS = new Map<string, string>(
-  (Object.keys(FOCUS_GROUP_LABELS) as InstrumentRandomizerFocusGroup[]).flatMap(
-    (group) => INSTRUMENT_RANDOMIZER_FOCUS_GROUPS[group].map(
-      (focus) => [focus, FOCUS_GROUP_LABELS[group]] as const,
+// Groups come from each instrument's focus groups in state, so selects and
+// Any agree: Forms arrange the picture, Patterns aim at one behaviour. Any
+// and Random belong to neither and stay ungrouped at the top.
+function createFocusOptions<TFocus extends string>(
+  groups: Readonly<Record<RandomizerFocusGroup, readonly string[]>>,
+  labels: readonly (readonly [value: TFocus, label: string])[],
+): RandomizerFocusOption<TFocus>[] {
+  const groupByFocus = new Map<string, string>(
+    (Object.keys(FOCUS_GROUP_LABELS) as RandomizerFocusGroup[]).flatMap(
+      (group) => groups[group].map(
+        (focus) => [focus, FOCUS_GROUP_LABELS[group]] as const,
+      ),
     ),
-  ),
-);
+  );
 
-// Groups come from the state's focus groups, so selects and Any agree: Forms
-// arrange the picture, Patterns aim at one behaviour. Any and Random belong
-// to neither and stay ungrouped at the top.
-function createInstrumentFocusOption(
-  value: InstrumentRandomizerFocusSelection,
-  label: string,
-): RandomizerFocusOption<InstrumentRandomizerFocusSelection> {
-  const group = FOCUS_GROUP_LABEL_BY_FOCUS.get(value);
+  return labels.map(([value, label]) => {
+    const group = groupByFocus.get(value);
 
-  return group === undefined ? { label, value } : { group, label, value };
+    return group === undefined ? { label, value } : { group, label, value };
+  });
 }
 
 export const RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS: readonly RandomizerFocusOption<
   InstrumentRandomizerFocusSelection
->[] = [
-  createInstrumentFocusOption('any', 'Any'),
-  createInstrumentFocusOption('random', 'Random'),
-  createInstrumentFocusOption('structured', 'Structured'),
-  createInstrumentFocusOption('kaleidoscope', 'Kaleidoscope'),
-  createInstrumentFocusOption('organic', 'Organic'),
-  createInstrumentFocusOption('maze', 'Maze'),
-  createInstrumentFocusOption('bloom', 'Bloom'),
-  createInstrumentFocusOption('circuit', 'Circuit'),
-  createInstrumentFocusOption('traces', 'Traces'),
-  createInstrumentFocusOption('domains', 'Domains'),
-  createInstrumentFocusOption('waves', 'Waves'),
-];
+>[] = createFocusOptions<InstrumentRandomizerFocusSelection>(
+  INSTRUMENT_RANDOMIZER_FOCUS_GROUPS,
+  [
+    ['any', 'Any'],
+    ['random', 'Random'],
+    ['structured', 'Structured'],
+    ['kaleidoscope', 'Kaleidoscope'],
+    ['organic', 'Organic'],
+    ['maze', 'Maze'],
+    ['bloom', 'Bloom'],
+    ['circuit', 'Circuit'],
+    ['traces', 'Traces'],
+    ['domains', 'Domains'],
+    ['waves', 'Waves'],
+  ],
+);
 
-export const VOLUME_RANDOMIZER_FOCUS_OPTIONS = [
-  { value: 'random', label: 'Random' },
-  { value: 'structured', label: 'Structured' },
-] as const satisfies readonly RandomizerFocusOption<VolumeRandomizerFocus>[];
+export const VOLUME_RANDOMIZER_FOCUS_OPTIONS: readonly RandomizerFocusOption<
+  VolumeRandomizerFocusSelection
+>[] = createFocusOptions<VolumeRandomizerFocusSelection>(
+  VOLUME_RANDOMIZER_FOCUS_GROUPS,
+  [
+    ['any', 'Any'],
+    ['random', 'Random'],
+    ['structured', 'Structured'],
+  ],
+);
 
 // Select items for focus options: ungrouped options in place, and each group
 // as one labelled section at its first option.

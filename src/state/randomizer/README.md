@@ -63,23 +63,28 @@ Patterns promise a behaviour. Patterns (Maze, Bloom, Circuit, Traces, Domains,
 Waves) shape every unlocked section toward one kind of behaviour. No focus
 bypasses locks, retained fixed/image seeds, or the current region on/off state.
 2D offers Any (the default, a matched roll), Random, and both groups; Volume
-offers Random and Structured with its own mixes. Focus-keyed config records need
-an entry for every focus of their instrument; Any has none of its own.
+offers Any (the default), Random, and the Structured Form
+(`VOLUME_RANDOMIZER_FOCUS_GROUPS`), with its own mixes. Focus-keyed config
+records need an entry for every focus of their instrument; Any has none of its
+own.
 
 Any picks one focus for each Randomize and Force Randomize by fixed shares: each
 focus gets its pool's weight in `anyFocusGroupWeights` split evenly over the
 whole pool (Random alone 1, Forms 3, Patterns 4, so Random and each Form come up
-one Randomize in eight and each Pattern one in twelve). Focuses that do not
-support the neighbourhood the roll keeps then drop out and the rest keep their
-relative odds, so a locked Von Neumann 4 picks Random, a Form, or Domains (about
-14%) rather than handing Domains the whole Patterns share; a custom mask picks
+one Randomize in eight and each Pattern one in twelve; Volume's Random and
+Structured get half each until it has more Forms). Both instruments share the
+picking ([anyFocus.ts](anyFocus.ts)). Focuses that do not support the
+neighbourhood the roll keeps then drop out and the rest keep their relative
+odds, so a locked Von Neumann 4 picks Random, a Form, or Domains (about 14%)
+rather than handing Domains the whole Patterns share; a custom mask picks
 Random, Structured, Organic, or (when the mask is mirror-symmetric)
 Kaleidoscope. Every Randomize action records the focus it used (`lastUsedFocus`,
 session only): Any's pick, the chosen focus, or its Random fallback. Under Any,
 the Rule, Seed, and Visual buttons reuse it while it still supports the
 neighbourhood they keep, so a Seed roll after a Circuit roll gets Circuit seeds;
-otherwise they pick first. Prefer curated rules applies to whichever focus is
-used, Random included.
+otherwise they pick first. Volume records and reuses its pick the same way; its
+focuses support both neighbourhoods, so nothing falls back. Prefer curated rules
+applies to whichever focus is used, Random included.
 
 Each 2D focus supports the neighbourhoods its `rule.neighborhoodWeights` give
 weight ([focusSupport.ts](focusSupport.ts)); Random and the Forms support every
@@ -152,9 +157,13 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   frames, coarse tiles); straight lines, rectangles, and fine lattices print
   stripes or grids instead. No organic region layouts. Visuals: see Growth
   visuals below.
-- **Structured (Volume):** geometric seed subset,
-  balanced/sparse-geometry/crystal/filament procedural profiles, age-led
-  compositions with short unlooped age.
+- **Random (Volume):** as 2D Random, from Volume's own lists: every source,
+  neighbourhood, state family and state-count band, procedural profile (domain
+  and unshaped included), seed preset, composition, and visual style at even
+  weights.
+- **Structured (Volume, Form):** any rule (every procedural profile at even
+  weights, with a source mix that favours presets) on the geometric seed subset,
+  with age-led compositions and crisp, mostly unlooped styles.
 - **Bloom (2D):** Curated and Variation anchors come from presets tagged
   `blooming` (Life without Death family, H-trees, Coral, and similar Moore 8
   growth rules); Procedural uses the `bloom` profile. Moore 8 only. The seed

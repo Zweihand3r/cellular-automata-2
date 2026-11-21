@@ -1,16 +1,12 @@
 import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
-import { pickWeightedKey } from '../../utilities/randomUtils';
 import {
   getRuleNeighborhoodId,
   isStandardRuleNeighborhoodId,
   type RuleNeighborhoodMask,
   type StandardRuleNeighborhoodId,
 } from '../../simulation/rules/ruleNeighborhood';
-import {
-  INSTRUMENT_RANDOMIZER_FOCUS_GROUPS,
-  INSTRUMENT_RANDOMIZER_FOCUS_IDS,
-  type InstrumentRandomizerFocusGroup,
-} from './randomizerStrategyTypes';
+import { pickAnyFocusFromPools, type AnyFocusPool } from './anyFocus';
+import { INSTRUMENT_RANDOMIZER_FOCUS_GROUPS } from './randomizerStrategyTypes';
 import type {
   InstrumentRandomizerFocus,
   RandomizerLocks,
@@ -19,14 +15,10 @@ import type {
 const FORM_FOCUSES: ReadonlySet<InstrumentRandomizerFocus> = new Set(
   INSTRUMENT_RANDOMIZER_FOCUS_GROUPS.form,
 );
-// Any's pools: Random alone, then each group.
 const ANY_FOCUS_POOLS = {
   random: ['random'],
   ...INSTRUMENT_RANDOMIZER_FOCUS_GROUPS,
-} satisfies Record<
-  'random' | InstrumentRandomizerFocusGroup,
-  readonly InstrumentRandomizerFocus[]
->;
+} satisfies Record<AnyFocusPool, readonly InstrumentRandomizerFocus[]>;
 
 // A Pattern supports the standard neighbourhoods its config gives weight.
 // Random and the Forms do not shape rules toward one behaviour, so they
@@ -84,30 +76,19 @@ export function resolveRollFocus(
     : focus;
 }
 
-// Any picks one focus per Randomize. Each focus has a fixed share, its
-// pool's `anyFocusGroupWeights` entry split evenly over the whole pool;
-// focuses that do not support the neighbourhood the roll keeps then drop out,
-// so the rest keep their odds relative to each other (a locked Von Neumann 4
-// does not hand Domains the whole Patterns share). Random supports every
-// neighbourhood, so one focus is always eligible.
+// Any picks one focus per Randomize by fixed shares (anyFocus.ts). Focuses
+// that do not support the neighbourhood the roll keeps drop out, so a locked
+// Von Neumann 4 does not hand Domains the whole Patterns share. Random
+// supports every neighbourhood, so one focus is always eligible.
 export function pickAnyFocus(
   mask: RuleNeighborhoodMask,
   keepsNeighborhood: boolean,
   random: () => number = Math.random,
 ): InstrumentRandomizerFocus {
-  const groupWeights = RANDOMIZER_CONFIG['2d'].anyFocusGroupWeights;
-  const shares = {} as Record<InstrumentRandomizerFocus, number>;
-
-  for (const pool of ['random', 'form', 'pattern'] as const) {
-    for (const focus of ANY_FOCUS_POOLS[pool]) {
-      shares[focus] = groupWeights[pool] / ANY_FOCUS_POOLS[pool].length;
-    }
-  }
-
-  return pickWeightedKey(
-    shares,
-    INSTRUMENT_RANDOMIZER_FOCUS_IDS.filter((focus) =>
-      !keepsNeighborhood || isFocusSupportedInNeighborhood(focus, mask)),
+  return pickAnyFocusFromPools<InstrumentRandomizerFocus>(
+    ANY_FOCUS_POOLS,
+    RANDOMIZER_CONFIG['2d'].anyFocusGroupWeights,
+    (focus) => !keepsNeighborhood || isFocusSupportedInNeighborhood(focus, mask),
     random,
   );
 }

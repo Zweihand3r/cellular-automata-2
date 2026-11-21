@@ -46,6 +46,7 @@ import { CameraToolbarControl } from './components/domain/camera/CameraToolbarCo
 import { CameraToolbarContext } from './components/domain/camera/CameraToolbarContext';
 import { RandomizeToolbarContext } from './components/domain/randomizer/RandomizeToolbarContext';
 import { VOLUME_RANDOMIZER_FOCUS_OPTIONS } from './components/domain/randomizer/randomizerControlOptions';
+import { useVolumeLastUsedFocusSummary } from './volume/useVolumeLastUsedFocusSummary';
 import {
   RuleToolbarContext,
   type RuleToolbarNeighborhoodOption,
@@ -204,6 +205,7 @@ export function VolumePanelToolbar({
   const randomizerFocus = useVolumeRandomizerStore(
     (state) => state.strategies.instrument,
   );
+  const randomizerLastUsedFocusSummary = useVolumeLastUsedFocusSummary();
   const setRandomizerStrategy = useVolumeRandomizerStore(
     (state) => state.setRandomizerStrategy,
   );
@@ -553,6 +555,7 @@ export function VolumePanelToolbar({
             <RandomizeToolbarContext
               autoFocus={randomizeContextAutoFocus}
               canApplyPreviousSnapshot={canApplyPreviousSnapshot}
+              focusNote={randomizerLastUsedFocusSummary}
               focusOptions={VOLUME_RANDOMIZER_FOCUS_OPTIONS}
               page={toolbarContext.page}
               selectedFocus={randomizerFocus}
