@@ -13,7 +13,10 @@ import { RandomizerControlGroupGap } from '../../components/domain/randomizer/Ra
 import { RandomizerGradientRow } from '../../components/domain/randomizer/RandomizerGradientRow';
 import { RandomizerSectionShell } from '../../components/domain/randomizer/RandomizerSectionShell';
 import { VisualLayerColorLinkToggle } from '../../components/domain/visual/VisualLayerColorLinkToggle';
-import { formatVisualGenerationContext } from '../../components/domain/visual/visualRandomizerPresentation';
+import {
+  formatLayerGradientRoll,
+  formatVisualGenerationContext,
+} from '../../components/domain/visual/visualRandomizerPresentation';
 import { formatSizingModes } from '../../components/domain/randomizer/sizingModeSummary';
 import { VolumeRandomizerFieldLock } from '../../volume/VolumeRandomizerFieldLock';
 
@@ -77,6 +80,10 @@ export function VolumeRandomizerVisualSection() {
           />
         )}
         options={AGE_LAYER_RANDOMIZER_STYLES}
+        summary={formatLayerGradientRoll(
+          randomizer.layerGradientRolls.age,
+          state.ageGradientStops,
+        )}
         value={randomizer.strategies.ageGradient}
         onChange={(style) => randomizer.setRandomizerStrategy('ageGradient', style)}
         onRandomize={randomizer.randomizeAgeGradient}
@@ -124,6 +131,10 @@ export function VolumeRandomizerVisualSection() {
           />
         )}
         options={TRAIL_LAYER_RANDOMIZER_STYLES}
+        summary={formatLayerGradientRoll(
+          randomizer.layerGradientRolls.trails,
+          state.trailGradientStops,
+        )}
         value={randomizer.strategies.trailGradient}
         onChange={(style) => randomizer.setRandomizerStrategy('trailGradient', style)}
         onRandomize={randomizer.randomizeTrailGradient}

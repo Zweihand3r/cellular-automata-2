@@ -4,6 +4,7 @@ import { RANDOMIZER_CONFIG } from '../constants/randomizerConfig';
 import type { VisualFamilyStrategyId } from '../constants/visualPresets';
 import type { VisualLayerId } from '../constants/visualLayers';
 import { createRandomBackgroundColor } from '../visual/backgroundColorRandomizer';
+import type { LayerGradientRoll } from '../visual/layerGradientRandomizer';
 import { rollPhaseLengthScale } from '../visual/phaseLengthScale';
 import { getStartupSessionVisualStrategy } from '../visual/startupVisualProfile';
 import {
@@ -25,6 +26,7 @@ import {
   createRandomTrailGradientStopColorsPatch,
   createRandomRefractoryGradientPatch,
   createRandomRefractoryGradientStopColorsPatch,
+  type LayerGradientPatch,
 } from './randomizer/gradientRandomizer';
 import { toggleLockWithDependencies } from './randomizer/lockPolicy';
 import {
@@ -102,6 +104,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
       seedLockBehavior: initialSeedLockBehavior,
       visualLayerColorLinks: { ...initialVisualLayerColorLinks },
       visualRandomizerOverride: initialVisualRandomizerOverride,
+      layerGradientRolls: { age: null, trails: null },
       lastUsedFocus: null,
       randomizeInstrument: () => {
         const { locks, seedLockBehavior } = get();
@@ -165,7 +168,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
           visualLayerColorLinks,
         } = get();
 
-        applyVisualRandomizerPatch(get().locks, 'visual-randomizer', (state) =>
+        applyLayerGradientRoll(get, set, 'age', (state) =>
           createRandomAgeGradientPatch(
             state,
             locks,
@@ -198,7 +201,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
           visualLayerColorLinks,
         } = get();
 
-        applyVisualRandomizerPatch(get().locks, 'visual-randomizer', (state) =>
+        applyLayerGradientRoll(get, set, 'trails', (state) =>
           createRandomTrailGradientPatch(
             state,
             locks,
@@ -398,6 +401,26 @@ function applyVisualRandomizerPatch(
     const patch = createPatch(state);
 
     return { ...patch, ...createSizingFollowPatch(state, patch, locks) };
+  });
+}
+
+// Applies an Age or Trails style shuffle and records what it rolled.
+function applyLayerGradientRoll(
+  get: () => RandomizerStore,
+  set: (partial: Partial<RandomizerStore>) => void,
+  layer: 'age' | 'trails',
+  createLayerPatch: (state: InstrumentState) => LayerGradientPatch,
+) {
+  let roll: LayerGradientRoll | null = null;
+
+  applyVisualRandomizerPatch(get().locks, 'visual-randomizer', (state) => {
+    const result = createLayerPatch(state);
+
+    roll = result.roll;
+    return result.patch;
+  });
+  set({
+    layerGradientRolls: { ...get().layerGradientRolls, [layer]: roll },
   });
 }
 

@@ -1,5 +1,6 @@
 import { randomInteger } from './randomUtils';
 import { mixHexColors } from './colorUtils';
+import { clamp } from './numberUtils';
 
 export type PositionedColorStop = {
   color: string;
@@ -14,6 +15,19 @@ export function sortGradientStopsByPosition<
   TStop extends PositionedColorStop,
 >(stops: readonly TStop[]) {
   return stops.slice().sort((left, right) => left.position - right.position);
+}
+
+export function areGradientStopsEqual(
+  left: readonly PositionedColorStop[],
+  right: readonly PositionedColorStop[],
+) {
+  return left === right || (
+    left.length === right.length
+    && left.every((stop, index) => (
+      stop.color === right[index].color
+      && stop.position === right[index].position
+    ))
+  );
 }
 
 export function createJitteredPositions(count: number, jitter: number) {
@@ -49,6 +63,66 @@ export function createJitteredPositions(count: number, jitter: number) {
       basePosition + randomInteger(-safeJitter, safeJitter),
     );
   });
+}
+
+// Rounds positions to whole percents that rise by at least one, so no two
+// stops share a position (which the shader draws as a hard step).
+export function createAscendingGradientStops<
+  TStop extends PositionedColorStop,
+>(stops: readonly TStop[]): TStop[] {
+  let previousPosition = -1;
+
+  return stops.map((stop) => {
+    const position = Math.min(
+      100,
+      Math.max(Math.round(stop.position), previousPosition + 1),
+    );
+
+    previousPosition = position;
+    return { ...stop, position };
+  });
+}
+
+// A hard-edged version of a gradient: each run of one color holds flat, and
+// the color switches at once halfway to the next run. The switch is two stops
+// at one position, which the shader draws as a step, so the result has two
+// stops per run.
+export function createCrispGradientStops(
+  stops: readonly PositionedColorStop[],
+): PositionedColorStop[] {
+  const runs: Array<{ color: string; start: number; end: number }> = [];
+
+  for (const stop of sortGradientStopsByPosition(stops)) {
+    const run = runs.at(-1);
+
+    if (run && run.color.toLowerCase() === stop.color.toLowerCase()) {
+      run.end = stop.position;
+    } else {
+      runs.push({ color: stop.color, start: stop.position, end: stop.position });
+    }
+  }
+
+  if (runs.length < 2) {
+    return stops.map(({ color, position }) => ({ color, position }));
+  }
+
+  const switches: number[] = [];
+
+  runs.slice(1).forEach((run, index) => {
+    switches.push(clamp(
+      Math.round((runs[index].end + run.start) / 2),
+      (switches.at(-1) ?? 0) + 1,
+      99 - (runs.length - 2 - index),
+    ));
+  });
+
+  return runs.flatMap((run, index) => [
+    { color: run.color, position: index === 0 ? 0 : switches[index - 1] },
+    {
+      color: run.color,
+      position: index === runs.length - 1 ? 100 : switches[index],
+    },
+  ]);
 }
 
 export function normalizeGradientStops<TStop extends PositionedColorStop>(

@@ -17,7 +17,7 @@ import type { RefractoryLayerStyleId } from '../visual/refractoryLayerRandomizer
 import type { TonalGradientStyleId } from '../visual/tonalGradientGenerator';
 import type { SeedAgeStampMode } from './seedOptions';
 import type { VisualCompositionId } from './visualCompositions';
-import type { AgeGradientStyleId, TrailGradientStyleId, VisualFamilyStrategyId } from './visualPresets';
+import type { LayerGradientStyleId, VisualFamilyStrategyId } from './visualPresets';
 import type {
   VolumeProceduralRuleProfileId,
   VolumeRuleResearchProfileId,
@@ -31,9 +31,9 @@ type VisualRollConfig<Focus extends string> = {
   // Global and section rolls pick the visual style from their focus's
   // weights; Visual style shuffles use Random's.
   familyStrategyWeights: ByFocus<Focus, Weights<VisualFamilyStrategyId>>;
-  ageArchetypeWeights: Weights<AgeGradientStyleId>;
+  ageArchetypeWeights: Weights<LayerGradientStyleId>;
   refractoryArchetypeWeights: Weights<RefractoryLayerStyleId>;
-  trailsArchetypeWeights: Weights<TrailGradientStyleId>;
+  trailsArchetypeWeights: Weights<LayerGradientStyleId>;
   afterRefractoryChance: ByFocus<Focus, number>;
 };
 
@@ -501,9 +501,16 @@ export const RANDOMIZER_CONFIG = {
         kaleidoscope: BROAD_FAMILY_STRATEGY_WEIGHTS,
         organic: ORGANIC_FAMILY_STRATEGY_WEIGHTS,
       },
-      ageArchetypeWeights: { pulse: 0.35, flow: 0.25, rise: 0.2, flare: 0.2 },
-      refractoryArchetypeWeights: { flow: 0.42, fade: 0.33, stain: 0.25 },
-      trailsArchetypeWeights: { fade: 0.5, echo: 0.25, stain: 0.25 },
+      // Age and Trails style weights for their Any shuffles.
+      ageArchetypeWeights: {
+        rise: 0.2, fade: 0.2, ring: 0.1, shift: 0.1, pulse: 0.25,
+        streak: 0.15, flow: 0.2,
+      },
+      refractoryArchetypeWeights: { detour: 0.42, dip: 0.33, settle: 0.25 },
+      trailsArchetypeWeights: {
+        rise: 0.12, fade: 0.4, ring: 0.1, shift: 0.12, pulse: 0.2,
+        streak: 0.12, flow: 0.08,
+      },
       // Traces mostly starts trails at death, so tracks appear at once.
       // Domains rules are binary, so trails always start at death. Waves
       // mostly starts trails after the refractory band, extending it.
@@ -992,9 +999,16 @@ export const RANDOMIZER_CONFIG = {
           polarity: 0.05,
         },
       },
-      ageArchetypeWeights: { pulse: 0.35, flow: 0.25, rise: 0.2, flare: 0.2 },
-      refractoryArchetypeWeights: { flow: 0.42, fade: 0.33, stain: 0.25 },
-      trailsArchetypeWeights: { fade: 0.5, echo: 0.25, stain: 0.25 },
+      // Age and Trails style weights for their Any shuffles.
+      ageArchetypeWeights: {
+        rise: 0.2, fade: 0.2, ring: 0.1, shift: 0.1, pulse: 0.25,
+        streak: 0.15, flow: 0.2,
+      },
+      refractoryArchetypeWeights: { detour: 0.42, dip: 0.33, settle: 0.25 },
+      trailsArchetypeWeights: {
+        rise: 0.12, fade: 0.4, ring: 0.1, shift: 0.12, pulse: 0.2,
+        streak: 0.12, flow: 0.08,
+      },
       afterRefractoryChance: {
         random: 0.5, structured: 1, kaleidoscope: 0.65, organic: 0.65,
         crystal: 0.65, bursts: 0.65,

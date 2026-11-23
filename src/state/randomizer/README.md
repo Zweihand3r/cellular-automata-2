@@ -392,8 +392,11 @@ sampled at nine points, weighted RGB distance): moving away from it grows,
 toward it shrinks, rising from it and falling back pulses, and anything else
 (including a dip between two vivid ends) stays fixed. Refractory never loops
 and has no Pulse, so a swelling refractory gradient stays fixed. Surveyed on
-the visual styles and layer shuffles, Rise reads as Grow, Flare and Fade as
-Shrink, Burn-in as Pulse, and Polarity and Heatmap split by their colours.
+the visual styles and layer shuffles, Rise reads as Grow, Fade as Shrink,
+Ring and Burn-in as Pulse, Shift mostly as Fixed (sometimes Shrink), and
+Polarity and Heatmap split by their colours. Pulse, Streak, and Flow loop, so
+they pulse; held by a loop lock, a streak window that falls between the
+samples (about two streaks in five) stays fixed.
 Only modes change; min and max stay the user's. Cell sizing follows only while
 it is on; heights always follow, since they are on by default. Separate
 Sizing and Heights locks (2D; Volume has Sizing only, and no heights) keep

@@ -1,5 +1,5 @@
 import type {
-  AgeGradientStyleId,
+  LayerGradientStyleId,
   VisualFamilyStrategyId,
 } from '../../constants/visualPresets';
 import type {
@@ -52,7 +52,7 @@ export const VOLUME_RANDOMIZER_FOCUS_SELECTIONS = [
 ] as const;
 export type VolumeRandomizerFocusSelection =
   (typeof VOLUME_RANDOMIZER_FOCUS_SELECTIONS)[number];
-export type AgeGradientStyleSelection = 'any' | AgeGradientStyleId;
+export type AgeGradientStyleSelection = 'any' | LayerGradientStyleId;
 export type VisualFamilyStrategySelection =
   | 'any'
   | VisualFamilyStrategyId;

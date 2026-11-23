@@ -17,7 +17,10 @@ import { VisualLayerToolbarToggle } from '../components/domain/visual/VisualLaye
 import { NoVisibleCellColorsNotice } from '../components/domain/visual/NoVisibleCellColorsNotice';
 import { VisualPresetList } from '../components/domain/visual/VisualPresetList';
 import { VisualRandomizerToolbarButton } from '../components/domain/visual/VisualRandomizerToolbarButton';
-import { formatVisualGenerationContext } from '../components/domain/visual/visualRandomizerPresentation';
+import {
+  formatLayerGradientRoll,
+  formatVisualGenerationContext,
+} from '../components/domain/visual/visualRandomizerPresentation';
 import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
 import { CollapsibleSection, CollapsibleSectionStack } from '../components/layout/CollapsibleSection';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
@@ -175,6 +178,10 @@ export function VolumeVisualCustomizationScreen({ onBack }: { onBack: () => void
               buttonLabel="Randomize age gradient"
               layerName="Age"
               options={AGE_LAYER_RANDOMIZER_STYLES}
+              summary={formatLayerGradientRoll(
+                randomizer.layerGradientRolls.age,
+                state.ageGradientStops,
+              )}
               useVisualColors={randomizer.visualLayerColorLinks.age}
               value={randomizer.strategies.ageGradient}
               onChange={(value) => randomizer.setRandomizerStrategy('ageGradient', value)}
@@ -297,6 +304,10 @@ export function VolumeVisualCustomizationScreen({ onBack }: { onBack: () => void
               buttonLabel="Randomize Trails gradient"
               layerName="Trails"
               options={TRAIL_LAYER_RANDOMIZER_STYLES}
+              summary={formatLayerGradientRoll(
+                randomizer.layerGradientRolls.trails,
+                state.trailGradientStops,
+              )}
               useVisualColors={randomizer.visualLayerColorLinks.trails}
               value={randomizer.strategies.trailGradient}
               onChange={(value) => randomizer.setRandomizerStrategy('trailGradient', value)}

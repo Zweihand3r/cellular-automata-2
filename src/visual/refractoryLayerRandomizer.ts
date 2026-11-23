@@ -27,7 +27,11 @@ import {
   resolveRefractoryGradientEndpoints,
 } from './refractoryGradientCore';
 
-export type RefractoryLayerStyleId = 'flow' | 'fade' | 'stain';
+// Refractory bridges the end of Age to the start of Trails across the state
+// count, so its styles name the path between them: Dip passes close to the
+// background, Settle comes to rest in a residue, Detour passes through
+// another hue.
+export type RefractoryLayerStyleId = 'dip' | 'settle' | 'detour';
 
 export type RefractoryLayerStyleOption = {
   id: RefractoryLayerStyleId;
@@ -58,9 +62,9 @@ export type RandomRefractoryLayerGradient = {
 };
 
 export const REFRACTORY_LAYER_STYLES: RefractoryLayerStyleOption[] = [
-  { id: 'flow', label: 'Flow' },
-  { id: 'fade', label: 'Fade' },
-  { id: 'stain', label: 'Stain' },
+  { id: 'dip', label: 'Dip' },
+  { id: 'settle', label: 'Settle' },
+  { id: 'detour', label: 'Detour' },
 ];
 
 export function createRandomRefractoryLayerGradient(
@@ -153,14 +157,14 @@ function createReusedContextualSequence(
   let orderedColors: string[];
 
   switch (style) {
-    case 'fade':
+    case 'dip':
       orderedColors = sortColorsByBackgroundContrast(
         palette,
         backgroundColor,
         'descending',
       );
       break;
-    case 'stain': {
+    case 'settle': {
       orderedColors = createRandomColorOrder(palette);
       const residue = orderedColors[orderedColors.length - 1];
 
@@ -169,7 +173,7 @@ function createReusedContextualSequence(
       }
       break;
     }
-    case 'flow':
+    case 'detour':
       orderedColors = createRandomColorOrder(palette);
       break;
   }
@@ -212,14 +216,14 @@ function createStyleAnchors(
   );
 
   switch (style) {
-    case 'fade':
+    case 'dip':
       return [
         entryColor,
         mixHexColors(entryColor, residue, 0.72),
         residue,
         exitColor,
       ];
-    case 'stain':
+    case 'settle':
       return [
         entryColor,
         mixHexColors(entryColor, residue, 0.68),
@@ -227,7 +231,7 @@ function createStyleAnchors(
         mixHexColors(residue, exitColor, 0.26),
         exitColor,
       ];
-    case 'flow': {
+    case 'detour': {
       const entry = createColorContext(entryColor);
       const exit = createColorContext(exitColor);
       const detourHue = interpolateHue(

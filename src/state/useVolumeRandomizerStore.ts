@@ -4,6 +4,7 @@ import { RANDOMIZER_CONFIG } from '../constants/randomizerConfig';
 import type { VisualFamilyStrategyId } from '../constants/visualPresets';
 import type { VisualLayerId } from '../constants/visualLayers';
 import { createRandomBackgroundColor } from '../visual/backgroundColorRandomizer';
+import type { LayerGradientRoll } from '../visual/layerGradientRandomizer';
 import { getStartupSessionVisualStrategy } from '../visual/startupVisualProfile';
 import {
   captureVisualGenerationContext,
@@ -47,6 +48,7 @@ import {
   applyModesToCellSizing,
   followGradientSizingModes,
 } from './randomizer/sizingFollow';
+import type { LayerGradientPatch } from './randomizer/gradientRandomizer';
 import {
   createRandomVolumeAgeGradientPatch,
   createRandomVolumeAgeGradientStopColorsPatch,
@@ -93,9 +95,10 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
       preferCuratedRules: initialVolumePreferCuratedRules,
       seedLockBehavior: initialVolumeSeedLockBehavior,
       visualLayerColorLinks: { ...initialVolumeVisualLayerColorLinks },
+      layerGradientRolls: { age: null, trails: null },
       randomizeAgeGradient: () => {
         const { locks, strategies, visualGenerationContext, visualLayerColorLinks } = get();
-        applyVolumeVisualRandomizerPatch(get().locks, 'visual-randomizer', (state) =>
+        applyVolumeLayerGradientRoll(get, set, 'age', (state) =>
           createRandomVolumeAgeGradientPatch(
             state,
             locks,
@@ -156,7 +159,7 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
       },
       randomizeTrailGradient: () => {
         const { locks, strategies, visualGenerationContext, visualLayerColorLinks } = get();
-        applyVolumeVisualRandomizerPatch(get().locks, 'visual-randomizer', (state) =>
+        applyVolumeLayerGradientRoll(get, set, 'trails', (state) =>
           createRandomVolumeTrailGradientPatch(
             state,
             locks,
@@ -273,6 +276,26 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
     },
   ),
 );
+
+// Applies an Age or Trails style shuffle and records what it rolled.
+function applyVolumeLayerGradientRoll(
+  get: () => VolumeRandomizerStore,
+  set: (partial: Partial<VolumeRandomizerStore>) => void,
+  layer: 'age' | 'trails',
+  createLayerPatch: (state: VolumeInstrumentState) => LayerGradientPatch,
+) {
+  let roll: LayerGradientRoll | null = null;
+
+  applyVolumeVisualRandomizerPatch(get().locks, 'visual-randomizer', (state) => {
+    const result = createLayerPatch(state);
+
+    roll = result.roll;
+    return result.patch;
+  });
+  set({
+    layerGradientRolls: { ...get().layerGradientRolls, [layer]: roll },
+  });
+}
 
 // Visual rolls carry cell sizing (while it is on) with the gradients they
 // change (sizingFollow.ts), unless it is locked. Force Randomize passes its

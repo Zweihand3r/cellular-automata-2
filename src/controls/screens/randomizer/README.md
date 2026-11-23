@@ -19,7 +19,9 @@ sections
 option with its group's initial, as rule presets show B and G. Once a Randomize
 has run, the Focus label always shows the focus it used as a "Last used: Maze"
 summary, like the visual style row's, even when the select now shows another
-focus; the toolbar Focus trigger adds it to its label.
+focus; the toolbar Focus trigger adds it to its label. The Age and Trails style
+rows (here and in the Visual editors) name what their last shuffle rolled, as
+"Rolled: Streak · Train · Crisp", only while the layer keeps that gradient.
 
 When rolls keep a neighbourhood the Focus does not support (see [focus
 support](../../../state/randomizer/README.md#global-focus)), a control override

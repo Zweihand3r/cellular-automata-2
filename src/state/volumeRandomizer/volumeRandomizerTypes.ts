@@ -1,4 +1,5 @@
 import type { VisualLayerId } from '../../constants/visualLayers';
+import type { LayerGradientRolls } from '../../visual/layerGradientRandomizer';
 import type { VisualGenerationContext } from '../../visual/visualGenerationContext';
 import type {
   AgeLayerRandomizerStyleSelection,
@@ -61,6 +62,9 @@ export type VolumeRandomizerState = {
   preferCuratedRules: boolean;
   seedLockBehavior: VolumeSeedLockBehavior;
   visualLayerColorLinks: VolumeVisualLayerColorLinks;
+  // What each layer's last style shuffle rolled, with the stops it produced
+  // (session only). The controls name it while those stops remain.
+  layerGradientRolls: LayerGradientRolls;
 };
 
 export type VolumeRandomizerActions = {

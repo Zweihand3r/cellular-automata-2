@@ -26,7 +26,10 @@ import { VisualLayerToolbarToggle } from '../components/domain/visual/VisualLaye
 import { NoVisibleCellColorsNotice } from '../components/domain/visual/NoVisibleCellColorsNotice';
 import { VisualPresetList } from '../components/domain/visual/VisualPresetList';
 import { VisualRandomizerToolbarButton } from '../components/domain/visual/VisualRandomizerToolbarButton';
-import { formatVisualGenerationContext } from '../components/domain/visual/visualRandomizerPresentation';
+import {
+  formatLayerGradientRoll,
+  formatVisualGenerationContext,
+} from '../components/domain/visual/visualRandomizerPresentation';
 import { CollapseSectionsButton } from '../components/layout/CollapseSectionsButton';
 import {
   CollapsibleSection,
@@ -84,6 +87,10 @@ function ComposedVisualCustomizationScreen({
   const visualLayers = useInstrumentStore((state) => state.visualLayers);
   const noCellColorsVisible = useInstrumentStore(selectNoCellColorsVisible);
   const trailOnset = useInstrumentStore((state) => state.trailOnset);
+  const ageGradientStops = useInstrumentStore((state) => state.ageGradientStops);
+  const trailGradientStops = useInstrumentStore(
+    (state) => state.trailGradientStops,
+  );
   const ageLength = useInstrumentStore((state) => state.ageLength);
   const ageLoop = useInstrumentStore((state) => state.ageLoop);
   const cellSizingEnabled = useInstrumentStore(
@@ -115,6 +122,9 @@ function ComposedVisualCustomizationScreen({
   );
   const cellSizingLocked = useRandomizerStore(
     (state) => state.locks.cellSizing,
+  );
+  const layerGradientRolls = useRandomizerStore(
+    (state) => state.layerGradientRolls,
   );
   const toggleRandomizerLock = useRandomizerStore(
     (state) => state.toggleRandomizerLock,
@@ -336,6 +346,10 @@ function ComposedVisualCustomizationScreen({
               buttonLabel="Randomize age gradient"
               layerName="Age"
               options={AGE_LAYER_RANDOMIZER_STYLES}
+              summary={formatLayerGradientRoll(
+                layerGradientRolls.age,
+                ageGradientStops,
+              )}
               useVisualColors={visualLayerColorLinks.age}
               value={selectedAgeGradientStyle}
               onChange={(value) => setRandomizerStrategy('ageGradient', value)}
@@ -464,6 +478,10 @@ function ComposedVisualCustomizationScreen({
               buttonLabel="Randomize Trails gradient"
               layerName="Trails"
               options={TRAIL_LAYER_RANDOMIZER_STYLES}
+              summary={formatLayerGradientRoll(
+                layerGradientRolls.trails,
+                trailGradientStops,
+              )}
               useVisualColors={visualLayerColorLinks.trails}
               value={selectedTrailGradientStyle}
               onChange={(value) => (

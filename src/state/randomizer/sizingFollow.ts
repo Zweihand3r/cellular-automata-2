@@ -8,7 +8,10 @@ import {
   setCellHeightProfile,
   type SurfaceHeightSettings,
 } from '../../constants/surface';
-import type { PositionedColorStop } from '../../utilities/gradientUtils';
+import {
+  areGradientStopsEqual,
+  type PositionedColorStop,
+} from '../../utilities/gradientUtils';
 import {
   getGradientBackgroundShape,
   type GradientBackgroundShape,
@@ -50,7 +53,7 @@ export function followGradientSizingModes(
   if (
     backgroundChanged
     || before.ageLoop !== after.ageLoop
-    || !sameStops(before.ageGradientStops, after.ageGradientStops)
+    || !areGradientStopsEqual(before.ageGradientStops, after.ageGradientStops)
   ) {
     modes.living = followMode(
       after.ageGradientStops,
@@ -62,7 +65,7 @@ export function followGradientSizingModes(
   if (
     backgroundChanged
     || before.trailLoop !== after.trailLoop
-    || !sameStops(before.trailGradientStops, after.trailGradientStops)
+    || !areGradientStopsEqual(before.trailGradientStops, after.trailGradientStops)
   ) {
     modes.trails = followMode(
       after.trailGradientStops,
@@ -73,7 +76,7 @@ export function followGradientSizingModes(
 
   if (
     backgroundChanged
-    || !sameStops(before.refractoryGradientStops, after.refractoryGradientStops)
+    || !areGradientStopsEqual(before.refractoryGradientStops, after.refractoryGradientStops)
   ) {
     const mode = followMode(
       after.refractoryGradientStops,
@@ -117,17 +120,4 @@ function followMode(
   return loop
     ? 'pulse'
     : MODE_FOR_SHAPE[getGradientBackgroundShape(stops, backgroundColor)];
-}
-
-function sameStops(
-  left: readonly PositionedColorStop[],
-  right: readonly PositionedColorStop[],
-) {
-  return left === right || (
-    left.length === right.length
-    && left.every((stop, index) => (
-      stop.color === right[index].color
-      && stop.position === right[index].position
-    ))
-  );
 }

@@ -26,19 +26,34 @@ export type GradientDistributionPresetOption = {
   label: string;
 };
 
-export type AgeGradientStyleId = 'pulse' | 'flow' | 'rise' | 'flare';
+// Age and Trails share these styles: what a cell's color does as its phase
+// advances (its age for Age, the time since death for Trails). Each style
+// rolls one of two variants and a soft or crisp edge.
+export type LayerGradientStyleId =
+  | 'rise'
+  | 'fade'
+  | 'ring'
+  | 'shift'
+  | 'pulse'
+  | 'streak'
+  | 'flow';
 
-export type AgeGradientStyleOption = {
-  id: AgeGradientStyleId;
+export type LayerGradientStyleOption = {
+  id: LayerGradientStyleId;
   label: string;
 };
 
-export type TrailGradientStyleId = 'echo' | 'fade' | 'stain';
-
-export type TrailGradientStyleOption = {
-  id: TrailGradientStyleId;
-  label: string;
+export type LayerGradientVariantOption = {
+  readonly id: string;
+  readonly label: string;
 };
+
+export type LayerGradientVariantId<
+  Style extends LayerGradientStyleId = LayerGradientStyleId,
+> = (typeof LAYER_GRADIENT_VARIANTS)[Style][number]['id'];
+
+// Crisp edges switch colors at once instead of blending.
+export type GradientEdge = 'soft' | 'crisp';
 
 export type VisualFamilyStrategyId =
   | 'cycle'
@@ -73,18 +88,28 @@ export const STRUCTURED_VISUAL_AGE_LENGTH_RANGE = [6, 28] as const;
 // Volume Fractals: trails of the last few steps steady a strobing fractal;
 // longer ones fill the volume.
 export const FRACTALS_VISUAL_TRAIL_LENGTH_RANGE = [2, 6] as const;
-export const AGE_GRADIENT_STYLES: AgeGradientStyleOption[] = [
-  { id: 'pulse', label: 'Pulse' },
-  { id: 'flow', label: 'Flow' },
+export const LAYER_GRADIENT_STYLES: LayerGradientStyleOption[] = [
   { id: 'rise', label: 'Rise' },
-  { id: 'flare', label: 'Flare' },
+  { id: 'fade', label: 'Fade' },
+  { id: 'ring', label: 'Ring' },
+  { id: 'shift', label: 'Shift' },
+  { id: 'pulse', label: 'Pulse' },
+  { id: 'streak', label: 'Streak' },
+  { id: 'flow', label: 'Flow' },
 ];
 
-export const TRAIL_GRADIENT_STYLES: TrailGradientStyleOption[] = [
-  { id: 'echo', label: 'Echo' },
-  { id: 'fade', label: 'Fade' },
-  { id: 'stain', label: 'Stain' },
-];
+export const LAYER_GRADIENT_VARIANTS = {
+  rise: [{ id: 'early', label: 'Early' }, { id: 'late', label: 'Late' }],
+  fade: [{ id: 'flash', label: 'Flash' }, { id: 'linger', label: 'Linger' }],
+  ring: [{ id: 'near', label: 'Near' }, { id: 'far', label: 'Far' }],
+  shift: [{ id: 'two-tone', label: 'Two-tone' }, { id: 'path', label: 'Path' }],
+  pulse: [{ id: 'sweep', label: 'Sweep' }, { id: 'bands', label: 'Bands' }],
+  streak: [{ id: 'single', label: 'Single' }, { id: 'train', label: 'Train' }],
+  flow: [{ id: 'close', label: 'Close' }, { id: 'wide', label: 'Wide' }],
+} as const satisfies Record<
+  LayerGradientStyleId,
+  readonly LayerGradientVariantOption[]
+>;
 
 export const VISUAL_FAMILY_STRATEGIES: VisualFamilyStrategyOption[] = [
   { id: 'cycle', label: 'Cycle' },

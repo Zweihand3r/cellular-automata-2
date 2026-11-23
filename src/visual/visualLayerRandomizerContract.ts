@@ -1,8 +1,6 @@
 import {
-  AGE_GRADIENT_STYLES,
-  TRAIL_GRADIENT_STYLES,
-  type AgeGradientStyleId,
-  type TrailGradientStyleId,
+  LAYER_GRADIENT_STYLES,
+  type LayerGradientStyleId,
 } from '../constants/visualPresets';
 import {
   REFRACTORY_LAYER_STYLES,
@@ -17,9 +15,11 @@ const VISUAL_GENERATION_CONTEXT_STYLE_OPTION = {
   label: 'Active visual style',
 } as const;
 
+// Age and Trails offer the same styles; each layer keeps its own selection
+// and weights.
 export type AgeLayerRandomizerStyleSelection =
   | 'any'
-  | AgeGradientStyleId
+  | LayerGradientStyleId
   | typeof VISUAL_GENERATION_CONTEXT_STYLE_ID;
 
 export type RefractoryLayerRandomizerStyleSelection =
@@ -28,12 +28,10 @@ export type RefractoryLayerRandomizerStyleSelection =
   | typeof VISUAL_GENERATION_CONTEXT_STYLE_ID;
 
 export type TrailLayerRandomizerStyleSelection =
-  | 'any'
-  | TrailGradientStyleId
-  | typeof VISUAL_GENERATION_CONTEXT_STYLE_ID;
+  AgeLayerRandomizerStyleSelection;
 
 export const AGE_LAYER_RANDOMIZER_STYLES = [
-  ...AGE_GRADIENT_STYLES,
+  ...LAYER_GRADIENT_STYLES,
   VISUAL_GENERATION_CONTEXT_STYLE_OPTION,
 ] as const;
 
@@ -42,10 +40,7 @@ export const REFRACTORY_LAYER_RANDOMIZER_STYLES = [
   VISUAL_GENERATION_CONTEXT_STYLE_OPTION,
 ] as const;
 
-export const TRAIL_LAYER_RANDOMIZER_STYLES = [
-  ...TRAIL_GRADIENT_STYLES,
-  VISUAL_GENERATION_CONTEXT_STYLE_OPTION,
-] as const;
+export const TRAIL_LAYER_RANDOMIZER_STYLES = AGE_LAYER_RANDOMIZER_STYLES;
 
 export function usesVisualGenerationContext(
   selection: string,

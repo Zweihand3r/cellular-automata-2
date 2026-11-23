@@ -17,6 +17,7 @@ import {
   createRandomRefractoryGradientStopColorsPatch,
   createRandomTrailGradientPatch,
   createRandomTrailGradientStopColorsPatch,
+  type LayerGradientPatch,
 } from '../randomizer/gradientRandomizer';
 import {
   createRandomVisualComposition,
@@ -114,7 +115,7 @@ export function createRandomVolumeAgeGradientPatch(
   style: AgeLayerRandomizerStyleSelection,
   useVisualColors: boolean,
   context: VisualGenerationContext,
-): Partial<VolumeInstrumentState> {
+): LayerGradientPatch {
   return createRandomAgeGradientPatch(
     state,
     locks,
@@ -160,7 +161,7 @@ export function createRandomVolumeTrailGradientPatch(
   style: TrailLayerRandomizerStyleSelection,
   useVisualColors: boolean,
   context: VisualGenerationContext,
-): Partial<VolumeInstrumentState> {
+): LayerGradientPatch {
   return createRandomTrailGradientPatch(
     state,
     locks,

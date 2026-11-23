@@ -10,11 +10,13 @@ import {
   type WeightedOption,
 } from '../utilities/randomUtils';
 
-type FlowHueSpan = 'medium' | 'wide' | 'spectrum';
+export type FlowHueSpan = 'medium' | 'wide' | 'spectrum';
 
 export type CreateFlowColorPathOptions = {
   colorCount: number;
   createColor: (hue: number, index: number, count: number) => string;
+  // Omitted: a weighted pick that favours medium spans.
+  hueSpan?: FlowHueSpan;
   startHue: number;
 };
 
@@ -27,11 +29,12 @@ const WEIGHTED_FLOW_HUE_SPANS: readonly WeightedOption<FlowHueSpan>[] = [
 export function createFlowColorPath({
   colorCount,
   createColor,
+  hueSpan: requestedHueSpan,
   startHue,
 }: CreateFlowColorPathOptions) {
   const safeColorCount = Math.max(1, colorCount);
   const direction = choose([-1, 1]);
-  const hueSpan = createHueSpan();
+  const hueSpan = createHueSpan(requestedHueSpan);
   const colors = Array.from({ length: safeColorCount }, (_, index) => {
     const progress = safeColorCount === 1
       ? 0
@@ -62,8 +65,10 @@ export function createFlowGradientStopsFromColors(
   );
 }
 
-function createHueSpan() {
-  switch (pickWeighted(WEIGHTED_FLOW_HUE_SPANS)) {
+function createHueSpan(
+  hueSpan: FlowHueSpan = pickWeighted(WEIGHTED_FLOW_HUE_SPANS),
+) {
+  switch (hueSpan) {
     case 'medium':
       return randomInteger(60, 140);
     case 'wide':

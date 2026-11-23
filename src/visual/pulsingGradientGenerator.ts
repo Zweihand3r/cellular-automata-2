@@ -19,12 +19,6 @@ export type CreatePulsingGradientStopsOptions = {
   topology: PulsingGradientTopology;
 };
 
-export type CreatePulsingGradientStopsFromColorsOptions = {
-  accentColors: readonly string[];
-  backgroundColor: string;
-  topology: PulsingGradientTopology;
-};
-
 type PulsingGradientPlan = {
   accentCount: number;
   runCount: number;
@@ -74,48 +68,6 @@ export function createPulsingGradientStops({
   }));
 }
 
-export function createPulsingGradientStopsFromColors({
-  accentColors,
-  backgroundColor,
-  topology,
-}: CreatePulsingGradientStopsFromColorsOptions): AgeGradientStop[] {
-  const reusableAccentColors = accentColors
-    .slice(0, Math.max(1, MAX_AGE_GRADIENT_STOPS - 2));
-  const safeAccentColors = reusableAccentColors.length > 0
-    ? reusableAccentColors
-    : [backgroundColor];
-  const requestedPlans = createPulsingGradientPlansForAvailableColors(
-    topology,
-    safeAccentColors.length,
-  );
-  const availablePlans = requestedPlans.length > 0
-    ? requestedPlans
-    : PULSING_GRADIENT_TOPOLOGIES.flatMap((candidateTopology) => (
-        createPulsingGradientPlansForAvailableColors(
-          candidateTopology,
-          safeAccentColors.length,
-        )
-      ));
-  const maximumAccentCount = Math.max(
-    ...availablePlans.map((candidate) => candidate.accentCount),
-  );
-  const plan = choose(availablePlans.filter(
-    (candidate) => candidate.accentCount === maximumAccentCount,
-  ));
-  const selectedAccentColors = safeAccentColors.slice(0, plan.accentCount);
-  const colors = createPulsingGradientColors(
-    backgroundColor,
-    selectedAccentColors,
-    createRunLengths(plan.accentCount, plan.runCount),
-  );
-  const positions = createRandomStopPositions(colors.length);
-
-  return colors.map((color, index) => ({
-    color,
-    position: positions[index] ?? 100,
-  }));
-}
-
 function createPulsingGradientPlans(
   topology: PulsingGradientTopology,
   minimumStopCount: number,
@@ -136,22 +88,6 @@ function createPulsingGradientPlans(
   }
 
   return plans;
-}
-
-function createPulsingGradientPlansForAvailableColors(
-  topology: PulsingGradientTopology,
-  maximumAccentCount: number,
-) {
-  return Array.from(
-    { length: maximumAccentCount },
-    (_, index) => index + 1,
-  ).flatMap((accentCount) => (
-    getPossibleRunCounts(topology, accentCount)
-      .map((runCount) => ({ accentCount, runCount }))
-      .filter(({ runCount }) => (
-        accentCount + runCount + 1 <= MAX_AGE_GRADIENT_STOPS
-      ))
-  ));
 }
 
 function getPossibleRunCounts(

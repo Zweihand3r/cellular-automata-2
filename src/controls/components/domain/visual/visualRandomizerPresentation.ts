@@ -1,7 +1,15 @@
 import {
+  LAYER_GRADIENT_STYLES,
+  LAYER_GRADIENT_VARIANTS,
   VISUAL_FAMILY_STRATEGIES,
+  type LayerGradientVariantOption,
   type VisualFamilyStrategyId,
 } from '../../../../constants/visualPresets';
+import {
+  areGradientStopsEqual,
+  type PositionedColorStop,
+} from '../../../../utilities/gradientUtils';
+import type { LayerGradientRoll } from '../../../../visual/layerGradientRandomizer';
 
 export function formatVisualGenerationContext(
   strategy: VisualFamilyStrategyId,
@@ -15,4 +23,27 @@ export function formatVisualStrategy(strategy: VisualFamilyStrategyId) {
   )?.label ?? strategy;
 
   return label;
+}
+
+// Names what a layer's last style shuffle rolled, while its gradient is still
+// the one that shuffle produced.
+export function formatLayerGradientRoll(
+  roll: LayerGradientRoll | null,
+  currentStops: readonly PositionedColorStop[],
+) {
+  if (!roll || !areGradientStopsEqual(roll.gradientStops, currentStops)) {
+    return undefined;
+  }
+
+  const variants: readonly LayerGradientVariantOption[] =
+    LAYER_GRADIENT_VARIANTS[roll.style];
+  const parts = [
+    LAYER_GRADIENT_STYLES.find((option) => option.id === roll.style)?.label
+      ?? roll.style,
+    variants.find((option) => option.id === roll.variant)?.label
+      ?? roll.variant,
+    ...(roll.edge === 'crisp' ? ['Crisp'] : []),
+  ];
+
+  return `Rolled: ${parts.join(' · ')}`;
 }

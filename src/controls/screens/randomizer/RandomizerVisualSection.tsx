@@ -23,13 +23,20 @@ import { RandomizerGradientRow } from '../../components/domain/randomizer/Random
 import { RandomizerSectionShell } from '../../components/domain/randomizer/RandomizerSectionShell';
 import { useSectionRollLabel } from '../../components/domain/randomizer/useSectionRollLabel';
 import { VisualLayerColorLinkToggle } from '../../components/domain/visual/VisualLayerColorLinkToggle';
-import { formatVisualGenerationContext } from '../../components/domain/visual/visualRandomizerPresentation';
+import {
+  formatLayerGradientRoll,
+  formatVisualGenerationContext,
+} from '../../components/domain/visual/visualRandomizerPresentation';
 import { formatSizingModes } from '../../components/domain/randomizer/sizingModeSummary';
 
 export function RandomizerVisualSection() {
   const ageLength = useInstrumentStore((state) => state.ageLength);
   const ageLoop = useInstrumentStore((state) => state.ageLoop);
+  const ageGradientStops = useInstrumentStore((state) => state.ageGradientStops);
   const backgroundColor = useInstrumentStore((state) => state.backgroundColor);
+  const trailGradientStops = useInstrumentStore(
+    (state) => state.trailGradientStops,
+  );
   const trailLength = useInstrumentStore((state) => state.trailLength);
   const trailLoop = useInstrumentStore((state) => state.trailLoop);
   const trailOnset = useInstrumentStore((state) => state.trailOnset);
@@ -44,6 +51,9 @@ export function RandomizerVisualSection() {
     selectIndexedLineageControlsAvailable,
   );
   const isLocked = useRandomizerStore((state) => state.locks.visual);
+  const layerGradientRolls = useRandomizerStore(
+    (state) => state.layerGradientRolls,
+  );
   const selectedAgeGradientStyle = useRandomizerStore(
     (state) => state.strategies.ageGradient,
   );
@@ -147,6 +157,10 @@ export function RandomizerVisualSection() {
           />
         )}
         options={AGE_LAYER_RANDOMIZER_STYLES}
+        summary={formatLayerGradientRoll(
+          layerGradientRolls.age,
+          ageGradientStops,
+        )}
         value={selectedAgeGradientStyle}
         onChange={(style) => setRandomizerStrategy('ageGradient', style)}
         onRandomize={randomizeAgeGradient}
@@ -200,6 +214,10 @@ export function RandomizerVisualSection() {
           />
         )}
         options={TRAIL_LAYER_RANDOMIZER_STYLES}
+        summary={formatLayerGradientRoll(
+          layerGradientRolls.trails,
+          trailGradientStops,
+        )}
         value={selectedTrailGradientStyle}
         onChange={(style) => setRandomizerStrategy('trailGradient', style)}
         onRandomize={randomizeTrailGradient}

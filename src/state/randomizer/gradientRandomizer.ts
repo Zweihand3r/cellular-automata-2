@@ -1,12 +1,10 @@
 import type { RandomizerInstrumentId } from '../../constants/randomizerConfig';
+import { createRandomAgeGradientStopColors } from '../../visual/ageGradientRandomizer';
 import {
-  createRandomAgeGradient,
-  createRandomAgeGradientStopColors,
-} from '../../visual/ageGradientRandomizer';
-import {
-  createRandomTrailGradient,
-  createRandomTrailGradientStopColors,
-} from '../../visual/trailGradientRandomizer';
+  createRandomLayerGradient,
+  type LayerGradientRoll,
+} from '../../visual/layerGradientRandomizer';
+import { createRandomTrailGradientStopColors } from '../../visual/trailGradientRandomizer';
 import {
   createRandomRefractoryLayerGradient,
   createRandomRefractoryLayerGradientStopColors,
@@ -49,6 +47,13 @@ export type VisualGradientRandomizerLocks = {
   trailLoop: boolean;
 };
 
+// An Age or Trails shuffle's patch, with the style, variant, and edge it
+// rolled so the controls can name them; null for Active visual style rolls.
+export type LayerGradientPatch = {
+  patch: Partial<VisualGradientRandomizerState>;
+  roll: LayerGradientRoll | null;
+};
+
 export function createRandomAgeGradientPatch(
   state: VisualGradientRandomizerState,
   locks: VisualGradientRandomizerLocks,
@@ -58,20 +63,24 @@ export function createRandomAgeGradientPatch(
   instrumentId: RandomizerInstrumentId,
   // Grid scale for the rolled length; Volume passes 1.
   lengthScale: number,
-): Partial<VisualGradientRandomizerState> {
+): LayerGradientPatch {
   if (usesVisualGenerationContext(selection)) {
-    return createRandomVisualFamilyLayerPatch(
-      state,
-      locks,
-      'age',
-      visualGenerationContext,
-      useVisualColors,
-      lengthScale,
-    );
+    return {
+      patch: createRandomVisualFamilyLayerPatch(
+        state,
+        locks,
+        'age',
+        visualGenerationContext,
+        useVisualColors,
+        lengthScale,
+      ),
+      roll: null,
+    };
   }
 
-  const visual = createRandomAgeGradient({
+  const visual = createRandomLayerGradient({
     instrumentId,
+    layer: 'age',
     backgroundColor: state.backgroundColor,
     sourceColors: useVisualColors
       ? visualGenerationContext.layerColors.age
@@ -80,11 +89,14 @@ export function createRandomAgeGradientPatch(
   });
 
   return {
-    ageGradientStops: visual.ageGradientStops,
-    ...(locks.ageLength
-      ? {}
-      : { ageLength: scalePhaseLength(visual.ageLength, lengthScale) }),
-    ...(locks.ageLoop ? {} : { ageLoop: visual.ageLoop }),
+    patch: {
+      ageGradientStops: visual.gradientStops,
+      ...(locks.ageLength
+        ? {}
+        : { ageLength: scalePhaseLength(visual.length, lengthScale) }),
+      ...(locks.ageLoop ? {} : { ageLoop: visual.loop }),
+    },
+    roll: toLayerGradientRoll(visual),
   };
 }
 
@@ -108,20 +120,24 @@ export function createRandomTrailGradientPatch(
   instrumentId: RandomizerInstrumentId,
   // Grid scale for the rolled length; Volume passes 1.
   lengthScale: number,
-): Partial<VisualGradientRandomizerState> {
+): LayerGradientPatch {
   if (usesVisualGenerationContext(selection)) {
-    return createRandomVisualFamilyLayerPatch(
-      state,
-      locks,
-      'trails',
-      visualGenerationContext,
-      useVisualColors,
-      lengthScale,
-    );
+    return {
+      patch: createRandomVisualFamilyLayerPatch(
+        state,
+        locks,
+        'trails',
+        visualGenerationContext,
+        useVisualColors,
+        lengthScale,
+      ),
+      roll: null,
+    };
   }
 
-  const visual = createRandomTrailGradient({
+  const visual = createRandomLayerGradient({
     instrumentId,
+    layer: 'trails',
     backgroundColor: state.backgroundColor,
     sourceColors: useVisualColors
       ? visualGenerationContext.layerColors.trails
@@ -130,11 +146,14 @@ export function createRandomTrailGradientPatch(
   });
 
   return {
-    trailGradientStops: visual.trailGradientStops,
-    ...(locks.trailLength
-      ? {}
-      : { trailLength: scalePhaseLength(visual.trailLength, lengthScale) }),
-    ...(locks.trailLoop ? {} : { trailLoop: visual.trailLoop }),
+    patch: {
+      trailGradientStops: visual.gradientStops,
+      ...(locks.trailLength
+        ? {}
+        : { trailLength: scalePhaseLength(visual.length, lengthScale) }),
+      ...(locks.trailLoop ? {} : { trailLoop: visual.loop }),
+    },
+    roll: toLayerGradientRoll(visual),
   };
 }
 
@@ -225,6 +244,15 @@ export function createRandomRefractoryGradientStopColorsPatch(
       trailOnset: state.trailOnset,
     }),
   };
+}
+
+function toLayerGradientRoll({
+  edge,
+  gradientStops,
+  style,
+  variant,
+}: LayerGradientRoll): LayerGradientRoll {
+  return { edge, gradientStops, style, variant };
 }
 
 function createRandomVisualFamilyLayerPatch(
