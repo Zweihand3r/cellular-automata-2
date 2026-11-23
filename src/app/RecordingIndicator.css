@@ -1,0 +1,77 @@
+.recording-indicator {
+  position: fixed;
+  z-index: 2;
+  /* Top-left stays clear of centered notifications and the right-hand panel. */
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  background: var(--panel-bg);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: var(--control-strong-weight);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 120ms ease;
+}
+
+/* Sits under the FPS counter, which shares the corner. */
+.recording-indicator.is-below-fps {
+  top: 44px;
+}
+
+.recording-indicator:hover:not(:disabled) {
+  border-color: var(--border-danger);
+}
+
+.recording-indicator:focus-visible {
+  outline: 0;
+  border-color: var(--border-danger);
+  box-shadow: 0 0 0 1px var(--focus-danger-soft);
+}
+
+.recording-indicator:disabled {
+  color: var(--text-secondary);
+  cursor: default;
+}
+
+.recording-indicator-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--control-danger);
+  animation: recording-indicator-pulse 1.2s ease-in-out infinite;
+}
+
+.recording-indicator.is-paused .recording-indicator-dot,
+.recording-indicator.is-saving .recording-indicator-dot {
+  animation: none;
+  opacity: 0.45;
+}
+
+.recording-indicator-stop {
+  color: var(--text-secondary);
+  fill: currentColor;
+}
+
+@keyframes recording-indicator-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recording-indicator {
+    transition: none;
+  }
+
+  .recording-indicator-dot {
+    animation: none;
+  }
+}

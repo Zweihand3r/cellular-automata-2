@@ -47,7 +47,7 @@ resources. Current implementation context is maintained in these READMEs:
 | Color/gradient families, presets, generation context | [Visual generation](src/visual/README.md) |
 | Randomizer ownership, weights, eligibility, locks | [Runtime randomizer](src/state/randomizer/README.md) |
 | Versioned configuration capture, validation, restore | [Snapshots](src/state/snapshots/README.md) |
-| View/Selection image capture and encoding | [Export](src/simulation/export/README.md) |
+| View/Selection image capture, real-time video recording | [Export](src/simulation/export/README.md) |
 | IndexedDB user library and byte accounting | [Storage](src/storage/README.md) |
 | Component boundaries, interactions, accessibility, CSS | [Controls](src/controls/README.md) |
 | Shared Scene rows and conditional surface controls | [Scene controls](src/controls/sections/scene/README.md) |

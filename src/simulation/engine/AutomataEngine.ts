@@ -55,6 +55,9 @@ import type {
   PlanetViewSettings,
   PreviewOverlay,
   SeedPreviewOverlay,
+  SelectionCaptureOptions,
+  SelectionFrameKind,
+  SelectionImageRequest,
   ViewportPoint,
 } from './engineTypes';
 import {
@@ -70,7 +73,12 @@ import {
 } from './core/engineUniforms';
 import type { ImageExportSettings } from '../../constants/imageExport';
 import { captureCanvasImage } from '../export/canvasImage';
-import { captureSelectionImage } from '../export/selectionImage';
+import {
+  assertSelectionSize,
+  captureSelectionImage,
+  createSelectionFrameRenderer,
+  type SelectionFrameRenderer,
+} from '../export/selectionImage';
 
 export class AutomataEngine {
   private readonly resources: EngineResources;
@@ -106,6 +114,12 @@ export class AutomataEngine {
   private latestOutputTexture: Texture | null = null;
   private persistenceWasEnabled = false;
   private spatialRenderPending = false;
+  private recordingPresentation = false;
+  private selectionCapture: {
+    renderer: SelectionFrameRenderer;
+    options: SelectionCaptureOptions;
+  } | null = null;
+  private renderingStep = false;
 
   constructor({
     canvas,
@@ -595,6 +609,7 @@ export class AutomataEngine {
       return;
     }
 
+    if (displayMode !== 'flat') this.endSelectionCapture('Left Flat view');
     this.displayMode = displayMode;
     this.syncCellPresentationUniforms();
     this.resources.setDisplayMode(displayMode);
@@ -664,7 +679,12 @@ export class AutomataEngine {
 
   step() {
     this.simulationPass.step();
-    this.render();
+    this.renderingStep = true;
+    try {
+      this.render();
+    } finally {
+      this.renderingStep = false;
+    }
   }
 
   stepForAnimationFrame() {
@@ -698,8 +718,16 @@ export class AutomataEngine {
     this.render();
   }
 
+  /** Recording captures the shared canvas, so editing overlays stay hidden until it ends. */
+  setRecordingPresentation(active: boolean) {
+    this.recordingPresentation = active;
+    this.presentLatestOutput();
+  }
+
   renderViewAnimationFrame(deltaSeconds = 0) {
-    if (this.displayMode !== 'spatial' || this.seedPreviewPass.isVisible) return;
+    // Designer's flat inspector replaces spatial drawing unless a recording hides it.
+    if (this.displayMode !== 'spatial'
+      || (this.seedPreviewPass.isVisible && !this.recordingPresentation)) return;
     const viewChanged = this.resources.updateSceneCamera(deltaSeconds);
     if (this.spatialRenderPending) {
       this.flushPendingPresentation();
@@ -733,6 +761,7 @@ export class AutomataEngine {
     this.latestOutputTexture = outputTexture;
     this.presentOutputTexture(outputTexture);
     this.spatialRenderPending = false;
+    this.captureSelectionFrame(outputTexture, this.renderingStep ? 'step' : 'edit');
   }
 
   getSelectionImageSize(requestedBounds: GridRect) {
@@ -748,7 +777,39 @@ export class AutomataEngine {
     };
   }
 
-  captureImage(settings: ImageExportSettings, selection?: GridRect) {
+  /**
+   * Captures the composed selection after each composition change until the
+   * returned stop runs, or until the grid or view can no longer provide it.
+   */
+  startSelectionCapture(options: SelectionCaptureOptions) {
+    const { bounds, pixelsPerCell } = options;
+    if (this.displayMode !== 'flat') throw new Error('Selection recording needs the flat grid.');
+    const inside = intersectGridRect(bounds, this.targets.width, this.targets.height);
+    if (!inside || inside.width !== bounds.width || inside.height !== bounds.height) {
+      throw new Error('Select cells in the flat grid to record a GIF.');
+    }
+
+    const size = { width: bounds.width * pixelsPerCell, height: bounds.height * pixelsPerCell };
+    assertSelectionSize(this.resources, size, 'The selection GIF is too large. Lower its pixels per cell.');
+    this.endSelectionCapture('Recording replaced');
+    const capture = {
+      renderer: createSelectionFrameRenderer(this.resources, {
+        bounds: inside,
+        grid: { columns: this.targets.width, rows: this.targets.height },
+        size,
+      }),
+      options,
+    };
+    this.selectionCapture = capture;
+    // The current composition opens the recording.
+    if (this.latestOutputTexture) this.captureSelectionFrame(this.latestOutputTexture, 'edit');
+
+    return () => {
+      if (this.selectionCapture === capture) this.endSelectionCapture(null);
+    };
+  }
+
+  captureImage(settings: ImageExportSettings, selection?: SelectionImageRequest) {
     const contextLost = this.resources.renderer.getContext().isContextLost();
     if (this.spatialRenderPending && !contextLost) this.flushPendingPresentation();
     const outputTexture = this.latestOutputTexture;
@@ -757,9 +818,15 @@ export class AutomataEngine {
     }
 
     if (selection) {
-      const bounds = intersectGridRect(selection, this.targets.width, this.targets.height);
-      const size = bounds ? this.getSelectionImageSize(bounds) : null;
-      if (!bounds || !size) throw new Error('Select cells in the flat grid to export a selection image.');
+      const bounds = intersectGridRect(selection.bounds, this.targets.width, this.targets.height);
+      if (!bounds || this.displayMode !== 'flat') {
+        throw new Error('Select cells in the flat grid to export a selection image.');
+      }
+      // Whole pixels per cell keep every exported cell the same size.
+      const size = {
+        width: bounds.width * selection.pixelsPerCell,
+        height: bounds.height * selection.pixelsPerCell,
+      };
       return captureSelectionImage(this.resources, {
         sourceTexture: outputTexture,
         bounds,
@@ -781,6 +848,7 @@ export class AutomataEngine {
   }
 
   dispose() {
+    this.endSelectionCapture('Canvas changed');
     this.targets.dispose();
     this.materials.dispose();
     this.brushPass.dispose();
@@ -807,9 +875,26 @@ export class AutomataEngine {
     };
   }
 
+  private endSelectionCapture(reason: string | null) {
+    const capture = this.selectionCapture;
+    if (!capture) return;
+    this.selectionCapture = null;
+    capture.renderer.dispose();
+    if (reason) capture.options.onEnd(reason);
+  }
+
+  private captureSelectionFrame(outputTexture: Texture, kind: SelectionFrameKind) {
+    const capture = this.selectionCapture;
+    if (!capture || this.displayMode !== 'flat' || !capture.options.shouldCapture(kind)) return;
+    capture.options.onFrame(capture.renderer.render(outputTexture, {
+      cellBackgroundColor: this.materials.texture.uniforms.cellBackgroundColor.value,
+      cellShape: this.materials.texture.uniforms.cellShape.value,
+    }), kind);
+  }
+
   private presentOutputTexture(
     outputTexture: Texture,
-    { overlays = true }: {
+    { overlays = !this.recordingPresentation }: {
       overlays?: boolean;
     } = {},
   ) {
@@ -956,6 +1041,7 @@ export class AutomataEngine {
   }
 
   private resizeGrid(width: number, height: number) {
+    this.endSelectionCapture('Grid resized');
     this.targets.resize(width, height);
     this.previewPass.setSelectionBounds(null);
     this.materials.setGridSize(width, height);

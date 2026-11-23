@@ -12,6 +12,7 @@ import {
   type StandardRuleNeighborhoodId,
 } from '../simulation/rules/ruleNeighborhood';
 import { isVolumeSeedStochastic } from '../simulation/volume/seeding/volumeSeedPatterns';
+import { useCanvasExportStore } from '../state/useCanvasExportStore';
 import { useInstrumentModeStore } from '../state/useInstrumentModeStore';
 import {
   activateFixedBrushPatternWithRulePolicy,
@@ -67,6 +68,12 @@ export function useInstrumentShortcuts() {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.repeat || isTextEntryTarget(event.target)) {
+        return;
+      }
+
+      if (isRecordingShortcut(event)) {
+        event.preventDefault();
+        useCanvasExportStore.getState().toggleRecording();
         return;
       }
 
@@ -333,6 +340,12 @@ function handleVolumeShortcut(event: KeyboardEvent) {
     event.preventDefault();
     state.toggleCameraMode();
   }
+}
+
+/** Shift+R records in both instruments; plain R stays Randomize. */
+function isRecordingShortcut(event: KeyboardEvent) {
+  return event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey
+    && event.key.toLowerCase() === 'r';
 }
 
 function setRuleNeighborhoodFromShortcut(

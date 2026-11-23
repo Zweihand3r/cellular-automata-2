@@ -4,6 +4,7 @@ import { CaConsole } from './app/console/CaConsole';
 import { FpsCounter } from './app/FpsCounter';
 import { NotificationCenter } from './app/notifications/NotificationCenter';
 import { useRuleSafetyNotifications } from './app/notifications/useRuleSafetyNotifications';
+import { RecordingIndicator } from './app/RecordingIndicator';
 import { ThemeVariables } from './app/ThemeVariables';
 import { useInstrumentShortcuts } from './app/useInstrumentShortcuts';
 import { VolumeAutomataCanvas } from './app/VolumeAutomataCanvas';
@@ -31,6 +32,7 @@ function App() {
         ? <VolumeAutomataCanvas />
         : <AutomataCanvas />}
       <FpsCounter />
+      <RecordingIndicator />
       <ControlPanel />
       <CaConsole />
       <NotificationCenter />

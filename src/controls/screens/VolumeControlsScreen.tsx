@@ -34,6 +34,7 @@ const volumeSimulationControls: ControlReferenceItem[] = [
     action: 'Randomize unlocked volume controls',
   },
   { control: { type: 'key', label: 'C' }, action: 'Clear volume' },
+  { control: createKeyCombo('Shift', 'R'), action: 'Start/stop video recording' },
   {
     control: { type: 'key', label: '[' },
     action: 'Decrease simulation speed',

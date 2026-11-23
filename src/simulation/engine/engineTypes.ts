@@ -30,6 +30,7 @@ import type {
   SeedPreviewInspectionMode,
   SeedSource,
 } from '../seeding/seedTypes';
+import type { GridRect } from '../selection/gridSelection';
 
 export type AutomataEngineOptions = {
   canvas: HTMLCanvasElement;
@@ -173,4 +174,24 @@ export type SeedPreviewOverlay = {
   inspectionMode: SeedPreviewInspectionMode;
   visible: boolean;
   source: SeedSource | null;
+};
+
+/** Selection image output at a whole number of pixels per cell. */
+export type SelectionImageRequest = {
+  bounds: GridRect;
+  pixelsPerCell: number;
+};
+
+/** A composition change caused by a simulation step, or by anything else. */
+export type SelectionFrameKind = 'step' | 'edit';
+
+export type SelectionCaptureOptions = {
+  bounds: GridRect;
+  pixelsPerCell: number;
+  /** Asked at render time; declining skips that frame's GPU work. */
+  shouldCapture: (kind: SelectionFrameKind) => boolean;
+  /** Receives queued top-down RGBA readbacks in render order. */
+  onFrame: (pixels: Promise<Uint8Array>, kind: SelectionFrameKind) => void;
+  /** The grid or view can no longer provide this selection. */
+  onEnd: (reason: string) => void;
 };

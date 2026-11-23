@@ -46,6 +46,7 @@ export class VolumeAutomataEngine {
   private seedPreview: VolumeSeedPreviewTexture | null = null;
   private seedPreviewKey = '';
   private stateInitialized = false;
+  private recordingPresentation = false;
 
   constructor({
     canvas,
@@ -100,7 +101,7 @@ export class VolumeAutomataEngine {
 
     if (!this.stateInitialized) {
       this.simulation.applySeed(this.settings);
-      this.syncPresentedState(this.settings);
+      this.syncPresentedState();
       this.stateInitialized = true;
     }
 
@@ -116,7 +117,7 @@ export class VolumeAutomataEngine {
     const worldShapeChanged =
       this.settings.worldShape !== settings.worldShape;
     this.settings = settings;
-    this.syncBackgroundColor(settings);
+    this.syncBackgroundColor(this.presentationSettings);
     this.flyCameraController.setSettings(getFlyCameraSettings(settings));
     this.controls.autoRotate =
       settings.cameraMode === 'orbit' && settings.autoRotate;
@@ -131,7 +132,7 @@ export class VolumeAutomataEngine {
       this.voxelPresenter.setVolume(
         this.simulation.layout,
         this.simulation.stateTexture,
-        settings,
+        this.presentationSettings,
       );
       this.simulation.applySeed(settings);
       this.stateInitialized = true;
@@ -145,28 +146,28 @@ export class VolumeAutomataEngine {
       this.voxelPresenter.setVolume(
         this.simulation.layout,
         this.simulation.stateTexture,
-        settings,
+        this.presentationSettings,
       );
     }
 
-    this.syncPresentedState(settings);
+    this.syncPresentedState();
     this.render();
   }
 
   step() {
     this.simulation.step();
-    this.syncPresentedState(this.settings);
+    this.syncPresentedState();
   }
 
   clear() {
     this.simulation.clear();
-    this.syncPresentedState(this.settings);
+    this.syncPresentedState();
     this.render();
   }
 
   applyLineageMutation(mutation: LineageMutation) {
     this.simulation.applyLineageMutation(mutation);
-    this.syncPresentedState(this.settings);
+    this.syncPresentedState();
     this.render();
   }
 
@@ -174,7 +175,7 @@ export class VolumeAutomataEngine {
     this.settings = settings;
     this.simulation.setSettings(settings);
     this.simulation.applySeed(settings);
-    this.syncPresentedState(settings);
+    this.syncPresentedState();
     this.render();
   }
 
@@ -229,16 +230,22 @@ export class VolumeAutomataEngine {
     }
   }
 
+  /** Recording captures the shared canvas, so bounds and Designer preview stay hidden until it ends. */
+  setRecordingPresentation(active: boolean) {
+    this.recordingPresentation = active;
+    const presentation = this.presentationSettings;
+    this.voxelPresenter.setPresentationSettings(presentation);
+    this.syncPresentedState();
+    this.syncBackgroundColor(presentation);
+    this.render();
+  }
+
   captureImage(settings: ImageExportSettings) {
     if (!this.stateInitialized || this.renderer.getContext().isContextLost()) {
       throw new Error('The canvas is not ready for image export.');
     }
 
-    const exportSettings = {
-      ...this.settings,
-      boundsVisible: false,
-      seedDesignerPreviewActive: false,
-    };
+    const exportSettings = withoutEditingOverlays(this.settings);
 
     try {
       this.voxelPresenter.setPresentationSettings(exportSettings);
@@ -247,9 +254,10 @@ export class VolumeAutomataEngine {
       this.render();
       return captureCanvasImage(this.renderer.domElement, settings);
     } finally {
-      this.voxelPresenter.setPresentationSettings(this.settings);
+      const presentation = this.presentationSettings;
+      this.voxelPresenter.setPresentationSettings(presentation);
       this.voxelPresenter.setStateTexture(this.seedPreview?.texture ?? this.simulation.stateTexture);
-      this.syncBackgroundColor(this.settings);
+      this.syncBackgroundColor(presentation);
       this.render();
     }
   }
@@ -265,7 +273,13 @@ export class VolumeAutomataEngine {
     this.renderer.dispose();
   }
 
-  private syncPresentedState(settings: VolumeEngineSettings) {
+  private get presentationSettings(): VolumeEngineSettings {
+    return this.recordingPresentation ? withoutEditingOverlays(this.settings) : this.settings;
+  }
+
+  private syncPresentedState() {
+    const settings = this.presentationSettings;
+
     if (!settings.seedDesignerPreviewActive) {
       this.disposeSeedPreview();
       this.voxelPresenter.setStateTexture(this.simulation.stateTexture);
@@ -315,6 +329,11 @@ export class VolumeAutomataEngine {
     this.seedPreview = null;
     this.seedPreviewKey = '';
   }
+}
+
+/** Image export and recording present live cells without bounds or the Designer preview. */
+function withoutEditingOverlays(settings: VolumeEngineSettings): VolumeEngineSettings {
+  return { ...settings, boundsVisible: false, seedDesignerPreviewActive: false };
 }
 
 function getFlyCameraSettings(settings: VolumeEngineSettings) {

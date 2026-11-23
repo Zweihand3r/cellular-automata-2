@@ -420,6 +420,8 @@ export function useAutomataEngine({
       instrumentMode: '2d',
       captureImage: (settings, selection) => engine.captureImage(settings, selection),
       getSelectionSize: (bounds) => engine.getSelectionImageSize(bounds),
+      setRecordingPresentation: (active) => engine.setRecordingPresentation(active),
+      startSelectionCapture: (options) => engine.startSelectionCapture(options),
     });
     engine.setSeedPreviewOverlay({
       inspectionMode: seedPreviewInspectionModeRef.current,

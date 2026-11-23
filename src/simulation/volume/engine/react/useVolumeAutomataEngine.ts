@@ -43,6 +43,7 @@ export function useVolumeAutomataEngine(
       canvas,
       instrumentMode: '3d',
       captureImage: (settings) => engine.captureImage(settings),
+      setRecordingPresentation: (active) => engine.setRecordingPresentation(active),
     });
 
     const resizeObserver = new ResizeObserver(([entry]) => {

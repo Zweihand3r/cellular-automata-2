@@ -25,3 +25,5 @@ export const DEFAULT_IMAGE_EXPORT_QUALITY = 95;
 export const MIN_IMAGE_EXPORT_QUALITY = 1;
 export const MAX_IMAGE_EXPORT_QUALITY = 100;
 export const MAX_SELECTION_IMAGE_PIXELS = 16_777_216;
+/** Whole pixels per cell for Selection image and GIF output. */
+export const MAX_SELECTION_PIXELS_PER_CELL = 32;

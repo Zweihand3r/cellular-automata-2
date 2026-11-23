@@ -71,7 +71,9 @@ priority over polling and captures Region A rule metadata alongside bytes.
 
 `SelectionActionsContent` is shared by section/canvas menus. Add to patterns
 opens the Patterns-owned capture form; Save PNG uses [image export](../export/README.md)
-with explicit Selection/PNG options, preserving panel preferences. Artwork
+with explicit Selection/PNG options, preserving panel preferences. Record GIF
+starts or stops a [selection GIF](../export/README.md#selection-gif) without
+changing the panel's area. Artwork
 export reads current presentation pixels, independently of diagnostic/raw
 cell-state captures.
 

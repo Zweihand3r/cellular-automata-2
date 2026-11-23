@@ -1,29 +1,43 @@
-.export-image-area {
+.export-toggle-group,
+.export-scale-controls {
   display: inline-flex;
+  align-items: center;
 }
 
-.export-image-area > .control-toggle {
+.export-scale-controls {
+  gap: var(--control-gap-sm);
+}
+
+.export-toggle-group > .control-toggle,
+.export-scale-controls > .control-toggle {
   min-width: 0;
   min-height: var(--control-height-small);
   padding-inline: 7px;
   font-size: 11px;
+}
+
+.export-toggle-group > .control-toggle {
   border-radius: 0;
 }
 
-.export-image-area > .control-toggle:first-child {
+.export-toggle-group > .control-toggle:first-child {
   border-radius: var(--control-radius) 0 0 var(--control-radius);
 }
 
-.export-image-area > .control-toggle:last-child {
+.export-toggle-group > .control-toggle:last-child {
   margin-left: -1px;
   border-radius: 0 var(--control-radius) var(--control-radius) 0;
 }
 
-.export-image-area > .control-toggle.is-pressed {
+.export-toggle-group > .control-toggle.is-pressed {
   z-index: 1;
 }
 
-.export-image-row {
+.export-scale {
+  height: var(--control-height-small);
+}
+
+.export-action-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
@@ -31,7 +45,12 @@
   min-width: 0;
 }
 
-.export-image-row > .control-button {
+/* The fixed GIF chip keeps its width; Record takes the rest of the row. */
+.export-action-row.is-gif {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.export-action-row > .control-button {
   min-width: 0;
 }
 
@@ -53,9 +72,11 @@
   height: var(--control-height);
 }
 
-.export-image-lossless {
+/* A fixed value in a selector's place, such as Lossless or GIF. */
+.export-chip {
   display: grid;
   place-items: center;
+  justify-self: start;
   min-height: var(--control-height);
   padding: 0 12px;
   border: 1px solid var(--border-control);
@@ -64,5 +85,14 @@
   box-shadow: var(--shadow-control);
   color: var(--text-secondary);
   font-size: 11px;
+}
+
+.export-image-lossless {
+  justify-self: stretch;
   opacity: 0.52;
+}
+
+.export-record-icon {
+  color: var(--control-danger);
+  fill: currentColor;
 }

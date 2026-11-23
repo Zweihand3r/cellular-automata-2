@@ -15,7 +15,7 @@ subscribe to the relevant stores directly.
 | [useInstrumentViewMode.ts](useInstrumentViewMode.ts) | Visible-mode selector and `setInstrumentViewMode`, derived from the family and `displayMode` |
 | [useRandomizerStore.ts](useRandomizerStore.ts), [useVolumeRandomizerStore.ts](useVolumeRandomizerStore.ts) | Per-instrument generation strategies, locks, color links, and session generation context |
 | [useUiStore.ts](useUiStore.ts) | Panel navigation, layout, section visibility, and theme preferences |
-| [useGridSelectionStore.ts](useGridSelectionStore.ts), [useCanvasExportStore.ts](useCanvasExportStore.ts) | Session selection/readback and image-export coordination |
+| [useGridSelectionStore.ts](useGridSelectionStore.ts), [useCanvasExportStore.ts](useCanvasExportStore.ts) | Session selection/readback, image export and video recording coordination |
 | [useSnapshotStore.ts](useSnapshotStore.ts) | Saved configurations and manually/randomizer-captured session history |
 | [usePatternCatalogueStore.ts](usePatternCatalogueStore.ts), [useUserPatternStore.ts](useUserPatternStore.ts) | Catalogue discovery and the local user-pattern library |
 

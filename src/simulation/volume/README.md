@@ -83,7 +83,8 @@ colors. [volumeBackdrop.ts](engine/core/volumeBackdrop.ts) resolves the clear
 color that the ground fades into.
 
 [Image export](../export/README.md) uses current camera/visuals, omits bounds and
-seed preview, and never steps or advances navigation.
+seed preview, and never steps or advances navigation. Video recording hides the
+same overlays for its whole duration while playback and navigation continue.
 
 ## Seeds, rules, and state
 

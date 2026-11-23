@@ -33,6 +33,7 @@ const generalControls: ControlReferenceItem[] = [
   { control: { type: 'key', label: 'R' }, action: 'Randomize instrument' },
   { control: { type: 'key', label: 'C' }, action: 'Clear canvas' },
   { control: { type: 'key', label: 'T' }, action: 'Re-seed canvas' },
+  { control: createKeyCombo('Shift', 'R'), action: 'Start/stop video recording' },
   { control: { type: 'key', label: '~' }, action: 'Toggle CA console' },
   { control: createKeyCombo('Shift', '1'), action: 'Von Neumann 4 neighborhood' },
   { control: createKeyCombo('Shift', '2'), action: 'Moore 8 neighborhood' },

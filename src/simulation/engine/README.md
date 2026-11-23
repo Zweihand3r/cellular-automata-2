@@ -97,8 +97,11 @@ restoration is enabled.
 - [Brush](../brush/README.md) and [selection](../selection/README.md) are
   Flat-only. Spatial views retain settings/bounds but guard all editing paths.
   `PreviewPass` owns reusable final overlays; keep them outside effects.
-- [Image export](../export/README.md) reuses presentation and omits overlays.
-  Raw regional readback is a separate selection service.
+- [Image export and recording](../export/README.md) reuse presentation and omit
+  overlays; View recording keeps them hidden until it stops. Selection GIF
+  capture hooks `render()`, tagging step versus edit frames, and ends itself on
+  leaving Flat view, grid resize or disposal. Raw regional readback is a
+  separate selection service.
 - `EngineTargets`, `EngineMaterials`, and `EngineResources` own targets,
   generated materials, and renderer/presentation resources respectively.
   Follow [shared texture rules](../README.md): never sample a write target.
