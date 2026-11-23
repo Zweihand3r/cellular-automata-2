@@ -46,6 +46,7 @@ import type {
   InstrumentRandomizerFocus,
   RandomizerLocks,
   RandomizerStore,
+  SeedLockBehavior,
   VisualFamilyStrategySelection,
   VisualRandomizerOverride,
 } from './randomizer/randomizerTypes';
@@ -98,86 +99,17 @@ export const useRandomizerStore = create<RandomizerStore>()(
       visualRandomizerOverride: initialVisualRandomizerOverride,
       lastUsedFocus: null,
       randomizeInstrument: () => {
-        const {
-          locks,
-          preferCuratedRules,
-          seedLockBehavior,
-          visualRandomizerOverride,
-        } = get();
-        const focus = takeRandomizeFocus(
-          get,
-          set,
-          globalRollKeepsNeighborhood(locks),
-          false,
-        );
-        const familyGeneration = !locks.visual && usesVisualFamilyGenerator(
-          useInstrumentStore.getState(),
-          visualRandomizerOverride,
-        )
-          ? createVisualFamilyGeneration(
-              'any',
-              resolveVisualFamilyBackground(locks.backgroundColor),
-              focus,
-            )
-          : undefined;
+        const { locks, seedLockBehavior } = get();
 
-        applyInstrumentRandomizerPatch('instrument-randomizer', (state) =>
-          createRandomInstrumentPatch(
-            state,
-            locks,
-            focus,
-            preferCuratedRules,
-            seedLockBehavior,
-            visualRandomizerOverride,
-            familyGeneration,
-          ),
-        );
-
-        if (familyGeneration) {
-          set({
-            visualGenerationContext: captureCurrentVisualGenerationContext(
-              familyGeneration.strategy,
-            ),
-          });
-        }
+        rollInstrument(get, set, locks, seedLockBehavior);
       },
       randomizeAllInstrument: () => {
-        const {
-          preferCuratedRules,
-          visualRandomizerOverride,
-        } = get();
-        // Force Randomize frees the neighbourhood, so any focus applies.
-        const focus = takeRandomizeFocus(get, set, false, false);
-        const familyGeneration = usesVisualFamilyGenerator(
-          useInstrumentStore.getState(),
-          visualRandomizerOverride,
-        )
-          ? createVisualFamilyGeneration(
-              'any',
-              createRandomBackgroundColor(),
-              focus,
-            )
-          : undefined;
-
-        applyInstrumentRandomizerPatch('instrument-randomizer', (state) =>
-          createRandomInstrumentPatch(
-            state,
-            forceUnlockedRandomizerLocks,
-            focus,
-            preferCuratedRules,
-            initialSeedLockBehavior,
-            visualRandomizerOverride,
-            familyGeneration,
-          ),
+        rollInstrument(
+          get,
+          set,
+          forceUnlockedRandomizerLocks,
+          initialSeedLockBehavior,
         );
-
-        if (familyGeneration) {
-          set({
-            visualGenerationContext: captureCurrentVisualGenerationContext(
-              familyGeneration.strategy,
-            ),
-          });
-        }
       },
       // Section rolls are global rolls limited to one section; they run
       // even when that section is locked but keep its field locks. Panel and
@@ -240,17 +172,13 @@ export const useRandomizerStore = create<RandomizerStore>()(
           ),
         );
 
-        if (
-          usesVisualGenerationContext(strategies.ageGradient)
-          && !visualLayerColorLinks.age
-        ) {
-          set({
-            visualGenerationContext: updateCurrentVisualGenerationLayer(
-              visualGenerationContext,
-              'age',
-            ),
-          });
-        }
+        updateGeneratedLayerContext(
+          set,
+          visualGenerationContext,
+          'age',
+          strategies.ageGradient,
+          visualLayerColorLinks.age,
+        );
       },
       randomizeAgeGradientStopColors: () => {
         applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
@@ -277,17 +205,13 @@ export const useRandomizerStore = create<RandomizerStore>()(
           ),
         );
 
-        if (
-          usesVisualGenerationContext(strategies.trailGradient)
-          && !visualLayerColorLinks.trails
-        ) {
-          set({
-            visualGenerationContext: updateCurrentVisualGenerationLayer(
-              visualGenerationContext,
-              'trails',
-            ),
-          });
-        }
+        updateGeneratedLayerContext(
+          set,
+          visualGenerationContext,
+          'trails',
+          strategies.trailGradient,
+          visualLayerColorLinks.trails,
+        );
       },
       randomizeTrailGradientStopColors: () => {
         applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
@@ -339,17 +263,13 @@ export const useRandomizerStore = create<RandomizerStore>()(
           ),
         );
 
-        if (
-          usesVisualGenerationContext(strategies.refractoryGradient)
-          && !visualLayerColorLinks.refractory
-        ) {
-          set({
-            visualGenerationContext: updateCurrentVisualGenerationLayer(
-              visualGenerationContext,
-              'refractory',
-            ),
-          });
-        }
+        updateGeneratedLayerContext(
+          set,
+          visualGenerationContext,
+          'refractory',
+          strategies.refractoryGradient,
+          visualLayerColorLinks.refractory,
+        );
       },
       randomizeRefractoryGradientStopColors: () => {
         applyInstrumentRandomizerPatch(
@@ -514,6 +434,53 @@ function takeRandomizeFocus(
   return focus;
 }
 
+// A full Randomize. Force Randomize passes every lock off and the default
+// seed lock behaviour, so it frees the neighbourhood and rolls every section.
+function rollInstrument(
+  get: () => RandomizerStore,
+  set: (partial: Partial<RandomizerStore>) => void,
+  locks: RandomizerLocks,
+  seedLockBehavior: SeedLockBehavior,
+) {
+  const { preferCuratedRules, visualRandomizerOverride } = get();
+  const focus = takeRandomizeFocus(
+    get,
+    set,
+    globalRollKeepsNeighborhood(locks),
+    false,
+  );
+  const familyGeneration = !locks.visual && usesVisualFamilyGenerator(
+    useInstrumentStore.getState(),
+    visualRandomizerOverride,
+  )
+    ? createVisualFamilyGeneration(
+        'any',
+        resolveVisualFamilyBackground(locks.backgroundColor),
+        focus,
+      )
+    : undefined;
+
+  applyInstrumentRandomizerPatch('instrument-randomizer', (state) =>
+    createRandomInstrumentPatch(
+      state,
+      locks,
+      focus,
+      preferCuratedRules,
+      seedLockBehavior,
+      visualRandomizerOverride,
+      familyGeneration,
+    ),
+  );
+
+  if (familyGeneration) {
+    set({
+      visualGenerationContext: captureCurrentVisualGenerationContext(
+        familyGeneration.strategy,
+      ),
+    });
+  }
+}
+
 function rollSeedSection(
   locks: RandomizerLocks,
   focus: InstrumentRandomizerFocus,
@@ -610,6 +577,24 @@ function updateCurrentVisualGenerationLayer(
     gradientStops,
     state.backgroundColor,
   );
+}
+
+// A generated style records the colours it drew so the next roll varies from
+// them; linked colours follow the visual style instead.
+function updateGeneratedLayerContext(
+  set: (partial: Partial<RandomizerStore>) => void,
+  context: VisualGenerationContext,
+  layer: VisualLayerId,
+  strategy: string,
+  colorsLinked: boolean,
+) {
+  if (!usesVisualGenerationContext(strategy) || colorsLinked) {
+    return;
+  }
+
+  set({
+    visualGenerationContext: updateCurrentVisualGenerationLayer(context, layer),
+  });
 }
 
 function resolveVisualFamilyBackground(backgroundLocked: boolean) {

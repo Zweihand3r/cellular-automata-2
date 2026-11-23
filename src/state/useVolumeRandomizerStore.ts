@@ -36,6 +36,7 @@ import type {
   VolumeRandomizerFocus,
   VolumeRandomizerLocks,
   VolumeRandomizerStore,
+  VolumeSeedLockBehavior,
 } from './volumeRandomizer/volumeRandomizerTypes';
 import {
   createFocusVolumeRulePatch,
@@ -113,66 +114,16 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
         );
       },
       randomizeAllInstrument: () => {
-        const { preferCuratedRules } = get();
-        // Force Randomize frees the neighbourhood, so any focus applies.
-        const focus = takeVolumeRandomizeFocus(get, set, false, false);
-        const familyPlan = createVolumeVisualFamilyGeneration(
-          'any',
-          createRandomBackgroundColor(),
-          focus,
-        );
-        applyVolumeInstrumentRandomizerPatch('instrument-randomizer', (state) =>
-          createRandomVolumeInstrumentPatch(
-            state,
-            forceUnlockedVolumeRandomizerLocks,
-            focus,
-            preferCuratedRules,
-            initialVolumeSeedLockBehavior,
-            familyPlan,
-          ));
-        set({
-          visualGenerationContext: captureCurrentVolumeVisualGenerationContext(
-            familyPlan.strategy,
-          ),
-        });
-      },
-      randomizeInstrument: () => {
-        const {
-          locks,
-          preferCuratedRules,
-          seedLockBehavior,
-        } = get();
-        const focus = takeVolumeRandomizeFocus(
+        rollVolumeInstrument(
           get,
           set,
-          volumeGlobalRollKeepsNeighborhood(locks),
-          false,
+          forceUnlockedVolumeRandomizerLocks,
+          initialVolumeSeedLockBehavior,
         );
-        const familyPlan = !locks.visual
-          ? createVolumeVisualFamilyGeneration(
-              'any',
-              locks.backgroundColor
-                ? useVolumeInstrumentStore.getState().backgroundColor
-                : createRandomBackgroundColor(),
-              focus,
-            )
-          : undefined;
-        applyVolumeInstrumentRandomizerPatch('instrument-randomizer', (state) =>
-          createRandomVolumeInstrumentPatch(
-            state,
-            locks,
-            focus,
-            preferCuratedRules,
-            seedLockBehavior,
-            familyPlan,
-          ));
-        if (familyPlan) {
-          set({
-            visualGenerationContext: captureCurrentVolumeVisualGenerationContext(
-              familyPlan.strategy,
-            ),
-          });
-        }
+      },
+      randomizeInstrument: () => {
+        const { locks, seedLockBehavior } = get();
+        rollVolumeInstrument(get, set, locks, seedLockBehavior);
       },
       randomizeRefractoryGradient: () => {
         const { strategies, visualGenerationContext, visualLayerColorLinks } = get();
@@ -331,7 +282,8 @@ const VOLUME_ANY_FOCUS_POOLS = {
 } satisfies Record<AnyFocusPool, readonly VolumeRandomizerFocus[]>;
 
 // The focus a Randomize action uses, recorded as the last used one. A chosen
-// focus falls back to Random in a kept neighbourhood it does not support.
+// focus falls back to Random where it is not supported: a world it does not
+// suit, or a kept neighbourhood it does not support.
 // Any picks one on each full Randomize (anyFocus.ts), leaving out focuses
 // the world or the kept neighbourhood does not support; the Randomizer
 // screen's Rule, Seed, and Visual buttons reuse the last used focus while it
@@ -367,6 +319,46 @@ function takeVolumeRandomizeFocus(
   return focus;
 }
 
+// A full Randomize. Force Randomize passes every lock off and the default
+// seed lock behaviour, so it frees the neighbourhood and rolls every section.
+function rollVolumeInstrument(
+  get: () => VolumeRandomizerStore,
+  set: (partial: Partial<VolumeRandomizerStore>) => void,
+  locks: VolumeRandomizerLocks,
+  seedLockBehavior: VolumeSeedLockBehavior,
+) {
+  const { preferCuratedRules } = get();
+  const focus = takeVolumeRandomizeFocus(
+    get,
+    set,
+    volumeGlobalRollKeepsNeighborhood(locks),
+    false,
+  );
+  const familyPlan = !locks.visual
+    ? createVolumeVisualFamilyGeneration(
+        'any',
+        resolveVolumeVisualBackground(locks.backgroundColor),
+        focus,
+      )
+    : undefined;
+  applyVolumeInstrumentRandomizerPatch('instrument-randomizer', (state) =>
+    createRandomVolumeInstrumentPatch(
+      state,
+      locks,
+      focus,
+      preferCuratedRules,
+      seedLockBehavior,
+      familyPlan,
+    ));
+  if (familyPlan) {
+    set({
+      visualGenerationContext: captureCurrentVolumeVisualGenerationContext(
+        familyPlan.strategy,
+      ),
+    });
+  }
+}
+
 function rollVolumeRuleSection(
   locks: VolumeRandomizerLocks,
   preferCuratedRules: boolean,
@@ -394,9 +386,7 @@ function rollVolumeVisualSection(
 ) {
   const familyPlan = createVolumeVisualFamilyGeneration(
     'any',
-    locks.backgroundColor
-      ? useVolumeInstrumentStore.getState().backgroundColor
-      : createRandomBackgroundColor(),
+    resolveVolumeVisualBackground(locks.backgroundColor),
     focus,
   );
   applyVolumeInstrumentRandomizerPatch('visual-randomizer', (state) =>
@@ -429,13 +419,19 @@ function createVolumeVisualFamilyGeneration(
   };
 }
 
+function resolveVolumeVisualBackground(backgroundLocked: boolean) {
+  return backgroundLocked
+    ? useVolumeInstrumentStore.getState().backgroundColor
+    : createRandomBackgroundColor();
+}
+
 function createInitialVolumeVisualGenerationContext() {
   return captureCurrentVolumeVisualGenerationContext(
     getStartupSessionVisualStrategy(),
   );
 }
 
-export function captureCurrentVolumeVisualGenerationContext(
+function captureCurrentVolumeVisualGenerationContext(
   familyStrategy: VisualFamilyStrategyId,
 ) {
   const state = useVolumeInstrumentStore.getState();

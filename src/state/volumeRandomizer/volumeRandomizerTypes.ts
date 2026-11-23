@@ -51,8 +51,9 @@ export type VolumeRandomizerStrategyTarget = keyof VolumeRandomizerStrategies;
 
 export type VolumeRandomizerState = {
   visualGenerationContext: VisualGenerationContext;
-  // The focus the last Randomize action used (session only): Any's pick or
-  // the chosen focus. Any's section rolls reuse it.
+  // The focus the last Randomize action used (session only): Any's pick, the
+  // chosen focus, or its Random fallback. Under Any, the Randomizer screen's
+  // section buttons (and their home-panel shortcuts) reuse it.
   lastUsedFocus: VolumeRandomizerFocus | null;
   strategies: VolumeRandomizerStrategies;
   locks: VolumeRandomizerLocks;

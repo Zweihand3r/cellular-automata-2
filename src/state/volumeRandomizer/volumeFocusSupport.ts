@@ -73,7 +73,7 @@ export function isVolumeFocusSupported(
       || isVolumeFocusSupportedInNeighborhood(focus, neighborhoodId));
 }
 
-export function resolveVolumeRollFocus(
+function resolveVolumeRollFocus(
   focus: VolumeRandomizerFocus,
   neighborhoodId: VolumeNeighborhoodId,
   keepsNeighborhood: boolean,

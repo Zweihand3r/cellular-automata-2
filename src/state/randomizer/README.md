@@ -32,9 +32,10 @@ marginal family share. Adding a preset changes its effective probability.
 
 Seed adapters own focus subsets (Structured, Kaleidoscope, Organic, Maze, Bloom,
 Circuit, Traces, Domains, Waves, and Volume's Structured, Kaleidoscope, Organic,
-Crystal, Bursts, and Fractals) and lock targets. Resolve variant/pattern/source fallback pools
-before weighting. A nonempty all-zero pool is a configuration error, including
-for locked patterns; never relax a target or expand focus eligibility to
+Crystal, Bursts, and Fractals) and lock targets. Resolve variant/pattern/source
+fallback pools before weighting. A nonempty all-zero pool is a configuration
+error, including for locked patterns; never relax a target or expand focus
+eligibility to
 recover. Fixed/image retention, region clamping, parameter
 mutation/stabilization, and application remain in their owners. Per-call
 `mutationChance` overrides remain supported; Domains passes 0.
@@ -71,17 +72,17 @@ Waves) shape every unlocked section toward one kind of behaviour. No focus
 bypasses locks, retained fixed/image seeds, or the current region on/off state.
 2D offers Any (the default, a matched roll), Random, and both groups; Volume
 offers Any (the default), Random, the three Forms, and the Crystal, Bursts,
-and Fractals Patterns (`VOLUME_RANDOMIZER_FOCUS_GROUPS`) with its own pools and mixes. Focus-keyed
-config records need an entry for every focus of their instrument; Any has none
-of its own.
+and Fractals Patterns (`VOLUME_RANDOMIZER_FOCUS_GROUPS`) with its own pools
+and mixes. Focus-keyed config records need an entry for every focus of their
+instrument; Any has none of its own.
 
 Any picks one focus for each Randomize and Force Randomize by fixed shares: each
 focus gets its pool's weight in `anyFocusGroupWeights` split evenly over the
 whole pool (Random alone 1, Forms 3, Patterns 4, so Random and each Form come up
 one Randomize in eight and each Pattern one in twelve; in Volume, Random, each
 Form, and each Pattern (Crystal, Bursts, Fractals) come up one Randomize in
-seven where all are supported). Both instruments share the picking ([anyFocus.ts](anyFocus.ts)).
-Focuses that do not support the neighbourhood the roll keeps then drop out and
+seven where all are supported). Both instruments share the picking
+([anyFocus.ts](anyFocus.ts)). Focuses that do not support the neighbourhood the roll keeps then drop out and
 the rest keep their relative odds, so a locked Von Neumann 4 picks Random, a
 Form, or Domains (about 14%) rather than handing Domains the whole Patterns
 share; a custom mask picks Random, Structured, Organic, or (when the mask is
@@ -229,8 +230,8 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   Neumann 6 without a birth at 3. Rolls read the rule they just rolled; Seed
   rolls read the current one. Without an eligible family the others keep
   their relative odds. A tiny centred seed, planes, boxes, and box or
-  octahedron shells die under most bursts rules. A burst leaves up to nine tenths of the volume refractory and
-  trails mark nearly every cell it reached, so visuals are alive-led (mostly
+  octahedron shells die under most bursts rules. A burst leaves up to nine
+  tenths of the volume refractory and trails mark nearly every cell it reached, so visuals are alive-led (mostly
   age, some plain) with the refractory layer now and then for an afterglow
   that fades between bursts; trails are off.
 - **Fractals (Volume, Pattern):** a small centred seed grows nested,
@@ -341,7 +342,7 @@ Block, and Etched and were left out. Bursts at 40³ and 41³, 400 steps: with
 Prefer curated rules off, 56 of 60 rolls kept bursting, 3 kept firing with a
 shallower lull between bursts, and 1 (Octahedral Bursts from a sparse 22³ box)
 died; with it on, all 30 kept bursting. Any then picked each Volume focus about
-one Randomize in six. With the seed families: 115 of 120 rolls kept bursting
+one Randomize in six (before Fractals). With the seed families: 115 of 120 rolls kept bursting
 with Prefer curated rules off (27 on symmetric shapes, 26 of them bursting and
 all still symmetric at 400 steps) and 79 of 80 with it on (11 on shapes, 10
 bursting). Before the rule check, shapes died in about two rolls in five.

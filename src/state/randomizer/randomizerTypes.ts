@@ -55,7 +55,8 @@ export type RandomizerStrategyTarget = keyof RandomizerStrategies;
 export type RandomizerState = {
   // The focus the last Randomize action used (Any's pick, the chosen focus,
   // or its Random fallback), kept for the session only; null until the first
-  // Randomize. Any's Rule, Seed, and Visual buttons reuse it.
+  // Randomize. Under Any, the Randomizer screen's Rule, Seed, and Visual
+  // buttons (and their home-panel shortcuts) reuse it.
   lastUsedFocus: InstrumentRandomizerFocus | null;
   visualGenerationContext: VisualGenerationContext;
   locks: RandomizerLocks;

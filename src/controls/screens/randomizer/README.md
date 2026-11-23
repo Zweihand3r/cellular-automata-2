@@ -12,8 +12,9 @@ labelled Styles. Focus options differ per instrument (2D has Any and Random,
 then a Forms group of Structured, Kaleidoscope, and Organic and a Patterns group
 of Maze, Bloom, Circuit, Traces, Domains, and Waves; Volume has Any and Random,
 then a Forms group of Structured, Kaleidoscope, and Organic and a Patterns group
-of Crystal, Bursts, and Fractals), so 2D and Volume wrappers pass their own option list to the shared
-Focus views. Focus selects show groups as labelled sections
+of Crystal, Bursts, and Fractals), so 2D and Volume wrappers pass their own
+option list to the shared Focus views. Focus selects show groups as labelled
+sections
 (`createFocusSelectItems`), and the toolbar Focus list prefixes each grouped
 option with its group's initial, as rule presets show B and G. Once a Randomize
 has run, the Focus label always shows the focus it used as a "Last used: Maze"
@@ -39,9 +40,9 @@ focus they will use ("Randomize seed · Organic"); the same buttons on panel
 section headers and the toolbar roll Random (see
 [section rolls](../../../state/randomizer/README.md#global-focus)). The
 Prefer curated rules switch sits under Focus in the shared action bar and
-steers only those rule rolls; it is neither a lock nor a shuffle selector. Every other selector sits beside its own
-shuffle button and steers only that shuffle; anything that should survive a
-roll needs a lock, not a selector.
+steers only those rule rolls; it is neither a lock nor a shuffle selector.
+Every other selector sits beside its own shuffle button and steers only that
+shuffle; anything that should survive a roll needs a lock, not a selector.
 
 The shared action bar follows the same row pattern: Focus sits beside the
 Randomize shuffle, and Force Randomize runs that roll with every lock treated

@@ -143,6 +143,7 @@ type RandomizerConfig = {
       };
       fractals: {
         variantWeights: Weights<VolumeFractalsSeedVariant>;
+        ageStampWeights: Weights<SeedAgeStampMode>;
       };
     };
   };
@@ -454,6 +455,16 @@ const OPEN_PROCEDURAL_PROFILE_WEIGHTS = {
   domain: 1, phoenix: 1, parity: 1, circuit: 1, traces: 1,
   unshaped: 1, waves: 1,
 } as const satisfies Weights<NativeRuleProfileId>;
+
+// Volume's every-profile record, Pattern generators included: Random and the
+// Forms exclude no rule. Domain rules (2D live/dead-symmetric) die out or
+// strobe in Volume and unshaped rules mostly churn, but both stay in for the
+// full range.
+const VOLUME_OPEN_PROCEDURAL_PROFILE_WEIGHTS = {
+  balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1, domain: 1,
+  phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1, unshaped: 1,
+  'crystal-growth': 1, bursts: 1, fractal: 1,
+} as const satisfies Weights<VolumeProceduralRuleProfileId>;
 
 const DEFAULT_STATE_FAMILY_WEIGHTS = { binary: 0.6, generations: 0.4 } as const;
 const DEFAULT_STATE_COUNT_BAND_WEIGHTS = { short: 0.68, medium: 0.24, long: 0.08 } as const;
@@ -999,7 +1010,7 @@ export const RANDOMIZER_CONFIG = {
         structured: { curated: 0.55, variation: 0.3, procedural: 0.15 },
         kaleidoscope: { curated: 0.55, variation: 0.3, procedural: 0.15 },
         organic: { curated: 0.55, variation: 0.3, procedural: 0.15 },
-        // Two presets carry the look; the crystal-growth generator writes
+        // Six presets carry the look; the crystal-growth generator writes
         // the same family, so it gets most rolls. Variations are untested
         // and off.
         crystal: { curated: 0.3, variation: 0, procedural: 0.7 },
@@ -1049,30 +1060,11 @@ export const RANDOMIZER_CONFIG = {
         // Unused: Fractals rules are binary.
         fractals: { short: 0.68, medium: 0.24, long: 0.08 },
       },
-      // Random and the Forms exclude no profile. Domain rules (2D
-      // live/dead-symmetric) die out or strobe in Volume and unshaped rules
-      // mostly churn, but both stay in for the full range.
       proceduralProfileWeights: {
-        random: {
-          balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1, domain: 1,
-          phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1, unshaped: 1,
-          'crystal-growth': 1, bursts: 1, fractal: 1,
-        },
-        structured: {
-          balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1, domain: 1,
-          phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1, unshaped: 1,
-          'crystal-growth': 1, bursts: 1, fractal: 1,
-        },
-        kaleidoscope: {
-          balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1, domain: 1,
-          phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1, unshaped: 1,
-          'crystal-growth': 1, bursts: 1, fractal: 1,
-        },
-        organic: {
-          balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1, domain: 1,
-          phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1, unshaped: 1,
-          'crystal-growth': 1, bursts: 1, fractal: 1,
-        },
+        random: VOLUME_OPEN_PROCEDURAL_PROFILE_WEIGHTS,
+        structured: VOLUME_OPEN_PROCEDURAL_PROFILE_WEIGHTS,
+        kaleidoscope: VOLUME_OPEN_PROCEDURAL_PROFILE_WEIGHTS,
+        organic: VOLUME_OPEN_PROCEDURAL_PROFILE_WEIGHTS,
         crystal: {
           balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0, domain: 0,
           phoenix: 0, parity: 0, crystal: 0, filament: 0, cloud: 0, unshaped: 0,
@@ -1120,8 +1112,9 @@ export const RANDOMIZER_CONFIG = {
       },
       // After the first burst, noise seeds converge on one look; a symmetric
       // seed keeps every burst symmetric, so it gets a large share. Clusters
-      // vary the opening burst. Without clusters (Von Neumann 6) noise and
-      // symmetric keep their relative odds.
+      // vary the opening burst. Families a roll cannot use (clusters in Von
+      // Neumann 6, shapes for rules that die out on them) drop out, and the
+      // rest keep their relative odds.
       bursts: {
         variantWeights: { noise: 0.45, clusters: 0.15, symmetric: 0.4 },
       },
@@ -1130,6 +1123,10 @@ export const RANDOMIZER_CONFIG = {
       // to return).
       fractals: {
         variantWeights: { point: 0.3, shape: 0.4, blob: 0.3 },
+        // A stamp on a few seed cells is gone after the first step.
+        ageStampWeights: {
+          none: 1, radial: 0, random: 0, horizontal: 0, vertical: 0, diagonal: 0,
+        },
       },
     },
   },

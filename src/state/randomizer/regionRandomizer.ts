@@ -43,7 +43,7 @@ export function createRandomRegionLayoutPatch(
   };
 }
 
-export function createRandomRegionSelector(
+function createRandomRegionSelector(
   currentSelector: RuleSplitSelector,
   focus: InstrumentRandomizerFocus,
   dimensions: { columns: number; rows: number },

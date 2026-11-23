@@ -149,7 +149,7 @@ export function createFocusRegionBRulePatch(
 
 // Shuffles stay in the current neighbourhood; only Any falls back to
 // Procedural when it has no anchor.
-export function createRuleRandomizerResult(
+function createRuleRandomizerResult(
   state: InstrumentState,
   mode: RuleRandomizerMode,
   random: RandomSource = Math.random,

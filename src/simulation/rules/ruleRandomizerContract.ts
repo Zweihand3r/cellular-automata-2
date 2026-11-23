@@ -351,12 +351,6 @@ export function createProceduralRuleRandomizerResult<
   };
 }
 
-export function isCustomRuleRandomizerResult(
-  result: RuleRandomizerResult,
-) {
-  return result.origin.kind !== 'curated';
-}
-
 function getPresetDomain<
   TInstrumentId extends RuleInstrumentId,
   TNeighborhoodId extends string,

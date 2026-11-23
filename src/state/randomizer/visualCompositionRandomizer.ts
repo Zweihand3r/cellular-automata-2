@@ -80,7 +80,7 @@ export function createTonalVisualComposition({
   };
 }
 
-export function resolveRandomTrailOnset(
+function resolveRandomTrailOnset(
   visualLayers: VisualLayers,
   currentTrailOnset: TrailOnset,
   afterRefractoryChance: number,

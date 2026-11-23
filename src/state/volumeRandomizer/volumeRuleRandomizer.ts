@@ -96,7 +96,7 @@ export function createFocusVolumeRulePatch(
 
 // Shuffles stay in the current neighbourhood; only Any falls back to
 // Procedural when it has no anchor.
-export function createVolumeRuleRandomizerResult(
+function createVolumeRuleRandomizerResult(
   mode: RuleRandomizerMode,
   neighborhoodId: VolumeNeighborhoodId,
   random: RandomSource = Math.random,

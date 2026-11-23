@@ -69,7 +69,7 @@ export function getFocusSupportedNeighborhoodIds(
 
 // The focus a roll uses: Random when the roll keeps a neighbourhood the
 // focus does not support.
-export function resolveRollFocus(
+function resolveRollFocus(
   focus: InstrumentRandomizerFocus,
   mask: RuleNeighborhoodMask,
   keepsNeighborhood: boolean,

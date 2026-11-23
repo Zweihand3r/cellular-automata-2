@@ -63,20 +63,18 @@ const KALEIDOSCOPE_VOLUME_SEED_PRESETS = VOLUME_SEED_PRESETS.filter(
   (preset) => preset.patternId === 'shape' && preset.id !== 'volume-filled-box',
 );
 
-// Crystal grows from a small filled box at the volume's centre.
-const CRYSTAL_VOLUME_SEED_PRESETS = VOLUME_SEED_PRESETS.filter(
-  (preset) => preset.id === 'volume-filled-box',
-);
+// Crystal grows from a small filled box at the volume's centre, and a
+// Fractals point is one.
+const FILLED_BOX_VOLUME_SEED_PRESETS = selectVolumeSeedPresets([
+  'volume-filled-box',
+]);
 
 // Bursts fire from fine noise on the full volume or a box.
-const BURSTS_NOISE_VOLUME_SEED_PRESET_IDS = new Set([
+const BURSTS_NOISE_VOLUME_SEED_PRESETS = selectVolumeSeedPresets([
   'volume-sparse-random',
   'volume-balanced-random',
   'volume-dense-random',
 ]);
-const BURSTS_NOISE_VOLUME_SEED_PRESETS = VOLUME_SEED_PRESETS.filter(
-  (preset) => BURSTS_NOISE_VOLUME_SEED_PRESET_IDS.has(preset.id),
-);
 
 // Symmetric shapes on the full volume keep every burst mirror-symmetric, as
 // Kaleidoscope's boards are. A symmetric board's embers die together, so a
@@ -84,29 +82,20 @@ const BURSTS_NOISE_VOLUME_SEED_PRESETS = VOLUME_SEED_PRESETS.filter(
 // and in Von Neumann 6 octahedra die at odd sizes, so it uses ellipsoids.
 // Boxes, box shells, octahedron shells, and filled ellipsoids die under most
 // bursts rules.
-const BURSTS_SYMMETRIC_MOORE26_VOLUME_SEED_PRESET_IDS = new Set([
+const BURSTS_SYMMETRIC_MOORE26_VOLUME_SEED_PRESETS = selectVolumeSeedPresets([
   'volume-filled-octahedron',
   'volume-nested-octahedra',
   'volume-ellipsoid-shell',
   'volume-concentric-ellipsoids',
 ]);
-const BURSTS_SYMMETRIC_VON_NEUMANN6_VOLUME_SEED_PRESET_IDS = new Set([
+const BURSTS_SYMMETRIC_VON_NEUMANN6_VOLUME_SEED_PRESETS = selectVolumeSeedPresets([
   'volume-ellipsoid-shell',
   'volume-concentric-ellipsoids',
 ]);
-const BURSTS_SYMMETRIC_MOORE26_VOLUME_SEED_PRESETS = VOLUME_SEED_PRESETS.filter(
-  (preset) => BURSTS_SYMMETRIC_MOORE26_VOLUME_SEED_PRESET_IDS.has(preset.id),
-);
-const BURSTS_SYMMETRIC_VON_NEUMANN6_VOLUME_SEED_PRESETS = VOLUME_SEED_PRESETS.filter(
-  (preset) => BURSTS_SYMMETRIC_VON_NEUMANN6_VOLUME_SEED_PRESET_IDS.has(preset.id),
-);
 
 // Fractals grow from a small centred seed. Any seed returns at the loop
 // sizes, since the rules are linear; larger ones make denser fractals.
-const FRACTALS_POINT_VOLUME_SEED_PRESETS = VOLUME_SEED_PRESETS.filter(
-  (preset) => preset.id === 'volume-filled-box',
-);
-const FRACTALS_SHAPE_VOLUME_SEED_PRESET_IDS = new Set([
+const FRACTALS_SHAPE_VOLUME_SEED_PRESETS = selectVolumeSeedPresets([
   'volume-filled-box',
   'volume-box-shell',
   'volume-filled-octahedron',
@@ -114,26 +103,20 @@ const FRACTALS_SHAPE_VOLUME_SEED_PRESET_IDS = new Set([
   'volume-filled-ellipsoid',
   'volume-ellipsoid-shell',
 ]);
-const FRACTALS_SHAPE_VOLUME_SEED_PRESETS = VOLUME_SEED_PRESETS.filter(
-  (preset) => FRACTALS_SHAPE_VOLUME_SEED_PRESET_IDS.has(preset.id),
-);
-const FRACTALS_BLOB_VOLUME_SEED_PRESETS = VOLUME_SEED_PRESETS.filter(
-  (preset) => preset.id === 'volume-balanced-random',
-);
+const FRACTALS_BLOB_VOLUME_SEED_PRESETS = selectVolumeSeedPresets([
+  'volume-balanced-random',
+]);
 // Seed box sides, centred: the parity matches the volume's so shapes sit
 // exactly on the centre.
 const FRACTALS_SEED_SIDE_RANGE = [3, 9] as const;
 
 // Soft, clustered noise: blobs, islands, and cloud gaps instead of grain or
 // geometry.
-const ORGANIC_VOLUME_SEED_PRESET_IDS = new Set([
+const ORGANIC_VOLUME_SEED_PRESETS = selectVolumeSeedPresets([
   'volume-soft-clusters',
   'volume-large-islands',
   'volume-cloud-gaps',
 ]);
-const ORGANIC_VOLUME_SEED_PRESETS = VOLUME_SEED_PRESETS.filter(
-  (preset) => ORGANIC_VOLUME_SEED_PRESET_IDS.has(preset.id),
-);
 
 // Global and section seed rolls pick their preset pool from the Focus.
 export function createFocusVolumeSeedPatch(
@@ -170,7 +153,7 @@ export function createFocusVolumeSeedPatch(
       return createPresetPoolVolumeSeedPatch(
         state,
         locks,
-        CRYSTAL_VOLUME_SEED_PRESETS,
+        FILLED_BOX_VOLUME_SEED_PRESETS,
         {
           ageStampWeights: RANDOMIZER_CONFIG['3d'].seed.crystal.ageStampWeights,
           // An inverted point seed would fill the volume.
@@ -202,25 +185,18 @@ function createFractalsVolumeSeedPatch(
     state,
     locks,
     variant === 'point'
-      ? FRACTALS_POINT_VOLUME_SEED_PRESETS
+      ? FILLED_BOX_VOLUME_SEED_PRESETS
       : variant === 'shape'
         ? FRACTALS_SHAPE_VOLUME_SEED_PRESETS
         : FRACTALS_BLOB_VOLUME_SEED_PRESETS,
     {
-      ageStampWeights: RANDOMIZER_CONFIG['3d'].seed.crystal.ageStampWeights,
+      ageStampWeights: RANDOMIZER_CONFIG['3d'].seed.fractals.ageStampWeights,
       // An inverted seed fills the volume.
       inverted: false,
       // A mutated point is no longer a point, and a thinned noise blob in a
       // box this small can come out empty.
       mutationChance: variant === 'shape' ? undefined : 0,
-      region: {
-        depth: side,
-        height: side,
-        width: side,
-        xOffset: 0,
-        yOffset: 0,
-        zOffset: 0,
-      },
+      region: createCentredCubeRegion(side),
     },
   );
 }
@@ -293,8 +269,13 @@ function burstsRuleKeepsSymmetricSeeds(state: VolumeInstrumentState) {
 // One or three cells across on odd volume sizes, two or four on even ones,
 // so the box sits exactly on the centre and the crystal stays symmetric.
 function createCrystalSeedRegion(gridSize: number): VolumeSeedRegion {
-  const side = (gridSize % 2) + (Math.random() < 0.5 ? 0 : 2) || 2;
+  return createCentredCubeRegion(
+    (gridSize % 2) + (Math.random() < 0.5 ? 0 : 2) || 2,
+  );
+}
 
+// Region offsets are relative to the volume's centre.
+function createCentredCubeRegion(side: number): VolumeSeedRegion {
   return {
     depth: side,
     height: side,
@@ -303,6 +284,12 @@ function createCrystalSeedRegion(gridSize: number): VolumeSeedRegion {
     yOffset: 0,
     zOffset: 0,
   };
+}
+
+function selectVolumeSeedPresets(ids: readonly string[]) {
+  const wanted = new Set(ids);
+
+  return VOLUME_SEED_PRESETS.filter((preset) => wanted.has(preset.id));
 }
 
 // A locked seed mode keeps its whole pattern family, not the focus subset;
