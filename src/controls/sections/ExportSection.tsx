@@ -30,10 +30,11 @@ import { useGridSelectionStore } from '../../state/useGridSelectionStore';
 import { useInstrumentModeStore } from '../../state/useInstrumentModeStore';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
-import { ControlSummary } from '../components/layout/ControlSummary';
+import { ControlSummary, ControlSummaryDetail } from '../components/layout/ControlSummary';
 import { Button } from '../components/ui/Button';
 import { CompactNumericInput } from '../components/ui/CompactNumericInput';
 import { Select } from '../components/ui/select/Select';
+import { Switch } from '../components/ui/Switch';
 import { Toggle } from '../components/ui/Toggle';
 import './ExportSection.css';
 
@@ -66,6 +67,8 @@ export function ExportSection() {
   const setSelectionPixelsPerCell = useCanvasExportStore((state) => state.setSelectionPixelsPerCell);
   const setSelectionScaleAuto = useCanvasExportStore((state) => state.setSelectionScaleAuto);
   const toggleRecording = useCanvasExportStore((state) => state.toggleRecording);
+  const playOnRecord = useCanvasExportStore((state) => state.playOnRecord);
+  const setPlayOnRecord = useCanvasExportStore((state) => state.setPlayOnRecord);
   const recordingProgress = useCanvasRecordingProgress();
   const formatOptions = useMemo(() => IMAGE_EXPORT_FORMAT_OPTIONS.filter(
     (option) => supportedFormats.includes(option.value),
@@ -210,47 +213,55 @@ export function ExportSection() {
           {isExporting ? 'Saving…' : 'Save'}
         </Button>
       </div>
-      <ControlSummary
-        title="Recording"
-        detail={isRecording
-          ? getProgressDetail(recordingStatus, recordingProgress)
-          : isGif
-            ? getGifDetail(bounds !== null, gifAllowed)
-            : videoAvailable ? 'Real time' : 'Not supported in this browser'}
-      />
+      <ControlSummary className="export-recording-heading" title="Recording">
+        <ControlSummaryDetail>
+          {isRecording
+            ? getProgressDetail(recordingStatus, recordingProgress)
+            : isGif
+              ? getGifDetail(bounds !== null, gifAllowed)
+              : videoAvailable ? 'Real time' : 'Not supported in this browser'}
+        </ControlSummaryDetail>
+      </ControlSummary>
       {(isGif || videoAvailable) && (
-        <div className={`export-action-row${isGif ? ' is-gif' : ''}`}>
-          {isGif ? (
-            <span className="export-chip" title="Selections record as looping GIFs">GIF</span>
-          ) : (
-            <>
-              <Select
-                ariaLabel="Video format"
-                disabled={isRecording || videoFormatOptions.length < 2}
-                options={videoFormatOptions}
-                value={videoFormat}
-                onChange={setVideoFormat}
-              />
-              <Select
-                ariaLabel="Video quality"
-                disabled={isRecording}
-                options={VIDEO_RECORDING_QUALITY_OPTIONS}
-                value={videoQuality}
-                onChange={setVideoQuality}
-              />
-            </>
-          )}
-          <Button
-            disabled={recordDisabled}
-            aria-label={recordLabel}
-            aria-busy={recordingStatus === 'saving'}
-            icon={<RecordIcon className="export-record-icon" size={14} strokeWidth={2.25} />}
-            title={`${recordLabel} (Shift+R)`}
-            onClick={toggleRecording}
-          >
-            {getRecordButtonText(recordingStatus)}
-          </Button>
-        </div>
+        <>
+          <Switch
+            checked={playOnRecord}
+            label="Auto-play on record"
+            onChange={setPlayOnRecord}
+          />
+          <div className={`export-action-row${isGif ? ' is-gif' : ''}`}>
+            {isGif ? (
+              <span className="export-chip" title="Selections record as looping GIFs">GIF</span>
+            ) : (
+              <>
+                <Select
+                  ariaLabel="Video format"
+                  disabled={isRecording || videoFormatOptions.length < 2}
+                  options={videoFormatOptions}
+                  value={videoFormat}
+                  onChange={setVideoFormat}
+                />
+                <Select
+                  ariaLabel="Video quality"
+                  disabled={isRecording}
+                  options={VIDEO_RECORDING_QUALITY_OPTIONS}
+                  value={videoQuality}
+                  onChange={setVideoQuality}
+                />
+              </>
+            )}
+            <Button
+              disabled={recordDisabled}
+              aria-label={recordLabel}
+              aria-busy={recordingStatus === 'saving'}
+              icon={<RecordIcon className="export-record-icon" size={14} strokeWidth={2.25} />}
+              title={`${recordLabel} (Shift+R)`}
+              onClick={toggleRecording}
+            >
+              {getRecordButtonText(recordingStatus)}
+            </Button>
+          </div>
+        </>
       )}
     </CollapsibleSection>
   );

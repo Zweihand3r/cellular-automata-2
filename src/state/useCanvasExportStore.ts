@@ -39,12 +39,18 @@ import {
   type CanvasRecording,
 } from '../simulation/export/canvasRecording';
 import { startSelectionGifRecording } from '../simulation/export/selectionGifRecording';
+import {
+  hasSplitZeroNeighborBirth,
+  hasZeroNeighborBirth,
+} from '../simulation/rules/ruleSafety';
 import type { GridRect } from '../simulation/selection/gridSelection';
 import { downloadBlob } from '../utilities/downloadUtils';
 import { clampInteger } from '../utilities/numberUtils';
 import { useGridSelectionStore } from './useGridSelectionStore';
 import { useInstrumentStore } from './useInstrumentStore';
 import { notify, notifyError } from './useNotificationStore';
+import { useUiStore } from './useUiStore';
+import { useVolumeInstrumentStore } from './useVolumeInstrumentStore';
 
 type CanvasExportSource = {
   canvas: HTMLCanvasElement;
@@ -100,6 +106,8 @@ type CanvasExportState = {
   selectionPixelsPerCell: number | null;
   recordingStatus: VideoRecordingStatus;
   recordingArea: ImageExportArea | null;
+  /** Press Play when a recording starts while paused, so it opens on that frame. */
+  playOnRecord: boolean;
   setArea: (area: ImageExportArea) => void;
   setFormat: (format: ImageExportFormat) => void;
   setQuality: (quality: number) => void;
@@ -109,6 +117,7 @@ type CanvasExportState = {
   setVideoQuality: (quality: VideoRecordingQuality) => void;
   setSelectionPixelsPerCell: (pixelsPerCell: number) => void;
   setSelectionScaleAuto: (auto: boolean) => void;
+  setPlayOnRecord: (enabled: boolean) => void;
   startRecording: (options?: StartRecordingOptions) => void;
   stopRecording: () => Promise<void>;
   toggleRecording: () => void;
@@ -137,6 +146,7 @@ export const useCanvasExportStore = create<CanvasExportState>((set, get) => ({
   selectionPixelsPerCell: null,
   recordingStatus: 'idle',
   recordingArea: null,
+  playOnRecord: true,
   setArea: (area) => {
     if (get().recordingStatus !== 'idle') return;
     if (area === 'view' || get().selectionSize) set({ area });
@@ -214,6 +224,7 @@ export const useCanvasExportStore = create<CanvasExportState>((set, get) => ({
       ),
     });
   },
+  setPlayOnRecord: (playOnRecord) => set({ playOnRecord }),
   startRecording: (options = {}) => {
     if (recording || get().recordingStatus !== 'idle') return;
     const area = options.area ?? get().area;
@@ -223,6 +234,7 @@ export const useCanvasExportStore = create<CanvasExportState>((set, get) => ({
     recording = started;
     set({ recordingStatus: 'recording', recordingArea: area });
     notify(`Recording ${started.label} · ${started.session.width} × ${started.session.height} px`);
+    if (get().playOnRecord) playFromCurrentFrame(started.instrumentMode);
   },
   stopRecording: () => finishRecording(),
   toggleRecording: () => {
@@ -462,6 +474,26 @@ async function finishRecording({ reason, finalFrame = true }: FinishRecordingOpt
       area: selectionSize ? panelArea : 'view',
     });
   }
+}
+
+/**
+ * Runs after the opening frame is captured, so the recording starts exactly on
+ * the paused frame. The normal toggle still refuses during Seed Designer, and a
+ * B0 rule stays paused while the safety pause is enabled rather than flashing.
+ */
+function playFromCurrentFrame(instrumentMode: InstrumentMode) {
+  const safetyPauses = useUiStore.getState().isB0SafetyPauseEnabled;
+
+  if (instrumentMode === '3d') {
+    const state = useVolumeInstrumentStore.getState();
+    if (state.isPlaying || (safetyPauses && hasZeroNeighborBirth({ birth: state.birth }))) return;
+    state.togglePlaying();
+    return;
+  }
+
+  const state = useInstrumentStore.getState();
+  if (state.isPlaying || (safetyPauses && hasSplitZeroNeighborBirth(state))) return;
+  state.togglePlaying();
 }
 
 function getRecordingSource(session: CanvasRecording) {

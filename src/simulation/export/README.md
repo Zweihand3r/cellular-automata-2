@@ -79,7 +79,13 @@ capture's size shown once — canvas pixels, or `cells → output pixels` for a
 selection — then a Selection-only Scale row (Auto toggle plus px/cell), Image
 (format, quality, Save) and Recording. Recording keeps its title and shape: the
 first slot is the MP4/WebM selector for View or a fixed GIF chip for Selection,
-and its detail shows format notes or live progress. Area appears only in Flat
+and its detail shows format notes or live progress. The Auto-play on record
+switch above the record row (on by default, session-only) presses Play when a
+recording starts while paused, after the opening frame is captured, so a clip
+starts on a chosen frame or seed. It uses the instrument's normal Play toggle, which Seed Designer
+refuses, and leaves a B0 rule paused while the B0 safety pause is enabled.
+Recording never follows playback otherwise: pausing later keeps recording, so
+camera-only shots of a paused scene stay possible. Area appears only in Flat
 2D, where selection capture exists; in 2.5D and Volume it is hidden and the
 canvas size moves to the Image row. An in-flight
 capture keeps its original frame, dimensions, format, quality and filename across panel

@@ -33,6 +33,11 @@
   z-index: 1;
 }
 
+/* Separates the Recording sub-section from Image above it. */
+.export-recording-heading {
+  margin-top: var(--control-gap-sm);
+}
+
 .export-scale {
   height: var(--control-height-small);
 }
