@@ -380,6 +380,25 @@ the tonal style) from their focus's `familyStrategyWeights` and
 `tonal.styleWeights`; the style generates its own timing. Visual style and
 Tonal style shuffles use Random's weights for 'any'.
 
+Cell sizing (2D and Volume) and 2.5D heights read the same per-cell phase as
+the gradients, so every visual roll that changes a layer's gradient, its loop,
+or the background carries that layer's sizing and height mode with it
+([sizingFollow.ts](sizingFollow.ts)): full and Force Randomize, Visual section
+rolls, Visual style and Tonal style shuffles, and each layer's gradient and
+colour shuffles. A looping Living or Trails gradient pulses, with no snap
+where the phase wraps. A holding one follows its shape against the background
+([gradientBackgroundShape.ts](../../visual/gradientBackgroundShape.ts),
+sampled at nine points, weighted RGB distance): moving away from it grows,
+toward it shrinks, rising from it and falling back pulses, and anything else
+(including a dip between two vivid ends) stays fixed. Refractory never loops
+and has no Pulse, so a swelling refractory gradient stays fixed. Surveyed on
+the visual styles and layer shuffles, Rise reads as Grow, Flare and Fade as
+Shrink, Burn-in as Pulse, and Polarity and Heatmap split by their colours.
+Only modes change; min and max stay the user's. Cell sizing follows only while
+it is on; heights always follow, since they are on by default. Separate
+Sizing and Heights locks (2D; Volume has Sizing only, and no heights) keep
+them, and Force Randomize ignores them like every lock.
+
 Rolled Age and Trails lengths are written for a reference grid
 (`visual.phaseLengthScale`, √(columns × rows) = 500). Growth fronts and moving
 shapes cover a fixed number of cells per step, so every 2D roll that sets a

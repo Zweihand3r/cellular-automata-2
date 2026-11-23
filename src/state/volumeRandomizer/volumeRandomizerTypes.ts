@@ -16,6 +16,7 @@ export type VolumeRandomizerLockSection =
   | 'ageLength'
   | 'ageLoop'
   | 'backgroundColor'
+  | 'cellSizing'
   | 'composition'
   | 'rule'
   | 'ruleNeighborhood'

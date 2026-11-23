@@ -6,6 +6,7 @@ import {
   useInstrumentStore,
   type InstrumentState,
 } from '../../../state/useInstrumentStore';
+import { ControlLockLabel } from '../../components/domain/randomizer/ControlLockLabel';
 import { CellMotionCurveThumbnail } from '../../components/domain/visual/CellMotionCurveThumbnail';
 import { getCellSizingMotionLabel } from '../../components/domain/visual/cellSizingMotionOptions';
 import { ControlFieldRow } from '../../components/layout/ControlFieldRow';
@@ -42,7 +43,9 @@ export function CompactSurfaceHeights() {
   );
 
   return (
-    <ControlFieldRow label="Heights">
+    <ControlFieldRow
+      label={<ControlLockLabel label="Heights" target="surfaceHeights" />}
+    >
       <span className="compact-surface-heights">
         {SURFACE_HEIGHT_LAYERS.map((layer) => (
           <SurfaceHeightChip key={layer} layer={layer} scaleMax={scaleMax} />

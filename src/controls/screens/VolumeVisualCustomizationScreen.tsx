@@ -33,6 +33,7 @@ import { VolumeAgeVisualControls } from '../volume/VolumeAgeVisualControls';
 import { VolumeCellSizingControls } from '../volume/VolumeCellSizingControls';
 import { VolumeClayNote } from '../volume/VolumeClayNote';
 import { VolumeControlLockLabel } from '../volume/VolumeControlLockLabel';
+import { VOLUME_LOCK_LABELS } from '../volume/volumeLockLabels';
 import { VolumeLineageStrengthControl } from '../volume/VolumeLineageStrengthControl';
 import { VolumeMonoVisualControls } from '../volume/VolumeMonoVisualControls';
 import { VolumeRandomizerLockToolbarButton } from '../volume/VolumeRandomizerLockToolbarButton';
@@ -329,6 +330,11 @@ export function VolumeVisualCustomizationScreen({ onBack }: { onBack: () => void
                 id: 'volume-visual-cell-sizing-enabled',
               },
             ]}
+            lock={{
+              isLocked: randomizer.locks.cellSizing,
+              label: VOLUME_LOCK_LABELS.cellSizing,
+              onToggle: () => randomizer.toggleRandomizerLock('cellSizing'),
+            }}
             sectionId="volume-visual-cell-sizing"
             title="Cell sizing"
           >

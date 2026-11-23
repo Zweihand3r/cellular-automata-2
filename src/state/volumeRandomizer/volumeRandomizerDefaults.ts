@@ -12,6 +12,7 @@ export const initialVolumeRandomizerLocks: VolumeRandomizerLocks = {
   ageLength: false,
   ageLoop: false,
   backgroundColor: false,
+  cellSizing: false,
   composition: false,
   rule: false,
   ruleNeighborhood: false,

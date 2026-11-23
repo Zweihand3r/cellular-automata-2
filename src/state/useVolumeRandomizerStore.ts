@@ -44,6 +44,10 @@ import {
 } from './volumeRandomizer/volumeRuleRandomizer';
 import { createFocusVolumeSeedPatch } from './volumeRandomizer/volumeSeedRandomizer';
 import {
+  applyModesToCellSizing,
+  followGradientSizingModes,
+} from './randomizer/sizingFollow';
+import {
   createRandomVolumeAgeGradientPatch,
   createRandomVolumeAgeGradientStopColorsPatch,
   createRandomVolumeRefractoryGradientPatch,
@@ -91,7 +95,7 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
       visualLayerColorLinks: { ...initialVolumeVisualLayerColorLinks },
       randomizeAgeGradient: () => {
         const { locks, strategies, visualGenerationContext, visualLayerColorLinks } = get();
-        applyVolumeInstrumentRandomizerPatch('visual-randomizer', (state) =>
+        applyVolumeVisualRandomizerPatch(get().locks, 'visual-randomizer', (state) =>
           createRandomVolumeAgeGradientPatch(
             state,
             locks,
@@ -108,7 +112,8 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
         );
       },
       randomizeAgeGradientStopColors: () => {
-        applyVolumeInstrumentRandomizerPatch(
+        applyVolumeVisualRandomizerPatch(
+          get().locks,
           'visual-randomizer',
           createRandomVolumeAgeGradientStopColorsPatch,
         );
@@ -127,7 +132,7 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
       },
       randomizeRefractoryGradient: () => {
         const { strategies, visualGenerationContext, visualLayerColorLinks } = get();
-        applyVolumeInstrumentRandomizerPatch('visual-randomizer', (state) =>
+        applyVolumeVisualRandomizerPatch(get().locks, 'visual-randomizer', (state) =>
           createRandomVolumeRefractoryGradientPatch(
             state,
             strategies.refractoryGradient,
@@ -143,14 +148,15 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
         );
       },
       randomizeRefractoryGradientStopColors: () => {
-        applyVolumeInstrumentRandomizerPatch(
+        applyVolumeVisualRandomizerPatch(
+          get().locks,
           'visual-randomizer',
           createRandomVolumeRefractoryGradientStopColorsPatch,
         );
       },
       randomizeTrailGradient: () => {
         const { locks, strategies, visualGenerationContext, visualLayerColorLinks } = get();
-        applyVolumeInstrumentRandomizerPatch('visual-randomizer', (state) =>
+        applyVolumeVisualRandomizerPatch(get().locks, 'visual-randomizer', (state) =>
           createRandomVolumeTrailGradientPatch(
             state,
             locks,
@@ -167,7 +173,8 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
         );
       },
       randomizeTrailGradientStopColors: () => {
-        applyVolumeInstrumentRandomizerPatch(
+        applyVolumeVisualRandomizerPatch(
+          get().locks,
           'visual-randomizer',
           createRandomVolumeTrailGradientStopColorsPatch,
         );
@@ -179,7 +186,7 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
           useVolumeInstrumentStore.getState().backgroundColor,
           'random',
         );
-        applyVolumeInstrumentRandomizerPatch('visual-randomizer', (state) =>
+        applyVolumeVisualRandomizerPatch(get().locks, 'visual-randomizer', (state) =>
           createRandomVolumeVisualFamilyPatch(state, locks, familyPlan));
         set({
           visualGenerationContext: captureCurrentVolumeVisualGenerationContext(
@@ -267,6 +274,32 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
   ),
 );
 
+// Visual rolls carry cell sizing (while it is on) with the gradients they
+// change (sizingFollow.ts), unless it is locked. Force Randomize passes its
+// unlocked locks.
+function applyVolumeVisualRandomizerPatch(
+  locks: VolumeRandomizerLocks,
+  source: Parameters<typeof applyVolumeInstrumentRandomizerPatch>[0],
+  createPatch: (state: VolumeInstrumentState) => Partial<VolumeInstrumentState>,
+) {
+  applyVolumeInstrumentRandomizerPatch(source, (state) => {
+    const patch = createPatch(state);
+
+    if (!state.cellSizingEnabled || locks.cellSizing) {
+      return patch;
+    }
+
+    const modes = followGradientSizingModes(state, { ...state, ...patch });
+
+    return Object.keys(modes).length === 0
+      ? patch
+      : {
+          ...patch,
+          cellSizing: applyModesToCellSizing(state.cellSizing, modes),
+        };
+  });
+}
+
 function applyVolumeRuleRandomizerPatch(
   createPatch: (state: VolumeInstrumentState) => Partial<VolumeInstrumentState>,
 ) {
@@ -341,7 +374,7 @@ function rollVolumeInstrument(
         focus,
       )
     : undefined;
-  applyVolumeInstrumentRandomizerPatch('instrument-randomizer', (state) =>
+  applyVolumeVisualRandomizerPatch(locks, 'instrument-randomizer', (state) =>
     createRandomVolumeInstrumentPatch(
       state,
       locks,
@@ -389,7 +422,7 @@ function rollVolumeVisualSection(
     resolveVolumeVisualBackground(locks.backgroundColor),
     focus,
   );
-  applyVolumeInstrumentRandomizerPatch('visual-randomizer', (state) =>
+  applyVolumeVisualRandomizerPatch(locks, 'visual-randomizer', (state) =>
     createRandomVolumeVisualPatch(
       state,
       locks,

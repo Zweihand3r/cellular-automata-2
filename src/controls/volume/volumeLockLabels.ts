@@ -7,6 +7,7 @@ Record<VolumeRandomizerLockSection, string> = {
   ageLength: 'age length',
   ageLoop: 'age loop',
   backgroundColor: 'background color',
+  cellSizing: 'cell sizing',
   composition: 'composition',
   rule: 'rule randomizer',
   ruleNeighborhood: 'rule neighborhood',

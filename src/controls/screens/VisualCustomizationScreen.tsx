@@ -17,6 +17,7 @@ import {
 import { selectNoCellColorsVisible } from '../../state/instrument/selectors';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
 import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
+import { RANDOMIZER_LOCK_LABELS } from '../components/domain/randomizer/randomizerLockLabels';
 import { RandomizerLockToolbarButton } from '../components/domain/randomizer/RandomizerLockToolbarButton';
 import { SceneClayNote } from '../components/domain/scene/SceneClayNote';
 import { PhaseLengthToolbarControl } from '../components/domain/visual/PhaseLengthToolbarControl';
@@ -111,6 +112,12 @@ function ComposedVisualCustomizationScreen({
   const setTrailLoop = useInstrumentStore((state) => state.setTrailLoop);
   const toggleVisualLayer = useInstrumentStore(
     (state) => state.toggleVisualLayer,
+  );
+  const cellSizingLocked = useRandomizerStore(
+    (state) => state.locks.cellSizing,
+  );
+  const toggleRandomizerLock = useRandomizerStore(
+    (state) => state.toggleRandomizerLock,
   );
   const randomizeAgeGradient = useRandomizerStore(
     (state) => state.randomizeAgeGradient,
@@ -495,6 +502,11 @@ function ComposedVisualCustomizationScreen({
                   id: 'visual-cell-sizing-enabled',
                 },
               ]}
+              lock={{
+                isLocked: cellSizingLocked,
+                label: RANDOMIZER_LOCK_LABELS.cellSizing,
+                onToggle: () => toggleRandomizerLock('cellSizing'),
+              }}
               sectionId="visual-cell-sizing"
               title="Cell sizing"
             >

@@ -17,6 +17,8 @@ export type RandomizerLockSection =
   | 'ageLength'
   | 'ageLoop'
   | 'backgroundColor'
+  | 'cellSizing'
+  | 'surfaceHeights'
   | 'trailLength'
   | 'trailLoop'
   | 'trailOnset'

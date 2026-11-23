@@ -42,6 +42,11 @@ import {
   createRandomRulePatch,
 } from './randomizer/ruleRandomizer';
 import { createFocusSeedPatch } from './randomizer/seedRandomizer';
+import {
+  applyModesToCellSizing,
+  applyModesToSurfaceHeights,
+  followGradientSizingModes,
+} from './randomizer/sizingFollow';
 import type {
   InstrumentRandomizerFocus,
   RandomizerLocks,
@@ -160,7 +165,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
           visualLayerColorLinks,
         } = get();
 
-        applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
+        applyVisualRandomizerPatch(get().locks, 'visual-randomizer', (state) =>
           createRandomAgeGradientPatch(
             state,
             locks,
@@ -181,7 +186,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
         );
       },
       randomizeAgeGradientStopColors: () => {
-        applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
+        applyVisualRandomizerPatch(get().locks, 'visual-randomizer', (state) =>
           createRandomAgeGradientStopColorsPatch(state),
         );
       },
@@ -193,7 +198,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
           visualLayerColorLinks,
         } = get();
 
-        applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
+        applyVisualRandomizerPatch(get().locks, 'visual-randomizer', (state) =>
           createRandomTrailGradientPatch(
             state,
             locks,
@@ -214,7 +219,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
         );
       },
       randomizeTrailGradientStopColors: () => {
-        applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
+        applyVisualRandomizerPatch(get().locks, 'visual-randomizer', (state) =>
           createRandomTrailGradientStopColorsPatch(state),
         );
       },
@@ -226,7 +231,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
           'random',
         );
 
-        applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
+        applyVisualRandomizerPatch(get().locks, 'visual-randomizer', (state) =>
           createRandomVisualFamilyPatch(
             state,
             locks,
@@ -252,7 +257,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
           visualLayerColorLinks,
         } = get();
 
-        applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
+        applyVisualRandomizerPatch(get().locks, 'visual-randomizer', (state) =>
           createRandomRefractoryGradientPatch(
             state,
             selectMaximumActiveRuleStateCount(state),
@@ -272,7 +277,8 @@ export const useRandomizerStore = create<RandomizerStore>()(
         );
       },
       randomizeRefractoryGradientStopColors: () => {
-        applyInstrumentRandomizerPatch(
+        applyVisualRandomizerPatch(
+          get().locks,
           'visual-randomizer',
           (state) => createRandomRefractoryGradientStopColorsPatch(
             state,
@@ -292,7 +298,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
           return;
         }
 
-        applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
+        applyVisualRandomizerPatch(get().locks, 'visual-randomizer', (state) =>
           createLineageTonalGradientPatch(
             state,
             locks,
@@ -380,6 +386,48 @@ useInstrumentStore.subscribe((state) => {
   });
 });
 
+// Visual rolls carry cell sizing (while it is on) and 2.5D heights with
+// the gradients they change (sizingFollow.ts), unless those are locked.
+// Force Randomize passes its unlocked locks.
+function applyVisualRandomizerPatch(
+  locks: RandomizerLocks,
+  source: Parameters<typeof applyInstrumentRandomizerPatch>[0],
+  createPatch: (state: InstrumentState) => Partial<InstrumentState>,
+) {
+  applyInstrumentRandomizerPatch(source, (state) => {
+    const patch = createPatch(state);
+
+    return { ...patch, ...createSizingFollowPatch(state, patch, locks) };
+  });
+}
+
+function createSizingFollowPatch(
+  state: InstrumentState,
+  patch: Partial<InstrumentState>,
+  locks: RandomizerLocks,
+): Partial<InstrumentState> {
+  const followsCellSizing = state.cellSizingEnabled && !locks.cellSizing;
+
+  if (!followsCellSizing && locks.surfaceHeights) {
+    return {};
+  }
+
+  const modes = followGradientSizingModes(state, { ...state, ...patch });
+
+  if (Object.keys(modes).length === 0) {
+    return {};
+  }
+
+  return {
+    ...(followsCellSizing
+      ? { cellSizing: applyModesToCellSizing(state.cellSizing, modes) }
+      : {}),
+    ...(!locks.surfaceHeights
+      ? { surfaceHeights: applyModesToSurfaceHeights(state.surfaceHeights, modes) }
+      : {}),
+  };
+}
+
 function applyRuleRandomizerPatch(
   createPatch: (state: InstrumentState) => Partial<InstrumentState>,
 ) {
@@ -460,7 +508,7 @@ function rollInstrument(
       )
     : undefined;
 
-  applyInstrumentRandomizerPatch('instrument-randomizer', (state) =>
+  applyVisualRandomizerPatch(locks, 'instrument-randomizer', (state) =>
     createRandomInstrumentPatch(
       state,
       locks,
@@ -507,7 +555,7 @@ function rollVisualSection(
       )
     : undefined;
 
-  applyInstrumentRandomizerPatch('visual-randomizer', (state) =>
+  applyVisualRandomizerPatch(get().locks, 'visual-randomizer', (state) =>
     createGlobalVisualPatch(
       state,
       locks,

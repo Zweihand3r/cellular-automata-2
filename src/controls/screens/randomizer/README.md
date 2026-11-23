@@ -60,6 +60,12 @@ weighting, regional generation, eligibility, and lock semantics belong to
 
 - Field locks use `RandomizerFieldLock` here and compact `LockToggle` beside
   the ordinary editor. Switch/phase-length controls receive the matching lock.
+  The Cell Sizing and Heights rows (Volume: Cell Sizing) show the Living,
+  Refractory, and Trails modes the gradients set
+  ([sizing follow](../../../state/randomizer/README.md#visuals-and-ownership));
+  their locks are the section-header lock buttons of the Cell sizing sections
+  in the Visual editors and the Heights section in the Scene editor, plus an
+  inline lock on the Scene section's Heights row.
 - This screen shows every lock in one place, always clickable, even when its
   field or feature does not apply right now (regions off, Image or Fixed
   seeds, patterns without variants). Show N/A or a short note instead of

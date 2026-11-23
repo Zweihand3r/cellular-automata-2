@@ -14,6 +14,7 @@ import { RandomizerGradientRow } from '../../components/domain/randomizer/Random
 import { RandomizerSectionShell } from '../../components/domain/randomizer/RandomizerSectionShell';
 import { VisualLayerColorLinkToggle } from '../../components/domain/visual/VisualLayerColorLinkToggle';
 import { formatVisualGenerationContext } from '../../components/domain/visual/visualRandomizerPresentation';
+import { formatSizingModes } from '../../components/domain/randomizer/sizingModeSummary';
 import { VolumeRandomizerFieldLock } from '../../volume/VolumeRandomizerFieldLock';
 
 export function VolumeRandomizerVisualSection() {
@@ -126,6 +127,15 @@ export function VolumeRandomizerVisualSection() {
         value={randomizer.strategies.trailGradient}
         onChange={(style) => randomizer.setRandomizerStrategy('trailGradient', style)}
         onRandomize={randomizer.randomizeTrailGradient}
+      />
+      <RandomizerControlGroupGap />
+      <VolumeRandomizerFieldLock
+        detail={state.cellSizingEnabled
+          ? 'Follows the gradients'
+          : 'Off · follows the gradients while on'}
+        lockTarget="cellSizing"
+        title="Cell Sizing"
+        value={state.cellSizingEnabled ? formatSizingModes(state.cellSizing) : 'Off'}
       />
     </RandomizerSectionShell>
   );

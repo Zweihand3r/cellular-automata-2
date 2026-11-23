@@ -165,6 +165,26 @@ export function getRelativeLuminance({ red, green, blue }: RgbColor) {
   return 0.2126 * linearRed + 0.7152 * linearGreen + 0.0722 * linearBlue;
 }
 
+// Black to white under the weighting below.
+const MAX_WEIGHTED_RGB_DISTANCE = Math.sqrt(9 * 255 * 255);
+
+// Weighted ("redmean") RGB distance, a cheap perceptual approximation that,
+// unlike a luminance contrast, also separates hues of equal brightness.
+// Scaled to [0, 1].
+export function getColorDistance(left: RgbColor, right: RgbColor) {
+  const meanRed = (left.red + right.red) / 2;
+  const red = left.red - right.red;
+  const green = left.green - right.green;
+  const blue = left.blue - right.blue;
+  const distance = Math.sqrt(
+    (2 + meanRed / 256) * red * red
+    + 4 * green * green
+    + (2 + (255 - meanRed) / 256) * blue * blue,
+  );
+
+  return Math.min(1, distance / MAX_WEIGHTED_RGB_DISTANCE);
+}
+
 export function getPerceivedBrightness({ red, green, blue }: RgbColor) {
   return (red * 299 + green * 587 + blue * 114) / 1000;
 }

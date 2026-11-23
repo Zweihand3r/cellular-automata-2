@@ -24,6 +24,7 @@ import { RandomizerSectionShell } from '../../components/domain/randomizer/Rando
 import { useSectionRollLabel } from '../../components/domain/randomizer/useSectionRollLabel';
 import { VisualLayerColorLinkToggle } from '../../components/domain/visual/VisualLayerColorLinkToggle';
 import { formatVisualGenerationContext } from '../../components/domain/visual/visualRandomizerPresentation';
+import { formatSizingModes } from '../../components/domain/randomizer/sizingModeSummary';
 
 export function RandomizerVisualSection() {
   const ageLength = useInstrumentStore((state) => state.ageLength);
@@ -32,6 +33,9 @@ export function RandomizerVisualSection() {
   const trailLength = useInstrumentStore((state) => state.trailLength);
   const trailLoop = useInstrumentStore((state) => state.trailLoop);
   const trailOnset = useInstrumentStore((state) => state.trailOnset);
+  const cellSizing = useInstrumentStore((state) => state.cellSizing);
+  const cellSizingEnabled = useInstrumentStore((state) => state.cellSizingEnabled);
+  const surfaceHeights = useInstrumentStore((state) => state.surfaceHeights);
   const visualLayers = useInstrumentStore((state) => state.visualLayers);
   const composition = getVisualCompositionRecipe(
     getVisualCompositionId(visualLayers),
@@ -199,6 +203,21 @@ export function RandomizerVisualSection() {
         value={selectedTrailGradientStyle}
         onChange={(style) => setRandomizerStrategy('trailGradient', style)}
         onRandomize={randomizeTrailGradient}
+      />
+      <RandomizerControlGroupGap />
+      <RandomizerFieldLock
+        detail={cellSizingEnabled
+          ? 'Follows the gradients'
+          : 'Off · follows the gradients while on'}
+        lockTarget="cellSizing"
+        title="Cell Sizing"
+        value={cellSizingEnabled ? formatSizingModes(cellSizing) : 'Off'}
+      />
+      <RandomizerFieldLock
+        detail="2.5D · follows the gradients"
+        lockTarget="surfaceHeights"
+        title="Heights"
+        value={formatSizingModes(surfaceHeights)}
       />
     </RandomizerSectionShell>
   );
