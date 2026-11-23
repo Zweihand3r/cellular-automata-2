@@ -70,6 +70,9 @@ export const MAX_PHASE_LENGTH_STEPS = 4096;
 export const DEFAULT_BACKGROUND_COLOR = '#000000';
 export const DEFAULT_MONO_COLOR = '#ffffff';
 export const STRUCTURED_VISUAL_AGE_LENGTH_RANGE = [6, 28] as const;
+// Volume Fractals: trails of the last few steps steady a strobing fractal;
+// longer ones fill the volume.
+export const FRACTALS_VISUAL_TRAIL_LENGTH_RANGE = [2, 6] as const;
 export const AGE_GRADIENT_STYLES: AgeGradientStyleOption[] = [
   { id: 'pulse', label: 'Pulse' },
   { id: 'flow', label: 'Flow' },

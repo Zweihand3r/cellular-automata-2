@@ -141,6 +141,9 @@ type RandomizerConfig = {
       bursts: {
         variantWeights: Weights<VolumeBurstsSeedVariant>;
       };
+      fractals: {
+        variantWeights: Weights<VolumeFractalsSeedVariant>;
+      };
     };
   };
 };
@@ -148,6 +151,10 @@ type RandomizerConfig = {
 // Bursts seed families: fine noise, clustered noise (Moore 26 only), and
 // mirror-symmetric shapes on the full volume.
 export type VolumeBurstsSeedVariant = 'noise' | 'clusters' | 'symmetric';
+
+// Fractals seed families, all small and centred: a single cell (or 2³ on
+// even sizes), a small shape, or a small noise blob.
+export type VolumeFractalsSeedVariant = 'point' | 'shape' | 'blob';
 
 // Bloom and Maze grow out and then mostly hold still, rarely killing cells,
 // so age carries the picture.
@@ -796,9 +803,9 @@ export const RANDOMIZER_CONFIG = {
     },
   },
   '3d': {
-    // Random, each Form, and each Pattern (Crystal, Bursts) come up one
-    // Randomize in six.
-    anyFocusGroupWeights: { random: 1, form: 3, pattern: 2 },
+    // Random, each Form, and each Pattern (Crystal, Bursts, Fractals) come up
+    // one Randomize in seven where all are supported.
+    anyFocusGroupWeights: { random: 1, form: 3, pattern: 3 },
     visual: {
       // Random draws everything at even weights, independently of the rule
       // and seed; focus-free picks (shuffles) use these weights too.
@@ -868,6 +875,20 @@ export const RANDOMIZER_CONFIG = {
           trails: 0,
           'age-refractory': 20,
           'age-trails': 0,
+          'refractory-trails': 0,
+          'all-layers': 0,
+        },
+        // Parity rules replace nearly every alive cell each step, so alone
+        // they strobe; short trails (Fractals' trail lengths) hold the last
+        // few steps and show the fractal as a steadier shape. Binary rules
+        // have no refractory layer.
+        fractals: {
+          'base-only': 5,
+          age: 10,
+          refractory: 0,
+          trails: 30,
+          'age-refractory': 0,
+          'age-trails': 55,
           'refractory-trails': 0,
           'all-layers': 0,
         },
@@ -946,6 +967,19 @@ export const RANDOMIZER_CONFIG = {
           heatmap: 0.05,
           polarity: 0.05,
         },
+        // Trails colour how recently each cell was alive; echoing and fading
+        // styles lead.
+        fractals: {
+          'flare-echo': 0.25,
+          'loop-fade': 0.15,
+          'rise-fall': 0.15,
+          cycle: 0.1,
+          plasma: 0.1,
+          'burn-in': 0.1,
+          divergence: 0.05,
+          heatmap: 0.05,
+          polarity: 0.05,
+        },
       },
       ageArchetypeWeights: { pulse: 0.35, flow: 0.25, rise: 0.2, flare: 0.2 },
       refractoryArchetypeWeights: { flow: 0.42, fade: 0.33, stain: 0.25 },
@@ -953,6 +987,8 @@ export const RANDOMIZER_CONFIG = {
       afterRefractoryChance: {
         random: 0.5, structured: 1, kaleidoscope: 0.65, organic: 0.65,
         crystal: 0.65, bursts: 0.65,
+        // Binary rules: trails start at death.
+        fractals: 0,
       },
     },
     rule: {
@@ -970,6 +1006,9 @@ export const RANDOMIZER_CONFIG = {
         // The bursts generator writes the surveyed family; Variations are
         // untested and off.
         bursts: { curated: 0.3, variation: 0, procedural: 0.7 },
+        // The fractal generator writes the same four parity rules the presets
+        // hold; Variations break linearity and are off.
+        fractals: { curated: 0.5, variation: 0, procedural: 0.5 },
       },
       neighborhoodWeights: {
         random: { 'von-neumann-6': 1, 'moore-26': 1 },
@@ -981,6 +1020,8 @@ export const RANDOMIZER_CONFIG = {
         crystal: { 'von-neumann-6': 1, 'moore-26': 0 },
         // Both burst; Moore 26 has the wider family.
         bursts: { 'von-neumann-6': 1, 'moore-26': 2 },
+        // Von Neumann 6 fractals are sparser and flash less.
+        fractals: { 'von-neumann-6': 1, 'moore-26': 1 },
       },
       stateFamilyWeights: {
         random: { binary: 1, generations: 1 },
@@ -991,6 +1032,9 @@ export const RANDOMIZER_CONFIG = {
         crystal: { binary: 1, generations: 0 },
         // Refractory states are the pause between bursts.
         bursts: { binary: 0, generations: 1 },
+        // Refractory states break the parity rules' linearity, and with it
+        // the loop.
+        fractals: { binary: 1, generations: 0 },
       },
       stateCountBandWeights: {
         random: { short: 1, medium: 1, long: 1 },
@@ -1002,6 +1046,8 @@ export const RANDOMIZER_CONFIG = {
         // 25 to 64 states: one burst every 30 to 70 steps. Below about 16
         // the volume churns instead of bursting.
         bursts: { short: 0, medium: 0, long: 1 },
+        // Unused: Fractals rules are binary.
+        fractals: { short: 0.68, medium: 0.24, long: 0.08 },
       },
       // Random and the Forms exclude no profile. Domain rules (2D
       // live/dead-symmetric) die out or strobe in Volume and unshaped rules
@@ -1010,32 +1056,37 @@ export const RANDOMIZER_CONFIG = {
         random: {
           balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1, domain: 1,
           phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1, unshaped: 1,
-          'crystal-growth': 1, bursts: 1,
+          'crystal-growth': 1, bursts: 1, fractal: 1,
         },
         structured: {
           balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1, domain: 1,
           phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1, unshaped: 1,
-          'crystal-growth': 1, bursts: 1,
+          'crystal-growth': 1, bursts: 1, fractal: 1,
         },
         kaleidoscope: {
           balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1, domain: 1,
           phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1, unshaped: 1,
-          'crystal-growth': 1, bursts: 1,
+          'crystal-growth': 1, bursts: 1, fractal: 1,
         },
         organic: {
           balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1, domain: 1,
           phoenix: 1, parity: 1, crystal: 1, filament: 1, cloud: 1, unshaped: 1,
-          'crystal-growth': 1, bursts: 1,
+          'crystal-growth': 1, bursts: 1, fractal: 1,
         },
         crystal: {
           balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0, domain: 0,
           phoenix: 0, parity: 0, crystal: 0, filament: 0, cloud: 0, unshaped: 0,
-          'crystal-growth': 1, bursts: 0,
+          'crystal-growth': 1, bursts: 0, fractal: 0,
         },
         bursts: {
           balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0, domain: 0,
           phoenix: 0, parity: 0, crystal: 0, filament: 0, cloud: 0, unshaped: 0,
-          'crystal-growth': 0, bursts: 1,
+          'crystal-growth': 0, bursts: 1, fractal: 0,
+        },
+        fractals: {
+          balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0, domain: 0,
+          phoenix: 0, parity: 0, crystal: 0, filament: 0, cloud: 0, unshaped: 0,
+          'crystal-growth': 0, bursts: 0, fractal: 1,
         },
       },
       // Every preset with the domain research profile also has another one.
@@ -1073,6 +1124,12 @@ export const RANDOMIZER_CONFIG = {
       // symmetric keep their relative odds.
       bursts: {
         variantWeights: { noise: 0.45, clusters: 0.15, symmetric: 0.4 },
+      },
+      // A point grows the plainest fractal, a shape a symmetric one, and an
+      // asymmetric blob replicates into copies of itself (taking two loops
+      // to return).
+      fractals: {
+        variantWeights: { point: 0.3, shape: 0.4, blob: 0.3 },
       },
     },
   },

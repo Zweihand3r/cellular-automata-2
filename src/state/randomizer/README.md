@@ -32,7 +32,7 @@ marginal family share. Adding a preset changes its effective probability.
 
 Seed adapters own focus subsets (Structured, Kaleidoscope, Organic, Maze, Bloom,
 Circuit, Traces, Domains, Waves, and Volume's Structured, Kaleidoscope, Organic,
-Crystal, and Bursts) and lock targets. Resolve variant/pattern/source fallback pools
+Crystal, Bursts, and Fractals) and lock targets. Resolve variant/pattern/source fallback pools
 before weighting. A nonempty all-zero pool is a configuration error, including
 for locked patterns; never relax a target or expand focus eligibility to
 recover. Fixed/image retention, region clamping, parameter
@@ -70,8 +70,8 @@ Patterns promise a behaviour. Patterns (Maze, Bloom, Circuit, Traces, Domains,
 Waves) shape every unlocked section toward one kind of behaviour. No focus
 bypasses locks, retained fixed/image seeds, or the current region on/off state.
 2D offers Any (the default, a matched roll), Random, and both groups; Volume
-offers Any (the default), Random, the three Forms, and the Crystal and Bursts
-Patterns (`VOLUME_RANDOMIZER_FOCUS_GROUPS`) with its own pools and mixes. Focus-keyed
+offers Any (the default), Random, the three Forms, and the Crystal, Bursts,
+and Fractals Patterns (`VOLUME_RANDOMIZER_FOCUS_GROUPS`) with its own pools and mixes. Focus-keyed
 config records need an entry for every focus of their instrument; Any has none
 of its own.
 
@@ -79,8 +79,8 @@ Any picks one focus for each Randomize and Force Randomize by fixed shares: each
 focus gets its pool's weight in `anyFocusGroupWeights` split evenly over the
 whole pool (Random alone 1, Forms 3, Patterns 4, so Random and each Form come up
 one Randomize in eight and each Pattern one in twelve; in Volume, Random, each
-Form, and each Pattern (Crystal, Bursts) come up one Randomize in six). Both
-instruments share the picking ([anyFocus.ts](anyFocus.ts)).
+Form, and each Pattern (Crystal, Bursts, Fractals) come up one Randomize in
+seven where all are supported). Both instruments share the picking ([anyFocus.ts](anyFocus.ts)).
 Focuses that do not support the neighbourhood the roll keeps then drop out and
 the rest keep their relative odds, so a locked Von Neumann 4 picks Random, a
 Form, or Domains (about 14%) rather than handing Domains the whole Patterns
@@ -95,9 +95,12 @@ seeds; otherwise they pick first. Panel and toolbar section rolls use Random
 and record nothing. Volume records, reuses, and falls back
 the same way
 ([volumeFocusSupport.ts](../volumeRandomizer/volumeFocusSupport.ts)): Random,
-the Forms, and Bursts support both neighbourhoods and Crystal Von Neumann 6
-only, so a
-locked Moore 26 makes Crystal use Random and leaves it out of Any. Prefer
+the Forms, Bursts, and Fractals support both neighbourhoods and Crystal Von
+Neumann 6 only, so a locked Moore 26 makes Crystal use Random and leaves it
+out of Any. Volume focuses may also need a particular world, checked on every
+roll since no roll changes it: Fractals needs a cube world without wrap of 32,
+33, 64, 65, or 128 cells (`VOLUME_FRACTALS_LOOP_SIZES`); elsewhere Fractals
+rolls use Random, Any leaves it out, and the Focus note says why. Prefer
 curated rules applies to whichever focus is used, Random included.
 
 Each 2D focus supports the neighbourhoods its `rule.neighborhoodWeights` give
@@ -230,6 +233,27 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   trails mark nearly every cell it reached, so visuals are alive-led (mostly
   age, some plain) with the refractory layer now and then for an afterglow
   that fades between bursts; trails are off.
+- **Fractals (Volume, Pattern):** a small centred seed grows nested,
+  self-similar copies of itself, the fronts reflect off the walls and cancel,
+  and the volume returns to the seed and grows again. Only the linear parity
+  rules do this: Fredkin Fractal (odd births, even survival) and Replicator
+  Fractal (odd births and survival) in each neighbourhood, binary only, since
+  refractory states break linearity. Curated anchors are those presets
+  (tagged `fractal`); the `fractal` profile writes the same rules. Variations
+  are off. The loop needs a cube world without wrap of 32, 33, 64, 65, or 128
+  cells (63 and 127 kill Replicator); elsewhere the fronts fill the volume
+  once they reach the walls, so other worlds use Random. A loop takes about
+  the cube size in steps (31 at 32³, 63 at 64³, 127 at 128³) and twice that
+  from an asymmetric seed. Seeds (`seed.fractals.variantWeights`) sit on the
+  centre, never inverted and without an age stamp: a point (one cell, or 2³
+  on even sizes), a small box, shell, octahedron, or ellipsoid (3 to 10
+  across, with parameter mutation), or a small balanced noise blob, which
+  replicates into copies of itself; points and blobs are never mutated, since
+  a thinned blob can come out empty. Nearly every alive cell changes each
+  step, so alone the fractal strobes, and near each loop's end the volume
+  flashes nearly full for a step or two. Visuals are trail-led with short
+  trails (2 to 6 steps, not looping) that steady it without filling the
+  volume; B0's flashing safety pause does not cover these rules.
 - **Bloom (2D):** Curated and Variation anchors come from presets tagged
   `blooming` (Life without Death family, H-trees, Coral, and similar Moore 8
   growth rules); Procedural uses the `bloom` profile. Moore 8 only. The seed
@@ -321,6 +345,12 @@ one Randomize in six. With the seed families: 115 of 120 rolls kept bursting
 with Prefer curated rules off (27 on symmetric shapes, 26 of them bursting and
 all still symmetric at 400 steps) and 79 of 80 with it on (11 on shapes, 10
 bursting). Before the rule check, shapes died in about two rolls in five.
+Fractals at 32³, 33³, 64³, and 65³: all 60 rolls with Prefer curated rules off
+and 39 of 40 with it on looped (the miss, a mutated noise blob that came out
+empty, led to unmutated blobs; 80 of 80 then looped), and every shape seed
+stayed symmetric. Short trails kept the volume about 20% full and 40% see-
+through. Any picked Fractals about one Randomize in seven at 64³ and never at
+40³ or with wrap.
 
 ## Rules and regions
 

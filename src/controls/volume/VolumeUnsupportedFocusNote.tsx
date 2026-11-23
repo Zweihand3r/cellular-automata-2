@@ -1,4 +1,5 @@
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
+import { ControlOverrideNote } from '../components/layout/ControlOverrideNote';
 import { UnsupportedFocusNoteView } from '../components/domain/randomizer/UnsupportedFocusNoteView';
 import { useVolumeUnsupportedFocusNote } from './useVolumeUnsupportedFocusNote';
 
@@ -11,6 +12,11 @@ export function VolumeUnsupportedFocusNote() {
 
   if (!note) {
     return null;
+  }
+
+  // The cube size, world shape, and wrap live in the Grid section.
+  if (note.kind === 'world') {
+    return <ControlOverrideNote>{note.text}</ControlOverrideNote>;
   }
 
   return (

@@ -1,5 +1,6 @@
 import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
 import {
+  FRACTALS_VISUAL_TRAIL_LENGTH_RANGE,
   STRUCTURED_VISUAL_AGE_LENGTH_RANGE,
 } from '../../constants/visualPresets';
 import { randomInteger } from '../../utilities/randomUtils';
@@ -81,6 +82,14 @@ export function createRandomVolumeVisualPatch(
       : {}),
     ...(!locks.ageLoop && instrumentFocus === 'structured'
       ? { ageLoop: false }
+      : {}),
+    // Fractals' trails hold only the last few steps, so they steady the
+    // strobing fractal without filling the volume.
+    ...(!locks.trailLength && instrumentFocus === 'fractals'
+      ? { trailLength: randomInteger(...FRACTALS_VISUAL_TRAIL_LENGTH_RANGE) }
+      : {}),
+    ...(!locks.trailLoop && instrumentFocus === 'fractals'
+      ? { trailLoop: false }
       : {}),
   };
 }

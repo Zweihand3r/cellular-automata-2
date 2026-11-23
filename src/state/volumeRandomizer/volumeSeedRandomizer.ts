@@ -2,6 +2,7 @@ import {
   RANDOMIZER_CONFIG,
   type VolumeBurstsSeedVariant,
 } from '../../constants/randomizerConfig';
+import { randomInteger } from '../../utilities/randomUtils';
 import type { SeedAgeStampMode } from '../../constants/seedOptions';
 import { createFullVolumeSeedRegion } from '../../simulation/seeding/seedRegion';
 import type { VolumeSeedRegion } from '../../simulation/seeding/seedTypes';
@@ -100,6 +101,29 @@ const BURSTS_SYMMETRIC_VON_NEUMANN6_VOLUME_SEED_PRESETS = VOLUME_SEED_PRESETS.fi
   (preset) => BURSTS_SYMMETRIC_VON_NEUMANN6_VOLUME_SEED_PRESET_IDS.has(preset.id),
 );
 
+// Fractals grow from a small centred seed. Any seed returns at the loop
+// sizes, since the rules are linear; larger ones make denser fractals.
+const FRACTALS_POINT_VOLUME_SEED_PRESETS = VOLUME_SEED_PRESETS.filter(
+  (preset) => preset.id === 'volume-filled-box',
+);
+const FRACTALS_SHAPE_VOLUME_SEED_PRESET_IDS = new Set([
+  'volume-filled-box',
+  'volume-box-shell',
+  'volume-filled-octahedron',
+  'volume-octahedron-shell',
+  'volume-filled-ellipsoid',
+  'volume-ellipsoid-shell',
+]);
+const FRACTALS_SHAPE_VOLUME_SEED_PRESETS = VOLUME_SEED_PRESETS.filter(
+  (preset) => FRACTALS_SHAPE_VOLUME_SEED_PRESET_IDS.has(preset.id),
+);
+const FRACTALS_BLOB_VOLUME_SEED_PRESETS = VOLUME_SEED_PRESETS.filter(
+  (preset) => preset.id === 'volume-balanced-random',
+);
+// Seed box sides, centred: the parity matches the volume's so shapes sit
+// exactly on the centre.
+const FRACTALS_SEED_SIDE_RANGE = [3, 9] as const;
+
 // Soft, clustered noise: blobs, islands, and cloud gaps instead of grain or
 // geometry.
 const ORGANIC_VOLUME_SEED_PRESET_IDS = new Set([
@@ -157,7 +181,56 @@ export function createFocusVolumeSeedPatch(
       );
     case 'bursts':
       return createBurstsVolumeSeedPatch(state, locks);
+    case 'fractals':
+      return createFractalsVolumeSeedPatch(state, locks);
   }
+}
+
+function createFractalsVolumeSeedPatch(
+  state: VolumeInstrumentState,
+  locks: VolumeRandomizerLocks,
+): Partial<VolumeInstrumentState> {
+  const variant = pickWeightedKey(
+    RANDOMIZER_CONFIG['3d'].seed.fractals.variantWeights,
+  );
+  const gridSize = state.gridDimensions.width;
+  const side = variant === 'point'
+    ? 2 - (gridSize % 2)
+    : createCentredSeedSide(gridSize, ...FRACTALS_SEED_SIDE_RANGE);
+
+  return createPresetPoolVolumeSeedPatch(
+    state,
+    locks,
+    variant === 'point'
+      ? FRACTALS_POINT_VOLUME_SEED_PRESETS
+      : variant === 'shape'
+        ? FRACTALS_SHAPE_VOLUME_SEED_PRESETS
+        : FRACTALS_BLOB_VOLUME_SEED_PRESETS,
+    {
+      ageStampWeights: RANDOMIZER_CONFIG['3d'].seed.crystal.ageStampWeights,
+      // An inverted seed fills the volume.
+      inverted: false,
+      // A mutated point is no longer a point, and a thinned noise blob in a
+      // box this small can come out empty.
+      mutationChance: variant === 'shape' ? undefined : 0,
+      region: {
+        depth: side,
+        height: side,
+        width: side,
+        xOffset: 0,
+        yOffset: 0,
+        zOffset: 0,
+      },
+    },
+  );
+}
+
+// A side within the range with the grid size's parity, so a centred box
+// sits exactly on the centre.
+function createCentredSeedSide(gridSize: number, min: number, max: number) {
+  const side = randomInteger(min, max);
+
+  return side % 2 === gridSize % 2 ? side : side + 1;
 }
 
 // Clustered noise freezes some Von Neumann 6 bursts into lumps, so it is

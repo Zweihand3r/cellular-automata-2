@@ -10,6 +10,9 @@ export function useVolumeSectionRollLabel(action: string, keepsNeighborhood: boo
   const selection = useVolumeRandomizerStore((state) => state.strategies.instrument);
   const lastUsedFocus = useVolumeRandomizerStore((state) => state.lastUsedFocus);
   const neighborhoodId = useVolumeInstrumentStore((state) => state.neighborhoodId);
+  const gridDimensions = useVolumeInstrumentStore((state) => state.gridDimensions);
+  const worldShape = useVolumeInstrumentStore((state) => state.worldShape);
+  const wrapVolume = useVolumeInstrumentStore((state) => state.wrapVolume);
 
   return formatSectionRollLabel(
     action,
@@ -18,6 +21,7 @@ export function useVolumeSectionRollLabel(action: string, keepsNeighborhood: boo
       lastUsedFocus,
       neighborhoodId,
       keepsNeighborhood,
+      { gridDimensions, worldShape, wrapVolume },
     ),
     VOLUME_RANDOMIZER_FOCUS_OPTIONS,
   );

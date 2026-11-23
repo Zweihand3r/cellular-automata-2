@@ -76,6 +76,7 @@ export const VOLUME_RANDOMIZER_FOCUS_OPTIONS: readonly RandomizerFocusOption<
     ['organic', 'Organic'],
     ['crystal', 'Crystal'],
     ['bursts', 'Bursts'],
+    ['fractals', 'Fractals'],
   ],
 );
 

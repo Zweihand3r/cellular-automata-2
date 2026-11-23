@@ -79,6 +79,17 @@ const APP_SURVEY_BURSTS_VOLUME_PROVENANCE: RulePresetProvenance = {
   tier: 'experiment',
 };
 
+// Fredkin's and the Replicator's parity rules carried to 3D by this app's
+// survey: the Life-like originals are B1357/S02468 and B1357/S1357.
+const APP_SURVEY_FRACTAL_VOLUME_PROVENANCE: RulePresetProvenance = {
+  nameOrigin: 'descriptive',
+  sourceLabel: "App survey of Fredkin's parity rules in 3D",
+  sourceUrls: [
+    'https://en.wikipedia.org/wiki/Life-like_cellular_automaton',
+  ],
+  tier: 'experiment',
+};
+
 // Softology lists survival/birth/state-count/neighborhood. These presets
 // preserve that published order while storing the instrument's birth mask
 // before its survival mask.
@@ -662,12 +673,52 @@ const APP_SURVEY_BURSTS_VON_NEUMANN6_VOLUME_RULE_PRESETS:
   ),
 ];
 
+// Linear parity rules: from a small seed they grow nested, self-similar
+// copies of it. In a cube world without wrap of 32, 33, 64, 65, or 128 cells
+// the fronts cancel back to the seed and the fractal grows again.
+const APP_SURVEY_FRACTAL_MOORE26_VOLUME_RULE_PRESETS:
+  readonly VolumeRulePreset[] = [
+  createVolumeRulePreset(
+    'moore-26-fredkin-fractal',
+    'Fredkin Fractal',
+    'moore-26',
+    rangeCounts(0, 12).map((index) => index * 2 + 1),
+    rangeCounts(0, 13).map((index) => index * 2),
+  ),
+  createVolumeRulePreset(
+    'moore-26-replicator-fractal',
+    'Replicator Fractal',
+    'moore-26',
+    rangeCounts(0, 12).map((index) => index * 2 + 1),
+    rangeCounts(0, 12).map((index) => index * 2 + 1),
+  ),
+];
+
+const APP_SURVEY_FRACTAL_VON_NEUMANN6_VOLUME_RULE_PRESETS:
+  readonly VolumeRulePreset[] = [
+  createVolumeRulePreset(
+    'von-neumann-6-fredkin-fractal',
+    'Fredkin Fractal',
+    'von-neumann-6',
+    [1, 3, 5],
+    [0, 2, 4, 6],
+  ),
+  createVolumeRulePreset(
+    'von-neumann-6-replicator-fractal',
+    'Replicator Fractal',
+    'von-neumann-6',
+    [1, 3, 5],
+    [1, 3, 5],
+  ),
+];
+
 export const MOORE26_VOLUME_RULE_PRESETS:
   readonly VolumeRulePreset[] = [
   ...SOFTOLOGY_MOORE26_VOLUME_RULE_PRESETS,
   ...SOFTOLOGY_ARCHIVE_MOORE26_VOLUME_RULE_PRESETS,
   ...RESEARCH_MOORE26_VOLUME_RULE_PRESETS,
   ...APP_SURVEY_BURSTS_MOORE26_VOLUME_RULE_PRESETS,
+  ...APP_SURVEY_FRACTAL_MOORE26_VOLUME_RULE_PRESETS,
 ];
 
 export const VON_NEUMANN6_VOLUME_RULE_PRESETS:
@@ -676,6 +727,7 @@ export const VON_NEUMANN6_VOLUME_RULE_PRESETS:
   ...RESEARCH_VON_NEUMANN6_VOLUME_RULE_PRESETS,
   ...APP_SURVEY_VON_NEUMANN6_VOLUME_RULE_PRESETS,
   ...APP_SURVEY_BURSTS_VON_NEUMANN6_VOLUME_RULE_PRESETS,
+  ...APP_SURVEY_FRACTAL_VON_NEUMANN6_VOLUME_RULE_PRESETS,
 ];
 
 export const VOLUME_RULE_PRESETS: readonly VolumeRulePreset[] = [
@@ -702,8 +754,14 @@ export type VolumeProceduralRuleProfileId =
 // grown (surveyed at 48³, 49³, and 64³). Crystal Growth (B1/S12) dies from a
 // single cell and keeps changing from larger seeds, so it is not tagged.
 // `bursts`: from noise the volume fires in repeated bursts, one per pass
-// through the refractory states (surveyed at 32³ to 40³).
+// through the refractory states (surveyed at 32³ to 40³). `fractal`: from a
+// small seed it grows nested copies of it and, at the loop sizes, returns to
+// the seed (surveyed at 32³ to 128³).
 const VOLUME_RULE_TRAITS: Partial<Record<string, readonly string[]>> = {
+  'moore-26-fredkin-fractal': ['fractal'],
+  'moore-26-replicator-fractal': ['fractal'],
+  'von-neumann-6-fredkin-fractal': ['fractal'],
+  'von-neumann-6-replicator-fractal': ['fractal'],
   'moore-26-ember-bursts': ['bursts'],
   'moore-26-breathing-bursts': ['bursts'],
   'moore-26-ignition-bursts': ['bursts'],
@@ -911,6 +969,14 @@ export const VOLUME_RULE_CATALOG: readonly RuleCatalogEntry<
   ...createVolumeRuleCatalogGroup(
     APP_SURVEY_BURSTS_VON_NEUMANN6_VOLUME_RULE_PRESETS,
     APP_SURVEY_BURSTS_VOLUME_PROVENANCE,
+  ),
+  ...createVolumeRuleCatalogGroup(
+    APP_SURVEY_FRACTAL_MOORE26_VOLUME_RULE_PRESETS,
+    APP_SURVEY_FRACTAL_VOLUME_PROVENANCE,
+  ),
+  ...createVolumeRuleCatalogGroup(
+    APP_SURVEY_FRACTAL_VON_NEUMANN6_VOLUME_RULE_PRESETS,
+    APP_SURVEY_FRACTAL_VOLUME_PROVENANCE,
   ),
 ]);
 

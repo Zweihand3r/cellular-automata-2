@@ -112,8 +112,13 @@ B123 with S1 or S23. Like `crystal-growth` it is a Pattern generator that
 research tags never use. Its six app-survey presets (Ember, Breathing,
 Ignition, and Lump Bursts in Moore 26; Fuzzy and Octahedral Bursts in Von
 Neumann 6, all 40 states) start from Moore 26 B34/S34/C40, found while playing
-with the instrument. Volume catalogue traits are look tags for Volume Patterns
-(`crystal`, `bursts`), separate from the research profiles.
+with the instrument. Volume Fractals' `fractal` profile writes the linear
+parity rules: odd births with even survival (Fredkin's rule, the parity of a
+cell and its neighbours) or odd survival (Replicator, the parity of its
+neighbours). In each neighbourhood these are exactly the four app-survey
+presets Fredkin Fractal and Replicator Fractal, so procedural Fractals rolls
+apply a preset. Volume catalogue traits are look tags for Volume Patterns
+(`crystal`, `bursts`, `fractal`), separate from the research profiles.
 
 Orchestration, lock policy, and regional randomization belong to
 [state/randomizer](../../state/randomizer/README.md). Runtime code must not

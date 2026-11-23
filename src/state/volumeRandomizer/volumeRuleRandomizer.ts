@@ -60,6 +60,7 @@ const VOLUME_FOCUS_CURATED_RULE_TRAITS: Record<
   organic: null,
   crystal: ['crystal'],
   bursts: ['bursts'],
+  fractals: ['fractal'],
 };
 
 // A generated rule that repeats a named preset is rerolled; if it still

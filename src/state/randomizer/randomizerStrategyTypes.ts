@@ -12,7 +12,8 @@ import type {
 // (Maze, Bloom, Circuit, Traces, Domains, Waves) aim every unlocked section
 // at one kind of behaviour. Focus selects and Any's shares both read these
 // groups. 2D and Volume keep separate lists; Volume has the three Forms and
-// the Crystal and Bursts Patterns, each its own focus with Volume's own pools.
+// the Crystal, Bursts, and Fractals Patterns, each its own focus with
+// Volume's own pools.
 export type RandomizerFocusGroup = 'form' | 'pattern';
 export const INSTRUMENT_RANDOMIZER_FOCUS_GROUPS = {
   form: ['structured', 'kaleidoscope', 'organic'],
@@ -25,7 +26,7 @@ export const INSTRUMENT_RANDOMIZER_FOCUS_IDS = [
 ] as const;
 export const VOLUME_RANDOMIZER_FOCUS_GROUPS = {
   form: ['structured', 'kaleidoscope', 'organic'],
-  pattern: ['crystal', 'bursts'],
+  pattern: ['crystal', 'bursts', 'fractals'],
 } as const satisfies Record<RandomizerFocusGroup, readonly string[]>;
 export const VOLUME_RANDOMIZER_FOCUS_IDS = [
   'random',

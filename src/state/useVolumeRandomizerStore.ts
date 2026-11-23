@@ -56,7 +56,7 @@ import { resolveVisualFamilyStrategy } from './randomizer/visualFamilyRandomizer
 import { pickAnyFocusFromPools, type AnyFocusPool } from './randomizer/anyFocus';
 import { VOLUME_RANDOMIZER_FOCUS_GROUPS } from './randomizer/randomizerStrategyTypes';
 import {
-  isVolumeFocusSupportedInNeighborhood,
+  isVolumeFocusSupported,
   resolveKnownVolumeRollFocus,
   volumeGlobalRollKeepsNeighborhood,
 } from './volumeRandomizer/volumeFocusSupport';
@@ -333,9 +333,9 @@ const VOLUME_ANY_FOCUS_POOLS = {
 // The focus a Randomize action uses, recorded as the last used one. A chosen
 // focus falls back to Random in a kept neighbourhood it does not support.
 // Any picks one on each full Randomize (anyFocus.ts), leaving out focuses
-// the kept neighbourhood does not support; the Randomizer screen's Rule,
-// Seed, and Visual buttons reuse the last used focus while it still supports
-// it.
+// the world or the kept neighbourhood does not support; the Randomizer
+// screen's Rule, Seed, and Visual buttons reuse the last used focus while it
+// is still supported.
 function takeVolumeRandomizeFocus(
   get: () => VolumeRandomizerStore,
   set: (partial: Partial<VolumeRandomizerStore>) => void,
@@ -343,17 +343,23 @@ function takeVolumeRandomizeFocus(
   reuseLastUsedFocus: boolean,
 ): VolumeRandomizerFocus {
   const { lastUsedFocus, strategies } = get();
-  const { neighborhoodId } = useVolumeInstrumentStore.getState();
+  const world = useVolumeInstrumentStore.getState();
+  const { neighborhoodId } = world;
   const focus = resolveKnownVolumeRollFocus(
     strategies.instrument,
     reuseLastUsedFocus ? lastUsedFocus : null,
     neighborhoodId,
     keepsNeighborhood,
+    world,
   ) ?? pickAnyFocusFromPools<VolumeRandomizerFocus>(
     VOLUME_ANY_FOCUS_POOLS,
     RANDOMIZER_CONFIG['3d'].anyFocusGroupWeights,
-    (candidate) => !keepsNeighborhood
-      || isVolumeFocusSupportedInNeighborhood(candidate, neighborhoodId),
+    (candidate) => isVolumeFocusSupported(
+      candidate,
+      neighborhoodId,
+      keepsNeighborhood,
+      world,
+    ),
   );
 
   set({ lastUsedFocus: focus });

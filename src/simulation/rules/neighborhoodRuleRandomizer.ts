@@ -28,9 +28,9 @@ type NativeRuleContext = {
   maxNeighborCount: number;
 };
 
-// Generators for Volume Patterns (Crystal, Bursts). They model no published
-// preset family, so research profile tags never use them.
-export type VolumePatternRuleProfileId = 'bursts' | 'crystal-growth';
+// Generators for Volume Patterns (Crystal, Bursts, Fractals). They model no
+// published preset family, so research profile tags never use them.
+export type VolumePatternRuleProfileId = 'bursts' | 'crystal-growth' | 'fractal';
 
 export type RuleGenerationProfileId =
   | NativeRuleProfileId
@@ -90,6 +90,10 @@ function createRuleForProfile(
 
   if (profile === 'bursts') {
     return createBurstsRule(context);
+  }
+
+  if (profile === 'fractal') {
+    return createFractalRule(context);
   }
 
   if (profile === 'filament') {
@@ -205,6 +209,32 @@ function createBurstsRule(context: NativeRuleContext) {
     birth: rangeCounts(firstBirth, firstBirth + randomInteger(0, 2)),
     survival: pickCounts(BURSTS_MOORE26_SURVIVALS),
   };
+}
+
+// Volume Fractals: the parity rules, which are linear. Fredkin's rule (odd
+// births, even survival) makes a cell the parity of itself and its
+// neighbours; Replicator (odd births and survival) the parity of its
+// neighbours. From a small seed both grow nested, self-similar copies of
+// it, and in a cube of the right size the fronts cancel back to the seed.
+function createFractalRule(context: NativeRuleContext) {
+  const odd = parityCounts(1, context.maxNeighborCount);
+
+  return {
+    birth: odd,
+    survival: rollChance(0.5)
+      ? parityCounts(0, context.maxNeighborCount)
+      : [...odd],
+  };
+}
+
+function parityCounts(first: 0 | 1, maxNeighborCount: number) {
+  const counts: RuleNeighborCount[] = [];
+
+  for (let count = first; count <= maxNeighborCount; count += 2) {
+    counts.push(count as RuleNeighborCount);
+  }
+
+  return counts;
 }
 
 function pickCounts(options: readonly (readonly RuleNeighborCount[])[]) {

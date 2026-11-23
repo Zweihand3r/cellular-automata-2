@@ -12,7 +12,7 @@ labelled Styles. Focus options differ per instrument (2D has Any and Random,
 then a Forms group of Structured, Kaleidoscope, and Organic and a Patterns group
 of Maze, Bloom, Circuit, Traces, Domains, and Waves; Volume has Any and Random,
 then a Forms group of Structured, Kaleidoscope, and Organic and a Patterns group
-of Crystal and Bursts), so 2D and Volume wrappers pass their own option list to the shared
+of Crystal, Bursts, and Fractals), so 2D and Volume wrappers pass their own option list to the shared
 Focus views. Focus selects show groups as labelled sections
 (`createFocusSelectItems`), and the toolbar Focus list prefixes each grouped
 option with its group's initial, as rule presets show B and G. Once a Randomize
@@ -28,7 +28,9 @@ Neighborhood select would. The toolbar Focus trigger adds the note's text to its
 label. It shows only while global rolls keep the neighbourhood (Rule or
 Neighborhood locked); the Focus selection itself never changes. Volume shows the
 same note (Crystal needs Von Neumann 6); both instruments share
-`UnsupportedFocusNoteView` and its text.
+`UnsupportedFocusNoteView` and its text. Volume also notes a world the Focus
+does not suit, whatever the locks, as plain text without a button: Fractals
+loops only at some cube sizes without wrap, set in the Grid section.
 
 Only Focus, Prefer curated rules, and locks shape global and section rolls; a
 section roll is a global roll limited to that section. This screen's Rule,
