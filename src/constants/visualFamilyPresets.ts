@@ -1016,3 +1016,5 @@ export const VISUAL_PRESETS = [
     trailLoop: false,
   },
 ] as const satisfies readonly VisualPreset[];
+
+export type VisualPresetId = (typeof VISUAL_PRESETS)[number]['id'];

@@ -1,15 +1,27 @@
 import type { RandomizerInstrumentId } from '../../constants/randomizerConfig';
+import {
+  VISUAL_PRESETS,
+  type VisualPreset,
+  type VisualPresetId,
+} from '../../constants/visualFamilyPresets';
 import type {
   AgeGradientStop,
   VisualFamilyStrategyId,
 } from '../../constants/visualPresets';
 import type { TrailOnset } from '../../constants/visualLayers';
-import { pickWeightedKey, type Weights } from '../../utilities/randomUtils';
+import {
+  pickWeighted,
+  pickWeightedKey,
+  rollChance,
+  type Weights,
+} from '../../utilities/randomUtils';
+import { scalePhaseLength } from '../../visual/phaseLengthScale';
 import { createRandomVisualFamily } from '../../visual/visualFamilyRandomizer';
 import { createRecipePaletteFor } from '../../visual/visualRecipeGenerator';
-import type {
-  KeptPalette,
-  VisualPalette,
+import {
+  deriveLayerPalette,
+  type KeptPalette,
+  type VisualPalette,
 } from '../../visual/visualRecipePalette';
 
 export type VisualFamilyRandomizerState = {
@@ -38,6 +50,10 @@ type RandomVisualFamilyPatchOptions = {
   backgroundBehavior?: 'lock-aware' | 'preserve';
   backgroundColor?: string;
   palette?: VisualPalette;
+  // A preset the plan rolled; its look applies instead of a generated one.
+  preset?: VisualPreset;
+  // Grid scale for a preset's lengths: always the grid's full scale.
+  presetLengthScale?: number;
   stateCount: number;
   strategy?: VisualFamilyStrategyId;
   trailOnset?: TrailOnset;
@@ -46,11 +62,12 @@ type RandomVisualFamilyPatchOptions = {
 };
 
 // A visual family roll planned before it runs, so the store can remember the
-// style and the palette it used.
+// style, the palette, and any preset it used.
 export type VisualFamilyGenerationPlan = {
   backgroundColor: string;
   strategy: VisualFamilyStrategyId;
   palette: VisualPalette;
+  preset?: VisualPreset;
 };
 
 // Locked layers' palettes carry over, used by the style as they are.
@@ -64,6 +81,54 @@ export function createVisualFamilyGenerationPlan(
     strategy,
     palette: createRecipePaletteFor(strategy, backgroundColor, keptPalette),
   };
+}
+
+// A global or Visual section roll's plan: now and then a visual preset that
+// suits the focus, otherwise a fresh look in a recipe drawn from the focus's
+// weights. Presets bring their own colors, so they never roll while the
+// Background lock or a Palette lock keeps colors.
+export function createGlobalVisualFamilyPlan({
+  backgroundColor,
+  backgroundLocked,
+  keptPalette,
+  presetBoosts,
+  presetChance,
+  recipeWeights,
+}: {
+  backgroundColor: string;
+  backgroundLocked: boolean;
+  keptPalette: KeptPalette;
+  presetBoosts: Partial<Record<VisualPresetId, number>>;
+  presetChance: number;
+  recipeWeights: Weights<VisualFamilyStrategyId>;
+}): VisualFamilyGenerationPlan {
+  const keepsColors = backgroundLocked
+    || keptPalette.age !== undefined
+    || keptPalette.trails !== undefined;
+  const preset = keepsColors || !rollChance(presetChance)
+    ? undefined
+    : pickVisualPreset(recipeWeights, presetBoosts);
+
+  if (preset) {
+    return {
+      backgroundColor: preset.backgroundColor,
+      strategy: preset.strategy,
+      palette: {
+        age: deriveLayerPalette(preset.ageGradientStops, preset.backgroundColor),
+        trails: deriveLayerPalette(
+          preset.trailGradientStops,
+          preset.backgroundColor,
+        ),
+      },
+      preset,
+    };
+  }
+
+  return createVisualFamilyGenerationPlan(
+    resolveVisualFamilyStrategy('any', recipeWeights),
+    backgroundColor,
+    keptPalette,
+  );
 }
 
 // The palettes of the layers whose Palette lock is on.
@@ -85,6 +150,8 @@ export function createRandomVisualFamilyPatch(
     backgroundBehavior = 'lock-aware',
     backgroundColor,
     palette,
+    preset,
+    presetLengthScale = 1,
     stateCount,
     strategy,
     trailOnset = state.trailOnset,
@@ -93,6 +160,16 @@ export function createRandomVisualFamilyPatch(
 ): Partial<VisualFamilyRandomizerState> {
   const preserveBackground = backgroundBehavior === 'preserve'
     || locks.backgroundColor;
+
+  if (preset) {
+    return createPresetVisualFamilyPatch(
+      preset,
+      locks,
+      preserveBackground,
+      presetLengthScale,
+    );
+  }
+
   const visual = createRandomVisualFamily({
     instrumentId,
     strategy,
@@ -121,7 +198,7 @@ export function createRandomVisualFamilyPatch(
 }
 
 // 'any' draws from the given weights: the Focus's for global and section
-// rolls, Random's for Recipe shuffles.
+// rolls, the even shuffle weights for Recipe shuffles.
 export function resolveVisualFamilyStrategy(
   selection: 'any' | VisualFamilyStrategyId,
   weights: Weights<VisualFamilyStrategyId>,
@@ -129,4 +206,57 @@ export function resolveVisualFamilyStrategy(
   return selection === 'any'
     ? pickWeightedKey(weights)
     : selection;
+}
+
+// Each recipe's share of the focus's weight is split among its presets, so a
+// recipe with many presets rolls no more often; boosts favour the presets
+// that suit the focus.
+function pickVisualPreset(
+  recipeWeights: Weights<VisualFamilyStrategyId>,
+  boosts: Partial<Record<VisualPresetId, number>>,
+) {
+  const presets = VISUAL_PRESETS as readonly VisualPreset[];
+  const presetCounts = new Map<VisualFamilyStrategyId, number>();
+
+  for (const preset of presets) {
+    presetCounts.set(preset.strategy, (presetCounts.get(preset.strategy) ?? 0) + 1);
+  }
+
+  const candidates = presets
+    .map((preset) => ({
+      value: preset,
+      weight: (recipeWeights[preset.strategy] ?? 0)
+        / (presetCounts.get(preset.strategy) ?? 1)
+        * (boosts[preset.id as VisualPresetId] ?? 1),
+    }))
+    .filter(({ weight }) => weight > 0);
+
+  return candidates.length > 0 ? pickWeighted(candidates) : undefined;
+}
+
+// A preset's look, keeping the length and loop locks. Its lengths are written
+// for the reference grid and take the grid's full scale.
+function createPresetVisualFamilyPatch(
+  preset: VisualPreset,
+  locks: VisualFamilyRandomizerLocks,
+  preserveBackground: boolean,
+  lengthScale: number,
+): Partial<VisualFamilyRandomizerState> {
+  return {
+    ...(preserveBackground ? {} : { backgroundColor: preset.backgroundColor }),
+    monoColor: preset.monoColor,
+    ageGradientStops: preset.ageGradientStops.map((stop) => ({ ...stop })),
+    ...(locks.ageLength
+      ? {}
+      : { ageLength: scalePhaseLength(preset.ageLength, lengthScale) }),
+    ...(locks.ageLoop ? {} : { ageLoop: preset.ageLoop }),
+    refractoryGradientStops: preset.refractoryGradientStops.map(
+      (stop) => ({ ...stop }),
+    ),
+    trailGradientStops: preset.trailGradientStops.map((stop) => ({ ...stop })),
+    ...(locks.trailLength
+      ? {}
+      : { trailLength: scalePhaseLength(preset.trailLength, lengthScale) }),
+    ...(locks.trailLoop ? {} : { trailLoop: preset.trailLoop }),
+  };
 }

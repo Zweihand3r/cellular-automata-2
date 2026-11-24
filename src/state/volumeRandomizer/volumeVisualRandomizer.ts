@@ -70,6 +70,7 @@ export function createRandomVolumeVisualPatch(
     instrumentId: '3d',
     backgroundColor: visualFamilyPlan?.backgroundColor,
     palette: visualFamilyPlan?.palette,
+    preset: visualFamilyPlan?.preset,
     stateCount: state.stateCount,
     strategy,
     trailOnset,

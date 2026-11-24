@@ -36,8 +36,11 @@ Configuration/types live in [visualPresets.ts](../constants/visualPresets.ts),
   three layers including disabled ones, composition, and onset. Each layer
   uses at most four main colors besides the background and colors just off it,
   so the palette rebuilt from a preset shows all of them. Applying one replaces
-  that instrument's generation context. Alive visibility and 2D effects remain
-  independent.
+  that instrument's generation context, which remembers the preset so the
+  Recipe summary can name it while its gradients show. Global and Visual
+  section rolls also apply presets now and then
+  ([randomizer](../state/randomizer/README.md#visuals-and-ownership)). Alive
+  visibility and 2D effects remain independent.
 - Preset lengths are written for the randomizer's reference grid; applying a
   preset in 2D multiplies them by the grid's full scale
   ([phaseLengthScale.ts](phaseLengthScale.ts),

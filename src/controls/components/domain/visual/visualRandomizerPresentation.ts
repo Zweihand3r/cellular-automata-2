@@ -10,6 +10,7 @@ import {
   areGradientStopsEqual,
   type PositionedColorStop,
 } from '../../../../utilities/gradientUtils';
+import type { VisualPreset } from '../../../../constants/visualFamilyPresets';
 import type { LayerGradientRoll } from '../../../../visual/layerGradientRandomizer';
 import {
   getSwatchUsage,
@@ -17,10 +18,22 @@ import {
 } from '../../../../visual/visualRecipePalette';
 import type { PaletteSwatchView } from './PaletteSwatches';
 
+// Names the active recipe, and the preset the look came from while the
+// gradients are still that preset's.
 export function formatVisualGenerationContext(
   strategy: VisualFamilyStrategyId,
+  preset?: VisualPreset,
+  gradients?: {
+    age: readonly PositionedColorStop[];
+    trails: readonly PositionedColorStop[];
+  },
 ) {
-  return `Active: ${formatVisualStrategy(strategy)}`;
+  const showsPreset = preset !== undefined
+    && gradients !== undefined
+    && areGradientStopsEqual(preset.ageGradientStops, gradients.age)
+    && areGradientStopsEqual(preset.trailGradientStops, gradients.trails);
+
+  return `Active: ${formatVisualStrategy(strategy)}${showsPreset ? ` · ${preset.name}` : ''}`;
 }
 
 export function formatVisualStrategy(strategy: VisualFamilyStrategyId) {

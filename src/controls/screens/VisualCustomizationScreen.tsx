@@ -154,6 +154,9 @@ function ComposedVisualCustomizationScreen({
   const visualGenerationFamilyStrategy = useRandomizerStore(
     (state) => state.visualGenerationContext.familyStrategy,
   );
+  const visualGenerationPreset = useRandomizerStore(
+    (state) => state.visualGenerationContext.preset,
+  );
   const randomizeVisualFamily = useRandomizerStore(
     (state) => state.randomizeVisualFamily,
   );
@@ -264,6 +267,8 @@ function ComposedVisualCustomizationScreen({
             options={VISUAL_FAMILY_STRATEGIES}
             summary={formatVisualGenerationContext(
               visualGenerationFamilyStrategy,
+              visualGenerationPreset,
+              { age: ageGradientStops, trails: trailGradientStops },
             )}
             value={selectedVisualFamilyStrategy}
             onChange={(value) => (

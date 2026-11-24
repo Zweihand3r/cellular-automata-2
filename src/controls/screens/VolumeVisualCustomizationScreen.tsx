@@ -106,6 +106,8 @@ export function VolumeVisualCustomizationScreen({ onBack }: { onBack: () => void
             options={VISUAL_FAMILY_STRATEGIES}
             summary={formatVisualGenerationContext(
               randomizer.visualGenerationContext.familyStrategy,
+              randomizer.visualGenerationContext.preset,
+              { age: state.ageGradientStops, trails: state.trailGradientStops },
             )}
             value={randomizer.strategies.visualFamily}
             onChange={(value) => randomizer.setRandomizerStrategy('visualFamily', value)}

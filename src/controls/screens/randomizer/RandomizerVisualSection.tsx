@@ -73,6 +73,9 @@ export function RandomizerVisualSection() {
   const visualGenerationFamilyStrategy = useRandomizerStore(
     (state) => state.visualGenerationContext.familyStrategy,
   );
+  const visualGenerationPreset = useRandomizerStore(
+    (state) => state.visualGenerationContext.preset,
+  );
   const visualRandomizerOverride = useRandomizerStore(
     (state) => state.visualRandomizerOverride,
   );
@@ -124,6 +127,8 @@ export function RandomizerVisualSection() {
         options={VISUAL_FAMILY_STRATEGIES}
         summary={formatVisualGenerationContext(
           visualGenerationFamilyStrategy,
+          visualGenerationPreset,
+          { age: ageGradientStops, trails: trailGradientStops },
         )}
         value={selectedVisualFamilyStrategy}
         onChange={(strategy) => (

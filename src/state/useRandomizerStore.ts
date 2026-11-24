@@ -68,10 +68,12 @@ import {
 } from './randomizer/visualRandomizer';
 import {
   createRandomVisualFamilyPatch,
+  createGlobalVisualFamilyPlan,
   createVisualFamilyGenerationPlan,
   getKeptPalette,
   resolveVisualFamilyStrategy,
 } from './randomizer/visualFamilyRandomizer';
+import type { VisualPreset } from '../constants/visualFamilyPresets';
 import {
   applyInstrumentRandomizerPatch,
   selectIndexedLineageControlsAvailable,
@@ -213,10 +215,9 @@ export const useRandomizerStore = create<RandomizerStore>()(
       },
       randomizeVisualFamily: () => {
         const { locks, strategies } = get();
-        const familyGeneration = createVisualFamilyGeneration(
+        const familyGeneration = createRecipeShuffleGeneration(
           strategies.visualFamily,
           useInstrumentStore.getState().backgroundColor,
-          null,
           getKeptPalette(locks, get().visualGenerationContext.palette),
         );
 
@@ -461,26 +462,40 @@ function applyRuleRandomizerPatch(
   applyInstrumentRandomizerPatch('rule-randomizer', () => patch);
 }
 
-// Global and section rolls pass 'any' with the Focus and use its weights;
 // Recipe shuffles pass the selector and use the even shuffle weights for
 // 'any'. Locked layers' palettes carry over.
-function createVisualFamilyGeneration(
+function createRecipeShuffleGeneration(
   selection: VisualFamilyStrategySelection,
   backgroundColor: string,
-  // null: a Recipe shuffle.
-  focus: InstrumentRandomizerFocus | null,
-  keptPalette?: KeptPalette,
+  keptPalette: KeptPalette,
 ) {
   return createVisualFamilyGenerationPlan(
     resolveVisualFamilyStrategy(
       selection,
-      focus === null
-        ? RANDOMIZER_CONFIG['2d'].visual.recipeShuffleWeights
-        : RANDOMIZER_CONFIG['2d'].visual.familyStrategyWeights[focus],
+      RANDOMIZER_CONFIG['2d'].visual.recipeShuffleWeights,
     ),
     backgroundColor,
     keptPalette,
   );
+}
+
+// Global and section rolls use the Focus's recipe weights, and now and then
+// one of its presets. Locked layers' palettes carry over.
+function createGlobalVisualGeneration(
+  locks: RandomizerLocks,
+  focus: InstrumentRandomizerFocus,
+  palette: VisualPalette,
+) {
+  const visual = RANDOMIZER_CONFIG['2d'].visual;
+
+  return createGlobalVisualFamilyPlan({
+    backgroundColor: resolveVisualFamilyBackground(locks.backgroundColor),
+    backgroundLocked: locks.backgroundColor,
+    keptPalette: getKeptPalette(locks, palette),
+    presetBoosts: visual.presetBoosts[focus],
+    presetChance: visual.presetChance[focus],
+    recipeWeights: visual.familyStrategyWeights[focus],
+  });
 }
 
 // The focus a Randomize action uses, recorded as the last used one. A chosen
@@ -528,11 +543,10 @@ function rollInstrument(
     useInstrumentStore.getState(),
     visualRandomizerOverride,
   )
-    ? createVisualFamilyGeneration(
-        'any',
-        resolveVisualFamilyBackground(locks.backgroundColor),
+    ? createGlobalVisualGeneration(
+        locks,
         focus,
-        getKeptPalette(locks, get().visualGenerationContext.palette),
+        get().visualGenerationContext.palette,
       )
     : undefined;
 
@@ -553,6 +567,7 @@ function rollInstrument(
       visualGenerationContext: captureCurrentVisualGenerationContext(
         familyGeneration.strategy,
         familyGeneration.palette,
+        familyGeneration.preset,
       ),
     });
   }
@@ -577,11 +592,10 @@ function rollVisualSection(
     useInstrumentStore.getState(),
     visualRandomizerOverride,
   )
-    ? createVisualFamilyGeneration(
-        'any',
-        resolveVisualFamilyBackground(locks.backgroundColor),
+    ? createGlobalVisualGeneration(
+        locks,
         focus,
-        getKeptPalette(locks, get().visualGenerationContext.palette),
+        get().visualGenerationContext.palette,
       )
     : undefined;
 
@@ -600,6 +614,7 @@ function rollVisualSection(
       visualGenerationContext: captureCurrentVisualGenerationContext(
         familyGeneration.strategy,
         familyGeneration.palette,
+        familyGeneration.preset,
       ),
     });
   }
@@ -629,6 +644,7 @@ function createInitialVisualGenerationContext() {
 function captureCurrentVisualGenerationContext(
   familyStrategy: VisualFamilyStrategyId,
   palette?: VisualPalette,
+  preset?: VisualPreset,
 ) {
   const state = useInstrumentStore.getState();
 
@@ -637,6 +653,7 @@ function captureCurrentVisualGenerationContext(
     backgroundColor: state.backgroundColor,
     familyStrategy,
     palette,
+    preset,
     trailGradientStops: state.trailGradientStops,
   });
 }

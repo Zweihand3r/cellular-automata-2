@@ -1,5 +1,6 @@
 import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
 import {
+  getPhaseLengthScale,
   rollPhaseLengthScale,
   scalePhaseLengths,
 } from '../../visual/phaseLengthScale';
@@ -183,6 +184,8 @@ function createRandomVisualPatch(
       instrumentId: '2d',
       backgroundColor: visualFamilyPlan?.backgroundColor,
       palette: visualFamilyPlan?.palette,
+      preset: visualFamilyPlan?.preset,
+      presetLengthScale: getPhaseLengthScale(state.gridMetrics),
       stateCount,
       strategy,
       trailOnset,

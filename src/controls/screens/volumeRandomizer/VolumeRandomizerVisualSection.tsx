@@ -54,6 +54,8 @@ export function VolumeRandomizerVisualSection() {
         options={VISUAL_FAMILY_STRATEGIES}
         summary={formatVisualGenerationContext(
           randomizer.visualGenerationContext.familyStrategy,
+          randomizer.visualGenerationContext.preset,
+          { age: state.ageGradientStops, trails: state.trailGradientStops },
         )}
         value={randomizer.strategies.visualFamily}
         onChange={(strategy) => randomizer.setRandomizerStrategy('visualFamily', strategy)}

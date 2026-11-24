@@ -17,6 +17,7 @@ import type { RefractoryLayerStyleId } from '../visual/refractoryLayerRandomizer
 import type { TonalGradientStyleId } from '../visual/tonalGradientGenerator';
 import type { SeedAgeStampMode } from './seedOptions';
 import type { VisualCompositionId } from './visualCompositions';
+import type { VisualPresetId } from './visualFamilyPresets';
 import type { LayerGradientStyleId, VisualFamilyStrategyId } from './visualPresets';
 import type {
   VolumeProceduralRuleProfileId,
@@ -32,6 +33,12 @@ type VisualRollConfig<Focus extends string> = {
   familyStrategyWeights: ByFocus<Focus, Weights<VisualFamilyStrategyId>>;
   // Recipe shuffles (the Recipe selector's Any) and focus-free picks.
   recipeShuffleWeights: Weights<VisualFamilyStrategyId>;
+  // Chance a global or Visual section roll applies a visual preset instead of
+  // generating a look; presets never roll while colors are locked.
+  presetChance: ByFocus<Focus, number>;
+  // Presets roll by their recipe's weight in the focus, shared among the
+  // recipe's presets, times these boosts for presets that suit the focus.
+  presetBoosts: ByFocus<Focus, Partial<Record<VisualPresetId, number>>>;
   ageArchetypeWeights: Weights<LayerGradientStyleId>;
   refractoryArchetypeWeights: Weights<RefractoryLayerStyleId>;
   trailsArchetypeWeights: Weights<LayerGradientStyleId>;
@@ -614,6 +621,39 @@ export const RANDOMIZER_CONFIG = {
         organic: ORGANIC_FAMILY_STRATEGY_WEIGHTS,
       },
       recipeShuffleWeights: RECIPE_SHUFFLE_WEIGHTS,
+      // Global and Visual section rolls apply a preset now and then; Random
+      // less often.
+      presetChance: {
+        random: 0.1, maze: 0.2, bloom: 0.2, circuit: 0.2, traces: 0.2,
+        domains: 0.2, waves: 0.2, structured: 0.2, kaleidoscope: 0.2,
+        organic: 0.2,
+      },
+      // Presets that suit a focus beyond their recipe's weight: neon lines
+      // on mazes and circuits, green rain on traces (its best match), crisp
+      // pixel greens on structured pictures, sea colors on organic ones.
+      presetBoosts: {
+        random: {},
+        maze: {
+          'light-grid': 3, 'yellow-duel': 3, 'red-visor': 3,
+          'handheld-green': 2,
+        },
+        bloom: { 'comet-wake': 2, 'outrun-sunset': 2 },
+        circuit: {
+          'light-grid': 3, 'yellow-duel': 2, 'red-visor': 2,
+          'handheld-green': 2, 'blueprint-scar-family': 2,
+        },
+        traces: { 'digital-rain': 8, 'blood-on-snow': 2 },
+        domains: { 'ocean-current-family': 2 },
+        waves: { 'comet-wake': 2, ghost: 2 },
+        structured: {
+          'handheld-green': 2, 'blueprint-scar-family': 2, 'twin-portals': 2,
+          cga: 2,
+        },
+        kaleidoscope: { cga: 2, 'spectrum-plasma': 2, vaporwave: 2 },
+        organic: {
+          'ocean-current-family': 2, 'aurora-loop-family': 2, vaporwave: 2,
+        },
+      },
       // Age and Trails style weights for their Any shuffles.
       ageArchetypeWeights: {
         rise: 0.2, fade: 0.2, ring: 0.1, shift: 0.1, pulse: 0.25,
@@ -1183,6 +1223,22 @@ export const RANDOMIZER_CONFIG = {
         terrace: 1,
         tide: 1,
         ember: 1,
+      },
+      // Global and Visual section rolls apply a preset now and then; Random
+      // less often.
+      presetChance: {
+        random: 0.1, structured: 0.2, kaleidoscope: 0.2, organic: 0.2,
+        crystal: 0.2, bursts: 0.2, fractals: 0.2,
+      },
+      // Presets that suit a focus beyond their recipe's weight.
+      presetBoosts: {
+        random: {},
+        structured: { 'handheld-green': 2, 'twin-portals': 2 },
+        kaleidoscope: { cga: 2, 'spectrum-plasma': 2 },
+        organic: { 'ocean-current-family': 2, vaporwave: 2 },
+        crystal: { 'light-grid': 2, 'handheld-green': 2 },
+        bursts: { ember: 2, 'starburst-echo': 2 },
+        fractals: { ghost: 2 },
       },
       // Age and Trails style weights for their Any shuffles.
       ageArchetypeWeights: {

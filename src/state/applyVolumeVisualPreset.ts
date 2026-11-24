@@ -28,6 +28,7 @@ export function applyVolumeVisualPreset(preset: VisualPreset) {
       ageGradientStops: preset.ageGradientStops,
       backgroundColor: preset.backgroundColor,
       familyStrategy: preset.strategy,
+      preset,
       trailGradientStops: preset.trailGradientStops,
     }),
   });

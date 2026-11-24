@@ -399,6 +399,20 @@ focus weights; if the focus weights none, any composition can roll. Focuses
 whose compositions never show a layer give its lead recipes no weight (Volume
 Bursts has no trails, so no Burn-in or Afterimage).
 
+Global and Visual section rolls apply a [visual
+preset](../../visual/README.md#profiles-presets-and-composition) instead of
+generating a look with each focus's `presetChance` (one roll in five; Random
+one in ten), and never while the Background lock or a Palette lock keeps
+colors. A preset rolls by its recipe's weight in the focus, shared among that
+recipe's presets so recipes with many presets roll no more often, times the
+focus's `presetBoosts` for presets that suit it (Digital Rain on Traces, neon
+lines on Maze and Circuit). The focus still rolls the composition (keeping the
+preset recipe's lead layer); the preset brings its Background, Alive color,
+gradients, loops, and lengths at the grid's full scale, keeping length and loop
+locks. Its rebuilt palette and recipe become the generation context, and the
+Recipe summary names the preset ("Active: Rise/Fall · Blood on Snow") while its
+gradients still show. Recipe shuffles never roll presets.
+
 Cell sizing (2D and Volume) and 2.5D heights read the same per-cell phase as
 the gradients, so every visual roll that changes a layer's gradient, its loop,
 or the background carries that layer's sizing and height mode with it
