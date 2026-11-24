@@ -33,7 +33,7 @@ export type RandomVisualFamily = {
 
 export type RandomVisualFamilyOptions = {
   instrumentId: RandomizerInstrumentId;
-  // Omitted: drawn from the Random focus's weights.
+  // Omitted: drawn from the even recipe shuffle weights.
   strategy?: VisualFamilyStrategyId;
   backgroundColor?: string;
   // Omitted: a fresh palette for the style.
@@ -47,7 +47,7 @@ export type RandomVisualFamilyOptions = {
 export function createRandomVisualFamily({
   instrumentId,
   strategy = pickWeightedKey(
-    RANDOMIZER_CONFIG[instrumentId].visual.familyStrategyWeights.random,
+    RANDOMIZER_CONFIG[instrumentId].visual.recipeShuffleWeights,
   ),
   backgroundColor = createRandomBackgroundColor(),
   palette,

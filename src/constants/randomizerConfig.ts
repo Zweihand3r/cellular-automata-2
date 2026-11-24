@@ -28,9 +28,10 @@ type ByFocus<Focus extends string, T> = Readonly<Record<Focus, T>>;
 
 type VisualRollConfig<Focus extends string> = {
   compositionWeights: ByFocus<Focus, Weights<VisualCompositionId>>;
-  // Global and section rolls pick the recipe from their focus's
-  // weights; Recipe shuffles use Random's.
+  // Global and section rolls pick the recipe from their focus's weights.
   familyStrategyWeights: ByFocus<Focus, Weights<VisualFamilyStrategyId>>;
+  // Recipe shuffles (the Recipe selector's Any) and focus-free picks.
+  recipeShuffleWeights: Weights<VisualFamilyStrategyId>;
   ageArchetypeWeights: Weights<LayerGradientStyleId>;
   refractoryArchetypeWeights: Weights<RefractoryLayerStyleId>;
   trailsArchetypeWeights: Weights<LayerGradientStyleId>;
@@ -170,33 +171,49 @@ const GROWTH_COMPOSITION_WEIGHTS = {
   'all-layers': 25,
 } as const satisfies Weights<VisualCompositionId>;
 
-// Recipes not yet weighted for any focus but Random, which draws every
-// style; the global randomizer pass will place them.
-const UNPLACED_RECIPE_WEIGHTS = {
-  scan: 0,
-  contour: 0,
-  wake: 0,
-  afterimage: 0,
-  terrace: 0,
-  tide: 0,
-  ember: 0,
-} as const;
-
-// Growth focuses favour styles whose age gradients are built to loop, so about
-// three in four rolls loop age: Cycle and Loop/Fade always, Plasma in its
-// Swim-loop variant, Burn-in sometimes. The rest lean on long unlooped sweeps;
-// Flare/Echo's short age would only light the growing edge.
-const GROWTH_FAMILY_STRATEGY_WEIGHTS = {
-  cycle: 0.32,
-  'loop-fade': 0.32,
-  plasma: 0.16,
-  'burn-in': 0.08,
+// Maze corridors grow, then hold still: looping age (Cycle, Loop/Fade,
+// Plasma's Swim-loop) repeats rings along them, and Scan and Contour, which
+// need a pattern that holds, run their streaks and lines through it. About
+// half the rolls loop age; Flare/Echo would only light the growing edge.
+const MAZE_FAMILY_STRATEGY_WEIGHTS = {
+  cycle: 0.2,
   'rise-fall': 0.04,
-  divergence: 0.04,
-  heatmap: 0.02,
-  polarity: 0.02,
   'flare-echo': 0,
-  ...UNPLACED_RECIPE_WEIGHTS,
+  'loop-fade': 0.18,
+  'burn-in': 0.06,
+  divergence: 0.03,
+  polarity: 0.02,
+  heatmap: 0.02,
+  plasma: 0.08,
+  scan: 0.12,
+  contour: 0.12,
+  wake: 0.05,
+  afterimage: 0,
+  terrace: 0.03,
+  tide: 0.05,
+  ember: 0,
+} as const satisfies Weights<VisualFamilyStrategyId>;
+
+// Bloom grows blobs with visible fronts, so Wake's halo leads among the
+// newer recipes and Tide keeps grown blobs moving; Scan and Contour suit the
+// blobs once they hold. Looping age (Cycle, Loop/Fade) still leads overall.
+const BLOOM_FAMILY_STRATEGY_WEIGHTS = {
+  cycle: 0.18,
+  'rise-fall': 0.05,
+  'flare-echo': 0,
+  'loop-fade': 0.16,
+  'burn-in': 0.06,
+  divergence: 0.05,
+  polarity: 0.02,
+  heatmap: 0.02,
+  plasma: 0.08,
+  scan: 0.07,
+  contour: 0.06,
+  wake: 0.12,
+  afterimage: 0,
+  terrace: 0.02,
+  tide: 0.08,
+  ember: 0.03,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
 // Pulse and Loop/Fade loop age; Rise and Rise/Fall are long age-led sweeps.
@@ -218,19 +235,26 @@ const CIRCUIT_COMPOSITION_WEIGHTS = {
   'all-layers': 10,
 } as const satisfies Weights<VisualCompositionId>;
 
-// Mostly long unlooped age, so finished bars settle into steady colours; about
-// one roll in five loops age (Cycle, Loop/Fade, Plasma's Swim-loop, Burn-in).
+// Mostly long unlooped age, so finished bars settle into steady colours;
+// Terrace steps and Contour lines suit the lasting bars, and Scan sweeps
+// them. About one roll in four loops age.
 const CIRCUIT_FAMILY_STRATEGY_WEIGHTS = {
-  'rise-fall': 0.22,
-  'burn-in': 0.16,
-  divergence: 0.16,
-  heatmap: 0.12,
-  polarity: 0.12,
-  cycle: 0.08,
-  'loop-fade': 0.08,
-  plasma: 0.06,
+  cycle: 0.05,
+  'rise-fall': 0.18,
   'flare-echo': 0,
-  ...UNPLACED_RECIPE_WEIGHTS,
+  'loop-fade': 0.04,
+  'burn-in': 0.12,
+  divergence: 0.12,
+  polarity: 0.1,
+  heatmap: 0.1,
+  plasma: 0.03,
+  scan: 0.06,
+  contour: 0.08,
+  wake: 0,
+  afterimage: 0,
+  terrace: 0.12,
+  tide: 0,
+  ember: 0,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
 // Age-led tonal styles; Fade and Echo are trail-led.
@@ -251,19 +275,26 @@ const TRACES_COMPOSITION_WEIGHTS = {
   'all-layers': 20,
 } as const satisfies Weights<VisualCompositionId>;
 
-// Long unlooped trails keep old tracks visible; a few styles loop trails so
-// tracks sometimes cycle colour (Cycle, Flare/Echo, Plasma's Swim-loop).
+// Long unlooped trails keep old tracks visible; Ember burns tracks out to ash
+// and Afterimage leaves a ghost behind moving shapes. A few styles loop
+// trails so tracks sometimes cycle colour (Cycle, Flare/Echo, Plasma).
 const TRACES_FAMILY_STRATEGY_WEIGHTS = {
-  'burn-in': 0.22,
-  divergence: 0.2,
-  'rise-fall': 0.18,
-  'loop-fade': 0.12,
-  heatmap: 0.08,
-  polarity: 0.08,
-  cycle: 0.06,
+  cycle: 0.05,
+  'rise-fall': 0.13,
   'flare-echo': 0.03,
+  'loop-fade': 0.1,
+  'burn-in': 0.16,
+  divergence: 0.13,
+  polarity: 0.05,
+  heatmap: 0.06,
   plasma: 0.03,
-  ...UNPLACED_RECIPE_WEIGHTS,
+  scan: 0,
+  contour: 0,
+  wake: 0,
+  afterimage: 0.12,
+  terrace: 0,
+  tide: 0,
+  ember: 0.14,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
 // Trail-led tonal styles (Fade, Echo) and age-and-trails sweeps.
@@ -286,19 +317,25 @@ const DOMAINS_COMPOSITION_WEIGHTS = {
 } as const satisfies Weights<VisualCompositionId>;
 
 // Looped age and trails draw contour rings where borders moved and keep a
-// settled board moving. About two rolls in three loop age, trails, or both
-// (Cycle, Loop/Fade, Flare/Echo, Plasma's Swim-loop, some Burn-in).
+// settled board moving; Tide's two drifting loops do both. About two rolls
+// in three loop age, trails, or both.
 const DOMAINS_FAMILY_STRATEGY_WEIGHTS = {
-  cycle: 0.24,
-  'loop-fade': 0.18,
-  plasma: 0.14,
-  'flare-echo': 0.14,
-  'burn-in': 0.1,
-  'rise-fall': 0.08,
-  divergence: 0.06,
-  heatmap: 0.03,
-  polarity: 0.03,
-  ...UNPLACED_RECIPE_WEIGHTS,
+  cycle: 0.18,
+  'rise-fall': 0.06,
+  'flare-echo': 0.1,
+  'loop-fade': 0.14,
+  'burn-in': 0.08,
+  divergence: 0.05,
+  polarity: 0.02,
+  heatmap: 0.02,
+  plasma: 0.12,
+  scan: 0,
+  contour: 0,
+  wake: 0,
+  afterimage: 0.06,
+  terrace: 0,
+  tide: 0.14,
+  ember: 0.03,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
 // Pulse and Loop/Fade loop age; Echo and Flare/Echo loop trails.
@@ -319,18 +356,25 @@ const STRUCTURED_COMPOSITION_WEIGHTS = {
   'all-layers': 25,
 } as const satisfies Weights<VisualCompositionId>;
 
-// Crisp sweeps first; looping styles stay rare.
+// Crisp sweeps first: Rise/Fall, Terrace steps, Divergence, and the tonal
+// ramps; Contour draws hard lines. Looping styles stay rare.
 const STRUCTURED_FAMILY_STRATEGY_WEIGHTS = {
-  'rise-fall': 0.25,
-  divergence: 0.2,
-  polarity: 0.15,
-  heatmap: 0.15,
-  'burn-in': 0.1,
-  cycle: 0.05,
-  'loop-fade': 0.05,
-  'flare-echo': 0.05,
+  cycle: 0.03,
+  'rise-fall': 0.2,
+  'flare-echo': 0.02,
+  'loop-fade': 0.03,
+  'burn-in': 0.08,
+  divergence: 0.16,
+  polarity: 0.12,
+  heatmap: 0.12,
   plasma: 0,
-  ...UNPLACED_RECIPE_WEIGHTS,
+  scan: 0,
+  contour: 0.08,
+  wake: 0,
+  afterimage: 0,
+  terrace: 0.16,
+  tide: 0,
+  ember: 0,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
 // Unlooped, high-contrast tonal styles.
@@ -352,19 +396,26 @@ const WAVES_COMPOSITION_WEIGHTS = {
   'all-layers': 20,
 } as const satisfies Weights<VisualCompositionId>;
 
-// A broad mix; trail loops (Cycle, Flare/Echo, Plasma's Swim-loop) add rings
-// beyond the refractory bands.
+// A broad mix around the moving fronts: Wake's halo trails each front,
+// Afterimage echoes it after the refractory band, and trail loops (Cycle,
+// Flare/Echo, Plasma's Swim-loop) add rings beyond the bands.
 const WAVES_FAMILY_STRATEGY_WEIGHTS = {
-  cycle: 0.15,
-  'flare-echo': 0.15,
-  'rise-fall': 0.15,
-  plasma: 0.1,
-  'burn-in': 0.1,
-  divergence: 0.1,
-  heatmap: 0.1,
-  polarity: 0.1,
-  'loop-fade': 0.05,
-  ...UNPLACED_RECIPE_WEIGHTS,
+  cycle: 0.12,
+  'rise-fall': 0.1,
+  'flare-echo': 0.12,
+  'loop-fade': 0.04,
+  'burn-in': 0.08,
+  divergence: 0.08,
+  polarity: 0.06,
+  heatmap: 0.06,
+  plasma: 0.08,
+  scan: 0,
+  contour: 0,
+  wake: 0.12,
+  afterimage: 0.1,
+  terrace: 0,
+  tide: 0.04,
+  ember: 0,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
 // Trail-led styles first; the rest stay possible.
@@ -386,19 +437,25 @@ const ORGANIC_COMPOSITION_WEIGHTS = {
   'all-layers': 20,
 } as const satisfies Weights<VisualCompositionId>;
 
-// Smooth, looping styles first (Plasma, Loop/Fade, Cycle); crisp sweeps stay
-// rare.
+// Smooth, looping styles first (Plasma, Loop/Fade, Tide, Cycle); Ember
+// smoulders where veins die back. Crisp sweeps stay rare.
 const ORGANIC_FAMILY_STRATEGY_WEIGHTS = {
-  plasma: 0.2,
-  'loop-fade': 0.2,
-  cycle: 0.2,
-  'burn-in': 0.1,
-  'rise-fall': 0.1,
-  'flare-echo': 0.1,
-  divergence: 0.05,
-  heatmap: 0.025,
-  polarity: 0.025,
-  ...UNPLACED_RECIPE_WEIGHTS,
+  cycle: 0.14,
+  'rise-fall': 0.07,
+  'flare-echo': 0.07,
+  'loop-fade': 0.16,
+  'burn-in': 0.07,
+  divergence: 0.04,
+  polarity: 0.02,
+  heatmap: 0.02,
+  plasma: 0.16,
+  scan: 0,
+  contour: 0,
+  wake: 0,
+  afterimage: 0.03,
+  terrace: 0,
+  tide: 0.16,
+  ember: 0.06,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
 // Looping and fading tonal styles; no hard contrast.
@@ -421,16 +478,22 @@ const BROAD_COMPOSITION_WEIGHTS = {
 } as const satisfies Weights<VisualCompositionId>;
 
 const BROAD_FAMILY_STRATEGY_WEIGHTS = {
-  cycle: 0.14,
-  'rise-fall': 0.16,
-  'flare-echo': 0.13,
-  'loop-fade': 0.13,
-  'burn-in': 0.1,
-  divergence: 0.12,
-  polarity: 0.1,
-  heatmap: 0.07,
-  plasma: 0.05,
-  ...UNPLACED_RECIPE_WEIGHTS,
+  cycle: 0.1,
+  'rise-fall': 0.1,
+  'flare-echo': 0.08,
+  'loop-fade': 0.08,
+  'burn-in': 0.07,
+  divergence: 0.09,
+  polarity: 0.08,
+  heatmap: 0.06,
+  plasma: 0.06,
+  scan: 0,
+  contour: 0,
+  wake: 0.05,
+  afterimage: 0.04,
+  terrace: 0.08,
+  tide: 0.06,
+  ember: 0.05,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
 // Random draws everything at even weights, with no regard for the rule or
@@ -448,7 +511,29 @@ const RANDOM_COMPOSITION_WEIGHTS = {
   'all-layers': 1,
 } as const satisfies Weights<VisualCompositionId>;
 
+// Random rolls leave out Scan and Contour, whose streaks and lines need a
+// pattern that holds; on a random rule they mostly flicker.
 const RANDOM_FAMILY_STRATEGY_WEIGHTS = {
+  cycle: 1,
+  'rise-fall': 1,
+  'flare-echo': 1,
+  'loop-fade': 1,
+  'burn-in': 1,
+  divergence: 1,
+  polarity: 1,
+  heatmap: 1,
+  plasma: 1,
+  scan: 0,
+  contour: 0,
+  wake: 1,
+  afterimage: 1,
+  terrace: 1,
+  tide: 1,
+  ember: 1,
+} as const satisfies Weights<VisualFamilyStrategyId>;
+
+// Recipe shuffles explore: every recipe at even weight, whatever the focus.
+const RECIPE_SHUFFLE_WEIGHTS = {
   cycle: 1,
   'rise-fall': 1,
   'flare-echo': 1,
@@ -518,8 +603,8 @@ export const RANDOMIZER_CONFIG = {
       },
       familyStrategyWeights: {
         random: RANDOM_FAMILY_STRATEGY_WEIGHTS,
-        maze: GROWTH_FAMILY_STRATEGY_WEIGHTS,
-        bloom: GROWTH_FAMILY_STRATEGY_WEIGHTS,
+        maze: MAZE_FAMILY_STRATEGY_WEIGHTS,
+        bloom: BLOOM_FAMILY_STRATEGY_WEIGHTS,
         circuit: CIRCUIT_FAMILY_STRATEGY_WEIGHTS,
         traces: TRACES_FAMILY_STRATEGY_WEIGHTS,
         domains: DOMAINS_FAMILY_STRATEGY_WEIGHTS,
@@ -528,6 +613,7 @@ export const RANDOMIZER_CONFIG = {
         kaleidoscope: BROAD_FAMILY_STRATEGY_WEIGHTS,
         organic: ORGANIC_FAMILY_STRATEGY_WEIGHTS,
       },
+      recipeShuffleWeights: RECIPE_SHUFFLE_WEIGHTS,
       // Age and Trails style weights for their Any shuffles.
       ageArchetypeWeights: {
         rise: 0.2, fade: 0.2, ring: 0.1, shift: 0.1, pulse: 0.25,
@@ -939,6 +1025,7 @@ export const RANDOMIZER_CONFIG = {
         },
       },
       familyStrategyWeights: {
+        // Random rolls leave out Scan and Contour, as in 2D.
         random: {
           cycle: 1,
           'rise-fall': 1,
@@ -949,95 +1036,151 @@ export const RANDOMIZER_CONFIG = {
           polarity: 1,
           heatmap: 1,
           plasma: 1,
-          scan: 1,
-          contour: 1,
+          scan: 0,
+          contour: 0,
           wake: 1,
           afterimage: 1,
           terrace: 1,
           tide: 1,
           ember: 1,
         },
-        // Crisp sweeps first; looping styles stay rare.
+        // Crisp sweeps first: Rise/Fall, Terrace steps, Divergence, and the
+        // tonal ramps; Contour draws hard lines. Looping styles stay rare.
         structured: {
-          'rise-fall': 0.25,
-          divergence: 0.2,
-          polarity: 0.15,
-          heatmap: 0.15,
-          'burn-in': 0.1,
-          cycle: 0.05,
-          'loop-fade': 0.05,
-          'flare-echo': 0.05,
+          cycle: 0.03,
+          'rise-fall': 0.2,
+          'flare-echo': 0.02,
+          'loop-fade': 0.03,
+          'burn-in': 0.08,
+          divergence: 0.16,
+          polarity: 0.12,
+          heatmap: 0.12,
           plasma: 0,
-          ...UNPLACED_RECIPE_WEIGHTS,
+          scan: 0,
+          contour: 0.08,
+          wake: 0,
+          afterimage: 0,
+          terrace: 0.16,
+          tide: 0,
+          ember: 0,
         },
         kaleidoscope: {
-          cycle: 0.14,
-          'rise-fall': 0.16,
-          'flare-echo': 0.13,
-          'loop-fade': 0.13,
-          'burn-in': 0.1,
-          divergence: 0.12,
-          polarity: 0.1,
-          heatmap: 0.07,
-          plasma: 0.05,
-          ...UNPLACED_RECIPE_WEIGHTS,
-        },
-        // Smooth, looping styles first (Plasma, Loop/Fade, Cycle).
-        organic: {
-          plasma: 0.2,
-          'loop-fade': 0.2,
-          cycle: 0.2,
-          'burn-in': 0.1,
+          cycle: 0.1,
           'rise-fall': 0.1,
-          'flare-echo': 0.1,
-          divergence: 0.05,
-          heatmap: 0.025,
-          polarity: 0.025,
-          ...UNPLACED_RECIPE_WEIGHTS,
+          'flare-echo': 0.08,
+          'loop-fade': 0.08,
+          'burn-in': 0.07,
+          divergence: 0.09,
+          polarity: 0.08,
+          heatmap: 0.06,
+          plasma: 0.06,
+          scan: 0,
+          contour: 0,
+          wake: 0.05,
+          afterimage: 0.04,
+          terrace: 0.08,
+          tide: 0.06,
+          ember: 0.05,
+        },
+        // Smooth, looping styles first (Plasma, Loop/Fade, Tide, Cycle).
+        organic: {
+          cycle: 0.14,
+          'rise-fall': 0.07,
+          'flare-echo': 0.07,
+          'loop-fade': 0.16,
+          'burn-in': 0.07,
+          divergence: 0.04,
+          polarity: 0.02,
+          heatmap: 0.02,
+          plasma: 0.16,
+          scan: 0,
+          contour: 0,
+          wake: 0,
+          afterimage: 0.03,
+          terrace: 0,
+          tide: 0.16,
+          ember: 0.06,
         },
         // Mostly looping age, so growth rings repeat across a grown crystal,
-        // as in 2D Bloom and Maze.
+        // as in 2D Maze; a grown crystal holds still, so Contour draws its
+        // growth lines and Scan sweeps it.
         crystal: {
-          cycle: 0.32,
-          'loop-fade': 0.32,
-          plasma: 0.16,
-          'burn-in': 0.08,
+          cycle: 0.2,
           'rise-fall': 0.04,
-          divergence: 0.04,
-          heatmap: 0.02,
-          polarity: 0.02,
           'flare-echo': 0,
-          ...UNPLACED_RECIPE_WEIGHTS,
+          'loop-fade': 0.18,
+          'burn-in': 0.06,
+          divergence: 0.04,
+          polarity: 0.02,
+          heatmap: 0.02,
+          plasma: 0.08,
+          scan: 0.1,
+          contour: 0.14,
+          wake: 0.05,
+          afterimage: 0,
+          terrace: 0.05,
+          tide: 0.02,
+          ember: 0,
         },
         // Each burst is born at once, so age colours how far a burst has
-        // spread and how long its embers have lasted; bright, flaring
-        // styles lead.
+        // spread and how long its embers have lasted: flaring styles, Ember's
+        // burn-out, and Wake's halo behind the spreading shell lead.
         bursts: {
-          'flare-echo': 0.2,
-          'burn-in': 0.15,
-          'rise-fall': 0.15,
-          cycle: 0.1,
-          'loop-fade': 0.1,
-          plasma: 0.1,
-          divergence: 0.1,
-          heatmap: 0.05,
+          cycle: 0.06,
+          'rise-fall': 0.1,
+          'flare-echo': 0.16,
+          'loop-fade': 0.06,
+          'burn-in': 0.1,
+          divergence: 0.06,
           polarity: 0.05,
-          ...UNPLACED_RECIPE_WEIGHTS,
+          heatmap: 0.05,
+          plasma: 0.06,
+          scan: 0,
+          contour: 0,
+          wake: 0.14,
+          afterimage: 0,
+          terrace: 0,
+          tide: 0,
+          ember: 0.16,
         },
         // Trails colour how recently each cell was alive; echoing and fading
-        // styles lead.
+        // styles lead, Afterimage among them.
         fractals: {
-          'flare-echo': 0.25,
-          'loop-fade': 0.15,
-          'rise-fall': 0.15,
-          cycle: 0.1,
-          plasma: 0.1,
-          'burn-in': 0.1,
-          divergence: 0.05,
-          heatmap: 0.05,
-          polarity: 0.05,
-          ...UNPLACED_RECIPE_WEIGHTS,
+          cycle: 0.08,
+          'rise-fall': 0.12,
+          'flare-echo': 0.2,
+          'loop-fade': 0.12,
+          'burn-in': 0.08,
+          divergence: 0.04,
+          polarity: 0.02,
+          heatmap: 0.02,
+          plasma: 0.08,
+          scan: 0,
+          contour: 0,
+          wake: 0,
+          afterimage: 0.14,
+          terrace: 0,
+          tide: 0,
+          ember: 0.1,
         },
+      },
+      recipeShuffleWeights: {
+        cycle: 1,
+        'rise-fall': 1,
+        'flare-echo': 1,
+        'loop-fade': 1,
+        'burn-in': 1,
+        divergence: 1,
+        polarity: 1,
+        heatmap: 1,
+        plasma: 1,
+        scan: 1,
+        contour: 1,
+        wake: 1,
+        afterimage: 1,
+        terrace: 1,
+        tide: 1,
+        ember: 1,
       },
       // Age and Trails style weights for their Any shuffles.
       ageArchetypeWeights: {

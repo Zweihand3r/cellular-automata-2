@@ -216,7 +216,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
         const familyGeneration = createVisualFamilyGeneration(
           strategies.visualFamily,
           useInstrumentStore.getState().backgroundColor,
-          'random',
+          null,
           getKeptPalette(locks, get().visualGenerationContext.palette),
         );
 
@@ -461,19 +461,22 @@ function applyRuleRandomizerPatch(
   applyInstrumentRandomizerPatch('rule-randomizer', () => patch);
 }
 
-// Global and section rolls pass 'any' with the Focus; Recipe shuffles
-// pass the selector with Random, whose weights serve their 'any'. Locked
-// layers' palettes carry over.
+// Global and section rolls pass 'any' with the Focus and use its weights;
+// Recipe shuffles pass the selector and use the even shuffle weights for
+// 'any'. Locked layers' palettes carry over.
 function createVisualFamilyGeneration(
   selection: VisualFamilyStrategySelection,
   backgroundColor: string,
-  focus: InstrumentRandomizerFocus,
+  // null: a Recipe shuffle.
+  focus: InstrumentRandomizerFocus | null,
   keptPalette?: KeptPalette,
 ) {
   return createVisualFamilyGenerationPlan(
     resolveVisualFamilyStrategy(
       selection,
-      RANDOMIZER_CONFIG['2d'].visual.familyStrategyWeights[focus],
+      focus === null
+        ? RANDOMIZER_CONFIG['2d'].visual.recipeShuffleWeights
+        : RANDOMIZER_CONFIG['2d'].visual.familyStrategyWeights[focus],
     ),
     backgroundColor,
     keptPalette,

@@ -382,13 +382,17 @@ every lock.
 
 Global and section rolls pick the recipe (and, with lineage colours,
 the tonal style) from their focus's `familyStrategyWeights` and
-`tonal.styleWeights`; the style generates its own timing. Recipe and
-Tonal style shuffles use Random's weights for 'any'. The seven newer visual
-style recipes (Scan, Contour, Wake, Afterimage, Terrace, Tide, Ember) are
-weighted in Random only (`UNPLACED_RECIPE_WEIGHTS` holds them at zero
-elsewhere), so they reach global rolls through Random and 'any' shuffles until
-a focus pass places them; Streak-led ones (Scan, Contour) belong to growth
-focuses such as Maze and Bloom, whose patterns hold still.
+`tonal.styleWeights`; the style generates its own timing. Recipe shuffles use
+`recipeShuffleWeights` for 'any': every recipe at even weight, whatever the
+focus. Tonal style shuffles use Random's tonal weights. Each focus leans toward
+the recipes its patterns show best, as the comments beside its weights say:
+Maze and Bloom (separate records) loop age and add Scan, Contour, and Wake;
+Circuit and Structured favour crisp sweeps and Terrace; Traces favours Ember
+and Afterimage; Domains and Organic favour looping styles and Tide; Waves
+favours Wake and Afterimage. Scan and Contour (streaks and birth lines) roll
+only in focuses whose patterns hold still (2D Maze, Bloom, Circuit,
+Structured; Volume Crystal, Structured), never in Random rolls, where they
+mostly flicker.
 
 Cell sizing (2D and Volume) and 2.5D heights read the same per-cell phase as
 the gradients, so every visual roll that changes a layer's gradient, its loop,

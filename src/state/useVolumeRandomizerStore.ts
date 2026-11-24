@@ -178,7 +178,7 @@ export const useVolumeRandomizerStore = create<VolumeRandomizerStore>()(
         const familyPlan = createVolumeVisualFamilyGeneration(
           strategies.visualFamily,
           useVolumeInstrumentStore.getState().backgroundColor,
-          'random',
+          null,
           getKeptPalette(locks, get().visualGenerationContext.palette),
         );
         applyVolumeVisualRandomizerPatch(get().locks, 'visual-randomizer', (state) =>
@@ -483,18 +483,22 @@ function rollVolumeVisualSection(
   });
 }
 
-// Global and section rolls pass 'any' with the focus they use; Recipe
-// shuffles pass the selector with Random, whose weights serve their 'any'.
+// Global and section rolls pass 'any' with the focus they use and its
+// weights; Recipe shuffles pass the selector and use the even shuffle weights
+// for 'any'.
 function createVolumeVisualFamilyGeneration(
   selection: VisualFamilyStrategySelection,
   backgroundColor: string,
-  focus: VolumeRandomizerFocus,
+  // null: a Recipe shuffle.
+  focus: VolumeRandomizerFocus | null,
   keptPalette?: KeptPalette,
 ) {
   return createVisualFamilyGenerationPlan(
     resolveVisualFamilyStrategy(
       selection,
-      RANDOMIZER_CONFIG['3d'].visual.familyStrategyWeights[focus],
+      focus === null
+        ? RANDOMIZER_CONFIG['3d'].visual.recipeShuffleWeights
+        : RANDOMIZER_CONFIG['3d'].visual.familyStrategyWeights[focus],
     ),
     backgroundColor,
     keptPalette,
