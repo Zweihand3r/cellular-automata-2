@@ -82,6 +82,8 @@ Each recipe (internally a family strategy) is defined in
   four; Contour's two-color lines leave Age two spares.
   Forms can share one length (Polarity, Heatmap) or set Trails' length as a
   ratio of Age's (Tide).
+- Optionally, the layer its look rests on (`lead`), which global rolls keep
+  visible ([randomizer](../state/randomizer/README.md#visuals-and-ownership)).
 - The Refractory bridge it uses: one of the nine refractory color paths in
   [visualFamilyRefractoryGenerator.ts](visualFamilyRefractoryGenerator.ts),
   named for the style each was made for.

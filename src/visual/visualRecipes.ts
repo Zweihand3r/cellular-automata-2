@@ -4,6 +4,7 @@ import type {
   LayerGradientSpec,
   LengthRange,
 } from './layerGradientRandomizer';
+import type { VisualFamilyLayer } from './visualFamilyColorGenerator';
 import type { VisualFamilyRefractoryBridgeId } from './visualFamilyRefractoryGenerator';
 import type {
   PaletteColors,
@@ -37,6 +38,9 @@ export type VisualRecipe = {
   palette: PaletteSpec;
   forms: readonly VisualRecipeForm[];
   refractory: VisualFamilyRefractoryBridgeId;
+  // The layer the recipe's look rests on; global rolls pick a composition
+  // that shows it. Omitted: both layers carry it.
+  lead?: VisualFamilyLayer;
 };
 
 type LayerSwatchIds = readonly [SwatchId, SwatchId, SwatchId, SwatchId];
@@ -158,6 +162,7 @@ export const VISUAL_RECIPES: Record<VisualFamilyStrategyId, VisualRecipe> = {
       },
     }],
     refractory: 'loop-fade',
+    lead: 'age',
   },
   // A quiet Age swell; vivid Trails burn in the longer cells stay dead.
   'burn-in': {
@@ -188,6 +193,7 @@ export const VISUAL_RECIPES: Record<VisualFamilyStrategyId, VisualRecipe> = {
       },
     }],
     refractory: 'burn-in',
+    lead: 'trails',
   },
   // Both layers branch from one shared color, through its mid tone, in
   // opposite hue directions, either splitting from it or converging on it.
@@ -323,6 +329,7 @@ export const VISUAL_RECIPES: Record<VisualFamilyStrategyId, VisualRecipe> = {
       },
     }],
     refractory: 'flare-echo',
+    lead: 'age',
   },
   // Thin, hard birth-time lines repeat across a grown pattern, like contour
   // lines on a map; Trails linger and fade. The lines take two colors, so
@@ -355,6 +362,7 @@ export const VISUAL_RECIPES: Record<VisualFamilyStrategyId, VisualRecipe> = {
       },
     }],
     refractory: 'rise-fall',
+    lead: 'age',
   },
   // Only the growth front and a halo behind it glow, peaking at a3; Trails
   // fade from the halo's peak.
@@ -388,6 +396,7 @@ export const VISUAL_RECIPES: Record<VisualFamilyStrategyId, VisualRecipe> = {
       },
     }],
     refractory: 'rise-fall',
+    lead: 'age',
   },
   // Cells flash at birth; a ghost of them reappears a while after they die.
   afterimage: {
@@ -417,6 +426,7 @@ export const VISUAL_RECIPES: Record<VisualFamilyStrategyId, VisualRecipe> = {
       },
     }],
     refractory: 'flare-echo',
+    lead: 'trails',
   },
   // Stepped, poster-like bands: a crisp Age rise and a crisp Trails shift
   // from its peak.

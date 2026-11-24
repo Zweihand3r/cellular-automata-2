@@ -17,6 +17,7 @@ import {
   selectIndexedLineageControlsAvailable,
   selectMaximumActiveRuleStateCount,
 } from '../instrument/selectors';
+import { getRecipeLeadLayer } from '../../visual/visualRecipeGenerator';
 import {
   createRandomVisualFamilyPatch,
   resolveVisualFamilyStrategy,
@@ -49,7 +50,8 @@ const TONAL_REFRACTORY_STYLES: Record<
 
 // Global and section rolls ignore the Recipe and Tonal style
 // selectors. Each focus shapes the look through its own weights for layer
-// composition and recipe; the chosen style keeps its own timing.
+// composition and recipe; the composition keeps the recipe's lead layer on,
+// and the chosen style keeps its own timing.
 export function createGlobalVisualPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
@@ -153,6 +155,11 @@ function createRandomVisualPatch(
   visualFamilyPlan?: VisualFamilyGenerationPlan,
 ): Partial<InstrumentState> {
   const stateCount = selectMaximumActiveRuleStateCount(state);
+  const strategy = visualFamilyPlan?.strategy
+    ?? resolveVisualFamilyStrategy(
+      'any',
+      RANDOMIZER_CONFIG['2d'].visual.familyStrategyWeights[focus],
+    );
   const composition = locks.composition
     ? {
         trailOnset: state.trailOnset,
@@ -162,6 +169,7 @@ function createRandomVisualPatch(
         afterRefractoryChance:
           RANDOMIZER_CONFIG['2d'].visual.afterRefractoryChance[focus],
         currentTrailOnset: state.trailOnset,
+        leadLayer: getRecipeLeadLayer(strategy),
         stateCount,
         weights: RANDOMIZER_CONFIG['2d'].visual.compositionWeights[focus],
       });
@@ -176,11 +184,7 @@ function createRandomVisualPatch(
       backgroundColor: visualFamilyPlan?.backgroundColor,
       palette: visualFamilyPlan?.palette,
       stateCount,
-      strategy: visualFamilyPlan?.strategy
-        ?? resolveVisualFamilyStrategy(
-          'any',
-          RANDOMIZER_CONFIG['2d'].visual.familyStrategyWeights[focus],
-        ),
+      strategy,
       trailOnset,
       lengthScale: rollPhaseLengthScale(state.gridMetrics),
     },

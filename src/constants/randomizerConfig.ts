@@ -1124,24 +1124,26 @@ export const RANDOMIZER_CONFIG = {
         },
         // Each burst is born at once, so age colours how far a burst has
         // spread and how long its embers have lasted: flaring styles, Ember's
-        // burn-out, and Wake's halo behind the spreading shell lead.
+        // burn-out, and Wake's halo behind the spreading shell lead. Bursts
+        // never show trails, so the trail-led recipes (Burn-in, Afterimage)
+        // stay out.
         bursts: {
           cycle: 0.06,
           'rise-fall': 0.1,
-          'flare-echo': 0.16,
+          'flare-echo': 0.2,
           'loop-fade': 0.06,
-          'burn-in': 0.1,
+          'burn-in': 0,
           divergence: 0.06,
           polarity: 0.05,
           heatmap: 0.05,
           plasma: 0.06,
           scan: 0,
           contour: 0,
-          wake: 0.14,
+          wake: 0.17,
           afterimage: 0,
           terrace: 0,
           tide: 0,
-          ember: 0.16,
+          ember: 0.19,
         },
         // Trails colour how recently each cell was alive; echoing and fading
         // styles lead, Afterimage among them.

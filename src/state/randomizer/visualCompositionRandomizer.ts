@@ -21,14 +21,18 @@ export type RandomVisualComposition = {
 };
 
 // Callers resolve focus-specific weights and chances from their own config.
+// A recipe's lead layer narrows the pick to compositions that show it, among
+// those the focus weights; when it weights none, any composition can roll.
 export function createRandomVisualComposition({
   afterRefractoryChance,
   currentTrailOnset,
+  leadLayer,
   stateCount,
   weights,
 }: {
   afterRefractoryChance: number;
   currentTrailOnset: TrailOnset;
+  leadLayer?: 'age' | 'trails';
   stateCount: number;
   weights: Weights<VisualCompositionId>;
 }): RandomVisualComposition {
@@ -36,8 +40,17 @@ export function createRandomVisualComposition({
   const candidates = VISUAL_COMPOSITION_RECIPES.filter(({ visualLayers }) => (
     refractoryAvailable || !visualLayers.refractory
   )).map(({ id }) => id);
+  const leadCandidates = leadLayer
+    ? candidates.filter((id) => (
+        getVisualCompositionRecipe(id).visualLayers[leadLayer]
+        && weights[id] > 0
+      ))
+    : [];
   const recipe = getVisualCompositionRecipe(
-    pickWeightedKey(weights, candidates),
+    pickWeightedKey(
+      weights,
+      leadCandidates.length > 0 ? leadCandidates : candidates,
+    ),
   );
 
   return {

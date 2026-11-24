@@ -392,7 +392,12 @@ and Afterimage; Domains and Organic favour looping styles and Tide; Waves
 favours Wake and Afterimage. Scan and Contour (streaks and birth lines) roll
 only in focuses whose patterns hold still (2D Maze, Bloom, Circuit,
 Structured; Volume Crystal, Structured), never in Random rolls, where they
-mostly flicker.
+mostly flicker. A recipe whose look rests on one layer (its `lead`: Age for
+Loop/Fade, Scan, Contour, and Wake; Trails for Burn-in and Afterimage) narrows
+the composition roll to those that show that layer, among the compositions the
+focus weights; if the focus weights none, any composition can roll. Focuses
+whose compositions never show a layer give its lead recipes no weight (Volume
+Bursts has no trails, so no Burn-in or Afterimage).
 
 Cell sizing (2D and Volume) and 2.5D heights read the same per-cell phase as
 the gradients, so every visual roll that changes a layer's gradient, its loop,

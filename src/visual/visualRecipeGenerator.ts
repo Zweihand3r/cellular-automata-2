@@ -59,6 +59,13 @@ export function getRecipeRefractoryBridge(
   return VISUAL_RECIPES[strategy].refractory;
 }
 
+// The layer a recipe's look rests on, if one carries it alone.
+export function getRecipeLeadLayer(
+  strategy: VisualFamilyStrategyId,
+): VisualFamilyLayer | undefined {
+  return VISUAL_RECIPES[strategy].lead;
+}
+
 // A full roll: a palette (planned, or fresh) and both layers from one form.
 export function createRecipeFamilyGradient({
   strategy,

@@ -5,6 +5,7 @@ import {
 } from '../../constants/visualPresets';
 import { randomInteger } from '../../utilities/randomUtils';
 import type { VisualGenerationContext } from '../../visual/visualGenerationContext';
+import { getRecipeLeadLayer } from '../../visual/visualRecipeGenerator';
 import type {
   AgeLayerRandomizerStyleSelection,
   RefractoryLayerRandomizerStyleSelection,
@@ -44,6 +45,11 @@ export function createRandomVolumeVisualPatch(
   instrumentFocus: VolumeRandomizerFocus,
   visualFamilyPlan?: VisualFamilyGenerationPlan,
 ): Partial<VolumeInstrumentState> {
+  const strategy = visualFamilyPlan?.strategy
+    ?? resolveVisualFamilyStrategy(
+      'any',
+      RANDOMIZER_CONFIG['3d'].visual.familyStrategyWeights[instrumentFocus],
+    );
   const composition = locks.composition
     ? {
         trailOnset: state.trailOnset,
@@ -53,6 +59,7 @@ export function createRandomVolumeVisualPatch(
         afterRefractoryChance:
           RANDOMIZER_CONFIG['3d'].visual.afterRefractoryChance[instrumentFocus],
         currentTrailOnset: state.trailOnset,
+        leadLayer: getRecipeLeadLayer(strategy),
         stateCount: state.stateCount,
         weights: RANDOMIZER_CONFIG['3d'].visual.compositionWeights[instrumentFocus],
       });
@@ -64,11 +71,7 @@ export function createRandomVolumeVisualPatch(
     backgroundColor: visualFamilyPlan?.backgroundColor,
     palette: visualFamilyPlan?.palette,
     stateCount: state.stateCount,
-    strategy: visualFamilyPlan?.strategy
-      ?? resolveVisualFamilyStrategy(
-        'any',
-        RANDOMIZER_CONFIG['3d'].visual.familyStrategyWeights[instrumentFocus],
-      ),
+    strategy,
     trailOnset,
     lengthScale: VOLUME_PHASE_LENGTH_SCALE,
   });
