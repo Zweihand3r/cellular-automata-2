@@ -170,6 +170,18 @@ const GROWTH_COMPOSITION_WEIGHTS = {
   'all-layers': 25,
 } as const satisfies Weights<VisualCompositionId>;
 
+// Recipes not yet weighted for any focus but Random, which draws every
+// style; the global randomizer pass will place them.
+const UNPLACED_RECIPE_WEIGHTS = {
+  scan: 0,
+  contour: 0,
+  wake: 0,
+  afterimage: 0,
+  terrace: 0,
+  tide: 0,
+  ember: 0,
+} as const;
+
 // Growth focuses favour styles whose age gradients are built to loop, so about
 // three in four rolls loop age: Cycle and Loop/Fade always, Plasma in its
 // Swim-loop variant, Burn-in sometimes. The rest lean on long unlooped sweeps;
@@ -184,6 +196,7 @@ const GROWTH_FAMILY_STRATEGY_WEIGHTS = {
   heatmap: 0.02,
   polarity: 0.02,
   'flare-echo': 0,
+  ...UNPLACED_RECIPE_WEIGHTS,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
 // Pulse and Loop/Fade loop age; Rise and Rise/Fall are long age-led sweeps.
@@ -217,6 +230,7 @@ const CIRCUIT_FAMILY_STRATEGY_WEIGHTS = {
   'loop-fade': 0.08,
   plasma: 0.06,
   'flare-echo': 0,
+  ...UNPLACED_RECIPE_WEIGHTS,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
 // Age-led tonal styles; Fade and Echo are trail-led.
@@ -249,6 +263,7 @@ const TRACES_FAMILY_STRATEGY_WEIGHTS = {
   cycle: 0.06,
   'flare-echo': 0.03,
   plasma: 0.03,
+  ...UNPLACED_RECIPE_WEIGHTS,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
 // Trail-led tonal styles (Fade, Echo) and age-and-trails sweeps.
@@ -283,6 +298,7 @@ const DOMAINS_FAMILY_STRATEGY_WEIGHTS = {
   divergence: 0.06,
   heatmap: 0.03,
   polarity: 0.03,
+  ...UNPLACED_RECIPE_WEIGHTS,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
 // Pulse and Loop/Fade loop age; Echo and Flare/Echo loop trails.
@@ -314,6 +330,7 @@ const STRUCTURED_FAMILY_STRATEGY_WEIGHTS = {
   'loop-fade': 0.05,
   'flare-echo': 0.05,
   plasma: 0,
+  ...UNPLACED_RECIPE_WEIGHTS,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
 // Unlooped, high-contrast tonal styles.
@@ -347,6 +364,7 @@ const WAVES_FAMILY_STRATEGY_WEIGHTS = {
   heatmap: 0.1,
   polarity: 0.1,
   'loop-fade': 0.05,
+  ...UNPLACED_RECIPE_WEIGHTS,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
 // Trail-led styles first; the rest stay possible.
@@ -380,6 +398,7 @@ const ORGANIC_FAMILY_STRATEGY_WEIGHTS = {
   divergence: 0.05,
   heatmap: 0.025,
   polarity: 0.025,
+  ...UNPLACED_RECIPE_WEIGHTS,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
 // Looping and fading tonal styles; no hard contrast.
@@ -411,6 +430,7 @@ const BROAD_FAMILY_STRATEGY_WEIGHTS = {
   polarity: 0.1,
   heatmap: 0.07,
   plasma: 0.05,
+  ...UNPLACED_RECIPE_WEIGHTS,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
 // Random draws everything at even weights, with no regard for the rule or
@@ -438,6 +458,13 @@ const RANDOM_FAMILY_STRATEGY_WEIGHTS = {
   polarity: 1,
   heatmap: 1,
   plasma: 1,
+  scan: 1,
+  contour: 1,
+  wake: 1,
+  afterimage: 1,
+  terrace: 1,
+  tide: 1,
+  ember: 1,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
 const RANDOM_TONAL_STYLE_WEIGHTS = {
@@ -922,6 +949,13 @@ export const RANDOMIZER_CONFIG = {
           polarity: 1,
           heatmap: 1,
           plasma: 1,
+          scan: 1,
+          contour: 1,
+          wake: 1,
+          afterimage: 1,
+          terrace: 1,
+          tide: 1,
+          ember: 1,
         },
         // Crisp sweeps first; looping styles stay rare.
         structured: {
@@ -934,6 +968,7 @@ export const RANDOMIZER_CONFIG = {
           'loop-fade': 0.05,
           'flare-echo': 0.05,
           plasma: 0,
+          ...UNPLACED_RECIPE_WEIGHTS,
         },
         kaleidoscope: {
           cycle: 0.14,
@@ -945,6 +980,7 @@ export const RANDOMIZER_CONFIG = {
           polarity: 0.1,
           heatmap: 0.07,
           plasma: 0.05,
+          ...UNPLACED_RECIPE_WEIGHTS,
         },
         // Smooth, looping styles first (Plasma, Loop/Fade, Cycle).
         organic: {
@@ -957,6 +993,7 @@ export const RANDOMIZER_CONFIG = {
           divergence: 0.05,
           heatmap: 0.025,
           polarity: 0.025,
+          ...UNPLACED_RECIPE_WEIGHTS,
         },
         // Mostly looping age, so growth rings repeat across a grown crystal,
         // as in 2D Bloom and Maze.
@@ -970,6 +1007,7 @@ export const RANDOMIZER_CONFIG = {
           heatmap: 0.02,
           polarity: 0.02,
           'flare-echo': 0,
+          ...UNPLACED_RECIPE_WEIGHTS,
         },
         // Each burst is born at once, so age colours how far a burst has
         // spread and how long its embers have lasted; bright, flaring
@@ -984,6 +1022,7 @@ export const RANDOMIZER_CONFIG = {
           divergence: 0.1,
           heatmap: 0.05,
           polarity: 0.05,
+          ...UNPLACED_RECIPE_WEIGHTS,
         },
         // Trails colour how recently each cell was alive; echoing and fading
         // styles lead.
@@ -997,6 +1036,7 @@ export const RANDOMIZER_CONFIG = {
           divergence: 0.05,
           heatmap: 0.05,
           polarity: 0.05,
+          ...UNPLACED_RECIPE_WEIGHTS,
         },
       },
       // Age and Trails style weights for their Any shuffles.

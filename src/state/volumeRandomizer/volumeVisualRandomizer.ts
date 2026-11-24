@@ -62,6 +62,7 @@ export function createRandomVolumeVisualPatch(
   const familyPatch = createRandomVisualFamilyPatch(state, locks, {
     instrumentId: '3d',
     backgroundColor: visualFamilyPlan?.backgroundColor,
+    palette: visualFamilyPlan?.palette,
     stateCount: state.stateCount,
     strategy: visualFamilyPlan?.strategy
       ?? resolveVisualFamilyStrategy(

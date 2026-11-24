@@ -1,18 +1,24 @@
-import type { RandomizerInstrumentId } from '../constants/randomizerConfig';
+import { RANDOMIZER_CONFIG, type RandomizerInstrumentId } from '../constants/randomizerConfig';
 import type {
   AgeGradientStop,
   VisualFamilyStrategyId,
 } from '../constants/visualPresets';
 import type { TrailOnset } from '../constants/visualLayers';
+import { pickWeightedKey } from '../utilities/randomUtils';
 import { createRandomBackgroundColor } from './backgroundColorRandomizer';
 import { createRandomMonoColor } from './monoColorRandomizer';
 import { scalePhaseLengths } from './phaseLengthScale';
 import { createVisualFamilyRefractoryGradient } from './visualFamilyRefractoryGenerator';
-import { createRandomVisualFamilyGradient } from './visualFamilyStrategyGenerator';
+import {
+  createRecipeFamilyGradient,
+  getRecipeRefractoryBridge,
+} from './visualRecipeGenerator';
+import type { RecipePalette } from './visualRecipePalette';
 
 export type RandomVisualFamily = {
   backgroundColor: string;
   monoColor: string;
+  palette: RecipePalette;
   ageGradientStops: AgeGradientStop[];
   ageLength: number;
   ageLoop: boolean;
@@ -24,8 +30,11 @@ export type RandomVisualFamily = {
 
 export type RandomVisualFamilyOptions = {
   instrumentId: RandomizerInstrumentId;
+  // Omitted: drawn from the Random focus's weights.
   strategy?: VisualFamilyStrategyId;
   backgroundColor?: string;
+  // Omitted: a fresh palette for the style.
+  palette?: RecipePalette;
   stateCount: number;
   trailOnset: TrailOnset;
   // Multiplies the rolled age and trail lengths; 1 keeps them as generated.
@@ -34,19 +43,18 @@ export type RandomVisualFamilyOptions = {
 
 export function createRandomVisualFamily({
   instrumentId,
-  strategy,
+  strategy = pickWeightedKey(
+    RANDOMIZER_CONFIG[instrumentId].visual.familyStrategyWeights.random,
+  ),
   backgroundColor = createRandomBackgroundColor(),
+  palette,
   stateCount,
   trailOnset,
   lengthScale,
 }: RandomVisualFamilyOptions): RandomVisualFamily {
   // Scale before the refractory gradient reads the trail length.
   const familyGradient = scalePhaseLengths(
-    createRandomVisualFamilyGradient({
-      instrumentId,
-      backgroundColor,
-      strategy,
-    }),
+    createRecipeFamilyGradient({ strategy, backgroundColor, palette }),
     lengthScale,
   );
   const monoColor = createRandomMonoColor(backgroundColor, [
@@ -55,7 +63,7 @@ export function createRandomVisualFamily({
   ]);
   const refractoryGradientStops = createVisualFamilyRefractoryGradient({
     ageGradientStops: familyGradient.ageGradientStops,
-    strategy: familyGradient.strategy,
+    bridge: getRecipeRefractoryBridge(strategy),
     backgroundColor,
     monoColor,
     stateCount,
@@ -68,6 +76,7 @@ export function createRandomVisualFamily({
   return {
     backgroundColor,
     monoColor,
+    palette: familyGradient.palette,
     ageGradientStops: familyGradient.ageGradientStops,
     ageLength: familyGradient.ageLength,
     ageLoop: familyGradient.ageLoop,

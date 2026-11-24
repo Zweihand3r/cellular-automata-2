@@ -5,6 +5,7 @@ import type { VisualFamilyStrategyId } from '../constants/visualPresets';
 import type { VisualLayerId } from '../constants/visualLayers';
 import { createRandomBackgroundColor } from '../visual/backgroundColorRandomizer';
 import type { LayerGradientRoll } from '../visual/layerGradientRandomizer';
+import type { RecipePalette } from '../visual/visualRecipePalette';
 import { rollPhaseLengthScale } from '../visual/phaseLengthScale';
 import { getStartupSessionVisualStrategy } from '../visual/startupVisualProfile';
 import {
@@ -63,6 +64,7 @@ import {
 } from './randomizer/visualRandomizer';
 import {
   createRandomVisualFamilyPatch,
+  createVisualFamilyGenerationPlan,
   resolveVisualFamilyStrategy,
 } from './randomizer/visualFamilyRandomizer';
 import {
@@ -168,7 +170,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
           visualLayerColorLinks,
         } = get();
 
-        applyLayerGradientRoll(get, set, 'age', (state) =>
+        const palette = applyLayerGradientRoll(get, set, 'age', (state) =>
           createRandomAgeGradientPatch(
             state,
             locks,
@@ -186,6 +188,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
           'age',
           strategies.ageGradient,
           visualLayerColorLinks.age,
+          palette,
         );
       },
       randomizeAgeGradientStopColors: () => {
@@ -201,7 +204,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
           visualLayerColorLinks,
         } = get();
 
-        applyLayerGradientRoll(get, set, 'trails', (state) =>
+        const palette = applyLayerGradientRoll(get, set, 'trails', (state) =>
           createRandomTrailGradientPatch(
             state,
             locks,
@@ -219,6 +222,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
           'trails',
           strategies.trailGradient,
           visualLayerColorLinks.trails,
+          palette,
         );
       },
       randomizeTrailGradientStopColors: () => {
@@ -250,6 +254,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
         set({
           visualGenerationContext: captureCurrentVisualGenerationContext(
             familyGeneration.strategy,
+            familyGeneration.palette,
           ),
         });
       },
@@ -404,24 +409,29 @@ function applyVisualRandomizerPatch(
   });
 }
 
-// Applies an Age or Trails style shuffle and records what it rolled.
+// Applies an Age or Trails shuffle and records what a style shuffle rolled.
+// Returns an Active visual style reroll's palette for the generation context.
 function applyLayerGradientRoll(
   get: () => RandomizerStore,
   set: (partial: Partial<RandomizerStore>) => void,
   layer: 'age' | 'trails',
   createLayerPatch: (state: InstrumentState) => LayerGradientPatch,
-) {
+): RecipePalette | null {
   let roll: LayerGradientRoll | null = null;
+  let palette: RecipePalette | null = null;
 
   applyVisualRandomizerPatch(get().locks, 'visual-randomizer', (state) => {
     const result = createLayerPatch(state);
 
     roll = result.roll;
+    palette = result.palette;
     return result.patch;
   });
   set({
     layerGradientRolls: { ...get().layerGradientRolls, [layer]: roll },
   });
+
+  return palette;
 }
 
 function createSizingFollowPatch(
@@ -470,13 +480,13 @@ function createVisualFamilyGeneration(
   backgroundColor: string,
   focus: InstrumentRandomizerFocus,
 ) {
-  return {
-    backgroundColor,
-    strategy: resolveVisualFamilyStrategy(
+  return createVisualFamilyGenerationPlan(
+    resolveVisualFamilyStrategy(
       selection,
       RANDOMIZER_CONFIG['2d'].visual.familyStrategyWeights[focus],
     ),
-  };
+    backgroundColor,
+  );
 }
 
 // The focus a Randomize action uses, recorded as the last used one. A chosen
@@ -547,6 +557,7 @@ function rollInstrument(
     set({
       visualGenerationContext: captureCurrentVisualGenerationContext(
         familyGeneration.strategy,
+        familyGeneration.palette,
       ),
     });
   }
@@ -592,6 +603,7 @@ function rollVisualSection(
     set({
       visualGenerationContext: captureCurrentVisualGenerationContext(
         familyGeneration.strategy,
+        familyGeneration.palette,
       ),
     });
   }
@@ -617,8 +629,10 @@ function createInitialVisualGenerationContext() {
   );
 }
 
+// Without a palette (startup), it is rebuilt from the gradients.
 function captureCurrentVisualGenerationContext(
   familyStrategy: VisualFamilyStrategyId,
+  palette?: RecipePalette,
 ) {
   const state = useInstrumentStore.getState();
 
@@ -627,6 +641,7 @@ function captureCurrentVisualGenerationContext(
     backgroundColor: state.backgroundColor,
     refractoryGradientStops: state.refractoryGradientStops,
     familyStrategy,
+    palette,
     trailGradientStops: state.trailGradientStops,
   });
 }
@@ -634,6 +649,7 @@ function captureCurrentVisualGenerationContext(
 function updateCurrentVisualGenerationLayer(
   generationContext: VisualGenerationContext,
   layer: VisualLayerId,
+  palette: RecipePalette | null,
 ) {
   const state = useInstrumentStore.getState();
   const gradientStops = layer === 'age'
@@ -647,6 +663,7 @@ function updateCurrentVisualGenerationLayer(
     layer,
     gradientStops,
     state.backgroundColor,
+    palette ?? undefined,
   );
 }
 
@@ -658,13 +675,19 @@ function updateGeneratedLayerContext(
   layer: VisualLayerId,
   strategy: string,
   colorsLinked: boolean,
+  // An Active visual style reroll's palette, with the layer's new anchors.
+  palette: RecipePalette | null = null,
 ) {
   if (!usesVisualGenerationContext(strategy) || colorsLinked) {
     return;
   }
 
   set({
-    visualGenerationContext: updateCurrentVisualGenerationLayer(context, layer),
+    visualGenerationContext: updateCurrentVisualGenerationLayer(
+      context,
+      layer,
+      palette,
+    ),
   });
 }
 

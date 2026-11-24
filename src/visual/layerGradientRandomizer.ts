@@ -39,9 +39,10 @@ import {
   type VisualFamilyLayer,
 } from './visualFamilyColorGenerator';
 
-// The dedicated Age and Trails styles. Each style rolls one of its two
-// variants and a soft or crisp edge, picks colors (fresh, or the layer's
-// remembered colors), and places them with its layout.
+// The Age and Trails styles. Each style rolls one of its two variants and a
+// soft or crisp edge, then lays ordered colors out along the phase. Shuffles
+// pick the colors here (fresh, or the layer's remembered colors); visual
+// style recipes hand in their own.
 export type LayerGradientRoll = {
   style: LayerGradientStyleId;
   variant: LayerGradientVariantId;
@@ -64,20 +65,32 @@ export type RandomLayerGradientOptions = {
   sourceColors?: readonly string[];
 };
 
-type Range = readonly [number, number];
+export type LengthRange = readonly [number, number];
+
+// How a recipe uses a style. Colors arrive in phase order: the whole path
+// for Rise, Fade, Ring, and Shift (Ring's rest color at both ends), and the
+// accent colors for Pulse, Streak (head first), and Flow.
+export type LayerGradientSpec = {
+  [Style in LayerGradientStyleId]: {
+    style: Style;
+    // Omitted: the style's own variant weights.
+    variants?: Partial<Record<LayerGradientVariantId<Style>, number>>;
+    // Chance of a crisp edge; omitted: soft.
+    crisp?: number;
+    // Omitted: the style's own length range.
+    length?: LengthRange;
+    // Chance the layer loops; omitted: the style's own (Pulse, Streak, and
+    // Flow loop).
+    loop?: number;
+  };
+}[LayerGradientStyleId];
+
 type Intensity = 'bright' | 'mid';
 
-type ShapeContext = {
+type StyleContext = {
   background: ColorContext;
   crisp: boolean;
   layer: VisualFamilyLayer;
-  sourceColors?: readonly string[];
-};
-
-type LayerShape = {
-  variant: LayerGradientVariantId;
-  stops: AgeGradientStop[];
-  length: number;
 };
 
 const VARIANT_WEIGHTS: {
@@ -98,7 +111,7 @@ const LOOPING_STYLES: ReadonlySet<LayerGradientStyleId> = new Set([
   'flow',
 ]);
 // Reference-grid lengths; 2D callers apply the grid scale.
-const LENGTH_RANGES: Record<Exclude<LayerGradientStyleId, 'streak'>, Range> = {
+const LENGTH_RANGES: Record<Exclude<LayerGradientStyleId, 'streak'>, LengthRange> = {
   rise: [150, 280],
   fade: [100, 255],
   ring: [140, 320],
@@ -107,11 +120,12 @@ const LENGTH_RANGES: Record<Exclude<LayerGradientStyleId, 'streak'>, Range> = {
   flow: [120, 240],
 };
 // Long streak lengths keep about one streak in view; medium ones show a few.
-const STREAK_LENGTH_RANGES: readonly Range[] = [[240, 600], [120, 239]];
+const STREAK_LENGTH_RANGES: readonly LengthRange[] = [[240, 600], [120, 239]];
 const STREAK_LONG_CHANCE = 0.6;
 // Ease above 1 bunches stops toward a window's start.
 const WINDOW_EASES = [0.75, 1, 1.35] as const;
 const COMET_EASE = 1.7;
+const COMET_CHANCE = 0.5;
 
 export function createRandomLayerGradient({
   instrumentId,
@@ -120,34 +134,81 @@ export function createRandomLayerGradient({
   backgroundColor,
   sourceColors,
 }: RandomLayerGradientOptions): RandomLayerGradient {
-  const context: ShapeContext = {
+  const context: StyleContext = {
     background: createColorContext(backgroundColor),
     crisp: rollChance(CRISP_EDGE_CHANCE),
     layer,
-    sourceColors: sourceColors && sourceColors.length > 0
-      ? sourceColors
-      : undefined,
   };
-  const shape = createLayerShape(style, context);
-  const crispStops = context.crisp
-    ? createCrispGradientStops(shape.stops)
-    : undefined;
+  const variant = pickVariant(style);
+  const colors = pickStyleColors(
+    style,
+    variant,
+    context,
+    sourceColors && sourceColors.length > 0 ? sourceColors : undefined,
+  );
+
+  return finishLayerGradient(
+    style,
+    variant,
+    layoutStyleColors(style, variant, colors, context),
+    context.crisp,
+    rollStyleLength(style),
+    LOOPING_STYLES.has(style),
+  );
+}
+
+export function createLayerGradientFromColors(
+  spec: LayerGradientSpec,
+  colors: readonly string[],
+  { backgroundColor, layer }: {
+    backgroundColor: string;
+    layer: VisualFamilyLayer;
+  },
+): RandomLayerGradient {
+  const context: StyleContext = {
+    background: createColorContext(backgroundColor),
+    crisp: rollChance(spec.crisp ?? 0),
+    layer,
+  };
+  const variant = pickVariant(spec.style, spec.variants);
+
+  return finishLayerGradient(
+    spec.style,
+    variant,
+    layoutStyleColors(spec.style, variant, colors, context),
+    context.crisp,
+    spec.length ? randomInteger(...spec.length) : rollStyleLength(spec.style),
+    spec.loop === undefined
+      ? LOOPING_STYLES.has(spec.style)
+      : rollChance(spec.loop),
+  );
+}
+
+function finishLayerGradient(
+  style: LayerGradientStyleId,
+  variant: LayerGradientVariantId,
+  stops: AgeGradientStop[],
+  crisp: boolean,
+  length: number,
+  loop: boolean,
+): RandomLayerGradient {
+  const crispStops = crisp ? createCrispGradientStops(stops) : undefined;
   // Crisp edges need two stops per color run; layouts size themselves for
   // that, and a gradient that would still overflow stays soft. So does one
   // with a single color run, which a crisp edge leaves unchanged.
   const edge: GradientEdge = crispStops
     && crispStops.length <= MAX_AGE_GRADIENT_STOPS
-    && !areGradientStopsEqual(crispStops, shape.stops)
+    && !areGradientStopsEqual(crispStops, stops)
     ? 'crisp'
     : 'soft';
 
   return {
     style,
-    variant: shape.variant,
+    variant,
     edge,
-    gradientStops: edge === 'crisp' && crispStops ? crispStops : shape.stops,
-    length: shape.length,
-    loop: LOOPING_STYLES.has(style),
+    gradientStops: edge === 'crisp' && crispStops ? crispStops : stops,
+    length,
+    loop,
   };
 }
 
@@ -161,266 +222,217 @@ function getStyleWeights(
   return layer === 'age' ? ageArchetypeWeights : trailsArchetypeWeights;
 }
 
-function createLayerShape(
+function pickVariant(
   style: LayerGradientStyleId,
-  context: ShapeContext,
-): LayerShape {
+  weights?: Partial<Record<LayerGradientVariantId, number>>,
+): LayerGradientVariantId {
+  return pickWeightedKey(
+    (weights ?? VARIANT_WEIGHTS[style]) as Weights<LayerGradientVariantId>,
+  );
+}
+
+function rollStyleLength(style: LayerGradientStyleId) {
+  return style === 'streak'
+    ? randomInteger(
+        ...STREAK_LENGTH_RANGES[rollChance(STREAK_LONG_CHANCE) ? 0 : 1],
+      )
+    : randomInteger(...LENGTH_RANGES[style]);
+}
+
+// Places ordered colors along the phase.
+function layoutStyleColors(
+  style: LayerGradientStyleId,
+  variant: LayerGradientVariantId,
+  colors: readonly string[],
+  { background, crisp }: StyleContext,
+): AgeGradientStop[] {
+  switch (style) {
+    // Background to color, then holds. Early arrives soon; Late waits.
+    case 'rise': {
+      const [start, end] = variant === 'early'
+        ? [0, randomInteger(30, 65)]
+        : [randomInteger(35, 70), 100];
+
+      return placeColorsInWindow(colors, start, end, choose(WINDOW_EASES));
+    }
+    // Color to background. Flash drops soon; Linger holds the color first.
+    case 'fade': {
+      const [start, end] = variant === 'flash'
+        ? [0, randomInteger(20, 55)]
+        : [randomInteger(35, 70), 100];
+
+      return placeColorsInWindow(colors, start, end, choose(WINDOW_EASES));
+    }
+    // A band of color at one age that does not repeat.
+    case 'ring': {
+      const near = variant === 'near';
+      const start = near ? randomInteger(0, 6) : randomInteger(30, 60);
+      const width = near ? randomInteger(18, 40) : randomInteger(12, 30);
+
+      return placeColorsInWindow(
+        colors,
+        start,
+        Math.min(100, start + width),
+        choose(WINDOW_EASES),
+      );
+    }
+    // One color becomes another, never the background. Two-tone switches
+    // once, around a random point; Path travels across the whole phase.
+    case 'shift': {
+      if (variant === 'two-tone') {
+        const center = randomInteger(25, 75);
+        const halfWidth = randomInteger(5, 20);
+
+        return placeColorsInWindow(colors, center - halfWidth, center + halfWidth);
+      }
+
+      return placeColorsInWindow(colors, 0, 100, choose(WINDOW_EASES));
+    }
+    // Wide windows over the background, looping. Sweep is one window of
+    // every color; Bands are several windows of one to three colors.
+    case 'pulse':
+      return createSpreadWindowStops(
+        variant === 'sweep' ? [colors] : splitIntoBands(colors, crisp),
+        background.hex,
+      );
+    // Narrow windows at the start of the cycle, then the background for a
+    // long rest, looping: a band travels through a grown pattern in birth
+    // order. Single spreads up to four colors across one window (evenly, or
+    // as a comet with a sharp leading edge on the low-phase side where cells
+    // enter, led by the first color); Train is two or three narrow windows,
+    // one color each.
+    case 'streak':
+      return variant === 'train'
+        ? createTrainStops(
+            colors.slice(0, crisp ? 2 : 3),
+            background.hex,
+            randomInteger(3, 6),
+            randomInteger(2, 6),
+          )
+        : placeColorsInWindow(
+            [background.hex, ...colors.slice(0, 4), background.hex],
+            0,
+            randomInteger(8, 24),
+            rollChance(COMET_CHANCE) ? COMET_EASE : 1,
+          );
+    // Colors around a closed loop that never touches the background.
+    case 'flow':
+      return createFlowGradientStopsFromColors(closeColorLoop(colors));
+  }
+}
+
+// Colors for a shuffle, in the order its layout expects. Crisp edges need two
+// stops per color run, so crisp shuffles use fewer colors.
+function pickStyleColors(
+  style: LayerGradientStyleId,
+  variant: LayerGradientVariantId,
+  { background, crisp, layer }: StyleContext,
+  sourceColors?: readonly string[],
+): string[] {
   switch (style) {
     case 'rise':
-      return createRiseShape(context);
+      return sourceColors
+        ? [
+            background.hex,
+            ...sortColorsByBackgroundContrast(
+              sourceColors,
+              background.hex,
+              'ascending',
+            ).slice(0, 5),
+          ]
+        : createRiseColors(background, randomInteger(4, crisp ? 5 : 6));
     case 'fade':
-      return createFadeShape(context);
-    case 'ring':
-      return createRingShape(context);
+      return sourceColors
+        ? [
+            ...sortColorsByBackgroundContrast(
+              sourceColors,
+              background.hex,
+              'descending',
+            ).slice(0, 5),
+            background.hex,
+          ]
+        : layer === 'trails'
+          ? createTrailFadeColors(background)
+          : createAgeFadeColors(background, randomInteger(3, crisp ? 4 : 5));
+    case 'ring': {
+      // Age rings rest on a color just off the background, so grown patterns
+      // stay faintly visible.
+      const restColor = layer === 'age'
+        ? createNearBackgroundColor(background)
+        : background.hex;
+      const accents = sourceColors
+        ? createRandomColorOrder(sourceColors).slice(0, 3)
+        : createHueWalk(background, randomInteger(1, 3), choose([24, 48, 90]));
+
+      return [restColor, ...accents, restColor];
+    }
     case 'shift':
-      return createShiftShape(context);
-    case 'pulse':
-      return createPulseShape(context);
-    case 'streak':
-      return createStreakShape(context);
-    case 'flow':
-      return createFlowShape(context);
+      return variant === 'two-tone'
+        ? pickShiftSourceColors(background, sourceColors, 2)
+          ?? createTwoToneColors(background)
+        : pickShiftSourceColors(background, sourceColors, crisp ? 4 : 5)
+          ?? createHueWalk(
+            background,
+            randomInteger(3, 4),
+            choose([40, 64, 90]),
+            (index) => (index % 2 === 0 ? 'bright' : 'mid'),
+          );
+    case 'pulse': {
+      const count = variant === 'sweep'
+        ? randomInteger(3, crisp ? 4 : 6)
+        : crisp ? 2 : randomInteger(2, 6);
+
+      return sourceColors
+        ? cycleColors(createRandomColorOrder(sourceColors), count)
+        : createHueWalk(
+            background,
+            count,
+            choose([34, 68, 126, 180]),
+            (index) => (index % 3 === 2 ? 'mid' : 'bright'),
+          );
+    }
+    case 'streak': {
+      if (variant === 'train') {
+        const count = crisp ? 2 : randomInteger(2, 3);
+
+        return sourceColors
+          ? cycleColors(createRandomColorOrder(sourceColors), count)
+          : createHueWalk(background, count, choose([96, 128, 152, 180]));
+      }
+
+      // Head first: the most vivid remembered color, or a bright one.
+      return sourceColors
+        ? sortColorsByBackgroundContrast(
+            sourceColors,
+            background.hex,
+            'descending',
+          ).slice(0, 4)
+        : createHueWalk(
+            background,
+            randomInteger(2, 4),
+            choose([20, 36, 56, 88, 120]),
+            (index) => (index === 0 ? 'bright' : choose(['bright', 'mid'] as const)),
+          );
+    }
+    case 'flow': {
+      const count = crisp ? randomInteger(3, 5) : randomInteger(4, 7);
+
+      return sourceColors
+        ? pickFlowSourceColors(sourceColors, variant, count)
+        : createFlowColorPath({
+            colorCount: count,
+            createColor: (hue, index) => createVisualFamilyAccentColor(
+              background,
+              hue,
+              index % 2 === 0 ? 'bright' : 'mid',
+            ),
+            hueSpan: variant === 'close'
+              ? 'medium'
+              : choose(['wide', 'spectrum'] as const),
+            startHue: background.paletteHue + randomInteger(-36, 36),
+          });
+    }
   }
-}
-
-// Background to color, then holds. Early arrives soon; Late waits.
-function createRiseShape({ background, crisp, sourceColors }: ShapeContext): LayerShape {
-  const variant = pickWeightedKey(VARIANT_WEIGHTS.rise);
-  const colors = sourceColors
-    ? [
-        background.hex,
-        ...sortColorsByBackgroundContrast(
-          sourceColors,
-          background.hex,
-          'ascending',
-        ).slice(0, 5),
-      ]
-    : createRiseColors(background, randomInteger(4, crisp ? 5 : 6));
-  const [start, end] = variant === 'early'
-    ? [0, randomInteger(30, 65)]
-    : [randomInteger(35, 70), 100];
-
-  return {
-    variant,
-    stops: placeColorsInWindow(colors, start, end, choose(WINDOW_EASES)),
-    length: rollLength('rise'),
-  };
-}
-
-// Color to background. Flash drops soon; Linger holds the color first.
-function createFadeShape({
-  background,
-  crisp,
-  layer,
-  sourceColors,
-}: ShapeContext): LayerShape {
-  const variant = pickWeightedKey(VARIANT_WEIGHTS.fade);
-  const colors = sourceColors
-    ? [
-        ...sortColorsByBackgroundContrast(
-          sourceColors,
-          background.hex,
-          'descending',
-        ).slice(0, 5),
-        background.hex,
-      ]
-    : layer === 'trails'
-      ? createTrailFadeColors(background)
-      : createAgeFadeColors(background, randomInteger(3, crisp ? 4 : 5));
-  const [start, end] = variant === 'flash'
-    ? [0, randomInteger(20, 55)]
-    : [randomInteger(35, 70), 100];
-
-  return {
-    variant,
-    stops: placeColorsInWindow(colors, start, end, choose(WINDOW_EASES)),
-    length: rollLength('fade'),
-  };
-}
-
-// A band of color at one age that does not repeat. Age rings rest on a color
-// just off the background, so grown patterns stay faintly visible.
-function createRingShape({ background, layer, sourceColors }: ShapeContext): LayerShape {
-  const variant = pickWeightedKey(VARIANT_WEIGHTS.ring);
-  const restColor = layer === 'age'
-    ? createNearBackgroundColor(background)
-    : background.hex;
-  const accents = sourceColors
-    ? createRandomColorOrder(sourceColors).slice(0, 3)
-    : createHueWalk(background, randomInteger(1, 3), choose([24, 48, 90]));
-  const start = variant === 'near'
-    ? randomInteger(0, 6)
-    : randomInteger(30, 60);
-  const width = variant === 'near'
-    ? randomInteger(18, 40)
-    : randomInteger(12, 30);
-
-  return {
-    variant,
-    stops: placeColorsInWindow(
-      [restColor, ...accents, restColor],
-      start,
-      Math.min(100, start + width),
-      choose(WINDOW_EASES),
-    ),
-    length: rollLength('ring'),
-  };
-}
-
-// One color becomes another, never the background. Two-tone switches once;
-// Path travels through three or four colors.
-function createShiftShape({ background, crisp, sourceColors }: ShapeContext): LayerShape {
-  const variant = pickWeightedKey(VARIANT_WEIGHTS.shift);
-
-  if (variant === 'two-tone') {
-    const center = randomInteger(25, 75);
-    const halfWidth = randomInteger(5, 20);
-
-    return {
-      variant,
-      stops: placeColorsInWindow(
-        pickShiftSourceColors(background, sourceColors, 2)
-          ?? createTwoToneColors(background),
-        center - halfWidth,
-        center + halfWidth,
-      ),
-      length: rollLength('shift'),
-    };
-  }
-
-  const count = randomInteger(3, 4);
-
-  return {
-    variant,
-    stops: placeColorsInWindow(
-      pickShiftSourceColors(background, sourceColors, crisp ? 4 : 5)
-        ?? createHueWalk(
-          background,
-          count,
-          choose([40, 64, 90]),
-          (index) => (index % 2 === 0 ? 'bright' : 'mid'),
-        ),
-      0,
-      100,
-      choose(WINDOW_EASES),
-    ),
-    length: rollLength('shift'),
-  };
-}
-
-// Wide windows over the background, looping. Sweep is one window of several
-// colors; Bands are several windows of one to three colors.
-function createPulseShape({ background, crisp, sourceColors }: ShapeContext): LayerShape {
-  const variant = pickWeightedKey(VARIANT_WEIGHTS.pulse);
-  const windowSizes = variant === 'sweep'
-    ? [randomInteger(3, crisp ? 4 : 6)]
-    : createBandSizes(crisp);
-  const colors = sourceColors
-    ? cycleColors(
-        createRandomColorOrder(sourceColors),
-        sumSizes(windowSizes),
-      )
-    : createHueWalk(
-        background,
-        sumSizes(windowSizes),
-        choose([34, 68, 126, 180]),
-        (index) => (index % 3 === 2 ? 'mid' : 'bright'),
-      );
-
-  return {
-    variant,
-    stops: createSpreadWindowStops(
-      splitColors(colors, windowSizes),
-      background.hex,
-    ),
-    length: rollLength('pulse'),
-  };
-}
-
-// Narrow windows at the start of the cycle, then the background for a long
-// rest, looping: a band travels through a grown pattern in birth order. Single
-// spreads two to four colors across one window (evenly, or as a comet with a
-// bright, sharp leading edge on the low-phase side where cells enter); Train
-// is two or three narrow windows, each in its own color.
-function createStreakShape({ background, crisp, sourceColors }: ShapeContext): LayerShape {
-  const variant = pickWeightedKey(VARIANT_WEIGHTS.streak);
-  const length = randomInteger(
-    ...STREAK_LENGTH_RANGES[rollChance(STREAK_LONG_CHANCE) ? 0 : 1],
-  );
-
-  if (variant === 'train') {
-    const count = crisp ? 2 : randomInteger(2, 3);
-    const colors = sourceColors
-      ? cycleColors(createRandomColorOrder(sourceColors), count)
-      : createHueWalk(background, count, choose([96, 128, 152, 180]));
-
-    return {
-      variant,
-      stops: createTrainStops(
-        colors,
-        background.hex,
-        randomInteger(3, 6),
-        randomInteger(2, 6),
-      ),
-      length,
-    };
-  }
-
-  const comet = rollChance(0.5);
-  const count = randomInteger(2, 4);
-  const colors = sourceColors
-    ? (comet
-        ? sortColorsByBackgroundContrast(sourceColors, background.hex, 'descending')
-        : createRandomColorOrder(sourceColors)
-      ).slice(0, 4)
-    : comet
-      ? createHueWalk(
-          background,
-          count,
-          choose([20, 36, 56]),
-          (index) => (index === 0 ? 'bright' : 'mid'),
-        )
-      : createHueWalk(background, count, choose([32, 56, 88, 120]));
-
-  return {
-    variant,
-    stops: placeColorsInWindow(
-      [background.hex, ...colors, background.hex],
-      0,
-      randomInteger(8, 24),
-      comet ? COMET_EASE : 1,
-    ),
-    length,
-  };
-}
-
-// Colors around a closed loop that never touches the background. Close keeps
-// neighbouring hues; Wide crosses much of the color wheel.
-function createFlowShape({ background, crisp, sourceColors }: ShapeContext): LayerShape {
-  const variant = pickWeightedKey(VARIANT_WEIGHTS.flow);
-  const count = crisp ? randomInteger(3, 5) : randomInteger(4, 7);
-  const colors = sourceColors
-    ? closeColorLoop(pickFlowSourceColors(sourceColors, variant, count))
-    : createFlowColorPath({
-        colorCount: count,
-        createColor: (hue, index) => createVisualFamilyAccentColor(
-          background,
-          hue,
-          index % 2 === 0 ? 'bright' : 'mid',
-        ),
-        hueSpan: variant === 'close' ? 'medium' : choose(['wide', 'spectrum']),
-        startHue: background.paletteHue + randomInteger(-36, 36),
-      });
-
-  return {
-    variant,
-    stops: createFlowGradientStopsFromColors(colors),
-    length: rollLength('flow'),
-  };
-}
-
-function rollLength(style: Exclude<LayerGradientStyleId, 'streak'>) {
-  return randomInteger(...LENGTH_RANGES[style]);
 }
 
 // From a color just off the background toward a vivid one, near the
@@ -554,7 +566,7 @@ function pickShiftSourceColors(
 // Close takes a run of neighbouring remembered colors; Wide takes them all.
 function pickFlowSourceColors(
   sourceColors: readonly string[],
-  variant: LayerGradientVariantId<'flow'>,
+  variant: LayerGradientVariantId,
   maximumCount: number,
 ) {
   const ordered = createRandomColorOrder(sourceColors);
@@ -569,27 +581,29 @@ function closeColorLoop(colors: readonly string[]) {
   return [...colors, colors[0]];
 }
 
-// Two to four band windows of one to three colors, kept within the stop limit
-// (crisp edges: two single-color windows).
-function createBandSizes(crisp: boolean) {
-  if (crisp) {
-    return [1, 1];
+// Two to four band windows of one to three colors each (crisp edges: two
+// windows), within the stop limit: one background stop per window plus one.
+function splitIntoBands(colors: readonly string[], crisp: boolean) {
+  if (colors.length < 2) {
+    return [colors];
   }
 
-  const windowCount = randomInteger(2, 4);
-  const maximumSize = windowCount >= 4 ? 1 : windowCount === 3 ? 2 : 3;
+  const windowCount = crisp
+    ? 2
+    : randomInteger(
+        Math.max(2, Math.ceil(colors.length / 3)),
+        Math.min(4, colors.length),
+      );
+  const sizes = Array.from({ length: windowCount }, () => 1);
 
-  return Array.from(
-    { length: windowCount },
-    () => randomInteger(1, maximumSize),
-  );
-}
+  for (let remaining = colors.length - windowCount; remaining > 0; remaining -= 1) {
+    const open = sizes
+      .map((size, index) => ({ size, index }))
+      .filter(({ size }) => size < 3);
 
-function sumSizes(sizes: readonly number[]) {
-  return sizes.reduce((total, size) => total + size, 0);
-}
+    sizes[choose(open.length > 0 ? open : sizes.map((size, index) => ({ size, index }))).index] += 1;
+  }
 
-function splitColors(colors: readonly string[], sizes: readonly number[]) {
   let offset = 0;
 
   return sizes.map((size) => {

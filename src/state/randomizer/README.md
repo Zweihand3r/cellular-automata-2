@@ -378,7 +378,12 @@ explicit styles and Active visual style retain their bypasses.
 Global and section rolls pick the visual style (and, with lineage colours,
 the tonal style) from their focus's `familyStrategyWeights` and
 `tonal.styleWeights`; the style generates its own timing. Visual style and
-Tonal style shuffles use Random's weights for 'any'.
+Tonal style shuffles use Random's weights for 'any'. The seven newer visual
+style recipes (Scan, Contour, Wake, Afterimage, Terrace, Tide, Ember) are
+weighted in Random only (`UNPLACED_RECIPE_WEIGHTS` holds them at zero
+elsewhere), so they reach global rolls through Random and 'any' shuffles until
+a focus pass places them; Streak-led ones (Scan, Contour) belong to growth
+focuses such as Maze and Bloom, whose patterns hold still.
 
 Cell sizing (2D and Volume) and 2.5D heights read the same per-cell phase as
 the gradients, so every visual roll that changes a layer's gradient, its loop,

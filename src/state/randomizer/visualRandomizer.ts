@@ -1,5 +1,4 @@
 import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
-import type { VisualFamilyStrategyId } from '../../constants/visualPresets';
 import {
   rollPhaseLengthScale,
   scalePhaseLengths,
@@ -11,6 +10,7 @@ import {
 } from '../../visual/tonalGradientGenerator';
 import {
   createVisualFamilyRefractoryGradient,
+  type VisualFamilyRefractoryBridgeId,
 } from '../../visual/visualFamilyRefractoryGenerator';
 import type { InstrumentState } from '../instrument/instrumentTypes';
 import {
@@ -34,7 +34,7 @@ import {
 
 const TONAL_REFRACTORY_STYLES: Record<
   TonalGradientStyleId,
-  VisualFamilyStrategyId
+  VisualFamilyRefractoryBridgeId
 > = {
   contrast: 'polarity',
   echo: 'flare-echo',
@@ -118,7 +118,7 @@ export function createLineageTonalGradientPatch(
     monoColor: visual.monoColor,
     paletteMode: 'tonal',
     stateCount,
-    strategy: TONAL_REFRACTORY_STYLES[visual.style],
+    bridge: TONAL_REFRACTORY_STYLES[visual.style],
     trailGradientStops: visual.trailGradientStops,
     trailLength: visual.trailLength,
     trailLoop: visual.trailLoop,
@@ -174,6 +174,7 @@ function createRandomVisualPatch(
     {
       instrumentId: '2d',
       backgroundColor: visualFamilyPlan?.backgroundColor,
+      palette: visualFamilyPlan?.palette,
       stateCount,
       strategy: visualFamilyPlan?.strategy
         ?? resolveVisualFamilyStrategy(

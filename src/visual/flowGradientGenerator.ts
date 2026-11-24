@@ -26,6 +26,8 @@ const WEIGHTED_FLOW_HUE_SPANS: readonly WeightedOption<FlowHueSpan>[] = [
   { value: 'spectrum', weight: 0.1 },
 ];
 
+// Colors stepping across a hue span from `startHue`, in a random direction.
+// The path is open; a Flow layout closes it into a loop.
 export function createFlowColorPath({
   colorCount,
   createColor,
@@ -35,7 +37,8 @@ export function createFlowColorPath({
   const safeColorCount = Math.max(1, colorCount);
   const direction = choose([-1, 1]);
   const hueSpan = createHueSpan(requestedHueSpan);
-  const colors = Array.from({ length: safeColorCount }, (_, index) => {
+
+  return Array.from({ length: safeColorCount }, (_, index) => {
     const progress = safeColorCount === 1
       ? 0
       : index / (safeColorCount - 1);
@@ -46,14 +49,6 @@ export function createFlowColorPath({
       safeColorCount,
     );
   });
-
-  return [...colors, colors[0]];
-}
-
-export function createFlowGradientStops(
-  options: CreateFlowColorPathOptions,
-): AgeGradientStop[] {
-  return createFlowGradientStopsFromColors(createFlowColorPath(options));
 }
 
 export function createFlowGradientStopsFromColors(

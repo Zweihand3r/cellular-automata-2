@@ -19,8 +19,10 @@ import {
   createVisualFamilyRefractoryGradient,
 } from '../../visual/visualFamilyRefractoryGenerator';
 import {
-  createRandomVisualFamilyLayerGradient,
-} from '../../visual/visualFamilyLayerGenerator';
+  createRecipeLayerGradient,
+  getRecipeRefractoryBridge,
+} from '../../visual/visualRecipeGenerator';
+import type { RecipePalette } from '../../visual/visualRecipePalette';
 import { applyReusableGradientColors } from '../../visual/gradientColorReuse';
 import { scalePhaseLength } from '../../visual/phaseLengthScale';
 import type { AgeGradientStop } from '../../constants/visualPresets';
@@ -47,11 +49,14 @@ export type VisualGradientRandomizerLocks = {
   trailLoop: boolean;
 };
 
-// An Age or Trails shuffle's patch, with the style, variant, and edge it
-// rolled so the controls can name them; null for Active visual style rolls.
+// An Age or Trails shuffle's patch. A style shuffle carries the style,
+// variant, and edge it rolled, so the controls can name them; an Active
+// visual style reroll carries the style's palette with this layer's anchors
+// drawn again, for the generation context.
 export type LayerGradientPatch = {
   patch: Partial<VisualGradientRandomizerState>;
   roll: LayerGradientRoll | null;
+  palette: RecipePalette | null;
 };
 
 export function createRandomAgeGradientPatch(
@@ -65,17 +70,14 @@ export function createRandomAgeGradientPatch(
   lengthScale: number,
 ): LayerGradientPatch {
   if (usesVisualGenerationContext(selection)) {
-    return {
-      patch: createRandomVisualFamilyLayerPatch(
-        state,
-        locks,
-        'age',
-        visualGenerationContext,
-        useVisualColors,
-        lengthScale,
-      ),
-      roll: null,
-    };
+    return createRandomVisualFamilyLayerPatch(
+      state,
+      locks,
+      'age',
+      visualGenerationContext,
+      useVisualColors,
+      lengthScale,
+    );
   }
 
   const visual = createRandomLayerGradient({
@@ -97,6 +99,7 @@ export function createRandomAgeGradientPatch(
       ...(locks.ageLoop ? {} : { ageLoop: visual.loop }),
     },
     roll: toLayerGradientRoll(visual),
+    palette: null,
   };
 }
 
@@ -122,17 +125,14 @@ export function createRandomTrailGradientPatch(
   lengthScale: number,
 ): LayerGradientPatch {
   if (usesVisualGenerationContext(selection)) {
-    return {
-      patch: createRandomVisualFamilyLayerPatch(
-        state,
-        locks,
-        'trails',
-        visualGenerationContext,
-        useVisualColors,
-        lengthScale,
-      ),
-      roll: null,
-    };
+    return createRandomVisualFamilyLayerPatch(
+      state,
+      locks,
+      'trails',
+      visualGenerationContext,
+      useVisualColors,
+      lengthScale,
+    );
   }
 
   const visual = createRandomLayerGradient({
@@ -154,6 +154,7 @@ export function createRandomTrailGradientPatch(
       ...(locks.trailLoop ? {} : { trailLoop: visual.loop }),
     },
     roll: toLayerGradientRoll(visual),
+    palette: null,
   };
 }
 
@@ -184,9 +185,9 @@ export function createRandomRefractoryGradientPatch(
     const gradientStops = createVisualFamilyRefractoryGradient({
       ageGradientStops: state.ageGradientStops,
       backgroundColor: state.backgroundColor,
+      bridge: getRecipeRefractoryBridge(visualGenerationContext.familyStrategy),
       monoColor: state.monoColor,
       stateCount,
-      strategy: visualGenerationContext.familyStrategy,
       trailGradientStops: state.trailGradientStops,
       trailLength: state.trailLength,
       trailLoop: state.trailLoop,
@@ -255,6 +256,8 @@ function toLayerGradientRoll({
   return { edge, gradientStops, style, variant };
 }
 
+// Runs the active visual style's recipe for one layer. Linked colors recolor
+// the result with the layer's remembered colors, so its palette stays.
 function createRandomVisualFamilyLayerPatch(
   state: VisualGradientRandomizerState,
   locks: VisualGradientRandomizerLocks,
@@ -262,49 +265,35 @@ function createRandomVisualFamilyLayerPatch(
   visualGenerationContext: VisualGenerationContext,
   useVisualColors: boolean,
   lengthScale: number,
-): Partial<VisualGradientRandomizerState> {
-  switch (layer) {
-    case 'age': {
-      const visual = createRandomVisualFamilyLayerGradient({
-        backgroundColor: state.backgroundColor,
-        layer,
-        generationContext: visualGenerationContext,
-      });
+): LayerGradientPatch {
+  const visual = createRecipeLayerGradient({
+    strategy: visualGenerationContext.familyStrategy,
+    layer,
+    backgroundColor: state.backgroundColor,
+    palette: visualGenerationContext.palette,
+  });
+  const gradientStops = useVisualColors
+    ? applyReusableGradientColors(
+        visual.gradientStops,
+        visualGenerationContext.layerColors[layer],
+        { preservedColors: [state.backgroundColor] },
+      )
+    : visual.gradientStops;
+  const length = scalePhaseLength(visual.length, lengthScale);
 
-      return {
-        ageGradientStops: useVisualColors
-          ? applyReusableGradientColors(
-              visual.gradientStops,
-              visualGenerationContext.layerColors.age,
-              { preservedColors: [state.backgroundColor] },
-            )
-          : visual.gradientStops,
-        ...(locks.ageLength
-          ? {}
-          : { ageLength: scalePhaseLength(visual.length, lengthScale) }),
-        ...(locks.ageLoop ? {} : { ageLoop: visual.loop }),
-      };
-    }
-    case 'trails': {
-      const visual = createRandomVisualFamilyLayerGradient({
-        backgroundColor: state.backgroundColor,
-        layer,
-        generationContext: visualGenerationContext,
-      });
-
-      return {
-        trailGradientStops: useVisualColors
-          ? applyReusableGradientColors(
-              visual.gradientStops,
-              visualGenerationContext.layerColors.trails,
-              { preservedColors: [state.backgroundColor] },
-            )
-          : visual.gradientStops,
-        ...(locks.trailLength
-          ? {}
-          : { trailLength: scalePhaseLength(visual.length, lengthScale) }),
-        ...(locks.trailLoop ? {} : { trailLoop: visual.loop }),
-      };
-    }
-  }
+  return {
+    patch: layer === 'age'
+      ? {
+          ageGradientStops: gradientStops,
+          ...(locks.ageLength ? {} : { ageLength: length }),
+          ...(locks.ageLoop ? {} : { ageLoop: visual.loop }),
+        }
+      : {
+          trailGradientStops: gradientStops,
+          ...(locks.trailLength ? {} : { trailLength: length }),
+          ...(locks.trailLoop ? {} : { trailLoop: visual.loop }),
+        },
+    roll: null,
+    palette: useVisualColors ? null : visual.palette,
+  };
 }

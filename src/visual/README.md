@@ -10,13 +10,13 @@ results. See [shared lifecycle/composition](../simulation/README.md) and
 | Module | Responsibility |
 | --- | --- |
 | [visualFamilyRandomizer.ts](visualFamilyRandomizer.ts) | Complete Background/Alive/Age/Refractory/Trails appearance |
-| [visualFamilyStrategyGenerator.ts](visualFamilyStrategyGenerator.ts) | Family strategy and coordinated Age/Trails generation |
-| [visualFamilyLayerGenerator.ts](visualFamilyLayerGenerator.ts) | Targeted regeneration against a remembered family |
+| [visualRecipes.ts](visualRecipes.ts), [visualRecipeGenerator.ts](visualRecipeGenerator.ts) | Visual style recipes, run for full rolls and Active visual style layer rerolls |
+| [visualRecipePalette.ts](visualRecipePalette.ts), [visualFamilyColorGenerator.ts](visualFamilyColorGenerator.ts) | Palette anchors, roles, rerolls, and rebuilding from gradients; role colors |
 | [visualFamilyRefractoryGenerator.ts](visualFamilyRefractoryGenerator.ts), [refractoryGradientCore.ts](refractoryGradientCore.ts) | Refractory colors consistent with family, state count, and Trails onset |
 | [layerGradientRandomizer.ts](layerGradientRandomizer.ts), [layerGradientShapes.ts](layerGradientShapes.ts), [refractoryLayerRandomizer.ts](refractoryLayerRandomizer.ts) | Dedicated layer styles: shared Age/Trails styles and their layouts, and Refractory |
 | [ageGradientRandomizer.ts](ageGradientRandomizer.ts), [trailGradientRandomizer.ts](trailGradientRandomizer.ts) | Stop-color shuffles on the current stops |
 | [visualGenerationContext.ts](visualGenerationContext.ts), [gradientColorReuse.ts](gradientColorReuse.ts) | Remembered strategy/colors, rebasing, color reuse |
-| [flowGradientGenerator.ts](flowGradientGenerator.ts), [directionalGradientGenerator.ts](directionalGradientGenerator.ts), [pulsingGradientGenerator.ts](pulsingGradientGenerator.ts), [gradientDistributionGenerator.ts](gradientDistributionGenerator.ts) | Reusable color paths, topology, and stop distribution |
+| [flowGradientGenerator.ts](flowGradientGenerator.ts), [pulsingGradientGenerator.ts](pulsingGradientGenerator.ts) (tonal), [gradientDistributionGenerator.ts](gradientDistributionGenerator.ts) | Reusable color paths, topology, and stop distribution |
 | [tonalGradientGenerator.ts](tonalGradientGenerator.ts) | 2D indexed-lineage tonal override |
 | [phaseLengthScale.ts](phaseLengthScale.ts) | Grid-size scaling for rolled Age/Trails lengths ([rules](../state/randomizer/README.md#visuals-and-ownership)) |
 | [livingCellColors.ts](livingCellColors.ts) | Shared living/any-color visibility predicates |
@@ -52,10 +52,44 @@ family-only action preserves Background, composition, and onset while replacing
 family appearance and unlocked timing. Global/Visual randomizers may also pick
 composition/onset; C2 filtering removes recipes requiring Refractory.
 
+Each visual style (family strategy) is a recipe in
+[visualRecipes.ts](visualRecipes.ts):
+
+- A palette of up to four anchor colors (a to d). Each anchor belongs to Age,
+  Trails, or both, has a role (bright, mid, subtle, deep, glow, neon, ash, and
+  Divergence's shared color) that sets its saturation and lightness against
+  the background, and a hue rule: offsets from another anchor or the
+  background's palette hue, or fixed windows (Heatmap only, by choice: every
+  other recipe follows the palette's hues).
+- Weighted forms, each giving Age and Trails a layer style (variant weights,
+  crisp chance, length, loop chance) and a color path built from the anchors.
+  Forms can share one length (Polarity, Heatmap) or set Trails' length as a
+  ratio of Age's (Tide).
+- The Refractory bridge it uses: one of the nine refractory color paths in
+  [visualFamilyRefractoryGenerator.ts](visualFamilyRefractoryGenerator.ts),
+  named for the style each was made for.
+
+A full roll draws a fresh palette (planned with the strategy, so the store
+remembers it) and one form. An Active visual style reroll of one layer runs the
+same recipe: it keeps every anchor the layer does not own (shared ones
+included), draws the layer's own anchors again away from their previous hues
+(back from a kept anchor placed from them, so relations hold), and takes a
+fresh form for that layer. The nine original styles keep their ids, layer
+roles, loops, lengths, and refractory paths in recipe form; they use soft edges.
+Seven newer recipes build on the shared layer styles: Scan (a long single
+Streak), Contour (a short crisp Streak drawing birth-time lines), Wake (an Age
+Ring trailing the growth front), Afterimage (a far Trails Ring), Terrace (crisp
+Rise and Shift), Tide (two Flows whose lengths drift apart), and Ember (a
+burn-out in the palette's hue: glow to a deeper shade on Age, that shade to ash
+on Trails; fire on warm hues). Their focus weights are in the
+[randomizer](../state/randomizer/README.md#visuals-and-ownership).
+
 Each instrument's session-only `VisualGenerationContext` holds its last family
-strategy and reusable colors per layer. It is generation input, excluded from
-instrument snapshots and persisted randomizer preferences. Dedicated layer
-randomizers:
+strategy, the style's palette, and reusable colors per layer. Full rolls and
+unlinked Active visual style rerolls set the palette; presets, startup looks,
+and snapshots rebuild it from each layer's most saturated colors. It is
+generation input, excluded from instrument snapshots and persisted randomizer
+preferences. Dedicated layer randomizers:
 
 - Change only their target gradient and applicable unlocked timing, preserving
   Alive color and layer activation.
@@ -93,8 +127,8 @@ newborn cells enter, so a comet single streak's sharp, bright edge leads.
 Identical repeated windows would only equal a shorter length, so a Train
 gives each window its own color. Colors are fresh or the layer's remembered
 colors (the link toggle); Trails Fade keeps its own color characters (ember,
-ash, ghost, electric, burnout) until palettes are chosen separately. No family
-style uses these styles directly yet.
+ash, ghost, electric, burnout) until palettes are chosen separately. Visual
+style recipes hand each layer style their own ordered colors and settings.
 
 Refractory keeps its own styles, named for the path between the end of Age and
 the start of Trails: Dip (close to the background), Settle (rests in a

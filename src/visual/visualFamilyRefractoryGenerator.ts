@@ -2,7 +2,6 @@ import {
   createGradientDistributionPositions,
   type AgeGradientStop,
   type GradientDistributionPresetId,
-  type VisualFamilyStrategyId,
 } from '../constants/visualPresets';
 import type { TrailOnset } from '../constants/visualLayers';
 import {
@@ -25,9 +24,22 @@ import {
   resolveRefractoryGradientEndpoints,
 } from './refractoryGradientCore';
 
+// The refractory color paths visual styles bridge Age and Trails with, named
+// for the style each was made for; every recipe names the one it uses.
+export type VisualFamilyRefractoryBridgeId =
+  | 'cycle'
+  | 'rise-fall'
+  | 'flare-echo'
+  | 'loop-fade'
+  | 'burn-in'
+  | 'divergence'
+  | 'plasma'
+  | 'polarity'
+  | 'heatmap';
+
 export type VisualFamilyRefractoryOptions = {
   ageGradientStops: AgeGradientStop[];
-  strategy: VisualFamilyStrategyId;
+  bridge: VisualFamilyRefractoryBridgeId;
   backgroundColor: string;
   monoColor: string;
   paletteMode?: 'color' | 'tonal';
@@ -47,8 +59,8 @@ type RefractoryContext = {
 const MAX_FAMILY_REFRACTORY_STOPS = 7;
 const MIN_VISIBLE_CONTRAST = 3;
 
-const REFRACTORY_DISTRIBUTION_BY_STRATEGY: Record<
-  VisualFamilyStrategyId,
+const REFRACTORY_DISTRIBUTION_BY_BRIDGE: Record<
+  VisualFamilyRefractoryBridgeId,
   GradientDistributionPresetId
 > = {
   'burn-in': 'bloom',
@@ -64,7 +76,7 @@ const REFRACTORY_DISTRIBUTION_BY_STRATEGY: Record<
 
 export function createVisualFamilyRefractoryGradient({
   ageGradientStops,
-  strategy,
+  bridge,
   backgroundColor,
   monoColor,
   paletteMode = 'color',
@@ -94,8 +106,8 @@ export function createVisualFamilyRefractoryGradient({
       });
   const context = { background, entryColor, exitColor };
   const anchors = paletteMode === 'tonal'
-    ? createTonalRefractoryAnchors(strategy, context)
-    : createRefractoryAnchors(strategy, context);
+    ? createTonalRefractoryAnchors(bridge, context)
+    : createRefractoryAnchors(bridge, context);
   const colors = resampleColorPath(
     anchors,
     getRefractoryGradientStopCount(
@@ -108,13 +120,13 @@ export function createVisualFamilyRefractoryGradient({
     colors,
     createGradientDistributionPositions(
       colors.length,
-      REFRACTORY_DISTRIBUTION_BY_STRATEGY[strategy],
+      REFRACTORY_DISTRIBUTION_BY_BRIDGE[bridge],
     ),
   );
 }
 
 function createTonalRefractoryAnchors(
-  strategy: VisualFamilyStrategyId,
+  bridge: VisualFamilyRefractoryBridgeId,
   context: RefractoryContext,
 ) {
   const { background, entryColor, exitColor } = context;
@@ -123,7 +135,7 @@ function createTonalRefractoryAnchors(
     mixHexColors(background.hex, foreground, amount)
   );
 
-  switch (strategy) {
+  switch (bridge) {
     case 'burn-in':
       return [entryColor, tone(0.32), tone(0.68), tone(0.92), exitColor];
     case 'cycle':
@@ -174,7 +186,7 @@ function createTonalRefractoryAnchors(
 }
 
 function createRefractoryAnchors(
-  strategy: VisualFamilyStrategyId,
+  bridge: VisualFamilyRefractoryBridgeId,
   context: RefractoryContext,
 ) {
   const { background, entryColor, exitColor } = context;
@@ -185,7 +197,7 @@ function createRefractoryAnchors(
     intensity: 'balanced' | 'bright' = 'bright',
   ) => createAccentColor(background, hue, intensity);
 
-  switch (strategy) {
+  switch (bridge) {
     case 'burn-in':
       return [
         entryColor,

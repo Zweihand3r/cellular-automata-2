@@ -64,7 +64,14 @@ export type VisualFamilyStrategyId =
   | 'divergence'
   | 'plasma'
   | 'polarity'
-  | 'heatmap';
+  | 'heatmap'
+  | 'scan'
+  | 'contour'
+  | 'wake'
+  | 'afterimage'
+  | 'terrace'
+  | 'tide'
+  | 'ember';
 
 export type VisualFamilyStrategyOption = {
   id: VisualFamilyStrategyId;
@@ -121,6 +128,13 @@ export const VISUAL_FAMILY_STRATEGIES: VisualFamilyStrategyOption[] = [
   { id: 'polarity', label: 'Polarity' },
   { id: 'heatmap', label: 'Heatmap' },
   { id: 'plasma', label: 'Plasma' },
+  { id: 'scan', label: 'Scan' },
+  { id: 'contour', label: 'Contour' },
+  { id: 'wake', label: 'Wake' },
+  { id: 'afterimage', label: 'Afterimage' },
+  { id: 'terrace', label: 'Terrace' },
+  { id: 'tide', label: 'Tide' },
+  { id: 'ember', label: 'Ember' },
 ];
 
 export const GRADIENT_DISTRIBUTION_PRESETS:

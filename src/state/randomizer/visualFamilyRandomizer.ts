@@ -6,6 +6,8 @@ import type {
 import type { TrailOnset } from '../../constants/visualLayers';
 import { pickWeightedKey, type Weights } from '../../utilities/randomUtils';
 import { createRandomVisualFamily } from '../../visual/visualFamilyRandomizer';
+import { createRecipePaletteFor } from '../../visual/visualRecipeGenerator';
+import type { RecipePalette } from '../../visual/visualRecipePalette';
 
 export type VisualFamilyRandomizerState = {
   ageGradientStops: AgeGradientStop[];
@@ -32,6 +34,7 @@ type RandomVisualFamilyPatchOptions = {
   instrumentId: RandomizerInstrumentId;
   backgroundBehavior?: 'lock-aware' | 'preserve';
   backgroundColor?: string;
+  palette?: RecipePalette;
   stateCount: number;
   strategy?: VisualFamilyStrategyId;
   trailOnset?: TrailOnset;
@@ -39,10 +42,24 @@ type RandomVisualFamilyPatchOptions = {
   lengthScale: number;
 };
 
+// A visual family roll planned before it runs, so the store can remember the
+// style and the palette it used.
 export type VisualFamilyGenerationPlan = {
   backgroundColor: string;
   strategy: VisualFamilyStrategyId;
+  palette: RecipePalette;
 };
+
+export function createVisualFamilyGenerationPlan(
+  strategy: VisualFamilyStrategyId,
+  backgroundColor: string,
+): VisualFamilyGenerationPlan {
+  return {
+    backgroundColor,
+    strategy,
+    palette: createRecipePaletteFor(strategy, backgroundColor),
+  };
+}
 
 export function createRandomVisualFamilyPatch(
   state: VisualFamilyRandomizerState,
@@ -51,6 +68,7 @@ export function createRandomVisualFamilyPatch(
     instrumentId,
     backgroundBehavior = 'lock-aware',
     backgroundColor,
+    palette,
     stateCount,
     strategy,
     trailOnset = state.trailOnset,
@@ -65,6 +83,7 @@ export function createRandomVisualFamilyPatch(
     backgroundColor: preserveBackground
       ? state.backgroundColor
       : backgroundColor,
+    palette,
     stateCount,
     trailOnset,
     lengthScale,
