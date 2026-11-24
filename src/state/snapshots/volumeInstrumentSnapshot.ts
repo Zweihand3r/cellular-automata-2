@@ -24,7 +24,7 @@ import {
   clampPosition,
   MAX_PHASE_LENGTH_STEPS,
 } from '../../constants/visualPresets';
-import { CANONICAL_STARTUP_VISUAL_PROFILE } from '../../constants/startupVisualProfiles';
+import { CANONICAL_STARTUP_VISUAL_PRESET } from '../../constants/visualFamilyPresets';
 import {
   DEFAULT_TRAIL_ONSET,
   DEFAULT_VISUAL_LAYERS,
@@ -124,26 +124,26 @@ VolumeInstrumentSnapshot = {
     seedInverted: false,
     lineages: DEFAULT_LINEAGES.map((lineage) => ({ ...lineage })),
     selectedLineageId: 0,
-    backgroundColor: CANONICAL_STARTUP_VISUAL_PROFILE.backgroundColor,
-    monoColor: CANONICAL_STARTUP_VISUAL_PROFILE.monoColor,
+    backgroundColor: CANONICAL_STARTUP_VISUAL_PRESET.backgroundColor,
+    monoColor: CANONICAL_STARTUP_VISUAL_PRESET.monoColor,
     monoColorEnabled: true,
     lineageColorEnabled: false,
     lineageMixAmount: DEFAULT_VOLUME_LINEAGE_MIX_AMOUNT,
     visualLayers: { ...DEFAULT_VISUAL_LAYERS },
     trailOnset: DEFAULT_TRAIL_ONSET,
     ageGradientStops: encodeGradientStops(
-      CANONICAL_STARTUP_VISUAL_PROFILE.ageGradientStops,
+      CANONICAL_STARTUP_VISUAL_PRESET.ageGradientStops,
     ),
-    ageLength: CANONICAL_STARTUP_VISUAL_PROFILE.ageLength,
-    ageLoop: CANONICAL_STARTUP_VISUAL_PROFILE.ageLoop,
+    ageLength: CANONICAL_STARTUP_VISUAL_PRESET.ageLength,
+    ageLoop: CANONICAL_STARTUP_VISUAL_PRESET.ageLoop,
     refractoryGradientStops: encodeGradientStops(
-      CANONICAL_STARTUP_VISUAL_PROFILE.refractoryGradientStops,
+      CANONICAL_STARTUP_VISUAL_PRESET.refractoryGradientStops,
     ),
     trailGradientStops: encodeGradientStops(
-      CANONICAL_STARTUP_VISUAL_PROFILE.trailGradientStops,
+      CANONICAL_STARTUP_VISUAL_PRESET.trailGradientStops,
     ),
-    trailLength: CANONICAL_STARTUP_VISUAL_PROFILE.trailLength,
-    trailLoop: CANONICAL_STARTUP_VISUAL_PROFILE.trailLoop,
+    trailLength: CANONICAL_STARTUP_VISUAL_PRESET.trailLength,
+    trailLoop: CANONICAL_STARTUP_VISUAL_PRESET.trailLoop,
   },
 };
 

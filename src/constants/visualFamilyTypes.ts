@@ -23,4 +23,6 @@ export type VisualPreset = VisualFamilyAppearance & {
   name: string;
   compositionId: VisualCompositionId;
   trailOnset: TrailOnset;
+  // Can be the look a session opens with (black background, white Alive).
+  startup?: boolean;
 };

@@ -31,16 +31,26 @@ Configuration/types live in [visualPresets.ts](../constants/visualPresets.ts),
 
 ## Profiles, presets, and composition
 
-- [startupVisualProfiles.ts](../constants/startupVisualProfiles.ts) supplies
-  internal appearance/strategy profiles.
-  [startupVisualProfile.ts](startupVisualProfile.ts) chooses once per application
-  session and returns detached gradient data for both instruments. Instrument
-  defaults own initial layer composition and Trails onset.
 - [visualFamilyPresets.ts](../constants/visualFamilyPresets.ts) supplies
-  user-facing complete presets: family strategy, Background/Alive, all three
-  layers including disabled ones, composition, and onset. Applying one replaces
+  user-facing complete presets in recipe order: recipe, Background/Alive, all
+  three layers including disabled ones, composition, and onset. Each layer
+  uses at most four main colors besides the background and colors just off it,
+  so the palette rebuilt from a preset shows all of them. Applying one replaces
   that instrument's generation context. Alive visibility and 2D effects remain
   independent.
+- Preset lengths are written for the randomizer's reference grid; applying a
+  preset in 2D multiplies them by the grid's full scale
+  ([phaseLengthScale.ts](phaseLengthScale.ts),
+  [rules](../state/randomizer/README.md#visuals-and-ownership)). Volume applies
+  them as written.
+- Presets marked `startup` (black background, white Alive) are the session's
+  possible opening looks. [startupVisualProfile.ts](startupVisualProfile.ts)
+  picks one per application session and returns detached gradient data for
+  both instruments; only the appearance applies, and instrument defaults own
+  initial composition and Trails onset. The 2D grid is sized after launch, so
+  the startup lengths scale once, when its first real size arrives, unless they
+  no longer match the startup look. Thermal is also the default snapshot's
+  look.
 - [visualCompositions.ts](../constants/visualCompositions.ts) contains eight
   convenience recipes for three independent booleans. Applying a recipe copies
   flags and any recommended onset; direct toggles preserve onset. Retain

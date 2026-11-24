@@ -422,8 +422,10 @@ grid-to-reference ratio, sometimes (`finerChance`) a smaller one down to
 unscaled, for finer detail. Grids at or below the reference, and Volume, stay
 unscaled; results stay within 1–4096. The scale applies before Refractory
 gradients read the Trails length, and only at roll time: resizing the grid
-keeps current lengths, and snapshots, presets, and startup visuals keep
-theirs. The shared visual helpers require the scale, so a new 2D roll cannot
+keeps current lengths, and snapshots keep theirs. 2D visual presets and the
+startup look are written for the same reference grid and always take the full
+scale ([presets](../../visual/README.md#profiles-presets-and-composition)).
+The shared visual helpers require the scale, so a new 2D roll cannot
 skip it; Volume passes 1.
 
 Configuration is developer-facing static data, excluded from store, snapshot,

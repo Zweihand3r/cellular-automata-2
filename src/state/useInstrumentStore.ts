@@ -15,6 +15,7 @@ import { notifyInstrumentSnapshotCaptured } from './instrument/snapshotCapture';
 import { cancelPendingPatternPayload } from './patternPayloadActions';
 import { createTransportSlice } from './instrument/transportSlice';
 import { createVisualSlice } from './instrument/visualSlice';
+import { createStartupPhaseLengthPatch } from '../visual/startupVisualProfile';
 
 export type {
   BrushApplicationMode,
@@ -47,6 +48,21 @@ export const useInstrumentStore = create<InstrumentStore>((set, get, store) => (
   ...createLineageSlice(set, get, store),
   ...createVisualSlice(set, get, store),
 }));
+
+// The grid is sized from the viewport after launch; the startup look's lengths
+// scale to it once, when its first real size arrives.
+const stopStartupPhaseLengthScaling = useInstrumentStore.subscribe((state) => {
+  if (state.gridMetrics.columns === 0 || state.gridMetrics.rows === 0) {
+    return;
+  }
+
+  stopStartupPhaseLengthScaling();
+  const patch = createStartupPhaseLengthPatch(state);
+
+  if (patch) {
+    useInstrumentStore.setState(patch);
+  }
+});
 
 export function applyInstrumentRandomizerPatch(
   source: InstrumentSessionSnapshotSource,
