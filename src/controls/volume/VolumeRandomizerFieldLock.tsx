@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import {
   useVolumeRandomizerStore,
   type VolumeRandomizerLockSection,
@@ -15,7 +16,7 @@ export function VolumeRandomizerFieldLock({
   detail?: string;
   lockTarget: VolumeRandomizerLockSection;
   title: string;
-  value: string;
+  value: ReactNode;
 }) {
   const isLocked = useVolumeRandomizerStore(
     (state) => state.locks[lockTarget],

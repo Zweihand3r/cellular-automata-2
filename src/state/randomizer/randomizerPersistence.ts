@@ -10,7 +10,6 @@ import {
   initialPreferCuratedRules,
   initialRandomizerStrategies,
   initialSeedLockBehavior,
-  initialVisualLayerColorLinks,
   initialVisualRandomizerOverride,
 } from './randomizerDefaults';
 import {
@@ -33,7 +32,6 @@ type PersistedRandomizerState =
       Partial<RandomizerState>,
       | 'preferCuratedRules'
       | 'seedLockBehavior'
-      | 'visualLayerColorLinks'
       | 'visualRandomizerOverride'
     >
   & {
@@ -102,25 +100,12 @@ export function mergePersistedRandomizerState(
     seedLockBehavior: normalizeSeedLockBehavior(
       persisted?.seedLockBehavior,
     ),
-    visualLayerColorLinks: normalizeVisualLayerColorLinks(
-      persisted?.visualLayerColorLinks,
-    ),
     visualRandomizerOverride: hasMultipleLineages
       ? normalizeVisualRandomizerOverride(
           persisted?.visualRandomizerOverride,
         )
       : initialVisualRandomizerOverride,
   };
-}
-
-function normalizeVisualLayerColorLinks(
-  colorLinks: Partial<RandomizerState['visualLayerColorLinks']> | undefined,
-) {
-  return {
-    age: colorLinks?.age === true,
-    refractory: colorLinks?.refractory === true,
-    trails: colorLinks?.trails === true,
-  } satisfies typeof initialVisualLayerColorLinks;
 }
 
 function normalizeSeedLockBehavior(

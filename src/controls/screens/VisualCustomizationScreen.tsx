@@ -51,6 +51,7 @@ import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import { LineageStrengthControl } from '../sections/lineage/LineageStrengthControl';
 import { AgeVisualControls } from '../sections/visual/AgeVisualControls';
 import { MonoVisualControls } from '../sections/visual/MonoVisualControls';
+import { VisualPaletteControls } from '../sections/visual/VisualPaletteControls';
 import { RefractoryVisualControls } from '../sections/visual/RefractoryVisualControls';
 import { TrailVisualControls } from '../sections/visual/TrailVisualControls';
 import { VisualEffectsControls } from '../sections/visual/VisualEffectsControls';
@@ -153,17 +154,11 @@ function ComposedVisualCustomizationScreen({
   const visualGenerationFamilyStrategy = useRandomizerStore(
     (state) => state.visualGenerationContext.familyStrategy,
   );
-  const visualLayerColorLinks = useRandomizerStore(
-    (state) => state.visualLayerColorLinks,
-  );
   const randomizeVisualFamily = useRandomizerStore(
     (state) => state.randomizeVisualFamily,
   );
   const setRandomizerStrategy = useRandomizerStore(
     (state) => state.setRandomizerStrategy,
-  );
-  const setVisualLayerColorLinked = useRandomizerStore(
-    (state) => state.setVisualLayerColorLinked,
   );
   const compositionId = getVisualCompositionId(visualLayers);
 
@@ -315,11 +310,7 @@ function ComposedVisualCustomizationScreen({
                     options={AGE_LAYER_RANDOMIZER_STYLES}
                     selectedValue={selectedAgeGradientStyle}
                     size={LAYER_HEADER_CONTROL_SIZE}
-                    useVisualColors={visualLayerColorLinks.age}
                     onRandomize={handleAgeRandomize}
-                    onUseVisualColorsChange={(linked) => (
-                      setVisualLayerColorLinked('age', linked)
-                    )}
                     onSelect={handleAgeStyleChange}
                   />
                 ),
@@ -344,20 +335,16 @@ function ComposedVisualCustomizationScreen({
             <VisualRandomizerControls
               ariaLabel="Age randomizer style"
               buttonLabel="Randomize age gradient"
-              layerName="Age"
               options={AGE_LAYER_RANDOMIZER_STYLES}
               summary={formatLayerGradientRoll(
                 layerGradientRolls.age,
                 ageGradientStops,
               )}
-              useVisualColors={visualLayerColorLinks.age}
               value={selectedAgeGradientStyle}
               onChange={(value) => setRandomizerStrategy('ageGradient', value)}
               onRandomize={handleAgeRandomize}
-              onUseVisualColorsChange={(linked) => (
-                setVisualLayerColorLinked('age', linked)
-              )}
             />
+            <VisualPaletteControls layer="age" />
             <AgeVisualControls />
           </CollapsibleSection>
 
@@ -370,11 +357,7 @@ function ComposedVisualCustomizationScreen({
                     options={REFRACTORY_LAYER_RANDOMIZER_STYLES}
                     selectedValue={selectedRefractoryGradientStyle}
                     size={LAYER_HEADER_CONTROL_SIZE}
-                    useVisualColors={visualLayerColorLinks.refractory}
                     onRandomize={handleRefractoryRandomize}
-                    onUseVisualColorsChange={(linked) => (
-                      setVisualLayerColorLinked('refractory', linked)
-                    )}
                     onSelect={handleRefractoryStyleChange}
                   />
                 ),
@@ -429,11 +412,7 @@ function ComposedVisualCustomizationScreen({
                     options={TRAIL_LAYER_RANDOMIZER_STYLES}
                     selectedValue={selectedTrailGradientStyle}
                     size={LAYER_HEADER_CONTROL_SIZE}
-                    useVisualColors={visualLayerColorLinks.trails}
                     onRandomize={handleTrailRandomize}
-                    onUseVisualColorsChange={(linked) => (
-                      setVisualLayerColorLinked('trails', linked)
-                    )}
                     onSelect={handleTrailStyleChange}
                   />
                 ),
@@ -476,22 +455,18 @@ function ComposedVisualCustomizationScreen({
             <VisualRandomizerControls
               ariaLabel="Trails randomizer style"
               buttonLabel="Randomize Trails gradient"
-              layerName="Trails"
               options={TRAIL_LAYER_RANDOMIZER_STYLES}
               summary={formatLayerGradientRoll(
                 layerGradientRolls.trails,
                 trailGradientStops,
               )}
-              useVisualColors={visualLayerColorLinks.trails}
               value={selectedTrailGradientStyle}
               onChange={(value) => (
                 setRandomizerStrategy('trailGradient', value)
               )}
               onRandomize={handleTrailRandomize}
-              onUseVisualColorsChange={(linked) => (
-                setVisualLayerColorLinked('trails', linked)
-              )}
             />
+            <VisualPaletteControls layer="trails" />
             <TrailVisualControls />
           </CollapsibleSection>
 

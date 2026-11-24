@@ -81,7 +81,6 @@ export async function applyInstrumentSnapshot(
         {
           ageGradientStops: appliedState.ageGradientStops,
           backgroundColor: appliedState.backgroundColor,
-          refractoryGradientStops: appliedState.refractoryGradientStops,
           trailGradientStops: appliedState.trailGradientStops,
         },
       ),
@@ -101,7 +100,6 @@ export async function applyInstrumentSnapshot(
         {
           ageGradientStops: appliedState.ageGradientStops,
           backgroundColor: appliedState.backgroundColor,
-          refractoryGradientStops: appliedState.refractoryGradientStops,
           trailGradientStops: appliedState.trailGradientStops,
         },
       ),

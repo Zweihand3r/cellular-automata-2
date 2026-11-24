@@ -2,26 +2,23 @@ import type {
   AgeGradientStop,
   VisualFamilyStrategyId,
 } from '../constants/visualPresets';
-import type { VisualLayerId } from '../constants/visualLayers';
-import { collectReusableGradientColors } from './gradientColorReuse';
-import { deriveRecipePaletteFor } from './visualRecipeGenerator';
-import type { RecipePalette } from './visualRecipePalette';
-
-export type VisualGenerationLayerColors = Record<VisualLayerId, string[]>;
+import type { VisualFamilyLayer } from './visualFamilyColorGenerator';
+import {
+  deriveLayerPalette,
+  type LayerPalette,
+  type VisualPalette,
+} from './visualRecipePalette';
 
 export type VisualGenerationContext = {
   familyStrategy: VisualFamilyStrategyId;
-  layerColors: VisualGenerationLayerColors;
-  // The style's palette anchors: what full rolls and Active visual style
-  // rerolls drew, or rebuilt from the gradients for presets, startup looks,
-  // and snapshots.
-  palette: RecipePalette;
+  // Age's and Trails' swatches: what the last roll or shuffle drew, or
+  // rebuilt from the gradients for presets, startup looks, and snapshots.
+  palette: VisualPalette;
 };
 
 export type VisualGenerationContextColorSource = {
   ageGradientStops: readonly AgeGradientStop[];
   backgroundColor: string;
-  refractoryGradientStops: readonly AgeGradientStop[];
   trailGradientStops: readonly AgeGradientStop[];
 };
 
@@ -30,28 +27,17 @@ export type VisualGenerationContextSource =
   & {
     familyStrategy: VisualFamilyStrategyId;
     // Omitted: rebuilt from the gradients.
-    palette?: RecipePalette;
+    palette?: VisualPalette;
   };
 
 export function captureVisualGenerationContext({
-  ageGradientStops,
-  backgroundColor,
   familyStrategy,
   palette,
-  refractoryGradientStops,
-  trailGradientStops,
+  ...source
 }: VisualGenerationContextSource): VisualGenerationContext {
-  const layerColors = collectLayerColors({
-    ageGradientStops,
-    backgroundColor,
-    refractoryGradientStops,
-    trailGradientStops,
-  });
-
   return {
     familyStrategy,
-    layerColors,
-    palette: palette ?? deriveRecipePaletteFor(familyStrategy, layerColors),
+    palette: palette ?? derivePalette(source),
   };
 }
 
@@ -59,51 +45,30 @@ export function rebaseVisualGenerationContextColors(
   generationContext: VisualGenerationContext,
   source: VisualGenerationContextColorSource,
 ): VisualGenerationContext {
-  const layerColors = collectLayerColors(source);
-
   return {
     ...generationContext,
-    layerColors,
-    palette: deriveRecipePaletteFor(generationContext.familyStrategy, layerColors),
+    palette: derivePalette(source),
   };
 }
 
-export function updateVisualGenerationLayerColors(
+export function updateVisualGenerationLayerPalette(
   generationContext: VisualGenerationContext,
-  layer: VisualLayerId,
-  gradientStops: readonly AgeGradientStop[],
-  backgroundColor: string,
-  // Omitted: the palette stays.
-  palette?: RecipePalette,
+  layer: VisualFamilyLayer,
+  layerPalette: LayerPalette,
 ): VisualGenerationContext {
   return {
     ...generationContext,
-    layerColors: {
-      ...generationContext.layerColors,
-      [layer]: collectReusableGradientColors(
-        gradientStops,
-        [backgroundColor],
-      ),
-    },
-    palette: palette ?? generationContext.palette,
+    palette: { ...generationContext.palette, [layer]: layerPalette },
   };
 }
 
-function collectLayerColors({
+function derivePalette({
   ageGradientStops,
   backgroundColor,
-  refractoryGradientStops,
   trailGradientStops,
-}: VisualGenerationContextColorSource): VisualGenerationLayerColors {
+}: VisualGenerationContextColorSource): VisualPalette {
   return {
-    age: collectReusableGradientColors(ageGradientStops, [backgroundColor]),
-    refractory: collectReusableGradientColors(
-      refractoryGradientStops,
-      [backgroundColor],
-    ),
-    trails: collectReusableGradientColors(
-      trailGradientStops,
-      [backgroundColor],
-    ),
+    age: deriveLayerPalette(ageGradientStops, backgroundColor),
+    trails: deriveLayerPalette(trailGradientStops, backgroundColor),
   };
 }

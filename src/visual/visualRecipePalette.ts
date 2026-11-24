@@ -1,3 +1,4 @@
+import type { AgeGradientStop } from '../constants/visualPresets';
 import {
   hslToHex,
   parseHexColor,
@@ -15,14 +16,18 @@ import {
   type VisualFamilyLayer,
 } from './visualFamilyColorGenerator';
 
-// A visual style's palette: up to four anchor colors (a to d). Each anchor
-// belongs to Age, Trails, or both; a role sets its saturation and lightness
-// against the background, and a hue rule places it on the color wheel. A
-// recipe's color paths are built from its anchors, so a full roll makes a
-// fresh palette, while rerolling one layer keeps every anchor that layer does
-// not own and draws fresh hues for the rest.
-export type PaletteAnchorId = 'a' | 'b' | 'c' | 'd';
-export type PaletteOwner = VisualFamilyLayer | 'shared';
+// Age and Trails each have a palette of four swatches: the colors the layer's
+// gradient is built from. Every other color in it is the background, a color
+// just off the background, or a step between two swatches, so the swatches
+// are the gradient's peaks. A style may use fewer than four; the rest are
+// spares that later shuffles can use.
+//
+// A visual style recipe says how to draw each swatch (Age a1 to a4, Trails t1
+// to t4): a role, which sets saturation and lightness against the background,
+// with a hue rule; a copy of the other layer's swatch, so both layers start
+// from one color; or a step between two swatches of its layer.
+export type SwatchId = 'a1' | 'a2' | 'a3' | 'a4' | 't1' | 't2' | 't3' | 't4';
+
 export type PaletteRole =
   | 'bright'
   | 'mid'
@@ -40,230 +45,352 @@ export type PaletteRole =
 
 type HueRange = readonly [number, number];
 
-export type PaletteAnchorSpec = {
-  owner: PaletteOwner;
-  role: PaletteRole;
-  // Offsets in degrees from another anchor's hue, or (without `from`) from
-  // the background's palette hue, with up to `jitter` either way; or fixed
-  // hue windows.
-  hue:
-    | {
-        from?: PaletteAnchorId;
-        offsets: readonly number[];
-        jitter?: number;
-      }
-    | { fixed: readonly HueRange[] };
-};
+export type SwatchHueRule =
+  | {
+      // Offsets in degrees from another swatch's hue, or (without `from`)
+      // from the background's palette hue, with up to `jitter` either way.
+      from?: SwatchId;
+      offsets: readonly number[];
+      jitter?: number;
+      // The offsets turn one way for the whole layer, picked on each roll,
+      // so a chain of swatches walks around the color wheel.
+      directed?: boolean;
+    }
+  | { fixed: readonly HueRange[] };
 
-export type PaletteSpec = Partial<Record<PaletteAnchorId, PaletteAnchorSpec>>;
+export type SwatchSpec =
+  | { role: PaletteRole; hue: SwatchHueRule }
+  | { same: SwatchId }
+  | { blend: readonly [SwatchId, SwatchId]; t: number };
 
-export type PaletteAnchor = {
+export type PaletteSpec = Record<SwatchId, SwatchSpec>;
+
+export type PaletteSwatch = {
   color: string;
   hue: number;
 };
 
-export type RecipePalette = Partial<Record<PaletteAnchorId, PaletteAnchor>>;
+// A layer's four swatches.
+export type LayerPalette = readonly PaletteSwatch[];
+export type VisualPalette = Record<VisualFamilyLayer, LayerPalette>;
+// The palettes of layers whose Palette lock is on.
+export type KeptPalette = Partial<VisualPalette>;
 
-// What a recipe's color paths draw from.
-export type PaletteColors = Record<PaletteAnchorId, string> & {
+// What a recipe's color paths draw from. A layer's path uses its own
+// swatches.
+export type PaletteColors = Record<SwatchId, string> & {
   background: string;
   // A color just off the background, fresh on each call.
   nearBackground: () => string;
-  hue: (anchor: PaletteAnchorId) => number;
-  // A color in `role` at an anchor's hue plus `offset` degrees.
-  shade: (anchor: PaletteAnchorId, offset: number, role: PaletteRole) => string;
-  // A color in `role` at an absolute hue.
-  color: (hue: number, role: PaletteRole) => string;
-  // A color in `role` at a hue `t` of the way from one anchor to another.
-  between: (
-    from: PaletteAnchorId,
-    to: PaletteAnchorId,
-    t: number,
-    role: PaletteRole,
-  ) => string;
-  // `count` colors blending hue, saturation, and lightness from one anchor
-  // to another, both ends included.
-  ramp: (from: PaletteAnchorId, to: PaletteAnchorId, count: number) => string[];
 };
 
-const ANCHOR_IDS: readonly PaletteAnchorId[] = ['a', 'b', 'c', 'd'];
-// A rerolled anchor moves at least this far from its previous hue when its
+export const PALETTE_SIZE = 4;
+
+type SwatchMap = Partial<Record<SwatchId, PaletteSwatch>>;
+
+const LAYER_SWATCH_IDS: Record<VisualFamilyLayer, readonly SwatchId[]> = {
+  age: ['a1', 'a2', 'a3', 'a4'],
+  trails: ['t1', 't2', 't3', 't4'],
+};
+const SWATCH_IDS: readonly SwatchId[] = [
+  ...LAYER_SWATCH_IDS.age,
+  ...LAYER_SWATCH_IDS.trails,
+];
+// A redrawn swatch moves at least this far from its previous hue when its
 // offsets allow; otherwise it takes the offset farthest from it.
 const FRESH_HUE_DISTANCE = 38;
+// Swatches rebuilt from a gradient keep at least this far apart in hue while
+// the gradient has enough colors.
+const DISTINCT_HUE_DISTANCE = 24;
 
+// A full roll's palette: every swatch drawn, except the kept layers'.
 export function createRecipePalette(
   spec: PaletteSpec,
   backgroundColor: string,
-): RecipePalette {
-  return fillPaletteAnchors(spec, {}, createColorContext(backgroundColor));
+  kept: KeptPalette = {},
+): VisualPalette {
+  const background = createColorContext(backgroundColor);
+
+  return toVisualPalette(
+    fillSwatches(spec, toSwatchMap(kept), background),
+    background,
+  );
 }
 
-// Keeps the anchors `layer` does not own (shared ones included) and draws the
-// rest again, away from their previous hues.
-export function rerollRecipePalette(
+// Draws one layer's swatches again, away from their previous hues. The other
+// layer's stay, and so do the links to them: a copied swatch is copied back,
+// and a hue placed from the other layer is placed from it again.
+export function rerollRecipeLayerPalette(
   spec: PaletteSpec,
-  palette: RecipePalette,
+  palette: VisualPalette,
   layer: VisualFamilyLayer,
   backgroundColor: string,
-): RecipePalette {
+): LayerPalette {
   const background = createColorContext(backgroundColor);
-  const owned = ANCHOR_IDS.filter((id) => spec[id]?.owner === layer);
-  const kept: RecipePalette = {};
+  const other: VisualFamilyLayer = layer === 'age' ? 'trails' : 'age';
+  const swatches = fillSwatches(
+    spec,
+    toSwatchMap({ [other]: palette[other] }),
+    background,
+    toSwatchMap(palette),
+  );
 
-  for (const id of ANCHOR_IDS) {
-    if (spec[id] && !owned.includes(id) && palette[id]) {
-      kept[id] = palette[id];
-    }
-  }
-
-  return fillPaletteAnchors(spec, kept, background, palette);
-}
-
-// Presets, startup looks, and snapshots carry gradients but no palette, so
-// their anchors come from each layer's most saturated colors: Age's (and
-// shared) anchors from Age, Trails' from Trails.
-export function deriveRecipePalette(
-  spec: PaletteSpec,
-  layerColors: Record<VisualFamilyLayer, readonly string[]>,
-): RecipePalette {
-  const pools: Record<VisualFamilyLayer, string[]> = {
-    age: sortBySaturation(layerColors.age),
-    trails: sortBySaturation(layerColors.trails),
-  };
-  const palette: RecipePalette = {};
-  const ordered = [
-    ...ANCHOR_IDS.filter((id) => spec[id]?.owner === 'shared'),
-    ...ANCHOR_IDS.filter((id) => spec[id] && spec[id]?.owner !== 'shared'),
-  ];
-
-  for (const id of ordered) {
-    const owner = spec[id]?.owner;
-    const pool = owner === 'trails' ? pools.trails : pools.age;
-    const fallback = owner === 'trails' ? layerColors.trails : layerColors.age;
-    const color = pool.shift() ?? fallback[0] ?? layerColors.age[0]
-      ?? layerColors.trails[0];
-
-    if (color) {
-      palette[id] = { color, hue: getHue(color) };
-    }
-  }
-
-  return palette;
+  return toVisualPalette(swatches, background)[layer];
 }
 
 export function createPaletteColors(
-  palette: RecipePalette,
+  palette: VisualPalette,
   backgroundColor: string,
 ): PaletteColors {
   const background = createColorContext(backgroundColor);
-  const anchor = (id: PaletteAnchorId) => palette[id] ?? {
-    color: createVisualFamilyAccentColor(background, background.paletteHue, 'bright'),
-    hue: background.paletteHue,
-  };
-  const color = (hue: number, role: PaletteRole) => (
-    createRoleColor(background, hue, role)
-  );
+  const swatches = toSwatchMap(palette);
+  const color = (id: SwatchId) => swatches[id]?.color ?? background.hex;
 
   return {
-    a: anchor('a').color,
-    b: anchor('b').color,
-    c: anchor('c').color,
-    d: anchor('d').color,
+    a1: color('a1'),
+    a2: color('a2'),
+    a3: color('a3'),
+    a4: color('a4'),
+    t1: color('t1'),
+    t2: color('t2'),
+    t3: color('t3'),
+    t4: color('t4'),
     background: background.hex,
     nearBackground: () => createNearBackgroundColor(background),
-    hue: (id) => anchor(id).hue,
-    shade: (id, offset, role) => color(anchor(id).hue + offset, role),
-    color,
-    between: (from, to, t, role) => {
-      const fromHue = anchor(from).hue;
-
-      return color(fromHue + hueDelta(fromHue, anchor(to).hue) * t, role);
-    },
-    ramp: (from, to, count) => blendColors(anchor(from).color, anchor(to).color, count),
   };
 }
 
-function fillPaletteAnchors(
+// A layer palette from the colors a style shuffle drew, in gradient order,
+// with spares for the slots it did not use.
+export function createLayerPalette(
+  colors: readonly string[],
+  backgroundColor: string,
+): LayerPalette {
+  return fillSpares(
+    getDistinctColors(colors).slice(0, PALETTE_SIZE).map(toSwatch),
+    createColorContext(backgroundColor),
+  );
+}
+
+// Presets, startup looks, snapshots, and stop color shuffles carry only
+// gradients, so a layer's swatches are its gradient's strongest colors (the
+// farthest from grey, spread in hue), in gradient order, with spares when it
+// has fewer than four. Colors just off the background are not swatches.
+export function deriveLayerPalette(
+  stops: readonly AgeGradientStop[],
+  backgroundColor: string,
+): LayerPalette {
+  const background = createColorContext(backgroundColor);
+  const candidates = getDistinctColors(stops.map((stop) => stop.color))
+    .filter((color) => !isNearBackground(color, background));
+  const chosen = new Set(pickStrongestColors(candidates, PALETTE_SIZE));
+
+  return fillSpares(
+    candidates.filter((color) => chosen.has(color)).map(toSwatch),
+    background,
+  );
+}
+
+export function getPaletteColors(palette: LayerPalette) {
+  return palette.map((swatch) => swatch.color);
+}
+
+// Which swatches the layer's gradient uses; the others are spares.
+export function getSwatchUsage(
+  palette: LayerPalette,
+  stops: readonly AgeGradientStop[],
+) {
+  const colors = new Set(stops.map((stop) => stop.color.toLowerCase()));
+
+  return palette.map((swatch) => colors.has(swatch.color.toLowerCase()));
+}
+
+// The swatches either layer's gradient uses, for Refractory.
+export function getUsedSwatchColors(
+  palette: VisualPalette,
+  gradients: Record<VisualFamilyLayer, readonly AgeGradientStop[]>,
+) {
+  return getDistinctColors((['age', 'trails'] as const).flatMap((layer) => {
+    const usage = getSwatchUsage(palette[layer], gradients[layer]);
+
+    return palette[layer]
+      .filter((_, index) => usage[index])
+      .map((swatch) => swatch.color);
+  }));
+}
+
+function fillSwatches(
   spec: PaletteSpec,
-  kept: RecipePalette,
+  kept: SwatchMap,
   background: ColorContext,
-  previous: RecipePalette = {},
-): RecipePalette {
-  const palette: RecipePalette = { ...kept };
-  let pending = ANCHOR_IDS.filter((id) => spec[id] && !palette[id]);
+  previous: SwatchMap = {},
+): SwatchMap {
+  const swatches: SwatchMap = { ...kept };
+  const directions: Record<VisualFamilyLayer, number> = {
+    age: choose([-1, 1]),
+    trails: choose([-1, 1]),
+  };
+  let pending = SWATCH_IDS.filter((id) => !swatches[id]);
 
-  // Anchors resolve once the anchor they are placed from exists; a root
-  // whose dependants were kept is placed back from one of them.
+  // Swatches resolve once what they are drawn from exists; a swatch with
+  // nothing ready (a cycle) is drawn from the background's palette hue.
   while (pending.length > 0) {
-    const ready = pending.filter((id) => {
-      const hue = spec[id]?.hue;
+    const next = pending.find((id) => isSwatchReady(spec, id, swatches))
+      ?? pending[0];
 
-      return !hue || 'fixed' in hue || !hue.from || palette[hue.from];
-    });
-    const next = ready[0] ?? pending[0];
-    const anchorSpec = spec[next];
-
-    if (anchorSpec) {
-      const hue = pickAnchorHue(spec, next, palette, background, previous[next]?.hue);
-
-      palette[next] = {
-        color: createRoleColor(background, hue, anchorSpec.role),
-        hue: normalizeHue(hue),
-      };
-    }
-
+    swatches[next] = resolveSwatch(
+      spec,
+      next,
+      swatches,
+      background,
+      directions,
+      previous[next]?.hue,
+    );
     pending = pending.filter((id) => id !== next);
   }
 
-  return palette;
+  return swatches;
 }
 
-function pickAnchorHue(
-  spec: PaletteSpec,
-  id: PaletteAnchorId,
-  palette: RecipePalette,
-  background: ColorContext,
-  previousHue: number | undefined,
-) {
-  const hue = spec[id]?.hue;
+function isSwatchReady(spec: PaletteSpec, id: SwatchId, swatches: SwatchMap) {
+  const swatch = spec[id];
 
-  if (!hue) {
-    return background.paletteHue;
+  if (findCopyOf(spec, id, swatches)) {
+    return true;
   }
 
-  if ('fixed' in hue) {
-    const [start, end] = choose(hue.fixed);
+  if ('same' in swatch) {
+    return Boolean(swatches[swatch.same]);
+  }
+
+  if ('blend' in swatch) {
+    return swatch.blend.every((source) => swatches[source]);
+  }
+
+  return 'fixed' in swatch.hue
+    || !swatch.hue.from
+    || Boolean(swatches[swatch.hue.from]);
+}
+
+// A placed swatch that copies this one (the other layer's, kept): copying it
+// back keeps the two layers starting from one color.
+function findCopyOf(spec: PaletteSpec, id: SwatchId, swatches: SwatchMap) {
+  const copy = SWATCH_IDS.find((other) => {
+    const swatch = spec[other];
+
+    return 'same' in swatch && swatch.same === id && swatches[other];
+  });
+
+  return copy ? swatches[copy] : undefined;
+}
+
+function resolveSwatch(
+  spec: PaletteSpec,
+  id: SwatchId,
+  swatches: SwatchMap,
+  background: ColorContext,
+  directions: Record<VisualFamilyLayer, number>,
+  previousHue: number | undefined,
+): PaletteSwatch {
+  const copy = findCopyOf(spec, id, swatches);
+  const swatch = spec[id];
+
+  if (copy) {
+    return copy;
+  }
+
+  if ('same' in swatch) {
+    return swatches[swatch.same] ?? createSpareSwatch([], background);
+  }
+
+  if ('blend' in swatch) {
+    const [from, to] = swatch.blend.map((source) => swatches[source]);
+
+    return from && to
+      ? blendSwatches(from, to, swatch.t)
+      : from ?? to ?? createSpareSwatch([], background);
+  }
+
+  const hue = normalizeHue(pickSwatchHue(
+    spec,
+    id,
+    swatch.hue,
+    swatches,
+    background,
+    directions,
+    previousHue,
+  ));
+
+  return { color: createRoleColor(background, hue, swatch.role), hue };
+}
+
+function pickSwatchHue(
+  spec: PaletteSpec,
+  id: SwatchId,
+  rule: SwatchHueRule,
+  swatches: SwatchMap,
+  background: ColorContext,
+  directions: Record<VisualFamilyLayer, number>,
+  previousHue: number | undefined,
+) {
+  if ('fixed' in rule) {
+    const [start, end] = choose(rule.fixed);
 
     return randomInteger(start, end);
   }
 
-  const jitter = hue.jitter ?? 0;
-  const from = hue.from ? palette[hue.from] : undefined;
+  const from = rule.from ? swatches[rule.from] : undefined;
 
   if (from) {
-    return pickFreshHue(from.hue, hue.offsets, jitter, previousHue);
-  }
-
-  // A root (or an anchor whose source is not placed yet) goes back from a
-  // placed anchor that was placed from it, keeping their relation.
-  const dependant = ANCHOR_IDS.find((otherId) => {
-    const otherHue = spec[otherId]?.hue;
-
-    return otherHue && !('fixed' in otherHue) && otherHue.from === id
-      && palette[otherId];
-  });
-  const dependantHue = dependant ? spec[dependant]?.hue : undefined;
-
-  if (dependant && dependantHue && !('fixed' in dependantHue)) {
     return pickFreshHue(
-      palette[dependant]?.hue ?? background.paletteHue,
-      dependantHue.offsets.map((offset) => -offset),
-      dependantHue.jitter ?? 0,
+      from.hue,
+      directOffsets(rule.offsets, rule.directed, directions[getLayer(id)]),
+      rule.jitter ?? 0,
       previousHue,
     );
   }
 
-  return pickFreshHue(background.paletteHue, hue.offsets, jitter, previousHue);
+  // A swatch another placed swatch was drawn from (the kept layer's) goes
+  // back from it, so their relation holds.
+  const dependant = SWATCH_IDS.find((other) => {
+    const swatch = spec[other];
+
+    return 'hue' in swatch && !('fixed' in swatch.hue)
+      && swatch.hue.from === id && swatches[other];
+  });
+  const dependantSpec = dependant ? spec[dependant] : undefined;
+  const dependantSwatch = dependant ? swatches[dependant] : undefined;
+
+  if (
+    dependant && dependantSwatch && dependantSpec && 'hue' in dependantSpec
+    && !('fixed' in dependantSpec.hue)
+  ) {
+    return pickFreshHue(
+      dependantSwatch.hue,
+      directOffsets(
+        dependantSpec.hue.offsets,
+        dependantSpec.hue.directed,
+        directions[getLayer(dependant)],
+      ).map((offset) => -offset),
+      dependantSpec.hue.jitter ?? 0,
+      previousHue,
+    );
+  }
+
+  return pickFreshHue(
+    background.paletteHue,
+    directOffsets(rule.offsets, rule.directed, directions[getLayer(id)]),
+    rule.jitter ?? 0,
+    previousHue,
+  );
+}
+
+function directOffsets(
+  offsets: readonly number[],
+  directed: boolean | undefined,
+  direction: number,
+) {
+  return directed ? offsets.map((offset) => offset * direction) : offsets;
 }
 
 function pickFreshHue(
@@ -332,35 +459,164 @@ function createRoleColor(
   }
 }
 
-function blendColors(from: string, to: string, count: number) {
-  const start = rgbToHsl(parseHexColor(from));
-  const end = rgbToHsl(parseHexColor(to));
-  const delta = hueDelta(start.hue, end.hue);
+// `t` of the way from one swatch to another in hue, saturation, and
+// lightness.
+function blendSwatches(
+  from: PaletteSwatch,
+  to: PaletteSwatch,
+  t: number,
+): PaletteSwatch {
+  const start = rgbToHsl(parseHexColor(from.color));
+  const end = rgbToHsl(parseHexColor(to.color));
+  const hue = normalizeHue(from.hue + hueDelta(from.hue, to.hue) * t);
 
-  return Array.from({ length: Math.max(2, count) }, (_, index) => {
-    const progress = index / (Math.max(2, count) - 1);
+  return {
+    color: hslToHex(
+      hue,
+      lerp(start.saturation, end.saturation, t),
+      lerp(start.lightness, end.lightness, t),
+    ),
+    hue,
+  };
+}
 
-    if (index === 0) {
-      return from;
+function fillSpares(
+  swatches: readonly PaletteSwatch[],
+  background: ColorContext,
+): LayerPalette {
+  const filled = [...swatches];
+
+  while (filled.length < PALETTE_SIZE) {
+    filled.push(createSpareSwatch(filled, background));
+  }
+
+  return filled;
+}
+
+// A spare near the layer's first swatch in hue (or the background's palette
+// hue), bright or mid.
+function createSpareSwatch(
+  swatches: readonly PaletteSwatch[],
+  background: ColorContext,
+): PaletteSwatch {
+  const hue = normalizeHue(
+    (swatches[0]?.hue ?? background.paletteHue)
+      + choose([30, -30, 60, -60, 150, -150])
+      + randomInteger(-8, 8),
+  );
+
+  return {
+    color: createVisualFamilyAccentColor(
+      background,
+      hue,
+      choose(['bright', 'mid'] as const),
+    ),
+    hue,
+  };
+}
+
+// The strongest colors (most chroma), skipping ones close in hue to a color
+// already picked until there are no others.
+function pickStrongestColors(colors: readonly string[], count: number) {
+  const byChroma = [...colors].sort(
+    (left, right) => getChroma(right) - getChroma(left),
+  );
+  const chosen: string[] = [];
+
+  for (const color of byChroma) {
+    if (
+      chosen.length < count
+      && chosen.every((other) => (
+        circularHueDistance(getHue(color), getHue(other))
+          >= DISTINCT_HUE_DISTANCE
+      ))
+    ) {
+      chosen.push(color);
     }
+  }
 
-    if (progress === 1) {
-      return to;
+  for (const color of byChroma) {
+    if (chosen.length < count && !chosen.includes(color)) {
+      chosen.push(color);
     }
+  }
 
-    return hslToHex(
-      start.hue + delta * progress,
-      lerp(start.saturation, end.saturation, progress),
-      lerp(start.lightness, end.lightness, progress),
+  return chosen;
+}
+
+// Within a few steps of the background's own hue, saturation, and lightness
+// (see createNearBackgroundColor).
+function isNearBackground(color: string, background: ColorContext) {
+  const hsl = rgbToHsl(parseHexColor(color));
+  const target = background.hsl;
+
+  return Math.abs(hsl.lightness - target.lightness) <= 12
+    && Math.abs(hsl.saturation - target.saturation) <= 16
+    && (
+      circularHueDistance(hsl.hue, target.hue) <= 20
+      || Math.max(hsl.saturation, target.saturation) < 12
     );
+}
+
+function toSwatch(color: string): PaletteSwatch {
+  return { color, hue: getHue(color) };
+}
+
+function toSwatchMap(palette: KeptPalette): SwatchMap {
+  const swatches: SwatchMap = {};
+
+  for (const layer of ['age', 'trails'] as const) {
+    LAYER_SWATCH_IDS[layer].forEach((id, index) => {
+      const swatch = palette[layer]?.[index];
+
+      if (swatch) {
+        swatches[id] = swatch;
+      }
+    });
+  }
+
+  return swatches;
+}
+
+function toVisualPalette(
+  swatches: SwatchMap,
+  background: ColorContext,
+): VisualPalette {
+  const layerPalette = (layer: VisualFamilyLayer) => fillSpares(
+    LAYER_SWATCH_IDS[layer].flatMap((id) => {
+      const swatch = swatches[id];
+
+      return swatch ? [swatch] : [];
+    }),
+    background,
+  );
+
+  return { age: layerPalette('age'), trails: layerPalette('trails') };
+}
+
+function getLayer(id: SwatchId): VisualFamilyLayer {
+  return id.startsWith('a') ? 'age' : 'trails';
+}
+
+function getDistinctColors(colors: readonly string[]) {
+  const seen = new Set<string>();
+
+  return colors.filter((color) => {
+    const normalized = color.toLowerCase();
+
+    if (seen.has(normalized)) {
+      return false;
+    }
+
+    seen.add(normalized);
+    return true;
   });
 }
 
-function sortBySaturation(colors: readonly string[]) {
-  return [...colors].sort((left, right) => (
-    rgbToHsl(parseHexColor(right)).saturation
-    - rgbToHsl(parseHexColor(left)).saturation
-  ));
+function getChroma(color: string) {
+  const { red, green, blue } = parseHexColor(color);
+
+  return Math.max(red, green, blue) - Math.min(red, green, blue);
 }
 
 function getHue(color: string) {

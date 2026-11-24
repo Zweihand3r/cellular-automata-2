@@ -20,12 +20,14 @@ import { choose, randomInteger } from '../utilities/randomUtils';
 import {
   ensureVisibleHslColor,
   getRefractoryGradientStopCount,
+  pickSwatchNearHue,
   resampleColorPath,
   resolveRefractoryGradientEndpoints,
 } from './refractoryGradientCore';
 
 // The refractory color paths visual styles bridge Age and Trails with, named
-// for the style each was made for; every recipe names the one it uses.
+// for the style each was made for; every recipe names the one it uses. Their
+// accents are the layers' swatches nearest the hues each path asks for.
 export type VisualFamilyRefractoryBridgeId =
   | 'cycle'
   | 'rise-fall'
@@ -44,6 +46,9 @@ export type VisualFamilyRefractoryOptions = {
   monoColor: string;
   paletteMode?: 'color' | 'tonal';
   stateCount: number;
+  // The swatches Age and Trails use: each accent takes the one nearest its
+  // hue. Omitted: accents are drawn.
+  swatches?: readonly string[];
   trailGradientStops: AgeGradientStop[];
   trailLength: number;
   trailLoop: boolean;
@@ -54,10 +59,17 @@ type RefractoryContext = {
   background: ColorContext;
   entryColor: string;
   exitColor: string;
+  swatches?: readonly string[];
 };
 
 const MAX_FAMILY_REFRACTORY_STOPS = 7;
 const MIN_VISIBLE_CONTRAST = 3;
+const VISIBLE_COLOR_OPTIONS = {
+  darkBackgroundLightness: 88,
+  lightBackgroundLightness: 12,
+  minimumContrast: MIN_VISIBLE_CONTRAST,
+  minimumSaturation: 56,
+};
 
 const REFRACTORY_DISTRIBUTION_BY_BRIDGE: Record<
   VisualFamilyRefractoryBridgeId,
@@ -81,6 +93,7 @@ export function createVisualFamilyRefractoryGradient({
   monoColor,
   paletteMode = 'color',
   stateCount,
+  swatches,
   trailGradientStops,
   trailLength,
   trailLoop,
@@ -98,16 +111,18 @@ export function createVisualFamilyRefractoryGradient({
   });
   const entryColor = paletteMode === 'tonal'
     ? ensureVisibleTonalColor(entryColorCandidate, background)
-    : ensureVisibleHslColor(entryColorCandidate, background.hex, {
-        darkBackgroundLightness: 88,
-        lightBackgroundLightness: 12,
-        minimumContrast: MIN_VISIBLE_CONTRAST,
-        minimumSaturation: 56,
-      });
-  const context = { background, entryColor, exitColor };
-  const anchors = paletteMode === 'tonal'
-    ? createTonalRefractoryAnchors(bridge, context)
-    : createRefractoryAnchors(bridge, context);
+    : ensureVisibleHslColor(
+        entryColorCandidate,
+        background.hex,
+        VISIBLE_COLOR_OPTIONS,
+      );
+  const context = { background, entryColor, exitColor, swatches };
+  // Neighbouring accents can land on the same swatch.
+  const anchors = removeRepeatedColors(
+    paletteMode === 'tonal'
+      ? createTonalRefractoryAnchors(bridge, context)
+      : createRefractoryAnchors(bridge, context),
+  );
   const colors = resampleColorPath(
     anchors,
     getRefractoryGradientStopCount(
@@ -189,13 +204,23 @@ function createRefractoryAnchors(
   bridge: VisualFamilyRefractoryBridgeId,
   context: RefractoryContext,
 ) {
-  const { background, entryColor, exitColor } = context;
+  const { background, entryColor, exitColor, swatches } = context;
   const entryHue = createColorContext(entryColor).hsl.hue;
   const exitHue = createColorContext(exitColor).hsl.hue;
+  // An accent is the swatch nearest its hue, made visible if it is not; with
+  // no swatches, one is drawn.
   const accent = (
     hue: number,
     intensity: 'balanced' | 'bright' = 'bright',
-  ) => createAccentColor(background, hue, intensity);
+  ) => (
+    swatches && swatches.length > 0
+      ? ensureVisibleHslColor(
+          pickSwatchNearHue(swatches, hue, [entryColor, exitColor]),
+          background.hex,
+          VISIBLE_COLOR_OPTIONS,
+        )
+      : createAccentColor(background, hue, intensity)
+  );
 
   switch (bridge) {
     case 'burn-in':
@@ -289,12 +314,7 @@ function createAccentColor(
   return ensureVisibleHslColor(
     hslToHex(hue + randomInteger(-7, 7), saturation, lightness),
     background.hex,
-    {
-      darkBackgroundLightness: 88,
-      lightBackgroundLightness: 12,
-      minimumContrast: MIN_VISIBLE_CONTRAST,
-      minimumSaturation: 56,
-    },
+    VISIBLE_COLOR_OPTIONS,
   );
 }
 
@@ -330,4 +350,10 @@ function getTonalForeground(background: ColorContext) {
   return getRelativeLuminance(parseHexColor(background.hex)) > 0.35
     ? '#000000'
     : '#ffffff';
+}
+
+function removeRepeatedColors(colors: readonly string[]) {
+  return colors.filter((color, index) => (
+    index === 0 || color.toLowerCase() !== colors[index - 1].toLowerCase()
+  ));
 }

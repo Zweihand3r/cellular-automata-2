@@ -6,6 +6,7 @@ export const VOLUME_LOCK_LABELS:
 Record<VolumeRandomizerLockSection, string> = {
   ageLength: 'age length',
   ageLoop: 'age loop',
+  agePalette: 'age palette',
   backgroundColor: 'background color',
   cellSizing: 'cell sizing',
   composition: 'composition',
@@ -19,5 +20,6 @@ Record<VolumeRandomizerLockSection, string> = {
   trailLength: 'trails length',
   trailLoop: 'trails loop',
   trailOnset: 'trails onset',
+  trailPalette: 'trails palette',
   visual: 'visual randomizer',
 };

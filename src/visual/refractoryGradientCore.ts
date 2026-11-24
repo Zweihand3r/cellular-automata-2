@@ -95,6 +95,22 @@ export function ensureVisibleHslColor(
   );
 }
 
+// The swatch nearest a hue, passing over the path's own ends while others
+// are left.
+export function pickSwatchNearHue(
+  swatches: readonly string[],
+  hue: number,
+  ends: readonly string[],
+) {
+  const endColors = new Set(ends.map((color) => color.toLowerCase()));
+  const inner = swatches.filter((color) => !endColors.has(color.toLowerCase()));
+  const candidates = inner.length > 0 ? inner : swatches;
+
+  return candidates.reduce((nearest, color) => (
+    getHueDistance(color, hue) < getHueDistance(nearest, hue) ? color : nearest
+  ));
+}
+
 export function resampleColorPath(colors: string[], count: number) {
   if (colors.length === count) {
     return colors;
@@ -111,4 +127,10 @@ export function resampleColorPath(colors: string[], count: number) {
       pathPosition - leftIndex,
     );
   });
+}
+
+function getHueDistance(color: string, hue: number) {
+  const delta = Math.abs(createColorContext(color).hsl.hue - hue) % 360;
+
+  return Math.min(delta, 360 - delta);
 }

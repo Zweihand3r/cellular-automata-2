@@ -1,5 +1,5 @@
-import type { VisualLayerId } from '../../constants/visualLayers';
 import type { LayerGradientRolls } from '../../visual/layerGradientRandomizer';
+import type { VisualFamilyLayer } from '../../visual/visualFamilyColorGenerator';
 import type { VisualGenerationContext } from '../../visual/visualGenerationContext';
 import type {
   AgeLayerRandomizerStyleSelection,
@@ -16,6 +16,7 @@ import type {
 export type VolumeRandomizerLockSection =
   | 'ageLength'
   | 'ageLoop'
+  | 'agePalette'
   | 'backgroundColor'
   | 'cellSizing'
   | 'composition'
@@ -28,6 +29,7 @@ export type VolumeRandomizerLockSection =
   | 'seedVariant'
   | 'trailLength'
   | 'trailLoop'
+  | 'trailPalette'
   | 'trailOnset'
   | 'visual';
 
@@ -36,7 +38,6 @@ export type VolumeRandomizerLocks = Record<
   boolean
 >;
 export type VolumeSeedLockBehavior = 'keep-volume' | 'reapply';
-export type VolumeVisualLayerColorLinks = Record<VisualLayerId, boolean>;
 
 export type VolumeRandomizerStrategies = Omit<
   SharedRandomizerStrategies,
@@ -61,7 +62,6 @@ export type VolumeRandomizerState = {
   locks: VolumeRandomizerLocks;
   preferCuratedRules: boolean;
   seedLockBehavior: VolumeSeedLockBehavior;
-  visualLayerColorLinks: VolumeVisualLayerColorLinks;
   // What each layer's last style shuffle rolled, with the stops it produced
   // (session only). The controls name it while those stops remain.
   layerGradientRolls: LayerGradientRolls;
@@ -91,9 +91,11 @@ export type VolumeRandomizerActions = {
   ) => void;
   setPreferCuratedRules: (preferCuratedRules: boolean) => void;
   setSeedLockBehavior: (behavior: VolumeSeedLockBehavior) => void;
-  setVisualLayerColorLinked: (
-    layer: VisualLayerId,
-    linked: boolean,
+  // Recolors the gradients for one of a layer's swatches (paletteRecolor.ts).
+  setPaletteColor: (
+    layer: VisualFamilyLayer,
+    index: number,
+    color: string,
   ) => void;
   toggleRandomizerLock: (section: VolumeRandomizerLockSection) => void;
 };

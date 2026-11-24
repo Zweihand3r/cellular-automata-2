@@ -16,7 +16,6 @@ import {
 import { PopoverButton } from '../../ui/PopoverButton';
 import type { PopoverTriggerContentRenderProps } from '../../ui/PopoverTrigger';
 import { ToolbarPopoverButton } from '../../ui/ToolbarPopoverButton';
-import { Switch } from '../../ui/Switch';
 import './VisualRandomizerButton.css';
 
 type VisualRandomizerOption<TValue extends string> = {
@@ -28,10 +27,8 @@ export type VisualRandomizerButtonBaseProps<TValue extends string> = {
   layerName: 'Age' | 'Refractory' | 'Trails';
   options: readonly VisualRandomizerOption<TValue>[];
   selectedValue: TValue | 'any';
-  useVisualColors: boolean;
   onRandomize: () => void;
   onSelect: (value: TValue | 'any') => void;
-  onUseVisualColorsChange: (useVisualColors: boolean) => void;
 };
 
 export type VisualRandomizerButtonProps<TValue extends string> =
@@ -55,9 +52,7 @@ export function VisualRandomizerControl<TValue extends string>({
   presentation,
   selectedValue,
   size,
-  useVisualColors,
   onRandomize,
-  onUseVisualColorsChange,
   onSelect,
 }: VisualRandomizerControlProps<TValue>) {
   const menuOptions = useMemo<readonly SelectOption<TValue | 'any'>[]>(() => [
@@ -79,13 +74,6 @@ export function VisualRandomizerControl<TValue extends string>({
     closePopover,
   }: PopoverTriggerContentRenderProps) => (
     <div className="visual-randomizer-picker">
-      <div className="visual-randomizer-picker-controls">
-        <Switch
-          checked={useVisualColors}
-          label="Use visual style colors"
-          onChange={onUseVisualColorsChange}
-        />
-      </div>
       <RandomizerStyleOptionList
         closePopover={closePopover}
         layerName={layerName}

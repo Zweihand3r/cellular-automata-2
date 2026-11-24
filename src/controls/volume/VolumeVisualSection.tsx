@@ -30,6 +30,7 @@ import { RefractoryStateSummary } from '../sections/visual/RefractoryStateSummar
 import { VolumeClayNote } from './VolumeClayNote';
 import { VolumeControlLockLabel } from './VolumeControlLockLabel';
 import { VolumeMonoVisualControls } from './VolumeMonoVisualControls';
+import { VolumeVisualPaletteControls } from './VolumeVisualPaletteControls';
 
 const HEADER_ACTION_SIZE = 26;
 
@@ -128,9 +129,7 @@ export function VolumeVisualSection({
               layerName="Age"
               options={AGE_LAYER_RANDOMIZER_STYLES}
               selectedValue={randomizer.strategies.ageGradient}
-              useVisualColors={randomizer.visualLayerColorLinks.age}
               onRandomize={randomizer.randomizeAgeGradient}
-              onUseVisualColorsChange={(linked) => randomizer.setVisualLayerColorLinked('age', linked)}
               onSelect={(value) => randomizer.setRandomizerStrategy('ageGradient', value)}
             />
             <VisualLayerButtonToggle
@@ -154,6 +153,8 @@ export function VolumeVisualSection({
         title="Age"
       />
 
+      <VolumeVisualPaletteControls layer="age" />
+
       <CompactGradientSummary
         actions={(
           <>
@@ -161,9 +162,7 @@ export function VolumeVisualSection({
               layerName="Refractory"
               options={REFRACTORY_LAYER_RANDOMIZER_STYLES}
               selectedValue={randomizer.strategies.refractoryGradient}
-              useVisualColors={randomizer.visualLayerColorLinks.refractory}
               onRandomize={randomizer.randomizeRefractoryGradient}
-              onUseVisualColorsChange={(linked) => randomizer.setVisualLayerColorLinked('refractory', linked)}
               onSelect={(value) => randomizer.setRandomizerStrategy('refractoryGradient', value)}
             />
             <VisualLayerButtonToggle
@@ -186,9 +185,7 @@ export function VolumeVisualSection({
               layerName="Trails"
               options={TRAIL_LAYER_RANDOMIZER_STYLES}
               selectedValue={randomizer.strategies.trailGradient}
-              useVisualColors={randomizer.visualLayerColorLinks.trails}
               onRandomize={randomizer.randomizeTrailGradient}
-              onUseVisualColorsChange={(linked) => randomizer.setVisualLayerColorLinked('trails', linked)}
               onSelect={(value) => randomizer.setRandomizerStrategy('trailGradient', value)}
             />
             <VisualLayerButtonToggle
@@ -213,6 +210,8 @@ export function VolumeVisualSection({
         stops={state.trailGradientStops}
         title="Trails"
       />
+
+      <VolumeVisualPaletteControls layer="trails" />
 
       <CompactCellSizingSummaryView
         cellSizing={state.cellSizing}

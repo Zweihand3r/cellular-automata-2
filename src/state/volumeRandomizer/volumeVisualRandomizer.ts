@@ -114,14 +114,12 @@ export function createRandomVolumeAgeGradientPatch(
   state: VolumeInstrumentState,
   locks: VolumeRandomizerLocks,
   style: AgeLayerRandomizerStyleSelection,
-  useVisualColors: boolean,
   context: VisualGenerationContext,
 ): LayerGradientPatch {
   return createRandomAgeGradientPatch(
     state,
     locks,
     style,
-    useVisualColors,
     context,
     '3d',
     VOLUME_PHASE_LENGTH_SCALE,
@@ -137,14 +135,12 @@ export function createRandomVolumeAgeGradientStopColorsPatch(
 export function createRandomVolumeRefractoryGradientPatch(
   state: VolumeInstrumentState,
   style: RefractoryLayerRandomizerStyleSelection,
-  useVisualColors: boolean,
   context: VisualGenerationContext,
 ): Partial<VolumeInstrumentState> {
   return createRandomRefractoryGradientPatch(
     state,
     state.stateCount,
     style,
-    useVisualColors,
     context,
     '3d',
   );
@@ -160,14 +156,12 @@ export function createRandomVolumeTrailGradientPatch(
   state: VolumeInstrumentState,
   locks: VolumeRandomizerLocks,
   style: TrailLayerRandomizerStyleSelection,
-  useVisualColors: boolean,
   context: VisualGenerationContext,
 ): LayerGradientPatch {
   return createRandomTrailGradientPatch(
     state,
     locks,
     style,
-    useVisualColors,
     context,
     '3d',
     VOLUME_PHASE_LENGTH_SCALE,

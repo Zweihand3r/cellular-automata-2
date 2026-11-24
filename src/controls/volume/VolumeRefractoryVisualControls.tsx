@@ -47,14 +47,8 @@ export function VolumeRefractoryVisualControls({
   const randomizeGradient = useVolumeRandomizerStore(
     (state) => state.randomizeRefractoryGradient,
   );
-  const useVisualColors = useVolumeRandomizerStore(
-    (state) => state.visualLayerColorLinks.refractory,
-  );
   const setRandomizerStrategy = useVolumeRandomizerStore(
     (state) => state.setRandomizerStrategy,
-  );
-  const setVisualLayerColorLinked = useVolumeRandomizerStore(
-    (state) => state.setVisualLayerColorLinked,
   );
   const refractoryStateCount = getVolumeRefractoryStateCount(stateCount);
   const detail = formatRefractorySummary(
@@ -81,15 +75,10 @@ export function VolumeRefractoryVisualControls({
       <VisualRandomizerControls
         ariaLabel="Refractory randomizer style"
         buttonLabel="Generate refractory visual"
-        layerName="Refractory"
         options={REFRACTORY_LAYER_RANDOMIZER_STYLES}
-        useVisualColors={useVisualColors}
         value={selectedStyle}
         onChange={(value) => setRandomizerStrategy('refractoryGradient', value)}
         onRandomize={randomizeGradient}
-        onUseVisualColorsChange={(linked) => (
-          setVisualLayerColorLinked('refractory', linked)
-        )}
       />
 
       {refractoryStateCount === 0 && <RefractoryUnavailableNote />}

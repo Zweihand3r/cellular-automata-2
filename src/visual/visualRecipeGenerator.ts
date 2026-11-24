@@ -9,9 +9,10 @@ import type { VisualFamilyRefractoryBridgeId } from './visualFamilyRefractoryGen
 import {
   createPaletteColors,
   createRecipePalette,
-  deriveRecipePalette,
-  rerollRecipePalette,
-  type RecipePalette,
+  rerollRecipeLayerPalette,
+  type KeptPalette,
+  type LayerPalette,
+  type VisualPalette,
 } from './visualRecipePalette';
 import {
   VISUAL_RECIPES,
@@ -21,7 +22,7 @@ import {
 
 export type RecipeFamilyGradient = {
   strategy: VisualFamilyStrategyId;
-  palette: RecipePalette;
+  palette: VisualPalette;
   ageGradientStops: AgeGradientStop[];
   ageLength: number;
   ageLoop: boolean;
@@ -31,24 +32,25 @@ export type RecipeFamilyGradient = {
 };
 
 export type RecipeLayerGradient = {
-  palette: RecipePalette;
+  // The layer's swatches after the reroll.
+  palette: LayerPalette;
   gradientStops: AgeGradientStop[];
   length: number;
   loop: boolean;
 };
 
+// A full roll's palette for a style: fresh swatches, except the kept (locked)
+// layers', which the style uses exactly as they are.
 export function createRecipePaletteFor(
   strategy: VisualFamilyStrategyId,
   backgroundColor: string,
+  kept?: KeptPalette,
 ) {
-  return createRecipePalette(VISUAL_RECIPES[strategy].palette, backgroundColor);
-}
-
-export function deriveRecipePaletteFor(
-  strategy: VisualFamilyStrategyId,
-  layerColors: Record<VisualFamilyLayer, readonly string[]>,
-) {
-  return deriveRecipePalette(VISUAL_RECIPES[strategy].palette, layerColors);
+  return createRecipePalette(
+    VISUAL_RECIPES[strategy].palette,
+    backgroundColor,
+    kept,
+  );
 }
 
 export function getRecipeRefractoryBridge(
@@ -57,18 +59,20 @@ export function getRecipeRefractoryBridge(
   return VISUAL_RECIPES[strategy].refractory;
 }
 
-// A full roll: a palette (fresh unless given) and both layers from one form.
+// A full roll: a palette (planned, or fresh) and both layers from one form.
 export function createRecipeFamilyGradient({
   strategy,
   backgroundColor,
-  palette = createRecipePaletteFor(strategy, backgroundColor),
+  palette,
 }: {
   strategy: VisualFamilyStrategyId;
   backgroundColor: string;
-  palette?: RecipePalette;
+  palette?: VisualPalette;
 }): RecipeFamilyGradient {
   const recipe = VISUAL_RECIPES[strategy];
-  const colors = createPaletteColors(palette, backgroundColor);
+  const resolvedPalette = palette
+    ?? createRecipePalette(recipe.palette, backgroundColor);
+  const colors = createPaletteColors(resolvedPalette, backgroundColor);
   const form = pickForm(recipe);
   const age = createLayerGradientFromColors(form.age, form.age.colors(colors), {
     backgroundColor,
@@ -90,7 +94,7 @@ export function createRecipeFamilyGradient({
 
   return {
     strategy,
-    palette,
+    palette: resolvedPalette,
     ageGradientStops: age.gradientStops,
     ageLength,
     ageLoop: age.loop,
@@ -100,36 +104,39 @@ export function createRecipeFamilyGradient({
   };
 }
 
-// An Active visual style reroll of one layer: its own anchors drawn again,
-// the other layer's and shared ones kept, and the layer from a fresh form.
+// An Active visual style reroll of one layer, from a fresh form. The layer's
+// swatches are drawn again (the other layer's kept), or, with
+// `keepPalette`, they stay.
 export function createRecipeLayerGradient({
   strategy,
   layer,
   backgroundColor,
   palette,
+  keepPalette = false,
 }: {
   strategy: VisualFamilyStrategyId;
   layer: VisualFamilyLayer;
   backgroundColor: string;
-  palette: RecipePalette;
+  palette: VisualPalette;
+  keepPalette?: boolean;
 }): RecipeLayerGradient {
   const recipe = VISUAL_RECIPES[strategy];
-  const nextPalette = rerollRecipePalette(
-    recipe.palette,
-    palette,
-    layer,
-    backgroundColor,
-  );
+  const layerPalette = keepPalette
+    ? palette[layer]
+    : rerollRecipeLayerPalette(recipe.palette, palette, layer, backgroundColor);
   const form = pickForm(recipe);
   const spec = form[layer];
   const gradient = createLayerGradientFromColors(
     spec,
-    spec.colors(createPaletteColors(nextPalette, backgroundColor)),
+    spec.colors(createPaletteColors(
+      { ...palette, [layer]: layerPalette },
+      backgroundColor,
+    )),
     { backgroundColor, layer },
   );
 
   return {
-    palette: nextPalette,
+    palette: layerPalette,
     gradientStops: gradient.gradientStops,
     length: form.sharedLength
       ? randomInteger(...form.sharedLength)

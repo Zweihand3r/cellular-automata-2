@@ -373,7 +373,12 @@ other region parameters belong to [regionRandomizer.ts](regionRandomizer.ts).
 [Visual generators](../../visual/README.md) own colors and family context.
 Composition eligibility filters out unavailable C2 Refractory recipes before
 weighting. Composition/Onset/timing locks retain their separate boundaries;
-explicit styles and Active visual style retain their bypasses.
+explicit styles and Active visual style retain their bypasses. Age and Trails
+each have a Palette lock (both instruments) that keeps the layer's four
+swatches through full and section rolls, Visual style shuffles, and Active
+visual style rerolls, and makes the layer's style shuffles draw from them
+([palette](../../visual/README.md#palette)); Force Randomize ignores them like
+every lock.
 
 Global and section rolls pick the visual style (and, with lineage colours,
 the tonal style) from their focus's `familyStrategyWeights` and

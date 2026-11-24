@@ -12,9 +12,10 @@ import {
 import { RandomizerControlGroupGap } from '../../components/domain/randomizer/RandomizerControlGroupGap';
 import { RandomizerGradientRow } from '../../components/domain/randomizer/RandomizerGradientRow';
 import { RandomizerSectionShell } from '../../components/domain/randomizer/RandomizerSectionShell';
-import { VisualLayerColorLinkToggle } from '../../components/domain/visual/VisualLayerColorLinkToggle';
+import { PaletteSwatchStrip } from '../../components/domain/visual/PaletteSwatches';
 import {
   formatLayerGradientRoll,
+  formatLayerPaletteSwatches,
   formatVisualGenerationContext,
 } from '../../components/domain/visual/visualRandomizerPresentation';
 import { formatSizingModes } from '../../components/domain/randomizer/sizingModeSummary';
@@ -69,16 +70,22 @@ export function VolumeRandomizerVisualSection() {
         title="Age Length"
         value={formatLength(state.ageLength)}
       />
+      <VolumeRandomizerFieldLock
+        lockTarget="agePalette"
+        title="Age Palette"
+        value={(
+          <PaletteSwatchStrip
+            layerName="Age"
+            swatches={formatLayerPaletteSwatches(
+              randomizer.visualGenerationContext.palette.age,
+              state.ageGradientStops,
+            )}
+          />
+        )}
+      />
       <RandomizerGradientRow
         ariaLabel="Age randomizer style"
         label="Age Gradient"
-        labelAccessory={(
-          <VisualLayerColorLinkToggle
-            linked={randomizer.visualLayerColorLinks.age}
-            layerName="Age"
-            onChange={(linked) => randomizer.setVisualLayerColorLinked('age', linked)}
-          />
-        )}
         options={AGE_LAYER_RANDOMIZER_STYLES}
         summary={formatLayerGradientRoll(
           randomizer.layerGradientRolls.age,
@@ -92,13 +99,6 @@ export function VolumeRandomizerVisualSection() {
       <RandomizerGradientRow
         ariaLabel="Refractory randomizer style"
         label="Refractory Gradient"
-        labelAccessory={(
-          <VisualLayerColorLinkToggle
-            linked={randomizer.visualLayerColorLinks.refractory}
-            layerName="Refractory"
-            onChange={(linked) => randomizer.setVisualLayerColorLinked('refractory', linked)}
-          />
-        )}
         options={REFRACTORY_LAYER_RANDOMIZER_STYLES}
         value={randomizer.strategies.refractoryGradient}
         onChange={(style) => randomizer.setRandomizerStrategy('refractoryGradient', style)}
@@ -120,16 +120,22 @@ export function VolumeRandomizerVisualSection() {
         title="Trails Length"
         value={formatLength(state.trailLength)}
       />
+      <VolumeRandomizerFieldLock
+        lockTarget="trailPalette"
+        title="Trails Palette"
+        value={(
+          <PaletteSwatchStrip
+            layerName="Trails"
+            swatches={formatLayerPaletteSwatches(
+              randomizer.visualGenerationContext.palette.trails,
+              state.trailGradientStops,
+            )}
+          />
+        )}
+      />
       <RandomizerGradientRow
         ariaLabel="Trails randomizer style"
         label="Trails Gradient"
-        labelAccessory={(
-          <VisualLayerColorLinkToggle
-            linked={randomizer.visualLayerColorLinks.trails}
-            layerName="Trails"
-            onChange={(linked) => randomizer.setVisualLayerColorLinked('trails', linked)}
-          />
-        )}
         options={TRAIL_LAYER_RANDOMIZER_STYLES}
         summary={formatLayerGradientRoll(
           randomizer.layerGradientRolls.trails,

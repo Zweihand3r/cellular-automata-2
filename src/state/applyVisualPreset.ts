@@ -27,7 +27,6 @@ export function applyVisualPreset(preset: VisualPreset) {
     visualGenerationContext: captureVisualGenerationContext({
       ageGradientStops: preset.ageGradientStops,
       backgroundColor: preset.backgroundColor,
-      refractoryGradientStops: preset.refractoryGradientStops,
       familyStrategy: preset.strategy,
       trailGradientStops: preset.trailGradientStops,
     }),

@@ -7,7 +7,10 @@ import type { TrailOnset } from '../../constants/visualLayers';
 import { pickWeightedKey, type Weights } from '../../utilities/randomUtils';
 import { createRandomVisualFamily } from '../../visual/visualFamilyRandomizer';
 import { createRecipePaletteFor } from '../../visual/visualRecipeGenerator';
-import type { RecipePalette } from '../../visual/visualRecipePalette';
+import type {
+  KeptPalette,
+  VisualPalette,
+} from '../../visual/visualRecipePalette';
 
 export type VisualFamilyRandomizerState = {
   ageGradientStops: AgeGradientStop[];
@@ -34,7 +37,7 @@ type RandomVisualFamilyPatchOptions = {
   instrumentId: RandomizerInstrumentId;
   backgroundBehavior?: 'lock-aware' | 'preserve';
   backgroundColor?: string;
-  palette?: RecipePalette;
+  palette?: VisualPalette;
   stateCount: number;
   strategy?: VisualFamilyStrategyId;
   trailOnset?: TrailOnset;
@@ -47,17 +50,30 @@ type RandomVisualFamilyPatchOptions = {
 export type VisualFamilyGenerationPlan = {
   backgroundColor: string;
   strategy: VisualFamilyStrategyId;
-  palette: RecipePalette;
+  palette: VisualPalette;
 };
 
+// Locked layers' palettes carry over, used by the style as they are.
 export function createVisualFamilyGenerationPlan(
   strategy: VisualFamilyStrategyId,
   backgroundColor: string,
+  keptPalette?: KeptPalette,
 ): VisualFamilyGenerationPlan {
   return {
     backgroundColor,
     strategy,
-    palette: createRecipePaletteFor(strategy, backgroundColor),
+    palette: createRecipePaletteFor(strategy, backgroundColor, keptPalette),
+  };
+}
+
+// The palettes of the layers whose Palette lock is on.
+export function getKeptPalette(
+  locks: { agePalette: boolean; trailPalette: boolean },
+  palette: VisualPalette,
+): KeptPalette {
+  return {
+    ...(locks.agePalette ? { age: palette.age } : {}),
+    ...(locks.trailPalette ? { trails: palette.trails } : {}),
   };
 }
 

@@ -39,6 +39,7 @@ import { VolumeControlLockLabel } from '../volume/VolumeControlLockLabel';
 import { VOLUME_LOCK_LABELS } from '../volume/volumeLockLabels';
 import { VolumeLineageStrengthControl } from '../volume/VolumeLineageStrengthControl';
 import { VolumeMonoVisualControls } from '../volume/VolumeMonoVisualControls';
+import { VolumeVisualPaletteControls } from '../volume/VolumeVisualPaletteControls';
 import { VolumeRandomizerLockToolbarButton } from '../volume/VolumeRandomizerLockToolbarButton';
 import { VolumeRefractoryVisualControls } from '../volume/VolumeRefractoryVisualControls';
 import { VolumeTrailVisualControls } from '../volume/VolumeTrailVisualControls';
@@ -149,9 +150,7 @@ export function VolumeVisualCustomizationScreen({ onBack }: { onBack: () => void
                     options={AGE_LAYER_RANDOMIZER_STYLES}
                     selectedValue={randomizer.strategies.ageGradient}
                     size={LAYER_HEADER_CONTROL_SIZE}
-                    useVisualColors={randomizer.visualLayerColorLinks.age}
                     onRandomize={randomizer.randomizeAgeGradient}
-                    onUseVisualColorsChange={(linked) => randomizer.setVisualLayerColorLinked('age', linked)}
                     onSelect={(value) => randomizer.setRandomizerStrategy('ageGradient', value)}
                   />
                 ),
@@ -176,18 +175,16 @@ export function VolumeVisualCustomizationScreen({ onBack }: { onBack: () => void
             <VisualRandomizerControls
               ariaLabel="Age randomizer style"
               buttonLabel="Randomize age gradient"
-              layerName="Age"
               options={AGE_LAYER_RANDOMIZER_STYLES}
               summary={formatLayerGradientRoll(
                 randomizer.layerGradientRolls.age,
                 state.ageGradientStops,
               )}
-              useVisualColors={randomizer.visualLayerColorLinks.age}
               value={randomizer.strategies.ageGradient}
               onChange={(value) => randomizer.setRandomizerStrategy('ageGradient', value)}
               onRandomize={randomizer.randomizeAgeGradient}
-              onUseVisualColorsChange={(linked) => randomizer.setVisualLayerColorLinked('age', linked)}
             />
+            <VolumeVisualPaletteControls layer="age" />
             <VolumeAgeVisualControls />
           </CollapsibleSection>
 
@@ -200,9 +197,7 @@ export function VolumeVisualCustomizationScreen({ onBack }: { onBack: () => void
                     options={REFRACTORY_LAYER_RANDOMIZER_STYLES}
                     selectedValue={randomizer.strategies.refractoryGradient}
                     size={LAYER_HEADER_CONTROL_SIZE}
-                    useVisualColors={randomizer.visualLayerColorLinks.refractory}
                     onRandomize={randomizer.randomizeRefractoryGradient}
-                    onUseVisualColorsChange={(linked) => randomizer.setVisualLayerColorLinked('refractory', linked)}
                     onSelect={(value) => randomizer.setRandomizerStrategy('refractoryGradient', value)}
                   />
                 ),
@@ -257,9 +252,7 @@ export function VolumeVisualCustomizationScreen({ onBack }: { onBack: () => void
                     options={TRAIL_LAYER_RANDOMIZER_STYLES}
                     selectedValue={randomizer.strategies.trailGradient}
                     size={LAYER_HEADER_CONTROL_SIZE}
-                    useVisualColors={randomizer.visualLayerColorLinks.trails}
                     onRandomize={randomizer.randomizeTrailGradient}
-                    onUseVisualColorsChange={(linked) => randomizer.setVisualLayerColorLinked('trails', linked)}
                     onSelect={(value) => randomizer.setRandomizerStrategy('trailGradient', value)}
                   />
                 ),
@@ -302,18 +295,16 @@ export function VolumeVisualCustomizationScreen({ onBack }: { onBack: () => void
             <VisualRandomizerControls
               ariaLabel="Trails randomizer style"
               buttonLabel="Randomize Trails gradient"
-              layerName="Trails"
               options={TRAIL_LAYER_RANDOMIZER_STYLES}
               summary={formatLayerGradientRoll(
                 randomizer.layerGradientRolls.trails,
                 state.trailGradientStops,
               )}
-              useVisualColors={randomizer.visualLayerColorLinks.trails}
               value={randomizer.strategies.trailGradient}
               onChange={(value) => randomizer.setRandomizerStrategy('trailGradient', value)}
               onRandomize={randomizer.randomizeTrailGradient}
-              onUseVisualColorsChange={(linked) => randomizer.setVisualLayerColorLinked('trails', linked)}
             />
+            <VolumeVisualPaletteControls layer="trails" />
             <VolumeTrailVisualControls />
           </CollapsibleSection>
 

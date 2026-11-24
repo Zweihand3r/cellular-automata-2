@@ -16,13 +16,9 @@ import {
   randomInteger,
 } from '../utilities/randomUtils';
 import {
-  createRandomColorOrder,
-  fitColorSequence,
-  sortColorsByBackgroundContrast,
-} from './gradientColorReuse';
-import {
   ensureVisibleHslColor,
   getRefractoryGradientStopCount,
+  pickSwatchNearHue,
   resampleColorPath,
   resolveRefractoryGradientEndpoints,
 } from './refractoryGradientCore';
@@ -49,7 +45,9 @@ export type RefractoryLayerGradientOptions = {
   trailLoop: boolean;
   trailOnset: TrailOnset;
   style?: RefractoryLayerStyleId;
-  sourceColors?: readonly string[];
+  // The swatches Age and Trails use; a Detour passes through the one nearest
+  // its hue.
+  swatches?: readonly string[];
 };
 
 export type RefractoryLayerStopColorsOptions =
@@ -116,72 +114,15 @@ function createContextualSequence(
   const style = options.style ?? pickWeightedKey(
     RANDOMIZER_CONFIG[options.instrumentId].visual.refractoryArchetypeWeights,
   );
-  if (options.sourceColors) {
-    return createReusedContextualSequence(
-      style,
-      entryColor,
-      exitColor,
-      options.backgroundColor,
-      options.sourceColors,
-      count,
-    );
-  }
   const anchors = createStyleAnchors(
     style,
     entryColor,
     exitColor,
     options.backgroundColor,
+    options.swatches,
   );
 
   return resampleColorPath(anchors, count);
-}
-
-function createReusedContextualSequence(
-  style: RefractoryLayerStyleId,
-  entryColor: string,
-  exitColor: string,
-  backgroundColor: string,
-  sourceColors: readonly string[],
-  count: number,
-) {
-  const contextualColors = new Set([
-    entryColor.toLowerCase(),
-    exitColor.toLowerCase(),
-  ]);
-  const internalColors = sourceColors.filter(
-    (color) => !contextualColors.has(color.toLowerCase()),
-  );
-  const palette = internalColors.length > 0
-    ? internalColors
-    : sourceColors;
-  let orderedColors: string[];
-
-  switch (style) {
-    case 'dip':
-      orderedColors = sortColorsByBackgroundContrast(
-        palette,
-        backgroundColor,
-        'descending',
-      );
-      break;
-    case 'settle': {
-      orderedColors = createRandomColorOrder(palette);
-      const residue = orderedColors[orderedColors.length - 1];
-
-      if (residue) {
-        orderedColors.push(residue);
-      }
-      break;
-    }
-    case 'detour':
-      orderedColors = createRandomColorOrder(palette);
-      break;
-  }
-
-  return fitColorSequence(
-    [entryColor, ...orderedColors, exitColor],
-    count,
-  );
 }
 
 function resolveAnchors(options: RefractoryLayerGradientOptions) {
@@ -208,6 +149,7 @@ function createStyleAnchors(
   entryColor: string,
   exitColor: string,
   backgroundColor: string,
+  swatches?: readonly string[],
 ) {
   const residue = mixHexColors(
     backgroundColor,
@@ -239,19 +181,21 @@ function createStyleAnchors(
         exit.hsl.hue,
         0.5,
       ) + randomInteger(-18, 18);
-      const detour = hslToHex(
-        detourHue,
-        clamp(
-          (entry.hsl.saturation + exit.hsl.saturation) / 2,
-          28,
-          88,
-        ),
-        clamp(
-          (entry.hsl.lightness + exit.hsl.lightness) / 2,
-          18,
-          82,
-        ),
-      );
+      const detour = swatches && swatches.length > 0
+        ? pickSwatchNearHue(swatches, detourHue, [entryColor, exitColor])
+        : hslToHex(
+            detourHue,
+            clamp(
+              (entry.hsl.saturation + exit.hsl.saturation) / 2,
+              28,
+              88,
+            ),
+            clamp(
+              (entry.hsl.lightness + exit.hsl.lightness) / 2,
+              18,
+              82,
+            ),
+          );
 
       return [
         entryColor,

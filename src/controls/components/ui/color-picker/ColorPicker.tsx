@@ -12,6 +12,8 @@ import './ColorPicker.css';
 export type ColorPickerProps = {
   'aria-label': string;
   className?: string;
+  // Tooltip on the trigger.
+  title?: string;
   value: string;
   onChange: (color: string) => void;
   onCommit?: (color: string) => void;
@@ -22,6 +24,7 @@ export function ColorPicker({
   className,
   onChange,
   onCommit,
+  title,
   value,
 }: ColorPickerProps) {
   const addRecentColor = useColorPickerStore((state) => state.addRecentColor);
@@ -81,6 +84,7 @@ export function ColorPicker({
         aria-haspopup="dialog"
         aria-label={ariaLabel}
         className={['color-picker-trigger', className ?? ''].filter(Boolean).join(' ')}
+        title={title}
         type="button"
         onClick={(event) => isOpen ? closePicker() : openPicker(event.detail === 0)}
       >

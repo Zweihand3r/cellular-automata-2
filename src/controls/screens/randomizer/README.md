@@ -22,6 +22,9 @@ summary, like the visual style row's, even when the select now shows another
 focus; the toolbar Focus trigger adds it to its label. The Age and Trails style
 rows (here and in the Visual editors) name what their last shuffle rolled, as
 "Rolled: Streak · Train · Crisp", only while the layer keeps that gradient.
+The Age and Trails groups each show their palette as a strip beside its lock,
+with spares dimmed; the swatches themselves are edited in the Visual panel and
+editors.
 
 When rolls keep a neighbourhood the Focus does not support (see [focus
 support](../../../state/randomizer/README.md#global-focus)), a control override

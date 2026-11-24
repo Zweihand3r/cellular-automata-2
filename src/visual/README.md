@@ -11,11 +11,12 @@ results. See [shared lifecycle/composition](../simulation/README.md) and
 | --- | --- |
 | [visualFamilyRandomizer.ts](visualFamilyRandomizer.ts) | Complete Background/Alive/Age/Refractory/Trails appearance |
 | [visualRecipes.ts](visualRecipes.ts), [visualRecipeGenerator.ts](visualRecipeGenerator.ts) | Visual style recipes, run for full rolls and Active visual style layer rerolls |
-| [visualRecipePalette.ts](visualRecipePalette.ts), [visualFamilyColorGenerator.ts](visualFamilyColorGenerator.ts) | Palette anchors, roles, rerolls, and rebuilding from gradients; role colors |
+| [visualRecipePalette.ts](visualRecipePalette.ts), [visualFamilyColorGenerator.ts](visualFamilyColorGenerator.ts) | Per-layer palettes: swatch rules and roles, rerolls, kept palettes, spares, rebuilding from gradients; role colors |
+| [paletteRecolor.ts](paletteRecolor.ts) | Palette swatch edits: recoloring gradients in place, edit sessions |
 | [visualFamilyRefractoryGenerator.ts](visualFamilyRefractoryGenerator.ts), [refractoryGradientCore.ts](refractoryGradientCore.ts) | Refractory colors consistent with family, state count, and Trails onset |
 | [layerGradientRandomizer.ts](layerGradientRandomizer.ts), [layerGradientShapes.ts](layerGradientShapes.ts), [refractoryLayerRandomizer.ts](refractoryLayerRandomizer.ts) | Dedicated layer styles: shared Age/Trails styles and their layouts, and Refractory |
 | [ageGradientRandomizer.ts](ageGradientRandomizer.ts), [trailGradientRandomizer.ts](trailGradientRandomizer.ts) | Stop-color shuffles on the current stops |
-| [visualGenerationContext.ts](visualGenerationContext.ts), [gradientColorReuse.ts](gradientColorReuse.ts) | Remembered strategy/colors, rebasing, color reuse |
+| [visualGenerationContext.ts](visualGenerationContext.ts), [gradientColorReuse.ts](gradientColorReuse.ts) | Remembered strategy and palettes, rebasing; color ordering for shuffles |
 | [flowGradientGenerator.ts](flowGradientGenerator.ts), [pulsingGradientGenerator.ts](pulsingGradientGenerator.ts) (tonal), [gradientDistributionGenerator.ts](gradientDistributionGenerator.ts) | Reusable color paths, topology, and stop distribution |
 | [tonalGradientGenerator.ts](tonalGradientGenerator.ts) | 2D indexed-lineage tonal override |
 | [phaseLengthScale.ts](phaseLengthScale.ts) | Grid-size scaling for rolled Age/Trails lengths ([rules](../state/randomizer/README.md#visuals-and-ownership)) |
@@ -55,26 +56,32 @@ composition/onset; C2 filtering removes recipes requiring Refractory.
 Each visual style (family strategy) is a recipe in
 [visualRecipes.ts](visualRecipes.ts):
 
-- A palette of up to four anchor colors (a to d). Each anchor belongs to Age,
-  Trails, or both, has a role (bright, mid, subtle, deep, glow, neon, ash, and
+- How to draw each layer's four swatches (Age a1 to a4, Trails t1 to t4).
+  A swatch has a role (bright, mid, subtle, deep, glow, neon, ash, and
   Divergence's shared color) that sets its saturation and lightness against
-  the background, and a hue rule: offsets from another anchor or the
-  background's palette hue, or fixed windows (Heatmap only, by choice: every
-  other recipe follows the palette's hues).
+  the background, and a hue rule: offsets from another swatch (either
+  layer's) or the background's palette hue, optionally turning one way for
+  the whole layer so a chain walks around the wheel, or fixed windows
+  (Heatmap only, by choice: every other recipe follows the palette's hues).
+  A swatch can instead copy the other layer's (Rise/Fall, Wake, Terrace, and
+  Ember start Trails from Age's peak; Divergence shares two) or step between
+  two of its layer's swatches (Polarity's and Heatmap's ramps).
 - Weighted forms, each giving Age and Trails a layer style (variant weights,
-  crisp chance, length, loop chance) and a color path built from the anchors.
+  crisp chance, length, loop chance) and a color path through the layer's own
+  swatches, plus the background and colors just off it. Most paths use all
+  four; Contour's two-color lines leave Age two spares.
   Forms can share one length (Polarity, Heatmap) or set Trails' length as a
   ratio of Age's (Tide).
 - The Refractory bridge it uses: one of the nine refractory color paths in
   [visualFamilyRefractoryGenerator.ts](visualFamilyRefractoryGenerator.ts),
   named for the style each was made for.
 
-A full roll draws a fresh palette (planned with the strategy, so the store
-remembers it) and one form. An Active visual style reroll of one layer runs the
-same recipe: it keeps every anchor the layer does not own (shared ones
-included), draws the layer's own anchors again away from their previous hues
-(back from a kept anchor placed from them, so relations hold), and takes a
-fresh form for that layer. The nine original styles keep their ids, layer
+A full roll draws fresh palettes (planned with the strategy, so the store
+remembers them) and one form. An Active visual style reroll of one layer runs
+the same recipe: it keeps the other layer's swatches, draws the layer's own
+again away from their previous hues (copying back a swatch the other layer
+copied, and placing a swatch back from the other layer's swatch drawn from
+it, so links hold), and takes a fresh form for that layer. The nine original styles keep their ids, layer
 roles, loops, lengths, and refractory paths in recipe form; they use soft edges.
 Seven newer recipes build on the shared layer styles: Scan (a long single
 Streak), Contour (a short crisp Streak drawing birth-time lines), Wake (an Age
@@ -85,15 +92,59 @@ on Trails; fire on warm hues). Their focus weights are in the
 [randomizer](../state/randomizer/README.md#visuals-and-ownership).
 
 Each instrument's session-only `VisualGenerationContext` holds its last family
-strategy, the style's palette, and reusable colors per layer. Full rolls and
-unlinked Active visual style rerolls set the palette; presets, startup looks,
-and snapshots rebuild it from each layer's most saturated colors. It is
-generation input, excluded from instrument snapshots and persisted randomizer
-preferences. Dedicated layer randomizers:
+strategy and Age's and Trails' palettes. Full
+rolls, Active visual style rerolls, and layer shuffles set the palettes;
+presets, startup looks, snapshots, and stop color shuffles rebuild a layer's
+from its gradient. It is generation input, excluded from instrument snapshots
+and persisted randomizer preferences.
+
+### Palette
+
+Age and Trails each have a palette of four swatches: the colors the layer's
+gradient is built from. Every other color in it is the background, a color
+just off it, or a step between two swatches (a soft flow's midpoints, which
+never carry more chroma than their stronger neighbour), so the swatches are
+the gradient's peaks and nothing in it is stronger. A style that uses fewer
+than four leaves spares, shown dimmed; shuffles from a locked palette can use
+them. Each layer's palette sits in its part of the Visual panel and both
+Visual editors, with its own Palette lock; the Randomizer screen shows each as
+a strip beside its lock.
+
+- Editing a swatch recolors in place ([paletteRecolor.ts](paletteRecolor.ts)):
+  its layer's gradient and Refractory's, which draws from both layers. Each
+  stop belongs to the swatch it is nearest, and the edited swatch's stops move
+  by the same hue, saturation, and lightness change; positions, timing, other
+  stops, and stops nearer the background than to any swatch stay. Each step of
+  a drag is measured from where the edit began, so dragging back restores the
+  original exactly. The other layer keeps its colors, even where a roll
+  started it from the edited swatch. Edits land in the gradients, so snapshots
+  and presets need no palette field.
+- A layer's Palette lock keeps its four colors exactly through full and
+  section rolls, Visual style shuffles, and Active visual style rerolls (a
+  style uses each swatch as it is, even where its role would have drawn
+  another shade), and the layer's style shuffles draw from them. Styles,
+  forms, layer styles, and timing still vary, and the other layer still rolls
+  around it.
+- Unlocked, rolls draw fresh swatches, and a style shuffle draws up to four
+  colors for its style, which become the layer's swatches; so do a stop color
+  shuffle's colors. Rebuilding from a gradient (presets, startup looks,
+  snapshots, stop color shuffles) takes its strongest colors, farthest from
+  grey and spread in hue, in gradient order, skipping colors just off the
+  background, and fills spares. Editing stops by hand changes only the
+  gradient; swatches it no longer uses show as spares.
+- Refractory takes its colors from the swatches Age and Trails use: bridge
+  accents and a Detour's middle are the swatches nearest the hues they ask
+  for, made visible against the background if needed; Dip and Settle blend the
+  path's ends with the background.
+
+Lineage tonal rolls ignore the palette.
+
+Dedicated layer randomizers:
 
 - Change only their target gradient and applicable unlocked timing, preserving
   Alive color and layer activation.
-- Generate independent colors or reuse that layer's remembered colors.
+- Draw from the layer's palette when its Palette lock is on; otherwise draw up
+  to four colors for the style (see [Palette](#palette)).
 - Support `Active visual style` through the remembered family strategy.
 - Set their style's loop (Pulse, Streak, and Flow loop; the others hold)
   unless the layer's loop lock preserves the value.
@@ -125,10 +176,11 @@ while a Streak travels through a grown pattern in birth order and leaves it
 dark until it returns. A Streak's windows sit at the start of the phase, where
 newborn cells enter, so a comet single streak's sharp, bright edge leads.
 Identical repeated windows would only equal a shorter length, so a Train
-gives each window its own color. Colors are fresh or the layer's remembered
-colors (the link toggle); Trails Fade keeps its own color characters (ember,
-ash, ghost, electric, burnout) until palettes are chosen separately. Visual
-style recipes hand each layer style their own ordered colors and settings.
+gives each window its own color. Shuffles take up to four fresh colors, or the
+locked palette's; fresh Trails Fades keep their own color characters (ember,
+ash, ghost, electric, burnout), and soft flows add midpoints between colors far
+apart in hue. Visual style recipes hand each layer style their
+own ordered colors and settings.
 
 Refractory keeps its own styles, named for the path between the end of Age and
 the start of Trails: Dip (close to the background), Settle (rests in a

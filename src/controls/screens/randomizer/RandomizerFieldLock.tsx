@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useRandomizerStore, type RandomizerLockSection } from '../../../state/useRandomizerStore';
 import {
   RandomizerFieldLockControl,
@@ -6,7 +7,7 @@ import {
 type RandomizerFieldLockProps = {
   lockTarget: RandomizerLockSection;
   title: string;
-  value: string;
+  value: ReactNode;
   detail?: string;
 };
 

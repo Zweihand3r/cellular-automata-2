@@ -3,6 +3,7 @@ import type { RandomizerLockSection } from '../../../../state/useRandomizerStore
 export const RANDOMIZER_LOCK_LABELS = {
   ageLength: 'age length',
   ageLoop: 'age loop',
+  agePalette: 'age palette',
   backgroundColor: 'background color',
   cellSizing: 'cell sizing',
   composition: 'visual composition',
@@ -19,5 +20,6 @@ export const RANDOMIZER_LOCK_LABELS = {
   trailLength: 'Trails length',
   trailLoop: 'Trails loop',
   trailOnset: 'Trails onset',
+  trailPalette: 'Trails palette',
   visual: 'visual randomizer',
 } as const satisfies Record<RandomizerLockSection, string>;

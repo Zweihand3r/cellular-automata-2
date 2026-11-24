@@ -1,0 +1,36 @@
+.palette-swatches {
+  display: flex;
+  gap: var(--control-gap-xs);
+}
+
+.palette-swatches .palette-swatch {
+  width: 32px;
+  min-width: 32px;
+}
+
+/* Spares: swatches the layer's gradient does not use. */
+.palette-swatches .palette-swatch.is-spare {
+  opacity: 0.4;
+}
+
+.palette-swatches .palette-swatch.is-spare:hover,
+.palette-swatches .palette-swatch.is-spare:focus-visible {
+  opacity: 0.8;
+}
+
+.palette-swatch-strip {
+  display: inline-flex;
+  gap: 3px;
+  vertical-align: middle;
+}
+
+.palette-swatch-strip-color {
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--border-control);
+  border-radius: 3px;
+}
+
+.palette-swatch-strip-color.is-spare {
+  opacity: 0.4;
+}

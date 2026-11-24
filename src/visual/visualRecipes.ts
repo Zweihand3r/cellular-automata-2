@@ -1,21 +1,23 @@
 import type { VisualFamilyStrategyId } from '../constants/visualPresets';
 import { choose, randomInteger } from '../utilities/randomUtils';
-import { createFlowColorPath, type FlowHueSpan } from './flowGradientGenerator';
 import type {
   LayerGradientSpec,
   LengthRange,
 } from './layerGradientRandomizer';
 import type { VisualFamilyRefractoryBridgeId } from './visualFamilyRefractoryGenerator';
 import type {
-  PaletteAnchorId,
   PaletteColors,
   PaletteSpec,
+  SwatchId,
 } from './visualRecipePalette';
 
-// A visual style as a recipe: a palette, weighted forms that give Age and
-// Trails a layer style and a color path drawn from the palette, and the
-// Refractory bridge between them. Full rolls and Active visual style rerolls
-// both run the recipe, so a reroll keeps the other layer's anchors.
+// A visual style as a recipe: how to draw each layer's four swatches,
+// weighted forms that give Age and Trails a layer style and a color path
+// through their own swatches, and the Refractory bridge between them. Full
+// rolls and Active visual style rerolls both run the recipe, so a reroll keeps
+// the other layer's swatches and the links to them. A path uses its layer's
+// swatches exactly, plus the background and colors just off it; most use all
+// four, and the rest leave spares.
 export type VisualRecipeLayer = LayerGradientSpec & {
   colors: (palette: PaletteColors) => string[];
 };
@@ -37,37 +39,52 @@ export type VisualRecipe = {
   refractory: VisualFamilyRefractoryBridgeId;
 };
 
+type LayerSwatchIds = readonly [SwatchId, SwatchId, SwatchId, SwatchId];
+
+const AGE: LayerSwatchIds = ['a1', 'a2', 'a3', 'a4'];
+const TRAILS: LayerSwatchIds = ['t1', 't2', 't3', 't4'];
 const POLARITY_LENGTH: LengthRange = [160, 320];
 
 export const VISUAL_RECIPES: Record<VisualFamilyStrategyId, VisualRecipe> = {
   // Banded pulses on both layers in offset hues; Trails loop now and then.
   cycle: {
     palette: {
-      a: { owner: 'age', role: 'bright', hue: { offsets: [0], jitter: 28 } },
-      c: { owner: 'trails', role: 'bright', hue: { from: 'a', offsets: [72, 132, 180, 224] } },
+      a1: { role: 'bright', hue: { offsets: [0], jitter: 28 } },
+      a2: { role: 'bright', hue: { from: 'a1', offsets: [34, 68, 126] } },
+      a3: { role: 'mid', hue: { from: 'a1', offsets: [72, 144, 180, 226] } },
+      a4: { role: 'bright', hue: { from: 'a1', offsets: [-34, -68] } },
+      t1: { role: 'bright', hue: { from: 'a1', offsets: [72, 132, 180, 224] } },
+      t2: { role: 'bright', hue: { from: 't1', offsets: [34, 68, 126] } },
+      t3: { role: 'mid', hue: { from: 't1', offsets: [72, 144, 180, 226] } },
+      t4: { role: 'bright', hue: { from: 't1', offsets: [-34, -68] } },
     },
     forms: [{
       weight: 1,
       age: {
         style: 'pulse',
         length: [52, 132],
-        colors: (p) => pulseAccents(p, 'a'),
+        colors: (p) => pulseColors(p, AGE),
       },
       trails: {
         style: 'pulse',
         length: [72, 180],
         loop: 0.38,
-        colors: (p) => pulseAccents(p, 'c'),
+        colors: (p) => pulseColors(p, TRAILS),
       },
     }],
     refractory: 'cycle',
   },
-  // Age rises to a peak that Trails then fade from.
+  // Age walks up to a peak that Trails then fade from.
   'rise-fall': {
     palette: {
-      b: { owner: 'shared', role: 'bright', hue: { offsets: [18], jitter: 30 } },
-      a: { owner: 'age', role: 'mid', hue: { from: 'b', offsets: [-30, -60, 30, 60] } },
-      c: { owner: 'trails', role: 'mid', hue: { from: 'b', offsets: [30, 66, 108] } },
+      a1: { role: 'mid', hue: { from: 'a2', offsets: [20, 30], directed: true } },
+      a2: { role: 'mid', hue: { from: 'a3', offsets: [20, 30], directed: true } },
+      a3: { role: 'mid', hue: { from: 'a4', offsets: [20, 30], directed: true } },
+      a4: { role: 'bright', hue: { offsets: [18], jitter: 30 } },
+      t1: { same: 'a4' },
+      t2: { role: 'mid', hue: { from: 't1', offsets: [30, 66, 108] } },
+      t3: { role: 'mid', hue: { from: 't2', offsets: [36, -36] } },
+      t4: { role: 'mid', hue: { from: 't3', offsets: [20, -20] } },
     },
     forms: [{
       weight: 1,
@@ -75,13 +92,13 @@ export const VISUAL_RECIPES: Record<VisualFamilyStrategyId, VisualRecipe> = {
         style: 'rise',
         variants: { late: 0.5, early: 0.5 },
         length: [150, 320],
-        colors: (p) => [p.nearBackground(), p.a, p.b],
+        colors: (p) => [p.nearBackground(), ...path(p, AGE)],
       },
       trails: {
         style: 'fade',
         variants: { flash: 0.6, linger: 0.4 },
         length: [180, 380],
-        colors: (p) => [p.b, p.c, p.nearBackground(), p.background],
+        colors: (p) => [...path(p, TRAILS), p.nearBackground(), p.background],
       },
     }],
     refractory: 'rise-fall',
@@ -89,9 +106,14 @@ export const VISUAL_RECIPES: Record<VisualFamilyStrategyId, VisualRecipe> = {
   // Age flares bright at birth and fades; Trails pulse in another hue.
   'flare-echo': {
     palette: {
-      a: { owner: 'age', role: 'bright', hue: { offsets: [0], jitter: 24 } },
-      b: { owner: 'age', role: 'bright', hue: { from: 'a', offsets: [20, 38, 56] } },
-      c: { owner: 'trails', role: 'bright', hue: { from: 'a', offsets: [92, 146, 188, 236] } },
+      a1: { role: 'bright', hue: { offsets: [0], jitter: 24 } },
+      a2: { role: 'bright', hue: { from: 'a1', offsets: [20, 38, 56], directed: true } },
+      a3: { role: 'mid', hue: { from: 'a2', offsets: [20, 38], directed: true } },
+      a4: { role: 'mid', hue: { from: 'a3', offsets: [20, 30], directed: true } },
+      t1: { role: 'bright', hue: { from: 'a1', offsets: [92, 146, 188, 236] } },
+      t2: { role: 'bright', hue: { from: 't1', offsets: [34, 68, 126] } },
+      t3: { role: 'mid', hue: { from: 't1', offsets: [72, 144, 180, 226] } },
+      t4: { role: 'bright', hue: { from: 't1', offsets: [-34, -68] } },
     },
     forms: [{
       weight: 1,
@@ -99,35 +121,40 @@ export const VISUAL_RECIPES: Record<VisualFamilyStrategyId, VisualRecipe> = {
         style: 'fade',
         variants: { flash: 0.6, linger: 0.4 },
         length: [48, 132],
-        colors: (p) => [p.a, p.b, p.nearBackground(), p.background],
+        colors: (p) => [...path(p, AGE), p.nearBackground(), p.background],
       },
       trails: {
         style: 'pulse',
         length: [100, 230],
-        colors: (p) => pulseAccents(p, 'c'),
+        colors: (p) => pulseColors(p, TRAILS),
       },
     }],
     refractory: 'flare-echo',
   },
-  // Age loops through a hue path; Trails fade in an offset hue.
+  // Age loops along a hue walk; Trails fade in an offset hue.
   'loop-fade': {
     palette: {
-      a: { owner: 'age', role: 'bright', hue: { offsets: [0], jitter: 36 } },
-      c: { owner: 'trails', role: 'bright', hue: { from: 'a', offsets: [42, 92, 152, 210] } },
-      d: { owner: 'trails', role: 'mid', hue: { from: 'c', offsets: [28] } },
+      a1: { role: 'bright', hue: { offsets: [0], jitter: 36 } },
+      a2: { role: 'mid', hue: { from: 'a1', offsets: [30, 40, 50], directed: true } },
+      a3: { role: 'bright', hue: { from: 'a2', offsets: [30, 40, 50], directed: true } },
+      a4: { role: 'mid', hue: { from: 'a3', offsets: [30, 40, 50, 90], directed: true } },
+      t1: { role: 'bright', hue: { from: 'a1', offsets: [42, 92, 152, 210] } },
+      t2: { role: 'mid', hue: { from: 't1', offsets: [20, 28], directed: true } },
+      t3: { role: 'mid', hue: { from: 't2', offsets: [20, 28], directed: true } },
+      t4: { role: 'mid', hue: { from: 't3', offsets: [20, 28], directed: true } },
     },
     forms: [{
       weight: 1,
       age: {
         style: 'flow',
         length: [88, 220],
-        colors: (p) => flowColors(p, 'a', randomInteger(5, 6)),
+        colors: (p) => path(p, AGE),
       },
       trails: {
         style: 'fade',
         variants: { flash: 0.7, linger: 0.3 },
         length: [140, 340],
-        colors: (p) => [p.c, p.d, p.nearBackground(), p.background],
+        colors: (p) => [...path(p, TRAILS), p.nearBackground(), p.background],
       },
     }],
     refractory: 'loop-fade',
@@ -135,8 +162,14 @@ export const VISUAL_RECIPES: Record<VisualFamilyStrategyId, VisualRecipe> = {
   // A quiet Age swell; vivid Trails burn in the longer cells stay dead.
   'burn-in': {
     palette: {
-      a: { owner: 'age', role: 'subtle', hue: { offsets: [0], jitter: 30 } },
-      c: { owner: 'trails', role: 'mid', hue: { from: 'a', offsets: [72, 118, 164, 210] } },
+      a1: { role: 'subtle', hue: { offsets: [0], jitter: 30 } },
+      a2: { role: 'subtle', hue: { from: 'a1', offsets: [10, 16, 22], directed: true } },
+      a3: { role: 'subtle', hue: { from: 'a2', offsets: [10, 16, 22], directed: true } },
+      a4: { role: 'subtle', hue: { from: 'a3', offsets: [10, 16, 22], directed: true } },
+      t1: { role: 'mid', hue: { from: 'a1', offsets: [72, 118, 164, 210] } },
+      t2: { role: 'mid', hue: { from: 't1', offsets: [18, 24], directed: true } },
+      t3: { role: 'bright', hue: { from: 't2', offsets: [18, 24], directed: true } },
+      t4: { role: 'bright', hue: { from: 't3', offsets: [18, 24], directed: true } },
     },
     forms: [{
       weight: 1,
@@ -145,40 +178,40 @@ export const VISUAL_RECIPES: Record<VisualFamilyStrategyId, VisualRecipe> = {
         variants: { path: 1 },
         length: [140, 320],
         loop: 0.22,
-        colors: (p) => [p.nearBackground(), p.a, p.nearBackground()],
+        colors: (p) => [p.nearBackground(), ...path(p, AGE), p.nearBackground()],
       },
       trails: {
         style: 'rise',
         variants: { late: 0.5, early: 0.5 },
         length: [220, 620],
-        colors: (p) => [
-          p.background,
-          p.c,
-          p.shade('c', 24, 'bright'),
-          p.shade('c', 48, 'bright'),
-        ],
+        colors: (p) => [p.background, ...path(p, TRAILS)],
       },
     }],
     refractory: 'burn-in',
   },
-  // Both layers branch from one shared color in opposite hue directions,
-  // either splitting from it or converging on it.
+  // Both layers branch from one shared color, through its mid tone, in
+  // opposite hue directions, either splitting from it or converging on it.
   divergence: {
     palette: {
-      a: { owner: 'shared', role: 'shared', hue: { offsets: [0], jitter: 24 } },
-      b: { owner: 'age', role: 'bright', hue: { from: 'a', offsets: [-80, -100, -130, -160] } },
-      c: { owner: 'trails', role: 'bright', hue: { from: 'a', offsets: [80, 100, 130, 160] } },
+      a1: { role: 'shared', hue: { offsets: [0], jitter: 24 } },
+      a2: { role: 'mid', hue: { from: 'a1', offsets: [0], jitter: 8 } },
+      a3: { blend: ['a2', 'a4'], t: 0.72 },
+      a4: { role: 'bright', hue: { from: 'a1', offsets: [-80, -100, -130, -160] } },
+      t1: { same: 'a1' },
+      t2: { same: 'a2' },
+      t3: { blend: ['t2', 't4'], t: 0.72 },
+      t4: { role: 'bright', hue: { from: 't1', offsets: [80, 100, 130, 160] } },
     },
     forms: [
       {
         weight: 0.5,
-        age: divergenceLayer('b', [130, 280], false),
-        trails: divergenceLayer('c', [220, 520], false),
+        age: divergenceLayer(AGE, [130, 280], false),
+        trails: divergenceLayer(TRAILS, [220, 520], false),
       },
       {
         weight: 0.5,
-        age: divergenceLayer('b', [130, 280], true),
-        trails: divergenceLayer('c', [220, 520], true),
+        age: divergenceLayer(AGE, [130, 280], true),
+        trails: divergenceLayer(TRAILS, [220, 520], true),
       },
     ],
     refractory: 'divergence',
@@ -186,10 +219,14 @@ export const VISUAL_RECIPES: Record<VisualFamilyStrategyId, VisualRecipe> = {
   // Tonal ramps in opposite hues, each rising or falling, at one length.
   polarity: {
     palette: {
-      a: { owner: 'age', role: 'deep', hue: { offsets: [0], jitter: 24 } },
-      b: { owner: 'age', role: 'glow', hue: { from: 'a', offsets: [28] } },
-      c: { owner: 'trails', role: 'deep', hue: { from: 'a', offsets: [150, 180, 210] } },
-      d: { owner: 'trails', role: 'glow', hue: { from: 'c', offsets: [28] } },
+      a1: { role: 'deep', hue: { offsets: [0], jitter: 24 } },
+      a2: { blend: ['a1', 'a4'], t: 1 / 3 },
+      a3: { blend: ['a1', 'a4'], t: 2 / 3 },
+      a4: { role: 'glow', hue: { from: 'a1', offsets: [28] } },
+      t1: { role: 'deep', hue: { from: 'a1', offsets: [150, 180, 210] } },
+      t2: { blend: ['t1', 't4'], t: 1 / 3 },
+      t3: { blend: ['t1', 't4'], t: 2 / 3 },
+      t4: { role: 'glow', hue: { from: 't1', offsets: [28] } },
     },
     forms: directionalForms(),
     refractory: 'polarity',
@@ -197,10 +234,14 @@ export const VISUAL_RECIPES: Record<VisualFamilyStrategyId, VisualRecipe> = {
   // Polarity with fire for Age and ice for Trails.
   heatmap: {
     palette: {
-      a: { owner: 'age', role: 'deep', hue: { fixed: [[350, 359], [0, 10]] } },
-      b: { owner: 'age', role: 'glow', hue: { fixed: [[18, 34]] } },
-      c: { owner: 'trails', role: 'deep', hue: { fixed: [[218, 244]] } },
-      d: { owner: 'trails', role: 'glow', hue: { fixed: [[186, 204]] } },
+      a1: { role: 'deep', hue: { fixed: [[350, 359], [0, 10]] } },
+      a2: { blend: ['a1', 'a4'], t: 1 / 3 },
+      a3: { blend: ['a1', 'a4'], t: 2 / 3 },
+      a4: { role: 'glow', hue: { fixed: [[18, 34]] } },
+      t1: { role: 'deep', hue: { fixed: [[218, 244]] } },
+      t2: { blend: ['t1', 't4'], t: 1 / 3 },
+      t3: { blend: ['t1', 't4'], t: 2 / 3 },
+      t4: { role: 'glow', hue: { fixed: [[186, 204]] } },
     },
     forms: directionalForms(),
     refractory: 'heatmap',
@@ -209,16 +250,17 @@ export const VISUAL_RECIPES: Record<VisualFamilyStrategyId, VisualRecipe> = {
   // loops, or both drift along open paths.
   plasma: {
     palette: {
-      a: {
-        owner: 'age',
+      a1: {
         role: 'neon-peak',
         hue: { offsets: [54, 78, 108, 138, 168, 192, 222, 252, 282, 306] },
       },
-      c: {
-        owner: 'trails',
-        role: 'neon-peak',
-        hue: { from: 'a', offsets: [150, 176, 190, 214, 240] },
-      },
+      a2: { role: 'neon-anchor', hue: { from: 'a1', offsets: [62, 76, 132, 206] } },
+      a3: { role: 'neon-peak', hue: { from: 'a2', offsets: [76, 96, 120], directed: true } },
+      a4: { role: 'neon-anchor', hue: { from: 'a3', offsets: [76, 96, 120], directed: true } },
+      t1: { role: 'neon-peak', hue: { from: 'a1', offsets: [150, 176, 190, 214, 240] } },
+      t2: { role: 'neon-anchor', hue: { from: 't1', offsets: [70, 96, 144, 188] } },
+      t3: { role: 'neon-peak', hue: { from: 't2', offsets: [76, 96, 120], directed: true } },
+      t4: { role: 'neon-anchor', hue: { from: 't3', offsets: [76, 96, 120], directed: true } },
     },
     forms: [
       {
@@ -226,12 +268,12 @@ export const VISUAL_RECIPES: Record<VisualFamilyStrategyId, VisualRecipe> = {
         age: {
           style: 'flow',
           length: [96, 220],
-          colors: (p) => neonColors(p, 'a', [0, 62, 142, 232, 314]),
+          colors: (p) => path(p, AGE),
         },
         trails: {
           style: 'flow',
           length: [120, 300],
-          colors: (p) => neonColors(p, 'c', [0, 70, 144, 246, 312]),
+          colors: (p) => path(p, TRAILS),
         },
       },
       {
@@ -240,21 +282,13 @@ export const VISUAL_RECIPES: Record<VisualFamilyStrategyId, VisualRecipe> = {
           style: 'shift',
           variants: { path: 1 },
           length: [96, 220],
-          colors: (p) => neonColors(p, 'a', choose([
-            [0, 76, 168, 252, 326],
-            [0, 132, 224, 62, 298],
-            [0, 206, 114, 286, 54],
-          ])),
+          colors: (p) => plasmaPath(p, AGE),
         },
         trails: {
           style: 'shift',
           variants: { path: 1 },
           length: [120, 300],
-          colors: (p) => neonColors(p, 'c', choose([
-            [0, 96, 198, 288, 52],
-            [0, 188, 96, 272, 48],
-            [0, 144, 272, 94, 218],
-          ])),
+          colors: (p) => plasmaPath(p, TRAILS),
         },
       },
     ],
@@ -264,9 +298,14 @@ export const VISUAL_RECIPES: Record<VisualFamilyStrategyId, VisualRecipe> = {
   // flash and fade.
   scan: {
     palette: {
-      a: { owner: 'age', role: 'bright', hue: { offsets: [0], jitter: 28 } },
-      b: { owner: 'age', role: 'bright', hue: { from: 'a', offsets: [32, 56, 88] } },
-      c: { owner: 'trails', role: 'bright', hue: { from: 'a', offsets: [120, 180, 240] } },
+      a1: { role: 'bright', hue: { offsets: [0], jitter: 28 } },
+      a2: { role: 'bright', hue: { from: 'a1', offsets: [32, 56, 88], directed: true } },
+      a3: { role: 'mid', hue: { from: 'a2', offsets: [28], directed: true } },
+      a4: { role: 'mid', hue: { from: 'a3', offsets: [20], directed: true } },
+      t1: { role: 'bright', hue: { from: 'a1', offsets: [120, 180, 240] } },
+      t2: { role: 'mid', hue: { from: 't1', offsets: [28], directed: true } },
+      t3: { role: 'mid', hue: { from: 't2', offsets: [20], directed: true } },
+      t4: { role: 'mid', hue: { from: 't3', offsets: [20], directed: true } },
     },
     forms: [{
       weight: 1,
@@ -274,24 +313,30 @@ export const VISUAL_RECIPES: Record<VisualFamilyStrategyId, VisualRecipe> = {
         style: 'streak',
         variants: { single: 1 },
         length: [260, 600],
-        colors: (p) => [p.a, p.b, p.shade('b', 28, 'mid')],
+        colors: (p) => path(p, AGE),
       },
       trails: {
         style: 'fade',
         variants: { flash: 1 },
         length: [100, 220],
-        colors: (p) => [p.c, p.shade('c', 28, 'mid'), p.nearBackground(), p.background],
+        colors: (p) => [...path(p, TRAILS), p.nearBackground(), p.background],
       },
     }],
     refractory: 'flare-echo',
   },
   // Thin, hard birth-time lines repeat across a grown pattern, like contour
-  // lines on a map; Trails linger and fade.
+  // lines on a map; Trails linger and fade. The lines take two colors, so
+  // Age keeps two spares.
   contour: {
     palette: {
-      a: { owner: 'age', role: 'bright', hue: { offsets: [0], jitter: 28 } },
-      b: { owner: 'age', role: 'bright', hue: { from: 'a', offsets: [40, 80, 140] } },
-      c: { owner: 'trails', role: 'mid', hue: { from: 'a', offsets: [150, 180, 210] } },
+      a1: { role: 'bright', hue: { offsets: [0], jitter: 28 } },
+      a2: { role: 'bright', hue: { from: 'a1', offsets: [40, 80, 140] } },
+      a3: { role: 'mid', hue: { from: 'a1', offsets: [-40, -80] } },
+      a4: { role: 'mid', hue: { from: 'a2', offsets: [40, 80] } },
+      t1: { role: 'mid', hue: { from: 'a1', offsets: [150, 180, 210] } },
+      t2: { role: 'mid', hue: { from: 't1', offsets: [30], directed: true } },
+      t3: { role: 'mid', hue: { from: 't2', offsets: [24], directed: true } },
+      t4: { role: 'mid', hue: { from: 't3', offsets: [24], directed: true } },
     },
     forms: [{
       weight: 1,
@@ -300,24 +345,29 @@ export const VISUAL_RECIPES: Record<VisualFamilyStrategyId, VisualRecipe> = {
         variants: { single: 1 },
         crisp: 1,
         length: [40, 120],
-        colors: (p) => [p.a, p.b],
+        colors: (p) => [p.a1, p.a2],
       },
       trails: {
         style: 'fade',
         variants: { linger: 1 },
         length: [120, 260],
-        colors: (p) => [p.c, p.nearBackground(), p.background],
+        colors: (p) => [...path(p, TRAILS), p.nearBackground(), p.background],
       },
     }],
     refractory: 'rise-fall',
   },
-  // Only the growth front and a halo behind it glow; Trails fade from the
-  // halo's peak.
+  // Only the growth front and a halo behind it glow, peaking at a3; Trails
+  // fade from the halo's peak.
   wake: {
     palette: {
-      b: { owner: 'shared', role: 'bright', hue: { offsets: [0], jitter: 30 } },
-      a: { owner: 'age', role: 'mid', hue: { from: 'b', offsets: [-30, 30, -60] } },
-      c: { owner: 'trails', role: 'mid', hue: { from: 'b', offsets: [40, 80, 120] } },
+      a1: { role: 'mid', hue: { from: 'a2', offsets: [20, 30], directed: true } },
+      a2: { role: 'mid', hue: { from: 'a3', offsets: [20, 30], directed: true } },
+      a3: { role: 'bright', hue: { offsets: [0], jitter: 30 } },
+      a4: { role: 'mid', hue: { from: 'a3', offsets: [-20, -30], directed: true } },
+      t1: { same: 'a3' },
+      t2: { role: 'mid', hue: { from: 't1', offsets: [40, 80, 120] } },
+      t3: { role: 'mid', hue: { from: 't2', offsets: [30, 50], directed: true } },
+      t4: { role: 'mid', hue: { from: 't3', offsets: [20, 30], directed: true } },
     },
     forms: [{
       weight: 1,
@@ -327,14 +377,14 @@ export const VISUAL_RECIPES: Record<VisualFamilyStrategyId, VisualRecipe> = {
         colors: (p) => {
           const rest = p.nearBackground();
 
-          return [rest, p.a, p.b, rest];
+          return [rest, ...path(p, AGE), rest];
         },
       },
       trails: {
         style: 'fade',
         variants: { flash: 0.6, linger: 0.4 },
         length: [140, 300],
-        colors: (p) => [p.b, p.c, p.nearBackground(), p.background],
+        colors: (p) => [...path(p, TRAILS), p.nearBackground(), p.background],
       },
     }],
     refractory: 'rise-fall',
@@ -342,10 +392,14 @@ export const VISUAL_RECIPES: Record<VisualFamilyStrategyId, VisualRecipe> = {
   // Cells flash at birth; a ghost of them reappears a while after they die.
   afterimage: {
     palette: {
-      a: { owner: 'age', role: 'bright', hue: { offsets: [0], jitter: 28 } },
-      b: { owner: 'age', role: 'bright', hue: { from: 'a', offsets: [24, 40] } },
-      c: { owner: 'trails', role: 'bright', hue: { from: 'a', offsets: [120, 160, 200, 240] } },
-      d: { owner: 'trails', role: 'mid', hue: { from: 'c', offsets: [30] } },
+      a1: { role: 'bright', hue: { offsets: [0], jitter: 28 } },
+      a2: { role: 'bright', hue: { from: 'a1', offsets: [24, 40], directed: true } },
+      a3: { role: 'mid', hue: { from: 'a2', offsets: [20], directed: true } },
+      a4: { role: 'mid', hue: { from: 'a3', offsets: [20], directed: true } },
+      t1: { role: 'bright', hue: { from: 'a1', offsets: [120, 160, 200, 240] } },
+      t2: { role: 'mid', hue: { from: 't1', offsets: [30], directed: true } },
+      t3: { role: 'mid', hue: { from: 't2', offsets: [20], directed: true } },
+      t4: { role: 'mid', hue: { from: 't3', offsets: [20], directed: true } },
     },
     forms: [{
       weight: 1,
@@ -353,13 +407,13 @@ export const VISUAL_RECIPES: Record<VisualFamilyStrategyId, VisualRecipe> = {
         style: 'fade',
         variants: { flash: 1 },
         length: [60, 160],
-        colors: (p) => [p.a, p.b, p.nearBackground(), p.background],
+        colors: (p) => [...path(p, AGE), p.nearBackground(), p.background],
       },
       trails: {
         style: 'ring',
         variants: { far: 1 },
         length: [120, 260],
-        colors: (p) => [p.background, p.c, p.d, p.background],
+        colors: (p) => [p.background, ...path(p, TRAILS), p.background],
       },
     }],
     refractory: 'flare-echo',
@@ -368,10 +422,14 @@ export const VISUAL_RECIPES: Record<VisualFamilyStrategyId, VisualRecipe> = {
   // from its peak.
   terrace: {
     palette: {
-      b: { owner: 'shared', role: 'bright', hue: { offsets: [0], jitter: 30 } },
-      a: { owner: 'age', role: 'mid', hue: { from: 'b', offsets: [-24, -40, 24] } },
-      c: { owner: 'trails', role: 'bright', hue: { from: 'b', offsets: [60, 100, 140] } },
-      d: { owner: 'trails', role: 'mid', hue: { from: 'c', offsets: [40] } },
+      a1: { role: 'mid', hue: { from: 'a2', offsets: [14, 20], directed: true } },
+      a2: { role: 'mid', hue: { from: 'a3', offsets: [14, 20], directed: true } },
+      a3: { role: 'bright', hue: { from: 'a4', offsets: [14, 20], directed: true } },
+      a4: { role: 'bright', hue: { offsets: [0], jitter: 30 } },
+      t1: { same: 'a4' },
+      t2: { role: 'bright', hue: { from: 't1', offsets: [60, 100, 140] } },
+      t3: { role: 'mid', hue: { from: 't2', offsets: [30, 40], directed: true } },
+      t4: { role: 'mid', hue: { from: 't3', offsets: [30, 40], directed: true } },
     },
     forms: [{
       weight: 1,
@@ -379,14 +437,14 @@ export const VISUAL_RECIPES: Record<VisualFamilyStrategyId, VisualRecipe> = {
         style: 'rise',
         crisp: 1,
         length: [150, 300],
-        colors: (p) => [p.nearBackground(), p.a, p.between('a', 'b', 0.5, 'bright'), p.b],
+        colors: (p) => [p.nearBackground(), ...path(p, AGE)],
       },
       trails: {
         style: 'shift',
         variants: { path: 1 },
         crisp: 1,
         length: [130, 320],
-        colors: (p) => [p.b, p.c, p.d],
+        colors: (p) => path(p, TRAILS),
       },
     }],
     refractory: 'rise-fall',
@@ -395,8 +453,14 @@ export const VISUAL_RECIPES: Record<VisualFamilyStrategyId, VisualRecipe> = {
   // evenly, so they drift in and out of step.
   tide: {
     palette: {
-      a: { owner: 'age', role: 'bright', hue: { offsets: [0], jitter: 36 } },
-      c: { owner: 'trails', role: 'bright', hue: { from: 'a', offsets: [30, 45, 60, -30, -45, -60] } },
+      a1: { role: 'bright', hue: { offsets: [0], jitter: 36 } },
+      a2: { role: 'bright', hue: { from: 'a1', offsets: [25, 35, 45], directed: true } },
+      a3: { role: 'bright', hue: { from: 'a2', offsets: [25, 35, 45], directed: true } },
+      a4: { role: 'bright', hue: { from: 'a3', offsets: [25, 35, 45], directed: true } },
+      t1: { role: 'bright', hue: { from: 'a1', offsets: [30, 45, 60, -30, -45, -60] } },
+      t2: { role: 'bright', hue: { from: 't1', offsets: [25, 35, 45], directed: true } },
+      t3: { role: 'bright', hue: { from: 't2', offsets: [25, 35, 45], directed: true } },
+      t4: { role: 'bright', hue: { from: 't3', offsets: [25, 35, 45], directed: true } },
     },
     forms: [{
       weight: 1,
@@ -404,98 +468,81 @@ export const VISUAL_RECIPES: Record<VisualFamilyStrategyId, VisualRecipe> = {
       age: {
         style: 'flow',
         length: [120, 240],
-        colors: (p) => flowColors(p, 'a', randomInteger(4, 6), 'medium'),
+        colors: (p) => path(p, AGE),
       },
       trails: {
         style: 'flow',
         length: [160, 400],
-        colors: (p) => flowColors(p, 'c', randomInteger(4, 6), 'medium'),
+        colors: (p) => path(p, TRAILS),
       },
     }],
     refractory: 'loop-fade',
   },
-  // A burn-out in the palette's hue: Age glows, deepens through a cooler
-  // shade, and fades; Trails cool from that deep shade to an ash of the same
-  // hue. On a warm hue it reads as fire. The deep shade is shared, so
-  // rerolling either layer keeps the two burning the same color.
+  // A burn-out in the palette's hue: Age glows, deepens to a dark shade, and
+  // fades; Trails smoulder from that shade to an ash of the same hue. On a
+  // warm hue it reads as fire. The dark shade is shared, so rerolling either
+  // layer keeps the two burning the same color.
   ember: {
     palette: {
-      b: { owner: 'shared', role: 'deep', hue: { offsets: [0], jitter: 30 } },
-      a: { owner: 'age', role: 'glow', hue: { from: 'b', offsets: [24, 36, 48] } },
-      c: { owner: 'trails', role: 'ash', hue: { from: 'b', offsets: [0, 16, -16] } },
+      a1: { role: 'glow', hue: { from: 'a4', offsets: [24, 36, 48] } },
+      a2: { blend: ['a1', 'a4'], t: 1 / 3 },
+      a3: { blend: ['a1', 'a4'], t: 2 / 3 },
+      a4: { role: 'deep', hue: { offsets: [0], jitter: 30 } },
+      t1: { same: 'a4' },
+      t2: { role: 'subtle', hue: { from: 't1', offsets: [8, -8] } },
+      t3: { blend: ['t2', 't4'], t: 0.5 },
+      t4: { role: 'ash', hue: { from: 't1', offsets: [0, 16, -16] } },
     },
     forms: [{
       weight: 1,
       age: {
         style: 'fade',
         length: [80, 200],
-        colors: (p) => [...p.ramp('a', 'b', 3), p.nearBackground(), p.background],
+        colors: (p) => [...path(p, AGE), p.nearBackground(), p.background],
       },
       trails: {
         style: 'shift',
         variants: { path: 1 },
         length: [200, 480],
-        colors: (p) => [p.b, p.c, p.nearBackground()],
+        colors: (p) => [...path(p, TRAILS), p.nearBackground()],
       },
     }],
     refractory: 'flare-echo',
   },
 };
 
-// Pulse accents around an anchor: the anchor, then bright neighbours with a
-// quieter, farther color every third.
-function pulseAccents(palette: PaletteColors, anchor: PaletteAnchorId) {
-  return Array.from({ length: randomInteger(3, 6) }, (_, index) => {
-    if (index === 0) {
-      return palette[anchor];
-    }
-
-    const muted = index % 3 === 2;
-
-    return palette.shade(
-      anchor,
-      muted ? choose([72, 144, 180, 226]) : choose([34, 68, 126]),
-      muted ? 'mid' : 'bright',
-    );
-  });
+// A layer's swatches in order.
+function path(palette: PaletteColors, ids: LayerSwatchIds) {
+  return ids.map((id) => palette[id]);
 }
 
-// A hue path from an anchor, alternating bright and mid.
-function flowColors(
-  palette: PaletteColors,
-  anchor: PaletteAnchorId,
-  count: number,
-  hueSpan?: FlowHueSpan,
-) {
-  const [, ...rest] = createFlowColorPath({
-    colorCount: count,
-    createColor: (hue, index) => palette.color(hue, index % 2 === 0 ? 'bright' : 'mid'),
-    hueSpan,
-    startHue: palette.hue(anchor),
-  });
+// Pulse accents: the layer's four swatches, then the first again for longer
+// sweeps and more bands.
+function pulseColors(palette: PaletteColors, ids: LayerSwatchIds) {
+  const colors = path(palette, ids);
 
-  return [palette[anchor], ...rest];
+  return Array.from(
+    { length: randomInteger(4, 6) },
+    (_, index) => colors[index % colors.length],
+  );
 }
 
-// Neon colors at offsets from an anchor, alternating peak and anchor energy.
-function neonColors(
-  palette: PaletteColors,
-  anchor: PaletteAnchorId,
-  offsets: readonly number[],
-) {
-  const peakParity = randomInteger(0, 1);
+// An open neon path alternating energies, in one of a few orders.
+function plasmaPath(palette: PaletteColors, ids: LayerSwatchIds) {
+  const order = choose([
+    [0, 1, 2, 3],
+    [0, 3, 2, 1],
+    [1, 0, 3, 2],
+    [2, 1, 0, 3],
+  ]);
 
-  return offsets.map((offset, index) => palette.shade(
-    anchor,
-    offset + randomInteger(-8, 8),
-    index % 2 === peakParity ? 'neon-peak' : 'neon-anchor',
-  ));
+  return order.map((index) => palette[ids[index]]);
 }
 
-// From the shared color through two steps to a branch color; converging runs
-// the other way.
+// From the shared color through its mid tone and a step toward the branch to
+// the branch color; converging runs the other way.
 function divergenceLayer(
-  branch: PaletteAnchorId,
+  ids: LayerSwatchIds,
   length: LengthRange,
   converge: boolean,
 ): VisualRecipeLayer {
@@ -504,14 +551,9 @@ function divergenceLayer(
     variants: { path: 1 },
     length,
     colors: (p) => {
-      const path = [
-        p.a,
-        p.between('a', branch, 0.38, 'mid'),
-        p.between('a', branch, 0.72, 'bright'),
-        p[branch],
-      ];
+      const colors = path(p, ids);
 
-      return converge ? path.reverse() : path;
+      return converge ? colors.reverse() : colors;
     },
   };
 }
@@ -519,14 +561,18 @@ function divergenceLayer(
 // Polarity and Heatmap: each layer's ramp rises or falls, four ways, and both
 // layers share one length.
 function directionalForms(): VisualRecipeForm[] {
-  const ramp = (from: PaletteAnchorId, to: PaletteAnchorId, rising: boolean) => (
-    (p: PaletteColors) => (rising ? p.ramp(from, to, 4) : p.ramp(to, from, 4))
+  const ramp = (ids: LayerSwatchIds, rising: boolean) => (
+    (p: PaletteColors) => {
+      const colors = path(p, ids);
+
+      return rising ? colors : colors.reverse();
+    }
   );
   const form = (ageRises: boolean, trailsRise: boolean): VisualRecipeForm => ({
     weight: 0.25,
     sharedLength: POLARITY_LENGTH,
-    age: { style: 'shift', variants: { path: 1 }, colors: ramp('a', 'b', ageRises) },
-    trails: { style: 'shift', variants: { path: 1 }, colors: ramp('c', 'd', trailsRise) },
+    age: { style: 'shift', variants: { path: 1 }, colors: ramp(AGE, ageRises) },
+    trails: { style: 'shift', variants: { path: 1 }, colors: ramp(TRAILS, trailsRise) },
   });
 
   return [form(true, true), form(false, false), form(true, false), form(false, true)];

@@ -2,7 +2,6 @@ import type {
   RandomizerStrategies,
   RandomizerLocks,
   SeedLockBehavior,
-  VisualLayerColorLinks,
   VisualRandomizerOverride,
 } from './randomizerTypes';
 import {
@@ -12,11 +11,13 @@ import {
 export const initialRandomizerLocks: RandomizerLocks = {
   ageLength: false,
   ageLoop: false,
+  agePalette: false,
   backgroundColor: false,
   cellSizing: false,
   surfaceHeights: false,
   trailLength: false,
   trailLoop: false,
+  trailPalette: false,
   trailOnset: false,
   rule: false,
   regionLayout: false,
@@ -34,11 +35,13 @@ export const initialRandomizerLocks: RandomizerLocks = {
 export const forceUnlockedRandomizerLocks: RandomizerLocks = {
   ageLength: false,
   ageLoop: false,
+  agePalette: false,
   backgroundColor: false,
   cellSizing: false,
   surfaceHeights: false,
   trailLength: false,
   trailLoop: false,
+  trailPalette: false,
   trailOnset: false,
   rule: false,
   regionLayout: false,
@@ -65,9 +68,4 @@ export const initialRandomizerStrategies: RandomizerStrategies = {
 
 export const initialPreferCuratedRules = true;
 export const initialSeedLockBehavior: SeedLockBehavior = 'keep-grid';
-export const initialVisualLayerColorLinks: VisualLayerColorLinks = {
-  age: false,
-  refractory: false,
-  trails: false,
-};
 export const initialVisualRandomizerOverride: VisualRandomizerOverride = 'none';

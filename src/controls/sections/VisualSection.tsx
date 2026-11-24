@@ -29,6 +29,7 @@ import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ColorPicker } from '../components/ui/color-picker/ColorPicker';
 import { StatusIcon } from '../components/ui/StatusIcon';
 import { MonoVisualControls } from './visual/MonoVisualControls';
+import { VisualPaletteControls } from './visual/VisualPaletteControls';
 import { CompactGradientSummary } from './visual/CompactGradientSummary';
 import { CompactCellSizingSummary } from './visual/CompactCellSizingSummary';
 import { CompactPhaseTimingControl } from './visual/CompactPhaseTimingControl';
@@ -101,9 +102,6 @@ function ComposedVisualSection({
   const selectedVisualFamilyStrategy = useRandomizerStore(
     (state) => state.strategies.visualFamily,
   );
-  const visualLayerColorLinks = useRandomizerStore(
-    (state) => state.visualLayerColorLinks,
-  );
   const randomizeAgeGradient = useRandomizerStore(
     (state) => state.randomizeAgeGradient,
   );
@@ -121,9 +119,6 @@ function ComposedVisualSection({
   );
   const setRandomizerStrategy = useRandomizerStore(
     (state) => state.setRandomizerStrategy,
-  );
-  const setVisualLayerColorLinked = useRandomizerStore(
-    (state) => state.setVisualLayerColorLinked,
   );
   const toggleRandomizerLock = useRandomizerStore(
     (state) => state.toggleRandomizerLock,
@@ -222,11 +217,7 @@ function ComposedVisualSection({
               layerName="Age"
               options={AGE_LAYER_RANDOMIZER_STYLES}
               selectedValue={selectedAgeGradientStyle}
-              useVisualColors={visualLayerColorLinks.age}
               onRandomize={randomizeAgeGradient}
-              onUseVisualColorsChange={(linked) => (
-                setVisualLayerColorLinked('age', linked)
-              )}
               onSelect={(value) => setRandomizerStrategy('ageGradient', value)}
             />
             <VisualLayerButtonToggle
@@ -250,6 +241,8 @@ function ComposedVisualSection({
         title="Age"
       />
 
+      <VisualPaletteControls layer="age" />
+
       <CompactGradientSummary
         actions={(
           <>
@@ -257,11 +250,7 @@ function ComposedVisualSection({
               layerName="Refractory"
               options={REFRACTORY_LAYER_RANDOMIZER_STYLES}
               selectedValue={selectedRefractoryGradientStyle}
-              useVisualColors={visualLayerColorLinks.refractory}
               onRandomize={randomizeRefractoryGradient}
-              onUseVisualColorsChange={(linked) => (
-                setVisualLayerColorLinked('refractory', linked)
-              )}
               onSelect={(value) => (
                 setRandomizerStrategy('refractoryGradient', value)
               )}
@@ -286,11 +275,7 @@ function ComposedVisualSection({
               layerName="Trails"
               options={TRAIL_LAYER_RANDOMIZER_STYLES}
               selectedValue={selectedTrailGradientStyle}
-              useVisualColors={visualLayerColorLinks.trails}
               onRandomize={randomizeTrailGradient}
-              onUseVisualColorsChange={(linked) => (
-                setVisualLayerColorLinked('trails', linked)
-              )}
               onSelect={(value) => setRandomizerStrategy('trailGradient', value)}
             />
             <VisualLayerButtonToggle
@@ -315,6 +300,8 @@ function ComposedVisualSection({
         stops={trailGradientStops}
         title="Trails"
       />
+
+      <VisualPaletteControls layer="trails" />
 
       {displayMode === 'flat' && <CompactCellSizingSummary />}
     </CollapsibleSection>

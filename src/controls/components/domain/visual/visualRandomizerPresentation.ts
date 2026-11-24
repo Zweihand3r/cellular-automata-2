@@ -2,6 +2,7 @@ import {
   LAYER_GRADIENT_STYLES,
   LAYER_GRADIENT_VARIANTS,
   VISUAL_FAMILY_STRATEGIES,
+  type AgeGradientStop,
   type LayerGradientVariantOption,
   type VisualFamilyStrategyId,
 } from '../../../../constants/visualPresets';
@@ -10,6 +11,11 @@ import {
   type PositionedColorStop,
 } from '../../../../utilities/gradientUtils';
 import type { LayerGradientRoll } from '../../../../visual/layerGradientRandomizer';
+import {
+  getSwatchUsage,
+  type LayerPalette,
+} from '../../../../visual/visualRecipePalette';
+import type { PaletteSwatchView } from './PaletteSwatches';
 
 export function formatVisualGenerationContext(
   strategy: VisualFamilyStrategyId,
@@ -46,4 +52,18 @@ export function formatLayerGradientRoll(
   ];
 
   return `Rolled: ${parts.join(' · ')}`;
+}
+
+// A layer's swatches for display, marking the spares its gradient does not
+// use.
+export function formatLayerPaletteSwatches(
+  palette: LayerPalette,
+  stops: readonly AgeGradientStop[],
+): PaletteSwatchView[] {
+  const usage = getSwatchUsage(palette, stops);
+
+  return palette.map((swatch, index) => ({
+    color: swatch.color,
+    used: usage[index] ?? false,
+  }));
 }

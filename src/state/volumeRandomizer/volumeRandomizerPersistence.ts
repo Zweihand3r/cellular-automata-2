@@ -26,7 +26,7 @@ import type {
 
 type PersistedVolumeRandomizerState = Pick<
   Partial<VolumeRandomizerState>,
-  'preferCuratedRules' | 'seedLockBehavior' | 'visualLayerColorLinks'
+  'preferCuratedRules' | 'seedLockBehavior'
 > & {
   locks?: Partial<VolumeRandomizerState['locks']>;
   strategies?: Partial<VolumeRandomizerStrategies>;
@@ -78,11 +78,6 @@ export function mergePersistedVolumeRandomizerState(
       initialVolumePreferCuratedRules,
     ),
     seedLockBehavior: normalizeSeedLockBehavior(persisted?.seedLockBehavior),
-    visualLayerColorLinks: {
-      age: persisted?.visualLayerColorLinks?.age === true,
-      refractory: persisted?.visualLayerColorLinks?.refractory === true,
-      trails: persisted?.visualLayerColorLinks?.trails === true,
-    },
   };
 }
 

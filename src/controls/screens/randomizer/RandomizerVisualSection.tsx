@@ -22,9 +22,10 @@ import { RandomizerFieldLock } from './RandomizerFieldLock';
 import { RandomizerGradientRow } from '../../components/domain/randomizer/RandomizerGradientRow';
 import { RandomizerSectionShell } from '../../components/domain/randomizer/RandomizerSectionShell';
 import { useSectionRollLabel } from '../../components/domain/randomizer/useSectionRollLabel';
-import { VisualLayerColorLinkToggle } from '../../components/domain/visual/VisualLayerColorLinkToggle';
+import { PaletteSwatchStrip } from '../../components/domain/visual/PaletteSwatches';
 import {
   formatLayerGradientRoll,
+  formatLayerPaletteSwatches,
   formatVisualGenerationContext,
 } from '../../components/domain/visual/visualRandomizerPresentation';
 import { formatSizingModes } from '../../components/domain/randomizer/sizingModeSummary';
@@ -51,6 +52,9 @@ export function RandomizerVisualSection() {
     selectIndexedLineageControlsAvailable,
   );
   const isLocked = useRandomizerStore((state) => state.locks.visual);
+  const palette = useRandomizerStore(
+    (state) => state.visualGenerationContext.palette,
+  );
   const layerGradientRolls = useRandomizerStore(
     (state) => state.layerGradientRolls,
   );
@@ -80,18 +84,12 @@ export function RandomizerVisualSection() {
   const randomizeRefractoryGradient = useRandomizerStore(
     (state) => state.randomizeRefractoryGradient,
   );
-  const visualLayerColorLinks = useRandomizerStore(
-    (state) => state.visualLayerColorLinks,
-  );
   const randomizeTrailGradient = useRandomizerStore((state) => state.randomizeTrailGradient);
   const randomizeVisualFamily = useRandomizerStore(
     (state) => state.randomizeVisualFamily,
   );
   const setRandomizerStrategy = useRandomizerStore(
     (state) => state.setRandomizerStrategy,
-  );
-  const setVisualLayerColorLinked = useRandomizerStore(
-    (state) => state.setVisualLayerColorLinked,
   );
   const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
 
@@ -144,18 +142,22 @@ export function RandomizerVisualSection() {
         title="Age Length"
         value={formatLength(ageLength)}
       />
-      <RandomizerGradientRow
-        ariaLabel="Age randomizer style"
-        label="Age Gradient"
-        labelAccessory={(
-          <VisualLayerColorLinkToggle
-            linked={visualLayerColorLinks.age}
+      <RandomizerFieldLock
+        lockTarget="agePalette"
+        title="Age Palette"
+        value={(
+          <PaletteSwatchStrip
             layerName="Age"
-            onChange={(linked) => (
-              setVisualLayerColorLinked('age', linked)
+            swatches={formatLayerPaletteSwatches(
+              palette.age,
+              ageGradientStops,
             )}
           />
         )}
+      />
+      <RandomizerGradientRow
+        ariaLabel="Age randomizer style"
+        label="Age Gradient"
         options={AGE_LAYER_RANDOMIZER_STYLES}
         summary={formatLayerGradientRoll(
           layerGradientRolls.age,
@@ -169,15 +171,6 @@ export function RandomizerVisualSection() {
       <RandomizerGradientRow
         ariaLabel="Refractory randomizer style"
         label="Refractory Gradient"
-        labelAccessory={(
-          <VisualLayerColorLinkToggle
-            linked={visualLayerColorLinks.refractory}
-            layerName="Refractory"
-            onChange={(linked) => (
-              setVisualLayerColorLinked('refractory', linked)
-            )}
-          />
-        )}
         options={REFRACTORY_LAYER_RANDOMIZER_STYLES}
         value={selectedRefractoryGradientStyle}
         onChange={(style) => (
@@ -201,18 +194,22 @@ export function RandomizerVisualSection() {
         title="Trails Length"
         value={formatLength(trailLength)}
       />
-      <RandomizerGradientRow
-        ariaLabel="Trails randomizer style"
-        label="Trails Gradient"
-        labelAccessory={(
-          <VisualLayerColorLinkToggle
-            linked={visualLayerColorLinks.trails}
+      <RandomizerFieldLock
+        lockTarget="trailPalette"
+        title="Trails Palette"
+        value={(
+          <PaletteSwatchStrip
             layerName="Trails"
-            onChange={(linked) => (
-              setVisualLayerColorLinked('trails', linked)
+            swatches={formatLayerPaletteSwatches(
+              palette.trails,
+              trailGradientStops,
             )}
           />
         )}
+      />
+      <RandomizerGradientRow
+        ariaLabel="Trails randomizer style"
+        label="Trails Gradient"
         options={TRAIL_LAYER_RANDOMIZER_STYLES}
         summary={formatLayerGradientRoll(
           layerGradientRolls.trails,

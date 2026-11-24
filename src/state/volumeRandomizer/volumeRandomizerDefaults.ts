@@ -5,12 +5,12 @@ import type {
   VolumeRandomizerLocks,
   VolumeRandomizerStrategies,
   VolumeSeedLockBehavior,
-  VolumeVisualLayerColorLinks,
 } from './volumeRandomizerTypes';
 
 export const initialVolumeRandomizerLocks: VolumeRandomizerLocks = {
   ageLength: false,
   ageLoop: false,
+  agePalette: false,
   backgroundColor: false,
   cellSizing: false,
   composition: false,
@@ -24,6 +24,7 @@ export const initialVolumeRandomizerLocks: VolumeRandomizerLocks = {
   trailLength: false,
   trailLoop: false,
   trailOnset: false,
+  trailPalette: false,
   visual: false,
 };
 
@@ -45,9 +46,3 @@ export const initialVolumePreferCuratedRules = true;
 
 export const initialVolumeSeedLockBehavior: VolumeSeedLockBehavior =
   'keep-volume';
-
-export const initialVolumeVisualLayerColorLinks: VolumeVisualLayerColorLinks = {
-  age: false,
-  refractory: false,
-  trails: false,
-};

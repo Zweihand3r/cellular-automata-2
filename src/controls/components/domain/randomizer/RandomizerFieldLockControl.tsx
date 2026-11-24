@@ -1,4 +1,5 @@
 import { Lock, Unlock } from 'lucide-react';
+import type { ReactNode } from 'react';
 import {
   ControlSummaryCopy,
   ControlSummaryDetail,
@@ -19,7 +20,7 @@ export function RandomizerFieldLockControl({
   detail?: string;
   isLocked: boolean;
   title: string;
-  value: string;
+  value: ReactNode;
   onToggle: () => void;
 }) {
   const LockIcon = isLocked ? Lock : Unlock;

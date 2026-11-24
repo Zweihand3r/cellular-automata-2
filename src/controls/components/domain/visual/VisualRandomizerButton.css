@@ -17,8 +17,3 @@
   min-width: 164px;
 }
 
-.visual-randomizer-picker-controls {
-  margin-bottom: 4px;
-  padding: 2px 4px 5px;
-  border-bottom: 1px solid var(--border-control-muted);
-}

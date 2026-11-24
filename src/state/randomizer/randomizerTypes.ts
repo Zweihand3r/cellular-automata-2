@@ -1,6 +1,6 @@
-import type { VisualLayerId } from '../../constants/visualLayers';
 import type { TonalGradientStyleSelection } from '../../visual/tonalGradientGenerator';
 import type { LayerGradientRolls } from '../../visual/layerGradientRandomizer';
+import type { VisualFamilyLayer } from '../../visual/visualFamilyColorGenerator';
 import type { VisualGenerationContext } from '../../visual/visualGenerationContext';
 import type {
   AgeLayerRandomizerStyleSelection,
@@ -17,11 +17,13 @@ import type {
 export type RandomizerLockSection =
   | 'ageLength'
   | 'ageLoop'
+  | 'agePalette'
   | 'backgroundColor'
   | 'cellSizing'
   | 'surfaceHeights'
   | 'trailLength'
   | 'trailLoop'
+  | 'trailPalette'
   | 'trailOnset'
   | 'seed'
   | 'seedAgeStamp'
@@ -39,7 +41,6 @@ export type RandomizerLocks = Record<RandomizerLockSection, boolean>;
 export type SeedLockBehavior = 'keep-grid' | 'reapply';
 
 export type VisualRandomizerOverride = 'none' | 'lineage-tonal';
-export type VisualLayerColorLinks = Record<VisualLayerId, boolean>;
 
 export type RandomizerStrategies = Omit<
   SharedRandomizerStrategies,
@@ -66,7 +67,6 @@ export type RandomizerState = {
   strategies: RandomizerStrategies;
   preferCuratedRules: boolean;
   seedLockBehavior: SeedLockBehavior;
-  visualLayerColorLinks: VisualLayerColorLinks;
   visualRandomizerOverride: VisualRandomizerOverride;
   // What each layer's last style shuffle rolled, with the stops it produced
   // (session only). The controls name it while those stops remain.
@@ -98,9 +98,11 @@ export type RandomizerActions = {
   resetRandomizerLocks: () => void;
   setPreferCuratedRules: (preferCuratedRules: boolean) => void;
   setSeedLockBehavior: (behavior: SeedLockBehavior) => void;
-  setVisualLayerColorLinked: (
-    layer: VisualLayerId,
-    linked: boolean,
+  // Recolors the gradients for one of a layer's swatches (paletteRecolor.ts).
+  setPaletteColor: (
+    layer: VisualFamilyLayer,
+    index: number,
+    color: string,
   ) => void;
   setVisualRandomizerOverride: (override: VisualRandomizerOverride) => void;
   toggleRandomizerLock: (section: RandomizerLockSection) => void;

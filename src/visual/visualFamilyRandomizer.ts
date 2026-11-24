@@ -13,12 +13,15 @@ import {
   createRecipeFamilyGradient,
   getRecipeRefractoryBridge,
 } from './visualRecipeGenerator';
-import type { RecipePalette } from './visualRecipePalette';
+import {
+  getUsedSwatchColors,
+  type VisualPalette,
+} from './visualRecipePalette';
 
 export type RandomVisualFamily = {
   backgroundColor: string;
   monoColor: string;
-  palette: RecipePalette;
+  palette: VisualPalette;
   ageGradientStops: AgeGradientStop[];
   ageLength: number;
   ageLoop: boolean;
@@ -34,7 +37,7 @@ export type RandomVisualFamilyOptions = {
   strategy?: VisualFamilyStrategyId;
   backgroundColor?: string;
   // Omitted: a fresh palette for the style.
-  palette?: RecipePalette;
+  palette?: VisualPalette;
   stateCount: number;
   trailOnset: TrailOnset;
   // Multiplies the rolled age and trail lengths; 1 keeps them as generated.
@@ -67,6 +70,10 @@ export function createRandomVisualFamily({
     backgroundColor,
     monoColor,
     stateCount,
+    swatches: getUsedSwatchColors(familyGradient.palette, {
+      age: familyGradient.ageGradientStops,
+      trails: familyGradient.trailGradientStops,
+    }),
     trailGradientStops: familyGradient.trailGradientStops,
     trailLength: familyGradient.trailLength,
     trailLoop: familyGradient.trailLoop,

@@ -6,7 +6,7 @@ import {
   type LayerGradientStyleId,
   type LayerGradientVariantId,
 } from '../constants/visualPresets';
-import { hslToHex } from '../utilities/colorUtils';
+import { hslToHex, parseHexColor, rgbToHsl } from '../utilities/colorUtils';
 import {
   areGradientStopsEqual,
   createCrispGradientStops,
@@ -38,11 +38,13 @@ import {
   createVisualFamilyAccentColor,
   type VisualFamilyLayer,
 } from './visualFamilyColorGenerator';
+import { PALETTE_SIZE } from './visualRecipePalette';
 
 // The Age and Trails styles. Each style rolls one of its two variants and a
 // soft or crisp edge, then lays ordered colors out along the phase. Shuffles
-// pick the colors here (fresh, or the layer's remembered colors); visual
-// style recipes hand in their own.
+// pick the colors here: the layer's locked palette, or up to four drawn for
+// the style, which become the layer's swatches. Visual style recipes hand in
+// their own.
 export type LayerGradientRoll = {
   style: LayerGradientStyleId;
   variant: LayerGradientVariantId;
@@ -55,6 +57,12 @@ export type LayerGradientRolls = Record<VisualFamilyLayer, LayerGradientRoll | n
 export type RandomLayerGradient = LayerGradientRoll & {
   length: number;
   loop: boolean;
+};
+
+// A shuffle's gradient and the colors it was built from: the locked
+// palette's, or the swatches it drew.
+export type ShuffledLayerGradient = RandomLayerGradient & {
+  swatches: readonly string[];
 };
 
 export type RandomLayerGradientOptions = {
@@ -93,6 +101,12 @@ type StyleContext = {
   layer: VisualFamilyLayer;
 };
 
+type StyleColors = {
+  // In the order the style's layout expects.
+  colors: string[];
+  swatches: readonly string[];
+};
+
 const VARIANT_WEIGHTS: {
   [Style in LayerGradientStyleId]: Weights<LayerGradientVariantId<Style>>;
 } = {
@@ -126,6 +140,9 @@ const STREAK_LONG_CHANCE = 0.6;
 const WINDOW_EASES = [0.75, 1, 1.35] as const;
 const COMET_EASE = 1.7;
 const COMET_CHANCE = 0.5;
+// A soft flow adds a midpoint between neighbouring colors farther apart than
+// this in hue.
+const FLOW_MIDPOINT_HUE_STEP = 60;
 
 export function createRandomLayerGradient({
   instrumentId,
@@ -133,28 +150,31 @@ export function createRandomLayerGradient({
   style = pickWeightedKey(getStyleWeights(instrumentId, layer)),
   backgroundColor,
   sourceColors,
-}: RandomLayerGradientOptions): RandomLayerGradient {
+}: RandomLayerGradientOptions): ShuffledLayerGradient {
   const context: StyleContext = {
     background: createColorContext(backgroundColor),
     crisp: rollChance(CRISP_EDGE_CHANCE),
     layer,
   };
   const variant = pickVariant(style);
-  const colors = pickStyleColors(
+  const { colors, swatches } = pickStyleColors(
     style,
     variant,
     context,
     sourceColors && sourceColors.length > 0 ? sourceColors : undefined,
   );
 
-  return finishLayerGradient(
-    style,
-    variant,
-    layoutStyleColors(style, variant, colors, context),
-    context.crisp,
-    rollStyleLength(style),
-    LOOPING_STYLES.has(style),
-  );
+  return {
+    ...finishLayerGradient(
+      style,
+      variant,
+      layoutStyleColors(style, variant, colors, context),
+      context.crisp,
+      rollStyleLength(style),
+      LOOPING_STYLES.has(style),
+    ),
+    swatches,
+  };
 }
 
 export function createLayerGradientFromColors(
@@ -321,131 +341,208 @@ function layoutStyleColors(
   }
 }
 
-// Colors for a shuffle, in the order its layout expects. Crisp edges need two
-// stops per color run, so crisp shuffles use fewer colors.
+// Colors for a shuffle: the locked palette's, or up to four drawn for the
+// style (its swatches), with the background or a color just off it where the
+// style rests. Crisp edges need two stops per color run, so crisp shuffles use
+// fewer colors.
 function pickStyleColors(
   style: LayerGradientStyleId,
   variant: LayerGradientVariantId,
-  { background, crisp, layer }: StyleContext,
+  context: StyleContext,
   sourceColors?: readonly string[],
-): string[] {
+): StyleColors {
+  if (sourceColors) {
+    return {
+      colors: pickSourceStyleColors(style, variant, context, sourceColors),
+      swatches: sourceColors,
+    };
+  }
+
+  const { background, crisp, layer } = context;
+
   switch (style) {
-    case 'rise':
-      return sourceColors
-        ? [
-            background.hex,
-            ...sortColorsByBackgroundContrast(
-              sourceColors,
-              background.hex,
-              'ascending',
-            ).slice(0, 5),
-          ]
-        : createRiseColors(background, randomInteger(4, crisp ? 5 : 6));
-    case 'fade':
-      return sourceColors
-        ? [
-            ...sortColorsByBackgroundContrast(
-              sourceColors,
-              background.hex,
-              'descending',
-            ).slice(0, 5),
-            background.hex,
-          ]
-        : layer === 'trails'
-          ? createTrailFadeColors(background)
-          : createAgeFadeColors(background, randomInteger(3, crisp ? 4 : 5));
+    case 'rise': {
+      const swatches = createRiseColors(background, randomInteger(3, 4));
+
+      return {
+        colors: [createNearBackgroundColor(background), ...swatches],
+        swatches,
+      };
+    }
+    case 'fade': {
+      if (layer === 'trails') {
+        return createTrailFadeColors(background);
+      }
+
+      const swatches = createAgeFadeColors(
+        background,
+        randomInteger(2, crisp ? 3 : 4),
+      );
+
+      return { colors: [...swatches, background.hex], swatches };
+    }
     case 'ring': {
-      // Age rings rest on a color just off the background, so grown patterns
-      // stay faintly visible.
+      // Age rings rest on a color just off the background, so grown
+      // patterns stay faintly visible.
       const restColor = layer === 'age'
         ? createNearBackgroundColor(background)
         : background.hex;
-      const accents = sourceColors
-        ? createRandomColorOrder(sourceColors).slice(0, 3)
-        : createHueWalk(background, randomInteger(1, 3), choose([24, 48, 90]));
+      const swatches = createHueWalk(
+        background,
+        randomInteger(1, 3),
+        choose([24, 48, 90]),
+      );
 
-      return [restColor, ...accents, restColor];
+      return { colors: [restColor, ...swatches, restColor], swatches };
     }
     case 'shift':
-      return variant === 'two-tone'
-        ? pickShiftSourceColors(background, sourceColors, 2)
-          ?? createTwoToneColors(background)
-        : pickShiftSourceColors(background, sourceColors, crisp ? 4 : 5)
-          ?? createHueWalk(
-            background,
-            randomInteger(3, 4),
-            choose([40, 64, 90]),
-            (index) => (index % 2 === 0 ? 'bright' : 'mid'),
-          );
-    case 'pulse': {
-      const count = variant === 'sweep'
-        ? randomInteger(3, crisp ? 4 : 6)
-        : crisp ? 2 : randomInteger(2, 6);
-
-      return sourceColors
-        ? cycleColors(createRandomColorOrder(sourceColors), count)
-        : createHueWalk(
-            background,
-            count,
-            choose([34, 68, 126, 180]),
-            (index) => (index % 3 === 2 ? 'mid' : 'bright'),
-          );
-    }
-    case 'streak': {
-      if (variant === 'train') {
-        const count = crisp ? 2 : randomInteger(2, 3);
-
-        return sourceColors
-          ? cycleColors(createRandomColorOrder(sourceColors), count)
-          : createHueWalk(background, count, choose([96, 128, 152, 180]));
-      }
-
-      // Head first: the most vivid remembered color, or a bright one.
-      return sourceColors
-        ? sortColorsByBackgroundContrast(
-            sourceColors,
-            background.hex,
-            'descending',
-          ).slice(0, 4)
-        : createHueWalk(
-            background,
-            randomInteger(2, 4),
-            choose([20, 36, 56, 88, 120]),
-            (index) => (index === 0 ? 'bright' : choose(['bright', 'mid'] as const)),
-          );
-    }
-    case 'flow': {
-      const count = crisp ? randomInteger(3, 5) : randomInteger(4, 7);
-
-      return sourceColors
-        ? pickFlowSourceColors(sourceColors, variant, count)
-        : createFlowColorPath({
-            colorCount: count,
-            createColor: (hue, index) => createVisualFamilyAccentColor(
+      return asSwatches(
+        variant === 'two-tone'
+          ? createTwoToneColors(background)
+          : createHueWalk(
               background,
-              hue,
-              index % 2 === 0 ? 'bright' : 'mid',
+              randomInteger(3, 4),
+              choose([40, 64, 90]),
+              (index) => (index % 2 === 0 ? 'bright' : 'mid'),
             ),
-            hueSpan: variant === 'close'
-              ? 'medium'
-              : choose(['wide', 'spectrum'] as const),
-            startHue: background.paletteHue + randomInteger(-36, 36),
-          });
+      );
+    case 'pulse': {
+      const count = rollPulseColorCount(variant, crisp);
+      const swatches = createHueWalk(
+        background,
+        Math.min(count, PALETTE_SIZE),
+        choose([34, 68, 126, 180]),
+        (index) => (index % 3 === 2 ? 'mid' : 'bright'),
+      );
+
+      return { colors: cycleColors(swatches, count), swatches };
+    }
+    case 'streak':
+      return asSwatches(
+        variant === 'train'
+          ? createHueWalk(
+              background,
+              crisp ? 2 : randomInteger(2, 3),
+              choose([96, 128, 152, 180]),
+            )
+          // Head first: a bright color.
+          : createHueWalk(
+              background,
+              randomInteger(2, 4),
+              choose([20, 36, 56, 88, 120]),
+              (index) => (
+                index === 0 ? 'bright' : choose(['bright', 'mid'] as const)
+              ),
+            ),
+      );
+    case 'flow': {
+      const swatches = createFlowColorPath({
+        colorCount: crisp ? randomInteger(3, 4) : PALETTE_SIZE,
+        createColor: (hue, index) => createVisualFamilyAccentColor(
+          background,
+          hue,
+          index % 2 === 0 ? 'bright' : 'mid',
+        ),
+        hueSpan: variant === 'close'
+          ? 'medium'
+          : choose(['wide', 'spectrum'] as const),
+        startHue: background.paletteHue + randomInteger(-36, 36),
+      });
+
+      return {
+        colors: crisp ? swatches : addHueMidpoints(swatches),
+        swatches,
+      };
     }
   }
 }
 
-// From a color just off the background toward a vivid one, near the
+// A locked palette's colors for a style.
+function pickSourceStyleColors(
+  style: LayerGradientStyleId,
+  variant: LayerGradientVariantId,
+  { background, crisp, layer }: StyleContext,
+  sourceColors: readonly string[],
+): string[] {
+  switch (style) {
+    case 'rise':
+      return [
+        background.hex,
+        ...sortColorsByBackgroundContrast(
+          sourceColors,
+          background.hex,
+          'ascending',
+        ).slice(0, 5),
+      ];
+    case 'fade':
+      return [
+        ...sortColorsByBackgroundContrast(
+          sourceColors,
+          background.hex,
+          'descending',
+        ).slice(0, 5),
+        background.hex,
+      ];
+    case 'ring': {
+      const restColor = layer === 'age'
+        ? createNearBackgroundColor(background)
+        : background.hex;
+
+      return [
+        restColor,
+        ...createRandomColorOrder(sourceColors).slice(0, 3),
+        restColor,
+      ];
+    }
+    case 'shift':
+      return pickShiftSourceColors(
+        background,
+        sourceColors,
+        variant === 'two-tone' ? 2 : crisp ? 4 : 5,
+      );
+    case 'pulse':
+      return cycleColors(
+        createRandomColorOrder(sourceColors),
+        rollPulseColorCount(variant, crisp),
+      );
+    case 'streak':
+      return variant === 'train'
+        ? cycleColors(
+            createRandomColorOrder(sourceColors),
+            crisp ? 2 : randomInteger(2, 3),
+          )
+        // Head first: the most vivid color.
+        : sortColorsByBackgroundContrast(
+            sourceColors,
+            background.hex,
+            'descending',
+          ).slice(0, 4);
+    case 'flow':
+      return pickFlowSourceColors(
+        sourceColors,
+        variant,
+        crisp ? randomInteger(3, 5) : randomInteger(4, 7),
+      );
+  }
+}
+
+function rollPulseColorCount(variant: LayerGradientVariantId, crisp: boolean) {
+  return variant === 'sweep'
+    ? randomInteger(3, crisp ? 4 : 6)
+    : crisp ? 2 : randomInteger(2, 6);
+}
+
+function asSwatches(colors: string[]): StyleColors {
+  return { colors, swatches: colors };
+}
+
+// Steps from just off the background toward a vivid color near the
 // background's palette hue.
 function createRiseColors(background: ColorContext, count: number) {
   const targetHue = background.paletteHue + randomInteger(-14, 14);
 
   return Array.from({ length: count }, (_, index) => {
-    if (index === 0) {
-      return createNearBackgroundColor(background);
-    }
-
-    const progress = index / (count - 1);
+    const progress = (index + 1) / count;
 
     return hslToHex(
       lerp(background.paletteHue, targetHue, progress),
@@ -459,16 +556,12 @@ function createRiseColors(background: ColorContext, count: number) {
   });
 }
 
-// From a vivid color into the background itself.
+// Steps from a vivid color toward the background.
 function createAgeFadeColors(background: ColorContext, count: number) {
   const startHue = background.paletteHue + randomInteger(-14, 14);
 
   return Array.from({ length: count }, (_, index) => {
-    if (index === count - 1) {
-      return background.hex;
-    }
-
-    const progress = index / (count - 1);
+    const progress = index / count;
 
     return hslToHex(
       lerp(startHue, background.hsl.hue, progress),
@@ -482,9 +575,9 @@ function createAgeFadeColors(background: ColorContext, count: number) {
   });
 }
 
-// Trails fade through one of five color characters. These are palettes rather
-// than layouts, kept here until palettes are chosen separately.
-function createTrailFadeColors(background: ColorContext) {
+// Trails fade through one of five color characters. A burnout ends on a dark
+// swatch; the others end just off the background.
+function createTrailFadeColors(background: ColorContext): StyleColors {
   const variant = choose(['ember', 'ash', 'ghost', 'electric', 'burnout'] as const);
   const hue =
     variant === 'ember' || variant === 'burnout'
@@ -509,7 +602,12 @@ function createTrailFadeColors(background: ColorContext) {
       ? hslToHex(hue + randomInteger(-8, 18), randomInteger(50, 78), background.isLight ? randomInteger(36, 52) : randomInteger(18, 34))
       : createNearBackgroundColor(background, 8);
 
-  return [aliveColor, midColor, lowColor, background.hex];
+  return {
+    colors: [aliveColor, midColor, lowColor, background.hex],
+    swatches: variant === 'burnout'
+      ? [aliveColor, midColor, lowColor]
+      : [aliveColor, midColor],
+  };
 }
 
 function createTwoToneColors(background: ColorContext) {
@@ -545,17 +643,13 @@ function createHueWalk(
   ));
 }
 
-// A Shift needs two distinct ends; a single remembered color pairs with one
-// just off the background.
+// A Shift needs two distinct ends; a single color pairs with one just off
+// the background.
 function pickShiftSourceColors(
   background: ColorContext,
-  sourceColors: readonly string[] | undefined,
+  sourceColors: readonly string[],
   maximumCount: number,
 ) {
-  if (!sourceColors) {
-    return undefined;
-  }
-
   const ordered = createRandomColorOrder(sourceColors).slice(0, maximumCount);
 
   return ordered.length > 1
@@ -563,7 +657,7 @@ function pickShiftSourceColors(
     : [ordered[0], createNearBackgroundColor(background)];
 }
 
-// Close takes a run of neighbouring remembered colors; Wide takes them all.
+// Close takes a run of neighbouring colors; Wide takes them all.
 function pickFlowSourceColors(
   sourceColors: readonly string[],
   variant: LayerGradientVariantId,
@@ -575,6 +669,48 @@ function pickFlowSourceColors(
     0,
     variant === 'close' ? Math.min(3, maximumCount) : maximumCount,
   );
+}
+
+// Midpoints in hue, saturation, and lightness between neighbouring colors
+// far apart in hue, so a wide flow stays vivid instead of blending through
+// grey. They are steps between swatches, not swatches, so they never carry
+// more chroma than the stronger neighbour (averaging lightness toward 50%
+// would otherwise raise it).
+function addHueMidpoints(colors: readonly string[]) {
+  return colors.flatMap((color, index) => {
+    const next = colors[index + 1];
+
+    if (!next) {
+      return [color];
+    }
+
+    const from = rgbToHsl(parseHexColor(color));
+    const to = rgbToHsl(parseHexColor(next));
+    const delta = ((((to.hue - from.hue) % 360) + 540) % 360) - 180;
+
+    if (Math.abs(delta) <= FLOW_MIDPOINT_HUE_STEP) {
+      return [color];
+    }
+
+    const lightness = (from.lightness + to.lightness) / 2;
+    const maximumChroma = Math.max(getHslChroma(from), getHslChroma(to));
+    const saturation = Math.min(
+      (from.saturation + to.saturation) / 2,
+      maximumChroma / Math.max(0.01, getChromaScale(lightness)),
+    );
+
+    return [color, hslToHex(from.hue + delta / 2, saturation, lightness)];
+  });
+}
+
+// HSL chroma is saturation scaled by how far lightness is from black or
+// white.
+function getChromaScale(lightness: number) {
+  return 1 - Math.abs(2 * lightness / 100 - 1);
+}
+
+function getHslChroma({ lightness, saturation }: { lightness: number; saturation: number }) {
+  return saturation * getChromaScale(lightness);
 }
 
 function closeColorLoop(colors: readonly string[]) {
