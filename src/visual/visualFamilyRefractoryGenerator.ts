@@ -25,7 +25,7 @@ import {
   resolveRefractoryGradientEndpoints,
 } from './refractoryGradientCore';
 
-// The refractory color paths visual styles bridge Age and Trails with, named
+// The refractory color paths recipes bridge Age and Trails with, named
 // for the style each was made for; every recipe names the one it uses. Their
 // accents are the layers' swatches nearest the hues each path asks for.
 export type VisualFamilyRefractoryBridgeId =

@@ -483,7 +483,7 @@ function rollVolumeVisualSection(
   });
 }
 
-// Global and section rolls pass 'any' with the focus they use; Visual style
+// Global and section rolls pass 'any' with the focus they use; Recipe
 // shuffles pass the selector with Random, whose weights serve their 'any'.
 function createVolumeVisualFamilyGeneration(
   selection: VisualFamilyStrategySelection,

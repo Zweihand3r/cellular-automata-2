@@ -28,8 +28,8 @@ type ByFocus<Focus extends string, T> = Readonly<Record<Focus, T>>;
 
 type VisualRollConfig<Focus extends string> = {
   compositionWeights: ByFocus<Focus, Weights<VisualCompositionId>>;
-  // Global and section rolls pick the visual style from their focus's
-  // weights; Visual style shuffles use Random's.
+  // Global and section rolls pick the recipe from their focus's
+  // weights; Recipe shuffles use Random's.
   familyStrategyWeights: ByFocus<Focus, Weights<VisualFamilyStrategyId>>;
   ageArchetypeWeights: Weights<LayerGradientStyleId>;
   refractoryArchetypeWeights: Weights<RefractoryLayerStyleId>;

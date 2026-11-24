@@ -12,7 +12,7 @@ export const VISUAL_GENERATION_CONTEXT_STYLE_ID =
 
 const VISUAL_GENERATION_CONTEXT_STYLE_OPTION = {
   id: VISUAL_GENERATION_CONTEXT_STYLE_ID,
-  label: 'Active visual style',
+  label: 'Active recipe',
 } as const;
 
 // Age and Trails offer the same styles; each layer keeps its own selection

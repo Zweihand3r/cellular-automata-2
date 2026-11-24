@@ -10,7 +10,7 @@ results. See [shared lifecycle/composition](../simulation/README.md) and
 | Module | Responsibility |
 | --- | --- |
 | [visualFamilyRandomizer.ts](visualFamilyRandomizer.ts) | Complete Background/Alive/Age/Refractory/Trails appearance |
-| [visualRecipes.ts](visualRecipes.ts), [visualRecipeGenerator.ts](visualRecipeGenerator.ts) | Visual style recipes, run for full rolls and Active visual style layer rerolls |
+| [visualRecipes.ts](visualRecipes.ts), [visualRecipeGenerator.ts](visualRecipeGenerator.ts) | Recipes, run for full rolls and Active recipe layer rerolls |
 | [visualRecipePalette.ts](visualRecipePalette.ts), [visualFamilyColorGenerator.ts](visualFamilyColorGenerator.ts) | Per-layer palettes: swatch rules and roles, rerolls, kept palettes, spares, rebuilding from gradients; role colors |
 | [paletteRecolor.ts](paletteRecolor.ts) | Palette swatch edits: recoloring gradients in place, edit sessions |
 | [visualFamilyRefractoryGenerator.ts](visualFamilyRefractoryGenerator.ts), [refractoryGradientCore.ts](refractoryGradientCore.ts) | Refractory colors consistent with family, state count, and Trails onset |
@@ -53,7 +53,7 @@ family-only action preserves Background, composition, and onset while replacing
 family appearance and unlocked timing. Global/Visual randomizers may also pick
 composition/onset; C2 filtering removes recipes requiring Refractory.
 
-Each visual style (family strategy) is a recipe in
+Each recipe (internally a family strategy) is defined in
 [visualRecipes.ts](visualRecipes.ts):
 
 - How to draw each layer's four swatches (Age a1 to a4, Trails t1 to t4).
@@ -77,7 +77,7 @@ Each visual style (family strategy) is a recipe in
   named for the style each was made for.
 
 A full roll draws fresh palettes (planned with the strategy, so the store
-remembers them) and one form. An Active visual style reroll of one layer runs
+remembers them) and one form. An Active recipe reroll of one layer runs
 the same recipe: it keeps the other layer's swatches, draws the layer's own
 again away from their previous hues (copying back a swatch the other layer
 copied, and placing a swatch back from the other layer's swatch drawn from
@@ -93,7 +93,7 @@ on Trails; fire on warm hues). Their focus weights are in the
 
 Each instrument's session-only `VisualGenerationContext` holds its last family
 strategy and Age's and Trails' palettes. Full
-rolls, Active visual style rerolls, and layer shuffles set the palettes;
+rolls, Active recipe rerolls, and layer shuffles set the palettes;
 presets, startup looks, snapshots, and stop color shuffles rebuild a layer's
 from its gradient. It is generation input, excluded from instrument snapshots
 and persisted randomizer preferences.
@@ -105,10 +105,11 @@ gradient is built from. Every other color in it is the background, a color
 just off it, or a step between two swatches (a soft flow's midpoints, which
 never carry more chroma than their stronger neighbour), so the swatches are
 the gradient's peaks and nothing in it is stronger. A style that uses fewer
-than four leaves spares, shown dimmed; shuffles from a locked palette can use
-them. Each layer's palette sits in its part of the Visual panel and both
-Visual editors, with its own Palette lock; the Randomizer screen shows each as
-a strip beside its lock.
+than four leaves spares, drawn hollow (a ring of their color); shuffles from a
+locked palette can use them. The Visual panel shows each layer's swatches as
+a 2x2 grid beside its shuffle button, ringed while the layer's Palette lock is
+on; both Visual editors give each layer a Palette row with its own Palette
+lock, and the Randomizer screen shows each as a strip beside its lock.
 
 - Editing a swatch recolors in place ([paletteRecolor.ts](paletteRecolor.ts)):
   its layer's gradient and Refractory's, which draws from both layers. Each
@@ -120,7 +121,7 @@ a strip beside its lock.
   started it from the edited swatch. Edits land in the gradients, so snapshots
   and presets need no palette field.
 - A layer's Palette lock keeps its four colors exactly through full and
-  section rolls, Visual style shuffles, and Active visual style rerolls (a
+  section rolls, Recipe shuffles, and Active recipe rerolls (a
   style uses each swatch as it is, even where its role would have drawn
   another shade), and the layer's style shuffles draw from them. Styles,
   forms, layer styles, and timing still vary, and the other layer still rolls
@@ -145,7 +146,7 @@ Dedicated layer randomizers:
   Alive color and layer activation.
 - Draw from the layer's palette when its Palette lock is on; otherwise draw up
   to four colors for the style (see [Palette](#palette)).
-- Support `Active visual style` through the remembered family strategy.
+- Support `Active recipe` through the remembered family strategy.
 - Set their style's loop (Pulse, Streak, and Flow loop; the others hold)
   unless the layer's loop lock preserves the value.
 - Record the style, variant, and edge they rolled (session only); the Visual
@@ -179,7 +180,7 @@ Identical repeated windows would only equal a shorter length, so a Train
 gives each window its own color. Shuffles take up to four fresh colors, or the
 locked palette's; fresh Trails Fades keep their own color characters (ember,
 ash, ghost, electric, burnout), and soft flows add midpoints between colors far
-apart in hue. Visual style recipes hand each layer style their
+apart in hue. Recipes hand each layer style their
 own ordered colors and settings.
 
 Refractory keeps its own styles, named for the path between the end of Age and

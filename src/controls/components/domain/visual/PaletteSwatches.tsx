@@ -1,4 +1,8 @@
 import { ColorPicker } from '../../ui/color-picker/ColorPicker';
+import {
+  formatSwatchLabel,
+  SPARE_SWATCH_TITLE,
+} from './visualRandomizerPresentation';
 import './PaletteSwatches.css';
 
 // One of a layer's swatches, and whether the layer's gradient uses it.
@@ -7,16 +11,14 @@ export type PaletteSwatchView = {
   used: boolean;
 };
 
-const SPARE_TITLE = 'Spare: not in this gradient; shuffles can use it';
-
 export type PaletteSwatchesProps = {
   layerName: string;
   swatches: readonly PaletteSwatchView[];
   onChange: (index: number, color: string) => void;
 };
 
-// A layer's four swatches, each editable. Spares the gradient does not use
-// are dimmed.
+// A layer's four swatches in a row, each editable. Spares the gradient does
+// not use are hollow.
 export function PaletteSwatches({
   layerName,
   swatches,
@@ -31,9 +33,9 @@ export function PaletteSwatches({
       {swatches.map((swatch, index) => (
         <ColorPicker
           key={`swatch-${index + 1}`}
-          aria-label={`${layerName} palette color ${index + 1}${swatch.used ? '' : ' (spare)'}`}
+          aria-label={formatSwatchLabel(layerName, index, swatch.used)}
           className={swatch.used ? 'palette-swatch' : 'palette-swatch is-spare'}
-          title={swatch.used ? undefined : SPARE_TITLE}
+          title={swatch.used ? undefined : SPARE_SWATCH_TITLE}
           value={swatch.color}
           onChange={(color) => onChange(index, color)}
         />

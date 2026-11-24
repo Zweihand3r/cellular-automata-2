@@ -7,7 +7,7 @@ import { clamp } from '../utilities/numberUtils';
 import type { ColorContext } from '../utilities/paletteUtils';
 import { randomInteger } from '../utilities/randomUtils';
 
-// Colors for visual style palettes and layer styles, measured against the
+// Colors for recipe palettes and layer styles, measured against the
 // background (see the roles in visualRecipePalette.ts).
 export type VisualFamilyLayer = 'age' | 'trails';
 

@@ -7,8 +7,8 @@ their normal editors.
 
 Both instruments group user choices in a typed `strategies` object. Rule's
 Randomize selector offers Any/Curated/Variations/Procedural (the internal rule
-`mode`), instrument strategy is labelled Focus, and visual strategies are
-labelled Styles. Focus options differ per instrument (2D has Any and Random,
+`mode`), instrument strategy is labelled Focus, the visual family strategy is
+labelled Recipe, and layer gradient strategies are labelled Styles. Focus options differ per instrument (2D has Any and Random,
 then a Forms group of Structured, Kaleidoscope, and Organic and a Patterns group
 of Maze, Bloom, Circuit, Traces, Domains, and Waves; Volume has Any and Random,
 then a Forms group of Structured, Kaleidoscope, and Organic and a Patterns group
@@ -18,12 +18,12 @@ sections
 (`createFocusSelectItems`), and the toolbar Focus list prefixes each grouped
 option with its group's initial, as rule presets show B and G. Once a Randomize
 has run, the Focus label always shows the focus it used as a "Last used: Maze"
-summary, like the visual style row's, even when the select now shows another
+summary, like the recipe row's, even when the select now shows another
 focus; the toolbar Focus trigger adds it to its label. The Age and Trails style
 rows (here and in the Visual editors) name what their last shuffle rolled, as
 "Rolled: Streak · Train · Crisp", only while the layer keeps that gradient.
 The Age and Trails groups each show their palette as a strip beside its lock,
-with spares dimmed; the swatches themselves are edited in the Visual panel and
+with spares hollow; the swatches themselves are edited in the Visual panel and
 editors.
 
 When rolls keep a neighbourhood the Focus does not support (see [focus

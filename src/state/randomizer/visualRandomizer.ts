@@ -47,9 +47,9 @@ const TONAL_REFRACTORY_STYLES: Record<
   'rise-fall': 'rise-fall',
 };
 
-// Global and section rolls ignore the Visual style and Tonal style
+// Global and section rolls ignore the Recipe and Tonal style
 // selectors. Each focus shapes the look through its own weights for layer
-// composition and visual style; the chosen style keeps its own timing.
+// composition and recipe; the chosen style keeps its own timing.
 export function createGlobalVisualPatch(
   state: InstrumentState,
   locks: RandomizerLocks,

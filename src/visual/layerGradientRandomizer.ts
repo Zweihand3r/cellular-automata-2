@@ -43,7 +43,7 @@ import { PALETTE_SIZE } from './visualRecipePalette';
 // The Age and Trails styles. Each style rolls one of its two variants and a
 // soft or crisp edge, then lays ordered colors out along the phase. Shuffles
 // pick the colors here: the layer's locked palette, or up to four drawn for
-// the style, which become the layer's swatches. Visual style recipes hand in
+// the style, which become the layer's swatches. Recipes hand in
 // their own.
 export type LayerGradientRoll = {
   style: LayerGradientStyleId;

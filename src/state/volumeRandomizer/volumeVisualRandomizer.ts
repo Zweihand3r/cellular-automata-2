@@ -37,7 +37,7 @@ import type {
 // lengths, so Volume rolls keep the generated lengths.
 const VOLUME_PHASE_LENGTH_SCALE = 1;
 
-// Global and section rolls ignore the Visual style selector.
+// Global and section rolls ignore the Recipe selector.
 export function createRandomVolumeVisualPatch(
   state: VolumeInstrumentState,
   locks: VolumeRandomizerLocks,

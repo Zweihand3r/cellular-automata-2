@@ -54,6 +54,17 @@ export function formatLayerGradientRoll(
   return `Rolled: ${parts.join(' · ')}`;
 }
 
+export const SPARE_SWATCH_TITLE =
+  'Spare: not in this gradient; shuffles can use it';
+
+export function formatSwatchLabel(
+  layerName: string,
+  index: number,
+  used: boolean,
+) {
+  return `${layerName} palette color ${index + 1}${used ? '' : ' (spare)'}`;
+}
+
 // A layer's swatches for display, marking the spares its gradient does not
 // use.
 export function formatLayerPaletteSwatches(

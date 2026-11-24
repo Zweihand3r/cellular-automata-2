@@ -22,7 +22,7 @@ import {
 // are the gradient's peaks. A style may use fewer than four; the rest are
 // spares that later shuffles can use.
 //
-// A visual style recipe says how to draw each swatch (Age a1 to a4, Trails t1
+// A recipe says how to draw each swatch (Age a1 to a4, Trails t1
 // to t4): a role, which sets saturation and lightness against the background,
 // with a hue rule; a copy of the other layer's swatch, so both layers start
 // from one color; or a step between two swatches of its layer.

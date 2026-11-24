@@ -104,7 +104,7 @@ export function createRecipeFamilyGradient({
   };
 }
 
-// An Active visual style reroll of one layer, from a fresh form. The layer's
+// An Active recipe reroll of one layer, from a fresh form. The layer's
 // swatches are drawn again (the other layer's kept), or, with
 // `keepPalette`, they stay.
 export function createRecipeLayerGradient({

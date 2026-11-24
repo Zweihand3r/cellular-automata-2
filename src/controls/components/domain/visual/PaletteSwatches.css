@@ -8,14 +8,24 @@
   min-width: 32px;
 }
 
-/* Spares: swatches the layer's gradient does not use. */
-.palette-swatches .palette-swatch.is-spare {
-  opacity: 0.4;
+/* Spares (not in the gradient) are hollow: a ring of their color, filled
+   while hovered or open. */
+.palette-swatches .palette-swatch.is-spare .color-picker-trigger-preview {
+  box-sizing: border-box;
+  padding: 3px;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
 }
 
-.palette-swatches .palette-swatch.is-spare:hover,
-.palette-swatches .palette-swatch.is-spare:focus-visible {
-  opacity: 0.8;
+.palette-swatches .palette-swatch.is-spare:hover .color-picker-trigger-preview,
+.palette-swatches .palette-swatch.is-spare[aria-expanded='true'] .color-picker-trigger-preview {
+  -webkit-mask: none;
+  mask: none;
 }
 
 .palette-swatch-strip {
@@ -32,5 +42,14 @@
 }
 
 .palette-swatch-strip-color.is-spare {
-  opacity: 0.4;
+  box-sizing: border-box;
+  padding: 2px;
+  border: 0;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
 }

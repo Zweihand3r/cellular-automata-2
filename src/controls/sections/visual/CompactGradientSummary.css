@@ -17,6 +17,10 @@
   margin-top: 0;
 }
 
+.compact-gradient-summary.is-inactive .palette-swatch-grid {
+  opacity: 0.72;
+}
+
 .compact-gradient-actions {
   display: inline-flex;
   align-items: center;

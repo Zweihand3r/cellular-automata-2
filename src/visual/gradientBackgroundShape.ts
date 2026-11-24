@@ -14,7 +14,7 @@ export type GradientBackgroundShape = 'emerging' | 'fading' | 'swelling' | 'stea
 // Gradient stop positions run 0 to 100.
 const SAMPLE_POSITIONS = [0, 12.5, 25, 37.5, 50, 62.5, 75, 87.5, 100];
 // Rise or fall in weighted RGB distance (0 to 1) that counts. Surveyed on the
-// visual styles and layer shuffles: most classify alike from 0.1 to 0.2,
+// recipes and layer shuffles: most classify alike from 0.1 to 0.2,
 // and 0.15 keeps subtle shapes (Divergence, Plasma) mostly steady.
 const SHAPE_THRESHOLD = 0.15;
 

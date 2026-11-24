@@ -11,10 +11,10 @@ import type {
   SwatchId,
 } from './visualRecipePalette';
 
-// A visual style as a recipe: how to draw each layer's four swatches,
+// A recipe: how to draw each layer's four swatches,
 // weighted forms that give Age and Trails a layer style and a color path
 // through their own swatches, and the Refractory bridge between them. Full
-// rolls and Active visual style rerolls both run the recipe, so a reroll keeps
+// rolls and Active recipe rerolls both run the recipe, so a reroll keeps
 // the other layer's swatches and the links to them. A path uses its layer's
 // swatches exactly, plus the background and colors just off it; most use all
 // four, and the rest leave spares.

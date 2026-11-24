@@ -1,0 +1,87 @@
+/* Four swatches in a square the height of a summary's action buttons
+   (2 x 12px + 2px), borderless so the colors get the space. */
+.palette-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 12px);
+  grid-auto-rows: 12px;
+  gap: 2px;
+  margin-inline-end: 2px;
+  border-radius: 4px;
+}
+
+/* Palette lock on: a ring around the square. */
+.palette-swatch-grid.is-locked {
+  outline: 1px solid var(--text-secondary);
+  outline-offset: 2px;
+}
+
+.palette-swatch-grid .palette-swatch-grid-cell {
+  position: relative;
+  width: 12px;
+  min-width: 12px;
+  height: 12px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Each cell takes clicks over about 16px: half the gap between cells, and
+   3px past the square's outer edges. */
+.palette-swatch-grid .palette-swatch-grid-cell::before {
+  position: absolute;
+  inset: -1px;
+  content: '';
+}
+
+.palette-swatch-grid .palette-swatch-grid-cell:nth-child(odd)::before {
+  left: -3px;
+}
+
+.palette-swatch-grid .palette-swatch-grid-cell:nth-child(even)::before {
+  right: -3px;
+}
+
+.palette-swatch-grid .palette-swatch-grid-cell:nth-child(-n + 2)::before {
+  top: -3px;
+}
+
+.palette-swatch-grid .palette-swatch-grid-cell:nth-child(n + 3)::before {
+  bottom: -3px;
+}
+
+/* A hairline inside each cell keeps colors near the background visible. */
+.palette-swatch-grid .color-picker-trigger-preview {
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px var(--border-control);
+}
+
+.palette-swatch-grid .palette-swatch-grid-cell:hover .color-picker-trigger-preview,
+.palette-swatch-grid .palette-swatch-grid-cell[aria-expanded='true'] .color-picker-trigger-preview {
+  box-shadow: inset 0 0 0 1px var(--border-control-hover);
+}
+
+.palette-swatch-grid .palette-swatch-grid-cell:focus-visible {
+  box-shadow: 0 0 0 1px var(--focus-primary-soft);
+}
+
+/* Spares (not in the gradient) are hollow: a ring of their color, filled
+   while hovered or open. */
+.palette-swatch-grid .palette-swatch-grid-cell.is-spare .color-picker-trigger-preview {
+  box-sizing: border-box;
+  padding: 2px;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+.palette-swatch-grid .palette-swatch-grid-cell.is-spare:hover .color-picker-trigger-preview,
+.palette-swatch-grid .palette-swatch-grid-cell.is-spare[aria-expanded='true'] .color-picker-trigger-preview {
+  -webkit-mask: none;
+  mask: none;
+}

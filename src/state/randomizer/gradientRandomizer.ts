@@ -60,7 +60,7 @@ type GradientLayer = 'age' | 'trails';
 // An Age or Trails shuffle's patch. A style shuffle carries the style,
 // variant, and edge it rolled, so the controls can name them. `palette` is the
 // layer's swatches after the shuffle, for the generation context: the ones a
-// style shuffle drew, or an Active visual style reroll's. A locked palette
+// style shuffle drew, or an Active recipe reroll's. A locked palette
 // never changes (null).
 export type LayerGradientPatch = {
   patch: Partial<VisualGradientRandomizerState>;
@@ -131,7 +131,7 @@ export function createRandomTrailGradientStopColorsPatch(
 }
 
 // Refractory takes its colors from the swatches Age and Trails use: Active
-// visual style rerolls through the style's refractory bridge, style shuffles
+// recipe rerolls through the style's refractory bridge, style shuffles
 // through their own paths.
 export function createRandomRefractoryGradientPatch(
   state: VisualGradientRandomizerState,
@@ -256,7 +256,7 @@ function createLayerShufflePatch(
   };
 }
 
-// Runs the active visual style's recipe for one layer, keeping its swatches
+// Runs the active recipe for one layer, keeping its swatches
 // when its palette is locked.
 function createRecipeLayerPatch(
   state: VisualGradientRandomizerState,

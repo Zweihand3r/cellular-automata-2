@@ -119,8 +119,8 @@ export function RandomizerVisualSection() {
         value={composition.label}
       />
       <RandomizerGradientRow
-        ariaLabel="Visual randomizer style"
-        label="Visual Style"
+        ariaLabel="Recipe randomizer"
+        label="Recipe"
         options={VISUAL_FAMILY_STRATEGIES}
         summary={formatVisualGenerationContext(
           visualGenerationFamilyStrategy,

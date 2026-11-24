@@ -461,7 +461,7 @@ function applyRuleRandomizerPatch(
   applyInstrumentRandomizerPatch('rule-randomizer', () => patch);
 }
 
-// Global and section rolls pass 'any' with the Focus; Visual style shuffles
+// Global and section rolls pass 'any' with the Focus; Recipe shuffles
 // pass the selector with Random, whose weights serve their 'any'. Locked
 // layers' palettes carry over.
 function createVisualFamilyGeneration(

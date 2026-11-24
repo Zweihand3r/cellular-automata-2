@@ -30,7 +30,7 @@ import { RefractoryStateSummary } from '../sections/visual/RefractoryStateSummar
 import { VolumeClayNote } from './VolumeClayNote';
 import { VolumeControlLockLabel } from './VolumeControlLockLabel';
 import { VolumeMonoVisualControls } from './VolumeMonoVisualControls';
-import { VolumeVisualPaletteControls } from './VolumeVisualPaletteControls';
+import { VolumeVisualPaletteSwatches } from './VolumeVisualPaletteControls';
 
 const HEADER_ACTION_SIZE = 26;
 
@@ -125,6 +125,7 @@ export function VolumeVisualSection({
       <CompactGradientSummary
         actions={(
           <>
+            <VolumeVisualPaletteSwatches layer="age" layout="grid" />
             <VisualRandomizerButton
               layerName="Age"
               options={AGE_LAYER_RANDOMIZER_STYLES}
@@ -153,8 +154,6 @@ export function VolumeVisualSection({
         title="Age"
       />
 
-      <VolumeVisualPaletteControls layer="age" />
-
       <CompactGradientSummary
         actions={(
           <>
@@ -181,6 +180,7 @@ export function VolumeVisualSection({
       <CompactGradientSummary
         actions={(
           <>
+            <VolumeVisualPaletteSwatches layer="trails" layout="grid" />
             <VisualRandomizerButton
               layerName="Trails"
               options={TRAIL_LAYER_RANDOMIZER_STYLES}
@@ -210,8 +210,6 @@ export function VolumeVisualSection({
         stops={state.trailGradientStops}
         title="Trails"
       />
-
-      <VolumeVisualPaletteControls layer="trails" />
 
       <CompactCellSizingSummaryView
         cellSizing={state.cellSizing}

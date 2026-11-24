@@ -40,21 +40,21 @@ export function VisualFamilyActionRow({
   return (
     <div className="visual-family-action-row">
       <div
-        aria-label="Randomize visual style"
+        aria-label="Randomize recipe"
         className="visual-family-action-group"
         role="group"
       >
         <Select<VisualFamilyStrategySelection>
-          ariaLabel="Visual style"
+          ariaLabel="Recipe"
           options={visualFamilyOptions}
           triggerLabel={selectedLabel}
           value={value}
           onChange={onChange}
         />
         <Button
-          aria-label="Randomize visual style"
+          aria-label="Randomize recipe"
           icon={<Shuffle size={18} strokeWidth={2.25} />}
-          title="Randomize visual style"
+          title="Randomize recipe"
           onClick={onRandomize}
         />
       </div>

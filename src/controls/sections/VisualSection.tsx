@@ -29,7 +29,7 @@ import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ColorPicker } from '../components/ui/color-picker/ColorPicker';
 import { StatusIcon } from '../components/ui/StatusIcon';
 import { MonoVisualControls } from './visual/MonoVisualControls';
-import { VisualPaletteControls } from './visual/VisualPaletteControls';
+import { VisualPaletteSwatches } from './visual/VisualPaletteControls';
 import { CompactGradientSummary } from './visual/CompactGradientSummary';
 import { CompactCellSizingSummary } from './visual/CompactCellSizingSummary';
 import { CompactPhaseTimingControl } from './visual/CompactPhaseTimingControl';
@@ -213,6 +213,7 @@ function ComposedVisualSection({
       <CompactGradientSummary
         actions={(
           <>
+            <VisualPaletteSwatches layer="age" layout="grid" />
             <VisualRandomizerButton
               layerName="Age"
               options={AGE_LAYER_RANDOMIZER_STYLES}
@@ -240,8 +241,6 @@ function ComposedVisualSection({
         stops={ageGradientStops}
         title="Age"
       />
-
-      <VisualPaletteControls layer="age" />
 
       <CompactGradientSummary
         actions={(
@@ -271,6 +270,7 @@ function ComposedVisualSection({
       <CompactGradientSummary
         actions={(
           <>
+            <VisualPaletteSwatches layer="trails" layout="grid" />
             <VisualRandomizerButton
               layerName="Trails"
               options={TRAIL_LAYER_RANDOMIZER_STYLES}
@@ -300,8 +300,6 @@ function ComposedVisualSection({
         stops={trailGradientStops}
         title="Trails"
       />
-
-      <VisualPaletteControls layer="trails" />
 
       {displayMode === 'flat' && <CompactCellSizingSummary />}
     </CollapsibleSection>

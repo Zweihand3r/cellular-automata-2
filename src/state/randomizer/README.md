@@ -58,7 +58,7 @@ matched roll would give it; they leave the last used focus as it is. The
 Randomizer screen's section buttons, and their shortcuts in the home Randomizer
 section's Rule, Seed, and Visual row, follow the Focus instead (see Any below),
 and their labels name the focus they will use ("Randomize seed · Organic", or
-Any when Any will pick one). Rule Randomize, Visual style, Tonal
+Any when Any will pick one). Rule Randomize, Recipe, Tonal
 style, and layer Styles steer only their own shuffle buttons; to keep something
 through a global or section roll, lock it. 2D focuses are Random plus two groups
 (`INSTRUMENT_RANDOMIZER_FOCUS_GROUPS`). Random draws the rule, seed, and visuals
@@ -139,7 +139,7 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   profile, the Pattern ones included (circuit, traces, and waves counts are
   Moore 8's, so elsewhere they lose their look); every seed preset with the
   shared age-stamp and mutation odds; every region layout; and every composition
-  and visual style. Most rolls die out, flood, or churn; Random is for boards no
+  and recipe. Most rolls die out, flood, or churn; Random is for boards no
   matched roll would reach. Prefer curated rules still applies; turning it off
   gives the fullest randomness.
 - **Structured (2D, Form):** any rule (the whole catalogue, every procedural
@@ -177,7 +177,7 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   visuals below.
 - **Random (Volume):** as 2D Random, from Volume's own lists: every source,
   neighbourhood, state family and state-count band, procedural profile (domain
-  and unshaped included), seed preset, composition, and visual style at even
+  and unshaped included), seed preset, composition, and recipe at even
   weights.
 - **Structured (Volume, Form):** any rule (every procedural profile at even
   weights, with a source mix that favours presets) on the geometric seed subset,
@@ -263,7 +263,7 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   are free. Radial region layouts are weighted up when regions are on.
 - **Growth visuals (Bloom and Maze):** both grow out and then mostly hold
   still, so age records when each cell was born. They share age-led
-  composition weights and visual style weights that favour styles built to
+  composition weights and recipe weights that favour recipes built to
   loop age (Cycle, Loop/Fade, Plasma's Swim-loop; Pulse and Loop/Fade for
   lineage colours), so about three in four rolls keep rings moving over the
   finished pattern; the rest are long unlooped sweeps behind the growing
@@ -373,16 +373,16 @@ other region parameters belong to [regionRandomizer.ts](regionRandomizer.ts).
 [Visual generators](../../visual/README.md) own colors and family context.
 Composition eligibility filters out unavailable C2 Refractory recipes before
 weighting. Composition/Onset/timing locks retain their separate boundaries;
-explicit styles and Active visual style retain their bypasses. Age and Trails
+explicit styles and Active recipe retain their bypasses. Age and Trails
 each have a Palette lock (both instruments) that keeps the layer's four
-swatches through full and section rolls, Visual style shuffles, and Active
-visual style rerolls, and makes the layer's style shuffles draw from them
+swatches through full and section rolls, Recipe shuffles, and Active
+recipe rerolls, and makes the layer's style shuffles draw from them
 ([palette](../../visual/README.md#palette)); Force Randomize ignores them like
 every lock.
 
-Global and section rolls pick the visual style (and, with lineage colours,
+Global and section rolls pick the recipe (and, with lineage colours,
 the tonal style) from their focus's `familyStrategyWeights` and
-`tonal.styleWeights`; the style generates its own timing. Visual style and
+`tonal.styleWeights`; the style generates its own timing. Recipe and
 Tonal style shuffles use Random's weights for 'any'. The seven newer visual
 style recipes (Scan, Contour, Wake, Afterimage, Terrace, Tide, Ember) are
 weighted in Random only (`UNPLACED_RECIPE_WEIGHTS` holds them at zero
@@ -394,7 +394,7 @@ Cell sizing (2D and Volume) and 2.5D heights read the same per-cell phase as
 the gradients, so every visual roll that changes a layer's gradient, its loop,
 or the background carries that layer's sizing and height mode with it
 ([sizingFollow.ts](sizingFollow.ts)): full and Force Randomize, Visual section
-rolls, Visual style and Tonal style shuffles, and each layer's gradient and
+rolls, Recipe and Tonal style shuffles, and each layer's gradient and
 colour shuffles. A looping Living or Trails gradient pulses, with no snap
 where the phase wraps. A holding one follows its shape against the background
 ([gradientBackgroundShape.ts](../../visual/gradientBackgroundShape.ts),
@@ -402,7 +402,7 @@ sampled at nine points, weighted RGB distance): moving away from it grows,
 toward it shrinks, rising from it and falling back pulses, and anything else
 (including a dip between two vivid ends) stays fixed. Refractory never loops
 and has no Pulse, so a swelling refractory gradient stays fixed. Surveyed on
-the visual styles and layer shuffles, Rise reads as Grow, Fade as Shrink,
+the recipes and layer shuffles, Rise reads as Grow, Fade as Shrink,
 Ring and Burn-in as Pulse, Shift mostly as Fixed (sometimes Shrink), and
 Polarity and Heatmap split by their colours. Pulse, Streak, and Flow loop, so
 they pulse; held by a loop lock, a streak window that falls between the

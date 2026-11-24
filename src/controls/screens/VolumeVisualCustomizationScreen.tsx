@@ -100,9 +100,9 @@ export function VolumeVisualCustomizationScreen({ onBack }: { onBack: () => void
             <NoVisibleCellColorsNotice onShowAlive={() => state.setMonoColorEnabled(true)} />
           )}
           <VisualRandomizerControls
-            ariaLabel="Randomize visual style"
-            buttonLabel="Randomize visual style"
-            label="Randomize visual style"
+            ariaLabel="Randomize recipe"
+            buttonLabel="Randomize recipe"
+            label="Randomize recipe"
             options={VISUAL_FAMILY_STRATEGIES}
             summary={formatVisualGenerationContext(
               randomizer.visualGenerationContext.familyStrategy,

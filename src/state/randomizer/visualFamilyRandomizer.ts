@@ -121,7 +121,7 @@ export function createRandomVisualFamilyPatch(
 }
 
 // 'any' draws from the given weights: the Focus's for global and section
-// rolls, Random's for Visual style shuffles.
+// rolls, Random's for Recipe shuffles.
 export function resolveVisualFamilyStrategy(
   selection: 'any' | VisualFamilyStrategyId,
   weights: Weights<VisualFamilyStrategyId>,
