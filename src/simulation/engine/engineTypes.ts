@@ -84,6 +84,8 @@ export type EngineVisualSettings = {
   cellSizing: CellSizingSettings;
   cellSizingEnabled: boolean;
   visualLayers: VisualLayers;
+  // Region A's layers when Region B matches them.
+  regionBVisualLayers: VisualLayers;
   trailOnset: TrailOnset;
   indexedLineageCount: number;
   lineageColorEnabled: boolean;

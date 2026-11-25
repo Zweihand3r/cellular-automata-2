@@ -1,4 +1,5 @@
 import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
+import type { VisualLayers } from '../../constants/visualLayers';
 import {
   getPhaseLengthScale,
   rollPhaseLengthScale,
@@ -30,8 +31,10 @@ import type {
   VisualRandomizerOverride,
 } from './randomizerTypes';
 import {
+  createRandomRegionBComposition,
   createRandomVisualComposition,
   createTonalVisualComposition,
+  resolveRandomTrailOnset,
 } from './visualCompositionRandomizer';
 
 const TONAL_REFRACTORY_STYLES: Record<
@@ -149,6 +152,17 @@ export function createLineageTonalGradientPatch(
   };
 }
 
+function combineVisualLayers(
+  first: VisualLayers,
+  second: VisualLayers,
+): VisualLayers {
+  return {
+    age: first.age || second.age,
+    refractory: first.refractory || second.refractory,
+    trails: first.trails || second.trails,
+  };
+}
+
 function createRandomVisualPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
@@ -161,22 +175,50 @@ function createRandomVisualPatch(
       'any',
       RANDOMIZER_CONFIG['2d'].visual.familyStrategyWeights[focus],
     );
+  const afterRefractoryChance =
+    RANDOMIZER_CONFIG['2d'].visual.afterRefractoryChance[focus];
+  const compositionWeights =
+    RANDOMIZER_CONFIG['2d'].visual.compositionWeights[focus];
   const composition = locks.composition
     ? {
         trailOnset: state.trailOnset,
         visualLayers: state.visualLayers,
       }
     : createRandomVisualComposition({
-        afterRefractoryChance:
-          RANDOMIZER_CONFIG['2d'].visual.afterRefractoryChance[focus],
+        afterRefractoryChance,
         currentTrailOnset: state.trailOnset,
         leadLayer: getRecipeLeadLayer(strategy),
-        stateCount,
-        weights: RANDOMIZER_CONFIG['2d'].visual.compositionWeights[focus],
+        // Region A's own count; Region B filters by its own below.
+        stateCount: state.rule.stateCount,
+        weights: compositionWeights,
       });
+  const regionBComposition =
+    state.ruleSplit.enabled && !locks.regionBComposition
+      ? createRandomRegionBComposition({
+          current: state.regionBComposition,
+          ownChance: RANDOMIZER_CONFIG['2d'].region.ownCompositionChance[focus],
+          regionAVisualLayers: composition.visualLayers,
+          stateCount: state.ruleSplit.secondaryRule.stateCount,
+          weights: compositionWeights,
+        })
+      : state.regionBComposition;
+  // Trail onset is shared, so Region B's own trails count toward it.
+  const compositionTrailOnset =
+    !locks.composition
+    && state.ruleSplit.enabled
+    && !regionBComposition.matchesRegionA
+      ? resolveRandomTrailOnset(
+          combineVisualLayers(
+            composition.visualLayers,
+            regionBComposition.visualLayers,
+          ),
+          state.trailOnset,
+          afterRefractoryChance,
+        )
+      : composition.trailOnset;
   const trailOnset = locks.trailOnset
     ? state.trailOnset
-    : composition.trailOnset;
+    : compositionTrailOnset;
   const familyPatch = createRandomVisualFamilyPatch(
     state,
     locks,
@@ -199,5 +241,8 @@ function createRandomVisualPatch(
       ? { visualLayers: { ...composition.visualLayers } }
       : {}),
     ...(!locks.composition && !locks.trailOnset ? { trailOnset } : {}),
+    ...(regionBComposition !== state.regionBComposition
+      ? { regionBComposition }
+      : {}),
   };
 }

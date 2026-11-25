@@ -12,6 +12,17 @@ import {
   createRuleSplitSelectorUniforms,
   type RuleSplitSelectorShaderKind,
 } from './ruleSplitSelector';
+import {
+  createRegionLayerSelection,
+  createRegionLayerUniforms,
+  type RegionLayerFlag,
+} from './regionLayers';
+
+const SURFACE_LAYER_FLAGS: readonly RegionLayerFlag[] = [
+  'liveCellsVisible',
+  'refractoryLayerEnabled',
+  'trailsLayerEnabled',
+];
 
 export function createSurfaceHeightShader(selectorKind: 'none' | RuleSplitSelectorShaderKind) {
   const regional = selectorKind !== 'none';
@@ -31,6 +42,7 @@ uniform vec2 refractoryHeightRange;
 uniform float trailsHeightMode;
 uniform vec2 trailsHeightRange;
 ${regional ? `uniform float secondaryStateCount;
+${createRegionLayerUniforms(SURFACE_LAYER_FLAGS)}
 ${createRuleSplitSelectorUniforms(selectorKind)}` : ''}
 ${cellStateShader}
 ${cellPhaseShader}
@@ -44,8 +56,12 @@ float surfaceHeightForCell(ivec2 cell) {
   float alive = isAliveCellStateByte(storedState);
   float phaseCode = unpackCellPhaseCode(state.gb);
   if (rawStateOutput) return storedState > 0.0 || phaseCode > 0.0 ? 1.0 : 0.0;
+${regional ? '  float ruleSplitRegion = ruleSplitRegionForUv(cellUv);\n' : ''}${createRegionLayerSelection(
+    SURFACE_LAYER_FLAGS,
+    regional ? 'ruleSplitRegion' : null,
+  )}
   float currentStateCount = ${regional
-    ? 'mix(stateCount, secondaryStateCount, ruleSplitRegionForUv(cellUv))'
+    ? 'mix(stateCount, secondaryStateCount, ruleSplitRegion)'
     : 'stateCount'};
   float maximumRefractoryState = max(floor(currentStateCount + 0.5) - 2.0, 0.0);
   float stateByte = ${regional
@@ -58,12 +74,12 @@ float surfaceHeightForCell(ivec2 cell) {
     ? 1.0
     : clamp((maximumRefractoryState - stateByte) / (maximumRefractoryState - 1.0), 0.0, 1.0);
   bool trailVisible = isTrailCellPhase(phaseCode) > 0.5
-    && (refractory < 0.5 || !trailAfterRefractory) && trailsLayerEnabled;
+    && (refractory < 0.5 || !trailAfterRefractory) && cellTrailsLayerEnabled;
 
   if (alive > 0.5) {
-    return liveCellsVisible ? cellSizingValueFor(livingHeightMode, livingHeightRange, phase) : 0.0;
+    return cellLiveCellsVisible ? cellSizingValueFor(livingHeightMode, livingHeightRange, phase) : 0.0;
   }
-  if (refractory > 0.5 && refractoryLayerEnabled) {
+  if (refractory > 0.5 && cellRefractoryLayerEnabled) {
     return cellSizingValueFor(refractoryHeightMode, refractoryHeightRange, refractoryProgress);
   }
   return trailVisible ? cellSizingValueFor(trailsHeightMode, trailsHeightRange, phase) : 0.0;

@@ -35,7 +35,10 @@ import type {
   EngineRuleSplitSettings,
   EngineVisualSettings,
 } from '../engineTypes';
-import { getRegionalRuleStateCountSelectorKind } from '../ruleSplitConfiguration';
+import {
+  getRegionalPresentationSelectorKind,
+  getRegionalRuleStateCountSelectorKind,
+} from '../ruleSplitConfiguration';
 import {
   createGradientColorUniforms,
   createGradientPositionUniforms,
@@ -150,7 +153,11 @@ export class EngineMaterials {
       vertexShader: fullscreenVertexShader,
       fragmentShader: getDisplayFragmentShader(
         'none',
-        regionalStateCountSelectorKind,
+        getRegionalPresentationSelectorKind(
+          ruleMasks.stateCount,
+          ruleSplitSettings,
+          visualSettings,
+        ),
       ),
       uniforms: {
         stateTexture: { value: targets.readTarget.texture },
@@ -196,6 +203,19 @@ export class EngineMaterials {
         liveCellsVisible: { value: liveCellsVisible },
         refractoryLayerEnabled: { value: visualSettings.visualLayers.refractory },
         trailsLayerEnabled: { value: visualSettings.visualLayers.trails },
+        secondaryAgeLayerEnabled: { value: visualSettings.regionBVisualLayers.age },
+        secondaryLiveCellsVisible: {
+          value: areLivingCellColorsVisible({
+            ageLayerEnabled: visualSettings.regionBVisualLayers.age,
+            monoColorEnabled: visualSettings.monoColorEnabled,
+          }),
+        },
+        secondaryRefractoryLayerEnabled: {
+          value: visualSettings.regionBVisualLayers.refractory,
+        },
+        secondaryTrailsLayerEnabled: {
+          value: visualSettings.regionBVisualLayers.trails,
+        },
         trailAfterRefractory: { value: visualSettings.trailOnset === 'after-refractory' },
         deathLineagesEnabled: { value: visualSettings.deathLineagesEnabled },
         lineageMixAmount: { value: visualSettings.lineageMixAmount },

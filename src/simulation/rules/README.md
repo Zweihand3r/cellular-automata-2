@@ -42,6 +42,16 @@ current region's maximum refractory state. C2 therefore treats inherited
 refractory state as empty. State-count mutations, display, height/sizing,
 brush stamping, and previews must use the same regional interpretation.
 
+Region B's composition (`regionBComposition`) either matches Region A's
+layers or names its own Age/Refractory/Trails flags. It is display-only:
+the simulation tracks age, trails, and refractory states in every cell
+whatever is shown, so trail onset, lengths, and loops stay shared. Display
+and 2.5D heights resolve each layer flag per cell
+([regionLayers.ts](../shaders/regionLayers.ts)), and switch to their regional
+variant when the state counts or the layers differ
+(`getRegionalPresentationSelectorKind`); brush and state-count passes stay
+regional only for state counts. Glow counts Region B's living colours too.
+
 Selectors are analytic generated shader variants, including deterministic
 organic layouts. Parameter edits change uniforms; layout kinds select cached
 variants. Keep them texture-free. Pattern aspect is resolved from the current

@@ -10,6 +10,8 @@ import {
   MIN_GLOW_RADIUS,
 } from '../../constants/visualEffects';
 import {
+  cloneRegionBComposition,
+  DEFAULT_REGION_B_COMPOSITION,
   DEFAULT_TRAIL_ONSET,
   DEFAULT_VISUAL_LAYERS,
 } from '../../constants/visualLayers';
@@ -40,6 +42,7 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
   monoColor: startupVisualProfile.monoColor,
   monoColorEnabled: true,
   visualLayers: { ...DEFAULT_VISUAL_LAYERS },
+  regionBComposition: cloneRegionBComposition(DEFAULT_REGION_B_COMPOSITION),
   trailOnset: DEFAULT_TRAIL_ONSET,
   ageGradientStops: startupVisualProfile.ageGradientStops,
   ageLength: startupVisualProfile.ageLength,
@@ -92,6 +95,9 @@ export const createVisualSlice: InstrumentSliceCreator<VisualSlice> = (set) => (
     set((state) => ({
       visualLayers: { ...state.visualLayers, [layer]: enabled },
     }));
+  },
+  setRegionBComposition: (regionBComposition) => {
+    set({ regionBComposition: cloneRegionBComposition(regionBComposition) });
   },
   toggleVisualLayer: (layer) => {
     set((state) => ({

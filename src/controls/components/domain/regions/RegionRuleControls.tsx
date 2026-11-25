@@ -24,6 +24,10 @@ import { ControlLockLabelView } from '../randomizer/ControlLockLabel';
 import './RegionRuleControls.css';
 
 type RegionRuleControlsProps = {
+  // Names the controls for assistive technology; defaults to the title.
+  accessibleName?: string;
+  // Shown in place of the title, e.g. with a region chip.
+  label?: ReactNode;
   maxNeighborCount: number;
   lockControl: ReactNode;
   neighborhoodId: RuleNeighborhoodId;
@@ -39,6 +43,8 @@ type RegionRuleControlsProps = {
 };
 
 export function RegionRuleControls({
+  accessibleName,
+  label,
   maxNeighborCount,
   lockControl,
   neighborhoodId,
@@ -50,6 +56,7 @@ export function RegionRuleControls({
   onStateCountChange,
   onSurvivalChange,
 }: RegionRuleControlsProps) {
+  const name = accessibleName ?? title;
   const presetOptions = getRulePresetOptions(neighborhoodId);
   const matchingPreset = findDisplayedRulePreset(
     rule,
@@ -62,14 +69,14 @@ export function RegionRuleControls({
       className="regions-rule-row"
       title={(
         <ControlLockLabelView
-          label={title}
+          label={label ?? title}
           lockControl={lockControl}
         />
       )}
     >
       <div className="regions-rule-actions">
         <Select
-          ariaLabel={`${title} preset`}
+          ariaLabel={`${name} preset`}
           className="regions-rule-preset-select"
           disabled={presetOptions.length === 0}
           options={presetOptions}
@@ -89,13 +96,13 @@ export function RegionRuleControls({
           icon={(
             <Settings2 aria-hidden="true" size={16} strokeWidth={2.25} />
           )}
-          label={`Customize ${title}`}
+          label={`Customize ${name}`}
           popoverClassName="regions-rule-popover"
-          popoverLabel={`Customize ${title}`}
+          popoverLabel={`Customize ${name}`}
         >
-          <PopoverSection label={title}>
+          <PopoverSection label={name}>
             <RuleToolbarTransitionControls
-              ariaLabel={`${title} transition`}
+              ariaLabel={`${name} transition`}
               birth={rule.birth}
               maxNeighborCount={maxNeighborCount}
               stateCount={rule.stateCount}

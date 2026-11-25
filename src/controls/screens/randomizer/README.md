@@ -79,8 +79,11 @@ weighting, regional generation, eligibility, and lock semantics belong to
   always ends "Locks Mode too" because of the
   [Variant/Mode dependency](../../../state/randomizer/README.md#seed-weights-and-locks).
 - Section locks stay on section headers and randomizer target sections.
-- Region A uses the normal Rule lock; Region B has its own Rule lock. Region
-  layout exposes one lock for the complete selector.
+- Region A uses the normal Rule and Composition locks; Region B has its own
+  Rule and Composition locks. Region layout exposes one lock for the complete
+  selector. The Regions section lists both Rule rows, then both Composition
+  rows, each led by an A or B chip in its region's outline colour; the chips
+  double as the legend.
 - Store-free action bars, screen scaffold, target sections, gradient rows,
   field-lock controls, and seed-lock views live under
   [components/domain/randomizer](../../components/domain/randomizer/).

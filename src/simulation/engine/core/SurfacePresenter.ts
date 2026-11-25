@@ -43,7 +43,7 @@ import type {
   EngineRuleSplitSettings,
   EngineVisualSettings,
 } from '../engineTypes';
-import { getRegionalRuleStateCountSelectorKind } from '../ruleSplitConfiguration';
+import { getRegionalPresentationSelectorKind } from '../ruleSplitConfiguration';
 import { applyRuleSplitSelectorUniforms, createRuleSplitSelectorMaterialUniforms } from './ruleSplitUniforms';
 import { SceneShadowPass } from '../../shadows/SceneShadowPass';
 import { SurfaceMapPass } from './SurfaceMapPass';
@@ -234,7 +234,7 @@ export class SurfacePresenter {
       framing,
     );
     const camera = this.cameraController.camera;
-    const regionKind = getRegionalRuleStateCountSelectorKind(visual.stateCount, split);
+    const regionKind = getRegionalPresentationSelectorKind(visual.stateCount, split, visual);
     const outlineKind = overlay.visible ? getRuleSplitSelectorShaderKind(split.selector) : 'none';
     const composedOutput = visual.outputMode !== 'state-texture';
     const shadowsEnabled = visual.sceneShadowQuality !== 'off' && composedOutput;

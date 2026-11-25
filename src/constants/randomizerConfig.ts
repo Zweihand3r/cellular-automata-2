@@ -70,6 +70,7 @@ type SeedRollConfig<Pattern extends string> = {
 
 type RegionRollConfig = {
   centeredLayoutChance: ByFocus<InstrumentRandomizerFocus, number>;
+  ownCompositionChance: ByFocus<InstrumentRandomizerFocus, number>;
   equalAreaChance: number;
   equalAspectChance: ByFocus<InstrumentRandomizerFocus, number>;
   layoutWeights: ByFocus<InstrumentRandomizerFocus, Weights<RuleSplitLayout>>;
@@ -805,6 +806,14 @@ export const RANDOMIZER_CONFIG = {
         waves: 2 / 3, organic: 2 / 3,
       },
       equalAreaChance: 0.65,
+      // Region B shows its own composition on this share of rolls and
+      // matches Region A's otherwise, so plain boards stay common. Random
+      // splits a little less often, since its boards are already wild.
+      ownCompositionChance: {
+        random: 0.35, structured: 0.5, kaleidoscope: 0.5, maze: 0.5,
+        bloom: 0.5, circuit: 0.5, traces: 0.5, domains: 0.5, waves: 0.5,
+        organic: 0.5,
+      },
       equalAspectChance: {
         random: 0.5, maze: 0.9, bloom: 0.9, circuit: 0.75, traces: 0.75,
         domains: 0.75, waves: 0.75, structured: 0.9, kaleidoscope: 0.75,

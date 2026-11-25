@@ -4,9 +4,11 @@ import {
   getVisualCompositionRecipe,
   type VisualCompositionId,
 } from '../../constants/visualCompositions';
-import type {
-  TrailOnset,
-  VisualLayers,
+import {
+  areVisualLayersEqual,
+  type RegionBComposition,
+  type TrailOnset,
+  type VisualLayers,
 } from '../../constants/visualLayers';
 import { getRefractoryStateCount } from '../../simulation/rules/ruleStateCount';
 import {
@@ -63,6 +65,46 @@ export function createRandomVisualComposition({
   };
 }
 
+// Region B shows its own layers on `ownChance` of rolls, drawn from the focus
+// weights among compositions that differ from Region A's and suit Region B's
+// own state count. Otherwise it matches A, keeping its last own layers.
+export function createRandomRegionBComposition({
+  current,
+  ownChance,
+  regionAVisualLayers,
+  stateCount,
+  weights,
+}: {
+  current: RegionBComposition;
+  ownChance: number;
+  regionAVisualLayers: VisualLayers;
+  stateCount: number;
+  weights: Weights<VisualCompositionId>;
+}): RegionBComposition {
+  const refractoryAvailable = getRefractoryStateCount(stateCount) > 0;
+  const candidates = VISUAL_COMPOSITION_RECIPES.filter(({ id, visualLayers }) => (
+    weights[id] > 0
+    && (refractoryAvailable || !visualLayers.refractory)
+    && !areVisualLayersEqual(visualLayers, regionAVisualLayers)
+  )).map(({ id }) => id);
+
+  if (candidates.length === 0 || !rollChance(ownChance)) {
+    return {
+      matchesRegionA: true,
+      visualLayers: { ...current.visualLayers },
+    };
+  }
+
+  return {
+    matchesRegionA: false,
+    visualLayers: {
+      ...getVisualCompositionRecipe(
+        pickWeightedKey(weights, candidates),
+      ).visualLayers,
+    },
+  };
+}
+
 export function createTonalVisualComposition({
   afterRefractoryChance,
   baseCompositionId,
@@ -93,7 +135,7 @@ export function createTonalVisualComposition({
   };
 }
 
-function resolveRandomTrailOnset(
+export function resolveRandomTrailOnset(
   visualLayers: VisualLayers,
   currentTrailOnset: TrailOnset,
   afterRefractoryChance: number,

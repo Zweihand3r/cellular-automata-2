@@ -9,8 +9,20 @@ import {
   createRuleSplitSelectorUniforms,
   type RuleSplitSelectorShaderKind,
 } from './ruleSplitSelector';
+import {
+  createRegionLayerSelection,
+  createRegionLayerUniforms,
+  type RegionLayerFlag,
+} from './regionLayers';
 
 type DisplayRegionSelectorKind = 'none' | RuleSplitSelectorShaderKind;
+
+const DISPLAY_LAYER_FLAGS: readonly RegionLayerFlag[] = [
+  'ageLayerEnabled',
+  'liveCellsVisible',
+  'refractoryLayerEnabled',
+  'trailsLayerEnabled',
+];
 
 const displayFragmentShaderCache = new Map<string, string>();
 
@@ -38,7 +50,8 @@ function createDisplayFragmentShader(
   lineageDisplayStrategy: LineageDisplayStrategy,
   regionSelectorKind: DisplayRegionSelectorKind,
 ) {
-  const usesRegionalStateCount = regionSelectorKind !== 'none';
+  // Regional variants read each cell's region state count and layers.
+  const regional = regionSelectorKind !== 'none';
   const lineageColorShader =
     lineageDisplayStrategy === 'none'
       ? ''
@@ -63,8 +76,9 @@ uniform float lineageMixAmount;`
 
   return /* glsl */ `
 uniform sampler2D stateTexture;
-${usesRegionalStateCount ? `uniform vec2 gridSize;
+${regional ? `uniform vec2 gridSize;
 uniform float secondaryStateCount;
+${createRegionLayerUniforms(DISPLAY_LAYER_FLAGS)}
 ${createRuleSplitSelectorUniforms(regionSelectorKind as RuleSplitSelectorShaderKind)}` : ''}
 uniform bool cellSizingEnabled;
 uniform float livingCellSizingMode;
@@ -104,7 +118,7 @@ ${gradientColorShader}
 
 ${cellSizingFactorShader}
 
-${usesRegionalStateCount
+${regional
     ? createRuleSplitSelectorFunctions(
         regionSelectorKind as RuleSplitSelectorShaderKind,
       )
@@ -141,15 +155,19 @@ ${lineageFunctions}
 
 void main() {
   vec4 cell = texture2D(stateTexture, vUv);
-${usesRegionalStateCount ? '  float ruleSplitRegion = ruleSplitRegionForUv(vUv);\n' : ''}  float storedStateByte = unpackCellStateByte(cell.r);
-  float currentStateCount = ${usesRegionalStateCount
+${regional ? '  float ruleSplitRegion = ruleSplitRegionForUv(vUv);\n' : ''}${createRegionLayerSelection(
+    DISPLAY_LAYER_FLAGS,
+    regional ? 'ruleSplitRegion' : null,
+  )}
+  float storedStateByte = unpackCellStateByte(cell.r);
+  float currentStateCount = ${regional
     ? 'mix(stateCount, secondaryStateCount, ruleSplitRegion)'
     : 'stateCount'};
   float maximumRefractoryState = max(
     floor(currentStateCount + 0.5) - 2.0,
     0.0
   );
-  float stateByte = ${usesRegionalStateCount
+  float stateByte = ${regional
     ? `mix(
     min(storedStateByte, maximumRefractoryState),
     storedStateByte,
@@ -179,7 +197,7 @@ ${usesRegionalStateCount ? '  float ruleSplitRegion = ruleSplitRegionForUv(vUv);
   float phase = unpackCellPhase(phaseCode);
   vec3 liveColor = monoColor;
 
-  if (ageLayerEnabled) {
+  if (cellAgeLayerEnabled) {
     liveColor = colorForAge(phase);
 ${applyValueLineage}
   } else {
@@ -189,8 +207,8 @@ ${applyMonoLineage}
   float visibleTrail = taggedTrail * (
     trailAfterRefractory ? (1.0 - refractory) : 1.0
   );
-  float showsTrails = trailsLayerEnabled ? visibleTrail : 0.0;
-  float showsRefractory = refractoryLayerEnabled ? refractory : 0.0;
+  float showsTrails = cellTrailsLayerEnabled ? visibleTrail : 0.0;
+  float showsRefractory = cellRefractoryLayerEnabled ? refractory : 0.0;
   float showsDeathLineage = max(showsTrails, showsRefractory);
   vec3 deadColor = showsRefractory > 0.5
     ? colorForRefractory(refractoryProgress)
@@ -199,7 +217,7 @@ ${applyMonoLineage}
       : backgroundColor;
 ${applyDeathLineage}
 
-  float visibleLive = alive * (liveCellsVisible ? 1.0 : 0.0);
+  float visibleLive = alive * (cellLiveCellsVisible ? 1.0 : 0.0);
   vec3 glowColor = liveColor * 0.18;
   vec3 color = mix(deadColor, liveColor, visibleLive);
   color += visibleLive * glowColor;

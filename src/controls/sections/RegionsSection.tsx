@@ -19,6 +19,11 @@ import {
   createRegionSelectorForLayout,
   REGION_LAYOUT_OPTIONS,
 } from '../components/domain/regions/regionLayoutOptions';
+import {
+  RegionACompositionControls,
+  RegionBCompositionControls,
+} from '../components/domain/regions/RegionCompositionControls';
+import { RegionLabel } from '../components/domain/regions/RegionLabel';
 import { RegionRuleControls } from '../components/domain/regions/RegionRuleControls';
 import { LockToggle } from '../components/domain/randomizer/LockToggle';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
@@ -32,7 +37,6 @@ import {
   createInstrumentRulePreset,
   createInstrumentRulePresetSource,
 } from '../components/domain/rules/ruleControlOptions';
-import './RegionsSection.css';
 
 export type RegionsSectionProps = {
   onRuleConfigOpen: () => void;
@@ -44,6 +48,16 @@ export function RegionsSection({ onRuleConfigOpen }: RegionsSectionProps) {
     (state) => state.rulePresetSource,
   );
   const ruleSplit = useInstrumentStore((state) => state.ruleSplit);
+  const visualLayers = useInstrumentStore((state) => state.visualLayers);
+  const regionBComposition = useInstrumentStore(
+    (state) => state.regionBComposition,
+  );
+  const applyVisualComposition = useInstrumentStore(
+    (state) => state.applyVisualComposition,
+  );
+  const setRegionBComposition = useInstrumentStore(
+    (state) => state.setRegionBComposition,
+  );
   const isRegionVisualizationEnabled = useUiStore(
     (state) => state.isRegionVisualizationEnabled,
   );
@@ -105,17 +119,16 @@ export function RegionsSection({ onRuleConfigOpen }: RegionsSectionProps) {
             />
           ),
         },
-          {
-            id: 'region-visualization',
-            icon: EyeOff,
-            label: 'Visualize regions',
-            pressed: isRegionVisualizationEnabled,
-            pressedIcon: Eye,
-            pressedLabel: 'Hide region visualization',
-            visibility: 'collapsed',
-            onToggle: () =>
-              setRegionVisualizationEnabled(!isRegionVisualizationEnabled),
-          },
+        {
+          id: 'region-visualization',
+          icon: EyeOff,
+          label: 'Visualize regions',
+          pressed: isRegionVisualizationEnabled,
+          pressedIcon: Eye,
+          pressedLabel: 'Hide region visualization',
+          onToggle: () =>
+            setRegionVisualizationEnabled(!isRegionVisualizationEnabled),
+        },
         {
           id: 'regions-enabled',
           icon: SquareSplitVertical,
@@ -135,36 +148,6 @@ export function RegionsSection({ onRuleConfigOpen }: RegionsSectionProps) {
         onChange={setRuleSplitEnabled}
       />
 
-      <Switch
-        checked={isRegionVisualizationEnabled}
-        label="Visualize regions"
-        onChange={setRegionVisualizationEnabled}
-      />
-
-      {ruleSplit.enabled && isRegionVisualizationEnabled && (
-        <div
-          aria-label="Region visualization legend"
-          className="regions-legend"
-        >
-          <span className="regions-legend-item">
-            <span
-              aria-hidden="true"
-              className="regions-legend-swatch"
-              style={{ backgroundColor: REGION_A_VISUALIZATION_COLOR }}
-            />
-            Region A
-          </span>
-          <span className="regions-legend-item">
-            <span
-              aria-hidden="true"
-              className="regions-legend-swatch"
-              style={{ backgroundColor: REGION_B_VISUALIZATION_COLOR }}
-            />
-            Region B
-          </span>
-        </div>
-      )}
-
       <RegionLayoutControls
         dimensions={{
           columns: gridMetrics.columns,
@@ -176,12 +159,18 @@ export function RegionsSection({ onRuleConfigOpen }: RegionsSectionProps) {
       />
 
       <RegionRuleControls
+        accessibleName="Region A rule"
+        label={(
+          <RegionLabel color={REGION_A_VISUALIZATION_COLOR} letter="A">
+            Rule
+          </RegionLabel>
+        )}
         lockControl={<LockToggle label="Region A rule" target="rule" />}
         maxNeighborCount={maxNeighborCount}
         neighborhoodId={neighborhoodId}
         rule={rule}
         rulePresetSource={rulePresetSource}
-        title="Region A rule"
+        title="Rule"
         onBirthChange={(counts) => {
           setBirthCounts(counts as RuleNeighborCount[]);
         }}
@@ -198,12 +187,18 @@ export function RegionsSection({ onRuleConfigOpen }: RegionsSectionProps) {
       />
 
       <RegionRuleControls
+        accessibleName="Region B rule"
+        label={(
+          <RegionLabel color={REGION_B_VISUALIZATION_COLOR} letter="B">
+            Rule
+          </RegionLabel>
+        )}
         lockControl={<LockToggle target="regionBRule" />}
         maxNeighborCount={maxNeighborCount}
         neighborhoodId={neighborhoodId}
         rule={ruleSplit.secondaryRule}
         rulePresetSource={ruleSplit.secondaryRulePresetSource}
-        title="Region B rule"
+        title="Rule"
         onBirthChange={(counts) => {
           setRuleSplitBirthCounts(counts as RuleNeighborCount[]);
         }}
@@ -219,8 +214,32 @@ export function RegionsSection({ onRuleConfigOpen }: RegionsSectionProps) {
         }}
       />
 
+      <RegionACompositionControls
+        label={(
+          <RegionLabel color={REGION_A_VISUALIZATION_COLOR} letter="A">
+            Composition
+          </RegionLabel>
+        )}
+        lockControl={(
+          <LockToggle label="Region A composition" target="composition" />
+        )}
+        visualLayers={visualLayers}
+        onSelect={applyVisualComposition}
+      />
+
+      <RegionBCompositionControls
+        composition={regionBComposition}
+        label={(
+          <RegionLabel color={REGION_B_VISUALIZATION_COLOR} letter="B">
+            Composition
+          </RegionLabel>
+        )}
+        lockControl={<LockToggle target="regionBComposition" />}
+        onChange={setRegionBComposition}
+      />
+
       <ControlOverrideNote>
-        Main Rule controls edit Region A.{' '}
+        Rule and Visual sections edit A.{' '}
         <ControlOverrideNoteButton
           aria-label="Open shared neighborhood controls"
           onClick={onRuleConfigOpen}

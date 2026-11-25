@@ -12,6 +12,7 @@ import type {
 } from '../../constants/scene';
 import type { Lineage } from '../../constants/lineages';
 import type {
+  RegionBComposition,
   TrailOnset,
   VisualLayers,
 } from '../../constants/visualLayers';
@@ -140,6 +141,7 @@ export type FlatInstrumentSnapshotState = {
   deathLineagesEnabled: boolean;
   lineageMixAmount: number;
   visualLayers: VisualLayers;
+  regionBComposition: RegionBComposition;
   trailOnset: TrailOnset;
   ageGradientStops: InstrumentSnapshotGradientStop[];
   ageLength: number;

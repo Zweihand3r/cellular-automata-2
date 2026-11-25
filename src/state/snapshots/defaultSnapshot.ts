@@ -7,6 +7,8 @@ import {
 import { DEFAULT_CELL_SHAPE } from '../../constants/cellShapes';
 import { DEFAULT_GLOW_RADIUS } from '../../constants/visualEffects';
 import {
+  cloneRegionBComposition,
+  DEFAULT_REGION_B_COMPOSITION,
   DEFAULT_TRAIL_ONSET,
   DEFAULT_VISUAL_LAYERS,
 } from '../../constants/visualLayers';
@@ -146,6 +148,7 @@ export const DEFAULT_INSTRUMENT_SNAPSHOT: FlatInstrumentSnapshot = {
     deathLineagesEnabled: false,
     lineageMixAmount: 0.7,
     visualLayers: { ...DEFAULT_VISUAL_LAYERS },
+    regionBComposition: cloneRegionBComposition(DEFAULT_REGION_B_COMPOSITION),
     trailOnset: DEFAULT_TRAIL_ONSET,
     ageGradientStops: CANONICAL_STARTUP_VISUAL_PRESET.ageGradientStops.map(
       ({ color, position }): InstrumentSnapshotGradientStop => [color, position],
@@ -211,6 +214,7 @@ export function createSnapshotFromPartial(
       surfaceHeights: cloneSurfaceHeights(state.surfaceHeights),
       cameraNavigation: { ...state.cameraNavigation },
       visualLayers: { ...state.visualLayers },
+      regionBComposition: cloneRegionBComposition(state.regionBComposition),
       ageGradientStops: cloneGradientStops(state.ageGradientStops),
       trailGradientStops: cloneGradientStops(state.trailGradientStops),
       refractoryGradientStops: cloneGradientStops(

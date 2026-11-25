@@ -35,6 +35,7 @@ export type RandomizerLockSection =
   | 'rule'
   | 'regionLayout'
   | 'regionBRule'
+  | 'regionBComposition'
   | 'ruleNeighborhood';
 
 export type RandomizerLocks = Record<RandomizerLockSection, boolean>;

@@ -21,6 +21,7 @@ import { getMaximumActiveRuleStateCount } from '../simulation/rules/ruleSplit';
 import type { SeedSource } from '../simulation/seeding/seedTypes';
 import {
   selectLineageColorsActive,
+  selectRegionBVisualLayers,
   useInstrumentStore,
 } from '../state/useInstrumentStore';
 import { useUiStore } from '../state/useUiStore';
@@ -154,6 +155,7 @@ export function AutomataCanvas() {
   const deathLineagesEnabled = useInstrumentStore((state) => state.deathLineagesEnabled);
   const lineageMixAmount = useInstrumentStore((state) => state.lineageMixAmount);
   const visualLayers = useInstrumentStore((state) => state.visualLayers);
+  const regionBVisualLayers = useInstrumentStore(selectRegionBVisualLayers);
   const visualOutputMode = useInstrumentStore((state) => state.visualOutputMode);
   const trailOnset = useInstrumentStore((state) => state.trailOnset);
   const ageGradientStops = useInstrumentStore((state) => state.ageGradientStops);
@@ -392,6 +394,7 @@ export function AutomataCanvas() {
         monoColorEnabled,
         outputMode: visualOutputMode,
         persistenceAmount,
+        regionBVisualLayers,
         visualLayers,
       };
     },
@@ -432,6 +435,7 @@ export function AutomataCanvas() {
       rule.stateCount,
       persistenceAmount,
       trailOnset,
+      regionBVisualLayers,
       visualLayers,
     ],
   );

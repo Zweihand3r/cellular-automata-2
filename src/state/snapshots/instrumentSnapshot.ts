@@ -6,6 +6,7 @@ import {
   cloneSurfaceHeights,
 } from '../../constants/surface';
 import { hasMultipleLineages } from '../../constants/lineages';
+import { cloneRegionBComposition } from '../../constants/visualLayers';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import {
   createRuleNeighborhoodMask,
@@ -206,6 +207,7 @@ function cloneSnapshotState(
     deathLineagesEnabled: state.deathLineagesEnabled,
     lineageMixAmount: state.lineageMixAmount,
     visualLayers: { ...state.visualLayers },
+    regionBComposition: cloneRegionBComposition(state.regionBComposition),
     trailOnset: state.trailOnset,
     ageGradientStops: encodeGradientStops(state.ageGradientStops),
     ageLength: state.ageLength,
@@ -305,6 +307,7 @@ function createInstrumentStatePatch(
       lineageFeaturesAvailable && state.deathLineagesEnabled,
     lineageMixAmount: state.lineageMixAmount,
     visualLayers: { ...state.visualLayers },
+    regionBComposition: cloneRegionBComposition(state.regionBComposition),
     trailOnset: state.trailOnset,
     ageGradientStops: decodeGradientStops(state.ageGradientStops),
     ageLength: state.ageLength,

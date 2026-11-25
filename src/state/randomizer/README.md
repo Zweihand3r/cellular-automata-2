@@ -367,6 +367,15 @@ targets A. The layout lock protects the whole selector. Layout rolls preserve
 inversion; Maze and Structured exclude organic layouts, Organic favours them,
 and Kaleidoscope uses only centred symmetric ones. Position distributions and
 other region parameters belong to [regionRandomizer.ts](regionRandomizer.ts).
+Global and Visual section rolls also roll Region B's composition while
+regions are on, unless its own lock holds it (the Composition lock is Region
+A's). On `region.ownCompositionChance` of rolls (a half; Random about a third)
+B takes its own layers from the focus's composition weights, among those that
+differ from A's and suit B's own state count; otherwise it matches A. A's
+composition filters Refractory by A's own state count, so a C2 Region A never
+rolls an empty Refractory layer. Trail onset stays shared and, when B shows
+its own layers, is rolled from the layers either region shows. Lineage tonal
+rolls leave Region B's composition as it is.
 
 ## Visuals and ownership
 

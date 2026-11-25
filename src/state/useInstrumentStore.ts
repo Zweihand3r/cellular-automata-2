@@ -31,6 +31,7 @@ export {
   selectLineagesEnabled,
   selectLivingCellColorsVisible,
   selectMaximumActiveRuleStateCount,
+  selectRegionBVisualLayers,
   selectScenePlain,
 } from './instrument/selectors';
 export {

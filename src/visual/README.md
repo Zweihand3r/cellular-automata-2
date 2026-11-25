@@ -57,7 +57,9 @@ Configuration/types live in [visualPresets.ts](../constants/visualPresets.ts),
 - [visualCompositions.ts](../constants/visualCompositions.ts) contains eight
   convenience recipes for three independent booleans. Applying a recipe copies
   flags and any recommended onset; direct toggles preserve onset. Retain
-  gradients and timing when layers are disabled.
+  gradients and timing when layers are disabled. With regions on, Region B
+  can show its own layers over the shared gradients and timing
+  ([regions](../simulation/rules/README.md#split-rules)).
 
 ## Generation and locks
 

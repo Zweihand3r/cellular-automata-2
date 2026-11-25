@@ -38,6 +38,7 @@ import type {
 } from '../../constants/visualPresets';
 import type { GradientStopsUpdater } from '../../utilities/gradientUtils';
 import type {
+  RegionBComposition,
   TrailOnset,
   VisualLayerId,
   VisualLayers,
@@ -392,6 +393,7 @@ export type VisualState = {
   monoColor: string;
   monoColorEnabled: boolean;
   visualLayers: VisualLayers;
+  regionBComposition: RegionBComposition;
   trailOnset: TrailOnset;
   ageGradientStops: AgeGradientStop[];
   ageLength: number;
@@ -424,6 +426,7 @@ export type VisualActions = {
   setVisualLayers: (visualLayers: VisualLayers) => void;
   setVisualLayerEnabled: (layer: VisualLayerId, enabled: boolean) => void;
   toggleVisualLayer: (layer: VisualLayerId) => void;
+  setRegionBComposition: (regionBComposition: RegionBComposition) => void;
   setTrailOnset: (trailOnset: TrailOnset) => void;
   setAgeLoop: (ageLoop: boolean) => void;
   setAgeLength: (ageLength: number) => void;

@@ -2,6 +2,7 @@ import { hasMultipleLineages } from '../../constants/lineages';
 import type { LineageMode } from '../../simulation/lineageEncoding';
 import { getMaximumActiveRuleStateCount } from '../../simulation/rules/ruleSplit';
 import type { InstrumentState } from './instrumentTypes';
+import { resolveRegionBVisualLayers } from '../../constants/visualLayers';
 import {
   areAnyCellColorsVisible,
   areLivingCellColorsVisible,
@@ -46,17 +47,27 @@ export function selectIndexedLineageControlsAvailable(
   return selectLineageMode(state) === 'indexed';
 }
 
+// With regions on, Region B's own layers can show colours Region A hides.
 export function selectNoCellColorsVisible(
   state: Pick<
     InstrumentState,
-    'monoColorEnabled' | 'rule' | 'ruleSplit' | 'visualLayers'
+    | 'monoColorEnabled'
+    | 'regionBComposition'
+    | 'rule'
+    | 'ruleSplit'
+    | 'visualLayers'
   >,
 ) {
-  return !areAnyCellColorsVisible({
-    monoColorEnabled: state.monoColorEnabled,
-    stateCount: selectMaximumActiveRuleStateCount(state),
-    visualLayers: state.visualLayers,
-  });
+  const stateCount = selectMaximumActiveRuleStateCount(state);
+  const isVisible = (visualLayers: InstrumentState['visualLayers']) =>
+    areAnyCellColorsVisible({
+      monoColorEnabled: state.monoColorEnabled,
+      stateCount,
+      visualLayers,
+    });
+
+  return !isVisible(state.visualLayers)
+    && !(state.ruleSplit.enabled && isVisible(selectRegionBVisualLayers(state)));
 }
 
 export function selectMaximumActiveRuleStateCount(
@@ -75,6 +86,15 @@ export function selectLivingCellColorsVisible(
     ageLayerEnabled: state.visualLayers.age,
     monoColorEnabled: state.monoColorEnabled,
   });
+}
+
+export function selectRegionBVisualLayers(
+  state: Pick<InstrumentState, 'regionBComposition' | 'visualLayers'>,
+) {
+  return resolveRegionBVisualLayers(
+    state.visualLayers,
+    state.regionBComposition,
+  );
 }
 
 /** Plain planets have no raised surface, so only form and planet controls apply. */

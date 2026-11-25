@@ -12,6 +12,9 @@ export function createSurfaceHeightUniforms(gridSize: Vector2) {
     liveCellsVisible: { value: true },
     refractoryLayerEnabled: { value: false },
     trailsLayerEnabled: { value: false },
+    secondaryLiveCellsVisible: { value: true },
+    secondaryRefractoryLayerEnabled: { value: false },
+    secondaryTrailsLayerEnabled: { value: false },
     trailAfterRefractory: { value: false },
     rawStateOutput: { value: false },
     ...Object.fromEntries(['living', 'refractory', 'trails'].flatMap((layer) => [
@@ -36,6 +39,13 @@ export function updateSurfaceHeightUniforms(
   });
   uniforms.refractoryLayerEnabled.value = visual.visualLayers.refractory;
   uniforms.trailsLayerEnabled.value = visual.visualLayers.trails;
+  uniforms.secondaryLiveCellsVisible.value = areLivingCellColorsVisible({
+    ageLayerEnabled: visual.regionBVisualLayers.age,
+    monoColorEnabled: visual.monoColorEnabled,
+  });
+  uniforms.secondaryRefractoryLayerEnabled.value =
+    visual.regionBVisualLayers.refractory;
+  uniforms.secondaryTrailsLayerEnabled.value = visual.regionBVisualLayers.trails;
   uniforms.trailAfterRefractory.value = visual.trailOnset === 'after-refractory';
   uniforms.rawStateOutput.value = visual.outputMode === 'state-texture';
   for (const layer of ['living', 'refractory', 'trails'] as const) {

@@ -61,7 +61,7 @@ import type {
   ViewportPoint,
 } from './engineTypes';
 import {
-  getRegionalRuleStateCountSelectorKind,
+  getRegionalPresentationSelectorKind,
   usesRegionalRuleStateCount,
 } from './ruleSplitConfiguration';
 import {
@@ -369,6 +369,17 @@ export class AutomataEngine {
       visualSettings.visualLayers.refractory;
     this.materials.display.uniforms.trailsLayerEnabled.value =
       visualSettings.visualLayers.trails;
+    this.materials.display.uniforms.secondaryAgeLayerEnabled.value =
+      visualSettings.regionBVisualLayers.age;
+    this.materials.display.uniforms.secondaryLiveCellsVisible.value =
+      areLivingCellColorsVisible({
+        ageLayerEnabled: visualSettings.regionBVisualLayers.age,
+        monoColorEnabled: visualSettings.monoColorEnabled,
+      });
+    this.materials.display.uniforms.secondaryRefractoryLayerEnabled.value =
+      visualSettings.regionBVisualLayers.refractory;
+    this.materials.display.uniforms.secondaryTrailsLayerEnabled.value =
+      visualSettings.regionBVisualLayers.trails;
     this.materials.display.uniforms.trailAfterRefractory.value =
       visualSettings.trailOnset === 'after-refractory';
     this.materials.display.uniforms.deathLineagesEnabled.value =
@@ -468,9 +479,10 @@ export class AutomataEngine {
 
     const displayFragmentShader = getDisplayFragmentShader(
       lineageDisplayStrategy,
-      getRegionalRuleStateCountSelectorKind(
+      getRegionalPresentationSelectorKind(
         this.stateCount,
         this.ruleSplitSettings,
+        this.visualSettings,
       ),
     );
 
@@ -977,10 +989,7 @@ export class AutomataEngine {
 
     const glowEffective = !cellSizingEffective
       && this.visualSettings.glowEnabled
-      && areLivingCellColorsVisible({
-        ageLayerEnabled: this.visualSettings.visualLayers.age,
-        monoColorEnabled: this.visualSettings.monoColorEnabled,
-      });
+      && this.hasVisibleLivingCellColors();
 
     if (glowEffective) {
       this.renderGlowTarget();
@@ -1007,6 +1016,23 @@ export class AutomataEngine {
     this.materials.glow.uniforms.baseTexture.value = this.targets.displayTarget.texture;
     this.materials.glow.uniforms.stateTexture.value = this.targets.readTarget.texture;
     this.resources.renderMaterial(this.materials.glow, this.targets.effectTarget);
+  }
+
+  // Region B may show living colours that Region A hides.
+  private hasVisibleLivingCellColors() {
+    const { monoColorEnabled, regionBVisualLayers, visualLayers } =
+      this.visualSettings;
+
+    return areLivingCellColorsVisible({
+      ageLayerEnabled: visualLayers.age,
+      monoColorEnabled,
+    }) || (
+      this.ruleSplitSettings.enabled
+      && areLivingCellColorsVisible({
+        ageLayerEnabled: regionBVisualLayers.age,
+        monoColorEnabled,
+      })
+    );
   }
 
   private isCellSizingEffective() {

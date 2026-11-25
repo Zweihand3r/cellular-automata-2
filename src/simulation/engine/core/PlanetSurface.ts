@@ -15,7 +15,7 @@ import { createSurfaceFragmentShader } from '../../shaders/surfaceFragment';
 import { getRuleSplitSelectorShaderKind } from '../../shaders/ruleSplitSelector';
 import { sceneShadowDepthFragmentShader } from '../../shaders/sceneShadow';
 import type { EngineRegionOverlaySettings, EngineRuleSplitSettings, EngineVisualSettings } from '../engineTypes';
-import { getRegionalRuleStateCountSelectorKind } from '../ruleSplitConfiguration';
+import { getRegionalPresentationSelectorKind } from '../ruleSplitConfiguration';
 import { applyRuleSplitSelectorUniforms, createRuleSplitSelectorMaterialUniforms } from './ruleSplitUniforms';
 import { SceneShadowPass } from '../../shadows/SceneShadowPass';
 import { SurfaceMapPass } from './SurfaceMapPass';
@@ -148,7 +148,7 @@ export class PlanetSurface {
     uniforms.sceneNightAmount.value = visual.sceneNightAmount;
     applyRuleSplitSelectorUniforms(this.material, split.selector);
     this.maps.render(
-      renderer, width, height, getRegionalRuleStateCountSelectorKind(visual.stateCount, split),
+      renderer, width, height, getRegionalPresentationSelectorKind(visual.stateCount, split, visual),
       smoothness, blended ? colorSmoothness : 0, blended,
     );
     uniforms.heightTexture.value = this.maps.texture;

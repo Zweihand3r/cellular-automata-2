@@ -7,6 +7,7 @@ export const RANDOMIZER_LOCK_LABELS = {
   backgroundColor: 'background color',
   cellSizing: 'cell sizing',
   composition: 'visual composition',
+  regionBComposition: 'Region B composition',
   regionBRule: 'Region B rule',
   regionLayout: 'region layout',
   rule: 'rule randomizer',

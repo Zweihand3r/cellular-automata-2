@@ -1,4 +1,8 @@
 import {
+  getVisualCompositionId,
+  getVisualCompositionRecipe,
+} from '../../../constants/visualCompositions';
+import {
   getRuleNeighborhoodId,
 } from '../../../simulation/rules/ruleNeighborhood';
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
@@ -17,6 +21,9 @@ export function RandomizerRegionsSection() {
     (state) => state.ruleNeighborhoodMask,
   );
   const ruleSplit = useInstrumentStore((state) => state.ruleSplit);
+  const regionBComposition = useInstrumentStore(
+    (state) => state.regionBComposition,
+  );
   const neighborhoodId = getRuleNeighborhoodId(ruleNeighborhoodMask);
   const rule = ruleSplit.secondaryRule;
   const displayedPreset = findDisplayedRulePreset(
@@ -44,6 +51,15 @@ export function RandomizerRegionsSection() {
         lockTarget="regionBRule"
         title="Region B rule"
         value={displayedPreset?.name ?? 'Custom'}
+      />
+      <RandomizerFieldLock
+        lockTarget="regionBComposition"
+        title="Region B composition"
+        value={regionBComposition.matchesRegionA
+          ? 'Same as A'
+          : getVisualCompositionRecipe(
+              getVisualCompositionId(regionBComposition.visualLayers),
+            ).label}
       />
     </RandomizerSectionShell>
   );

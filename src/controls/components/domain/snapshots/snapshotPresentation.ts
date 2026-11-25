@@ -297,6 +297,18 @@ function createVisualStateDetails(
     ),
   });
 
+  if (
+    snapshot.state.ruleSplit.enabled
+    && !snapshot.state.regionBComposition.matchesRegionA
+  ) {
+    details.push({
+      label: 'Region B composition',
+      value: getVisualCompositionRecipe(
+        getVisualCompositionId(snapshot.state.regionBComposition.visualLayers),
+      ).label,
+    });
+  }
+
   return details;
 }
 

@@ -24,7 +24,7 @@ export function ControlLockLabelView({
   label,
   lockControl,
 }: {
-  label: string;
+  label: ReactNode;
   lockControl: ReactNode;
 }) {
   return (
