@@ -64,9 +64,9 @@ const MOORE8_RULE_TRAITS: Partial<
   anneal: ['complement', 'domain', 'smoothing'],
   'anti-life': ['complement', 'strobing'],
   assimilation: ['block-invariant', 'dense', 'diamond-domain'],
-  'b1-s1-c5': ['blooming'],
+  // B1/S1/C5 fills the grid from any seed but churns forever: a fire, not a
+  // flower, so it is not tagged `blooming`.
   'b2-s2345': ['maze'],
-  'b2-s34568-c10': ['blooming'],
   'b23-s0145678-c8': ['circuit'],
   'b23-s145678-c6': ['circuit'],
   'b23-s145678-c7': ['circuit'],
@@ -75,6 +75,8 @@ const MOORE8_RULE_TRAITS: Partial<
   'belzhab-sediment': ['circuit'],
   bombers: ['traces'],
   'brians-brain': ['traces'],
+  // Solid round blooms whose age rings show clearly (behaviour survey).
+  bugs: ['blooming'],
   coagulations: ['blooming', 'dense', 'expanding', 'organic', 'saturating'],
   coral: ['blooming', 'dense', 'expanding', 'saturating'],
   'day-and-night': ['balanced', 'complement', 'domain'],
@@ -95,6 +97,8 @@ const MOORE8_RULE_TRAITS: Partial<
   holstein: ['domain'],
   iceballs: ['dense', 'diamond-growth', 'organic'],
   'inverse-life': ['complement', 'strobing'],
+  // A round maze whose churning islands settle (behaviour survey).
+  'land-rush': ['maze'],
   'life-without-death': ['blooming', 'expanding', 'immortal', 'saturating'],
   'live-free-or-die': ['explosive', 'phoenix'],
   'long-life': ['geometric', 'oscillatory', 'settling'],
@@ -103,6 +107,7 @@ const MOORE8_RULE_TRAITS: Partial<
   maze: ['expanding', 'geometric', 'maze'],
   'maze-with-mice': ['expanding', 'geometric', 'maze', 'mobile'],
   mazectric: ['geometric', 'maze'],
+  'mazectric-with-mice': ['maze', 'mobile'],
   'morley-move': ['fast-settling', 'mobile', 'spaceship-rich'],
   orthogo: ['traces'],
   'oscillators-rule': ['oscillatory', 'settling'],
@@ -114,8 +119,11 @@ const MOORE8_RULE_TRAITS: Partial<
   replicator: ['geometric', 'parity', 'replicative'],
   seeds: ['explosive', 'phoenix'],
   serviettes: ['branching', 'explosive', 'phoenix'],
+  'slow-blob': ['blooming'],
   snake: ['traces'],
-  'spiral-and-polygonal-growth': ['blooming'],
+  // Spiral and Polygonal Growth and B2/S34568/C10 are not tagged `blooming`:
+  // from Bloom's seeds they grew a third of the time or less, mostly
+  // stalling within a few cells (Bloom survey). Both fill from noise.
   spirals: ['waves'],
   stains: ['saturating'],
   'star-trek': ['mobile', 'spaceship-rich'],

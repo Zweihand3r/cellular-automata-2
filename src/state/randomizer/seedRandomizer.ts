@@ -58,6 +58,15 @@ const MAZE_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
   MAZE_SEED_PRESET_IDS.has(preset.id),
 );
 
+// Maze seeds a preset often stalls on (Maze seed survey: 1,440 runs, every
+// maze preset from every Maze seed); every other pair grew 92-100% of the
+// time. Maze grew from diamond frames 67% of the time; B2/S2345 from large
+// tiles 58% and from block meshes 83%.
+const MAZE_SEED_EXCLUSIONS_BY_RULE: Readonly<Record<string, ReadonlySet<string>>> = {
+  maze: new Set(['diamond-frame']),
+  'b2-s2345': new Set(['large-tiles', 'block-mesh']),
+};
+
 // Boxy line grids, ellipse outlines, and diamond outlines leave orthogonal
 // bars and pads on a wave board under Circuit rules. Filled shapes, tiles,
 // rectangles, and single lines often flood the grid with one solid block.
@@ -167,7 +176,8 @@ const WAVES_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
   WAVES_SEED_PRESET_IDS.has(preset.id),
 );
 
-// Compact presets that read as one starting point inside a small region.
+// Compact presets that read as one starting point inside a small region. Only
+// rules that birth from one neighbour grow from all of them.
 const BLOOM_SEED_PRESET_IDS = new Set([
   'balanced-random',
   'dense-random',
@@ -187,6 +197,29 @@ const BLOOM_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
 const POINT_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
   preset.id === 'filled-rectangle',
 );
+
+// Blooms that birth from three neighbours (the Life without Death family,
+// Coagulations, Coral, Bugs, Slow Blob) keep growing from noise-like seeds;
+// bullseyes, frames, filled shapes, starbursts, and crosses mostly stall
+// within a few cells, frozen or flickering (Bloom survey: 1,452 full-grid
+// runs).
+const BLOOM_GROWTH_SEED_PRESET_IDS = new Set([
+  'balanced-random',
+  'dense-random',
+  'soft-clusters',
+  'pinwheel',
+]);
+const BLOOM_GROWTH_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
+  BLOOM_GROWTH_SEED_PRESET_IDS.has(preset.id),
+);
+
+// Presets that need denser starts than the growth seeds: Coral and Bugs
+// stall on balanced noise about half the time, and grow from dense noise or
+// clusters.
+const BLOOM_SEED_PRESET_IDS_BY_RULE: Readonly<Record<string, readonly string[]>> = {
+  bugs: ['dense-random', 'soft-clusters'],
+  coral: ['dense-random', 'soft-clusters'],
+};
 
 // Global and section seed rolls pick their preset pool from the Focus.
 export function createFocusSeedPatch(
@@ -240,31 +273,71 @@ export function createLockedSeedPatch(
     : {};
 }
 
+// Some rolls grow the maze from a small box anywhere on the grid, filled
+// with Bloom's growth seeds; the rest use Maze's own seeds. Rolls read the
+// rule they just rolled; Seed rolls read the current one.
 function createMazeSeedPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
 ): Partial<InstrumentState> {
-  return createPresetPoolSeedPatch(state, locks, MAZE_SEED_PRESETS);
+  if (rollChance(RANDOMIZER_CONFIG['2d'].seed.maze.smallSeedChance)) {
+    return createPresetPoolSeedPatch(state, locks, BLOOM_GROWTH_SEED_PRESETS, {
+      region: createMazeSmallSeedRegion(state.gridMetrics),
+    });
+  }
+
+  const excluded = state.rulePresetSource
+    ? MAZE_SEED_EXCLUSIONS_BY_RULE[state.rulePresetSource.id]
+    : undefined;
+
+  return createPresetPoolSeedPatch(
+    state,
+    locks,
+    excluded
+      ? MAZE_SEED_PRESETS.filter((preset) => !excluded.has(preset.id))
+      : MAZE_SEED_PRESETS,
+  );
 }
 
 // Bloom grows from one small centred patch, or from a single cell when every
-// active rule can birth from one neighbour.
+// active rule can birth from one neighbour. Rolls read the rule they just
+// rolled; Seed rolls read the current one.
 function createBloomSeedPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
 ): Partial<InstrumentState> {
+  const birthsFromOne = activeRulesBirthFromOneNeighbor(state);
   const pointSeed = !locks.seedMode
     && !locks.seedRegion
     && !state.seedInverted
-    && activeRulesBirthFromOneNeighbor(state)
+    && birthsFromOne
     && rollChance(RANDOMIZER_CONFIG['2d'].seed.bloom.pointSeedChance);
 
   return createPresetPoolSeedPatch(
     state,
     locks,
-    pointSeed ? POINT_SEED_PRESETS : BLOOM_SEED_PRESETS,
+    pointSeed ? POINT_SEED_PRESETS : selectBloomSeedPresets(state, birthsFromOne),
     { region: createBloomSeedRegion(state.gridMetrics, pointSeed) },
   );
+}
+
+// Rules that birth from one neighbour grow from any compact shape; others
+// take the growth seeds, or their preset's own denser list (Region A's rule).
+function selectBloomSeedPresets(
+  state: InstrumentState,
+  birthsFromOne: boolean,
+) {
+  if (birthsFromOne) {
+    return BLOOM_SEED_PRESETS;
+  }
+
+  const ruleSeedIds = state.rulePresetSource
+    ? BLOOM_SEED_PRESET_IDS_BY_RULE[state.rulePresetSource.id]
+    : undefined;
+
+  return ruleSeedIds
+    ? SEED_PRESETS.filter((preset) => ruleSeedIds.includes(preset.id))
+    : BLOOM_GROWTH_SEED_PRESETS;
 }
 
 // A locked region keeps the current one over the focus's region; an omitted
@@ -312,25 +385,63 @@ function createBloomSeedRegion(
   gridMetrics: GridMetrics,
   pointSeed: boolean,
 ): SeedRegion {
+  return clampSeedRegion(
+    pointSeed
+      ? { height: 1, width: 1, xOffset: 0, yOffset: 0 }
+      : { ...createSmallSeedBox(gridMetrics), xOffset: 0, yOffset: 0 },
+    gridMetrics,
+  );
+}
+
+// Maze's small box sits on the centre on `smallSeedCentredChance` of rolls
+// and otherwise anywhere within `smallSeedOffsetRange` of the free space
+// around it: a maze is not a bloom, so it need not be centred.
+function createMazeSmallSeedRegion(gridMetrics: GridMetrics): SeedRegion {
+  const { height, width } = createSmallSeedBox(gridMetrics);
+  const {
+    smallSeedCentredChance,
+    smallSeedOffsetRange,
+  } = RANDOMIZER_CONFIG['2d'].seed.maze;
+  const range = rollChance(smallSeedCentredChance) ? 0 : smallSeedOffsetRange;
+  const createOffset = (gridSize: number, size: number) => Math.round(
+    randomFloat(-1, 1) * range * Math.max(gridSize - size, 0) / 2,
+  );
+
+  return clampSeedRegion(
+    {
+      height,
+      width,
+      xOffset: createOffset(gridMetrics.columns, width),
+      yOffset: createOffset(gridMetrics.rows, height),
+    },
+    gridMetrics,
+  );
+}
+
+// Bloom's small box (`seed.bloom`), wide or tall.
+function createSmallSeedBox(gridMetrics: GridMetrics) {
   const {
     minimumRegionSide,
+    regionAspectRange,
     regionSideRange,
   } = RANDOMIZER_CONFIG['2d'].seed.bloom;
   const shorterSide = Math.max(
     1,
     Math.min(gridMetrics.columns, gridMetrics.rows),
   );
-  const side = pointSeed
-    ? 1
-    : Math.max(
-        minimumRegionSide,
-        Math.round(shorterSide * randomFloat(...regionSideRange)),
-      );
-
-  return clampSeedRegion(
-    { height: side, width: side, xOffset: 0, yOffset: 0 },
-    gridMetrics,
+  const side = Math.max(
+    minimumRegionSide,
+    Math.round(shorterSide * randomFloat(...regionSideRange)),
   );
+  // A box longer one way grows far more often than a square under rules
+  // that birth from three neighbours (Bloom survey).
+  const longSide = Math.round(side * randomFloat(...regionAspectRange));
+  const wide = rollChance(0.5);
+
+  return {
+    height: wide ? side : longSide,
+    width: wide ? longSide : side,
+  };
 }
 
 function activeRulesBirthFromOneNeighbor(state: InstrumentState) {

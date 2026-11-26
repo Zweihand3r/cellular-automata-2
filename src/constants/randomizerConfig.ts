@@ -111,8 +111,10 @@ type RandomizerConfig = {
         offsetChanceWithinBounded: number;
       };
       bloom: {
-        // Square side as a fraction of the shorter grid side.
+        // The seed box's short side as a fraction of the shorter grid side,
+        // and its long side as a multiple of the short one (wide or tall).
         regionSideRange: readonly [min: number, max: number];
+        regionAspectRange: readonly [min: number, max: number];
         minimumRegionSide: number;
         // Used only when every active rule can birth from one neighbour.
         pointSeedChance: number;
@@ -120,6 +122,16 @@ type RandomizerConfig = {
       kaleidoscope: {
         // Ages a kaleidoscope's seed may carry; others break its symmetry.
         ageStampWeights: Weights<SeedAgeStampMode>;
+      };
+      maze: {
+        // Share of Maze rolls that grow the maze from a small box (Bloom's
+        // box size and growth seeds) instead of Maze's usual seeds.
+        smallSeedChance: number;
+        // Share of small boxes on the grid centre; the rest sit off-centre.
+        smallSeedCentredChance: number;
+        // How far from the centre an off-centre box may sit, as a share of
+        // the free space on each axis (0 centred, 1 up to the grid edge).
+        smallSeedOffsetRange: number;
       };
     };
   };
@@ -970,15 +982,27 @@ export const RANDOMIZER_CONFIG = {
         squareChanceWithinBounded: 0.75,
         offsetChanceWithinBounded: 0.25,
       },
+      // Rules that birth from three neighbours stall from small or square
+      // boxes far more often: wide boxes 12-17 cells tall grew 99% of the
+      // time from Bloom's growth seeds, boxes 4-7 cells 78% (Bloom survey).
       bloom: {
-        regionSideRange: [0.03, 0.12],
-        minimumRegionSide: 4,
+        regionSideRange: [0.05, 0.12],
+        regionAspectRange: [1.5, 2.5],
+        minimumRegionSide: 8,
         pointSeedChance: 0.4,
       },
       kaleidoscope: {
         ageStampWeights: {
           none: 0.6, radial: 0.4, random: 0, horizontal: 0, vertical: 0, diagonal: 0,
         },
+      },
+      // Maze rules grow from small seeds like blooms, so some rolls show a
+      // maze spreading from anywhere on the grid rather than one that is
+      // already there.
+      maze: {
+        smallSeedChance: 0.4,
+        smallSeedCentredChance: 0.5,
+        smallSeedOffsetRange: 0.8,
       },
     },
   },

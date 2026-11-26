@@ -169,12 +169,18 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   flood or stay dense (only Amoeba keeps organic blobs), so they are not
   favoured.
 - **Maze (2D):** Curated and Variation anchors come from presets tagged
-  `maze` (Maze, Mazectric, Maze with Mice, B2/S2345, all Moore 8);
+  `maze` (Maze, Mazectric, Maze with Mice, Mazectric with Mice, B2/S2345,
+  and Land Rush, all Moore 8);
   Procedural uses only the `maze` profile. Moore 8 only. Seeds are presets
   that grow irregular corridors (noise, spokes, rings, ellipses, diamond
   frames, coarse tiles); straight lines, rectangles, and fine lattices print
-  stripes or grids instead. No organic region layouts. Visuals: see Growth
-  visuals below.
+  stripes or grids instead. Maze skips diamond frames and B2/S2345 skips
+  large tiles and block meshes, which they often stall on; rolls read the
+  rule they just rolled. On `seed.maze.smallSeedChance` of rolls (40%) the
+  maze instead grows from Bloom's small box and growth seeds, since maze rules
+  grow from small seeds like blooms; half of those boxes sit on the centre and
+  half anywhere within 80% of the free space around it. No organic region
+  layouts. Visuals: see Growth visuals below.
 - **Random (Volume):** as 2D Random, from Volume's own lists: every source,
   neighbourhood, state family and state-count band, procedural profile (domain
   and unshaped included), seed preset, composition, and recipe at even
@@ -256,11 +262,19 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   trails (2 to 6 steps, not looping) that steady it without filling the
   volume; B0's flashing safety pause does not cover these rules.
 - **Bloom (2D):** Curated and Variation anchors come from presets tagged
-  `blooming` (Life without Death family, H-trees, Coral, and similar Moore 8
-  growth rules); Procedural uses the `bloom` profile. Moore 8 only. The seed
-  is a small centred square of compact presets, or a single cell when every
-  active rule births from one neighbour and seed mode, region, and inversion
-  are free. Radial region layouts are weighted up when regions are on.
+  `blooming` (the Life without Death family and Plow World, Coagulations,
+  Coral, Bugs, Slow Blob, and H-trees, all Moore 8); Procedural uses the
+  `bloom` profile. Moore 8 only. The seed is a small centred box, wide or
+  tall (`seed.bloom`: short side 5–12% of the shorter grid side, at least 8
+  cells, long side 1.5–2.5 times it), or a single cell when every active rule
+  births from one neighbour and seed mode, region, and inversion are free, on
+  `pointSeedChance` of rolls (H-trees then draws its fractal; from a box it
+  fills a square of fine texture). Rules that birth from one neighbour
+  otherwise take any compact preset; the rest take noise-like growth seeds
+  (balanced and dense noise, soft clusters, pinwheels), and Coral and Bugs
+  only dense noise and clusters.
+  Rolls read the rule they just rolled; Seed rolls read the current one.
+  Radial region layouts are weighted up when regions are on.
 - **Growth visuals (Bloom and Maze):** both grow out and then mostly hold
   still, so age records when each cell was born. They share age-led
   composition weights and recipe weights that favour recipes built to
@@ -315,6 +329,25 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   shapes: wave fronts start from broken edges, while straight edges and
   filled boxes send flat fronts that meet and cancel. Visuals are
   refractory-led, and trails mostly start after the refractory band.
+
+Bloom at 256×144, 500 steps (1,452 runs, every `blooming` preset from every
+former seed preset in square and wide boxes): rules that birth from three
+neighbours mostly stalled within a few cells from bullseyes, frames, filled
+shapes, starbursts, and crosses, and from square boxes 4–7 cells across.
+From the growth seeds in wide boxes the Life without Death family grew 83–100%
+of the time, Coagulations 96%, and Coral 71% (83% from dense noise and
+clusters); H-trees and B1/S1/C5 grew from every seed. Spiral and Polygonal
+Growth (33%) and B2/S34568/C10 (21%) lost the `blooming` tag, and so did
+B1/S1/C5: it grows from anything but churns forever rather than blooming.
+The November behaviour survey ([research note](../../../docs/ca-rule-pattern-research/behaviour-survey-2026-11.md))
+added Bugs and Slow Blob to `blooming` (from the growth seeds in wide boxes
+Slow Blob grew 96% of the time; Bugs 100% from dense noise and clusters but
+42% from balanced noise) and Mazectric with Mice and Land Rush to `maze`.
+Maze seeds at 256×144 (1,440 runs, every maze preset from every Maze seed
+with its random region and mutation): 92–100% grew except Maze from diamond
+frames (67%) and B2/S2345 from large tiles (58%) and block meshes (83%),
+which those rules now skip. Through the store at 256×144, Bloom grew in 148
+of 150 rolls and Maze in 146 of 150 before the skips and 149 after.
 
 Survey hit rates at 384×216 (scratch surveys; the measures are strict and miss
 some boards a viewer would accept): Maze 93–95%; Traces 57% with Prefer curated
