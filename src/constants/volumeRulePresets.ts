@@ -736,10 +736,13 @@ export const VOLUME_RULE_PRESETS: readonly VolumeRulePreset[] = [
 ];
 
 // Research profiles tag presets with the generators that model them. The
-// circuit, traces, and waves profiles are tuned for 2D Moore 8 only, and no
-// preset is unshaped.
+// circuit, traces, waves, and geometric profiles are tuned for 2D Moore 8
+// only, and no preset is unshaped.
 export type VolumeRuleResearchProfileId =
-  | Exclude<NativeRuleProfileId, 'circuit' | 'traces' | 'unshaped' | 'waves'>
+  | Exclude<
+      NativeRuleProfileId,
+      'circuit' | 'geometric' | 'traces' | 'unshaped' | 'waves'
+    >
   | VolumeRuleProfileId;
 // Procedural rolls may also use the unshaped profile and the Pattern
 // generators (crystal-growth, bursts), which model no preset family.

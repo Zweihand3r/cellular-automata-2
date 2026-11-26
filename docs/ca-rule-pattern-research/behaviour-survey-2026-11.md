@@ -168,11 +168,193 @@ consecutive frames for the worm candidates. Verdicts:
    and Maze (Mazectric with Mice and Land Rush added, per-rule seed skips,
    and small seeds on 40% of rolls); H-trees stays in Bloom with its usual
    seeds and should also join the geometric focus with single-cell seeds.
-2. Decide new focuses: Worms (Worms, Rake, Sticks; full-noise seeds,
-   trail-led visuals), Geometric (Circuit Genesis, ThrillGrill,
-   B2/S34568/C10, Bloomerang, B2/S2345), Islands (SediMental, Solid islands).
-3. A motion measure (cluster centroids tracked between steps) would let
-   later surveys find worms and gliders without a visual pass.
+2. Decide new focuses: Islands (SediMental, Solid islands). Geometric was
+   built on 2026-11-26 (see Geometric findings below); Worms was built and
+   then dropped as too narrow (see Worms findings below).
+3. The body-tracking motion measure from the Worms work can find movers in
+   later surveys without a visual pass.
+
+## Worms findings (2026-11-26)
+
+A Worms focus was built from these findings and dropped the same day as too
+narrow for its own focus. Its code (the `worms` tag, a `worms` procedural
+profile, full-grid noise seeds, a per-focus minimum state count, visual
+weights, and README entries) is kept in the git stash "Worms focus (built
+2026-11-26, then dropped as too narrow)". Use it as a pairing, a Traces
+variant, or a future focus.
+
+**Motion measure.** Bodies are 8-connected live plus refractory cells of 3+
+cells. Each body at step t is matched to the nearest body at t+4 within 8
+cells and half to double its size; it moved when displaced 1.5+ cells.
+Sampled at steps 300, 400, 500, and 596 on 384×216, 600 steps, from full-grid
+noise at 15%, 34%, and 55% and from soft clusters. A rule was counted as
+crawling with 15+ bodies per 10,000 cells, half of them moving, a mean body of
+25+ cells, and a population at step 600 of at least 4% and 60% of its peak.
+
+**Which rules crawl.**
+
+| Rule | Bodies per 10k | Moving | Body size | Notes |
+| --- | ---: | ---: | ---: | --- |
+| Worms B25/S3467/C6 | 42–46 | 66–70% | 31–33 | steady crowd from every noise density; dies from soft clusters |
+| Rake B2678/S3467/C6 | 27–28 | 59–61% | 47–52 | steady from every seed, clusters included |
+| Brian's Brain B2/S/C3 | 27–29 | 74–80% | 14 | small gliders: Traces, not worms |
+| Glissergy B245678/S035678/C5 | 40–42 | 55–59% | 20–22 | small gliders |
+| Brain 6 B246/S6/C3 | 46–49 | 62–66% | 17–19 | small gliders |
+| Caterpillars B378/S124567/C4 | 15–27 | 5–13% | 21–48 | churns and fades |
+| Snake B25/S03467/C6 | 5–9 | 19–63% | 9–21 | dies from noise |
+| Sticks B2/S3456/C6 | 0–29 | 0–61% | 52–13,561 | mostly still sticks |
+
+Worm bodies are a live head and a refractory tail that crawl about a cell per
+step and leave ladder-like tracks; Traces' gliders are a third of the size and
+draw the picture with trails.
+
+**The worm family is narrow.** One-count variations of Worms and Rake (24
+each, three noise seeds): survival must be exactly 3, 4, 6, 7 (adding 8 is
+harmless; removing any of them or adding 0, 1, 2, or 5 stops the crawl).
+Births need 2 plus 5 or 6; adding 4 swells bodies into slow masses, adding 1
+or 3 breaks the rule, and 2 with only 7 or 8 thins the crowd until it dies.
+3 states never crawls, 4–10 do, and 14 barely. About half of one-count
+variations stop the crawl.
+
+**Profile.** Birth 2 plus 5 or 6 (30% both, 35% with 7, 30% with 8),
+survival 3467 with 8 half the time, 4–8 states. Through the store, with
+Prefer curated rules off, 108 of 120 rolls met the measure and the other 12
+kept steady crowds moving 40–49% of the time (bulkier B26 and B268 rules at
+7–8 states). Earlier drafts: a loose B2 plus 5–8, S3 4 plus some of 0, 5, 6,
+7 profile crawled 3 times in 48; allowing birth 4 crawled 21 in 47.
+
+**Seeds and visuals as built.** Full-grid fine noise (sparse, balanced,
+dense). Compositions all showed Refractory (the tail): Age + Refractory 45,
+All layers 30, Refractory 15, Refractory + Trails 10; trails started after
+the tail 85% of the time; recipes favoured head-to-tail contrast (Polarity,
+Heatmap, Ember, Flare/Echo, Divergence, Afterimage), with Scan and Contour
+off.
+
+## Geometric findings (2026-11-26)
+
+The Geometric focus was built from these. Current behaviour lives in the
+[randomizer README](../../src/state/randomizer/README.md).
+
+**Presets from tiny symmetric seeds.** Every non-B0 Moore 8 preset grew
+from a point, a plus, a 3×3 square, a hollow 3×3, and a small diamond on the
+centre of an odd 385×217 grid for 600 steps. 114 of 148 grew from none.
+Crisp: Fredkin and Replicator (fractal carpets that flicker), Circuit
+Genesis (a pyramid of concentric squares that freezes), 9:43 at Knight
+(nested squares in a slow diamond; needs a plus or larger), H-trees (a
+fractal that freezes), ThrillGrill (an octagonal star of stripes; needs a
+plus or larger), Gnarl (tiled fractal crosses from 3×3 shapes). Mandalas,
+crisp for 100–200 steps and then churning: Bloomerang, B23/S0145678/C8,
+Solid islands grow amongst static, Virus, Magnezones, SnowLife, and
+B2/S2345. Through the store, the last five filled solid, stalled, or
+churned into noise from the focus's seeds and were left untagged;
+B2/S34568/C10 dies from tiny seeds. Wave rules sweep away and leave nothing.
+
+**Order measure.** Deflate size of the picture over the same cells shuffled
+first compressed symmetric noise to 0.5–0.6, since deflate finds mirrored
+rows. Measured on one quadrant of the bounding box instead: crisp pictures
+under 0.5, mandalas 0.5–0.78, symmetric noise 0.85–1. Under 0.08 is a plain
+stripe fill; an alive share over 0.6 with few edges is a solid blob.
+
+**Rule-space search.** 3,190 random Moore 8 rules (lowest birth 1, 2, or 3;
+each survival count at 50%; 2, 3–8, or 9–48 states) on 257×145 for 400
+steps: 10% crisp or mandala, 34% churned into symmetric noise, 26%
+flickered, 28% did not grow. Splits on rule features gave three families:
+
+| Family | Rule | Hit rate | Look |
+| --- | --- | ---: | --- |
+| Octagon | B34 + some of 5, 7, 8 / S1234 + some higher, not 6 and 7 together | 99% (9+ states), 79% (3–8) | octagons and stars of stripes, half a cell per step |
+| Diamond | B23 + some of 4, 7, 8 / S1234 + some of 0, 6, 7, 8 | about 2 in 3 at full size | diamonds a cell per step |
+| Carpet | B1 (+ 2, 7, or 8) / S123 + any | ~100% | H-tree carpets that fill the grid and freeze |
+
+Births at 6 churned in every family. Survival at 5 turns most diamonds into
+plain stripe fills at full size, and birth at 5 churns them. Two states
+halved diamond and octagon hit rates.
+
+**Seeds.** Carpets grew from every tiny shape, a point included. Diamonds
+and octagons need 3+ cells (80–93% from 3–7 cells on odd grids, 0% from a
+point); on even grids a 2×2 block or a 4×4 diamond never grew octagons,
+4×4 squares 78%, and in the store 4-cell shapes stalled octagons,
+Bloomerang, and ThrillGrill, so even sides take 6 or 8. Matching each seed
+side's parity to its grid side keeps the seed exactly on the centre; every
+seed in 480 store rolls on odd, even, and mixed grids was mirror-symmetric.
+
+**Large seeds (2026-11-26).** The 9 tagged presets and 54 generated
+`geometric` rules (octagon, diamond, carpet) grew from 25 centred seeds 1
+cell thick on 385×217 and 384×216 for 400 steps (3,300 runs, every seed
+mirror-symmetric). Good means crisp or mandala at step 400, parity presets
+and 9:43 at Knight left out:
+
+| Seed | Good | Look |
+| --- | ---: | --- |
+| One outline at 30% of the grid | 92–94% | crisp octagons and stars spreading out |
+| One outline at 55% / 80% | 89–92% / 85–87% | more mandalas at 80% |
+| Square outline, 60% of the shorter side | 92–96% | |
+| Mesh in a centred 60% box, spacing 24 | 94% | crisp lattice flowers inside the frame |
+| Nested rectangles, gaps 6, 14, 30 | 87–90% | crisp, some turn into mazes late |
+| Nested diamonds | 80% | fine noise and maze textures by eye |
+| Nested ellipses | 60–69% | noise (Bloomerang keeps symmetric blobs) |
+| Full-grid mesh, spacing 32 / 64 | 82–83% | uniform wallpaper tilings, no centre |
+| Full-grid mesh, spacing 16 | 58% | plain stripe fills or barely changes |
+
+Fredkin and Replicator copy a large frame into rows of smaller copies at
+first, but in the app their copies break up, so they keep tiny seeds.
+Gnarl leaves sparse dots, 9:43 at Knight dies on every large seed, and
+B23/S0145678/C8 is crisp to about step 150, then churns. Rules that birth
+from one neighbour (carpets, H-trees) grow only outward from a rectangle
+outline's corners and leave it empty inside; diamond outlines work for
+them. Geometric now rolls half tiny and half large seeds (rectangle and
+diamond outlines, nested rectangles, centred meshes). Ellipse outlines
+read as rings rather than a centred picture, and with full-grid meshes
+are candidates for Structured, whose survey should sweep thickness, gap,
+and repeats rather than assume thin or thick bands.
+
+**Circuit Genesis seeds (2026-11-26).** Circuit Genesis (B1234/S2345/C8)
+grew from 39 centred seeds on 385×217 and 384×216 for 400 steps, every
+seed mirror-symmetric. Crisp: every tiny shape (filled or outlined
+rectangles and diamonds, 3–7 cells), rectangle outlines at 30–80% of the
+grid, nested rectangles with gaps 6–30, a centre cross, full-grid meshes
+32–64 apart (16 apart only on the even grid), meshes and bars in a centred
+box. Bars across the grid (8–64 apart) and single lines fill the grid with
+regular stripes, which the order measure calls plain, but they read well
+in the app. Large diamond outlines grew busy mandalas, and app testing
+agreed. It is the one `symmetric-growth` preset that births from both 1
+and 3, so it fills rectangle outlines inside. Geometric now boosts it to
+about a third of curated rolls and gives it its own mix of vertical and
+horizontal seeds.
+
+## Structured seed survey (2026-11-26)
+
+The 9 `symmetric-growth` presets, 30 generated `geometric` rules, and 20
+other Moore 8 presets grew from 80 seeds on 385×217 for 400 steps (4,720
+runs): Structured's 18 current presets on the full grid, and nested
+rectangles, diamonds, and ellipses (1, 2, or 4 cells thick, gaps 4, 10, or
+24), outlines in a centred box (1, 3, or 6 thick), horizontal and vertical
+bars (1, 3, or 6 thick, 6, 16, or 40 apart), meshes (1 or 3 thick, 8, 24, or
+48 apart), and checkerboards (4 and 12). Good means crisp or mandala at step
+400; Fredkin, Replicator, Gnarl, and 9:43 at Knight are counted apart.
+
+| Seed | Geometric rules | Other presets |
+| --- | ---: | ---: |
+| Outlines, any shape and thickness | 90–94% | 23–38% |
+| Nested rectangles, gap 10 or 24 / gap 4 | 91% / 72% | 17% |
+| Starburst, broad spokes (current) | 89% | |
+| Nested diamonds | 83% (mostly mandalas) | 36% |
+| Tiles and checkerboards | 61–80% | 25% |
+| Meshes 24–48 apart / 8 apart | 57–71% / 29–31% | 16% |
+| Bars | 40–60% (plus 15–30% regular stripes) | 16% |
+| Nested ellipses | 55% (the rest noise) | 22% |
+| All current presets | 63% | 19% |
+
+Thickness barely mattered; thicker was slightly better for nested
+rectangles, bars, and meshes. Rules without birth at 3 (carpets, H-trees)
+barely grew from lines, meshes, tiles, checkerboards, crosses, or a frame on
+the grid edge (45–100% barely changed), but grew from outlines, nested
+shapes, and spokes. Other presets did as well on the new seeds as on the
+current ones (22% and 19%). B23/S0145678/C8 filled solid or churned, and the
+parity presets flickered. Structured now takes Geometric's rule roll on 40%
+of rule rolls (without those presets) and a varied seed on half its seed
+rolls; through the store, good rolls rose from 44 to 109 of 240 and rolls
+that never grew fell from 65 to 33.
 
 ## Appendix: per-preset measures
 

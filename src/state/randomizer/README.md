@@ -31,7 +31,7 @@ A family with N presets of weight W has total weight N × W; this is not a fixed
 marginal family share. Adding a preset changes its effective probability.
 
 Seed adapters own focus subsets (Structured, Kaleidoscope, Organic, Maze, Bloom,
-Circuit, Traces, Domains, Waves, and Volume's Structured, Kaleidoscope, Organic,
+Circuit, Traces, Domains, Waves, Geometric, and Volume's Structured, Kaleidoscope, Organic,
 Crystal, Bursts, and Fractals) and lock targets. Resolve variant/pattern/source
 fallback pools before weighting. A nonempty all-zero pool is a configuration
 error, including for locked patterns; never relax a target or expand focus
@@ -68,7 +68,7 @@ arrangement: they leave the rule open with no exclusions and shape seeds,
 regions, and visuals. Structured orders them, Kaleidoscope keeps them symmetric,
 and Organic softens them. A Form can therefore grow a maze or waves; only
 Patterns promise a behaviour. Patterns (Maze, Bloom, Circuit, Traces, Domains,
-Waves) shape every unlocked section toward one kind of behaviour. No focus
+Waves, Geometric) shape every unlocked section toward one kind of behaviour. No focus
 bypasses locks, retained fixed/image seeds, or the current region on/off state.
 2D offers Any (the default, a matched roll), Random, and both groups; Volume
 offers Any (the default), Random, the three Forms, and the Crystal, Bursts,
@@ -79,7 +79,7 @@ instrument; Any has none of its own.
 Any picks one focus for each Randomize and Force Randomize by fixed shares: each
 focus gets its pool's weight in `anyFocusGroupWeights` split evenly over the
 whole pool (Random alone 1, Forms 3, Patterns 4, so Random and each Form come up
-one Randomize in eight and each Pattern one in twelve; in Volume, Random, each
+one Randomize in eight and each Pattern one in fourteen; in Volume, Random, each
 Form, and each Pattern (Crystal, Bursts, Fractals) come up one Randomize in
 seven where all are supported). Both instruments share the picking
 ([anyFocus.ts](anyFocus.ts)). Focuses that do not support the neighbourhood the roll keeps then drop out and
@@ -107,8 +107,8 @@ curated rules applies to whichever focus is used, Random included.
 Each 2D focus supports the neighbourhoods its `rule.neighborhoodWeights` give
 weight ([focusSupport.ts](focusSupport.ts)); Random and the Forms support every
 one, custom masks included, except that Kaleidoscope needs a custom mask to be
-mirror-symmetric (left-right and top-bottom). Maze, Bloom, Circuit, Traces, and
-Waves support Moore 8 only, and Domains the four standard neighbourhoods. A free
+mirror-symmetric (left-right and top-bottom). Maze, Bloom, Circuit, Traces,
+Waves, and Geometric support Moore 8 only, and Domains the four standard neighbourhoods. A free
 neighbourhood is drawn from those weights, so it is always supported. A roll
 that keeps an unsupported one uses Random for every section it rolls (rule,
 Region B, layout, seed, visuals) and leaves the Focus selection as it is. Global
@@ -143,11 +143,24 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   matched roll would reach. Prefer curated rules still applies; turning it off
   gives the fullest randomness.
 - **Structured (2D, Form):** any rule (the whole catalogue, every procedural
-  profile at even weights, and a source mix that favours presets) on ordered
-  seeds: bars, rectangles, single lines, starbursts, broad spokes,
-  and lattices. No organic region layouts. Visuals are crisp and age-led,
-  mostly unlooped, with trails starting after the refractory band. Results
-  vary widely by design, and thin seeds starve many rules.
+  profile at even weights, and a source mix that favours presets), except
+  that 40% of rule rolls take Geometric's rule roll instead
+  (`rule.focusRuleBlends`: its presets and `geometric` profile, Moore 8,
+  when the neighbourhood is free or a kept Moore 8). That blend leaves out
+  the presets that need Geometric's tiny seeds (9:43 at Knight,
+  B23/S0145678/C8, Fredkin, Gnarl, Replicator). Seeds are ordered: half
+  the rolls take a preset (bars, rectangles, single lines, starbursts,
+  broad spokes, and lattices), the other half a varied seed
+  (`seed.structured`) with rolled thickness, gap, and spacing: a
+  rectangle, diamond, or ellipse outline 1–6 cells thick, nested
+  rectangles (or, rarely, diamonds) 1–4 thick with gaps of 8–24, bars
+  1–6 thick and 6–40 apart, a mesh 1–3 thick and 24–48 apart, or a
+  checkerboard of 4–12 cell squares, all in the usual random box. A
+  straight line gives the cells beside it 3 Moore 8 neighbours, so a Moore 8
+  rule without birth at 3 grows only from line ends: when an active rule
+  lacks it, the roll keeps to shapes and spokes. No organic region layouts. Visuals are
+  crisp and age-led, mostly unlooped, with trails starting after the
+  refractory band. Results still vary widely by design.
 - **Kaleidoscope (2D, Form):** any rule (as Structured) on
   shapes that stay mirror-symmetric about the grid centre at every grid size,
   even with parameter mutation: rectangle, diamond, and ellipse frames,
@@ -329,6 +342,52 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   shapes: wave fronts start from broken edges, while straight edges and
   filled boxes send flat fronts that meet and cancel. Visuals are
   refractory-led, and trails mostly start after the refractory band.
+- **Geometric (2D):** a symmetric picture grows from one seed on the exact
+  grid centre: square carpets, diamonds, octagons, and stars of stripes.
+  Curated anchors are presets tagged `symmetric-growth` (Circuit
+  Genesis, 9:43 at Knight, ThrillGrill, H-trees, Fredkin, Replicator, and
+  Gnarl grow crisp pictures; Bloomerang and B23/S0145678/C8 are crisp for
+  100–200 steps, then churn as symmetric mandalas). Circuit Genesis grows
+  a crisp picture from nearly any vertical or horizontal seed, so its
+  preset weight is boosted (`rule.curatedPresetBoosts`) and it takes about
+  a third of the curated rolls. Procedural is the
+  `geometric` profile: octagons (B34…/S1234…), diamonds (B23…/S1234…,
+  never survival at 5), and H-tree carpets (B1…/S123…). Generations only
+  for procedural rolls, mostly 9+ states; Variations are off (one-count
+  changes to the parity presets churn). Moore 8 only. Seeds have no
+  mutation or age stamp, and each side shares its grid side's parity so
+  the seed sits exactly on the centre and the rule keeps its mirror
+  symmetry. Half of the rolls (`seed.geometric.seedKindWeights`) take a
+  tiny seed: a filled or outlined rectangle, diamond, or ellipse 3, 5, or
+  7 cells across. The rest take a large seed 1 cell thick: one rectangle
+  or diamond outline 25–80% of the grid (30%, square on some rolls),
+  nested rectangles across the full grid with gaps 5–14% of the shorter
+  side (10%), or a mesh in a centred box 40–70% of the grid (10%). Line
+  and mesh bands are 2 cells thick on even sides so they stay symmetric.
+  A straight line gives the cells beside it 3 Moore 8 neighbours, so rules
+  without birth at 3 (carpets, H-trees) grow only outward from a
+  rectangle outline's corners and leave it empty inside; they take
+  diamond outlines. Nested diamonds and ellipses churned into fine noise,
+  ellipse outlines read as rings, and full-grid meshes tile most rules
+  like wallpaper, so none of them is in the shared mix. Presets can have
+  their own mix (`seed.geometric.ruleSeeds`): 9:43 at Knight (dies),
+  B23/S0145678/C8 (churns), Gnarl (sparse dots), and Fredkin and
+  Replicator (their copies break up) keep tiny seeds. Circuit Genesis
+  mostly takes vertical and horizontal structure: lines (30%: bars
+  across the grid or in a centred box, one line through the centre, or a
+  centre cross), meshes across the grid 15–30% of the shorter side apart
+  (15%) or in a centred box (10%), rectangle outlines but never diamonds
+  (15%), nested rectangles (15%), and tiny shapes (15%). On a grid with an
+  even side the tiny shape is
+  5 or 7 cells across before matching (even sides 6 or 8): 4-cell shapes
+  stalled octagons, Bloomerang, and ThrillGrill. When every active rule
+  births from one neighbour, 35% of rolls seed a single cell (2 cells on
+  even sides), except Gnarl, which only flickers around one. Visuals are
+  age-led growth rings (looping age, Scan, Contour, Terrace), with
+  Refractory on Generations rules. Fredkin, Replicator, and Gnarl replace
+  nearly every cell each step, so their rolls take trail-led compositions
+  with 2–6 step, non-looping trails (`visual.geometricStrobing`), as Volume
+  Fractals does. Region layouts are centred shapes and rings.
 
 Bloom at 256×144, 500 steps (1,452 runs, every `blooming` preset from every
 former seed preset in square and wide boxes): rules that birth from three
@@ -349,15 +408,55 @@ frames (67%) and B2/S2345 from large tiles (58%) and block meshes (83%),
 which those rules now skip. Through the store at 256×144, Bloom grew in 148
 of 150 rolls and Maze in 146 of 150 before the skips and 149 after.
 
+Geometric: a rule-space search grew 3,190 random Moore 8 rules from a point,
+a plus, and a 3×3 square on the centre of an odd 257×145 grid for 400 steps.
+Order is the deflate size of one quadrant of the picture's bounding box
+over the same cells shuffled (a quadrant, since mirror symmetry otherwise
+makes symmetric noise compress); crisp pictures score under 0.5, mandalas
+0.5–0.78, and symmetric noise 0.85–1. About one random rule in ten grew a
+crisp picture or a mandala; the octagon, diamond, and carpet families
+85–100%. Through the store (Prefer curated rules off, 120 rolls each on
+385×217, 384×216, and 385×216), every seed was exactly mirror-symmetric,
+and 88 of 99, 79 of 92, and 82 of 94 rolls grew a crisp picture or a
+mandala, leaving out the parity presets and 9:43 at Knight, which the
+measure reads as flicker (9:43 grows slowly and churns inside its
+diamonds). Diamonds missed most (plain stripe fills); Solid islands grow
+amongst static, Virus, Magnezones, SnowLife, and B2/S2345 lost the tag
+after filling solid, stalling, or churning from these seeds. With Prefer
+curated rules on (384×216), 67 of 70 measurable rolls did. A large-seed
+survey (3,300 runs: the tagged presets and 54 generated rules from
+centred seeds 1 cell thick on 385×217 and 384×216, 400 steps) found single
+outlines good 85–96% of the time (smaller ones crisper), nested rectangles
+87–90%, a mesh in a centred box 94%, full-grid meshes 58–83% (wallpaper
+tilings), nested diamonds 80% and ellipses 60–69% by the measure but fine
+noise by eye. With large seeds in the mix, store rolls (same grids, Prefer
+curated rules off) grew a crisp picture or a mandala 90 of 101, 85 of 94,
+and 81 of 96 times (large seeds alone 77 of 90 outlines, 25 of 27 nested,
+26 of 29 meshes), and 51 of 55 with Prefer curated rules on; every seed was
+mirror-symmetric. Circuit Genesis alone (39 centred seeds on both grids)
+grew crisp pictures from every tiny shape, rectangle outline, nested
+rectangles, a centre cross, meshes 24–64 apart, and bars in a box; bars
+across the grid and single lines fill it with regular stripes (plain by
+the measure, but good in the app); large diamonds grew busy mandalas.
+
 Survey hit rates at 384×216 (scratch surveys; the measures are strict and miss
 some boards a viewer would accept): Maze 93–95%; Traces 57% with Prefer curated
 rules on and 47% with it off; Circuit about 84% of rolls neither flood nor die
 out; Domains 120 of 120 rolls form territories at 1,000 steps, and 88 still have
 both sides at 4,000; Waves 90 of 120 pass the wave measure (generated rules 34
 of 38), and most misses are Fireworks and Spirals rolls that read as waves but
-fall under its thresholds; 3 died out. Structured varies widely by design: of 96
-rolls, 30 churned, 30 settled or went quiet, 34 died out on thin seeds, and 2
-filled. Kaleidoscope: all 144 rolls stayed symmetric; 44 churned, 47 settled or
+fall under its thresholds; 3 died out. Structured varies widely by design. A
+Structured seed survey (9 Geometric presets, 30 generated Geometric rules, and
+20 other Moore 8 presets on 80 seeds varied in thickness, gap, and repeats,
+385×217, 400 steps) found Geometric rules growing a crisp picture or a mandala
+on 50–93% of seeds (outlines 90–94%, nested rectangles at gaps of 10 or more
+91%, bars 40–60%) against about 20% for other presets, which did no worse on
+the new seeds; rules without birth at 3 barely grew from lines, meshes, and
+tiles. Through the store (385×217, Prefer curated rules off, 240 rolls), the
+share of rolls growing a crisp picture or a mandala rose from 44 to 109 with
+the Geometric blend and varied seeds, and rolls that never grew fell from 65 to
+33 (31 of 60 on 384×216, 33 of 60 with Prefer curated rules on).
+Kaleidoscope: all 144 rolls stayed symmetric; 44 churned, 47 settled or
 went quiet, 41 died out, and 12 filled. Organic: of 96 rolls, 37 churned, 42
 settled or went quiet, 11 died out, and 6 filled. Volume at 40³ and 41³, 200
 steps (128 rolls each): Kaleidoscope boards all stayed symmetric; 61 churned, 1
@@ -431,9 +530,10 @@ the recipes its patterns show best, as the comments beside its weights say:
 Maze and Bloom (separate records) loop age and add Scan, Contour, and Wake;
 Circuit and Structured favour crisp sweeps and Terrace; Traces favours Ember
 and Afterimage; Domains and Organic favour looping styles and Tide; Waves
-favours Wake and Afterimage. Scan and Contour (streaks and birth lines) roll
+favours Wake and Afterimage; Geometric loops age and adds Scan, Contour, and
+Terrace. Scan and Contour (streaks and birth lines) roll
 only in focuses whose patterns hold still (2D Maze, Bloom, Circuit,
-Structured; Volume Crystal, Structured), never in Random rolls, where they
+Geometric, Structured; Volume Crystal, Structured), never in Random rolls, where they
 mostly flicker. A recipe whose look rests on one layer (its `lead`: Age for
 Loop/Fade, Scan, Contour, and Wake; Trails for Burn-in and Afterimage) narrows
 the composition roll to those that show that layer, among the compositions the

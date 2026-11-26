@@ -1,4 +1,7 @@
-import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
+import {
+  RANDOMIZER_CONFIG,
+  type FocusRuleBlend,
+} from '../../constants/randomizerConfig';
 import {
   findMatchingRuleCatalogEntry,
   RULE_CATALOG,
@@ -87,6 +90,7 @@ const FOCUS_CURATED_RULE_TRAITS: Readonly<
   traces: ['traces'],
   domains: ['domain'],
   waves: ['waves'],
+  geometric: ['symmetric-growth'],
 };
 
 // Rule shuffles follow the Randomize selector and keep the neighbourhood.
@@ -191,12 +195,59 @@ function createRuleRandomizerResult(
 
 // The neighbourhood is chosen before the source so thin catalogue coverage
 // cannot skew it; a neighbourhood without anchors uses the focus profile.
-// Focus weights apply only to a free neighbourhood. Callers resolve a kept
-// neighbourhood the focus does not support to Random first (focusSupport.ts).
+// Some focuses take another focus's rule roll on a share of their rolls
+// (`rule.focusRuleBlends`).
 function createFocusRuleRandomizerResult(
   state: InstrumentState,
   options: FocusRuleRandomizationOptions,
   random: RandomSource = Math.random,
+): InstrumentRuleRandomizerResult | undefined {
+  const blend = resolveFocusRuleBlend(state, options, random);
+
+  return blend
+    ? rollFocusRule(
+        state,
+        { ...options, focus: blend.focus },
+        random,
+        blend.excludedPresetIds,
+      )
+    : rollFocusRule(state, options, random);
+}
+
+// A blend applies only when the neighbourhood is free or a kept one the
+// other focus supports, so its rules keep their look.
+function resolveFocusRuleBlend(
+  state: InstrumentState,
+  options: FocusRuleRandomizationOptions,
+  random: RandomSource,
+): FocusRuleBlend | undefined {
+  const blends: Partial<Record<InstrumentRandomizerFocus, FocusRuleBlend>> =
+    RANDOMIZER_CONFIG['2d'].rule.focusRuleBlends;
+  const blend = blends[options.focus];
+
+  if (blend === undefined || random() >= blend.chance) {
+    return undefined;
+  }
+
+  if (options.randomizeNeighborhood) {
+    return blend;
+  }
+
+  const neighborhoodId = getRuleNeighborhoodId(state.ruleNeighborhoodMask);
+
+  return isStandardRuleNeighborhoodId(neighborhoodId)
+    && RANDOMIZER_CONFIG['2d'].rule.neighborhoodWeights[blend.focus][neighborhoodId] > 0
+    ? blend
+    : undefined;
+}
+
+// Focus weights apply only to a free neighbourhood. Callers resolve a kept
+// neighbourhood the focus does not support to Random first (focusSupport.ts).
+function rollFocusRule(
+  state: InstrumentState,
+  options: FocusRuleRandomizationOptions,
+  random: RandomSource,
+  excludedPresetIds: readonly string[] = [],
 ): InstrumentRuleRandomizerResult | undefined {
   const currentNeighborhoodId = getRuleNeighborhoodId(
     state.ruleNeighborhoodMask,
@@ -228,7 +279,9 @@ function createFocusRuleRandomizerResult(
   }
 
   const anchor = selectCuratedRulePreset(
-    getFocusRuleCatalog(options.focus),
+    getFocusRuleCatalog(options.focus).filter(
+      (entry) => !excludedPresetIds.includes(entry.id),
+    ),
     {
       instrumentId: '2d',
       neighborhoodIds: [neighborhoodId],
@@ -354,15 +407,32 @@ function createFocusRuleStateCount(
 
 function getFocusRuleCatalog(focus: InstrumentRandomizerFocus) {
   const traits = FOCUS_CURATED_RULE_TRAITS[focus];
+  const focusTraits = new Set<string>(traits ?? []);
+  const catalog = traits === null
+    ? RULE_CATALOG
+    : RULE_CATALOG.filter((entry) =>
+        entry.traits?.some((trait) => focusTraits.has(trait)) ?? false);
+  const boostsByFocus: Partial<
+    Record<InstrumentRandomizerFocus, Readonly<Record<string, number | undefined>>>
+  > = RANDOMIZER_CONFIG['2d'].rule.curatedPresetBoosts;
+  const boosts = boostsByFocus[focus];
 
-  if (traits === null) {
-    return RULE_CATALOG;
-  }
+  // Presets that suit the focus roll more often in it.
+  return boosts
+    ? catalog.map((entry) => {
+        const boost = boosts[entry.id];
 
-  const focusTraits = new Set<string>(traits);
-
-  return RULE_CATALOG.filter((entry) =>
-    entry.traits?.some((trait) => focusTraits.has(trait)) ?? false);
+        return boost === undefined
+          ? entry
+          : {
+              ...entry,
+              randomizer: {
+                ...entry.randomizer,
+                weight: entry.randomizer.weight * boost,
+              },
+            };
+      })
+    : catalog;
 }
 
 function selectFocusRuleProfile(

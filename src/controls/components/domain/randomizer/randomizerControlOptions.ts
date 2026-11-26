@@ -61,6 +61,7 @@ export const RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS: readonly RandomizerFocusOption
     ['traces', 'Traces'],
     ['domains', 'Domains'],
     ['waves', 'Waves'],
+    ['geometric', 'Geometric'],
   ],
 );
 

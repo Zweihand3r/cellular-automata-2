@@ -109,6 +109,10 @@ a small seed or `maze` for corridors that grow and settle. The `circuit`,
 Moore 8 preset families, since their focuses support nothing else; 2D Random and
 the Forms also draw them in other neighbourhoods, where counts above the
 neighbourhood size drop out, and Volume's research profiles exclude them. The
+`geometric` profile also writes fixed Moore 8 counts, from three families a
+rule-space search found growing symmetric pictures from a tiny centred seed
+(octagons, diamonds, and H-tree carpets); `symmetric-growth` tags the presets
+that do so, a separate tag from the older, broader `geometric`. The
 `unshaped` profile turns each birth and survival count on independently (one
 density per rule between 0.2 and 0.5, never birth 0); Random and the Forms draw
 it in both instruments, but no preset is tagged with it. The `domain` profile

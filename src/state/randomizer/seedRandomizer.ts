@@ -1,4 +1,10 @@
-import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
+import {
+  RANDOMIZER_CONFIG,
+  type GeometricOutlineShape,
+  type GeometricRuleSeeds,
+  type GeometricSeedKind,
+  type StructuredSeedKind,
+} from '../../constants/randomizerConfig';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import {
   createRandomizedSeedSettings,
@@ -10,16 +16,20 @@ import {
   clampSeedRegion,
   createFullSeedRegion,
 } from '../../simulation/seeding/seedRegion';
+import { getRuleNeighborhoodId } from '../../simulation/rules/ruleNeighborhood';
 import { resolveConfiguredSeedLineageEncoding } from '../../simulation/seeding/seedLineages';
 import type { SeedAgeStampMode } from '../../constants/seedOptions';
 import type {
+  SeedParameterValues,
   SeedPreset,
   SeedRegion,
   SeedSettings,
 } from '../../simulation/seeding/seedTypes';
 import {
+  choose,
   pickWeightedKey,
   randomFloat,
+  randomInteger,
   rollChance,
   type Weights,
 } from '../../utilities/randomUtils';
@@ -124,6 +134,11 @@ const STRUCTURED_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
   STRUCTURED_SEED_PRESET_IDS.has(preset.id)
   || (preset.patternId === 'lattice' && preset.id !== 'offset-cross'),
 );
+// Structured presets for Moore 8 rules without birth at 3, which grow only
+// from line ends: shapes and spokes (Structured seed survey).
+const STRUCTURED_SHAPE_SEED_PRESETS = STRUCTURED_SEED_PRESETS.filter((preset) =>
+  preset.patternId === 'shape' || preset.patternId === 'spokes',
+);
 
 // Shapes that stay mirror-symmetric about the grid centre at every grid size
 // and with parameter mutation; outer-totalistic rules keep that symmetry.
@@ -198,6 +213,55 @@ const POINT_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
   preset.id === 'filled-rectangle',
 );
 
+// Geometric's tiny centred shapes, filled or outlined.
+const GEOMETRIC_SEED_PRESET_IDS = new Set([
+  'filled-rectangle',
+  'rectangle-frame',
+  'filled-diamond',
+  'diamond-frame',
+  'filled-ellipse',
+  'ellipse-frame',
+]);
+const GEOMETRIC_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
+  GEOMETRIC_SEED_PRESET_IDS.has(preset.id),
+);
+
+// Gnarl only flickers around a single cell (geometric survey).
+const GEOMETRIC_NO_POINT_RULE_IDS = new Set(['gnarl']);
+
+// Geometric's large seeds, 1 cell thick (geometric large-seed survey).
+// Ellipse outlines read as rings rather than a picture grown from the
+// centre, so they are left to other focuses. A straight line gives the cells
+// beside it 3 Moore 8 neighbours, so a rule without birth at 3 grows only
+// outward from a rectangle outline's corners and leaves it empty inside;
+// those rules take diamonds.
+const GEOMETRIC_OUTLINE_PRESETS: Readonly<Record<GeometricOutlineShape, SeedPreset>> = {
+  diamond: findSeedPreset('diamond-frame'),
+  rectangle: findSeedPreset('rectangle-frame'),
+};
+const NESTED_RECTANGLES_PRESET = findSeedPreset('nested-rectangles');
+const OPEN_MESH_PRESET = findSeedPreset('open-mesh');
+const CENTER_CROSS_PRESET = findSeedPreset('center-cross');
+const BAR_PRESETS = {
+  horizontal: findSeedPreset('horizontal-bars'),
+  vertical: findSeedPreset('vertical-bars'),
+};
+const SINGLE_LINE_PRESETS = {
+  horizontal: findSeedPreset('single-horizontal'),
+  vertical: findSeedPreset('single-vertical'),
+};
+
+// Bases for Structured's varied seeds.
+const STRUCTURED_OUTLINE_PRESETS = [
+  findSeedPreset('rectangle-frame'),
+  findSeedPreset('diamond-frame'),
+  findSeedPreset('ellipse-frame'),
+];
+const NESTED_DIAMONDS_PRESET = findSeedPreset('nested-diamonds');
+const CHECKER_BLOCKS_PRESET = findSeedPreset('checker-blocks');
+
+type GeometricSeed = { presets: readonly SeedPreset[]; region: SeedRegion };
+
 // Blooms that birth from three neighbours (the Life without Death family,
 // Coagulations, Coral, Bugs, Slow Blob) keep growing from noise-like seeds;
 // bullseyes, frames, filled shapes, starbursts, and crosses mostly stall
@@ -231,7 +295,7 @@ export function createFocusSeedPatch(
     case 'random':
       return createRandomSeedPatch(state, locks);
     case 'structured':
-      return createPresetPoolSeedPatch(state, locks, STRUCTURED_SEED_PRESETS);
+      return createStructuredSeedPatch(state, locks);
     case 'kaleidoscope':
       return createPresetPoolSeedPatch(state, locks, KALEIDOSCOPE_SEED_PRESETS, {
         ageStampWeights: RANDOMIZER_CONFIG['2d'].seed.kaleidoscope.ageStampWeights,
@@ -254,6 +318,8 @@ export function createFocusSeedPatch(
       });
     case 'waves':
       return createPresetPoolSeedPatch(state, locks, WAVES_SEED_PRESETS);
+    case 'geometric':
+      return createGeometricSeedPatch(state, locks);
   }
 }
 
@@ -319,6 +385,355 @@ function createBloomSeedPatch(
     pointSeed ? POINT_SEED_PRESETS : selectBloomSeedPresets(state, birthsFromOne),
     { region: createBloomSeedRegion(state.gridMetrics, pointSeed) },
   );
+}
+
+// Structured rolls a preset, or on `seed.structured.variedSeedChance` of
+// rolls a varied seed in the usual random box: an outline, nested
+// rectangles or diamonds, bars, a mesh, or a checkerboard with rolled
+// thickness, gap, or spacing. When an active rule grows only from line ends
+// (`activeRuleStarvesOnLines`), the roll keeps to shapes and spokes.
+function createStructuredSeedPatch(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+): Partial<InstrumentState> {
+  const config = RANDOMIZER_CONFIG['2d'].seed.structured;
+  const shapesOnly = activeRuleStarvesOnLines(state);
+
+  if (!rollChance(config.variedSeedChance)) {
+    return createPresetPoolSeedPatch(
+      state,
+      locks,
+      shapesOnly ? STRUCTURED_SHAPE_SEED_PRESETS : STRUCTURED_SEED_PRESETS,
+    );
+  }
+
+  const kindWeights: Weights<StructuredSeedKind> = shapesOnly
+    ? { ...config.variedKindWeights, bars: 0, checker: 0, mesh: 0 }
+    : config.variedKindWeights;
+
+  return createPresetPoolSeedPatch(
+    state,
+    locks,
+    [createStructuredVariedSeedPreset(pickWeightedKey(kindWeights))],
+    { mutationChance: 0 },
+  );
+}
+
+function createStructuredVariedSeedPreset(kind: StructuredSeedKind): SeedPreset {
+  const config = RANDOMIZER_CONFIG['2d'].seed.structured;
+
+  switch (kind) {
+    case 'outline': {
+      const thickness = randomInteger(...config.outlineThicknessRange);
+
+      return withPresetParameters(
+        choose(STRUCTURED_OUTLINE_PRESETS),
+        () => ({ thickness }),
+      );
+    }
+    case 'nested':
+    case 'nestedDiamond': {
+      const thickness = randomInteger(...config.nestedThicknessRange);
+      const gap = randomInteger(...config.nestedGapRange);
+
+      return withPresetParameters(
+        kind === 'nested' ? NESTED_RECTANGLES_PRESET : NESTED_DIAMONDS_PRESET,
+        () => ({ gap, thickness }),
+      );
+    }
+    case 'bars': {
+      const thickness = randomInteger(...config.barThicknessRange);
+      const spacing = randomInteger(...config.barSpacingRange);
+
+      return withPresetParameters(
+        choose([BAR_PRESETS.horizontal, BAR_PRESETS.vertical]),
+        () => ({ offset: 0, spacing, thickness }),
+      );
+    }
+    case 'mesh': {
+      const thickness = randomInteger(...config.meshThicknessRange);
+      const spacing = randomInteger(...config.meshSpacingRange);
+
+      return withPresetParameters(OPEN_MESH_PRESET, () => ({
+        xOffset: 0,
+        xSpacing: spacing,
+        xThickness: thickness,
+        yOffset: 0,
+        ySpacing: spacing,
+        yThickness: thickness,
+      }));
+    }
+    case 'checker': {
+      const size = randomInteger(...config.checkerSizeRange);
+
+      return withPresetParameters(
+        CHECKER_BLOCKS_PRESET,
+        () => ({ cellHeight: size, cellWidth: size }),
+      );
+    }
+  }
+}
+
+// Geometric grows from one centred seed: a tiny shape (or a single cell when
+// every active rule can birth from one neighbour), or a large seed 1 cell
+// thick. Region A's preset may have its own mix (`seed.geometric.ruleSeeds`).
+// Rolls read the rule they just rolled; Seed rolls read the current one.
+function createGeometricSeedPatch(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+): Partial<InstrumentState> {
+  const { ageStampWeights, seedKindWeights } = RANDOMIZER_CONFIG['2d'].seed.geometric;
+  const ruleSeeds: Readonly<Record<string, GeometricRuleSeeds | undefined>> =
+    RANDOMIZER_CONFIG['2d'].seed.geometric.ruleSeeds;
+  const presetId = state.rulePresetSource?.id;
+  const ruleSeed = presetId && Object.hasOwn(ruleSeeds, presetId)
+    ? ruleSeeds[presetId]
+    : undefined;
+  const kindWeights: Weights<GeometricSeedKind> = ruleSeed?.kindWeights ?? seedKindWeights;
+  const kind = pickWeightedKey(kindWeights);
+  // A rule that grows only from line ends leaves a rectangle outline empty,
+  // including Region B's under a preset's own shapes.
+  const preferredShapes: readonly GeometricOutlineShape[] =
+    ruleSeed?.outlineShapes ?? ['rectangle', 'diamond'];
+  const fillableShapes = activeRuleStarvesOnLines(state)
+    ? preferredShapes.filter((shape) => shape !== 'rectangle')
+    : preferredShapes;
+  const outlineShapes: readonly GeometricOutlineShape[] =
+    fillableShapes.length > 0 ? fillableShapes : ['diamond'];
+  const { presets, region } = kind === 'tiny'
+    ? createGeometricTinySeed(state, locks)
+    : createGeometricLargeSeed(state.gridMetrics, kind, outlineShapes);
+
+  return createPresetPoolSeedPatch(state, locks, presets, {
+    ageStampWeights,
+    mutationChance: 0,
+    region,
+  });
+}
+
+// A single cell becomes 2 cells on even sides; shapes draw from the
+// even-grid sides when either side is even, so an even side is 6 or 8 and
+// the other 5 to 8.
+function createGeometricTinySeed(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+): GeometricSeed {
+  const {
+    evenGridShapeSides,
+    pointSeedChance,
+    shapeSides,
+  } = RANDOMIZER_CONFIG['2d'].seed.geometric;
+  const { gridMetrics } = state;
+  const presetId = state.rulePresetSource?.id;
+  const pointSeed = !locks.seedMode
+    && !locks.seedRegion
+    && !state.seedInverted
+    && activeRulesBirthFromOneNeighbor(state)
+    && !(presetId && GEOMETRIC_NO_POINT_RULE_IDS.has(presetId))
+    && rollChance(pointSeedChance);
+  const evenGrid = gridMetrics.columns % 2 === 0 || gridMetrics.rows % 2 === 0;
+  const side = pointSeed
+    ? 1
+    : choose(evenGrid ? evenGridShapeSides : shapeSides);
+
+  return {
+    presets: pointSeed ? POINT_SEED_PRESETS : GEOMETRIC_SEED_PRESETS,
+    region: createCentredSeedRegion(gridMetrics, side, side),
+  };
+}
+
+// Sizes and spacing scale with the grid.
+function createGeometricLargeSeed(
+  gridMetrics: GridMetrics,
+  kind: Exclude<GeometricSeedKind, 'tiny'>,
+  outlineShapes: readonly GeometricOutlineShape[],
+): GeometricSeed {
+  const config = RANDOMIZER_CONFIG['2d'].seed.geometric;
+  const { columns, rows } = gridMetrics;
+  const shorterSide = getShorterSide(gridMetrics);
+
+  switch (kind) {
+    case 'outline': {
+      const scale = randomFloat(...config.outlineScaleRange);
+      const square = rollChance(config.outlineSquareChance);
+
+      return {
+        presets: outlineShapes.map((shape) => GEOMETRIC_OUTLINE_PRESETS[shape]),
+        region: createCentredSeedRegion(
+          gridMetrics,
+          Math.round((square ? shorterSide : columns) * scale),
+          Math.round((square ? shorterSide : rows) * scale),
+        ),
+      };
+    }
+    case 'nested': {
+      const gap = Math.max(4, Math.round(shorterSide * randomFloat(...config.nestedGapRange)));
+
+      return {
+        presets: [withPresetParameters(NESTED_RECTANGLES_PRESET, () => ({ gap, thickness: 1 }))],
+        region: createFullSeedRegion(gridMetrics),
+      };
+    }
+    case 'boxMesh':
+      return createGeometricMeshSeed(
+        createScaledSpacing(gridMetrics, config.boxSpacingRange),
+        createGeometricBoxRegion(gridMetrics),
+      );
+    case 'gridMesh':
+      return createGeometricMeshSeed(
+        createScaledSpacing(gridMetrics, config.gridMeshSpacingRange),
+        createFullSeedRegion(gridMetrics),
+      );
+    case 'lines':
+      return createGeometricLineSeed(gridMetrics);
+  }
+}
+
+function createGeometricMeshSeed(
+  spacing: number,
+  region: SeedRegion,
+): GeometricSeed {
+  return {
+    presets: [withPresetParameters(OPEN_MESH_PRESET, (regionGrid) => ({
+      xOffset: 0,
+      xSpacing: spacing,
+      xThickness: getCentredBandThickness(regionGrid.columns),
+      yOffset: 0,
+      ySpacing: spacing,
+      yThickness: getCentredBandThickness(regionGrid.rows),
+    }))],
+    region,
+  };
+}
+
+// Horizontal or vertical: bars across the grid or in a centred box, one
+// line through the centre, or a centre cross.
+function createGeometricLineSeed(gridMetrics: GridMetrics): GeometricSeed {
+  const config = RANDOMIZER_CONFIG['2d'].seed.geometric;
+  const direction = rollChance(0.5) ? 'horizontal' : 'vertical';
+  const getThickness = (regionGrid: GridMetrics) => getCentredBandThickness(
+    direction === 'horizontal' ? regionGrid.rows : regionGrid.columns,
+  );
+
+  switch (choose(['bars', 'boxBars', 'single', 'cross'] as const)) {
+    case 'bars': {
+      const spacing = createScaledSpacing(gridMetrics, config.barSpacingRange);
+
+      return {
+        presets: [withPresetParameters(BAR_PRESETS[direction], (regionGrid) => ({
+          offset: 0,
+          spacing,
+          thickness: getThickness(regionGrid),
+        }))],
+        region: createFullSeedRegion(gridMetrics),
+      };
+    }
+    case 'boxBars': {
+      const spacing = createScaledSpacing(gridMetrics, config.boxSpacingRange);
+
+      return {
+        presets: [withPresetParameters(BAR_PRESETS[direction], (regionGrid) => ({
+          offset: 0,
+          spacing,
+          thickness: getThickness(regionGrid),
+        }))],
+        region: createGeometricBoxRegion(gridMetrics),
+      };
+    }
+    case 'single':
+      return {
+        presets: [withPresetParameters(SINGLE_LINE_PRESETS[direction], (regionGrid) => ({
+          offset: 0,
+          thickness: getThickness(regionGrid),
+        }))],
+        region: createFullSeedRegion(gridMetrics),
+      };
+    case 'cross':
+      return {
+        presets: [withPresetParameters(CENTER_CROSS_PRESET, (regionGrid) => ({
+          xOffset: 0,
+          xThickness: getCentredBandThickness(regionGrid.columns),
+          yOffset: 0,
+          yThickness: getCentredBandThickness(regionGrid.rows),
+        }))],
+        region: createFullSeedRegion(gridMetrics),
+      };
+  }
+}
+
+function createGeometricBoxRegion(gridMetrics: GridMetrics) {
+  const scale = randomFloat(...RANDOMIZER_CONFIG['2d'].seed.geometric.boxScaleRange);
+
+  return createCentredSeedRegion(
+    gridMetrics,
+    Math.round(gridMetrics.columns * scale),
+    Math.round(gridMetrics.rows * scale),
+  );
+}
+
+function createScaledSpacing(
+  gridMetrics: GridMetrics,
+  range: readonly [min: number, max: number],
+) {
+  return Math.max(6, Math.round(getShorterSide(gridMetrics) * randomFloat(...range)));
+}
+
+// Line and mesh bands centre on their box's centre cell, so a band 1 cell
+// thick on odd sides and 2 on even ones stays mirror-symmetric.
+function getCentredBandThickness(side: number) {
+  return side % 2 === 0 ? 2 : 1;
+}
+
+function getShorterSide(gridMetrics: GridMetrics) {
+  return Math.max(1, Math.min(gridMetrics.columns, gridMetrics.rows));
+}
+
+// Each side shares its grid side's parity, so the seed sits exactly on the
+// centre (resolveSeedBounds starts it at floor((grid - side) / 2)) and the
+// rule keeps its mirror symmetry.
+function createCentredSeedRegion(
+  gridMetrics: GridMetrics,
+  width: number,
+  height: number,
+): SeedRegion {
+  const matchParity = (side: number, gridSide: number) => {
+    const size = Math.max(1, side);
+
+    return size + ((gridSide - size) % 2 === 0 ? 0 : 1);
+  };
+
+  return clampSeedRegion(
+    {
+      height: matchParity(height, gridMetrics.rows),
+      width: matchParity(width, gridMetrics.columns),
+      xOffset: 0,
+      yOffset: 0,
+    },
+    gridMetrics,
+  );
+}
+
+function withPresetParameters(
+  preset: SeedPreset,
+  overrides: (gridMetrics: GridMetrics) => SeedParameterValues,
+): SeedPreset {
+  return {
+    ...preset,
+    parameters: (gridMetrics) => ({
+      ...preset.parameters(gridMetrics),
+      ...overrides(gridMetrics),
+    }),
+  };
+}
+
+function findSeedPreset(id: string) {
+  const preset = SEED_PRESETS.find((candidate) => candidate.id === id);
+
+  if (!preset) {
+    throw new Error(`Missing seed preset: ${id}.`);
+  }
+
+  return preset;
 }
 
 // Rules that birth from one neighbour grow from any compact shape; others
@@ -445,11 +860,24 @@ function createSmallSeedBox(gridMetrics: GridMetrics) {
 }
 
 function activeRulesBirthFromOneNeighbor(state: InstrumentState) {
-  const births: readonly (readonly number[])[] = state.ruleSplit.enabled
+  return getActiveRuleBirths(state).every((birth) => birth.includes(1));
+}
+
+// A straight line, however thick, gives the Moore 8 cells beside it 3
+// neighbours, so a Moore 8 rule without birth at 3 grows only from line ends
+// (Structured and geometric surveys). Other neighbourhoods count differently
+// and were not surveyed.
+function activeRuleStarvesOnLines(state: InstrumentState) {
+  return getRuleNeighborhoodId(state.ruleNeighborhoodMask) === 'moore8'
+    && getActiveRuleBirths(state).some((birth) => !birth.includes(3));
+}
+
+function getActiveRuleBirths(
+  state: InstrumentState,
+): readonly (readonly number[])[] {
+  return state.ruleSplit.enabled
     ? [state.rule.birth, state.ruleSplit.secondaryRule.birth]
     : [state.rule.birth];
-
-  return births.every((birth) => birth.includes(1));
 }
 
 function resolveRandomSeedAgeStampMode(

@@ -11,6 +11,7 @@ export type NativeRuleProfileId =
   | 'bloom'
   | 'circuit'
   | 'domain'
+  | 'geometric'
   | 'maze'
   | 'parity'
   | 'phoenix'
@@ -126,6 +127,10 @@ function createRuleForProfile(
 
   if (profile === 'waves') {
     return createWavesRule();
+  }
+
+  if (profile === 'geometric') {
+    return createGeometricRule();
   }
 
   if (profile === 'domain') {
@@ -376,6 +381,76 @@ function createWavesRule() {
     survival: (survivalRoll < 0.2
       ? [1]
       : survivalRoll < 0.7 ? [1, 4] : [1, 4, 5, 6]) as RuleNeighborCount[],
+  };
+}
+
+// Symmetric pictures grown from a tiny centred seed, in three Moore 8
+// families found by a rule-space search (geometric survey): about one random
+// Moore 8 rule in ten grows one. All need 3+ states except carpets, so
+// Geometric rolls Generations rules only.
+// - Octagons (55%): B34 plus some of 5, 7, 8 and S1234 plus some higher
+//   counts, never 6 and 7 together; octagons and stars of stripes, about half
+//   a cell per step. 9+ states grew 99% of the time, 3-8 states 79%.
+// - Diamonds (25%): B23 plus some of 4, 7, 8 and S1234 plus some of 0, 6, 7,
+//   8; diamonds a cell per step. Survival at 5 fills the grid with plain
+//   stripes, and birth at 5 churns. The least reliable family (about two in
+//   three at full size).
+// - Carpets (20%): B1 (usually with 2, 7, or 8) and S123 plus any; H-tree
+//   carpets that fill the grid and freeze. B12 grows labyrinth carpets and
+//   B1 alone near-identical ones, so B1 alone is the rarest.
+// Birth at 6, or 6 and 7 together in octagon survival, mostly churn into
+// symmetric noise. Diamonds and octagons die from a single cell
+// (Geometric's seeds).
+function createGeometricRule() {
+  const familyRoll = Math.random();
+
+  if (familyRoll < 0.2) {
+    const extraRoll = Math.random();
+    const extraBirths = extraRoll < 0.5
+      ? [2]
+      : extraRoll < 0.65 ? [7] : extraRoll < 0.75 ? [8] : [];
+
+    return {
+      birth: [1, ...extraBirths] as RuleNeighborCount[],
+      survival: [
+        ...[0].filter(() => rollChance(0.5)),
+        1, 2, 3,
+        ...[4, 5, 6, 7, 8].filter(() => rollChance(0.5)),
+      ] as RuleNeighborCount[],
+    };
+  }
+
+  if (familyRoll < 0.45) {
+    return {
+      birth: [
+        2, 3,
+        ...[4, 7, 8].filter(() => rollChance(0.25)),
+      ] as RuleNeighborCount[],
+      survival: [
+        ...[0].filter(() => rollChance(0.5)),
+        1, 2, 3, 4,
+        ...[6, 7].filter(() => rollChance(0.5)),
+        ...[8].filter(() => rollChance(0.25)),
+      ] as RuleNeighborCount[],
+    };
+  }
+
+  const survival = [
+    ...[0].filter(() => rollChance(0.5)),
+    1, 2, 3, 4,
+    ...[5, 6, 7].filter(() => rollChance(0.5)),
+    ...[8].filter(() => rollChance(0.3)),
+  ];
+  const dropped = rollChance(0.5) ? 6 : 7;
+
+  return {
+    birth: [
+      3, 4,
+      ...[5, 7, 8].filter(() => rollChance(0.25)),
+    ] as RuleNeighborCount[],
+    survival: (survival.includes(6) && survival.includes(7)
+      ? survival.filter((count) => count !== dropped)
+      : survival) as RuleNeighborCount[],
   };
 }
 

@@ -49,6 +49,8 @@ export type RuleTrait =
   | 'smoothing'
   | 'spaceship-rich'
   | 'strobing'
+  // Grows a symmetric geometric picture from a tiny centred seed.
+  | 'symmetric-growth'
   // Moving shapes leave lasting tracks that trails reveal as a board.
   | 'traces'
   // Live fronts sweep the grid trailing refractory bands: rings and spirals.
@@ -60,6 +62,13 @@ const MOORE8_RULE_TRAITS: Partial<
   conway: ['balanced', 'life-like'],
   '2x2': ['balanced', 'block-invariant', 'geometric'],
   '34-life': ['expanding', 'explosive', 'life-like', 'oscillator-rich', 'spaceship-rich'],
+  // Geometric survey (tiny symmetric seeds): Circuit Genesis, 9:43 at
+  // Knight, ThrillGrill, H-trees, and the parity rules grow crisp pictures;
+  // Bloomerang and B23/S0145678/C8 are crisp for 100-200 steps and then
+  // churn as symmetric mandalas. Solid islands grow amongst static fills
+  // solid; Virus, Magnezones, SnowLife, and B2/S2345 mostly stalled or
+  // churned into noise from Geometric's seeds, so they are untagged.
+  '9-43-at-knight': ['symmetric-growth'],
   amoeba: ['dense', 'organic'],
   anneal: ['complement', 'domain', 'smoothing'],
   'anti-life': ['complement', 'strobing'],
@@ -67,16 +76,18 @@ const MOORE8_RULE_TRAITS: Partial<
   // B1/S1/C5 fills the grid from any seed but churns forever: a fire, not a
   // flower, so it is not tagged `blooming`.
   'b2-s2345': ['maze'],
-  'b23-s0145678-c8': ['circuit'],
+  'b23-s0145678-c8': ['circuit', 'symmetric-growth'],
   'b23-s145678-c6': ['circuit'],
   'b23-s145678-c7': ['circuit'],
   'b25-s4': ['explosive', 'replicative'],
   bacteria: ['dense', 'organic'],
+  bloomerang: ['symmetric-growth'],
   'belzhab-sediment': ['circuit'],
   bombers: ['traces'],
   'brians-brain': ['traces'],
   // Solid round blooms whose age rings show clearly (behaviour survey).
   bugs: ['blooming'],
+  'circuit-genesis': ['symmetric-growth'],
   coagulations: ['blooming', 'dense', 'expanding', 'organic', 'saturating'],
   coral: ['blooming', 'dense', 'expanding', 'saturating'],
   'day-and-night': ['balanced', 'complement', 'domain'],
@@ -88,11 +99,11 @@ const MOORE8_RULE_TRAITS: Partial<
   fireworks: ['waves'],
   'flaming-starbows': ['waves'],
   flock: ['oscillatory', 'settling'],
-  fredkin: ['parity', 'replicative'],
+  fredkin: ['parity', 'replicative', 'symmetric-growth'],
   glissergy: ['traces'],
-  gnarl: ['branching', 'explosive', 'geometric'],
+  gnarl: ['branching', 'explosive', 'geometric', 'symmetric-growth'],
   'grounded-life': ['balanced', 'life-like'],
-  'h-trees': ['blooming', 'geometric', 'immortal'],
+  'h-trees': ['blooming', 'geometric', 'immortal', 'symmetric-growth'],
   'high-life': ['balanced', 'life-like', 'replicative'],
   holstein: ['domain'],
   iceballs: ['dense', 'diamond-growth', 'organic'],
@@ -116,7 +127,7 @@ const MOORE8_RULE_TRAITS: Partial<
   'plow-world': ['blooming', 'immortal'],
   'pseudo-life': ['balanced', 'life-like'],
   rainzha: ['waves'],
-  replicator: ['geometric', 'parity', 'replicative'],
+  replicator: ['geometric', 'parity', 'replicative', 'symmetric-growth'],
   seeds: ['explosive', 'phoenix'],
   serviettes: ['branching', 'explosive', 'phoenix'],
   'slow-blob': ['blooming'],
@@ -129,6 +140,7 @@ const MOORE8_RULE_TRAITS: Partial<
   'star-trek': ['mobile', 'spaceship-rich'],
   'star-wars': ['traces'],
   sticks: ['traces'],
+  thrillgrill: ['symmetric-growth'],
   transers: ['traces'],
   'transers-2': ['traces'],
   'walled-cities': ['compartmentalized'],

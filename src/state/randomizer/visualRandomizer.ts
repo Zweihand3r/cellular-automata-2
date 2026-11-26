@@ -1,4 +1,6 @@
 import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
+import { FRACTALS_VISUAL_TRAIL_LENGTH_RANGE } from '../../constants/visualPresets';
+import { randomInteger } from '../../utilities/randomUtils';
 import type { VisualLayers } from '../../constants/visualLayers';
 import {
   getPhaseLengthScale,
@@ -177,8 +179,14 @@ function createRandomVisualPatch(
     );
   const afterRefractoryChance =
     RANDOMIZER_CONFIG['2d'].visual.afterRefractoryChance[focus];
-  const compositionWeights =
-    RANDOMIZER_CONFIG['2d'].visual.compositionWeights[focus];
+  const { geometricStrobing } = RANDOMIZER_CONFIG['2d'].visual;
+  const strobingRuleIds: readonly string[] = geometricStrobing.ruleIds;
+  // Geometric's strobing presets are steadied by short trails.
+  const steadied = focus === 'geometric'
+    && strobingRuleIds.includes(state.rulePresetSource?.id ?? '');
+  const compositionWeights = steadied
+    ? geometricStrobing.compositionWeights
+    : RANDOMIZER_CONFIG['2d'].visual.compositionWeights[focus];
   const composition = locks.composition
     ? {
         trailOnset: state.trailOnset,
@@ -244,5 +252,9 @@ function createRandomVisualPatch(
     ...(regionBComposition !== state.regionBComposition
       ? { regionBComposition }
       : {}),
+    ...(steadied && !locks.trailLength
+      ? { trailLength: randomInteger(...FRACTALS_VISUAL_TRAIL_LENGTH_RANGE) }
+      : {}),
+    ...(steadied && !locks.trailLoop ? { trailLoop: false } : {}),
   };
 }

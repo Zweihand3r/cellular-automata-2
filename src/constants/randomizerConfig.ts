@@ -27,6 +27,35 @@ import type {
 export type RandomizerInstrumentId = RuleInstrumentId;
 type ByFocus<Focus extends string, T> = Readonly<Record<Focus, T>>;
 
+// Geometric's centred seeds: a tiny shape, one outline, nested rectangles, a
+// mesh in a centred box or across the grid, or lines (bars across the grid
+// or in a centred box, one line, or a centre cross).
+export type GeometricSeedKind =
+  | 'tiny'
+  | 'outline'
+  | 'nested'
+  | 'boxMesh'
+  | 'gridMesh'
+  | 'lines';
+export type GeometricOutlineShape = 'rectangle' | 'diamond';
+// Structured's varied seeds, beside its presets.
+export type StructuredSeedKind =
+  | 'outline'
+  | 'nested'
+  | 'nestedDiamond'
+  | 'bars'
+  | 'mesh'
+  | 'checker';
+export type FocusRuleBlend = {
+  focus: InstrumentRandomizerFocus;
+  chance: number;
+  excludedPresetIds: readonly string[];
+};
+export type GeometricRuleSeeds = {
+  kindWeights: Weights<GeometricSeedKind>;
+  outlineShapes?: readonly GeometricOutlineShape[];
+};
+
 type VisualRollConfig<Focus extends string> = {
   compositionWeights: ByFocus<Focus, Weights<VisualCompositionId>>;
   // Global and section rolls pick the recipe from their focus's weights.
@@ -96,12 +125,28 @@ type RandomizerConfig = {
         // Chance a roll uses a smaller scale than the grid's, for finer detail.
         finerChance: number;
       };
+      // Geometric rolls whose rule (Region A's preset) strobes take these
+      // compositions and short, non-looping trails.
+      geometricStrobing: {
+        ruleIds: readonly string[];
+        compositionWeights: Weights<VisualCompositionId>;
+      };
     };
     rule: RuleRollConfig<
       StandardRuleNeighborhoodId,
       NativeRuleProfileId,
       InstrumentRandomizerFocus
-    >;
+    > & {
+      // Curated and Variation anchors roll by their preset weight times
+      // these boosts in the focus.
+      curatedPresetBoosts: Partial<
+        Record<InstrumentRandomizerFocus, Readonly<Record<string, number>>>
+      >;
+      // On a share of the focus's rule rolls, take another focus's rule roll
+      // without the listed presets, when the neighbourhood is free or one
+      // that focus supports.
+      focusRuleBlends: Partial<Record<InstrumentRandomizerFocus, FocusRuleBlend>>;
+    };
     region: RegionRollConfig;
     seed: SeedRollConfig<SeedPatternId> & {
       region: {
@@ -122,6 +167,46 @@ type RandomizerConfig = {
       kaleidoscope: {
         // Ages a kaleidoscope's seed may carry; others break its symmetry.
         ageStampWeights: Weights<SeedAgeStampMode>;
+      };
+      structured: {
+        // Share of rolls that take a varied seed instead of a preset.
+        variedSeedChance: number;
+        variedKindWeights: Weights<StructuredSeedKind>;
+        // In cells, so bands keep their scale against the neighbourhood.
+        outlineThicknessRange: readonly [min: number, max: number];
+        nestedThicknessRange: readonly [min: number, max: number];
+        nestedGapRange: readonly [min: number, max: number];
+        barThicknessRange: readonly [min: number, max: number];
+        barSpacingRange: readonly [min: number, max: number];
+        meshThicknessRange: readonly [min: number, max: number];
+        meshSpacingRange: readonly [min: number, max: number];
+        checkerSizeRange: readonly [min: number, max: number];
+      };
+      geometric: {
+        // Used only when every active rule can birth from one neighbour.
+        pointSeedChance: number;
+        // Shape seed sides before matching each grid side's parity, on odd
+        // grids and on grids with an even side.
+        shapeSides: readonly number[];
+        evenGridShapeSides: readonly number[];
+        ageStampWeights: Weights<SeedAgeStampMode>;
+        seedKindWeights: Weights<GeometricSeedKind>;
+        // Presets with their own mix of seed kinds, and of outline shapes
+        // (otherwise rectangles and diamonds, or diamonds alone for rules
+        // without birth at 3).
+        ruleSeeds: Readonly<Record<string, GeometricRuleSeeds>>;
+        // Outline box as a share of each grid side (or of the shorter side
+        // for a square outline).
+        outlineScaleRange: readonly [min: number, max: number];
+        outlineSquareChance: number;
+        // Nested rectangle gap and line spacing as shares of the shorter
+        // grid side: bars and meshes across the grid, and inside a centred
+        // box, which is a share of each grid side.
+        nestedGapRange: readonly [min: number, max: number];
+        barSpacingRange: readonly [min: number, max: number];
+        gridMeshSpacingRange: readonly [min: number, max: number];
+        boxSpacingRange: readonly [min: number, max: number];
+        boxScaleRange: readonly [min: number, max: number];
       };
       maze: {
         // Share of Maze rolls that grow the maze from a small box (Bloom's
@@ -438,6 +523,42 @@ const WAVES_FAMILY_STRATEGY_WEIGHTS = {
   ember: 0,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
+// Geometric pictures grow from a tiny centred seed and mostly hold (carpets
+// and octagons freeze, mandalas churn slowly), so age draws growth rings and
+// Generations rules add their refractory bands.
+const GEOMETRIC_COMPOSITION_WEIGHTS = {
+  'base-only': 0,
+  age: 35,
+  refractory: 10,
+  trails: 0,
+  'age-refractory': 30,
+  'age-trails': 10,
+  'refractory-trails': 0,
+  'all-layers': 15,
+} as const satisfies Weights<VisualCompositionId>;
+
+// Looping age (Cycle, Loop/Fade, Plasma's Swim-loop) repeats rings out from
+// the seed; Scan and Contour suit pictures that hold, and Terrace steps the
+// rings. Recipes that only light moving fronts stay rare.
+const GEOMETRIC_FAMILY_STRATEGY_WEIGHTS = {
+  cycle: 0.18,
+  'rise-fall': 0.08,
+  'flare-echo': 0.02,
+  'loop-fade': 0.14,
+  'burn-in': 0.06,
+  divergence: 0.05,
+  polarity: 0.03,
+  heatmap: 0.03,
+  plasma: 0.08,
+  scan: 0.08,
+  contour: 0.08,
+  wake: 0.06,
+  afterimage: 0,
+  terrace: 0.05,
+  tide: 0.04,
+  ember: 0.02,
+} as const satisfies Weights<VisualFamilyStrategyId>;
+
 // Trail-led styles first; the rest stay possible.
 const WAVES_TONAL_STYLE_WEIGHTS = {
   'rise-fall': 2, fade: 2, echo: 2, flare: 1, 'flare-echo': 1, pulse: 1,
@@ -578,6 +699,9 @@ const RANDOM_TONAL_STYLE_WEIGHTS = {
 } as const satisfies Weights<TonalGradientStyleId>;
 
 const RANDOM_STATE_FAMILY_WEIGHTS = { binary: 1, generations: 1 } as const;
+const TINY_GEOMETRIC_SEEDS = {
+  kindWeights: { tiny: 1, outline: 0, nested: 0, boxMesh: 0, gridMesh: 0, lines: 0 },
+} as const;
 const RANDOM_STATE_COUNT_BAND_WEIGHTS = { short: 1, medium: 1, long: 1 } as const;
 
 // Every profile at once, Pattern profiles included: Random and the Forms
@@ -585,7 +709,7 @@ const RANDOM_STATE_COUNT_BAND_WEIGHTS = { short: 1, medium: 1, long: 1 } as cons
 const OPEN_PROCEDURAL_PROFILE_WEIGHTS = {
   balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1,
   domain: 1, phoenix: 1, parity: 1, circuit: 1, traces: 1,
-  unshaped: 1, waves: 1,
+  unshaped: 1, waves: 1, geometric: 1,
 } as const satisfies Weights<NativeRuleProfileId>;
 
 // Volume's every-profile record, Pattern generators included: Random and the
@@ -606,7 +730,7 @@ const DEFAULT_STATE_COUNT_BAND_WEIGHTS = { short: 0.68, medium: 0.24, long: 0.08
 export const RANDOMIZER_CONFIG = {
   '2d': {
     // Random and each Form come up one Randomize in eight, each Pattern one
-    // in twelve.
+    // in fourteen.
     anyFocusGroupWeights: { random: 1, form: 3, pattern: 4 },
     visual: {
       compositionWeights: {
@@ -617,6 +741,7 @@ export const RANDOMIZER_CONFIG = {
         traces: TRACES_COMPOSITION_WEIGHTS,
         domains: DOMAINS_COMPOSITION_WEIGHTS,
         waves: WAVES_COMPOSITION_WEIGHTS,
+        geometric: GEOMETRIC_COMPOSITION_WEIGHTS,
         structured: STRUCTURED_COMPOSITION_WEIGHTS,
         kaleidoscope: BROAD_COMPOSITION_WEIGHTS,
         organic: ORGANIC_COMPOSITION_WEIGHTS,
@@ -629,6 +754,7 @@ export const RANDOMIZER_CONFIG = {
         traces: TRACES_FAMILY_STRATEGY_WEIGHTS,
         domains: DOMAINS_FAMILY_STRATEGY_WEIGHTS,
         waves: WAVES_FAMILY_STRATEGY_WEIGHTS,
+        geometric: GEOMETRIC_FAMILY_STRATEGY_WEIGHTS,
         structured: STRUCTURED_FAMILY_STRATEGY_WEIGHTS,
         kaleidoscope: BROAD_FAMILY_STRATEGY_WEIGHTS,
         organic: ORGANIC_FAMILY_STRATEGY_WEIGHTS,
@@ -638,8 +764,8 @@ export const RANDOMIZER_CONFIG = {
       // less often.
       presetChance: {
         random: 0.1, maze: 0.2, bloom: 0.2, circuit: 0.2, traces: 0.2,
-        domains: 0.2, waves: 0.2, structured: 0.2, kaleidoscope: 0.2,
-        organic: 0.2,
+        domains: 0.2, waves: 0.2, geometric: 0.2, structured: 0.2,
+        kaleidoscope: 0.2, organic: 0.2,
       },
       // Presets that suit a focus beyond their recipe's weight: neon lines
       // on mazes and circuits, green rain on traces (its best match), crisp
@@ -658,6 +784,7 @@ export const RANDOMIZER_CONFIG = {
         traces: { 'digital-rain': 8, 'blood-on-snow': 2 },
         domains: { 'ocean-current-family': 2 },
         waves: { 'comet-wake': 2, ghost: 2 },
+        geometric: { cga: 2, 'light-grid': 2, 'spectrum-plasma': 2 },
         structured: {
           'handheld-green': 2, 'blueprint-scar-family': 2, 'twin-portals': 2,
           cga: 2,
@@ -683,8 +810,8 @@ export const RANDOMIZER_CONFIG = {
       // Random is even.
       afterRefractoryChance: {
         random: 0.5, maze: 0.65, bloom: 0.65, circuit: 0.65, traces: 0.25,
-        domains: 0.65, waves: 0.9, structured: 1, kaleidoscope: 0.65,
-        organic: 0.65,
+        domains: 0.65, waves: 0.9, geometric: 0.65, structured: 1,
+        kaleidoscope: 0.65, organic: 0.65,
       },
       tonal: {
         styleWeights: {
@@ -695,6 +822,7 @@ export const RANDOMIZER_CONFIG = {
           traces: TRACES_TONAL_STYLE_WEIGHTS,
           domains: DOMAINS_TONAL_STYLE_WEIGHTS,
           waves: WAVES_TONAL_STYLE_WEIGHTS,
+          geometric: GROWTH_TONAL_STYLE_WEIGHTS,
           structured: STRUCTURED_TONAL_STYLE_WEIGHTS,
           kaleidoscope: RANDOM_TONAL_STYLE_WEIGHTS,
           organic: ORGANIC_TONAL_STYLE_WEIGHTS,
@@ -702,6 +830,21 @@ export const RANDOMIZER_CONFIG = {
         refractoryChance: 0.45,
       },
       phaseLengthScale: { referenceGridSize: 500, finerChance: 0.2 },
+      // Fredkin, Replicator, and Gnarl replace nearly every cell each step;
+      // trails of the last few steps steady them, as in Volume's Fractals.
+      geometricStrobing: {
+        ruleIds: ['fredkin', 'replicator', 'gnarl'],
+        compositionWeights: {
+          'base-only': 0,
+          age: 0,
+          refractory: 0,
+          trails: 35,
+          'age-refractory': 0,
+          'age-trails': 65,
+          'refractory-trails': 0,
+          'all-layers': 0,
+        },
+      },
     },
     rule: {
       // With Prefer curated rules off, global and section rolls pick a
@@ -725,6 +868,9 @@ export const RANDOMIZER_CONFIG = {
         // The waves profile waves about as reliably as the presets; changing
         // one count of a wave rule often stops it, so Variations are off.
         waves: { curated: 0.4, variation: 0, procedural: 0.6 },
+        // The geometric profile grows symmetric pictures about as reliably
+        // as the presets; one-count Variations of the parity presets churn.
+        geometric: { curated: 0.4, variation: 0, procedural: 0.6 },
         // The Forms shape seeds, regions, and visuals, not rules; their mix
         // favours presets so the form shows on rules that hold together.
         structured: { curated: 0.55, variation: 0.3, procedural: 0.15 },
@@ -743,6 +889,8 @@ export const RANDOMIZER_CONFIG = {
         // Every neighbourhood forms domains, each with its own edge texture.
         domains: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
         waves: { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
+        // Surveyed in Moore 8, where every preset is.
+        geometric: { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
         structured: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
         kaleidoscope: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
         organic: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
@@ -757,6 +905,9 @@ export const RANDOMIZER_CONFIG = {
         domains: { binary: 1, generations: 0 },
         // Waves need refractory states.
         waves: { binary: 0, generations: 1 },
+        // Octagons and diamonds grew half as often or less with 2 states;
+        // carpets grow either way, and H-trees stays binary as a preset.
+        geometric: { binary: 0, generations: 1 },
         structured: DEFAULT_STATE_FAMILY_WEIGHTS,
         kaleidoscope: DEFAULT_STATE_FAMILY_WEIGHTS,
         organic: DEFAULT_STATE_FAMILY_WEIGHTS,
@@ -773,6 +924,8 @@ export const RANDOMIZER_CONFIG = {
         domains: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
         // 3 states never wave and 4 only half the time; 5 to 24 wave alike.
         waves: { short: 0.3, medium: 0.7, long: 0 },
+        // Octagons grew 99% of the time from 9+ states and 79% below.
+        geometric: { short: 0.3, medium: 0.45, long: 0.25 },
         structured: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
         kaleidoscope: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
         organic: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
@@ -782,31 +935,65 @@ export const RANDOMIZER_CONFIG = {
         maze: {
           balanced: 0, maze: 1, bloom: 0, 'sparse-geometry': 0,
           domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0, waves: 0,
+          geometric: 0,
         },
         bloom: {
           balanced: 0, maze: 0, bloom: 1, 'sparse-geometry': 0,
           domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0, waves: 0,
+          geometric: 0,
         },
         circuit: {
           balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0,
           domain: 0, phoenix: 0, parity: 0, circuit: 1, traces: 0, unshaped: 0, waves: 0,
+          geometric: 0,
         },
         traces: {
           balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0,
           domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 1, unshaped: 0, waves: 0,
+          geometric: 0,
         },
         domains: {
           balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0,
           domain: 1, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0, waves: 0,
+          geometric: 0,
         },
         waves: {
           balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0,
           domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0,
-          waves: 1,
+          waves: 1, geometric: 0,
+        },
+        geometric: {
+          balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0,
+          domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0,
+          waves: 0, geometric: 1,
         },
         structured: OPEN_PROCEDURAL_PROFILE_WEIGHTS,
         kaleidoscope: OPEN_PROCEDURAL_PROFILE_WEIGHTS,
         organic: OPEN_PROCEDURAL_PROFILE_WEIGHTS,
+      },
+      // Circuit Genesis grows a crisp picture from nearly any vertical or
+      // horizontal seed, so Geometric picks it on about a third of its
+      // curated rolls (half the picks are Generations presets, five of them).
+      curatedPresetBoosts: {
+        geometric: { 'circuit-genesis': 6 },
+      },
+      // Structured's seeds suit Geometric's rules (Structured seed survey:
+      // 50-93% grew a crisp picture or a mandala, against about 20% for
+      // other presets), so Structured takes Geometric's rule roll on 40% of
+      // its rolls. Presets that need Geometric's tiny seeds flicker, die, or
+      // fill solid on Structured's.
+      focusRuleBlends: {
+        structured: {
+          focus: 'geometric',
+          chance: 0.4,
+          excludedPresetIds: [
+            '9-43-at-knight',
+            'b23-s0145678-c8',
+            'fredkin',
+            'gnarl',
+            'replicator',
+          ],
+        },
       },
     },
     region: {
@@ -816,6 +1003,8 @@ export const RANDOMIZER_CONFIG = {
         random: 0.5, structured: 2 / 3, kaleidoscope: 1, maze: 2 / 3,
         bloom: 2 / 3, circuit: 2 / 3, traces: 2 / 3, domains: 2 / 3,
         waves: 2 / 3, organic: 2 / 3,
+        // Centred layouts keep a geometric picture symmetric.
+        geometric: 1,
       },
       equalAreaChance: 0.65,
       // Region B shows its own composition on this share of rolls and
@@ -824,12 +1013,12 @@ export const RANDOMIZER_CONFIG = {
       ownCompositionChance: {
         random: 0.35, structured: 0.5, kaleidoscope: 0.5, maze: 0.5,
         bloom: 0.5, circuit: 0.5, traces: 0.5, domains: 0.5, waves: 0.5,
-        organic: 0.5,
+        organic: 0.5, geometric: 0.5,
       },
       equalAspectChance: {
         random: 0.5, maze: 0.9, bloom: 0.9, circuit: 0.75, traces: 0.75,
         domains: 0.75, waves: 0.75, structured: 0.9, kaleidoscope: 0.75,
-        organic: 0.75,
+        organic: 0.75, geometric: 0.9,
       },
       layoutWeights: {
         random: {
@@ -854,6 +1043,20 @@ export const RANDOMIZER_CONFIG = {
           diamond: 1,
           rings: 1,
           spokes: 1,
+          'clustered-noise': 0,
+          marble: 0,
+          cracks: 0,
+        },
+        // Centred shapes and rings, which share the picture's symmetry.
+        geometric: {
+          line: 0,
+          band: 0,
+          wave: 0,
+          ellipse: 1,
+          rectangle: 1,
+          diamond: 1,
+          rings: 1,
+          spokes: 0,
           'clustered-noise': 0,
           marble: 0,
           cracks: 0,
@@ -995,6 +1198,78 @@ export const RANDOMIZER_CONFIG = {
         ageStampWeights: {
           none: 0.6, radial: 0.4, random: 0, horizontal: 0, vertical: 0, diagonal: 0,
         },
+      },
+      // Structured seed survey (9 Geometric presets, 30 generated Geometric
+      // rules, and 20 other presets on 80 seeds): under Geometric rules,
+      // outlines 1-6 cells thick grew a crisp picture or a mandala 90-94% of
+      // the time, nested rectangles 91% at gaps of 10 or more (72% at 4),
+      // nested diamonds 83% (mostly mandalas), checkerboards 61-80%, meshes
+      // 24-48 apart 57-71%, and bars 40-60% plus regular stripes. Thickness
+      // barely mattered. Nested ellipses churned into noise half the time, so
+      // they are left out. Other presets did no worse on these seeds.
+      structured: {
+        variedSeedChance: 0.5,
+        variedKindWeights: {
+          outline: 0.25, nested: 0.2, nestedDiamond: 0.05, bars: 0.2, mesh: 0.15, checker: 0.15,
+        },
+        outlineThicknessRange: [1, 6],
+        nestedThicknessRange: [1, 4],
+        nestedGapRange: [8, 24],
+        barThicknessRange: [1, 6],
+        barSpacingRange: [6, 40],
+        meshThicknessRange: [1, 3],
+        meshSpacingRange: [24, 48],
+        checkerSizeRange: [4, 12],
+      },
+      // One tiny centred shape. Diamonds and octagons need one 3+ cells wide
+      // on odd sides, and never grew from a single cell or a 2x2 block; on
+      // even sides 4-cell shapes stalled octagons, Bloomerang, and
+      // ThrillGrill, so an even side takes 6 or 8 (geometric survey).
+      // Carpets grow from any of them, a single cell included. A stamp on a
+      // few seed cells is gone after the first step.
+      // Large centred seeds 1 cell thick grew a crisp picture or a mandala as
+      // often (geometric large-seed survey): rectangle and diamond outlines
+      // 85-96% (smaller ones crisper), nested rectangles 87-90%, a mesh in a
+      // centred box 94%. Nested diamonds and ellipses churned into fine
+      // noise, ellipse outlines read as rings, and full-grid meshes tile the
+      // grid like wallpaper, so none of them is used in the shared mix.
+      // Circuit Genesis grew crisp pictures from every vertical or
+      // horizontal seed (Circuit Genesis seed survey): single lines, bars
+      // across the grid or in a box, a centre cross, meshes 32-64 apart,
+      // rectangle outlines, and nested rectangles. Large diamonds turn busy.
+      geometric: {
+        pointSeedChance: 0.35,
+        shapeSides: [3, 5, 7],
+        evenGridShapeSides: [5, 7],
+        ageStampWeights: {
+          none: 1, radial: 0, random: 0, horizontal: 0, vertical: 0, diagonal: 0,
+        },
+        seedKindWeights: {
+          tiny: 0.5, outline: 0.3, nested: 0.1, boxMesh: 0.1, gridMesh: 0, lines: 0,
+        },
+        ruleSeeds: {
+          // Large seeds kill 9:43 at Knight, churn B23/S0145678/C8 into
+          // noise, leave Gnarl as sparse dots, and break up Fredkin's and
+          // Replicator's copies.
+          '9-43-at-knight': TINY_GEOMETRIC_SEEDS,
+          'b23-s0145678-c8': TINY_GEOMETRIC_SEEDS,
+          fredkin: TINY_GEOMETRIC_SEEDS,
+          gnarl: TINY_GEOMETRIC_SEEDS,
+          replicator: TINY_GEOMETRIC_SEEDS,
+          'circuit-genesis': {
+            kindWeights: {
+              tiny: 0.15, outline: 0.15, nested: 0.15, boxMesh: 0.1, gridMesh: 0.15, lines: 0.3,
+            },
+            outlineShapes: ['rectangle'],
+          },
+        },
+        outlineScaleRange: [0.25, 0.8],
+        outlineSquareChance: 0.3,
+        nestedGapRange: [0.05, 0.14],
+        barSpacingRange: [0.07, 0.3],
+        gridMeshSpacingRange: [0.15, 0.3],
+        boxSpacingRange: [0.09, 0.15],
+        boxScaleRange: [0.4, 0.7],
       },
       // Maze rules grow from small seeds like blooms, so some rolls show a
       // maze spreading from anywhere on the grid rather than one that is
