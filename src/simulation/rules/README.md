@@ -61,6 +61,14 @@ region outline. The shared implementation is
 [ruleSplitConfiguration.ts](../engine/ruleSplitConfiguration.ts) and
 [ruleSplitUniforms.ts](../engine/core/ruleSplitUniforms.ts).
 
+The shape a layout draws is Region A and its surroundings are Region B: the
+inside of an ellipse, rectangle, or diamond, the band, rings, spokes, noise
+clusters, marble veins, and crack lines. Their size, thickness, and density
+parameters therefore measure Region A. Line and Wave divide the grid into two
+sides with no drawn shape. Invert regions swaps either. Snapshots saved
+before this convention keep version 20 by the user's choice and load with
+Region A and B swapped on drawn-shape layouts.
+
 Spokes includes signed Twist: zero gives straight wedges and nonzero values
 give spirals. Count supports 1..32 arms; Thickness remains an angular duty
 fraction. Twist measures pattern cycles per shorter grid side in Equal aspect

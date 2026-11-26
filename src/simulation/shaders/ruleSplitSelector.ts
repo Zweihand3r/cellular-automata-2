@@ -170,11 +170,18 @@ ${createOrganicHashFunction()}`;
       return unreachableSelectorKind(selectorKind);
   }
 
+  // Region B is where the signed distance is non-negative. Line and Wave
+  // split the grid into two sides; every other layout draws a shape (an
+  // area, band, rings, spokes, clusters, veins, or cracks), which is Region A
+  // unless inverted.
+  const drawsRegionA = selectorKind !== 'analytic-line'
+    && selectorKind !== 'analytic-wave';
+
   return /* glsl */ `
 ${helperFunctions}
 float ruleSplitSignedDistanceForPosition(vec2 position) {
 ${distanceExpression}
-  return mix(signedDistance, -signedDistance, step(0.5, ruleSplitInverted));
+${drawsRegionA ? '  signedDistance = -signedDistance;\n' : ''}  return mix(signedDistance, -signedDistance, step(0.5, ruleSplitInverted));
 }
 `;
 }
