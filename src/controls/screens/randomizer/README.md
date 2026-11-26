@@ -10,7 +10,7 @@ Randomize selector offers Any/Curated/Variations/Procedural (the internal rule
 `mode`), instrument strategy is labelled Focus, the visual family strategy is
 labelled Recipe, and layer gradient strategies are labelled Styles. Focus options differ per instrument (2D has Any and Random,
 then a Forms group of Structured, Kaleidoscope, and Organic and a Patterns group
-of Maze, Bloom, Circuit, Traces, Domains, and Waves; Volume has Any and Random,
+of Maze, Bloom, Circuit, Traces, Islands, Waves, and Geometric; Volume has Any and Random,
 then a Forms group of Structured, Kaleidoscope, and Organic and a Patterns group
 of Crystal, Bursts, and Fractals), so 2D and Volume wrappers pass their own
 option list to the shared Focus views. Focus selects show groups as labelled

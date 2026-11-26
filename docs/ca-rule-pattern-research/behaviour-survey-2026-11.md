@@ -168,9 +168,10 @@ consecutive frames for the worm candidates. Verdicts:
    and Maze (Mazectric with Mice and Land Rush added, per-rule seed skips,
    and small seeds on 40% of rolls); H-trees stays in Bloom with its usual
    seeds and should also join the geometric focus with single-cell seeds.
-2. Decide new focuses: Islands (SediMental, Solid islands). Geometric was
-   built on 2026-11-26 (see Geometric findings below); Worms was built and
-   then dropped as too narrow (see Worms findings below).
+2. New focuses: Geometric was built on 2026-11-26 (see Geometric findings
+   below); Islands replaced Domains on 2026-11-27 (see Islands survey
+   below); Worms was built and then dropped as too narrow (see Worms
+   findings below).
 3. The body-tracking motion measure from the Worms work can find movers in
    later surveys without a visual pass.
 
@@ -355,6 +356,79 @@ parity presets flickered. Structured now takes Geometric's rule roll on 40%
 of rule rolls (without those presets) and a varied seed on half its seed
 rolls; through the store, good rolls rose from 44 to 109 of 240 and rolls
 that never grew fell from 65 to 33.
+
+## Islands survey (2026-11-27)
+
+Domains rolled only Soft Clusters or Large Islands (46% and 52% land, a
+narrow scale range), so its boards looked alike. Twenty-two rules grew from
+65 full-grid seeds on 257×145 for 4,000 steps (1,430 runs): Anneal, Day &
+Night, Holstein, 9 generated `domain` rules (3 each in Von Neumann 4, Von
+Neumann 12, and Moore 24), and 10 blob or island candidates; seeds were noise
+at 15–65% land and scales 1–48, and bars, checkerboards, rings, nested
+rectangles, and spokes with bands as wide as their gaps. Snapshots measured
+land share, 4-connected components of land and sea, feature width, and
+activity, classed as islands (the minority in 3+ blobs inside one sea),
+landmass, territories (both phases percolate), patches, grain, churn, or one
+side gone.
+
+**Domain rules.** Every domain board runs one life cycle: mottled noise,
+continents with bays and lakes, then one or two large islands that round off
+and shrink as the dead grid edge eats land; by step 4,000 one side was gone
+on 48–89% of seeds per rule. The seed matters mostly in the first few hundred
+steps. Land share decides survival: at step 1,000 one side was gone on 71% of
+seeds with 42% land, 36% at 46%, 10% at 50%, 3% at 54%, and none at 58–65%.
+Coarse noise (24–48) starts as continents and held both sides longer than
+fine noise (a third lost by step 1,000 at scales 1–3). Rings and nested
+rectangles grew symmetric island chains and diamond contours and never lost
+a side by step 1,000; Anneal froze on a checkerboard, which Day & Night broke
+into islands; bars and spokes mostly died. Generated domain rules in each
+neighbourhood behaved like the presets with their own coastline texture.
+
+**Island candidates.** SediMental grew octagonal islands that merge and hold
+still (islands on about half its seeds). Majority froze at once into dots or
+camouflage. Solid islands grow amongst static and Slow Blob filled the grid
+with land pocked by pinhole lakes; Amoeba, Cheerios, Lava, Coagulations,
+Iceballs, and Bugs churned or turned to grain.
+
+**Islands focus.** Domains became Islands: domain rules on noise with
+50–65% land at scales rolled evenly on a log scale up to a third of the
+shorter side (rings, nested rectangles, or a Day & Night checkerboard on 15%
+of rolls), and SediMental on a quarter of rule rolls with noise at 28–45%
+land and scales 1–6 (through the store it died on 14 of 19 fine-noise rolls
+under 25%). Through the store (385×217, Prefer curated rules off), 109 of 120
+rolls with the neighbourhood kept on Moore 8 and 104 of 120 with it free
+showed islands, landmasses, or territories at step 1,000, and none lost a
+side by then.
+
+**Retune: blobs (2026-11-27).** In the app, fine noise at lower-mid density
+merged into one big blob, and Anneal stayed unchanged on nested rectangles.
+The "territories" class above counted one blob in a sea as territory, so a
+second pass at 385×217 (Anneal, Day & Night, Holstein, and one generated
+`domain` rule per other neighbourhood; noise at 50–70% land and scales
+1–48; 500 and 1,000 steps) counted only land and sea pieces over 0.5% of the
+grid. Fine noise (scales 1–3) at 50–58% land merged into one blob within 500
+steps on most rules; 58–70% land at scales of 6 and up kept many islands and
+lakes. Day & Night kept many pieces on 16 of 16 such seeds at step 1,000 and
+Anneal 11 of 16; Holstein (4 of 16) and the generated rules (1–3 of 16)
+merged into blobs on most. Anneal froze at step 1 or 2 on nested rectangles,
+checkerboards, and bars, and kept moving only on rings. Islands now takes
+58–70% land at scales from 6 cells, gives Anneal rings only, boosts Holstein
+down to a quarter (with Procedural cut to 10%, since in Moore 8 it only
+finds the three presets), and weights a free neighbourhood toward Moore 8
+and Von Neumann 12. Through the store (Moore 8 kept), 75 of 91 domain-rule
+rolls kept many pieces or two at step 1,000.
+
+**Retune: SediMental (2026-11-27).** In the app, SediMental's islands
+collected sediment into one mass on some rolls (40% land at scale 3) and
+took much longer at scale 20. A sweep at 385×217 (28–48% land, scales 1–40,
+3,000 steps) agreed: at scales 3–6 land merged into one mass over 70–90% of
+the grid within 250 steps; at scale 1 it died under 36% land or merged
+above; at scales 14–40 and 28–40% land it stayed at 20–50% of the grid in
+many islands, no piece over a third of the land, through step 3,000; at 44%
+and up even coarse noise merged in time. Through the store at scales 14–40,
+rolls merged by step 1,000 on 0 of 18 at 28–31% land, 6 of 33 at 32–37%, and
+4 of 11 at 38–40%, so SediMental now takes 28–36% land at scales 14–40: 2 of
+38 store rolls merged by step 1,000, none by 500, and none died.
 
 ## Appendix: per-preset measures
 

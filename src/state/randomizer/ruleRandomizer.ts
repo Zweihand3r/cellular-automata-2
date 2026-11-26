@@ -1,5 +1,6 @@
 import {
   RANDOMIZER_CONFIG,
+  type FocusPresetShare,
   type FocusRuleBlend,
 } from '../../constants/randomizerConfig';
 import {
@@ -67,7 +68,11 @@ type FocusRuleOptions = {
 };
 
 type FocusRuleRandomizationOptions = RuleRandomizationOptions
-  & FocusRuleOptions;
+  & FocusRuleOptions
+  & {
+    // Region B's roll, which keeps Region A's preset share (below).
+    regionB?: boolean;
+  };
 
 type InstrumentRuleRandomizerResult =
   RuleRandomizerResult<'2d', RuleNeighborhoodId>;
@@ -88,7 +93,7 @@ const FOCUS_CURATED_RULE_TRAITS: Readonly<
   bloom: ['blooming'],
   circuit: ['circuit'],
   traces: ['traces'],
-  domains: ['domain'],
+  islands: ['domain'],
   waves: ['waves'],
   geometric: ['symmetric-growth'],
 };
@@ -123,7 +128,7 @@ export function createFocusRegionBRulePatch(
 ): Partial<InstrumentState> {
   const createResult = () => createFocusRuleRandomizerResult(
     state,
-    { ...options, randomizeNeighborhood: false },
+    { ...options, randomizeNeighborhood: false, regionB: true },
     random,
   );
   let result = createResult();
@@ -195,13 +200,20 @@ function createRuleRandomizerResult(
 
 // The neighbourhood is chosen before the source so thin catalogue coverage
 // cannot skew it; a neighbourhood without anchors uses the focus profile.
-// Some focuses take another focus's rule roll on a share of their rolls
-// (`rule.focusRuleBlends`).
+// Some focuses pick a preset outright (`rule.focusPresetShares`) or take
+// another focus's rule roll (`rule.focusRuleBlends`) on a share of their
+// rolls.
 function createFocusRuleRandomizerResult(
   state: InstrumentState,
   options: FocusRuleRandomizationOptions,
   random: RandomSource = Math.random,
 ): InstrumentRuleRandomizerResult | undefined {
+  const sharedPreset = selectFocusSharedPreset(state, options, random);
+
+  if (sharedPreset !== undefined) {
+    return createCuratedRuleRandomizerResult(sharedPreset);
+  }
+
   const blend = resolveFocusRuleBlend(state, options, random);
 
   return blend
@@ -212,6 +224,40 @@ function createFocusRuleRandomizerResult(
         blend.excludedPresetIds,
       )
     : rollFocusRule(state, options, random);
+}
+
+// A shared preset rolls only when the neighbourhood is free or already the
+// preset's. Seeds follow Region A's preset, so Region B takes a shared preset
+// exactly when Region A has one: Islands never pairs SediMental's sparse seed
+// with a domain rule, or a domain rule's dense seed with SediMental.
+function selectFocusSharedPreset(
+  state: InstrumentState,
+  options: FocusRuleRandomizationOptions,
+  random: RandomSource,
+): StandardRuleCatalogEntry | undefined {
+  const shares: Partial<Record<InstrumentRandomizerFocus, FocusPresetShare>> =
+    RANDOMIZER_CONFIG['2d'].rule.focusPresetShares;
+  const share = shares[options.focus];
+
+  if (share === undefined) {
+    return undefined;
+  }
+
+  const regionAShared = share.presetIds.includes(state.rulePresetSource?.id ?? '');
+
+  if (options.regionB ? !regionAShared : random() >= share.chance) {
+    return undefined;
+  }
+
+  const neighborhoodId = getRuleNeighborhoodId(state.ruleNeighborhoodMask);
+  const candidates = RULE_CATALOG.filter((entry) =>
+    share.presetIds.includes(entry.id)
+    && entry.randomizer.enabled
+    && (options.randomizeNeighborhood || entry.neighborhoodId === neighborhoodId));
+
+  return candidates.length > 0
+    ? candidates[Math.floor(random() * candidates.length)]
+    : undefined;
 }
 
 // A blend applies only when the neighbourhood is free or a kept one the

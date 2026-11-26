@@ -1,5 +1,6 @@
 import {
   RANDOMIZER_CONFIG,
+  type IslandsShapeKind,
   type GeometricOutlineShape,
   type GeometricRuleSeeds,
   type GeometricSeedKind,
@@ -104,18 +105,6 @@ const TRACES_SEED_PRESET_IDS = new Set([
 ]);
 const TRACES_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
   TRACES_SEED_PRESET_IDS.has(preset.id),
-);
-
-// Domain rules treat live and dead alike, so the seed's balance decides the
-// territories. Clustered noise near half keeps that balance; fine noise away
-// from 50%, a seed box ringed by dead cells, or the usual density jitter
-// lets one side take the grid. Domains seeds are full-grid and unmutated.
-const DOMAINS_SEED_PRESET_IDS = new Set([
-  'soft-clusters',
-  'large-islands',
-]);
-const DOMAINS_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
-  DOMAINS_SEED_PRESET_IDS.has(preset.id),
 );
 
 // Ordered, geometric seeds: bars, rectangles, single lines, starbursts,
@@ -260,6 +249,10 @@ const STRUCTURED_OUTLINE_PRESETS = [
 const NESTED_DIAMONDS_PRESET = findSeedPreset('nested-diamonds');
 const CHECKER_BLOCKS_PRESET = findSeedPreset('checker-blocks');
 
+// Bases for Islands' seeds.
+const SOFT_CLUSTERS_PRESET = findSeedPreset('soft-clusters');
+const BULLSEYE_PRESET = findSeedPreset('bullseye');
+
 type GeometricSeed = { presets: readonly SeedPreset[]; region: SeedRegion };
 
 // Blooms that birth from three neighbours (the Life without Death family,
@@ -311,11 +304,8 @@ export function createFocusSeedPatch(
       return createPresetPoolSeedPatch(state, locks, CIRCUIT_SEED_PRESETS);
     case 'traces':
       return createPresetPoolSeedPatch(state, locks, TRACES_SEED_PRESETS);
-    case 'domains':
-      return createPresetPoolSeedPatch(state, locks, DOMAINS_SEED_PRESETS, {
-        mutationChance: 0,
-        region: createFullSeedRegion(state.gridMetrics),
-      });
+    case 'islands':
+      return createIslandsSeedPatch(state, locks);
     case 'waves':
       return createPresetPoolSeedPatch(state, locks, WAVES_SEED_PRESETS);
     case 'geometric':
@@ -384,6 +374,86 @@ function createBloomSeedPatch(
     locks,
     pointSeed ? POINT_SEED_PRESETS : selectBloomSeedPresets(state, birthsFromOne),
     { region: createBloomSeedRegion(state.gridMetrics, pointSeed) },
+  );
+}
+
+// Islands: SediMental (`seed.islands.smallIslandRuleIds`, read from Region
+// A's preset) grows small islands from sparse noise; domain rules treat land
+// and sea alike and coarsen balanced land into a few large islands. The dead
+// grid edge slowly eats land, so large-island seeds start with more land than
+// sea, and fine noise merges into one blob, so their noise starts coarse.
+// Some take rings, nested rectangles, or a checkerboard, by preset
+// (`seed.islands.ruleShapeKinds`). Seeds fill the grid without mutation: a
+// box ringed by sea or density jitter lets one side win.
+function createIslandsSeedPatch(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+): Partial<InstrumentState> {
+  const config = RANDOMIZER_CONFIG['2d'].seed.islands;
+  const smallIslandRuleIds: readonly string[] = config.smallIslandRuleIds;
+  const ruleShapeKinds: Readonly<Record<string, readonly IslandsShapeKind[] | undefined>> =
+    config.ruleShapeKinds;
+  const presetId = state.rulePresetSource?.id ?? '';
+  const shapeKinds = (Object.hasOwn(ruleShapeKinds, presetId)
+    ? ruleShapeKinds[presetId]
+    : undefined) ?? config.shapeKinds;
+  const largeScaleMax = Math.max(
+    config.largeScaleMin,
+    Math.round(getShorterSide(state.gridMetrics) * config.largeScaleShareMax),
+  );
+  const preset = smallIslandRuleIds.includes(presetId)
+    ? createIslandsNoisePreset(state, config.smallDensityRange, config.smallScaleRange)
+    : rollChance(config.shapeChance)
+      ? createIslandsShapePreset(shapeKinds)
+      : createIslandsNoisePreset(
+          state,
+          config.largeDensityRange,
+          [config.largeScaleMin, largeScaleMax],
+        );
+
+  return createPresetPoolSeedPatch(state, locks, [preset], {
+    mutationChance: 0,
+    region: createFullSeedRegion(state.gridMetrics),
+  });
+}
+
+// Scale rolls evenly on a log scale, so fine and coarse noise are as likely.
+// An inverted seed flips the density, so the land share holds.
+function createIslandsNoisePreset(
+  state: InstrumentState,
+  densityRange: readonly [min: number, max: number],
+  [minScale, maxScale]: readonly [min: number, max: number],
+): SeedPreset {
+  const density = randomInteger(...densityRange);
+  const scale = Math.round(
+    Math.exp(randomFloat(Math.log(minScale), Math.log(Math.max(minScale, maxScale)))),
+  );
+
+  return withPresetParameters(SOFT_CLUSTERS_PRESET, () => ({
+    density: state.seedInverted ? 100 - density : density,
+    scale,
+  }));
+}
+
+// Bands as wide as their gaps keep land and sea about even.
+function createIslandsShapePreset(kinds: readonly IslandsShapeKind[]): SeedPreset {
+  const config = RANDOMIZER_CONFIG['2d'].seed.islands;
+  const kind = choose(kinds);
+
+  if (kind === 'checker') {
+    const size = randomInteger(...config.checkerSizeRange);
+
+    return withPresetParameters(
+      CHECKER_BLOCKS_PRESET,
+      () => ({ cellHeight: size, cellWidth: size }),
+    );
+  }
+
+  const size = randomInteger(...config.bandSizeRange);
+
+  return withPresetParameters(
+    kind === 'rings' ? BULLSEYE_PRESET : NESTED_RECTANGLES_PRESET,
+    () => ({ gap: size, thickness: size }),
   );
 }
 

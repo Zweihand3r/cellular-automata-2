@@ -59,7 +59,7 @@ export const RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS: readonly RandomizerFocusOption
     ['bloom', 'Bloom'],
     ['circuit', 'Circuit'],
     ['traces', 'Traces'],
-    ['domains', 'Domains'],
+    ['islands', 'Islands'],
     ['waves', 'Waves'],
     ['geometric', 'Geometric'],
   ],

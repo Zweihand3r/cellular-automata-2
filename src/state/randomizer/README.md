@@ -31,14 +31,14 @@ A family with N presets of weight W has total weight N × W; this is not a fixed
 marginal family share. Adding a preset changes its effective probability.
 
 Seed adapters own focus subsets (Structured, Kaleidoscope, Organic, Maze, Bloom,
-Circuit, Traces, Domains, Waves, Geometric, and Volume's Structured, Kaleidoscope, Organic,
+Circuit, Traces, Islands, Waves, Geometric, and Volume's Structured, Kaleidoscope, Organic,
 Crystal, Bursts, and Fractals) and lock targets. Resolve variant/pattern/source
 fallback pools before weighting. A nonempty all-zero pool is a configuration
 error, including for locked patterns; never relax a target or expand focus
 eligibility to
 recover. Fixed/image retention, region clamping, parameter
 mutation/stabilization, and application remain in their owners. Per-call
-`mutationChance` overrides remain supported; Domains passes 0.
+`mutationChance` overrides remain supported; Islands passes 0.
 
 Variant is tied to Mode in both instruments ([lockPolicy.ts](lockPolicy.ts) and
 its Volume twin): locking Variant also locks Mode at once, and unlocking Mode
@@ -67,7 +67,7 @@ matched roll would. Forms (Structured, Kaleidoscope, Organic) promise an
 arrangement: they leave the rule open with no exclusions and shape seeds,
 regions, and visuals. Structured orders them, Kaleidoscope keeps them symmetric,
 and Organic softens them. A Form can therefore grow a maze or waves; only
-Patterns promise a behaviour. Patterns (Maze, Bloom, Circuit, Traces, Domains,
+Patterns promise a behaviour. Patterns (Maze, Bloom, Circuit, Traces, Islands,
 Waves, Geometric) shape every unlocked section toward one kind of behaviour. No focus
 bypasses locks, retained fixed/image seeds, or the current region on/off state.
 2D offers Any (the default, a matched roll), Random, and both groups; Volume
@@ -84,7 +84,7 @@ Form, and each Pattern (Crystal, Bursts, Fractals) come up one Randomize in
 seven where all are supported). Both instruments share the picking
 ([anyFocus.ts](anyFocus.ts)). Focuses that do not support the neighbourhood the roll keeps then drop out and
 the rest keep their relative odds, so a locked Von Neumann 4 picks Random, a
-Form, or Domains (about 14%) rather than handing Domains the whole Patterns
+Form, or Islands (about 14%) rather than handing Islands the whole Patterns
 share; a custom mask picks Random, Structured, Organic, or (when the mask is
 mirror-symmetric) Kaleidoscope. Every full Randomize and every Randomizer screen
 section roll (or its home-panel shortcut) records the focus it used
@@ -108,7 +108,7 @@ Each 2D focus supports the neighbourhoods its `rule.neighborhoodWeights` give
 weight ([focusSupport.ts](focusSupport.ts)); Random and the Forms support every
 one, custom masks included, except that Kaleidoscope needs a custom mask to be
 mirror-symmetric (left-right and top-bottom). Maze, Bloom, Circuit, Traces,
-Waves, and Geometric support Moore 8 only, and Domains the four standard neighbourhoods. A free
+Waves, and Geometric support Moore 8 only, and Islands the four standard neighbourhoods. A free
 neighbourhood is drawn from those weights, so it is always supported. A roll
 that keeps an unsupported one uses Random for every section it rolls (rule,
 Region B, layout, seed, visuals) and leaves the Focus selection as it is. Global
@@ -315,22 +315,44 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   Seeds are fine noise; clustered noise often stalls generated rules.
   Visuals are trail-led, trails usually start at death, and styles favour
   long unlooped trails with a few looping ones.
-- **Domains (2D):** live and dead territories that keep merging from
-  balanced noise; binary only, since Generations versions die out. Rules
-  are live/dead symmetric: swapping live and dead cells gives the same rule,
-  so neither side is favoured and the seed's balance decides the picture.
+- **Islands (2D):** land and sea. Large islands come from domain rules:
+  live/dead symmetric rules (swapping live and dead cells gives the same
+  rule) that coarsen balanced land into a few large islands, which round off
+  and shrink as the dead grid edge slowly eats land. Small islands come from
+  SediMental, which grows octagonal islands that merge and hold still.
   Curated anchors are presets tagged `domain` (Anneal, Day & Night,
-  Holstein, all Moore 8). Majority freezes at once, and Stains, Walled
-  Cities, and Assimilation freeze, flood, or churn, so they are untagged.
-  Procedural is the `domain` profile, which in Moore 8 only finds those
-  presets. Variations are off: one changed count breaks the symmetry and one
-  side takes the grid. All four standard neighbourhoods are supported, each
-  with its own edge texture. Seeds are Soft Clusters or Large Islands on the
-  full grid with no parameter mutation: fine noise away from 50%, a seed box
-  ringed by dead cells, or density jitter lets one side win. Over a few
-  thousand steps the dead grid edge still slowly wins. Visuals colour both
-  sides (age and trails), and about two rolls in three loop age, trails, or
-  both, drawing contour rings where borders moved.
+  Holstein, all Moore 8); Procedural is the `domain` profile, which in Moore
+  8 only finds those presets, binary only since Generations versions die
+  out, and kept to 10% of rolls so curated boosts set the preset mix.
+  Holstein merges noise into one or two blobs, so its weight is boosted
+  down to a quarter (`rule.curatedPresetBoosts`). Variations are off: one
+  changed count breaks the symmetry and one side takes the grid. A quarter
+  of rule rolls pick SediMental outright (`rule.focusPresetShares`) when the
+  neighbourhood is free or Moore 8. Seeds follow Region A's rule, so Region
+  B takes SediMental exactly when Region A has it and otherwise a domain
+  rule. Majority freezes at once; Stains, Walled
+  Cities, Assimilation, Solid islands grow amongst static, Slow Blob, and
+  other blob rules freeze, fill with pinhole lakes, or churn, so none is
+  used. All four standard neighbourhoods are supported, each with its own
+  coastline texture, but a free neighbourhood favours Moore 8 and Von
+  Neumann 12: generated rules in Von Neumann 4 and Moore 24 mostly merge
+  into blobs. Seeds fill the grid without mutation (`seed.islands`; a box
+  ringed by sea or density jitter lets one side win). SediMental takes noise
+  with 28–36% land and features 14–40 cells across: its islands collect
+  sediment, and finer or denser noise merged into one mass within a few
+  hundred steps (fine noise under 36% land died out). Domain rules take
+  noise with 58–70% land, more land than sea so the
+  edge does not win early, at feature sizes rolled evenly on a log scale
+  from 6 cells to a third of the shorter side: finer noise or less land
+  merged into one blob within a few hundred steps. On 15% of rolls they take
+  a shape with 6–16 cell bands and equal gaps, by preset
+  (`seed.islands.ruleShapeKinds`): centred rings for Anneal, which freezes
+  at once on any rectangular seed; rings, nested rectangles, or a
+  checkerboard of 16–32 cell squares for Day & Night; rings or nested
+  rectangles otherwise. An inverted seed flips the density, so the land
+  share holds. Visuals colour
+  both sides (age and trails), and about two rolls in three loop age,
+  trails, or both, drawing coastline rings where shores moved.
 - **Waves (2D):** excitable media: thin live fronts sweep the grid trailing
   refractory bands as rings and spirals. Curated anchors are presets tagged
   `waves` (Spirals, Xtasy, RainZha, Flaming Starbows, Fireworks, all Moore
@@ -442,8 +464,11 @@ the measure, but good in the app); large diamonds grew busy mandalas.
 Survey hit rates at 384×216 (scratch surveys; the measures are strict and miss
 some boards a viewer would accept): Maze 93–95%; Traces 57% with Prefer curated
 rules on and 47% with it off; Circuit about 84% of rolls neither flood nor die
-out; Domains 120 of 120 rolls form territories at 1,000 steps, and 88 still have
-both sides at 4,000; Waves 90 of 120 pass the wave measure (generated rules 34
+out; Islands (385×217, Prefer curated rules off, neighbourhood kept on Moore 8):
+no roll lost a side by 1,000 steps, and of 91 domain-rule rolls 81 kept three or
+more islands or lakes (or two) at 500 steps and 75 at 1,000, counting pieces
+over 0.5% of the grid (Anneal 34 of 37, Day & Night 37 of 41, Holstein 4 of 13;
+with a free neighbourhood 61 of 89); Waves 90 of 120 pass the wave measure (generated rules 34
 of 38), and most misses are Fireworks and Spirals rolls that read as waves but
 fall under its thresholds; 3 died out. Structured varies widely by design. A
 Structured seed survey (9 Geometric presets, 30 generated Geometric rules, and
@@ -529,7 +554,7 @@ focus. Tonal style shuffles use Random's tonal weights. Each focus leans toward
 the recipes its patterns show best, as the comments beside its weights say:
 Maze and Bloom (separate records) loop age and add Scan, Contour, and Wake;
 Circuit and Structured favour crisp sweeps and Terrace; Traces favours Ember
-and Afterimage; Domains and Organic favour looping styles and Tide; Waves
+and Afterimage; Islands and Organic favour looping styles and Tide; Waves
 favours Wake and Afterimage; Geometric loops age and adds Scan, Contour, and
 Terrace. Scan and Contour (streaks and birth lines) roll
 only in focuses whose patterns hold still (2D Maze, Bloom, Circuit,

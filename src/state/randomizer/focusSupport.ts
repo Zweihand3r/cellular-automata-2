@@ -102,7 +102,7 @@ export function resolveKnownRollFocus(
 
 // Any picks one focus per Randomize by fixed shares (anyFocus.ts). Focuses
 // that do not support the neighbourhood the roll keeps drop out, so a locked
-// Von Neumann 4 does not hand Domains the whole Patterns share. Random
+// Von Neumann 4 does not hand Islands the whole Patterns share. Random
 // supports every neighbourhood, so one focus is always eligible.
 export function pickAnyFocus(
   mask: RuleNeighborhoodMask,

@@ -46,6 +46,11 @@ export type StructuredSeedKind =
   | 'bars'
   | 'mesh'
   | 'checker';
+export type IslandsShapeKind = 'rings' | 'nested' | 'checker';
+export type FocusPresetShare = {
+  chance: number;
+  presetIds: readonly string[];
+};
 export type FocusRuleBlend = {
   focus: InstrumentRandomizerFocus;
   chance: number;
@@ -146,6 +151,9 @@ type RandomizerConfig = {
       // without the listed presets, when the neighbourhood is free or one
       // that focus supports.
       focusRuleBlends: Partial<Record<InstrumentRandomizerFocus, FocusRuleBlend>>;
+      // On a share of the focus's rule rolls, pick one of these presets
+      // outright, when the neighbourhood is free or already the preset's.
+      focusPresetShares: Partial<Record<InstrumentRandomizerFocus, FocusPresetShare>>;
     };
     region: RegionRollConfig;
     seed: SeedRollConfig<SeedPatternId> & {
@@ -180,6 +188,25 @@ type RandomizerConfig = {
         barSpacingRange: readonly [min: number, max: number];
         meshThicknessRange: readonly [min: number, max: number];
         meshSpacingRange: readonly [min: number, max: number];
+        checkerSizeRange: readonly [min: number, max: number];
+      };
+      islands: {
+        // Region A presets that grow small islands from sparse noise.
+        smallIslandRuleIds: readonly string[];
+        smallDensityRange: readonly [min: number, max: number];
+        smallScaleRange: readonly [min: number, max: number];
+        // Large islands: land share, the smallest noise scale in cells, and
+        // the largest as a share of the shorter grid side.
+        largeDensityRange: readonly [min: number, max: number];
+        largeScaleMin: number;
+        largeScaleShareMax: number;
+        // Share of large-island rolls that take a shape with bands as wide as
+        // their gaps (rings, nested rectangles, or a checkerboard), and the
+        // shapes each preset takes where it differs.
+        shapeChance: number;
+        shapeKinds: readonly IslandsShapeKind[];
+        ruleShapeKinds: Readonly<Record<string, readonly IslandsShapeKind[]>>;
+        bandSizeRange: readonly [min: number, max: number];
         checkerSizeRange: readonly [min: number, max: number];
       };
       geometric: {
@@ -408,9 +435,9 @@ const TRACES_TONAL_STYLE_WEIGHTS = {
   contrast: 0, rise: 0, pulse: 0, flare: 0,
 } as const satisfies Weights<TonalGradientStyleId>;
 
-// Domains have two equal sides: live territories (age) and dead ones
-// (trails), so most rolls colour both.
-const DOMAINS_COMPOSITION_WEIGHTS = {
+// Islands have two sides, land (age) and sea (trails), so most rolls colour
+// both.
+const ISLANDS_COMPOSITION_WEIGHTS = {
   'base-only': 0,
   age: 20,
   refractory: 0,
@@ -424,7 +451,7 @@ const DOMAINS_COMPOSITION_WEIGHTS = {
 // Looped age and trails draw contour rings where borders moved and keep a
 // settled board moving; Tide's two drifting loops do both. About two rolls
 // in three loop age, trails, or both.
-const DOMAINS_FAMILY_STRATEGY_WEIGHTS = {
+const ISLANDS_FAMILY_STRATEGY_WEIGHTS = {
   cycle: 0.18,
   'rise-fall': 0.06,
   'flare-echo': 0.1,
@@ -444,7 +471,7 @@ const DOMAINS_FAMILY_STRATEGY_WEIGHTS = {
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
 // Pulse and Loop/Fade loop age; Echo and Flare/Echo loop trails.
-const DOMAINS_TONAL_STYLE_WEIGHTS = {
+const ISLANDS_TONAL_STYLE_WEIGHTS = {
   pulse: 2, 'loop-fade': 2, echo: 2, 'flare-echo': 2, fade: 1, 'rise-fall': 1,
   contrast: 0, rise: 0, flare: 0,
 } as const satisfies Weights<TonalGradientStyleId>;
@@ -739,7 +766,7 @@ export const RANDOMIZER_CONFIG = {
         bloom: GROWTH_COMPOSITION_WEIGHTS,
         circuit: CIRCUIT_COMPOSITION_WEIGHTS,
         traces: TRACES_COMPOSITION_WEIGHTS,
-        domains: DOMAINS_COMPOSITION_WEIGHTS,
+        islands: ISLANDS_COMPOSITION_WEIGHTS,
         waves: WAVES_COMPOSITION_WEIGHTS,
         geometric: GEOMETRIC_COMPOSITION_WEIGHTS,
         structured: STRUCTURED_COMPOSITION_WEIGHTS,
@@ -752,7 +779,7 @@ export const RANDOMIZER_CONFIG = {
         bloom: BLOOM_FAMILY_STRATEGY_WEIGHTS,
         circuit: CIRCUIT_FAMILY_STRATEGY_WEIGHTS,
         traces: TRACES_FAMILY_STRATEGY_WEIGHTS,
-        domains: DOMAINS_FAMILY_STRATEGY_WEIGHTS,
+        islands: ISLANDS_FAMILY_STRATEGY_WEIGHTS,
         waves: WAVES_FAMILY_STRATEGY_WEIGHTS,
         geometric: GEOMETRIC_FAMILY_STRATEGY_WEIGHTS,
         structured: STRUCTURED_FAMILY_STRATEGY_WEIGHTS,
@@ -764,7 +791,7 @@ export const RANDOMIZER_CONFIG = {
       // less often.
       presetChance: {
         random: 0.1, maze: 0.2, bloom: 0.2, circuit: 0.2, traces: 0.2,
-        domains: 0.2, waves: 0.2, geometric: 0.2, structured: 0.2,
+        islands: 0.2, waves: 0.2, geometric: 0.2, structured: 0.2,
         kaleidoscope: 0.2, organic: 0.2,
       },
       // Presets that suit a focus beyond their recipe's weight: neon lines
@@ -782,7 +809,7 @@ export const RANDOMIZER_CONFIG = {
           'handheld-green': 2, 'blueprint-scar-family': 2,
         },
         traces: { 'digital-rain': 8, 'blood-on-snow': 2 },
-        domains: { 'ocean-current-family': 2 },
+        islands: { 'ocean-current-family': 2 },
         waves: { 'comet-wake': 2, ghost: 2 },
         geometric: { cga: 2, 'light-grid': 2, 'spectrum-plasma': 2 },
         structured: {
@@ -805,12 +832,13 @@ export const RANDOMIZER_CONFIG = {
         streak: 0.12, flow: 0.08,
       },
       // Traces mostly starts trails at death, so tracks appear at once.
-      // Domains rules are binary, so trails always start at death. Waves
+      // Islands' domain rules are binary, so trails start at death there
+      // (SediMental's two refractory steps barely delay them). Waves
       // mostly starts trails after the refractory band, extending it.
       // Random is even.
       afterRefractoryChance: {
         random: 0.5, maze: 0.65, bloom: 0.65, circuit: 0.65, traces: 0.25,
-        domains: 0.65, waves: 0.9, geometric: 0.65, structured: 1,
+        islands: 0.65, waves: 0.9, geometric: 0.65, structured: 1,
         kaleidoscope: 0.65, organic: 0.65,
       },
       tonal: {
@@ -820,7 +848,7 @@ export const RANDOMIZER_CONFIG = {
           bloom: GROWTH_TONAL_STYLE_WEIGHTS,
           circuit: CIRCUIT_TONAL_STYLE_WEIGHTS,
           traces: TRACES_TONAL_STYLE_WEIGHTS,
-          domains: DOMAINS_TONAL_STYLE_WEIGHTS,
+          islands: ISLANDS_TONAL_STYLE_WEIGHTS,
           waves: WAVES_TONAL_STYLE_WEIGHTS,
           geometric: GROWTH_TONAL_STYLE_WEIGHTS,
           structured: STRUCTURED_TONAL_STYLE_WEIGHTS,
@@ -862,9 +890,11 @@ export const RANDOMIZER_CONFIG = {
         // about half as often.
         traces: { curated: 0.5, variation: 0.1, procedural: 0.4 },
         // Only Moore 8 has curated domain rules (Anneal, Day & Night,
-        // Holstein), and there the domain profile only finds those presets.
-        // One changed count breaks the live/dead symmetry: no Variations.
-        domains: { curated: 0.6, variation: 0, procedural: 0.4 },
+        // Holstein), and there the domain profile only finds those presets, so
+        // Procedural is kept small to let curated boosts set their mix; other
+        // neighbourhoods have no anchors and always use it. One changed count
+        // breaks the live/dead symmetry: no Variations.
+        islands: { curated: 0.9, variation: 0, procedural: 0.1 },
         // The waves profile waves about as reliably as the presets; changing
         // one count of a wave rule often stops it, so Variations are off.
         waves: { curated: 0.4, variation: 0, procedural: 0.6 },
@@ -886,8 +916,10 @@ export const RANDOMIZER_CONFIG = {
         circuit: { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
         // Every trail-drawn preset is Moore 8.
         traces: { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
-        // Every neighbourhood forms domains, each with its own edge texture.
-        domains: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
+        // Every neighbourhood forms domains, each with its own coastline
+        // texture, but generated rules in Von Neumann 4 and Moore 24 merged
+        // into one or two blobs within 1,000 steps on most store rolls.
+        islands: { 'von-neumann4': 0.25, moore8: 1, 'von-neumann12': 0.5, moore24: 0.25 },
         waves: { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
         // Surveyed in Moore 8, where every preset is.
         geometric: { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
@@ -902,7 +934,7 @@ export const RANDOMIZER_CONFIG = {
         circuit: { binary: 0, generations: 1 },
         traces: { binary: 0, generations: 1 },
         // Generations versions of domain rules die out.
-        domains: { binary: 1, generations: 0 },
+        islands: { binary: 1, generations: 0 },
         // Waves need refractory states.
         waves: { binary: 0, generations: 1 },
         // Octagons and diamonds grew half as often or less with 2 states;
@@ -920,8 +952,8 @@ export const RANDOMIZER_CONFIG = {
         circuit: { short: 0, medium: 1, long: 0 },
         // Both 3-8 and 9-24 states keep tracks; only 3 itself fails.
         traces: { short: 0.6, medium: 0.4, long: 0 },
-        // Unused: Domains rules are binary.
-        domains: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
+        // Unused: Islands' procedural rules are binary.
+        islands: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
         // 3 states never wave and 4 only half the time; 5 to 24 wave alike.
         waves: { short: 0.3, medium: 0.7, long: 0 },
         // Octagons grew 99% of the time from 9+ states and 79% below.
@@ -952,7 +984,7 @@ export const RANDOMIZER_CONFIG = {
           domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 1, unshaped: 0, waves: 0,
           geometric: 0,
         },
-        domains: {
+        islands: {
           balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0,
           domain: 1, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0, waves: 0,
           geometric: 0,
@@ -974,8 +1006,12 @@ export const RANDOMIZER_CONFIG = {
       // Circuit Genesis grows a crisp picture from nearly any vertical or
       // horizontal seed, so Geometric picks it on about a third of its
       // curated rolls (half the picks are Generations presets, five of them).
+      // Holstein merges noise into one or two blobs within a few hundred
+      // steps, where Anneal and Day & Night keep many islands and lakes
+      // (Islands scale survey), so Islands picks it less often.
       curatedPresetBoosts: {
         geometric: { 'circuit-genesis': 6 },
+        islands: { holstein: 0.25 },
       },
       // Structured's seeds suit Geometric's rules (Structured seed survey:
       // 50-93% grew a crisp picture or a mandala, against about 20% for
@@ -995,13 +1031,20 @@ export const RANDOMIZER_CONFIG = {
           ],
         },
       },
+      // SediMental is Islands' one small-island rule (Islands survey): it
+      // grows octagonal islands that merge and hold still, where the domain
+      // rules coarsen land into a few large islands. Its presets must match
+      // `seed.islands.smallIslandRuleIds`, which gives them sparse seeds.
+      focusPresetShares: {
+        islands: { chance: 0.25, presetIds: ['sedimental'] },
+      },
     },
     region: {
       // Kaleidoscope layouts always sit on the grid centre, so regions stay
       // symmetric. Random is even.
       centeredLayoutChance: {
         random: 0.5, structured: 2 / 3, kaleidoscope: 1, maze: 2 / 3,
-        bloom: 2 / 3, circuit: 2 / 3, traces: 2 / 3, domains: 2 / 3,
+        bloom: 2 / 3, circuit: 2 / 3, traces: 2 / 3, islands: 2 / 3,
         waves: 2 / 3, organic: 2 / 3,
         // Centred layouts keep a geometric picture symmetric.
         geometric: 1,
@@ -1012,12 +1055,12 @@ export const RANDOMIZER_CONFIG = {
       // splits a little less often, since its boards are already wild.
       ownCompositionChance: {
         random: 0.35, structured: 0.5, kaleidoscope: 0.5, maze: 0.5,
-        bloom: 0.5, circuit: 0.5, traces: 0.5, domains: 0.5, waves: 0.5,
+        bloom: 0.5, circuit: 0.5, traces: 0.5, islands: 0.5, waves: 0.5,
         organic: 0.5, geometric: 0.5,
       },
       equalAspectChance: {
         random: 0.5, maze: 0.9, bloom: 0.9, circuit: 0.75, traces: 0.75,
-        domains: 0.75, waves: 0.75, structured: 0.9, kaleidoscope: 0.75,
+        islands: 0.75, waves: 0.75, structured: 0.9, kaleidoscope: 0.75,
         organic: 0.75, geometric: 0.9,
       },
       layoutWeights: {
@@ -1101,7 +1144,7 @@ export const RANDOMIZER_CONFIG = {
           marble: 1,
           cracks: 1,
         },
-        domains: {
+        islands: {
           line: 1,
           band: 1,
           wave: 1,
@@ -1220,6 +1263,43 @@ export const RANDOMIZER_CONFIG = {
         meshThicknessRange: [1, 3],
         meshSpacingRange: [24, 48],
         checkerSizeRange: [4, 12],
+      },
+      // Islands survey (22 rules on 65 seeds, 257x145, 4,000 steps): domain
+      // rules coarsen any balanced seed into a few large islands that round
+      // off and shrink, since the dead grid edge slowly eats land. At step
+      // 1,000 one side was gone on 71% of seeds with 42% land, 36% at 46%,
+      // 10% at 50%, and none at 58-65%; coarse noise held both sides longer
+      // than fine. Rings and nested rectangles grew symmetric island chains
+      // and never lost a side by step 1,000; Anneal froze on a checkerboard,
+      // which Day & Night broke into islands; bars and spokes mostly died.
+      // SediMental grows octagonal islands that collect sediment (SediMental
+      // survey, 385x217, 3,000 steps): at scales 3-6 they merged into one mass
+      // over 70-90% of the grid within 250 steps, and at scale 1 they died
+      // under 36% land or merged above it. At scales 14-40 and 28-40% land,
+      // land stayed at 20-50% of the grid in many islands (no piece over a
+      // third of the land); at 44% and up even coarse noise merged in time.
+      // Through the store at scales 14-40, rolls merged into one mass by step
+      // 1,000 on 0 of 18 at 28-31% land, 6 of 33 at 32-37%, 4 of 11 at 38-40%.
+      // At 385x217 (Islands scale survey), fine noise (scales 1-3) at 50-58%
+      // land merged into one blob within 500 steps on most domain rules,
+      // while 58-70% land at scales of 6 and up kept many islands and lakes;
+      // Anneal froze at once on any rectangular seed (rectangles,
+      // checkerboards, bars), so it takes rings.
+      islands: {
+        smallIslandRuleIds: ['sedimental'],
+        smallDensityRange: [28, 36],
+        smallScaleRange: [14, 40],
+        largeDensityRange: [58, 70],
+        largeScaleMin: 6,
+        largeScaleShareMax: 1 / 3,
+        shapeChance: 0.15,
+        shapeKinds: ['rings', 'nested'],
+        ruleShapeKinds: {
+          anneal: ['rings'],
+          'day-and-night': ['rings', 'nested', 'checker'],
+        },
+        bandSizeRange: [6, 16],
+        checkerSizeRange: [16, 32],
       },
       // One tiny centred shape. Diamonds and octagons need one 3+ cells wide
       // on odd sides, and never grew from a single cell or a 2x2 block; on
