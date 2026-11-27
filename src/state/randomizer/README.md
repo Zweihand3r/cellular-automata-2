@@ -548,9 +548,11 @@ every lock.
 
 Global and section rolls pick the recipe from their focus's
 `familyStrategyWeights`; the recipe generates its own timing. With lineage
-colours they pick the tonal version of a recipe from the same weights, or
-Contrast with `tonal.contrastChance`, and the look's lead layer (or both
-layers) sets the base composition. Recipe shuffles use
+colours they pick a tonal recipe from the same weights, a recipe without a
+tonal version adding its weight to the one it folds into
+([tonal looks](../../visual/README.md)), or Contrast with
+`tonal.contrastChance`; the look's lead layer (or both layers) sets the base
+composition. Recipe shuffles use
 `recipeShuffleWeights` for 'any': every recipe at even weight, whatever the
 focus; Tonal shuffles use them too, plus the Contrast chance. Each focus leans toward
 the recipes its patterns show best, as the comments beside its weights say:

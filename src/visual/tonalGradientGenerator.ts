@@ -23,11 +23,45 @@ import {
 } from './visualRecipeGenerator';
 import type { VisualPalette } from './visualRecipePalette';
 
-// Lineage tonal looks: grey value maps that lineage colors tint. Each recipe
-// has a tonal version, drawn from its grey palette (tonalRecipePalette.ts)
-// with its own layer styles and timing; Contrast is tonal-only: solid Alive
+// Lineage tonal looks: grey value maps that lineage colors tint. Recipes
+// whose look comes from their shape (layer styles, timing, structure) have a
+// tonal version, drawn from a grey palette (tonalRecipePalette.ts) with the
+// recipe's own layer styles and timing; Contrast is tonal-only: solid Alive
 // cells with fading Trails.
-export type TonalGradientStyleId = 'contrast' | VisualFamilyStrategyId;
+const TONAL_RECIPE_IDS = [
+  'cycle',
+  'rise-fall',
+  'flare-echo',
+  'loop-fade',
+  'burn-in',
+  'polarity',
+  'scan',
+  'contour',
+  'wake',
+  'afterimage',
+  'terrace',
+] as const satisfies readonly VisualFamilyStrategyId[];
+
+export type TonalRecipeId = (typeof TONAL_RECIPE_IDS)[number];
+
+// Recipes whose look is mostly hue collapse into another in grey, so their
+// focus weight goes to the nearest tonal recipe.
+const TONAL_RECIPE_FOLDS: Record<
+  Exclude<VisualFamilyStrategyId, TonalRecipeId>,
+  TonalRecipeId
+> = {
+  // Polarity in fire and ice.
+  heatmap: 'polarity',
+  // Branches in opposite hue directions: opposite values in grey.
+  divergence: 'polarity',
+  // Glow, deep shade, ash: a rise and fall in grey.
+  ember: 'rise-fall',
+  // Looping colors on both layers.
+  tide: 'cycle',
+  plasma: 'cycle',
+};
+
+export type TonalGradientStyleId = 'contrast' | TonalRecipeId;
 
 export type TonalGradientStyleSelection = 'any' | TonalGradientStyleId;
 
@@ -38,7 +72,9 @@ export type TonalGradientStyleOption = {
 
 export const TONAL_GRADIENT_STYLES: readonly TonalGradientStyleOption[] = [
   { id: 'contrast', label: 'Contrast' },
-  ...VISUAL_FAMILY_STRATEGIES,
+  ...VISUAL_FAMILY_STRATEGIES.flatMap(({ id, label }) =>
+    isTonalRecipe(id) ? [{ id, label }] : [],
+  ),
 ];
 
 // A tonal roll planned before it runs, so the store can remember the recipe
@@ -66,7 +102,8 @@ export type TonalGradientVisual = {
 
 const TONAL_BACKGROUND_COLOR = '#000000';
 
-// 'any' rolls Contrast now and then, otherwise a recipe from the weights.
+// 'any' rolls Contrast now and then, otherwise a tonal recipe from the
+// weights, with each other recipe's weight folded into its nearest.
 export function createTonalVisualPlan({
   backgroundColor = TONAL_BACKGROUND_COLOR,
   contrastChance,
@@ -82,7 +119,7 @@ export function createTonalVisualPlan({
     ? selection
     : rollChance(contrastChance)
       ? 'contrast'
-      : pickWeightedKey(recipeWeights);
+      : pickWeightedKey(foldTonalRecipeWeights(recipeWeights));
 
   return {
     style,
@@ -126,6 +163,27 @@ export function createTonalGradientVisual(
     trailLength: gradient.trailLength,
     trailLoop: gradient.trailLoop,
   };
+}
+
+function isTonalRecipe(id: VisualFamilyStrategyId): id is TonalRecipeId {
+  return (TONAL_RECIPE_IDS as readonly string[]).includes(id);
+}
+
+function foldTonalRecipeWeights(
+  weights: Weights<VisualFamilyStrategyId>,
+): Weights<TonalRecipeId> {
+  const folded = Object.fromEntries(
+    TONAL_RECIPE_IDS.map((id) => [id, 0]),
+  ) as Record<TonalRecipeId, number>;
+
+  for (const [id, weight] of Object.entries(weights) as [
+    VisualFamilyStrategyId,
+    number,
+  ][]) {
+    folded[isTonalRecipe(id) ? id : TONAL_RECIPE_FOLDS[id]] += weight;
+  }
+
+  return folded;
 }
 
 // Solid Alive cells; Trails fade from the foreground through a middle grey to

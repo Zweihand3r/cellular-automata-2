@@ -210,10 +210,13 @@ the start of Trails: Dip (close to the background), Settle (rests in a
 residue), and Detour (through another hue).
 [visualLayerRandomizerContract.ts](visualLayerRandomizerContract.ts) defines
 style selections. The 2D indexed-lineage tonal generator intentionally overrides
-ordinary family generation; Volume has no tonal override. Its looks are the
-tonal version of every recipe (the recipe's layer styles, timing, lead layer,
-and Refractory bridge on its grey palette) plus Contrast, a tonal-only look of
-solid Alive cells with fading Trails. A tonal look is remembered like a
+ordinary family generation; Volume has no tonal override. Its looks are
+tonal versions of the recipes whose look comes from their shape (the recipe's
+layer styles, timing, lead layer, and Refractory bridge on its grey palette)
+plus Contrast, a tonal-only look of solid Alive cells with fading Trails.
+Recipes whose look is mostly hue collapse into another in grey, so they have
+no tonal version: Heatmap and Divergence fold into Polarity, Ember into
+Rise/Fall, and Tide and Plasma into Cycle. A tonal look is remembered like a
 recipe, so Active recipe rerolls and layer style shuffles stay grey.
 
 Composition lock preserves all flags and onset; Onset lock can preserve onset
