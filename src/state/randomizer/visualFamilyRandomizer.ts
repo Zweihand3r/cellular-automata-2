@@ -211,22 +211,31 @@ export function resolveVisualFamilyStrategy(
 // Each recipe's share of the focus's weight is split among its presets, so a
 // recipe with many presets rolls no more often; boosts favour the presets
 // that suit the focus.
+// A recipe's weight is split evenly among its presets' slots; a preset and
+// its variants share one slot evenly.
 function pickVisualPreset(
   recipeWeights: Weights<VisualFamilyStrategyId>,
   boosts: Partial<Record<VisualPresetId, number>>,
 ) {
   const presets = VISUAL_PRESETS as readonly VisualPreset[];
-  const presetCounts = new Map<VisualFamilyStrategyId, number>();
+  const slotCounts = new Map<VisualFamilyStrategyId, number>();
+  const slotSizes = new Map<string, number>();
+  const getSlotId = (preset: VisualPreset) => preset.variantOf ?? preset.id;
 
   for (const preset of presets) {
-    presetCounts.set(preset.strategy, (presetCounts.get(preset.strategy) ?? 0) + 1);
+    if (preset.variantOf === undefined) {
+      slotCounts.set(preset.strategy, (slotCounts.get(preset.strategy) ?? 0) + 1);
+    }
+
+    slotSizes.set(getSlotId(preset), (slotSizes.get(getSlotId(preset)) ?? 0) + 1);
   }
 
   const candidates = presets
     .map((preset) => ({
       value: preset,
       weight: (recipeWeights[preset.strategy] ?? 0)
-        / (presetCounts.get(preset.strategy) ?? 1)
+        / (slotCounts.get(preset.strategy) ?? 1)
+        / (slotSizes.get(getSlotId(preset)) ?? 1)
         * (boosts[preset.id as VisualPresetId] ?? 1),
     }))
     .filter(({ weight }) => weight > 0);

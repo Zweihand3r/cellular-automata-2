@@ -951,6 +951,172 @@ export const VISUAL_PRESETS = [
     trailLength: 260,
     trailLoop: false,
   },
+  // A coastal map: new land is beach that matures through grassland to
+  // forest (age), and sea that was land deepens from shallows to the ocean
+  // background (trails), in crisp steps. Most land stands from the seed and
+  // settles to forest, so the bands trace shores that moved.
+  {
+    id: 'coastal-map',
+    name: 'Coastal Map',
+    strategy: 'terrace',
+    backgroundColor: '#0a1f3d',
+    monoColor: '#e3cf94',
+    compositionId: 'age-trails',
+    trailOnset: 'at-death',
+    ageGradientStops: [
+      { color: '#e3cf94', position: 0 },
+      { color: '#e3cf94', position: 12 },
+      { color: '#9cc56b', position: 12 },
+      { color: '#9cc56b', position: 32 },
+      { color: '#4f8f45', position: 32 },
+      { color: '#4f8f45', position: 60 },
+      { color: '#2c5e35', position: 60 },
+      { color: '#2c5e35', position: 100 },
+    ],
+    ageLength: 300,
+    ageLoop: false,
+    refractoryGradientStops: [
+      { color: '#e3cf94', position: 0 },
+      { color: '#4f8f45', position: 50 },
+      { color: '#1d4e6e', position: 100 },
+    ],
+    trailGradientStops: [
+      { color: '#8fdcd3', position: 0 },
+      { color: '#8fdcd3', position: 20 },
+      { color: '#3aa0b8', position: 20 },
+      { color: '#3aa0b8', position: 45 },
+      { color: '#1f6a95', position: 45 },
+      { color: '#1f6a95', position: 75 },
+      { color: '#123c66', position: 75 },
+      { color: '#123c66', position: 100 },
+    ],
+    trailLength: 400,
+    trailLoop: false,
+  },
+  // Coastal Map's tropical biome: white sand to jungle over turquoise
+  // shallows. The biomes are variants of Coastal Map: they share its roll
+  // slot and stay out of the preset menus.
+  {
+    id: 'tropical-coast',
+    name: 'Tropical Coast',
+    strategy: 'terrace',
+    variantOf: 'coastal-map',
+    backgroundColor: '#06283d',
+    monoColor: '#f4ecd0',
+    compositionId: 'age-trails',
+    trailOnset: 'at-death',
+    ageGradientStops: [
+      { color: '#f4ecd0', position: 0 },
+      { color: '#f4ecd0', position: 12 },
+      { color: '#a8d84e', position: 12 },
+      { color: '#a8d84e', position: 32 },
+      { color: '#3fa34d', position: 32 },
+      { color: '#3fa34d', position: 60 },
+      { color: '#1d6b3a', position: 60 },
+      { color: '#1d6b3a', position: 100 },
+    ],
+    ageLength: 300,
+    ageLoop: false,
+    refractoryGradientStops: [
+      { color: '#f4ecd0', position: 0 },
+      { color: '#3fa34d', position: 50 },
+      { color: '#0f4f78', position: 100 },
+    ],
+    trailGradientStops: [
+      { color: '#7ff0e0', position: 0 },
+      { color: '#7ff0e0', position: 20 },
+      { color: '#2fc4c9', position: 20 },
+      { color: '#2fc4c9', position: 45 },
+      { color: '#1789a8', position: 45 },
+      { color: '#1789a8', position: 75 },
+      { color: '#0f4f78', position: 75 },
+      { color: '#0f4f78', position: 100 },
+    ],
+    trailLength: 400,
+    trailLoop: false,
+  },
+  // Coastal Map's arid biome: pale sand through tan and ochre to rust over a
+  // teal sea.
+  {
+    id: 'arid-coast',
+    name: 'Arid Coast',
+    strategy: 'terrace',
+    variantOf: 'coastal-map',
+    backgroundColor: '#0b2233',
+    monoColor: '#ead9b0',
+    compositionId: 'age-trails',
+    trailOnset: 'at-death',
+    ageGradientStops: [
+      { color: '#ead9b0', position: 0 },
+      { color: '#ead9b0', position: 12 },
+      { color: '#d1a86a', position: 12 },
+      { color: '#d1a86a', position: 32 },
+      { color: '#b97a3d', position: 32 },
+      { color: '#b97a3d', position: 60 },
+      { color: '#8a4a2a', position: 60 },
+      { color: '#8a4a2a', position: 100 },
+    ],
+    ageLength: 300,
+    ageLoop: false,
+    refractoryGradientStops: [
+      { color: '#ead9b0', position: 0 },
+      { color: '#b97a3d', position: 50 },
+      { color: '#174e66', position: 100 },
+    ],
+    trailGradientStops: [
+      { color: '#9fe3d6', position: 0 },
+      { color: '#9fe3d6', position: 20 },
+      { color: '#4fb3b0', position: 20 },
+      { color: '#4fb3b0', position: 45 },
+      { color: '#2a7f8f', position: 45 },
+      { color: '#2a7f8f', position: 75 },
+      { color: '#174e66', position: 75 },
+      { color: '#174e66', position: 100 },
+    ],
+    trailLength: 400,
+    trailLoop: false,
+  },
+  // Coastal Map's arctic biome: new land is grey gravel and moss that
+  // settles under ice and snow, over icy shallows.
+  {
+    id: 'arctic-coast',
+    name: 'Arctic Coast',
+    strategy: 'terrace',
+    variantOf: 'coastal-map',
+    backgroundColor: '#0b1a2e',
+    monoColor: '#f7fbfd',
+    compositionId: 'age-trails',
+    trailOnset: 'at-death',
+    ageGradientStops: [
+      { color: '#9aa3a8', position: 0 },
+      { color: '#9aa3a8', position: 12 },
+      { color: '#7f8f7a', position: 12 },
+      { color: '#7f8f7a', position: 32 },
+      { color: '#d6e3ea', position: 32 },
+      { color: '#d6e3ea', position: 60 },
+      { color: '#f7fbfd', position: 60 },
+      { color: '#f7fbfd', position: 100 },
+    ],
+    ageLength: 300,
+    ageLoop: false,
+    refractoryGradientStops: [
+      { color: '#f7fbfd', position: 0 },
+      { color: '#8cc6dc', position: 50 },
+      { color: '#244f74', position: 100 },
+    ],
+    trailGradientStops: [
+      { color: '#cfeff7', position: 0 },
+      { color: '#cfeff7', position: 20 },
+      { color: '#8cc6dc', position: 20 },
+      { color: '#8cc6dc', position: 45 },
+      { color: '#4f8fb3', position: 45 },
+      { color: '#4f8fb3', position: 75 },
+      { color: '#244f74', position: 75 },
+      { color: '#244f74', position: 100 },
+    ],
+    trailLength: 400,
+    trailLoop: false,
+  },
   // Tide
   {
     id: 'ocean-current-family',
@@ -1018,3 +1184,8 @@ export const VISUAL_PRESETS = [
 ] as const satisfies readonly VisualPreset[];
 
 export type VisualPresetId = (typeof VISUAL_PRESETS)[number]['id'];
+
+// Presets shown in preset menus and lists: every preset but variants.
+export const LISTED_VISUAL_PRESETS: readonly VisualPreset[] = (
+  VISUAL_PRESETS as readonly VisualPreset[]
+).filter((preset) => preset.variantOf === undefined);

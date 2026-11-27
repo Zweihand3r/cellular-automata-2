@@ -1,4 +1,4 @@
-import { VISUAL_PRESETS } from '../../../../constants/visualFamilyPresets';
+import { LISTED_VISUAL_PRESETS } from '../../../../constants/visualFamilyPresets';
 import type { VisualPreset } from '../../../../constants/visualFamilyPresets';
 import { PresetMenu, ToolbarPresetMenu } from '../../ui/PresetMenu';
 import { formatVisualStrategy } from './visualRandomizerPresentation';
@@ -9,7 +9,7 @@ import './VisualPresetMenu.css';
 const visualPresetItems = {
   ariaLabel: 'Visual presets',
   popoverClassName: 'visual-preset-menu',
-  presets: VISUAL_PRESETS,
+  presets: LISTED_VISUAL_PRESETS,
   getItemAriaLabel: (preset: VisualPreset) => (
     `${preset.name}, ${formatVisualStrategy(preset.strategy)}`
   ),

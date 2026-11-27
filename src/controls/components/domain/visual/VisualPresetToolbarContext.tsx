@@ -1,5 +1,5 @@
 import {
-  VISUAL_PRESETS,
+  LISTED_VISUAL_PRESETS,
   type VisualPreset,
 } from '../../../../constants/visualFamilyPresets';
 import {
@@ -11,7 +11,7 @@ import { formatVisualStrategy } from './visualRandomizerPresentation';
 import './VisualPresetToolbarContext.css';
 
 const visualPresetItems: readonly ToolbarOptionPanelItem<VisualPreset>[] =
-  VISUAL_PRESETS.map((preset) => ({
+  LISTED_VISUAL_PRESETS.map((preset) => ({
     ariaLabel: `${preset.name}, ${formatVisualStrategy(preset.strategy)}`,
     content: (
       <span className="visual-preset-toolbar-option-content">

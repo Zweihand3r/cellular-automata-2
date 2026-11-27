@@ -1,5 +1,5 @@
 import {
-  VISUAL_PRESETS,
+  LISTED_VISUAL_PRESETS,
   type VisualPreset,
 } from '../../../../constants/visualFamilyPresets';
 import { PreviewCard } from '../../ui/PreviewCard';
@@ -19,7 +19,7 @@ export function VisualPresetList({
       className="visual-preset-list"
       role="group"
     >
-      {VISUAL_PRESETS.map((preset) => (
+      {LISTED_VISUAL_PRESETS.map((preset) => (
         <VisualPresetListItem
           key={preset.id}
           preset={preset}

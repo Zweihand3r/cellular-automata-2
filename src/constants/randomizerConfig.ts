@@ -430,25 +430,29 @@ const ISLANDS_COMPOSITION_WEIGHTS = {
   'all-layers': 20,
 } as const satisfies Weights<VisualCompositionId>;
 
-// Looped age and trails draw contour rings where borders moved and keep a
-// settled board moving; Tide's two drifting loops do both. About two rolls
-// in three loop age, trails, or both.
+// Looped age and trails draw contour rings where shores moved and keep a
+// settled board moving; Tide's two drifting loops do both. Nearly all land
+// stands from the seed (at step 1,000, 2-18% of it was under 170 steps old),
+// so unlooped age settles into one colour, and only shores that moved show
+// young bands: Terrace steps them into crisp coastal bands, and Contour
+// draws them as lines; islands hold still enough for both. About half the
+// rolls loop age, trails, or both.
 const ISLANDS_FAMILY_STRATEGY_WEIGHTS = {
-  cycle: 0.18,
+  cycle: 0.16,
   'rise-fall': 0.06,
-  'flare-echo': 0.1,
-  'loop-fade': 0.14,
-  'burn-in': 0.08,
+  'flare-echo': 0.08,
+  'loop-fade': 0.1,
+  'burn-in': 0.06,
   divergence: 0.05,
   polarity: 0.02,
   heatmap: 0.02,
-  plasma: 0.12,
+  plasma: 0.08,
   scan: 0,
-  contour: 0,
+  contour: 0.06,
   wake: 0,
-  afterimage: 0.06,
-  terrace: 0,
-  tide: 0.14,
+  afterimage: 0.04,
+  terrace: 0.16,
+  tide: 0.12,
   ember: 0.03,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
@@ -743,12 +747,15 @@ export const RANDOMIZER_CONFIG = {
       // less often.
       presetChance: {
         random: 0.1, maze: 0.2, bloom: 0.2, circuit: 0.2, traces: 0.2,
-        islands: 0.2, waves: 0.2, geometric: 0.2, structured: 0.2,
+        // The coastal maps sell Islands best, so its presets roll more often.
+        islands: 0.4, waves: 0.2, geometric: 0.2, structured: 0.2,
         kaleidoscope: 0.2, organic: 0.2,
       },
       // Presets that suit a focus beyond their recipe's weight: neon lines
       // on mazes and circuits, green rain on traces (its best match), crisp
-      // pixel greens on structured pictures, sea colors on organic ones.
+      // pixel greens on structured pictures, sea colors on organic ones,
+      // coastal maps on islands (about 80% of its preset picks, so about one
+      // Islands roll in three).
       presetBoosts: {
         random: {},
         maze: {
@@ -761,7 +768,10 @@ export const RANDOMIZER_CONFIG = {
           'handheld-green': 2, 'blueprint-scar-family': 2,
         },
         traces: { 'digital-rain': 8, 'blood-on-snow': 2 },
-        islands: { 'ocean-current-family': 2 },
+        islands: {
+          'ocean-current-family': 2,
+          'coastal-map': 48, 'tropical-coast': 48, 'arid-coast': 48, 'arctic-coast': 48,
+        },
         waves: { 'comet-wake': 2, ghost: 2 },
         geometric: { cga: 2, 'light-grid': 2, 'spectrum-plasma': 2 },
         structured: {

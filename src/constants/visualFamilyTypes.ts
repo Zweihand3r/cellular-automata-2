@@ -25,4 +25,8 @@ export type VisualPreset = VisualFamilyAppearance & {
   trailOnset: TrailOnset;
   // Can be the look a session opens with (black background, white Alive).
   startup?: boolean;
+  // A close variant of another preset (its id): it shares that preset's roll
+  // slot, so variants never thin out other presets of the recipe, and it
+  // stays out of preset menus and lists.
+  variantOf?: string;
 };

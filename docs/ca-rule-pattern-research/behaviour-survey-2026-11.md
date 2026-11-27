@@ -430,6 +430,22 @@ rolls merged by step 1,000 on 0 of 18 at 28–31% land, 6 of 33 at 32–37%, and
 4 of 11 at 38–40%, so SediMental now takes 28–36% land at scales 14–40: 2 of
 38 store rolls merged by step 1,000, none by 500, and none died.
 
+**Visuals: land age (2026-11-27).** Islands' visuals were Domains'. The idea
+of reading land age as height (old interiors, young coast) failed a check at
+385×217: nearly all land stands from the seed, so at step 1,000 only 2–18%
+of land cells (Anneal, Day & Night, Holstein, SediMental on Islands seeds)
+were under 174 steps old, the default Terrace age length at that grid, and
+4–26% under 522. Unlooped age settles into one colour across a landmass and
+only shores that moved show young bands. Islands now rolls Terrace (crisp
+coastal bands) and Contour (lines where shores advanced) beside its looping
+styles, and boosts a Coastal Map preset: new land is beach maturing to
+forest within about 300 reference steps, and sea that was land steps from
+shallows to deep water. It came up about once in 20 Islands rolls in the
+app and sold the coastal feel best, so Tropical, Arid, and Arctic biomes
+joined it, Islands' preset chance rose to 40%, and the four take about 80%
+of its preset picks: a map on about one Islands roll in three. Presets keep
+the natural land and sea colours that hue-rule palette generation would not.
+
 ## Appendix: per-preset measures
 
 Box seed: growth at steps 100/300/600, then alive, activity, and period per

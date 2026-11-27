@@ -46,6 +46,10 @@ Configuration/types live in [visualPresets.ts](../constants/visualPresets.ts),
   ([phaseLengthScale.ts](phaseLengthScale.ts),
   [rules](../state/randomizer/README.md#visuals-and-ownership)). Volume applies
   them as written.
+- A preset with `variantOf` is a close variant of another (Tropical, Arid,
+  and Arctic Coast of Coastal Map): it stays out of preset menus and lists
+  (`LISTED_VISUAL_PRESETS`), and when a roll applies a preset it shares its
+  parent's slot, so variants never thin out the recipe's other presets.
 - Presets marked `startup` (black background, white Alive) are the session's
   possible opening looks. [startupVisualProfile.ts](startupVisualProfile.ts)
   picks one per application session and returns detached gradient data for

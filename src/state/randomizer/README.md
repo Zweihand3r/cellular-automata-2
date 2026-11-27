@@ -350,9 +350,16 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   at once on any rectangular seed; rings, nested rectangles, or a
   checkerboard of 16–32 cell squares for Day & Night; rings or nested
   rectangles otherwise. An inverted seed flips the density, so the land
-  share holds. Visuals colour
-  both sides (age and trails), and about two rolls in three loop age,
-  trails, or both, drawing coastline rings where shores moved.
+  share holds. Visuals colour both sides, land by age and sea by trails.
+  Nearly all land stands from the seed, so unlooped age settles into one
+  colour and only shores that moved show young bands: Terrace steps them
+  into crisp coastal bands and Contour draws them as lines. Presets apply
+  on 40% of Islands rolls, and four coastal maps (Coastal Map, Tropical,
+  Arid, and Arctic Coast: new land maturing through four crisp land colours
+  over stepped shallows; only Coastal Map shows in the preset menus) take
+  about 80% of those, so about one Islands roll in three is a map.
+  About half the rolls loop age, trails, or both, drawing coastline rings
+  where shores moved.
 - **Waves (2D):** excitable media: thin live fronts sweep the grid trailing
   refractory bands as rings and spirals. Curated anchors are presets tagged
   `waves` (Spirals, Xtasy, RainZha, Flaming Starbows, Fireworks, all Moore
@@ -558,11 +565,12 @@ focus; Tonal shuffles use them too, plus the Contrast chance. Each focus leans t
 the recipes its patterns show best, as the comments beside its weights say:
 Maze and Bloom (separate records) loop age and add Scan, Contour, and Wake;
 Circuit and Structured favour crisp sweeps and Terrace; Traces favours Ember
-and Afterimage; Islands and Organic favour looping styles and Tide; Waves
-favours Wake and Afterimage; Geometric loops age and adds Scan, Contour, and
-Terrace. Scan and Contour (streaks and birth lines) roll
-only in focuses whose patterns hold still (2D Maze, Bloom, Circuit,
-Geometric, Structured; Volume Crystal, Structured), never in Random rolls, where they
+and Afterimage; Organic favours looping styles and Tide; Islands mixes those
+with Terrace and Contour; Waves favours Wake and Afterimage; Geometric loops
+age and adds Scan, Contour, and Terrace. Scan and Contour (streaks and birth
+lines) roll only in focuses whose patterns hold still (2D Maze, Bloom,
+Circuit, Geometric, Islands (Contour only), Structured; Volume Crystal,
+Structured), never in Random rolls, where they
 mostly flicker. A recipe whose look rests on one layer (its `lead`: Age for
 Loop/Fade, Scan, Contour, and Wake; Trails for Burn-in and Afterimage) narrows
 the composition roll to those that show that layer, among the compositions the
