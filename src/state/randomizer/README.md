@@ -161,26 +161,41 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   lacks it, the roll keeps to shapes and spokes. No organic region layouts. Visuals are
   crisp and age-led, mostly unlooped, with trails starting after the
   refractory band. Results still vary widely by design.
-- **Kaleidoscope (2D, Form):** any rule (as Structured) on
+- **Kaleidoscope (2D, Form):** any rule, with the same 40% Geometric blend
+  as Structured (the same presets left out), on
   shapes that stay mirror-symmetric about the grid centre at every grid size,
   even with parameter mutation: rectangle, diamond, and ellipse frames,
   nested rectangles and diamonds, filled diamonds and ellipses, and bullseye,
-  always on the full grid. The rules keep that symmetry, so every board stays
-  symmetric. Bars, lattices, crosses, and spokes are symmetric only on even
-  or only on odd grids, spirals never, and a smaller box can miss the
-  centre; a filled rectangle overcrowds and dies under most rules. Age stamps
+  on the full grid or, on half the rolls (`seed.kaleidoscope.boxSeedChance`),
+  in a centred box at 35–65% of the grid on both axes, which leaves the
+  rules room to grow. Each box side keeps the grid's odd/even parity so
+  the margins match and the seed mirrors about the grid centre. The rules
+  keep that symmetry, so every board stays symmetric. Bars, lattices,
+  crosses, and spokes are symmetric only on even or only on odd grids,
+  spirals never, and an off-centre or wrong-parity box misses the centre;
+  a filled rectangle overcrowds and dies under most rules. On the full grid
+  the rectangle frame lies along the grid edge, so when an active rule
+  starves on lines (as in Structured) a full-grid roll leaves it out. Age stamps
   are none or radial. Region layouts are centred ellipses, rectangles,
   diamonds, and rings only (`region.centeredLayoutChance` is 1 for it).
   Visuals use broad mixes that lean toward layered pictures.
-- **Organic (2D, Form):** any rule (as Structured) on
-  clustered noise (Soft Clusters, Large Islands, Cloud Gaps, with the usual
-  parameter mutation). Region layouts favour clustered noise, marble, and
-  cracks, with soft waves, ellipses, and rings; no straight or angular cuts.
-  Visuals colour both sides with mostly looping, smooth gradients (Plasma,
-  Loop/Fade, Cycle). Rules soon reshape the seed, so the organic character
-  lives mainly in the regions and visuals; presets tagged `organic` mostly
-  flood or stay dense (only Amoeba keeps organic blobs), so they are not
-  favoured.
+- **Organic (2D, Form):** any rule (the whole catalogue, as Structured),
+  except that 40% of rule rolls take Islands' rule roll instead
+  (`rule.focusRuleBlends`): domain rules (Anneal, Day & Night, Holstein,
+  and the `domain` profile) in Islands' neighbourhoods, when the
+  neighbourhood is free or a kept one Islands supports. SediMental comes
+  only from Islands' own preset share, so the blend never picks it. Seeds
+  are clustered noise (Soft Clusters, Large Islands, Cloud Gaps, with the
+  usual parameter mutation); when every active rule treats live and dead
+  cells alike (a domain rule), the roll leaves out Cloud Gaps, whose land
+  the dead grid edge eats within about 1,000 steps. Region layouts favour
+  clustered noise, marble, and cracks, with soft waves, ellipses, and
+  rings; no straight or angular cuts. Visuals colour both sides with mostly
+  looping, smooth gradients (Plasma, Loop/Fade, Cycle). Domain rules keep
+  the seed's blobs as land and sea; other rules soon reshape it, so there
+  the organic character lives mainly in the regions and visuals. Presets
+  tagged `organic` mostly flood or stay dense (only Amoeba keeps organic
+  blobs), so they are not favoured.
 - **Maze (2D):** Curated and Variation anchors come from presets tagged
   `maze` (Maze, Mazectric, Maze with Mice, Mazectric with Mice, B2/S2345,
   and Land Rush, all Moore 8);
@@ -492,6 +507,14 @@ tiles. Through the store (385×217, Prefer curated rules off, 240 rolls), the
 share of rolls growing a crisp picture or a mandala rose from 44 to 109 with
 the Geometric blend and varied seeds, and rolls that never grew fell from 65 to
 33 (31 of 60 on 384×216, 33 of 60 with Prefer curated rules on).
+With the Kaleidoscope and Organic blends (385×217, Prefer curated rules on,
+2026-11-27): of 150 Kaleidoscope rolls, all symmetric, Geometric presets
+grew a crisp picture or a mandala on 45 of 67 and other presets on 14 of 83
+(with box seeds, Geometric presets on 23 of 26 boxed and 25 of 36 full-grid
+rolls, other presets on 7 of 88, all symmetric);
+of 120 Organic rolls, domain rules kept land and sea shapes at step 1,000 on
+29 of 41 and other rules on 8 of 79. The figures that follow predate the
+blends.
 Kaleidoscope: all 144 rolls stayed symmetric; 44 churned, 47 settled or
 went quiet, 41 died out, and 12 filled. Organic: of 96 rolls, 37 churned, 42
 settled or went quiet, 11 died out, and 6 filled. Volume at 40³ and 41³, 200

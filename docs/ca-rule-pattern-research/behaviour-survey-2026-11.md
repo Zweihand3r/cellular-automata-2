@@ -459,6 +459,64 @@ rolls now take that band. Through the store (385×217, 150 rolls), 33 of 51
 archipelago rolls held three or more islands at step 1,000 and 17 more one or
 two, and 57 of all 150 rolls held three or more islands in one sea.
 
+## Form blend survey (2026-11-27)
+
+Structured's Geometric blend raised its good rolls, so the other two Forms
+were surveyed for blends of their own at 385×217.
+
+**Kaleidoscope.** The 9 `symmetric-growth` presets, 30 generated `geometric`
+rules, and 20 other Moore 8 presets grew from Kaleidoscope's 8 seed presets
+on the full grid for 400 steps; every board stayed symmetric. Good means
+crisp or mandala, measured as in the Structured survey.
+
+| Seed | Geometric rules | Other presets |
+| --- | ---: | ---: |
+| Ellipse frame, nested rectangles | 91% | 10–30% |
+| Diamond frame | 86% | 20% |
+| Filled diamond | 80% (mostly crisp) | 10% |
+| Nested diamonds | 77% (mostly mandalas) | 30% |
+| Bullseye | 57% | 15% |
+| Rectangle frame | 51% | 10% |
+| Filled ellipse | 0% | 0% |
+
+The rectangle frame lies along the grid edge, so rules without birth at 3
+(carpets, H-trees) left it nearly unchanged (31% of its runs). The filled
+ellipse covers nearly the whole grid, so no rule can grow it by this
+measure; it stays in the pool. Kaleidoscope now takes Geometric's rule roll
+on 40% of rule rolls, without the tiny-seed presets, and rules without
+birth at 3 skip the rectangle frame. Through the store (150 rolls, Prefer
+curated rules on), Geometric presets grew a crisp picture or a mandala on
+45 of 67 rolls and other presets on 14 of 83; all 150 stayed symmetric.
+
+**Box seeds.** Kaleidoscope always seeded the full grid. The same rules grew
+from the same 8 presets in a centred box at 40% and 60% of the grid, each
+side keeping the grid's odd/even parity so the seed mirrors about the
+centre. Without the tiny-seed presets, Geometric rules grew a crisp picture
+or a mandala on 91–94% of runs for every preset at both scales, against
+53–94% on the full grid; the filled ellipse rose from 0% to 94% and the
+rectangle frame from 53% to 91–94%, since rules without birth at 3 grow
+from it once it is off the grid edge. Other presets did a little better
+(20–40%, against 10–30%). Every board stayed symmetric. Half of
+Kaleidoscope's seed rolls now take a centred box at 35–65% scale, and the
+rectangle-frame skip applies only on the full grid. Through the store (150
+rolls, Prefer curated rules on), Geometric presets grew a picture on 23 of
+26 boxed rolls and 25 of 36 full-grid rolls, other presets on 7 of 88; all
+150 stayed symmetric.
+
+**Organic.** Anneal, Day & Night, Holstein, one generated domain rule each in
+Von Neumann 4, Von Neumann 12, and Moore 24, and 20 other Moore 8 presets
+grew from Organic's three seeds (Soft Clusters, Large Islands, Cloud Gaps)
+on the full grid and in a centred box of 70% of the grid. At step 500 the
+domain rules kept several land pieces, or two large ones, on nearly every
+seed; the other presets mostly lost one side, churned, or turned to grain,
+and only about 1 run in 20 kept organic shapes. Cloud Gaps (36% land) lost
+all its land to domain rules by step 1,000 in every box run and half the
+full-grid runs. Organic now takes Islands' rule roll (domain rules only) on
+40% of rule rolls, and domain rules skip Cloud Gaps. Through the store (120
+rolls, Prefer curated rules on), domain rules kept land and sea shapes
+(both sides between 8% and 92%, two or more large pieces, quiet) at step
+1,000 on 29 of 41 rolls and other rules on 8 of 79.
+
 ## Appendix: per-preset measures
 
 Box seed: growth at steps 100/300/600, then alive, activity, and period per

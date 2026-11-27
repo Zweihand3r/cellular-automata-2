@@ -17,7 +17,10 @@ import {
   clampSeedRegion,
   createFullSeedRegion,
 } from '../../simulation/seeding/seedRegion';
-import { getRuleNeighborhoodId } from '../../simulation/rules/ruleNeighborhood';
+import {
+  getActiveRuleNeighborCount,
+  getRuleNeighborhoodId,
+} from '../../simulation/rules/ruleNeighborhood';
 import { resolveConfiguredSeedLineageEncoding } from '../../simulation/seeding/seedLineages';
 import type { SeedAgeStampMode } from '../../constants/seedOptions';
 import type {
@@ -147,6 +150,11 @@ const KALEIDOSCOPE_SEED_PRESET_IDS = new Set([
 const KALEIDOSCOPE_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
   KALEIDOSCOPE_SEED_PRESET_IDS.has(preset.id),
 );
+// On the full grid the rectangle frame lies along the grid edge, so a rule
+// that starves on lines barely changes it (Kaleidoscope blend survey).
+const KALEIDOSCOPE_LINE_STARVED_SEED_PRESETS = KALEIDOSCOPE_SEED_PRESETS.filter(
+  (preset) => preset.id !== 'rectangle-frame',
+);
 
 // Soft, clustered noise: blobs, islands, and cloud gaps instead of grain or
 // geometry. Rules stay open, so results vary widely.
@@ -157,6 +165,11 @@ const ORGANIC_SEED_PRESET_IDS = new Set([
 ]);
 const ORGANIC_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
   ORGANIC_SEED_PRESET_IDS.has(preset.id),
+);
+// Cloud gaps start with too little land for domain rules, which lose it to
+// the dead grid edge within about 1,000 steps (Organic blend survey).
+const ORGANIC_DOMAIN_SEED_PRESETS = ORGANIC_SEED_PRESETS.filter(
+  (preset) => preset.id !== 'cloud-gaps',
 );
 
 // Wave fronts start from broken edges: noise, clustered noise, and spiral
@@ -290,12 +303,15 @@ export function createFocusSeedPatch(
     case 'structured':
       return createStructuredSeedPatch(state, locks);
     case 'kaleidoscope':
-      return createPresetPoolSeedPatch(state, locks, KALEIDOSCOPE_SEED_PRESETS, {
-        ageStampWeights: RANDOMIZER_CONFIG['2d'].seed.kaleidoscope.ageStampWeights,
-        region: createFullSeedRegion(state.gridMetrics),
-      });
+      return createKaleidoscopeSeedPatch(state, locks);
     case 'organic':
-      return createPresetPoolSeedPatch(state, locks, ORGANIC_SEED_PRESETS);
+      return createPresetPoolSeedPatch(
+        state,
+        locks,
+        activeRulesSwapLiveAndDead(state)
+          ? ORGANIC_DOMAIN_SEED_PRESETS
+          : ORGANIC_SEED_PRESETS,
+      );
     case 'maze':
       return createMazeSeedPatch(state, locks);
     case 'bloom':
@@ -374,6 +390,59 @@ function createBloomSeedPatch(
     locks,
     pointSeed ? POINT_SEED_PRESETS : selectBloomSeedPresets(state, birthsFromOne),
     { region: createBloomSeedRegion(state.gridMetrics, pointSeed) },
+  );
+}
+
+// Kaleidoscope seeds the full grid or, on `boxSeedChance` of rolls, a centred
+// box. A locked region keeps the current one. Rolls read the rule they just
+// rolled; Seed rolls read the current one.
+function createKaleidoscopeSeedPatch(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+): Partial<InstrumentState> {
+  const config = RANDOMIZER_CONFIG['2d'].seed.kaleidoscope;
+  // Clamped so a kept region's zero size reads as the full grid.
+  const region = clampSeedRegion(
+    locks.seedRegion
+      ? state.seedRegion
+      : rollChance(config.boxSeedChance)
+        ? createCenteredSeedBox(state.gridMetrics, randomFloat(...config.boxScaleRange))
+        : createFullSeedRegion(state.gridMetrics),
+    state.gridMetrics,
+  );
+  const fullGrid = region.width >= state.gridMetrics.columns
+    && region.height >= state.gridMetrics.rows;
+
+  return createPresetPoolSeedPatch(
+    state,
+    locks,
+    fullGrid && activeRuleStarvesOnLines(state)
+      ? KALEIDOSCOPE_LINE_STARVED_SEED_PRESETS
+      : KALEIDOSCOPE_SEED_PRESETS,
+    { ageStampWeights: config.ageStampWeights, region },
+  );
+}
+
+// A centred box mirrors about the grid centre only when each side has the
+// grid's odd/even parity, so the margins on either side match.
+function createCenteredSeedBox(
+  gridMetrics: GridMetrics,
+  scale: number,
+): SeedRegion {
+  const side = (gridSize: number) => {
+    const size = Math.max(1, Math.round(gridSize * scale));
+
+    return Math.min(gridSize, size + ((gridSize - size) % 2));
+  };
+
+  return clampSeedRegion(
+    {
+      height: side(gridMetrics.rows),
+      width: side(gridMetrics.columns),
+      xOffset: 0,
+      yOffset: 0,
+    },
+    gridMetrics,
   );
 }
 
@@ -944,6 +1013,24 @@ function activeRulesBirthFromOneNeighbor(state: InstrumentState) {
 function activeRuleStarvesOnLines(state: InstrumentState) {
   return getRuleNeighborhoodId(state.ruleNeighborhoodMask) === 'moore8'
     && getActiveRuleBirths(state).some((birth) => !birth.includes(3));
+}
+
+// Domain rules (Anneal, Day & Night, Holstein, and generated domain rules)
+// treat live and dead cells alike: a live cell with s of N neighbours
+// survives exactly when a dead cell with N - s is not born.
+function activeRulesSwapLiveAndDead(state: InstrumentState) {
+  const neighborCount = getActiveRuleNeighborCount(state.ruleNeighborhoodMask);
+  const rules = state.ruleSplit.enabled
+    ? [state.rule, state.ruleSplit.secondaryRule]
+    : [state.rule];
+
+  return rules.every((rule) => {
+    const births: readonly number[] = rule.birth;
+
+    return rule.stateCount === 2
+      && rule.survival.length + births.length === neighborCount + 1
+      && rule.survival.every((count) => !births.includes(neighborCount - count));
+  });
 }
 
 function getActiveRuleBirths(

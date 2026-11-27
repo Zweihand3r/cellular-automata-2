@@ -175,6 +175,10 @@ type RandomizerConfig = {
       kaleidoscope: {
         // Ages a kaleidoscope's seed may carry; others break its symmetry.
         ageStampWeights: Weights<SeedAgeStampMode>;
+        // Share of rolls that seed a centred box instead of the full grid,
+        // and the box's scale against the grid on both axes.
+        boxSeedChance: number;
+        boxScaleRange: readonly [min: number, max: number];
       };
       structured: {
         // Share of rolls that take a varied seed instead of a preset.
@@ -690,6 +694,14 @@ const RANDOM_STATE_FAMILY_WEIGHTS = { binary: 1, generations: 1 } as const;
 const TINY_GEOMETRIC_SEEDS = {
   kindWeights: { tiny: 1, outline: 0, nested: 0, boxMesh: 0, gridMesh: 0, lines: 0 },
 } as const;
+// Geometric presets that grow only from tiny seeds (`seed.geometric.ruleSeeds`).
+const GEOMETRIC_TINY_SEED_PRESET_IDS = [
+  '9-43-at-knight',
+  'b23-s0145678-c8',
+  'fredkin',
+  'gnarl',
+  'replicator',
+] as const;
 const RANDOM_STATE_COUNT_BAND_WEIGHTS = { short: 1, medium: 1, long: 1 } as const;
 
 // Every profile at once, Pattern profiles included: Random and the Forms
@@ -970,21 +982,27 @@ export const RANDOMIZER_CONFIG = {
       },
       // Structured's seeds suit Geometric's rules (Structured seed survey:
       // 50-93% grew a crisp picture or a mandala, against about 20% for
-      // other presets), so Structured takes Geometric's rule roll on 40% of
-      // its rolls. Presets that need Geometric's tiny seeds flicker, die, or
-      // fill solid on Structured's.
+      // other presets), and so do Kaleidoscope's symmetric shapes
+      // (Kaleidoscope blend survey: 51-91% on every seed but the filled
+      // ellipse, against 10-30%). Both take Geometric's rule roll on 40% of
+      // their rolls. Presets that need Geometric's tiny seeds flicker, die,
+      // or fill solid on larger seeds. Organic's clustered noise keeps land
+      // and sea shapes under Islands' domain rules, where other presets mostly
+      // lose a side, churn, or turn to grain (Organic blend survey), so
+      // Organic takes Islands' rule roll on 40% of its rolls: domain rules
+      // only, since SediMental comes from Islands' preset share.
       focusRuleBlends: {
         structured: {
           focus: 'geometric',
           chance: 0.4,
-          excludedPresetIds: [
-            '9-43-at-knight',
-            'b23-s0145678-c8',
-            'fredkin',
-            'gnarl',
-            'replicator',
-          ],
+          excludedPresetIds: GEOMETRIC_TINY_SEED_PRESET_IDS,
         },
+        kaleidoscope: {
+          focus: 'geometric',
+          chance: 0.4,
+          excludedPresetIds: GEOMETRIC_TINY_SEED_PRESET_IDS,
+        },
+        organic: { focus: 'islands', chance: 0.4, excludedPresetIds: [] },
       },
       // SediMental is Islands' one small-island rule (Islands survey): it
       // grows octagonal islands that merge and hold still, where the domain
@@ -1196,6 +1214,12 @@ export const RANDOMIZER_CONFIG = {
         ageStampWeights: {
           none: 0.6, radial: 0.4, random: 0, horizontal: 0, vertical: 0, diagonal: 0,
         },
+        // Kaleidoscope box survey: seeds at 40% and 60% scale grew a crisp
+        // picture or a mandala under 91-94% of Geometric's rules on every
+        // preset, against 53-94% on the full grid (0% for the filled
+        // ellipse, which then covers the grid), and leave room to grow.
+        boxSeedChance: 0.5,
+        boxScaleRange: [0.35, 0.65],
       },
       // Structured seed survey (9 Geometric presets, 30 generated Geometric
       // rules, and 20 other presets on 80 seeds): under Geometric rules,
