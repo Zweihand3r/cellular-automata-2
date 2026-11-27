@@ -63,6 +63,7 @@ export type RandomizerState = {
   // Randomize. Under Any, the Randomizer screen's Rule, Seed, and Visual
   // buttons (and their home-panel shortcuts) reuse it.
   lastUsedFocus: InstrumentRandomizerFocus | null;
+
   visualGenerationContext: VisualGenerationContext;
   locks: RandomizerLocks;
   strategies: RandomizerStrategies;

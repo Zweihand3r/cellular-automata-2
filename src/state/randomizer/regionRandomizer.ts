@@ -54,7 +54,8 @@ function createRandomRegionSelector(
     undefined,
     random,
   );
-  const inverted = currentSelector.inverted;
+  // Corona puts its bloom rule inside the drawn ellipse (Region A).
+  const inverted = focus === 'regions' ? false : currentSelector.inverted;
 
   switch (layout) {
     case 'line':
@@ -84,7 +85,7 @@ function createRandomRegionSelector(
     case 'rectangle':
     case 'diamond': {
       const center = createRandomCenter(focus, random);
-      const size = createRandomAreaSize(dimensions, random);
+      const size = createRandomAreaSize(dimensions, focus, random);
 
       return createRuleSplitAnalyticAreaSelector({
         ...center,
@@ -197,9 +198,10 @@ function createRandomPatternAspect(
 
 function createRandomAreaSize(
   dimensions: { columns: number; rows: number },
+  focus: InstrumentRandomizerFocus,
   random: RandomSource,
 ) {
-  if (random() >= REGION_RANDOMIZER_CONFIG.equalAreaChance) {
+  if (random() >= REGION_RANDOMIZER_CONFIG.equalAreaChance[focus]) {
     return {
       height: randomFloat(0.28, 0.85, random),
       width: randomFloat(0.28, 0.85, random),
@@ -208,8 +210,10 @@ function createRandomAreaSize(
 
   const columns = normalizeDimension(dimensions.columns);
   const rows = normalizeDimension(dimensions.rows);
+  const [minimumSide, maximumSide] =
+    REGION_RANDOMIZER_CONFIG.equalAreaSideRange[focus];
   const cellSpan = Math.min(columns, rows)
-    * randomFloat(0.3, 0.85, random);
+    * randomFloat(minimumSide, maximumSide, random);
 
   return {
     height: cellSpan / rows,

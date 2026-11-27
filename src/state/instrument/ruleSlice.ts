@@ -44,6 +44,7 @@ export const createRuleSlice: InstrumentSliceCreator<RuleSlice> = (
     neighborhoodId: DEFAULT_RULE_NEIGHBORHOOD,
   }),
   ruleSplit: cloneRuleSplitSettings(DEFAULT_RULE_SPLIT_SETTINGS),
+  ruleSplitTemporarilyEnabled: false,
   applyPatternDocumentedRule: (patternId) => {
     const state = get();
     const definition = getPatternDefinition(patternId);
@@ -185,12 +186,14 @@ export const createRuleSlice: InstrumentSliceCreator<RuleSlice> = (
       createRuleNeighborhoodMask(offsets),
     ));
   },
+  // The switch is yours: setting it on or off always ends temporary regions.
   setRuleSplitEnabled: (enabled) => {
     set((state) => ({
       ruleSplit: {
         ...state.ruleSplit,
         enabled,
       },
+      ruleSplitTemporarilyEnabled: false,
     }));
   },
   setRuleSplitSelector: (selector) => {
@@ -262,6 +265,7 @@ function cloneRuleConfiguration(
             configuration.previousCustomRuleNeighborhoodMask.offsets,
           )
         : null,
+    ruleSplitTemporarilyEnabled: configuration.ruleSplitTemporarilyEnabled,
     rule: {
       ...configuration.rule,
       birth: [...configuration.rule.birth],

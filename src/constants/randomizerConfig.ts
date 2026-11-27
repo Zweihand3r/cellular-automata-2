@@ -8,6 +8,7 @@ import type { SeedPatternId } from '../simulation/seeding/seedTypes';
 import type { VolumeSeedPatternId } from '../simulation/volume/seeding/volumeSeedTypes';
 import type {
   InstrumentRandomizerFocus,
+  InstrumentRuleRollRole,
   RandomizerFocusGroup,
   VolumeRandomizerFocus,
 } from '../state/randomizer/randomizerStrategyTypes';
@@ -46,12 +47,13 @@ export type StructuredSeedKind =
   | 'mesh'
   | 'checker';
 export type IslandsShapeKind = 'rings' | 'nested' | 'checker';
+export type CoronaSeedKind = 'any' | 'centred' | 'circle';
 export type FocusPresetShare = {
   chance: number;
   presetIds: readonly string[];
 };
 export type FocusRuleBlend = {
-  focus: InstrumentRandomizerFocus;
+  focus: InstrumentRuleRollRole;
   chance: number;
   excludedPresetIds: readonly string[];
 };
@@ -104,7 +106,14 @@ type SeedRollConfig<Pattern extends string> = {
 type RegionRollConfig = {
   centeredLayoutChance: ByFocus<InstrumentRandomizerFocus, number>;
   ownCompositionChance: ByFocus<InstrumentRandomizerFocus, number>;
-  equalAreaChance: number;
+  // Ellipse, rectangle, and diamond rolls: the chance of an equal-sided shape
+  // in cells (a circle, square, or rhombus) and its side as a fraction of the
+  // shorter grid side. Other rolls draw width and height apart.
+  equalAreaChance: ByFocus<InstrumentRandomizerFocus, number>;
+  equalAreaSideRange: ByFocus<
+    InstrumentRandomizerFocus,
+    readonly [min: number, max: number]
+  >;
   equalAspectChance: ByFocus<InstrumentRandomizerFocus, number>;
   layoutWeights: ByFocus<InstrumentRandomizerFocus, Weights<RuleSplitLayout>>;
 };
@@ -136,24 +145,37 @@ type RandomizerConfig = {
         ruleIds: readonly string[];
         compositionWeights: Weights<VisualCompositionId>;
       };
+      // Recipes whose Age starts on a colour, not the background: the only
+      // ones a boiling Corona sun (`rule` role `corona-boiling`) rolls with.
+      coronaBoilingRecipes: readonly VisualFamilyStrategyId[];
+      // Contrast ratio against the background an Age gradient's first stop
+      // needs before a Rule roll may boil the sun under the current look.
+      coronaBoilingStartContrast: number;
     };
     rule: RuleRollConfig<
       StandardRuleNeighborhoodId,
       NativeRuleProfileId,
-      InstrumentRandomizerFocus
+      InstrumentRuleRollRole
     > & {
       // Curated and Variation anchors roll by their preset weight times
       // these boosts in the focus.
       curatedPresetBoosts: Partial<
-        Record<InstrumentRandomizerFocus, Readonly<Record<string, number>>>
+        Record<InstrumentRuleRollRole, Readonly<Record<string, number>>>
       >;
-      // On a share of the focus's rule rolls, take another focus's rule roll
-      // without the listed presets, when the neighbourhood is free or one
-      // that focus supports.
-      focusRuleBlends: Partial<Record<InstrumentRandomizerFocus, FocusRuleBlend>>;
+      // Presets a role may anchor on besides those carrying its traits.
+      curatedPresetIds: Partial<Record<InstrumentRuleRollRole, readonly string[]>>;
+      // Curated picks choose binary or Generations first (evenly unless
+      // listed here), then a preset within the family.
+      curatedStateFamilyWeights: Partial<
+        Record<InstrumentRuleRollRole, Weights<RuleStateFamily>>
+      >;
+      // On a share of the focus's rule rolls, take another focus's or role's
+      // rule roll without the listed presets, when the neighbourhood is free
+      // or one that focus supports.
+      focusRuleBlends: Partial<Record<InstrumentRuleRollRole, FocusRuleBlend>>;
       // On a share of the focus's rule rolls, pick one of these presets
       // outright, when the neighbourhood is free or already the preset's.
-      focusPresetShares: Partial<Record<InstrumentRandomizerFocus, FocusPresetShare>>;
+      focusPresetShares: Partial<Record<InstrumentRuleRollRole, FocusPresetShare>>;
     };
     region: RegionRollConfig;
     seed: SeedRollConfig<SeedPatternId> & {
@@ -171,6 +193,25 @@ type RandomizerConfig = {
         minimumRegionSide: number;
         // Used only when every active rule can birth from one neighbour.
         pointSeedChance: number;
+      };
+      regions: {
+        // Corona's seeds: any preset, Bloom's small centred seed, or a
+        // circle the size of Region A's (needs regions on and an ellipse
+        // layout; otherwise any preset).
+        seedKindWeights: Weights<CoronaSeedKind>;
+        // Presets the any-preset pool leaves out, and single outlines it
+        // leaves out when their box encloses the sun.
+        skippedPresetIds: readonly string[];
+        outlinePresetIds: readonly string[];
+        // A Region B rule surviving at all these counts keeps solid blocks,
+        // so seeds stay inside the sun (centred or circle) under it.
+        solidBlockSurvival: readonly number[];
+        // Noise presets that seed a boiling sun's whole box, and the looser
+        // ones used under a Region B rule that keeps solid blocks.
+        boilingSeedPresetIds: readonly string[];
+        boilingSolidBlockSeedPresetIds: readonly string[];
+        // Ages the solid circle seed carries.
+        circleAgeStampWeights: Weights<SeedAgeStampMode>;
       };
       kaleidoscope: {
         // Ages a kaleidoscope's seed may carry; others break its symmetry.
@@ -605,6 +646,47 @@ const ORGANIC_FAMILY_STRATEGY_WEIGHTS = {
 
 // Kaleidoscope's broad visual mixes: every composition and style, leaning
 // toward layered pictures.
+// Corona, the Regions focus's only pairing so far, grows a sun from a bloom
+// or maze rule inside a centred ellipse (Region A) with life-like rules
+// outside (Region B). Age leads, so the grown sun records its growth; Region
+// B shows only Age or Base, so the life outside stays calm.
+const CORONA_COMPOSITION_WEIGHTS = {
+  'base-only': 0,
+  age: 40,
+  refractory: 0,
+  trails: 0,
+  'age-refractory': 15,
+  'age-trails': 30,
+  'refractory-trails': 0,
+  'all-layers': 15,
+} as const satisfies Weights<VisualCompositionId>;
+
+// The sun fills and holds, so its Age gradient must end on a colour, never
+// the background (state/randomizer/visualRandomizer.ts pairs it with the life
+// outside). Holds lead: Rise (Rise/Fall, Terrace), Shift (Burn-in), and
+// Heatmap's ramp, which give the Glow pairing; Flow (Loop/Fade, Tide,
+// Plasma), looped or held, gives the Flow pairing. Recipes whose Age fades or
+// rings back to the background (Flare/Echo, Wake, Afterimage, Ember) lose the
+// sun's contrast, and Pulse (Cycle) and Streak (Scan, Contour) are too busy.
+const CORONA_FAMILY_STRATEGY_WEIGHTS = {
+  cycle: 0,
+  'rise-fall': 0.18,
+  'flare-echo': 0,
+  'loop-fade': 0.12,
+  'burn-in': 0.12,
+  divergence: 0,
+  polarity: 0,
+  heatmap: 0.1,
+  plasma: 0.16,
+  scan: 0,
+  contour: 0,
+  wake: 0,
+  afterimage: 0,
+  terrace: 0.14,
+  tide: 0.12,
+  ember: 0,
+} as const satisfies Weights<VisualFamilyStrategyId>;
+
 const BROAD_COMPOSITION_WEIGHTS = {
   'base-only': 5,
   age: 15,
@@ -729,8 +811,8 @@ const DEFAULT_STATE_COUNT_BAND_WEIGHTS = { short: 0.68, medium: 0.24, long: 0.08
 // Keep instrument entries independent, including initially identical values.
 export const RANDOMIZER_CONFIG = {
   '2d': {
-    // Random and each Form come up one Randomize in eight, each Pattern one
-    // in fourteen.
+    // Random comes up one Randomize in eight, each of the four Forms about
+    // one in eleven (3/32), and each Pattern one in fourteen.
     anyFocusGroupWeights: { random: 1, form: 3, pattern: 4 },
     visual: {
       compositionWeights: {
@@ -745,6 +827,7 @@ export const RANDOMIZER_CONFIG = {
         structured: STRUCTURED_COMPOSITION_WEIGHTS,
         kaleidoscope: BROAD_COMPOSITION_WEIGHTS,
         organic: ORGANIC_COMPOSITION_WEIGHTS,
+        regions: CORONA_COMPOSITION_WEIGHTS,
       },
       familyStrategyWeights: {
         random: RANDOM_FAMILY_STRATEGY_WEIGHTS,
@@ -758,6 +841,7 @@ export const RANDOMIZER_CONFIG = {
         structured: STRUCTURED_FAMILY_STRATEGY_WEIGHTS,
         kaleidoscope: BROAD_FAMILY_STRATEGY_WEIGHTS,
         organic: ORGANIC_FAMILY_STRATEGY_WEIGHTS,
+        regions: CORONA_FAMILY_STRATEGY_WEIGHTS,
       },
       recipeShuffleWeights: RECIPE_SHUFFLE_WEIGHTS,
       // Global and Visual section rolls apply a preset now and then; Random
@@ -767,6 +851,8 @@ export const RANDOMIZER_CONFIG = {
         // The coastal maps sell Islands best, so its presets roll more often.
         islands: 0.4, waves: 0.2, geometric: 0.2, structured: 0.2,
         kaleidoscope: 0.2, organic: 0.2,
+        // Presets would bypass Corona's sun-and-surface pairing.
+        regions: 0,
       },
       // Presets that suit a focus beyond their recipe's weight: neon lines
       // on mazes and circuits, green rain on traces (its best match), crisp
@@ -799,6 +885,7 @@ export const RANDOMIZER_CONFIG = {
         organic: {
           'ocean-current-family': 2, 'aurora-loop-family': 2, vaporwave: 2,
         },
+        regions: {},
       },
       // Age and Trails style weights for their Any shuffles.
       ageArchetypeWeights: {
@@ -818,7 +905,7 @@ export const RANDOMIZER_CONFIG = {
       afterRefractoryChance: {
         random: 0.5, maze: 0.65, bloom: 0.65, circuit: 0.65, traces: 0.25,
         islands: 0.65, waves: 0.9, geometric: 0.65, structured: 1,
-        kaleidoscope: 0.65, organic: 0.65,
+        kaleidoscope: 0.65, organic: 0.65, regions: 0.65,
       },
       tonal: {
         contrastChance: 0.12,
@@ -840,6 +927,14 @@ export const RANDOMIZER_CONFIG = {
           'all-layers': 0,
         },
       },
+      // A boiling sun's cells stay young, so it shows the start of its Age
+      // gradient. Measured over Regions rolls, the first Age stop's contrast
+      // with the background: Loop/Fade and Tide 3 or more, Plasma about 2 or
+      // more, but Rise/Fall, Terrace, and Burn-in about 1.1-1.8 (a deep
+      // shade of the background) and Heatmap often as low, which leaves the
+      // sun dim.
+      coronaBoilingRecipes: ['loop-fade', 'tide', 'plasma'],
+      coronaBoilingStartContrast: 2,
     },
     rule: {
       // With Prefer curated rules off, global and section rolls pick a
@@ -873,6 +968,12 @@ export const RANDOMIZER_CONFIG = {
         structured: { curated: 0.55, variation: 0.3, procedural: 0.15 },
         kaleidoscope: { curated: 0.55, variation: 0.3, procedural: 0.15 },
         organic: { curated: 0.55, variation: 0.3, procedural: 0.15 },
+        // Corona's inside (Region A) mixes Bloom's and Maze's sources; its
+        // outside favours the life-like presets.
+        regions: { curated: 0.45, variation: 0.2, procedural: 0.35 },
+        'corona-outside': { curated: 0.6, variation: 0.2, procedural: 0.2 },
+        // Boiling interiors are a curated list (`curatedPresetIds`).
+        'corona-boiling': { curated: 1, variation: 0, procedural: 0 },
       },
       neighborhoodWeights: {
         random: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
@@ -893,6 +994,12 @@ export const RANDOMIZER_CONFIG = {
         structured: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
         kaleidoscope: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
         organic: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
+        // Corona's blooming, maze, and life-like presets are all Moore 8.
+        // Region B keeps Region A's neighbourhood, so the outside role's
+        // entry is never read.
+        regions: { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
+        'corona-outside': { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
+        'corona-boiling': { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
       },
       stateFamilyWeights: {
         random: RANDOM_STATE_FAMILY_WEIGHTS,
@@ -910,6 +1017,12 @@ export const RANDOMIZER_CONFIG = {
         structured: DEFAULT_STATE_FAMILY_WEIGHTS,
         kaleidoscope: DEFAULT_STATE_FAMILY_WEIGHTS,
         organic: DEFAULT_STATE_FAMILY_WEIGHTS,
+        regions: DEFAULT_STATE_FAMILY_WEIGHTS,
+        // Life-like rules are binary.
+        // Procedural outside rules are binary; curated ones keep their states.
+        'corona-outside': { binary: 1, generations: 0 },
+        // Unused: boiling interiors are curated only.
+        'corona-boiling': DEFAULT_STATE_FAMILY_WEIGHTS,
       },
       stateCountBandWeights: {
         random: RANDOM_STATE_COUNT_BAND_WEIGHTS,
@@ -928,6 +1041,10 @@ export const RANDOMIZER_CONFIG = {
         structured: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
         kaleidoscope: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
         organic: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
+        regions: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
+        // Unused: the outside's rules are binary.
+        'corona-outside': DEFAULT_STATE_COUNT_BAND_WEIGHTS,
+        'corona-boiling': DEFAULT_STATE_COUNT_BAND_WEIGHTS,
       },
       proceduralProfileWeights: {
         random: OPEN_PROCEDURAL_PROFILE_WEIGHTS,
@@ -969,6 +1086,20 @@ export const RANDOMIZER_CONFIG = {
         structured: OPEN_PROCEDURAL_PROFILE_WEIGHTS,
         kaleidoscope: OPEN_PROCEDURAL_PROFILE_WEIGHTS,
         organic: OPEN_PROCEDURAL_PROFILE_WEIGHTS,
+        regions: {
+          balanced: 0, maze: 1, bloom: 1, 'sparse-geometry': 0,
+          domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0,
+          waves: 0, geometric: 0,
+        },
+        // The balanced profile writes Life-like counts (births near a third
+        // of the neighbours, survival a band below that).
+        'corona-outside': {
+          balanced: 1, maze: 0, bloom: 0, 'sparse-geometry': 0,
+          domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0,
+          waves: 0, geometric: 0,
+        },
+        // Unused: boiling interiors are curated only.
+        'corona-boiling': OPEN_PROCEDURAL_PROFILE_WEIGHTS,
       },
       // Circuit Genesis grows a crisp picture from nearly any vertical or
       // horizontal seed, so Geometric picks it on about a third of its
@@ -979,6 +1110,8 @@ export const RANDOMIZER_CONFIG = {
       curatedPresetBoosts: {
         geometric: { 'circuit-genesis': 6 },
         islands: { holstein: 0.25 },
+        // 34 Life stays busy far from Corona's rim, so the sun gets lost.
+        'corona-outside': { '34-life': 0 },
       },
       // Structured's seeds suit Geometric's rules (Structured seed survey:
       // 50-93% grew a crisp picture or a mandala, against about 20% for
@@ -1003,6 +1136,39 @@ export const RANDOMIZER_CONFIG = {
           excludedPresetIds: GEOMETRIC_TINY_SEED_PRESET_IDS,
         },
         organic: { focus: 'islands', chance: 0.4, excludedPresetIds: [] },
+        // Corona's chaotic interiors boil inside the circle while the life
+        // outside keeps its busy rim and calm far field (Corona survey). They
+        // roll only in full rolls that also seed the sun, with a look whose
+        // Age starts on a colour (`visual.coronaBoilingRecipes`).
+        regions: { focus: 'corona-boiling', chance: 0.3, excludedPresetIds: [] },
+      },
+      // The Life family (14 binary presets) keeps three outside picks in
+      // four against the 9 added Generations rules; Lava, the one
+      // Generations boiling interior, gets an even share instead of half.
+      curatedStateFamilyWeights: {
+        'corona-outside': { binary: 3, generations: 1 },
+        'corona-boiling': { binary: 11, generations: 1 },
+      },
+      // Corona survey (Life without Death or Maze inside, circle and
+      // full-grid noise): these keep the life-like profile outside, busy at
+      // the rim and nearly still far from it. Life variants first, then
+      // Generations rules, whose refractory states Region B never shows.
+      // Inside, these boil (half or more of the cells change each step) yet
+      // hold 30-70% of the circle, with Conway or HighLife calm outside.
+      curatedPresetIds: {
+        'corona-outside': [
+          'drighlife', 'b3678-s23', 'lowdeath', 'ironlife', 'honeylife', 'morley-move',
+          'frogs', 'snake', 'swirl', 'banners', 'burst', 'burst-2',
+          'b3456-s235678-c9', 'blinkers', 'orthogo',
+        ],
+        // Living on the Edge (outside) forms moving blobs that compete with
+        // the sun. Boiling interiors fill the sun only from noise covering
+        // it, which they always get (`seed.regions.boilingSeedPresetIds`).
+        'corona-boiling': [
+          'lava', 'feux', 'dance', 'gems', 'gems-minor', 'walled-cities',
+          'eppstein', 'virus', 'cheerios', 'electrified-maze', 'magnezones',
+          'snowlife',
+        ],
       },
       // SediMental is Islands' one small-island rule (Islands survey): it
       // grows octagonal islands that merge and hold still, where the domain
@@ -1021,8 +1187,23 @@ export const RANDOMIZER_CONFIG = {
         waves: 2 / 3, organic: 2 / 3,
         // Centred layouts keep a geometric picture symmetric.
         geometric: 1,
+        // Corona's sun sits on the centre, where its small seeds start.
+        regions: 1,
       },
-      equalAreaChance: 0.65,
+      // Corona's sun is always a circle and stays small, a sun against a
+      // sea of stars rather than one filling the grid.
+      equalAreaChance: {
+        random: 0.65, structured: 0.65, kaleidoscope: 0.65, maze: 0.65,
+        bloom: 0.65, circuit: 0.65, traces: 0.65, islands: 0.65,
+        waves: 0.65, organic: 0.65, geometric: 0.65, regions: 1,
+      },
+      equalAreaSideRange: {
+        random: [0.3, 0.85], structured: [0.3, 0.85],
+        kaleidoscope: [0.3, 0.85], maze: [0.3, 0.85], bloom: [0.3, 0.85],
+        circuit: [0.3, 0.85], traces: [0.3, 0.85], islands: [0.3, 0.85],
+        waves: [0.3, 0.85], organic: [0.3, 0.85], geometric: [0.3, 0.85],
+        regions: [0.25, 0.5],
+      },
       // Region B shows its own composition on this share of rolls and
       // matches Region A's otherwise, so plain boards stay common. Random
       // splits a little less often, since its boards are already wild.
@@ -1030,11 +1211,13 @@ export const RANDOMIZER_CONFIG = {
         random: 0.35, structured: 0.5, kaleidoscope: 0.5, maze: 0.5,
         bloom: 0.5, circuit: 0.5, traces: 0.5, islands: 0.5, waves: 0.5,
         organic: 0.5, geometric: 0.5,
+        // Unused: Corona sets Region B's layers from its look.
+        regions: 1,
       },
       equalAspectChance: {
         random: 0.5, maze: 0.9, bloom: 0.9, circuit: 0.75, traces: 0.75,
         islands: 0.75, waves: 0.75, structured: 0.9, kaleidoscope: 0.75,
-        organic: 0.75, geometric: 0.9,
+        organic: 0.75, geometric: 0.9, regions: 0.85,
       },
       layoutWeights: {
         random: {
@@ -1186,6 +1369,20 @@ export const RANDOMIZER_CONFIG = {
           marble: 3,
           cracks: 3,
         },
+        // Corona's sun is a small circle (equalAreaChance, equalAreaSideRange).
+        regions: {
+          line: 0,
+          band: 0,
+          wave: 0,
+          ellipse: 1,
+          rectangle: 0,
+          diamond: 0,
+          rings: 0,
+          spokes: 0,
+          'clustered-noise': 0,
+          marble: 0,
+          cracks: 0,
+        },
       },
     },
     seed: {
@@ -1220,6 +1417,35 @@ export const RANDOMIZER_CONFIG = {
         // ellipse, which then covers the grid), and leave room to grow.
         boxSeedChance: 0.5,
         boxScaleRange: [0.35, 0.65],
+      },
+      // Any seed touching the circle grows the sun; a small centred one
+      // builds it from within before life spreads outside; a circle the size
+      // of the sun starts it whole, so the life outside meets a full rim.
+      regions: {
+        // The circle is solid: outlines and concentric rings left gaps inside
+        // the sun, and rings sometimes woke no life outside under maze rules.
+        seedKindWeights: { any: 0.4, centred: 0.25, circle: 0.35 },
+        // B3 rules starve on a diagonal line (2 neighbours beside it), and
+        // a single frame that encloses the sun never reaches it.
+        skippedPresetIds: ['single-diagonal'],
+        outlinePresetIds: ['rectangle-frame', 'diamond-frame', 'ellipse-frame'],
+        // A solid block's inner cells have 8 neighbours and its edge cells 5,
+        // so S5678 holds it: B3456/S235678/C9 and the Bursts outside kept
+        // any dense seed outside the sun and grew it into a second sun.
+        solidBlockSurvival: [5, 6, 7, 8],
+        // Boiling suns fill only from noise covering the circle (boiling
+        // survey: every boiling rule within 1-18 steps from 30-70% noise in
+        // the sun's box, where a solid circle stalled 5 of 12 and Bloom's
+        // small seed 6 of 12). The box's corners fall outside the sun, where
+        // loose noise dissolves even under a solid-block outside rule.
+        boilingSeedPresetIds: ['balanced-random', 'dense-random'],
+        boilingSolidBlockSeedPresetIds: ['balanced-random'],
+        // A solid sun starts with every cell the same age; random ages
+        // speckle it and radial ones ring it, which shows best under a
+        // looped Age (left to the roll).
+        circleAgeStampWeights: {
+          none: 0, random: 0.7, radial: 0.3, horizontal: 0, vertical: 0, diagonal: 0,
+        },
       },
       // Structured seed survey (9 Geometric presets, 30 generated Geometric
       // rules, and 20 other presets on 80 seeds): under Geometric rules,

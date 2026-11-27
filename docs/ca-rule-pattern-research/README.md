@@ -14,7 +14,7 @@ baselines, not current implementation requirements.
 | [Pattern catalog](pattern-catalog.md) | Source phases, dimensions, size bands, topology exclusions, and coverage gaps |
 | [September expansion](catalogue-expansion-2026-09.md) | Dynamic-first curation, promotion status as of its stated date, breeders, gated queues, duplicate review |
 | [Method and sources](method-and-sources.md) | Scope, evidence labels, notation conversion, pinned corpora, rights caveats, and validation limits |
-| [Behaviour survey, Nov 2026](behaviour-survey-2026-11.md) | Measured behaviour of all 155 Moore 8 presets; focus fits and new focus candidates (Worms, Blobs, Crystals) |
+| [Behaviour survey, Nov 2026](behaviour-survey-2026-11.md) | Measured behaviour of all 155 Moore 8 presets; focus fits and new focus candidates (Worms, Blobs, Crystals; outcomes noted) |
 
 The baseline had valid rule values and no duplicate complete configurations.
 Its HoneyFlock-labelled B38/S238/C2 was HoneyLife; the actual HoneyFlock was

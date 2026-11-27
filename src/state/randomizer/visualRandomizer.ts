@@ -1,7 +1,11 @@
 import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
 import { FRACTALS_VISUAL_TRAIL_LENGTH_RANGE } from '../../constants/visualPresets';
 import { randomInteger } from '../../utilities/randomUtils';
-import type { VisualLayers } from '../../constants/visualLayers';
+import {
+  areVisualLayersEqual,
+  type RegionBComposition,
+  type VisualLayers,
+} from '../../constants/visualLayers';
 import {
   getPhaseLengthScale,
   rollPhaseLengthScale,
@@ -140,6 +144,41 @@ export function createLineageTonalGradientPatch(
   };
 }
 
+const NO_VISUAL_LAYERS: VisualLayers = { age: false, refractory: false, trails: false };
+const AGE_ONLY_VISUAL_LAYERS: VisualLayers = { age: true, refractory: false, trails: false };
+
+// Corona's life outside (Region B) shows only Age or Base, tied to the sun's
+// settled colour so the life reads as the sun's surface. Flow: an Age
+// gradient that ends on its start colour (a closed loop) gives B Age, whose
+// young life shows that start colour. Glow: any other Age gradient gives B
+// Base drawn in the Age gradient's final colour, the sun's held colour;
+// Base needs Alive on, so with it off B takes Age.
+function createCoronaSurfacePatch(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+  regionAVisualLayers: VisualLayers,
+  ageGradientStops: InstrumentState['ageGradientStops'],
+): Partial<InstrumentState> {
+  const startColor = ageGradientStops[0]?.color.toLowerCase();
+  const endColor = ageGradientStops[ageGradientStops.length - 1]?.color;
+  const closedLoop = startColor !== undefined
+    && endColor?.toLowerCase() === startColor;
+  const glow = !closedLoop && endColor !== undefined && state.monoColorEnabled;
+  const visualLayers = glow ? NO_VISUAL_LAYERS : AGE_ONLY_VISUAL_LAYERS;
+  const regionBComposition: RegionBComposition = {
+    matchesRegionA: areVisualLayersEqual(visualLayers, regionAVisualLayers),
+    visualLayers: { ...visualLayers },
+  };
+
+  // A Glow sun holds its colour: a looped Age would cycle it back through
+  // the gradient's start.
+  return {
+    regionBComposition,
+    ...(glow ? { monoColor: endColor } : {}),
+    ...(glow && !locks.ageLoop ? { ageLoop: false } : {}),
+  };
+}
+
 function combineVisualLayers(
   first: VisualLayers,
   second: VisualLayers,
@@ -186,8 +225,13 @@ function createRandomVisualPatch(
         stateCount: state.rule.stateCount,
         weights: compositionWeights,
       });
+  // Corona sets Region B's layers from the look it generates (below), never
+  // with trails, so its trail onset is Region A's.
+  const coronaSurface = focus === 'regions'
+    && state.ruleSplit.enabled
+    && !locks.regionBComposition;
   const regionBComposition =
-    state.ruleSplit.enabled && !locks.regionBComposition
+    state.ruleSplit.enabled && !locks.regionBComposition && !coronaSurface
       ? createRandomRegionBComposition({
           current: state.regionBComposition,
           ownChance: RANDOMIZER_CONFIG['2d'].region.ownCompositionChance[focus],
@@ -200,6 +244,7 @@ function createRandomVisualPatch(
   const compositionTrailOnset =
     !locks.composition
     && state.ruleSplit.enabled
+    && !coronaSurface
     && !regionBComposition.matchesRegionA
       ? resolveRandomTrailOnset(
           combineVisualLayers(
@@ -229,6 +274,15 @@ function createRandomVisualPatch(
     },
   );
 
+  const coronaPatch = coronaSurface
+    ? createCoronaSurfacePatch(
+        state,
+        locks,
+        locks.composition ? state.visualLayers : composition.visualLayers,
+        familyPatch.ageGradientStops ?? state.ageGradientStops,
+      )
+    : {};
+
   return {
     ...familyPatch,
     ...(!locks.composition
@@ -238,6 +292,7 @@ function createRandomVisualPatch(
     ...(regionBComposition !== state.regionBComposition
       ? { regionBComposition }
       : {}),
+    ...coronaPatch,
     ...(steadied && !locks.trailLength
       ? { trailLength: randomInteger(...FRACTALS_VISUAL_TRAIL_LENGTH_RANGE) }
       : {}),

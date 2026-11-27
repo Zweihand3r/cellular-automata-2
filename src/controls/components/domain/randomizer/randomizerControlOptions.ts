@@ -55,6 +55,7 @@ export const RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS: readonly RandomizerFocusOption
     ['structured', 'Structured'],
     ['kaleidoscope', 'Kaleidoscope'],
     ['organic', 'Organic'],
+    ['regions', 'Regions'],
     ['maze', 'Maze'],
     ['bloom', 'Bloom'],
     ['circuit', 'Circuit'],

@@ -190,6 +190,8 @@ function cloneSnapshotState(
       ? { ...state.rulePresetSource }
       : null,
     ruleSplit: cloneRuleSplitSettings(state.ruleSplit),
+    ruleSplitTemporarilyEnabled:
+      state.ruleSplitTemporarilyEnabled && state.ruleSplit.enabled,
     seedPatternId: state.seedPatternId,
     seedParameters: { ...state.seedParameters },
     seedRegion: { ...state.seedRegion },
@@ -286,6 +288,8 @@ function createInstrumentStatePatch(
       ? { ...state.rulePresetSource }
       : null,
     ruleSplit: cloneRuleSplitSettings(state.ruleSplit),
+    ruleSplitTemporarilyEnabled:
+      state.ruleSplitTemporarilyEnabled && state.ruleSplit.enabled,
     seedModeId: state.seedPatternId,
     lineageEncoding: 'indexed' as const,
     seedPatternId: state.seedPatternId,

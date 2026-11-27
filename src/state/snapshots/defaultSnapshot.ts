@@ -131,6 +131,7 @@ export const DEFAULT_INSTRUMENT_SNAPSHOT: FlatInstrumentSnapshot = {
       neighborhoodId: DEFAULT_RULE_NEIGHBORHOOD,
     }),
     ruleSplit: cloneRuleSplitSettings(DEFAULT_RULE_SPLIT_SETTINGS),
+    ruleSplitTemporarilyEnabled: false,
     seedPatternId: DEFAULT_SEED_SETTINGS.patternId,
     seedParameters: { ...DEFAULT_SEED_SETTINGS.parameters },
     seedRegion: { ...INITIAL_SEED_REGION },

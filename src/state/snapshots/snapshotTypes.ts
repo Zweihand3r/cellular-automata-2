@@ -124,6 +124,8 @@ export type FlatInstrumentSnapshotState = {
   ruleNeighborhoodMask: RuleNeighborhoodMask;
   rulePresetSource: RulePresetSource<StandardRuleNeighborhoodId> | null;
   ruleSplit: RuleSplitSettings;
+  // Additive: omitted in older snapshots, which load it as false.
+  ruleSplitTemporarilyEnabled: boolean;
   seedPatternId: SeedPatternId;
   seedParameters: SeedParameterValues;
   seedRegion: SeedRegion;

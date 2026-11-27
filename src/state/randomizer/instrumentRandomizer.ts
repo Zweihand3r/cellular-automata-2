@@ -7,6 +7,7 @@ import {
 import {
   createFocusSeedPatch,
   createLockedSeedPatch,
+  hasRegionASeedBox,
 } from './seedRandomizer';
 import type {
   InstrumentRandomizerFocus,
@@ -15,6 +16,7 @@ import type {
   VisualRandomizerOverride,
 } from './randomizerTypes';
 import { createGlobalVisualPatch } from './visualRandomizer';
+import { ageGradientStartsOnColor, isCoronaBoilingRecipe } from './coronaLook';
 import type { VisualFamilyGenerationPlan } from './visualFamilyRandomizer';
 import type { TonalVisualPlan } from '../../visual/tonalGradientGenerator';
 
@@ -37,11 +39,15 @@ export function createRandomInstrumentPatch(
     workingState = { ...workingState, ...sectionPatch };
   };
 
+  applySectionPatch(createRollRegionsPatch(state, focus));
+
   if (!locks.rule) {
     applySectionPatch(createFocusRulePatch(workingState, {
       focus,
       preferCuratedRules,
       randomizeNeighborhood: !locks.ruleNeighborhood,
+      blendAllowed: focus !== 'regions'
+        || canBoilCoronaSun(workingState, locks, visualFamilyPlan),
     }));
   }
 
@@ -75,6 +81,49 @@ export function createRandomInstrumentPatch(
   }
 
   return patch;
+}
+
+// A Regions roll runs regions for itself when they are off, leaving the
+// switch off (`ruleSplitTemporarilyEnabled`); the next full roll by another
+// focus turns those temporary regions off again. Regions switched on stay on.
+function createRollRegionsPatch(
+  state: InstrumentState,
+  focus: InstrumentRandomizerFocus,
+): Partial<InstrumentState> {
+  if (focus === 'regions') {
+    return state.ruleSplit.enabled
+      ? {}
+      : {
+          ruleSplit: { ...state.ruleSplit, enabled: true },
+          ruleSplitTemporarilyEnabled: true,
+        };
+  }
+
+  return state.ruleSplitTemporarilyEnabled
+    ? {
+        ruleSplit: { ...state.ruleSplit, enabled: false },
+        ruleSplitTemporarilyEnabled: false,
+      }
+    : {};
+}
+
+// A boiling sun needs this roll to seed it with noise covering the sun (an
+// unlocked seed and a layout with a box) and a look whose Age starts on a
+// colour (coronaLook.ts).
+function canBoilCoronaSun(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+  visualFamilyPlan?: VisualFamilyGenerationPlan,
+) {
+  const seedsSun = !locks.seed
+    && !locks.seedMode
+    && !locks.seedRegion
+    && (!locks.regionLayout || hasRegionASeedBox(state.ruleSplit.selector));
+
+  return seedsSun && (locks.visual
+    ? ageGradientStartsOnColor(state)
+    : visualFamilyPlan !== undefined
+      && isCoronaBoilingRecipe(visualFamilyPlan.strategy));
 }
 
 function createGlobalSeedPatch(

@@ -54,16 +54,16 @@ import {
 import {
   createRandomRuleStateCount,
 } from '../../simulation/rules/ruleStateCountRandomizer';
-import { pickWeightedKey } from '../../utilities/randomUtils';
+import { pickWeightedKey, type Weights } from '../../utilities/randomUtils';
 import type { InstrumentState } from '../instrument/instrumentTypes';
-import type { InstrumentRandomizerFocus } from './randomizerStrategyTypes';
+import type { InstrumentRuleRollRole } from './randomizerStrategyTypes';
 
 type RuleRandomizationOptions = {
   randomizeNeighborhood: boolean;
 };
 
 type FocusRuleOptions = {
-  focus: InstrumentRandomizerFocus;
+  focus: InstrumentRuleRollRole;
   preferCuratedRules: boolean;
 };
 
@@ -72,6 +72,10 @@ type FocusRuleRandomizationOptions = RuleRandomizationOptions
   & {
     // Region B's roll, which keeps Region A's preset share (below).
     regionB?: boolean;
+    // False skips `rule.focusRuleBlends`: Corona's boiling interiors need a
+    // roll that seeds the whole sun and a look whose Age starts on a colour
+    // (instrumentRandomizer.ts, coronaLook.ts).
+    blendAllowed?: boolean;
   };
 
 type InstrumentRuleRandomizerResult =
@@ -83,7 +87,7 @@ const REGION_B_DISTINCT_RULE_ATTEMPTS = 4;
 
 // Curated and Variation anchors each focus may use; null keeps the whole catalogue.
 const FOCUS_CURATED_RULE_TRAITS: Readonly<
-  Record<InstrumentRandomizerFocus, readonly RuleTrait[] | null>
+  Record<InstrumentRuleRollRole, readonly RuleTrait[] | null>
 > = {
   random: null,
   structured: null,
@@ -96,6 +100,20 @@ const FOCUS_CURATED_RULE_TRAITS: Readonly<
   islands: ['domain'],
   waves: ['waves'],
   geometric: ['symmetric-growth'],
+  // Corona: a bloom or maze inside Region A, life-like rules outside, each
+  // with more presets in `rule.curatedPresetIds`; boiling interiors have only
+  // their list.
+  regions: ['blooming', 'maze'],
+  'corona-boiling': [],
+  'corona-outside': ['life-like'],
+};
+
+// A Regions pairing rolls Region B from its own role; other focuses roll
+// both regions from their own.
+const REGION_B_RULE_ROLES: Partial<
+  Record<InstrumentRuleRollRole, InstrumentRuleRollRole>
+> = {
+  regions: 'corona-outside',
 };
 
 // Rule shuffles follow the Randomize selector and keep the neighbourhood.
@@ -128,7 +146,12 @@ export function createFocusRegionBRulePatch(
 ): Partial<InstrumentState> {
   const createResult = () => createFocusRuleRandomizerResult(
     state,
-    { ...options, randomizeNeighborhood: false, regionB: true },
+    {
+      ...options,
+      focus: REGION_B_RULE_ROLES[options.focus] ?? options.focus,
+      randomizeNeighborhood: false,
+      regionB: true,
+    },
     random,
   );
   let result = createResult();
@@ -235,7 +258,7 @@ function selectFocusSharedPreset(
   options: FocusRuleRandomizationOptions,
   random: RandomSource,
 ): StandardRuleCatalogEntry | undefined {
-  const shares: Partial<Record<InstrumentRandomizerFocus, FocusPresetShare>> =
+  const shares: Partial<Record<InstrumentRuleRollRole, FocusPresetShare>> =
     RANDOMIZER_CONFIG['2d'].rule.focusPresetShares;
   const share = shares[options.focus];
 
@@ -267,11 +290,15 @@ function resolveFocusRuleBlend(
   options: FocusRuleRandomizationOptions,
   random: RandomSource,
 ): FocusRuleBlend | undefined {
-  const blends: Partial<Record<InstrumentRandomizerFocus, FocusRuleBlend>> =
+  const blends: Partial<Record<InstrumentRuleRollRole, FocusRuleBlend>> =
     RANDOMIZER_CONFIG['2d'].rule.focusRuleBlends;
   const blend = blends[options.focus];
 
-  if (blend === undefined || random() >= blend.chance) {
+  if (
+    blend === undefined
+    || options.blendAllowed === false
+    || random() >= blend.chance
+  ) {
     return undefined;
   }
 
@@ -324,6 +351,9 @@ function rollFocusRule(
     return undefined;
   }
 
+  const curatedFamilyWeights: Partial<
+    Record<InstrumentRuleRollRole, Weights<RuleStateFamily>>
+  > = RANDOMIZER_CONFIG['2d'].rule.curatedStateFamilyWeights;
   const anchor = selectCuratedRulePreset(
     getFocusRuleCatalog(options.focus).filter(
       (entry) => !excludedPresetIds.includes(entry.id),
@@ -331,6 +361,7 @@ function rollFocusRule(
     {
       instrumentId: '2d',
       neighborhoodIds: [neighborhoodId],
+      stateFamilyWeights: curatedFamilyWeights[options.focus],
     },
     random,
   );
@@ -378,7 +409,7 @@ const PRESET_REPEAT_REROLLS = 8;
 
 function createProceduralRuleRandomizerResultForNeighborhood(
   neighborhoodId: StandardRuleNeighborhoodId,
-  focus: InstrumentRandomizerFocus,
+  focus: InstrumentRuleRollRole,
   random: RandomSource,
 ) {
   const stateFamily = selectFocusRuleStateFamily(focus, random);
@@ -426,7 +457,7 @@ function createProceduralRuleRandomizerResultForNeighborhood(
 }
 
 function selectFocusRuleStateFamily(
-  focus: InstrumentRandomizerFocus,
+  focus: InstrumentRuleRollRole,
   random: RandomSource,
 ) {
   return selectRuleStateFamily(
@@ -440,7 +471,7 @@ function selectFocusRuleStateFamily(
 
 function createFocusRuleStateCount(
   stateFamily: RuleStateFamily,
-  focus: InstrumentRandomizerFocus,
+  focus: InstrumentRuleRollRole,
   random: RandomSource,
 ) {
   return createRandomRuleStateCount(
@@ -451,38 +482,46 @@ function createFocusRuleStateCount(
   );
 }
 
-function getFocusRuleCatalog(focus: InstrumentRandomizerFocus) {
+function getFocusRuleCatalog(focus: InstrumentRuleRollRole) {
   const traits = FOCUS_CURATED_RULE_TRAITS[focus];
   const focusTraits = new Set<string>(traits ?? []);
+  const presetIdsByRole: Partial<
+    Record<InstrumentRuleRollRole, readonly string[]>
+  > = RANDOMIZER_CONFIG['2d'].rule.curatedPresetIds;
+  const presetIds = presetIdsByRole[focus] ?? [];
   const catalog = traits === null
     ? RULE_CATALOG
     : RULE_CATALOG.filter((entry) =>
-        entry.traits?.some((trait) => focusTraits.has(trait)) ?? false);
+        presetIds.includes(entry.id)
+        || (entry.traits?.some((trait) => focusTraits.has(trait)) ?? false));
   const boostsByFocus: Partial<
-    Record<InstrumentRandomizerFocus, Readonly<Record<string, number | undefined>>>
+    Record<InstrumentRuleRollRole, Readonly<Record<string, number | undefined>>>
   > = RANDOMIZER_CONFIG['2d'].rule.curatedPresetBoosts;
   const boosts = boostsByFocus[focus];
 
-  // Presets that suit the focus roll more often in it.
+  // Presets that suit the focus roll more often in it; a boost of 0 leaves
+  // the preset out.
   return boosts
-    ? catalog.map((entry) => {
-        const boost = boosts[entry.id];
+    ? catalog
+        .filter((entry) => boosts[entry.id] !== 0)
+        .map((entry) => {
+          const boost = boosts[entry.id];
 
-        return boost === undefined
-          ? entry
-          : {
-              ...entry,
-              randomizer: {
-                ...entry.randomizer,
-                weight: entry.randomizer.weight * boost,
-              },
-            };
-      })
+          return boost === undefined
+            ? entry
+            : {
+                ...entry,
+                randomizer: {
+                  ...entry.randomizer,
+                  weight: entry.randomizer.weight * boost,
+                },
+              };
+        })
     : catalog;
 }
 
 function selectFocusRuleProfile(
-  focus: InstrumentRandomizerFocus,
+  focus: InstrumentRuleRollRole,
   random: RandomSource,
 ) {
   return pickWeightedKey(
@@ -565,7 +604,7 @@ function createRuleVariation(
 
 function createCustomNeighborhoodRuleRandomizerResult(
   state: InstrumentState,
-  focus: InstrumentRandomizerFocus,
+  focus: InstrumentRuleRollRole,
   random: RandomSource,
 ): RuleRandomizerResult<'2d', 'custom'> {
   const maxNeighborCount = getActiveRuleNeighborCount(

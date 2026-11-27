@@ -203,6 +203,11 @@ export type RuleState = {
   ruleNeighborhoodMask: RuleNeighborhoodMask;
   rulePresetSource: RulePresetSource<StandardRuleNeighborhoodId> | null;
   ruleSplit: RuleSplitSettings;
+  // True while regions run only for a Regions randomizer roll:
+  // `ruleSplit.enabled` is then on but the Enable regions switch shows off.
+  // Turning the switch on keeps them; the next full roll by another focus
+  // turns them off. Never true while `ruleSplit.enabled` is false.
+  ruleSplitTemporarilyEnabled: boolean;
 };
 
 export type RestorableRuleConfiguration = RuleState;

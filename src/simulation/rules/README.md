@@ -42,6 +42,14 @@ current region's maximum refractory state. C2 therefore treats inherited
 refractory state as empty. State-count mutations, display, height/sizing,
 brush stamping, and previews must use the same regional interpretation.
 
+`ruleSplit.enabled` is whether regions run; everything that simulates,
+displays, or rolls reads it. `ruleSplitTemporarilyEnabled` marks regions
+that run only for a Regions randomizer roll: the Enable regions switch then
+shows off, with a note and a Keep them on button, and turning the switch on
+or off ends the temporary state. The next full roll by another focus turns
+temporary regions off. The flag is never true while regions are off, and
+snapshots carry it as an additive top-level field.
+
 Region B's composition (`regionBComposition`) either matches Region A's
 layers or names its own Age/Refractory/Trails flags. It is display-only:
 the simulation tracks age, trails, and refractory states in every cell

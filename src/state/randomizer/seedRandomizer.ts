@@ -16,6 +16,7 @@ import { SEED_PRESETS } from '../../simulation/seeding/seedPresets';
 import {
   clampSeedRegion,
   createFullSeedRegion,
+  createRandomSeedRegion,
 } from '../../simulation/seeding/seedRegion';
 import {
   getActiveRuleNeighborCount,
@@ -38,6 +39,7 @@ import {
   type Weights,
 } from '../../utilities/randomUtils';
 import type { InstrumentState } from '../instrument/instrumentTypes';
+import { hasCoronaBoilingRule } from './coronaLook';
 import type {
   InstrumentRandomizerFocus,
   RandomizerLocks,
@@ -326,7 +328,152 @@ export function createFocusSeedPatch(
       return createPresetPoolSeedPatch(state, locks, WAVES_SEED_PRESETS);
     case 'geometric':
       return createGeometricSeedPatch(state, locks);
+    case 'regions':
+      return createCoronaSeedPatch(state, locks);
   }
+}
+
+// Any seed that reaches into Corona's circle grows the sun. Some rolls start
+// from Bloom's small centred patch, which fills the sun from within, and some
+// from a filled circle the size of the sun (`seed.regions`), unmutated so it
+// keeps the region's size. Under a Region B rule that keeps solid blocks,
+// seeds stay inside the sun. Seeds read the rules and layout rolled just
+// before them.
+function createCoronaSeedPatch(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+): Partial<InstrumentState> {
+  const config = RANDOMIZER_CONFIG['2d'].seed.regions;
+  const confined = regionBKeepsSolidBlocks(state);
+  const sunBox = locks.seedRegion ? undefined : createRegionASeedBox(state);
+
+  // A boiling sun fills only from noise covering it, unmutated so it keeps
+  // the box.
+  if (sunBox && hasCoronaBoilingRule(state)) {
+    const presetIds: readonly string[] = confined
+      ? config.boilingSolidBlockSeedPresetIds
+      : config.boilingSeedPresetIds;
+
+    return createPresetPoolSeedPatch(
+      state,
+      locks,
+      SEED_PRESETS.filter((preset) => presetIds.includes(preset.id)),
+      { mutationChance: 0, region: sunBox },
+    );
+  }
+
+  const kind = pickWeightedKey(
+    confined ? { ...config.seedKindWeights, any: 0 } : config.seedKindWeights,
+  );
+  const { selector } = state.ruleSplit;
+
+  if (kind === 'circle' && sunBox && hasRegionASeedBox(selector)) {
+    const presetId = SUN_FILL_PRESET_IDS[selector.layout];
+
+    return createPresetPoolSeedPatch(
+      state,
+      locks,
+      SEED_PRESETS.filter((preset) => preset.id === presetId),
+      {
+        ageStampWeights: config.circleAgeStampWeights,
+        mutationChance: 0,
+        region: sunBox,
+      },
+    );
+  }
+
+  return kind === 'centred' || confined
+    ? createBloomSeedPatch(state, locks)
+    : createCoronaAnySeedPatch(state, locks);
+}
+
+// Any preset but those that miss the sun: the diagonal line, and a single
+// outline whose box encloses the sun's.
+function createCoronaAnySeedPatch(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+): Partial<InstrumentState> {
+  const config = RANDOMIZER_CONFIG['2d'].seed.regions;
+  const skippedIds: readonly string[] = config.skippedPresetIds;
+  const outlineIds: readonly string[] = config.outlinePresetIds;
+  const region = clampSeedRegion(
+    locks.seedRegion ? state.seedRegion : createRandomSeedRegion(state.gridMetrics),
+    state.gridMetrics,
+  );
+  const sunBox = createRegionASeedBox(state);
+  const enclosesSun = sunBox !== undefined
+    && region.width > sunBox.width
+    && region.height > sunBox.height;
+
+  return createPresetPoolSeedPatch(
+    state,
+    locks,
+    SEED_PRESETS.filter((preset) =>
+      !skippedIds.includes(preset.id)
+      && !(enclosesSun && outlineIds.includes(preset.id))),
+    { region },
+  );
+}
+
+// A solid block's cells have 5 to 8 neighbours, so a Region B rule surviving
+// at all of `seed.regions.solidBlockSurvival` keeps any it is seeded with.
+function regionBKeepsSolidBlocks(state: InstrumentState) {
+  const survival: readonly number[] = state.ruleSplit.secondaryRule.survival;
+
+  return state.ruleSplit.enabled
+    && getRuleNeighborhoodId(state.ruleNeighborhoodMask) === 'moore8'
+    && RANDOMIZER_CONFIG['2d'].seed.regions.solidBlockSurvival.every((count) =>
+      survival.includes(count));
+}
+
+// The filled shape matching Region A: Corona's circle, or a rectangle or
+// diamond under a locked area layout.
+const SUN_FILL_PRESET_IDS = {
+  ellipse: 'filled-ellipse',
+  rectangle: 'filled-rectangle',
+  diamond: 'filled-diamond',
+} as const;
+
+// The seed box covering an ellipse, rectangle, or diamond Region A layout,
+// with each side keeping the grid's odd/even parity so a centred shape
+// mirrors about the grid centre; undefined for other layouts or regions off.
+function createRegionASeedBox(state: InstrumentState): SeedRegion | undefined {
+  const { selector } = state.ruleSplit;
+
+  if (!state.ruleSplit.enabled || !hasRegionASeedBox(selector)) {
+    return undefined;
+  }
+
+  const { columns, rows } = state.gridMetrics;
+
+  return clampSeedRegion(
+    {
+      height: matchGridParity(selector.height * rows, rows),
+      width: matchGridParity(selector.width * columns, columns),
+      xOffset: Math.round((selector.centerX - 0.5) * columns),
+      yOffset: Math.round((selector.centerY - 0.5) * rows),
+    },
+    state.gridMetrics,
+  );
+}
+
+// Area layouts, whose drawn shape has a box a seed can cover.
+export function hasRegionASeedBox(
+  selector: InstrumentState['ruleSplit']['selector'],
+): selector is Extract<
+  InstrumentState['ruleSplit']['selector'],
+  { layout: 'ellipse' | 'rectangle' | 'diamond' }
+> {
+  return selector.kind === 'analytic'
+    && (selector.layout === 'ellipse'
+      || selector.layout === 'rectangle'
+      || selector.layout === 'diamond');
+}
+
+function matchGridParity(size: number, gridSize: number) {
+  const rounded = Math.max(1, Math.round(size));
+
+  return Math.min(gridSize, rounded + ((gridSize - rounded) % 2));
 }
 
 function createRandomSeedPatch(
@@ -429,16 +576,10 @@ function createCenteredSeedBox(
   gridMetrics: GridMetrics,
   scale: number,
 ): SeedRegion {
-  const side = (gridSize: number) => {
-    const size = Math.max(1, Math.round(gridSize * scale));
-
-    return Math.min(gridSize, size + ((gridSize - size) % 2));
-  };
-
   return clampSeedRegion(
     {
-      height: side(gridMetrics.rows),
-      width: side(gridMetrics.columns),
+      height: matchGridParity(gridMetrics.rows * scale, gridMetrics.rows),
+      width: matchGridParity(gridMetrics.columns * scale, gridMetrics.columns),
       xOffset: 0,
       yOffset: 0,
     },

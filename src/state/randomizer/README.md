@@ -63,29 +63,32 @@ style, and layer Styles steer only their own shuffle buttons; to keep something
 through a global or section roll, lock it. 2D focuses are Random plus two groups
 (`INSTRUMENT_RANDOMIZER_FOCUS_GROUPS`). Random draws the rule, seed, and visuals
 independently from everything, so most rolls fail but some reach boards no
-matched roll would. Forms (Structured, Kaleidoscope, Organic) promise an
-arrangement: they leave the rule open with no exclusions and shape seeds,
-regions, and visuals. Structured orders them, Kaleidoscope keeps them symmetric,
-and Organic softens them. A Form can therefore grow a maze or waves; only
-Patterns promise a behaviour. Patterns (Maze, Bloom, Circuit, Traces, Islands,
-Waves, Geometric) shape every unlocked section toward one kind of behaviour. No focus
-bypasses locks, retained fixed/image seeds, or the current region on/off state.
+matched roll would. Forms (Structured, Kaleidoscope, Organic, Regions) promise
+an arrangement: Structured, Kaleidoscope, and Organic leave the rule open and
+shape seeds, regions, and visuals. Structured orders them, Kaleidoscope keeps
+them symmetric, and Organic softens them. A Form can therefore grow a maze or
+waves; only Patterns promise a behaviour. Regions arranges two rules instead
+(see its entry below). Patterns (Maze, Bloom, Circuit, Traces, Islands,
+Waves, Geometric) shape every unlocked section toward one kind of behaviour. No
+focus bypasses locks or retained fixed/image seeds, and only Regions runs
+regions you have not switched on, temporarily.
 2D offers Any (the default, a matched roll), Random, and both groups; Volume
-offers Any (the default), Random, the three Forms, and the Crystal, Bursts,
+offers Any (the default), Random, Structured, Kaleidoscope, Organic, and the Crystal, Bursts,
 and Fractals Patterns (`VOLUME_RANDOMIZER_FOCUS_GROUPS`) with its own pools
 and mixes. Focus-keyed config records need an entry for every focus of their
 instrument; Any has none of its own.
 
 Any picks one focus for each Randomize and Force Randomize by fixed shares: each
 focus gets its pool's weight in `anyFocusGroupWeights` split evenly over the
-whole pool (Random alone 1, Forms 3, Patterns 4, so Random and each Form come up
-one Randomize in eight and each Pattern one in fourteen; in Volume, Random, each
+whole pool (Random alone 1, Forms 3, Patterns 4, so Random comes up one
+Randomize in eight, each of the four Forms about one in eleven, and each
+Pattern one in fourteen; in Volume, Random, each
 Form, and each Pattern (Crystal, Bursts, Fractals) come up one Randomize in
 seven where all are supported). Both instruments share the picking
 ([anyFocus.ts](anyFocus.ts)). Focuses that do not support the neighbourhood the roll keeps then drop out and
-the rest keep their relative odds, so a locked Von Neumann 4 picks Random, a
-Form, or Islands (about 14%) rather than handing Islands the whole Patterns
-share; a custom mask picks Random, Structured, Organic, or (when the mask is
+the rest keep their relative odds, so a locked Von Neumann 4 picks Random,
+Structured, Kaleidoscope, Organic, or Islands rather than handing Islands the
+whole Patterns share; a custom mask picks Random, Structured, Organic, or (when the mask is
 mirror-symmetric) Kaleidoscope. Every full Randomize and every Randomizer screen
 section roll (or its home-panel shortcut) records the focus it used
 (`lastUsedFocus`, session only): Any's pick, the chosen focus, or its Random
@@ -107,8 +110,10 @@ curated rules applies to whichever focus is used, Random included.
 Each 2D focus supports the neighbourhoods its `rule.neighborhoodWeights` give
 weight ([focusSupport.ts](focusSupport.ts)); Random and the Forms support every
 one, custom masks included, except that Kaleidoscope needs a custom mask to be
-mirror-symmetric (left-right and top-bottom). Maze, Bloom, Circuit, Traces,
-Waves, and Geometric support Moore 8 only, and Islands the four standard neighbourhoods. A free
+mirror-symmetric (left-right and top-bottom), and Regions, whose Corona pairs
+Moore 8 presets, supports Moore 8 only, like a Pattern. Maze, Bloom, Circuit,
+Traces, Waves, and Geometric support Moore 8 only, and Islands the four
+standard neighbourhoods. A free
 neighbourhood is drawn from those weights, so it is always supported. A roll
 that keeps an unsupported one uses Random for every section it rolls (rule,
 Region B, layout, seed, visuals) and leaves the Focus selection as it is. Global
@@ -196,6 +201,94 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   the organic character lives mainly in the regions and visuals. Presets
   tagged `organic` mostly flood or stay dense (only Amoeba keeps organic
   blobs), so they are not favoured.
+- **Regions (2D, Form):** pairs two rules across a region layout. Its only
+  pairing so far is Corona: a sun grown inside a centred circle 25–50% of
+  the shorter grid side across (`region.equalAreaChance` and
+  `equalAreaSideRange`), small enough to read as a sun against a sea of
+  stars, and never inverted, so Region A is the inside. `rule` config
+  records are keyed by role (a focus, or one of Corona's): a role's
+  `curatedPresetIds` add presets beyond its traits, a `curatedPresetBoosts`
+  entry of 0 leaves one out, and `curatedStateFamilyWeights` replaces the
+  even binary/Generations split curated picks make before picking a preset.
+  Region A rolls like Bloom and Maze together (presets tagged `blooming` or
+  `maze`, the `bloom` and `maze` profiles), except that 30% of rolls take
+  the `corona-boiling` role (`rule.focusRuleBlends`): a curated list of
+  chaotic rules (Lava, Feux, Dance, Gems, Gems Minor, Walled Cities,
+  Eppstein, Virus, Cheerios, Electrified Maze, Magnezones, SnowLife) that
+  boil inside the circle. Many need four or more neighbours to birth, so
+  they boil only what they are given: a boiling sun is always seeded with
+  Balanced or Dense Random noise over the sun's box, unmutated
+  (`seed.regions.boilingSeedPresetIds`; Balanced only under a Region B rule
+  that keeps solid blocks). In the boiling survey (300×200, a circle 76
+  cells across, Conway outside, 400 steps) every boiling rule kept 95% of the
+  circle alive within 1–18 steps from 30–70% noise covering it, where a
+  solid circle stalled or died under 5 of 12 and Bloom's small seed never
+  filled 6 of 12 (Dance and Walled Cities among both). Region B rolls from
+  the `corona-outside` role:
+  presets tagged `life-like` except 34 Life, which stays busy far from the
+  rim; the Life variants DrighLife, B3678/S23, LowDeath, IronLife,
+  HoneyLife, and Morley; and the Generations rules Frogs, Snake, Swirl,
+  Banners, Burst, Burst 2, B3456/S235678/C9, Blinkers, and Orthogo, which
+  the Life family outweighs three to one; plus the `balanced` profile,
+  binary only. Living on the Edge forms moving blobs that compete with the
+  sun, so it is not used. Moore 8 only. Seeds (`seed.regions`) must reach
+  into the sun: any preset except the single diagonal line (B3 rules starve
+  on its 2 neighbours) and a single rectangle, diamond, or ellipse frame
+  whose box encloses the sun's; Bloom's small centred seed, which fills the
+  sun from within; or a filled circle (Filled Ellipse, unmutated; the filled
+  rectangle or diamond under a locked area layout) in a box
+  the size of the sun, each side keeping the grid's odd/even parity, which
+  starts the sun whole. Its cells would otherwise share one age, so it
+  carries a random (70%) or radial (30%) age stamp
+  (`seed.regions.circleAgeStampWeights`), which speckles or rings the sun
+  and shows best under a looped Age; the look's loop is left to the roll.
+  Outline and concentric circles left gaps inside the
+  sun, and rings sometimes woke no life outside under maze rules. A Region
+  B rule that survives at 5–8 neighbours (`seed.regions.solidBlockSurvival`:
+  B3456/S235678/C9 and the Bursts) keeps any solid block, so it grew dense
+  seed outside the sun into a second sun; under such a rule seeds stay
+  inside the sun (centred or circle). About 1% of any-preset seeds still
+  miss the sun (sparse meshes, off-centre single lines). Visuals are
+  age-led, and the life outside
+  shows only Age or Base, tied to the sun's colour so it reads as the sun's
+  surface ([visualRandomizer.ts](visualRandomizer.ts)). The sun's Age
+  gradient never ends at the background: recipes that hold (Rise/Fall,
+  Terrace, Burn-in, Heatmap) or flow (Loop/Fade, Tide, Plasma) roll, and
+  Pulse, Streak, Fade, and Ring recipes do not. An Age gradient that ends on
+  its start colour (a closed Flow loop) gives the Flow look: Region B shows
+  Age, so its young life shows the loop's start colour. Any other gives the
+  Glow look: Region B shows Base in the Alive colour, which is set to the
+  Age gradient's final colour, the colour the sun holds, and Age stops
+  looping. Glow needs Alive on; with it off Region B shows Age. Visual
+  presets do not roll for Regions, since they would break that pairing. A
+  boiling sun's cells stay young, so it shows the start of its Age gradient
+  and pairs only with Loop/Fade, Tide, and Plasma, whose Age starts on a
+  colour (`visual.coronaBoilingRecipes`; Rise, Burn-in, and Heatmap start on
+  a deep shade of the background and leave it dim). Only full rolls that
+  also seed the sun boil it: the Seed, seed pattern, and seed box locks off,
+  and a layout with a box (an area layout, or any while the layout is
+  unlocked). They need one of those recipes, or with Visual locked an Age
+  start with `visual.coronaBoilingStartContrast` (2:1) against the
+  background. Rule rolls keep the seed, so they never boil the sun, and
+  Visual rolls over a boiling sun pick only those recipes
+  ([coronaLook.ts](coronaLook.ts)). A
+  full Regions roll with regions off runs them temporarily
+  (`ruleSplitTemporarilyEnabled`, see
+  [split rules](../../simulation/rules/README.md#split-rules)) without
+  turning the switch on; the next full roll by another focus turns them off.
+  Regions you switched on stay on, and section rolls never change the on/off
+  state. In the Corona survey, interiors that hold (mazes, the
+  Life without Death family) kept the life just outside the rim 3–7 times as
+  active as the far field; B1/S1/C5 and B2/S34568/C10 barely interacted, and
+  neither is tagged `blooming`. A second survey (300×200, a circle 76 cells
+  across, 500 steps) grew all 149 Moore 8 presets outside Life without
+  Death or Maze from noise in the circle and across the grid: life-like
+  rules changed 10–26% of rim cells each step and stayed nearly still far
+  away (3–13% from full noise), where 34 Life stayed at 20–45% everywhere;
+  the added outside rules match that profile. Every preset grown inside
+  with Conway or HighLife outside left the outside's rim and far field as
+  they were; the boiling list changes half or more of the circle's cells
+  each step while holding 30–70% of it.
 - **Maze (2D):** Curated and Variation anchors come from presets tagged
   `maze` (Maze, Mazectric, Maze with Mice, Mazectric with Mice, B2/S2345,
   and Land Rush, all Moore 8);
@@ -555,8 +648,9 @@ With 2D regions enabled, global randomization independently generates both
 unlocked rules from the Focus and curated preference; Region B has a separate
 lock and a short retry when it exactly matches A. Rule-section randomization
 targets A. The layout lock protects the whole selector. Layout rolls preserve
-inversion; Maze and Structured exclude organic layouts, Organic favours them,
-and Kaleidoscope uses only centred symmetric ones. Position distributions and
+inversion, except Regions, whose pairing sets which side is A; Maze and
+Structured exclude organic layouts, Organic favours them, and Kaleidoscope
+uses only centred symmetric ones. Position distributions and
 other region parameters belong to [regionRandomizer.ts](regionRandomizer.ts).
 Global and Visual section rolls also roll Region B's composition while
 regions are on, unless its own lock holds it (the Composition lock is Region

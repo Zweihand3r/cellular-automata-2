@@ -54,6 +54,10 @@ import {
   createFocusRulePatch,
   createRandomRulePatch,
 } from './randomizer/ruleRandomizer';
+import {
+  filterCoronaBoilingRecipeWeights,
+  hasCoronaBoilingRule,
+} from './randomizer/coronaLook';
 import { createFocusSeedPatch } from './randomizer/seedRandomizer';
 import {
   applyModesToCellSizing,
@@ -490,12 +494,16 @@ function createRecipeShuffleGeneration(
 
 // Global and section rolls use the Focus's recipe weights, and now and then
 // one of its presets. Locked layers' palettes carry over.
+// A boiling Corona sun the roll keeps (Region A's rule) takes only recipes
+// whose Age starts on a colour (coronaLook.ts).
 function createGlobalVisualGeneration(
   locks: RandomizerLocks,
   focus: InstrumentRandomizerFocus,
   palette: VisualPalette,
+  keepsBoilingSun: boolean,
 ) {
   const visual = RANDOMIZER_CONFIG['2d'].visual;
+  const recipeWeights = visual.familyStrategyWeights[focus];
 
   return createGlobalVisualFamilyPlan({
     backgroundColor: resolveVisualFamilyBackground(locks.backgroundColor),
@@ -503,7 +511,9 @@ function createGlobalVisualGeneration(
     keptPalette: getKeptPalette(locks, palette),
     presetBoosts: visual.presetBoosts[focus],
     presetChance: visual.presetChance[focus],
-    recipeWeights: visual.familyStrategyWeights[focus],
+    recipeWeights: focus === 'regions' && keepsBoilingSun
+      ? filterCoronaBoilingRecipeWeights(recipeWeights)
+      : recipeWeights,
   });
 }
 
@@ -557,6 +567,7 @@ function rollInstrument(
         locks,
         focus,
         get().visualGenerationContext.palette,
+        locks.rule && hasCoronaBoilingRule(useInstrumentStore.getState()),
       )
     : undefined;
   const tonalGeneration = !locks.visual && !usesFamily
@@ -619,6 +630,7 @@ function rollVisualSection(
         locks,
         focus,
         get().visualGenerationContext.palette,
+        hasCoronaBoilingRule(useInstrumentStore.getState()),
       )
     : undefined;
   const tonalGeneration = usesFamily
@@ -665,6 +677,8 @@ function rollRuleSection(
       focus,
       preferCuratedRules,
       randomizeNeighborhood: !locks.ruleNeighborhood,
+      // Rule rolls keep the seed, which may not cover a boiling sun.
+      blendAllowed: focus !== 'regions',
     }),
   );
 }

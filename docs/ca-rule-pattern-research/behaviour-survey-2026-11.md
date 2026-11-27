@@ -95,6 +95,12 @@ Rules flagged in the hand review, with what the survey shows:
 
 ## New focus candidates
 
+**Outcome (2026-11-27).** Worms was built as a focus, then dropped as too
+narrow. Blobs and islands became Islands (SediMental and the domain rules)
+and fed Bloom's flowers. Crystals, Walls and hatching, and Fire and plasma
+are not pursued as focuses; their rules stay reachable through the Forms and
+Random.
+
 - **Worms:** Worms B25/S3467/C6 (MCell: crowds of worm-like creatures),
   Caterpillars B378/S124567/C4, Snake B25/S03467/C6 (snake-like tails from
   puffers), and Rake B2678/S3467/C6 (Worms family). From full noise all stay

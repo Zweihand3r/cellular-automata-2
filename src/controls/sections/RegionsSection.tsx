@@ -48,6 +48,11 @@ export function RegionsSection({ onRuleConfigOpen }: RegionsSectionProps) {
     (state) => state.rulePresetSource,
   );
   const ruleSplit = useInstrumentStore((state) => state.ruleSplit);
+  const ruleSplitTemporarilyEnabled = useInstrumentStore(
+    (state) => state.ruleSplitTemporarilyEnabled,
+  );
+  // Temporary regions run for a Regions roll but leave the switch off.
+  const regionsSwitchedOn = ruleSplit.enabled && !ruleSplitTemporarilyEnabled;
   const visualLayers = useInstrumentStore((state) => state.visualLayers);
   const regionBComposition = useInstrumentStore(
     (state) => state.regionBComposition,
@@ -133,20 +138,28 @@ export function RegionsSection({ onRuleConfigOpen }: RegionsSectionProps) {
           id: 'regions-enabled',
           icon: SquareSplitVertical,
           label: 'Enable regions',
-          pressed: ruleSplit.enabled,
+          pressed: regionsSwitchedOn,
           pressedLabel: 'Disable regions',
           visibility: 'collapsed',
-          onToggle: () => setRuleSplitEnabled(!ruleSplit.enabled),
+          onToggle: () => setRuleSplitEnabled(!regionsSwitchedOn),
         },
       ]}
       sectionId="regions"
       title="Regions"
     >
       <Switch
-        checked={ruleSplit.enabled}
+        checked={regionsSwitchedOn}
         label="Enable regions"
         onChange={setRuleSplitEnabled}
       />
+      {ruleSplitTemporarilyEnabled && (
+        <ControlOverrideNote>
+          On for this Regions roll; the next roll turns them off.{' '}
+          <ControlOverrideNoteButton onClick={() => setRuleSplitEnabled(true)}>
+            Keep them on
+          </ControlOverrideNoteButton>
+        </ControlOverrideNote>
+      )}
 
       <RegionLayoutControls
         dimensions={{

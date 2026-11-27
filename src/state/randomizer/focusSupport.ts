@@ -26,7 +26,9 @@ const ANY_FOCUS_POOLS = {
 // A Pattern supports the standard neighbourhoods its config gives weight.
 // Random and the Forms do not shape rules toward one behaviour, so they
 // support every neighbourhood, custom masks included, except that
-// Kaleidoscope needs a mirror-symmetric mask to keep its seeds symmetric.
+// Kaleidoscope needs a mirror-symmetric mask to keep its seeds symmetric and
+// Regions, whose Corona pairs Moore 8 presets, supports its weighted ones
+// like a Pattern.
 // Free neighbourhood rolls only land on supported ones, and a roll that keeps
 // an unsupported one uses Random for every section it rolls, so Pattern seeds
 // and visuals never pair with rules the Pattern was not tuned for.
@@ -38,7 +40,7 @@ export function isFocusSupportedInNeighborhood(
     return isMirrorSymmetricMask(mask);
   }
 
-  if (focus === 'random' || FORM_FOCUSES.has(focus)) {
+  if (focus === 'random' || (FORM_FOCUSES.has(focus) && focus !== 'regions')) {
     return true;
   }
 
