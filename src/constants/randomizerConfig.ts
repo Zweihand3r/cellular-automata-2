@@ -195,8 +195,13 @@ type RandomizerConfig = {
         smallIslandRuleIds: readonly string[];
         smallDensityRange: readonly [min: number, max: number];
         smallScaleRange: readonly [min: number, max: number];
-        // Large islands: land share, the smallest noise scale in cells, and
-        // the largest as a share of the shorter grid side.
+        // Domain rules' noise: on `sparseIslandChance` of rolls an
+        // archipelago band (land share and scale in cells), otherwise
+        // continents (land share, the smallest scale in cells, and the
+        // largest as a share of the shorter grid side).
+        sparseIslandChance: number;
+        sparseDensityRange: readonly [min: number, max: number];
+        sparseScaleRange: readonly [min: number, max: number];
         largeDensityRange: readonly [min: number, max: number];
         largeScaleMin: number;
         largeScaleShareMax: number;
@@ -1234,11 +1239,19 @@ export const RANDOMIZER_CONFIG = {
       // land merged into one blob within 500 steps on most domain rules,
       // while 58-70% land at scales of 6 and up kept many islands and lakes;
       // Anneal froze at once on any rectangular seed (rectangles,
-      // checkerboards, bars), so it takes rings.
+      // checkerboards, bars), so it takes rings. With land under half, domain
+      // rules make archipelagos (sparse-island survey, 385x217, 3,000 steps):
+      // at 42-48% density (33-49% land) and scales 16-48, Anneal and Day &
+      // Night kept three or more islands in one sea through step 2,000 and
+      // often 3,000; under 42% land was gone by 2,000-3,000, scale 12 or 50%
+      // merged into one or two bodies, and scale 72 left one or two islands.
       islands: {
         smallIslandRuleIds: ['sedimental'],
         smallDensityRange: [28, 36],
         smallScaleRange: [14, 40],
+        sparseIslandChance: 0.5,
+        sparseDensityRange: [42, 48],
+        sparseScaleRange: [16, 48],
         largeDensityRange: [58, 70],
         largeScaleMin: 6,
         largeScaleShareMax: 1 / 3,

@@ -341,11 +341,15 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   with 28–36% land and features 14–40 cells across: its islands collect
   sediment, and finer or denser noise merged into one mass within a few
   hundred steps (fine noise under 36% land died out). Domain rules take
-  noise with 58–70% land, more land than sea so the
-  edge does not win early, at feature sizes rolled evenly on a log scale
-  from 6 cells to a third of the shorter side: finer noise or less land
-  merged into one blob within a few hundred steps. On 15% of rolls they take
-  a shape with 6–16 cell bands and equal gaps, by preset
+  noise in two bands, half each (`seed.islands.sparseIslandChance`):
+  archipelagos, at 42–48% density (a little under half land) and features
+  16–48 cells across, which keep separate islands in one sea for a few
+  thousand steps while the edge slowly eats them; and continents, at 58–70%
+  density so the edge does not win early, at feature sizes rolled evenly on
+  a log scale from 6 cells to a third of the shorter side. Finer noise
+  merged into one blob within a few hundred steps, 50% density into one or
+  two bodies, and under 42% the land was gone by step 2,000–3,000. On 15%
+  of rolls they take a shape with 6–16 cell bands and equal gaps, by preset
   (`seed.islands.ruleShapeKinds`): centred rings for Anneal, which freezes
   at once on any rectangular seed; rings, nested rectangles, or a
   checkerboard of 16–32 cell squares for Day & Night; rings or nested

@@ -379,9 +379,11 @@ function createBloomSeedPatch(
 
 // Islands: SediMental (`seed.islands.smallIslandRuleIds`, read from Region
 // A's preset) grows small islands from sparse noise; domain rules treat land
-// and sea alike and coarsen balanced land into a few large islands. The dead
-// grid edge slowly eats land, so large-island seeds start with more land than
-// sea, and fine noise merges into one blob, so their noise starts coarse.
+// and sea alike and coarsen land into a few large islands. The dead grid edge
+// slowly eats land: half their noise rolls are archipelagos, coarse noise
+// with a little under half land that holds separate islands for a few
+// thousand steps, and half are continents with more land than sea. Fine
+// noise merges into one blob, so both start coarse.
 // Some take rings, nested rectangles, or a checkerboard, by preset
 // (`seed.islands.ruleShapeKinds`). Seeds fill the grid without mutation: a
 // box ringed by sea or density jitter lets one side win.
@@ -405,11 +407,13 @@ function createIslandsSeedPatch(
     ? createIslandsNoisePreset(state, config.smallDensityRange, config.smallScaleRange)
     : rollChance(config.shapeChance)
       ? createIslandsShapePreset(shapeKinds)
-      : createIslandsNoisePreset(
-          state,
-          config.largeDensityRange,
-          [config.largeScaleMin, largeScaleMax],
-        );
+      : rollChance(config.sparseIslandChance)
+        ? createIslandsNoisePreset(state, config.sparseDensityRange, config.sparseScaleRange)
+        : createIslandsNoisePreset(
+            state,
+            config.largeDensityRange,
+            [config.largeScaleMin, largeScaleMax],
+          );
 
   return createPresetPoolSeedPatch(state, locks, [preset], {
     mutationChance: 0,

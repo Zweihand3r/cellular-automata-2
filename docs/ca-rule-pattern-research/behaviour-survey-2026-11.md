@@ -446,6 +446,19 @@ joined it, Islands' preset chance rose to 40%, and the four take about 80%
 of its preset picks: a map on about one Islands roll in three. Presets keep
 the natural land and sea colours that hue-rule palette generation would not.
 
+**Retune: archipelagos (2026-11-27).** Domain rules took only 58–70%
+density (72% land on average in the store), so three Islands rolls in four
+were continents with lakes; only SediMental gave sparse islands. A sweep at
+385×217 (Anneal, Day & Night, Holstein; 38–50% density; scales 12–72; 3,000
+steps) found an archipelago band: at 42–48% density (33–49% land) and scales
+16–48, Anneal and Day & Night kept three or more islands in one sea through
+step 2,000 and often 3,000, shrinking slowly; under 42% the land was gone by
+2,000–3,000, scale 12 or 50% merged into one or two bodies, scale 72 left one
+or two islands, and Holstein lost its land sooner. Half of domain-rule noise
+rolls now take that band. Through the store (385×217, 150 rolls), 33 of 51
+archipelago rolls held three or more islands at step 1,000 and 17 more one or
+two, and 57 of all 150 rolls held three or more islands in one sea.
+
 ## Appendix: per-preset measures
 
 Box seed: growth at steps 100/300/600, then alive, activity, and period per
