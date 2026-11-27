@@ -18,7 +18,10 @@ import {
   normalizeRandomizerStyle,
   normalizeRuleRandomizerStrategy,
 } from './randomizerStrategyPersistence';
-import { INSTRUMENT_RANDOMIZER_FOCUS_SELECTIONS } from './randomizerStrategyTypes';
+import {
+  INSTRUMENT_RANDOMIZER_FOCUS_SELECTIONS,
+  REGION_PAIRING_IDS,
+} from './randomizerStrategyTypes';
 import type {
   RandomizerState,
   RandomizerStore,
@@ -91,6 +94,11 @@ export function mergePersistedRandomizerState(
         readStrategy('visualFamily'),
         VISUAL_FAMILY_STRATEGIES,
         initialRandomizerStrategies.visualFamily,
+      ),
+      regionPairing: normalizeRandomizerStyle(
+        readStrategy('regionPairing'),
+        REGION_PAIRING_IDS.map((id) => ({ id })),
+        initialRandomizerStrategies.regionPairing,
       ),
     },
     preferCuratedRules: normalizeRandomizerPreference(

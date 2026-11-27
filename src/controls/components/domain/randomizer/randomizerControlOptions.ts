@@ -3,6 +3,7 @@ import {
   VOLUME_RANDOMIZER_FOCUS_GROUPS,
   type InstrumentRandomizerFocusSelection,
   type RandomizerFocusGroup,
+  type RegionPairingId,
   type VolumeRandomizerFocusSelection,
 } from '../../../../state/randomizer/randomizerStrategyTypes';
 import type {
@@ -44,6 +45,11 @@ function createFocusOptions<TFocus extends string>(
     return group === undefined ? { label, value } : { group, label, value };
   });
 }
+
+export const REGION_PAIRING_OPTIONS = [
+  { id: 'corona', label: 'Corona' },
+  { id: 'rivers', label: 'Rivers' },
+] as const satisfies readonly { id: RegionPairingId; label: string }[];
 
 export const RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS: readonly RandomizerFocusOption<
   InstrumentRandomizerFocusSelection

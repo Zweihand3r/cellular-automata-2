@@ -100,20 +100,17 @@ const FOCUS_CURATED_RULE_TRAITS: Readonly<
   islands: ['domain'],
   waves: ['waves'],
   geometric: ['symmetric-growth'],
-  // Corona: a bloom or maze inside Region A, life-like rules outside, each
-  // with more presets in `rule.curatedPresetIds`; boiling interiors have only
-  // their list.
+  // Regions pairings (regionPairings.ts). Corona: a bloom or maze inside
+  // Region A (the Regions role), life-like rules outside, each with more
+  // presets in `rule.curatedPresetIds`; boiling interiors have only their
+  // list.
   regions: ['blooming', 'maze'],
   'corona-boiling': [],
   'corona-outside': ['life-like'],
-};
-
-// A Regions pairing rolls Region B from its own role; other focuses roll
-// both regions from their own.
-const REGION_B_RULE_ROLES: Partial<
-  Record<InstrumentRuleRollRole, InstrumentRuleRollRole>
-> = {
-  regions: 'corona-outside',
+  // Rivers' roles are their `rule.curatedPresetIds` lists.
+  'rivers-inside': [],
+  'rivers-lava': [],
+  'rivers-outside': [],
 };
 
 // Rule shuffles follow the Randomize selector and keep the neighbourhood.
@@ -146,12 +143,7 @@ export function createFocusRegionBRulePatch(
 ): Partial<InstrumentState> {
   const createResult = () => createFocusRuleRandomizerResult(
     state,
-    {
-      ...options,
-      focus: REGION_B_RULE_ROLES[options.focus] ?? options.focus,
-      randomizeNeighborhood: false,
-      regionB: true,
-    },
+    { ...options, randomizeNeighborhood: false, regionB: true },
     random,
   );
   let result = createResult();

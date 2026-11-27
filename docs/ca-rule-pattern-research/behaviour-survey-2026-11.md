@@ -523,6 +523,74 @@ rolls, Prefer curated rules on), domain rules kept land and sea shapes
 (both sides between 8% and 92%, two or more large pieces, quiet) at step
 1,000 on 29 of 41 rolls and other rules on 8 of 79.
 
+## Region pairing survey (2026-11-28)
+
+Candidate Regions pairings at 300×200, Moore 8, both regions sharing one
+neighbour count, with the region layouts' signed distances ported from the
+selector shader and the randomizer's own layout ranges.
+
+| Pairing | Layout | Inside / outside | Boards that worked |
+| --- | --- | --- | ---: |
+| Tree Rings | rings, spacing 0.12–0.25, thickness 0.4–0.6 | Maze and Bloom / life-like | 209 of 256 |
+| Wedges | centred spokes, 4–12, thickness 0.5 | Geometric / Bloom | 199 of 240 |
+| Veins | cracks or marble | boiling or Circuit / Anneal | 56 of 64 |
+| Shoreline | wave or line | domain / Waves | 37 of 120 |
+
+**Tree Rings.** Rings filled and held still under nearly every Maze and Bloom
+rule from 35% noise across the grid; life between them stayed near 20% dense
+and was about twice as busy at the ring edges as midway between, more so with
+wider spacing. Coagulations churned inside its rings and Coral never filled
+them.
+
+**Wedges.** From a small centred diamond or mirrored noise patch, every board
+stayed symmetric, Geometric wedges filled almost completely, and Bloom wedges
+mostly did; Coral's stayed a third full.
+
+**Veins.** With Anneal rock, boiling veins worked on 41 of 48 boards and
+Circuit veins on 15 of 16: the veins stayed half full and boiling while the
+rock settled into land and sea. Holstein and Day & Night rock churned along
+every vein (3–6 times the far rock's activity). Circuit veins drained much of
+the land around them. Fine, thin cracks boiled less often.
+
+**Shoreline.** From 30% noise the land was gone in every run; from 50% Anneal
+and Day & Night land ended about a quarter full by step 1,000 and Holstein's
+was nearly gone. Waves ran as hard far out at sea as at the coast, so the
+boundary added nothing, and Shoreline is not a pairing.
+
+**Outcome.** Tree Rings, Wedges, and Veins were built as pairings, then
+dropped after a look in the app: Tree Rings lacked Corona's feel despite the
+similar look, Wedges told no story, and Veins is being reworked as a river
+or lava flow that grows through cracks from a source.
+
+## River survey (2026-11-28)
+
+A rule inside a cracks layout at 300×200 (scales 0.2, 0.3, and 0.4, crack
+thickness 0.10–0.14), seeded from one spring (a 7×7 box of 50% noise on the
+crack cell nearest the centre), for 1,000 steps; fill is the share of the
+spring's connected crack network that has been alive.
+
+**Rivers.** With nothing alive outside, most Bloom and Maze presets stalled
+within a few cells: crack walls give them no neighbours, and the fine cracks
+(scale 0.2) stalled nearly every rule. Across all 149 Moore 8 presets in the
+medium and large cracks, 33 reached 80% or more. Land Rush (90% by steps
+445–500, then still, 60% dense), ThrillGrill (355–405, nearly still),
+Magnezones (620–735, a slight shimmer), and Circuit Genesis (about 150,
+still) fill slowly and hold, like a river. Cheerios (430–470), SnowLife
+(about 710), and Land Rush 2 (about 545) fill as slowly but keep churning,
+like lava.
+
+**Outside.** The outside rule barely changed how the river filled. Majority
+Vote and Rings n Slugs never birthed beside the river (bare ground), and
+Anneal left only a thin crust. Conway, HighLife, and DryLife gathered on the
+banks (20–26% dense, 14–28% of cells changing) and thinned away from them
+(7–10% dense), stirring the river a little. Coral, Slow Blob, and Shoots and
+Roots overgrew the land (70–97%, near the river and far from it).
+
+Rivers is now a Regions pairing: these rivers and lavas in medium and large
+cracks, with bare ground, riverbank life, or overgrowth outside. Through the
+store (300×200, 150 rolls) every spring landed in a crack, and 20 boards
+grown 800 steps reached 86–100% of all crack cells.
+
 ## Appendix: per-preset measures
 
 Box seed: growth at steps 100/300/600, then alive, activity, and period per

@@ -201,8 +201,40 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   the organic character lives mainly in the regions and visuals. Presets
   tagged `organic` mostly flood or stay dense (only Amoeba keeps organic
   blobs), so they are not favoured.
-- **Regions (2D, Form):** pairs two rules across a region layout. Its only
-  pairing so far is Corona: a sun grown inside a centred circle 25–50% of
+- **Regions (2D, Form):** pairs two rules across a region layout. Each
+  pairing (`regionPairing` config, [regionPairings.ts](regionPairings.ts))
+  names an inside and outside rule role, its own centred, never-inverted
+  layout, seeds, recipe and composition weights, and a look that ties Region
+  B to Region A. The pairings are Corona (below) and Rivers (Tree Rings,
+  Wedges, Veins, and Shoreline were tried and left out). Global Regions
+  rolls pick a pairing by `regionPairing.weights` (half each), or keep a
+  locked layout's. Each
+  pairing draws its own layout, so Seed, Visual, and Rule rolls read the
+  board's pairing from it. The Regions panel and the Randomizer screen's
+  Regions section have a Pairing selector (Any or one pairing, persisted as
+  `strategies.regionPairing`) with a shuffle that rolls the whole board as a
+  Regions roll in that pairing, respecting locks; it works only while you
+  have switched regions on, never on temporary ones.
+  Rivers grows a river through a cracks layout (scale 0.3–0.4, thickness
+  0.11–0.15; `regionPairing.rivers`) from one spring: a 7–9 cell box of 50%
+  noise centred on a crack cell, at least half the crack's thickness in,
+  nearest a point rolled in the middle 40% of the grid. The spring needs the
+  crack layout on the CPU ([ruleSplitCracks.ts](../../simulation/rules/ruleSplitCracks.ts));
+  with the seed box locked it falls back to Bloom's small seed. Region A
+  rolls a river (`rivers-inside`: Land Rush, ThrillGrill, Magnezones, and
+  Circuit Genesis, which fills fastest and rolls at half weight), which
+  fills its network in birth order and then holds, so Age bands outward from
+  the spring and Scan and Contour streaks run downstream; or, on 75% of
+  rolls that pick Ember or Afterimage, lava (`rivers-lava`: Cheerios,
+  SnowLife, Land Rush 2), which keeps churning. Lava rolls only with those
+  looks, a Visual roll over lava picks only them, and Rule rolls never roll
+  lava. Region B (`rivers-outside`) sets the story, and its look follows
+  its rule: bare ground (Majority Vote, which never births beside the river,
+  about four rolls in ten) shows nothing; riverbank life (Conway, HighLife,
+  DryLife), busiest on the banks, takes Corona's surface look; overgrowth
+  (Coral, Slow Blob, Shoots and Roots) fills the land, drawn in Base as a dim
+  tint of the river's strongest colour.
+  Corona is a sun grown inside a centred circle 25–50% of
   the shorter grid side across (`region.equalAreaChance` and
   `equalAreaSideRange`), small enough to read as a sun against a sea of
   stars, and never inverted, so Region A is the inside. `rule` config
@@ -288,7 +320,9 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   the added outside rules match that profile. Every preset grown inside
   with Conway or HighLife outside left the outside's rim and far field as
   they were; the boiling list changes half or more of the circle's cells
-  each step while holding 30–70% of it.
+  each step while holding 30–70% of it. A pairing survey (see the
+  [research note](../../../docs/ca-rule-pattern-research/behaviour-survey-2026-11.md))
+  tried Tree Rings, Wedges, Veins, and Shoreline; none is a pairing yet.
 - **Maze (2D):** Curated and Variation anchors come from presets tagged
   `maze` (Maze, Mazectric, Maze with Mice, Mazectric with Mice, B2/S2345,
   and Land Rush, all Moore 8);

@@ -2,6 +2,16 @@ import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
 import { FRACTALS_VISUAL_TRAIL_LENGTH_RANGE } from '../../constants/visualPresets';
 import { randomInteger } from '../../utilities/randomUtils';
 import {
+  getContrastRatio,
+  mixHexColors,
+  parseHexColor,
+} from '../../utilities/colorUtils';
+import {
+  getFocusVisualWeights,
+  getRegionPairing,
+  inferRegionPairing,
+} from './regionPairings';
+import {
   areVisualLayersEqual,
   type RegionBComposition,
   type VisualLayers,
@@ -64,8 +74,10 @@ export function createGlobalVisualPatch(
           ? state.backgroundColor
           : undefined,
         contrastChance: RANDOMIZER_CONFIG['2d'].visual.tonal.contrastChance,
-        recipeWeights:
-          RANDOMIZER_CONFIG['2d'].visual.familyStrategyWeights[instrumentFocus],
+        recipeWeights: getFocusVisualWeights(
+          instrumentFocus,
+          inferRegionPairing(state),
+        ).familyStrategyWeights,
         selection: 'any',
       }),
       instrumentFocus,
@@ -179,6 +191,53 @@ function createCoronaSurfacePatch(
   };
 }
 
+// Rivers' outside follows its rule: bare ground (Majority Vote) shows
+// nothing; life on the banks takes Corona's surface, so it reads as spray
+// in the river's colour; overgrowth shows Base in a dim tint of the river's
+// strongest colour, so the land reads under the river. With Alive off,
+// overgrowth takes Age.
+function createRiversOutsidePatch(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+  regionAVisualLayers: VisualLayers,
+  ageGradientStops: InstrumentState['ageGradientStops'],
+  backgroundColor: string,
+): Partial<InstrumentState> {
+  const rivers = RANDOMIZER_CONFIG['2d'].regionPairing.rivers;
+  const overgrowthIds: readonly string[] = rivers.overgrowthRuleIds;
+  const outsideId = state.ruleSplit.secondaryRulePresetSource?.id ?? '';
+  const withLayers = (visualLayers: VisualLayers) => ({
+    matchesRegionA: areVisualLayersEqual(visualLayers, regionAVisualLayers),
+    visualLayers: { ...visualLayers },
+  });
+
+  if (overgrowthIds.includes(outsideId)) {
+    const background = parseHexColor(backgroundColor);
+    const strongest = ageGradientStops.reduce<string | undefined>(
+      (best, stop) => best === undefined
+        || getContrastRatio(parseHexColor(stop.color), background)
+          > getContrastRatio(parseHexColor(best), background)
+        ? stop.color
+        : best,
+      undefined,
+    );
+
+    return state.monoColorEnabled && strongest !== undefined
+      ? {
+          regionBComposition: withLayers(NO_VISUAL_LAYERS),
+          monoColor: mixHexColors(backgroundColor, strongest, 0.3),
+        }
+      : { regionBComposition: withLayers(AGE_ONLY_VISUAL_LAYERS) };
+  }
+
+  const lifeLike: readonly string[] = RANDOMIZER_CONFIG['2d'].rule.curatedPresetIds['rivers-outside']
+    .filter((id) => id !== 'majority-vote' && !overgrowthIds.includes(id));
+
+  return lifeLike.includes(outsideId)
+    ? createCoronaSurfacePatch(state, locks, regionAVisualLayers, ageGradientStops)
+    : { regionBComposition: withLayers(NO_VISUAL_LAYERS) };
+}
+
 function combineVisualLayers(
   first: VisualLayers,
   second: VisualLayers,
@@ -197,11 +256,12 @@ function createRandomVisualPatch(
   visualFamilyPlan?: VisualFamilyGenerationPlan,
 ): Partial<InstrumentState> {
   const stateCount = selectMaximumActiveRuleStateCount(state);
+  // Regions rolls take their pairing's weights and look; the layout, rolled
+  // just before, names the pairing (regionPairings.ts).
+  const pairing = inferRegionPairing(state);
+  const focusWeights = getFocusVisualWeights(focus, pairing);
   const strategy = visualFamilyPlan?.strategy
-    ?? resolveVisualFamilyStrategy(
-      'any',
-      RANDOMIZER_CONFIG['2d'].visual.familyStrategyWeights[focus],
-    );
+    ?? resolveVisualFamilyStrategy('any', focusWeights.familyStrategyWeights);
   const afterRefractoryChance =
     RANDOMIZER_CONFIG['2d'].visual.afterRefractoryChance[focus];
   const { geometricStrobing } = RANDOMIZER_CONFIG['2d'].visual;
@@ -211,7 +271,7 @@ function createRandomVisualPatch(
     && strobingRuleIds.includes(state.rulePresetSource?.id ?? '');
   const compositionWeights = steadied
     ? geometricStrobing.compositionWeights
-    : RANDOMIZER_CONFIG['2d'].visual.compositionWeights[focus];
+    : focusWeights.compositionWeights;
   const composition = locks.composition
     ? {
         trailOnset: state.trailOnset,
@@ -225,13 +285,15 @@ function createRandomVisualPatch(
         stateCount: state.rule.stateCount,
         weights: compositionWeights,
       });
-  // Corona sets Region B's layers from the look it generates (below), never
-  // with trails, so its trail onset is Region A's.
-  const coronaSurface = focus === 'regions'
+  // A Regions pairing sets Region B's layers from its look (below), never
+  // with trails of B's own, so its trail onset is Region A's.
+  const pairingLook = focus === 'regions'
     && state.ruleSplit.enabled
-    && !locks.regionBComposition;
+    && !locks.regionBComposition
+    ? getRegionPairing(pairing).look
+    : undefined;
   const regionBComposition =
-    state.ruleSplit.enabled && !locks.regionBComposition && !coronaSurface
+    state.ruleSplit.enabled && !locks.regionBComposition && !pairingLook
       ? createRandomRegionBComposition({
           current: state.regionBComposition,
           ownChance: RANDOMIZER_CONFIG['2d'].region.ownCompositionChance[focus],
@@ -244,7 +306,7 @@ function createRandomVisualPatch(
   const compositionTrailOnset =
     !locks.composition
     && state.ruleSplit.enabled
-    && !coronaSurface
+    && !pairingLook
     && !regionBComposition.matchesRegionA
       ? resolveRandomTrailOnset(
           combineVisualLayers(
@@ -274,14 +336,21 @@ function createRandomVisualPatch(
     },
   );
 
-  const coronaPatch = coronaSurface
-    ? createCoronaSurfacePatch(
-        state,
-        locks,
-        locks.composition ? state.visualLayers : composition.visualLayers,
-        familyPatch.ageGradientStops ?? state.ageGradientStops,
-      )
-    : {};
+  const regionAVisualLayers = locks.composition
+    ? state.visualLayers
+    : composition.visualLayers;
+  const ageGradientStops = familyPatch.ageGradientStops ?? state.ageGradientStops;
+  const pairingPatch: Partial<InstrumentState> = pairingLook === 'surface'
+    ? createCoronaSurfacePatch(state, locks, regionAVisualLayers, ageGradientStops)
+    : pairingLook === 'rivers'
+      ? createRiversOutsidePatch(
+          state,
+          locks,
+          regionAVisualLayers,
+          ageGradientStops,
+          familyPatch.backgroundColor ?? state.backgroundColor,
+        )
+      : {};
 
   return {
     ...familyPatch,
@@ -292,7 +361,7 @@ function createRandomVisualPatch(
     ...(regionBComposition !== state.regionBComposition
       ? { regionBComposition }
       : {}),
-    ...coronaPatch,
+    ...pairingPatch,
     ...(steadied && !locks.trailLength
       ? { trailLength: randomInteger(...FRACTALS_VISUAL_TRAIL_LENGTH_RANGE) }
       : {}),

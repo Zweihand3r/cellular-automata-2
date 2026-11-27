@@ -10,6 +10,7 @@ import type {
   InstrumentRandomizerFocus,
   InstrumentRuleRollRole,
   RandomizerFocusGroup,
+  RegionPairingId,
   VolumeRandomizerFocus,
 } from '../state/randomizer/randomizerStrategyTypes';
 import type { VolumeNeighborhoodId } from '../state/volume/volumeTypes';
@@ -103,6 +104,39 @@ type SeedRollConfig<Pattern extends string> = {
   mutationChance: number;
 };
 
+// How a pairing ties Region B's look to Region A's: Corona's surface (Base in
+// the Age gradient's held end colour, or Age on a closed loop), or Rivers',
+// which follows the outside rule (bare ground, banks, or overgrowth).
+export type RegionPairingLook = 'surface' | 'rivers';
+type RegionPairingRollConfig = {
+  // Global Regions rolls pick a pairing by these.
+  weights: Weights<RegionPairingId>;
+  pairings: Record<RegionPairingId, {
+    insideRole: InstrumentRuleRollRole;
+    outsideRole: InstrumentRuleRollRole;
+    look: RegionPairingLook;
+    compositionWeights: Weights<VisualCompositionId>;
+    familyStrategyWeights: Weights<VisualFamilyStrategyId>;
+  }>;
+  // Rivers: a river grown through cracks from one spring.
+  rivers: {
+    crackScaleRange: readonly [min: number, max: number];
+    crackThicknessRange: readonly [min: number, max: number];
+    crackIrregularityRange: readonly [min: number, max: number];
+    // The spring: a noise box this many cells across, of this density,
+    // centred on the crack cell nearest a target point rolled in this range
+    // of the grid, at least `springDepth` of the crack's thickness inside it.
+    springSizeRange: readonly [min: number, max: number];
+    springDensity: number;
+    springTargetRange: readonly [min: number, max: number];
+    springDepth: number;
+    // Recipes lava rolls with (Age starts bright and fades), and the
+    // outside rules that overgrow the land.
+    lavaRecipes: readonly VisualFamilyStrategyId[];
+    overgrowthRuleIds: readonly string[];
+  };
+};
+
 type RegionRollConfig = {
   centeredLayoutChance: ByFocus<InstrumentRandomizerFocus, number>;
   ownCompositionChance: ByFocus<InstrumentRandomizerFocus, number>;
@@ -178,6 +212,7 @@ type RandomizerConfig = {
       focusPresetShares: Partial<Record<InstrumentRuleRollRole, FocusPresetShare>>;
     };
     region: RegionRollConfig;
+    regionPairing: RegionPairingRollConfig;
     seed: SeedRollConfig<SeedPatternId> & {
       region: {
         fullSizeChance: number;
@@ -687,6 +722,39 @@ const CORONA_FAMILY_STRATEGY_WEIGHTS = {
   ember: 0,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
+// Rivers: the river fills its cracks in birth order and then holds, so Age
+// bands outward from the spring and Scan and Contour streaks run downstream.
+// Ember and Afterimage (Age fades from a colour) carry lava, which keeps
+// churning; Rivers' lava rolls only with them.
+const RIVERS_COMPOSITION_WEIGHTS = {
+  'base-only': 0,
+  age: 40,
+  refractory: 0,
+  trails: 0,
+  'age-refractory': 10,
+  'age-trails': 30,
+  'refractory-trails': 0,
+  'all-layers': 20,
+} as const satisfies Weights<VisualCompositionId>;
+const RIVERS_FAMILY_STRATEGY_WEIGHTS = {
+  cycle: 0,
+  'rise-fall': 0.12,
+  'flare-echo': 0,
+  'loop-fade': 0.08,
+  'burn-in': 0.06,
+  divergence: 0,
+  polarity: 0,
+  heatmap: 0.04,
+  plasma: 0,
+  scan: 0.14,
+  contour: 0.12,
+  wake: 0,
+  afterimage: 0.1,
+  terrace: 0.08,
+  tide: 0.12,
+  ember: 0.14,
+} as const satisfies Weights<VisualFamilyStrategyId>;
+
 const BROAD_COMPOSITION_WEIGHTS = {
   'base-only': 5,
   age: 15,
@@ -777,6 +845,12 @@ const TINY_GEOMETRIC_SEEDS = {
   kindWeights: { tiny: 1, outline: 0, nested: 0, boxMesh: 0, gridMesh: 0, lines: 0 },
 } as const;
 // Geometric presets that grow only from tiny seeds (`seed.geometric.ruleSeeds`).
+// Chaotic rules that boil whatever noise covers them (Corona's boiling suns).
+const BOILING_PRESET_IDS = [
+  'lava', 'feux', 'dance', 'gems', 'gems-minor', 'walled-cities',
+  'eppstein', 'virus', 'cheerios', 'electrified-maze', 'magnezones',
+  'snowlife',
+] as const;
 const GEOMETRIC_TINY_SEED_PRESET_IDS = [
   '9-43-at-knight',
   'b23-s0145678-c8',
@@ -974,6 +1048,10 @@ export const RANDOMIZER_CONFIG = {
         'corona-outside': { curated: 0.6, variation: 0.2, procedural: 0.2 },
         // Boiling interiors are a curated list (`curatedPresetIds`).
         'corona-boiling': { curated: 1, variation: 0, procedural: 0 },
+        // Rivers' roles are curated lists (river survey).
+        'rivers-inside': { curated: 1, variation: 0, procedural: 0 },
+        'rivers-lava': { curated: 1, variation: 0, procedural: 0 },
+        'rivers-outside': { curated: 1, variation: 0, procedural: 0 },
       },
       neighborhoodWeights: {
         random: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
@@ -1000,6 +1078,9 @@ export const RANDOMIZER_CONFIG = {
         regions: { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
         'corona-outside': { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
         'corona-boiling': { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
+        'rivers-inside': { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
+        'rivers-lava': { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
+        'rivers-outside': { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
       },
       stateFamilyWeights: {
         random: RANDOM_STATE_FAMILY_WEIGHTS,
@@ -1023,6 +1104,10 @@ export const RANDOMIZER_CONFIG = {
         'corona-outside': { binary: 1, generations: 0 },
         // Unused: boiling interiors are curated only.
         'corona-boiling': DEFAULT_STATE_FAMILY_WEIGHTS,
+        // Unused: Rivers' roles are curated only.
+        'rivers-inside': DEFAULT_STATE_FAMILY_WEIGHTS,
+        'rivers-lava': DEFAULT_STATE_FAMILY_WEIGHTS,
+        'rivers-outside': DEFAULT_STATE_FAMILY_WEIGHTS,
       },
       stateCountBandWeights: {
         random: RANDOM_STATE_COUNT_BAND_WEIGHTS,
@@ -1045,6 +1130,9 @@ export const RANDOMIZER_CONFIG = {
         // Unused: the outside's rules are binary.
         'corona-outside': DEFAULT_STATE_COUNT_BAND_WEIGHTS,
         'corona-boiling': DEFAULT_STATE_COUNT_BAND_WEIGHTS,
+        'rivers-inside': DEFAULT_STATE_COUNT_BAND_WEIGHTS,
+        'rivers-lava': DEFAULT_STATE_COUNT_BAND_WEIGHTS,
+        'rivers-outside': DEFAULT_STATE_COUNT_BAND_WEIGHTS,
       },
       proceduralProfileWeights: {
         random: OPEN_PROCEDURAL_PROFILE_WEIGHTS,
@@ -1100,6 +1188,10 @@ export const RANDOMIZER_CONFIG = {
         },
         // Unused: boiling interiors are curated only.
         'corona-boiling': OPEN_PROCEDURAL_PROFILE_WEIGHTS,
+        // Unused: Rivers' roles are curated only.
+        'rivers-inside': OPEN_PROCEDURAL_PROFILE_WEIGHTS,
+        'rivers-lava': OPEN_PROCEDURAL_PROFILE_WEIGHTS,
+        'rivers-outside': OPEN_PROCEDURAL_PROFILE_WEIGHTS,
       },
       // Circuit Genesis grows a crisp picture from nearly any vertical or
       // horizontal seed, so Geometric picks it on about a third of its
@@ -1112,6 +1204,11 @@ export const RANDOMIZER_CONFIG = {
         islands: { holstein: 0.25 },
         // 34 Life stays busy far from Corona's rim, so the sun gets lost.
         'corona-outside': { '34-life': 0 },
+        // Circuit Genesis fills its cracks in about 150 steps, where the
+        // others take 350-700, so it rolls less often. Majority Vote (bare
+        // ground) takes about four outside rolls in ten.
+        'rivers-inside': { 'circuit-genesis': 0.5 },
+        'rivers-outside': { 'majority-vote': 4 },
       },
       // Structured's seeds suit Geometric's rules (Structured seed survey:
       // 50-93% grew a crisp picture or a mandala, against about 20% for
@@ -1141,6 +1238,9 @@ export const RANDOMIZER_CONFIG = {
         // roll only in full rolls that also seed the sun, with a look whose
         // Age starts on a colour (`visual.coronaBoilingRecipes`).
         regions: { focus: 'corona-boiling', chance: 0.3, excludedPresetIds: [] },
+        // Rivers' lava, on most rolls whose look suits it
+        // (`regionPairing.rivers.lavaRecipes`).
+        'rivers-inside': { focus: 'rivers-lava', chance: 0.75, excludedPresetIds: [] },
       },
       // The Life family (14 binary presets) keeps three outside picks in
       // four against the 9 added Generations rules; Lava, the one
@@ -1148,6 +1248,9 @@ export const RANDOMIZER_CONFIG = {
       curatedStateFamilyWeights: {
         'corona-outside': { binary: 3, generations: 1 },
         'corona-boiling': { binary: 11, generations: 1 },
+        // Land Rush and Magnezones (binary) against ThrillGrill and Circuit
+        // Genesis (Generations).
+        'rivers-inside': { binary: 2, generations: 1 },
       },
       // Corona survey (Life without Death or Maze inside, circle and
       // full-grid noise): these keep the life-like profile outside, busy at
@@ -1164,10 +1267,21 @@ export const RANDOMIZER_CONFIG = {
         // Living on the Edge (outside) forms moving blobs that compete with
         // the sun. Boiling interiors fill the sun only from noise covering
         // it, which they always get (`seed.regions.boilingSeedPresetIds`).
-        'corona-boiling': [
-          'lava', 'feux', 'dance', 'gems', 'gems-minor', 'walled-cities',
-          'eppstein', 'virus', 'cheerios', 'electrified-maze', 'magnezones',
-          'snowlife',
+        'corona-boiling': BOILING_PRESET_IDS,
+        // River survey (300×200 cracks, one spring, 1,000 steps): these
+        // filled 99-100% of the crack network, 90% of it by steps 350-730
+        // (Circuit Genesis by 150), and then held. Most Bloom and Maze
+        // presets stalled in the narrow channels.
+        'rivers-inside': ['land-rush', 'thrillgrill', 'magnezones', 'circuit-genesis'],
+        // Lava: filled the network as slowly, then kept churning.
+        'rivers-lava': ['cheerios', 'snowlife', 'land-rush-2'],
+        // Outside: Majority Vote never births beside the river (bare
+        // ground); life-like rules gather on the banks (20-26% dense, busy)
+        // and thin out away from them (7-10%); Coral, Slow Blob, and Shoots
+        // and Roots overgrow the land (70-97%).
+        'rivers-outside': [
+          'majority-vote', 'conway', 'high-life', 'dry-life',
+          'coral', 'slow-blob', 'shoots-and-roots',
         ],
       },
       // SediMental is Islands' one small-island rule (Islands survey): it
@@ -1383,6 +1497,40 @@ export const RANDOMIZER_CONFIG = {
           marble: 0,
           cracks: 0,
         },
+      },
+    },
+    // Corona is the only pairing; Tree Rings, Wedges, Veins, and Shoreline
+    // were surveyed and left out (behaviour survey, Region pairing survey).
+    regionPairing: {
+      weights: { corona: 0.5, rivers: 0.5 },
+      pairings: {
+        corona: {
+          insideRole: 'regions',
+          outsideRole: 'corona-outside',
+          look: 'surface',
+          compositionWeights: CORONA_COMPOSITION_WEIGHTS,
+          familyStrategyWeights: CORONA_FAMILY_STRATEGY_WEIGHTS,
+        },
+        rivers: {
+          insideRole: 'rivers-inside',
+          outsideRole: 'rivers-outside',
+          look: 'rivers',
+          compositionWeights: RIVERS_COMPOSITION_WEIGHTS,
+          familyStrategyWeights: RIVERS_FAMILY_STRATEGY_WEIGHTS,
+        },
+      },
+      // River survey: fine cracks (scale 0.2) stalled nearly every river;
+      // scales 0.3-0.4 at thickness 0.12-0.14 filled.
+      rivers: {
+        crackScaleRange: [0.3, 0.4],
+        crackThicknessRange: [0.11, 0.15],
+        crackIrregularityRange: [0.5, 0.9],
+        springSizeRange: [7, 9],
+        springDensity: 50,
+        springTargetRange: [0.3, 0.7],
+        springDepth: 0.5,
+        lavaRecipes: ['ember', 'afterimage'],
+        overgrowthRuleIds: ['coral', 'slow-blob', 'shoots-and-roots'],
       },
     },
     seed: {

@@ -40,6 +40,8 @@ import {
 } from '../../utilities/randomUtils';
 import type { InstrumentState } from '../instrument/instrumentTypes';
 import { hasCoronaBoilingRule } from './coronaLook';
+import { findCrackCell } from '../../simulation/rules/ruleSplitCracks';
+import { inferRegionPairing } from './regionPairings';
 import type {
   InstrumentRandomizerFocus,
   RandomizerLocks,
@@ -329,8 +331,72 @@ export function createFocusSeedPatch(
     case 'geometric':
       return createGeometricSeedPatch(state, locks);
     case 'regions':
-      return createCoronaSeedPatch(state, locks);
+      return createRegionPairingSeedPatch(state, locks);
   }
+}
+
+// Each Regions pairing seeds its own way: Corona its sun, Rivers a spring.
+function createRegionPairingSeedPatch(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+): Partial<InstrumentState> {
+  switch (inferRegionPairing(state)) {
+    case 'corona':
+      return createCoronaSeedPatch(state, locks);
+    case 'rivers':
+      return createRiversSeedPatch(state, locks);
+  }
+}
+
+// Rivers' spring: a small noise box on a crack cell near a rolled point, from
+// which the river fills its network in birth order. A locked seed box, or no
+// crack wide enough, falls back to Bloom's small centred seed.
+function createRiversSeedPatch(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+): Partial<InstrumentState> {
+  const config = RANDOMIZER_CONFIG['2d'].regionPairing.rivers;
+  const { selector } = state.ruleSplit;
+  const cell = !locks.seedRegion
+    && state.ruleSplit.enabled
+    && selector.layout === 'cracks'
+    ? findCrackCell(
+        selector,
+        state.gridMetrics,
+        {
+          x: randomFloat(...config.springTargetRange),
+          y: randomFloat(...config.springTargetRange),
+        },
+        config.springDepth,
+      )
+    : undefined;
+
+  if (!cell) {
+    return createBloomSeedPatch(state, locks);
+  }
+
+  const size = randomInteger(...config.springSizeRange);
+  const { columns, rows } = state.gridMetrics;
+  // A region's offset moves its box from the centred position.
+  const region = clampSeedRegion(
+    {
+      height: size,
+      width: size,
+      xOffset: cell.column - Math.floor(size / 2) - Math.floor((columns - size) / 2),
+      yOffset: cell.row - Math.floor(size / 2) - Math.floor((rows - size) / 2),
+    },
+    state.gridMetrics,
+  );
+
+  return createPresetPoolSeedPatch(
+    state,
+    locks,
+    [withPresetParameters(
+      findSeedPreset('balanced-random'),
+      () => ({ density: config.springDensity }),
+    )],
+    { mutationChance: 0, region },
+  );
 }
 
 // Any seed that reaches into Corona's circle grows the sun. Some rolls start

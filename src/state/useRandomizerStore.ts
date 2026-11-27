@@ -26,9 +26,22 @@ import {
 } from '../visual/visualGenerationContext';
 import {
   globalRollKeepsNeighborhood,
+  isFocusSupportedInNeighborhood,
   pickAnyFocus,
   resolveKnownRollFocus,
 } from './randomizer/focusSupport';
+import {
+  filterRecipeWeights,
+  getFocusVisualWeights,
+  getKeptInsideRecipeFilter,
+  getRegionRuleRoles,
+  inferRegionPairing,
+  pickRegionPairing,
+} from './randomizer/regionPairings';
+import type {
+  RegionPairingId,
+  RegionPairingSelection,
+} from './randomizer/randomizerStrategyTypes';
 import { createRandomInstrumentPatch } from './randomizer/instrumentRandomizer';
 import {
   createRandomAgeGradientPatch,
@@ -54,10 +67,6 @@ import {
   createFocusRulePatch,
   createRandomRulePatch,
 } from './randomizer/ruleRandomizer';
-import {
-  filterCoronaBoilingRecipeWeights,
-  hasCoronaBoilingRule,
-} from './randomizer/coronaLook';
 import { createFocusSeedPatch } from './randomizer/seedRandomizer';
 import {
   applyModesToCellSizing,
@@ -162,6 +171,19 @@ export const useRandomizerStore = create<RandomizerStore>()(
         const { locks, preferCuratedRules } = get();
 
         rollRuleSection(locks, preferCuratedRules, 'random');
+      },
+      // Only while you have switched regions on; temporary regions belong to
+      // the roll that ran them.
+      randomizeRegionPairing: () => {
+        const { ruleSplit, ruleSplitTemporarilyEnabled } = useInstrumentStore.getState();
+
+        if (!ruleSplit.enabled || ruleSplitTemporarilyEnabled) {
+          return;
+        }
+
+        const { locks, seedLockBehavior, strategies } = get();
+
+        rollInstrument(get, set, locks, seedLockBehavior, strategies.regionPairing);
       },
       randomizeRuleSectionInFocus: () => {
         const { locks, preferCuratedRules } = get();
@@ -494,16 +516,18 @@ function createRecipeShuffleGeneration(
 
 // Global and section rolls use the Focus's recipe weights, and now and then
 // one of its presets. Locked layers' palettes carry over.
-// A boiling Corona sun the roll keeps (Region A's rule) takes only recipes
-// whose Age starts on a colour (coronaLook.ts).
+// Regions rolls use their pairing's recipes, limited to `recipeFilter` when
+// the roll keeps a Region A rule that needs them (a boiling Corona sun,
+// Rivers' lava; regionPairings.ts).
 function createGlobalVisualGeneration(
   locks: RandomizerLocks,
   focus: InstrumentRandomizerFocus,
   palette: VisualPalette,
-  keepsBoilingSun: boolean,
+  recipeFilter: readonly VisualFamilyStrategyId[] | undefined,
+  pairing: RegionPairingId,
 ) {
   const visual = RANDOMIZER_CONFIG['2d'].visual;
-  const recipeWeights = visual.familyStrategyWeights[focus];
+  const recipeWeights = getFocusVisualWeights(focus, pairing).familyStrategyWeights;
 
   return createGlobalVisualFamilyPlan({
     backgroundColor: resolveVisualFamilyBackground(locks.backgroundColor),
@@ -511,8 +535,8 @@ function createGlobalVisualGeneration(
     keptPalette: getKeptPalette(locks, palette),
     presetBoosts: visual.presetBoosts[focus],
     presetChance: visual.presetChance[focus],
-    recipeWeights: focus === 'regions' && keepsBoilingSun
-      ? filterCoronaBoilingRecipeWeights(recipeWeights)
+    recipeWeights: focus === 'regions' && recipeFilter
+      ? filterRecipeWeights(recipeWeights, recipeFilter)
       : recipeWeights,
   });
 }
@@ -545,18 +569,23 @@ function takeRandomizeFocus(
 
 // A full Randomize. Force Randomize passes every lock off and the default
 // seed lock behaviour, so it frees the neighbourhood and rolls every section.
+// The Regions section's pairing roll passes its Pairing selection and rolls
+// Regions (or Random, in a kept neighbourhood Regions does not support).
 function rollInstrument(
   get: () => RandomizerStore,
   set: (partial: Partial<RandomizerStore>) => void,
   locks: RandomizerLocks,
   seedLockBehavior: SeedLockBehavior,
+  pairingSelection?: RegionPairingSelection,
 ) {
   const { preferCuratedRules, visualRandomizerOverride } = get();
-  const focus = takeRandomizeFocus(
-    get,
-    set,
-    globalRollKeepsNeighborhood(locks),
-    false,
+  const focus = pairingSelection === undefined
+    ? takeRandomizeFocus(get, set, globalRollKeepsNeighborhood(locks), false)
+    : takeRegionsFocus(set, locks);
+  const pairing = pickRegionPairing(
+    pairingSelection ?? 'any',
+    useInstrumentStore.getState(),
+    locks,
   );
   const usesFamily = usesVisualFamilyGenerator(
     useInstrumentStore.getState(),
@@ -567,14 +596,17 @@ function rollInstrument(
         locks,
         focus,
         get().visualGenerationContext.palette,
-        locks.rule && hasCoronaBoilingRule(useInstrumentStore.getState()),
+        locks.rule
+          ? getKeptInsideRecipeFilter(useInstrumentStore.getState(), pairing)
+          : undefined,
+        pairing,
       )
     : undefined;
   const tonalGeneration = !locks.visual && !usesFamily
     ? createTonalGeneration(
         locks,
         'any',
-        RANDOMIZER_CONFIG['2d'].visual.familyStrategyWeights[focus],
+        getFocusVisualWeights(focus, pairing).familyStrategyWeights,
       )
     : undefined;
 
@@ -588,6 +620,7 @@ function rollInstrument(
       visualRandomizerOverride,
       familyGeneration,
       tonalGeneration,
+      pairing,
     ),
   );
 
@@ -604,6 +637,25 @@ function rollInstrument(
       ),
     });
   }
+}
+
+// Regions, or Random in a kept neighbourhood Regions does not support (as
+// other rolls fall back); recorded as the last used focus.
+function takeRegionsFocus(
+  set: (partial: Partial<RandomizerStore>) => void,
+  locks: RandomizerLocks,
+): InstrumentRandomizerFocus {
+  const focus = !globalRollKeepsNeighborhood(locks)
+    || isFocusSupportedInNeighborhood(
+      'regions',
+      useInstrumentStore.getState().ruleNeighborhoodMask,
+    )
+    ? 'regions'
+    : 'random';
+
+  set({ lastUsedFocus: focus });
+
+  return focus;
 }
 
 function rollSeedSection(
@@ -625,12 +677,14 @@ function rollVisualSection(
     useInstrumentStore.getState(),
     visualRandomizerOverride,
   );
+  const pairing = inferRegionPairing(useInstrumentStore.getState());
   const familyGeneration = usesFamily
     ? createGlobalVisualGeneration(
         locks,
         focus,
         get().visualGenerationContext.palette,
-        hasCoronaBoilingRule(useInstrumentStore.getState()),
+        getKeptInsideRecipeFilter(useInstrumentStore.getState(), pairing),
+        pairing,
       )
     : undefined;
   const tonalGeneration = usesFamily
@@ -638,7 +692,7 @@ function rollVisualSection(
     : createTonalGeneration(
         locks,
         'any',
-        RANDOMIZER_CONFIG['2d'].visual.familyStrategyWeights[focus],
+        getFocusVisualWeights(focus, pairing).familyStrategyWeights,
       );
 
   applyVisualRandomizerPatch(get().locks, 'visual-randomizer', (state) =>
@@ -674,7 +728,8 @@ function rollRuleSection(
 ) {
   applyRuleRandomizerPatch((state) =>
     createFocusRulePatch(state, {
-      focus,
+      // Regions rolls Region A in the board's pairing.
+      focus: getRegionRuleRoles(focus, inferRegionPairing(state)).inside,
       preferCuratedRules,
       randomizeNeighborhood: !locks.ruleNeighborhood,
       // Rule rolls keep the seed, which may not cover a boiling sun.

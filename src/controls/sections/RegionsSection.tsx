@@ -32,6 +32,7 @@ import {
   ControlOverrideNoteButton,
 } from '../components/layout/ControlOverrideNote';
 import { Switch } from '../components/ui/Switch';
+import { RegionPairingRandomizerControls } from './RegionPairingRandomizerControls';
 import { ToolbarSelect } from '../components/ui/select/ToolbarSelect';
 import {
   createInstrumentRulePreset,
@@ -160,6 +161,7 @@ export function RegionsSection({ onRuleConfigOpen }: RegionsSectionProps) {
           </ControlOverrideNoteButton>
         </ControlOverrideNote>
       )}
+      <RegionPairingRandomizerControls />
 
       <RegionLayoutControls
         dimensions={{

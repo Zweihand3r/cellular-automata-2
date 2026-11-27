@@ -10,6 +10,7 @@ import type {
 import type {
   InstrumentRandomizerFocus,
   InstrumentRandomizerFocusSelection,
+  RegionPairingSelection,
   SharedRandomizerStrategies,
   VisualFamilyStrategySelection,
 } from './randomizerStrategyTypes';
@@ -53,6 +54,7 @@ export type RandomizerStrategies = Omit<
   trailGradient: TrailLayerRandomizerStyleSelection;
   tonalGradient: TonalGradientStyleSelection;
   visualFamily: VisualFamilyStrategySelection;
+  regionPairing: RegionPairingSelection;
 };
 
 export type RandomizerStrategyTarget = keyof RandomizerStrategies;
@@ -84,6 +86,9 @@ export type RandomizerActions = {
   randomizeVisualSectionInFocus: () => void;
   randomizeRuleSection: () => void;
   randomizeRuleSectionInFocus: () => void;
+  // A Regions roll in one pairing (the Pairing selector's, or any); only
+  // while regions are switched on.
+  randomizeRegionPairing: () => void;
   randomizeRuleForCurrentNeighborhood: () => void;
   randomizeAgeGradient: () => void;
   randomizeAgeGradientStopColors: () => void;

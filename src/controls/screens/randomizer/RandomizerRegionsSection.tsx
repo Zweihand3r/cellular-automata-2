@@ -15,6 +15,7 @@ import {
   findDisplayedRulePreset,
 } from '../../components/domain/rules/ruleControlOptions';
 import { RandomizerFieldLock } from './RandomizerFieldLock';
+import { RegionPairingRandomizerControls } from '../../sections/RegionPairingRandomizerControls';
 
 export function RandomizerRegionsSection() {
   const ruleNeighborhoodMask = useInstrumentStore(
@@ -42,6 +43,7 @@ export function RandomizerRegionsSection() {
           Regions are off. These locks apply once they're on.
         </ControlOverrideNote>
       )}
+      <RegionPairingRandomizerControls />
       <RandomizerFieldLock
         lockTarget="regionLayout"
         title="Region layout"

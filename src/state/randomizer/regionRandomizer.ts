@@ -18,6 +18,7 @@ import {
 } from '../../utilities/randomUtils';
 import type { InstrumentState } from '../instrument/instrumentTypes';
 import type { InstrumentRandomizerFocus } from './randomizerTypes';
+import type { RegionPairingId } from './randomizerStrategyTypes';
 
 const REGION_RANDOMIZER_CONFIG = RANDOMIZER_CONFIG['2d'].region;
 const MINIMUM_POSITION_OFFSET = 0.05;
@@ -41,6 +42,59 @@ export function createRandomRegionLayoutPatch(
       ),
     },
   };
+}
+
+// Regions rolls draw their pairing's layout, never inverted, so Region A is
+// the pairing's inside: Corona's centred circle, Rivers' cracks
+// (`regionPairing.rivers`).
+export function createRegionPairingLayoutPatch(
+  state: InstrumentState,
+  pairing: RegionPairingId,
+  random: RandomSource = Math.random,
+): Partial<InstrumentState> {
+  return {
+    ruleSplit: {
+      ...state.ruleSplit,
+      selector: createRegionPairingSelector(
+        pairing,
+        { columns: state.gridMetrics.columns, rows: state.gridMetrics.rows },
+        random,
+      ),
+    },
+  };
+}
+
+function createRegionPairingSelector(
+  pairing: RegionPairingId,
+  dimensions: { columns: number; rows: number },
+  random: RandomSource,
+): RuleSplitSelector {
+  switch (pairing) {
+    case 'corona': {
+      const size = createRandomAreaSize(dimensions, 'regions', random);
+
+      return createRuleSplitAnalyticAreaSelector({
+        centerX: 0.5,
+        centerY: 0.5,
+        height: size.height,
+        inverted: false,
+        layout: 'ellipse',
+        width: size.width,
+      });
+    }
+    case 'rivers': {
+      const rivers = RANDOMIZER_CONFIG['2d'].regionPairing.rivers;
+
+      return createRuleSplitAnalyticCracksSelector({
+        aspect: 'equal',
+        inverted: false,
+        irregularity: randomFloat(...rivers.crackIrregularityRange, random),
+        scale: randomFloat(...rivers.crackScaleRange, random),
+        seedValue: randomInteger(0, 9999, random),
+        thickness: randomFloat(...rivers.crackThicknessRange, random),
+      });
+    }
+  }
 }
 
 function createRandomRegionSelector(

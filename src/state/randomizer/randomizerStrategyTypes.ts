@@ -40,13 +40,23 @@ export type InstrumentRandomizerFocus =
   (typeof INSTRUMENT_RANDOMIZER_FOCUS_IDS)[number];
 export type VolumeRandomizerFocus =
   (typeof VOLUME_RANDOMIZER_FOCUS_IDS)[number];
+// Regions focus pairings: two rule roles across one layout. Global Regions
+// rolls pick one by `regionPairing.weights`; the Regions section's Pairing
+// selector steers only its own shuffle.
+export const REGION_PAIRING_IDS = ['corona', 'rivers'] as const;
+export type RegionPairingId = (typeof REGION_PAIRING_IDS)[number];
+export type RegionPairingSelection = 'any' | RegionPairingId;
 // 2D rule rolls read their config by role: a focus's own, or a Regions
-// pairing's other roles. Corona's Region A uses the Regions focus's own and,
-// on a share of rolls, the boiling one; Region B uses the outside one.
+// pairing's. Corona's Region A uses the Regions focus's own and, on a share
+// of rolls, the boiling one; Region B uses the outside one. Rivers' Region A
+// is a river (or, on a share of rolls, lava) and Region B its outside.
 export type InstrumentRuleRollRole =
   | InstrumentRandomizerFocus
   | 'corona-boiling'
-  | 'corona-outside';
+  | 'corona-outside'
+  | 'rivers-inside'
+  | 'rivers-lava'
+  | 'rivers-outside';
 // Both Focus selectors also offer Any, which picks one of the focuses above
 // for each Randomize.
 export const INSTRUMENT_RANDOMIZER_FOCUS_SELECTIONS = [

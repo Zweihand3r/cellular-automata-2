@@ -1,7 +1,6 @@
 import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
 import type { VisualFamilyStrategyId } from '../../constants/visualPresets';
 import { getContrastRatio, parseHexColor } from '../../utilities/colorUtils';
-import type { Weights } from '../../utilities/randomUtils';
 import type { InstrumentState } from '../instrument/instrumentTypes';
 
 // Corona's boiling interiors (rule role `corona-boiling`) keep every cell
@@ -39,15 +38,4 @@ export function ageGradientStartsOnColor(
       parseHexColor(startColor),
       parseHexColor(state.backgroundColor),
     ) >= RANDOMIZER_CONFIG['2d'].visual.coronaBoilingStartContrast;
-}
-
-export function filterCoronaBoilingRecipeWeights(
-  weights: Weights<VisualFamilyStrategyId>,
-): Weights<VisualFamilyStrategyId> {
-  return Object.fromEntries(
-    Object.entries(weights).map(([strategy, weight]) => [
-      strategy,
-      BOILING_RECIPES.has(strategy as VisualFamilyStrategyId) ? weight : 0,
-    ]),
-  ) as Weights<VisualFamilyStrategyId>;
 }

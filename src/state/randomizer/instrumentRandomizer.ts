@@ -1,5 +1,11 @@
+import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
 import type { InstrumentState } from '../instrument/instrumentTypes';
-import { createRandomRegionLayoutPatch } from './regionRandomizer';
+import {
+  createRandomRegionLayoutPatch,
+  createRegionPairingLayoutPatch,
+} from './regionRandomizer';
+import { getRegionRuleRoles } from './regionPairings';
+import type { RegionPairingId } from './randomizerStrategyTypes';
 import {
   createFocusRegionBRulePatch,
   createFocusRulePatch,
@@ -21,7 +27,8 @@ import type { VisualFamilyGenerationPlan } from './visualFamilyRandomizer';
 import type { TonalVisualPlan } from '../../visual/tonalGradientGenerator';
 
 // Global rolls read only the Focus, the curated-rule preference, and locks;
-// section selectors steer their own shuffles.
+// section selectors steer their own shuffles. A Regions roll also takes the
+// pairing it rolls (regionPairings.ts).
 export function createRandomInstrumentPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
@@ -31,7 +38,9 @@ export function createRandomInstrumentPatch(
   visualRandomizerOverride: VisualRandomizerOverride,
   visualFamilyPlan?: VisualFamilyGenerationPlan,
   tonalPlan?: TonalVisualPlan,
+  regionPairing: RegionPairingId = 'corona',
 ): Partial<InstrumentState> {
+  const roles = getRegionRuleRoles(focus, regionPairing);
   const patch: Partial<InstrumentState> = {};
   let workingState = state;
   const applySectionPatch = (sectionPatch: Partial<InstrumentState>) => {
@@ -43,23 +52,25 @@ export function createRandomInstrumentPatch(
 
   if (!locks.rule) {
     applySectionPatch(createFocusRulePatch(workingState, {
-      focus,
+      focus: roles.inside,
       preferCuratedRules,
       randomizeNeighborhood: !locks.ruleNeighborhood,
       blendAllowed: focus !== 'regions'
-        || canBoilCoronaSun(workingState, locks, visualFamilyPlan),
+        || canBlendRegionInside(workingState, locks, regionPairing, visualFamilyPlan),
     }));
   }
 
   if (workingState.ruleSplit.enabled && !locks.regionBRule) {
     applySectionPatch(createFocusRegionBRulePatch(workingState, {
-      focus,
+      focus: roles.outside,
       preferCuratedRules,
     }));
   }
 
   if (workingState.ruleSplit.enabled && !locks.regionLayout) {
-    applySectionPatch(createRandomRegionLayoutPatch(workingState, focus));
+    applySectionPatch(focus === 'regions'
+      ? createRegionPairingLayoutPatch(workingState, regionPairing)
+      : createRandomRegionLayoutPatch(workingState, focus));
   }
 
   applySectionPatch(createGlobalSeedPatch(
@@ -105,6 +116,26 @@ function createRollRegionsPatch(
         ruleSplitTemporarilyEnabled: false,
       }
     : {};
+}
+
+// A Regions pairing's inside blend needs its look: Corona's boiling sun (below)
+// and Rivers' lava, which rolls only with a lava recipe this roll picked.
+function canBlendRegionInside(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+  pairing: RegionPairingId,
+  visualFamilyPlan?: VisualFamilyGenerationPlan,
+) {
+  if (pairing === 'corona') {
+    return canBoilCoronaSun(state, locks, visualFamilyPlan);
+  }
+
+  const lavaRecipes: readonly string[] =
+    RANDOMIZER_CONFIG['2d'].regionPairing.rivers.lavaRecipes;
+
+  return !locks.visual
+    && visualFamilyPlan !== undefined
+    && lavaRecipes.includes(visualFamilyPlan.strategy);
 }
 
 // A boiling sun needs this roll to seed it with noise covering the sun (an

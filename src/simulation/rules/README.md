@@ -68,6 +68,11 @@ region outline. The shared implementation is
 [ruleSplitSelector.ts](../shaders/ruleSplitSelector.ts), with wiring in
 [ruleSplitConfiguration.ts](../engine/ruleSplitConfiguration.ts) and
 [ruleSplitUniforms.ts](../engine/core/ruleSplitUniforms.ts).
+[ruleSplitCracks.ts](ruleSplitCracks.ts) copies the cracks layout's distance
+to the CPU (rounding each step to 32 bits, as the GPU does) so the
+randomizer can place a seed inside a crack; change it with the shader's
+cracks expression and hash, and pick cells well inside a crack, since a
+last-bit difference can still move an edge cell.
 
 The shape a layout draws is Region A and its surroundings are Region B: the
 inside of an ellipse, rectangle, or diamond, the band, rings, spokes, noise
