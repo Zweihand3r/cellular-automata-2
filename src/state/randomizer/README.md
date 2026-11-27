@@ -546,11 +546,13 @@ recipe rerolls, and makes the layer's style shuffles draw from them
 ([palette](../../visual/README.md#palette)); Force Randomize ignores them like
 every lock.
 
-Global and section rolls pick the recipe (and, with lineage colours,
-the tonal style) from their focus's `familyStrategyWeights` and
-`tonal.styleWeights`; the style generates its own timing. Recipe shuffles use
+Global and section rolls pick the recipe from their focus's
+`familyStrategyWeights`; the recipe generates its own timing. With lineage
+colours they pick the tonal version of a recipe from the same weights, or
+Contrast with `tonal.contrastChance`, and the look's lead layer (or both
+layers) sets the base composition. Recipe shuffles use
 `recipeShuffleWeights` for 'any': every recipe at even weight, whatever the
-focus. Tonal style shuffles use Random's tonal weights. Each focus leans toward
+focus; Tonal shuffles use them too, plus the Contrast chance. Each focus leans toward
 the recipes its patterns show best, as the comments beside its weights say:
 Maze and Bloom (separate records) loop age and add Scan, Contour, and Wake;
 Circuit and Structured favour crisp sweeps and Terrace; Traces favours Ember

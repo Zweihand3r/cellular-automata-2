@@ -17,8 +17,8 @@ results. See [shared lifecycle/composition](../simulation/README.md) and
 | [layerGradientRandomizer.ts](layerGradientRandomizer.ts), [layerGradientShapes.ts](layerGradientShapes.ts), [refractoryLayerRandomizer.ts](refractoryLayerRandomizer.ts) | Dedicated layer styles: shared Age/Trails styles and their layouts, and Refractory |
 | [ageGradientRandomizer.ts](ageGradientRandomizer.ts), [trailGradientRandomizer.ts](trailGradientRandomizer.ts) | Stop-color shuffles on the current stops |
 | [visualGenerationContext.ts](visualGenerationContext.ts), [gradientColorReuse.ts](gradientColorReuse.ts) | Remembered strategy and palettes, rebasing; color ordering for shuffles |
-| [flowGradientGenerator.ts](flowGradientGenerator.ts), [pulsingGradientGenerator.ts](pulsingGradientGenerator.ts) (tonal), [gradientDistributionGenerator.ts](gradientDistributionGenerator.ts) | Reusable color paths, topology, and stop distribution |
-| [tonalGradientGenerator.ts](tonalGradientGenerator.ts) | 2D indexed-lineage tonal override |
+| [flowGradientGenerator.ts](flowGradientGenerator.ts) | Reusable color paths and topology |
+| [tonalGradientGenerator.ts](tonalGradientGenerator.ts), [tonalRecipePalette.ts](tonalRecipePalette.ts) | 2D indexed-lineage tonal override: tonal recipes and Contrast |
 | [phaseLengthScale.ts](phaseLengthScale.ts) | Grid-size scaling for rolled Age/Trails lengths ([rules](../state/randomizer/README.md#visuals-and-ownership)) |
 | [livingCellColors.ts](livingCellColors.ts) | Shared living/any-color visibility predicates |
 
@@ -155,7 +155,12 @@ lock, and the Randomizer screen shows each as a strip beside its lock.
   for, made visible against the background if needed; Dip and Settle blend the
   path's ends with the background.
 
-Lineage tonal rolls ignore the palette.
+Lineage tonal looks use grey palettes instead
+([tonalRecipePalette.ts](tonalRecipePalette.ts)): each swatch's role sets its
+value between the background and black or white (glows near the foreground,
+deep shades near the background), a layer's own swatches stay at least 0.1
+apart, and copies and steps follow the recipe. A grey background keeps a grey
+near-background.
 
 Dedicated layer randomizers:
 
@@ -205,7 +210,11 @@ the start of Trails: Dip (close to the background), Settle (rests in a
 residue), and Detour (through another hue).
 [visualLayerRandomizerContract.ts](visualLayerRandomizerContract.ts) defines
 style selections. The 2D indexed-lineage tonal generator intentionally overrides
-ordinary family generation; Volume has no tonal override.
+ordinary family generation; Volume has no tonal override. Its looks are the
+tonal version of every recipe (the recipe's layer styles, timing, lead layer,
+and Refractory bridge on its grey palette) plus Contrast, a tonal-only look of
+solid Alive cells with fading Trails. A tonal look is remembered like a
+recipe, so Active recipe rerolls and layer style shuffles stay grey.
 
 Composition lock preserves all flags and onset; Onset lock can preserve onset
 while flags change. Background, Age/Trails timing, and whole-Visual locks keep

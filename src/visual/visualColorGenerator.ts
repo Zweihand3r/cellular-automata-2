@@ -10,11 +10,11 @@ export function createNearBackgroundColor(
   const lightnessOffset = background.isLight
     ? -lightnessOffsetMagnitude
     : lightnessOffsetMagnitude;
-  const saturation = clamp(
-    background.hsl.saturation + randomInteger(-8, 12),
-    0,
-    100,
-  );
+  // A grey background has no hue to drift around (HSL reports 0, red), so
+  // its near-background stays grey.
+  const saturation = background.hsl.saturation === 0
+    ? 0
+    : clamp(background.hsl.saturation + randomInteger(-8, 12), 0, 100);
 
   return hslToHex(
     background.hsl.hue + randomInteger(-10, 10),

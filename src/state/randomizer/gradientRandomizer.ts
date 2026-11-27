@@ -152,6 +152,7 @@ export function createRandomRefractoryGradientPatch(
         backgroundColor: state.backgroundColor,
         bridge: getRecipeRefractoryBridge(visualGenerationContext.familyStrategy),
         monoColor: state.monoColor,
+        paletteMode: visualGenerationContext.tonal ? 'tonal' : 'color',
         stateCount,
         swatches,
         trailGradientStops: state.trailGradientStops,
@@ -272,6 +273,7 @@ function createRecipeLayerPatch(
     backgroundColor: state.backgroundColor,
     palette: visualGenerationContext.palette,
     keepPalette: paletteLocked,
+    tonal: visualGenerationContext.tonal,
   });
 
   return {

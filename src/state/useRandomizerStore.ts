@@ -13,6 +13,12 @@ import {
 } from '../visual/visualRecipePalette';
 import { rollPhaseLengthScale } from '../visual/phaseLengthScale';
 import { getStartupSessionVisualStrategy } from '../visual/startupVisualProfile';
+import type { Weights } from '../utilities/randomUtils';
+import {
+  createTonalVisualPlan,
+  type TonalGradientStyleSelection,
+  type TonalVisualPlan,
+} from '../visual/tonalGradientGenerator';
 import {
   captureVisualGenerationContext,
   updateVisualGenerationLayerPalette,
@@ -276,13 +282,16 @@ export const useRandomizerStore = create<RandomizerStore>()(
           return;
         }
 
-        applyVisualRandomizerPatch(get().locks, 'visual-randomizer', (state) =>
-          createLineageTonalGradientPatch(
-            state,
-            locks,
-            strategies.tonalGradient,
-          ),
+        const tonalGeneration = createTonalGeneration(
+          locks,
+          strategies.tonalGradient,
+          RANDOMIZER_CONFIG['2d'].visual.recipeShuffleWeights,
         );
+
+        applyVisualRandomizerPatch(get().locks, 'visual-randomizer', (state) =>
+          createLineageTonalGradientPatch(state, locks, tonalGeneration),
+        );
+        captureTonalContext(get, set, tonalGeneration);
       },
       setRandomizerStrategy: (target, strategy) => {
         set((state) => ({
@@ -539,14 +548,22 @@ function rollInstrument(
     globalRollKeepsNeighborhood(locks),
     false,
   );
-  const familyGeneration = !locks.visual && usesVisualFamilyGenerator(
+  const usesFamily = usesVisualFamilyGenerator(
     useInstrumentStore.getState(),
     visualRandomizerOverride,
-  )
+  );
+  const familyGeneration = !locks.visual && usesFamily
     ? createGlobalVisualGeneration(
         locks,
         focus,
         get().visualGenerationContext.palette,
+      )
+    : undefined;
+  const tonalGeneration = !locks.visual && !usesFamily
+    ? createTonalGeneration(
+        locks,
+        'any',
+        RANDOMIZER_CONFIG['2d'].visual.familyStrategyWeights[focus],
       )
     : undefined;
 
@@ -559,8 +576,13 @@ function rollInstrument(
       seedLockBehavior,
       visualRandomizerOverride,
       familyGeneration,
+      tonalGeneration,
     ),
   );
+
+  if (tonalGeneration && tonalLookApplied()) {
+    captureTonalContext(get, set, tonalGeneration);
+  }
 
   if (familyGeneration) {
     set({
@@ -588,16 +610,24 @@ function rollVisualSection(
   focus: InstrumentRandomizerFocus,
 ) {
   const { locks, visualRandomizerOverride } = get();
-  const familyGeneration = usesVisualFamilyGenerator(
+  const usesFamily = usesVisualFamilyGenerator(
     useInstrumentStore.getState(),
     visualRandomizerOverride,
-  )
+  );
+  const familyGeneration = usesFamily
     ? createGlobalVisualGeneration(
         locks,
         focus,
         get().visualGenerationContext.palette,
       )
     : undefined;
+  const tonalGeneration = usesFamily
+    ? undefined
+    : createTonalGeneration(
+        locks,
+        'any',
+        RANDOMIZER_CONFIG['2d'].visual.familyStrategyWeights[focus],
+      );
 
   applyVisualRandomizerPatch(get().locks, 'visual-randomizer', (state) =>
     createGlobalVisualPatch(
@@ -606,8 +636,13 @@ function rollVisualSection(
       focus,
       visualRandomizerOverride,
       familyGeneration,
+      tonalGeneration,
     ),
   );
+
+  if (tonalGeneration && tonalLookApplied()) {
+    captureTonalContext(get, set, tonalGeneration);
+  }
 
   if (familyGeneration) {
     set({
@@ -645,6 +680,7 @@ function captureCurrentVisualGenerationContext(
   familyStrategy: VisualFamilyStrategyId,
   palette?: VisualPalette,
   preset?: VisualPreset,
+  tonal?: boolean,
 ) {
   const state = useInstrumentStore.getState();
 
@@ -654,8 +690,50 @@ function captureCurrentVisualGenerationContext(
     familyStrategy,
     palette,
     preset,
+    tonal,
     trailGradientStops: state.trailGradientStops,
   });
+}
+
+// Lineage tonal rolls: Contrast now and then, otherwise a recipe from the
+// given weights, on black unless the Background lock keeps the current color.
+function createTonalGeneration(
+  locks: RandomizerLocks,
+  selection: TonalGradientStyleSelection,
+  recipeWeights: Weights<VisualFamilyStrategyId>,
+): TonalVisualPlan {
+  return createTonalVisualPlan({
+    backgroundColor: locks.backgroundColor
+      ? useInstrumentStore.getState().backgroundColor
+      : undefined,
+    contrastChance: RANDOMIZER_CONFIG['2d'].visual.tonal.contrastChance,
+    recipeWeights,
+    selection,
+  });
+}
+
+// A tonal recipe becomes the active recipe with its grey palette; Contrast
+// keeps the active recipe and rebuilds the palette from the gradients.
+function captureTonalContext(
+  get: () => RandomizerStore,
+  set: (partial: Partial<RandomizerStore>) => void,
+  plan: TonalVisualPlan,
+) {
+  set({
+    visualGenerationContext: captureCurrentVisualGenerationContext(
+      plan.style === 'contrast'
+        ? get().visualGenerationContext.familyStrategy
+        : plan.style,
+      plan.palette ?? undefined,
+      undefined,
+      true,
+    ),
+  });
+}
+
+// A rule roll can turn lineage colors off, and then the look is a recipe's.
+function tonalLookApplied() {
+  return selectIndexedLineageControlsAvailable(useInstrumentStore.getState());
 }
 
 // Records a layer's new swatches when a shuffle changed them (see

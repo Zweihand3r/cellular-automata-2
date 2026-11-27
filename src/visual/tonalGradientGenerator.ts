@@ -1,32 +1,33 @@
-import { type AgeGradientStop } from '../constants/visualPresets';
+import {
+  VISUAL_FAMILY_STRATEGIES,
+  type AgeGradientStop,
+  type VisualFamilyStrategyId,
+} from '../constants/visualPresets';
 import type { VisualCompositionId } from '../constants/visualCompositions';
+import { mixHexColors } from '../utilities/colorUtils';
 import {
-  getRelativeLuminance,
-  mixHexColors,
-  parseHexColor,
-} from '../utilities/colorUtils';
-import {
-  choose,
   pickWeightedKey,
   randomInteger,
+  rollChance,
   type Weights,
 } from '../utilities/randomUtils';
-import { createGradientStopsWithRandomDistribution } from './gradientDistributionGenerator';
 import {
-  createPulsingGradientStops,
-  PULSING_GRADIENT_TOPOLOGIES,
-} from './pulsingGradientGenerator';
+  createTonalRecipePalette,
+  getTonalForegroundColor,
+} from './tonalRecipePalette';
+import type { VisualFamilyRefractoryBridgeId } from './visualFamilyRefractoryGenerator';
+import {
+  createRecipeFamilyGradient,
+  getRecipeLeadLayer,
+  getRecipeRefractoryBridge,
+} from './visualRecipeGenerator';
+import type { VisualPalette } from './visualRecipePalette';
 
-export type TonalGradientStyleId =
-  | 'contrast'
-  | 'rise'
-  | 'pulse'
-  | 'flare'
-  | 'fade'
-  | 'echo'
-  | 'rise-fall'
-  | 'flare-echo'
-  | 'loop-fade';
+// Lineage tonal looks: grey value maps that lineage colors tint. Each recipe
+// has a tonal version, drawn from its grey palette (tonalRecipePalette.ts)
+// with its own layer styles and timing; Contrast is tonal-only: solid Alive
+// cells with fading Trails.
+export type TonalGradientStyleId = 'contrast' | VisualFamilyStrategyId;
 
 export type TonalGradientStyleSelection = 'any' | TonalGradientStyleId;
 
@@ -35,331 +36,134 @@ export type TonalGradientStyleOption = {
   label: string;
 };
 
-// Image seeds can reuse the same tonal value maps with their sampled hues later.
-export type TonalGradientPurpose = 'lineage';
+export const TONAL_GRADIENT_STYLES: readonly TonalGradientStyleOption[] = [
+  { id: 'contrast', label: 'Contrast' },
+  ...VISUAL_FAMILY_STRATEGIES,
+];
+
+// A tonal roll planned before it runs, so the store can remember the recipe
+// and its grey palette.
+export type TonalVisualPlan = {
+  style: TonalGradientStyleId;
+  backgroundColor: string;
+  // Null for Contrast, which has no recipe.
+  palette: VisualPalette | null;
+};
 
 export type TonalGradientVisual = {
   backgroundColor: string;
   monoColor: string;
+  // The layers the look shows before the refractory roll.
   baseCompositionId: VisualCompositionId;
-  style: TonalGradientStyleId;
+  bridge: VisualFamilyRefractoryBridgeId;
   ageGradientStops: AgeGradientStop[];
   ageLength: number;
   ageLoop: boolean;
   trailGradientStops: AgeGradientStop[];
   trailLength: number;
   trailLoop: boolean;
-};
-
-type TonalGradientPatch = Omit<TonalGradientVisual, 'style'>;
-
-export type TonalGradientOptions = {
-  backgroundColor?: string;
-  style: TonalGradientStyleSelection;
-  // Used when style is 'any'.
-  styleWeights: Weights<TonalGradientStyleId>;
-  purpose: TonalGradientPurpose;
-};
-
-type TonalPalette = {
-  background: string;
-  foreground: string;
-  middle: string;
-  nearBackground: string;
 };
 
 const TONAL_BACKGROUND_COLOR = '#000000';
-const TONAL_FOREGROUND_COLOR = '#ffffff';
 
-export const TONAL_GRADIENT_STYLES: readonly TonalGradientStyleOption[] = [
-  { id: 'contrast', label: 'Contrast' },
-  { id: 'rise', label: 'Rise' },
-  { id: 'pulse', label: 'Pulse' },
-  { id: 'flare', label: 'Flare' },
-  { id: 'fade', label: 'Fade' },
-  { id: 'echo', label: 'Echo' },
-  { id: 'rise-fall', label: 'Rise/Fall' },
-  { id: 'flare-echo', label: 'Flare Echo' },
-  { id: 'loop-fade', label: 'Loop/Fade' },
-];
-
-export function createTonalGradientVisual({
-  backgroundColor,
-  style,
-  styleWeights,
-  purpose,
-}: TonalGradientOptions): TonalGradientVisual {
-  const resolvedStyle = style === 'any'
-    ? pickWeightedKey(styleWeights)
-    : style;
-
-  switch (purpose) {
-    case 'lineage':
-      return {
-        ...createLineageTonalVisual(
-          resolvedStyle,
-          createTonalPalette(backgroundColor),
-        ),
-        style: resolvedStyle,
-      };
-  }
-}
-
-function createLineageTonalVisual(
-  style: TonalGradientStyleId,
-  palette: TonalPalette,
-): TonalGradientPatch {
-  switch (style) {
-    case 'contrast':
-      return createVisual({
-        palette,
-        baseCompositionId: 'base-only',
-        ageGradientStops: createFlatStops(palette),
-        ageLength: randomInteger(96, 180),
-        ageLoop: false,
-        trailGradientStops: createGradientStopsWithRandomDistribution(
-          createFadeColors(palette),
-          ['hold-end', 'even'],
-        ),
-        trailLength: randomInteger(110, 220),
-        trailLoop: false,
-      });
-    case 'rise':
-      return createVisual({
-        palette,
-        baseCompositionId: 'age',
-        ageGradientStops: createGradientStopsWithRandomDistribution(
-          createRiseColors(palette),
-          ['bloom', 'hold-start', 'even'],
-        ),
-        ageLength: randomInteger(160, 255),
-        ageLoop: false,
-        trailGradientStops: createGradientStopsWithRandomDistribution(
-          createFadeColors(palette),
-          ['hold-end', 'comet', 'even'],
-        ),
-        trailLength: randomInteger(110, 255),
-        trailLoop: false,
-      });
-    case 'pulse':
-      return createVisual({
-        palette,
-        baseCompositionId: 'age',
-        ageGradientStops: createPulseStops(palette),
-        ageLength: randomInteger(48, 140),
-        ageLoop: true,
-        trailGradientStops: createGradientStopsWithRandomDistribution(
-          createFadeColors(palette),
-          ['hold-end', 'even'],
-        ),
-        trailLength: randomInteger(110, 255),
-        trailLoop: false,
-      });
-    case 'flare':
-      return createVisual({
-        palette,
-        baseCompositionId: 'age',
-        ageGradientStops: createGradientStopsWithRandomDistribution(
-          createFlareColors(palette),
-          ['flash', 'hold-end', 'even', 'comet'],
-        ),
-        ageLength: randomInteger(100, 255),
-        ageLoop: false,
-        trailGradientStops: createGradientStopsWithRandomDistribution(
-          createFadeColors(palette),
-          ['hold-end', 'even'],
-        ),
-        trailLength: randomInteger(110, 255),
-        trailLoop: false,
-      });
-    case 'fade':
-      return createVisual({
-        palette,
-        baseCompositionId: 'trails',
-        ageGradientStops: createFlatStops(palette),
-        ageLength: randomInteger(100, 220),
-        ageLoop: false,
-        trailGradientStops: createGradientStopsWithRandomDistribution(
-          createFadeColors(palette),
-          ['hold-end', 'comet', 'even'],
-        ),
-        trailLength: randomInteger(110, 255),
-        trailLoop: false,
-      });
-    case 'echo':
-      return createVisual({
-        palette,
-        baseCompositionId: 'trails',
-        ageGradientStops: createFlatStops(palette),
-        ageLength: randomInteger(100, 220),
-        ageLoop: false,
-        trailGradientStops: createPulseStops(palette),
-        trailLength: randomInteger(80, 190),
-        trailLoop: true,
-      });
-    case 'rise-fall':
-      return createVisual({
-        palette,
-        baseCompositionId: 'age-trails',
-        ageGradientStops: createGradientStopsWithRandomDistribution(
-          createRiseColors(palette),
-          ['bloom', 'hold-start', 'even'],
-        ),
-        ageLength: randomInteger(150, 320),
-        ageLoop: false,
-        trailGradientStops: createGradientStopsWithRandomDistribution(
-          createFadeColors(palette),
-          ['hold-end', 'comet', 'even'],
-        ),
-        trailLength: randomInteger(180, 380),
-        trailLoop: false,
-      });
-    case 'flare-echo':
-      return createVisual({
-        palette,
-        baseCompositionId: 'age-trails',
-        ageGradientStops: createGradientStopsWithRandomDistribution(
-          createFlareColors(palette),
-          ['flash', 'snap', 'hold-end'],
-        ),
-        ageLength: randomInteger(48, 132),
-        ageLoop: false,
-        trailGradientStops: createPulseStops(palette),
-        trailLength: randomInteger(100, 230),
-        trailLoop: true,
-      });
-    case 'loop-fade':
-      return createVisual({
-        palette,
-        baseCompositionId: 'age-trails',
-        ageGradientStops: createPulseStops(palette),
-        ageLength: randomInteger(88, 220),
-        ageLoop: true,
-        trailGradientStops: createGradientStopsWithRandomDistribution(
-          createFadeColors(palette),
-          ['flash', 'hold-end', 'even'],
-        ),
-        trailLength: randomInteger(140, 340),
-        trailLoop: false,
-      });
-  }
-}
-
-function createVisual({
-  palette,
-  baseCompositionId,
-  ageGradientStops,
-  ageLength,
-  ageLoop,
-  trailGradientStops,
-  trailLength,
-  trailLoop,
-}: {
-  palette: TonalPalette;
-  baseCompositionId: VisualCompositionId;
-  ageGradientStops: AgeGradientStop[];
-  ageLength: number;
-  ageLoop: boolean;
-  trailGradientStops: AgeGradientStop[];
-  trailLength: number;
-  trailLoop: boolean;
-}): TonalGradientPatch {
-  return {
-    backgroundColor: palette.background,
-    monoColor: palette.foreground,
-    baseCompositionId,
-    ageGradientStops,
-    ageLength,
-    ageLoop,
-    trailGradientStops,
-    trailLength,
-    trailLoop,
-  };
-}
-
-function createTonalPalette(
+// 'any' rolls Contrast now and then, otherwise a recipe from the weights.
+export function createTonalVisualPlan({
   backgroundColor = TONAL_BACKGROUND_COLOR,
-): TonalPalette {
-  const foreground = getRelativeLuminance(parseHexColor(backgroundColor)) > 0.35
-    ? TONAL_BACKGROUND_COLOR
-    : TONAL_FOREGROUND_COLOR;
+  contrastChance,
+  recipeWeights,
+  selection,
+}: {
+  backgroundColor?: string;
+  contrastChance: number;
+  recipeWeights: Weights<VisualFamilyStrategyId>;
+  selection: TonalGradientStyleSelection;
+}): TonalVisualPlan {
+  const style: TonalGradientStyleId = selection !== 'any'
+    ? selection
+    : rollChance(contrastChance)
+      ? 'contrast'
+      : pickWeightedKey(recipeWeights);
 
   return {
-    background: backgroundColor,
-    foreground,
-    middle: mixHexColors(
-      backgroundColor,
-      foreground,
-      randomInteger(40, 62) / 100,
-    ),
-    nearBackground: mixHexColors(
-      backgroundColor,
-      foreground,
-      randomInteger(8, 22) / 100,
-    ),
+    style,
+    backgroundColor,
+    palette: style === 'contrast'
+      ? null
+      : createTonalRecipePalette(style, backgroundColor),
   };
 }
 
-function createRiseColors(palette: TonalPalette) {
-  const colorCount = randomInteger(4, 6);
+export function createTonalGradientVisual(
+  plan: TonalVisualPlan,
+): TonalGradientVisual {
+  const { backgroundColor, palette, style } = plan;
+  const foreground = getTonalForegroundColor(backgroundColor);
 
-  return Array.from({ length: colorCount }, (_, index) => {
-    if (index === 0) {
-      return palette.background;
-    }
+  if (style === 'contrast' || !palette) {
+    return createContrastVisual(backgroundColor, foreground);
+  }
 
-    if (index === colorCount - 1) {
-      return palette.foreground;
-    }
-
-    return mixHexColors(
-      palette.background,
-      palette.foreground,
-      index / (colorCount - 1),
-    );
+  const gradient = createRecipeFamilyGradient({
+    strategy: style,
+    backgroundColor,
+    palette,
   });
+  const lead = getRecipeLeadLayer(style);
+
+  return {
+    backgroundColor,
+    monoColor: foreground,
+    baseCompositionId: lead === 'age'
+      ? 'age'
+      : lead === 'trails'
+        ? 'trails'
+        : 'age-trails',
+    bridge: getRecipeRefractoryBridge(style),
+    ageGradientStops: gradient.ageGradientStops,
+    ageLength: gradient.ageLength,
+    ageLoop: gradient.ageLoop,
+    trailGradientStops: gradient.trailGradientStops,
+    trailLength: gradient.trailLength,
+    trailLoop: gradient.trailLoop,
+  };
 }
 
-function createFlareColors(palette: TonalPalette) {
-  const colorCount = randomInteger(3, 5);
+// Solid Alive cells; Trails fade from the foreground through a middle grey to
+// the background.
+function createContrastVisual(
+  backgroundColor: string,
+  foreground: string,
+): TonalGradientVisual {
+  const middle = mixHexColors(
+    backgroundColor,
+    foreground,
+    randomInteger(40, 62) / 100,
+  );
+  const nearBackground = mixHexColors(
+    backgroundColor,
+    foreground,
+    randomInteger(8, 22) / 100,
+  );
+  const middlePosition = randomInteger(30, 55);
 
-  return Array.from({ length: colorCount }, (_, index) => {
-    if (index === 0) {
-      return palette.foreground;
-    }
-
-    if (index === colorCount - 1) {
-      return palette.background;
-    }
-
-    return mixHexColors(
-      palette.foreground,
-      palette.background,
-      index / (colorCount - 1),
-    );
-  });
-}
-
-function createPulseStops(palette: TonalPalette): AgeGradientStop[] {
-  return createPulsingGradientStops({
-    backgroundColor: palette.background,
-    createAccentColor: () => palette.foreground,
-    topology: choose(PULSING_GRADIENT_TOPOLOGIES),
-  });
-}
-
-function createFadeColors(palette: TonalPalette) {
-  return [
-    palette.foreground,
-    palette.middle,
-    palette.nearBackground,
-    palette.background,
-  ];
-}
-
-function createFlatStops(palette: TonalPalette): AgeGradientStop[] {
-  return [
-    { color: palette.foreground, position: 0 },
-    { color: palette.foreground, position: 100 },
-  ];
+  return {
+    backgroundColor,
+    monoColor: foreground,
+    baseCompositionId: 'base-only',
+    bridge: 'polarity',
+    ageGradientStops: [
+      { color: foreground, position: 0 },
+      { color: foreground, position: 100 },
+    ],
+    ageLength: randomInteger(96, 180),
+    ageLoop: false,
+    trailGradientStops: [
+      { color: foreground, position: 0 },
+      { color: middle, position: middlePosition },
+      { color: nearBackground, position: randomInteger(middlePosition + 15, 90) },
+      { color: backgroundColor, position: 100 },
+    ],
+    trailLength: randomInteger(110, 220),
+    trailLoop: false,
+  };
 }

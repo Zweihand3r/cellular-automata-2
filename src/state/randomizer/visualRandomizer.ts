@@ -9,13 +9,10 @@ import {
 } from '../../visual/phaseLengthScale';
 import {
   createTonalGradientVisual,
-  type TonalGradientStyleId,
-  type TonalGradientStyleSelection,
+  createTonalVisualPlan,
+  type TonalVisualPlan,
 } from '../../visual/tonalGradientGenerator';
-import {
-  createVisualFamilyRefractoryGradient,
-  type VisualFamilyRefractoryBridgeId,
-} from '../../visual/visualFamilyRefractoryGenerator';
+import { createVisualFamilyRefractoryGradient } from '../../visual/visualFamilyRefractoryGenerator';
 import type { InstrumentState } from '../instrument/instrumentTypes';
 import {
   selectIndexedLineageControlsAvailable,
@@ -39,21 +36,6 @@ import {
   resolveRandomTrailOnset,
 } from './visualCompositionRandomizer';
 
-const TONAL_REFRACTORY_STYLES: Record<
-  TonalGradientStyleId,
-  VisualFamilyRefractoryBridgeId
-> = {
-  contrast: 'polarity',
-  echo: 'flare-echo',
-  fade: 'burn-in',
-  flare: 'flare-echo',
-  'flare-echo': 'flare-echo',
-  'loop-fade': 'loop-fade',
-  pulse: 'cycle',
-  rise: 'rise-fall',
-  'rise-fall': 'rise-fall',
-};
-
 // Global and section rolls ignore the Recipe and Tonal style
 // selectors. Each focus shapes the look through its own weights for layer
 // composition and recipe; the composition keeps the recipe's lead layer on,
@@ -64,6 +46,7 @@ export function createGlobalVisualPatch(
   instrumentFocus: InstrumentRandomizerFocus,
   visualRandomizerOverride: VisualRandomizerOverride,
   visualFamilyPlan?: VisualFamilyGenerationPlan,
+  tonalPlan?: TonalVisualPlan,
 ): Partial<InstrumentState> {
   if (
     visualRandomizerOverride === 'lineage-tonal' &&
@@ -72,7 +55,15 @@ export function createGlobalVisualPatch(
     return createLineageTonalGradientPatch(
       state,
       locks,
-      'any',
+      tonalPlan ?? createTonalVisualPlan({
+        backgroundColor: locks.backgroundColor
+          ? state.backgroundColor
+          : undefined,
+        contrastChance: RANDOMIZER_CONFIG['2d'].visual.tonal.contrastChance,
+        recipeWeights:
+          RANDOMIZER_CONFIG['2d'].visual.familyStrategyWeights[instrumentFocus],
+        selection: 'any',
+      }),
       instrumentFocus,
     );
   }
@@ -85,24 +76,19 @@ export function createGlobalVisualPatch(
   );
 }
 
+// A lineage tonal look: a recipe's tonal version, or Contrast. The look's
+// base layers (the recipe's lead layer, or both) take the place of the
+// focus's composition weights, with Refractory added now and then.
 export function createLineageTonalGradientPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
-  style: TonalGradientStyleSelection,
+  plan: TonalVisualPlan,
   focus: InstrumentRandomizerFocus = 'random',
 ): Partial<InstrumentState> {
   const stateCount = selectMaximumActiveRuleStateCount(state);
-  const backgroundColor = locks.backgroundColor
-    ? state.backgroundColor
-    : undefined;
   // Scale before the refractory gradient reads the trail length.
   const visual = scalePhaseLengths(
-    createTonalGradientVisual({
-      backgroundColor,
-      style,
-      styleWeights: RANDOMIZER_CONFIG['2d'].visual.tonal.styleWeights[focus],
-      purpose: 'lineage',
-    }),
+    createTonalGradientVisual(plan),
     rollPhaseLengthScale(state.gridMetrics),
   );
   const composition = locks.composition
@@ -126,7 +112,7 @@ export function createLineageTonalGradientPatch(
     monoColor: visual.monoColor,
     paletteMode: 'tonal',
     stateCount,
-    bridge: TONAL_REFRACTORY_STYLES[visual.style],
+    bridge: visual.bridge,
     trailGradientStops: visual.trailGradientStops,
     trailLength: visual.trailLength,
     trailLoop: visual.trailLoop,

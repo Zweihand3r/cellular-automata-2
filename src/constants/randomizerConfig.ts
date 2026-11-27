@@ -14,7 +14,6 @@ import type {
 import type { VolumeNeighborhoodId } from '../state/volume/volumeTypes';
 import type { Weights } from '../utilities/randomUtils';
 import type { RefractoryLayerStyleId } from '../visual/refractoryLayerRandomizer';
-import type { TonalGradientStyleId } from '../visual/tonalGradientGenerator';
 import type { SeedAgeStampMode } from './seedOptions';
 import type { VisualCompositionId } from './visualCompositions';
 import type { VisualPresetId } from './visualFamilyPresets';
@@ -118,9 +117,10 @@ type RandomizerConfig = {
     anyFocusGroupWeights: Weights<'random' | RandomizerFocusGroup>;
     visual: VisualRollConfig<InstrumentRandomizerFocus> & {
       tonal: {
-        // Lineage-colour rolls pick the tonal style from their focus's
-        // weights; Tonal style shuffles use Random's.
-        styleWeights: ByFocus<InstrumentRandomizerFocus, Weights<TonalGradientStyleId>>;
+        // Lineage-colour rolls use the tonal version of a recipe, picked from
+        // the focus's recipe weights (Tonal shuffles: the even shuffle
+        // weights), or Contrast with this chance.
+        contrastChance: number;
         refractoryChance: number;
       };
       phaseLengthScale: {
@@ -348,12 +348,6 @@ const BLOOM_FAMILY_STRATEGY_WEIGHTS = {
   ember: 0.03,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
-// Pulse and Loop/Fade loop age; Rise and Rise/Fall are long age-led sweeps.
-const GROWTH_TONAL_STYLE_WEIGHTS = {
-  pulse: 3, 'loop-fade': 3, rise: 1, 'rise-fall': 1,
-  contrast: 0, flare: 0, fade: 0, echo: 0, 'flare-echo': 0,
-} as const satisfies Weights<TonalGradientStyleId>;
-
 // Circuit's lasting bars are live cells over a refractory wave board, so age
 // and refractory carry the picture; trails would crowd the board.
 const CIRCUIT_COMPOSITION_WEIGHTS = {
@@ -389,12 +383,6 @@ const CIRCUIT_FAMILY_STRATEGY_WEIGHTS = {
   ember: 0,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
-// Age-led tonal styles; Fade and Echo are trail-led.
-const CIRCUIT_TONAL_STYLE_WEIGHTS = {
-  rise: 3, flare: 2, 'rise-fall': 2, contrast: 1, pulse: 1, 'loop-fade': 1,
-  fade: 0, echo: 0, 'flare-echo': 0,
-} as const satisfies Weights<TonalGradientStyleId>;
-
 // Traces boards are tracks left by moving shapes, so trails carry the picture.
 const TRACES_COMPOSITION_WEIGHTS = {
   'base-only': 0,
@@ -428,12 +416,6 @@ const TRACES_FAMILY_STRATEGY_WEIGHTS = {
   tide: 0,
   ember: 0.14,
 } as const satisfies Weights<VisualFamilyStrategyId>;
-
-// Trail-led tonal styles (Fade, Echo) and age-and-trails sweeps.
-const TRACES_TONAL_STYLE_WEIGHTS = {
-  fade: 3, echo: 2, 'rise-fall': 2, 'loop-fade': 1, 'flare-echo': 1,
-  contrast: 0, rise: 0, pulse: 0, flare: 0,
-} as const satisfies Weights<TonalGradientStyleId>;
 
 // Islands have two sides, land (age) and sea (trails), so most rolls colour
 // both.
@@ -470,12 +452,6 @@ const ISLANDS_FAMILY_STRATEGY_WEIGHTS = {
   ember: 0.03,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
-// Pulse and Loop/Fade loop age; Echo and Flare/Echo loop trails.
-const ISLANDS_TONAL_STYLE_WEIGHTS = {
-  pulse: 2, 'loop-fade': 2, echo: 2, 'flare-echo': 2, fade: 1, 'rise-fall': 1,
-  contrast: 0, rise: 0, flare: 0,
-} as const satisfies Weights<TonalGradientStyleId>;
-
 // Structured pictures are ordered and crisp: age-led, mostly unlooped.
 const STRUCTURED_COMPOSITION_WEIGHTS = {
   'base-only': 0,
@@ -508,12 +484,6 @@ const STRUCTURED_FAMILY_STRATEGY_WEIGHTS = {
   tide: 0,
   ember: 0,
 } as const satisfies Weights<VisualFamilyStrategyId>;
-
-// Unlooped, high-contrast tonal styles.
-const STRUCTURED_TONAL_STYLE_WEIGHTS = {
-  contrast: 1, rise: 1, flare: 1, 'rise-fall': 1,
-  pulse: 0, fade: 0, echo: 0, 'flare-echo': 0, 'loop-fade': 0,
-} as const satisfies Weights<TonalGradientStyleId>;
 
 // Waves are thin live fronts trailing refractory bands, so refractory carries
 // the picture; trails starting after it widen each band.
@@ -586,12 +556,6 @@ const GEOMETRIC_FAMILY_STRATEGY_WEIGHTS = {
   ember: 0.02,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
-// Trail-led styles first; the rest stay possible.
-const WAVES_TONAL_STYLE_WEIGHTS = {
-  'rise-fall': 2, fade: 2, echo: 2, flare: 1, 'flare-echo': 1, pulse: 1,
-  contrast: 1, rise: 1, 'loop-fade': 1,
-} as const satisfies Weights<TonalGradientStyleId>;
-
 // Organic pictures are soft and flowing: both sides coloured, gradients
 // that loop so blobs and veins keep shifting.
 const ORGANIC_COMPOSITION_WEIGHTS = {
@@ -625,12 +589,6 @@ const ORGANIC_FAMILY_STRATEGY_WEIGHTS = {
   tide: 0.16,
   ember: 0.06,
 } as const satisfies Weights<VisualFamilyStrategyId>;
-
-// Looping and fading tonal styles; no hard contrast.
-const ORGANIC_TONAL_STYLE_WEIGHTS = {
-  'loop-fade': 2, pulse: 2, fade: 1, echo: 1, 'rise-fall': 1, 'flare-echo': 1,
-  rise: 1, flare: 1, contrast: 0,
-} as const satisfies Weights<TonalGradientStyleId>;
 
 // Kaleidoscope's broad visual mixes: every composition and style, leaning
 // toward layered pictures.
@@ -666,8 +624,7 @@ const BROAD_FAMILY_STRATEGY_WEIGHTS = {
 
 // Random draws everything at even weights, with no regard for the rule or
 // seed it pairs with; most rolls fail, some reach boards no matched roll
-// would. Focus-free picks (shuffles) use these weights too. Kaleidoscope
-// shares the tonal styles.
+// would. Focus-free picks (shuffles) use these weights too.
 const RANDOM_COMPOSITION_WEIGHTS = {
   'base-only': 1,
   age: 1,
@@ -719,11 +676,6 @@ const RECIPE_SHUFFLE_WEIGHTS = {
   tide: 1,
   ember: 1,
 } as const satisfies Weights<VisualFamilyStrategyId>;
-
-const RANDOM_TONAL_STYLE_WEIGHTS = {
-  contrast: 1, rise: 1, pulse: 1, flare: 1, fade: 1, echo: 1,
-  'rise-fall': 1, 'flare-echo': 1, 'loop-fade': 1,
-} as const satisfies Weights<TonalGradientStyleId>;
 
 const RANDOM_STATE_FAMILY_WEIGHTS = { binary: 1, generations: 1 } as const;
 const TINY_GEOMETRIC_SEEDS = {
@@ -842,19 +794,7 @@ export const RANDOMIZER_CONFIG = {
         kaleidoscope: 0.65, organic: 0.65,
       },
       tonal: {
-        styleWeights: {
-          random: RANDOM_TONAL_STYLE_WEIGHTS,
-          maze: GROWTH_TONAL_STYLE_WEIGHTS,
-          bloom: GROWTH_TONAL_STYLE_WEIGHTS,
-          circuit: CIRCUIT_TONAL_STYLE_WEIGHTS,
-          traces: TRACES_TONAL_STYLE_WEIGHTS,
-          islands: ISLANDS_TONAL_STYLE_WEIGHTS,
-          waves: WAVES_TONAL_STYLE_WEIGHTS,
-          geometric: GROWTH_TONAL_STYLE_WEIGHTS,
-          structured: STRUCTURED_TONAL_STYLE_WEIGHTS,
-          kaleidoscope: RANDOM_TONAL_STYLE_WEIGHTS,
-          organic: ORGANIC_TONAL_STYLE_WEIGHTS,
-        },
+        contrastChance: 0.12,
         refractoryChance: 0.45,
       },
       phaseLengthScale: { referenceGridSize: 500, finerChance: 0.2 },

@@ -18,6 +18,8 @@ export type VisualGenerationContext = {
   // The preset the look came from (applied or rolled); the controls name it
   // while the gradients are still the preset's.
   preset?: VisualPreset;
+  // The look is a lineage tonal value map: Active recipe rerolls stay grey.
+  tonal?: boolean;
 };
 
 export type VisualGenerationContextColorSource = {
@@ -33,18 +35,21 @@ export type VisualGenerationContextSource =
     // Omitted: rebuilt from the gradients.
     palette?: VisualPalette;
     preset?: VisualPreset;
+    tonal?: boolean;
   };
 
 export function captureVisualGenerationContext({
   familyStrategy,
   palette,
   preset,
+  tonal,
   ...source
 }: VisualGenerationContextSource): VisualGenerationContext {
   return {
     familyStrategy,
     palette: palette ?? derivePalette(source),
     ...(preset ? { preset } : {}),
+    ...(tonal ? { tonal } : {}),
   };
 }
 

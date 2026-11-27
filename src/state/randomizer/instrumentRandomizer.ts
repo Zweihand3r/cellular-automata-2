@@ -16,6 +16,7 @@ import type {
 } from './randomizerTypes';
 import { createGlobalVisualPatch } from './visualRandomizer';
 import type { VisualFamilyGenerationPlan } from './visualFamilyRandomizer';
+import type { TonalVisualPlan } from '../../visual/tonalGradientGenerator';
 
 // Global rolls read only the Focus, the curated-rule preference, and locks;
 // section selectors steer their own shuffles.
@@ -27,6 +28,7 @@ export function createRandomInstrumentPatch(
   seedLockBehavior: SeedLockBehavior,
   visualRandomizerOverride: VisualRandomizerOverride,
   visualFamilyPlan?: VisualFamilyGenerationPlan,
+  tonalPlan?: TonalVisualPlan,
 ): Partial<InstrumentState> {
   const patch: Partial<InstrumentState> = {};
   let workingState = state;
@@ -68,6 +70,7 @@ export function createRandomInstrumentPatch(
       focus,
       visualRandomizerOverride,
       visualFamilyPlan,
+      tonalPlan,
     ));
   }
 

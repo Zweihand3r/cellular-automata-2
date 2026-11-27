@@ -4,6 +4,7 @@ import type {
 } from '../constants/visualPresets';
 import { pickWeighted, randomFloat, randomInteger } from '../utilities/randomUtils';
 import { createLayerGradientFromColors } from './layerGradientRandomizer';
+import { createTonalRecipePalette } from './tonalRecipePalette';
 import type { VisualFamilyLayer } from './visualFamilyColorGenerator';
 import type { VisualFamilyRefractoryBridgeId } from './visualFamilyRefractoryGenerator';
 import {
@@ -120,17 +121,22 @@ export function createRecipeLayerGradient({
   backgroundColor,
   palette,
   keepPalette = false,
+  tonal = false,
 }: {
   strategy: VisualFamilyStrategyId;
   layer: VisualFamilyLayer;
   backgroundColor: string;
   palette: VisualPalette;
   keepPalette?: boolean;
+  // A lineage tonal look: fresh swatches are grey values.
+  tonal?: boolean;
 }): RecipeLayerGradient {
   const recipe = VISUAL_RECIPES[strategy];
   const layerPalette = keepPalette
     ? palette[layer]
-    : rerollRecipeLayerPalette(recipe.palette, palette, layer, backgroundColor);
+    : tonal
+      ? createTonalRecipePalette(strategy, backgroundColor)[layer]
+      : rerollRecipeLayerPalette(recipe.palette, palette, layer, backgroundColor);
   const form = pickForm(recipe);
   const spec = form[layer];
   const gradient = createLayerGradientFromColors(
