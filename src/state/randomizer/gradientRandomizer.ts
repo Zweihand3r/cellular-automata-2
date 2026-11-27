@@ -253,7 +253,11 @@ function createLayerShufflePatch(
     roll: toLayerGradientRoll(visual),
     palette: paletteLocked
       ? null
-      : createLayerPalette(visual.swatches, state.backgroundColor),
+      : createLayerPalette(
+          visual.swatches,
+          state.backgroundColor,
+          visual.pastel,
+        ),
   };
 }
 

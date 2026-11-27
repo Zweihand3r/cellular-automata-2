@@ -10,9 +10,12 @@ import { choose, randomInteger } from '../utilities/randomUtils';
 import { createNearBackgroundColor } from './visualColorGenerator';
 import {
   createDivergenceSharedColor,
+  createGlowColor,
   createPlasmaColor,
   createSubtleVisualFamilyColor,
   createVisualFamilyAccentColor,
+  rollPaletteMood,
+  type PaletteColorContext,
   type VisualFamilyLayer,
 } from './visualFamilyColorGenerator';
 
@@ -109,7 +112,8 @@ export function createRecipePalette(
   backgroundColor: string,
   kept: KeptPalette = {},
 ): VisualPalette {
-  const background = createColorContext(backgroundColor);
+  // One mood (vivid or, now and then, pastel) for every swatch drawn.
+  const background = rollPaletteMood(createColorContext(backgroundColor));
 
   return toVisualPalette(
     fillSwatches(spec, toSwatchMap(kept), background),
@@ -126,7 +130,8 @@ export function rerollRecipeLayerPalette(
   layer: VisualFamilyLayer,
   backgroundColor: string,
 ): LayerPalette {
-  const background = createColorContext(backgroundColor);
+  // The layer rolls its own mood.
+  const background = rollPaletteMood(createColorContext(backgroundColor));
   const other: VisualFamilyLayer = layer === 'age' ? 'trails' : 'age';
   const swatches = fillSwatches(
     spec,
@@ -161,14 +166,15 @@ export function createPaletteColors(
 }
 
 // A layer palette from the colors a style shuffle drew, in gradient order,
-// with spares for the slots it did not use.
+// with spares for the slots it did not use, in the shuffle's mood.
 export function createLayerPalette(
   colors: readonly string[],
   backgroundColor: string,
+  pastel = false,
 ): LayerPalette {
   return fillSpares(
     getDistinctColors(colors).slice(0, PALETTE_SIZE).map(toSwatch),
-    createColorContext(backgroundColor),
+    { ...createColorContext(backgroundColor), pastel },
   );
 }
 
@@ -445,11 +451,7 @@ function createRoleColor(
         background.isLight ? randomInteger(20, 28) : randomInteger(12, 18),
       );
     case 'glow':
-      return hslToHex(
-        hue,
-        randomInteger(92, 100),
-        background.isLight ? randomInteger(46, 52) : randomInteger(62, 70),
-      );
+      return createGlowColor(background, hue);
     case 'ash':
       return hslToHex(
         hue,
@@ -482,7 +484,7 @@ function blendSwatches(
 
 function fillSpares(
   swatches: readonly PaletteSwatch[],
-  background: ColorContext,
+  background: PaletteColorContext,
 ): LayerPalette {
   const filled = [...swatches];
 

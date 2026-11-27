@@ -36,6 +36,7 @@ import {
 import { createNearBackgroundColor } from './visualColorGenerator';
 import {
   createVisualFamilyAccentColor,
+  rollPaletteMood,
   type VisualFamilyLayer,
 } from './visualFamilyColorGenerator';
 import { PALETTE_SIZE } from './visualRecipePalette';
@@ -63,6 +64,8 @@ export type RandomLayerGradient = LayerGradientRoll & {
 // palette's, or the swatches it drew.
 export type ShuffledLayerGradient = RandomLayerGradient & {
   swatches: readonly string[];
+  // The colors drawn took the pastel mood; spares follow it.
+  pastel: boolean;
 };
 
 export type RandomLayerGradientOptions = {
@@ -151,8 +154,10 @@ export function createRandomLayerGradient({
   backgroundColor,
   sourceColors,
 }: RandomLayerGradientOptions): ShuffledLayerGradient {
+  // One mood (vivid or, now and then, pastel) for the colors drawn.
+  const background = rollPaletteMood(createColorContext(backgroundColor));
   const context: StyleContext = {
-    background: createColorContext(backgroundColor),
+    background,
     crisp: rollChance(CRISP_EDGE_CHANCE),
     layer,
   };
@@ -174,6 +179,7 @@ export function createRandomLayerGradient({
       LOOPING_STYLES.has(style),
     ),
     swatches,
+    pastel: !sourceColors?.length && Boolean(background.pastel),
   };
 }
 
@@ -590,7 +596,14 @@ function createTrailFadeColors(background: ColorContext): StyleColors {
   const aliveColor =
     variant === 'ash'
       ? hslToHex(hue, randomInteger(8, 24), background.isLight ? randomInteger(18, 34) : randomInteger(78, 94))
-      : createVisualFamilyAccentColor(background, hue, 'bright');
+      : createVisualFamilyAccentColor(
+          // Fire stays vivid: its middle is always saturated.
+          variant === 'ember' || variant === 'burnout'
+            ? { ...background, pastel: false }
+            : background,
+          hue,
+          'bright',
+        );
   const midColor =
     variant === 'ember' || variant === 'burnout'
       ? hslToHex(hue + randomInteger(-18, 18), randomInteger(76, 100), randomInteger(38, 66))

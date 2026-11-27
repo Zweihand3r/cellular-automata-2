@@ -81,6 +81,14 @@ Each recipe (internally a family strategy) is defined in
   A swatch can instead copy the other layer's (Rise/Fall, Wake, Terrace, and
   Ember start Trails from Age's peak; Divergence shares two) or step between
   two of its layer's swatches (Polarity's and Heatmap's ramps).
+  Accents are vivid: bright swatches keep their lightness where hues still
+  read (HSL washes out toward white) and lift or darken to a minimum contrast
+  with the background, so blues on dark and yellows on light stay visible.
+  Now and then (15%) a palette on a dark background takes a pastel mood
+  instead: its bright, mid, glow, and neon swatches all lift into pastels
+  together. A full roll picks one mood for the palette; a layer reroll and a
+  layer style shuffle each pick their own (a shuffle's spares follow its
+  mood), and a fire Trails fade stays vivid.
 - Weighted forms, each giving Age and Trails a layer style (variant weights,
   crisp chance, length, loop chance) and a color path through the layer's own
   swatches, plus the background and colors just off it. Most paths use all
