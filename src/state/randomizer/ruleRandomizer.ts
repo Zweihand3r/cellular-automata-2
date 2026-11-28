@@ -89,9 +89,12 @@ type StandardRuleCatalogEntry =
 
 const REGION_B_DISTINCT_RULE_ATTEMPTS = 4;
 
-// Curated and Variation anchors each focus may use; null keeps the whole catalogue.
+// Curated and Variation anchors each focus may use, besides its
+// `rule.curatedPresetIds`; null keeps the whole catalogue. Pairing roles
+// left out (Corona's boiling interiors and every Rivers, Coast, Mirror, and
+// Mandala role) roll only their curated lists.
 const FOCUS_CURATED_RULE_TRAITS: Readonly<
-  Record<InstrumentRuleRollRole, readonly RuleTrait[] | null>
+  Partial<Record<InstrumentRuleRollRole, readonly RuleTrait[] | null>>
 > = {
   random: null,
   structured: null,
@@ -104,25 +107,10 @@ const FOCUS_CURATED_RULE_TRAITS: Readonly<
   islands: ['domain'],
   waves: ['waves'],
   geometric: ['symmetric-growth'],
-  // Regions pairings (regionPairings.ts). Corona: a bloom or maze inside
-  // Region A (the Regions role), life-like rules outside, each with more
-  // presets in `rule.curatedPresetIds`; boiling interiors have only their
-  // list.
+  // Corona (regionPairings.ts): a bloom or maze inside Region A (the
+  // Regions role), life-like rules outside.
   regions: ['blooming', 'maze'],
-  'corona-boiling': [],
   'corona-outside': ['life-like'],
-  // Rivers' roles are their `rule.curatedPresetIds` lists.
-  'rivers-inside': [],
-  'rivers-lava': [],
-  'rivers-outside': [],
-  // Coast's roles are their `rule.curatedPresetIds` lists.
-  'coast-land': [],
-  'coast-sea': [],
-  // Mirror's Region A is its `rule.curatedPresetIds` list.
-  'mirror-inside': [],
-  // Mandala's roles are their `rule.curatedPresetIds` lists.
-  'mandala-inside': [],
-  'mandala-outside': [],
 };
 
 // Rule shuffles follow the Randomize selector and keep the neighbourhood.

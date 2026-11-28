@@ -161,6 +161,18 @@ export function createLineageTonalGradientPatch(
 const NO_VISUAL_LAYERS: VisualLayers = { age: false, refractory: false, trails: false };
 const AGE_ONLY_VISUAL_LAYERS: VisualLayers = { age: true, refractory: false, trails: false };
 
+// Region B's layers as a pairing's look sets them, marked as matching
+// Region A's when they are the same.
+function createPairingRegionBComposition(
+  visualLayers: VisualLayers,
+  regionAVisualLayers: VisualLayers,
+): RegionBComposition {
+  return {
+    matchesRegionA: areVisualLayersEqual(visualLayers, regionAVisualLayers),
+    visualLayers: { ...visualLayers },
+  };
+}
+
 // Corona's life outside (Region B) shows only Age or Base, tied to the sun's
 // settled colour so the life reads as the sun's surface. Flow: an Age
 // gradient that ends on its start colour (a closed loop) gives B Age, whose
@@ -179,15 +191,14 @@ function createCoronaSurfacePatch(
     && endColor?.toLowerCase() === startColor;
   const glow = !closedLoop && endColor !== undefined && state.monoColorEnabled;
   const visualLayers = glow ? NO_VISUAL_LAYERS : AGE_ONLY_VISUAL_LAYERS;
-  const regionBComposition: RegionBComposition = {
-    matchesRegionA: areVisualLayersEqual(visualLayers, regionAVisualLayers),
-    visualLayers: { ...visualLayers },
-  };
 
   // A Glow sun holds its colour: a looped Age would cycle it back through
   // the gradient's start.
   return {
-    regionBComposition,
+    regionBComposition: createPairingRegionBComposition(
+      visualLayers,
+      regionAVisualLayers,
+    ),
     ...(glow ? { monoColor: endColor } : {}),
     ...(glow && !locks.ageLoop ? { ageLoop: false } : {}),
   };
@@ -208,10 +219,8 @@ function createRiversOutsidePatch(
   const rivers = RANDOMIZER_CONFIG['2d'].regionPairing.rivers;
   const overgrowthIds: readonly string[] = rivers.overgrowthRuleIds;
   const outsideId = state.ruleSplit.secondaryRulePresetSource?.id ?? '';
-  const withLayers = (visualLayers: VisualLayers) => ({
-    matchesRegionA: areVisualLayersEqual(visualLayers, regionAVisualLayers),
-    visualLayers: { ...visualLayers },
-  });
+  const withLayers = (visualLayers: VisualLayers) =>
+    createPairingRegionBComposition(visualLayers, regionAVisualLayers);
 
   if (overgrowthIds.includes(outsideId)) {
     const background = parseHexColor(backgroundColor);
@@ -395,12 +404,10 @@ function createRandomVisualPatch(
         )
       : pairingLook === 'matched'
         ? {
-            regionBComposition: regionBContrastLayers
-              ? { matchesRegionA: false, visualLayers: regionBContrastLayers }
-              : {
-                  matchesRegionA: true,
-                  visualLayers: { ...regionAVisualLayers },
-                },
+            regionBComposition: createPairingRegionBComposition(
+              regionBContrastLayers ?? regionAVisualLayers,
+              regionAVisualLayers,
+            ),
           }
         : {};
 

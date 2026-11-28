@@ -36,6 +36,7 @@ import {
   getFocusVisualWeights,
   getKeptInsideRecipeFilter,
   getMandalaShape,
+  getRegionPairing,
   getRegionAExcludedPresetIds,
   getRegionBExcludedPresetIds,
   getRegionRuleRoles,
@@ -589,11 +590,14 @@ function rollInstrument(
   const focus = pairingSelection === undefined
     ? takeRandomizeFocus(get, set, globalRollKeepsNeighborhood(locks), false)
     : takeRegionsFocus(set, locks);
-  const pairing = pickRegionPairing(
-    pairingSelection ?? 'any',
-    useInstrumentStore.getState(),
-    locks,
-  );
+  // Only a Regions roll picks a pairing; other focuses read the board's.
+  const pairing = focus === 'regions'
+    ? pickRegionPairing(
+        pairingSelection ?? 'any',
+        useInstrumentStore.getState(),
+        locks,
+      )
+    : inferRegionPairing(useInstrumentStore.getState());
 
   if (focus === 'regions') {
     set({ lastUsedRegionPairing: pairing });
@@ -741,11 +745,13 @@ function rollRuleSection(
   applyRuleRandomizerPatch((state) => {
     const pairing = inferRegionPairing(state);
     const roles = getRegionRuleRoles(focus, pairing);
-    const { selector } = state.ruleSplit;
-    // Rule rolls keep the layout, so Mandala's pair must cross its rings or
-    // bands (bands at other angles leave any listed pair).
-    const ringShape = focus === 'regions' && pairing === 'mandala'
-      ? getMandalaShape(selector)
+    // A pairing with rule pairs (Mandala) rolls Region B as a listed partner.
+    // Rule rolls keep the layout, so the pair must cross its rings or bands
+    // (bands at other angles leave any listed pair).
+    const rollsPair = focus === 'regions'
+      && getRegionPairing(pairing).rulePairs !== undefined;
+    const ringShape = rollsPair
+      ? getMandalaShape(state.ruleSplit.selector)
       : undefined;
     const patch = createFocusRulePatch(state, {
       // Regions rolls Region A in the board's pairing.
@@ -770,7 +776,7 @@ function rollRuleSection(
       return { ...patch, ...createOppositeRegionBRulePatch(rolledState) };
     }
 
-    return pairing === 'mandala'
+    return rollsPair
       ? {
           ...patch,
           ...createFocusRegionBRulePatch(rolledState, {

@@ -129,22 +129,27 @@ function createRollRegionsPatch(
 
 // A Regions pairing's inside blend needs its look: Corona's boiling sun (below)
 // and Rivers' lava, which rolls only with a lava recipe this roll picked.
+// Other pairings have no inside blend.
 function canBlendRegionInside(
   state: InstrumentState,
   locks: RandomizerLocks,
   pairing: RegionPairingId,
   visualFamilyPlan?: VisualFamilyGenerationPlan,
 ) {
-  if (pairing === 'corona') {
-    return canBoilCoronaSun(state, locks, visualFamilyPlan);
+  switch (pairing) {
+    case 'corona':
+      return canBoilCoronaSun(state, locks, visualFamilyPlan);
+    case 'rivers': {
+      const lavaRecipes: readonly string[] =
+        RANDOMIZER_CONFIG['2d'].regionPairing.rivers.lavaRecipes;
+
+      return !locks.visual
+        && visualFamilyPlan !== undefined
+        && lavaRecipes.includes(visualFamilyPlan.strategy);
+    }
+    default:
+      return false;
   }
-
-  const lavaRecipes: readonly string[] =
-    RANDOMIZER_CONFIG['2d'].regionPairing.rivers.lavaRecipes;
-
-  return !locks.visual
-    && visualFamilyPlan !== undefined
-    && lavaRecipes.includes(visualFamilyPlan.strategy);
 }
 
 // A boiling sun needs this roll to seed it with noise covering the sun (an

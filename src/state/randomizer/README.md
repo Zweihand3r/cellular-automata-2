@@ -203,19 +203,19 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   blobs), so they are not favoured.
 - **Regions (2D, Form):** pairs two rules across a region layout. Each
   pairing (`regionPairing` config, [regionPairings.ts](regionPairings.ts))
-  names an inside and outside rule role, its own centred, never-inverted
-  layout, seeds, recipe and composition weights, and a look that ties Region
-  B to Region A. The pairings are Corona (below), Rivers, Coast, Mirror, and
+  names an inside and outside rule role, its own never-inverted layout,
+  seeds, recipe and composition weights, and a look that ties Region B to
+  Region A. The pairings are Corona (below), Rivers, Coast, Mirror, and
   Mandala (Tree Rings, Wedges, Veins, and Shoreline were tried and left
   out). Global Regions rolls pick a pairing by `regionPairing.weights` (a
-  fifth each),
-  or keep a locked layout's. A pairing may set its own visual preset
-  odds (`presetChance`, `presetBoosts`); otherwise the Regions focus's apply.
-  Each
-  pairing draws its own layout, so Seed, Visual, and Rule rolls read the
-  board's pairing from it; Mirror, which shares line and wave layouts, is
-  read from its rules instead (Region B runs Region A's opposite). The Regions panel and the Randomizer screen's
-  Regions section have a Randomize pairing selector (Any or one pairing,
+  fifth each), or keep a locked layout's; other focuses read the board's.
+  A pairing may set its own visual preset odds (`presetChance`,
+  `presetBoosts`); otherwise the Regions focus's apply. Each pairing draws
+  its own layout, so Seed, Visual, and Rule rolls read the board's pairing
+  from it; Mirror, which shares line and wave layouts, is read from its
+  rules instead (Region B runs Region A's opposite). The Regions panel and
+  the Randomizer screen's Regions section have a Randomize pairing selector
+  (Any or one pairing,
   persisted as `strategies.regionPairing`) with a shuffle that rolls the
   whole board as a Regions roll in that pairing, respecting locks. As a
   local Regions action it switches regions on for good (temporary ones
@@ -225,7 +225,8 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   0.11–0.15; `regionPairing.rivers`) from one spring: a 7–9 cell box of 50%
   noise centred on a crack cell, at least half the crack's thickness in,
   nearest a point rolled in the middle 40% of the grid. The spring needs the
-  crack layout on the CPU ([ruleSplitCracks.ts](../../simulation/rules/ruleSplitCracks.ts));
+  crack layout on the CPU ([ruleSplitCracks.ts](../../simulation/rules/ruleSplitCracks.ts)),
+  searched outward from that point;
   with the seed box locked it falls back to Bloom's small seed. Region A
   rolls a river (`rivers-inside`: Land Rush, ThrillGrill, Magnezones, and
   Circuit Genesis, which fills fastest and rolls at half weight), which
@@ -365,8 +366,8 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   Age, so its young life shows the loop's start colour. Any other gives the
   Glow look: Region B shows Base in the Alive colour, which is set to the
   Age gradient's final colour, the colour the sun holds, and Age stops
-  looping. Glow needs Alive on; with it off Region B shows Age. Visual
-  presets do not roll for Regions, since they would break that pairing. A
+  looping. Glow needs Alive on; with it off Region B shows Age. Corona
+  rolls no visual presets, since they would break that look. A
   boiling sun's cells stay young, so it shows the start of its Age gradient
   and pairs only with Loop/Fade, Tide, and Plasma, whose Age starts on a
   colour (`visual.coronaBoilingRecipes`; Rise, Burn-in, and Heatmap start on
@@ -396,7 +397,7 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   they were; the boiling list changes half or more of the circle's cells
   each step while holding 30–70% of it. A pairing survey (see the
   [research note](../../../docs/ca-rule-pattern-research/behaviour-survey-2026-11.md))
-  tried Tree Rings, Wedges, Veins, and Shoreline; none is a pairing yet.
+  tried Tree Rings, Wedges, Veins, and Shoreline, which were left out.
 - **Maze (2D):** Curated and Variation anchors come from presets tagged
   `maze` (Maze, Mazectric, Maze with Mice, Mazectric with Mice, B2/S2345,
   and Land Rush, all Moore 8);

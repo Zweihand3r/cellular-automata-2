@@ -1,7 +1,6 @@
 import {
   RANDOMIZER_CONFIG,
-  type RegionBContrastConfig,
-  type RegionPairingLook,
+  type RegionPairingConfig,
 } from '../../constants/randomizerConfig';
 import type { VisualCompositionId } from '../../constants/visualCompositions';
 import type { VisualFamilyStrategyId } from '../../constants/visualPresets';
@@ -9,10 +8,7 @@ import type { VisualPresetId } from '../../constants/visualFamilyPresets';
 import { isOppositeRule } from '../../simulation/rules/ruleOpposite';
 import { getActiveRuleNeighborCount } from '../../simulation/rules/ruleNeighborhood';
 import { pickWeightedKey, type Weights } from '../../utilities/randomUtils';
-import type {
-  MandalaShape,
-  RulePairShapes,
-} from '../../constants/mandalaRulePairs';
+import type { MandalaShape } from '../../constants/mandalaRulePairs';
 import type { RuleSplitSelector } from '../../simulation/rules/ruleSplit';
 import type { InstrumentState } from '../instrument/instrumentTypes';
 import { hasCoronaBoilingRule } from './coronaLook';
@@ -34,22 +30,10 @@ import {
 // its layout; only full rolls, which roll the layout, pick one. Mirror, on a
 // line or a wave, is read from its rules instead: Region B runs Region A's
 // opposite. Mandala draws rings or bands.
-type RegionPairing = {
-  insideRole: InstrumentRuleRollRole;
-  outsideRole: InstrumentRuleRollRole | 'opposite';
-  rulePairs?: RulePairShapes;
-  look: RegionPairingLook;
-  compositionWeights: Weights<VisualCompositionId>;
-  familyStrategyWeights: Weights<VisualFamilyStrategyId>;
-  presetChance?: number;
-  presetBoosts?: Partial<Record<VisualPresetId, number>>;
-  regionBContrast?: RegionBContrastConfig;
-};
-
-const PAIRINGS: Readonly<Record<RegionPairingId, RegionPairing>> =
+const PAIRINGS: Readonly<Record<RegionPairingId, RegionPairingConfig>> =
   RANDOMIZER_CONFIG['2d'].regionPairing.pairings;
 
-export function getRegionPairing(pairing: RegionPairingId): RegionPairing {
+export function getRegionPairing(pairing: RegionPairingId): RegionPairingConfig {
   return PAIRINGS[pairing];
 }
 
@@ -98,9 +82,9 @@ export function pickRegionPairing(
   }
 
   const canRoll = (pairing: RegionPairingId) => {
-    const rulePairs = PAIRINGS[pairing].rulePairs;
+    const { outsideRole, rulePairs } = PAIRINGS[pairing];
 
-    if (pairing === 'mirror') {
+    if (outsideRole === 'opposite') {
       return !locks.regionBRule && (!locks.rule || state.rule.stateCount === 2);
     }
 

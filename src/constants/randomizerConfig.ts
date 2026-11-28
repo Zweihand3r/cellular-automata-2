@@ -115,7 +115,7 @@ type SeedRollConfig<Pattern extends string> = {
 // How a pairing ties Region B's look to Region A's: Corona's surface (Base in
 // the Age gradient's held end colour, or Age on a closed loop), Rivers',
 // which follows the outside rule (bare ground, banks, or overgrowth), or
-// matched layers (Coast: land by age, the sea's waves by the same layers).
+// matched layers (Coast, Mirror, and Mandala, which may complement them).
 export type RegionPairingLook = 'surface' | 'rivers' | 'matched';
 export type RegionBContrastConfig = {
   chance: number;
@@ -124,28 +124,29 @@ export type RegionBContrastConfig = {
     Partial<Record<VisualCompositionId, number>>
   >>;
 };
+export type RegionPairingConfig = {
+  insideRole: InstrumentRuleRollRole;
+  // 'opposite': Region B runs Region A's opposite rule (ruleOpposite.ts).
+  outsideRole: InstrumentRuleRollRole | 'opposite';
+  look: RegionPairingLook;
+  compositionWeights: Weights<VisualCompositionId>;
+  familyStrategyWeights: Weights<VisualFamilyStrategyId>;
+  // Visual presets for the pairing; omitted uses the Regions focus's.
+  presetChance?: number;
+  presetBoosts?: Partial<Record<VisualPresetId, number>>;
+  // Ordered rule pairs by Region A preset: Region B rolls only a listed
+  // partner, and the layout only a shape the pair crossed (a Region A preset
+  // not listed leaves both free).
+  rulePairs?: RulePairShapes;
+  // Matched looks only: on this share of rolls Region B takes a layer mix
+  // that complements Region A's instead of matching it, weighted by Region
+  // A's recipe (a recipe not listed always matches).
+  regionBContrast?: RegionBContrastConfig;
+};
 type RegionPairingRollConfig = {
   // Global Regions rolls pick a pairing by these.
   weights: Weights<RegionPairingId>;
-  pairings: Record<RegionPairingId, {
-    insideRole: InstrumentRuleRollRole;
-    // 'opposite': Region B runs Region A's opposite rule (ruleOpposite.ts).
-    outsideRole: InstrumentRuleRollRole | 'opposite';
-    look: RegionPairingLook;
-    compositionWeights: Weights<VisualCompositionId>;
-    familyStrategyWeights: Weights<VisualFamilyStrategyId>;
-    // Visual presets for the pairing; omitted uses the Regions focus's.
-    presetChance?: number;
-    presetBoosts?: Partial<Record<VisualPresetId, number>>;
-    // Ordered rule pairs by Region A preset: Region B rolls only a listed
-    // partner, and the layout only a ring shape the pair crossed (a Region A
-    // preset not listed leaves both free).
-    rulePairs?: RulePairShapes;
-    // Matched looks only: on this share of rolls Region B takes a layer mix
-    // that complements Region A's instead of matching it, weighted by
-    // Region A's recipe (a recipe not listed always matches).
-    regionBContrast?: RegionBContrastConfig;
-  }>;
+  pairings: Record<RegionPairingId, RegionPairingConfig>;
   // Coast: solid land against the sea, on islands or a coastline.
   coast: {
     // Share of rolls on clustered-noise islands; the rest take a wave

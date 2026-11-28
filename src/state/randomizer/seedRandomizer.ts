@@ -348,30 +348,36 @@ function createRegionPairingSeedPatch(
     // Coast: dense noise across the grid, from which the land fills in solid
     // and the sea settles into its waves.
     case 'coast':
-      return createPresetPoolSeedPatch(
+      return createFullNoiseSeedPatch(
         state,
         locks,
-        [withPresetParameters(
-          findSeedPreset('dense-random'),
-          () => ({ density: RANDOMIZER_CONFIG['2d'].regionPairing.coast.seedDensity }),
-        )],
-        { mutationChance: 0, region: createFullSeedRegion(state.gridMetrics) },
+        RANDOMIZER_CONFIG['2d'].regionPairing.coast.seedDensity,
       );
     case 'mandala':
       return createMandalaSeedPatch(state, locks);
     // Mirror: noise across the grid; Region B's opposite rule turns its
     // share into the negative by itself.
     case 'mirror':
-      return createPresetPoolSeedPatch(
+      return createFullNoiseSeedPatch(
         state,
         locks,
-        [withPresetParameters(
-          findSeedPreset('dense-random'),
-          () => ({ density: RANDOMIZER_CONFIG['2d'].regionPairing.mirror.seedDensity }),
-        )],
-        { mutationChance: 0, region: createFullSeedRegion(state.gridMetrics) },
+        RANDOMIZER_CONFIG['2d'].regionPairing.mirror.seedDensity,
       );
   }
+}
+
+// Unmutated noise of this density across the whole grid.
+function createFullNoiseSeedPatch(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+  density: number,
+): Partial<InstrumentState> {
+  return createPresetPoolSeedPatch(
+    state,
+    locks,
+    [withPresetParameters(findSeedPreset('dense-random'), () => ({ density }))],
+    { mutationChance: 0, region: createFullSeedRegion(state.gridMetrics) },
+  );
 }
 
 // Rivers' spring: a small noise box on a crack cell near a rolled point, from

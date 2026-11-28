@@ -79,29 +79,67 @@ export function getCracksInwardDistance(
 
 // The cell nearest the target (fractions of the grid) whose inward distance
 // is at least `depth` of the crack's thickness, so it sits near the crack's
-// middle; undefined when no crack is that wide.
+// middle; undefined when no crack is that wide. Equal distances keep the
+// first cell in row order.
+//
+// Searches square rings outward from the target's cell and stops once a
+// ring cannot hold a nearer cell: every cell on ring r is at least r - 1
+// from the target, which lies inside the ring-0 cell. A full-grid scan took
+// about 86 ms at 2560×1440.
 export function findCrackCell(
   selector: RuleSplitAnalyticCracksSelector,
   gridMetrics: Pick<GridMetrics, 'columns' | 'rows'>,
   target: { x: number; y: number },
   depth: number,
 ): { column: number; row: number } | undefined {
-  const targetColumn = target.x * gridMetrics.columns;
-  const targetRow = target.y * gridMetrics.rows;
+  const { columns, rows } = gridMetrics;
+  const targetColumn = target.x * columns;
+  const targetRow = target.y * rows;
+  const centerColumn = Math.min(Math.max(Math.floor(targetColumn), 0), columns - 1);
+  const centerRow = Math.min(Math.max(Math.floor(targetRow), 0), rows - 1);
+  const maximumRing = Math.max(
+    centerColumn,
+    columns - 1 - centerColumn,
+    centerRow,
+    rows - 1 - centerRow,
+  );
   const minimum = selector.thickness * depth;
   let best: { column: number; row: number } | undefined;
   let bestDistance = Infinity;
+  const visit = (column: number, row: number) => {
+    if (column < 0 || column >= columns || row < 0 || row >= rows) {
+      return;
+    }
 
-  for (let row = 0; row < gridMetrics.rows; row += 1) {
-    for (let column = 0; column < gridMetrics.columns; column += 1) {
-      const distance = Math.hypot(column - targetColumn, row - targetRow);
+    const distance = Math.hypot(column - targetColumn, row - targetRow);
+    const nearer = distance < bestDistance || (
+      distance === bestDistance
+      && best !== undefined
+      && (row < best.row || (row === best.row && column < best.column))
+    );
 
-      if (
-        distance < bestDistance
-        && getCracksInwardDistance(selector, gridMetrics, column, row) >= minimum
-      ) {
-        best = { column, row };
-        bestDistance = distance;
+    if (
+      nearer
+      && getCracksInwardDistance(selector, gridMetrics, column, row) >= minimum
+    ) {
+      best = { column, row };
+      bestDistance = distance;
+    }
+  };
+
+  for (let ring = 0; ring <= maximumRing && ring - 1 <= bestDistance; ring += 1) {
+    for (let row = centerRow - ring; row <= centerRow + ring; row += 1) {
+      if (row === centerRow - ring || row === centerRow + ring) {
+        for (
+          let column = centerColumn - ring;
+          column <= centerColumn + ring;
+          column += 1
+        ) {
+          visit(column, row);
+        }
+      } else {
+        visit(centerColumn - ring, row);
+        visit(centerColumn + ring, row);
       }
     }
   }
