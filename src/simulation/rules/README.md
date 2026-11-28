@@ -146,7 +146,7 @@ Global randomizer focuses may limit Curated/Variation anchors to presets with
 given traits, so an untagged preset stays out of those pools. Tag a preset only
 for behaviour it reliably shows, e.g. `blooming` for steady outward growth from
 a small seed or `maze` for corridors that grow and settle. The `circuit`,
-`traces`, and `waves` procedural profiles write fixed Moore 8 counts modelled on
+`traces`, `waves`, and `worms` procedural profiles write fixed Moore 8 counts modelled on
 Moore 8 preset families, since their focuses support nothing else; 2D Random and
 the Forms also draw them in other neighbourhoods, where counts above the
 neighbourhood size drop out, and Volume's research profiles exclude them. The

@@ -11,13 +11,15 @@ const STATE_COUNT_BANDS = {
   long: [25, 64],
 } as const satisfies Record<RuleStateCountBandId, readonly [number, number]>;
 
-// Focus rolls pass their focus's band weights; other picks use Random's.
+// Focus rolls pass their focus's band weights; other picks use Random's. A
+// minimum raises the band's floor (Worms' long worms need 6 or more).
 export function createRandomRuleStateCount(
   stateFamily: RuleStateFamily,
   instrumentId: RandomizerInstrumentId,
   random: RandomSource = Math.random,
   bandWeights: Weights<RuleStateCountBandId> =
     RANDOMIZER_CONFIG[instrumentId].rule.stateCountBandWeights.random,
+  minimumStateCount = 3,
 ) {
   if (stateFamily === 'binary') {
     return 2;
@@ -25,7 +27,7 @@ export function createRandomRuleStateCount(
 
   const band = pickWeightedKey(bandWeights, undefined, random);
   const [min, max] = STATE_COUNT_BANDS[band];
-  return randomInteger(min, max, random);
+  return randomInteger(Math.min(Math.max(min, minimumStateCount), max), max, random);
 }
 
 function randomInteger(

@@ -11,7 +11,7 @@ import type {
 // arrange seeds, regions, and visuals and leave the rule open, except
 // Regions, which arranges two rules as a pairing (only Corona so far) and
 // turns regions on for its rolls; Patterns
-// (Maze, Bloom, Circuit, Traces, Islands, Waves, Geometric) aim every
+// (Maze, Bloom, Circuit, Traces, Islands, Waves, Geometric, Worms) aim every
 // unlocked section at one kind of behaviour. Focus selects and Any's shares both read these
 // groups. 2D and Volume keep separate lists; Volume has the three Forms and
 // the Crystal, Bursts, and Fractals Patterns, each its own focus with
@@ -19,7 +19,9 @@ import type {
 export type RandomizerFocusGroup = 'form' | 'pattern';
 export const INSTRUMENT_RANDOMIZER_FOCUS_GROUPS = {
   form: ['structured', 'kaleidoscope', 'organic', 'regions'],
-  pattern: ['maze', 'bloom', 'circuit', 'traces', 'islands', 'waves', 'geometric'],
+  pattern: [
+    'maze', 'bloom', 'circuit', 'traces', 'islands', 'waves', 'geometric', 'worms',
+  ],
 } as const satisfies Record<RandomizerFocusGroup, readonly string[]>;
 export const INSTRUMENT_RANDOMIZER_FOCUS_IDS = [
   'random',

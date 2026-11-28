@@ -72,6 +72,7 @@ export const RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS: readonly RandomizerFocusOption
     ['islands', 'Islands'],
     ['waves', 'Waves'],
     ['geometric', 'Geometric'],
+    ['worms', 'Worms'],
   ],
 );
 

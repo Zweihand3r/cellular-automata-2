@@ -96,8 +96,12 @@ Rules flagged in the hand review, with what the survey shows:
 ## New focus candidates
 
 **Outcome (2026-11-27).** Worms was built as a focus, then dropped as too
-narrow. Blobs and islands became Islands (SediMental and the domain rules)
-and fed Bloom's flowers. Crystals, Walls and hatching, and Fire and plasma
+narrow. It was rebuilt on 2026-11-28 around long worms (Star Wars, Sticks,
+Incredible Machines, Caterpillars, and a B2/S3456 profile) as well as
+crawlers; see the Worms entry in the
+[randomizer README](../../src/state/randomizer/README.md). Blobs and
+islands became Islands (SediMental and the domain rules) and fed Bloom's
+flowers. Crystals, Walls and hatching, and Fire and plasma
 are not pursued as focuses; their rules stay reachable through the Forms and
 Random.
 
@@ -184,11 +188,12 @@ consecutive frames for the worm candidates. Verdicts:
 ## Worms findings (2026-11-26)
 
 A Worms focus was built from these findings and dropped the same day as too
-narrow for its own focus. Its code (the `worms` tag, a `worms` procedural
-profile, full-grid noise seeds, a per-focus minimum state count, visual
-weights, and README entries) is kept in the git stash "Worms focus (built
-2026-11-26, then dropped as too narrow)". Use it as a pairing, a Traces
-variant, or a future focus.
+narrow for its own focus: measuring crawling admitted only Worms and Rake.
+It was rebuilt on 2026-11-28 with long worms measured by body length (Star
+Wars, Sticks, Incredible Machines, Caterpillars, and a B2/S3456 profile);
+the current focus and its survey are in the
+[randomizer README](../../src/state/randomizer/README.md). The profile,
+seeds, and visuals below describe the dropped focus.
 
 **Motion measure.** Bodies are 8-connected live plus refractory cells of 3+
 cells. Each body at step t is matched to the nearest body at t+4 within 8

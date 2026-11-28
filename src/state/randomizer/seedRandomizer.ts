@@ -5,6 +5,7 @@ import {
   type GeometricRuleSeeds,
   type GeometricSeedKind,
   type StructuredSeedKind,
+  type WormsRuleSeed,
 } from '../../constants/randomizerConfig';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import {
@@ -266,8 +267,9 @@ const STRUCTURED_OUTLINE_PRESETS = [
 const NESTED_DIAMONDS_PRESET = findSeedPreset('nested-diamonds');
 const CHECKER_BLOCKS_PRESET = findSeedPreset('checker-blocks');
 
-// Bases for Islands' seeds.
+// Bases for Islands' and Worms' seeds.
 const SOFT_CLUSTERS_PRESET = findSeedPreset('soft-clusters');
+const SPARSE_RANDOM_PRESET = findSeedPreset('sparse-random');
 const BULLSEYE_PRESET = findSeedPreset('bullseye');
 
 type GeometricSeed = { presets: readonly SeedPreset[]; region: SeedRegion };
@@ -330,6 +332,8 @@ export function createFocusSeedPatch(
       return createPresetPoolSeedPatch(state, locks, WAVES_SEED_PRESETS);
     case 'geometric':
       return createGeometricSeedPatch(state, locks);
+    case 'worms':
+      return createWormsSeedPatch(state, locks);
     case 'regions':
       return createRegionPairingSeedPatch(state, locks);
   }
@@ -727,6 +731,54 @@ function createIslandsSeedPatch(
     mutationChance: 0,
     region: createFullSeedRegion(state.gridMetrics),
   });
+}
+
+// Worms seed noise tuned to the rule (`seed.worms`): long worms thin out
+// into a few long bodies from sparse noise and knot into networks from dense
+// noise, crawling crowds keep moving at any density, and Caterpillars grows
+// its worms from a few sparse clusters. An inverted seed flips the density,
+// so the live share holds. Rolls read the rule they just rolled; Seed rolls
+// read the current one.
+function createWormsSeedPatch(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+): Partial<InstrumentState> {
+  const config = RANDOMIZER_CONFIG['2d'].seed.worms;
+  const ruleSeeds: Readonly<Record<string, WormsRuleSeed | undefined>> =
+    config.ruleSeeds;
+  const presetId = state.rulePresetSource?.id ?? '';
+  const survival: readonly number[] = state.rule.survival;
+  const ruleSeed = Object.hasOwn(ruleSeeds, presetId)
+    ? ruleSeeds[presetId]
+    : undefined;
+  const seed: WormsRuleSeed = ruleSeed
+    ?? (survival.includes(7) ? config.crawlerSeed : config.longSeed);
+  const density = randomInteger(...seed.densityRange);
+  const scale = seed.scaleRange ? randomInteger(...seed.scaleRange) : 1;
+  const preset = withPresetParameters(SPARSE_RANDOM_PRESET, () => ({
+    density: state.seedInverted ? 100 - density : density,
+    scale,
+  }));
+
+  return createPresetPoolSeedPatch(state, locks, [preset], {
+    mutationChance: 0,
+    region: rollChance(seed.halfAreaChance ?? 0)
+      ? createHalfAreaSeedRegion(state.gridMetrics)
+      : createFullSeedRegion(state.gridMetrics),
+  });
+}
+
+// A centred box with half the grid's area and the grid's proportions.
+function createHalfAreaSeedRegion(gridMetrics: GridMetrics): SeedRegion {
+  return clampSeedRegion(
+    {
+      height: Math.max(1, Math.round(gridMetrics.rows * Math.SQRT1_2)),
+      width: Math.max(1, Math.round(gridMetrics.columns * Math.SQRT1_2)),
+      xOffset: 0,
+      yOffset: 0,
+    },
+    gridMetrics,
+  );
 }
 
 // Scale rolls evenly on a log scale, so fine and coarse noise are as likely.

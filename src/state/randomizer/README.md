@@ -31,7 +31,7 @@ A family with N presets of weight W has total weight N × W; this is not a fixed
 marginal family share. Adding a preset changes its effective probability.
 
 Seed adapters own focus subsets (Structured, Kaleidoscope, Organic, Maze, Bloom,
-Circuit, Traces, Islands, Waves, Geometric, and Volume's Structured, Kaleidoscope, Organic,
+Circuit, Traces, Islands, Waves, Geometric, Worms, and Volume's Structured, Kaleidoscope, Organic,
 Crystal, Bursts, and Fractals) and lock targets. Resolve variant/pattern/source
 fallback pools before weighting. A nonempty all-zero pool is a configuration
 error, including for locked patterns; never relax a target or expand focus
@@ -69,7 +69,7 @@ shape seeds, regions, and visuals. Structured orders them, Kaleidoscope keeps
 them symmetric, and Organic softens them. A Form can therefore grow a maze or
 waves; only Patterns promise a behaviour. Regions arranges two rules instead
 (see its entry below). Patterns (Maze, Bloom, Circuit, Traces, Islands,
-Waves, Geometric) shape every unlocked section toward one kind of behaviour. No
+Waves, Geometric, Worms) shape every unlocked section toward one kind of behaviour. No
 focus bypasses locks or retained fixed/image seeds, and only Regions runs
 regions you have not switched on, temporarily.
 2D offers Any (the default, a matched roll), Random, and both groups; Volume
@@ -82,7 +82,7 @@ Any picks one focus for each Randomize and Force Randomize by fixed shares: each
 focus gets its pool's weight in `anyFocusGroupWeights` split evenly over the
 whole pool (Random alone 1, Forms 3, Patterns 4, so Random comes up one
 Randomize in eight, each of the four Forms about one in eleven, and each
-Pattern one in fourteen; in Volume, Random, each
+Pattern one in sixteen; in Volume, Random, each
 Form, and each Pattern (Crystal, Bursts, Fractals) come up one Randomize in
 seven where all are supported). Both instruments share the picking
 ([anyFocus.ts](anyFocus.ts)). Focuses that do not support the neighbourhood the roll keeps then drop out and
@@ -112,7 +112,7 @@ weight ([focusSupport.ts](focusSupport.ts)); Random and the Forms support every
 one, custom masks included, except that Kaleidoscope needs a custom mask to be
 mirror-symmetric (left-right and top-bottom), and Regions, whose Corona pairs
 Moore 8 presets, supports Moore 8 only, like a Pattern. Maze, Bloom, Circuit,
-Traces, Waves, and Geometric support Moore 8 only, and Islands the four
+Traces, Waves, Geometric, and Worms support Moore 8 only, and Islands the four
 standard neighbourhoods. A free
 neighbourhood is drawn from those weights, so it is always supported. A roll
 that keeps an unsupported one uses Random for every section it rolls (rule,
@@ -638,6 +638,51 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   nearly every cell each step, so their rolls take trail-led compositions
   with 2–6 step, non-looping trails (`visual.geometricStrobing`), as Volume
   Fractals does. Region layouts are centred shapes and rings.
+- **Worms (2D):** long segmented worms, or crowds of short crawlers, are
+  the picture: each body is a live head and a refractory tail. Traces draws
+  its picture with trails; Worms shows the bodies. Curated anchors are a
+  list (`rule.curatedPresetIds`), not a trait: Star Wars, Sticks,
+  Incredible Machines (shorter dotted worms), and Caterpillars (long
+  striped worms), boosted so long worms lead, and Worms and Rake (crawling
+  crowds). Star Wars and Sticks stay in Traces too. Procedural is the
+  `worms` profile: two rolls in three are long worms (B2/S3456, sometimes
+  with birth at 7 or 8), the rest crawlers (B2 plus 5 or 6, sometimes with
+  7 or 8, survival exactly 3467 with 8 half the time). Generations only, 6 to 8 states for procedural rolls
+  (`rule.minimumStateCount`); Variations are off (about half of one-count
+  changes stop the crawl). Moore 8 only. Seeds are noise without mutation,
+  by Region A's rule (`seed.worms`): fine noise on the full grid at 8–14%
+  for Star Wars and procedural long worms, 8–16% for Sticks, 22–34% for
+  Incredible Machines, and 16–58% for crawlers (presets and procedural
+  rules surviving at 7); Caterpillars takes 5–10% at scale 3–6 (a few
+  sparse clusters), on the full grid or, on half its rolls, a centred box
+  of half the grid's area. An inverted seed flips the density. Visuals
+  show the bodies only: Refractory (the tail) always, with Age on three
+  rolls in four, and never Trails, which turned Star Wars into Traces and
+  made every board chaotic. Recipes favour head-to-tail contrast
+  (Polarity, Heatmap, Ember, Flare/Echo, Divergence); Burn-in and
+  Afterimage (trail-led) and Scan and Contour are off. Waves and Worms
+  weight only compositions with Refractory, so a roll that keeps a binary
+  rule moves each weight to the same layers without it (Age + Refractory
+  to Age).
+
+Worm survey (2026-11-28, offline, 384×216, three trials, steps 500 and
+1,000; bodies are 8-connected live and refractory cells, a worm one at least
+20 cells long and 8 times as long as wide, length from the perimeter so
+curved bodies count): Star Wars kept 2–5 worms per 10,000 cells, mean 80–100
+cells long, from 8–12% noise, thinning to a few short ones from 4%; Sticks
+5–12 worms 110–170 cells long from 8–24%, knotting into a network from 34%;
+Incredible Machines 2–6 worms 40–55 cells long from 12–34%, nearly dying
+from 4–8%; Worms and Rake crowds of 37–61-cell crawlers at any density. Every
+B2/S3456 rule with birth at 2, 2 and 7, or 2 and 8 kept long worms from
+8–14% noise at 6, 7, and 8 states. Caterpillars churned from fine noise,
+but from the app's noise at 4–12% and scale 3–6 (a few sparse clusters)
+grew long striped caterpillars with right-angle turns: 2–5 per 10,000
+cells, 60–200 cells long, over 80% of live cells, through step 1,000; a
+centred box of half the grid's area grew about half as many. Transers'
+lines were too few, and Living on the Edge, Wanderers, SoftFreeze, and
+Prairie on Fire passed the length test as churning blobs. The earlier Worms
+focus (2026-11-26) measured crawling, so only Worms and Rake qualified, and
+was dropped as too narrow.
 
 Bloom at 256×144, 500 steps (1,452 runs, every `blooming` preset from every
 former seed preset in square and wide boxes): rules that birth from three

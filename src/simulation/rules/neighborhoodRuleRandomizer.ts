@@ -18,7 +18,8 @@ export type NativeRuleProfileId =
   | 'sparse-geometry'
   | 'traces'
   | 'unshaped'
-  | 'waves';
+  | 'waves'
+  | 'worms';
 
 export type VolumeRuleProfileId =
   | 'cloud'
@@ -131,6 +132,10 @@ function createRuleForProfile(
 
   if (profile === 'geometric') {
     return createGeometricRule();
+  }
+
+  if (profile === 'worms') {
+    return createWormsRule();
   }
 
   if (profile === 'domain') {
@@ -360,6 +365,44 @@ function createTracesRule() {
       ...rangeCounts(3, 5),
       ...[0, 6, 7, 8].filter(() => rollChance(0.25)),
     ] as RuleNeighborCount[]),
+  };
+}
+
+// Worms in Moore 8 (worm survey). Two rolls in three grow long segmented
+// worms, modelled on Sticks (B2/S3456/C6): birth at 2, sometimes with 7 or 8,
+// survival exactly 3456; every such rule kept long worms from sparse noise at
+// 6 to 8 states (`minimumStateCount`). The rest are crawling crowds modelled
+// on Worms (B25/S3467/C6) and Rake (B2678/S3467/C6): birth at 2 plus 5 or 6
+// (sometimes both, or with 7 or 8), survival exactly 3, 4, 6, 7 (8 half the
+// time). Any other survival change, births at 1, 3, or 4, or 2 without 5 or 6
+// stop the crawl.
+function createWormsRule() {
+  if (rollChance(2 / 3)) {
+    const extraBirth = Math.random();
+
+    return {
+      birth: [
+        2,
+        ...(extraBirth < 0.25 ? [7] : extraBirth < 0.5 ? [8] : []),
+      ] as RuleNeighborCount[],
+      survival: [3, 4, 5, 6] as RuleNeighborCount[],
+    };
+  }
+
+  const core = rollChance(0.5) ? 5 : 6;
+
+  return {
+    birth: dedupeSortCounts([
+      2,
+      core,
+      ...(rollChance(0.3) ? [core === 5 ? 6 : 5] : []),
+      ...(rollChance(0.35) ? [7] : []),
+      ...(rollChance(0.3) ? [8] : []),
+    ] as RuleNeighborCount[]),
+    survival: [
+      3, 4, 6, 7,
+      ...(rollChance(0.5) ? [8] : []),
+    ] as RuleNeighborCount[],
   };
 }
 

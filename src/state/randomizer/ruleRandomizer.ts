@@ -107,6 +107,8 @@ const FOCUS_CURATED_RULE_TRAITS: Readonly<
   islands: ['domain'],
   waves: ['waves'],
   geometric: ['symmetric-growth'],
+  // Worms anchors only on its listed presets (`curatedPresetIds`).
+  worms: [],
   // Corona (regionPairings.ts): a bloom or maze inside Region A (the
   // Regions role), life-like rules outside.
   regions: ['blooming', 'maze'],
@@ -507,11 +509,15 @@ function createFocusRuleStateCount(
   focus: InstrumentRuleRollRole,
   random: RandomSource,
 ) {
+  const minimumStateCounts: Partial<Record<InstrumentRuleRollRole, number>> =
+    RANDOMIZER_CONFIG['2d'].rule.minimumStateCount;
+
   return createRandomRuleStateCount(
     stateFamily,
     '2d',
     random,
     RANDOMIZER_CONFIG['2d'].rule.stateCountBandWeights[focus],
+    minimumStateCounts[focus],
   );
 }
 

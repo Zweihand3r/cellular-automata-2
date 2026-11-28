@@ -34,7 +34,7 @@ export function createRandomVisualComposition({
   currentTrailOnset,
   leadLayer,
   stateCount,
-  weights,
+  weights: focusWeights,
 }: {
   afterRefractoryChance: number;
   currentTrailOnset: TrailOnset;
@@ -46,6 +46,9 @@ export function createRandomVisualComposition({
   const candidates = VISUAL_COMPOSITION_RECIPES.filter(({ visualLayers }) => (
     refractoryAvailable || !visualLayers.refractory
   )).map(({ id }) => id);
+  const weights = candidates.some((id) => focusWeights[id] > 0)
+    ? focusWeights
+    : foldRefractoryWeights(focusWeights);
   const leadCandidates = leadLayer
     ? candidates.filter((id) => (
         getVisualCompositionRecipe(id).visualLayers[leadLayer]
@@ -67,6 +70,35 @@ export function createRandomVisualComposition({
       afterRefractoryChance,
     ),
   };
+}
+
+// A focus that always shows Refractory (Waves, Worms) weights nothing a rule
+// without refractory states can show, as when a binary rule is kept. Each
+// composition's weight then moves to the one with its other layers (Age +
+// Refractory to Age, Refractory alone to Base only).
+function foldRefractoryWeights(
+  weights: Weights<VisualCompositionId>,
+): Weights<VisualCompositionId> {
+  const folded = { ...weights };
+
+  for (const { id, visualLayers } of VISUAL_COMPOSITION_RECIPES) {
+    if (!visualLayers.refractory) {
+      continue;
+    }
+
+    const counterpart = VISUAL_COMPOSITION_RECIPES.find((recipe) => (
+      !recipe.visualLayers.refractory
+      && recipe.visualLayers.age === visualLayers.age
+      && recipe.visualLayers.trails === visualLayers.trails
+    ));
+
+    if (counterpart) {
+      folded[counterpart.id] += weights[id];
+    }
+    folded[id] = 0;
+  }
+
+  return folded;
 }
 
 // Region B shows its own layers on `ownChance` of rolls, drawn from the focus
