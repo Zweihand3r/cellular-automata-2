@@ -32,6 +32,7 @@ export function createRuleSplitSelectorMaterialUniforms(
     ruleSplitSpiralTwist: { value: 0 },
     ruleSplitWaveAmplitude: { value: 0.2 },
     ruleSplitWaveLength: { value: 0.35 },
+    ruleSplitWaveUnevenness: { value: 0 },
   };
 
   applyRuleSplitSelectorUniforms({ uniforms }, selector);
@@ -64,6 +65,7 @@ export function applyRuleSplitSelectorUniforms(
         material.uniforms.ruleSplitPhase.value = selector.phaseDegrees / 360;
         material.uniforms.ruleSplitWaveAmplitude.value = selector.amplitude;
         material.uniforms.ruleSplitWaveLength.value = selector.wavelength;
+        material.uniforms.ruleSplitWaveUnevenness.value = selector.unevenness;
       }
 
       return;

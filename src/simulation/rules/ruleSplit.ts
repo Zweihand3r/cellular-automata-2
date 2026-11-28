@@ -19,6 +19,8 @@ export const RULE_SPLIT_THICKNESS_MIN = 0.01;
 export const RULE_SPLIT_THICKNESS_MAX = 0.99;
 export const RULE_SPLIT_WAVE_AMPLITUDE_MIN = 0;
 export const RULE_SPLIT_WAVE_AMPLITUDE_MAX = 1;
+export const RULE_SPLIT_WAVE_UNEVENNESS_MIN = 0;
+export const RULE_SPLIT_WAVE_UNEVENNESS_MAX = 1;
 export const RULE_SPLIT_SPOKE_COUNT_MIN = 1;
 export const RULE_SPLIT_SPOKE_COUNT_MAX = 32;
 export const RULE_SPLIT_SPIRAL_TWIST_MIN = -8;
@@ -85,6 +87,9 @@ export type RuleSplitAnalyticWaveSelector = RuleSplitSelectorBase & {
   layout: 'wave';
   phaseDegrees: number;
   position: number;
+  // Mixes in two shorter sine harmonics, so the wave reads as an uneven
+  // shoreline; 0 keeps the plain sine.
+  unevenness: number;
   wavelength: number;
 };
 
@@ -219,6 +224,8 @@ export function createRuleSplitAnalyticBandSelector({
   };
 }
 
+// Unevenness defaults to 0, the plain sine, which is also how snapshots
+// saved before Unevenness load (state/snapshots/README.md).
 export function createRuleSplitAnalyticWaveSelector({
   amplitude,
   angleDegrees,
@@ -226,6 +233,7 @@ export function createRuleSplitAnalyticWaveSelector({
   inverted = false,
   phaseDegrees,
   position,
+  unevenness = 0,
   wavelength,
 }: {
   amplitude: number;
@@ -234,6 +242,7 @@ export function createRuleSplitAnalyticWaveSelector({
   inverted?: boolean;
   phaseDegrees: number;
   position: number;
+  unevenness?: number;
   wavelength: number;
 }): RuleSplitAnalyticWaveSelector {
   return {
@@ -249,6 +258,11 @@ export function createRuleSplitAnalyticWaveSelector({
     layout: 'wave',
     phaseDegrees: normalizePhaseDegrees(phaseDegrees),
     position: normalizeLinePosition(position),
+    unevenness: clamp(
+      unevenness,
+      RULE_SPLIT_WAVE_UNEVENNESS_MIN,
+      RULE_SPLIT_WAVE_UNEVENNESS_MAX,
+    ),
     wavelength: normalizeLayoutSize(wavelength),
   };
 }

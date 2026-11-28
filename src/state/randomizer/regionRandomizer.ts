@@ -114,6 +114,7 @@ function createRegionPairingSelector(
             inverted: false,
             phaseDegrees: randomInteger(0, 359, random),
             position: randomFloat(...coast.coastPositionRange, random),
+            unevenness: randomFloat(...coast.coastUnevennessRange, random),
             wavelength: randomFloat(...coast.coastWavelengthRange, random),
           });
     }
@@ -156,6 +157,8 @@ function createRandomRegionSelector(
         inverted,
         phaseDegrees: randomInteger(0, 359, random),
         position: createRandomPosition(0.25, focus, random),
+        // A plain sine reads as artificial, so rolls lean uneven.
+        unevenness: randomFloat(0.4, 1, random),
         wavelength: randomFloat(0.12, 0.65, random),
       });
     case 'ellipse':

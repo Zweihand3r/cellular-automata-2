@@ -133,6 +133,7 @@ type RegionPairingRollConfig = {
     coastAmplitudeRange: readonly [min: number, max: number];
     coastWavelengthRange: readonly [min: number, max: number];
     coastPositionRange: readonly [min: number, max: number];
+    coastUnevennessRange: readonly [min: number, max: number];
     // Noise across the grid: the land fills in solid and the sea settles
     // into its own pattern.
     seedDensity: number;
@@ -1590,6 +1591,9 @@ export const RANDOMIZER_CONFIG = {
         coastAmplitudeRange: [0.1, 0.3],
         coastWavelengthRange: [0.35, 0.65],
         coastPositionRange: [-0.2, 0.2],
+        // A plain sine coastline reads as artificial; harmonics give it bays
+        // and headlands.
+        coastUnevennessRange: [0.6, 1],
         seedDensity: 75,
       },
       // River survey: fine cracks (scale 0.2) stalled nearly every river;

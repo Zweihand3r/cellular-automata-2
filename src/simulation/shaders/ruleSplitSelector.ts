@@ -31,6 +31,7 @@ uniform float ruleSplitBandWidth;`;
 uniform float ruleSplitLinePosition;
 uniform float ruleSplitWaveAmplitude;
 uniform float ruleSplitWaveLength;
+uniform float ruleSplitWaveUnevenness;
 uniform float ruleSplitPhase;
 uniform float ruleSplitAspectEqual;`;
       break;
@@ -242,12 +243,19 @@ function createWaveDistanceExpression() {
     0.5,
     step(0.5, ruleSplitAspectEqual)
   );
-  float waveOffset = ruleSplitWaveAmplitude * amplitudeExtent * sin(
-    6.28318530718 * (
-      dot(centeredPosition, lineTangent) / max(ruleSplitWaveLength, 0.000001)
-      + ruleSplitPhase
-    )
-  );
+  float waveCycle =
+    dot(centeredPosition, lineTangent) / max(ruleSplitWaveLength, 0.000001)
+    + ruleSplitPhase;
+  // Unevenness mixes in harmonics at 0.58 and 0.31 of the wavelength with
+  // their own phases, then rescales so the amplitude keeps its reach.
+  float waveHarmonics =
+    sin(6.28318530718 * (waveCycle / 0.58 + 0.41)) * 0.45
+    + sin(6.28318530718 * (waveCycle / 0.31 + 0.77)) * 0.2;
+  float waveShape = (
+    sin(6.28318530718 * waveCycle)
+    + ruleSplitWaveUnevenness * waveHarmonics
+  ) / (1.0 + ruleSplitWaveUnevenness * 0.65);
+  float waveOffset = ruleSplitWaveAmplitude * amplitudeExtent * waveShape;
   float signedDistance =
     dot(centeredPosition, lineNormal) - lineThreshold - waveOffset;`;
 }

@@ -238,8 +238,9 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   tint of the river's strongest colour.
   Coast sets solid land (`coast-land`: Bugs or Slow Blob, which hold the
   land 92–95% solid and nearly still) against the sea (`coast-sea`) on
-  clustered-noise islands or a wave coastline, half each
-  (`regionPairing.coast`), from 75% noise across the grid. The sea is a
+  clustered-noise islands or a wave coastline with Unevenness 0.6–1, half
+  each (`regionPairing.coast`; other wave rolls take Unevenness 0.4–1, since
+  a plain sine reads as artificial), from 75% noise across the grid. The sea is a
   stylized ocean (Rainzha, Spirals, Flaming Starbows, BelZhab, Fireworks,
   Xtasy) that churns everywhere; surf rules (Star Wars, Bombers), fed by
   the shore, left long trace lines that did not read as sea, so they are

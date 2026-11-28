@@ -98,6 +98,8 @@ import {
   RULE_SPLIT_THICKNESS_MIN,
   RULE_SPLIT_WAVE_AMPLITUDE_MAX,
   RULE_SPLIT_WAVE_AMPLITUDE_MIN,
+  RULE_SPLIT_WAVE_UNEVENNESS_MAX,
+  RULE_SPLIT_WAVE_UNEVENNESS_MIN,
 } from '../../simulation/rules/ruleSplit';
 import {
   createSnapshotFromPartial,
@@ -580,8 +582,11 @@ function validateRuleSplitSelector(value: unknown, path: string) {
   }
 
   const requiredKeys = new Set(selectorKeys);
+  // Wave Unevenness came after wave settings were first saved; a snapshot
+  // without it loads with the plain sine (unevenness 0).
+  const optionalKeys = value.layout === 'wave' ? ['unevenness'] : [];
 
-  assertKnownKeys(value, requiredKeys, path);
+  assertKnownKeys(value, new Set([...selectorKeys, ...optionalKeys]), path);
   assertRequiredKeys(value, requiredKeys, path);
   validateValue(value.inverted, false, `${path}.inverted`);
 
@@ -692,6 +697,14 @@ function validateRuleSplitSelector(value: unknown, path: string) {
           RULE_SPLIT_LAYOUT_SIZE_MIN,
           RULE_SPLIT_LAYOUT_SIZE_MAX,
         );
+
+        if (value.unevenness !== undefined) {
+          validateNumber(
+            'unevenness',
+            RULE_SPLIT_WAVE_UNEVENNESS_MIN,
+            RULE_SPLIT_WAVE_UNEVENNESS_MAX,
+          );
+        }
       }
       return;
     case 'ellipse':

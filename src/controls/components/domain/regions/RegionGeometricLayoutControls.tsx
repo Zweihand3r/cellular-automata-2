@@ -7,6 +7,8 @@ import {
   RULE_SPLIT_LAYOUT_SIZE_MIN,
   RULE_SPLIT_WAVE_AMPLITUDE_MAX,
   RULE_SPLIT_WAVE_AMPLITUDE_MIN,
+  RULE_SPLIT_WAVE_UNEVENNESS_MAX,
+  RULE_SPLIT_WAVE_UNEVENNESS_MIN,
   type RuleSplitAnalyticAreaSelector,
   type RuleSplitAnalyticBandSelector,
   type RuleSplitAnalyticLineSelector,
@@ -133,6 +135,15 @@ export function WaveRegionControls({
         value={selector.wavelength * 100}
         onChange={(wavelength) => setSelectorValue({
           wavelength: wavelength / 100,
+        })}
+      />
+      <PercentSlider
+        label="Unevenness"
+        max={RULE_SPLIT_WAVE_UNEVENNESS_MAX * 100}
+        min={RULE_SPLIT_WAVE_UNEVENNESS_MIN * 100}
+        value={selector.unevenness * 100}
+        onChange={(unevenness) => setSelectorValue({
+          unevenness: unevenness / 100,
         })}
       />
       <DegreeSlider
