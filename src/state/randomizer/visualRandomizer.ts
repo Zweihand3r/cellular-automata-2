@@ -27,6 +27,7 @@ import {
   type TonalVisualPlan,
 } from '../../visual/tonalGradientGenerator';
 import { createVisualFamilyRefractoryGradient } from '../../visual/visualFamilyRefractoryGenerator';
+import { getActiveRuleNeighborCount } from '../../simulation/rules/ruleNeighborhood';
 import type { InstrumentState } from '../instrument/instrumentTypes';
 import {
   selectIndexedLineageControlsAvailable,
@@ -44,6 +45,7 @@ import type {
   VisualRandomizerOverride,
 } from './randomizerTypes';
 import {
+  createComplementaryRegionBLayers,
   createRandomRegionBComposition,
   createRandomVisualComposition,
   createTonalVisualComposition,
@@ -238,6 +240,19 @@ function createRiversOutsidePatch(
     : { regionBComposition: withLayers(NO_VISUAL_LAYERS) };
 }
 
+// A rule that survives at every neighbour count never kills a cell, so it
+// leaves no trails (H-trees, the without-Death rules).
+function isDeathlessRule(
+  rule: InstrumentState['rule'],
+  ruleNeighborhoodMask: InstrumentState['ruleNeighborhoodMask'],
+) {
+  const maxNeighborCount = getActiveRuleNeighborCount(ruleNeighborhoodMask);
+  const survival: readonly number[] = rule.survival;
+
+  return Array.from({ length: maxNeighborCount + 1 }, (_, count) => count)
+    .every((count) => survival.includes(count));
+}
+
 function combineVisualLayers(
   first: VisualLayers,
   second: VisualLayers,
@@ -274,11 +289,17 @@ function createRandomVisualPatch(
   const mirrorWithoutAlive = focus === 'regions'
     && pairing === 'mirror'
     && !state.monoColorEnabled;
+  // Trails alone shows nothing on a Mandala centre that never kills a cell.
+  const deathlessMandalaCentre = focus === 'regions'
+    && pairing === 'mandala'
+    && isDeathlessRule(state.rule, state.ruleNeighborhoodMask);
   const compositionWeights = steadied
     ? geometricStrobing.compositionWeights
     : mirrorWithoutAlive
       ? { ...focusWeights.compositionWeights, 'base-only': 0 }
-      : focusWeights.compositionWeights;
+      : deathlessMandalaCentre
+        ? { ...focusWeights.compositionWeights, trails: 0 }
+        : focusWeights.compositionWeights;
   const composition = locks.composition
     ? {
         trailOnset: state.trailOnset,
@@ -299,6 +320,21 @@ function createRandomVisualPatch(
     && !locks.regionBComposition
     ? getRegionPairing(pairing).look
     : undefined;
+  // A matched pairing may complement Region A's layers in Region B instead.
+  const regionBContrast = pairingLook === 'matched'
+    ? getRegionPairing(pairing).regionBContrast
+    : undefined;
+  const regionBContrastLayers = regionBContrast
+    ? createComplementaryRegionBLayers({
+        contrast: regionBContrast,
+        regionAVisualLayers: composition.visualLayers,
+        stateCount: state.ruleSplit.secondaryRule.stateCount,
+        trailsVisible: !isDeathlessRule(
+          state.ruleSplit.secondaryRule,
+          state.ruleNeighborhoodMask,
+        ),
+      })
+    : undefined;
   const regionBComposition =
     state.ruleSplit.enabled && !locks.regionBComposition && !pairingLook
       ? createRandomRegionBComposition({
@@ -310,16 +346,16 @@ function createRandomVisualPatch(
         })
       : state.regionBComposition;
   // Trail onset is shared, so Region B's own trails count toward it.
+  const regionBOwnLayers = regionBContrastLayers
+    ?? (!pairingLook && !regionBComposition.matchesRegionA
+      ? regionBComposition.visualLayers
+      : undefined);
   const compositionTrailOnset =
     !locks.composition
     && state.ruleSplit.enabled
-    && !pairingLook
-    && !regionBComposition.matchesRegionA
+    && regionBOwnLayers
       ? resolveRandomTrailOnset(
-          combineVisualLayers(
-            composition.visualLayers,
-            regionBComposition.visualLayers,
-          ),
+          combineVisualLayers(composition.visualLayers, regionBOwnLayers),
           state.trailOnset,
           afterRefractoryChance,
         )
@@ -359,10 +395,12 @@ function createRandomVisualPatch(
         )
       : pairingLook === 'matched'
         ? {
-            regionBComposition: {
-              matchesRegionA: true,
-              visualLayers: { ...regionAVisualLayers },
-            },
+            regionBComposition: regionBContrastLayers
+              ? { matchesRegionA: false, visualLayers: regionBContrastLayers }
+              : {
+                  matchesRegionA: true,
+                  visualLayers: { ...regionAVisualLayers },
+                },
           }
         : {};
 

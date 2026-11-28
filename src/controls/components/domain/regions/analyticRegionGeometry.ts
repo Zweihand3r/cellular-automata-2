@@ -1,6 +1,7 @@
 import {
   createRuleSplitAnalyticAreaSelector,
   createRuleSplitAnalyticBandSelector,
+  createRuleSplitAnalyticBandsSelector,
   createRuleSplitAnalyticLineSelector,
   createRuleSplitAnalyticRingsSelector,
   createRuleSplitAnalyticSpokesSelector,
@@ -49,6 +50,12 @@ export function centerAnalyticRegionSelector(
         centerX: 0.5,
         centerY: 0.5,
       });
+    case 'bands':
+      return createRuleSplitAnalyticBandsSelector({
+        ...selector,
+        centerX: 0.5,
+        centerY: 0.5,
+      });
     case 'spokes':
       return createRuleSplitAnalyticSpokesSelector({
         ...selector,
@@ -74,6 +81,7 @@ export function isAnalyticRegionSelectorCentered(
     case 'rectangle':
     case 'diamond':
     case 'rings':
+    case 'bands':
     case 'spokes':
       return approximatelyEqual(selector.centerX, 0.5)
         && approximatelyEqual(selector.centerY, 0.5);

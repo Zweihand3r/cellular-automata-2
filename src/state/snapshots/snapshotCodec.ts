@@ -88,6 +88,7 @@ import {
   RULE_SPLIT_ORGANIC_SEED_MAX,
   RULE_SPLIT_ORGANIC_SEED_MIN,
   RULE_SPLIT_PATTERN_ASPECTS,
+  RULE_SPLIT_RING_SHAPES,
   RULE_SPLIT_PHASE_MAX,
   RULE_SPLIT_PHASE_MIN,
   RULE_SPLIT_SPIRAL_TWIST_MAX,
@@ -534,6 +535,18 @@ function validateRuleSplitSelector(value: unknown, path: string) {
         'thickness',
       ];
       break;
+    case 'bands':
+      selectorKeys = [
+        ...sharedKeys,
+        'angleDegrees',
+        'aspect',
+        'centerX',
+        'centerY',
+        'phaseDegrees',
+        'spacing',
+        'thickness',
+      ];
+      break;
     case 'spokes':
       selectorKeys = [
         ...sharedKeys,
@@ -582,9 +595,12 @@ function validateRuleSplitSelector(value: unknown, path: string) {
   }
 
   const requiredKeys = new Set(selectorKeys);
-  // Wave Unevenness came after wave settings were first saved; a snapshot
-  // without it loads with the plain sine (unevenness 0).
-  const optionalKeys = value.layout === 'wave' ? ['unevenness'] : [];
+  // Wave Unevenness and ring Shape came after those layouts were first
+  // saved; a snapshot without them loads with the plain sine (unevenness 0)
+  // or circles.
+  const optionalKeys = value.layout === 'wave'
+    ? ['unevenness']
+    : value.layout === 'rings' ? ['shape'] : [];
 
   assertKnownKeys(value, new Set([...selectorKeys, ...optionalKeys]), path);
   assertRequiredKeys(value, requiredKeys, path);
@@ -723,6 +739,29 @@ function validateRuleSplitSelector(value: unknown, path: string) {
       );
       return;
     case 'rings':
+      validatePatternAspect();
+      validateCenter();
+      if (value.shape !== undefined) {
+        assertEnum(value, 'shape', RULE_SPLIT_RING_SHAPES, path);
+      }
+      validateNumber(
+        'phaseDegrees',
+        RULE_SPLIT_PHASE_MIN,
+        RULE_SPLIT_PHASE_MAX,
+      );
+      validateNumber(
+        'spacing',
+        RULE_SPLIT_LAYOUT_SIZE_MIN,
+        RULE_SPLIT_LAYOUT_SIZE_MAX,
+      );
+      validateThickness();
+      return;
+    case 'bands':
+      validateNumber(
+        'angleDegrees',
+        RULE_SPLIT_LINE_ANGLE_MIN,
+        RULE_SPLIT_LINE_ANGLE_MAX,
+      );
       validatePatternAspect();
       validateCenter();
       validateNumber(

@@ -43,6 +43,15 @@ uniform vec2 ruleSplitSize;`;
       break;
     case 'analytic-rings':
       layoutUniforms = `uniform vec2 ruleSplitCenter;
+uniform float ruleSplitRingShape;
+uniform float ruleSplitPatternSpacing;
+uniform float ruleSplitPatternThickness;
+uniform float ruleSplitPhase;
+uniform float ruleSplitAspectEqual;`;
+      break;
+    case 'analytic-bands':
+      layoutUniforms = `uniform vec2 ruleSplitCenter;
+uniform vec2 ruleSplitLineNormal;
 uniform float ruleSplitPatternSpacing;
 uniform float ruleSplitPatternThickness;
 uniform float ruleSplitPhase;
@@ -90,7 +99,7 @@ export function createRuleSplitSelectorFunctions(
   selectorKind: RuleSplitSelectorShaderKind,
 ) {
   return /* glsl */ `
-${createRuleSplitSignedDistanceFunction(selectorKind)}
+${createRuleSplitSignedDistanceFunction(selectorKind, true)}
 
 float ruleSplitSignedDistanceForUv(vec2 uv) {
   vec2 cell = min(floor(uv * gridSize), gridSize - 1.0);
@@ -109,7 +118,7 @@ export function createRuleSplitContinuousSelectorFunctions(
   selectorKind: RuleSplitSelectorShaderKind,
 ) {
   return /* glsl */ `
-${createRuleSplitSignedDistanceFunction(selectorKind)}
+${createRuleSplitSignedDistanceFunction(selectorKind, false)}
 
 float ruleSplitContinuousSignedDistanceForUv(vec2 uv) {
   return ruleSplitSignedDistanceForPosition(uv);
@@ -117,8 +126,11 @@ float ruleSplitContinuousSignedDistanceForUv(vec2 uv) {
 `;
 }
 
+// `cellExact`: positions are cell centres (the simulation and everything
+// that reads regions per cell), not the outline overlay's continuous ones.
 function createRuleSplitSignedDistanceFunction(
   selectorKind: RuleSplitSelectorShaderKind,
+  cellExact: boolean,
 ) {
   let helperFunctions = '';
   let distanceExpression: string;
@@ -144,8 +156,10 @@ function createRuleSplitSignedDistanceFunction(
       distanceExpression = createDiamondDistanceExpression();
       break;
     case 'analytic-rings':
-      helperFunctions = createPatternAspectFunctions();
-      distanceExpression = createRingsDistanceExpression();
+      distanceExpression = createRingsDistanceExpression(cellExact);
+      break;
+    case 'analytic-bands':
+      distanceExpression = createBandsDistanceExpression(cellExact);
       break;
     case 'analytic-spokes':
       helperFunctions = `${createPatternAspectFunctions()}
@@ -280,17 +294,57 @@ function createDiamondDistanceExpression() {
   float signedDistance = 1.0 - normalizedPosition.x - normalizedPosition.y;`;
 }
 
-function createRingsDistanceExpression() {
-  return /* glsl */ `  float radialDistance = length(
-    ruleSplitPatternDelta(position, ruleSplitCenter)
-  );
-  float cycleDistance = abs(fract(
-    radialDistance / max(ruleSplitPatternSpacing, 0.000001)
+// Rings and Bands measure from their centre in cells. On cell centres the
+// offsets are exact whole or half cells, so mirrored cells (and, at Equal
+// aspect, cells mirrored across a diagonal) measure exactly alike, and a
+// picture growing symmetrically from the centre stays symmetric across the
+// repeats. The result equals the pattern delta (fractions of each side, or
+// of the shorter side at Equal) without its rounding.
+function createCenteredCellDeltaExpression(cellExact: boolean) {
+  return /* glsl */ `  vec2 patternGridSize = max(gridSize, vec2(1.0));
+  vec2 patternCellOffset = ${cellExact
+    ? 'floor(position * patternGridSize) + 0.5'
+    : 'position * patternGridSize'}
+    - ruleSplitCenter * patternGridSize;
+  float patternShorterSide =
+    max(min(patternGridSize.x, patternGridSize.y), 1.0);
+  vec2 patternDelta = patternCellOffset / mix(
+    patternGridSize,
+    vec2(patternShorterSide),
+    step(0.5, ruleSplitAspectEqual)
+  );`;
+}
+
+// Region A where the distance from the centre falls in the first
+// `thickness` of each period, shifted by the phase.
+function createRepeatingDistanceExpression(distance: string) {
+  return /* glsl */ `  float cycleDistance = abs(fract(
+    ${distance} / max(ruleSplitPatternSpacing, 0.000001)
     + ruleSplitPhase
     + 0.5
   ) - 0.5);
   float signedDistance =
     ruleSplitPatternThickness * 0.5 - cycleDistance;`;
+}
+
+function createRingsDistanceExpression(cellExact: boolean) {
+  return /* glsl */ `${createCenteredCellDeltaExpression(cellExact)}
+  vec2 ringDelta = abs(patternDelta);
+  // Shape: 0 circle, 1 square, 2 diamond (RULE_SPLIT_RING_SHAPES order).
+  float radialDistance = ruleSplitRingShape < 0.5
+    ? length(ringDelta)
+    : ruleSplitRingShape < 1.5
+      ? max(ringDelta.x, ringDelta.y)
+      : ringDelta.x + ringDelta.y;
+${createRepeatingDistanceExpression('radialDistance')}`;
+}
+
+// Distance from the centre line, mirrored on both sides of it, so the centre
+// band straddles the centre like Rings' centre disc.
+function createBandsDistanceExpression(cellExact: boolean) {
+  return /* glsl */ `${createCenteredCellDeltaExpression(cellExact)}
+  float bandDistance = abs(dot(patternDelta, ruleSplitLineNormal));
+${createRepeatingDistanceExpression('bandDistance')}`;
 }
 
 function createPeriodicBandDistanceFunction() {

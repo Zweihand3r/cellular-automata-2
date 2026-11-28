@@ -642,6 +642,50 @@ alive for Region B removed it in simulation, but the rim was kept. Mirror
 is now a Regions pairing with the Life family, Pseudo Life, Star Trek, and
 the Flocks in Region A.
 
+Mandala survey (offline, Moore 8, wrap off): every ordered pair of the
+symmetric-growth presets (Circuit Genesis, ThrillGrill, H-trees, Fredkin,
+Replicator, Gnarl, 9:43 at Knight, Bloomerang, B23/S0145678/C8) from a
+centred 3×3 seed, Region A at the centre, across rings measured in whole
+cells from the centre cell: circles, squares, diamonds, and horizontal and
+vertical stripes, half-and-half with a 24-cell period on 241×141. Every run
+stayed exactly symmetric. Every preset alone reaches the grid edge within
+250 steps but 9:43 at Knight, which also never crossed into another rule.
+At step 150, 179 of 288 runs reached the edge with both sides patterned; by
+step 600, 16 ordered pairs kept a visible density change between rings
+(over 0.12) on all five shapes: Circuit Genesis with Gnarl, Bloomerang, or
+B23/S0145678/C8 (and each of those with Circuit Genesis back), Bloomerang
+with Fredkin, Replicator, H-trees, or B23/S0145678/C8, and Gnarl with
+H-trees, Fredkin, or Replicator (both ways). Every ThrillGrill pair lost its
+rings on some shape, and parity pairs (Fredkin, Replicator, H-trees with each
+other) merge into one texture. In one palette the rings still read from
+texture alone. Mandala is now a Regions pairing on those pairs.
+
+Mandala carrier survey: any rule keeps the picture symmetric, so Region B
+needs only to carry the front across its ring. 22 carriers (Waves:
+Fireworks, Flaming Starbows, Rainzha, Spirals, Xtasy, BelZhab; Bloom: Bugs,
+Coagulations, Coral, the without-Death rules, Plow World, Slow Blob; Maze:
+Land Rush, Maze, Maze with Mice, Mazectric, Mazectric with Mice; Circuit:
+BelZhab Sediment, Magnezones) ran around each of the 8 centre rules on all
+five shapes (300 steps; a shape passes when the picture reaches the grid
+edge with both kinds of ring patterned), and BelZhab, Fireworks, and
+Magnezones, which grow from the seed alone, also at the centre. Waves
+carried on every shape but some diamonds; Bloom and Maze carriers stalled
+at diamond rings, whose 45° staircase edge their B3 births cannot cross,
+but carried circles, squares, and stripes. 215 of 256 pairs passed on three
+shapes or more. Crisp centres stayed clean with any carrier; parity centres
+(Fredkin, Replicator, Gnarl) turned grainy with carriers. Mandala listed
+151 pairs with their shapes (mandalaRulePairs.ts) and leans its look toward
+Age with Trails or Refractory.
+
+Mandala activity (offline, every listed pair on squares, steps 300–400):
+births per region cell per step, and the share of births re-born within 4
+steps. Replicator and Fredkin re-birth 25% of their cells every step and
+Gnarl 17%, two-thirds and half of it fast flicker; the rest stayed at 12%
+or less, Waves with no flicker (their cells wait out the refractory cycle)
+and the boiling binary carriers (Magnezones, Coagulations) at about 8% with
+a third flicker. Live, the parity rules read as noise, so Mandala dropped
+them, leaving 112 pairs.
+
 ## Appendix: per-preset measures
 
 Box seed: growth at steps 100/300/600, then alive, activity, and period per

@@ -16,6 +16,14 @@ import type {
 import type { VolumeNeighborhoodId } from '../state/volume/volumeTypes';
 import type { Weights } from '../utilities/randomUtils';
 import type { RefractoryLayerStyleId } from '../visual/refractoryLayerRandomizer';
+import {
+  type MandalaShape,
+  MANDALA_CARRIER_PRESET_IDS,
+  MANDALA_CENTRE_PRESET_IDS,
+  MANDALA_PARTNER_PRESET_IDS,
+  MANDALA_RULE_PAIRS,
+  type RulePairShapes,
+} from './mandalaRulePairs';
 import type { SeedAgeStampMode } from './seedOptions';
 import type { VisualCompositionId } from './visualCompositions';
 import type { VisualPresetId } from './visualFamilyPresets';
@@ -109,6 +117,13 @@ type SeedRollConfig<Pattern extends string> = {
 // which follows the outside rule (bare ground, banks, or overgrowth), or
 // matched layers (Coast: land by age, the sea's waves by the same layers).
 export type RegionPairingLook = 'surface' | 'rivers' | 'matched';
+export type RegionBContrastConfig = {
+  chance: number;
+  compositions: Partial<Record<
+    VisualCompositionId,
+    Partial<Record<VisualCompositionId, number>>
+  >>;
+};
 type RegionPairingRollConfig = {
   // Global Regions rolls pick a pairing by these.
   weights: Weights<RegionPairingId>;
@@ -122,6 +137,14 @@ type RegionPairingRollConfig = {
     // Visual presets for the pairing; omitted uses the Regions focus's.
     presetChance?: number;
     presetBoosts?: Partial<Record<VisualPresetId, number>>;
+    // Ordered rule pairs by Region A preset: Region B rolls only a listed
+    // partner, and the layout only a ring shape the pair crossed (a Region A
+    // preset not listed leaves both free).
+    rulePairs?: RulePairShapes;
+    // Matched looks only: on this share of rolls Region B takes a layer mix
+    // that complements Region A's instead of matching it, weighted by
+    // Region A's recipe (a recipe not listed always matches).
+    regionBContrast?: RegionBContrastConfig;
   }>;
   // Coast: solid land against the sea, on islands or a coastline.
   coast: {
@@ -155,6 +178,12 @@ type RegionPairingRollConfig = {
     // Noise across the grid, Region B included: its opposite rule sorts the
     // shared seed out by itself.
     seedDensity: number;
+  };
+  // Mandala: centred, half-and-half rings or horizontal or vertical bands;
+  // the period is a share of the shorter grid side.
+  mandala: {
+    spacingRange: readonly [min: number, max: number];
+    shapeWeights: Weights<MandalaShape>;
   };
   // Rivers: a river grown through cracks from one spring.
   rivers: {
@@ -801,6 +830,36 @@ const RIVERS_FAMILY_STRATEGY_WEIGHTS = {
   ember: 0.14,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
+// Mandala: carriers with trails or refractory states (Waves and Circuit
+// Generations rules) read most like a mandala, so Age leads with Trails
+// and Refractory beside it; the Geometric recipes give the look.
+const MANDALA_COMPOSITION_WEIGHTS = {
+  'base-only': 0,
+  age: 20,
+  refractory: 5,
+  trails: 5,
+  'age-refractory': 25,
+  'age-trails': 30,
+  'refractory-trails': 0,
+  'all-layers': 15,
+} as const satisfies Weights<VisualCompositionId>;
+
+// Mandala's Region B now and then swaps Region A's accent layer, so the
+// rings change look as well as texture. Age carries across where it can,
+// keeping the picture one mandala; Refractory needs Region B's rule to have
+// refractory states and Trails needs it to kill cells (visualRandomizer.ts).
+const MANDALA_REGION_B_CONTRAST = {
+  chance: 0.3,
+  compositions: {
+    age: { 'age-trails': 2, trails: 1, 'age-refractory': 1 },
+    refractory: { age: 1, 'age-trails': 1 },
+    trails: { age: 1 },
+    'age-refractory': { 'age-trails': 2, age: 1 },
+    'age-trails': { age: 2, 'age-refractory': 1 },
+    'all-layers': { age: 1 },
+  },
+} as const satisfies RegionBContrastConfig;
+
 // Mirror reads best in Base only, where the two sides are exact negatives
 // in the Alive colour; with Alive off it takes Age (visualRandomizer.ts).
 // Age, on the rest, ages Region B's background into one colour while the
@@ -1125,6 +1184,9 @@ export const RANDOMIZER_CONFIG = {
         'coast-sea': { curated: 1, variation: 0, procedural: 0 },
         // Mirror's Region A is a curated list (Mirror survey).
         'mirror-inside': { curated: 1, variation: 0, procedural: 0 },
+        // Mandala's roles are curated lists (Mandala survey).
+        'mandala-inside': { curated: 1, variation: 0, procedural: 0 },
+        'mandala-outside': { curated: 1, variation: 0, procedural: 0 },
       },
       neighborhoodWeights: {
         random: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
@@ -1157,6 +1219,8 @@ export const RANDOMIZER_CONFIG = {
         'coast-land': { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
         'coast-sea': { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
         'mirror-inside': { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
+        'mandala-inside': { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
+        'mandala-outside': { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
       },
       stateFamilyWeights: {
         random: RANDOM_STATE_FAMILY_WEIGHTS,
@@ -1189,6 +1253,9 @@ export const RANDOMIZER_CONFIG = {
         'coast-sea': DEFAULT_STATE_FAMILY_WEIGHTS,
         // Only binary rules have an opposite.
         'mirror-inside': { binary: 1, generations: 0 },
+        // Unused: Mandala's roles are curated only.
+        'mandala-inside': DEFAULT_STATE_FAMILY_WEIGHTS,
+        'mandala-outside': DEFAULT_STATE_FAMILY_WEIGHTS,
       },
       stateCountBandWeights: {
         random: RANDOM_STATE_COUNT_BAND_WEIGHTS,
@@ -1217,6 +1284,8 @@ export const RANDOMIZER_CONFIG = {
         'coast-land': DEFAULT_STATE_COUNT_BAND_WEIGHTS,
         'coast-sea': DEFAULT_STATE_COUNT_BAND_WEIGHTS,
         'mirror-inside': DEFAULT_STATE_COUNT_BAND_WEIGHTS,
+        'mandala-inside': DEFAULT_STATE_COUNT_BAND_WEIGHTS,
+        'mandala-outside': DEFAULT_STATE_COUNT_BAND_WEIGHTS,
       },
       proceduralProfileWeights: {
         random: OPEN_PROCEDURAL_PROFILE_WEIGHTS,
@@ -1281,6 +1350,9 @@ export const RANDOMIZER_CONFIG = {
         'coast-sea': OPEN_PROCEDURAL_PROFILE_WEIGHTS,
         // Unused: Mirror's Region A is curated only.
         'mirror-inside': OPEN_PROCEDURAL_PROFILE_WEIGHTS,
+        // Unused: Mandala's roles are curated only.
+        'mandala-inside': OPEN_PROCEDURAL_PROFILE_WEIGHTS,
+        'mandala-outside': OPEN_PROCEDURAL_PROFILE_WEIGHTS,
       },
       // Circuit Genesis grows a crisp picture from nearly any vertical or
       // horizontal seed, so Geometric picks it on about a third of its
@@ -1300,6 +1372,16 @@ export const RANDOMIZER_CONFIG = {
         'rivers-outside': { 'majority-vote': 4 },
         // Life leads Mirror, its opposite being AntiLife.
         'mirror-inside': { conway: 3, 'high-life': 2 },
+        // Only the crisp centres take carrier partners (Waves, Bloom, Maze,
+        // Circuit), so they lead Mandala's centres.
+        'mandala-inside': {
+          'circuit-genesis': 3, bloomerang: 3, 'b23-s0145678-c8': 3,
+          'h-trees': 3, thrillgrill: 3,
+        },
+        // Carriers give the most varied rings, so they lead the partners.
+        'mandala-outside': Object.fromEntries(
+          MANDALA_CARRIER_PRESET_IDS.map((id) => [id, 2]),
+        ),
       },
       // Structured's seeds suit Geometric's rules (Structured seed survey:
       // 50-93% grew a crisp picture or a mandala, against about 20% for
@@ -1343,6 +1425,9 @@ export const RANDOMIZER_CONFIG = {
         // Genesis (Generations).
         'rivers-inside': { binary: 2, generations: 1 },
         'mirror-inside': { binary: 1, generations: 0 },
+        // H-trees and Magnezones (binary) against six Generations centres,
+        // so H-trees leads no more than the other crisp centres.
+        'mandala-inside': { binary: 1, generations: 3 },
       },
       // Corona survey (Life without Death or Maze inside, circle and
       // full-grid noise): these keep the life-like profile outside, busy at
@@ -1394,6 +1479,10 @@ export const RANDOMIZER_CONFIG = {
           'lowdeath', 'drighlife', 'pseudo-life', 'dry-life', 'eight-life',
           'star-trek', 'flock', 'highflock',
         ],
+        // Mandala's centres and partners, from its pair table
+        // (mandalaRulePairs.ts).
+        'mandala-inside': MANDALA_CENTRE_PRESET_IDS,
+        'mandala-outside': MANDALA_PARTNER_PRESET_IDS,
         'rivers-outside': [
           'majority-vote', 'conway', 'high-life', 'dry-life',
           'coral', 'slow-blob', 'shoots-and-roots',
@@ -1457,6 +1546,7 @@ export const RANDOMIZER_CONFIG = {
           rectangle: 1,
           diamond: 1,
           rings: 1,
+          bands: 1,
           spokes: 1,
           'clustered-noise': 1,
           marble: 1,
@@ -1470,6 +1560,7 @@ export const RANDOMIZER_CONFIG = {
           rectangle: 1,
           diamond: 1,
           rings: 1,
+          bands: 1,
           spokes: 1,
           'clustered-noise': 0,
           marble: 0,
@@ -1484,6 +1575,7 @@ export const RANDOMIZER_CONFIG = {
           rectangle: 1,
           diamond: 1,
           rings: 1,
+          bands: 0,
           spokes: 0,
           'clustered-noise': 0,
           marble: 0,
@@ -1498,6 +1590,7 @@ export const RANDOMIZER_CONFIG = {
           rectangle: 1,
           diamond: 1,
           rings: 2,
+          bands: 2,
           spokes: 2,
           'clustered-noise': 1,
           marble: 1,
@@ -1511,6 +1604,7 @@ export const RANDOMIZER_CONFIG = {
           rectangle: 1,
           diamond: 1,
           rings: 1,
+          bands: 1,
           spokes: 1,
           'clustered-noise': 1,
           marble: 1,
@@ -1524,6 +1618,7 @@ export const RANDOMIZER_CONFIG = {
           rectangle: 1,
           diamond: 1,
           rings: 1,
+          bands: 1,
           spokes: 1,
           'clustered-noise': 1,
           marble: 1,
@@ -1537,6 +1632,7 @@ export const RANDOMIZER_CONFIG = {
           rectangle: 1,
           diamond: 1,
           rings: 1,
+          bands: 1,
           spokes: 1,
           'clustered-noise': 1,
           marble: 1,
@@ -1550,6 +1646,7 @@ export const RANDOMIZER_CONFIG = {
           rectangle: 1,
           diamond: 1,
           rings: 1,
+          bands: 1,
           spokes: 1,
           'clustered-noise': 1,
           marble: 1,
@@ -1564,6 +1661,7 @@ export const RANDOMIZER_CONFIG = {
           rectangle: 1,
           diamond: 1,
           rings: 1,
+          bands: 1,
           spokes: 1,
           'clustered-noise': 0,
           marble: 0,
@@ -1578,6 +1676,7 @@ export const RANDOMIZER_CONFIG = {
           rectangle: 1,
           diamond: 1,
           rings: 1,
+          bands: 0,
           spokes: 0,
           'clustered-noise': 0,
           marble: 0,
@@ -1593,6 +1692,7 @@ export const RANDOMIZER_CONFIG = {
           rectangle: 0,
           diamond: 0,
           rings: 1,
+          bands: 0,
           spokes: 0,
           'clustered-noise': 3,
           marble: 3,
@@ -1607,6 +1707,7 @@ export const RANDOMIZER_CONFIG = {
           rectangle: 0,
           diamond: 0,
           rings: 0,
+          bands: 0,
           spokes: 0,
           'clustered-noise': 0,
           marble: 0,
@@ -1614,11 +1715,11 @@ export const RANDOMIZER_CONFIG = {
         },
       },
     },
-    // Corona, Rivers, Coast, and Mirror; Tree Rings, Wedges, Veins, and
-    // Shoreline were surveyed and left out (behaviour survey, Region pairing
-    // survey).
+    // Corona, Rivers, Coast, Mirror, and Mandala; Tree Rings, Wedges, Veins,
+    // and Shoreline were surveyed and left out (behaviour survey, Region
+    // pairing survey).
     regionPairing: {
-      weights: { corona: 0.25, rivers: 0.25, coast: 0.25, mirror: 0.25 },
+      weights: { corona: 0.2, rivers: 0.2, coast: 0.2, mirror: 0.2, mandala: 0.2 },
       pairings: {
         corona: {
           insideRole: 'regions',
@@ -1658,6 +1759,22 @@ export const RANDOMIZER_CONFIG = {
           compositionWeights: MIRROR_COMPOSITION_WEIGHTS,
           familyStrategyWeights: MIRROR_FAMILY_STRATEGY_WEIGHTS,
           presetChance: 0,
+        },
+        // A picture grows from the centre across symmetric rings and
+        // changes texture at each one, carried by its partner rule through
+        // every other ring (mandalaRulePairs.ts). Matched layers let the
+        // texture alone draw the rings, with Geometric's recipes and
+        // presets; now and then Region B complements Region A's layers.
+        mandala: {
+          insideRole: 'mandala-inside',
+          outsideRole: 'mandala-outside',
+          look: 'matched',
+          compositionWeights: MANDALA_COMPOSITION_WEIGHTS,
+          familyStrategyWeights: GEOMETRIC_FAMILY_STRATEGY_WEIGHTS,
+          presetChance: 0.2,
+          presetBoosts: { cga: 2, 'light-grid': 2, 'spectrum-plasma': 2 },
+          rulePairs: MANDALA_RULE_PAIRS,
+          regionBContrast: MANDALA_REGION_B_CONTRAST,
         },
       },
       coast: {
@@ -1702,6 +1819,18 @@ export const RANDOMIZER_CONFIG = {
         wavelengthRange: [0.4, 1.2],
         waveUnevennessRange: [0.6, 1],
         seedDensity: 35,
+      },
+      // Rings 12 cells wide on a 141-row grid (a 0.17 period) crossed several
+      // rings before the picture met the grid edge.
+      mandala: {
+        spacingRange: [0.12, 0.24],
+        shapeWeights: {
+          circle: 0.2,
+          square: 0.25,
+          diamond: 0.25,
+          'horizontal-bands': 0.15,
+          'vertical-bands': 0.15,
+        },
       },
     },
     seed: {

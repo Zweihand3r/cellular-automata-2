@@ -48,6 +48,7 @@ export const RULE_SPLIT_LAYOUTS = [
   'rectangle',
   'diamond',
   'rings',
+  'bands',
   'spokes',
   'clustered-noise',
   'marble',
@@ -106,11 +107,34 @@ export type RuleSplitAnalyticAreaSelector = RuleSplitSelectorBase & {
   width: number;
 };
 
+// How Rings measures distance from its centre: circles, squares, or
+// diamonds. Straight repeats are the Bands layout.
+export const RULE_SPLIT_RING_SHAPES = [
+  'circle',
+  'square',
+  'diamond',
+] as const;
+export type RuleSplitRingShape = typeof RULE_SPLIT_RING_SHAPES[number];
+
 export type RuleSplitAnalyticRingsSelector = RuleSplitSelectorBase & {
   aspect: RuleSplitPatternAspect;
   centerX: number;
   centerY: number;
   layout: 'rings';
+  phaseDegrees: number;
+  shape: RuleSplitRingShape;
+  spacing: number;
+  thickness: number;
+};
+
+// Parallel bands repeating out from a centre line through the centre point,
+// at Line's angles (0 horizontal, 90 vertical).
+export type RuleSplitAnalyticBandsSelector = RuleSplitSelectorBase & {
+  angleDegrees: number;
+  aspect: RuleSplitPatternAspect;
+  centerX: number;
+  centerY: number;
+  layout: 'bands';
   phaseDegrees: number;
   spacing: number;
   thickness: number;
@@ -163,6 +187,7 @@ export type RuleSplitSelector =
   | RuleSplitAnalyticWaveSelector
   | RuleSplitAnalyticAreaSelector
   | RuleSplitAnalyticRingsSelector
+  | RuleSplitAnalyticBandsSelector
   | RuleSplitAnalyticSpokesSelector
   | RuleSplitAnalyticClusteredNoiseSelector
   | RuleSplitAnalyticMarbleSelector
@@ -293,12 +318,15 @@ export function createRuleSplitAnalyticAreaSelector({
   };
 }
 
+// Shape defaults to circles, which is also how snapshots saved before ring
+// shapes load (state/snapshots/README.md).
 export function createRuleSplitAnalyticRingsSelector({
   aspect,
   centerX,
   centerY,
   inverted = false,
   phaseDegrees,
+  shape = 'circle',
   spacing,
   thickness,
 }: {
@@ -307,6 +335,7 @@ export function createRuleSplitAnalyticRingsSelector({
   centerY: number;
   inverted?: boolean;
   phaseDegrees: number;
+  shape?: RuleSplitRingShape;
   spacing: number;
   thickness: number;
 }): RuleSplitAnalyticRingsSelector {
@@ -317,6 +346,40 @@ export function createRuleSplitAnalyticRingsSelector({
     inverted,
     kind: 'analytic',
     layout: 'rings',
+    phaseDegrees: normalizePhaseDegrees(phaseDegrees),
+    shape: RULE_SPLIT_RING_SHAPES.includes(shape) ? shape : 'circle',
+    spacing: normalizeLayoutSize(spacing),
+    thickness: normalizeThickness(thickness),
+  };
+}
+
+export function createRuleSplitAnalyticBandsSelector({
+  angleDegrees,
+  aspect,
+  centerX,
+  centerY,
+  inverted = false,
+  phaseDegrees,
+  spacing,
+  thickness,
+}: {
+  angleDegrees: number;
+  aspect: RuleSplitPatternAspect;
+  centerX: number;
+  centerY: number;
+  inverted?: boolean;
+  phaseDegrees: number;
+  spacing: number;
+  thickness: number;
+}): RuleSplitAnalyticBandsSelector {
+  return {
+    angleDegrees: normalizeLineAngle(angleDegrees),
+    aspect,
+    centerX: normalizeLayoutCenter(centerX),
+    centerY: normalizeLayoutCenter(centerY),
+    inverted,
+    kind: 'analytic',
+    layout: 'bands',
     phaseDegrees: normalizePhaseDegrees(phaseDegrees),
     spacing: normalizeLayoutSize(spacing),
     thickness: normalizeThickness(thickness),
@@ -509,6 +572,17 @@ export function createDefaultRuleSplitSelector(
         spacing: 0.15,
         thickness: 0.5,
       });
+    case 'bands':
+      return createRuleSplitAnalyticBandsSelector({
+        angleDegrees: 0,
+        aspect: 'equal',
+        centerX: 0.5,
+        centerY: 0.5,
+        inverted,
+        phaseDegrees: 0,
+        spacing: 0.15,
+        thickness: 0.5,
+      });
     case 'spokes':
       return createRuleSplitAnalyticSpokesSelector({
         aspect: 'equal',
@@ -557,7 +631,8 @@ export function getRuleSplitLineNormal(
   selector:
     | RuleSplitAnalyticLineSelector
     | RuleSplitAnalyticBandSelector
-    | RuleSplitAnalyticWaveSelector,
+    | RuleSplitAnalyticWaveSelector
+    | RuleSplitAnalyticBandsSelector,
 ): readonly [x: number, y: number] {
   const radians = selector.angleDegrees * Math.PI / 180;
 
@@ -627,6 +702,8 @@ export function cloneRuleSplitSelector(
       return createRuleSplitAnalyticAreaSelector(selector);
     case 'rings':
       return createRuleSplitAnalyticRingsSelector(selector);
+    case 'bands':
+      return createRuleSplitAnalyticBandsSelector(selector);
     case 'spokes':
       return createRuleSplitAnalyticSpokesSelector(selector);
     case 'clustered-noise':

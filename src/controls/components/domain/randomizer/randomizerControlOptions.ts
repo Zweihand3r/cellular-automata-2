@@ -51,6 +51,7 @@ export const REGION_PAIRING_OPTIONS = [
   { id: 'rivers', label: 'Rivers' },
   { id: 'coast', label: 'Coast' },
   { id: 'mirror', label: 'Mirror' },
+  { id: 'mandala', label: 'Mandala' },
 ] as const satisfies readonly { id: RegionPairingId; label: string }[];
 
 export const RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS: readonly RandomizerFocusOption<

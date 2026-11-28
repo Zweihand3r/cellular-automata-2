@@ -357,6 +357,8 @@ function createRegionPairingSeedPatch(
         )],
         { mutationChance: 0, region: createFullSeedRegion(state.gridMetrics) },
       );
+    case 'mandala':
+      return createMandalaSeedPatch(state, locks);
     // Mirror: noise across the grid; Region B's opposite rule turns its
     // share into the negative by itself.
     case 'mirror':
@@ -880,6 +882,21 @@ function createGeometricSeedPatch(
 
   return createPresetPoolSeedPatch(state, locks, presets, {
     ageStampWeights,
+    mutationChance: 0,
+    region,
+  });
+}
+
+// Mandala: Geometric's tiny centred seed, which grows out across the rings.
+// Large seeds would start every ring at once.
+function createMandalaSeedPatch(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+): Partial<InstrumentState> {
+  const { presets, region } = createGeometricTinySeed(state, locks);
+
+  return createPresetPoolSeedPatch(state, locks, presets, {
+    ageStampWeights: RANDOMIZER_CONFIG['2d'].seed.geometric.ageStampWeights,
     mutationChance: 0,
     region,
   });

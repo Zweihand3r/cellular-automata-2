@@ -20,6 +20,7 @@ export const REGION_LAYOUT_LABELS = {
   rectangle: 'Rectangle',
   diamond: 'Diamond',
   rings: 'Rings',
+  bands: 'Bands',
   spokes: 'Spokes',
   'clustered-noise': 'Clustered Noise',
   marble: 'Marble',
@@ -50,6 +51,7 @@ export const REGION_LAYOUT_OPTIONS: readonly SelectItem<RuleSplitLayout>[] = [
     label: 'Repeating',
     options: [
       { label: REGION_LAYOUT_LABELS.rings, value: 'rings' },
+      { label: REGION_LAYOUT_LABELS.bands, value: 'bands' },
       { label: REGION_LAYOUT_LABELS.spokes, value: 'spokes' },
     ],
   },

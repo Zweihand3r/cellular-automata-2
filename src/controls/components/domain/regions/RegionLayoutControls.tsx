@@ -17,6 +17,7 @@ import {
 } from './RegionGeometricLayoutControls';
 import {
   CracksRegionControls,
+  BandsRegionControls,
   ClusteredNoiseRegionControls,
   MarbleRegionControls,
   RingsRegionControls,
@@ -97,6 +98,8 @@ function SelectedLayoutControls({
       return <AreaRegionControls selector={selector} onChange={onChange} />;
     case 'rings':
       return <RingsRegionControls selector={selector} onChange={onChange} />;
+    case 'bands':
+      return <BandsRegionControls selector={selector} onChange={onChange} />;
     case 'spokes':
       return <SpokesRegionControls selector={selector} onChange={onChange} />;
     case 'clustered-noise':

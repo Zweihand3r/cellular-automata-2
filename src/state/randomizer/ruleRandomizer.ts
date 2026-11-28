@@ -66,6 +66,9 @@ type RuleRandomizationOptions = {
 type FocusRuleOptions = {
   focus: InstrumentRuleRollRole;
   preferCuratedRules: boolean;
+  // Presets this roll leaves out (Mandala's Region B: those not paired
+  // with Region A's preset).
+  excludedPresetIds?: readonly string[];
 };
 
 type FocusRuleRandomizationOptions = RuleRandomizationOptions
@@ -117,6 +120,9 @@ const FOCUS_CURATED_RULE_TRAITS: Readonly<
   'coast-sea': [],
   // Mirror's Region A is its `rule.curatedPresetIds` list.
   'mirror-inside': [],
+  // Mandala's roles are their `rule.curatedPresetIds` lists.
+  'mandala-inside': [],
+  'mandala-outside': [],
 };
 
 // Rule shuffles follow the Randomize selector and keep the neighbourhood.
@@ -276,14 +282,16 @@ function createFocusRuleRandomizerResult(
 
   const blend = resolveFocusRuleBlend(state, options, random);
 
+  const excludedPresetIds = options.excludedPresetIds ?? [];
+
   return blend
     ? rollFocusRule(
         state,
         { ...options, focus: blend.focus },
         random,
-        blend.excludedPresetIds,
+        [...blend.excludedPresetIds, ...excludedPresetIds],
       )
-    : rollFocusRule(state, options, random);
+    : rollFocusRule(state, options, random, excludedPresetIds);
 }
 
 // A shared preset rolls only when the neighbourhood is free or already the

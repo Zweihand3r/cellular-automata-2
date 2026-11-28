@@ -205,9 +205,10 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   pairing (`regionPairing` config, [regionPairings.ts](regionPairings.ts))
   names an inside and outside rule role, its own centred, never-inverted
   layout, seeds, recipe and composition weights, and a look that ties Region
-  B to Region A. The pairings are Corona (below), Rivers, Coast, and Mirror
-  (Tree Rings, Wedges, Veins, and Shoreline were tried and left out). Global
-  Regions rolls pick a pairing by `regionPairing.weights` (a quarter each),
+  B to Region A. The pairings are Corona (below), Rivers, Coast, Mirror, and
+  Mandala (Tree Rings, Wedges, Veins, and Shoreline were tried and left
+  out). Global Regions rolls pick a pairing by `regionPairing.weights` (a
+  fifth each),
   or keep a locked layout's. A pairing may set its own visual preset
   odds (`presetChance`, `presetBoosts`); otherwise the Regions focus's apply.
   Each
@@ -273,6 +274,40 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   or a locked Generations Region A, rolls pick another pairing even when
   Mirror is selected. Rule rolls on a Mirror board keep Region B on Region
   A's opposite.
+  Mandala grows a Geometric picture from Geometric's tiny centred seed
+  (never its large seeds, which would start every ring at once) across
+  centred, half-and-half rings or bands (`regionPairing.mandala`: circle,
+  square, or diamond rings, or horizontal or vertical bands, a period of
+  12–24% of the shorter side), so its texture changes at every ring while
+  it stays exactly symmetric: every rule here counts neighbours the same in
+  all directions. Bands and Rings layouts both read as Mandala. Region B
+  rolls only a listed partner of Region A's preset, and the layout only a
+  shape the pair crossed (`rulePairs`, the 112 ordered pairs in
+  [mandalaRulePairs.ts](../../constants/mandalaRulePairs.ts) from the
+  Mandala survey). A crisp symmetric-growth centre (Circuit Genesis,
+  Bloomerang, B23/S0145678/C8, H-trees, ThrillGrill, weighted 3:1) takes any
+  partner that carries the front across its ring: Waves, Bloom, Maze, and
+  Circuit rules (weighted 2:1) or another symmetric-growth rule; BelZhab,
+  Fireworks, and Magnezones grow at the centre around symmetric-growth
+  rings. Centres roll binary against Generations 1:3, so H-trees (binary)
+  leads no more than the others. The parity rules (Fredkin, Replicator,
+  Gnarl) are left out: they re-birth a sixth to a quarter of their cells
+  every step, mostly flickering, which reads as noise in a live mandala.
+  Most Bloom and Maze carriers skip diamonds, whose staircase edge their B3
+  births cannot cross. About 70% of rolls get a carrier partner. Rule rolls
+  on a Mandala board keep its layout and roll a
+  pair that crosses its rings or bands. Region B usually matches Region
+  A's layers,
+  so texture alone draws the rings; Age leads with Trails and Refractory
+  beside it, with Geometric's recipes and presets. On 30% of rolls
+  (`regionBContrast`) Region B complements Region A's layers instead,
+  mostly by swapping the accent beside Age (Age with Age + Trails or
+  Trails, Age + Trails with Age or Age + Refractory), and only with layers
+  its rule can show: Refractory needs refractory states, and Trails needs
+  a rule that kills cells (not H-trees or the without-Death rules, which
+  also never take Trails alone as a centre). Like Mirror, Mandala
+  needs to set Region B's rule, so a locked Region B rule, or a locked
+  Region A rule that is not a listed centre, picks another pairing.
   Corona is a sun grown inside a centred circle 25–50% of
   the shorter grid side across (`region.equalAreaChance` and
   `equalAreaSideRange`), small enough to read as a sun against a sea of

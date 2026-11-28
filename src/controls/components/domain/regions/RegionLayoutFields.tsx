@@ -8,6 +8,7 @@ import {
   RULE_SPLIT_PHASE_MAX,
   RULE_SPLIT_PHASE_MIN,
   type RuleSplitPatternAspect,
+  type RuleSplitRingShape,
 } from '../../../../simulation/rules/ruleSplit';
 import { ControlFieldRow } from '../../layout/ControlFieldRow';
 import { ControlRow } from '../../layout/ControlRow';
@@ -21,6 +22,31 @@ const LINE_PRESET_OPTIONS = [
   { label: 'Diagonal /', value: 135 },
   { label: 'Diagonal \\', value: 45 },
 ] as const;
+
+const RING_SHAPE_OPTIONS: readonly { label: string; value: RuleSplitRingShape }[] = [
+  { label: 'Circles', value: 'circle' },
+  { label: 'Squares', value: 'square' },
+  { label: 'Diamonds', value: 'diamond' },
+];
+
+export function RingShapeControls({
+  shape,
+  onChange,
+}: {
+  shape: RuleSplitRingShape;
+  onChange: (shape: RuleSplitRingShape) => void;
+}) {
+  return (
+    <ControlFieldRow label="Shape">
+      <Select
+        ariaLabel="Ring shape"
+        options={RING_SHAPE_OPTIONS}
+        value={shape}
+        onChange={onChange}
+      />
+    </ControlFieldRow>
+  );
+}
 
 export function PatternAspectControls({
   aspect,
@@ -80,16 +106,14 @@ export function CenterControls({
   );
 }
 
-export function LinePlacementControls({
+// Orientation presets and the angle they set, shared by Line, Band, Wave,
+// and Bands.
+export function AngleControls({
   angleDegrees,
-  position,
-  onAngleChange,
-  onPositionChange,
+  onChange,
 }: {
   angleDegrees: number;
-  position: number;
-  onAngleChange: (angleDegrees: number) => void;
-  onPositionChange: (position: number) => void;
+  onChange: (angleDegrees: number) => void;
 }) {
   const linePreset = LINE_PRESET_OPTIONS.find(
     (option) => option.value === angleDegrees,
@@ -103,7 +127,7 @@ export function LinePlacementControls({
           options={LINE_PRESET_OPTIONS}
           triggerLabel={linePreset?.label ?? `${String(angleDegrees)} deg`}
           value={angleDegrees}
-          onChange={onAngleChange}
+          onChange={onChange}
         />
       </ControlFieldRow>
       <NumberSlider
@@ -113,8 +137,26 @@ export function LinePlacementControls({
         step={1}
         suffix=" deg"
         value={angleDegrees}
-        onChange={onAngleChange}
+        onChange={onChange}
       />
+    </>
+  );
+}
+
+export function LinePlacementControls({
+  angleDegrees,
+  position,
+  onAngleChange,
+  onPositionChange,
+}: {
+  angleDegrees: number;
+  position: number;
+  onAngleChange: (angleDegrees: number) => void;
+  onPositionChange: (position: number) => void;
+}) {
+  return (
+    <>
+      <AngleControls angleDegrees={angleDegrees} onChange={onAngleChange} />
       <PercentSlider
         label="Position"
         max={RULE_SPLIT_LINE_POSITION_MAX * 100}

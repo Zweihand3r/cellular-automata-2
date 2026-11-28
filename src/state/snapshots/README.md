@@ -22,9 +22,10 @@ independent of spoke count. Procedural seed/custom-brush IDs include Spokes.
 - Additive top-level state fields can retain the version when omission safely
   supplies the instrument default without reinterpreting existing data.
   Capture and save must still emit complete current configurations.
-- One nested exception: a wave region selector may omit `unevenness`, added
-  after wave settings were first saved, and then loads with the plain sine
-  (unevenness 0). Capture always writes it.
+- Two nested exceptions: a wave region selector may omit `unevenness`, and
+  a rings selector `shape`, each added after those layouts were first
+  saved; they then load with the plain sine (unevenness 0) and circles.
+  Capture always writes them.
 
 [snapshotCodec.ts](snapshotCodec.ts) accepts partial current-version clipboard
 and console authoring. Require `type` and `version`; omitted `state` or

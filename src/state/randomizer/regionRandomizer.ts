@@ -2,6 +2,7 @@ import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
 import {
   createRuleSplitAnalyticAreaSelector,
   createRuleSplitAnalyticBandSelector,
+  createRuleSplitAnalyticBandsSelector,
   createRuleSplitAnalyticCracksSelector,
   createRuleSplitAnalyticClusteredNoiseSelector,
   createRuleSplitAnalyticLineSelector,
@@ -12,12 +13,14 @@ import {
   type RuleSplitPatternAspect,
   type RuleSplitSelector,
 } from '../../simulation/rules/ruleSplit';
+import type { MandalaShape } from '../../constants/mandalaRulePairs';
 import {
   pickWeightedKey,
   type RandomSource,
 } from '../../utilities/randomUtils';
 import type { InstrumentState } from '../instrument/instrumentTypes';
 import type { InstrumentRandomizerFocus } from './randomizerTypes';
+import { getRegionPairRingShapes } from './regionPairings';
 import type { RegionPairingId } from './randomizerStrategyTypes';
 
 const REGION_RANDOMIZER_CONFIG = RANDOMIZER_CONFIG['2d'].region;
@@ -46,7 +49,8 @@ export function createRandomRegionLayoutPatch(
 
 // Regions rolls draw their pairing's layout, never inverted, so Region A is
 // the pairing's inside: Corona's centred circle, Rivers' cracks
-// (`regionPairing.rivers`).
+// (`regionPairing.rivers`). Rules roll first, so Mandala's rings or bands
+// take a shape the board's rule pair crosses.
 export function createRegionPairingLayoutPatch(
   state: InstrumentState,
   pairing: RegionPairingId,
@@ -59,6 +63,7 @@ export function createRegionPairingLayoutPatch(
         pairing,
         { columns: state.gridMetrics.columns, rows: state.gridMetrics.rows },
         random,
+        getRegionPairRingShapes(pairing, state),
       ),
     },
   };
@@ -68,6 +73,7 @@ function createRegionPairingSelector(
   pairing: RegionPairingId,
   dimensions: { columns: number; rows: number },
   random: RandomSource,
+  mandalaShapes?: readonly MandalaShape[],
 ): RuleSplitSelector {
   switch (pairing) {
     case 'corona': {
@@ -133,6 +139,29 @@ function createRegionPairingSelector(
         unevenness: randomFloat(...coast.coastUnevennessRange, random),
         wavelength: randomFloat(wavelengthMin, wavelengthMax, random),
       });
+    }
+    case 'mandala': {
+      const mandala = RANDOMIZER_CONFIG['2d'].regionPairing.mandala;
+      const shape = pickWeightedKey(mandala.shapeWeights, mandalaShapes, random);
+      // Centred, unshifted, half-and-half rings or bands at Equal aspect:
+      // Region A at the centre holds the seed, and the repeats are exactly
+      // as symmetric as the picture growing through them.
+      const shared = {
+        aspect: 'equal',
+        centerX: 0.5,
+        centerY: 0.5,
+        inverted: false,
+        phaseDegrees: 0,
+        spacing: randomFloat(...mandala.spacingRange, random),
+        thickness: 0.5,
+      } as const;
+
+      return shape === 'horizontal-bands' || shape === 'vertical-bands'
+        ? createRuleSplitAnalyticBandsSelector({
+            ...shared,
+            angleDegrees: shape === 'horizontal-bands' ? 0 : 90,
+          })
+        : createRuleSplitAnalyticRingsSelector({ ...shared, shape });
     }
     case 'mirror': {
       const mirror = RANDOMIZER_CONFIG['2d'].regionPairing.mirror;
@@ -219,6 +248,19 @@ function createRandomRegionSelector(
 
       return createRuleSplitAnalyticRingsSelector({
         ...center,
+        aspect: createRandomPatternAspect(focus, random),
+        inverted,
+        phaseDegrees: randomInteger(0, 359, random),
+        spacing: randomFloat(0.08, 0.35, random),
+        thickness: randomFloat(0.25, 0.7, random),
+      });
+    }
+    case 'bands': {
+      const center = createRandomCenter(focus, random);
+
+      return createRuleSplitAnalyticBandsSelector({
+        ...center,
+        angleDegrees: randomInteger(0, 180, random),
         aspect: createRandomPatternAspect(focus, random),
         inverted,
         phaseDegrees: randomInteger(0, 359, random),

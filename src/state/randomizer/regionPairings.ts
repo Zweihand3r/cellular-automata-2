@@ -1,5 +1,6 @@
 import {
   RANDOMIZER_CONFIG,
+  type RegionBContrastConfig,
   type RegionPairingLook,
 } from '../../constants/randomizerConfig';
 import type { VisualCompositionId } from '../../constants/visualCompositions';
@@ -8,6 +9,11 @@ import type { VisualPresetId } from '../../constants/visualFamilyPresets';
 import { isOppositeRule } from '../../simulation/rules/ruleOpposite';
 import { getActiveRuleNeighborCount } from '../../simulation/rules/ruleNeighborhood';
 import { pickWeightedKey, type Weights } from '../../utilities/randomUtils';
+import type {
+  MandalaShape,
+  RulePairShapes,
+} from '../../constants/mandalaRulePairs';
+import type { RuleSplitSelector } from '../../simulation/rules/ruleSplit';
 import type { InstrumentState } from '../instrument/instrumentTypes';
 import { hasCoronaBoilingRule } from './coronaLook';
 import type {
@@ -27,15 +33,17 @@ import {
 // coastline), so Seed, Visual, and Rule rolls read the board's pairing from
 // its layout; only full rolls, which roll the layout, pick one. Mirror, on a
 // line or a wave, is read from its rules instead: Region B runs Region A's
-// opposite.
+// opposite. Mandala draws rings or bands.
 type RegionPairing = {
   insideRole: InstrumentRuleRollRole;
   outsideRole: InstrumentRuleRollRole | 'opposite';
+  rulePairs?: RulePairShapes;
   look: RegionPairingLook;
   compositionWeights: Weights<VisualCompositionId>;
   familyStrategyWeights: Weights<VisualFamilyStrategyId>;
   presetChance?: number;
   presetBoosts?: Partial<Record<VisualPresetId, number>>;
+  regionBContrast?: RegionBContrastConfig;
 };
 
 const PAIRINGS: Readonly<Record<RegionPairingId, RegionPairing>> =
@@ -44,6 +52,11 @@ const PAIRINGS: Readonly<Record<RegionPairingId, RegionPairing>> =
 export function getRegionPairing(pairing: RegionPairingId): RegionPairing {
   return PAIRINGS[pairing];
 }
+
+type RegionPairingState = Pick<
+  InstrumentState,
+  'rule' | 'ruleNeighborhoodMask' | 'rulePresetSource' | 'ruleSplit'
+>;
 
 export function inferRegionPairing(
   state: Pick<InstrumentState, 'rule' | 'ruleNeighborhoodMask' | 'ruleSplit'>,
@@ -62,35 +75,129 @@ export function inferRegionPairing(
     case 'clustered-noise':
     case 'wave':
       return 'coast';
+    case 'rings':
+    case 'bands':
+      return 'mandala';
     default:
       return 'corona';
   }
 }
 
 // A locked layout keeps its own pairing; otherwise the selection, or Any's
-// weights. Mirror needs to set Region B's rule and a binary Region A, so it
-// rolls only then; otherwise, even when selected, the roll picks another
-// pairing by Any's weights.
+// weights. Mirror and Mandala set Region B's rule from Region A's: Mirror
+// needs a binary Region A, Mandala one of its paired presets. They roll only
+// then; otherwise, even when selected, the roll picks another pairing by
+// Any's weights.
 export function pickRegionPairing(
   selection: RegionPairingSelection,
-  state: Pick<InstrumentState, 'rule' | 'ruleNeighborhoodMask' | 'ruleSplit'>,
+  state: RegionPairingState,
   locks: RandomizerLocks,
 ): RegionPairingId {
   if (locks.regionLayout) {
     return inferRegionPairing(state);
   }
 
-  const canMirror = !locks.regionBRule
-    && (!locks.rule || state.rule.stateCount === 2);
+  const canRoll = (pairing: RegionPairingId) => {
+    const rulePairs = PAIRINGS[pairing].rulePairs;
 
-  if (selection !== 'any' && (selection !== 'mirror' || canMirror)) {
+    if (pairing === 'mirror') {
+      return !locks.regionBRule && (!locks.rule || state.rule.stateCount === 2);
+    }
+
+    return rulePairs === undefined || (
+      !locks.regionBRule
+      && (!locks.rule || Object.hasOwn(rulePairs, state.rulePresetSource?.id ?? ''))
+    );
+  };
+
+  if (selection !== 'any' && canRoll(selection)) {
     return selection;
   }
 
   return pickWeightedKey(
     RANDOMIZER_CONFIG['2d'].regionPairing.weights,
-    REGION_PAIRING_IDS.filter((pairing) => pairing !== 'mirror' || canMirror),
+    REGION_PAIRING_IDS.filter(canRoll),
   );
+}
+
+const CURATED_PRESET_IDS: Partial<Record<InstrumentRuleRollRole, readonly string[]>> =
+  RANDOMIZER_CONFIG['2d'].rule.curatedPresetIds;
+
+// Region B presets a pairing's rule pairs leave out for Region A's preset:
+// all but its listed partners, and with a shape given (a Rule roll on a
+// board that keeps its layout), those that do not cross it. A Region A
+// preset not listed, or a pairing without pairs, leaves none out.
+export function getRegionBExcludedPresetIds(
+  pairing: RegionPairingId,
+  state: Pick<InstrumentState, 'rulePresetSource'>,
+  shape?: MandalaShape,
+): readonly string[] {
+  const { outsideRole, rulePairs } = PAIRINGS[pairing];
+  const insideId = state.rulePresetSource?.id ?? '';
+
+  if (
+    outsideRole === 'opposite'
+    || rulePairs === undefined
+    || !Object.hasOwn(rulePairs, insideId)
+  ) {
+    return [];
+  }
+
+  const partners = rulePairs[insideId];
+
+  return (CURATED_PRESET_IDS[outsideRole] ?? []).filter((id) => (
+    !Object.hasOwn(partners, id)
+    || (shape !== undefined && !partners[id].includes(shape))
+  ));
+}
+
+// Region A presets with no partner crossing the board's shape, which a
+// Rule roll keeping the layout leaves out.
+export function getRegionAExcludedPresetIds(
+  pairing: RegionPairingId,
+  shape: MandalaShape,
+): readonly string[] {
+  const { rulePairs } = PAIRINGS[pairing];
+
+  return rulePairs === undefined
+    ? []
+    : Object.entries(rulePairs)
+        .filter(([, partners]) => !Object.values(partners).some(
+          (shapes) => shapes.includes(shape),
+        ))
+        .map(([insideId]) => insideId);
+}
+
+// The board's Mandala shape: a rings shape, or bands at 0° (horizontal) or
+// 90° (vertical); undefined for other layouts and angles.
+export function getMandalaShape(
+  selector: RuleSplitSelector,
+): MandalaShape | undefined {
+  if (selector.layout === 'rings') {
+    return selector.shape;
+  }
+
+  if (selector.layout !== 'bands') {
+    return undefined;
+  }
+
+  return selector.angleDegrees === 0 || selector.angleDegrees === 180
+    ? 'horizontal-bands'
+    : selector.angleDegrees === 90 ? 'vertical-bands' : undefined;
+}
+
+// The shapes the board's rule pair crossed; undefined (any shape) for a
+// pairing without pairs or a pair it does not list.
+export function getRegionPairRingShapes(
+  pairing: RegionPairingId,
+  state: Pick<InstrumentState, 'rulePresetSource' | 'ruleSplit'>,
+): readonly MandalaShape[] | undefined {
+  const partners = PAIRINGS[pairing].rulePairs?.[state.rulePresetSource?.id ?? ''];
+  const partnerId = state.ruleSplit.secondaryRulePresetSource?.id ?? '';
+
+  return partners && Object.hasOwn(partners, partnerId)
+    ? partners[partnerId]
+    : undefined;
 }
 
 // Region A's and Region B's rule roles: a Regions roll's pairing's, otherwise

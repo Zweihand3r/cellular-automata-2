@@ -1,4 +1,5 @@
 import {
+  createRuleSplitAnalyticBandsSelector,
   createRuleSplitAnalyticCracksSelector,
   createRuleSplitAnalyticClusteredNoiseSelector,
   createRuleSplitAnalyticMarbleSelector,
@@ -26,6 +27,7 @@ import {
   RULE_SPLIT_SPOKE_COUNT_MIN,
   RULE_SPLIT_THICKNESS_MAX,
   RULE_SPLIT_THICKNESS_MIN,
+  type RuleSplitAnalyticBandsSelector,
   type RuleSplitAnalyticCracksSelector,
   type RuleSplitAnalyticClusteredNoiseSelector,
   type RuleSplitAnalyticMarbleSelector,
@@ -35,11 +37,13 @@ import {
   type RuleSplitSelector,
 } from '../../../../simulation/rules/ruleSplit';
 import {
+  AngleControls,
   CenterControls,
   DegreeSlider,
   NumberSlider,
   PatternAspectControls,
   PercentSlider,
+  RingShapeControls,
 } from './RegionLayoutFields';
 
 type RegionLayoutControlProps<TSelector extends RuleSplitSelector> = {
@@ -68,6 +72,64 @@ export function RingsRegionControls({
 
   return (
     <>
+      <RingShapeControls
+        shape={selector.shape}
+        onChange={(shape) => setSelectorValue({ shape })}
+      />
+      <CenterControls
+        centerX={selector.centerX}
+        centerY={selector.centerY}
+        onCenterXChange={(centerX) => setSelectorValue({ centerX })}
+        onCenterYChange={(centerY) => setSelectorValue({ centerY })}
+      />
+      <PatternAspectControls
+        aspect={selector.aspect}
+        onChange={(aspect) => setSelectorValue({ aspect })}
+      />
+      <PercentSlider
+        label="Spacing"
+        max={RULE_SPLIT_LAYOUT_SIZE_MAX * 100}
+        min={RULE_SPLIT_LAYOUT_SIZE_MIN * 100}
+        value={selector.spacing * 100}
+        onChange={(spacing) => setSelectorValue({ spacing: spacing / 100 })}
+      />
+      <PercentSlider
+        label="Thickness"
+        max={RULE_SPLIT_THICKNESS_MAX * 100}
+        min={RULE_SPLIT_THICKNESS_MIN * 100}
+        value={selector.thickness * 100}
+        onChange={(thickness) => setSelectorValue({
+          thickness: thickness / 100,
+        })}
+      />
+      <DegreeSlider
+        label="Phase Offset"
+        value={selector.phaseDegrees}
+        onChange={(phaseDegrees) => setSelectorValue({ phaseDegrees })}
+      />
+    </>
+  );
+}
+
+export function BandsRegionControls({
+  selector,
+  onChange,
+}: RegionLayoutControlProps<RuleSplitAnalyticBandsSelector>) {
+  const setSelectorValue = (
+    values: Partial<RuleSplitAnalyticBandsSelector>,
+  ) => {
+    onChange(createRuleSplitAnalyticBandsSelector({
+      ...selector,
+      ...values,
+    }));
+  };
+
+  return (
+    <>
+      <AngleControls
+        angleDegrees={selector.angleDegrees}
+        onChange={(angleDegrees) => setSelectorValue({ angleDegrees })}
+      />
       <CenterControls
         centerX={selector.centerX}
         centerY={selector.centerY}

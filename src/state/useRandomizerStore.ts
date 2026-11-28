@@ -35,6 +35,9 @@ import {
   getFocusPresetSettings,
   getFocusVisualWeights,
   getKeptInsideRecipeFilter,
+  getMandalaShape,
+  getRegionAExcludedPresetIds,
+  getRegionBExcludedPresetIds,
   getRegionRuleRoles,
   inferRegionPairing,
   pickRegionPairing,
@@ -65,6 +68,7 @@ import {
 } from './randomizer/randomizerDefaults';
 import { mergePersistedRandomizerState } from './randomizer/randomizerPersistence';
 import {
+  createFocusRegionBRulePatch,
   createFocusRulePatch,
   createOppositeRegionBRulePatch,
   createRandomRulePatch,
@@ -736,18 +740,49 @@ function rollRuleSection(
 ) {
   applyRuleRandomizerPatch((state) => {
     const pairing = inferRegionPairing(state);
+    const roles = getRegionRuleRoles(focus, pairing);
+    const { selector } = state.ruleSplit;
+    // Rule rolls keep the layout, so Mandala's pair must cross its rings or
+    // bands (bands at other angles leave any listed pair).
+    const ringShape = focus === 'regions' && pairing === 'mandala'
+      ? getMandalaShape(selector)
+      : undefined;
     const patch = createFocusRulePatch(state, {
       // Regions rolls Region A in the board's pairing.
-      focus: getRegionRuleRoles(focus, pairing).inside,
+      focus: roles.inside,
       preferCuratedRules,
       randomizeNeighborhood: !locks.ruleNeighborhood,
       // Rule rolls keep the seed, which may not cover a boiling sun.
       blendAllowed: focus !== 'regions',
+      excludedPresetIds: ringShape && !locks.regionBRule
+        ? getRegionAExcludedPresetIds(pairing, ringShape)
+        : [],
     });
+    const rolledState = { ...state, ...patch };
 
-    // Mirror keeps Region B on the new Region A rule's opposite.
-    return focus === 'regions' && pairing === 'mirror' && !locks.regionBRule
-      ? { ...patch, ...createOppositeRegionBRulePatch({ ...state, ...patch }) }
+    if (focus !== 'regions' || locks.regionBRule) {
+      return patch;
+    }
+
+    // Mirror keeps Region B on the new Region A rule's opposite; Mandala
+    // rolls one of its listed partners.
+    if (roles.outside === 'opposite') {
+      return { ...patch, ...createOppositeRegionBRulePatch(rolledState) };
+    }
+
+    return pairing === 'mandala'
+      ? {
+          ...patch,
+          ...createFocusRegionBRulePatch(rolledState, {
+            focus: roles.outside,
+            preferCuratedRules,
+            excludedPresetIds: getRegionBExcludedPresetIds(
+              pairing,
+              rolledState,
+              ringShape,
+            ),
+          }),
+        }
       : patch;
   });
 }

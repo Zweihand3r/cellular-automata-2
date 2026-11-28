@@ -81,8 +81,8 @@ cracks expression and hash, and pick cells well inside a crack, since a
 last-bit difference can still move an edge cell.
 
 The shape a layout draws is Region A and its surroundings are Region B: the
-inside of an ellipse, rectangle, or diamond, the band, rings, spokes, noise
-clusters, marble veins, and crack lines. Their size, thickness, and density
+inside of an ellipse, rectangle, or diamond, the band, rings, bands, spokes,
+noise clusters, marble veins, and crack lines. Their size, thickness, and density
 parameters therefore measure Region A. Line and Wave divide the grid into two
 sides with no drawn shape. Invert regions swaps either. Snapshots saved
 before this convention keep version 20 by the user's choice and load with
@@ -92,6 +92,23 @@ Wave's Unevenness (0–1) mixes two shorter sine harmonics (0.58 and 0.31 of
 the wavelength, each with its own phase) into the wave and rescales it so
 Amplitude keeps its reach, giving an uneven shoreline with bays and
 headlands for the cost of two sines; 0 keeps the plain sine.
+
+Rings has a Shape: circles, squares, or diamonds, measuring distance from
+the centre as a circle, the larger axis offset, or the sum of both. Bands
+(under Repeating, beside Rings) repeat straight bands out from a centre line
+through its centre point, at Line's angles (0° horizontal, 90° vertical),
+measuring the distance from that line on both sides, so the centre band
+straddles the centre like Rings' centre disc; Spacing, Thickness, Phase,
+and Aspect work as in Rings. On cell centres (everything that reads regions
+per cell) Rings and Bands measure from the centre in whole or half cells, so
+mirrored cells, and at Equal aspect cells mirrored across a diagonal, always
+land in the same region: a picture growing symmetrically from the centre
+stays symmetric across the repeats (the Mandala pairing; Bands at 0° or 90°
+only, and the uniform zeroes cos 90°'s floating-point residue so their
+normal is exact). The outline overlay keeps continuous positions. This
+equals the earlier pattern-delta formula without its rounding, which had put
+a few cells of large grids on the wrong side (4 cells at 2560×1440 in a
+float32 emulation).
 
 Spokes includes signed Twist: zero gives straight wedges and nonzero values
 give spirals. Count supports 1..32 arms; Thickness remains an angular duty

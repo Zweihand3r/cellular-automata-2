@@ -1,4 +1,7 @@
-import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
+import {
+  RANDOMIZER_CONFIG,
+  type RegionBContrastConfig,
+} from '../../constants/randomizerConfig';
 import {
   VISUAL_COMPOSITION_RECIPES,
   getVisualCompositionRecipe,
@@ -12,6 +15,7 @@ import {
 } from '../../constants/visualLayers';
 import { getRefractoryStateCount } from '../../simulation/rules/ruleStateCount';
 import {
+  pickWeighted,
   pickWeightedKey,
   rollChance,
   type Weights,
@@ -103,6 +107,45 @@ export function createRandomRegionBComposition({
       ).visualLayers,
     },
   };
+}
+
+// A pairing's complementary Region B layers for Region A's recipe, or
+// undefined to match Region A: no listed complement, none Region B's rule
+// can show, or the chance missed.
+export function createComplementaryRegionBLayers({
+  contrast,
+  regionAVisualLayers,
+  stateCount,
+  trailsVisible,
+}: {
+  contrast: RegionBContrastConfig;
+  regionAVisualLayers: VisualLayers;
+  stateCount: number;
+  // False for rules that never kill a cell, which leave no trails.
+  trailsVisible: boolean;
+}): VisualLayers | undefined {
+  const regionARecipe = VISUAL_COMPOSITION_RECIPES.find(({ visualLayers }) =>
+    areVisualLayersEqual(visualLayers, regionAVisualLayers));
+  const weights = regionARecipe && contrast.compositions[regionARecipe.id];
+
+  if (!weights) {
+    return undefined;
+  }
+
+  const refractoryAvailable = getRefractoryStateCount(stateCount) > 0;
+  const options = VISUAL_COMPOSITION_RECIPES
+    .filter(({ id, visualLayers }) => (
+      (weights[id] ?? 0) > 0
+      && (refractoryAvailable || !visualLayers.refractory)
+      && (trailsVisible || !visualLayers.trails)
+    ))
+    .map(({ id }) => ({ value: id, weight: weights[id] ?? 0 }));
+
+  if (options.length === 0 || !rollChance(contrast.chance)) {
+    return undefined;
+  }
+
+  return { ...getVisualCompositionRecipe(pickWeighted(options)).visualLayers };
 }
 
 export function createTonalVisualComposition({

@@ -1,6 +1,7 @@
 import { Vector2, type ShaderMaterial } from 'three';
 import {
   getRuleSplitLineNormal,
+  RULE_SPLIT_RING_SHAPES,
   type RuleSplitSelector,
 } from '../../rules/ruleSplit';
 
@@ -25,6 +26,7 @@ export function createRuleSplitSelectorMaterialUniforms(
     ruleSplitOrganicSeed: { value: 1 },
     ruleSplitPatternCount: { value: 8 },
     ruleSplitPatternSpacing: { value: 0.15 },
+    ruleSplitRingShape: { value: 0 },
     ruleSplitPatternThickness: { value: 0.5 },
     ruleSplitPhase: { value: 0 },
     ruleSplitRotation: { value: 0 },
@@ -92,7 +94,29 @@ export function applyRuleSplitSelectorUniforms(
       material.uniforms.ruleSplitPatternSpacing.value = selector.spacing;
       material.uniforms.ruleSplitPatternThickness.value = selector.thickness;
       material.uniforms.ruleSplitPhase.value = selector.phaseDegrees / 360;
+      material.uniforms.ruleSplitRingShape.value =
+        RULE_SPLIT_RING_SHAPES.indexOf(selector.shape);
       return;
+    case 'bands': {
+      const [normalX, normalY] = getRuleSplitLineNormal(selector);
+
+      material.uniforms.ruleSplitAspectEqual.value =
+        selector.aspect === 'equal' ? 1 : 0;
+      material.uniforms.ruleSplitCenter.value.set(
+        selector.centerX,
+        selector.centerY,
+      );
+      // cos(90°) is not exactly 0 in floating point; zero such residue so
+      // axis-aligned bands measure mirrored cells exactly alike.
+      material.uniforms.ruleSplitLineNormal.value.set(
+        Math.abs(normalX) < 1e-9 ? 0 : normalX,
+        Math.abs(normalY) < 1e-9 ? 0 : normalY,
+      );
+      material.uniforms.ruleSplitPatternSpacing.value = selector.spacing;
+      material.uniforms.ruleSplitPatternThickness.value = selector.thickness;
+      material.uniforms.ruleSplitPhase.value = selector.phaseDegrees / 360;
+      return;
+    }
     case 'spokes':
       material.uniforms.ruleSplitAspectEqual.value =
         selector.aspect === 'equal' ? 1 : 0;

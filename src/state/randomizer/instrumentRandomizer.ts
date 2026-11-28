@@ -4,7 +4,10 @@ import {
   createRandomRegionLayoutPatch,
   createRegionPairingLayoutPatch,
 } from './regionRandomizer';
-import { getRegionRuleRoles } from './regionPairings';
+import {
+  getRegionBExcludedPresetIds,
+  getRegionRuleRoles,
+} from './regionPairings';
 import type { RegionPairingId } from './randomizerStrategyTypes';
 import {
   createFocusRegionBRulePatch,
@@ -67,6 +70,9 @@ export function createRandomInstrumentPatch(
       : createFocusRegionBRulePatch(workingState, {
           focus: roles.outside,
           preferCuratedRules,
+          excludedPresetIds: focus === 'regions'
+            ? getRegionBExcludedPresetIds(regionPairing, workingState)
+            : [],
         }));
   }
 
