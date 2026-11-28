@@ -114,7 +114,8 @@ type RegionPairingRollConfig = {
   weights: Weights<RegionPairingId>;
   pairings: Record<RegionPairingId, {
     insideRole: InstrumentRuleRollRole;
-    outsideRole: InstrumentRuleRollRole;
+    // 'opposite': Region B runs Region A's opposite rule (ruleOpposite.ts).
+    outsideRole: InstrumentRuleRollRole | 'opposite';
     look: RegionPairingLook;
     compositionWeights: Weights<VisualCompositionId>;
     familyStrategyWeights: Weights<VisualFamilyStrategyId>;
@@ -141,6 +142,18 @@ type RegionPairingRollConfig = {
     coastUnevennessRange: readonly [min: number, max: number];
     // Noise across the grid: the land fills in solid and the sea settles
     // into its own pattern.
+    seedDensity: number;
+  };
+  // Mirror: a binary rule against its opposite across a line or a wave.
+  mirror: {
+    // Share of rolls on a straight line; the rest take a wave.
+    lineChance: number;
+    positionRange: readonly [min: number, max: number];
+    waveAmplitudeRange: readonly [min: number, max: number];
+    wavelengthRange: readonly [min: number, max: number];
+    waveUnevennessRange: readonly [min: number, max: number];
+    // Noise across the grid, Region B included: its opposite rule sorts the
+    // shared seed out by itself.
     seedDensity: number;
   };
   // Rivers: a river grown through cracks from one spring.
@@ -788,6 +801,28 @@ const RIVERS_FAMILY_STRATEGY_WEIGHTS = {
   ember: 0.14,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
+// Mirror reads best in Base only, where the two sides are exact negatives
+// in the Alive colour; with Alive off it takes Age (visualRandomizer.ts).
+// Age, on the rest, ages Region B's background into one colour while the
+// seam keeps being reborn and glows. Its gradient must end on a colour,
+// never the background, or Region B loses its negative, so Mirror takes
+// Corona's recipes, which hold for the same reason, except Loop/Fade, whose
+// Age lead would force Age on every roll it makes.
+const MIRROR_COMPOSITION_WEIGHTS = {
+  'base-only': 70,
+  age: 30,
+  refractory: 0,
+  trails: 0,
+  'age-refractory': 0,
+  'age-trails': 0,
+  'refractory-trails': 0,
+  'all-layers': 0,
+} as const satisfies Weights<VisualCompositionId>;
+const MIRROR_FAMILY_STRATEGY_WEIGHTS = {
+  ...CORONA_FAMILY_STRATEGY_WEIGHTS,
+  'loop-fade': 0,
+} as const satisfies Weights<VisualFamilyStrategyId>;
+
 const BROAD_COMPOSITION_WEIGHTS = {
   'base-only': 5,
   age: 15,
@@ -1088,6 +1123,8 @@ export const RANDOMIZER_CONFIG = {
         // Coast's roles are curated lists (coast survey).
         'coast-land': { curated: 1, variation: 0, procedural: 0 },
         'coast-sea': { curated: 1, variation: 0, procedural: 0 },
+        // Mirror's Region A is a curated list (Mirror survey).
+        'mirror-inside': { curated: 1, variation: 0, procedural: 0 },
       },
       neighborhoodWeights: {
         random: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
@@ -1119,6 +1156,7 @@ export const RANDOMIZER_CONFIG = {
         'rivers-outside': { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
         'coast-land': { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
         'coast-sea': { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
+        'mirror-inside': { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
       },
       stateFamilyWeights: {
         random: RANDOM_STATE_FAMILY_WEIGHTS,
@@ -1149,6 +1187,8 @@ export const RANDOMIZER_CONFIG = {
         // Unused: Coast's roles are curated only.
         'coast-land': DEFAULT_STATE_FAMILY_WEIGHTS,
         'coast-sea': DEFAULT_STATE_FAMILY_WEIGHTS,
+        // Only binary rules have an opposite.
+        'mirror-inside': { binary: 1, generations: 0 },
       },
       stateCountBandWeights: {
         random: RANDOM_STATE_COUNT_BAND_WEIGHTS,
@@ -1176,6 +1216,7 @@ export const RANDOMIZER_CONFIG = {
         'rivers-outside': DEFAULT_STATE_COUNT_BAND_WEIGHTS,
         'coast-land': DEFAULT_STATE_COUNT_BAND_WEIGHTS,
         'coast-sea': DEFAULT_STATE_COUNT_BAND_WEIGHTS,
+        'mirror-inside': DEFAULT_STATE_COUNT_BAND_WEIGHTS,
       },
       proceduralProfileWeights: {
         random: OPEN_PROCEDURAL_PROFILE_WEIGHTS,
@@ -1238,6 +1279,8 @@ export const RANDOMIZER_CONFIG = {
         // Unused: Coast's roles are curated only.
         'coast-land': OPEN_PROCEDURAL_PROFILE_WEIGHTS,
         'coast-sea': OPEN_PROCEDURAL_PROFILE_WEIGHTS,
+        // Unused: Mirror's Region A is curated only.
+        'mirror-inside': OPEN_PROCEDURAL_PROFILE_WEIGHTS,
       },
       // Circuit Genesis grows a crisp picture from nearly any vertical or
       // horizontal seed, so Geometric picks it on about a third of its
@@ -1255,6 +1298,8 @@ export const RANDOMIZER_CONFIG = {
         // ground) takes about four outside rolls in ten.
         'rivers-inside': { 'circuit-genesis': 0.5 },
         'rivers-outside': { 'majority-vote': 4 },
+        // Life leads Mirror, its opposite being AntiLife.
+        'mirror-inside': { conway: 3, 'high-life': 2 },
       },
       // Structured's seeds suit Geometric's rules (Structured seed survey:
       // 50-93% grew a crisp picture or a mandala, against about 20% for
@@ -1297,6 +1342,7 @@ export const RANDOMIZER_CONFIG = {
         // Land Rush and Magnezones (binary) against ThrillGrill and Circuit
         // Genesis (Generations).
         'rivers-inside': { binary: 2, generations: 1 },
+        'mirror-inside': { binary: 1, generations: 0 },
       },
       // Corona survey (Life without Death or Maze inside, circle and
       // full-grid noise): these keep the life-like profile outside, busy at
@@ -1334,6 +1380,19 @@ export const RANDOMIZER_CONFIG = {
         'coast-land': ['bugs', 'slow-blob'],
         'coast-sea': [
           'rainzha', 'spirals', 'flaming-starbows', 'belzhab', 'fireworks', 'xtasy',
+        ],
+        // Mirror survey (320×180, a line and a wave, 35% noise, each binary
+        // preset against its opposite, 500-1,000 steps): the Life family
+        // stays quiet inside (2-10% of cells changing) with a seam that never
+        // settles (18-33% within 6 cells of the boundary), and its insides
+        // keep moving for long. Star Trek and the Flocks settle into a thin
+        // glowing coastline. Busy rules (Dance, Amoeba) hide the seam, others
+        // fill or freeze, and self-opposite rules (Day & Night, Anneal) have
+        // nothing to mirror.
+        'mirror-inside': [
+          'conway', 'high-life', 'pedestrian-life', 'honeylife', 'ironlife',
+          'lowdeath', 'drighlife', 'pseudo-life', 'dry-life', 'eight-life',
+          'star-trek', 'flock', 'highflock',
         ],
         'rivers-outside': [
           'majority-vote', 'conway', 'high-life', 'dry-life',
@@ -1555,10 +1614,11 @@ export const RANDOMIZER_CONFIG = {
         },
       },
     },
-    // Corona is the only pairing; Tree Rings, Wedges, Veins, and Shoreline
-    // were surveyed and left out (behaviour survey, Region pairing survey).
+    // Corona, Rivers, Coast, and Mirror; Tree Rings, Wedges, Veins, and
+    // Shoreline were surveyed and left out (behaviour survey, Region pairing
+    // survey).
     regionPairing: {
-      weights: { corona: 0.34, rivers: 0.33, coast: 0.33 },
+      weights: { corona: 0.25, rivers: 0.25, coast: 0.25, mirror: 0.25 },
       pairings: {
         corona: {
           insideRole: 'regions',
@@ -1586,6 +1646,18 @@ export const RANDOMIZER_CONFIG = {
             'ocean-current-family': 2,
             'coastal-map': 48, 'tropical-coast': 48, 'arid-coast': 48, 'arctic-coast': 48,
           },
+        },
+        // Region B runs Region A's opposite, so the two read as negatives of
+        // each other with a seam that never settles; matched layers keep both
+        // sides in Base or both in Age. Recipes only: presets bring their own
+        // gradients.
+        mirror: {
+          insideRole: 'mirror-inside',
+          outsideRole: 'opposite',
+          look: 'matched',
+          compositionWeights: MIRROR_COMPOSITION_WEIGHTS,
+          familyStrategyWeights: MIRROR_FAMILY_STRATEGY_WEIGHTS,
+          presetChance: 0,
         },
       },
       coast: {
@@ -1619,6 +1691,17 @@ export const RANDOMIZER_CONFIG = {
         springDepth: 0.5,
         lavaRecipes: ['ember', 'afterimage'],
         overgrowthRuleIds: ['coral', 'slow-blob', 'shoots-and-roots'],
+      },
+      // Mirror survey: a shared 35% noise seed settles the same as one
+      // inverted in Region B by step 50; an empty Region B left stripes from
+      // the grid edges for hundreds of steps.
+      mirror: {
+        lineChance: 0.4,
+        positionRange: [-0.15, 0.15],
+        waveAmplitudeRange: [0.1, 0.3],
+        wavelengthRange: [0.4, 1.2],
+        waveUnevennessRange: [0.6, 1],
+        seedDensity: 35,
       },
     },
     seed: {

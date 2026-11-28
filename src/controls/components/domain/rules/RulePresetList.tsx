@@ -9,7 +9,7 @@ import {
   type StandardRuleNeighborhoodId,
 } from '../../../../simulation/rules/ruleNeighborhood';
 import { formatRuleNotation } from '../../../../simulation/rules/ruleNotation';
-import { hasZeroNeighborBirth } from '../../../../simulation/rules/ruleSafety';
+import { hasFlashingZeroNeighborBirth } from '../../../../simulation/rules/ruleSafety';
 import { useInstrumentStore } from '../../../../state/useInstrumentStore';
 import { ControlOverrideNote } from '../../layout/ControlOverrideNote';
 import { Select, type SelectOption } from '../../ui/select/Select';
@@ -74,7 +74,10 @@ export function RulePresetList() {
               && rulePresetSource.neighborhoodId === entry.neighborhoodId;
 
             return {
-              cautionMessage: hasZeroNeighborBirth(entry)
+              cautionMessage: hasFlashingZeroNeighborBirth(
+                entry,
+                entry.maxNeighborCount,
+              )
                 ? ZERO_NEIGHBOR_BIRTH_CAUTION.message
                 : undefined,
               id: `${entry.neighborhoodId}:${entry.id}`,

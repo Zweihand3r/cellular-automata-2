@@ -1,6 +1,6 @@
 import { EXTENDED_RULE_PRESET_GROUPS } from '../../../../constants/extendedRulePresets';
 import { formatRuleNotation } from '../../../../simulation/rules/ruleNotation';
-import { hasZeroNeighborBirth } from '../../../../simulation/rules/ruleSafety';
+import { hasFlashingZeroNeighborBirth } from '../../../../simulation/rules/ruleSafety';
 import { useInstrumentStore } from '../../../../state/useInstrumentStore';
 import { ControlOverrideNote } from '../../layout/ControlOverrideNote';
 import { ZERO_NEIGHBOR_BIRTH_CAUTION } from './ruleCautions';
@@ -15,7 +15,10 @@ export function ExtendedRulePresetList() {
     id: group.id,
     label: group.label,
     items: group.presets.map((preset) => ({
-      cautionMessage: hasZeroNeighborBirth(preset)
+      cautionMessage: hasFlashingZeroNeighborBirth(
+        preset,
+        group.neighborhoodOffsets.length,
+      )
         ? ZERO_NEIGHBOR_BIRTH_CAUTION.message
         : undefined,
       id: preset.id,

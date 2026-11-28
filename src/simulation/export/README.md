@@ -83,7 +83,8 @@ and its detail shows format notes or live progress. The Auto-play on record
 switch above the record row (on by default, session-only) presses Play when a
 recording starts while paused, after the opening frame is captured, so a clip
 starts on a chosen frame or seed. It uses the instrument's normal Play toggle, which Seed Designer
-refuses, and leaves a B0 rule paused while the B0 safety pause is enabled.
+refuses, and leaves a flashing B0 rule (B0 without survival at the full
+neighbour count) paused while the B0 safety pause is enabled.
 Recording never follows playback otherwise: pausing later keeps recording, so
 camera-only shots of a paused scene stay possible. Area appears only in Flat
 2D, where selection capture exists; in 2.5D and Volume it is hidden and the

@@ -1,5 +1,5 @@
 import { getVolumeMaxNeighborCount } from '../../constants/volumeDefaults';
-import { hasZeroNeighborBirth } from '../../simulation/rules/ruleSafety';
+import { hasFlashingZeroNeighborBirth } from '../../simulation/rules/ruleSafety';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
 import {
   ZERO_NEIGHBOR_BIRTH_CAUTION,
@@ -30,7 +30,10 @@ export function VolumeRuleCountControls() {
         activeCounts={birth}
         caution={{
           ...ZERO_NEIGHBOR_BIRTH_CAUTION,
-          active: hasZeroNeighborBirth({ birth }),
+          active: hasFlashingZeroNeighborBirth(
+            { birth, survival },
+            maxNeighborCount,
+          ),
         }}
         label="Birth"
         neighborCounts={neighborCounts}

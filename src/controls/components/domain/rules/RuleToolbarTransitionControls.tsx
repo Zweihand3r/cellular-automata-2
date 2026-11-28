@@ -5,6 +5,7 @@ import {
   MIN_RULE_STATE_COUNT,
 } from '../../../../simulation/rules/ruleStateCount';
 import { Slider } from '../../ui/Slider';
+import { hasFlashingZeroNeighborBirth } from '../../../../simulation/rules/ruleSafety';
 import { RuleCountRow } from './RuleCountRow';
 import { ZERO_NEIGHBOR_BIRTH_CAUTION } from './ruleCautions';
 import './RuleToolbarTransitionControls.css';
@@ -47,7 +48,10 @@ export function RuleToolbarTransitionControls({
         activeCounts={birth}
         caution={{
           ...ZERO_NEIGHBOR_BIRTH_CAUTION,
-          active: birth.includes(0),
+          active: hasFlashingZeroNeighborBirth(
+            { birth, survival },
+            maxNeighborCount,
+          ),
         }}
         label="Birth"
         maxActiveCount={maxNeighborCount}

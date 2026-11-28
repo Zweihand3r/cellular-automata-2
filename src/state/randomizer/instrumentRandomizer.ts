@@ -9,6 +9,7 @@ import type { RegionPairingId } from './randomizerStrategyTypes';
 import {
   createFocusRegionBRulePatch,
   createFocusRulePatch,
+  createOppositeRegionBRulePatch,
 } from './ruleRandomizer';
 import {
   createFocusSeedPatch,
@@ -61,10 +62,12 @@ export function createRandomInstrumentPatch(
   }
 
   if (workingState.ruleSplit.enabled && !locks.regionBRule) {
-    applySectionPatch(createFocusRegionBRulePatch(workingState, {
-      focus: roles.outside,
-      preferCuratedRules,
-    }));
+    applySectionPatch(roles.outside === 'opposite'
+      ? createOppositeRegionBRulePatch(workingState)
+      : createFocusRegionBRulePatch(workingState, {
+          focus: roles.outside,
+          preferCuratedRules,
+        }));
   }
 
   if (workingState.ruleSplit.enabled && !locks.regionLayout) {

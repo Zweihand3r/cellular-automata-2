@@ -205,14 +205,15 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   pairing (`regionPairing` config, [regionPairings.ts](regionPairings.ts))
   names an inside and outside rule role, its own centred, never-inverted
   layout, seeds, recipe and composition weights, and a look that ties Region
-  B to Region A. The pairings are Corona (below), Rivers, and Coast (Tree
-  Rings, Wedges, Veins, and Shoreline were tried and left out). Global
-  Regions rolls pick a pairing by `regionPairing.weights` (about a third
-  each), or keep a locked layout's. A pairing may set its own visual preset
+  B to Region A. The pairings are Corona (below), Rivers, Coast, and Mirror
+  (Tree Rings, Wedges, Veins, and Shoreline were tried and left out). Global
+  Regions rolls pick a pairing by `regionPairing.weights` (a quarter each),
+  or keep a locked layout's. A pairing may set its own visual preset
   odds (`presetChance`, `presetBoosts`); otherwise the Regions focus's apply.
   Each
   pairing draws its own layout, so Seed, Visual, and Rule rolls read the
-  board's pairing from it. The Regions panel and the Randomizer screen's
+  board's pairing from it; Mirror, which shares line and wave layouts, is
+  read from its rules instead (Region B runs Region A's opposite). The Regions panel and the Randomizer screen's
   Regions section have a Randomize pairing selector (Any or one pairing,
   persisted as `strategies.regionPairing`) with a shuffle that rolls the
   whole board as a Regions roll in that pairing, respecting locks. As a
@@ -252,6 +253,26 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   its Age colour and the waves show in the same layers; the look is
   Islands' recipes without Contour, with the coastal-map presets on about a
   third of rolls.
+  Mirror runs a binary rule in Region A (`mirror-inside`: the Life family,
+  Pseudo Life, Star Trek, and the Flocks, Conway and HighLife boosted) and
+  its opposite in Region B, derived rather than rolled (`outsideRole:
+  'opposite'`, [ruleOpposite.ts](../../simulation/rules/ruleOpposite.ts));
+  Life's opposite is AntiLife. The two read as negatives of each other, and
+  their seam never settles: each side sees the other's background as a wall
+  of live cells. The layout is a line (40%) or a wave with Unevenness 0.6–1
+  (`regionPairing.mirror`), seeded with 35% noise across the grid, which
+  Region B's opposite rule turns into its negative by itself. Region B
+  matches Region A's layers. Most rolls (70%) show Base only, where the two
+  sides are exact negatives in the Alive colour; the rest show Age, where
+  Region B's background ages into one colour while its seam keeps being
+  reborn and glows. With Alive off every roll takes Age. Recipes are
+  Corona's without Loop/Fade, whose Age lead would force Age, and no
+  presets. Region B's grid edges also read as a seam
+  (outside the grid is dead), a rim the user chose to keep. Mirror needs to
+  set Region B's rule and a binary Region A, so with Region B's rule locked,
+  or a locked Generations Region A, rolls pick another pairing even when
+  Mirror is selected. Rule rolls on a Mirror board keep Region B on Region
+  A's opposite.
   Corona is a sun grown inside a centred circle 25–50% of
   the shorter grid side across (`region.equalAreaChance` and
   `equalAreaSideRange`), small enough to read as a sun against a sea of

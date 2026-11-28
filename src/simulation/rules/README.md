@@ -26,7 +26,13 @@ to both 2D and Volume.
   [rulePresets.ts](../../constants/rulePresets.ts); native Volume rules and
   generators live under [volume/rules](../volume/rules/).
   [ruleSafety.ts](ruleSafety.ts) supplies behavior cautions. B0/strobing
-  presets stay outside default curated pools.
+  presets stay outside default curated pools. The flashing caution, warning,
+  and safety pause cover only B0 without survival at the full neighbour
+  count: with it, the field fills once and holds, as every opposite rule's
+  does.
+- [ruleOpposite.ts](ruleOpposite.ts) derives a binary rule's opposite, the
+  same dynamics with alive and dead swapped (Life's is AntiLife), for the
+  Mirror region pairing. Generations rules have none.
 
 ## Split rules
 

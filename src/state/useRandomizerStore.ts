@@ -66,6 +66,7 @@ import {
 import { mergePersistedRandomizerState } from './randomizer/randomizerPersistence';
 import {
   createFocusRulePatch,
+  createOppositeRegionBRulePatch,
   createRandomRulePatch,
 } from './randomizer/ruleRandomizer';
 import { createFocusSeedPatch } from './randomizer/seedRandomizer';
@@ -733,16 +734,22 @@ function rollRuleSection(
   preferCuratedRules: boolean,
   focus: InstrumentRandomizerFocus,
 ) {
-  applyRuleRandomizerPatch((state) =>
-    createFocusRulePatch(state, {
+  applyRuleRandomizerPatch((state) => {
+    const pairing = inferRegionPairing(state);
+    const patch = createFocusRulePatch(state, {
       // Regions rolls Region A in the board's pairing.
-      focus: getRegionRuleRoles(focus, inferRegionPairing(state)).inside,
+      focus: getRegionRuleRoles(focus, pairing).inside,
       preferCuratedRules,
       randomizeNeighborhood: !locks.ruleNeighborhood,
       // Rule rolls keep the seed, which may not cover a boiling sun.
       blendAllowed: focus !== 'regions',
-    }),
-  );
+    });
+
+    // Mirror keeps Region B on the new Region A rule's opposite.
+    return focus === 'regions' && pairing === 'mirror' && !locks.regionBRule
+      ? { ...patch, ...createOppositeRegionBRulePatch({ ...state, ...patch }) }
+      : patch;
+  });
 }
 
 function createInitialVisualGenerationContext() {

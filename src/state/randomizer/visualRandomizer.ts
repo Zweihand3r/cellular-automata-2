@@ -269,9 +269,16 @@ function createRandomVisualPatch(
   // Geometric's strobing presets are steadied by short trails.
   const steadied = focus === 'geometric'
     && strobingRuleIds.includes(state.rulePresetSource?.id ?? '');
+  // Base only draws nothing with Alive off, so Mirror, which leans on it,
+  // then takes Age.
+  const mirrorWithoutAlive = focus === 'regions'
+    && pairing === 'mirror'
+    && !state.monoColorEnabled;
   const compositionWeights = steadied
     ? geometricStrobing.compositionWeights
-    : focusWeights.compositionWeights;
+    : mirrorWithoutAlive
+      ? { ...focusWeights.compositionWeights, 'base-only': 0 }
+      : focusWeights.compositionWeights;
   const composition = locks.composition
     ? {
         trailOnset: state.trailOnset,

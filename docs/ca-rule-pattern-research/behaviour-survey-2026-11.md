@@ -624,6 +624,24 @@ boards grown 400 steps) the land held 83–96% solid and ocean seas changed
 56–65% of their cells. Star Wars and Bombers surf was tried in the app and
 dropped: its long trace lines did not read as sea.
 
+Mirror survey (offline, 320×180, Moore 8, wrap off): each binary preset in
+Region A against its opposite in Region B, across a line and a wave, from
+35% noise. A shared seed, one inverted in Region B, and an empty Region B
+all converge by step 50; the empty Region B leaves stripes from the grid
+edges for a few hundred steps. Life against AntiLife holds 2–3% of cells
+changing inside each region and 16–21% within 6 cells of the seam at step
+1,000. The Life family (Conway, HighLife, Pedestrian, HoneyLife, EightLife,
+DryLife, IronLife, LowDeath, DrighLife) and Pseudo Life keep a busy seam
+(18–33%) over quiet insides; Star Trek and the Flocks settle into a thin
+seam; Morley and Blinkers into only an outline; busy rules (Dance, Amoeba,
+Replicator) hide the seam; Maze, Bugs, and the without-Death rules fill or
+freeze; and Day & Night, Anneal, Fredkin, Holstein, Geology, and Majority
+Vote are their own opposites. Region B's grid edges act as a seam too
+(Life 7–8% against 2% inside, Pseudo Life 41%); counting outside cells as
+alive for Region B removed it in simulation, but the rim was kept. Mirror
+is now a Regions pairing with the Life family, Pseudo Life, Star Trek, and
+the Flocks in Region A.
+
 ## Appendix: per-preset measures
 
 Box seed: growth at steps 100/300/600, then alive, activity, and period per

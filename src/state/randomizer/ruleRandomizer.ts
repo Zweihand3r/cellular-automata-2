@@ -19,6 +19,7 @@ import {
   type RuleCatalogEntry,
   type RuleStateFamily,
 } from '../../simulation/rules/ruleCatalog';
+import { createOppositeRule } from '../../simulation/rules/ruleOpposite';
 import {
   createRuleSplitTransition,
 } from '../../simulation/rules/ruleSplit';
@@ -114,6 +115,8 @@ const FOCUS_CURATED_RULE_TRAITS: Readonly<
   // Coast's roles are their `rule.curatedPresetIds` lists.
   'coast-land': [],
   'coast-sea': [],
+  // Mirror's Region A is its `rule.curatedPresetIds` list.
+  'mirror-inside': [],
 };
 
 // Rule shuffles follow the Randomize selector and keep the neighbourhood.
@@ -170,6 +173,45 @@ export function createFocusRegionBRulePatch(
       ...state.ruleSplit,
       secondaryRule: createRuleSplitTransition(createInstrumentRule(result)),
       secondaryRulePresetSource: createRandomRulePresetSource(result),
+    },
+  };
+}
+
+// Mirror's Region B: the opposite of Region A's binary rule in the shared
+// neighbourhood (ruleOpposite.ts), named after the preset it matches (Life's
+// is AntiLife). A Generations Region A has no opposite, so Region B stays.
+export function createOppositeRegionBRulePatch(
+  state: InstrumentState,
+): Partial<InstrumentState> {
+  const opposite = createOppositeRule(
+    state.rule,
+    getActiveRuleNeighborCount(state.ruleNeighborhoodMask),
+  );
+
+  if (opposite === undefined) {
+    return {};
+  }
+
+  const neighborhoodId = getRuleNeighborhoodId(state.ruleNeighborhoodMask);
+  const preset = isStandardRuleNeighborhoodId(neighborhoodId)
+    ? findMatchingRuleCatalogEntry(neighborhoodId, opposite)
+    : undefined;
+
+  return {
+    ruleSplit: {
+      ...state.ruleSplit,
+      secondaryRule: createRuleSplitTransition({
+        ...opposite,
+        id: preset?.id ?? 'custom',
+        name: preset?.name ?? 'Custom',
+      }),
+      secondaryRulePresetSource: preset && isStandardRuleNeighborhoodId(neighborhoodId)
+        ? createRulePresetSource({
+            id: preset.id,
+            name: preset.name,
+            neighborhoodId,
+          })
+        : null,
     },
   };
 }

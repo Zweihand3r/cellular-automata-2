@@ -6,10 +6,11 @@ import {
 import {
   MAX_VOLUME_SPEED,
   MIN_VOLUME_SPEED,
+  getVolumeMaxNeighborCount,
 } from '../../constants/volumeDefaults';
 import {
-  hasSplitZeroNeighborBirth,
-  hasZeroNeighborBirth,
+  hasFlashingZeroNeighborBirth,
+  hasSplitFlashingZeroNeighborBirth,
 } from '../../simulation/rules/ruleSafety';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import {
@@ -29,7 +30,7 @@ const B0_PAUSED_WARNING_MESSAGE =
 export function useRuleSafetyNotifications() {
   useEffect(() => {
     const instrumentSafety = subscribeToRuleSafety({
-      getHasRisk: hasSplitZeroNeighborBirth,
+      getHasRisk: hasSplitFlashingZeroNeighborBirth,
       getIsPlaying: (state) => state.isPlaying,
       getSpeed: (state) => state.speed,
       isEnabled: () => useUiStore.getState().isB0SafetyPauseEnabled,
@@ -57,7 +58,10 @@ export function useRuleSafetyNotifications() {
       subscribe: useInstrumentStore.subscribe,
     });
     const volumeSafety = subscribeToRuleSafety({
-      getHasRisk: (state) => hasZeroNeighborBirth({ birth: state.birth }),
+      getHasRisk: (state) => hasFlashingZeroNeighborBirth(
+        state,
+        getVolumeMaxNeighborCount(state.neighborhoodId),
+      ),
       getIsPlaying: (state) => state.isPlaying,
       getSpeed: (state) => state.speed,
       isEnabled: () => useUiStore.getState().isB0SafetyPauseEnabled,

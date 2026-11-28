@@ -33,7 +33,7 @@ import {
   RULE_NEIGHBORHOODS,
   type RuleNeighborCount,
 } from '../simulation/rules/ruleNeighborhood';
-import { hasZeroNeighborBirth } from '../simulation/rules/ruleSafety';
+import { hasFlashingZeroNeighborBirth } from '../simulation/rules/ruleSafety';
 import type { SeedModeId, SeedRegion } from '../simulation/seeding/seedTypes';
 import {
   activateFixedBrushPatternWithRulePolicy,
@@ -481,7 +481,7 @@ export function PanelToolbar({
         (entry) => entry.stateFamily === family.id,
       ),
     ).map((entry) => ({
-      cautionMessage: hasZeroNeighborBirth(entry)
+      cautionMessage: hasFlashingZeroNeighborBirth(entry, entry.maxNeighborCount)
         ? ZERO_NEIGHBOR_BIRTH_CAUTION.message
         : undefined,
       familyLabel: family.id === 'binary' ? 'B' : 'G',

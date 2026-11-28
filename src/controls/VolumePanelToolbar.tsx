@@ -27,7 +27,7 @@ import {
   getVolumeRulePresets,
 } from '../constants/volumeRulePresets';
 import { formatRuleNotation } from '../simulation/rules/ruleNotation';
-import { hasZeroNeighborBirth } from '../simulation/rules/ruleSafety';
+import { hasFlashingZeroNeighborBirth } from '../simulation/rules/ruleSafety';
 import { isVolumeSeedStochastic } from '../simulation/volume/seeding/volumeSeedPatterns';
 import { VOLUME_SEED_PRESETS } from '../simulation/volume/seeding/volumeSeedPresets';
 import type { VolumeSeedPatternId } from '../simulation/volume/seeding/volumeSeedTypes';
@@ -404,7 +404,7 @@ export function VolumePanelToolbar({
   const ruleMaxNeighborCount = getVolumeMaxNeighborCount(neighborhoodId);
   const ruleToolbarPresets = getVolumeRulePresets(neighborhoodId).map(
     (preset) => ({
-      cautionMessage: hasZeroNeighborBirth(preset)
+      cautionMessage: hasFlashingZeroNeighborBirth(preset, ruleMaxNeighborCount)
         ? ZERO_NEIGHBOR_BIRTH_CAUTION.message
         : undefined,
       familyLabel: preset.stateCount > 2 ? 'G' : 'B',

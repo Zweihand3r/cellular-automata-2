@@ -2,7 +2,7 @@ import {
   getActiveRuleNeighborCount,
   type RuleNeighborCount,
 } from '../../../../simulation/rules/ruleNeighborhood';
-import { hasZeroNeighborBirth } from '../../../../simulation/rules/ruleSafety';
+import { hasFlashingZeroNeighborBirth } from '../../../../simulation/rules/ruleSafety';
 import { useInstrumentStore } from '../../../../state/useInstrumentStore';
 import {
   ZERO_NEIGHBOR_BIRTH_CAUTION,
@@ -28,7 +28,7 @@ export function RuleCountControls() {
         activeCounts={rule.birth}
         caution={{
           ...ZERO_NEIGHBOR_BIRTH_CAUTION,
-          active: hasZeroNeighborBirth(rule),
+          active: hasFlashingZeroNeighborBirth(rule, activeNeighborCount),
         }}
         label="Birth"
         maxActiveCount={activeNeighborCount}

@@ -39,9 +39,10 @@ import {
   type CanvasRecording,
 } from '../simulation/export/canvasRecording';
 import { startSelectionGifRecording } from '../simulation/export/selectionGifRecording';
+import { getVolumeMaxNeighborCount } from '../constants/volumeDefaults';
 import {
-  hasSplitZeroNeighborBirth,
-  hasZeroNeighborBirth,
+  hasFlashingZeroNeighborBirth,
+  hasSplitFlashingZeroNeighborBirth,
 } from '../simulation/rules/ruleSafety';
 import type { GridRect } from '../simulation/selection/gridSelection';
 import { downloadBlob } from '../utilities/downloadUtils';
@@ -486,13 +487,19 @@ function playFromCurrentFrame(instrumentMode: InstrumentMode) {
 
   if (instrumentMode === '3d') {
     const state = useVolumeInstrumentStore.getState();
-    if (state.isPlaying || (safetyPauses && hasZeroNeighborBirth({ birth: state.birth }))) return;
+    if (
+      state.isPlaying
+      || (safetyPauses && hasFlashingZeroNeighborBirth(
+        state,
+        getVolumeMaxNeighborCount(state.neighborhoodId),
+      ))
+    ) return;
     state.togglePlaying();
     return;
   }
 
   const state = useInstrumentStore.getState();
-  if (state.isPlaying || (safetyPauses && hasSplitZeroNeighborBirth(state))) return;
+  if (state.isPlaying || (safetyPauses && hasSplitFlashingZeroNeighborBirth(state))) return;
   state.togglePlaying();
 }
 

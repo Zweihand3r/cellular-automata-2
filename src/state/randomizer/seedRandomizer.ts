@@ -357,6 +357,18 @@ function createRegionPairingSeedPatch(
         )],
         { mutationChance: 0, region: createFullSeedRegion(state.gridMetrics) },
       );
+    // Mirror: noise across the grid; Region B's opposite rule turns its
+    // share into the negative by itself.
+    case 'mirror':
+      return createPresetPoolSeedPatch(
+        state,
+        locks,
+        [withPresetParameters(
+          findSeedPreset('dense-random'),
+          () => ({ density: RANDOMIZER_CONFIG['2d'].regionPairing.mirror.seedDensity }),
+        )],
+        { mutationChance: 0, region: createFullSeedRegion(state.gridMetrics) },
+      );
   }
 }
 

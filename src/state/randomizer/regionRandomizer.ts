@@ -134,6 +134,29 @@ function createRegionPairingSelector(
         wavelength: randomFloat(wavelengthMin, wavelengthMax, random),
       });
     }
+    case 'mirror': {
+      const mirror = RANDOMIZER_CONFIG['2d'].regionPairing.mirror;
+      const angleDegrees = randomInteger(0, 180, random);
+      const position = randomFloat(...mirror.positionRange, random);
+
+      // Region A, the rule's side, is one side of a line or a wave.
+      return random() < mirror.lineChance
+        ? createRuleSplitAnalyticLineSelector({
+            angleDegrees,
+            inverted: false,
+            position,
+          })
+        : createRuleSplitAnalyticWaveSelector({
+            amplitude: randomFloat(...mirror.waveAmplitudeRange, random),
+            angleDegrees,
+            aspect: 'equal',
+            inverted: false,
+            phaseDegrees: randomInteger(0, 359, random),
+            position,
+            unevenness: randomFloat(...mirror.waveUnevennessRange, random),
+            wavelength: randomFloat(...mirror.wavelengthRange, random),
+          });
+    }
   }
 }
 
