@@ -52,7 +52,8 @@ export function RegionsSection({ onRuleConfigOpen }: RegionsSectionProps) {
   const ruleSplitTemporarilyEnabled = useInstrumentStore(
     (state) => state.ruleSplitTemporarilyEnabled,
   );
-  // Temporary regions run for a Regions roll but leave the switch off.
+  // Temporary regions run for a full Regions-focus roll but leave the switch
+  // off.
   const regionsSwitchedOn = ruleSplit.enabled && !ruleSplitTemporarilyEnabled;
   const visualLayers = useInstrumentStore((state) => state.visualLayers);
   const regionBComposition = useInstrumentStore(
@@ -155,7 +156,8 @@ export function RegionsSection({ onRuleConfigOpen }: RegionsSectionProps) {
       />
       {ruleSplitTemporarilyEnabled && (
         <ControlOverrideNote>
-          On for this Regions roll; the next roll turns them off.{' '}
+          Turned on by the Regions focus; randomizing with another focus turns
+          them off.{' '}
           <ControlOverrideNoteButton onClick={() => setRuleSplitEnabled(true)}>
             Keep them on
           </ControlOverrideNoteButton>

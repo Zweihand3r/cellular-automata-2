@@ -10,6 +10,7 @@ import type {
 import type {
   InstrumentRandomizerFocus,
   InstrumentRandomizerFocusSelection,
+  RegionPairingId,
   RegionPairingSelection,
   SharedRandomizerStrategies,
   VisualFamilyStrategySelection,
@@ -65,6 +66,9 @@ export type RandomizerState = {
   // Randomize. Under Any, the Randomizer screen's Rule, Seed, and Visual
   // buttons (and their home-panel shortcuts) reuse it.
   lastUsedFocus: InstrumentRandomizerFocus | null;
+  // The pairing the last Regions roll used (the Pairing shuffle, or a full
+  // roll in the Regions focus), kept for the session only; null until one.
+  lastUsedRegionPairing: RegionPairingId | null;
 
   visualGenerationContext: VisualGenerationContext;
   locks: RandomizerLocks;
@@ -86,8 +90,9 @@ export type RandomizerActions = {
   randomizeVisualSectionInFocus: () => void;
   randomizeRuleSection: () => void;
   randomizeRuleSectionInFocus: () => void;
-  // A Regions roll in one pairing (the Pairing selector's, or any); only
-  // while regions are switched on.
+  // A Regions roll in one pairing (the Pairing selector's, or any). It turns
+  // regions on for good, as a local Regions action, unlike a full roll's
+  // temporary regions.
   randomizeRegionPairing: () => void;
   randomizeRuleForCurrentNeighborhood: () => void;
   randomizeAgeGradient: () => void;

@@ -130,8 +130,13 @@ type RegionPairingRollConfig = {
     islandDensityRange: readonly [min: number, max: number];
     islandScaleRange: readonly [min: number, max: number];
     islandDetailRange: readonly [min: number, max: number];
-    coastAmplitudeRange: readonly [min: number, max: number];
-    coastWavelengthRange: readonly [min: number, max: number];
+    // Wave coastline shapes, picked by weight: each sets its own amplitude
+    // and wavelength ranges.
+    coastWaveShapes: Readonly<Record<'sharp' | 'long' | 'gentle', {
+      weight: number;
+      amplitudeRange: readonly [min: number, max: number];
+      wavelengthRange: readonly [min: number, max: number];
+    }>>;
     coastPositionRange: readonly [min: number, max: number];
     coastUnevennessRange: readonly [min: number, max: number];
     // Noise across the grid: the land fills in solid and the sea settles
@@ -1588,8 +1593,14 @@ export const RANDOMIZER_CONFIG = {
         islandDensityRange: [0.3, 0.45],
         islandScaleRange: [0.14, 0.3],
         islandDetailRange: [0.4, 0.8],
-        coastAmplitudeRange: [0.1, 0.3],
-        coastWavelengthRange: [0.35, 0.65],
+        // Sharp coasts alone all felt alike: long ones keep the amplitude over
+        // about twice the wavelength (broad sweeps), gentle ones keep the
+        // wavelength with little amplitude (a nearly straight, rippled shore).
+        coastWaveShapes: {
+          sharp: { weight: 0.5, amplitudeRange: [0.1, 0.3], wavelengthRange: [0.35, 0.65] },
+          long: { weight: 0.3, amplitudeRange: [0.1, 0.3], wavelengthRange: [0.9, 1.4] },
+          gentle: { weight: 0.2, amplitudeRange: [0.04, 0.08], wavelengthRange: [0.35, 0.65] },
+        },
         coastPositionRange: [-0.2, 0.2],
         // A plain sine coastline reads as artificial; harmonics give it bays
         // and headlands.

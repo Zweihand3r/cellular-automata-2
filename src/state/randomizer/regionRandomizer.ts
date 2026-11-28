@@ -98,25 +98,41 @@ function createRegionPairingSelector(
       const coast = RANDOMIZER_CONFIG['2d'].regionPairing.coast;
 
       // Region A, the land, is the drawn islands or one side of the coast.
-      return random() < coast.islandChance
-        ? createRuleSplitAnalyticClusteredNoiseSelector({
-            aspect: 'equal',
-            density: randomFloat(...coast.islandDensityRange, random),
-            detail: randomFloat(...coast.islandDetailRange, random),
-            inverted: false,
-            scale: randomFloat(...coast.islandScaleRange, random),
-            seedValue: randomInteger(0, 9999, random),
-          })
-        : createRuleSplitAnalyticWaveSelector({
-            amplitude: randomFloat(...coast.coastAmplitudeRange, random),
-            angleDegrees: randomInteger(0, 180, random),
-            aspect: 'equal',
-            inverted: false,
-            phaseDegrees: randomInteger(0, 359, random),
-            position: randomFloat(...coast.coastPositionRange, random),
-            unevenness: randomFloat(...coast.coastUnevennessRange, random),
-            wavelength: randomFloat(...coast.coastWavelengthRange, random),
-          });
+      if (random() < coast.islandChance) {
+        return createRuleSplitAnalyticClusteredNoiseSelector({
+          aspect: 'equal',
+          density: randomFloat(...coast.islandDensityRange, random),
+          detail: randomFloat(...coast.islandDetailRange, random),
+          inverted: false,
+          scale: randomFloat(...coast.islandScaleRange, random),
+          seedValue: randomInteger(0, 9999, random),
+        });
+      }
+
+      const shapes = coast.coastWaveShapes;
+      const shape = shapes[pickWeightedKey(
+        {
+          sharp: shapes.sharp.weight,
+          long: shapes.long.weight,
+          gentle: shapes.gentle.weight,
+        },
+        undefined,
+        random,
+      )];
+
+      const [amplitudeMin, amplitudeMax] = shape.amplitudeRange;
+      const [wavelengthMin, wavelengthMax] = shape.wavelengthRange;
+
+      return createRuleSplitAnalyticWaveSelector({
+        amplitude: randomFloat(amplitudeMin, amplitudeMax, random),
+        angleDegrees: randomInteger(0, 180, random),
+        aspect: 'equal',
+        inverted: false,
+        phaseDegrees: randomInteger(0, 359, random),
+        position: randomFloat(...coast.coastPositionRange, random),
+        unevenness: randomFloat(...coast.coastUnevennessRange, random),
+        wavelength: randomFloat(wavelengthMin, wavelengthMax, random),
+      });
     }
   }
 }

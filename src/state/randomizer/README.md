@@ -213,10 +213,12 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   Each
   pairing draws its own layout, so Seed, Visual, and Rule rolls read the
   board's pairing from it. The Regions panel and the Randomizer screen's
-  Regions section have a Pairing selector (Any or one pairing, persisted as
-  `strategies.regionPairing`) with a shuffle that rolls the whole board as a
-  Regions roll in that pairing, respecting locks; it works only while you
-  have switched regions on, never on temporary ones.
+  Regions section have a Randomize pairing selector (Any or one pairing,
+  persisted as `strategies.regionPairing`) with a shuffle that rolls the
+  whole board as a Regions roll in that pairing, respecting locks. As a
+  local Regions action it switches regions on for good (temporary ones
+  included). Its label shows the pairing the last Regions roll used, as a
+  "Last used: Coast" summary (`lastUsedRegionPairing`, session only).
   Rivers grows a river through a cracks layout (scale 0.3–0.4, thickness
   0.11–0.15; `regionPairing.rivers`) from one spring: a 7–9 cell box of 50%
   noise centred on a crack cell, at least half the crack's thickness in,
@@ -240,7 +242,9 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   land 92–95% solid and nearly still) against the sea (`coast-sea`) on
   clustered-noise islands or a wave coastline with Unevenness 0.6–1, half
   each (`regionPairing.coast`; other wave rolls take Unevenness 0.4–1, since
-  a plain sine reads as artificial), from 75% noise across the grid. The sea is a
+  a plain sine reads as artificial), from 75% noise across the grid. Wave
+  coastlines are sharp (half), long (same amplitude, about twice the
+  wavelength) or gentle (same wavelength, little amplitude). The sea is a
   stylized ocean (Rainzha, Spirals, Flaming Starbows, BelZhab, Fireworks,
   Xtasy) that churns everywhere; surf rules (Star Wars, Bombers), fed by
   the shore, left long trace lines that did not read as sea, so they are

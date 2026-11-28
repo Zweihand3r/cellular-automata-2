@@ -13,8 +13,6 @@ export type VisualRandomizerOption = {
 export type VisualRandomizerControlsProps<TValue extends string> = {
   ariaLabel: string;
   buttonLabel: string;
-  // Disables the shuffle button; the selection stays editable.
-  disabled?: boolean;
   label?: string;
   options: readonly VisualRandomizerOption[];
   summary?: ReactNode;
@@ -26,7 +24,6 @@ export type VisualRandomizerControlsProps<TValue extends string> = {
 export function VisualRandomizerControls<TValue extends string>({
   ariaLabel,
   buttonLabel,
-  disabled = false,
   label = 'Randomize',
   options,
   summary,
@@ -61,7 +58,6 @@ export function VisualRandomizerControls<TValue extends string>({
 
         <Button
           aria-label={buttonLabel}
-          disabled={disabled}
           icon={<Shuffle size={18} strokeWidth={2.25} />}
           onClick={onRandomize}
         />

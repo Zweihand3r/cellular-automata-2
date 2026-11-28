@@ -137,6 +137,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
       visualRandomizerOverride: initialVisualRandomizerOverride,
       layerGradientRolls: { age: null, trails: null },
       lastUsedFocus: null,
+      lastUsedRegionPairing: null,
       randomizeInstrument: () => {
         const { locks, seedLockBehavior } = get();
 
@@ -173,13 +174,15 @@ export const useRandomizerStore = create<RandomizerStore>()(
 
         rollRuleSection(locks, preferCuratedRules, 'random');
       },
-      // Only while you have switched regions on; temporary regions belong to
-      // the roll that ran them.
+      // A local Regions action: it switches regions on for good, unlike a
+      // full Regions-focus roll's temporary regions.
       randomizeRegionPairing: () => {
-        const { ruleSplit, ruleSplitTemporarilyEnabled } = useInstrumentStore.getState();
+        const instrument = useInstrumentStore.getState();
 
-        if (!ruleSplit.enabled || ruleSplitTemporarilyEnabled) {
-          return;
+        // Switches regions on (or keeps temporary ones) before the roll, so
+        // the roll finds them on and leaves them on.
+        if (!instrument.ruleSplit.enabled || instrument.ruleSplitTemporarilyEnabled) {
+          instrument.setRuleSplitEnabled(true);
         }
 
         const { locks, seedLockBehavior, strategies } = get();
@@ -586,6 +589,11 @@ function rollInstrument(
     useInstrumentStore.getState(),
     locks,
   );
+
+  if (focus === 'regions') {
+    set({ lastUsedRegionPairing: pairing });
+  }
+
   const usesFamily = usesVisualFamilyGenerator(
     useInstrumentStore.getState(),
     visualRandomizerOverride,
