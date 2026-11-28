@@ -94,6 +94,29 @@ function createRegionPairingSelector(
         thickness: randomFloat(...rivers.crackThicknessRange, random),
       });
     }
+    case 'coast': {
+      const coast = RANDOMIZER_CONFIG['2d'].regionPairing.coast;
+
+      // Region A, the land, is the drawn islands or one side of the coast.
+      return random() < coast.islandChance
+        ? createRuleSplitAnalyticClusteredNoiseSelector({
+            aspect: 'equal',
+            density: randomFloat(...coast.islandDensityRange, random),
+            detail: randomFloat(...coast.islandDetailRange, random),
+            inverted: false,
+            scale: randomFloat(...coast.islandScaleRange, random),
+            seedValue: randomInteger(0, 9999, random),
+          })
+        : createRuleSplitAnalyticWaveSelector({
+            amplitude: randomFloat(...coast.coastAmplitudeRange, random),
+            angleDegrees: randomInteger(0, 180, random),
+            aspect: 'equal',
+            inverted: false,
+            phaseDegrees: randomInteger(0, 359, random),
+            position: randomFloat(...coast.coastPositionRange, random),
+            wavelength: randomFloat(...coast.coastWavelengthRange, random),
+          });
+    }
   }
 }
 

@@ -205,10 +205,12 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   pairing (`regionPairing` config, [regionPairings.ts](regionPairings.ts))
   names an inside and outside rule role, its own centred, never-inverted
   layout, seeds, recipe and composition weights, and a look that ties Region
-  B to Region A. The pairings are Corona (below) and Rivers (Tree Rings,
-  Wedges, Veins, and Shoreline were tried and left out). Global Regions
-  rolls pick a pairing by `regionPairing.weights` (half each), or keep a
-  locked layout's. Each
+  B to Region A. The pairings are Corona (below), Rivers, and Coast (Tree
+  Rings, Wedges, Veins, and Shoreline were tried and left out). Global
+  Regions rolls pick a pairing by `regionPairing.weights` (about a third
+  each), or keep a locked layout's. A pairing may set its own visual preset
+  odds (`presetChance`, `presetBoosts`); otherwise the Regions focus's apply.
+  Each
   pairing draws its own layout, so Seed, Visual, and Rule rolls read the
   board's pairing from it. The Regions panel and the Randomizer screen's
   Regions section have a Pairing selector (Any or one pairing, persisted as
@@ -234,6 +236,17 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   DryLife), busiest on the banks, takes Corona's surface look; overgrowth
   (Coral, Slow Blob, Shoots and Roots) fills the land, drawn in Base as a dim
   tint of the river's strongest colour.
+  Coast sets solid land (`coast-land`: Bugs or Slow Blob, which hold the
+  land 92–95% solid and nearly still) against the sea (`coast-sea`) on
+  clustered-noise islands or a wave coastline, half each
+  (`regionPairing.coast`), from 75% noise across the grid. The sea is a
+  stylized ocean (Rainzha, Spirals, Flaming Starbows, BelZhab, Fireworks,
+  Xtasy) that churns everywhere; surf rules (Star Wars, Bombers), fed by
+  the shore, left long trace lines that did not read as sea, so they are
+  not used. Region B matches Region A's layers, so the land holds
+  its Age colour and the waves show in the same layers; the look is
+  Islands' recipes without Contour, with the coastal-map presets on about a
+  third of rolls.
   Corona is a sun grown inside a centred circle 25–50% of
   the shorter grid side across (`region.equalAreaChance` and
   `equalAreaSideRange`), small enough to read as a sun against a sea of

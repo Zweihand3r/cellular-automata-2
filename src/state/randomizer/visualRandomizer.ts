@@ -350,7 +350,14 @@ function createRandomVisualPatch(
           ageGradientStops,
           familyPatch.backgroundColor ?? state.backgroundColor,
         )
-      : {};
+      : pairingLook === 'matched'
+        ? {
+            regionBComposition: {
+              matchesRegionA: true,
+              visualLayers: { ...regionAVisualLayers },
+            },
+          }
+        : {};
 
   return {
     ...familyPatch,

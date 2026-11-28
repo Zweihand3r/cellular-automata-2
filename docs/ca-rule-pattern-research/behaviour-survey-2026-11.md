@@ -591,6 +591,39 @@ cracks, with bare ground, riverbank life, or overgrowth outside. Through the
 store (300×200, 150 rolls) every spring landed in a crack, and 20 boards
 grown 800 steps reached 86–100% of all crack cells.
 
+## Coast survey (2026-11-28)
+
+Solid land (Majority Vote, Coral, Slow Blob, Bugs) inside clustered-noise
+islands, an archipelago, a wave coastline, and an uneven coastline, against
+ten excitable sea rules, at 300×200 for 600 steps, from 35%, 55%, and 75%
+noise across the grid and from noise in the land alone (640 runs). Shoreline
+had failed because domain land keeps moving; solid land gives the sea a
+fixed shore whose cells always count as live neighbours.
+
+**Land.** Bugs and Slow Blob held the land 92–95% solid and nearly still;
+Majority Vote and Coral left it patchier. Dense noise everywhere seeds the
+land as well as noise in the land alone.
+
+**Sea.** The Waves rules (Rainzha, Spirals, Flaming Starbows, BelZhab,
+Fireworks, Xtasy) churned the whole sea, 60–90% of cells changing near the
+shore and far out alike: a stylized ocean that ignores the coast. Star Wars,
+Brian's Brain, Brain 6, and Bombers kept the sea dark and were three to four
+times busier at the shore than far out, steady from step 300 to 600; with
+only the land seeded and the sea empty, the sea filled with the same
+activity, so the shore drives it. In renders Star Wars and Bombers read as
+surf; Brian's Brain and Brain 6 as scattered sparks.
+
+**Layouts.** Clustered noise already draws natural islands and archipelagos.
+Two extra sine harmonics on the wave coastline gave saw teeth, and gentler
+ones headlands that still looked angular, so the coastline stays the
+current wave layout.
+
+Coast is now a Regions pairing: Bugs or Slow Blob land against the six
+ocean rules, on islands or a coastline. Through the store (150 rolls, 12
+boards grown 400 steps) the land held 83–96% solid and ocean seas changed
+56–65% of their cells. Star Wars and Bombers surf was tried in the app and
+dropped: its long trace lines did not read as sea.
+
 ## Appendix: per-preset measures
 
 Box seed: growth at steps 100/300/600, then alive, activity, and period per

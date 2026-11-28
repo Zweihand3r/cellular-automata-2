@@ -4,6 +4,7 @@ import {
 } from '../../constants/randomizerConfig';
 import type { VisualCompositionId } from '../../constants/visualCompositions';
 import type { VisualFamilyStrategyId } from '../../constants/visualPresets';
+import type { VisualPresetId } from '../../constants/visualFamilyPresets';
 import { pickWeightedKey, type Weights } from '../../utilities/randomUtils';
 import type { InstrumentState } from '../instrument/instrumentTypes';
 import { hasCoronaBoilingRule } from './coronaLook';
@@ -19,15 +20,17 @@ import type {
 
 // A Regions pairing: two rule roles across one layout, with its own seeds and
 // look (`regionPairing` in randomizerConfig.ts). Each pairing draws its own
-// layout (Corona an ellipse, Rivers cracks), so Seed, Visual, and Rule rolls
-// read the board's pairing from its layout; only full rolls, which roll the
-// layout, pick one.
+// layout (Corona an ellipse, Rivers cracks, Coast clustered noise or a wave
+// coastline), so Seed, Visual, and Rule rolls read the board's pairing from
+// its layout; only full rolls, which roll the layout, pick one.
 type RegionPairing = {
   insideRole: InstrumentRuleRollRole;
   outsideRole: InstrumentRuleRollRole;
   look: RegionPairingLook;
   compositionWeights: Weights<VisualCompositionId>;
   familyStrategyWeights: Weights<VisualFamilyStrategyId>;
+  presetChance?: number;
+  presetBoosts?: Partial<Record<VisualPresetId, number>>;
 };
 
 const PAIRINGS: Readonly<Record<RegionPairingId, RegionPairing>> =
@@ -43,6 +46,9 @@ export function inferRegionPairing(
   switch (state.ruleSplit.selector.layout) {
     case 'cracks':
       return 'rivers';
+    case 'clustered-noise':
+    case 'wave':
+      return 'coast';
     default:
       return 'corona';
   }
@@ -105,6 +111,24 @@ export function filterRecipeWeights(
       recipes.includes(strategy as VisualFamilyStrategyId) ? weight : 0,
     ]),
   ) as Weights<VisualFamilyStrategyId>;
+}
+
+// Visual preset odds: a Regions roll's pairing's when it sets them,
+// otherwise the focus's.
+export function getFocusPresetSettings(
+  focus: InstrumentRandomizerFocus,
+  pairing: RegionPairingId,
+): {
+  presetChance: number;
+  presetBoosts: Partial<Record<VisualPresetId, number>>;
+} {
+  const { visual } = RANDOMIZER_CONFIG['2d'];
+  const regionPairing = focus === 'regions' ? PAIRINGS[pairing] : undefined;
+
+  return {
+    presetChance: regionPairing?.presetChance ?? visual.presetChance[focus],
+    presetBoosts: regionPairing?.presetBoosts ?? visual.presetBoosts[focus],
+  };
 }
 
 // Recipe and composition weights: a Regions roll's pairing's, otherwise the

@@ -105,9 +105,10 @@ type SeedRollConfig<Pattern extends string> = {
 };
 
 // How a pairing ties Region B's look to Region A's: Corona's surface (Base in
-// the Age gradient's held end colour, or Age on a closed loop), or Rivers',
-// which follows the outside rule (bare ground, banks, or overgrowth).
-export type RegionPairingLook = 'surface' | 'rivers';
+// the Age gradient's held end colour, or Age on a closed loop), Rivers',
+// which follows the outside rule (bare ground, banks, or overgrowth), or
+// matched layers (Coast: land by age, the sea's waves by the same layers).
+export type RegionPairingLook = 'surface' | 'rivers' | 'matched';
 type RegionPairingRollConfig = {
   // Global Regions rolls pick a pairing by these.
   weights: Weights<RegionPairingId>;
@@ -117,7 +118,25 @@ type RegionPairingRollConfig = {
     look: RegionPairingLook;
     compositionWeights: Weights<VisualCompositionId>;
     familyStrategyWeights: Weights<VisualFamilyStrategyId>;
+    // Visual presets for the pairing; omitted uses the Regions focus's.
+    presetChance?: number;
+    presetBoosts?: Partial<Record<VisualPresetId, number>>;
   }>;
+  // Coast: solid land against the sea, on islands or a coastline.
+  coast: {
+    // Share of rolls on clustered-noise islands; the rest take a wave
+    // coastline. Fractions as in the region controls.
+    islandChance: number;
+    islandDensityRange: readonly [min: number, max: number];
+    islandScaleRange: readonly [min: number, max: number];
+    islandDetailRange: readonly [min: number, max: number];
+    coastAmplitudeRange: readonly [min: number, max: number];
+    coastWavelengthRange: readonly [min: number, max: number];
+    coastPositionRange: readonly [min: number, max: number];
+    // Noise across the grid: the land fills in solid and the sea settles
+    // into its own pattern.
+    seedDensity: number;
+  };
   // Rivers: a river grown through cracks from one spring.
   rivers: {
     crackScaleRange: readonly [min: number, max: number];
@@ -722,6 +741,14 @@ const CORONA_FAMILY_STRATEGY_WEIGHTS = {
   ember: 0,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
+// Coast: Islands' recipes (land by age, water by trails) without Contour,
+// whose streaks flicker on a churning sea; its share goes to Tide.
+const COAST_FAMILY_STRATEGY_WEIGHTS = {
+  ...ISLANDS_FAMILY_STRATEGY_WEIGHTS,
+  contour: 0,
+  tide: 0.18,
+} as const satisfies Weights<VisualFamilyStrategyId>;
+
 // Rivers: the river fills its cracks in birth order and then holds, so Age
 // bands outward from the spring and Scan and Contour streaks run downstream.
 // Ember and Afterimage (Age fades from a colour) carry lava, which keeps
@@ -1052,6 +1079,9 @@ export const RANDOMIZER_CONFIG = {
         'rivers-inside': { curated: 1, variation: 0, procedural: 0 },
         'rivers-lava': { curated: 1, variation: 0, procedural: 0 },
         'rivers-outside': { curated: 1, variation: 0, procedural: 0 },
+        // Coast's roles are curated lists (coast survey).
+        'coast-land': { curated: 1, variation: 0, procedural: 0 },
+        'coast-sea': { curated: 1, variation: 0, procedural: 0 },
       },
       neighborhoodWeights: {
         random: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
@@ -1081,6 +1111,8 @@ export const RANDOMIZER_CONFIG = {
         'rivers-inside': { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
         'rivers-lava': { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
         'rivers-outside': { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
+        'coast-land': { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
+        'coast-sea': { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
       },
       stateFamilyWeights: {
         random: RANDOM_STATE_FAMILY_WEIGHTS,
@@ -1108,6 +1140,9 @@ export const RANDOMIZER_CONFIG = {
         'rivers-inside': DEFAULT_STATE_FAMILY_WEIGHTS,
         'rivers-lava': DEFAULT_STATE_FAMILY_WEIGHTS,
         'rivers-outside': DEFAULT_STATE_FAMILY_WEIGHTS,
+        // Unused: Coast's roles are curated only.
+        'coast-land': DEFAULT_STATE_FAMILY_WEIGHTS,
+        'coast-sea': DEFAULT_STATE_FAMILY_WEIGHTS,
       },
       stateCountBandWeights: {
         random: RANDOM_STATE_COUNT_BAND_WEIGHTS,
@@ -1133,6 +1168,8 @@ export const RANDOMIZER_CONFIG = {
         'rivers-inside': DEFAULT_STATE_COUNT_BAND_WEIGHTS,
         'rivers-lava': DEFAULT_STATE_COUNT_BAND_WEIGHTS,
         'rivers-outside': DEFAULT_STATE_COUNT_BAND_WEIGHTS,
+        'coast-land': DEFAULT_STATE_COUNT_BAND_WEIGHTS,
+        'coast-sea': DEFAULT_STATE_COUNT_BAND_WEIGHTS,
       },
       proceduralProfileWeights: {
         random: OPEN_PROCEDURAL_PROFILE_WEIGHTS,
@@ -1192,6 +1229,9 @@ export const RANDOMIZER_CONFIG = {
         'rivers-inside': OPEN_PROCEDURAL_PROFILE_WEIGHTS,
         'rivers-lava': OPEN_PROCEDURAL_PROFILE_WEIGHTS,
         'rivers-outside': OPEN_PROCEDURAL_PROFILE_WEIGHTS,
+        // Unused: Coast's roles are curated only.
+        'coast-land': OPEN_PROCEDURAL_PROFILE_WEIGHTS,
+        'coast-sea': OPEN_PROCEDURAL_PROFILE_WEIGHTS,
       },
       // Circuit Genesis grows a crisp picture from nearly any vertical or
       // horizontal seed, so Geometric picks it on about a third of its
@@ -1279,6 +1319,16 @@ export const RANDOMIZER_CONFIG = {
         // ground); life-like rules gather on the banks (20-26% dense, busy)
         // and thin out away from them (7-10%); Coral, Slow Blob, and Shoots
         // and Roots overgrow the land (70-97%).
+        // Coast survey (300×200 islands and coastlines, 75% noise, 600
+        // steps): Bugs and Slow Blob held the land 92-95% solid and nearly
+        // still. At sea, the Waves rules churn the whole sea into a stylized
+        // ocean (60-90% of cells changing everywhere). Star Wars and Bombers
+        // fed surf off the shore instead, but left long trace lines that do
+        // not read as sea, so Coast's sea is the Waves rules alone.
+        'coast-land': ['bugs', 'slow-blob'],
+        'coast-sea': [
+          'rainzha', 'spirals', 'flaming-starbows', 'belzhab', 'fireworks', 'xtasy',
+        ],
         'rivers-outside': [
           'majority-vote', 'conway', 'high-life', 'dry-life',
           'coral', 'slow-blob', 'shoots-and-roots',
@@ -1502,7 +1552,7 @@ export const RANDOMIZER_CONFIG = {
     // Corona is the only pairing; Tree Rings, Wedges, Veins, and Shoreline
     // were surveyed and left out (behaviour survey, Region pairing survey).
     regionPairing: {
-      weights: { corona: 0.5, rivers: 0.5 },
+      weights: { corona: 0.34, rivers: 0.33, coast: 0.33 },
       pairings: {
         corona: {
           insideRole: 'regions',
@@ -1518,6 +1568,29 @@ export const RANDOMIZER_CONFIG = {
           compositionWeights: RIVERS_COMPOSITION_WEIGHTS,
           familyStrategyWeights: RIVERS_FAMILY_STRATEGY_WEIGHTS,
         },
+        // Islands' look and coastal-map presets suit land against water.
+        coast: {
+          insideRole: 'coast-land',
+          outsideRole: 'coast-sea',
+          look: 'matched',
+          compositionWeights: ISLANDS_COMPOSITION_WEIGHTS,
+          familyStrategyWeights: COAST_FAMILY_STRATEGY_WEIGHTS,
+          presetChance: 0.4,
+          presetBoosts: {
+            'ocean-current-family': 2,
+            'coastal-map': 48, 'tropical-coast': 48, 'arid-coast': 48, 'arctic-coast': 48,
+          },
+        },
+      },
+      coast: {
+        islandChance: 0.5,
+        islandDensityRange: [0.3, 0.45],
+        islandScaleRange: [0.14, 0.3],
+        islandDetailRange: [0.4, 0.8],
+        coastAmplitudeRange: [0.1, 0.3],
+        coastWavelengthRange: [0.35, 0.65],
+        coastPositionRange: [-0.2, 0.2],
+        seedDensity: 75,
       },
       // River survey: fine cracks (scale 0.2) stalled nearly every river;
       // scales 0.3-0.4 at thickness 0.12-0.14 filled.

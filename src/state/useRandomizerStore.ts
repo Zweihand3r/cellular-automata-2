@@ -32,6 +32,7 @@ import {
 } from './randomizer/focusSupport';
 import {
   filterRecipeWeights,
+  getFocusPresetSettings,
   getFocusVisualWeights,
   getKeptInsideRecipeFilter,
   getRegionRuleRoles,
@@ -526,15 +527,13 @@ function createGlobalVisualGeneration(
   recipeFilter: readonly VisualFamilyStrategyId[] | undefined,
   pairing: RegionPairingId,
 ) {
-  const visual = RANDOMIZER_CONFIG['2d'].visual;
   const recipeWeights = getFocusVisualWeights(focus, pairing).familyStrategyWeights;
 
   return createGlobalVisualFamilyPlan({
     backgroundColor: resolveVisualFamilyBackground(locks.backgroundColor),
     backgroundLocked: locks.backgroundColor,
     keptPalette: getKeptPalette(locks, palette),
-    presetBoosts: visual.presetBoosts[focus],
-    presetChance: visual.presetChance[focus],
+    ...getFocusPresetSettings(focus, pairing),
     recipeWeights: focus === 'regions' && recipeFilter
       ? filterRecipeWeights(recipeWeights, recipeFilter)
       : recipeWeights,

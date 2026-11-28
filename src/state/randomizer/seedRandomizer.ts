@@ -345,6 +345,18 @@ function createRegionPairingSeedPatch(
       return createCoronaSeedPatch(state, locks);
     case 'rivers':
       return createRiversSeedPatch(state, locks);
+    // Coast: dense noise across the grid, from which the land fills in solid
+    // and the sea settles into its waves.
+    case 'coast':
+      return createPresetPoolSeedPatch(
+        state,
+        locks,
+        [withPresetParameters(
+          findSeedPreset('dense-random'),
+          () => ({ density: RANDOMIZER_CONFIG['2d'].regionPairing.coast.seedDensity }),
+        )],
+        { mutationChance: 0, region: createFullSeedRegion(state.gridMetrics) },
+      );
   }
 }
 

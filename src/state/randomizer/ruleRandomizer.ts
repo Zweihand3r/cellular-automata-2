@@ -111,6 +111,9 @@ const FOCUS_CURATED_RULE_TRAITS: Readonly<
   'rivers-inside': [],
   'rivers-lava': [],
   'rivers-outside': [],
+  // Coast's roles are their `rule.curatedPresetIds` lists.
+  'coast-land': [],
+  'coast-sea': [],
 };
 
 // Rule shuffles follow the Randomize selector and keep the neighbourhood.
