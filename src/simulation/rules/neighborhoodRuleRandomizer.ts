@@ -19,7 +19,8 @@ export type NativeRuleProfileId =
   | 'traces'
   | 'unshaped'
   | 'waves'
-  | 'worms';
+  | 'worms'
+  | 'microbes';
 
 export type VolumeRuleProfileId =
   | 'cloud'
@@ -136,6 +137,10 @@ function createRuleForProfile(
 
   if (profile === 'worms') {
     return createWormsRule();
+  }
+
+  if (profile === 'microbes') {
+    return createMicrobesRule();
   }
 
   if (profile === 'domain') {
@@ -403,6 +408,22 @@ function createWormsRule() {
       3, 4, 6, 7,
       ...(rollChance(0.5) ? [8] : []),
     ] as RuleNeighborCount[],
+  };
+}
+
+// Walled cells in Moore 8 (microbe survey), modelled on Walled Cities
+// (B45678/S2345) and Lava (B45678/S12345/C8): birth at 4 and 5 (4 alone
+// always died), sometimes 6, 7, or 8; survival at 2 to 5, sometimes 0, 1, 6,
+// or 8, and rarely 7, which merged cells into one mass about half the time.
+// From sparse clusters 81% of rolls kept separate cells with busy insides.
+function createMicrobesRule() {
+  return {
+    birth: [4, 5, ...[6, 7, 8].filter(() => rollChance(0.5))] as RuleNeighborCount[],
+    survival: dedupeSortCounts([
+      2, 3, 4, 5,
+      ...[0, 1, 6, 8].filter(() => rollChance(0.4)),
+      ...(rollChance(0.15) ? [7] : []),
+    ] as RuleNeighborCount[]),
   };
 }
 

@@ -31,7 +31,7 @@ A family with N presets of weight W has total weight N × W; this is not a fixed
 marginal family share. Adding a preset changes its effective probability.
 
 Seed adapters own focus subsets (Structured, Kaleidoscope, Organic, Maze, Bloom,
-Circuit, Traces, Islands, Waves, Geometric, Worms, and Volume's Structured, Kaleidoscope, Organic,
+Circuit, Traces, Islands, Waves, Geometric, Worms, Microbes, and Volume's Structured, Kaleidoscope, Organic,
 Crystal, Bursts, and Fractals) and lock targets. Resolve variant/pattern/source
 fallback pools before weighting. A nonempty all-zero pool is a configuration
 error, including for locked patterns; never relax a target or expand focus
@@ -69,7 +69,7 @@ shape seeds, regions, and visuals. Structured orders them, Kaleidoscope keeps
 them symmetric, and Organic softens them. A Form can therefore grow a maze or
 waves; only Patterns promise a behaviour. Regions arranges two rules instead
 (see its entry below). Patterns (Maze, Bloom, Circuit, Traces, Islands,
-Waves, Geometric, Worms) shape every unlocked section toward one kind of behaviour. No
+Waves, Geometric, Worms, Microbes) shape every unlocked section toward one kind of behaviour. No
 focus bypasses locks or retained fixed/image seeds, and only Regions runs
 regions you have not switched on, temporarily.
 2D offers Any (the default, a matched roll), Random, and both groups; Volume
@@ -82,7 +82,7 @@ Any picks one focus for each Randomize and Force Randomize by fixed shares: each
 focus gets its pool's weight in `anyFocusGroupWeights` split evenly over the
 whole pool (Random alone 1, Forms 3, Patterns 4, so Random comes up one
 Randomize in eight, each of the four Forms about one in eleven, and each
-Pattern one in sixteen; in Volume, Random, each
+Pattern one in eighteen; in Volume, Random, each
 Form, and each Pattern (Crystal, Bursts, Fractals) come up one Randomize in
 seven where all are supported). Both instruments share the picking
 ([anyFocus.ts](anyFocus.ts)). Focuses that do not support the neighbourhood the roll keeps then drop out and
@@ -112,7 +112,7 @@ weight ([focusSupport.ts](focusSupport.ts)); Random and the Forms support every
 one, custom masks included, except that Kaleidoscope needs a custom mask to be
 mirror-symmetric (left-right and top-bottom), and Regions, whose Corona pairs
 Moore 8 presets, supports Moore 8 only, like a Pattern. Maze, Bloom, Circuit,
-Traces, Waves, Geometric, and Worms support Moore 8 only, and Islands the four
+Traces, Waves, Geometric, Worms, and Microbes support Moore 8 only, and Islands the four
 standard neighbourhoods. A free
 neighbourhood is drawn from those weights, so it is always supported. A roll
 that keeps an unsupported one uses Random for every section it rolls (rule,
@@ -189,18 +189,33 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   (`rule.focusRuleBlends`): domain rules (Anneal, Day & Night, Holstein,
   and the `domain` profile) in Islands' neighbourhoods, when the
   neighbourhood is free or a kept one Islands supports. SediMental comes
-  only from Islands' own preset share, so the blend never picks it. Seeds
-  are clustered noise (Soft Clusters, Large Islands, Cloud Gaps, with the
-  usual parameter mutation); when every active rule treats live and dead
-  cells alike (a domain rule), the roll leaves out Cloud Gaps, whose land
-  the dead grid edge eats within about 1,000 steps. Region layouts favour
-  clustered noise, marble, and cracks, with soft waves, ellipses, and
+  only from Islands' own preset share, so the blend never picks it. Before
+  that blend, 25% of rule rolls pick one of Microbes' soft-bodied presets
+  outright (`rule.focusPresetShares`): Amoeba, Dance, Bacteria, or
+  Diamoeba, so rolls are about a quarter microbes, 30% domain rules, and
+  45% open. Seeds are clustered noise (Soft Clusters, Large Islands, Cloud
+  Gaps, with the usual parameter mutation); when every active rule treats
+  live and dead cells alike (a domain rule), the roll leaves out Cloud
+  Gaps, whose land the dead grid edge eats within about 1,000 steps. The
+  microbe presets take seeds Microbes never uses (`seed.organic`), so
+  they grow pictures of their own: one specimen, noise in a centred box
+  24–40% of the shorter side (a petri-dish Bacteria colony with growth
+  rings, a round spreading Dance colony, a lone wandering Amoeba, a solid
+  Diamoeba), or, for Amoeba on 60% of its rolls, Organic's clustered
+  presets, where it grows a slime-mould network, and for Diamoeba on half,
+  Cloud Gaps, where it grows large rounded plates. These seeds skip
+  mutation, and an inverted seed flips their density (inverted, Bacteria
+  and Diamoeba flood). Organic's looks stay as they are: trails fill the
+  microbes' churning insides, so bodies read as solid, softly glowing
+  blobs with a halo edge, where Microbes shows grainy bodies by Age. Region
+  layouts favour clustered noise, marble, and cracks, with soft waves, ellipses, and
   rings; no straight or angular cuts. Visuals colour both sides with mostly
   looping, smooth gradients (Plasma, Loop/Fade, Cycle). Domain rules keep
   the seed's blobs as land and sea; other rules soon reshape it, so there
-  the organic character lives mainly in the regions and visuals. Presets
-  tagged `organic` mostly flood or stay dense (only Amoeba keeps organic
-  blobs), so they are not favoured.
+  the organic character lives mainly in the regions and visuals. The
+  `organic` trait is not favoured: its presets mostly flood or stay dense
+  from Organic's own seeds; the shared microbe presets keep their bodies
+  because they take seeds of their own.
 - **Regions (2D, Form):** pairs two rules across a region layout. Each
   pairing (`regionPairing` config, [regionPairings.ts](regionPairings.ts))
   names an inside and outside rule role, its own never-inverted layout,
@@ -683,6 +698,38 @@ lines were too few, and Living on the Edge, Wanderers, SoftFreeze, and
 Prairie on Fire passed the length test as churning blobs. The earlier Worms
 focus (2026-11-26) measured crawling, so only Worms and Rake qualified, and
 was dropped as too narrow.
+- **Microbes (2D):** separate living bodies, not land and sea: amoebas,
+  bacterial colonies, and walled cells with busy insides that roam, grow,
+  and merge. Curated anchors are a list (`rule.curatedPresetIds`): Amoeba
+  and Dance (ragged roaming colonies), Bacteria (round colonies that grow
+  and merge), Diamoeba (solid amoebas), Lava and Walled Cities (walled cells
+  and rods), and Gems (round grainy cells); curated picks take Lava, the
+  one Generations preset, as often as each binary one. Procedural is the
+  `microbes` profile, walled cells modelled on Walled Cities and Lava (birth
+  at 4 and 5, sometimes 6, 7, or 8; survival at 2 to 5, sometimes 0, 1, 6,
+  or 8, rarely 7), binary or 3 to 8 states. Moore 8 only; Variations are
+  off. Seeds are a few clusters of noise on the full grid without mutation
+  (`seed.microbes`), by Region A's rule: fine noise floods or dies under
+  most of these rules. Visuals lead with Age, with Refractory where the
+  rule has it, and never Trails; recipes are smooth and looping, as for
+  Organic, with Wake's ring behind growing colonies. Region layouts are
+  organic, as for Organic. Organic shares the soft-bodied presets (Amoeba,
+  Dance, Bacteria, Diamoeba) with seeds and looks of its own (see Organic).
+
+Microbe survey (2026-11-28, offline, 320×180, 900–1,000 steps): every preset
+in every neighbourhood from fine noise (10–50%) and clustered noise (15–35%
+at scale 6–8). Bodies were measured on 4×4-cell blocks (busy with 5+ live
+cells) so grainy bodies count; a board passed with at least one blob of 5+
+blocks per 10,000 cells, no blob over 30% of the grid, 3–60% occupied, and
+2–60% of busy blocks changing over 10 steps. Renders kept Amoeba, Dance,
+Bacteria, Diamoeba, Lava, Walled Cities, Gems, and Nova, but Nova's glowing
+blobs looked too static in the app and were dropped; Virus boils, Never
+Happy freezes, Castles, Shoots and Roots, and Geology flood or fade, and
+Pictures' bodies are rectangles. Moore 24's Minibugs and Pigs died from
+every seed. A random Moore 8 search (720 rules, births from 3 or 4) found
+microbe boards only with birth at 4 and 5 and survival around 2 to 5; the
+profile built on that kept separate cells in 81% of 150 rolls from 22–28%
+noise at scale 8. Seed ranges per preset are in `seed.microbes`.
 
 Bloom at 256×144, 500 steps (1,452 runs, every `blooming` preset from every
 former seed preset in square and wide boxes): rules that birth from three

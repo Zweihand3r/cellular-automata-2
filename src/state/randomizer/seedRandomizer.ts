@@ -4,8 +4,9 @@ import {
   type GeometricOutlineShape,
   type GeometricRuleSeeds,
   type GeometricSeedKind,
+  type OrganicMicrobeSeed,
+  type RuleNoiseSeed,
   type StructuredSeedKind,
-  type WormsRuleSeed,
 } from '../../constants/randomizerConfig';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import {
@@ -267,7 +268,7 @@ const STRUCTURED_OUTLINE_PRESETS = [
 const NESTED_DIAMONDS_PRESET = findSeedPreset('nested-diamonds');
 const CHECKER_BLOCKS_PRESET = findSeedPreset('checker-blocks');
 
-// Bases for Islands' and Worms' seeds.
+// Bases for Islands', Worms', Microbes', and Organic's microbe seeds.
 const SOFT_CLUSTERS_PRESET = findSeedPreset('soft-clusters');
 const SPARSE_RANDOM_PRESET = findSeedPreset('sparse-random');
 const BULLSEYE_PRESET = findSeedPreset('bullseye');
@@ -311,13 +312,7 @@ export function createFocusSeedPatch(
     case 'kaleidoscope':
       return createKaleidoscopeSeedPatch(state, locks);
     case 'organic':
-      return createPresetPoolSeedPatch(
-        state,
-        locks,
-        activeRulesSwapLiveAndDead(state)
-          ? ORGANIC_DOMAIN_SEED_PRESETS
-          : ORGANIC_SEED_PRESETS,
-      );
+      return createOrganicSeedPatch(state, locks);
     case 'maze':
       return createMazeSeedPatch(state, locks);
     case 'bloom':
@@ -334,6 +329,13 @@ export function createFocusSeedPatch(
       return createGeometricSeedPatch(state, locks);
     case 'worms':
       return createWormsSeedPatch(state, locks);
+    case 'microbes':
+      return createRuleNoiseSeedPatch(
+        state,
+        locks,
+        RANDOMIZER_CONFIG['2d'].seed.microbes.ruleSeeds,
+        RANDOMIZER_CONFIG['2d'].seed.microbes.proceduralSeed,
+      );
     case 'regions':
       return createRegionPairingSeedPatch(state, locks);
   }
@@ -733,26 +735,109 @@ function createIslandsSeedPatch(
   });
 }
 
+// Organic seeds clustered noise. Domain rules leave out Cloud Gaps, and the
+// microbe presets Organic shares take their own seeds (`seed.organic`).
+function createOrganicSeedPatch(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+): Partial<InstrumentState> {
+  const microbeSeeds: Readonly<Record<string, OrganicMicrobeSeed | undefined>> =
+    RANDOMIZER_CONFIG['2d'].seed.organic.microbeSeeds;
+  const presetId = state.rulePresetSource?.id ?? '';
+  const microbeSeed = Object.hasOwn(microbeSeeds, presetId)
+    ? microbeSeeds[presetId]
+    : undefined;
+
+  if (microbeSeed) {
+    return createOrganicMicrobeSeedPatch(state, locks, microbeSeed);
+  }
+
+  return createPresetPoolSeedPatch(
+    state,
+    locks,
+    activeRulesSwapLiveAndDead(state)
+      ? ORGANIC_DOMAIN_SEED_PRESETS
+      : ORGANIC_SEED_PRESETS,
+  );
+}
+
+// A microbe preset under Organic: one of Organic's clustered presets on the
+// full grid, or one specimen in a small centred box, without mutation, which
+// could take the density where the rule floods or dies. An inverted seed
+// flips the density, so the live share holds.
+function createOrganicMicrobeSeedPatch(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+  seed: OrganicMicrobeSeed,
+): Partial<InstrumentState> {
+  const flip = (density: number) => (state.seedInverted ? 100 - density : density);
+
+  if (rollChance(seed.clusterChance)) {
+    const presets = ORGANIC_SEED_PRESETS
+      .filter((preset) => seed.clusterPresetIds.includes(preset.id))
+      .map((preset) => withPresetParameters(preset, (gridMetrics) => ({
+        density: flip(Number(preset.parameters(gridMetrics).density)),
+      })));
+
+    return createPresetPoolSeedPatch(state, locks, presets, {
+      mutationChance: 0,
+      region: createFullSeedRegion(state.gridMetrics),
+    });
+  }
+
+  const { specimenSideRange } = RANDOMIZER_CONFIG['2d'].seed.organic;
+  const side = Math.round(
+    getShorterSide(state.gridMetrics) * randomFloat(...specimenSideRange),
+  );
+  const density = randomInteger(...seed.specimenDensityRange);
+  const preset = withPresetParameters(SPARSE_RANDOM_PRESET, () => ({
+    density: flip(density),
+    scale: 1,
+  }));
+
+  return createPresetPoolSeedPatch(state, locks, [preset], {
+    mutationChance: 0,
+    region: createCentredSeedRegion(
+      state.gridMetrics,
+      Math.round(side * randomFloat(1, 1.3)),
+      side,
+    ),
+  });
+}
+
 // Worms seed noise tuned to the rule (`seed.worms`): long worms thin out
 // into a few long bodies from sparse noise and knot into networks from dense
 // noise, crawling crowds keep moving at any density, and Caterpillars grows
-// its worms from a few sparse clusters. An inverted seed flips the density,
-// so the live share holds. Rolls read the rule they just rolled; Seed rolls
-// read the current one.
+// its worms from a few sparse clusters. Procedural rules surviving at 7 are
+// crawlers.
 function createWormsSeedPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
 ): Partial<InstrumentState> {
   const config = RANDOMIZER_CONFIG['2d'].seed.worms;
-  const ruleSeeds: Readonly<Record<string, WormsRuleSeed | undefined>> =
-    config.ruleSeeds;
-  const presetId = state.rulePresetSource?.id ?? '';
   const survival: readonly number[] = state.rule.survival;
-  const ruleSeed = Object.hasOwn(ruleSeeds, presetId)
+
+  return createRuleNoiseSeedPatch(
+    state,
+    locks,
+    config.ruleSeeds,
+    survival.includes(7) ? config.crawlerSeed : config.longSeed,
+  );
+}
+
+// Noise tuned to Region A's preset (Worms, Microbes), or the fallback for
+// other rules. An inverted seed flips the density, so the live share holds.
+// Rolls read the rule they just rolled; Seed rolls read the current one.
+function createRuleNoiseSeedPatch(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+  ruleSeeds: Readonly<Record<string, RuleNoiseSeed | undefined>>,
+  fallback: RuleNoiseSeed,
+): Partial<InstrumentState> {
+  const presetId = state.rulePresetSource?.id ?? '';
+  const seed = (Object.hasOwn(ruleSeeds, presetId)
     ? ruleSeeds[presetId]
-    : undefined;
-  const seed: WormsRuleSeed = ruleSeed
-    ?? (survival.includes(7) ? config.crawlerSeed : config.longSeed);
+    : undefined) ?? fallback;
   const density = randomInteger(...seed.densityRange);
   const scale = seed.scaleRange ? randomInteger(...seed.scaleRange) : 1;
   const preset = withPresetParameters(SPARSE_RANDOM_PRESET, () => ({

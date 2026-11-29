@@ -66,13 +66,21 @@ export type FocusRuleBlend = {
   chance: number;
   excludedPresetIds: readonly string[];
 };
-// A worm rule's noise: density, scale in cells (fine noise when omitted),
-// and the share of rolls that seed a centred box of half the grid's area
-// instead of the full grid.
-export type WormsRuleSeed = {
+// A rule's noise seed (Worms, Microbes): density, scale in cells (fine noise
+// when omitted), and the share of rolls that seed a centred box of half the
+// grid's area instead of the full grid.
+export type RuleNoiseSeed = {
   densityRange: readonly [min: number, max: number];
   scaleRange?: readonly [min: number, max: number];
   halfAreaChance?: number;
+};
+// A soft-bodied microbe preset's seed under Organic: on `clusterChance` of
+// rolls one of Organic's clustered-noise presets, otherwise one specimen
+// (noise in a small centred box) at this density.
+export type OrganicMicrobeSeed = {
+  clusterChance: number;
+  clusterPresetIds: readonly string[];
+  specimenDensityRange: readonly [min: number, max: number];
 };
 export type GeometricRuleSeeds = {
   kindWeights: Weights<GeometricSeedKind>;
@@ -326,6 +334,13 @@ type RandomizerConfig = {
         // Ages the solid circle seed carries.
         circleAgeStampWeights: Weights<SeedAgeStampMode>;
       };
+      organic: {
+        // Region A presets from Microbes that Organic shares, with their own
+        // seeds; the specimen box's short side as a share of the shorter
+        // grid side (its long side up to 1.3 times it).
+        microbeSeeds: Readonly<Record<string, OrganicMicrobeSeed>>;
+        specimenSideRange: readonly [min: number, max: number];
+      };
       kaleidoscope: {
         // Ages a kaleidoscope's seed may carry; others break its symmetry.
         ageStampWeights: Weights<SeedAgeStampMode>;
@@ -375,9 +390,14 @@ type RandomizerConfig = {
       worms: {
         // Noise by Region A preset; procedural rules surviving at 7
         // (crawlers) and the rest (long worms) by kind.
-        ruleSeeds: Readonly<Record<string, WormsRuleSeed>>;
-        crawlerSeed: WormsRuleSeed;
-        longSeed: WormsRuleSeed;
+        ruleSeeds: Readonly<Record<string, RuleNoiseSeed>>;
+        crawlerSeed: RuleNoiseSeed;
+        longSeed: RuleNoiseSeed;
+      };
+      microbes: {
+        // Noise by Region A preset, and for procedural rules.
+        ruleSeeds: Readonly<Record<string, RuleNoiseSeed>>;
+        proceduralSeed: RuleNoiseSeed;
       };
       geometric: {
         // Used only when every active rule can birth from one neighbour.
@@ -622,6 +642,42 @@ const WORMS_FAMILY_STRATEGY_WEIGHTS = {
   terrace: 0.02,
   tide: 0.03,
   ember: 0.12,
+} as const satisfies Weights<VisualFamilyStrategyId>;
+
+// Microbes are bodies with busy insides: Age leads, with Refractory where the
+// rule has it (Lava, Generations rolls); trails would smear the bodies
+// into tracks, so they never show.
+const MICROBES_COMPOSITION_WEIGHTS = {
+  'base-only': 0,
+  age: 55,
+  refractory: 10,
+  trails: 0,
+  'age-refractory': 35,
+  'age-trails': 0,
+  'refractory-trails': 0,
+  'all-layers': 0,
+} as const satisfies Weights<VisualCompositionId>;
+
+// Smooth, looping styles first, as for Organic (Plasma, Loop/Fade, Tide,
+// Cycle), with Wake's ring behind a colony's growing edge. Burn-in and
+// Afterimage rest on trails, and Scan and Contour on still cells.
+const MICROBES_FAMILY_STRATEGY_WEIGHTS = {
+  cycle: 0.15,
+  'rise-fall': 0.07,
+  'flare-echo': 0.06,
+  'loop-fade': 0.16,
+  'burn-in': 0,
+  divergence: 0.05,
+  polarity: 0.03,
+  heatmap: 0.03,
+  plasma: 0.16,
+  scan: 0,
+  contour: 0,
+  wake: 0.08,
+  afterimage: 0,
+  terrace: 0,
+  tide: 0.15,
+  ember: 0.06,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
 // Islands have two sides, land (age) and sea (trails), so most rolls colour
@@ -1047,7 +1103,7 @@ const RANDOM_STATE_COUNT_BAND_WEIGHTS = { short: 1, medium: 1, long: 1 } as cons
 const OPEN_PROCEDURAL_PROFILE_WEIGHTS = {
   balanced: 1, maze: 1, bloom: 1, 'sparse-geometry': 1,
   domain: 1, phoenix: 1, parity: 1, circuit: 1, traces: 1,
-  unshaped: 1, waves: 1, geometric: 1, worms: 1,
+  unshaped: 1, waves: 1, geometric: 1, worms: 1, microbes: 1,
 } as const satisfies Weights<NativeRuleProfileId>;
 
 // Volume's every-profile record, Pattern generators included: Random and the
@@ -1068,7 +1124,7 @@ const DEFAULT_STATE_COUNT_BAND_WEIGHTS = { short: 0.68, medium: 0.24, long: 0.08
 export const RANDOMIZER_CONFIG = {
   '2d': {
     // Random comes up one Randomize in eight, each of the four Forms about
-    // one in eleven (3/32), and each Pattern one in sixteen.
+    // one in eleven (3/32), and each Pattern one in eighteen.
     anyFocusGroupWeights: { random: 1, form: 3, pattern: 4 },
     visual: {
       compositionWeights: {
@@ -1081,6 +1137,7 @@ export const RANDOMIZER_CONFIG = {
         waves: WAVES_COMPOSITION_WEIGHTS,
         geometric: GEOMETRIC_COMPOSITION_WEIGHTS,
         worms: WORMS_COMPOSITION_WEIGHTS,
+        microbes: MICROBES_COMPOSITION_WEIGHTS,
         structured: STRUCTURED_COMPOSITION_WEIGHTS,
         kaleidoscope: BROAD_COMPOSITION_WEIGHTS,
         organic: ORGANIC_COMPOSITION_WEIGHTS,
@@ -1096,6 +1153,7 @@ export const RANDOMIZER_CONFIG = {
         waves: WAVES_FAMILY_STRATEGY_WEIGHTS,
         geometric: GEOMETRIC_FAMILY_STRATEGY_WEIGHTS,
         worms: WORMS_FAMILY_STRATEGY_WEIGHTS,
+        microbes: MICROBES_FAMILY_STRATEGY_WEIGHTS,
         structured: STRUCTURED_FAMILY_STRATEGY_WEIGHTS,
         kaleidoscope: BROAD_FAMILY_STRATEGY_WEIGHTS,
         organic: ORGANIC_FAMILY_STRATEGY_WEIGHTS,
@@ -1107,8 +1165,8 @@ export const RANDOMIZER_CONFIG = {
       presetChance: {
         random: 0.1, maze: 0.2, bloom: 0.2, circuit: 0.2, traces: 0.2,
         // The coastal maps sell Islands best, so its presets roll more often.
-        islands: 0.4, waves: 0.2, geometric: 0.2, worms: 0.2, structured: 0.2,
-        kaleidoscope: 0.2, organic: 0.2,
+        islands: 0.4, waves: 0.2, geometric: 0.2, worms: 0.2, microbes: 0.2,
+        structured: 0.2, kaleidoscope: 0.2, organic: 0.2,
         // Presets would bypass Corona's sun-and-surface pairing.
         regions: 0,
       },
@@ -1136,6 +1194,9 @@ export const RANDOMIZER_CONFIG = {
         waves: { 'comet-wake': 2, ghost: 2 },
         geometric: { cga: 2, 'light-grid': 2, 'spectrum-plasma': 2 },
         worms: {},
+        microbes: {
+          'ocean-current-family': 2, 'aurora-loop-family': 2, vaporwave: 2,
+        },
         structured: {
           'handheld-green': 2, 'blueprint-scar-family': 2, 'twin-portals': 2,
           cga: 2,
@@ -1160,10 +1221,12 @@ export const RANDOMIZER_CONFIG = {
       // Islands' domain rules are binary, so trails start at death there
       // (SediMental's two refractory steps barely delay them). Waves
       // mostly starts trails after the refractory band, extending it.
-      // Unused for Worms, which never shows trails. Random is even.
+      // Unused for Worms and Microbes, which never show trails. Random is
+      // even.
       afterRefractoryChance: {
         random: 0.5, maze: 0.65, bloom: 0.65, circuit: 0.65, traces: 0.25,
-        islands: 0.65, waves: 0.9, geometric: 0.65, worms: 0.65, structured: 1,
+        islands: 0.65, waves: 0.9, geometric: 0.65, worms: 0.65, microbes: 0.65,
+        structured: 1,
         kaleidoscope: 0.65, organic: 0.65, regions: 0.65,
       },
       tonal: {
@@ -1226,6 +1289,9 @@ export const RANDOMIZER_CONFIG = {
         // reliably as the presets; about half of one-count changes stop the
         // crawl (worm survey), so Variations are off.
         worms: { curated: 0.6, variation: 0, procedural: 0.4 },
+        // The microbes profile grows one kind (walled cells), so the presets
+        // lead; Variations are untested, so off.
+        microbes: { curated: 0.7, variation: 0, procedural: 0.3 },
         // The Forms shape seeds, regions, and visuals, not rules; their mix
         // favours presets so the form shows on rules that hold together.
         structured: { curated: 0.55, variation: 0.3, procedural: 0.15 },
@@ -1268,6 +1334,8 @@ export const RANDOMIZER_CONFIG = {
         geometric: { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
         // Every worm preset is Moore 8.
         worms: { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
+        // Every microbe preset is Moore 8.
+        microbes: { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
         structured: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
         kaleidoscope: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
         organic: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
@@ -1301,6 +1369,8 @@ export const RANDOMIZER_CONFIG = {
         geometric: { binary: 0, generations: 1 },
         // A worm's tail is its refractory states.
         worms: { binary: 0, generations: 1 },
+        // Walled cells grew alike with 2 states and with 3 to 8.
+        microbes: { binary: 0.6, generations: 0.4 },
         structured: DEFAULT_STATE_FAMILY_WEIGHTS,
         kaleidoscope: DEFAULT_STATE_FAMILY_WEIGHTS,
         organic: DEFAULT_STATE_FAMILY_WEIGHTS,
@@ -1340,6 +1410,8 @@ export const RANDOMIZER_CONFIG = {
         // 6 to 8 states (`minimumStateCount`): long worms were checked at
         // 6, 7, and 8, and crawlers crawl from 4 to 10.
         worms: { short: 1, medium: 0, long: 0 },
+        // Checked at 3 to 8 states.
+        microbes: { short: 1, medium: 0, long: 0 },
         structured: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
         kaleidoscope: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
         organic: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
@@ -1361,42 +1433,47 @@ export const RANDOMIZER_CONFIG = {
         maze: {
           balanced: 0, maze: 1, bloom: 0, 'sparse-geometry': 0,
           domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0, waves: 0,
-          geometric: 0, worms: 0,
+          geometric: 0, worms: 0, microbes: 0,
         },
         bloom: {
           balanced: 0, maze: 0, bloom: 1, 'sparse-geometry': 0,
           domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0, waves: 0,
-          geometric: 0, worms: 0,
+          geometric: 0, worms: 0, microbes: 0,
         },
         circuit: {
           balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0,
           domain: 0, phoenix: 0, parity: 0, circuit: 1, traces: 0, unshaped: 0, waves: 0,
-          geometric: 0, worms: 0,
+          geometric: 0, worms: 0, microbes: 0,
         },
         traces: {
           balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0,
           domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 1, unshaped: 0, waves: 0,
-          geometric: 0, worms: 0,
+          geometric: 0, worms: 0, microbes: 0,
         },
         islands: {
           balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0,
           domain: 1, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0, waves: 0,
-          geometric: 0, worms: 0,
+          geometric: 0, worms: 0, microbes: 0,
         },
         waves: {
           balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0,
           domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0,
-          waves: 1, geometric: 0, worms: 0,
+          waves: 1, geometric: 0, worms: 0, microbes: 0,
         },
         geometric: {
           balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0,
           domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0,
-          waves: 0, geometric: 1, worms: 0,
+          waves: 0, geometric: 1, worms: 0, microbes: 0,
         },
         worms: {
           balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0,
           domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0,
-          waves: 0, geometric: 0, worms: 1,
+          waves: 0, geometric: 0, worms: 1, microbes: 0,
+        },
+        microbes: {
+          balanced: 0, maze: 0, bloom: 0, 'sparse-geometry': 0,
+          domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0,
+          waves: 0, geometric: 0, worms: 0, microbes: 1,
         },
         structured: OPEN_PROCEDURAL_PROFILE_WEIGHTS,
         kaleidoscope: OPEN_PROCEDURAL_PROFILE_WEIGHTS,
@@ -1404,14 +1481,14 @@ export const RANDOMIZER_CONFIG = {
         regions: {
           balanced: 0, maze: 1, bloom: 1, 'sparse-geometry': 0,
           domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0,
-          waves: 0, geometric: 0, worms: 0,
+          waves: 0, geometric: 0, worms: 0, microbes: 0,
         },
         // The balanced profile writes Life-like counts (births near a third
         // of the neighbours, survival a band below that).
         'corona-outside': {
           balanced: 1, maze: 0, bloom: 0, 'sparse-geometry': 0,
           domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0,
-          waves: 0, geometric: 0, worms: 0,
+          waves: 0, geometric: 0, worms: 0, microbes: 0,
         },
         // Unused: boiling interiors are curated only.
         'corona-boiling': OPEN_PROCEDURAL_PROFILE_WEIGHTS,
@@ -1499,6 +1576,9 @@ export const RANDOMIZER_CONFIG = {
       curatedStateFamilyWeights: {
         // Every worm preset is Generations.
         worms: { binary: 0, generations: 1 },
+        // Six binary microbe presets against Lava, so Lava rolls as often as
+        // each of them.
+        microbes: { binary: 6, generations: 1 },
         'corona-outside': { binary: 3, generations: 1 },
         'corona-boiling': { binary: 11, generations: 1 },
         // Land Rush and Magnezones (binary) against ThrillGrill and Circuit
@@ -1526,6 +1606,18 @@ export const RANDOMIZER_CONFIG = {
         worms: [
           'star-wars', 'sticks', 'incredible-machines', 'caterpillars', 'worms',
           'rake',
+        ],
+        // Microbe survey (every preset in every neighbourhood, 320x180,
+        // 1,000 steps, bodies measured on 4x4-cell blocks so grainy ones
+        // count): Amoeba and Dance keep ragged roaming colonies, Bacteria
+        // grows round colonies that merge, Diamoeba solid amoebas, Lava and
+        // Walled Cities walled cells and rods with busy insides, Gems round
+        // grainy cells. Nova's glowing blobs looked too static beside them
+        // (app review); Virus only boils, Never Happy freezes, and Castles
+        // floods.
+        microbes: [
+          'amoeba', 'dance', 'bacteria', 'diamoeba', 'lava', 'walled-cities',
+          'gems',
         ],
         'corona-outside': [
           'drighlife', 'b3678-s23', 'lowdeath', 'ironlife', 'honeylife', 'morley-move',
@@ -1585,6 +1677,15 @@ export const RANDOMIZER_CONFIG = {
       // `seed.islands.smallIslandRuleIds`, which gives them sparse seeds.
       focusPresetShares: {
         islands: { chance: 0.25, presetIds: ['sedimental'] },
+        // Microbes' soft-bodied presets give Organic rules that keep
+        // organic bodies, with Organic's own seeds (`seed.organic`) and
+        // looks; with the Islands blend after it, Organic rolls are about a
+        // quarter microbes, 30% domain rules, and 45% open. Microbes keeps
+        // its walled cells (Lava, Walled Cities, Gems, the profile).
+        organic: {
+          chance: 0.25,
+          presetIds: ['amoeba', 'dance', 'bacteria', 'diamoeba'],
+        },
       },
       // The worms profile's long worms were checked only at 6 to 8 states.
       minimumStateCount: { worms: 6 },
@@ -1595,7 +1696,7 @@ export const RANDOMIZER_CONFIG = {
       centeredLayoutChance: {
         random: 0.5, structured: 2 / 3, kaleidoscope: 1, maze: 2 / 3,
         bloom: 2 / 3, circuit: 2 / 3, traces: 2 / 3, islands: 2 / 3,
-        waves: 2 / 3, organic: 2 / 3, worms: 2 / 3,
+        waves: 2 / 3, organic: 2 / 3, worms: 2 / 3, microbes: 2 / 3,
         // Centred layouts keep a geometric picture symmetric.
         geometric: 1,
         // Corona's sun sits on the centre, where its small seeds start.
@@ -1606,14 +1707,15 @@ export const RANDOMIZER_CONFIG = {
       equalAreaChance: {
         random: 0.65, structured: 0.65, kaleidoscope: 0.65, maze: 0.65,
         bloom: 0.65, circuit: 0.65, traces: 0.65, islands: 0.65,
-        waves: 0.65, organic: 0.65, geometric: 0.65, worms: 0.65, regions: 1,
+        waves: 0.65, organic: 0.65, geometric: 0.65, worms: 0.65,
+        microbes: 0.65, regions: 1,
       },
       equalAreaSideRange: {
         random: [0.3, 0.85], structured: [0.3, 0.85],
         kaleidoscope: [0.3, 0.85], maze: [0.3, 0.85], bloom: [0.3, 0.85],
         circuit: [0.3, 0.85], traces: [0.3, 0.85], islands: [0.3, 0.85],
         waves: [0.3, 0.85], organic: [0.3, 0.85], geometric: [0.3, 0.85],
-        worms: [0.3, 0.85],
+        worms: [0.3, 0.85], microbes: [0.3, 0.85],
         regions: [0.25, 0.5],
       },
       // Region B shows its own composition on this share of rolls and
@@ -1622,14 +1724,15 @@ export const RANDOMIZER_CONFIG = {
       ownCompositionChance: {
         random: 0.35, structured: 0.5, kaleidoscope: 0.5, maze: 0.5,
         bloom: 0.5, circuit: 0.5, traces: 0.5, islands: 0.5, waves: 0.5,
-        organic: 0.5, geometric: 0.5, worms: 0.5,
+        organic: 0.5, geometric: 0.5, worms: 0.5, microbes: 0.5,
         // Unused: Corona sets Region B's layers from its look.
         regions: 1,
       },
       equalAspectChance: {
         random: 0.5, maze: 0.9, bloom: 0.9, circuit: 0.75, traces: 0.75,
         islands: 0.75, waves: 0.75, structured: 0.9, kaleidoscope: 0.75,
-        organic: 0.75, geometric: 0.9, worms: 0.75, regions: 0.85,
+        organic: 0.75, geometric: 0.9, worms: 0.75, microbes: 0.75,
+        regions: 0.85,
       },
       layoutWeights: {
         random: {
@@ -1759,6 +1862,21 @@ export const RANDOMIZER_CONFIG = {
           'clustered-noise': 1,
           marble: 1,
           cracks: 1,
+        },
+        // Organic layouts, as for Organic.
+        microbes: {
+          line: 0,
+          band: 0,
+          wave: 2,
+          ellipse: 1,
+          rectangle: 0,
+          diamond: 0,
+          rings: 1,
+          bands: 0,
+          spokes: 0,
+          'clustered-noise': 3,
+          marble: 3,
+          cracks: 3,
         },
         // No organic layouts.
         structured: {
@@ -1963,6 +2081,33 @@ export const RANDOMIZER_CONFIG = {
         minimumRegionSide: 8,
         pointSeedChance: 0.4,
       },
+      // Organic microbe survey (320x180, 1,000 steps): one specimen, noise in
+      // a centred box 24-40% of the shorter side, grows one colony Microbes'
+      // scattered clusters never show: Bacteria a petri-dish colony with
+      // growth rings (55%), Dance a round spreading colony (55%), Amoeba a
+      // lone amoeba that wanders and slowly shrinks (55%), and Diamoeba one
+      // solid diamond (70%). On Organic's clustered presets Amoeba grew a
+      // slime-mould network (all three) and Diamoeba large rounded plates
+      // (Cloud Gaps only); Dance thinned out or died on them, Bacteria
+      // flooded the grid within 300 steps, and inverted seeds flooded
+      // Bacteria and Diamoeba, so densities flip with inversion.
+      organic: {
+        microbeSeeds: {
+          amoeba: {
+            clusterChance: 0.6,
+            clusterPresetIds: ['soft-clusters', 'large-islands', 'cloud-gaps'],
+            specimenDensityRange: [50, 60],
+          },
+          dance: { clusterChance: 0, clusterPresetIds: [], specimenDensityRange: [50, 60] },
+          bacteria: { clusterChance: 0, clusterPresetIds: [], specimenDensityRange: [50, 60] },
+          diamoeba: {
+            clusterChance: 0.5,
+            clusterPresetIds: ['cloud-gaps'],
+            specimenDensityRange: [65, 75],
+          },
+        },
+        specimenSideRange: [0.24, 0.4],
+      },
       kaleidoscope: {
         ageStampWeights: {
           none: 0.6, radial: 0.4, random: 0, horizontal: 0, vertical: 0, diagonal: 0,
@@ -2097,6 +2242,28 @@ export const RANDOMIZER_CONFIG = {
         },
         crawlerSeed: { densityRange: [16, 58] },
         longSeed: { densityRange: [8, 14] },
+      },
+      // Microbe seed survey (the app's noise, density 10-55%, scale 1-10,
+      // full grid, 320x180, steps 300 and 1,000): a few clusters of noise
+      // keep separate bodies where fine noise floods or dies. Amoeba kept
+      // roaming colonies from about 30% at scale 6-10; Dance from 45-55% at
+      // scale 10, merging by step 1,000; Bacteria's colonies always grow
+      // and merge, from 15-20% at scale 3-6; Diamoeba died below about 35%
+      // and grew a few solid amoebas from 35% at scale 3; Lava and Walled
+      // Cities held 1-3 cells per 10,000 from 25-30% at scale 6-10; Gems
+      // from 15-20% at scale 10. The microbes profile's walled cells held
+      // from 22-28% at scale 8 (81% of rolls) and merged from 35%.
+      microbes: {
+        ruleSeeds: {
+          amoeba: { densityRange: [28, 34], scaleRange: [6, 10] },
+          dance: { densityRange: [45, 55], scaleRange: [8, 10] },
+          bacteria: { densityRange: [15, 20], scaleRange: [3, 6] },
+          diamoeba: { densityRange: [35, 40], scaleRange: [3, 5] },
+          lava: { densityRange: [25, 30], scaleRange: [6, 10] },
+          'walled-cities': { densityRange: [25, 30], scaleRange: [6, 10] },
+          gems: { densityRange: [15, 20], scaleRange: [9, 10] },
+        },
+        proceduralSeed: { densityRange: [22, 28], scaleRange: [6, 10] },
       },
       // One tiny centred shape. Diamonds and octagons need one 3+ cells wide
       // on odd sides, and never grew from a single cell or a 2x2 block; on

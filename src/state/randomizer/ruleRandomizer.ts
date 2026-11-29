@@ -107,8 +107,10 @@ const FOCUS_CURATED_RULE_TRAITS: Readonly<
   islands: ['domain'],
   waves: ['waves'],
   geometric: ['symmetric-growth'],
-  // Worms anchors only on its listed presets (`curatedPresetIds`).
+  // Worms and Microbes anchor only on their listed presets
+  // (`curatedPresetIds`).
   worms: [],
+  microbes: [],
   // Corona (regionPairings.ts): a bloom or maze inside Region A (the
   // Regions role), life-like rules outside.
   regions: ['blooming', 'maze'],
