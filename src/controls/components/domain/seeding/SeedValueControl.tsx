@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { ControlFieldRow } from '../../layout/ControlFieldRow';
 import { Button } from '../../ui/Button';
 import { TextInput } from '../../ui/TextInput';
 import './SeedValueControl.css';
@@ -11,6 +12,8 @@ export type SeedValueControlProps = {
   onReroll: () => void;
 };
 
+// The seed value inline with its label, like the other field rows:
+// Seed [value] [reroll].
 export function SeedValueControl({
   actionIcon,
   actionLabel,
@@ -19,21 +22,21 @@ export function SeedValueControl({
   value,
 }: SeedValueControlProps) {
   return (
-    <div className="seed-value-control">
-      <label>
-        <span>Seed value</span>
+    <ControlFieldRow className="seed-value-control" label="Seed">
+      <div className="seed-value-actions">
         <TextInput
+          aria-label="Seed value"
           type="text"
           value={value}
           onChange={(event) => onChange(event.currentTarget.value)}
         />
-      </label>
-      <Button
-        aria-label={actionLabel}
-        icon={actionIcon}
-        title={actionLabel}
-        onClick={onReroll}
-      />
-    </div>
+        <Button
+          aria-label={actionLabel}
+          icon={actionIcon}
+          title={actionLabel}
+          onClick={onReroll}
+        />
+      </div>
+    </ControlFieldRow>
   );
 }

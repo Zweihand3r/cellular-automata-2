@@ -1,14 +1,17 @@
-.seed-value-control {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--control-gap-md);
-  align-items: end;
+.seed-value-control .control-field-label {
+  flex: none;
 }
 
-.seed-value-control label {
-  display: grid;
+.seed-value-actions {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
   gap: var(--control-gap-xs);
-  color: var(--text-control);
-  font-size: var(--control-label-size);
-  font-weight: var(--control-label-weight);
+}
+
+.seed-value-actions .text-input {
+  flex: 1 1 auto;
+  min-width: 0;
 }

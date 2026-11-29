@@ -21,12 +21,44 @@ semantics agree.
 
 To add a procedural mode, extend the typed pattern IDs and provide its
 `SeedPatternModule`: definition, bounds-dependent parameters, cell test, and
-lineage-slot test. Register it in `seedPatterns.ts`; extend existing presets,
+lineage-slot test. Add the ID to the snapshot codec's seed and custom-brush
+enums (an additive change) and to `seed.presetWeightByPattern`. Shared
+smooth and fractal noise live in [patterns/seedNoise.ts](patterns/seedNoise.ts). Register it in `seedPatterns.ts`; extend existing presets,
 controls, and randomizer weights only where applicable. Reuse shared math and
 RNG helpers. [Brush masks](../brush/README.md) evaluate these same modules over
 brush-sized local bounds.
 
-2D procedural families are Noise, Lines, Lattice, Shape, and Spokes.
+2D procedural families are Noise, Lines, Lattice, Shape, Spokes, and Contours.
+
+Contours cuts three-octave smooth noise from the seed value into Levels bands
+and fills Width percent of each from its lower edge: thin topographic lines
+at low widths, filled meandering bands near half.
+
+Shape and Spokes take Warp ([patterns/seedWarp.ts](patterns/seedWarp.ts)).
+When Warp is on, smooth noise from the seed value shifts each cell across its
+band by up to Amount percent of the region's shorter side, with features Size
+percent across, so ellipses become blobs, bullseyes tree rings, frames
+membranes, and spirals wavy coils. Off draws the pattern unchanged and keeps
+Amount and Size. Shape shifts each cell's distance from the edge and first
+shrinks by the warp amount, so outward bulges stay inside the region; Spokes
+shifts phase sideways, tapering off near the centre. Shifting across bands,
+not moving coordinates, keeps band widths; where the warp changes faster than
+a cell per cell, a warped cell also counts when a band edge or ray passes
+between it and its right or lower neighbour, so one-cell bands stay unbroken.
+Shape lineages follow the unwarped shape; Spokes lineages follow the warped
+spokes. Warp noise for the last region is cached by seed value, Size, and
+region sides, and the seed value's hash is kept between cells, so redraws stay
+quick. A warped Shape or Spokes depends on the seed value, so seed-value
+controls and rerolls follow `isSeedPatternStochastic` (the module's
+`isStochastic`), not the static `stochastic` flag. A Warp group draws the
+switch, Amount, and Size (an Off/On row with a new-warp button and a settings
+popover in the Seed section; a switch, both sliders, and the seed value in the
+Designer), so pattern parameter lists leave them out. Brushes leave Warp out.
+
+Contours and Warp are not yet in any randomizer roll: Contours' family weight
+is 0, and the warped presets (Blob, Tree Rings, Membrane, Wavy Spiral,
+Tendrils) are `menuOnly`, listed in preset menus but skipped by every roll.
+
 Spokes offers Cells and Proportional width modes; signed Twist bends either
 into spirals (zero gives straight spokes). Cells measures Thickness in cells.
 Proportional measures Thickness as the filled percentage of each angular repeat:

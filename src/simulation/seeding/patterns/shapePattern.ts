@@ -9,12 +9,22 @@ import {
   numberValue,
 } from './seedPatternMath';
 import type { SeedPatternModule } from './seedPatternModule';
+import {
+  createWarpParameters,
+  getSeedWarp,
+  getSeedWarpOffset,
+  hideWarpParameters,
+  isSeedWarped,
+  neighborSeedCellContext,
+  WARP_NEIGHBOR_STEPS,
+  type SeedWarp,
+} from './seedWarp';
 
 export const shapePattern: SeedPatternModule = {
   definition: {
     id: 'shape',
     name: 'Shape',
-    description: 'A centered geometric shape with adjustable band thickness and gap.',
+    description: 'A centered geometric shape with adjustable band thickness and gap, optionally warped.',
     stochastic: false,
     variantParameterId: 'shape',
     getParameters: (grid) => {
@@ -24,11 +34,20 @@ export const shapePattern: SeedPatternModule = {
         shapeParameter(),
         numberParameter('thickness', 'Thickness', 1, 1, bandMax),
         numberParameter('gap', 'Gap', bandMax, 1, bandMax),
+        ...createWarpParameters(),
       ];
     },
   },
-  evaluateCell: evaluateShape,
+  evaluateCell: (context) => {
+    const warp = getSeedWarp(context);
+
+    return warp ? isInWarpedShapeBand(context, warp) : evaluateShape(context);
+  },
+  // Lineages follow the unwarped shape.
   evaluateLineageSlot: evaluateShapeLineageSlot,
+  getVisibleParameters: (_parameters, controls) => hideWarpParameters(controls),
+  // A warped shape draws from the seed value.
+  isStochastic: isSeedWarped,
 };
 
 function shapeParameter(): SeedParameter {
@@ -47,6 +66,61 @@ function shapeParameter(): SeedParameter {
 
 function evaluateShape(context: SeedCellContext) {
   return getShapeBand(context)?.active ?? false;
+}
+
+// A warped shape shifts each cell's distance from the edge by the warp, so
+// bands bend but keep their thickness. The shape first shrinks by the full
+// warp amount, so outward bulges stay inside the region instead of being
+// clipped flat by its edge. Where the warp changes faster than a cell per
+// cell, a band's edge can pass between two cells without landing in either,
+// so a cell also counts when a band lies between its distance and its right
+// or lower neighbour's.
+function isInWarpedShapeBand(context: SeedCellContext, warp: SeedWarp) {
+  const shape = String(context.parameters.shape ?? 'rectangle');
+  const thickness = Math.max(1, numberValue(context.parameters, 'thickness'));
+  const gap = Math.max(1, numberValue(context.parameters, 'gap'));
+  const bounds = getShapeBounds(context);
+  const ownDistance = getShapeSignedInwardDistance(context, bounds, shape)
+    - warp.amount
+    + warp.offset;
+
+  if (ownDistance >= 0 && modulo(Math.floor(ownDistance), thickness + gap) < thickness) {
+    return true;
+  }
+
+  let low = ownDistance;
+  let high = ownDistance;
+
+  for (const [dx, dy] of WARP_NEIGHBOR_STEPS) {
+    const neighbor = neighborSeedCellContext(context, dx, dy);
+    const distance = getShapeSignedInwardDistance(neighbor, bounds, shape)
+      - warp.amount
+      + getSeedWarpOffset(neighbor, warp.amount);
+
+    low = Math.min(low, distance);
+    high = Math.max(high, distance);
+  }
+
+  return spansBandLayer(low, high, thickness, thickness + gap);
+}
+
+// Whether a band layer (index 0 or more, under `thickness` within each
+// period) lies between the two distances. One period holds every layer kind.
+function spansBandLayer(low: number, high: number, thickness: number, period: number) {
+  if (high < 0) {
+    return false;
+  }
+
+  const first = Math.floor(Math.max(0, low));
+  const last = Math.min(Math.floor(high), first + period - 1);
+
+  for (let layer = first; layer <= last; layer += 1) {
+    if (modulo(layer, period) < thickness) {
+      return true;
+    }
+  }
+
+  return false;
 }
 
 function evaluateShapeLineageSlot(context: SeedCellContext, lineageCount: number) {

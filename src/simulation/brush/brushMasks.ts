@@ -1,3 +1,4 @@
+import { WARP_PARAMETER_IDS } from '../seeding/patterns/seedWarp';
 import { evaluateSeedCell, getSeedPattern } from '../seeding/seedPatterns';
 import {
   getTransformedSourcePattern,
@@ -26,7 +27,9 @@ export const DEFAULT_CUSTOM_BRUSH_SETTINGS: CustomBrushSettings = {
 
 export function getBrushParameters(patternId: SeedPatternId, brushSize: number) {
   const gridMetrics = createBrushGridMetrics(brushSize);
-  const parameters = getSeedPattern(patternId).getParameters(gridMetrics);
+  // Warp is sized against a seed region, not a brush tip.
+  const parameters = getSeedPattern(patternId).getParameters(gridMetrics)
+    .filter((parameter) => !WARP_PARAMETER_IDS.includes(parameter.id));
 
   if (patternId === 'shape') {
     return parameters.filter((parameter) =>

@@ -110,7 +110,11 @@ function chooseResolvedPreset(
   gridMetrics: GridMetrics,
   target?: SeedRandomizerTarget,
 ): ResolvedSeedPreset {
-  const sourcePresets = presets.length > 0 ? presets : SEED_PRESETS;
+  const offeredPresets = presets.length > 0 ? presets : SEED_PRESETS;
+  // Menu-only presets (the warped shapes) never roll until a focus adopts
+  // them; a pool of nothing else still rolls them rather than fail.
+  const rollablePresets = offeredPresets.filter((preset) => !preset.menuOnly);
+  const sourcePresets = rollablePresets.length > 0 ? rollablePresets : offeredPresets;
   const resolvedPresets = sourcePresets.map(
     (preset) => resolvePreset(preset, gridMetrics),
   );
@@ -131,10 +135,19 @@ function chooseResolvedPreset(
       ? patternCandidates
       : resolvedPresets;
 
-  // Weight each preset after target/variant fallback, preserving catalog-size bias.
+  // Weight each preset after target/variant fallback, preserving catalog-size
+  // bias. A pool narrowed to the targeted family alone weighs its presets
+  // evenly (a family weight could not change the pick there), so a family
+  // kept out of free rolls with weight 0 (Contours) still rolls under a Mode
+  // lock.
+  const targetedFamily = target?.patternId !== undefined
+    && eligiblePresets.every(({ preset }) => preset.patternId === target.patternId);
+
   return pickWeighted(eligiblePresets.map((value) => ({
     value,
-    weight: RANDOMIZER_CONFIG['2d'].seed.presetWeightByPattern[value.preset.patternId],
+    weight: targetedFamily
+      ? 1
+      : RANDOMIZER_CONFIG['2d'].seed.presetWeightByPattern[value.preset.patternId],
   })));
 }
 
@@ -189,6 +202,9 @@ function mutateSeedParameters(
     case 'spokes':
       mutateSpokes(nextParameters);
       break;
+    case 'contours':
+      mutateContours(nextParameters);
+      break;
   }
 
   return nextParameters;
@@ -210,6 +226,14 @@ function mutateSpokes(parameters: SeedParameterValues) {
 
       parameters.twist = twist === 0 ? 0 : twist + (Math.random() < 0.5 ? -0.5 : 0.5);
     },
+  ]);
+}
+
+function mutateContours(parameters: SeedParameterValues) {
+  runMutationActions([
+    () => setNumber(parameters, 'scale', jitterByRatio(numberValue(parameters, 'scale'), 0.25)),
+    () => setNumber(parameters, 'levels', jitterInteger(numberValue(parameters, 'levels'), 2)),
+    () => setNumber(parameters, 'width', jitterInteger(numberValue(parameters, 'width'), 6)),
   ]);
 }
 

@@ -1,5 +1,6 @@
 import { DEFAULT_SEED_AGE_STAMP_MODE } from '../../constants/seedOptions';
 import type { GridMetrics } from '../engine/engineTypes';
+import { contoursPattern } from './patterns/contoursPattern';
 import { latticePattern } from './patterns/latticePattern';
 import { linesPattern } from './patterns/linesPattern';
 import { noisePattern } from './patterns/noisePattern';
@@ -24,6 +25,7 @@ const SEED_PATTERN_MODULES: SeedPatternModule[] = [
   latticePattern,
   shapePattern,
   spokesPattern,
+  contoursPattern,
 ];
 const SEED_PATTERN_MODULES_BY_ID = Object.fromEntries(
   SEED_PATTERN_MODULES.map((patternModule) => [
@@ -50,6 +52,19 @@ export const SEED_PATTERNS = SEED_PATTERN_MODULES.map(
 
 export function getSeedPattern(patternId: SeedPatternId | string) {
   return getSeedPatternModule(patternId).definition;
+}
+
+// Whether the seed value changes the pattern: always for stochastic patterns,
+// and for Shape and Spokes once warped. Rerolls and seed-value controls
+// follow it.
+export function isSeedPatternStochastic(
+  patternId: SeedPatternId,
+  parameters: SeedParameterValues,
+) {
+  const patternModule = getSeedPatternModule(patternId);
+
+  return patternModule.definition.stochastic
+    || (patternModule.isStochastic?.(parameters) ?? false);
 }
 
 export function getDefaultSeedParameters(patternId: SeedPatternId, gridMetrics: GridMetrics) {

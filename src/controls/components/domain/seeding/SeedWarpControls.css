@@ -1,0 +1,41 @@
+.compact-seed-warp-control {
+  min-width: 0;
+}
+
+.compact-seed-warp-actions {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+/* Off and On use the Area row's small buttons. */
+.compact-seed-warp-actions .button-group .control-button {
+  min-width: 0;
+  min-height: var(--control-height-small);
+  padding-inline: 7px;
+  font-size: 11px;
+}
+
+.seed-warp-icon-button.control-button {
+  width: var(--control-height-small);
+  min-width: var(--control-height-small);
+  padding: 0;
+}
+
+.seed-warp-popover {
+  width: min(292px, calc(100vw - 16px));
+}
+
+.seed-warp-popover-heading {
+  color: var(--text-control);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+}
+
+.seed-warp-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--control-gap-md);
+}

@@ -29,6 +29,10 @@ belongs to that shared utility.
 `seed.presetWeightByPattern` weights each eligible preset in a pattern family.
 A family with N presets of weight W has total weight N × W; this is not a fixed
 marginal family share. Adding a preset changes its effective probability.
+A weight of 0 keeps a family out of free rolls (Contours, until a focus takes
+it); a Mode lock on it still rolls its presets, since a pool of one family
+weighs its presets evenly. A `menuOnly` preset (the warped shapes) appears in
+preset menus but never rolls, locked or not.
 
 Seed adapters own focus subsets (Structured, Kaleidoscope, Organic, Maze, Bloom,
 Circuit, Traces, Islands, Waves, Geometric, Worms, Microbes, and Volume's Structured, Kaleidoscope, Organic,

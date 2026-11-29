@@ -2061,7 +2061,11 @@ export const RANDOMIZER_CONFIG = {
     },
     seed: {
       // Every eligible preset gets its pattern's weight, preserving catalog-size bias.
-      presetWeightByPattern: { noise: 1, lines: 1, lattice: 1, shape: 1, spokes: 1 },
+      // Contours stays out of free rolls until a focus takes it; a Mode lock
+      // still rolls its presets.
+      presetWeightByPattern: {
+        noise: 1, lines: 1, lattice: 1, shape: 1, spokes: 1, contours: 0,
+      },
       ageStampWeights: {
         none: 0.5, random: 0.1, horizontal: 0.1, vertical: 0.1, diagonal: 0.1, radial: 0.1,
       },

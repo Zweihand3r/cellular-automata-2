@@ -2,6 +2,7 @@ import { Grid2x2Check, Sprout } from 'lucide-react';
 import { SEED_AGE_STAMP_OPTIONS, type SeedAgeStampMode } from '../../constants/seedOptions';
 import {
   getSeedPattern,
+  isSeedPatternStochastic,
 } from '../../simulation/seeding/seedPatterns';
 import { SEED_PRESETS } from '../../simulation/seeding/seedPresets';
 import type {
@@ -30,6 +31,7 @@ import { ImageSeedControls } from './ImageSeedControls';
 import { InstrumentFixedSeedControls } from './InstrumentFixedSeedControls';
 import { InstrumentSeedParameterControls } from './InstrumentSeedParameterControls';
 import { InstrumentSeedRegionControls } from './InstrumentSeedRegionControls';
+import { InstrumentSeedWarpControls } from './InstrumentSeedWarpControls';
 import '../components/domain/seeding/SeedSectionLayout.css';
 
 export type SeedSectionProps = {
@@ -62,7 +64,9 @@ export function SeedSection({
   const pattern = getSeedPattern(seedPatternId);
   const isImageMode = seedModeId === 'image';
   const isFixedMode = seedModeId === 'fixed';
-  const showsReroll = !isImageMode && !isFixedMode && pattern.stochastic;
+  const showsReroll = !isImageMode
+    && !isFixedMode
+    && isSeedPatternStochastic(seedPatternId, seedParameters);
   const modePresets = SEED_PRESETS.filter(
     (preset) => preset.patternId === seedPatternId,
   );
@@ -182,6 +186,14 @@ export function SeedSection({
 
               <InstrumentSeedRegionControls
                 gridMetrics={gridMetrics}
+                region={seedRegion}
+                variant="compact"
+              />
+
+              <InstrumentSeedWarpControls
+                gridMetrics={gridMetrics}
+                parameters={seedParameters}
+                patternId={seedPatternId}
                 region={seedRegion}
                 variant="compact"
               />

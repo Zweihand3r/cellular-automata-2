@@ -13,4 +13,7 @@ export type SeedPatternModule = {
     parameters: SeedParameterValues,
     controls: SeedParameter[],
   ) => SeedParameter[];
+  // A deterministic pattern that draws from the seed value for some
+  // parameters (Shape and Spokes once warped).
+  isStochastic?: (parameters: SeedParameterValues) => boolean;
 };

@@ -29,6 +29,7 @@ import {
   DEFAULT_SEED_SETTINGS,
   getDefaultSeedParameters,
   getSeedPattern,
+  isSeedPatternStochastic,
 } from '../../simulation/seeding/seedPatterns';
 import type {
   ImageSeedInterpretation,
@@ -123,7 +124,7 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
     set((state) => ({
       lineageEncoding: 'indexed',
       seedApplyToken: state.seedApplyToken + 1,
-      seedValue: getSeedPattern(state.seedPatternId).stochastic
+      seedValue: isSeedPatternStochastic(state.seedPatternId, state.seedParameters)
         ? createSeedValue()
         : state.seedValue,
     }));
@@ -137,7 +138,7 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
       return;
     }
 
-    if (getSeedPattern(state.seedPatternId).stochastic) {
+    if (isSeedPatternStochastic(state.seedPatternId, state.seedParameters)) {
       state.rerollSeed();
       return;
     }

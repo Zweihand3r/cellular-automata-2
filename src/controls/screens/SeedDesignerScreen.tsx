@@ -37,6 +37,7 @@ import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
 import { ImageSeedControls } from '../sections/ImageSeedControls';
 import { InstrumentSeedParameterControls } from '../sections/InstrumentSeedParameterControls';
 import { InstrumentSeedRegionControls } from '../sections/InstrumentSeedRegionControls';
+import { InstrumentSeedWarpControls } from '../sections/InstrumentSeedWarpControls';
 import { InstrumentFixedSeedDesignerControls } from '../sections/InstrumentFixedSeedDesignerControls';
 import { SeedLineageStampControl } from '../sections/lineage/SeedLineageStampControl';
 import './SeedDesignerScreen.css';
@@ -167,6 +168,14 @@ export function SeedDesignerScreen({
                   <InstrumentSeedRegionControls
                     gridMetrics={gridMetrics}
                     liveApply={false}
+                    region={seedRegion}
+                  />
+
+                  <InstrumentSeedWarpControls
+                    gridMetrics={gridMetrics}
+                    liveApply={false}
+                    parameters={seedParameters}
+                    patternId={seedPatternId}
                     region={seedRegion}
                   />
 

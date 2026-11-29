@@ -890,8 +890,12 @@ function validateFlatEnums(value: unknown) {
       CUSTOM_RULE_NEIGHBORHOOD_ID,
     ],
   );
-  assertEnum(value, 'seedPatternId', ['noise', 'lines', 'lattice', 'shape', 'spokes']);
-  assertEnum(value, 'customBrushPatternId', ['noise', 'lines', 'lattice', 'shape', 'spokes']);
+  assertEnum(value, 'seedPatternId', ['noise', 'lines', 'lattice', 'shape', 'spokes', 'contours']);
+  assertEnum(
+    value,
+    'customBrushPatternId',
+    ['noise', 'lines', 'lattice', 'shape', 'spokes', 'contours'],
+  );
   assertEnum(value, 'seedAgeStampMode', [
     'none',
     'random',

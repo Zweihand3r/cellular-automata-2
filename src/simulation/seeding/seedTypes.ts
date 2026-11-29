@@ -7,7 +7,8 @@ export type SeedPatternId =
   | 'lines'
   | 'lattice'
   | 'shape'
-  | 'spokes';
+  | 'spokes'
+  | 'contours';
 
 export type SeedModeId = SeedPatternId | 'fixed' | 'image';
 export type SeedPreviewInspectionMode = 'age' | 'refractory';
@@ -126,6 +127,8 @@ export type SeedPreset = {
   patternId: SeedPatternId;
   parameters: (gridMetrics: GridMetrics) => SeedParameterValues;
   seedValue?: string;
+  // Listed in preset menus but never rolled, until a focus adopts it.
+  menuOnly?: boolean;
 };
 
 export type SeedCellContext = {

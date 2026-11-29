@@ -13,7 +13,10 @@ per-instrument defaults.
 
 Current version is 20. Spokes requires signed `twist` and replaces the former
 Spiral layout. Its rotation is counterclockwise degrees for the whole pattern,
-independent of spoke count. Procedural seed/custom-brush IDs include Spokes.
+independent of spoke count. Procedural seed/custom-brush IDs include Spokes
+and Contours (Contours was added as a new allowed value, without a version
+bump). Seed parameters are clamped against the pattern on restore, so Shape
+and Spokes saved before Warp load unwarped (Warp off).
 
 - Support only the current version. Reject old/mismatched versions and unknown
   keys with clear errors. Do not add migrations or legacy aliases.
