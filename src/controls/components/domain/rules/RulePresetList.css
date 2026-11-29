@@ -4,16 +4,21 @@
   min-width: 0;
 }
 
-.rule-preset-source-control {
+.rule-preset-search-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 132px);
-  gap: var(--control-gap-md);
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--control-gap-sm);
   align-items: center;
-  color: var(--text-control);
-  font-size: var(--control-label-size);
-  font-weight: var(--control-label-weight);
 }
 
-.rule-preset-source-select {
-  width: 100%;
+.rule-preset-empty {
+  display: grid;
+  gap: var(--control-gap-sm);
+  justify-items: start;
+  color: var(--text-secondary);
+  font-size: var(--control-font-size);
+}
+
+.rule-preset-empty p {
+  margin: 0;
 }

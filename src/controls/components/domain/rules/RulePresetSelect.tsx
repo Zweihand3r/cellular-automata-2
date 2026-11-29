@@ -30,6 +30,8 @@ export function RulePresetSelect() {
   return (
     <SummarySelect
       ariaLabel="Rule preset"
+      searchLabel="Search rule presets"
+      searchPlaceholder="Name, B/S/C, or trait"
       disabled={isCustomNeighborhood}
       options={getRulePresetOptions(ruleNeighborhood)}
       triggerLabel={isCustomNeighborhood

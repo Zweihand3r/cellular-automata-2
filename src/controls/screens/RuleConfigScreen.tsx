@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   CollapsibleSection,
   CollapsibleSectionStack,
@@ -9,6 +10,8 @@ import { ExtendedRulePresetList } from '../components/domain/rules/ExtendedRuleP
 import { RuleNeighborhoodSelect } from '../components/domain/rules/RuleNeighborhoodSelect';
 import { RuleNeighborhoodMask } from '../components/domain/rules/RuleNeighborhoodMask';
 import { RulePresetList } from '../components/domain/rules/RulePresetList';
+import { RulePresetSourceSelect } from '../components/domain/rules/RulePresetSourceSelect';
+import type { RulePresetCatalogSource } from '../components/domain/rules/ruleControlOptions';
 import { RuleRandomizerControls } from '../components/domain/rules/RuleRandomizerControls';
 import { RuleStateCountControl } from '../components/domain/rules/RuleStateCountControl';
 import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
@@ -29,6 +32,8 @@ export function RuleConfigScreen({ onBack }: RuleConfigScreenProps) {
   const { contentRef, scrollbar, scrollElement } = usePanelScreenScroll({
     screen: 'rule-config',
   });
+  const [presetSource, setPresetSource] =
+    useState<RulePresetCatalogSource>('current');
 
   return (
     <PanelScreen>
@@ -72,10 +77,19 @@ export function RuleConfigScreen({ onBack }: RuleConfigScreenProps) {
         <CollapsibleSectionStack>
           <CollapsibleSection
             className="rule-config-presets-section"
+            controls={[{
+              id: 'rule-preset-source',
+              content: (
+                <RulePresetSourceSelect
+                  source={presetSource}
+                  onChange={setPresetSource}
+                />
+              ),
+            }]}
             sectionId="rule-config-presets"
             title="Presets"
           >
-            <RulePresetList />
+            <RulePresetList source={presetSource} />
           </CollapsibleSection>
 
           <CollapsibleSection

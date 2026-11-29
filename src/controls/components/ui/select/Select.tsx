@@ -1,5 +1,6 @@
 import {
   ChevronDown,
+  Search,
   type LucideIcon,
 } from 'lucide-react';
 import {
@@ -18,6 +19,8 @@ import { useAnchoredPopover } from '../../../hooks/useAnchoredPopover';
 import { SelectOptionList } from './SelectOptionList';
 import {
   createSelectOptionModel,
+  filterSelectItems,
+  findSelectOption,
   getEnabledOptionIndex,
   getEnabledOptionIndexes,
   type SelectItem,
@@ -38,6 +41,13 @@ export type SelectProps<TValue extends SelectValue = SelectValue> = {
   className?: string;
   disabled?: boolean;
   options: readonly SelectItem<TValue>[];
+  /**
+   * Adds a search field to the menu for long option lists, matching option
+   * labels and keywords. The trigger does not open on typed letters: the app's
+   * single-key shortcuts listen in the capture phase and would fire too.
+   */
+  searchLabel?: string;
+  searchPlaceholder?: string;
   title?: string;
   triggerIcon?: LucideIcon;
   triggerLabel?: string;
@@ -45,12 +55,14 @@ export type SelectProps<TValue extends SelectValue = SelectValue> = {
   onChange: (value: TValue) => void;
 };
 
-// Use Picker when the option surface needs search, filters, or other controls.
+// Use Picker when the option surface needs filters or other controls.
 export function Select<TValue extends SelectValue>({
   ariaLabel,
   className,
   disabled = false,
   options,
+  searchLabel,
+  searchPlaceholder = 'Search',
   title,
   triggerIcon: TriggerIcon,
   triggerLabel,
@@ -58,10 +70,13 @@ export function Select<TValue extends SelectValue>({
   onChange,
 }: SelectProps<TValue>) {
   const listboxId = useId();
+  const searchable = searchLabel !== undefined;
   const [activeIndex, setActiveIndex] = useState(0);
+  const [query, setQuery] = useState('');
   const [isLabelOverflowing, setIsLabelOverflowing] = useState(false);
   const [menuTriggerWidth, setMenuTriggerWidth] = useState(0);
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const optionScrollRef = useRef<HTMLDivElement | null>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
   const {
     closePopover,
@@ -71,12 +86,21 @@ export function Select<TValue extends SelectValue>({
     position,
     triggerRef,
   } = useAnchoredPopover<HTMLButtonElement, HTMLDivElement>({ gap: 4 });
-  const menu = useMemo(() => createSelectOptionModel(options), [options]);
+  const visibleOptions = useMemo(
+    () => (searchable ? filterSelectItems(options, query) : options),
+    [options, query, searchable],
+  );
+  const menu = useMemo(
+    () => createSelectOptionModel(visibleOptions),
+    [visibleOptions],
+  );
   const flatOptions = menu.options;
+  const hasOptions = useMemo(
+    () => createSelectOptionModel(options).options.length > 0,
+    [options],
+  );
   const selectedIndex = flatOptions.findIndex((option) => option.value === value);
-  const selectedOption = selectedIndex >= 0
-    ? flatOptions[selectedIndex]
-    : undefined;
+  const selectedOption = findSelectOption(options, value);
   const SelectedIcon = selectedOption?.icon;
   const enabledIndexes = useMemo(
     () => getEnabledOptionIndexes(flatOptions),
@@ -117,18 +141,38 @@ export function Select<TValue extends SelectValue>({
     return () => resizeObserver.disconnect();
   }, [selectedOption?.label, triggerLabel, TriggerIcon]);
 
-  const openMenu = useCallback((nextActiveIndex?: number) => {
-    if (disabled || flatOptions.length === 0) {
+  // A new query highlights its first match.
+  const updateQuery = useCallback((nextQuery: string) => {
+    setQuery(nextQuery);
+    const nextOptions = createSelectOptionModel(
+      filterSelectItems(options, nextQuery),
+    ).options;
+    setActiveIndex(getEnabledOptionIndexes(nextOptions)[0] ?? 0);
+  }, [options]);
+
+  const openMenu = useCallback(() => {
+    if (disabled || !hasOptions) {
       return;
     }
 
-    const preferredIndex = nextActiveIndex ?? (
-      selectedIndex >= 0
+    if (searchable) {
+      setQuery('');
+      const allOptions = createSelectOptionModel(options).options;
+      const allSelectedIndex = allOptions.findIndex(
+        (option) => option.value === value,
+      );
+      setActiveIndex(getEnabledOptionIndex(
+        allOptions,
+        allSelectedIndex >= 0 ? allSelectedIndex : 0,
+        1,
+      ));
+    } else {
+      const preferredIndex = selectedIndex >= 0
         ? selectedIndex
-        : enabledIndexes[0] ?? 0
-    );
+        : enabledIndexes[0] ?? 0;
+      setActiveIndex(getEnabledOptionIndex(flatOptions, preferredIndex, 1));
+    }
 
-    setActiveIndex(getEnabledOptionIndex(flatOptions, preferredIndex, 1));
     setMenuTriggerWidth(
       triggerRef.current?.getBoundingClientRect().width ?? 0,
     );
@@ -137,9 +181,13 @@ export function Select<TValue extends SelectValue>({
     disabled,
     enabledIndexes,
     flatOptions,
+    hasOptions,
     openPopover,
+    options,
+    searchable,
     selectedIndex,
     triggerRef,
+    value,
   ]);
 
   const closeMenu = useCallback(() => {
@@ -147,16 +195,16 @@ export function Select<TValue extends SelectValue>({
   }, [closePopover]);
 
   useEffect(() => {
-    if (isOpen && (disabled || flatOptions.length === 0)) {
+    if (isOpen && (disabled || !hasOptions)) {
       closePopover({ restoreFocus: false });
     }
-  }, [closePopover, disabled, flatOptions.length, isOpen]);
+  }, [closePopover, disabled, hasOptions, isOpen]);
 
   useActiveOptionScroll({
     activeIndex,
     isOpen,
     optionRefs,
-    scrollRef: popoverRef,
+    scrollRef: searchable ? optionScrollRef : popoverRef,
   });
 
   const selectOption = useCallback((optionIndex: number) => {
@@ -235,12 +283,42 @@ export function Select<TValue extends SelectValue>({
     }
   };
 
+  // While searching, the field keeps focus and drives the list like the trigger.
+  const handleSearchKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      moveActiveOption(event.key === 'ArrowDown' ? 1 : -1);
+      return;
+    }
+
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      selectOption(activeIndex);
+    }
+  };
+
+  const optionList = flatOptions.length > 0 ? (
+    <SelectOptionList
+      activeIndex={activeIndex}
+      id={listboxId}
+      model={menu}
+      optionRefs={optionRefs}
+      value={value}
+      onActiveIndexChange={setActiveIndex}
+      onSelect={selectOption}
+    />
+  ) : (
+    <p className="custom-select-empty">No matches</p>
+  );
+
   return (
     <>
       <button
         ref={triggerRef}
         type="button"
-        aria-activedescendant={isOpen ? `${listboxId}-${activeIndex}` : undefined}
+        aria-activedescendant={isOpen && !searchable
+          ? `${listboxId}-${activeIndex}`
+          : undefined}
         aria-controls={isOpen ? listboxId : undefined}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
@@ -283,22 +361,43 @@ export function Select<TValue extends SelectValue>({
       {isOpen && createPortal(
         <div
           ref={popoverRef}
-          className="custom-select-menu"
+          className={['custom-select-menu', searchable ? 'has-search' : '']
+            .filter(Boolean)
+            .join(' ')}
           style={{
             '--select-menu-trigger-width': `${menuTriggerWidth}px`,
             left: position.left,
             top: position.top,
           } as CSSProperties}
         >
-          <SelectOptionList
-            activeIndex={activeIndex}
-            id={listboxId}
-            model={menu}
-            optionRefs={optionRefs}
-            value={value}
-            onActiveIndexChange={setActiveIndex}
-            onSelect={selectOption}
-          />
+          {searchable ? (
+            <>
+              <label className="custom-select-search">
+                <Search aria-hidden="true" size={13} strokeWidth={2.25} />
+                <input
+                  aria-activedescendant={flatOptions.length > 0
+                    ? `${listboxId}-${activeIndex}`
+                    : undefined}
+                  aria-autocomplete="list"
+                  aria-controls={flatOptions.length > 0 ? listboxId : undefined}
+                  aria-expanded
+                  aria-label={searchLabel}
+                  autoComplete="off"
+                  autoFocus
+                  placeholder={searchPlaceholder}
+                  role="combobox"
+                  spellCheck={false}
+                  type="text"
+                  value={query}
+                  onChange={(event) => updateQuery(event.currentTarget.value)}
+                  onKeyDown={handleSearchKeyDown}
+                />
+              </label>
+              <div ref={optionScrollRef} className="custom-select-menu-scroll">
+                {optionList}
+              </div>
+            </>
+          ) : optionList}
         </div>,
         document.body,
       )}

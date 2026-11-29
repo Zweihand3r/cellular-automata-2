@@ -103,3 +103,63 @@ button.custom-select:disabled {
     0 12px 28px var(--shadow-overlay);
   overflow-y: auto;
 }
+
+/* Searchable menus keep the field fixed above a scrolling option list. */
+.custom-select-menu.has-search {
+  min-width: max(var(--select-menu-trigger-width), 180px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.custom-select-search {
+  min-height: var(--control-height-small);
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--control-radius);
+  background: var(--surface-control-sunken);
+  color: var(--text-muted);
+}
+
+.custom-select-search:focus-within {
+  border-color: var(--border-primary-hover);
+}
+
+.custom-select-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: var(--transparent);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--control-font-size);
+}
+
+.custom-select-search input::placeholder {
+  color: var(--text-muted);
+}
+
+/* The menu sizes to its options, so reserve the scrollbar's width instead of
+   letting it squeeze the options into a sideways scroll. */
+.custom-select-menu-scroll {
+  min-height: 0;
+  display: grid;
+  gap: 2px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.custom-select-empty {
+  margin: 0;
+  padding: 6px 8px;
+  color: var(--text-secondary);
+  font-size: var(--control-font-size);
+}

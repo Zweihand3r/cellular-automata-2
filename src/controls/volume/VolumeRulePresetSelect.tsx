@@ -31,6 +31,8 @@ export function VolumeRulePresetSelect() {
   return (
     <SummarySelect
       ariaLabel="Volume rule preset"
+      searchLabel="Search rule presets"
+      searchPlaceholder="Name or B/S/C"
       options={options}
       triggerLabel={matchingPreset?.name ?? 'Custom'}
       value={matchingPreset?.id ?? CUSTOM_VOLUME_RULE_PRESET_VALUE}

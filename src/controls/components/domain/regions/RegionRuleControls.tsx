@@ -77,6 +77,8 @@ export function RegionRuleControls({
       <div className="regions-rule-actions">
         <Select
           ariaLabel={`${name} preset`}
+          searchLabel="Search rule presets"
+          searchPlaceholder="Name, B/S/C, or trait"
           className="regions-rule-preset-select"
           disabled={presetOptions.length === 0}
           options={presetOptions}

@@ -69,6 +69,8 @@ export function VolumeRuleSection({
           content: (
             <ToolbarSelect
               ariaLabel="Volume rule preset"
+              searchLabel="Search rule presets"
+              searchPlaceholder="Name or B/S/C"
               maxWidth={62}
               options={getVolumeRulePresetOptions(neighborhoodId)}
               triggerLabel={matchingPreset?.name ?? 'Custom'}

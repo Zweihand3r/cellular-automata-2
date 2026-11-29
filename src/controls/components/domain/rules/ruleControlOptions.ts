@@ -10,6 +10,8 @@ import {
   type RuleStateFamily,
 } from '../../../../simulation/rules/ruleCatalog';
 import type { RuleNeighborCount } from '../../../../simulation/rules/ruleTypes';
+import { formatRuleNotation } from '../../../../simulation/rules/ruleNotation';
+import type { SelectOption } from '../../ui/select/Select';
 import {
   RULE_NEIGHBORHOODS,
   isStandardRuleNeighborhoodId,
@@ -31,6 +33,21 @@ export const RULE_PRESET_FAMILY_GROUPS = [
   id: RuleStateFamily;
   label: string;
 }[];
+
+/** Which catalogue the Rule configuration preset list browses. */
+export type RulePresetCatalogSource =
+  | 'current'
+  | 'any'
+  | StandardRuleNeighborhoodId;
+
+export const RULE_PRESET_SOURCE_OPTIONS: readonly SelectOption<RulePresetCatalogSource>[] = [
+  { label: 'Current', value: 'current' },
+  { label: 'Any', value: 'any' },
+  ...RULE_NEIGHBORHOODS.map((neighborhood) => ({
+    label: neighborhood.label,
+    value: neighborhood.id,
+  })),
+];
 
 export const RULE_NEIGHBORHOOD_OPTIONS = RULE_NEIGHBORHOODS.map(
   (neighborhood) => ({
@@ -71,6 +88,7 @@ export function getRulePresetOptions(
               kind: 'group' as const,
               label: group.label,
               options: familyEntries.map((entry) => ({
+                keywords: getRulePresetSearchText(entry),
                 label: entry.name,
                 value: entry.id,
               })),
@@ -78,6 +96,24 @@ export function getRulePresetOptions(
           ];
     }),
   ];
+}
+
+/**
+ * What rule searches match besides the name: B/S/C notation (typed loosely,
+ * e.g. "b36s23"), subtitle, state family, and behaviour traits.
+ */
+export function getRulePresetSearchText(
+  entry: Pick<
+    RuleCatalogEntry,
+    'birth' | 'maxNeighborCount' | 'stateCount' | 'stateFamily' | 'subtitle' | 'survival' | 'traits'
+  >,
+) {
+  return [
+    formatRuleNotation(entry, { maxNeighborCount: entry.maxNeighborCount }),
+    entry.subtitle,
+    entry.stateFamily,
+    ...(entry.traits ?? []),
+  ].filter(Boolean).join(' ');
 }
 
 export function sortRulePresetEntries<

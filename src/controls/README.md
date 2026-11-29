@@ -49,6 +49,16 @@ thin named wrappers instead of public normal/toolbar variant props.
   ColorPicker's commit/cancel lifecycle and Select/Picker's listbox behavior.
   `PointPopover` reuses the foundation for pointer anchors; its focus-return
   element is not an inside-click target.
+- Long option lists pass `searchLabel` to `Select` (and so `SummarySelect`
+  and `ToolbarSelect`): the menu gains a search field that keeps focus and
+  drives the list (arrows, Enter, Escape). Typing on the closed trigger does
+  not open it, because single-key app shortcuts would fire as well. Matching
+  ignores case and punctuation and needs
+  every term in the label or the option's `keywords`. Rule preset selects
+  match name, B/S/C notation, subtitle, family, and traits; the Rule
+  configuration list adds the same search plus a filter popover, with its
+  catalogue source as a compact select in the Presets header. Use
+  `Picker` when the surface needs filters or other controls.
 - `ToolbarSelect` is the compact select. Select triggers size to content:
   feature CSS must not add fixed width or min-width to Select, ToolbarSelect,
   SummarySelect, or other select triggers.

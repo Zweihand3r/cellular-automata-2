@@ -78,6 +78,8 @@ export function RuleSection({
           content: (
             <ToolbarSelect
               ariaLabel="Rule preset"
+              searchLabel="Search rule presets"
+              searchPlaceholder="Name, B/S/C, or trait"
               maxWidth={62}
               options={getRulePresetOptions(ruleNeighborhood)}
               triggerLabel={matchingPreset?.name ?? 'Custom'}

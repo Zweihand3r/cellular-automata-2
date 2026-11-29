@@ -1,3 +1,4 @@
+import { Search, X } from 'lucide-react';
 import { useState } from 'react';
 import { getRuleCatalogEntries } from '../../../../constants/rulePresets';
 import { matchesRuleCatalogEntry } from '../../../../simulation/rules/ruleCatalog';
@@ -6,38 +7,36 @@ import {
   getRuleNeighborhood,
   isStandardRuleNeighborhoodId,
   RULE_NEIGHBORHOODS,
-  type StandardRuleNeighborhoodId,
 } from '../../../../simulation/rules/ruleNeighborhood';
 import { formatRuleNotation } from '../../../../simulation/rules/ruleNotation';
 import { hasFlashingZeroNeighborBirth } from '../../../../simulation/rules/ruleSafety';
 import { useInstrumentStore } from '../../../../state/useInstrumentStore';
 import { ControlOverrideNote } from '../../layout/ControlOverrideNote';
-import { Select, type SelectOption } from '../../ui/select/Select';
+import { Button } from '../../ui/Button';
+import { TextInput, TextInputAction } from '../../ui/TextInput';
 import {
   createInstrumentRulePreset,
   createInstrumentRulePresetSource,
   RULE_PRESET_FAMILY_GROUPS,
   sortRulePresetEntries,
+  type RulePresetCatalogSource,
 } from './ruleControlOptions';
 import { ZERO_NEIGHBOR_BIRTH_CAUTION } from './ruleCautions';
+import { RulePresetFilterPopover } from './RulePresetFilterPopover';
 import { RulePresetGroups } from './RulePresetGroups';
+import {
+  DEFAULT_RULE_PRESET_FILTERS,
+  filterRulePresetEntries,
+  type RulePresetFilters,
+} from './rulePresetFilters';
 import './RulePresetList.css';
 
-type RulePresetCatalogSource =
-  | 'current'
-  | 'any'
-  | StandardRuleNeighborhoodId;
-
-const RULE_PRESET_SOURCE_OPTIONS: readonly SelectOption<RulePresetCatalogSource>[] = [
-  { label: 'Current', value: 'current' },
-  { label: 'Any', value: 'any' },
-  ...RULE_NEIGHBORHOODS.map((neighborhood) => ({
-    label: neighborhood.label,
-    value: neighborhood.id,
-  })),
-];
-
-export function RulePresetList() {
+/** The source is chosen in the Presets section header (RulePresetSourceSelect). */
+export function RulePresetList({
+  source: selectedSource,
+}: {
+  source: RulePresetCatalogSource;
+}) {
   const currentRule = useInstrumentStore((state) => state.rule);
   const ruleNeighborhoodMask = useInstrumentStore(
     (state) => state.ruleNeighborhoodMask,
@@ -47,13 +46,17 @@ export function RulePresetList() {
   );
   const selectRulePreset = useInstrumentStore((state) => state.selectRulePreset);
   const activeNeighborhoodId = getRuleNeighborhoodId(ruleNeighborhoodMask);
-  const [selectedSource, setSelectedSource] = useState<RulePresetCatalogSource>(
-    'current',
+  // Search and filters last while this screen stays open.
+  const [query, setQuery] = useState('');
+  const [filters, setFilters] = useState<RulePresetFilters>(
+    DEFAULT_RULE_PRESET_FILTERS,
   );
-  const entries = getEntriesForSource(
+  const sourceEntries = getEntriesForSource(
     selectedSource,
     activeNeighborhoodId,
   );
+  const entries = filterRulePresetEntries(sourceEntries, query, filters);
+  const hasNoMatches = sourceEntries.length > 0 && entries.length === 0;
   const hasCustomCurrentSource = selectedSource === 'current'
     && !isStandardRuleNeighborhoodId(activeNeighborhoodId);
   const presetGroups = RULE_PRESET_FAMILY_GROUPS.flatMap((group) => {
@@ -109,21 +112,34 @@ export function RulePresetList() {
 
   return (
     <div className="rule-preset-browser">
-      <div className="rule-preset-source-control">
-        <span>Source</span>
-        <Select
-          ariaLabel="Rule preset source"
-          className="rule-preset-source-select"
-          options={RULE_PRESET_SOURCE_OPTIONS}
-          value={selectedSource}
-          onChange={setSelectedSource}
+      <div className="rule-preset-search-row">
+        <TextInput
+          type="search"
+          aria-label="Search rule presets"
+          icon={<Search />}
+          inlineAction={query ? (
+            <TextInputAction
+              aria-label="Clear search"
+              icon={<X />}
+              onClick={() => setQuery('')}
+            />
+          ) : undefined}
+          placeholder="Name, B/S/C, or trait"
+          value={query}
+          onChange={(event) => setQuery(event.currentTarget.value)}
+        />
+        <RulePresetFilterPopover
+          entries={sourceEntries}
+          filters={filters}
+          onChange={setFilters}
         />
       </div>
 
       {hasCustomCurrentSource && (
         <ControlOverrideNote>
           Custom neighborhood masks do not have their own presets. Choose
-          another source to browse presets without replacing the active mask.
+          another source in the Presets header to browse presets without
+          replacing the active mask.
         </ControlOverrideNote>
       )}
 
@@ -134,7 +150,21 @@ export function RulePresetList() {
         </ControlOverrideNote>
       )}
 
-      <RulePresetGroups groups={presetGroups} />
+      {hasNoMatches ? (
+        <div className="rule-preset-empty">
+          <p>No presets match.</p>
+          <Button
+            onClick={() => {
+              setQuery('');
+              setFilters(DEFAULT_RULE_PRESET_FILTERS);
+            }}
+          >
+            Clear search and filters
+          </Button>
+        </div>
+      ) : (
+        <RulePresetGroups groups={presetGroups} />
+      )}
     </div>
   );
 }

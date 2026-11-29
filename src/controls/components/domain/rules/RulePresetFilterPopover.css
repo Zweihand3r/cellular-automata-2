@@ -1,0 +1,45 @@
+.rule-preset-filter-trigger.control-button {
+  position: relative;
+}
+
+.rule-preset-filter-trigger.control-button.is-active {
+  border-color: var(--border-primary-hover);
+  background: var(--surface-control-pressed);
+  color: var(--control-primary-hover);
+}
+
+.rule-preset-filter-count {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 12px;
+  height: 12px;
+  display: grid;
+  padding: 0 2px;
+  place-items: center;
+  border-radius: 4px;
+  background: var(--control-primary);
+  color: var(--text-on-primary);
+  font-size: 8px;
+  font-weight: var(--control-strong-weight);
+  line-height: 1;
+}
+
+.rule-preset-filter-popover.popover-surface {
+  width: min(292px, calc(100vw - 16px));
+  gap: var(--control-gap-lg);
+}
+
+.rule-preset-filter-option.control-button {
+  gap: 5px;
+}
+
+.rule-preset-filter-option-count {
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rule-preset-filter-option.is-pressed .rule-preset-filter-option-count {
+  color: currentColor;
+}

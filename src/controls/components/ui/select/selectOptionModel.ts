@@ -8,6 +8,8 @@ export type SelectOption<TValue extends SelectValue = SelectValue> = {
   label: string;
   value: TValue;
   disabled?: boolean;
+  /** Extra text a searchable Select matches besides the label. */
+  keywords?: string;
 };
 
 export type SelectOptionGroup<TValue extends SelectValue = SelectValue> = {
@@ -125,4 +127,49 @@ export function getEnabledOptionIndex<TValue extends SelectValue>(
 
 function wrapIndex(index: number, length: number) {
   return ((index % length) + length) % length;
+}
+
+/** Letters and digits only, so "B36/S23" and "b36s23" match each other. */
+export function normalizeSelectSearchText(text: string) {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, '');
+}
+
+/** True when the text contains every whitespace-separated term of the query. */
+export function matchesSelectSearch(text: string, query: string) {
+  const terms = query
+    .trim()
+    .split(/\s+/)
+    .map(normalizeSelectSearchText)
+    .filter(Boolean);
+  const normalizedText = normalizeSelectSearchText(text);
+
+  return terms.every((term) => normalizedText.includes(term));
+}
+
+/**
+ * Keeps options whose label or keywords match the query; groups keep their
+ * matching options and drop when empty.
+ */
+export function filterSelectItems<TValue extends SelectValue>(
+  items: readonly SelectItem<TValue>[],
+  query: string,
+): readonly SelectItem<TValue>[] {
+  if (normalizeSelectSearchText(query) === '') {
+    return items;
+  }
+
+  const matches = (option: SelectOption<TValue>) => matchesSelectSearch(
+    `${option.label} ${option.keywords ?? ''}`,
+    query,
+  );
+
+  return items.flatMap((item): SelectItem<TValue>[] => {
+    if (item.kind !== 'group') {
+      return matches(item) ? [item] : [];
+    }
+
+    const options = item.options.filter(matches);
+
+    return options.length > 0 ? [{ ...item, options }] : [];
+  });
 }
