@@ -198,10 +198,11 @@ export function RandomizerActionBarView<TFocus extends string>({
         </Button>
         {onConfigure && (
           <NavigationButton
+            aria-label="Configure locks"
             icon={<Settings2 size={14} strokeWidth={2.4} />}
             onClick={onConfigure}
           >
-            Configure locks
+            Configure
           </NavigationButton>
         )}
         {showResetLocks && (

@@ -25,7 +25,11 @@
   text-decoration: underline;
 }
 
-.pattern-definition-grid-status,
+/* The clipping warning is a note, kept at the card's compact text size. */
+.control-override-note.pattern-definition-grid-status {
+  font-size: 10px;
+}
+
 .pattern-definition-rule-status {
   margin: 0;
   color: var(--text-secondary);

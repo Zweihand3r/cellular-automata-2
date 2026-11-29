@@ -12,6 +12,7 @@ import {
   ButtonGroup,
   ButtonGroupButton,
 } from '../../ui/ButtonGroup';
+import { ControlOverrideNote } from '../../layout/ControlOverrideNote';
 import { Toggle } from '../../ui/Toggle';
 import type { PatternCatalogueRole } from './patternCatalogueRoles';
 import { PatternProperties } from './PatternProperties';
@@ -76,15 +77,15 @@ export function PatternDefinitionDetails({
       <PatternProperties definition={definition} width={patternWidth} height={patternHeight} />
 
       {gridIsReady && !gridFit.fits && (
-        <p className="pattern-definition-grid-status">
-          Current grid: {gridMetrics.columns} \u00d7 {gridMetrics.rows}. This{' '}
-          {patternWidth} \u00d7 {patternHeight} pattern will be clipped; its
+        <ControlOverrideNote className="pattern-definition-grid-status">
+          Current grid: {gridMetrics.columns} × {gridMetrics.rows}. This{' '}
+          {patternWidth} × {patternHeight} pattern will be clipped; its
           documented behavior may not reproduce.
-        </p>
+        </ControlOverrideNote>
       )}
 
       <div className="pattern-definition-source">
-        <span>{rights.attribution} \u00b7 {rights.license}</span>
+        <span>{rights.attribution} · {rights.license}</span>
         {rights.url && <a href={rights.url} target="_blank" rel="noreferrer">
           Rights and license
         </a>}
