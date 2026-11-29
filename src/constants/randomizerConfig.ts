@@ -55,7 +55,7 @@ export type StructuredSeedKind =
   | 'bars'
   | 'mesh'
   | 'checker';
-export type IslandsShapeKind = 'rings' | 'nested' | 'checker';
+export type IslandsShapeKind = 'rings' | 'nested' | 'checker' | 'warpedRings';
 export type CoronaSeedKind = 'any' | 'centred' | 'circle';
 export type FocusPresetShare = {
   chance: number;
@@ -340,6 +340,9 @@ type RandomizerConfig = {
         // grid side (its long side up to 1.3 times it).
         microbeSeeds: Readonly<Record<string, OrganicMicrobeSeed>>;
         specimenSideRange: readonly [min: number, max: number];
+        // Share of other rolls that take a warped shape or contours instead
+        // of clustered noise.
+        shapedSeedChance: number;
       };
       kaleidoscope: {
         // Ages a kaleidoscope's seed may carry; others break its symmetry.
@@ -386,6 +389,18 @@ type RandomizerConfig = {
         ruleShapeKinds: Readonly<Record<string, readonly IslandsShapeKind[]>>;
         bandSizeRange: readonly [min: number, max: number];
         checkerSizeRange: readonly [min: number, max: number];
+        // Warped rings: their band size and the Warp Amount and Size (percent
+        // of the shorter side).
+        warpedRingBandSizeRange: readonly [min: number, max: number];
+        warpedRingAmount: number;
+        warpedRingSize: number;
+        // Share of domain-rule noise rolls that take contour land instead:
+        // Terraces or wide Contour Bands, half each, the bands' scale as a
+        // share of the shorter side.
+        contourChance: number;
+        contourBandLevels: number;
+        contourBandWidth: number;
+        contourBandScaleShare: number;
       };
       worms: {
         // Noise by Region A preset; procedural rules surviving at 7
@@ -2061,10 +2076,8 @@ export const RANDOMIZER_CONFIG = {
     },
     seed: {
       // Every eligible preset gets its pattern's weight, preserving catalog-size bias.
-      // Contours stays out of free rolls until a focus takes it; a Mode lock
-      // still rolls its presets.
       presetWeightByPattern: {
-        noise: 1, lines: 1, lattice: 1, shape: 1, spokes: 1, contours: 0,
+        noise: 1, lines: 1, lattice: 1, shape: 1, spokes: 1, contours: 1,
       },
       ageStampWeights: {
         none: 0.5, random: 0.1, horizontal: 0.1, vertical: 0.1, diagonal: 0.1, radial: 0.1,
@@ -2111,6 +2124,7 @@ export const RANDOMIZER_CONFIG = {
           },
         },
         specimenSideRange: [0.24, 0.4],
+        shapedSeedChance: 0.4,
       },
       kaleidoscope: {
         ageStampWeights: {
@@ -2131,9 +2145,10 @@ export const RANDOMIZER_CONFIG = {
         // the sun, and rings sometimes woke no life outside under maze rules.
         seedKindWeights: { any: 0.4, centred: 0.25, circle: 0.35 },
         // B3 rules starve on a diagonal line (2 neighbours beside it), and
-        // a single frame that encloses the sun never reaches it.
+        // a single frame that encloses the sun never reaches it (Membrane is
+        // a warped frame).
         skippedPresetIds: ['single-diagonal'],
-        outlinePresetIds: ['rectangle-frame', 'diamond-frame', 'ellipse-frame'],
+        outlinePresetIds: ['rectangle-frame', 'diamond-frame', 'ellipse-frame', 'membrane'],
         // A solid block's inner cells have 8 neighbours and its edge cells 5,
         // so S5678 holds it: B3456/S235678/C9 and the Bursts outside kept
         // any dense seed outside the sun and grew it into a second sun.
@@ -2212,12 +2227,29 @@ export const RANDOMIZER_CONFIG = {
         largeScaleShareMax: 1 / 3,
         shapeChance: 0.15,
         shapeKinds: ['rings', 'nested'],
+        // Warp and Contours seed survey (385x217, Anneal, Day & Night, and
+        // Holstein, three trials, 2,000 steps; a run passes when it is not
+        // frozen at step 100, land is 15-85%, and two or more islands or
+        // seas remain): Terraces passed 8 of 9 (Anneal: a few large
+        // continents with lakes), wide Contour Bands 7 of 9 (Anneal:
+        // crescent islands), and warped 16-cell rings (warp 12/25) 8 of 9
+        // (Anneal: concentric organic rings; Day & Night merged them into one
+        // island), against 5 of 9 for archipelago noise and 6 of 9 for plain
+        // rings. Default Contour Bands left too little land (5 of 9), and
+        // thinner warped rings merged under Day & Night and Holstein.
         ruleShapeKinds: {
-          anneal: ['rings'],
+          anneal: ['rings', 'warpedRings'],
           'day-and-night': ['rings', 'nested', 'checker'],
         },
         bandSizeRange: [6, 16],
         checkerSizeRange: [16, 32],
+        warpedRingBandSizeRange: [12, 16],
+        warpedRingAmount: 12,
+        warpedRingSize: 25,
+        contourChance: 0.2,
+        contourBandLevels: 3,
+        contourBandWidth: 50,
+        contourBandScaleShare: 0.5,
       },
       // Worm seed survey (384x216, three trials, steps 500 and 1,000): Star
       // Wars kept the longest worms from 8-12% noise (mean 80-100 cells)

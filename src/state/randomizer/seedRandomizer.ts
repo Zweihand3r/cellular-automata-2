@@ -177,6 +177,26 @@ const ORGANIC_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
 const ORGANIC_DOMAIN_SEED_PRESETS = ORGANIC_SEED_PRESETS.filter(
   (preset) => preset.id !== 'cloud-gaps',
 );
+// Organic's shaped seeds (`seed.organic.shapedSeedChance`): warped shapes
+// and contours. Domain rules keep only the broad ones (Blob, Wavy Spiral,
+// Terraces): they smoothed Tree Rings' and Membrane's thin lines away within
+// 1,000 steps, and Contour Bands' default left too little land under Day &
+// Night and Holstein (Warp and Contours survey).
+const ORGANIC_SHAPED_SEED_PRESET_IDS = new Set([
+  'blob',
+  'tree-rings',
+  'membrane',
+  'wavy-spiral',
+  'contour-bands',
+  'terraces',
+]);
+const ORGANIC_SHAPED_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
+  ORGANIC_SHAPED_SEED_PRESET_IDS.has(preset.id),
+);
+const ORGANIC_DOMAIN_SHAPED_SEED_PRESET_IDS = new Set(['blob', 'wavy-spiral', 'terraces']);
+const ORGANIC_DOMAIN_SHAPED_SEED_PRESETS = ORGANIC_SHAPED_SEED_PRESETS.filter(
+  (preset) => ORGANIC_DOMAIN_SHAPED_SEED_PRESET_IDS.has(preset.id),
+);
 
 // Wave fronts start from broken edges: noise, clustered noise, and spiral
 // shapes. Straight edges and filled boxes send flat fronts that meet and
@@ -194,6 +214,12 @@ const WAVES_SEED_PRESET_IDS = new Set([
   'broad-spiral',
   'pinwheel',
   'bullseye',
+  // Warped and contour seeds kept waving under every Waves preset (Warp and
+  // Contours survey: 15 of 15 runs, against 9 for the plain bullseye).
+  'tree-rings',
+  'wavy-spiral',
+  'tendrils',
+  'contour-lines',
 ]);
 const WAVES_SEED_PRESETS = SEED_PRESETS.filter((preset) =>
   WAVES_SEED_PRESET_IDS.has(preset.id),
@@ -271,6 +297,8 @@ const CHECKER_BLOCKS_PRESET = findSeedPreset('checker-blocks');
 // Bases for Islands', Worms', Microbes', and Organic's microbe seeds.
 const SOFT_CLUSTERS_PRESET = findSeedPreset('soft-clusters');
 const SPARSE_RANDOM_PRESET = findSeedPreset('sparse-random');
+const TERRACES_PRESET = findSeedPreset('terraces');
+const CONTOUR_BANDS_PRESET = findSeedPreset('contour-bands');
 const BULLSEYE_PRESET = findSeedPreset('bullseye');
 
 type GeometricSeed = { presets: readonly SeedPreset[]; region: SeedRegion };
@@ -721,13 +749,15 @@ function createIslandsSeedPatch(
     ? createIslandsNoisePreset(state, config.smallDensityRange, config.smallScaleRange)
     : rollChance(config.shapeChance)
       ? createIslandsShapePreset(shapeKinds)
-      : rollChance(config.sparseIslandChance)
-        ? createIslandsNoisePreset(state, config.sparseDensityRange, config.sparseScaleRange)
-        : createIslandsNoisePreset(
-            state,
-            config.largeDensityRange,
-            [config.largeScaleMin, largeScaleMax],
-          );
+      : rollChance(config.contourChance)
+        ? createIslandsContourPreset(state)
+        : rollChance(config.sparseIslandChance)
+          ? createIslandsNoisePreset(state, config.sparseDensityRange, config.sparseScaleRange)
+          : createIslandsNoisePreset(
+              state,
+              config.largeDensityRange,
+              [config.largeScaleMin, largeScaleMax],
+            );
 
   return createPresetPoolSeedPatch(state, locks, [preset], {
     mutationChance: 0,
@@ -752,12 +782,15 @@ function createOrganicSeedPatch(
     return createOrganicMicrobeSeedPatch(state, locks, microbeSeed);
   }
 
+  const domainRules = activeRulesSwapLiveAndDead(state);
+  const shaped = rollChance(RANDOMIZER_CONFIG['2d'].seed.organic.shapedSeedChance);
+
   return createPresetPoolSeedPatch(
     state,
     locks,
-    activeRulesSwapLiveAndDead(state)
-      ? ORGANIC_DOMAIN_SEED_PRESETS
-      : ORGANIC_SEED_PRESETS,
+    shaped
+      ? (domainRules ? ORGANIC_DOMAIN_SHAPED_SEED_PRESETS : ORGANIC_SHAPED_SEED_PRESETS)
+      : (domainRules ? ORGANIC_DOMAIN_SEED_PRESETS : ORGANIC_SEED_PRESETS),
   );
 }
 
@@ -885,9 +918,41 @@ function createIslandsNoisePreset(
 }
 
 // Bands as wide as their gaps keep land and sea about even.
+// Contour land: Terraces (a few large continents with lakes) or wide Contour
+// Bands (crescent islands under Anneal). An inverted seed fills the other
+// share of each band, so the land share holds.
+function createIslandsContourPreset(state: InstrumentState): SeedPreset {
+  const config = RANDOMIZER_CONFIG['2d'].seed.islands;
+  const flipWidth = (width: number) => (state.seedInverted ? 100 - width : width);
+
+  if (rollChance(0.5)) {
+    return withPresetParameters(TERRACES_PRESET, (gridMetrics) => ({
+      width: flipWidth(Number(TERRACES_PRESET.parameters(gridMetrics).width)),
+    }));
+  }
+
+  return withPresetParameters(CONTOUR_BANDS_PRESET, (gridMetrics) => ({
+    levels: config.contourBandLevels,
+    scale: Math.max(8, Math.round(getShorterSide(gridMetrics) * config.contourBandScaleShare)),
+    width: flipWidth(config.contourBandWidth),
+  }));
+}
+
 function createIslandsShapePreset(kinds: readonly IslandsShapeKind[]): SeedPreset {
   const config = RANDOMIZER_CONFIG['2d'].seed.islands;
   const kind = choose(kinds);
+
+  if (kind === 'warpedRings') {
+    const size = randomInteger(...config.warpedRingBandSizeRange);
+
+    return withPresetParameters(BULLSEYE_PRESET, () => ({
+      gap: size,
+      thickness: size,
+      warp: 'on',
+      warpAmount: config.warpedRingAmount,
+      warpSize: config.warpedRingSize,
+    }));
+  }
 
   if (kind === 'checker') {
     const size = randomInteger(...config.checkerSizeRange);

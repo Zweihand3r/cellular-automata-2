@@ -378,13 +378,11 @@ export const SEED_PRESETS: SeedPreset[] = [
       gap: clampPresetValue(Math.floor(minGridSide(grid) / 18), 2, 8),
     }),
   },
-  // Warped shapes (menu only until a focus takes Warp): a fresh seed value
-  // on each pick gives a new warp.
+  // Warped shapes: a fresh seed value on each pick gives a new warp.
   {
     id: 'blob',
     name: 'Blob',
     patternId: 'shape',
-    menuOnly: true,
     parameters: (grid) => ({
       shape: 'ellipse',
       thickness: shapeGapMax(grid),
@@ -398,7 +396,6 @@ export const SEED_PRESETS: SeedPreset[] = [
     id: 'tree-rings',
     name: 'Tree Rings',
     patternId: 'shape',
-    menuOnly: true,
     parameters: (grid) => ({
       shape: 'ellipse',
       thickness: 1,
@@ -412,7 +409,6 @@ export const SEED_PRESETS: SeedPreset[] = [
     id: 'membrane',
     name: 'Membrane',
     patternId: 'shape',
-    menuOnly: true,
     parameters: (grid) => ({
       shape: 'ellipse',
       thickness: 2,
@@ -514,12 +510,11 @@ export const SEED_PRESETS: SeedPreset[] = [
       twist: 4,
     }),
   },
-  // Warped spokes (menu only until a focus takes Warp).
+  // Warped spokes.
   {
     id: 'wavy-spiral',
     name: 'Wavy Spiral',
     patternId: 'spokes',
-    menuOnly: true,
     parameters: () => ({
       widthMode: 'proportional',
       count: 3,
@@ -535,7 +530,6 @@ export const SEED_PRESETS: SeedPreset[] = [
     id: 'tendrils',
     name: 'Tendrils',
     patternId: 'spokes',
-    menuOnly: true,
     parameters: () => ({
       count: 12,
       thickness: 1,

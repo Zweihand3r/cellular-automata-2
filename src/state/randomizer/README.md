@@ -29,10 +29,10 @@ belongs to that shared utility.
 `seed.presetWeightByPattern` weights each eligible preset in a pattern family.
 A family with N presets of weight W has total weight N × W; this is not a fixed
 marginal family share. Adding a preset changes its effective probability.
-A weight of 0 keeps a family out of free rolls (Contours, until a focus takes
-it); a Mode lock on it still rolls its presets, since a pool of one family
-weighs its presets evenly. A `menuOnly` preset (the warped shapes) appears in
-preset menus but never rolls, locked or not.
+Random and Corona's any-preset seeds draw from the whole catalogue, Contours
+and the warped presets included; other focuses list their presets (Organic,
+Islands, and Waves list warped and contour seeds; see their entries). Warped
+presets vary their Warp Amount and Size on mutation.
 
 Seed adapters own focus subsets (Structured, Kaleidoscope, Organic, Maze, Bloom,
 Circuit, Traces, Islands, Waves, Geometric, Worms, Microbes, and Volume's Structured, Kaleidoscope, Organic,
@@ -198,10 +198,15 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   outright (`rule.focusPresetShares`): Amoeba, Dance, Bacteria, or
   Diamoeba, so rolls are about a quarter microbes, 30% domain rules, and
   45% open. Seeds are clustered noise (Soft Clusters, Large Islands, Cloud
-  Gaps, with the usual parameter mutation); when every active rule treats
-  live and dead cells alike (a domain rule), the roll leaves out Cloud
-  Gaps, whose land the dead grid edge eats within about 1,000 steps. The
-  microbe presets take seeds Microbes never uses (`seed.organic`), so
+  Gaps, with the usual parameter mutation), or on 40% of rolls
+  (`seed.organic.shapedSeedChance`) a warped shape or contours (Blob, Tree
+  Rings, Membrane, Wavy Spiral, Contour Bands, Terraces); when every active
+  rule treats live and dead cells alike (a domain rule), the roll leaves out
+  Cloud Gaps, whose land the dead grid edge eats within about 1,000 steps,
+  and keeps only the broad shaped seeds (Blob, Wavy Spiral, Terraces):
+  domain rules smoothed Tree Rings' and Membrane's thin lines away within
+  1,000 steps (0–1% land left), and Contour Bands' default left too little
+  land. The microbe presets take seeds Microbes never uses (`seed.organic`), so
   they grow pictures of their own: one specimen, noise in a centred box
   24–40% of the shorter side (a petri-dish Bacteria colony with growth
   rings, a round spreading Dance colony, a lone wandering Amoeba, a solid
@@ -586,12 +591,21 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   merged into one blob within a few hundred steps, 50% density into one or
   two bodies, and under 42% the land was gone by step 2,000–3,000. On 15%
   of rolls they take a shape with 6–16 cell bands and equal gaps, by preset
-  (`seed.islands.ruleShapeKinds`): centred rings for Anneal, which freezes
-  at once on any rectangular seed; rings, nested rectangles, or a
-  checkerboard of 16–32 cell squares for Day & Night; rings or nested
-  rectangles otherwise. An inverted seed flips the density, so the land
-  share holds. Visuals colour both sides, land by age and sea by trails.
-  Nearly all land stands from the seed, so unlooped age settles into one
+  (`seed.islands.ruleShapeKinds`): centred rings or warped rings (12–16 cell
+  bands, Warp 12/25, which settle into concentric organic rings) for Anneal,
+  which freezes at once on any rectangular seed; rings, nested rectangles,
+  or a checkerboard of 16–32 cell squares for Day & Night; rings or nested
+  rectangles otherwise. On 20% of the remaining rolls
+  (`seed.islands.contourChance`) they take contour land: Terraces (a few
+  large continents with lakes) or wide Contour Bands (3 levels, 50% width,
+  scale half the shorter side; crescent islands under Anneal), half each.
+  An inverted seed flips the density, or a contour seed's width, so the
+  land share holds. Warp and Contours survey (385×217, 2,000 steps, three
+  trials per domain rule): Terraces kept separate islands in 8 of 9 runs,
+  wide Contour Bands 7 of 9, and warped 16-cell rings 8 of 9 (Day & Night
+  merged them into one island), against 5 of 9 for archipelago noise and 6
+  of 9 for plain rings. Visuals colour both sides, land by age and sea by
+  trails. Nearly all land stands from the seed, so unlooped age settles into one
   colour and only shores that moved show young bands: Terrace steps them
   into crisp coastal bands and Contour draws them as lines. Presets apply
   on 40% of Islands rolls, and four coastal maps (Coastal Map, Tropical,
@@ -607,10 +621,15 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   few of 3 to 6, survival S1, S14, or S1456). Births without 2, or survival
   without 1, seldom wave. Generations only, 5 to 24 states mostly (3 never
   waves and 4 only half the time); Variations are off. Moore 8 only. Seeds
-  are noise, clustered noise, and spiral, coil, pinwheel, and bullseye
-  shapes: wave fronts start from broken edges, while straight edges and
-  filled boxes send flat fronts that meet and cancel. Visuals are
-  refractory-led, and trails mostly start after the refractory band.
+  are noise, clustered noise, spiral, coil, pinwheel, and bullseye shapes,
+  and the warped and contour seeds Tree Rings, Wavy Spiral, Tendrils, and
+  Contour Lines: wave fronts start from broken edges, while straight edges
+  and filled boxes send flat fronts that meet and cancel. In the Warp and
+  Contours survey (256×144, 500 steps, five wave presets, three trials) the
+  warped and contour seeds waved in 15 of 15 runs, against 12 for the plain
+  spiral and 9 for the bullseye; the waves themselves look as before.
+  Visuals are refractory-led, and trails mostly start after the refractory
+  band.
 - **Geometric (2D):** a symmetric picture grows from one seed on the exact
   grid centre: square carpets, diamonds, octagons, and stars of stripes.
   Curated anchors are presets tagged `symmetric-growth` (Circuit

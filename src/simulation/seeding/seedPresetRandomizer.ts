@@ -110,11 +110,7 @@ function chooseResolvedPreset(
   gridMetrics: GridMetrics,
   target?: SeedRandomizerTarget,
 ): ResolvedSeedPreset {
-  const offeredPresets = presets.length > 0 ? presets : SEED_PRESETS;
-  // Menu-only presets (the warped shapes) never roll until a focus adopts
-  // them; a pool of nothing else still rolls them rather than fail.
-  const rollablePresets = offeredPresets.filter((preset) => !preset.menuOnly);
-  const sourcePresets = rollablePresets.length > 0 ? rollablePresets : offeredPresets;
+  const sourcePresets = presets.length > 0 ? presets : SEED_PRESETS;
   const resolvedPresets = sourcePresets.map(
     (preset) => resolvePreset(preset, gridMetrics),
   );
@@ -135,19 +131,10 @@ function chooseResolvedPreset(
       ? patternCandidates
       : resolvedPresets;
 
-  // Weight each preset after target/variant fallback, preserving catalog-size
-  // bias. A pool narrowed to the targeted family alone weighs its presets
-  // evenly (a family weight could not change the pick there), so a family
-  // kept out of free rolls with weight 0 (Contours) still rolls under a Mode
-  // lock.
-  const targetedFamily = target?.patternId !== undefined
-    && eligiblePresets.every(({ preset }) => preset.patternId === target.patternId);
-
+  // Weight each preset after target/variant fallback, preserving catalog-size bias.
   return pickWeighted(eligiblePresets.map((value) => ({
     value,
-    weight: targetedFamily
-      ? 1
-      : RANDOMIZER_CONFIG['2d'].seed.presetWeightByPattern[value.preset.patternId],
+    weight: RANDOMIZER_CONFIG['2d'].seed.presetWeightByPattern[value.preset.patternId],
   })));
 }
 
@@ -226,6 +213,7 @@ function mutateSpokes(parameters: SeedParameterValues) {
 
       parameters.twist = twist === 0 ? 0 : twist + (Math.random() < 0.5 ? -0.5 : 0.5);
     },
+    ...warpMutationActions(parameters),
   ]);
 }
 
@@ -372,9 +360,28 @@ function mutateShape(parameters: SeedParameterValues) {
       'gap',
       jitterByRatio(numberValue(parameters, 'gap'), 0.25),
     ),
+    ...warpMutationActions(parameters),
   ];
 
   runMutationActions(actions);
+}
+
+// A warped preset also varies its Amount and Size.
+function warpMutationActions(parameters: SeedParameterValues) {
+  return parameters.warp === 'on'
+    ? [
+        () => setNumber(
+          parameters,
+          'warpAmount',
+          jitterInteger(numberValue(parameters, 'warpAmount'), 3),
+        ),
+        () => setNumber(
+          parameters,
+          'warpSize',
+          jitterByRatio(numberValue(parameters, 'warpSize'), 0.25),
+        ),
+      ]
+    : [];
 }
 
 function minGridSide(grid: GridMetrics) {

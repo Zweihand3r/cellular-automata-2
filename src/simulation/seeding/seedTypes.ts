@@ -127,8 +127,6 @@ export type SeedPreset = {
   patternId: SeedPatternId;
   parameters: (gridMetrics: GridMetrics) => SeedParameterValues;
   seedValue?: string;
-  // Listed in preset menus but never rolled, until a focus adopts it.
-  menuOnly?: boolean;
 };
 
 export type SeedCellContext = {

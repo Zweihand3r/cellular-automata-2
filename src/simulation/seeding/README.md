@@ -55,9 +55,9 @@ switch, Amount, and Size (an Off/On row with a new-warp button and a settings
 popover in the Seed section; a switch, both sliders, and the seed value in the
 Designer), so pattern parameter lists leave them out. Brushes leave Warp out.
 
-Contours and Warp are not yet in any randomizer roll: Contours' family weight
-is 0, and the warped presets (Blob, Tree Rings, Membrane, Wavy Spiral,
-Tendrils) are `menuOnly`, listed in preset menus but skipped by every roll.
+Contours presets and the warped presets (Blob, Tree Rings, Membrane, Wavy
+Spiral, Tendrils) roll like any other: Random and Corona's any-preset seeds
+draw from the whole catalogue, and Organic, Islands, and Waves list theirs.
 
 Spokes offers Cells and Proportional width modes; signed Twist bends either
 into spirals (zero gives straight spokes). Cells measures Thickness in cells.
