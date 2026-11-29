@@ -18,6 +18,11 @@ import domain code. Sections subscribe to their relevant stores instead of
 passing broad state/action bags through panel shells. Keep persistent toolbar
 navigation and close controls in the shell.
 
+Components are not memoized, so every subscription re-renders its whole
+subtree. Keep screens that compose sections subscription-light (derive a
+child's display data inside that child), and select individual fields, or
+several with `useShallow`, never a whole store.
+
 Use `XSectionView` for a complete store-free section, `XSection` or
 `VolumeXSection` for connected wrappers, `XControls` for container-free
 content, and `XSectionShell` for an arbitrary-content container/header.
@@ -47,6 +52,11 @@ thin named wrappers instead of public normal/toolbar variant props.
 - `ToolbarSelect` is the compact select. Select triggers size to content:
   feature CSS must not add fixed width or min-width to Select, ToolbarSelect,
   SummarySelect, or other select triggers.
+- `NavigationButton` opens a nested panel screen (editors, designers, the
+  catalogue, snapshots, shortcuts): primary text and icons, a soft inset
+  primary glow, and a trailing chevron, over the neutral fill and border.
+  Avoid a flat primary fill, which reads as a pressed toggle, and the filled
+  primary variant, which stays for main actions like Play and Save.
 - `ToolbarOptionPanelButton` navigates to replacement inline content and
   unmounts. It does not advertise dialog ARIA; activation detail controls
   keyboard focus. `ButtonGroup` defaults to div; use `as="span"` inside headings.
@@ -55,6 +65,10 @@ thin named wrappers instead of public normal/toolbar variant props.
   without selecting and close the expansion first.
   `ExpandingToolbarActionControl` handles one-shot commands: no selected state
   or context menu, and arrow keys move focus without acting.
+
+Visible labels, titles, and tooltips use sentence case ("Cell sizing",
+"Configure locks"). Feature names (Seed Designer, Brush Designer),
+neighbourhood names, and preset names keep their capitals.
 
 Provide accessible labels and correct pressed/selected/expanded state with
 native keyboard activation. Escape/explicit dismissal returns focus; outside

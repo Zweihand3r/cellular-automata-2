@@ -1,3 +1,4 @@
+import { useShallow } from 'zustand/react/shallow';
 import { getVisualCompositionId, getVisualCompositionRecipe } from '../../../constants/visualCompositions';
 import type { TrailOnset } from '../../../constants/visualLayers';
 import { VISUAL_FAMILY_STRATEGIES } from '../../../constants/visualPresets';
@@ -22,8 +23,33 @@ import { formatSizingModes } from '../../components/domain/randomizer/sizingMode
 import { VolumeRandomizerFieldLock } from '../../volume/VolumeRandomizerFieldLock';
 
 export function VolumeRandomizerVisualSection() {
-  const state = useVolumeInstrumentStore();
-  const randomizer = useVolumeRandomizerStore();
+  // Only the fields used here, so unrelated Volume edits skip this subtree.
+  const state = useVolumeInstrumentStore(useShallow((store) => ({
+    ageGradientStops: store.ageGradientStops,
+    ageLength: store.ageLength,
+    ageLoop: store.ageLoop,
+    backgroundColor: store.backgroundColor,
+    cellSizing: store.cellSizing,
+    cellSizingEnabled: store.cellSizingEnabled,
+    trailGradientStops: store.trailGradientStops,
+    trailLength: store.trailLength,
+    trailLoop: store.trailLoop,
+    trailOnset: store.trailOnset,
+    visualLayers: store.visualLayers,
+  })));
+  const randomizer = useVolumeRandomizerStore(useShallow((store) => ({
+    layerGradientRolls: store.layerGradientRolls,
+    locks: store.locks,
+    randomizeAgeGradient: store.randomizeAgeGradient,
+    randomizeRefractoryGradient: store.randomizeRefractoryGradient,
+    randomizeTrailGradient: store.randomizeTrailGradient,
+    randomizeVisualFamily: store.randomizeVisualFamily,
+    randomizeVisualSectionInFocus: store.randomizeVisualSectionInFocus,
+    setRandomizerStrategy: store.setRandomizerStrategy,
+    strategies: store.strategies,
+    toggleRandomizerLock: store.toggleRandomizerLock,
+    visualGenerationContext: store.visualGenerationContext,
+  })));
   const randomizeLabel = useVolumeSectionRollLabel('Randomize visual', true);
   const composition = getVisualCompositionRecipe(
     getVisualCompositionId(state.visualLayers),
@@ -64,17 +90,17 @@ export function VolumeRandomizerVisualSection() {
       <RandomizerControlGroupGap />
       <VolumeRandomizerFieldLock
         lockTarget="ageLoop"
-        title="Age Loop"
+        title="Age loop"
         value={formatLoop(state.ageLoop)}
       />
       <VolumeRandomizerFieldLock
         lockTarget="ageLength"
-        title="Age Length"
+        title="Age length"
         value={formatLength(state.ageLength)}
       />
       <VolumeRandomizerFieldLock
         lockTarget="agePalette"
-        title="Age Palette"
+        title="Age palette"
         value={(
           <PaletteSwatchStrip
             layerName="Age"
@@ -87,7 +113,7 @@ export function VolumeRandomizerVisualSection() {
       />
       <RandomizerGradientRow
         ariaLabel="Age randomizer style"
-        label="Age Gradient"
+        label="Age gradient"
         options={AGE_LAYER_RANDOMIZER_STYLES}
         summary={formatLayerGradientRoll(
           randomizer.layerGradientRolls.age,
@@ -100,7 +126,7 @@ export function VolumeRandomizerVisualSection() {
       <RandomizerControlGroupGap />
       <RandomizerGradientRow
         ariaLabel="Refractory randomizer style"
-        label="Refractory Gradient"
+        label="Refractory gradient"
         options={REFRACTORY_LAYER_RANDOMIZER_STYLES}
         value={randomizer.strategies.refractoryGradient}
         onChange={(style) => randomizer.setRandomizerStrategy('refractoryGradient', style)}
@@ -109,22 +135,22 @@ export function VolumeRandomizerVisualSection() {
       <RandomizerControlGroupGap />
       <VolumeRandomizerFieldLock
         lockTarget="trailOnset"
-        title="Trails Onset"
+        title="Trails onset"
         value={formatTrailOnset(state.trailOnset)}
       />
       <VolumeRandomizerFieldLock
         lockTarget="trailLoop"
-        title="Trails Loop"
+        title="Trails loop"
         value={formatLoop(state.trailLoop)}
       />
       <VolumeRandomizerFieldLock
         lockTarget="trailLength"
-        title="Trails Length"
+        title="Trails length"
         value={formatLength(state.trailLength)}
       />
       <VolumeRandomizerFieldLock
         lockTarget="trailPalette"
-        title="Trails Palette"
+        title="Trails palette"
         value={(
           <PaletteSwatchStrip
             layerName="Trails"
@@ -137,7 +163,7 @@ export function VolumeRandomizerVisualSection() {
       />
       <RandomizerGradientRow
         ariaLabel="Trails randomizer style"
-        label="Trails Gradient"
+        label="Trails gradient"
         options={TRAIL_LAYER_RANDOMIZER_STYLES}
         summary={formatLayerGradientRoll(
           randomizer.layerGradientRolls.trails,
@@ -153,7 +179,7 @@ export function VolumeRandomizerVisualSection() {
           ? 'Follows the gradients'
           : 'Off · follows the gradients while on'}
         lockTarget="cellSizing"
-        title="Cell Sizing"
+        title="Cell sizing"
         value={state.cellSizingEnabled ? formatSizingModes(state.cellSizing) : 'Off'}
       />
     </RandomizerSectionShell>

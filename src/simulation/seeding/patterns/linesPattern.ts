@@ -42,8 +42,8 @@ export const linesPattern: SeedPatternModule = {
         },
         numberParameter('spacing', 'Spacing', 5, 1, spacingMax),
         numberParameter('thickness', 'Thickness', 1, 1, spacingMax),
-        numberParameter('offset', 'Phase Offset', 0, offsetMin(maxGridSide(grid)), offsetMax(maxGridSide(grid))),
-        numberParameter('lineLength', 'Line Length', Math.max(1, Math.floor(grid.columns / 20)), 1, Math.max(1, Math.floor(grid.columns / 2))),
+        numberParameter('offset', 'Phase offset', 0, offsetMin(maxGridSide(grid)), offsetMax(maxGridSide(grid))),
+        numberParameter('lineLength', 'Line length', Math.max(1, Math.floor(grid.columns / 20)), 1, Math.max(1, Math.floor(grid.columns / 2))),
         numberParameter('gap', 'Gap', Math.max(1, Math.floor(grid.columns / 15)), 1, Math.max(1, Math.floor(grid.columns / 2))),
       ];
     },

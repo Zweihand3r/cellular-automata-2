@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { PatternId } from '../../../../constants/patterns/patternDefinitions';
 import { usePatternCatalogueStore } from '../../../../state/usePatternCatalogueStore';
 import { useUserPatternStore } from '../../../../state/useUserPatternStore';
-import { Button } from '../../ui/Button';
+import { NavigationButton } from '../../ui/NavigationButton';
 import { CompactActionList } from '../../ui/CompactActionList';
 import { PatternCollectionToggle } from './PatternCollectionToggle';
 import {
@@ -84,13 +84,13 @@ export function PatternCollectionList({
       )}
 
       {showBrowse && (
-        <Button
+        <NavigationButton
           fullWidth
           icon={<BookOpen aria-hidden="true" size={14} strokeWidth={2.4} />}
           onClick={onBrowse}
         >
-          Browse Catalogue
-        </Button>
+          Browse catalogue
+        </NavigationButton>
       )}
     </div>
   );

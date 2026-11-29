@@ -15,7 +15,7 @@ import type { VolumeSeedPatternId } from '../../simulation/volume/seeding/volume
 import type { VolumeSeedRegion } from '../../simulation/seeding/seedTypes';
 import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
 import { useVolumeRandomizerStore } from '../../state/useVolumeRandomizerStore';
-import { Button } from '../components/ui/Button';
+import { NavigationButton } from '../components/ui/NavigationButton';
 import {
   ButtonGroup,
   ButtonGroupButton,
@@ -214,7 +214,7 @@ export function VolumeSeedSection({
       <ControlFieldRow
         label={(
           <VolumeControlLockLabel
-            label="Age Stamp"
+            label="Age stamp"
             target="seedAgeStamp"
           />
         )}
@@ -250,9 +250,9 @@ export function VolumeSeedSection({
             </ButtonGroupButton>
           )}
         </ButtonGroup>
-        <Button onClick={onSeedDesignerOpen}>
+        <NavigationButton onClick={onSeedDesignerOpen}>
           Designer
-        </Button>
+        </NavigationButton>
       </div>
     </CollapsibleSection>
   );

@@ -49,7 +49,7 @@ export function RuleNeighborhoodMask() {
   return (
     <section className="rule-neighborhood-mask">
       <div className="rule-neighborhood-mask-heading">
-        <span>Neighborhood Mask</span>
+        <span>Neighborhood mask</span>
         <span className="rule-neighborhood-mask-summary">
           {ruleNeighborhoodMask.offsets.length}
           {' '}

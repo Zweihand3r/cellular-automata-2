@@ -96,7 +96,7 @@ export function RandomizerSeedSection() {
       <RandomizerFieldLock
         detail={isImageMode ? retainedSeedNote : undefined}
         lockTarget="seedAgeStamp"
-        title="Age Stamp"
+        title="Age stamp"
         value={isImageMode ? 'N/A' : ageStampLabel}
       />
       <SeedLockBehaviorControl />

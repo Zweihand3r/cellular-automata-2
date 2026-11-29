@@ -4,7 +4,7 @@ import { selectScenePlain, useInstrumentStore } from '../../state/useInstrumentS
 import { SceneClayToolbarToggle } from '../components/domain/scene/SceneClayToolbarToggle';
 import { SurfaceToolbarControl } from '../components/domain/scene/SurfaceControl';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
-import { Button } from '../components/ui/Button';
+import { NavigationButton } from '../components/ui/NavigationButton';
 import { ToolbarSelect } from '../components/ui/select/ToolbarSelect';
 import { CompactSurfaceHeights } from './scene/CompactSurfaceHeights';
 import { PlanetAtmosphereControl, PlanetSpinControl } from './scene/PlanetControls';
@@ -73,13 +73,13 @@ export function SceneSection({ onSceneEditorOpen }: SceneSectionProps) {
         </>
       )}
       {!plain && <CompactSurfaceHeights />}
-      <Button
+      <NavigationButton
         fullWidth
         icon={<Settings2 size={14} strokeWidth={2.4} />}
         onClick={onSceneEditorOpen}
       >
         Open scene editor
-      </Button>
+      </NavigationButton>
     </CollapsibleSection>
   );
 }

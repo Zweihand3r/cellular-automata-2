@@ -2,7 +2,7 @@ import { Keyboard } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { PRIMARY_COLOR_PRESETS } from '../../constants/themePresets';
 import { useUiStore } from '../../state/useUiStore';
-import { Button } from '../components/ui/Button';
+import { NavigationButton } from '../components/ui/NavigationButton';
 import { Switch } from '../components/ui/Switch';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import './SettingsSection.css';
@@ -85,14 +85,14 @@ export function SettingsSection({ onControlsOpen }: SettingsSectionProps) {
         </div>
       </div>
 
-      <Button
+      <NavigationButton
         className="settings-controls-button"
         fullWidth
         icon={<Keyboard size={16} strokeWidth={2.25} />}
         onClick={onControlsOpen}
       >
-        View Shortcuts
-      </Button>
+        View shortcuts
+      </NavigationButton>
     </CollapsibleSection>
   );
 }

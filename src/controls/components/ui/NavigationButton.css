@@ -1,0 +1,45 @@
+/* Opens a nested panel screen. Text and icons in the pressed-toggle primary with a soft inset glow
+   in muted primary, rimming every edge evenly whatever the button's shape,
+   lift it from ordinary controls. Unlike a pressed toggle it keeps the
+   neutral fill and border; the chevron carries the direction. Icons follow
+   the text colour. */
+.control-button.is-navigation:not(:disabled) {
+  color: var(--control-primary-hover);
+  box-shadow:
+    var(--shadow-control),
+    inset 0 0 12px color-mix(in srgb, var(--control-primary) 38%, transparent);
+}
+
+.control-button.is-navigation:not(:disabled):hover {
+  color: var(--text-primary);
+  box-shadow:
+    var(--shadow-control),
+    inset 0 0 16px color-mix(in srgb, var(--control-primary) 50%, transparent);
+}
+
+/* Keep the base focus ring alongside the glow. */
+.control-button.is-navigation:not(:disabled):focus-visible {
+  color: var(--text-primary);
+  box-shadow:
+    var(--shadow-control),
+    0 0 0 1px var(--focus-primary-soft),
+    inset 0 0 16px color-mix(in srgb, var(--control-primary) 50%, transparent);
+}
+
+.control-button.is-navigation .navigation-button-chevron {
+  width: 14px;
+  height: 14px;
+  margin-inline: -2px -3px;
+  transition: transform 160ms ease;
+}
+
+.control-button.is-navigation:not(:disabled):hover .navigation-button-chevron,
+.control-button.is-navigation:not(:disabled):focus-visible .navigation-button-chevron {
+  transform: translateX(2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control-button.is-navigation .navigation-button-chevron {
+    transition: none;
+  }
+}

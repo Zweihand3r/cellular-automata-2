@@ -98,11 +98,12 @@ export function CompactPhaseTimingControl({
           <button
             aria-label={`Trails begin ${trailOnset === 'at-death' ? 'at death' : 'after refractory'}. Toggle onset`}
             className="compact-phase-timing-link"
-            title="Toggle Trails onset"
+            title="Toggle trails onset"
             type="button"
             onClick={onTrailOnsetToggle}
           >
-            {trailOnset === 'at-death' ? 'at death' : 'after R'}
+            {/* The compact row clips longer text; the label above spells it out. */}
+            {trailOnset === 'at-death' ? 'at death' : 'after refr.'}
           </button>
         </>
       )}

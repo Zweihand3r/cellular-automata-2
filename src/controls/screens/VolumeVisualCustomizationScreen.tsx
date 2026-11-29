@@ -1,3 +1,4 @@
+import { useShallow } from 'zustand/react/shallow';
 import { ArrowUp, Eye, EyeOff, Repeat2 } from 'lucide-react';
 import { hasMultipleLineages } from '../../constants/lineages';
 import { getVisualCompositionId } from '../../constants/visualCompositions';
@@ -51,8 +52,45 @@ export function VolumeVisualCustomizationScreen({ onBack }: { onBack: () => void
   const { contentRef, scrollbar, scrollElement } = usePanelScreenScroll({
     screen: 'visual-customization',
   });
-  const state = useVolumeInstrumentStore();
-  const randomizer = useVolumeRandomizerStore();
+  // Only the fields used here, so unrelated Volume edits skip this subtree.
+  const state = useVolumeInstrumentStore(useShallow((store) => ({
+    ageGradientStops: store.ageGradientStops,
+    ageLength: store.ageLength,
+    ageLoop: store.ageLoop,
+    applyVisualComposition: store.applyVisualComposition,
+    backgroundColor: store.backgroundColor,
+    cellSizingEnabled: store.cellSizingEnabled,
+    lineageColorEnabled: store.lineageColorEnabled,
+    lineages: store.lineages,
+    monoColorEnabled: store.monoColorEnabled,
+    setAgeLength: store.setAgeLength,
+    setAgeLoop: store.setAgeLoop,
+    setBackgroundColor: store.setBackgroundColor,
+    setCellSizingEnabled: store.setCellSizingEnabled,
+    setMonoColorEnabled: store.setMonoColorEnabled,
+    setTrailLength: store.setTrailLength,
+    setTrailLoop: store.setTrailLoop,
+    setTrailOnset: store.setTrailOnset,
+    stateCount: store.stateCount,
+    toggleVisualLayer: store.toggleVisualLayer,
+    trailGradientStops: store.trailGradientStops,
+    trailLength: store.trailLength,
+    trailLoop: store.trailLoop,
+    trailOnset: store.trailOnset,
+    visualLayers: store.visualLayers,
+  })));
+  const randomizer = useVolumeRandomizerStore(useShallow((store) => ({
+    layerGradientRolls: store.layerGradientRolls,
+    locks: store.locks,
+    randomizeAgeGradient: store.randomizeAgeGradient,
+    randomizeRefractoryGradient: store.randomizeRefractoryGradient,
+    randomizeTrailGradient: store.randomizeTrailGradient,
+    randomizeVisualFamily: store.randomizeVisualFamily,
+    setRandomizerStrategy: store.setRandomizerStrategy,
+    strategies: store.strategies,
+    toggleRandomizerLock: store.toggleRandomizerLock,
+    visualGenerationContext: store.visualGenerationContext,
+  })));
   const noCellColorsVisible = !areAnyCellColorsVisible(state);
   const compositionId = getVisualCompositionId(state.visualLayers);
   const showsLineageStrength = state.lineageColorEnabled

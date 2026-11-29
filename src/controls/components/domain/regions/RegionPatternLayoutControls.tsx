@@ -103,7 +103,7 @@ export function RingsRegionControls({
         })}
       />
       <DegreeSlider
-        label="Phase Offset"
+        label="Phase offset"
         value={selector.phaseDegrees}
         onChange={(phaseDegrees) => setSelectorValue({ phaseDegrees })}
       />
@@ -157,7 +157,7 @@ export function BandsRegionControls({
         })}
       />
       <DegreeSlider
-        label="Phase Offset"
+        label="Phase offset"
         value={selector.phaseDegrees}
         onChange={(phaseDegrees) => setSelectorValue({ phaseDegrees })}
       />

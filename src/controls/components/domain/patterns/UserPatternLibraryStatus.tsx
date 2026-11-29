@@ -1,10 +1,16 @@
+import { useShallow } from 'zustand/react/shallow';
 import { RotateCcw } from 'lucide-react';
 import { useUserPatternStore } from '../../../../state/useUserPatternStore';
 import { Button } from '../../ui/Button';
 import './UserPatternLibraryStatus.css';
 
 export function UserPatternLibraryStatus() {
-  const { entries, ready, error, load } = useUserPatternStore();
+  const { entries, ready, error, load } = useUserPatternStore(useShallow((store) => ({
+    entries: store.entries,
+    ready: store.ready,
+    error: store.error,
+    load: store.load,
+  })));
   const byteLength = entries.reduce((sum, entry) => sum + entry.byteLength, 0);
   return (
     <div className="user-pattern-library-status">

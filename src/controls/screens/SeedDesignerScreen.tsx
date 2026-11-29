@@ -190,7 +190,7 @@ export function SeedDesignerScreen({
               <ControlFieldRow
                 label={(
                   <ControlLockLabel
-                    label="Age Stamp"
+                    label="Age stamp"
                     target="seedAgeStamp"
                   />
                 )}

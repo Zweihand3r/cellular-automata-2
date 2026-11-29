@@ -5,6 +5,7 @@ import type {
   VisualFamilyStrategySelection,
 } from '../../../../state/randomizer/randomizerStrategyTypes';
 import { Button } from '../../ui/Button';
+import { NavigationButton } from '../../ui/NavigationButton';
 import { Select } from '../../ui/select/Select';
 import './VisualFamilyActionRow.css';
 
@@ -60,7 +61,7 @@ export function VisualFamilyActionRow({
       </div>
 
       <div className="visual-family-editor-group">
-        <Button fullWidth onClick={onEditorOpen}>Visual editor</Button>
+        <NavigationButton fullWidth onClick={onEditorOpen}>Visual editor</NavigationButton>
         {presetMenu}
       </div>
     </div>

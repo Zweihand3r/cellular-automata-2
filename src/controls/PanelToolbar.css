@@ -14,18 +14,6 @@
   box-shadow: 0 14px 28px var(--shadow-overlay);
 }
 
-.panel-toolbar-page {
-  width: 100%;
-  min-width: 0;
-  min-height: var(--control-toolbar-size);
-  grid-area: 1 / 1;
-  align-self: start;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--control-gap-sm);
-}
-
 .panel-toolbar-cluster {
   display: contents;
 }

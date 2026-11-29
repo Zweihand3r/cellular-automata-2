@@ -43,7 +43,7 @@ export function RuleConfigScreen({ onBack }: RuleConfigScreenProps) {
             ]}
           />,
         ]}
-        title="Rule Configuration"
+        title="Rule configuration"
         titleClassName="rule-config-title"
         onBack={onBack}
       />
@@ -81,7 +81,7 @@ export function RuleConfigScreen({ onBack }: RuleConfigScreenProps) {
           <CollapsibleSection
             className="rule-config-presets-section"
             sectionId="rule-config-extended-rules"
-            title="Extended Rules"
+            title="Extended rules"
           >
             <ExtendedRulePresetList />
           </CollapsibleSection>

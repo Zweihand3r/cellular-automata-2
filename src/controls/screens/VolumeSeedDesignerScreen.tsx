@@ -234,7 +234,7 @@ export function VolumeSeedDesignerScreen({
           <ControlFieldRow
             label={(
               <VolumeControlLockLabel
-                label="Age Stamp"
+                label="Age stamp"
                 target="seedAgeStamp"
               />
             )}

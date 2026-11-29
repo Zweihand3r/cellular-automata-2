@@ -1,0 +1,17 @@
+.regions-settings {
+  display: grid;
+  min-width: 0;
+  gap: var(--control-gap-md);
+  transition: opacity 120ms ease-out;
+}
+
+/* Regions are off: settings stay editable, at full strength while in use. */
+.regions-settings.is-inactive:not(:hover, :focus-within) {
+  opacity: 0.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .regions-settings {
+    transition: none;
+  }
+}

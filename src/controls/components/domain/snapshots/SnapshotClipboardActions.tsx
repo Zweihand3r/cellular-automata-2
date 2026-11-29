@@ -70,14 +70,14 @@ export function SnapshotClipboardActions() {
           icon={<ClipboardCopy size={14} strokeWidth={2.4} />}
           onClick={copySnapshotToClipboard}
         >
-          Copy Snapshot
+          Copy snapshot
         </Button>
         <Button
           fullWidth
           icon={<ClipboardPaste size={14} strokeWidth={2.4} />}
           onClick={applySnapshotFromClipboard}
         >
-          Apply Clipboard
+          Apply clipboard
         </Button>
       </div>
     </div>

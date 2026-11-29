@@ -19,7 +19,7 @@ import { ControlSummaryDetail } from '../components/layout/ControlSummary';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { BrushStampControls } from '../components/domain/brush/BrushStampControls';
 import { FixedPatternSummary } from '../components/domain/patterns/FixedPatternSummary';
-import { Button } from '../components/ui/Button';
+import { NavigationButton } from '../components/ui/NavigationButton';
 import { Select } from '../components/ui/select/Select';
 import { Slider } from '../components/ui/Slider';
 import { Switch } from '../components/ui/Switch';
@@ -209,9 +209,9 @@ export function BrushSection({
           />
         </ControlFieldRow>
 
-        <Button onClick={onBrushDesignerOpen}>
+        <NavigationButton onClick={onBrushDesignerOpen}>
           Designer
-        </Button>
+        </NavigationButton>
       </div>
 
       {isPatternBrush && (

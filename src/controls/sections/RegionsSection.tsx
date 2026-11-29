@@ -33,6 +33,7 @@ import {
 } from '../components/layout/ControlOverrideNote';
 import { Switch } from '../components/ui/Switch';
 import { RegionPairingRandomizerControls } from './RegionPairingRandomizerControls';
+import './RegionsSection.css';
 import { ToolbarSelect } from '../components/ui/select/ToolbarSelect';
 import {
   createInstrumentRulePreset,
@@ -163,108 +164,118 @@ export function RegionsSection({ onRuleConfigOpen }: RegionsSectionProps) {
           </ControlOverrideNoteButton>
         </ControlOverrideNote>
       )}
-      <RegionPairingRandomizerControls />
+      {!ruleSplit.enabled && (
+        <ControlOverrideNote>
+          Regions are off. These settings apply when you turn them on.
+        </ControlOverrideNote>
+      )}
+      {/* Dimmed while regions are off, but still editable. */}
+      <div
+        className={`regions-settings${ruleSplit.enabled ? '' : ' is-inactive'}`}
+      >
+        <RegionPairingRandomizerControls />
 
-      <RegionLayoutControls
-        dimensions={{
-          columns: gridMetrics.columns,
-          rows: gridMetrics.rows,
-        }}
-        lockControl={<LockToggle target="regionLayout" />}
-        selector={ruleSplit.selector}
-        onChange={setRuleSplitSelector}
-      />
+        <RegionLayoutControls
+          dimensions={{
+            columns: gridMetrics.columns,
+            rows: gridMetrics.rows,
+          }}
+          lockControl={<LockToggle target="regionLayout" />}
+          selector={ruleSplit.selector}
+          onChange={setRuleSplitSelector}
+        />
 
-      <RegionRuleControls
-        accessibleName="Region A rule"
-        label={(
-          <RegionLabel color={REGION_A_VISUALIZATION_COLOR} letter="A">
-            Rule
-          </RegionLabel>
-        )}
-        lockControl={<LockToggle label="Region A rule" target="rule" />}
-        maxNeighborCount={maxNeighborCount}
-        neighborhoodId={neighborhoodId}
-        rule={rule}
-        rulePresetSource={rulePresetSource}
-        title="Rule"
-        onBirthChange={(counts) => {
-          setBirthCounts(counts as RuleNeighborCount[]);
-        }}
-        onPresetSelect={(preset) => {
-          selectRulePreset(
-            createInstrumentRulePreset(preset),
-            createInstrumentRulePresetSource(preset),
-          );
-        }}
-        onStateCountChange={setRuleStateCount}
-        onSurvivalChange={(counts) => {
-          setSurvivalCounts(counts as RuleNeighborCount[]);
-        }}
-      />
+        <RegionRuleControls
+          accessibleName="Region A rule"
+          label={(
+            <RegionLabel color={REGION_A_VISUALIZATION_COLOR} letter="A">
+              Rule
+            </RegionLabel>
+          )}
+          lockControl={<LockToggle label="Region A rule" target="rule" />}
+          maxNeighborCount={maxNeighborCount}
+          neighborhoodId={neighborhoodId}
+          rule={rule}
+          rulePresetSource={rulePresetSource}
+          title="Rule"
+          onBirthChange={(counts) => {
+            setBirthCounts(counts as RuleNeighborCount[]);
+          }}
+          onPresetSelect={(preset) => {
+            selectRulePreset(
+              createInstrumentRulePreset(preset),
+              createInstrumentRulePresetSource(preset),
+            );
+          }}
+          onStateCountChange={setRuleStateCount}
+          onSurvivalChange={(counts) => {
+            setSurvivalCounts(counts as RuleNeighborCount[]);
+          }}
+        />
 
-      <RegionRuleControls
-        accessibleName="Region B rule"
-        label={(
-          <RegionLabel color={REGION_B_VISUALIZATION_COLOR} letter="B">
-            Rule
-          </RegionLabel>
-        )}
-        lockControl={<LockToggle target="regionBRule" />}
-        maxNeighborCount={maxNeighborCount}
-        neighborhoodId={neighborhoodId}
-        rule={ruleSplit.secondaryRule}
-        rulePresetSource={ruleSplit.secondaryRulePresetSource}
-        title="Rule"
-        onBirthChange={(counts) => {
-          setRuleSplitBirthCounts(counts as RuleNeighborCount[]);
-        }}
-        onPresetSelect={(preset) => {
-          selectRuleSplitPreset(
-            createRuleSplitTransition(preset),
-            createInstrumentRulePresetSource(preset),
-          );
-        }}
-        onStateCountChange={setRuleSplitStateCount}
-        onSurvivalChange={(counts) => {
-          setRuleSplitSurvivalCounts(counts as RuleNeighborCount[]);
-        }}
-      />
+        <RegionRuleControls
+          accessibleName="Region B rule"
+          label={(
+            <RegionLabel color={REGION_B_VISUALIZATION_COLOR} letter="B">
+              Rule
+            </RegionLabel>
+          )}
+          lockControl={<LockToggle target="regionBRule" />}
+          maxNeighborCount={maxNeighborCount}
+          neighborhoodId={neighborhoodId}
+          rule={ruleSplit.secondaryRule}
+          rulePresetSource={ruleSplit.secondaryRulePresetSource}
+          title="Rule"
+          onBirthChange={(counts) => {
+            setRuleSplitBirthCounts(counts as RuleNeighborCount[]);
+          }}
+          onPresetSelect={(preset) => {
+            selectRuleSplitPreset(
+              createRuleSplitTransition(preset),
+              createInstrumentRulePresetSource(preset),
+            );
+          }}
+          onStateCountChange={setRuleSplitStateCount}
+          onSurvivalChange={(counts) => {
+            setRuleSplitSurvivalCounts(counts as RuleNeighborCount[]);
+          }}
+        />
 
-      <RegionACompositionControls
-        label={(
-          <RegionLabel color={REGION_A_VISUALIZATION_COLOR} letter="A">
-            Composition
-          </RegionLabel>
-        )}
-        lockControl={(
-          <LockToggle label="Region A composition" target="composition" />
-        )}
-        visualLayers={visualLayers}
-        onSelect={applyVisualComposition}
-      />
+        <RegionACompositionControls
+          label={(
+            <RegionLabel color={REGION_A_VISUALIZATION_COLOR} letter="A">
+              Composition
+            </RegionLabel>
+          )}
+          lockControl={(
+            <LockToggle label="Region A composition" target="composition" />
+          )}
+          visualLayers={visualLayers}
+          onSelect={applyVisualComposition}
+        />
 
-      <RegionBCompositionControls
-        composition={regionBComposition}
-        label={(
-          <RegionLabel color={REGION_B_VISUALIZATION_COLOR} letter="B">
-            Composition
-          </RegionLabel>
-        )}
-        lockControl={<LockToggle target="regionBComposition" />}
-        onChange={setRegionBComposition}
-      />
+        <RegionBCompositionControls
+          composition={regionBComposition}
+          label={(
+            <RegionLabel color={REGION_B_VISUALIZATION_COLOR} letter="B">
+              Composition
+            </RegionLabel>
+          )}
+          lockControl={<LockToggle target="regionBComposition" />}
+          onChange={setRegionBComposition}
+        />
 
-      <ControlOverrideNote>
-        Rule and Visual sections edit A.{' '}
-        <ControlOverrideNoteButton
-          aria-label="Open shared neighborhood controls"
-          onClick={onRuleConfigOpen}
-        >
-          Neighborhood
-        </ControlOverrideNoteButton>{' '}
-        is shared.
-      </ControlOverrideNote>
+        <ControlOverrideNote>
+          Rule and Visual sections edit A.{' '}
+          <ControlOverrideNoteButton
+            aria-label="Open shared neighborhood controls"
+            onClick={onRuleConfigOpen}
+          >
+            Neighborhood
+          </ControlOverrideNoteButton>{' '}
+          is shared.
+        </ControlOverrideNote>
+      </div>
     </CollapsibleSection>
   );
 }

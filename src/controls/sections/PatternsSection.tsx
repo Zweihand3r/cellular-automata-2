@@ -14,7 +14,7 @@ export function PatternsSection({
   return (
     <CollapsibleSection
       sectionId="patterns"
-      title="Pattern Catalog"
+      title="Pattern catalogue"
       controls={flatView ? [{
         id: 'add-pattern-from-selection',
         content: <UserPatternCapturePopover iconOnly />,
@@ -22,7 +22,7 @@ export function PatternsSection({
       titleAction={{
         icon: BookOpen,
         iconSize: 12,
-        label: 'Browse pattern catalog',
+        label: 'Browse pattern catalogue',
         onClick: onPatternCatalogueOpen,
       }}
     >

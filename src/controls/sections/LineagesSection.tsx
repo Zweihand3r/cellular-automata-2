@@ -124,7 +124,7 @@ function IndexedLineagesSection({
           ]
         : undefined}
       sectionId="lineages"
-      title={lineageFeaturesAvailable ? 'Lineages' : 'Enable Lineages'}
+      title="Lineages"
       titleAction={lineageFeaturesAvailable
         ? undefined
         : {
@@ -201,7 +201,7 @@ function IndexedLineagesSection({
         aria-label="Lineage assignment and visual generation"
         className="lineage-feature-controls"
       >
-        <SeedLineageStampControl label="Seed Lineages" />
+        <SeedLineageStampControl label="Seed lineages" />
         <TonalGradientControl />
       </fieldset>
       <fieldset

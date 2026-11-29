@@ -51,7 +51,7 @@ export function RandomizerLineagesSection() {
       <RandomizerGradientRow
         ariaLabel="Tonal gradient randomizer style"
         disabled={!lineageFeaturesAvailable}
-        label="Tonal Gradient"
+        label="Tonal gradient"
         options={TONAL_GRADIENT_STYLES}
         value={selectedTonalGradientStyle}
         onChange={(style) =>

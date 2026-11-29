@@ -111,7 +111,7 @@ export function VolumeRandomizerSeedSection() {
       />
       <VolumeRandomizerFieldLock
         lockTarget="seedAgeStamp"
-        title="Age Stamp"
+        title="Age stamp"
         value={ageStampLabel}
       />
       <VolumeSeedLockBehaviorControl />

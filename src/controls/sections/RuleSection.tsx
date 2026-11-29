@@ -1,7 +1,12 @@
 import { Settings2 } from 'lucide-react';
+import {
+  getActiveRuleNeighborCount,
+  getRuleNeighborhood,
+} from '../../simulation/rules/ruleNeighborhood';
+import { formatRuleNotation } from '../../simulation/rules/ruleNotation';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
-import { Button } from '../components/ui/Button';
+import { NavigationButton } from '../components/ui/NavigationButton';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ControlSummary } from '../components/layout/ControlSummary';
 import { RuleCountControls } from '../components/domain/rules/RuleCountControls';
@@ -25,15 +30,16 @@ import { ToolbarSelect } from '../components/ui/select/ToolbarSelect';
 import './RuleSection.css';
 
 export type RuleSectionProps = {
-  ruleSummary: string;
   onRuleConfigOpen: () => void;
 };
 
 export function RuleSection({
-  ruleSummary,
   onRuleConfigOpen,
 }: RuleSectionProps) {
   const rule = useInstrumentStore((state) => state.rule);
+  const ruleNeighborhoodMask = useInstrumentStore(
+    (state) => state.ruleNeighborhoodMask,
+  );
   const rulePresetSource = useInstrumentStore(
     (state) => state.rulePresetSource,
   );
@@ -53,6 +59,14 @@ export function RuleSection({
     ruleNeighborhood,
     rulePresetSource,
   );
+  const ruleSummary = formatRuleNotation(rule, {
+    maxNeighborCount: Math.max(
+      getActiveRuleNeighborCount(ruleNeighborhoodMask),
+      ...rule.birth,
+      ...rule.survival,
+    ),
+    neighborhoodLabel: getRuleNeighborhood(ruleNeighborhood).notationLabel,
+  });
   const hasPresetControl = ruleNeighborhood !== 'custom';
 
   return (
@@ -122,12 +136,12 @@ export function RuleSection({
         detail={ruleSummary}
         title={<RulePresetSelect />}
       >
-        <Button
+        <NavigationButton
           icon={<Settings2 size={16} strokeWidth={2.25} />}
           onClick={onRuleConfigOpen}
         >
           Configure
-        </Button>
+        </NavigationButton>
       </ControlSummary>
 
       <RuleRandomizerControls />

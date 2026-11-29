@@ -12,7 +12,7 @@ import { useVolumeInstrumentStore } from '../../state/useVolumeInstrumentStore';
 import { useVolumeRandomizerStore } from '../../state/useVolumeRandomizerStore';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ControlSummary } from '../components/layout/ControlSummary';
-import { Button } from '../components/ui/Button';
+import { NavigationButton } from '../components/ui/NavigationButton';
 import { ToolbarSelect } from '../components/ui/select/ToolbarSelect';
 import { VolumeRuleCountControls } from './VolumeRuleCountControls';
 import { VolumeRuleNeighborhoodSelect } from './VolumeRuleNeighborhoodSelect';
@@ -128,12 +128,12 @@ export function VolumeRuleSection({
         )}
         title={<VolumeRulePresetSelect />}
       >
-        <Button
+        <NavigationButton
           icon={<Settings2 size={16} strokeWidth={2.25} />}
           onClick={onRuleConfigOpen}
         >
           Configure
-        </Button>
+        </NavigationButton>
       </ControlSummary>
 
       <VolumeRuleRandomizerControls />

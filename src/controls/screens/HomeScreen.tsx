@@ -1,9 +1,3 @@
-import {
-  getActiveRuleNeighborCount,
-  getRuleNeighborhood,
-  getRuleNeighborhoodId,
-} from '../../simulation/rules/ruleNeighborhood';
-import { formatRuleNotation } from '../../simulation/rules/ruleNotation';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { BrushSection } from '../sections/BrushSection';
 import { SelectionSection } from '../sections/SelectionSection';
@@ -48,22 +42,9 @@ export function HomeScreenSections({
   onSnapshotsOpen,
   onVisualCustomizationOpen,
 }: HomeScreenSectionsProps) {
-  const rule = useInstrumentStore((state) => state.rule);
-  const ruleNeighborhoodMask = useInstrumentStore(
-    (state) => state.ruleNeighborhoodMask,
-  );
+  // Sections subscribe to their own state; anything more here re-renders every
+  // section (they are not memoized) whenever it changes.
   const displayMode = useInstrumentStore((state) => state.displayMode);
-  const ruleNeighborhood = getRuleNeighborhoodId(ruleNeighborhoodMask);
-  const neighborhood = getRuleNeighborhood(ruleNeighborhood);
-  const notationMaxNeighborCount = Math.max(
-    getActiveRuleNeighborCount(ruleNeighborhoodMask),
-    ...rule.birth,
-    ...rule.survival,
-  );
-  const ruleSummary = formatRuleNotation(rule, {
-    maxNeighborCount: notationMaxNeighborCount,
-    neighborhoodLabel: neighborhood.notationLabel,
-  });
 
   return (
     <>
@@ -80,10 +61,7 @@ export function HomeScreenSections({
           </>
         )}
 
-        <RuleSection
-          onRuleConfigOpen={onRuleConfigOpen}
-          ruleSummary={ruleSummary}
-        />
+        <RuleSection onRuleConfigOpen={onRuleConfigOpen} />
 
         <SeedSection
           onPatternCatalogueOpen={onSeedPatternCatalogueOpen}

@@ -139,17 +139,17 @@ export function RandomizerVisualSection() {
       <RandomizerControlGroupGap />
       <RandomizerFieldLock
         lockTarget="ageLoop"
-        title="Age Loop"
+        title="Age loop"
         value={formatLoop(ageLoop)}
       />
       <RandomizerFieldLock
         lockTarget="ageLength"
-        title="Age Length"
+        title="Age length"
         value={formatLength(ageLength)}
       />
       <RandomizerFieldLock
         lockTarget="agePalette"
-        title="Age Palette"
+        title="Age palette"
         value={(
           <PaletteSwatchStrip
             layerName="Age"
@@ -162,7 +162,7 @@ export function RandomizerVisualSection() {
       />
       <RandomizerGradientRow
         ariaLabel="Age randomizer style"
-        label="Age Gradient"
+        label="Age gradient"
         options={AGE_LAYER_RANDOMIZER_STYLES}
         summary={formatLayerGradientRoll(
           layerGradientRolls.age,
@@ -175,7 +175,7 @@ export function RandomizerVisualSection() {
       <RandomizerControlGroupGap />
       <RandomizerGradientRow
         ariaLabel="Refractory randomizer style"
-        label="Refractory Gradient"
+        label="Refractory gradient"
         options={REFRACTORY_LAYER_RANDOMIZER_STYLES}
         value={selectedRefractoryGradientStyle}
         onChange={(style) => (
@@ -186,22 +186,22 @@ export function RandomizerVisualSection() {
       <RandomizerControlGroupGap />
       <RandomizerFieldLock
         lockTarget="trailOnset"
-        title="Trails Onset"
+        title="Trails onset"
         value={formatTrailOnset(trailOnset)}
       />
       <RandomizerFieldLock
         lockTarget="trailLoop"
-        title="Trails Loop"
+        title="Trails loop"
         value={formatLoop(trailLoop)}
       />
       <RandomizerFieldLock
         lockTarget="trailLength"
-        title="Trails Length"
+        title="Trails length"
         value={formatLength(trailLength)}
       />
       <RandomizerFieldLock
         lockTarget="trailPalette"
-        title="Trails Palette"
+        title="Trails palette"
         value={(
           <PaletteSwatchStrip
             layerName="Trails"
@@ -214,7 +214,7 @@ export function RandomizerVisualSection() {
       />
       <RandomizerGradientRow
         ariaLabel="Trails randomizer style"
-        label="Trails Gradient"
+        label="Trails gradient"
         options={TRAIL_LAYER_RANDOMIZER_STYLES}
         summary={formatLayerGradientRoll(
           layerGradientRolls.trails,
@@ -230,7 +230,7 @@ export function RandomizerVisualSection() {
           ? 'Follows the gradients'
           : 'Off · follows the gradients while on'}
         lockTarget="cellSizing"
-        title="Cell Sizing"
+        title="Cell sizing"
         value={cellSizingEnabled ? formatSizingModes(cellSizing) : 'Off'}
       />
       <RandomizerFieldLock

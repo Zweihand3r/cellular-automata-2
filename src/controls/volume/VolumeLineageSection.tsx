@@ -114,7 +114,7 @@ export function VolumeLineageSection() {
         : undefined}
       className="volume-lineages-section"
       sectionId="volume-lineages"
-      title={lineageFeaturesAvailable ? 'Lineages' : 'Enable Lineages'}
+      title="Lineages"
       titleAction={lineageFeaturesAvailable
         ? undefined
         : {
@@ -182,7 +182,7 @@ export function VolumeLineageSection() {
         disabled={!lineageFeaturesAvailable}
       >
         <div className="volume-lineage-stamp-control">
-          <span>Seed Lineages</span>
+          <span>Seed lineages</span>
           <ButtonGroup
             ariaLabel="Volume seed lineage options"
             sizing="content"

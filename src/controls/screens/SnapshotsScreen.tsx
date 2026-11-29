@@ -84,7 +84,7 @@ export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
           <CollapsibleSection
             className="snapshot-list-section"
             sectionId="snapshots-saved"
-            title="Saved Snapshots"
+            title="Saved snapshots"
           >
             <SnapshotSaveForm onSave={saveSnapshot} />
 
@@ -100,7 +100,7 @@ export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
           <CollapsibleSection
             className="snapshot-list-section"
             sectionId="snapshots-quick"
-            title="Quick Snapshots"
+            title="Quick snapshots"
             controls={[
               {
                 icon: Camera,
@@ -122,7 +122,7 @@ export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
             <CollapsibleSection
               className="snapshot-list-section"
               sectionId="snapshots-clipboard"
-              title="Clipboard Snapshots"
+              title="Clipboard snapshots"
             >
               <SnapshotList
                 activeSnapshotId={activeSnapshotId}
@@ -137,7 +137,7 @@ export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
           <CollapsibleSection
             className="snapshot-list-section"
             sectionId="snapshots-randomizer"
-            title="Randomizer Snapshots"
+            title="Randomizer snapshots"
             controls={[
               {
                 icon: Trash2,

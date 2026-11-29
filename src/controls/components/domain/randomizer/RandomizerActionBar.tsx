@@ -5,6 +5,7 @@ import {
 } from '../../../../state/useRandomizerStore';
 import { ControlSummaryDetail } from '../../layout/ControlSummary';
 import { Button } from '../../ui/Button';
+import { NavigationButton } from '../../ui/NavigationButton';
 import { Select } from '../../ui/select/Select';
 import { Switch } from '../../ui/Switch';
 import {
@@ -193,22 +194,22 @@ export function RandomizerActionBarView<TFocus extends string>({
           title="Randomize, ignoring locks"
           onClick={onForceRandomize}
         >
-          Force Randomize
+          Force randomize
         </Button>
         {onConfigure && (
-          <Button
+          <NavigationButton
             icon={<Settings2 size={14} strokeWidth={2.4} />}
             onClick={onConfigure}
           >
-            Configure Locks
-          </Button>
+            Configure locks
+          </NavigationButton>
         )}
         {showResetLocks && (
           <Button
             icon={<RotateCcw size={14} strokeWidth={2.4} />}
             onClick={onResetLocks}
           >
-            Reset Locks
+            Reset locks
           </Button>
         )}
       </div>

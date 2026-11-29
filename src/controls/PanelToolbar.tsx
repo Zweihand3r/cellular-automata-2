@@ -7,7 +7,7 @@ import {
   Sprout,
   X,
 } from 'lucide-react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   useCallback,
   useRef,
@@ -96,6 +96,8 @@ import type {
   SeedToolbarSubpage,
   VisualTimingLayer,
 } from './toolbarContext';
+import { PanelToolbarPage } from './PanelToolbarPage';
+import { usePanelToolbarTransition } from './hooks/usePanelToolbarTransition';
 import './PanelToolbar.css';
 
 type PanelToolbarProps = {
@@ -104,7 +106,6 @@ type PanelToolbarProps = {
 };
 
 type ExpandedToolbarControl = 'panel-mode' | 'visual' | 'tools' | null;
-const toolbarPageTransition = { duration: 0.14, ease: 'easeOut' as const };
 
 export function PanelToolbar({
   controlPanelMode,
@@ -228,10 +229,7 @@ export function PanelToolbar({
     ruleNeighborhood,
     selectNeighborhood,
   } = useRuleNeighborhoodControl();
-  const prefersReducedMotion = useReducedMotion();
-  const activeToolbarPageTransition = prefersReducedMotion
-    ? { duration: 0 }
-    : toolbarPageTransition;
+  const toolbarTransition = usePanelToolbarTransition();
   const isDocked = controlPanelMode === 'docked';
   const guardToolbarHover = useCallback((
     mode: ToolbarContextHoverGuard['mode'],
@@ -607,21 +605,14 @@ export function PanelToolbar({
         : undefined}
       layout
       role="group"
-      transition={activeToolbarPageTransition}
+      transition={toolbarTransition}
       onPointerDownCapture={onToolbarPointerDownCapture}
       onPointerEnter={onToolbarPointerEnter}
       onPointerLeave={onToolbarPointerLeave}
     >
       <AnimatePresence initial={false}>
         {toolbarContext?.type === 'transport' ? (
-          <motion.div
-            key="transport"
-            animate={{ opacity: 1 }}
-            className="panel-toolbar-page"
-            exit={{ opacity: 0 }}
-            initial={{ opacity: 0 }}
-            transition={activeToolbarPageTransition}
-          >
+          <PanelToolbarPage key="transport">
             <TransportToolbarContext
               controlsDisabled={seedDesignerPreviewActive}
               isPlaying={isPlaying}
@@ -633,16 +624,9 @@ export function PanelToolbar({
               onStep={stepOnce}
               onTogglePlaying={togglePlaying}
             />
-          </motion.div>
+          </PanelToolbarPage>
         ) : toolbarContext?.type === 'randomize' ? (
-          <motion.div
-            key={`randomize-${toolbarContext.page}`}
-            animate={{ opacity: 1 }}
-            className="panel-toolbar-page"
-            exit={{ opacity: 0 }}
-            initial={{ opacity: 0 }}
-            transition={activeToolbarPageTransition}
-          >
+          <PanelToolbarPage key={`randomize-${toolbarContext.page}`}>
             <RandomizeToolbarContext
               autoFocus={randomizeContextAutoFocus}
               canApplyPreviousSnapshot={canApplyPreviousSnapshot}
@@ -661,16 +645,9 @@ export function PanelToolbar({
               onRequestClose={closeRandomizeContext}
               onReturnToControls={returnToRandomizeControls}
             />
-          </motion.div>
+          </PanelToolbarPage>
         ) : toolbarContext?.type === 'seed' ? (
-          <motion.div
-            key={`seed-${toolbarContext.page}`}
-            animate={{ opacity: 1 }}
-            className="panel-toolbar-page"
-            exit={{ opacity: 0 }}
-            initial={{ opacity: 0 }}
-            transition={activeToolbarPageTransition}
-          >
+          <PanelToolbarPage key={`seed-${toolbarContext.page}`}>
             <SeedToolbarContext
               ageStampDisabled={seedModeId === 'image'}
               areaControls={(
@@ -711,16 +688,9 @@ export function PanelToolbar({
               onRequestClose={closeSeedContext}
               onReturnToControls={returnToSeedControls}
             />
-          </motion.div>
+          </PanelToolbarPage>
         ) : toolbarContext?.type === 'rule' ? (
-          <motion.div
-            key={`rule-${toolbarContext.page}`}
-            animate={{ opacity: 1 }}
-            className="panel-toolbar-page"
-            exit={{ opacity: 0 }}
-            initial={{ opacity: 0 }}
-            transition={activeToolbarPageTransition}
-          >
+          <PanelToolbarPage key={`rule-${toolbarContext.page}`}>
             <RuleToolbarContext
               autoFocus={ruleContextAutoFocus}
               birth={rule.birth}
@@ -749,16 +719,9 @@ export function PanelToolbar({
                 setSurvivalCounts(counts as RuleNeighborCount[]);
               }}
             />
-          </motion.div>
+          </PanelToolbarPage>
         ) : toolbarContext?.type === 'brush' ? (
-          <motion.div
-            key={`brush-${toolbarContext.page}`}
-            animate={{ opacity: 1 }}
-            className="panel-toolbar-page"
-            exit={{ opacity: 0 }}
-            initial={{ opacity: 0 }}
-            transition={activeToolbarPageTransition}
-          >
+          <PanelToolbarPage key={`brush-${toolbarContext.page}`}>
             <BrushToolbarContext
               autoFocus={toolContextAutoFocus}
               brushSize={brushSize}
@@ -777,31 +740,17 @@ export function PanelToolbar({
               onReturnToControls={returnToBrushControls}
               onTipChange={selectBrushTip}
             />
-          </motion.div>
+          </PanelToolbarPage>
         ) : toolbarContext?.type === 'selection' ? (
-          <motion.div
-            key="selection"
-            animate={{ opacity: 1 }}
-            className="panel-toolbar-page"
-            exit={{ opacity: 0 }}
-            initial={{ opacity: 0 }}
-            transition={activeToolbarPageTransition}
-          >
+          <PanelToolbarPage key="selection">
             <SelectionToolbarContext
               canClear={hasSelection}
               onClear={clearSelection}
               onRequestClose={closeToolContext}
             />
-          </motion.div>
+          </PanelToolbarPage>
         ) : toolbarContext?.type === 'scene' ? (
-          <motion.div
-            key={`scene-${toolbarContext.page}`}
-            animate={{ opacity: 1 }}
-            className="panel-toolbar-page"
-            exit={{ opacity: 0 }}
-            initial={{ opacity: 0 }}
-            transition={activeToolbarPageTransition}
-          >
+          <PanelToolbarPage key={`scene-${toolbarContext.page}`}>
             <SceneToolbarContext
               autoFocus={toolContextAutoFocus}
               page={toolbarContext.page}
@@ -809,31 +758,17 @@ export function PanelToolbar({
               onRequestClose={closeToolContext}
               onReturnToControls={returnToSceneControls}
             />
-          </motion.div>
+          </PanelToolbarPage>
         ) : toolbarContext?.type === 'visual-presets' ? (
-          <motion.div
-            key="visual-presets"
-            animate={{ opacity: 1 }}
-            className="panel-toolbar-page"
-            exit={{ opacity: 0 }}
-            initial={{ opacity: 0 }}
-            transition={activeToolbarPageTransition}
-          >
+          <PanelToolbarPage key="visual-presets">
             <VisualPresetToolbarContext
               autoFocus={visualContextAutoFocus}
               onRequestClose={closeVisualContext}
               onSelectPreset={applyVisualPreset}
             />
-          </motion.div>
+          </PanelToolbarPage>
         ) : visualTimingLayer ? (
-          <motion.div
-            key={`visual-timing-${visualTimingLayer}`}
-            animate={{ opacity: 1 }}
-            className="panel-toolbar-page"
-            exit={{ opacity: 0 }}
-            initial={{ opacity: 0 }}
-            transition={activeToolbarPageTransition}
-          >
+          <PanelToolbarPage key={`visual-timing-${visualTimingLayer}`}>
             <VisualTimingToolbarContext
               layer={visualTimingLayer}
               length={visualTimingLayer === 'age' ? ageLength : trailLength}
@@ -846,16 +781,9 @@ export function PanelToolbar({
                 : setTrailLoop}
               onRequestClose={closeVisualContext}
             />
-          </motion.div>
+          </PanelToolbarPage>
         ) : (
-          <motion.div
-            key="main"
-            animate={{ opacity: 1 }}
-            className="panel-toolbar-page"
-            exit={{ opacity: 0 }}
-            initial={{ opacity: 0 }}
-            transition={activeToolbarPageTransition}
-          >
+          <PanelToolbarPage key="main">
             <div className="panel-toolbar-cluster">
               <div className="toolbar-button-slot">
                 <ToolbarButton
@@ -982,7 +910,7 @@ export function PanelToolbar({
                 </ToolbarButton>
               </div>
             </div>
-          </motion.div>
+          </PanelToolbarPage>
         )}
       </AnimatePresence>
     </motion.div>

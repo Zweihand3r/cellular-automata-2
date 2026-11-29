@@ -15,7 +15,7 @@ import {
 } from '../../state/patternSeedActions';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
-import { Button } from '../components/ui/Button';
+import { NavigationButton } from '../components/ui/NavigationButton';
 import { ButtonGroup, ButtonGroupButton } from '../components/ui/ButtonGroup';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
@@ -212,7 +212,7 @@ export function SeedSection({
           <ControlFieldRow
             label={(
               <ControlLockLabel
-                label="Age Stamp"
+                label="Age stamp"
                 target="seedAgeStamp"
               />
             )}
@@ -250,9 +250,9 @@ export function SeedSection({
             </ButtonGroupButton>
           )}
         </ButtonGroup>
-        <Button onClick={onSeedDesignerOpen}>
+        <NavigationButton onClick={onSeedDesignerOpen}>
           Designer
-        </Button>
+        </NavigationButton>
       </div>
     </CollapsibleSection>
   );

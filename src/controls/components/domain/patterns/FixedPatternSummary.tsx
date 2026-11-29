@@ -8,7 +8,7 @@ import {
 import { getPatternDefinition } from '../../../../simulation/patterns/patternCatalog';
 import type { PatternRulePolicy } from '../../../../state/usePatternCatalogueStore';
 import { ControlSummary } from '../../layout/ControlSummary';
-import { Button } from '../../ui/Button';
+import { NavigationButton } from '../../ui/NavigationButton';
 import { PatternPicker } from './PatternPicker';
 import { PatternTransformControls } from './PatternTransformControls';
 import { formatPatternCategory } from './patternPresentation';
@@ -60,13 +60,13 @@ export function FixedPatternSummary({
         : summary}
       title={title}
     >
-      <Button
+      <NavigationButton
         aria-label="Browse pattern catalogue"
         icon={<BookOpen aria-hidden="true" size={14} strokeWidth={2.4} />}
         onClick={onPatternCatalogueOpen}
       >
         Browse
-      </Button>
+      </NavigationButton>
     </ControlSummary>
   );
 }
