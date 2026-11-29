@@ -234,6 +234,17 @@ type RegionRollConfig = {
   >;
   equalAspectChance: ByFocus<InstrumentRandomizerFocus, number>;
   layoutWeights: ByFocus<InstrumentRandomizerFocus, Weights<RuleSplitLayout>>;
+  layoutRanges: Partial<Record<InstrumentRandomizerFocus, RegionLayoutRanges>>;
+};
+
+// A focus's narrower general-roll ranges; a field left out keeps the
+// general range.
+export type RegionLayoutRanges = {
+  // Band and Bands angles: one of these instead of any 0–180°.
+  axisAngles?: readonly number[];
+  // Spokes: an even count, no twist, and whole half-wedge rotations, so the
+  // wedges mirror across both axes.
+  mirroredSpokes?: boolean;
 };
 
 type RandomizerConfig = {
@@ -242,6 +253,9 @@ type RandomizerConfig = {
     // entry's weight is split evenly over its focuses, before focuses that do
     // not suit a kept neighbourhood drop out.
     anyFocusGroupWeights: Weights<'random' | RandomizerFocusGroup>;
+    // While regions are switched on, each focus's Any share is multiplied
+    // by its entry here (1 when absent).
+    anyFocusScalesWithRegions: Partial<Record<InstrumentRandomizerFocus, number>>;
     visual: VisualRollConfig<InstrumentRandomizerFocus> & {
       tonal: {
         // Lineage-colour rolls use the tonal version of a recipe, picked from
@@ -1141,6 +1155,25 @@ export const RANDOMIZER_CONFIG = {
     // Random comes up one Randomize in eight, each of the four Forms about
     // one in eleven (3/32), and each Pattern one in eighteen.
     anyFocusGroupWeights: { random: 1, form: 3, pattern: 4 },
+    // With regions on, Patterns whose rules look alike in both regions
+    // (Maze, Bloom, Circuit, Traces, Islands, Worms) show little of the
+    // layout, so they come up a quarter as often; Waves and Microbes at 0.6,
+    // and Geometric, whose centred pictures cross the layout, takes Microbes'
+    // spare share. Regions, built for them, comes up twice as often. Shares:
+    // Random ~15%, Regions ~23%, each other Form ~11%, Geometric ~9.5%,
+    // Waves and Microbes ~4%, the six ~1.7% each.
+    anyFocusScalesWithRegions: {
+      regions: 2,
+      geometric: 1.4,
+      waves: 0.6,
+      microbes: 0.6,
+      maze: 0.25,
+      bloom: 0.25,
+      circuit: 0.25,
+      traces: 0.25,
+      islands: 0.25,
+      worms: 0.25,
+    },
     visual: {
       compositionWeights: {
         random: RANDOM_COMPOSITION_WEIGHTS,
@@ -1709,7 +1742,7 @@ export const RANDOMIZER_CONFIG = {
       // Kaleidoscope layouts always sit on the grid centre, so regions stay
       // symmetric. Random is even.
       centeredLayoutChance: {
-        random: 0.5, structured: 2 / 3, kaleidoscope: 1, maze: 2 / 3,
+        random: 0.5, structured: 0.9, kaleidoscope: 1, maze: 2 / 3,
         bloom: 2 / 3, circuit: 2 / 3, traces: 2 / 3, islands: 2 / 3,
         waves: 2 / 3, organic: 2 / 3, worms: 2 / 3, microbes: 2 / 3,
         // Centred layouts keep a geometric picture symmetric.
@@ -1764,36 +1797,39 @@ export const RANDOMIZER_CONFIG = {
           marble: 1,
           cracks: 1,
         },
+        // Non-organic layouts, cracks most of all (river-like channels).
         maze: {
           line: 1,
           band: 1,
           wave: 1,
           ellipse: 1,
-          rectangle: 1,
+          rectangle: 2,
           diamond: 1,
           rings: 1,
-          bands: 1,
+          bands: 2,
           spokes: 1,
           'clustered-noise': 0,
           marble: 0,
-          cracks: 0,
+          cracks: 3,
         },
-        // Centred shapes and rings, which share the picture's symmetry.
+        // Centred shapes, rings, and bands, which share the picture's symmetry
+        // (axis-aligned bands, `layoutRanges`).
         geometric: {
           line: 0,
-          band: 0,
+          band: 1,
           wave: 0,
           ellipse: 1,
           rectangle: 1,
           diamond: 1,
-          rings: 1,
-          bands: 0,
+          rings: 2,
+          bands: 1,
           spokes: 0,
           'clustered-noise': 0,
           marble: 0,
           cracks: 0,
         },
-        // Radial layouts let a bloom cross concentric rule boundaries.
+        // Any layout: a bloom fills what it reaches. Radial layouts let it cross
+        // concentric rule boundaries, and cracks grow it like a river.
         bloom: {
           line: 1,
           band: 1,
@@ -1806,77 +1842,88 @@ export const RANDOMIZER_CONFIG = {
           spokes: 2,
           'clustered-noise': 1,
           marble: 1,
-          cracks: 1,
+          cracks: 3,
         },
+        // Straight, rectangular layouts and cracks read as a circuit board (layout
+        // survey: bands, rectangles, diamonds, and cracks held two patterned,
+        // distinct regions most often; marble and clustered noise least).
         circuit: {
           line: 1,
-          band: 1,
-          wave: 1,
+          band: 2,
+          wave: 0,
           ellipse: 1,
-          rectangle: 1,
-          diamond: 1,
+          rectangle: 2,
+          diamond: 2,
           rings: 1,
-          bands: 1,
+          bands: 2,
           spokes: 1,
-          'clustered-noise': 1,
-          marble: 1,
-          cracks: 1,
+          'clustered-noise': 0,
+          marble: 0,
+          cracks: 2,
         },
+        // Large divisions and areas, so trails have room to run; fine repeats and
+        // cracks chop them (layout survey: thin repeats and cracks most often
+        // left one region empty).
         traces: {
-          line: 1,
+          line: 2,
           band: 1,
           wave: 1,
-          ellipse: 1,
+          ellipse: 2,
           rectangle: 1,
           diamond: 1,
           rings: 1,
-          bands: 1,
-          spokes: 1,
+          bands: 0,
+          spokes: 0,
           'clustered-noise': 1,
           marble: 1,
-          cracks: 1,
+          cracks: 0,
         },
+        // Organic layouts, as for Organic.
         islands: {
-          line: 1,
-          band: 1,
-          wave: 1,
+          line: 0,
+          band: 0,
+          wave: 2,
           ellipse: 1,
-          rectangle: 1,
-          diamond: 1,
+          rectangle: 0,
+          diamond: 0,
           rings: 1,
-          bands: 1,
-          spokes: 1,
-          'clustered-noise': 1,
-          marble: 1,
-          cracks: 1,
+          bands: 0,
+          spokes: 0,
+          'clustered-noise': 3,
+          marble: 3,
+          cracks: 3,
         },
+        // Organic layouts, as for Organic.
         waves: {
-          line: 1,
-          band: 1,
-          wave: 1,
+          line: 0,
+          band: 0,
+          wave: 2,
           ellipse: 1,
-          rectangle: 1,
-          diamond: 1,
+          rectangle: 0,
+          diamond: 0,
           rings: 1,
-          bands: 1,
-          spokes: 1,
-          'clustered-noise': 1,
-          marble: 1,
-          cracks: 1,
+          bands: 0,
+          spokes: 0,
+          'clustered-noise': 3,
+          marble: 3,
+          cracks: 3,
         },
+        // Room to crawl: areas, waves, bands, and spokes; rings and cracks cut
+        // worms short (layout survey: 1-2 of 12 cracks and rings boards held both
+        // regions distinct).
         worms: {
           line: 1,
           band: 1,
-          wave: 1,
-          ellipse: 1,
-          rectangle: 1,
+          wave: 2,
+          ellipse: 2,
+          rectangle: 2,
           diamond: 1,
-          rings: 1,
-          bands: 1,
-          spokes: 1,
+          rings: 0,
+          bands: 2,
+          spokes: 2,
           'clustered-noise': 1,
           marble: 1,
-          cracks: 1,
+          cracks: 0,
         },
         // Organic layouts, as for Organic.
         microbes: {
@@ -1893,32 +1940,33 @@ export const RANDOMIZER_CONFIG = {
           marble: 3,
           cracks: 3,
         },
-        // No organic layouts.
+        // Centred, non-organic layouts, repeats first.
         structured: {
           line: 1,
           band: 1,
-          wave: 1,
+          wave: 0,
+          ellipse: 1,
+          rectangle: 1,
+          diamond: 1,
+          rings: 2,
+          bands: 2,
+          spokes: 2,
+          'clustered-noise': 0,
+          marble: 0,
+          cracks: 0,
+        },
+        // Only layouts that are mirror-symmetric about the centre (axis-aligned
+        // bands and mirrored spokes, `layoutRanges`).
+        kaleidoscope: {
+          line: 0,
+          band: 1,
+          wave: 0,
           ellipse: 1,
           rectangle: 1,
           diamond: 1,
           rings: 1,
           bands: 1,
           spokes: 1,
-          'clustered-noise': 0,
-          marble: 0,
-          cracks: 0,
-        },
-        // Only layouts that are mirror-symmetric about the centre.
-        kaleidoscope: {
-          line: 0,
-          band: 0,
-          wave: 0,
-          ellipse: 1,
-          rectangle: 1,
-          diamond: 1,
-          rings: 1,
-          bands: 0,
-          spokes: 0,
           'clustered-noise': 0,
           marble: 0,
           cracks: 0,
@@ -1954,6 +2002,14 @@ export const RANDOMIZER_CONFIG = {
           marble: 0,
           cracks: 0,
         },
+      },
+      // Narrower general-roll ranges, which keep Geometric and Kaleidoscope
+      // layouts symmetric; other focuses keep the general ones
+      // (regionRandomizer.ts). Layout survey: crack size (Maze, Bloom) and
+      // ring or band spacing (centred focuses) made no consistent difference.
+      layoutRanges: {
+        geometric: { axisAngles: [0, 90] },
+        kaleidoscope: { axisAngles: [0, 90], mirroredSpokes: true },
       },
     },
     // Corona, Rivers, Coast, Mirror, and Mandala; Tree Rings, Wedges, Veins,

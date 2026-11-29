@@ -106,15 +106,22 @@ export function resolveKnownRollFocus(
 // that do not support the neighbourhood the roll keeps drop out, so a locked
 // Von Neumann 4 does not hand Islands the whole Patterns share. Random
 // supports every neighbourhood, so one focus is always eligible.
+// With regions switched on (not a Regions roll's temporary ones), each
+// focus's share is scaled by `anyFocusScalesWithRegions`.
 export function pickAnyFocus(
   mask: RuleNeighborhoodMask,
   keepsNeighborhood: boolean,
+  regionsOn: boolean,
   random: () => number = Math.random,
 ): InstrumentRandomizerFocus {
+  const scales: Readonly<Partial<Record<InstrumentRandomizerFocus, number>>> =
+    RANDOMIZER_CONFIG['2d'].anyFocusScalesWithRegions;
+
   return pickAnyFocusFromPools<InstrumentRandomizerFocus>(
     ANY_FOCUS_POOLS,
     RANDOMIZER_CONFIG['2d'].anyFocusGroupWeights,
     (focus) => !keepsNeighborhood || isFocusSupportedInNeighborhood(focus, mask),
+    regionsOn ? scales : undefined,
     random,
   );
 }

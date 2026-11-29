@@ -562,13 +562,18 @@ function takeRandomizeFocus(
   reuseLastUsedFocus: boolean,
 ): InstrumentRandomizerFocus {
   const { lastUsedFocus, strategies } = get();
-  const mask = useInstrumentStore.getState().ruleNeighborhoodMask;
+  const instrument = useInstrumentStore.getState();
+  const mask = instrument.ruleNeighborhoodMask;
   const focus = resolveKnownRollFocus(
     strategies.instrument,
     reuseLastUsedFocus ? lastUsedFocus : null,
     mask,
     keepsNeighborhood,
-  ) ?? pickAnyFocus(mask, keepsNeighborhood);
+  ) ?? pickAnyFocus(
+    mask,
+    keepsNeighborhood,
+    instrument.ruleSplit.enabled && !instrument.ruleSplitTemporarilyEnabled,
+  );
 
   set({ lastUsedFocus: focus });
 

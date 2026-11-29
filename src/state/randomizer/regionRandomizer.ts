@@ -1,4 +1,7 @@
-import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
+import {
+  RANDOMIZER_CONFIG,
+  type RegionLayoutRanges,
+} from '../../constants/randomizerConfig';
 import {
   createRuleSplitAnalyticAreaSelector,
   createRuleSplitAnalyticBandSelector,
@@ -202,6 +205,14 @@ function createRandomRegionSelector(
   );
   // Corona puts its bloom rule inside the drawn ellipse (Region A).
   const inverted = focus === 'regions' ? false : currentSelector.inverted;
+  // A focus's narrower ranges (`region.layoutRanges`); the rest are general.
+  const layoutRanges: Partial<
+    Record<InstrumentRandomizerFocus, RegionLayoutRanges>
+  > = REGION_RANDOMIZER_CONFIG.layoutRanges;
+  const ranges: RegionLayoutRanges = layoutRanges[focus] ?? {};
+  const rollAngle = () => ranges.axisAngles
+    ? ranges.axisAngles[randomInteger(0, ranges.axisAngles.length - 1, random)]
+    : randomInteger(0, 180, random);
 
   switch (layout) {
     case 'line':
@@ -212,7 +223,7 @@ function createRandomRegionSelector(
       });
     case 'band':
       return createRuleSplitAnalyticBandSelector({
-        angleDegrees: randomInteger(0, 180, random),
+        angleDegrees: rollAngle(),
         inverted,
         position: createRandomPosition(0.3, focus, random),
         width: randomFloat(0.12, 0.55, random),
@@ -260,7 +271,7 @@ function createRandomRegionSelector(
 
       return createRuleSplitAnalyticBandsSelector({
         ...center,
-        angleDegrees: randomInteger(0, 180, random),
+        angleDegrees: rollAngle(),
         aspect: createRandomPatternAspect(focus, random),
         inverted,
         phaseDegrees: randomInteger(0, 359, random),
@@ -270,6 +281,25 @@ function createRandomRegionSelector(
     }
     case 'spokes': {
       const center = createRandomCenter(focus, random);
+
+      if (ranges.mirroredSpokes) {
+        // An even count, no twist, and a rotation of whole half-wedges
+        // (180°/count) put wedge edges on both axes or midway between them,
+        // so the wedges mirror across both axes.
+        const count = 2 * randomInteger(2, 9, random);
+
+        return createRuleSplitAnalyticSpokesSelector({
+          ...center,
+          aspect: createRandomPatternAspect(focus, random),
+          count,
+          inverted,
+          rotationDegrees:
+            randomInteger(0, 2 * count - 1, random) * 180 / count,
+          thickness: randomFloat(0.2, 0.65, random),
+          twist: 0,
+        });
+      }
+
       const twisted = random() < 0.5;
 
       return createRuleSplitAnalyticSpokesSelector({

@@ -89,7 +89,13 @@ Randomize in eight, each of the four Forms about one in eleven, and each
 Pattern one in eighteen; in Volume, Random, each
 Form, and each Pattern (Crystal, Bursts, Fractals) come up one Randomize in
 seven where all are supported). Both instruments share the picking
-([anyFocus.ts](anyFocus.ts)). Focuses that do not support the neighbourhood the roll keeps then drop out and
+([anyFocus.ts](anyFocus.ts)). While 2D regions are switched on (not a
+Regions roll's temporary ones), each share is multiplied by
+`anyFocusScalesWithRegions`: Patterns whose two rules look alike (Maze,
+Bloom, Circuit, Traces, Islands, Worms) show little of the layout and drop
+to a quarter, Waves and Microbes to 0.6, Geometric rises to 1.4, and
+Regions doubles. That gives Random about 15%, Regions 23%, each other Form
+11%, Geometric 9.5%, Waves and Microbes 4%, and the six 1.7% each. Focuses that do not support the neighbourhood the roll keeps then drop out and
 the rest keep their relative odds, so a locked Von Neumann 4 picks Random,
 Structured, Kaleidoscope, Organic, or Islands rather than handing Islands the
 whole Patterns share; a custom mask picks Random, Structured, Organic, or (when the mask is
@@ -185,8 +191,9 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   a filled rectangle overcrowds and dies under most rules. On the full grid
   the rectangle frame lies along the grid edge, so when an active rule
   starves on lines (as in Structured) a full-grid roll leaves it out. Age stamps
-  are none or radial. Region layouts are centred ellipses, rectangles,
-  diamonds, and rings only (`region.centeredLayoutChance` is 1 for it).
+  are none or radial. Region layouts are centred and mirror-symmetric
+  (`region.centeredLayoutChance` is 1 for it; see [Rules and
+  regions](#rules-and-regions)).
   Visuals use broad mixes that lean toward layered pictures.
 - **Organic (2D, Form):** any rule (the whole catalogue, as Structured),
   except that 40% of rule rolls take Islands' rule roll instead
@@ -528,7 +535,7 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   (balanced and dense noise, soft clusters, pinwheels), and Coral and Bugs
   only dense noise and clusters.
   Rolls read the rule they just rolled; Seed rolls read the current one.
-  Radial region layouts are weighted up when regions are on.
+  Radial region layouts and cracks are weighted up when regions are on.
 - **Growth visuals (Bloom and Maze):** both grow out and then mostly hold
   still, so age records when each cell was born. They share age-led
   composition weights and recipe weights that favour recipes built to
@@ -675,7 +682,8 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   Refractory on Generations rules. Fredkin, Replicator, and Gnarl replace
   nearly every cell each step, so their rolls take trail-led compositions
   with 2–6 step, non-looping trails (`visual.geometricStrobing`), as Volume
-  Fractals does. Region layouts are centred shapes and rings.
+  Fractals does. Region layouts are centred shapes, rings, and axis-aligned
+  bands.
 - **Worms (2D):** long segmented worms, or crowds of short crawlers, are
   the picture: each body is a live head and a refractory tail. Traces draws
   its picture with trails; Worms shows the bodies. Curated anchors are a
@@ -872,10 +880,39 @@ With 2D regions enabled, global randomization independently generates both
 unlocked rules from the Focus and curated preference; Region B has a separate
 lock and a short retry when it exactly matches A. Rule-section randomization
 targets A. The layout lock protects the whole selector. Layout rolls preserve
-inversion, except Regions, whose pairing sets which side is A; Maze and
-Structured exclude organic layouts, Organic favours them, and Kaleidoscope
-uses only centred symmetric ones. Position distributions and
-other region parameters belong to [regionRandomizer.ts](regionRandomizer.ts).
+inversion, except Regions, whose pairing sets which side is A. Each focus
+picks a layout by `region.layoutWeights`, then rolls its settings from the
+general ranges in [regionRandomizer.ts](regionRandomizer.ts), narrowed for
+a few focuses by `region.layoutRanges`:
+
+- Random: every layout evenly.
+- Structured, Geometric, Kaleidoscope: centred, non-organic layouts.
+  Structured leans to rings, bands, and spokes and is centred 90% of the
+  time. Geometric and Kaleidoscope are always centred and keep the
+  picture's symmetry: a band or bands only at 0° or 90°, and Kaleidoscope's
+  spokes an even count, untwisted, rotated by whole half-wedges.
+- Organic, Microbes, Islands, Waves: clustered noise, marble, and cracks
+  first, then soft waves, ellipses, and rings.
+- Maze: non-organic layouts, cracks most of all; Bloom: every layout, with
+  radial repeats and cracks weighted up. Cracks give both a river-like
+  look.
+- Circuit: straight, rectangular layouts and cracks (bands, rectangles,
+  diamonds, cracks first), no organic ones but cracks.
+- Traces: large divisions and areas (lines and ellipses first), no fine
+  repeats or cracks, so trails have room.
+- Worms: areas, waves, bands, and spokes, no rings or cracks, so worms
+  have room to crawl.
+
+The layout survey (2026-11-29, offline, 241×141, boards rolled by the store
+and stepped 300–500 steps) judged a board good when both regions held a
+pattern and differed visibly. Over 12 boards per layout, Circuit did best
+on bands, rectangles, diamonds, and cracks and worst on marble and clustered
+noise; Traces left one region empty on most fine repeats and cracks; Worms
+held two distinct regions on only 1–2 of 12 rings and cracks boards. Crack
+size (scale 0.1–0.4, thickness 0.04–0.16, Maze and Bloom) and ring or band
+spacing (0.08–0.35, the centred focuses) made no consistent difference, so
+those keep the general ranges. Which two rules a board rolls matters more
+than its layout.
 Global and Visual section rolls also roll Region B's composition while
 regions are on, unless its own lock holds it (the Composition lock is Region
 A's). On `region.ownCompositionChance` of rolls (a half; Random about a third)
