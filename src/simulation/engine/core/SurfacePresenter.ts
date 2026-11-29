@@ -48,7 +48,7 @@ import { applyRuleSplitSelectorUniforms, createRuleSplitSelectorMaterialUniforms
 import { SceneShadowPass } from '../../shadows/SceneShadowPass';
 import { SurfaceMapPass } from './SurfaceMapPass';
 import { createSmoothSurfaceGeometry } from './smoothSurfaceGeometry';
-import { createColumnSurfaceGeometry } from './columnSurfaceGeometry';
+import { createCameraFacingBoxGeometry } from '../../cameraFacingBox';
 import { createSurfaceHeightUniforms, updateSurfaceHeightUniforms } from './surfaceHeightUniforms';
 import { resolveSceneBackground } from './sceneBackground';
 
@@ -58,7 +58,7 @@ const CLAY_COLOR = hexToRgb(SCENE_CLAY_COLOR);
 export class SurfacePresenter {
   private readonly scene = new Scene();
   private readonly cameraController: SceneCameraController;
-  private readonly columnGeometry = createColumnSurfaceGeometry();
+  private readonly columnGeometry = createCameraFacingBoxGeometry();
   private readonly material: RawShaderMaterial;
   private readonly surface: Mesh<BufferGeometry, RawShaderMaterial>;
   private smoothGeometry: BufferGeometry | null = null;

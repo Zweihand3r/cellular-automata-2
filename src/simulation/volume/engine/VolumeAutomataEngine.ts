@@ -47,6 +47,8 @@ export class VolumeAutomataEngine {
   private seedPreviewKey = '';
   private stateInitialized = false;
   private recordingPresentation = false;
+  // Steps leave a frame to draw; every other change renders when it is made.
+  private framePending = false;
 
   constructor({
     canvas,
@@ -157,6 +159,7 @@ export class VolumeAutomataEngine {
   step() {
     this.simulation.step();
     this.syncPresentedState();
+    this.framePending = true;
   }
 
   clear() {
@@ -205,29 +208,44 @@ export class VolumeAutomataEngine {
     this.voxelPresenter.renderShadows(this.renderer);
     this.renderer.setRenderTarget(null);
     this.renderer.render(this.scene, this.camera);
+    this.framePending = false;
   }
 
-  updateCamera(deltaSeconds: number) {
+  /**
+   * Advances navigation once per animation frame and draws only when cells or
+   * the camera changed: an idle frame would redraw every voxel instance.
+   */
+  renderAnimationFrame(deltaSeconds: number) {
+    const cameraChanged = this.updateCamera(deltaSeconds);
+
+    if (cameraChanged || this.framePending) {
+      this.render();
+    }
+  }
+
+  private updateCamera(deltaSeconds: number) {
+    let changed: boolean;
+
     if (this.cameraTransition.active) {
       // OrbitControls (and Auto orbit) stays idle while the eased Reset owns the camera.
-      this.cameraTransition.update(deltaSeconds);
+      changed = this.cameraTransition.update(deltaSeconds);
       if (!this.cameraTransition.active) clearOrbitCameraMotion(this.controls);
     } else if (this.settings.cameraMode === 'fly') {
-      this.flyCameraController.update(deltaSeconds);
+      changed = this.flyCameraController.update(deltaSeconds);
     } else {
-      this.controls.update(deltaSeconds);
+      changed = this.controls.update(deltaSeconds);
     }
 
-    this.updateCameraClipping();
+    return this.updateCameraClipping() || changed;
   }
 
   private updateCameraClipping() {
     const far = Math.max(MIN_CAMERA_FAR, this.camera.position.length() + 4);
 
-    if (this.camera.far !== far) {
-      this.camera.far = far;
-      this.camera.updateProjectionMatrix();
-    }
+    if (this.camera.far === far) return false;
+    this.camera.far = far;
+    this.camera.updateProjectionMatrix();
+    return true;
   }
 
   /** Recording captures the shared canvas, so bounds and Designer preview stay hidden until it ends. */

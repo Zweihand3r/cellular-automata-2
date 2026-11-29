@@ -21,10 +21,6 @@ function createRuleStepNeighbors(
 ): readonly RuleStepNeighbor[] {
   return offsets.map(([x, y], index) => ({
     id: String(index),
-    offset: `vec2(${formatOffset(x)}, ${formatOffset(y)})`,
+    offset: `ivec2(${x}, ${y})`,
   }));
-}
-
-function formatOffset(value: number) {
-  return value.toFixed(1);
 }

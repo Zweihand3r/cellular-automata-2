@@ -113,7 +113,9 @@ export class AutomataEngine {
   private regionOverlaySettings: EngineRegionOverlaySettings;
   private latestOutputTexture: Texture | null = null;
   private persistenceWasEnabled = false;
-  private spatialRenderPending = false;
+  // Animation-frame steps leave work for the frame's end: 'compose' still needs
+  // the display/effect chain, 'present' only redraws the cached composition.
+  private pendingFrame: 'none' | 'present' | 'compose' = 'none';
   private recordingPresentation = false;
   private selectionCapture: {
     renderer: SelectionFrameRenderer;
@@ -385,12 +387,9 @@ export class AutomataEngine {
     this.materials.display.uniforms.deathLineagesEnabled.value =
       visualSettings.deathLineagesEnabled;
     this.materials.display.uniforms.lineageMixAmount.value = visualSettings.lineageMixAmount;
-    this.materials.display.uniforms.backgroundColor.value.copy(
-      createVector(visualSettings.backgroundColor),
-    );
-    this.materials.stateTextureDisplay.uniforms.backgroundColor.value.copy(
-      createVector(visualSettings.backgroundColor),
-    );
+    const backgroundColor = createVector(visualSettings.backgroundColor);
+    this.materials.display.uniforms.backgroundColor.value.copy(backgroundColor);
+    this.materials.stateTextureDisplay.uniforms.backgroundColor.value.copy(backgroundColor);
     this.materials.display.uniforms.lineageColors.value = createLineageColorUniforms(
       visualSettings.lineageColors,
     );
@@ -436,18 +435,10 @@ export class AutomataEngine {
       this.targets.clearPersistenceTargets(this.resources, visualSettings.backgroundColor);
     }
 
-    this.materials.persistence.uniforms.backgroundColor.value.copy(
-      createVector(visualSettings.backgroundColor),
-    );
-    this.materials.texture.uniforms.cellBackgroundColor.value.copy(
-      createVector(visualSettings.backgroundColor),
-    );
-    this.materials.previewOverlay.uniforms.cellBackgroundColor.value.copy(
-      createVector(visualSettings.backgroundColor),
-    );
-    this.materials.seedPreview.uniforms.cellBackgroundColor.value.copy(
-      createVector(visualSettings.backgroundColor),
-    );
+    this.materials.persistence.uniforms.backgroundColor.value.copy(backgroundColor);
+    this.materials.texture.uniforms.cellBackgroundColor.value.copy(backgroundColor);
+    this.materials.previewOverlay.uniforms.cellBackgroundColor.value.copy(backgroundColor);
+    this.materials.seedPreview.uniforms.cellBackgroundColor.value.copy(backgroundColor);
     this.syncLineageShaderConfiguration();
     this.render();
   }
@@ -699,21 +690,22 @@ export class AutomataEngine {
     }
   }
 
+  /**
+   * Steps without drawing; renderViewAnimationFrame presents once per frame.
+   * Persistence accumulates, and selection recordings keep, every step's
+   * composition. Otherwise only the frame's last step is seen, so composing
+   * waits for the frame too.
+   */
   stepForAnimationFrame() {
-    if (this.displayMode === 'flat') {
-      this.step();
-      return;
-    }
-
     this.simulationPass.step();
-    // Plain Planet retains per-step texture effects, but presents once per frame.
-    if (this.sceneForm === 'planet' && this.visualSettings.planetPlain) {
-      this.renderDisplayTarget();
-      this.latestOutputTexture = this.renderOutputTexture();
-      // New colors must reach cached presentation data such as the atmosphere's mood map.
-      this.resources.invalidateSurfacePresentation();
+
+    if (this.selectionCapture || this.isPersistenceEffective()) {
+      const outputTexture = this.composeOutputTexture();
+      this.pendingFrame = 'present';
+      this.captureSelectionFrame(outputTexture, 'step');
+    } else {
+      this.pendingFrame = 'compose';
     }
-    this.spatialRenderPending = true;
   }
 
   applySceneCameraView(view: SceneCameraView) {
@@ -737,29 +729,32 @@ export class AutomataEngine {
   }
 
   renderViewAnimationFrame(deltaSeconds = 0) {
+    if (this.displayMode !== 'spatial') {
+      this.flushPendingFrame();
+      return;
+    }
     // Designer's flat inspector replaces spatial drawing unless a recording hides it.
-    if (this.displayMode !== 'spatial'
-      || (this.seedPreviewPass.isVisible && !this.recordingPresentation)) return;
+    if (this.seedPreviewPass.isVisible && !this.recordingPresentation) return;
     const viewChanged = this.resources.updateSceneCamera(deltaSeconds);
-    if (this.spatialRenderPending) {
-      this.flushPendingPresentation();
+    if (this.pendingFrame !== 'none') {
+      this.flushPendingFrame();
     } else if (this.latestOutputTexture && viewChanged) {
       this.presentOutputTexture(this.latestOutputTexture);
     }
   }
 
-  private flushPendingPresentation() {
-    if (this.sceneForm === 'planet' && this.visualSettings.planetPlain && this.latestOutputTexture) {
-      this.presentOutputTexture(this.latestOutputTexture);
-      this.spatialRenderPending = false;
-    } else {
+  private flushPendingFrame() {
+    if (this.pendingFrame === 'compose') {
       this.render();
+    } else if (this.pendingFrame === 'present' && this.latestOutputTexture) {
+      this.presentOutputTexture(this.latestOutputTexture);
+      this.pendingFrame = 'none';
     }
   }
 
   private presentLatestOutput() {
-    if (this.spatialRenderPending) {
-      this.flushPendingPresentation();
+    if (this.pendingFrame !== 'none') {
+      this.flushPendingFrame();
     } else if (this.latestOutputTexture) {
       // Navigation and editing overlays reuse composition without advancing Persistence.
       this.presentOutputTexture(this.latestOutputTexture);
@@ -767,13 +762,19 @@ export class AutomataEngine {
   }
 
   render() {
+    const outputTexture = this.composeOutputTexture();
+    this.presentOutputTexture(outputTexture);
+    this.pendingFrame = 'none';
+    this.captureSelectionFrame(outputTexture, this.renderingStep ? 'step' : 'edit');
+  }
+
+  /** Recomposes display and effects; new colors also invalidate cached spatial data. */
+  private composeOutputTexture() {
     this.resources.invalidateSurfacePresentation();
     this.renderDisplayTarget();
     const outputTexture = this.renderOutputTexture();
     this.latestOutputTexture = outputTexture;
-    this.presentOutputTexture(outputTexture);
-    this.spatialRenderPending = false;
-    this.captureSelectionFrame(outputTexture, this.renderingStep ? 'step' : 'edit');
+    return outputTexture;
   }
 
   getSelectionImageSize(requestedBounds: GridRect) {
@@ -804,6 +805,8 @@ export class AutomataEngine {
     const size = { width: bounds.width * pixelsPerCell, height: bounds.height * pixelsPerCell };
     assertSelectionSize(this.resources, size, 'The selection GIF is too large. Lower its pixels per cell.');
     this.endSelectionCapture('Recording replaced');
+    // Deferred steps must reach the composition that opens the recording.
+    this.flushPendingFrame();
     const capture = {
       renderer: createSelectionFrameRenderer(this.resources, {
         bounds: inside,
@@ -823,7 +826,7 @@ export class AutomataEngine {
 
   captureImage(settings: ImageExportSettings, selection?: SelectionImageRequest) {
     const contextLost = this.resources.renderer.getContext().isContextLost();
-    if (this.spatialRenderPending && !contextLost) this.flushPendingPresentation();
+    if (this.pendingFrame !== 'none' && !contextLost) this.flushPendingFrame();
     const outputTexture = this.latestOutputTexture;
     if (!outputTexture || contextLost) {
       throw new Error('The canvas is not ready for image export.');
@@ -944,19 +947,26 @@ export class AutomataEngine {
       return;
     }
 
-    this.renderViewportTexture(outputTexture);
+    this.syncViewportUniforms(false);
+    // A visible brush preview redraws the whole view along with its outline.
+    if (!overlays || !this.previewPass.render(outputTexture)) {
+      this.renderViewportTexture(outputTexture);
+    }
     if (!overlays) return;
-    this.previewPass.render(outputTexture);
 
     this.regionOutlinePass.render(this.regionOverlaySettings);
     this.previewPass.renderSelection();
   }
 
   private renderDisplayTarget() {
-    const displayMaterial = this.visualSettings.outputMode === 'state-texture'
+    const rawOutput = this.visualSettings.outputMode === 'state-texture';
+    const displayMaterial = rawOutput
       ? this.materials.stateTextureDisplay
       : this.materials.display;
 
+    if (!rawOutput) {
+      this.materials.display.uniforms.aliveAlpha.value = this.isGlowEffective();
+    }
     displayMaterial.uniforms.stateTexture.value = this.targets.readTarget.texture;
     this.resources.renderMaterial(displayMaterial, this.targets.displayTarget);
   }
@@ -976,30 +986,14 @@ export class AutomataEngine {
   }
 
   private renderOutputTexture(): Texture {
-    let outputTexture = this.targets.displayTarget.texture;
+    let outputTexture: Texture = this.targets.displayTarget.texture;
 
-    if (this.visualSettings.outputMode === 'state-texture'
-      || (this.displayMode === 'spatial'
-        && (this.sceneForm === 'plane' || !this.visualSettings.planetPlain))) {
-      this.persistenceWasEnabled = false;
-      return outputTexture;
-    }
-
-    const cellSizingEffective = this.isCellSizingEffective();
-
-    const glowEffective = !cellSizingEffective
-      && this.visualSettings.glowEnabled
-      && this.hasVisibleLivingCellColors();
-
-    if (glowEffective) {
+    if (this.isGlowEffective()) {
       this.renderGlowTarget();
       outputTexture = this.targets.effectTarget.texture;
     }
 
-    if (
-      cellSizingEffective
-      || this.visualSettings.persistenceAmount <= 0
-    ) {
+    if (!this.isPersistenceEffective()) {
       this.persistenceWasEnabled = false;
       return outputTexture;
     }
@@ -1014,8 +1008,27 @@ export class AutomataEngine {
 
   private renderGlowTarget() {
     this.materials.glow.uniforms.baseTexture.value = this.targets.displayTarget.texture;
-    this.materials.glow.uniforms.stateTexture.value = this.targets.readTarget.texture;
     this.resources.renderMaterial(this.materials.glow, this.targets.effectTarget);
+  }
+
+  /** Glow and Persistence apply to composed Flat and Plain Planet textures. */
+  private usesTextureEffects() {
+    return this.visualSettings.outputMode !== 'state-texture'
+      && (this.displayMode !== 'spatial'
+        || (this.sceneForm !== 'plane' && this.visualSettings.planetPlain));
+  }
+
+  private isGlowEffective() {
+    return this.usesTextureEffects()
+      && !this.isCellSizingEffective()
+      && this.visualSettings.glowEnabled
+      && this.hasVisibleLivingCellColors();
+  }
+
+  private isPersistenceEffective() {
+    return this.usesTextureEffects()
+      && !this.isCellSizingEffective()
+      && this.visualSettings.persistenceAmount > 0;
   }
 
   // Region B may show living colours that Region A hides.
@@ -1062,7 +1075,6 @@ export class AutomataEngine {
 
   private renderViewportTexture(sourceTexture: Texture) {
     this.materials.texture.uniforms.sourceTexture.value = sourceTexture;
-    this.syncViewportUniforms(false);
     this.resources.renderMaterial(this.materials.texture);
   }
 

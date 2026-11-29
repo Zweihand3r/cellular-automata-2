@@ -31,7 +31,9 @@ in cell widths over zero to 32. Terminal Trails with nonzero minimum height
 remain visible until rebirth/clearing.
 
 Plane Cityscape has one instanced box per cell, fixed full-cell footprints,
-anchored at y=0. Zero-height columns are clipped. Landscape is a connected
+anchored at y=0. Zero-height columns are clipped before other vertex work.
+Boxes use [camera-facing geometry](../../cameraFacingBox.ts): three faces that
+turn toward the viewer (or the shadow camera), halving vertex work. Landscape is a connected
 surface, even at zero smoothing. Its height map packs a decoded 16-bit height
 in RG of an RGBA8 target; a separable Gaussian filter uses alternating targets.
 Decode heights before filtering/interpolating: never smooth packed bytes or

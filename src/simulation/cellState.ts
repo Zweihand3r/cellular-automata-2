@@ -30,15 +30,17 @@ float isRuleDeadCellStateByte(float stateByte) {
   return 1.0 - isAliveCellStateByte(stateByte);
 }
 
+// Normalized byte reads sit on k / 255, so a half-byte threshold tests the
+// exact byte without decoding it. Neighbour loops call these per sample.
 float isAliveCellState(float state) {
-  return isAliveCellStateByte(unpackCellStateByte(state));
+  return step(254.5 / CELL_STATE_BYTE_SCALE, state);
 }
 
 float isEmptyCellState(float state) {
-  return isEmptyCellStateByte(unpackCellStateByte(state));
+  return 1.0 - step(0.5 / CELL_STATE_BYTE_SCALE, state);
 }
 
 float isRuleDeadCellState(float state) {
-  return isRuleDeadCellStateByte(unpackCellStateByte(state));
+  return 1.0 - isAliveCellState(state);
 }
 `;

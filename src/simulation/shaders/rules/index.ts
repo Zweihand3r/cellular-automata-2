@@ -3,10 +3,10 @@ import type {
   LineageRuleStrategy,
 } from '../../lineageEncoding';
 import type { RuleNeighborhoodId } from '../../rules/ruleNeighborhood';
-import type { RuleSplitSelectorShaderKind } from '../ruleSplitSelector';
 import {
   createRuleStepFragmentShader,
   type RuleStepNeighbor,
+  type RuleStepRegionSelectorKind,
 } from './ruleStepCore';
 import {
   CUSTOM_RULE_STEP_NEIGHBORS,
@@ -15,53 +15,19 @@ import {
 
 const ruleStepFragmentShaderCache = new Map<string, string>();
 
+/** Split rules pass their layout's selector kind; ordinary rules stay split-free. */
 export function getRuleStepFragmentShader({
   lineageEncoding,
   lineageRuleStrategy,
   neighborhoodId,
+  regionSelectorKind = 'none',
 }: {
   lineageEncoding: LineageEncoding;
   lineageRuleStrategy: LineageRuleStrategy;
   neighborhoodId: RuleNeighborhoodId;
+  regionSelectorKind?: RuleStepRegionSelectorKind;
 }) {
   const cacheKey = [
-    neighborhoodId,
-    lineageRuleStrategy,
-    lineageEncoding,
-  ].join('|');
-  const cachedShader = ruleStepFragmentShaderCache.get(cacheKey);
-
-  if (cachedShader) {
-    return cachedShader;
-  }
-
-  const usesCustomNeighborhoodMask = neighborhoodId === 'custom';
-  const neighbors = getRuleStepNeighbors(neighborhoodId);
-  const shader = createRuleStepFragmentShader(
-    neighbors,
-    neighbors.length,
-    lineageRuleStrategy,
-    lineageEncoding,
-    usesCustomNeighborhoodMask,
-  );
-  ruleStepFragmentShaderCache.set(cacheKey, shader);
-
-  return shader;
-}
-
-export function getSplitRuleStepFragmentShader({
-  lineageEncoding,
-  lineageRuleStrategy,
-  neighborhoodId,
-  regionSelectorKind,
-}: {
-  lineageEncoding: LineageEncoding;
-  lineageRuleStrategy: LineageRuleStrategy;
-  neighborhoodId: RuleNeighborhoodId;
-  regionSelectorKind: RuleSplitSelectorShaderKind;
-}) {
-  const cacheKey = [
-    'split',
     regionSelectorKind,
     neighborhoodId,
     lineageRuleStrategy,
@@ -73,14 +39,11 @@ export function getSplitRuleStepFragmentShader({
     return cachedShader;
   }
 
-  const usesCustomNeighborhoodMask = neighborhoodId === 'custom';
-  const neighbors = getRuleStepNeighbors(neighborhoodId);
   const shader = createRuleStepFragmentShader(
-    neighbors,
-    neighbors.length,
+    getRuleStepNeighbors(neighborhoodId),
     lineageRuleStrategy,
     lineageEncoding,
-    usesCustomNeighborhoodMask,
+    neighborhoodId === 'custom',
     regionSelectorKind,
   );
   ruleStepFragmentShaderCache.set(cacheKey, shader);

@@ -39,12 +39,17 @@ Playback uses a capped animation-frame accumulator; paused time is discarded.
 Manual step is one pass; exact bursts share
 [runBurstCommand](../playback/runBurstCommand.ts) and the per-frame cap.
 Camera navigation advances once per animation frame, independently of stepping.
+The animation frame draws only after steps or camera motion; other changes
+render when made, so an idle paused view issues no voxel draws.
 
 ## Voxel presentation
 
 One indexed instanced-cube draw covers every coordinate.
 Vertex code derives XYZ/atlas UV from gl_InstanceID, traverses from the
-camera-facing corner, and clips invisible instances before rasterization.
+camera-facing corner, and clips invisible instances before other vertex work.
+Cubes use [camera-facing geometry](../cameraFacingBox.ts): three faces turned
+toward the viewer (or the shadow light), so each instance shades half the
+vertices of a full cube.
 Keep the opaque fragment path discard-free; geometry does not rebuild as cells
 evolve or cameras move. Lineage tinting uses generated variants.
 

@@ -1,10 +1,15 @@
+import { cameraFacingBoxShader } from '../../cameraFacingBox';
 import { cellPhaseShader } from '../../cellPhase';
 import { CELL_STATE_ALIVE_BYTE } from '../../cellState';
 import { cellSizingFactorShader } from '../../shaders/cellSizing';
 import { sceneShadowVertexUniformsShader } from '../../shaders/sceneShadow';
 import { volumeVisualSourceShader } from './volumeVisualSourceShader';
 
-/** Shadows off compiles no shadow uniforms, outputs or math, matching the unshadowed shader. */
+/**
+ * Draws camera-facing box geometry (see cameraFacingBox.ts): three faces per
+ * voxel. Shadows off compiles no shadow uniforms, outputs or math, matching
+ * the unshadowed shader.
+ */
 export function createVolumeVoxelVertexShader(
   lineageColorsEnabled: boolean,
   cellSizingEnabled: boolean,
@@ -21,7 +26,7 @@ out vec4 vShadowCoord;` : '';
   // Offset along the world normal so lit faces do not shadow themselves.
   vShadowCoord = sceneShadowMatrix * vec4(
     (modelMatrix * vec4(voxelPosition, 1.0)).xyz
-      + normalize(mat3(modelMatrix) * normal) * sceneShadowNormalBias,
+      + normalize(mat3(modelMatrix) * boxNormal) * sceneShadowNormalBias,
     1.0
   );`
     : '';
@@ -112,6 +117,7 @@ const int ALIVE_STATE = ${CELL_STATE_ALIVE_BYTE};
 ${cellPhaseShader}
 ${volumeVisualSourceShader}
 ${cellSizingFunctions}
+${cameraFacingBoxShader}
 
 ivec3 cellForInstance(int instanceId) {
   int sliceArea = volumeSize.x * volumeSize.y;
@@ -206,6 +212,13 @@ void main() {
   float visible = (
     visualSource == VOLUME_VISUAL_SOURCE_HIDDEN ? 0.0 : 1.0
   ) * inspectionVisibility(cell);
+
+  // Most coordinates hold no visible cell: clip them before any further work.
+  if (visible < 0.5) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    return;
+  }
+
   // Span the full gradient from the first refractory state to state 1.
   // C3 has one refractory state, so it samples the terminal color.
   float refractoryProgress = maximumRefractoryState <= 1
@@ -213,22 +226,23 @@ void main() {
     : float(maximumRefractoryState - stateByte) /
       float(maximumRefractoryState - 1);
 ${resolveVoxelFill}
-  vec3 centeredCell =
-    vec3(cell) + vec3(0.5) - vec3(volumeSize) * 0.5;
+  vec3 voxelCenter =
+    (vec3(cell) + vec3(0.5) - vec3(volumeSize) * 0.5) * cellScale;
+  vec3 boxPosition = position;
+  vec3 boxNormal = normal;
+  orientCameraFacingBoxFace(boxPosition, boxNormal, cameraFacingBoxSides(voxelCenter));
   vec3 voxelPosition =
-    centeredCell * cellScale +
-    position * cellScale * instanceVoxelFill;
+    voxelCenter +
+    boxPosition * cellScale * instanceVoxelFill;
 
   vPhase = phase;
   vRefractoryProgress = clamp(refractoryProgress, 0.0, 1.0);
   vVisualSource = visualSource;
 ${lineageAssignment}
-  vNormal = normalize(normalMatrix * normal);
+  vNormal = normalize(normalMatrix * boxNormal);
   vLightDirection = normalize(mat3(viewMatrix) * lightDirection);${shadowAssignment}
 
-  gl_Position = visible > 0.5
-    ? projectionMatrix * modelViewMatrix * vec4(voxelPosition, 1.0)
-    : vec4(2.0, 2.0, 2.0, 1.0);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(voxelPosition, 1.0);
 }
 `;
 }

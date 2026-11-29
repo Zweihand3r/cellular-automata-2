@@ -16,10 +16,12 @@ zoom. Canvas unmount disposes the engine and all lifecycle-bound listeners,
 animation frames, export/capture providers, and owned GPU resources.
 
 `step()` evolves once and renders immediately. Playback and exact bursts use
-`stepForAnimationFrame()`: Flat renders every step; Plane and raised Planet
-defer composition/presentation until after the frame's camera update. Plain
-Planet retains per-step texture effects but presents the sphere once per frame.
-Manual steps still render immediately. Camera damping and Planet spin advance
+`stepForAnimationFrame()`, which never draws: `renderViewAnimationFrame()`
+presents once per animation frame, after the camera update in spatial views.
+Steps compose immediately only while Persistence accumulates or a selection
+recording keeps every step; otherwise the frame composes its last step once,
+so bursts and catch-up frames do not redraw per step. Manual steps still
+render immediately. Camera damping and Planet spin advance
 once per animation frame, including while paused; draw and export never advance
 either. See [camera navigation](../camera/README.md).
 
@@ -43,7 +45,9 @@ optional Persistence -> viewport or spatial presentation.
 | Raised Planet | Radial columns or terrain; lifecycle heights | Paused, settings retained |
 
 Glow sources only displayed living cells: Age when enabled, otherwise visible
-Alive color. It never sources Refractory or Trails. Persistence accepts every
+Alive color. It never sources Refractory or Trails. While Glow runs (sizing is
+then off), composed alpha marks exactly alive cells instead of fill, so each
+glow sample is one fetch; its loops cover only the radius's disc. Persistence accepts every
 layer composition and uses separate history read/write targets. Resuming it
 after an inactive path clears its history before accumulating.
 

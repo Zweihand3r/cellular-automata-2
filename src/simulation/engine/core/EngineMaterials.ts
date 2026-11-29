@@ -170,6 +170,7 @@ export class EngineMaterials {
           value: visualSettings.outputMode === 'composed'
             && visualSettings.cellSizingEnabled && displayMode === 'flat',
         },
+        aliveAlpha: { value: false },
         livingCellSizingMode: {
           value: cellSizingModeToUniform(visualSettings.cellSizing.living.mode),
         },
@@ -374,7 +375,6 @@ export class EngineMaterials {
       fragmentShader: glowFragmentShader,
       uniforms: {
         baseTexture: { value: targets.displayTarget.texture },
-        stateTexture: { value: targets.readTarget.texture },
         gridSize: { value: gridSize.clone() },
         wrapGrid: { value: wrapGrid },
         glowRadius: { value: visualSettings.glowRadius },

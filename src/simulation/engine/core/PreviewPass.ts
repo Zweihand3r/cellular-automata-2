@@ -54,9 +54,10 @@ export class PreviewPass {
     this.setPreviewMaskTexture(previewOverlay.mask ?? null);
   }
 
+  /** Draws the whole view with the brush outline; false when hidden. */
   render(sourceTexture: Texture) {
     if (!this.previewOverlay.visible) {
-      return;
+      return false;
     }
 
     this.materials.previewOverlay.uniforms.sourceTexture.value = sourceTexture;
@@ -81,6 +82,7 @@ export class PreviewPass {
     this.materials.previewOverlay.uniforms.previewUseMask.value =
       this.previewOverlay.mask ? 1 : 0;
     this.resources.renderMaterial(this.materials.previewOverlay);
+    return true;
   }
 
   setSelectionBounds(bounds: GridRect | null) {

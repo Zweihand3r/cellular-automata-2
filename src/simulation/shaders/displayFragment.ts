@@ -81,6 +81,8 @@ uniform float secondaryStateCount;
 ${createRegionLayerUniforms(DISPLAY_LAYER_FLAGS)}
 ${createRuleSplitSelectorUniforms(regionSelectorKind as RuleSplitSelectorShaderKind)}` : ''}
 uniform bool cellSizingEnabled;
+// Glow reads exactly alive cells from alpha; it only runs with sizing off.
+uniform bool aliveAlpha;
 uniform float livingCellSizingMode;
 uniform vec2 livingCellSizingRange;
 uniform float refractoryCellSizingMode;
@@ -246,7 +248,7 @@ ${applyDeathLineage}
     }
   }
 
-  gl_FragColor = vec4(color, cellFill);
+  gl_FragColor = vec4(color, aliveAlpha ? alive : cellFill);
 }
 `;
 }

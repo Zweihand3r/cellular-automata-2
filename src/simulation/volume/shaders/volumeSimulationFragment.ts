@@ -56,46 +56,32 @@ const int ALIVE_STATE = ${CELL_STATE_ALIVE_BYTE};
 ${volumeWorldDomainShader}
 ${cellPhaseShader}
 
-ivec2 atlasTexelFor(ivec3 cell) {
-  ivec2 tile = ivec2(
-    cell.z % atlasTiles.x,
-    cell.z / atlasTiles.x
-  );
-
-  return tile * volumeSize.xy + cell.xy;
+// Neighbours lie one cell away and volumes are wider, so one period wraps.
+int wrapAxis(int value, int size) {
+  return value < 0 ? value + size : (value >= size ? value - size : value);
 }
 
-vec4 sampleCell(ivec3 cell) {
-  ivec3 samplePosition = cell;
-  vec4 sampledState = vec4(0.0);
+ivec2 atlasTileOrigin(int z) {
+  return ivec2(z % atlasTiles.x, z / atlasTiles.x) * volumeSize.xy;
+}
 
-  if (
-    wrapVolume &&
-    worldShape == VOLUME_WORLD_SHAPE_CUBE
-  ) {
-    samplePosition = ivec3(
-      (samplePosition.x % volumeSize.x + volumeSize.x) % volumeSize.x,
-      (samplePosition.y % volumeSize.y + volumeSize.y) % volumeSize.y,
-      (samplePosition.z % volumeSize.z + volumeSize.z) % volumeSize.z
-    );
-    sampledState = texelFetch(
-      stateTexture,
-      atlasTexelFor(samplePosition),
-      0
+// Each neighbour slice resolves its atlas tile once (see main), so samples
+// only offset within it. Wrapped slices arrive already wrapped in z.
+vec4 sampleNeighbor(ivec3 position, ivec2 tileOrigin, bool wrapCube) {
+  if (wrapCube) {
+    position.xy = ivec2(
+      wrapAxis(position.x, volumeSize.x),
+      wrapAxis(position.y, volumeSize.y)
     );
   } else if (
-    all(greaterThanEqual(samplePosition, ivec3(0))) &&
-    all(lessThan(samplePosition, volumeSize)) &&
-    isCellInVolumeWorld(samplePosition, volumeSize, worldShape)
+    any(lessThan(position, ivec3(0))) ||
+    any(greaterThanEqual(position, volumeSize)) ||
+    !isCellInVolumeWorld(position, volumeSize, worldShape)
   ) {
-    sampledState = texelFetch(
-      stateTexture,
-      atlasTexelFor(samplePosition),
-      0
-    );
+    return vec4(0.0);
   }
 
-  return sampledState;
+  return texelFetch(stateTexture, tileOrigin + position.xy, 0);
 }
 
 int decodeStateByte(float encodedState) {
@@ -162,6 +148,14 @@ void main() {
   float wasRuleDead = 1.0 - wasAlive;
   float wasTrailing =
     wasRuleDead * isTrailCellPhase(previousPhaseCode);
+  bool wrapCube = wrapVolume && worldShape == VOLUME_WORLD_SHAPE_CUBE;
+  int belowZ = wrapCube ? wrapAxis(z - 1, volumeSize.z) : z - 1;
+  int aboveZ = wrapCube ? wrapAxis(z + 1, volumeSize.z) : z + 1;
+  // Slices outside an unwrapped volume are never fetched; clamping only keeps
+  // their tile arithmetic in range.
+  ivec2 belowTile = atlasTileOrigin(max(belowZ, 0));
+  ivec2 centerTile = tile * volumeSize.xy;
+  ivec2 aboveTile = atlasTileOrigin(min(aboveZ, volumeSize.z - 1));
 
 ${createNeighborSamplingBlock(offsets)}
   float neighbors = ${createNeighborSum(offsets.length)};
@@ -220,18 +214,31 @@ function createMoore26Offsets() {
   return offsets;
 }
 
+const NEIGHBOR_SLICES = {
+  [-1]: { z: 'belowZ', tile: 'belowTile' },
+  0: { z: 'z', tile: 'centerTile' },
+  1: { z: 'aboveZ', tile: 'aboveTile' },
+} as const;
+
 function createNeighborSamplingBlock(
   offsets: readonly VolumeNeighborOffset[],
 ) {
   return offsets.map(
-    ([x, y, z], index) => `  vec4 neighbor${index} = sampleCell(
-    cell + ivec3(${x}, ${y}, ${z})
+    ([x, y, z], index) => `  vec4 neighbor${index} = sampleNeighbor(
+    ivec3(${offsetAxis('cell.x', x)}, ${offsetAxis('cell.y', y)}, ${NEIGHBOR_SLICES[z as -1 | 0 | 1].z}),
+    ${NEIGHBOR_SLICES[z as -1 | 0 | 1].tile},
+    wrapCube
   );
   float aliveNeighbor${index} = isExactState(
     decodeStateByte(neighbor${index}.r),
     ALIVE_STATE
   );`,
   ).join('\n');
+}
+
+function offsetAxis(axis: string, offset: number) {
+  if (offset === 0) return axis;
+  return offset > 0 ? `${axis} + ${offset}` : `${axis} - ${-offset}`;
 }
 
 function createNeighborSum(neighborCount: number) {

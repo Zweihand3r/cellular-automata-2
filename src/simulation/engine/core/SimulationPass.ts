@@ -2,10 +2,7 @@ import type {
   NeighborhoodRuleMasks,
   RuleNeighborhoodId,
 } from '../../rules/ruleNeighborhood';
-import {
-  getRuleStepFragmentShader,
-  getSplitRuleStepFragmentShader,
-} from '../../shaders/rules';
+import { getRuleStepFragmentShader } from '../../shaders/rules';
 import type { EngineMaterials } from './EngineMaterials';
 import type { EngineResources } from './EngineResources';
 import type { EngineTargets } from './EngineTargets';
@@ -108,17 +105,12 @@ export class SimulationPass {
   }
 
   private syncFragmentShader() {
-    const shaderOptions = {
+    const fragmentShader = getRuleStepFragmentShader({
       lineageEncoding: this.lineageEncoding,
       lineageRuleStrategy: this.lineageRuleStrategy,
       neighborhoodId: this.neighborhoodId,
-    };
-    const fragmentShader = this.ruleSplitEnabled
-      ? getSplitRuleStepFragmentShader({
-          ...shaderOptions,
-          regionSelectorKind: this.regionSelectorKind,
-        })
-      : getRuleStepFragmentShader(shaderOptions);
+      regionSelectorKind: this.ruleSplitEnabled ? this.regionSelectorKind : 'none',
+    });
 
     if (this.materials.step.fragmentShader === fragmentShader) {
       return;

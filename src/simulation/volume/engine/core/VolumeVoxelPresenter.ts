@@ -24,6 +24,7 @@ import {
 } from '../../../../constants/visualPresets';
 import { SCENE_CLAY_COLOR, SCENE_SHADOW_MAP_SIZES } from '../../../../constants/scene';
 import { VOLUME_LIGHT_DIRECTION } from '../../../../constants/volumeDefaults';
+import { createCameraFacingBoxGeometry } from '../../../cameraFacingBox';
 import { cellSizingModeToUniform } from '../../../shaders/cellSizing';
 import { SceneShadowPass } from '../../../shadows/SceneShadowPass';
 import type { VolumeAtlasLayout } from '../../atlas/volumeAtlasLayout';
@@ -465,14 +466,9 @@ export class VolumeVoxelPresenter {
 }
 
 function createVoxelGeometry(instanceCount: number) {
-  const source = new BoxGeometry(1, 1, 1);
-  const geometry = new InstancedBufferGeometry();
+  const geometry = createCameraFacingBoxGeometry();
 
-  geometry.setIndex(source.getIndex()?.clone() ?? null);
-  geometry.setAttribute('position', source.getAttribute('position').clone());
-  geometry.setAttribute('normal', source.getAttribute('normal').clone());
   geometry.instanceCount = instanceCount;
-  source.dispose();
 
   return geometry;
 }
