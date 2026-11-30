@@ -49,7 +49,7 @@ import type { InstrumentState } from '../instrument/instrumentTypes';
 import { hasCoronaBoilingRule } from './coronaLook';
 import { findCrackCell } from '../../simulation/rules/ruleSplitCracks';
 import { inferRegionPairing } from './regionPairings';
-import type { SpecimenId } from '../../constants/specimens';
+import { getSpecimen, type SpecimenId } from '../../constants/specimens';
 import { chooseSpecimen, stageSpecimen } from './specimenRandomizer';
 import type {
   InstrumentRandomizerFocus,
@@ -396,9 +396,11 @@ function createSpecimenSeedPatch(
     return retainedModePatch;
   }
 
-  const fixedSeedPattern = specimenId === undefined
-    ? undefined
-    : stageSpecimen(specimenId, state);
+  if (specimenId === undefined) {
+    return createRandomSeedPatch(state, locks);
+  }
+
+  const fixedSeedPattern = stageSpecimen(specimenId, state);
 
   if (!fixedSeedPattern) {
     return createRandomSeedPatch(state, locks);
@@ -410,7 +412,8 @@ function createSpecimenSeedPatch(
     seedAgeStampMode: resolveRandomSeedAgeStampMode(
       state,
       locks,
-      RANDOMIZER_CONFIG['2d'].specimens.ageStampWeights,
+      getSpecimen(specimenId).ageStampWeights
+        ?? RANDOMIZER_CONFIG['2d'].specimens.ageStampWeights,
     ),
     seedAgeStampRamp: resolveRandomSeedAgeStampRamp(state, locks),
     seedApplyToken: state.seedApplyToken + 1,

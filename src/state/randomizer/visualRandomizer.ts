@@ -298,7 +298,8 @@ function getRollSpecimenId(
 // A specimen may pin parts of its look: Age always looping (Spacefiller's
 // moving rings), and its Trails (guns: a short Fade tail behind each glider,
 // unlooped and unscaled, from the roll's own Trails swatches). Presets keep
-// their own (createRandomVisualFamilyPatch applies a preset instead).
+// their own unless the specimen's presets follow its look
+// (`presetsFollowLook`).
 function getSpecimenPinnedLook(
   specimenId: SpecimenId | undefined,
 ): PinnedLook | undefined {
@@ -331,10 +332,15 @@ function createRandomVisualPatch(
   // before, names it.
   const specimenId = getRollSpecimenId(state, focus);
   const focusWeights = getFocusVisualWeights(focus, pairing, specimenId);
-  // A specimen's own preset is tuned to it, so it brings its own layers.
+  const specimenLook = specimenId === undefined
+    ? undefined
+    : getSpecimenLook(specimenId);
+  // A specimen's own preset is tuned to it, so it brings its own layers,
+  // unless its presets follow the look (then they take the rolled layers and
+  // its pins, keeping only their colours).
   const specimenPreset = visualFamilyPlan?.preset
-    && specimenId !== undefined
-    && getSpecimenLook(specimenId).presetIds?.some(
+    && !specimenLook?.presetsFollowLook
+    && specimenLook?.presetIds?.some(
       (id) => id === visualFamilyPlan.preset?.id,
     )
     ? visualFamilyPlan.preset
@@ -447,7 +453,9 @@ function createRandomVisualPatch(
       strategy,
       trailOnset,
       lengthScale: rollPhaseLengthScale(state.gridMetrics),
-      pinned: getSpecimenPinnedLook(specimenId),
+      pinned: visualFamilyPlan?.preset && !specimenLook?.presetsFollowLook
+        ? undefined
+        : getSpecimenPinnedLook(specimenId),
     },
   );
 

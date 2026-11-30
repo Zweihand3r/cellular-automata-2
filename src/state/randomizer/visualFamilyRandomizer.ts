@@ -18,6 +18,7 @@ import {
 } from '../../utilities/randomUtils';
 import { scalePhaseLength } from '../../visual/phaseLengthScale';
 import {
+  applyPinnedLook,
   createRandomVisualFamily,
   type PinnedLook,
 } from '../../visual/visualFamilyRandomizer';
@@ -63,7 +64,9 @@ type RandomVisualFamilyPatchOptions = {
   trailOnset?: TrailOnset;
   // Grid scale for the rolled age and trail lengths; Volume passes 1.
   lengthScale: number;
-  // Trails a Specimens specimen pins (generated looks only).
+  // Parts of the look a Specimens specimen pins: on generated looks, and on
+  // a preset only when the specimen's presets follow its look (the caller
+  // passes none for other presets).
   pinned?: PinnedLook;
 };
 
@@ -174,12 +177,25 @@ export function createRandomVisualFamilyPatch(
     || locks.backgroundColor;
 
   if (preset) {
-    return createPresetVisualFamilyPatch(
+    const presetPatch = createPresetVisualFamilyPatch(
       preset,
       locks,
       preserveBackground,
       presetLengthScale,
     );
+
+    return pinned && palette
+      ? pinPresetPatch(presetPatch, {
+          backgroundColor: preserveBackground
+            ? state.backgroundColor
+            : preset.backgroundColor,
+          instrumentId,
+          locks,
+          palette,
+          pinned,
+          state,
+        })
+      : presetPatch;
   }
 
   const visual = createRandomVisualFamily({
@@ -268,6 +284,48 @@ function getVisualPresetById(id: VisualPresetId): VisualPreset {
   }
 
   return preset;
+}
+
+// A preset that follows a specimen's look keeps its colours and takes the
+// pinned Age loop and Trails, from its own Trails swatches; locks still hold.
+function pinPresetPatch(
+  presetPatch: Partial<VisualFamilyRandomizerState>,
+  {
+    backgroundColor,
+    instrumentId,
+    locks,
+    palette,
+    pinned,
+    state,
+  }: {
+    backgroundColor: string;
+    instrumentId: RandomizerInstrumentId;
+    locks: VisualFamilyRandomizerLocks;
+    palette: VisualPalette;
+    pinned: PinnedLook;
+    state: VisualFamilyRandomizerState;
+  },
+): Partial<VisualFamilyRandomizerState> {
+  const look = applyPinnedLook(
+    {
+      ageLoop: presetPatch.ageLoop ?? state.ageLoop,
+      palette,
+      trailGradientStops: presetPatch.trailGradientStops ?? state.trailGradientStops,
+      trailLength: presetPatch.trailLength ?? state.trailLength,
+      trailLoop: presetPatch.trailLoop ?? state.trailLoop,
+    },
+    backgroundColor,
+    instrumentId,
+    pinned,
+  );
+
+  return {
+    ...presetPatch,
+    trailGradientStops: look.trailGradientStops,
+    ...(locks.ageLoop ? {} : { ageLoop: look.ageLoop }),
+    ...(locks.trailLength ? {} : { trailLength: look.trailLength }),
+    ...(locks.trailLoop ? {} : { trailLoop: look.trailLoop }),
+  };
 }
 
 // A preset's look, keeping the length and loop locks. Its lengths are written

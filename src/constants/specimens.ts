@@ -1,5 +1,6 @@
 import type { Weights } from '../utilities/randomUtils';
 import type { BuiltInPatternId } from './patterns/patternDefinitions';
+import type { SeedAgeStampMode } from './seedOptions';
 import type { VisualCompositionId } from './visualCompositions';
 import type { VisualPresetId } from './visualFamilyPresets';
 import type {
@@ -37,6 +38,10 @@ export type SpecimenLook = {
   // Trails always take this layer style, drawn from the roll's Trails
   // swatches, in place of the recipe's (generated looks only).
   trailStyle?: LayerGradientStyleId;
+  // Its presets follow the look too: they take the rolled layers and the
+  // pinned Age loop and Trails, keeping only their colours. Omitted, its own
+  // presets bring their own layers and every preset its own lengths.
+  presetsFollowLook?: boolean;
 };
 
 export type SpecimenDefinition = {
@@ -46,6 +51,8 @@ export type SpecimenDefinition = {
   staging: SpecimenStaging;
   // Omitted: the Specimens focus's own weights (randomizerConfig.ts).
   look?: SpecimenLook;
+  // Its seed's age stamp odds; omitted, `specimens.ageStampWeights`.
+  ageStampWeights?: Weights<SeedAgeStampMode>;
 };
 
 // Recipes whose Age never starts near the background, for specimens whose
@@ -209,6 +216,112 @@ const SPACEFILLER_LOOK = {
   ageLoop: true,
 } as const satisfies SpecimenLook;
 
+// Snake square oscillators run on the spot forever. Offline (Snake,
+// 384×216, 10,000 steps): the 255×91 box never grows or empties; its six
+// oscillators repeat every 12, 60, and 3,948 steps, and the three large
+// squares not within 12,000. About 55% of busy cells are dying, a 4-step
+// tail behind every snake, and live ages split: half under 6 steps (the
+// moving snakes), a quarter over about 25 and a tenth 100-280 (held
+// segments). Every layer reads, alone or combined, but Age shows the
+// oscillation (snakes young, held segments old), so it leads: about two
+// thirds of rolls, Base only least. Half the live cells always show Age's
+// first colour, so recipes whose Age starts near the background (Cycle,
+// Scan, Contour, Rise/Fall, Burn-in, Wake, Terrace) are off; Polarity,
+// Heatmap, and Ember, which start there about a fifth of the time, roll
+// less. Presets come from the whole library and take the rolled layers.
+const SNAKE_OSCILLATORS_LOOK = {
+  compositionWeights: {
+    'base-only': 4,
+    age: 18,
+    refractory: 12,
+    trails: 8,
+    'age-refractory': 20,
+    'age-trails': 12,
+    'refractory-trails': 10,
+    'all-layers': 16,
+  },
+  familyStrategyWeights: {
+    cycle: 0,
+    'rise-fall': 0,
+    'flare-echo': 0.1,
+    'loop-fade': 0.16,
+    'burn-in': 0,
+    divergence: 0.12,
+    polarity: 0.06,
+    heatmap: 0.08,
+    plasma: 0.16,
+    scan: 0,
+    contour: 0,
+    wake: 0,
+    afterimage: 0.08,
+    terrace: 0,
+    tide: 0.16,
+    ember: 0.08,
+  },
+  presetChance: 0.25,
+} as const satisfies SpecimenLook;
+
+// Steeplechase's ships run along lanes between still hurdles. Offline (Star
+// Wars, 137×58, 4,000 steps): the whole pattern repeats every 20 steps in
+// place; 420 live wall cells never change, while about 50 ship cells each
+// live one step (so in Age every ship is always the first colour) and leave
+// a 2-step dying tail. Most lane cells see a ship every 20 steps (4-12 near
+// the turns). The walls all share one age, so unlooped Age settles them on
+// its last colour; Age always loops instead, cycling the walls through the
+// whole gradient, and Radial stamps lead, sweeping rings out across them.
+// Since the walls pass every Age stop, recipes whose looped Age reaches the
+// background are off (300 looks each: Flare/Echo, Ember, and Cycle always,
+// Polarity and Heatmap half the time; Tide never, Plasma never under 1.5,
+// Loop/Fade and Divergence 4-5%). Trails restart every time a ship passes,
+// so long trails would show only their first colours as still bars: 12-32
+// step Fades leave a streak behind each ship, or a ramp sweeping the lane.
+// Layers spread near evenly. Its presets are the library's looping ones
+// that never near the background; they follow the look, keeping only their
+// colours.
+const STEEPLECHASE_LOOK = {
+  compositionWeights: {
+    'base-only': 8,
+    age: 14,
+    refractory: 13,
+    trails: 13,
+    'age-refractory': 13,
+    'age-trails': 13,
+    'refractory-trails': 13,
+    'all-layers': 13,
+  },
+  familyStrategyWeights: {
+    cycle: 0,
+    'rise-fall': 0,
+    'flare-echo': 0,
+    'loop-fade': 0.22,
+    'burn-in': 0,
+    divergence: 0.18,
+    polarity: 0,
+    heatmap: 0,
+    plasma: 0.3,
+    scan: 0,
+    contour: 0,
+    wake: 0,
+    afterimage: 0,
+    terrace: 0,
+    tide: 0.3,
+    ember: 0,
+  },
+  presetChance: 0.35,
+  presetIds: [
+    'digital-rain',
+    'aurora-loop-family',
+    'solar-current',
+    'spectrum-plasma',
+    'vaporwave',
+    'ocean-current-family',
+  ],
+  presetsFollowLook: true,
+  ageLoop: true,
+  trailLengthRange: [12, 32],
+  trailStyle: 'fade',
+} as const satisfies SpecimenLook;
+
 // Lava's frames fill from their corners with churning lava. Offline (Lava
 // rule, centred on 384×216, 3,000 steps): half the live cells stay under 25
 // steps old, 45% of busy cells are refractory, the seed walls never die, and
@@ -282,6 +395,24 @@ export const SPECIMENS = {
     weight: 1,
     staging: { kind: 'centre' },
     look: SPACEFILLER_LOOK,
+  },
+  'snake-square-oscillators': {
+    name: 'Snake square oscillators',
+    patternId: 'generations-b25s03467c6-snake-square-oscillators',
+    weight: 1,
+    staging: { kind: 'centre' },
+    look: SNAKE_OSCILLATORS_LOOK,
+  },
+  steeplechase: {
+    name: 'Steeplechase',
+    patternId: 'generations-b2s345c4-steeplechase',
+    weight: 1,
+    staging: { kind: 'centre' },
+    look: STEEPLECHASE_LOOK,
+    ageStampWeights: {
+      none: 1, random: 1, radial: 2, 'smooth-noise': 0, horizontal: 0,
+      vertical: 0, diagonal: 0, angular: 0, pattern: 0,
+    },
   },
   lava: {
     name: 'Lava',

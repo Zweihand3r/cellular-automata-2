@@ -73,7 +73,7 @@ export function createRandomVisualFamily({
   pinned,
 }: RandomVisualFamilyOptions): RandomVisualFamily {
   // Scale before the refractory gradient reads the trail length.
-  const familyGradient = pinLook(
+  const familyGradient = applyPinnedLook(
     scalePhaseLengths(
       createRecipeFamilyGradient({ strategy, backgroundColor, palette }),
       lengthScale,
@@ -116,7 +116,9 @@ export function createRandomVisualFamily({
   };
 }
 
-function pinLook<
+// Also applied to a preset that follows a specimen's look
+// (state/randomizer/visualFamilyRandomizer.ts).
+export function applyPinnedLook<
   T extends {
     ageLoop: boolean;
     palette: VisualPalette;

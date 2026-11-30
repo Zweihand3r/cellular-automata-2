@@ -804,7 +804,9 @@ noise at scale 8. Seed ranges per preset are in `seed.microbes`.
   families share a builder (`gunSpecimen`, `pufferSpecimen`: the pattern
   at the trailing edge with the family's look), and unique specimens are
   written out. So far: the Gosper glider gun (gun family), the Pi-fuse
-  puffer (puffer family), Spacefiller, and Lava. A Specimens roll chooses its specimen first
+  puffer (puffer family), Spacefiller, Snake square oscillators,
+  Steeplechase, and Lava.
+  A Specimens roll chooses its specimen first
   ([specimenRandomizer.ts](specimenRandomizer.ts)): the kept seed's when
   Seed or Seed mode is locked, otherwise one by weight among those that
   fit the grid, the kept rule (Rule locked), and the kept neighbourhood.
@@ -818,23 +820,26 @@ noise at scale 8. Seed ranges per preset are in `seed.microbes`.
   the long side by up to the sides' difference, so its stream crosses the
   grid. The seed is a fixed pattern (seed mode Fixed) with a fresh seed
   value and a None, Noise, or Radial age stamp
-  (`specimens.ageStampWeights`). A specimen's look sets its composition
-  and recipe weights and its preset chance, and may list its own presets,
-  rolled evenly (variants included); a rolled preset of its own brings its
-  own layers. It may also pin the trail length (`trailLengthRange`): rolled
-  in that range, unlooped, and never scaled with the grid; and the Trails
-  style (`trailStyle`), drawn from the roll's own Trails swatches in place
-  of the recipe's (generated looks only); and Age always looping
-  (`ageLoop`, generated looks, the Age loop lock still holding). Pinned
-  parts apply inside the look's generation, before Refractory reads the
-  trails, and a lineage tonal look keeps the pinned Age loop and trail
-  length (its Trails style stays tonal). Recipe and gradient shuffles
-  ignore the focus, so they ignore pins too. With Alive
-  off, Specimens rolls leave out Base only, which would draw nothing. A
-  specimen with weight 0 never rolls, and a Specimens roll never rolls a
-  rule of its own. The guns share
-  `GUN_LOOK`: Age half the time, Base only 30%, Age + Trails 20%, and no
-  presets, so every roll brings fresh colours. A gun's gliders rebuild
+  (`specimens.ageStampWeights`, or the specimen's own `ageStampWeights`).
+  A specimen's look sets its composition and recipe weights and its preset
+  chance, and may list its own presets, rolled evenly (variants included);
+  a rolled preset of its own brings its own layers, unless the look's
+  presets follow it (`presetsFollowLook`): then every preset keeps only its
+  colours and takes the rolled layers and the pinned Age loop and Trails
+  (from the preset's Trails swatches), locks still holding. It may also pin
+  the trail length (`trailLengthRange`): rolled in that range, unlooped,
+  and never scaled with the grid; and the Trails style (`trailStyle`),
+  drawn from the roll's own Trails swatches in place of the recipe's
+  (generated looks only); and Age always looping (`ageLoop`, generated
+  looks, the Age loop lock still holding). Pinned parts apply inside the
+  look's generation, before Refractory reads the trails, and a lineage
+  tonal look keeps the pinned Age loop and trail length (its Trails style
+  stays tonal). Recipe and gradient shuffles ignore the focus, so they
+  ignore pins too. With Alive off, Specimens rolls leave out Base only,
+  which would draw nothing. A specimen with weight 0 never rolls, and a
+  Specimens roll never rolls a rule of its own. The guns share `GUN_LOOK`:
+  Age half the time, Base only 30%, Age + Trails 20%, and no presets, so
+  every roll brings fresh colours. A gun's gliders rebuild
   their cells every step or two, so every glider shows Age's first colour,
   and only recipes whose Age never starts near the background roll:
   Loop/Fade, Tide, Plasma, Flare/Echo, and Divergence. Over 300 fresh looks
@@ -873,6 +878,39 @@ noise at scale 8. Seed ranges per preset are in `seed.microbes`.
   steps; Plasma's held form loops with a seam when pinned. Its tips reach
   the short sides around step 200 and the long ones around 340, and it then
   breaks down into sparse, still-active ash (3–4% of the grid by step 600).
+  Snake square oscillators (Snake rule, 255×91, centred) run on the spot
+  forever (offline, 384×216, 10,000 steps): the box never grows or
+  empties, its oscillators repeat every 12, 60, and 3,948 steps and the
+  three large squares not within 12,000. About 55% of busy cells are dying,
+  a 4-step tail behind every snake, and live ages split: half under 6 steps
+  (the moving snakes), a quarter over about 25, and a tenth 100–280 (held
+  segments). Every layer reads, alone or combined, so its look spreads over
+  all eight compositions, but Age shows the oscillation (snakes young, held
+  segments old) and leads, in about two thirds of rolls, with Base only
+  least; a quarter of rolls are a preset from the whole library (taking the
+  rolled layers). Half the live cells show Age's first colour, so recipes
+  that start Age near the background are off and Polarity, Heatmap, and
+  Ember roll less. It
+  needs a grid at least 255 by 91 in some orientation.
+  Steeplechase (Star Wars rule, 137×58, centred) repeats every 20 steps in
+  place (offline, 4,000 steps): 420 live wall cells never change, and about
+  50 ship cells each live one step, so in Age every ship is the first
+  colour, with a 2-step dying tail. The walls share one age, so its look
+  loops Age (unlooped, they settle on the last colour), and its own age
+  stamps favour Radial (half, Noise and None a quarter each), sweeping
+  rings out across the walls. The walls pass every Age stop, so only
+  recipes whose looped Age stays off the background roll: Tide and Plasma
+  (never under a contrast of 1.5 in 300 looks), Loop/Fade and Divergence
+  (4–5%); Flare/Echo, Ember, and Cycle always reach it, and Polarity and
+  Heatmap half the time. Most lane cells see a ship every 20 steps (4–12
+  near the turns), so trails restart before long ones fade and would show
+  as still bars: Trails are a 12–32 step Fade, a streak behind each ship
+  or a ramp sweeping the lane. Layers spread near evenly (Base only 8, Age
+  14, the rest 13). A third of rolls are its own presets, the library's
+  looping ones that never near the background (Digital Rain, Aurora Loop,
+  Solar Current, Spectrum Plasma, Vaporwave, Ocean Current), following the
+  look (600 store rolls: Age always looped, Trails 12–32 steps unlooped
+  and fading to the background, presets included).
   A specimen without a look takes the focus's weights (none so far).
   Lava rolls one of its three presets half the time (Lava, and
   its variants Magma and Cooling Flow, marked `listedOnly` so only the
