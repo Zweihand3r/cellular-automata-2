@@ -804,7 +804,8 @@ noise at scale 8. Seed ranges per preset are in `seed.microbes`.
   families share a builder (`gunSpecimen`, `pufferSpecimen`,
   `spaceshipSpecimen`: the pattern at the trailing edge with the family's
   look), and unique specimens are written out. So far: the Gosper glider
-  gun (gun family), the Pi-fuse puffer (puffer family), the Wing spaceship
+  gun and LWSS gun 1 (gun family), the Pi-fuse puffer (puffer family), the
+  Wing spaceship
   and the Dragon (spaceship family), Spacefiller, Snake square
   oscillators, Steeplechase, the 2D replicator, and Lava. The sqrt Replicator shares
   the 2D replicator's look but has weight 0, kept out of rolls for
@@ -861,11 +862,29 @@ noise at scale 8. Seed ranges per preset are in `seed.microbes`.
   Terrace did 83–88% of the time, and Polarity, Heatmap, and Ember 19–27%.
   Gliders leave the Gosper gun 30 steps apart at a cell every 4 steps, so
   trails over about 25 steps merged the stream into a band; trails of
-  10–20 steps leave a 3–5 cell tail behind each glider. Only a Fade reads
+  10–20 steps leave a 3–5 cell tail behind each glider (LWSS gun 1: 5–10
+  cells behind spaceships 23 cells apart). Only a Fade reads
   as a tail at that length (the recipes' Pulse, Flow, and Shift trails
   flash or hold), so gun Trails always fade from the roll's Trails swatches
   to the background (400 checked rolls: each started on a Trails swatch at
-  a contrast of at least 2.8).
+  a contrast of at least 2.8). Guns stage as a fleet 16–46 cells apart,
+  each stream in its own lane (offline, Gosper, in its file's
+  orientation): side by side they stayed intact 2 or more cells apart,
+  but stacked, a gun's stream crossed the gun below it under 16 cells
+  apart; from 16 every gun held through 1,500 steps (a row of 7 and a
+  column of 8 on 384×216), and six staged fleets matched their guns run
+  one at a time through 900 steps. The Gosper gun rolls 1–15 in a row or
+  1–9 in a column on 384×216 (fewer turned so the line runs along its
+  36-cell side). LWSS gun 1 (Life, 40×42) fires a lightweight spaceship
+  every 46 steps at c/2, along the grid's long side, as 1–3 guns on
+  384×216 (offline): on a bounded grid the spaceships break on the far
+  edge into a stream of gliders heading back down-left (in the file's
+  orientation) to the next edge, about 175 churning cells that never
+  spread up or toward the gun, which held through 4,000 steps. In a
+  column each gun's gliders cut the stream below it short near the far
+  edge, settling into a repeating crossing; every gun held through 3,000
+  steps (columns from 8 cells apart), and the crossing looked the same at
+  5,000.
   The puffers share `PUFFER_LOOK`, with the same bright-start recipes:
   Age 65%, Base only 20%, Age + Trails 15%, no presets, and Age lengths
   from the recipe, scaled with the grid. The Pi-fuse puffer (offline,

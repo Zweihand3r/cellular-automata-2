@@ -99,11 +99,12 @@ const BRIGHT_AGE_START_RECIPE_WEIGHTS = {
   ember: 0,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
-// A gun's gliders rebuild their cells every step or two, so in Age every
-// glider shows the gradient's first colour while the gun's blocks age to its
-// end. Gliders leave 30 steps apart at a cell every 4 steps (Gosper: about
-// 7-8 cells apart), so trails longer than about 25 steps merge the stream
-// into one band; 10-20 steps leave a 3-5 cell tail behind each glider, and
+// A gun's gliders and spaceships rebuild their cells every step or two, so
+// in Age each shows the gradient's first colour while the gun's blocks age
+// to its end. Gliders leave 30 steps apart at a cell every 4 steps (Gosper:
+// about 7-8 cells apart), so trails longer than about 25 steps merge the
+// stream into one band; 10-20 steps leave a 3-5 cell tail behind each
+// glider (LWSS gun 1: 5-10 cells behind spaceships 23 cells apart), and
 // they stay that length on every grid. Only a Fade reads as a tail (the
 // recipes' Pulse, Flow, and Shift trails flash or hold at this length), so
 // Trails always fade, from the roll's own Trails swatches. Fresh colours on
@@ -182,6 +183,16 @@ const SPACESHIP_FLEET = {
   gapRange: [8, 46],
 } as const satisfies SpecimenFleet;
 
+// Guns fire as a fleet across their heading, each stream in its own lane.
+// Offline (Gosper, Life, file orientation): guns side by side stayed intact
+// 2 or more cells apart, but stacked, a gun's stream crossed the gun below
+// it under 16 cells apart; from 16 every gun held through 1,500 steps (a
+// row of 7 and a column of 8 on 384×216, a column of 13 on 216×384). LWSS
+// gun 1's columns held through 3,000 steps from 8 cells apart.
+const GUN_FLEET = {
+  gapRange: [16, 46],
+} as const satisfies SpecimenFleet;
+
 type TrailingEdgeSpecimenOptions = {
   heading: SpecimenHeading;
   name: string;
@@ -189,11 +200,11 @@ type TrailingEdgeSpecimenOptions = {
   weight?: number;
 };
 
-// Guns share a staging and a look: the gun at the trailing edge so its
-// stream crosses the grid. Unique guns (a p8009 gun's eight-way bursts) are
-// written out.
+// Guns share a staging and a look: a fleet of guns at the trailing edge so
+// their streams cross the grid. Unique guns (a p8009 gun's eight-way
+// bursts) are written out.
 function gunSpecimen(options: TrailingEdgeSpecimenOptions): SpecimenDefinition {
-  return trailingEdgeSpecimen(options, GUN_LOOK);
+  return trailingEdgeSpecimen(options, GUN_LOOK, GUN_FLEET);
 }
 
 // Puffers share a staging and a look: the puffer at the trailing edge,
@@ -490,10 +501,26 @@ export const SPECIMENS = {
   // 384×216, gun in a corner): on a bounded grid each glider vanishes at the
   // far edge and the gun stayed intact through 3,000 steps; on a wrapped
   // grid the stream crossed the edges and piled up, still sparing the gun.
+  // A fleet of 1-15 in a row or 1-9 in a column there (fewer turned so the
+  // line runs along the gun's 36-cell side).
   'gosper-glider-gun': gunSpecimen({
     heading: [1, 1],
     name: 'Gosper glider gun',
     patternId: 'life-b3s23-gosper-glider-gun',
+  }),
+  // Fires a lightweight spaceship to the right every 46 steps, at c/2, so
+  // 23 cells apart, along the grid's long side. Offline (Life, 384×216, gun
+  // at the left edge): on a bounded grid the spaceships break on the far
+  // edge into a stream of gliders heading back down-left to the bottom
+  // edge, about 175 churning cells that never spread up or toward the gun,
+  // which stayed intact through 4,000 steps. In a column, each gun's
+  // gliders cut the stream below it short near the far edge, settling into
+  // a repeating crossing; every gun held through 3,000 steps, and the
+  // crossing looked the same at 5,000 (1-3 guns on 384×216).
+  'lwss-gun-1': gunSpecimen({
+    heading: [1, 0],
+    name: 'LWSS gun 1',
+    patternId: 'life-b3s23-lwss-gun-1',
   }),
   // Travels right (its file is 21 wide, 87 tall), crossing 384 cells in
   // about 750 steps; at the far edge it explodes up and down for about 550
