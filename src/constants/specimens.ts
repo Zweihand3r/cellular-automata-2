@@ -46,6 +46,33 @@ export type SpecimenDefinition = {
   look?: SpecimenLook;
 };
 
+// Recipes whose Age never starts near the background, for specimens whose
+// moving parts are always young and so show Age's first colour (a gun's
+// gliders, a puffer's engine and burning front). Measured over 300 fresh
+// looks each, first Age stop against the background: Loop/Fade, Tide,
+// Flare/Echo, and Divergence never under a contrast of 2, Plasma never
+// under 1.5; Cycle (Pulse), Scan, and Contour (Streak) start on it,
+// Rise/Fall, Burn-in, Wake, and Terrace 83-88% of the time, and Polarity,
+// Heatmap, and Ember 19-27% (their ramps run either way).
+const BRIGHT_AGE_START_RECIPE_WEIGHTS = {
+  cycle: 0,
+  'rise-fall': 0,
+  'flare-echo': 0.15,
+  'loop-fade': 0.26,
+  'burn-in': 0,
+  divergence: 0.15,
+  polarity: 0,
+  heatmap: 0,
+  plasma: 0.22,
+  scan: 0,
+  contour: 0,
+  wake: 0,
+  afterimage: 0,
+  terrace: 0,
+  tide: 0.22,
+  ember: 0,
+} as const satisfies Weights<VisualFamilyStrategyId>;
+
 // A gun's gliders rebuild their cells every step or two, so in Age every
 // glider shows the gradient's first colour while the gun's blocks age to its
 // end. Gliders leave 30 steps apart at a cell every 4 steps (Gosper: about
@@ -53,8 +80,8 @@ export type SpecimenDefinition = {
 // into one band; 10-20 steps leave a 3-5 cell tail behind each glider, and
 // they stay that length on every grid. Only a Fade reads as a tail (the
 // recipes' Pulse, Flow, and Shift trails flash or hold at this length), so
-// Trails always fade, from the roll's own Trails swatches. Fresh colours on every roll, so no
-// presets.
+// Trails always fade, from the roll's own Trails swatches. Fresh colours on
+// every roll, so no presets.
 const GUN_LOOK = {
   compositionWeights: {
     'base-only': 30,
@@ -66,56 +93,69 @@ const GUN_LOOK = {
     'refractory-trails': 0,
     'all-layers': 0,
   },
-  // Every glider shows Age's first colour, so only recipes whose Age never
-  // starts near the background roll. Measured over 300 fresh looks each,
-  // first Age stop against the background: Loop/Fade, Tide, Flare/Echo, and
-  // Divergence never under a contrast of 2, Plasma never under 1.5; Cycle
-  // (Pulse), Scan, and Contour (Streak) start on it, Rise/Fall, Burn-in,
-  // Wake, and Terrace 83-88% of the time, and Polarity, Heatmap, and Ember
-  // 19-27% (their ramps run either way).
-  familyStrategyWeights: {
-    cycle: 0,
-    'rise-fall': 0,
-    'flare-echo': 0.15,
-    'loop-fade': 0.26,
-    'burn-in': 0,
-    divergence: 0.15,
-    polarity: 0,
-    heatmap: 0,
-    plasma: 0.22,
-    scan: 0,
-    contour: 0,
-    wake: 0,
-    afterimage: 0,
-    terrace: 0,
-    tide: 0.22,
-    ember: 0,
-  },
+  familyStrategyWeights: BRIGHT_AGE_START_RECIPE_WEIGHTS,
   presetChance: 0,
   trailLengthRange: [10, 20],
   trailStyle: 'fade',
 } as const satisfies SpecimenLook;
 
-// Guns share a staging and a look: the gun at the trailing edge so its
-// stream crosses the grid. Unique guns (a p8009 gun's eight-way bursts) are
-// written out.
-function gunSpecimen({
-  heading,
-  name,
-  patternId,
-  weight = 1,
-}: {
+// A puffer travels alone, so its trail can be long without merging. The
+// Pi-fuse puffer (offline, Life): the engine moves half a cell per step and
+// lays two dotted fuse lines that a burn eats from behind at 0.3 cells per
+// step, so the fuse stretches as it goes (about 160 cells at step 750) and
+// nothing is left behind it; each fuse dot lives about 1.3 steps per cell of
+// distance from the start. Age leads, drawing the fuse young to old, with
+// grid-scaled lengths, since lifetimes grow with the distance travelled.
+// Trails roll rarely, as a 40-160 step Fade (a 20-80 cell tail); the burn
+// spans the whole engine, so long recipe trails would fill a wide band.
+const PUFFER_LOOK = {
+  compositionWeights: {
+    'base-only': 20,
+    age: 65,
+    refractory: 0,
+    trails: 0,
+    'age-refractory': 0,
+    'age-trails': 15,
+    'refractory-trails': 0,
+    'all-layers': 0,
+  },
+  familyStrategyWeights: BRIGHT_AGE_START_RECIPE_WEIGHTS,
+  presetChance: 0,
+  trailLengthRange: [40, 160],
+  trailStyle: 'fade',
+} as const satisfies SpecimenLook;
+
+type TrailingEdgeSpecimenOptions = {
   heading: SpecimenHeading;
   name: string;
   patternId: BuiltInPatternId;
   weight?: number;
-}): SpecimenDefinition {
+};
+
+// Guns share a staging and a look: the gun at the trailing edge so its
+// stream crosses the grid. Unique guns (a p8009 gun's eight-way bursts) are
+// written out.
+function gunSpecimen(options: TrailingEdgeSpecimenOptions): SpecimenDefinition {
+  return trailingEdgeSpecimen(options, GUN_LOOK);
+}
+
+// Puffers share a staging and a look: the puffer at the trailing edge,
+// centred across, so it travels the grid's long side (puffers whose heading
+// is orthogonal) and crashes into the far edge.
+function pufferSpecimen(options: TrailingEdgeSpecimenOptions): SpecimenDefinition {
+  return trailingEdgeSpecimen(options, PUFFER_LOOK);
+}
+
+function trailingEdgeSpecimen(
+  { heading, name, patternId, weight = 1 }: TrailingEdgeSpecimenOptions,
+  look: SpecimenLook,
+): SpecimenDefinition {
   return {
     name,
     patternId,
     weight,
     staging: { kind: 'trailing-edge', heading },
-    look: GUN_LOOK,
+    look,
   };
 }
 
@@ -174,6 +214,17 @@ export const SPECIMENS = {
     heading: [1, 1],
     name: 'Gosper glider gun',
     patternId: 'life-b3s23-gosper-glider-gun',
+  }),
+  // Travels right (its file is 21 wide, 87 tall), crossing 384 cells in
+  // about 750 steps; at the far edge it explodes up and down for about 550
+  // steps and settles into a still pile of about 190 cells. With wrap on it
+  // crosses the edge and, gaining 0.2 cells per step on its burning fuse,
+  // meets it after about five grid widths' worth of steps (about 1,900 at
+  // 384 wide, two and a half crossings).
+  'pi-fuse-puffer': pufferSpecimen({
+    heading: [1, 0],
+    name: 'Pi-fuse puffer',
+    patternId: 'life-b3s23-pi-fuse-puffer',
   }),
   lava: {
     name: 'Lava',

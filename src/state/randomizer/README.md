@@ -801,9 +801,10 @@ noise at scale 8. Seed ranges per preset are in `seed.microbes`.
   specimen ([specimens.ts](../../constants/specimens.ts)), so one pattern
   could back several and a pattern's specimens are found by its ID. Each
   entry names its pattern, a weight, a staging, and optionally a look;
-  families share a builder (`gunSpecimen`: a gun at the trailing edge),
-  and unique specimens are written out. So far: the Gosper glider gun
-  (gun family) and Lava. A Specimens roll chooses its specimen first
+  families share a builder (`gunSpecimen`, `pufferSpecimen`: the pattern
+  at the trailing edge with the family's look), and unique specimens are
+  written out. So far: the Gosper glider gun (gun family), the Pi-fuse
+  puffer (puffer family), and Lava. A Specimens roll chooses its specimen first
   ([specimenRandomizer.ts](specimenRandomizer.ts)): the kept seed's when
   Seed or Seed mode is locked, otherwise one by weight among those that
   fit the grid, the kept rule (Rule locked), and the kept neighbourhood.
@@ -845,6 +846,18 @@ noise at scale 8. Seed ranges per preset are in `seed.microbes`.
   flash or hold), so gun Trails always fade from the roll's Trails swatches
   to the background (400 checked rolls: each started on a Trails swatch at
   a contrast of at least 2.8).
+  The puffers share `PUFFER_LOOK`, with the same bright-start recipes:
+  Age 65%, Base only 20%, Age + Trails 15%, no presets, and Age lengths
+  from the recipe, scaled with the grid. The Pi-fuse puffer (offline,
+  Life) moves half a cell per step and lays two dotted fuse lines that a
+  burn eats from behind at 0.3 cells per step, so a fuse dot lives about
+  1.3 steps per cell from the start and Age draws the fuse young to old.
+  It travels alone, so its trails are longer: a 40–160 step Fade (a 20–80
+  cell tail), still rare, since the burn spans the whole engine and long
+  recipe trails would fill a wide band. Staged on the grid's long side and
+  centred across, it crosses 384 cells in about 750 steps, crashes into
+  the far edge, and settles into a still pile of about 190 cells by step
+  1,300; on a grid shorter than its 87 cells it runs along the short side.
   A specimen without a look takes the focus's weights (none so far).
   Lava rolls one of its three presets half the time (Lava, and
   its variants Magma and Cooling Flow, marked `listedOnly` so only the
