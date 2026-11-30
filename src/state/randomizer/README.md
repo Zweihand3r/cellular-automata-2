@@ -804,8 +804,8 @@ noise at scale 8. Seed ranges per preset are in `seed.microbes`.
   families share a builder (`gunSpecimen`, `pufferSpecimen`,
   `spaceshipSpecimen`: the pattern at the trailing edge with the family's
   look), and unique specimens are written out. So far: the Gosper glider
-  gun and LWSS gun 1 (gun family), the Pi-fuse puffer (puffer family), the
-  Wing spaceship
+  gun and LWSS gun 1 (gun family), the Pseudo-p34 gun (the gun look,
+  centred), the Pi-fuse puffer (puffer family), the Wing spaceship
   and the Dragon (spaceship family), Spacefiller, Snake square
   oscillators, Steeplechase, the 2D replicator, and Lava. The sqrt Replicator shares
   the 2D replicator's look but has weight 0, kept out of rolls for
@@ -814,7 +814,11 @@ noise at scale 8. Seed ranges per preset are in `seed.microbes`.
   ([specimenRandomizer.ts](specimenRandomizer.ts)): the kept seed's when
   Seed or Seed mode is locked, otherwise one by weight among those that
   fit the grid, the kept rule (Rule locked), and the kept neighbourhood.
-  Its rule, seed, and look then all follow that specimen. Staging rolls one
+  A specimen fits the grid when one of its eight rotations and reflections
+  does, with its trailing margin (a single copy, for a fleet); a roll never
+  resizes the grid, so a specimen larger than the grid sits out, and a
+  selected one that does not fit makes the roll use Random (reason
+  `grid`). Its rule, seed, and look then all follow that specimen. Staging rolls one
   of the eight rotations and reflections that fit: `centre` places the
   pattern on the grid centre, turned so a growth `axis` (the file axis it
   grows along, measured offline) runs along the long side when it has one;
@@ -851,22 +855,26 @@ noise at scale 8. Seed ranges per preset are in `seed.microbes`.
   which would draw nothing. A specimen with weight 0 never rolls, loads up
   front, or shows in the Specimen selector (`ROLLING_SPECIMEN_IDS`), and a
   Specimens roll never rolls a rule of its own. The guns share `GUN_LOOK`:
-  Age half the time, Base only 30%, Age + Trails 20%, and no presets, so
-  every roll brings fresh colours. A gun's gliders rebuild
-  their cells every step or two, so every glider shows Age's first colour,
-  and only recipes whose Age never starts near the background roll:
+  Age 40, Age + Trails 30, Base only 30, and no presets, so every roll
+  brings fresh colours (Loop/Fade leads Age, so 1,200 store rolls per gun
+  came out Age 44–45%, Age + Trails 34–35%, Base only 21%). A gun's
+  gliders and spaceships rebuild their cells every step or two, so each
+  shows Age's first colour, and only recipes whose Age never starts near the background roll:
   Loop/Fade, Tide, Plasma, Flare/Echo, and Divergence. Over 300 fresh looks
   per recipe (first Age stop against the background), those stayed above a
   contrast of 1.5 (all but Plasma above 2); Cycle (Pulse), Scan, and
   Contour (Streak) start on the background, Rise/Fall, Burn-in, Wake, and
   Terrace did 83–88% of the time, and Polarity, Heatmap, and Ember 19–27%.
+  Each gun pins its own unscaled Trails length (`gunSpecimen`), short
+  enough that a tail fades before the next glider or spaceship arrives.
   Gliders leave the Gosper gun 30 steps apart at a cell every 4 steps, so
   trails over about 25 steps merged the stream into a band; trails of
-  10–20 steps leave a 3–5 cell tail behind each glider (LWSS gun 1: 5–10
-  cells behind spaceships 23 cells apart). Only a Fade reads
-  as a tail at that length (the recipes' Pulse, Flow, and Shift trails
-  flash or hold), so gun Trails always fade from the roll's Trails swatches
-  to the background (400 checked rolls: each started on a Trails swatch at
+  10–20 steps leave a 3–5 cell tail behind each glider. LWSS gun 1's
+  spaceships pass a cell every 46 steps at a cell every 2, so 24–40 steps
+  leave a 12–20 cell tail (46 or more would join the lane into a band).
+  Only a Fade reads as a tail at these lengths (the recipes' Pulse, Flow,
+  and Shift trails flash or hold), so gun Trails always fade from the
+  roll's Trails swatches to the background (400 checked rolls: each started on a Trails swatch at
   a contrast of at least 2.8). Guns stage as a fleet 16–46 cells apart,
   each stream in its own lane (offline, Gosper, in its file's
   orientation): side by side they stayed intact 2 or more cells apart,
@@ -884,7 +892,15 @@ noise at scale 8. Seed ranges per preset are in `seed.microbes`.
   column each gun's gliders cut the stream below it short near the far
   edge, settling into a repeating crossing; every gun held through 3,000
   steps (columns from 8 cells apart), and the crossing looked the same at
-  5,000.
+  5,000. The Pseudo-p34 gun (Life, 243×157, 2,445 cells) is a machine
+  whose glider stream runs inside it and ends on an oscillator at its
+  bottom edge, so nothing leaves (offline: no cell lived outside its box
+  in 1,500 steps). It repeats every 102 steps; 63% of its live cells never
+  change, so its frame ages to Age's end, while 17% of its box keeps
+  moving, gliders every 34 steps among them. It stands centred with
+  `GUN_LOOK` and 10–20 step Trails, as for the Gosper gun, and rolls only
+  on a grid at least 243 by 157 in some orientation (384×216: the four
+  orientations that keep it wide; 242×157 and 240×135: never).
   The puffers share `PUFFER_LOOK`, with the same bright-start recipes:
   Age 65%, Base only 20%, Age + Trails 15%, no presets, and Age lengths
   from the recipe, scaled with the grid. The Pi-fuse puffer (offline,

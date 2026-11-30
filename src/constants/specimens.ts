@@ -101,28 +101,25 @@ const BRIGHT_AGE_START_RECIPE_WEIGHTS = {
 
 // A gun's gliders and spaceships rebuild their cells every step or two, so
 // in Age each shows the gradient's first colour while the gun's blocks age
-// to its end. Gliders leave 30 steps apart at a cell every 4 steps (Gosper:
-// about 7-8 cells apart), so trails longer than about 25 steps merge the
-// stream into one band; 10-20 steps leave a 3-5 cell tail behind each
-// glider (LWSS gun 1: 5-10 cells behind spaceships 23 cells apart), and
-// they stay that length on every grid. Only a Fade reads as a tail (the
-// recipes' Pulse, Flow, and Shift trails flash or hold at this length), so
-// Trails always fade, from the roll's own Trails swatches. Fresh colours on
-// every roll, so no presets.
+// to its end. Trails are a short tail behind each glider or spaceship, its
+// length set per gun by how far apart its stream runs (`gunSpecimen`), and
+// unscaled, so it stays that length on every grid. Only a Fade reads as a
+// tail (the recipes' Pulse, Flow, and Shift trails flash or hold at these
+// lengths), so Trails always fade, from the roll's own Trails swatches.
+// Fresh colours on every roll, so no presets.
 const GUN_LOOK = {
   compositionWeights: {
     'base-only': 30,
-    age: 50,
+    age: 40,
     refractory: 0,
     trails: 0,
     'age-refractory': 0,
-    'age-trails': 20,
+    'age-trails': 30,
     'refractory-trails': 0,
     'all-layers': 0,
   },
   familyStrategyWeights: BRIGHT_AGE_START_RECIPE_WEIGHTS,
   presetChance: 0,
-  trailLengthRange: [10, 20],
   trailStyle: 'fade',
 } as const satisfies SpecimenLook;
 
@@ -200,11 +197,24 @@ type TrailingEdgeSpecimenOptions = {
   weight?: number;
 };
 
+// A family member that pins its own unscaled Trails length.
+type TrailedSpecimenOptions = TrailingEdgeSpecimenOptions & {
+  trailLengthRange: readonly [min: number, max: number];
+};
+
 // Guns share a staging and a look: a fleet of guns at the trailing edge so
-// their streams cross the grid. Unique guns (a p8009 gun's eight-way
-// bursts) are written out.
-function gunSpecimen(options: TrailingEdgeSpecimenOptions): SpecimenDefinition {
-  return trailingEdgeSpecimen(options, GUN_LOOK, GUN_FLEET);
+// their streams cross the grid, each with its own Trails length, short
+// enough that each tail fades before the next glider or spaceship arrives.
+// Unique guns (a p8009 gun's eight-way bursts) are written out.
+function gunSpecimen({
+  trailLengthRange,
+  ...options
+}: TrailedSpecimenOptions): SpecimenDefinition {
+  return trailingEdgeSpecimen(
+    options,
+    { ...GUN_LOOK, trailLengthRange },
+    GUN_FLEET,
+  );
 }
 
 // Puffers share a staging and a look: the puffer at the trailing edge,
@@ -221,9 +231,7 @@ function pufferSpecimen(options: TrailingEdgeSpecimenOptions): SpecimenDefinitio
 function spaceshipSpecimen({
   trailLengthRange,
   ...options
-}: TrailingEdgeSpecimenOptions & {
-  trailLengthRange: readonly [min: number, max: number];
-}): SpecimenDefinition {
+}: TrailedSpecimenOptions): SpecimenDefinition {
   return trailingEdgeSpecimen(
     options,
     { ...SPACESHIP_LOOK, trailLengthRange },
@@ -502,11 +510,15 @@ export const SPECIMENS = {
   // far edge and the gun stayed intact through 3,000 steps; on a wrapped
   // grid the stream crossed the edges and piled up, still sparing the gun.
   // A fleet of 1-15 in a row or 1-9 in a column there (fewer turned so the
-  // line runs along the gun's 36-cell side).
+  // line runs along the gun's 36-cell side). Gliders pass a cell every 30
+  // steps, moving one cell every 4 (about 7-8 cells apart), so trails over
+  // about 25 steps merged the stream into one band; 10-20 steps leave a 3-5
+  // cell tail behind each glider.
   'gosper-glider-gun': gunSpecimen({
     heading: [1, 1],
     name: 'Gosper glider gun',
     patternId: 'life-b3s23-gosper-glider-gun',
+    trailLengthRange: [10, 20],
   }),
   // Fires a lightweight spaceship to the right every 46 steps, at c/2, so
   // 23 cells apart, along the grid's long side. Offline (Life, 384×216, gun
@@ -516,12 +528,31 @@ export const SPECIMENS = {
   // which stayed intact through 4,000 steps. In a column, each gun's
   // gliders cut the stream below it short near the far edge, settling into
   // a repeating crossing; every gun held through 3,000 steps, and the
-  // crossing looked the same at 5,000 (1-3 guns on 384×216).
+  // crossing looked the same at 5,000 (1-3 guns on 384×216). A spaceship
+  // passes a cell every 46 steps, moving a cell every 2, so 24-40 steps
+  // leave a 12-20 cell tail that fades before the next one arrives (46 or
+  // more would join the lane into one band).
   'lwss-gun-1': gunSpecimen({
     heading: [1, 0],
     name: 'LWSS gun 1',
     patternId: 'life-b3s23-lwss-gun-1',
+    trailLengthRange: [24, 40],
   }),
+  // A 243×157 machine (2,445 cells) whose glider stream runs inside it and
+  // ends on an oscillator at its bottom edge, so nothing leaves: offline
+  // (Life, 1,500 steps) no cell ever lived outside its box. It repeats every
+  // 102 steps; 63% of its live cells never change (its frame ages to Age's
+  // end) while 17% of its box keeps moving, gliders every 34 steps among
+  // them. So it stands centred with the gun look, its gliders' Trails 10-20
+  // steps as for the Gosper gun. It fits only a grid at least 243 by 157
+  // in some orientation.
+  'pseudo-p34-gun': {
+    name: 'Pseudo-p34 gun',
+    patternId: 'life-b3s23-pseudo-p34-gun',
+    weight: 1,
+    staging: { kind: 'centre' },
+    look: { ...GUN_LOOK, trailLengthRange: [10, 20] },
+  },
   // Travels right (its file is 21 wide, 87 tall), crossing 384 cells in
   // about 750 steps; at the far edge it explodes up and down for about 550
   // steps and settles into a still pile of about 190 cells. With wrap on it
