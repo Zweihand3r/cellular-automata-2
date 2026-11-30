@@ -220,6 +220,28 @@ export function getKeptInsideRecipeFilter(
   return undefined;
 }
 
+// Rivers' lava presets (`regionPairing.rivers.lavaPresetIds`), rolled only
+// when the roll can grow lava: Region A's rule free (the preset then forces
+// lava, instrumentRandomizer.ts) or already a lava rule.
+export function getRiversLavaPresetSettings(): {
+  presetChance: number;
+  presetIds: readonly VisualPresetId[];
+} {
+  const { rivers } = RANDOMIZER_CONFIG['2d'].regionPairing;
+
+  return {
+    presetChance: rivers.lavaPresetChance,
+    presetIds: rivers.lavaPresetIds,
+  };
+}
+
+export function isRiversLavaPreset(preset: { id: string } | undefined) {
+  const ids: readonly string[] = RANDOMIZER_CONFIG['2d'].regionPairing.rivers
+    .lavaPresetIds;
+
+  return preset !== undefined && ids.includes(preset.id);
+}
+
 export function filterRecipeWeights(
   weights: Weights<VisualFamilyStrategyId>,
   recipes: readonly VisualFamilyStrategyId[],

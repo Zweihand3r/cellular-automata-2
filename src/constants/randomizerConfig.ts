@@ -243,6 +243,11 @@ type RegionPairingRollConfig = {
     // Recipes lava rolls with (Age starts bright and fades), and the
     // outside rules that overgrow the land.
     lavaRecipes: readonly VisualFamilyStrategyId[];
+    // Lava presets: on this share of Rivers rolls that can grow lava (Region
+    // A's rule free, or already lava) one of these presets applies, evenly,
+    // and a free Region A then always grows lava.
+    lavaPresetChance: number;
+    lavaPresetIds: readonly VisualPresetId[];
     overgrowthRuleIds: readonly string[];
   };
 };
@@ -1834,7 +1839,9 @@ export const RANDOMIZER_CONFIG = {
         // (Circuit Genesis by 150), and then held. Most Bloom and Maze
         // presets stalled in the narrow channels.
         'rivers-inside': ['land-rush', 'thrillgrill', 'magnezones', 'circuit-genesis'],
-        // Lava: filled the network as slowly, then kept churning.
+        // Lava: filled the network as slowly, then kept churning. The Lava
+        // rule never spread from a spring (0-2% of the network by step 3,000
+        // in the Lava survey, 300×200), so it is not used.
         'rivers-lava': ['cheerios', 'snowlife', 'land-rush-2'],
         // Outside: Majority Vote never births beside the river (bare
         // ground); life-like rules gather on the banks (20-26% dense, busy)
@@ -2275,6 +2282,11 @@ export const RANDOMIZER_CONFIG = {
         springTargetRange: [0.3, 0.7],
         springDepth: 0.5,
         lavaRecipes: ['ember', 'afterimage'],
+        // Lava rivers came from the lava recipes alone (about 18% of Rivers
+        // rolls: Ember or Afterimage, then 75%); presets on 15% bring them
+        // to about 30%, half in the Lava specimen's presets.
+        lavaPresetChance: 0.15,
+        lavaPresetIds: ['lava', 'magma', 'cooling-flow'],
         overgrowthRuleIds: ['coral', 'slow-blob', 'shoots-and-roots'],
       },
       // Mirror survey: a shared 35% noise seed settles the same as one

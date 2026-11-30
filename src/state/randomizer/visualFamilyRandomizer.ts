@@ -230,9 +230,9 @@ function pickVisualPreset(
   recipeWeights: Weights<VisualFamilyStrategyId>,
   boosts: Partial<Record<VisualPresetId, number>>,
 ) {
-  // Specimen-only presets roll only for the specimens that list them.
+  // Listed-only presets roll only where they are listed by id.
   const presets = (VISUAL_PRESETS as readonly VisualPreset[])
-    .filter((preset) => !preset.specimenOnly);
+    .filter((preset) => !preset.listedOnly);
   const slotCounts = new Map<VisualFamilyStrategyId, number>();
   const slotSizes = new Map<string, number>();
   const getSlotId = (preset: VisualPreset) => preset.variantOf ?? preset.id;

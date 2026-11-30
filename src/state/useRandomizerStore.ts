@@ -40,6 +40,7 @@ import {
   getRegionAExcludedPresetIds,
   getRegionBExcludedPresetIds,
   getRegionRuleRoles,
+  getRiversLavaPresetSettings,
   inferRegionPairing,
   pickRegionPairing,
 } from './randomizer/regionPairings';
@@ -573,13 +574,15 @@ function createRecipeShuffleGeneration(
 // one of its presets. Locked layers' palettes carry over.
 // Regions rolls use their pairing's recipes, limited to `recipeFilter` when
 // the roll keeps a Region A rule that needs them (a boiling Corona sun,
-// Rivers' lava; regionPairings.ts).
+// Rivers' lava; regionPairings.ts). Rivers rolls that can grow lava (Region
+// A's rule free, `insideRuleFree`, or kept lava) roll its lava presets.
 function createGlobalVisualGeneration(
   locks: RandomizerLocks,
   focus: InstrumentRandomizerFocus,
   palette: VisualPalette,
   recipeFilter: readonly VisualFamilyStrategyId[] | undefined,
   pairing: RegionPairingId,
+  insideRuleFree: boolean,
   specimenId?: SpecimenId,
 ) {
   const recipeWeights = getFocusVisualWeights(
@@ -587,12 +590,16 @@ function createGlobalVisualGeneration(
     pairing,
     specimenId,
   ).familyStrategyWeights;
+  const riversLava = focus === 'regions'
+    && pairing === 'rivers'
+    && (insideRuleFree || recipeFilter !== undefined);
 
   return createGlobalVisualFamilyPlan({
     backgroundColor: resolveVisualFamilyBackground(locks.backgroundColor),
     backgroundLocked: locks.backgroundColor,
     keptPalette: getKeptPalette(locks, palette),
     ...getFocusPresetSettings(focus, pairing, specimenId),
+    ...(riversLava ? getRiversLavaPresetSettings() : {}),
     recipeWeights: focus === 'regions' && recipeFilter
       ? filterRecipeWeights(recipeWeights, recipeFilter)
       : recipeWeights,
@@ -704,6 +711,7 @@ function rollInstrument(
           ? getKeptInsideRecipeFilter(useInstrumentStore.getState(), pairing)
           : undefined,
         pairing,
+        !locks.rule,
         specimenId,
       )
     : undefined;
@@ -832,6 +840,8 @@ function rollVisualSection(
         get().visualGenerationContext.palette,
         getKeptInsideRecipeFilter(useInstrumentStore.getState(), pairing),
         pairing,
+        // Visual rolls keep the rule.
+        false,
         specimenId,
       )
     : undefined;

@@ -53,8 +53,8 @@ Configuration/types live in [visualPresets.ts](../constants/visualPresets.ts),
   the recipe's other presets. A Specimens specimen may list its own presets,
   variants included, which its rolls pick evenly (Lava's; see the
   [randomizer](../state/randomizer/README.md#global-focus)); a preset marked
-  `specimenOnly` (Lava, Magma, Cooling Flow) rolls only for the specimens
-  that list it, though menus still show it.
+  `listedOnly` (Magma, Cooling Flow) rolls only where it is listed by id
+  (the Lava specimen, Rivers' lava), never by recipe weight.
 - Presets marked `startup` (black background, white Alive) are the session's
   possible opening looks. [startupVisualProfile.ts](startupVisualProfile.ts)
   picks one per application session and returns detached gradient data for

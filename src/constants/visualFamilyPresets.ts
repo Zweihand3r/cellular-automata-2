@@ -1185,13 +1185,13 @@ export const VISUAL_PRESETS = [
   // churning cells stay under 25 steps old, so fresh lava glows white-yellow
   // to orange, older red, and the walls that never die cool to a dark crust;
   // refractory cells (45% of the busy ones) smoulder from orange to black.
-  // Trails stay a faint smoke, since the churn would fill them. Only the Lava
-  // specimen rolls these three.
+  // Trails stay a faint smoke, since the churn would fill them. Lava also
+  // rolls as an Ember preset anywhere; its variants Magma and Cooling Flow
+  // roll only where listed (the Lava specimen, Rivers' lava).
   {
     id: 'lava',
     name: 'Lava',
     strategy: 'ember',
-    specimenOnly: true,
     backgroundColor: '#0b0605',
     monoColor: '#ffe9b0',
     compositionId: 'age-refractory',
@@ -1224,7 +1224,7 @@ export const VISUAL_PRESETS = [
     id: 'magma',
     name: 'Magma',
     strategy: 'ember',
-    specimenOnly: true,
+    listedOnly: true,
     variantOf: 'lava',
     backgroundColor: '#060202',
     monoColor: '#ffb27a',
@@ -1259,7 +1259,7 @@ export const VISUAL_PRESETS = [
     id: 'cooling-flow',
     name: 'Cooling Flow',
     strategy: 'ember',
-    specimenOnly: true,
+    listedOnly: true,
     variantOf: 'lava',
     backgroundColor: '#141211',
     monoColor: '#ffe2a0',

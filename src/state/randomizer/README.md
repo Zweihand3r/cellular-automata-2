@@ -290,9 +290,17 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   fills its network in birth order and then holds, so Age bands outward from
   the spring and Scan and Contour streaks run downstream; or, on 75% of
   rolls that pick Ember or Afterimage, lava (`rivers-lava`: Cheerios,
-  SnowLife, Land Rush 2), which keeps churning. Lava rolls only with those
+  SnowLife, Land Rush 2), which keeps churning. The Lava rule is not used:
+  it never spread from a spring (0–2% of the network by step 3,000 in the
+  Lava survey, 300×200), only from noise covering the cracks, which
+  Rivers cannot seed apart from the land. Lava rolls only with those
   looks, a Visual roll over lava picks only them, and Rule rolls never roll
-  lava. Region B (`rivers-outside`) sets the story, and its look follows
+  lava. On 15% of Rivers rolls that can grow lava (Region A's rule free, or
+  a kept lava rule) one of the Lava specimen's three presets applies
+  (`regionPairing.rivers.lavaPresetChance`, `lavaPresetIds`: Lava, Magma,
+  Cooling Flow, evenly), and a free Region A then always grows lava, so
+  about 30% of Rivers rolls are lava (18% before), half in those presets.
+  Region B (`rivers-outside`) sets the story, and its look follows
   its rule: bare ground (Majority Vote, which never births beside the river,
   about four rolls in ten) shows nothing; riverbank life (Conway, HighLife,
   DryLife), busiest on the banks, takes Corona's surface look; overgrowth
@@ -839,8 +847,9 @@ noise at scale 8. Seed ranges per preset are in `seed.microbes`.
   a contrast of at least 2.8).
   A specimen without a look takes the focus's weights (none so far).
   Lava rolls one of its three presets half the time (Lava, and
-  its variants Magma and Cooling Flow, marked `specimenOnly` so no other
-  roll picks them), and otherwise recipes that suit
+  its variants Magma and Cooling Flow, marked `listedOnly` so only the
+  Lava specimen and Rivers' lava roll them; Lava itself is also an Ember
+  preset anywhere), and otherwise recipes that suit
   frames filling with churning lava, lava-like or not: looping Age
   (Plasma, Loop/Fade, Tide, Cycle), Wake, Heatmap, and Ember, mostly over
   Age with Refractory; trail-led recipes and Scan, Contour, and Terrace

@@ -80,6 +80,9 @@ type FocusRuleRandomizationOptions = RuleRandomizationOptions
     // roll that seeds the whole sun and a look whose Age starts on a colour
     // (instrumentRandomizer.ts, coronaLook.ts).
     blendAllowed?: boolean;
+    // True takes the blend whatever its chance (Rivers' lava under a lava
+    // preset), still only in a neighbourhood the blend supports.
+    blendForced?: boolean;
   };
 
 type InstrumentRuleRandomizerResult =
@@ -334,7 +337,7 @@ function resolveFocusRuleBlend(
   if (
     blend === undefined
     || options.blendAllowed === false
-    || random() >= blend.chance
+    || (!options.blendForced && random() >= blend.chance)
   ) {
     return undefined;
   }

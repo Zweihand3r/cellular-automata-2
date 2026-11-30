@@ -7,6 +7,7 @@ import {
 import {
   getRegionBExcludedPresetIds,
   getRegionRuleRoles,
+  isRiversLavaPreset,
 } from './regionPairings';
 import type { RegionPairingId } from './randomizerStrategyTypes';
 import {
@@ -72,6 +73,10 @@ export function createRandomInstrumentPatch(
       randomizeNeighborhood: !locks.ruleNeighborhood,
       blendAllowed: focus !== 'regions'
         || canBlendRegionInside(workingState, locks, regionPairing, visualFamilyPlan),
+      // A Rivers lava preset always grows lava.
+      blendForced: focus === 'regions'
+        && regionPairing === 'rivers'
+        && isRiversLavaPreset(visualFamilyPlan?.preset),
     }));
   }
 
