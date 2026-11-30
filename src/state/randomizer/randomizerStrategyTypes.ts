@@ -9,10 +9,11 @@ import type {
 // Global randomizer strategies. Random draws the rule, seed, and visuals
 // independently from everything. Forms (Structured, Kaleidoscope, Organic)
 // arrange seeds, regions, and visuals and leave the rule open, except
-// Regions, which arranges two rules as a pairing (only Corona so far) and
-// turns regions on for its rolls; Patterns
-// (Maze, Bloom, Circuit, Traces, Islands, Waves, Geometric, Worms, Microbes)
-// aim every unlocked section at one kind of behaviour. Focus selects and
+// Regions, which arranges two rules as a pairing and turns regions on for
+// its rolls; Patterns (Maze, Bloom, Circuit, Traces, Islands, Waves,
+// Geometric, Worms, Microbes, Specimens) aim every unlocked section at one
+// kind of behaviour. Specimens stages a hand-picked catalogue pattern on its
+// own rule. Focus selects and
 // Any's shares both read these groups. 2D and Volume keep separate lists; Volume has the three Forms and
 // the Crystal, Bursts, and Fractals Patterns, each its own focus with
 // Volume's own pools.
@@ -21,7 +22,7 @@ export const INSTRUMENT_RANDOMIZER_FOCUS_GROUPS = {
   form: ['structured', 'kaleidoscope', 'organic', 'regions'],
   pattern: [
     'maze', 'bloom', 'circuit', 'traces', 'islands', 'waves', 'geometric', 'worms',
-    'microbes',
+    'microbes', 'specimens',
   ],
 } as const satisfies Record<RandomizerFocusGroup, readonly string[]>;
 export const INSTRUMENT_RANDOMIZER_FOCUS_IDS = [

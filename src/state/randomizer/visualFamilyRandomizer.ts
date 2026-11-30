@@ -10,13 +10,17 @@ import type {
 } from '../../constants/visualPresets';
 import type { TrailOnset } from '../../constants/visualLayers';
 import {
+  choose,
   pickWeighted,
   pickWeightedKey,
   rollChance,
   type Weights,
 } from '../../utilities/randomUtils';
 import { scalePhaseLength } from '../../visual/phaseLengthScale';
-import { createRandomVisualFamily } from '../../visual/visualFamilyRandomizer';
+import {
+  createRandomVisualFamily,
+  type PinnedTrails,
+} from '../../visual/visualFamilyRandomizer';
 import { createRecipePaletteFor } from '../../visual/visualRecipeGenerator';
 import {
   deriveLayerPalette,
@@ -59,6 +63,8 @@ type RandomVisualFamilyPatchOptions = {
   trailOnset?: TrailOnset;
   // Grid scale for the rolled age and trail lengths; Volume passes 1.
   lengthScale: number;
+  // Trails a Specimens specimen pins (generated looks only).
+  pinnedTrails?: PinnedTrails;
 };
 
 // A visual family roll planned before it runs, so the store can remember the
@@ -93,6 +99,7 @@ export function createGlobalVisualFamilyPlan({
   keptPalette,
   presetBoosts,
   presetChance,
+  presetIds,
   recipeWeights,
 }: {
   backgroundColor: string;
@@ -100,6 +107,8 @@ export function createGlobalVisualFamilyPlan({
   keptPalette: KeptPalette;
   presetBoosts: Partial<Record<VisualPresetId, number>>;
   presetChance: number;
+  // A specimen's own presets, rolled evenly instead (variants included).
+  presetIds?: readonly VisualPresetId[];
   recipeWeights: Weights<VisualFamilyStrategyId>;
 }): VisualFamilyGenerationPlan {
   const keepsColors = backgroundLocked
@@ -107,7 +116,9 @@ export function createGlobalVisualFamilyPlan({
     || keptPalette.trails !== undefined;
   const preset = keepsColors || !rollChance(presetChance)
     ? undefined
-    : pickVisualPreset(recipeWeights, presetBoosts);
+    : presetIds && presetIds.length > 0
+      ? getVisualPresetById(choose(presetIds))
+      : pickVisualPreset(recipeWeights, presetBoosts);
 
   if (preset) {
     return {
@@ -156,6 +167,7 @@ export function createRandomVisualFamilyPatch(
     strategy,
     trailOnset = state.trailOnset,
     lengthScale,
+    pinnedTrails,
   }: RandomVisualFamilyPatchOptions,
 ): Partial<VisualFamilyRandomizerState> {
   const preserveBackground = backgroundBehavior === 'preserve'
@@ -180,6 +192,7 @@ export function createRandomVisualFamilyPatch(
     stateCount,
     trailOnset,
     lengthScale,
+    pinnedTrails,
   });
 
   return {
@@ -217,7 +230,9 @@ function pickVisualPreset(
   recipeWeights: Weights<VisualFamilyStrategyId>,
   boosts: Partial<Record<VisualPresetId, number>>,
 ) {
-  const presets = VISUAL_PRESETS as readonly VisualPreset[];
+  // Specimen-only presets roll only for the specimens that list them.
+  const presets = (VISUAL_PRESETS as readonly VisualPreset[])
+    .filter((preset) => !preset.specimenOnly);
   const slotCounts = new Map<VisualFamilyStrategyId, number>();
   const slotSizes = new Map<string, number>();
   const getSlotId = (preset: VisualPreset) => preset.variantOf ?? preset.id;
@@ -241,6 +256,18 @@ function pickVisualPreset(
     .filter(({ weight }) => weight > 0);
 
   return candidates.length > 0 ? pickWeighted(candidates) : undefined;
+}
+
+function getVisualPresetById(id: VisualPresetId): VisualPreset {
+  const preset = (VISUAL_PRESETS as readonly VisualPreset[]).find(
+    (candidate) => candidate.id === id,
+  );
+
+  if (!preset) {
+    throw new Error(`Unknown visual preset: ${id}.`);
+  }
+
+  return preset;
 }
 
 // A preset's look, keeping the length and loop locks. Its lengths are written

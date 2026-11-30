@@ -8,6 +8,7 @@ import {
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
 import { SeedLockBehaviorControl } from '../../components/domain/randomizer/SeedLockBehaviorControl';
+import { SpecimenRandomizerControls } from '../../sections/SpecimenRandomizerControls';
 import { RandomizerFieldLock } from './RandomizerFieldLock';
 import { RandomizerSectionShell } from '../../components/domain/randomizer/RandomizerSectionShell';
 import { useSectionRollLabel } from '../../components/domain/randomizer/useSectionRollLabel';
@@ -24,7 +25,7 @@ export function RandomizerSeedSection() {
   const randomizeSeedSectionInFocus = useRandomizerStore(
     (state) => state.randomizeSeedSectionInFocus,
   );
-  const randomizeLabel = useSectionRollLabel('Randomize seed', true);
+  const randomizeLabel = useSectionRollLabel('Randomize seed', true, 'seed');
   const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
   const pattern = getSeedPattern(seedPatternId);
   const isImageMode = seedModeId === 'image';
@@ -100,6 +101,7 @@ export function RandomizerSeedSection() {
         value={isImageMode ? 'N/A' : ageStampLabel}
       />
       <SeedLockBehaviorControl />
+      <SpecimenRandomizerControls />
     </RandomizerSectionShell>
   );
 }

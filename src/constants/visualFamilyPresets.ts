@@ -1181,6 +1181,113 @@ export const VISUAL_PRESETS = [
     trailLength: 320,
     trailLoop: false,
   },
+  // Lava, tuned for the Lava specimen (constants/specimens.ts): half its
+  // churning cells stay under 25 steps old, so fresh lava glows white-yellow
+  // to orange, older red, and the walls that never die cool to a dark crust;
+  // refractory cells (45% of the busy ones) smoulder from orange to black.
+  // Trails stay a faint smoke, since the churn would fill them. Only the Lava
+  // specimen rolls these three.
+  {
+    id: 'lava',
+    name: 'Lava',
+    strategy: 'ember',
+    specimenOnly: true,
+    backgroundColor: '#0b0605',
+    monoColor: '#ffe9b0',
+    compositionId: 'age-refractory',
+    trailOnset: 'at-death',
+    ageGradientStops: [
+      { color: '#fff3c4', position: 0 },
+      { color: '#ffc23a', position: 15 },
+      { color: '#ff6a12', position: 38 },
+      { color: '#b3200c', position: 68 },
+      { color: '#2b0b06', position: 100 },
+    ],
+    ageLength: 60,
+    ageLoop: false,
+    refractoryGradientStops: [
+      { color: '#ff7a1f', position: 0 },
+      { color: '#c2300d', position: 35 },
+      { color: '#5e1307', position: 70 },
+      { color: '#1a0705', position: 100 },
+    ],
+    trailGradientStops: [
+      { color: '#3a2a26', position: 0 },
+      { color: '#241a18', position: 50 },
+      { color: '#0b0605', position: 100 },
+    ],
+    trailLength: 120,
+    trailLoop: false,
+  },
+  // Lava's deeper, redder magma: amber at the hottest, then blood red.
+  {
+    id: 'magma',
+    name: 'Magma',
+    strategy: 'ember',
+    specimenOnly: true,
+    variantOf: 'lava',
+    backgroundColor: '#060202',
+    monoColor: '#ffb27a',
+    compositionId: 'age-refractory',
+    trailOnset: 'at-death',
+    ageGradientStops: [
+      { color: '#ffd38a', position: 0 },
+      { color: '#ff5a14', position: 22 },
+      { color: '#c01a0a', position: 50 },
+      { color: '#5c0806', position: 80 },
+      { color: '#160303', position: 100 },
+    ],
+    ageLength: 60,
+    ageLoop: false,
+    refractoryGradientStops: [
+      { color: '#e8380e', position: 0 },
+      { color: '#8f1408', position: 45 },
+      { color: '#3a0604', position: 80 },
+      { color: '#100202', position: 100 },
+    ],
+    trailGradientStops: [
+      { color: '#2e1612', position: 0 },
+      { color: '#1a0a08', position: 50 },
+      { color: '#060202', position: 100 },
+    ],
+    trailLength: 120,
+    trailLoop: false,
+  },
+  // Lava cooling over grey basalt: the hot core as in Lava, older lava and
+  // the walls crusting over in ash greys.
+  {
+    id: 'cooling-flow',
+    name: 'Cooling Flow',
+    strategy: 'ember',
+    specimenOnly: true,
+    variantOf: 'lava',
+    backgroundColor: '#141211',
+    monoColor: '#ffe2a0',
+    compositionId: 'age-refractory',
+    trailOnset: 'at-death',
+    ageGradientStops: [
+      { color: '#fff0b8', position: 0 },
+      { color: '#ff9a2a', position: 18 },
+      { color: '#d0461a', position: 40 },
+      { color: '#6e5650', position: 70 },
+      { color: '#3b3533', position: 100 },
+    ],
+    ageLength: 70,
+    ageLoop: false,
+    refractoryGradientStops: [
+      { color: '#ff8a2a', position: 0 },
+      { color: '#a5442a', position: 40 },
+      { color: '#5e5450', position: 75 },
+      { color: '#1f1c1b', position: 100 },
+    ],
+    trailGradientStops: [
+      { color: '#4a4442', position: 0 },
+      { color: '#2c2928', position: 60 },
+      { color: '#141211', position: 100 },
+    ],
+    trailLength: 120,
+    trailLoop: false,
+  },
 ] as const satisfies readonly VisualPreset[];
 
 export type VisualPresetId = (typeof VISUAL_PRESETS)[number]['id'];

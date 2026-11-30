@@ -35,8 +35,9 @@ Islands, and Waves list warped and contour seeds; see their entries). Warped
 presets vary their Warp Amount and Size on mutation.
 
 Seed adapters own focus subsets (Structured, Kaleidoscope, Organic, Maze, Bloom,
-Circuit, Traces, Islands, Waves, Geometric, Worms, Microbes, and Volume's Structured, Kaleidoscope, Organic,
-Crystal, Bursts, and Fractals) and lock targets. Resolve variant/pattern/source
+Circuit, Traces, Islands, Waves, Geometric, Worms, Microbes, Specimens, and
+Volume's Structured, Kaleidoscope, Organic, Crystal, Bursts, and Fractals) and
+lock targets. Resolve variant/pattern/source
 fallback pools before weighting. A nonempty all-zero pool is a configuration
 error, including for locked patterns; never relax a target or expand focus
 eligibility to
@@ -95,9 +96,10 @@ shape seeds, regions, and visuals. Structured orders them, Kaleidoscope keeps
 them symmetric, and Organic softens them. A Form can therefore grow a maze or
 waves; only Patterns promise a behaviour. Regions arranges two rules instead
 (see its entry below). Patterns (Maze, Bloom, Circuit, Traces, Islands,
-Waves, Geometric, Worms, Microbes) shape every unlocked section toward one kind of behaviour. No
-focus bypasses locks or retained fixed/image seeds, and only Regions runs
-regions you have not switched on, temporarily.
+Waves, Geometric, Worms, Microbes, Specimens) shape every unlocked section
+toward one kind of behaviour. No focus bypasses locks or retained fixed/image
+seeds, only Regions runs regions you have not switched on, temporarily, and
+only Specimens needs them off.
 2D offers Any (the default, a matched roll), Random, and both groups; Volume
 offers Any (the default), Random, Structured, Kaleidoscope, Organic, and the Crystal, Bursts,
 and Fractals Patterns (`VOLUME_RANDOMIZER_FOCUS_GROUPS`) with its own pools
@@ -108,7 +110,7 @@ Any picks one focus for each Randomize and Force Randomize by fixed shares: each
 focus gets its pool's weight in `anyFocusGroupWeights` split evenly over the
 whole pool (Random alone 1, Forms 3, Patterns 4, so Random comes up one
 Randomize in eight, each of the four Forms about one in eleven, and each
-Pattern one in eighteen; in Volume, Random, each
+Pattern one in twenty; in Volume, Random, each
 Form, and each Pattern (Crystal, Bursts, Fractals) come up one Randomize in
 seven where all are supported). Both instruments share the picking
 ([anyFocus.ts](anyFocus.ts)). While 2D regions are switched on (not a
@@ -116,9 +118,11 @@ Regions roll's temporary ones), each share is multiplied by
 `anyFocusScalesWithRegions`: Patterns whose two rules look alike (Maze,
 Bloom, Circuit, Traces, Islands, Worms) show little of the layout and drop
 to a quarter, Waves and Microbes to 0.6, Geometric rises to 1.4, and
-Regions doubles. That gives Random about 15%, Regions 23%, each other Form
-11%, Geometric 9.5%, Waves and Microbes 4%, and the six 1.7% each. Focuses that do not support the neighbourhood the roll keeps then drop out and
-the rest keep their relative odds, so a locked Von Neumann 4 picks Random,
+Regions doubles; Specimens never runs with regions on, so it drops out. That
+gives Random about 16%, Regions 23%, each other Form 12%, Geometric 9%, Waves
+and Microbes 4%, and the six 1.6% each. Focuses that do not support the
+neighbourhood the roll keeps then drop out and the rest keep their relative
+odds (as does Specimens on a board it cannot stage a pick on; see its entry), so a locked Von Neumann 4 picks Random,
 Structured, Kaleidoscope, Organic, or Islands rather than handing Islands the
 whole Patterns share; a custom mask picks Random, Structured, Organic, or (when the mask is
 mirror-symmetric) Kaleidoscope. Every full Randomize and every Randomizer screen
@@ -144,8 +148,8 @@ weight ([focusSupport.ts](focusSupport.ts)); Random and the Forms support every
 one, custom masks included, except that Kaleidoscope needs a custom mask to be
 mirror-symmetric (left-right and top-bottom), and Regions, whose Corona pairs
 Moore 8 presets, supports Moore 8 only, like a Pattern. Maze, Bloom, Circuit,
-Traces, Waves, Geometric, Worms, and Microbes support Moore 8 only, and Islands the four
-standard neighbourhoods. A free
+Traces, Waves, Geometric, Worms, Microbes, and (from its picks' rules)
+Specimens support Moore 8 only, and Islands the four standard neighbourhoods. A free
 neighbourhood is drawn from those weights, so it is always supported. A roll
 that keeps an unsupported one uses Random for every section it rolls (rule,
 Region B, layout, seed, visuals) and leaves the Focus selection as it is. Global
@@ -783,6 +787,97 @@ every seed. A random Moore 8 search (720 rules, births from 3 or 4) found
 microbe boards only with birth at 4 and 5 and survival around 2 to 5; the
 profile built on that kept separate cells in 81% of 150 rolls from 22–28%
 noise at scale 8. Seed ranges per preset are in `seed.microbes`.
+
+- **Specimens (2D):** hand-picked catalogue patterns, each staged on its
+  own rule with a look of its own. The specimens are a table keyed by
+  specimen ([specimens.ts](../../constants/specimens.ts)), so one pattern
+  could back several and a pattern's specimens are found by its ID. Each
+  entry names its pattern, a weight, a staging, and optionally a look;
+  families share a builder (`gunSpecimen`: a gun at the trailing edge),
+  and unique specimens are written out. So far: the Gosper glider gun
+  (gun family) and Lava. A Specimens roll chooses its specimen first
+  ([specimenRandomizer.ts](specimenRandomizer.ts)): the kept seed's when
+  Seed or Seed mode is locked, otherwise one by weight among those that
+  fit the grid, the kept rule (Rule locked), and the kept neighbourhood.
+  Its rule, seed, and look then all follow that specimen. Staging rolls one
+  of the eight rotations and reflections that fit: `centre` places the
+  pattern on the grid centre; `trailing-edge` sets it against the edges
+  behind its heading (the way its stream or body travels in the file's
+  orientation, measured offline), 2–6% of the shorter side in and at least
+  4 cells (`specimens.edgeMarginRange`, `minimumEdgeMargin`), an orthogonal
+  heading along the long side when it can, and a diagonal one slid along
+  the long side by up to the sides' difference, so its stream crosses the
+  grid. The seed is a fixed pattern (seed mode Fixed) with a fresh seed
+  value and a None, Noise, or Radial age stamp
+  (`specimens.ageStampWeights`). A specimen's look sets its composition
+  and recipe weights and its preset chance, and may list its own presets,
+  rolled evenly (variants included); a rolled preset of its own brings its
+  own layers. It may also pin the trail length (`trailLengthRange`): rolled
+  in that range, unlooped, and never scaled with the grid; and the Trails
+  style (`trailStyle`), drawn from the roll's own Trails swatches in place
+  of the recipe's (generated looks only). Pinned trails apply inside the
+  look's generation, before Refractory reads the trails, and a lineage
+  tonal look keeps the pinned length (its style stays tonal). With Alive
+  off, Specimens rolls leave out Base only, which would draw nothing. A
+  specimen with weight 0 never rolls, and a Specimens roll never rolls a
+  rule of its own. The guns share
+  `GUN_LOOK`: Age half the time, Base only 30%, Age + Trails 20%, and no
+  presets, so every roll brings fresh colours. A gun's gliders rebuild
+  their cells every step or two, so every glider shows Age's first colour,
+  and only recipes whose Age never starts near the background roll:
+  Loop/Fade, Tide, Plasma, Flare/Echo, and Divergence. Over 300 fresh looks
+  per recipe (first Age stop against the background), those stayed above a
+  contrast of 1.5 (all but Plasma above 2); Cycle (Pulse), Scan, and
+  Contour (Streak) start on the background, Rise/Fall, Burn-in, Wake, and
+  Terrace did 83–88% of the time, and Polarity, Heatmap, and Ember 19–27%.
+  Gliders leave the Gosper gun 30 steps apart at a cell every 4 steps, so
+  trails over about 25 steps merged the stream into a band; trails of
+  10–20 steps leave a 3–5 cell tail behind each glider. Only a Fade reads
+  as a tail at that length (the recipes' Pulse, Flow, and Shift trails
+  flash or hold), so gun Trails always fade from the roll's Trails swatches
+  to the background (400 checked rolls: each started on a Trails swatch at
+  a contrast of at least 2.8).
+  A specimen without a look takes the focus's weights (none so far).
+  Lava rolls one of its three presets half the time (Lava, and
+  its variants Magma and Cooling Flow, marked `specimenOnly` so no other
+  roll picks them), and otherwise recipes that suit
+  frames filling with churning lava, lava-like or not: looping Age
+  (Plasma, Loop/Fade, Tide, Cycle), Wake, Heatmap, and Ember, mostly over
+  Age with Refractory; trail-led recipes and Scan, Contour, and Terrace
+  are off. Rolls pick only from loaded payloads, so the randomizer loads
+  the specimens when it starts. A roll that cannot stage one uses Random,
+  Any leaves Specimens out, and the Focus note says why: regions are on (a
+  pattern runs on Region A's rule only; a full roll first ends a Regions
+  roll's temporary regions), a kept rule no specimen uses (Seed and Visual
+  rolls always keep the rule), a kept seed that is not a specimen (Seed or
+  Seed mode locked in a full roll, Seed mode in a Seed roll, always in a
+  Visual roll), or none fitting the grid. Rule rolls would break any
+  specimen, so under Specimens they use Random. The Randomizer screen's
+  Seed section has a Randomize specimen selector (Any or one specimen,
+  persisted as `strategies.specimen`) whose shuffle rolls the whole board
+  as that specimen, respecting locks, or Random on a board that cannot
+  stage it, and a note under it says why; its label names the last one
+  staged (`lastUsedSpecimen`, session only). Availability counts only
+  loaded payloads, so the Focus note, section labels, and this note
+  re-check when a pattern load finishes. A full or Seed roll that sets the
+  seed cancels a fixed pattern still loading from the Seed panel, which
+  would otherwise replace the rolled seed when it lands.
+
+Gosper gun check (2026-11-30, offline Life, gun in a corner of 384×216, 3,000
+steps): on a bounded grid each glider vanishes at the far edge and the gun
+stays intact; on a wrapped grid the stream crosses the edges and piles up,
+and the gun was still intact at step 3,000. Staged by the store's code on
+384×216, 216×384, 256×256, 640×360, and 60×60 (40 rolls each, all eight
+transforms), every gun stayed intact and its stream crossed the grid.
+
+Lava check (2026-11-30, offline Lava rule from its catalogue seed, centred
+on 384×216, 3,000 steps): half the live cells stay under 25 steps old, 45%
+of busy cells are refractory, the seed walls never die, and the fill
+covers about 70% of the shapes' box by step 1,500 and then keeps churning.
+Its presets put fresh lava white-yellow to orange, older red, the walls a
+dark crust, and refractory cells smouldering orange to black. It needs a
+grid of at least 242×140 (140×242 rotated); a 240×135 grid rolls the gun
+only.
 
 Bloom at 256×144, 500 steps (1,452 runs, every `blooming` preset from every
 former seed preset in square and wide boxes): rules that birth from three

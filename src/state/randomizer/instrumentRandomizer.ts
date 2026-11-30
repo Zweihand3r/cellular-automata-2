@@ -26,6 +26,8 @@ import type {
   SeedLockBehavior,
   VisualRandomizerOverride,
 } from './randomizerTypes';
+import type { SpecimenId } from '../../constants/specimens';
+import { createSpecimenRulePatch } from './specimenRandomizer';
 import { createGlobalVisualPatch } from './visualRandomizer';
 import { ageGradientStartsOnColor, isCoronaBoilingRecipe } from './coronaLook';
 import type { VisualFamilyGenerationPlan } from './visualFamilyRandomizer';
@@ -33,7 +35,8 @@ import type { TonalVisualPlan } from '../../visual/tonalGradientGenerator';
 
 // Global rolls read only the Focus, the curated-rule preference, and locks;
 // section selectors steer their own shuffles. A Regions roll also takes the
-// pairing it rolls (regionPairings.ts).
+// pairing it rolls (regionPairings.ts), and a Specimens roll the specimen it
+// chose (specimenRandomizer.ts), whose rule and seed it rolls.
 export function createRandomInstrumentPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
@@ -44,6 +47,7 @@ export function createRandomInstrumentPatch(
   visualFamilyPlan?: VisualFamilyGenerationPlan,
   tonalPlan?: TonalVisualPlan,
   regionPairing: RegionPairingId = 'corona',
+  specimenId?: SpecimenId,
 ): Partial<InstrumentState> {
   const roles = getRegionRuleRoles(focus, regionPairing);
   const patch: Partial<InstrumentState> = {};
@@ -55,7 +59,13 @@ export function createRandomInstrumentPatch(
 
   applySectionPatch(createRollRegionsPatch(state, focus));
 
-  if (!locks.rule) {
+  // A specimen brings its own rule; Specimens never rolls a rule of its own
+  // (its rolls always carry a specimen, specimenRandomizer.ts).
+  if (focus === 'specimens') {
+    if (!locks.rule && specimenId !== undefined) {
+      applySectionPatch(createSpecimenRulePatch(workingState, specimenId));
+    }
+  } else if (!locks.rule) {
     applySectionPatch(createFocusRulePatch(workingState, {
       focus: roles.inside,
       preferCuratedRules,
@@ -88,6 +98,7 @@ export function createRandomInstrumentPatch(
     locks,
     focus,
     seedLockBehavior,
+    specimenId,
   ));
 
   if (!locks.visual) {
@@ -182,8 +193,9 @@ function createGlobalSeedPatch(
   locks: RandomizerLocks,
   focus: InstrumentRandomizerFocus,
   seedLockBehavior: SeedLockBehavior,
+  specimenId?: SpecimenId,
 ): Partial<InstrumentState> {
   return locks.seed
     ? createLockedSeedPatch(state, seedLockBehavior)
-    : createFocusSeedPatch(state, locks, focus);
+    : createFocusSeedPatch(state, locks, focus, specimenId);
 }

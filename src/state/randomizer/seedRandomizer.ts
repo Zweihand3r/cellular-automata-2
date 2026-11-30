@@ -15,6 +15,7 @@ import {
 } from '../../simulation/seeding/seedPresetRandomizer';
 import { rollSeedAgeStampRamp } from '../../simulation/seeding/seedAgeStampRandomizer';
 import { getSeedPattern } from '../../simulation/seeding/seedPatterns';
+import { createSeedValue } from '../../simulation/seeding/seedRandom';
 import { SEED_PRESETS } from '../../simulation/seeding/seedPresets';
 import {
   clampSeedRegion,
@@ -48,6 +49,8 @@ import type { InstrumentState } from '../instrument/instrumentTypes';
 import { hasCoronaBoilingRule } from './coronaLook';
 import { findCrackCell } from '../../simulation/rules/ruleSplitCracks';
 import { inferRegionPairing } from './regionPairings';
+import type { SpecimenId } from '../../constants/specimens';
+import { chooseSpecimen, stageSpecimen } from './specimenRandomizer';
 import type {
   InstrumentRandomizerFocus,
   RandomizerLocks,
@@ -330,11 +333,13 @@ const BLOOM_SEED_PRESET_IDS_BY_RULE: Readonly<Record<string, readonly string[]>>
   coral: ['dense-random', 'soft-clusters'],
 };
 
-// Global and section seed rolls pick their preset pool from the Focus.
+// Global and section seed rolls pick their preset pool from the Focus. A
+// full Specimens roll passes the specimen it chose; a Seed roll picks one.
 export function createFocusSeedPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
   focus: InstrumentRandomizerFocus,
+  specimenId?: SpecimenId,
 ): Partial<InstrumentState> {
   switch (focus) {
     case 'random':
@@ -370,7 +375,48 @@ export function createFocusSeedPatch(
       );
     case 'regions':
       return createRegionPairingSeedPatch(state, locks);
+    case 'specimens':
+      return createSpecimenSeedPatch(state, locks, specimenId);
   }
+}
+
+// A specimen staged for the grid (specimenRandomizer.ts): the full roll's,
+// or for a Seed roll one on the active rule. Rolls reach here only when one
+// is possible (Specimens falls back to Random otherwise), so a locked seed
+// mode keeps a fixed specimen as it is. The new seed value varies a random
+// age stamp.
+function createSpecimenSeedPatch(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+  specimenId = chooseSpecimen(state, locks, 'seed'),
+): Partial<InstrumentState> {
+  const retainedModePatch = resolveRetainedSeedModePatch(state, locks);
+
+  if (retainedModePatch) {
+    return retainedModePatch;
+  }
+
+  const fixedSeedPattern = specimenId === undefined
+    ? undefined
+    : stageSpecimen(specimenId, state);
+
+  if (!fixedSeedPattern) {
+    return createRandomSeedPatch(state, locks);
+  }
+
+  return {
+    fixedSeedPattern,
+    lineageEncoding: 'indexed',
+    seedAgeStampMode: resolveRandomSeedAgeStampMode(
+      state,
+      locks,
+      RANDOMIZER_CONFIG['2d'].specimens.ageStampWeights,
+    ),
+    seedAgeStampRamp: resolveRandomSeedAgeStampRamp(state, locks),
+    seedApplyToken: state.seedApplyToken + 1,
+    seedModeId: 'fixed',
+    seedValue: createSeedValue(),
+  };
 }
 
 // Each Regions pairing seeds its own way: Corona its sun, Rivers a spring.

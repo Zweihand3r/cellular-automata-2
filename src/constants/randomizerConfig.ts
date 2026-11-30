@@ -339,6 +339,16 @@ type RandomizerConfig = {
     };
     region: RegionRollConfig;
     regionPairing: RegionPairingRollConfig;
+    // Specimens: hand-picked catalogue patterns (constants/specimens.ts), each
+    // run on its own rule and staged by how it moves.
+    specimens: {
+      // A trailing-edge specimen's gap from the grid edges behind it, as a
+      // share of the shorter grid side, and at least this many cells, so
+      // parts that swing beyond its first phase stay clear of the edge.
+      edgeMarginRange: readonly [min: number, max: number];
+      minimumEdgeMargin: number;
+      ageStampWeights: Weights<SeedAgeStampMode>;
+    };
     seed: SeedRollConfig<SeedPatternId> & {
       region: {
         fullSizeChance: number;
@@ -798,6 +808,41 @@ const MICROBES_FAMILY_STRATEGY_WEIGHTS = {
   ember: 0.06,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
+// Specimens' fallback look, for a specimen without a look of its own (none
+// so far; constants/specimens.ts): Age with Trails, Refractory joining for
+// Generations specimens (binary ones leave those compositions out).
+const SPECIMENS_COMPOSITION_WEIGHTS = {
+  'base-only': 0,
+  age: 15,
+  refractory: 0,
+  trails: 20,
+  'age-refractory': 0,
+  'age-trails': 45,
+  'refractory-trails': 5,
+  'all-layers': 15,
+} as const satisfies Weights<VisualCompositionId>;
+
+// Traces-like, for moving specimens: unlooped trails, Ember and Afterimage,
+// Burn-in. Scan, Contour, and Terrace need a pattern that holds.
+const SPECIMENS_FAMILY_STRATEGY_WEIGHTS = {
+  cycle: 0.06,
+  'rise-fall': 0.12,
+  'flare-echo': 0.06,
+  'loop-fade': 0.08,
+  'burn-in': 0.14,
+  divergence: 0.1,
+  polarity: 0.05,
+  heatmap: 0.06,
+  plasma: 0.04,
+  scan: 0,
+  contour: 0,
+  wake: 0.06,
+  afterimage: 0.1,
+  terrace: 0,
+  tide: 0,
+  ember: 0.13,
+} as const satisfies Weights<VisualFamilyStrategyId>;
+
 // Islands have two sides, land (age) and sea (trails), so most rolls colour
 // both.
 const ISLANDS_COMPOSITION_WEIGHTS = {
@@ -1242,15 +1287,16 @@ const DEFAULT_STATE_COUNT_BAND_WEIGHTS = { short: 0.68, medium: 0.24, long: 0.08
 export const RANDOMIZER_CONFIG = {
   '2d': {
     // Random comes up one Randomize in eight, each of the four Forms about
-    // one in eleven (3/32), and each Pattern one in eighteen.
+    // one in eleven (3/32), and each Pattern one in twenty.
     anyFocusGroupWeights: { random: 1, form: 3, pattern: 4 },
     // With regions on, Patterns whose rules look alike in both regions
     // (Maze, Bloom, Circuit, Traces, Islands, Worms) show little of the
     // layout, so they come up a quarter as often; Waves and Microbes at 0.6,
     // and Geometric, whose centred pictures cross the layout, takes Microbes'
-    // spare share. Regions, built for them, comes up twice as often. Shares:
-    // Random ~15%, Regions ~23%, each other Form ~11%, Geometric ~9.5%,
-    // Waves and Microbes ~4%, the six ~1.7% each.
+    // spare share. Regions, built for them, comes up twice as often.
+    // Specimens never runs with regions on, so Any leaves it out. Shares:
+    // Random ~16%, Regions ~23%, each other Form ~12%, Geometric ~9%,
+    // Waves and Microbes ~4%, the six ~1.6% each.
     anyFocusScalesWithRegions: {
       regions: 2,
       geometric: 1.4,
@@ -1275,6 +1321,7 @@ export const RANDOMIZER_CONFIG = {
         geometric: GEOMETRIC_COMPOSITION_WEIGHTS,
         worms: WORMS_COMPOSITION_WEIGHTS,
         microbes: MICROBES_COMPOSITION_WEIGHTS,
+        specimens: SPECIMENS_COMPOSITION_WEIGHTS,
         structured: STRUCTURED_COMPOSITION_WEIGHTS,
         kaleidoscope: BROAD_COMPOSITION_WEIGHTS,
         organic: ORGANIC_COMPOSITION_WEIGHTS,
@@ -1291,6 +1338,7 @@ export const RANDOMIZER_CONFIG = {
         geometric: GEOMETRIC_FAMILY_STRATEGY_WEIGHTS,
         worms: WORMS_FAMILY_STRATEGY_WEIGHTS,
         microbes: MICROBES_FAMILY_STRATEGY_WEIGHTS,
+        specimens: SPECIMENS_FAMILY_STRATEGY_WEIGHTS,
         structured: STRUCTURED_FAMILY_STRATEGY_WEIGHTS,
         kaleidoscope: BROAD_FAMILY_STRATEGY_WEIGHTS,
         organic: ORGANIC_FAMILY_STRATEGY_WEIGHTS,
@@ -1303,7 +1351,7 @@ export const RANDOMIZER_CONFIG = {
         random: 0.1, maze: 0.2, bloom: 0.2, circuit: 0.2, traces: 0.2,
         // The coastal maps sell Islands best, so its presets roll more often.
         islands: 0.4, waves: 0.2, geometric: 0.2, worms: 0.2, microbes: 0.2,
-        structured: 0.2, kaleidoscope: 0.2, organic: 0.2,
+        specimens: 0.2, structured: 0.2, kaleidoscope: 0.2, organic: 0.2,
         // Presets would bypass Corona's sun-and-surface pairing.
         regions: 0,
       },
@@ -1334,6 +1382,8 @@ export const RANDOMIZER_CONFIG = {
         microbes: {
           'ocean-current-family': 2, 'aurora-loop-family': 2, vaporwave: 2,
         },
+        // Unused while every specimen has its own look.
+        specimens: {},
         structured: {
           'handheld-green': 2, 'blueprint-scar-family': 2, 'twin-portals': 2,
           cga: 2,
@@ -1358,11 +1408,13 @@ export const RANDOMIZER_CONFIG = {
       // Islands' domain rules are binary, so trails start at death there
       // (SediMental's two refractory steps barely delay them). Waves
       // mostly starts trails after the refractory band, extending it.
-      // Unused for Worms and Microbes, which never show trails. Random is
-      // even.
+      // Unused for Worms and Microbes, which never show trails. Specimens
+      // starts trails at death, as Traces does, so a stream's track shows at
+      // once. Random is even.
       afterRefractoryChance: {
         random: 0.5, maze: 0.65, bloom: 0.65, circuit: 0.65, traces: 0.25,
         islands: 0.65, waves: 0.9, geometric: 0.65, worms: 0.65, microbes: 0.65,
+        specimens: 0.25,
         structured: 1,
         kaleidoscope: 0.65, organic: 0.65, regions: 0.65,
       },
@@ -1429,6 +1481,9 @@ export const RANDOMIZER_CONFIG = {
         // The microbes profile grows one kind (walled cells), so the presets
         // lead; Variations are untested, so off.
         microbes: { curated: 0.7, variation: 0, procedural: 0.3 },
+        // Unused: each specimen brings its own rule, and Rule rolls under
+        // Specimens use Random.
+        specimens: { curated: 0, variation: 0, procedural: 1 },
         // The Forms shape seeds, regions, and visuals, not rules; their mix
         // favours presets so the form shows on rules that hold together.
         structured: { curated: 0.55, variation: 0.3, procedural: 0.15 },
@@ -1473,6 +1528,9 @@ export const RANDOMIZER_CONFIG = {
         worms: { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
         // Every microbe preset is Moore 8.
         microbes: { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
+        // The neighbourhoods the specimens' rules use; keep in step with
+        // constants/specimens.ts (every specimen so far is Moore 8).
+        specimens: { 'von-neumann4': 0, moore8: 1, 'von-neumann12': 0, moore24: 0 },
         structured: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
         kaleidoscope: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
         organic: { 'von-neumann4': 1, moore8: 1, 'von-neumann12': 1, moore24: 1 },
@@ -1508,6 +1566,8 @@ export const RANDOMIZER_CONFIG = {
         worms: { binary: 0, generations: 1 },
         // Walled cells grew alike with 2 states and with 3 to 8.
         microbes: { binary: 0.6, generations: 0.4 },
+        // Unused: specimens bring their own rule.
+        specimens: DEFAULT_STATE_FAMILY_WEIGHTS,
         structured: DEFAULT_STATE_FAMILY_WEIGHTS,
         kaleidoscope: DEFAULT_STATE_FAMILY_WEIGHTS,
         organic: DEFAULT_STATE_FAMILY_WEIGHTS,
@@ -1549,6 +1609,8 @@ export const RANDOMIZER_CONFIG = {
         worms: { short: 1, medium: 0, long: 0 },
         // Checked at 3 to 8 states.
         microbes: { short: 1, medium: 0, long: 0 },
+        // Unused: specimens bring their own rule.
+        specimens: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
         structured: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
         kaleidoscope: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
         organic: DEFAULT_STATE_COUNT_BAND_WEIGHTS,
@@ -1612,6 +1674,8 @@ export const RANDOMIZER_CONFIG = {
           domain: 0, phoenix: 0, parity: 0, circuit: 0, traces: 0, unshaped: 0,
           waves: 0, geometric: 0, worms: 0, microbes: 1,
         },
+        // Unused: specimens bring their own rule.
+        specimens: OPEN_PROCEDURAL_PROFILE_WEIGHTS,
         structured: OPEN_PROCEDURAL_PROFILE_WEIGHTS,
         kaleidoscope: OPEN_PROCEDURAL_PROFILE_WEIGHTS,
         organic: OPEN_PROCEDURAL_PROFILE_WEIGHTS,
@@ -1836,6 +1900,9 @@ export const RANDOMIZER_CONFIG = {
         waves: 2 / 3, organic: 2 / 3, worms: 2 / 3, microbes: 2 / 3,
         // Centred layouts keep a geometric picture symmetric.
         geometric: 1,
+        // Unused in this record and the region records below: Specimens
+        // never runs with regions on.
+        specimens: 0.5,
         // Corona's sun sits on the centre, where its small seeds start.
         regions: 1,
       },
@@ -1845,14 +1912,14 @@ export const RANDOMIZER_CONFIG = {
         random: 0.65, structured: 0.65, kaleidoscope: 0.65, maze: 0.65,
         bloom: 0.65, circuit: 0.65, traces: 0.65, islands: 0.65,
         waves: 0.65, organic: 0.65, geometric: 0.65, worms: 0.65,
-        microbes: 0.65, regions: 1,
+        microbes: 0.65, specimens: 0.65, regions: 1,
       },
       equalAreaSideRange: {
         random: [0.3, 0.85], structured: [0.3, 0.85],
         kaleidoscope: [0.3, 0.85], maze: [0.3, 0.85], bloom: [0.3, 0.85],
         circuit: [0.3, 0.85], traces: [0.3, 0.85], islands: [0.3, 0.85],
         waves: [0.3, 0.85], organic: [0.3, 0.85], geometric: [0.3, 0.85],
-        worms: [0.3, 0.85], microbes: [0.3, 0.85],
+        worms: [0.3, 0.85], microbes: [0.3, 0.85], specimens: [0.3, 0.85],
         regions: [0.25, 0.5],
       },
       // Region B shows its own composition on this share of rolls and
@@ -1861,7 +1928,7 @@ export const RANDOMIZER_CONFIG = {
       ownCompositionChance: {
         random: 0.35, structured: 0.5, kaleidoscope: 0.5, maze: 0.5,
         bloom: 0.5, circuit: 0.5, traces: 0.5, islands: 0.5, waves: 0.5,
-        organic: 0.5, geometric: 0.5, worms: 0.5, microbes: 0.5,
+        organic: 0.5, geometric: 0.5, worms: 0.5, microbes: 0.5, specimens: 0.5,
         // Unused: Corona sets Region B's layers from its look.
         regions: 1,
       },
@@ -1869,6 +1936,7 @@ export const RANDOMIZER_CONFIG = {
         random: 0.5, maze: 0.9, bloom: 0.9, circuit: 0.75, traces: 0.75,
         islands: 0.75, waves: 0.75, structured: 0.9, kaleidoscope: 0.75,
         organic: 0.75, geometric: 0.9, worms: 0.75, microbes: 0.75,
+        specimens: 0.75,
         regions: 0.85,
       },
       layoutWeights: {
@@ -2028,6 +2096,20 @@ export const RANDOMIZER_CONFIG = {
           'clustered-noise': 3,
           marble: 3,
           cracks: 3,
+        },
+        specimens: {
+          line: 1,
+          band: 1,
+          wave: 1,
+          ellipse: 1,
+          rectangle: 1,
+          diamond: 1,
+          rings: 1,
+          bands: 1,
+          spokes: 1,
+          'clustered-noise': 1,
+          marble: 1,
+          cracks: 1,
         },
         // Centred, non-organic layouts, repeats first.
         structured: {
@@ -2217,6 +2299,19 @@ export const RANDOMIZER_CONFIG = {
           'horizontal-bands': 0.15,
           'vertical-bands': 0.15,
         },
+      },
+    },
+    // Specimens' staging (the specimens and their looks live in
+    // constants/specimens.ts). Specimens never runs with regions on, a kept
+    // rule no specimen uses, or a kept seed that is not a specimen
+    // (specimenRandomizer.ts).
+    specimens: {
+      edgeMarginRange: [0.02, 0.06],
+      minimumEdgeMargin: 4,
+      // A specimen is small, so stamps mostly vary its still parts' ages.
+      ageStampWeights: {
+        none: 2, random: 1, radial: 1, 'smooth-noise': 0, horizontal: 0,
+        vertical: 0, diagonal: 0, angular: 0, pattern: 0,
       },
     },
     seed: {

@@ -47,9 +47,14 @@ Configuration/types live in [visualPresets.ts](../constants/visualPresets.ts),
   [rules](../state/randomizer/README.md#visuals-and-ownership)). Volume applies
   them as written.
 - A preset with `variantOf` is a close variant of another (Tropical, Arid,
-  and Arctic Coast of Coastal Map): it stays out of preset menus and lists
-  (`LISTED_VISUAL_PRESETS`), and when a roll applies a preset it shares its
-  parent's slot, so variants never thin out the recipe's other presets.
+  and Arctic Coast of Coastal Map; Magma and Cooling Flow of Lava): it stays
+  out of preset menus and lists (`LISTED_VISUAL_PRESETS`), and when a roll
+  applies a preset it shares its parent's slot, so variants never thin out
+  the recipe's other presets. A Specimens specimen may list its own presets,
+  variants included, which its rolls pick evenly (Lava's; see the
+  [randomizer](../state/randomizer/README.md#global-focus)); a preset marked
+  `specimenOnly` (Lava, Magma, Cooling Flow) rolls only for the specimens
+  that list it, though menus still show it.
 - Presets marked `startup` (black background, white Alive) are the session's
   possible opening looks. [startupVisualProfile.ts](startupVisualProfile.ts)
   picks one per application session and returns detached gradient data for

@@ -82,7 +82,7 @@ export function RandomizerVisualSection() {
   const randomizeVisualSectionInFocus = useRandomizerStore(
     (state) => state.randomizeVisualSectionInFocus,
   );
-  const randomizeLabel = useSectionRollLabel('Randomize visual', true);
+  const randomizeLabel = useSectionRollLabel('Randomize visual', true, 'visual');
   const randomizeAgeGradient = useRandomizerStore((state) => state.randomizeAgeGradient);
   const randomizeRefractoryGradient = useRandomizerStore(
     (state) => state.randomizeRefractoryGradient,

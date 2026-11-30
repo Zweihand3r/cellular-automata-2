@@ -23,6 +23,9 @@ const decodedPatterns = new Map<string, DecodedPattern>();
 const patternLoads = new Map<string, Promise<DecodedPattern>>();
 const patternLoadErrors = new Map<string, Error>();
 const patternLoadListeners = new Set<() => void>();
+// Counts load and error changes, so readers of several patterns can
+// re-check them together.
+let patternLoadVersion = 0;
 const userPatterns = new Map<string, { metadata: UserPatternMetadata; load: () => Promise<DecodedPattern> }>();
 const embeddedPatternCells = new Map<string, string>();
 const patternPayloadModules = import.meta.glob<string>(
@@ -163,6 +166,10 @@ export function getPatternLoadError(pattern: PatternDefinition | PatternId) {
   return patternLoadErrors.get(definition.id) ?? null;
 }
 
+export function getPatternLoadVersion() {
+  return patternLoadVersion;
+}
+
 export function subscribeToPatternLoads(listener: () => void) {
   patternLoadListeners.add(listener);
 
@@ -260,5 +267,6 @@ function validateDecodedPattern(
 }
 
 function notifyPatternLoadListeners() {
+  patternLoadVersion += 1;
   patternLoadListeners.forEach((listener) => listener());
 }

@@ -84,6 +84,10 @@ weighting, regional generation, eligibility, and lock semantics belong to
   selector. The Regions section lists both Rule rows, then both Composition
   rows, each led by an A or B chip in its region's outline colour; the chips
   double as the legend.
+- The Seed section ends with a Randomize specimen selector (Any or one
+  Specimens specimen) beside its shuffle, which rolls the whole board as
+  that specimen, like the Regions section's pairing selector
+  ([Specimens](../../../state/randomizer/README.md#global-focus)).
 - Store-free action bars, screen scaffold, target sections, gradient rows,
   field-lock controls, and seed-lock views live under
   [components/domain/randomizer](../../components/domain/randomizer/).

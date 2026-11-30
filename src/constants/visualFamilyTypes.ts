@@ -29,4 +29,7 @@ export type VisualPreset = VisualFamilyAppearance & {
   // slot, so variants never thin out other presets of the recipe, and it
   // stays out of preset menus and lists.
   variantOf?: string;
+  // Tuned for one Specimens specimen: only the specimens that list it roll
+  // it (constants/specimens.ts); other rolls never do. Menus still show it.
+  specimenOnly?: boolean;
 };

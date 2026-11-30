@@ -67,6 +67,7 @@ export const initialRandomizerStrategies: RandomizerStrategies = {
   tonalGradient: 'any',
   visualFamily: 'any',
   regionPairing: 'any',
+  specimen: 'any',
 };
 
 export const initialPreferCuratedRules = true;

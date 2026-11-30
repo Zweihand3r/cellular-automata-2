@@ -1,4 +1,5 @@
 import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
+import { getVisualCompositionRecipe } from '../../constants/visualCompositions';
 import { FRACTALS_VISUAL_TRAIL_LENGTH_RANGE } from '../../constants/visualPresets';
 import { randomInteger } from '../../utilities/randomUtils';
 import {
@@ -44,6 +45,9 @@ import type {
   RandomizerLocks,
   VisualRandomizerOverride,
 } from './randomizerTypes';
+import type { SpecimenId } from '../../constants/specimens';
+import type { PinnedTrails } from '../../visual/visualFamilyRandomizer';
+import { getCurrentSpecimenId, getSpecimenLook } from './specimenRandomizer';
 import {
   createComplementaryRegionBLayers,
   createRandomRegionBComposition,
@@ -79,6 +83,7 @@ export function createGlobalVisualPatch(
         recipeWeights: getFocusVisualWeights(
           instrumentFocus,
           inferRegionPairing(state),
+          getRollSpecimenId(state, instrumentFocus),
         ).familyStrategyWeights,
         selection: 'any',
       }),
@@ -104,11 +109,18 @@ export function createLineageTonalGradientPatch(
   focus: InstrumentRandomizerFocus = 'random',
 ): Partial<InstrumentState> {
   const stateCount = selectMaximumActiveRuleStateCount(state);
-  // Scale before the refractory gradient reads the trail length.
-  const visual = scalePhaseLengths(
+  // Scale before the refractory gradient reads the trail length. A
+  // specimen's pinned trail length holds here too (its style stays tonal).
+  const pinnedTrailLength = getSpecimenPinnedTrails(
+    getRollSpecimenId(state, focus),
+  )?.length;
+  const scaledVisual = scalePhaseLengths(
     createTonalGradientVisual(plan),
     rollPhaseLengthScale(state.gridMetrics),
   );
+  const visual = pinnedTrailLength === undefined
+    ? scaledVisual
+    : { ...scaledVisual, trailLength: pinnedTrailLength, trailLoop: false };
   const composition = locks.composition
     ? {
         trailOnset: state.trailOnset,
@@ -273,6 +285,33 @@ function combineVisualLayers(
   };
 }
 
+function getRollSpecimenId(
+  state: InstrumentState,
+  focus: InstrumentRandomizerFocus,
+) {
+  return focus === 'specimens' ? getCurrentSpecimenId(state) : undefined;
+}
+
+// A specimen may pin its Trails (guns: a short Fade tail behind each glider,
+// unlooped and unscaled, from the roll's own Trails swatches). Presets keep
+// their own (createRandomVisualFamilyPatch applies a preset instead).
+function getSpecimenPinnedTrails(
+  specimenId: SpecimenId | undefined,
+): PinnedTrails | undefined {
+  const look = specimenId === undefined ? undefined : getSpecimenLook(specimenId);
+
+  if (!look || (!look.trailStyle && !look.trailLengthRange)) {
+    return undefined;
+  }
+
+  return {
+    style: look.trailStyle,
+    length: look.trailLengthRange
+      ? randomInteger(...look.trailLengthRange)
+      : undefined,
+  };
+}
+
 function createRandomVisualPatch(
   state: InstrumentState,
   locks: RandomizerLocks,
@@ -283,7 +322,18 @@ function createRandomVisualPatch(
   // Regions rolls take their pairing's weights and look; the layout, rolled
   // just before, names the pairing (regionPairings.ts).
   const pairing = inferRegionPairing(state);
-  const focusWeights = getFocusVisualWeights(focus, pairing);
+  // Specimens rolls take the staged specimen's look; the seed, rolled just
+  // before, names it.
+  const specimenId = getRollSpecimenId(state, focus);
+  const focusWeights = getFocusVisualWeights(focus, pairing, specimenId);
+  // A specimen's own preset is tuned to it, so it brings its own layers.
+  const specimenPreset = visualFamilyPlan?.preset
+    && specimenId !== undefined
+    && getSpecimenLook(specimenId).presetIds?.some(
+      (id) => id === visualFamilyPlan.preset?.id,
+    )
+    ? visualFamilyPlan.preset
+    : undefined;
   const strategy = visualFamilyPlan?.strategy
     ?? resolveVisualFamilyStrategy('any', focusWeights.familyStrategyWeights);
   const afterRefractoryChance =
@@ -294,10 +344,9 @@ function createRandomVisualPatch(
   const steadied = focus === 'geometric'
     && strobingRuleIds.includes(state.rulePresetSource?.id ?? '');
   // Base only draws nothing with Alive off, so Mirror, which leans on it,
-  // then takes Age.
-  const mirrorWithoutAlive = focus === 'regions'
-    && pairing === 'mirror'
-    && !state.monoColorEnabled;
+  // then takes Age, and Specimens (the guns' Base only) leaves it out.
+  const mirrorWithoutAlive = !state.monoColorEnabled
+    && ((focus === 'regions' && pairing === 'mirror') || focus === 'specimens');
   // Trails alone shows nothing on a Mandala centre that never kills a cell.
   const deathlessMandalaCentre = focus === 'regions'
     && pairing === 'mandala'
@@ -314,14 +363,22 @@ function createRandomVisualPatch(
         trailOnset: state.trailOnset,
         visualLayers: state.visualLayers,
       }
-    : createRandomVisualComposition({
-        afterRefractoryChance,
-        currentTrailOnset: state.trailOnset,
-        leadLayer: getRecipeLeadLayer(strategy),
-        // Region A's own count; Region B filters by its own below.
-        stateCount: state.rule.stateCount,
-        weights: compositionWeights,
-      });
+    : specimenPreset
+      ? {
+          trailOnset: specimenPreset.trailOnset,
+          visualLayers: {
+            ...getVisualCompositionRecipe(specimenPreset.compositionId)
+              .visualLayers,
+          },
+        }
+      : createRandomVisualComposition({
+          afterRefractoryChance,
+          currentTrailOnset: state.trailOnset,
+          leadLayer: getRecipeLeadLayer(strategy),
+          // Region A's own count; Region B filters by its own below.
+          stateCount: state.rule.stateCount,
+          weights: compositionWeights,
+        });
   // A Regions pairing sets Region B's layers from its look (below), never
   // with trails of B's own, so its trail onset is Region A's.
   const pairingLook = focus === 'regions'
@@ -385,6 +442,7 @@ function createRandomVisualPatch(
       strategy,
       trailOnset,
       lengthScale: rollPhaseLengthScale(state.gridMetrics),
+      pinnedTrails: getSpecimenPinnedTrails(specimenId),
     },
   );
 

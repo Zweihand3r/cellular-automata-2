@@ -1,11 +1,13 @@
 import { RANDOMIZER_CONFIG, type RandomizerInstrumentId } from '../constants/randomizerConfig';
 import type {
   AgeGradientStop,
+  LayerGradientStyleId,
   VisualFamilyStrategyId,
 } from '../constants/visualPresets';
 import type { TrailOnset } from '../constants/visualLayers';
 import { pickWeightedKey } from '../utilities/randomUtils';
 import { createRandomBackgroundColor } from './backgroundColorRandomizer';
+import { createRandomLayerGradient } from './layerGradientRandomizer';
 import { createRandomMonoColor } from './monoColorRandomizer';
 import { scalePhaseLengths } from './phaseLengthScale';
 import { createVisualFamilyRefractoryGradient } from './visualFamilyRefractoryGenerator';
@@ -14,6 +16,7 @@ import {
   getRecipeRefractoryBridge,
 } from './visualRecipeGenerator';
 import {
+  getPaletteColors,
   getUsedSwatchColors,
   type VisualPalette,
 } from './visualRecipePalette';
@@ -42,6 +45,16 @@ export type RandomVisualFamilyOptions = {
   trailOnset: TrailOnset;
   // Multiplies the rolled age and trail lengths; 1 keeps them as generated.
   lengthScale: number;
+  // Trails a caller pins (a Specimens specimen): a layer style drawn from
+  // the recipe's Trails swatches in place of its Trails gradient, and a
+  // length kept as given (unscaled) and unlooped. Applied before the
+  // refractory gradient reads the trails.
+  pinnedTrails?: PinnedTrails;
+};
+
+export type PinnedTrails = {
+  style?: LayerGradientStyleId;
+  length?: number;
 };
 
 export function createRandomVisualFamily({
@@ -54,11 +67,17 @@ export function createRandomVisualFamily({
   stateCount,
   trailOnset,
   lengthScale,
+  pinnedTrails,
 }: RandomVisualFamilyOptions): RandomVisualFamily {
   // Scale before the refractory gradient reads the trail length.
-  const familyGradient = scalePhaseLengths(
-    createRecipeFamilyGradient({ strategy, backgroundColor, palette }),
-    lengthScale,
+  const familyGradient = pinTrails(
+    scalePhaseLengths(
+      createRecipeFamilyGradient({ strategy, backgroundColor, palette }),
+      lengthScale,
+    ),
+    backgroundColor,
+    instrumentId,
+    pinnedTrails,
   );
   const monoColor = createRandomMonoColor(backgroundColor, [
     ...familyGradient.ageGradientStops,
@@ -91,5 +110,41 @@ export function createRandomVisualFamily({
     trailGradientStops: familyGradient.trailGradientStops,
     trailLength: familyGradient.trailLength,
     trailLoop: familyGradient.trailLoop,
+  };
+}
+
+function pinTrails<
+  T extends {
+    palette: VisualPalette;
+    trailGradientStops: AgeGradientStop[];
+    trailLength: number;
+    trailLoop: boolean;
+  },
+>(
+  gradient: T,
+  backgroundColor: string,
+  instrumentId: RandomizerInstrumentId,
+  pinned: PinnedTrails | undefined,
+): T {
+  if (!pinned) {
+    return gradient;
+  }
+
+  return {
+    ...gradient,
+    ...(pinned.style
+      ? {
+          trailGradientStops: createRandomLayerGradient({
+            instrumentId,
+            layer: 'trails',
+            backgroundColor,
+            sourceColors: getPaletteColors(gradient.palette.trails),
+            style: pinned.style,
+          }).gradientStops,
+        }
+      : {}),
+    ...(pinned.length !== undefined
+      ? { trailLength: pinned.length, trailLoop: false }
+      : {}),
   };
 }

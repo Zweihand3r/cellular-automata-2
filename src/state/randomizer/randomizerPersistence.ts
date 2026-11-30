@@ -1,3 +1,4 @@
+import { SPECIMEN_IDS } from '../../constants/specimens';
 import { VISUAL_FAMILY_STRATEGIES } from '../../constants/visualPresets';
 import { TONAL_GRADIENT_STYLES } from '../../visual/tonalGradientGenerator';
 import {
@@ -99,6 +100,11 @@ export function mergePersistedRandomizerState(
         readStrategy('regionPairing'),
         REGION_PAIRING_IDS.map((id) => ({ id })),
         initialRandomizerStrategies.regionPairing,
+      ),
+      specimen: normalizeRandomizerStyle(
+        readStrategy('specimen'),
+        SPECIMEN_IDS.map((id) => ({ id })),
+        initialRandomizerStrategies.specimen,
       ),
     },
     preferCuratedRules: normalizeRandomizerPreference(

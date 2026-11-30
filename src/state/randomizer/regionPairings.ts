@@ -11,7 +11,9 @@ import { pickWeightedKey, type Weights } from '../../utilities/randomUtils';
 import type { MandalaShape } from '../../constants/mandalaRulePairs';
 import type { RuleSplitSelector } from '../../simulation/rules/ruleSplit';
 import type { InstrumentState } from '../instrument/instrumentTypes';
+import type { SpecimenId } from '../../constants/specimens';
 import { hasCoronaBoilingRule } from './coronaLook';
+import { getSpecimenLook } from './specimenRandomizer';
 import type {
   InstrumentRandomizerFocus,
   RandomizerLocks,
@@ -230,17 +232,30 @@ export function filterRecipeWeights(
   ) as Weights<VisualFamilyStrategyId>;
 }
 
-// Visual preset odds: a Regions roll's pairing's when it sets them,
-// otherwise the focus's.
+// Visual preset odds: a Regions roll's pairing's when it sets them, a
+// Specimens roll's specimen's (which may list its own presets), otherwise the
+// focus's.
 export function getFocusPresetSettings(
   focus: InstrumentRandomizerFocus,
   pairing: RegionPairingId,
+  specimenId?: SpecimenId,
 ): {
   presetChance: number;
   presetBoosts: Partial<Record<VisualPresetId, number>>;
+  presetIds?: readonly VisualPresetId[];
 } {
   const { visual } = RANDOMIZER_CONFIG['2d'];
   const regionPairing = focus === 'regions' ? PAIRINGS[pairing] : undefined;
+
+  if (focus === 'specimens') {
+    const look = getSpecimenLook(specimenId);
+
+    return {
+      presetChance: look.presetChance,
+      presetBoosts: look.presetBoosts ?? {},
+      presetIds: look.presetIds,
+    };
+  }
 
   return {
     presetChance: regionPairing?.presetChance ?? visual.presetChance[focus],
@@ -248,17 +263,22 @@ export function getFocusPresetSettings(
   };
 }
 
-// Recipe and composition weights: a Regions roll's pairing's, otherwise the
-// focus's.
+// Recipe and composition weights: a Regions roll's pairing's, a Specimens
+// roll's specimen's, otherwise the focus's.
 export function getFocusVisualWeights(
   focus: InstrumentRandomizerFocus,
   pairing: RegionPairingId,
+  specimenId?: SpecimenId,
 ): {
   compositionWeights: Weights<VisualCompositionId>;
   familyStrategyWeights: Weights<VisualFamilyStrategyId>;
 } {
   if (focus === 'regions') {
     return PAIRINGS[pairing];
+  }
+
+  if (focus === 'specimens') {
+    return getSpecimenLook(specimenId);
   }
 
   const { visual } = RANDOMIZER_CONFIG['2d'];

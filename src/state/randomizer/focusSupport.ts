@@ -69,14 +69,22 @@ export function getFocusSupportedNeighborhoodIds(
   );
 }
 
+// Whether this roll can take a focus beyond its neighbourhood: Specimens
+// also needs a board it can stage a pick on (specimenRandomizer.ts).
+export type FocusRollCheck = (focus: InstrumentRandomizerFocus) => boolean;
+
+const ANY_FOCUS_ROLLS: FocusRollCheck = () => true;
+
 // The focus a roll uses: Random when the roll keeps a neighbourhood the
-// focus does not support.
+// focus does not support, or the roll cannot take it.
 function resolveRollFocus(
   focus: InstrumentRandomizerFocus,
   mask: RuleNeighborhoodMask,
   keepsNeighborhood: boolean,
+  canRoll: FocusRollCheck,
 ): InstrumentRandomizerFocus {
-  return keepsNeighborhood && !isFocusSupportedInNeighborhood(focus, mask)
+  return (keepsNeighborhood && !isFocusSupportedInNeighborhood(focus, mask))
+    || !canRoll(focus)
     ? 'random'
     : focus;
 }
@@ -91,13 +99,15 @@ export function resolveKnownRollFocus(
   lastUsedFocus: InstrumentRandomizerFocus | null,
   mask: RuleNeighborhoodMask,
   keepsNeighborhood: boolean,
+  canRoll: FocusRollCheck = ANY_FOCUS_ROLLS,
 ): InstrumentRandomizerFocus | null {
   if (selection !== 'any') {
-    return resolveRollFocus(selection, mask, keepsNeighborhood);
+    return resolveRollFocus(selection, mask, keepsNeighborhood, canRoll);
   }
 
   return lastUsedFocus !== null
     && (!keepsNeighborhood || isFocusSupportedInNeighborhood(lastUsedFocus, mask))
+    && canRoll(lastUsedFocus)
     ? lastUsedFocus
     : null;
 }
@@ -107,11 +117,13 @@ export function resolveKnownRollFocus(
 // Von Neumann 4 does not hand Islands the whole Patterns share. Random
 // supports every neighbourhood, so one focus is always eligible.
 // With regions switched on (not a Regions roll's temporary ones), each
-// focus's share is scaled by `anyFocusScalesWithRegions`.
+// focus's share is scaled by `anyFocusScalesWithRegions`. Focuses the roll
+// cannot take (`canRoll`) drop out the same way.
 export function pickAnyFocus(
   mask: RuleNeighborhoodMask,
   keepsNeighborhood: boolean,
   regionsOn: boolean,
+  canRoll: FocusRollCheck = ANY_FOCUS_ROLLS,
   random: () => number = Math.random,
 ): InstrumentRandomizerFocus {
   const scales: Readonly<Partial<Record<InstrumentRandomizerFocus, number>>> =
@@ -120,7 +132,8 @@ export function pickAnyFocus(
   return pickAnyFocusFromPools<InstrumentRandomizerFocus>(
     ANY_FOCUS_POOLS,
     RANDOMIZER_CONFIG['2d'].anyFocusGroupWeights,
-    (focus) => !keepsNeighborhood || isFocusSupportedInNeighborhood(focus, mask),
+    (focus) => (!keepsNeighborhood || isFocusSupportedInNeighborhood(focus, mask))
+      && canRoll(focus),
     regionsOn ? scales : undefined,
     random,
   );

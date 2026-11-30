@@ -1,4 +1,9 @@
 import {
+  getSpecimen,
+  SPECIMEN_IDS,
+  type SpecimenId,
+} from '../../../../constants/specimens';
+import {
   INSTRUMENT_RANDOMIZER_FOCUS_GROUPS,
   VOLUME_RANDOMIZER_FOCUS_GROUPS,
   type InstrumentRandomizerFocusSelection,
@@ -46,6 +51,10 @@ function createFocusOptions<TFocus extends string>(
   });
 }
 
+// The Specimen selector's options, in table order (constants/specimens.ts).
+export const SPECIMEN_OPTIONS: readonly { id: SpecimenId; label: string }[] =
+  SPECIMEN_IDS.map((id) => ({ id, label: getSpecimen(id).name }));
+
 export const REGION_PAIRING_OPTIONS = [
   { id: 'corona', label: 'Corona' },
   { id: 'rivers', label: 'Rivers' },
@@ -74,6 +83,7 @@ export const RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS: readonly RandomizerFocusOption
     ['geometric', 'Geometric'],
     ['worms', 'Worms'],
     ['microbes', 'Microbes'],
+    ['specimens', 'Specimens'],
   ],
 );
 

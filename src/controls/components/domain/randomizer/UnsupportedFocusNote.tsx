@@ -1,4 +1,5 @@
 import { useInstrumentStore } from '../../../../state/useInstrumentStore';
+import { ControlOverrideNote } from '../../layout/ControlOverrideNote';
 import { UnsupportedFocusNoteView } from './UnsupportedFocusNoteView';
 import { useUnsupportedFocusNote } from './useUnsupportedFocusNote';
 
@@ -11,6 +12,11 @@ export function UnsupportedFocusNote() {
 
   if (!note) {
     return null;
+  }
+
+  // A board without room for a specimen has no one-click fix.
+  if (note.kind === 'specimens') {
+    return <ControlOverrideNote>{note.text}</ControlOverrideNote>;
   }
 
   return (

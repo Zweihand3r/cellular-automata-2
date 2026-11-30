@@ -48,6 +48,7 @@ import type {
   RegionPairingSelection,
 } from './randomizer/randomizerStrategyTypes';
 import { createRandomInstrumentPatch } from './randomizer/instrumentRandomizer';
+import { cancelPendingPatternPayload } from './patternPayloadActions';
 import {
   createRandomAgeGradientPatch,
   createRandomAgeGradientStopColorsPatch,
@@ -78,6 +79,17 @@ import {
   createFocusSeedPatch,
   createSeedAgeStampRampPatch,
 } from './randomizer/seedRandomizer';
+import {
+  canRollSpecimens,
+  chooseSpecimen,
+  getCurrentSpecimenId,
+  preloadSpecimenPatterns,
+  type SpecimenRollKind,
+} from './randomizer/specimenRandomizer';
+import type {
+  SpecimenId,
+  SpecimenSelection,
+} from '../constants/specimens';
 import {
   applyModesToCellSizing,
   applyModesToSurfaceHeights,
@@ -147,6 +159,7 @@ export const useRandomizerStore = create<RandomizerStore>()(
       layerGradientRolls: { age: null, trails: null },
       lastUsedFocus: null,
       lastUsedRegionPairing: null,
+      lastUsedSpecimen: null,
       randomizeInstrument: () => {
         const { locks, seedLockBehavior } = get();
 
@@ -170,13 +183,22 @@ export const useRandomizerStore = create<RandomizerStore>()(
         rollSeedSection(get().locks, 'random');
       },
       randomizeSeedSectionInFocus: () => {
-        rollSeedSection(get().locks, takeRandomizeFocus(get, set, true, true));
+        const { locks } = get();
+
+        rollSeedSection(
+          locks,
+          takeRandomizeFocus(get, set, locks, 'seed', true, true),
+        );
       },
       randomizeVisualSection: () => {
         rollVisualSection(get, set, 'random');
       },
       randomizeVisualSectionInFocus: () => {
-        rollVisualSection(get, set, takeRandomizeFocus(get, set, true, true));
+        rollVisualSection(
+          get,
+          set,
+          takeRandomizeFocus(get, set, get().locks, 'visual', true, true),
+        );
       },
       randomizeRuleSection: () => {
         const { locks, preferCuratedRules } = get();
@@ -198,11 +220,28 @@ export const useRandomizerStore = create<RandomizerStore>()(
 
         rollInstrument(get, set, locks, seedLockBehavior, strategies.regionPairing);
       },
+      // Rolls the whole board as one specimen (or any), respecting locks; a
+      // board that cannot stage it (regions on, a kept rule or seed it does
+      // not suit, a grid too small) uses Random, as the focus does.
+      randomizeSpecimen: () => {
+        const { locks, seedLockBehavior, strategies } = get();
+
+        rollInstrument(
+          get,
+          set,
+          locks,
+          seedLockBehavior,
+          undefined,
+          strategies.specimen,
+        );
+      },
       randomizeRuleSectionInFocus: () => {
         const { locks, preferCuratedRules } = get();
         const focus = takeRandomizeFocus(
           get,
           set,
+          locks,
+          'rule',
           locks.ruleNeighborhood,
           true,
         );
@@ -417,6 +456,9 @@ export const useRandomizerStore = create<RandomizerStore>()(
   ),
 );
 
+// Specimens rolls pick only from loaded payloads, so its few picks load now.
+preloadSpecimenPatterns();
+
 useInstrumentStore.subscribe((state) => {
   if (
     selectHasMultipleLineages(state) ||
@@ -538,14 +580,19 @@ function createGlobalVisualGeneration(
   palette: VisualPalette,
   recipeFilter: readonly VisualFamilyStrategyId[] | undefined,
   pairing: RegionPairingId,
+  specimenId?: SpecimenId,
 ) {
-  const recipeWeights = getFocusVisualWeights(focus, pairing).familyStrategyWeights;
+  const recipeWeights = getFocusVisualWeights(
+    focus,
+    pairing,
+    specimenId,
+  ).familyStrategyWeights;
 
   return createGlobalVisualFamilyPlan({
     backgroundColor: resolveVisualFamilyBackground(locks.backgroundColor),
     backgroundLocked: locks.backgroundColor,
     keptPalette: getKeptPalette(locks, palette),
-    ...getFocusPresetSettings(focus, pairing),
+    ...getFocusPresetSettings(focus, pairing, specimenId),
     recipeWeights: focus === 'regions' && recipeFilter
       ? filterRecipeWeights(recipeWeights, recipeFilter)
       : recipeWeights,
@@ -553,7 +600,8 @@ function createGlobalVisualGeneration(
 }
 
 // The focus a Randomize action uses, recorded as the last used one. A chosen
-// focus falls back to Random in a kept neighbourhood it does not support.
+// focus falls back to Random in a kept neighbourhood it does not support, or
+// (Specimens) on a board this kind of roll cannot stage it on.
 // Any picks a focus on each full Randomize; the Randomizer screen's Rule,
 // Seed, and Visual buttons reuse the last used focus while that still
 // supports the neighbourhood they keep, so their sections stay coherent with
@@ -561,21 +609,27 @@ function createGlobalVisualGeneration(
 function takeRandomizeFocus(
   get: () => RandomizerStore,
   set: (partial: Partial<RandomizerStore>) => void,
+  locks: RandomizerLocks,
+  kind: SpecimenRollKind,
   keepsNeighborhood: boolean,
   reuseLastUsedFocus: boolean,
 ): InstrumentRandomizerFocus {
   const { lastUsedFocus, strategies } = get();
   const instrument = useInstrumentStore.getState();
   const mask = instrument.ruleNeighborhoodMask;
+  const canRoll = (focus: InstrumentRandomizerFocus) =>
+    focus !== 'specimens' || canRollSpecimens(instrument, locks, kind);
   const focus = resolveKnownRollFocus(
     strategies.instrument,
     reuseLastUsedFocus ? lastUsedFocus : null,
     mask,
     keepsNeighborhood,
+    canRoll,
   ) ?? pickAnyFocus(
     mask,
     keepsNeighborhood,
     instrument.ruleSplit.enabled && !instrument.ruleSplitTemporarilyEnabled,
+    canRoll,
   );
 
   set({ lastUsedFocus: focus });
@@ -586,18 +640,31 @@ function takeRandomizeFocus(
 // A full Randomize. Force Randomize passes every lock off and the default
 // seed lock behaviour, so it frees the neighbourhood and rolls every section.
 // The Regions section's pairing roll passes its Pairing selection and rolls
-// Regions (or Random, in a kept neighbourhood Regions does not support).
+// Regions (or Random, in a kept neighbourhood Regions does not support); the
+// Specimen roll passes its Specimen selection and rolls Specimens (or
+// Random). A Specimens roll chooses its specimen first, so its rule, seed,
+// and look all follow that one.
 function rollInstrument(
   get: () => RandomizerStore,
   set: (partial: Partial<RandomizerStore>) => void,
   locks: RandomizerLocks,
   seedLockBehavior: SeedLockBehavior,
   pairingSelection?: RegionPairingSelection,
+  specimenSelection?: SpecimenSelection,
 ) {
   const { preferCuratedRules, visualRandomizerOverride } = get();
-  const focus = pairingSelection === undefined
-    ? takeRandomizeFocus(get, set, globalRollKeepsNeighborhood(locks), false)
-    : takeRegionsFocus(set, locks);
+  const focus = specimenSelection !== undefined
+    ? takeSpecimensFocus(set, locks, specimenSelection)
+    : pairingSelection === undefined
+      ? takeRandomizeFocus(
+          get,
+          set,
+          locks,
+          'full',
+          globalRollKeepsNeighborhood(locks),
+          false,
+        )
+      : takeRegionsFocus(set, locks);
   // Only a Regions roll picks a pairing; other focuses read the board's.
   const pairing = focus === 'regions'
     ? pickRegionPairing(
@@ -609,6 +676,19 @@ function rollInstrument(
 
   if (focus === 'regions') {
     set({ lastUsedRegionPairing: pairing });
+  }
+
+  const specimenId = focus === 'specimens'
+    ? chooseSpecimen(
+        useInstrumentStore.getState(),
+        locks,
+        'full',
+        specimenSelection,
+      )
+    : undefined;
+
+  if (specimenId !== undefined) {
+    set({ lastUsedSpecimen: specimenId });
   }
 
   const usesFamily = usesVisualFamilyGenerator(
@@ -624,15 +704,22 @@ function rollInstrument(
           ? getKeptInsideRecipeFilter(useInstrumentStore.getState(), pairing)
           : undefined,
         pairing,
+        specimenId,
       )
     : undefined;
   const tonalGeneration = !locks.visual && !usesFamily
     ? createTonalGeneration(
         locks,
         'any',
-        getFocusVisualWeights(focus, pairing).familyStrategyWeights,
+        getFocusVisualWeights(focus, pairing, specimenId).familyStrategyWeights,
       )
     : undefined;
+
+  // A roll that sets the seed supersedes a pattern still loading from the
+  // Seed panel, which would otherwise replace it when it lands.
+  if (!locks.seed && !locks.seedMode) {
+    cancelPendingPatternPayload('seed');
+  }
 
   applyVisualRandomizerPatch(locks, 'instrument-randomizer', (state) =>
     createRandomInstrumentPatch(
@@ -645,6 +732,7 @@ function rollInstrument(
       familyGeneration,
       tonalGeneration,
       pairing,
+      specimenId,
     ),
   );
 
@@ -661,6 +749,27 @@ function rollInstrument(
       ),
     });
   }
+}
+
+// Specimens, or Random on a board that cannot stage the selection (as the
+// focus falls back); recorded as the last used focus.
+function takeSpecimensFocus(
+  set: (partial: Partial<RandomizerStore>) => void,
+  locks: RandomizerLocks,
+  selection: SpecimenSelection,
+): InstrumentRandomizerFocus {
+  const focus = canRollSpecimens(
+    useInstrumentStore.getState(),
+    locks,
+    'full',
+    selection,
+  )
+    ? 'specimens'
+    : 'random';
+
+  set({ lastUsedFocus: focus });
+
+  return focus;
 }
 
 // Regions, or Random in a kept neighbourhood Regions does not support (as
@@ -686,6 +795,11 @@ function rollSeedSection(
   locks: RandomizerLocks,
   focus: InstrumentRandomizerFocus,
 ) {
+  // As in a full roll: the new seed supersedes a pattern still loading.
+  if (!locks.seedMode) {
+    cancelPendingPatternPayload('seed');
+  }
+
   applyInstrumentRandomizerPatch('seed-randomizer', (state) => {
     const seedPatch = createFocusSeedPatch(state, locks, focus);
 
@@ -707,6 +821,10 @@ function rollVisualSection(
     visualRandomizerOverride,
   );
   const pairing = inferRegionPairing(useInstrumentStore.getState());
+  // Specimens Visual rolls reach here only over a staged specimen.
+  const specimenId = focus === 'specimens'
+    ? getCurrentSpecimenId(useInstrumentStore.getState())
+    : undefined;
   const familyGeneration = usesFamily
     ? createGlobalVisualGeneration(
         locks,
@@ -714,6 +832,7 @@ function rollVisualSection(
         get().visualGenerationContext.palette,
         getKeptInsideRecipeFilter(useInstrumentStore.getState(), pairing),
         pairing,
+        specimenId,
       )
     : undefined;
   const tonalGeneration = usesFamily
@@ -721,7 +840,7 @@ function rollVisualSection(
     : createTonalGeneration(
         locks,
         'any',
-        getFocusVisualWeights(focus, pairing).familyStrategyWeights,
+        getFocusVisualWeights(focus, pairing, specimenId).familyStrategyWeights,
       );
 
   applyVisualRandomizerPatch(get().locks, 'visual-randomizer', (state) =>

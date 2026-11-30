@@ -19,6 +19,11 @@ shared by fixed seeds, brushes, previews, and captured user patterns.
   [target-versioned actions](../../state/patternPayloadActions.ts). Slow earlier
   loads cannot replace newer choices; failures retain prior selection and
   surface through notification/retry UI.
+- Randomizer rolls stay synchronous: the Specimens focus loads its few
+  specimens' payloads when the randomizer starts and rolls only loaded ones, setting the
+  documented rule through the same update as the pattern rule policy
+  ([patternRuleUpdate.ts](../../state/instrument/patternRuleUpdate.ts); see
+  the [randomizer README](../../state/randomizer/README.md)).
 
 To add a bundled pattern, add metadata plus its normalized RLE, keep dimensions/
 occupied count/maximum state synchronized, and validate the exact documented

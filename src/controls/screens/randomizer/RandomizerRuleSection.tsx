@@ -22,7 +22,7 @@ export function RandomizerRuleSection() {
   const randomizeRuleSectionInFocus = useRandomizerStore(
     (state) => state.randomizeRuleSectionInFocus,
   );
-  const randomizeLabel = useSectionRollLabel('Randomize rule', keepsNeighborhood);
+  const randomizeLabel = useSectionRollLabel('Randomize rule', keepsNeighborhood, 'rule');
   const toggleRandomizerLock = useRandomizerStore((state) => state.toggleRandomizerLock);
 
   return (
