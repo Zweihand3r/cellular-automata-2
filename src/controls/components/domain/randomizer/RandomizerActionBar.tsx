@@ -14,9 +14,6 @@ import {
   type RandomizerFocusOption,
 } from './randomizerControlOptions';
 import { UnsupportedFocusNote } from './UnsupportedFocusNote';
-// TEMPORARY: Specimen selector under Focus in the home panel, for testing
-// specimens one at a time. Remove with the two lines marked below.
-import { SpecimenRandomizerControls } from '../../../sections/SpecimenRandomizerControls';
 import { useLastUsedFocusSummary } from './useLastUsedFocusSummary';
 import { useSectionRollLabel } from './useSectionRollLabel';
 import './RandomizerActionBar.css';
@@ -99,13 +96,7 @@ export function RandomizerActionBar({
 
   return (
     <RandomizerActionBarView
-      focusNote={(
-        <>
-          <UnsupportedFocusNote />
-          {/* TEMPORARY: specimen testing selector (home panel only). */}
-          {showSectionRolls && <SpecimenRandomizerControls />}
-        </>
-      )}
+      focusNote={<UnsupportedFocusNote />}
       focusSummary={focusSummary}
       focusOptions={RANDOMIZER_INSTRUMENT_FOCUS_OPTIONS}
       onConfigure={onConfigure}
