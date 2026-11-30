@@ -3,6 +3,7 @@ import {
   getSpecimen,
   ROLLING_SPECIMEN_IDS,
   SPECIMEN_IDS,
+  type SpecimenFleet,
   type SpecimenHeading,
   type SpecimenId,
   type SpecimenLook,
@@ -67,6 +68,15 @@ type SpecimenStage = {
   transform: PatternTransform;
   width: number;
 };
+
+// A rolled line of copies along one grid axis.
+type SpecimenLine = {
+  axis: 'x' | 'y';
+  count: number;
+  gap: number;
+};
+
+const SINGLE_COPY: SpecimenLine = { axis: 'x', count: 1, gap: 0 };
 
 const D4_TRANSFORMS: readonly PatternTransform[] = [false, true].flatMap(
   (reflected) => ([0, 1, 2, 3] as const).map((rotation) => ({
@@ -222,9 +232,19 @@ export function stageSpecimen(
   }
 
   const stage = choose(stages);
-  const { left, top } = specimen.staging.kind === 'centre'
-    ? placeCentred(stage, board.gridMetrics)
-    : placeAtTrailingEdge(stage, board.gridMetrics);
+  const { staging } = specimen;
+  const line = staging.kind === 'trailing-edge' && staging.fleet
+    ? rollFleetLine(stage, staging.fleet, board.gridMetrics)
+    : SINGLE_COPY;
+  // The whole line is placed as one box.
+  const box = {
+    ...stage,
+    width: getLineLength(line, 'x', stage.width),
+    height: getLineLength(line, 'y', stage.height),
+  };
+  const { left, top } = staging.kind === 'centre'
+    ? placeCentred(box, board.gridMetrics)
+    : placeAtTrailingEdge(box, board.gridMetrics);
   const { columns, rows } = board.gridMetrics;
 
   return {
@@ -232,14 +252,61 @@ export function stageSpecimen(
     transform: stage.transform,
     placement: {
       ...DEFAULT_PATTERN_PLACEMENT,
+      ...(line.count > 1
+        ? {
+            mode: 'repeat',
+            columns: line.axis === 'x' ? line.count : 1,
+            rows: line.axis === 'y' ? line.count : 1,
+            gapX: line.axis === 'x' ? line.gap : 0,
+            gapY: line.axis === 'y' ? line.gap : 0,
+          }
+        : {}),
       // Offsets move the centred box. Engine rows run bottom-up, so a box
       // `top` cells below the grid's top edge starts at row
       // rows - top - height.
-      xOffset: left - Math.floor((columns - stage.width) / 2),
-      yOffset: (rows - top - stage.height)
-        - Math.floor((rows - stage.height) / 2),
+      xOffset: left - Math.floor((columns - box.width) / 2),
+      yOffset: (rows - top - box.height)
+        - Math.floor((rows - box.height) / 2),
     },
   };
+}
+
+// A fleet flies as a line across its heading: a column for a horizontal
+// heading, a row for a vertical one, either for a diagonal one. It rolls 1
+// to as many copies as fit along that side less the minimum edge margin,
+// then a gap in the fleet's range, as wide as still fits.
+function rollFleetLine(
+  stage: SpecimenStage,
+  { gapRange: [minimumGap, maximumGap] }: SpecimenFleet,
+  { columns, rows }: SpecimenBoard['gridMetrics'],
+): SpecimenLine {
+  const [dx, dy] = stage.heading;
+  const axis = dy === 0 ? 'y' : dx === 0 ? 'x' : choose(['x', 'y'] as const);
+  const size = axis === 'x' ? stage.width : stage.height;
+  const room = (axis === 'x' ? columns : rows)
+    - RANDOMIZER_CONFIG['2d'].specimens.minimumEdgeMargin;
+  const count = randomInteger(
+    1,
+    Math.max(1, Math.floor((room + minimumGap) / (size + minimumGap))),
+  );
+
+  if (count === 1) {
+    return { axis, count, gap: 0 };
+  }
+
+  const widestGap = Math.floor((room - count * size) / (count - 1));
+
+  return {
+    axis,
+    count,
+    gap: randomInteger(minimumGap, Math.max(minimumGap, Math.min(maximumGap, widestGap))),
+  };
+}
+
+function getLineLength(line: SpecimenLine, axis: 'x' | 'y', size: number) {
+  return line.axis === axis
+    ? line.count * size + (line.count - 1) * line.gap
+    : size;
 }
 
 function getSelectedIds(selection: SpecimenSelection): readonly SpecimenId[] {

@@ -801,11 +801,12 @@ noise at scale 8. Seed ranges per preset are in `seed.microbes`.
   specimen ([specimens.ts](../../constants/specimens.ts)), so one pattern
   could back several and a pattern's specimens are found by its ID. Each
   entry names its pattern, a weight, a staging, and optionally a look;
-  families share a builder (`gunSpecimen`, `pufferSpecimen`: the pattern
-  at the trailing edge with the family's look), and unique specimens are
-  written out. So far: the Gosper glider gun (gun family), the Pi-fuse
-  puffer (puffer family), Spacefiller, Snake square oscillators,
-  Steeplechase, the 2D replicator, and Lava. The sqrt Replicator shares
+  families share a builder (`gunSpecimen`, `pufferSpecimen`,
+  `spaceshipSpecimen`: the pattern at the trailing edge with the family's
+  look), and unique specimens are written out. So far: the Gosper glider
+  gun (gun family), the Pi-fuse puffer (puffer family), the Wing spaceship
+  and the Dragon (spaceship family), Spacefiller, Snake square
+  oscillators, Steeplechase, the 2D replicator, and Lava. The sqrt Replicator shares
   the 2D replicator's look but has weight 0, kept out of rolls for
   standalone use later.
   A Specimens roll chooses its specimen first
@@ -816,13 +817,19 @@ noise at scale 8. Seed ranges per preset are in `seed.microbes`.
   of the eight rotations and reflections that fit: `centre` places the
   pattern on the grid centre, turned so a growth `axis` (the file axis it
   grows along, measured offline) runs along the long side when it has one;
-  `trailing-edge` sets it against the edges behind its heading (the way its stream or body travels in the file's
-  orientation, measured offline), 2–6% of the shorter side in and at least
-  4 cells (`specimens.edgeMarginRange`, `minimumEdgeMargin`), an orthogonal
+  `trailing-edge` sets it against the edges behind its heading (the way
+  its stream or body travels in the file's orientation, measured offline),
+  2–6% of the shorter side in and at least 4 cells
+  (`specimens.edgeMarginRange`, `minimumEdgeMargin`), an orthogonal
   heading along the long side when it can, and a diagonal one slid along
   the long side by up to the sides' difference, so its stream crosses the
-  grid. The seed is a fixed pattern (seed mode Fixed) with a fresh seed
-  value and a None, Noise, or Radial age stamp
+  grid. A trailing-edge `fleet` stages a line of copies flying in
+  formation, placed as one box: a row or a column across the heading
+  (either, for a diagonal heading), 1 to as many copies as fit along that
+  side less the minimum edge margin (rolled evenly), `gapRange` cells
+  apart as far as fits, written as the fixed pattern's repeat placement
+  (one row or column). The seed is a fixed pattern (seed mode Fixed) with
+  a fresh seed value and a None, Noise, or Radial age stamp
   (`specimens.ageStampWeights`, or the specimen's own `ageStampWeights`).
   A specimen's look sets its composition and recipe weights and its preset
   chance, and may list its own presets, rolled evenly (variants included);
@@ -871,6 +878,29 @@ noise at scale 8. Seed ranges per preset are in `seed.microbes`.
   centred across, it crosses 384 cells in about 750 steps, crashes into
   the far edge, and settles into a still pile of about 190 cells by step
   1,300; on a grid shorter than its 87 cells it runs along the short side.
+  The spaceships share `SPACESHIP_LOOK` and stage as a fleet
+  (`spaceshipSpecimen`), 8–46 cells apart. They leave nothing behind and
+  rebuild their cells every few steps, so they take the bright-start
+  recipes. Copies never interacted a cell or more apart, and in a line each
+  flies its own lane, so none crashes into another's wreck (offline: a row
+  of 16 Wings left 536 still cells along the edges; a full grid of Wings
+  piled into each other's wrecks and churned). A ship moving at c/n draws
+  an L/n-cell tail from a Trails length of L steps, so each ship pins its
+  own unscaled Fade, one to two ship lengths. Base only, Age, Trails, and
+  Age + Trails roll about evenly (Base only and Age show the ship's
+  shape): Loop/Fade, a quarter of these recipes, leads Age and only rolls
+  the Age layers, so Base only and Trails weigh 34 and the Age layers 16.
+  No presets. The Wing spaceship (Life, 23×23, heading up-left in its
+  file) flies diagonally at c/4 (offline, 384×216): 72 or 76 cells, none
+  past 5 steps old, crossing the grid in about 740 steps and crashing at
+  the far edge into about 40 still cells; 1–12 in a row or 1–7 in a
+  column, a single ship about one roll in eight; Trails 90–190 steps. The
+  Dragon (Life, 29×18, heading left) flies at c/6 along the long side:
+  102–140 cells, none past 10 steps old, crossing 384 cells in about 2,080
+  steps and crashing into 30–80 still cells; 1–8 in a column, a single
+  ship one roll in eight; Trails 175–350 steps (600 store rolls each:
+  each layer set 20–28%, Trails in range, unlooped, fading to the
+  background).
   Spacefiller grows a still, striped diamond from the centre (offline,
   Life, 384×216): about half a cell per step each way, about 23% of its
   cells live and only 4–11% of those changing per step, so each cell keeps

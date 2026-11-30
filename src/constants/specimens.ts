@@ -17,10 +17,22 @@ export type SpecimenHeading = readonly [dx: -1 | 0 | 1, dy: -1 | 0 | 1];
 // fits. 'centre': on the grid centre; with an `axis` (the file axis it
 // grows along, measured offline), turned so that axis runs along the grid's
 // long side. 'trailing-edge': against the grid edges behind its heading, so
-// its stream or body crosses the whole grid.
+// its stream or body crosses the whole grid; with a `fleet`, as a line of
+// copies across the heading.
 export type SpecimenStaging =
   | { kind: 'centre'; axis?: 'x' | 'y' }
-  | { kind: 'trailing-edge'; heading: SpecimenHeading };
+  | {
+      kind: 'trailing-edge';
+      heading: SpecimenHeading;
+      fleet?: SpecimenFleet;
+    };
+
+// A line of copies flying in formation: a row or a column across the
+// heading (either, for a diagonal one), from one copy up to as many as fit
+// the trailing side, `gapRange` cells apart (as far as fits).
+export type SpecimenFleet = {
+  gapRange: readonly [min: number, max: number];
+};
 
 // A specimen's own look. A rolled preset brings its own layers; otherwise
 // the composition and recipe roll from these weights.
@@ -139,6 +151,37 @@ const PUFFER_LOOK = {
   trailStyle: 'fade',
 } as const satisfies SpecimenLook;
 
+// Spaceships leave nothing behind and rebuild their cells every few steps
+// (offline, Life: the Wing none past 5 steps old, the Dragon 10), so Age
+// shows its first colours and only recipes whose Age starts bright roll.
+// Base only, Age, Trails, and Age + Trails roll about evenly (Base only and
+// Age show the ship's shape): Loop/Fade, a quarter of these recipes, leads
+// Age and so only rolls the Age layers, which these weights make up for.
+// No Refractory (two states). Trails always fade; each ship sets its own
+// length (`spaceshipSpecimen`). Fresh colours on every roll, so no presets.
+const SPACESHIP_LOOK = {
+  compositionWeights: {
+    'base-only': 34,
+    age: 16,
+    refractory: 0,
+    trails: 34,
+    'age-refractory': 0,
+    'age-trails': 16,
+    'refractory-trails': 0,
+    'all-layers': 0,
+  },
+  familyStrategyWeights: BRIGHT_AGE_START_RECIPE_WEIGHTS,
+  presetChance: 0,
+  trailStyle: 'fade',
+} as const satisfies SpecimenLook;
+
+// Spaceships fly as a fleet across their heading. Copies never interacted
+// a cell or more apart (the Wing even touching), and in a line each flies
+// its own lane, so none crashes into another's wreck.
+const SPACESHIP_FLEET = {
+  gapRange: [8, 46],
+} as const satisfies SpecimenFleet;
+
 type TrailingEdgeSpecimenOptions = {
   heading: SpecimenHeading;
   name: string;
@@ -160,15 +203,33 @@ function pufferSpecimen(options: TrailingEdgeSpecimenOptions): SpecimenDefinitio
   return trailingEdgeSpecimen(options, PUFFER_LOOK);
 }
 
+// Spaceships share a staging and a look: a fleet at the trailing edge (an
+// orthogonal one along the grid's long side), each ship drawing a Fade tail
+// one to two ship lengths long. A ship moving at c/n draws an L/n-cell tail
+// from a Trails length of L steps, so each sets its own unscaled range.
+function spaceshipSpecimen({
+  trailLengthRange,
+  ...options
+}: TrailingEdgeSpecimenOptions & {
+  trailLengthRange: readonly [min: number, max: number];
+}): SpecimenDefinition {
+  return trailingEdgeSpecimen(
+    options,
+    { ...SPACESHIP_LOOK, trailLengthRange },
+    SPACESHIP_FLEET,
+  );
+}
+
 function trailingEdgeSpecimen(
   { heading, name, patternId, weight = 1 }: TrailingEdgeSpecimenOptions,
   look: SpecimenLook,
+  fleet?: SpecimenFleet,
 ): SpecimenDefinition {
   return {
     name,
     patternId,
     weight,
-    staging: { kind: 'trailing-edge', heading },
+    staging: { kind: 'trailing-edge', heading, ...(fleet ? { fleet } : {}) },
     look,
   };
 }
@@ -444,6 +505,26 @@ export const SPECIMENS = {
     heading: [1, 0],
     name: 'Pi-fuse puffer',
     patternId: 'life-b3s23-pi-fuse-puffer',
+  }),
+  // Flies up-left in its file at c/4 (23×23, 72 or 76 cells), crossing
+  // 384×216 in about 740 steps; at the far edge it crashes into about 40
+  // still cells. A fleet of 1-12 in a row or 1-7 in a column there; 90-190
+  // steps draw a 22-47 cell tail.
+  'wing-spaceship': spaceshipSpecimen({
+    heading: [-1, -1],
+    name: 'Wing spaceship',
+    patternId: 'life-b3s23-wing-spaceship',
+    trailLengthRange: [90, 190],
+  }),
+  // Flies left in its file at c/6 (29×18, 102-140 cells), so along the
+  // grid's long side, crossing 384 cells in about 2,080 steps; at the far
+  // edge it crashes into about 30-80 still cells. A fleet of 1-8 in a
+  // column on 384×216; 175-350 steps draw a 29-58 cell tail.
+  dragon: spaceshipSpecimen({
+    heading: [-1, 0],
+    name: 'Dragon',
+    patternId: 'life-b3s23-dragon',
+    trailLengthRange: [175, 350],
   }),
   spacefiller: {
     name: 'Spacefiller',
