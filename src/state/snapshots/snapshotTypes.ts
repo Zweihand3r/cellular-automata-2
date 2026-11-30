@@ -46,7 +46,6 @@ import type {
 } from '../../simulation/rules/ruleNeighborhood';
 import type { BrushApplicationMode } from '../useInstrumentStore';
 import type {
-  VolumeCameraMode,
   VolumeGridDimensions,
   VolumeNeighborhoodId,
   VolumeWorldShape,
@@ -57,7 +56,7 @@ import type { CellShape } from '../../constants/cellShapes';
 import type { CellSizingSettings } from '../../constants/cellSizing';
 import type { EmbeddedUserPattern } from '../../simulation/patterns/userPattern';
 
-export const INSTRUMENT_SNAPSHOT_VERSION = 20;
+export const INSTRUMENT_SNAPSHOT_VERSION = 21;
 
 export type InstrumentSnapshotGradientStop = [
   color: string,
@@ -183,7 +182,6 @@ export type VolumeInstrumentSnapshotState = {
   speed: number;
   burstSteps: number;
   autoRotate: boolean;
-  cameraMode: VolumeCameraMode;
   cellSizing: CellSizingSettings;
   cellSizingEnabled: boolean;
   flyCameraAcceleration: number;

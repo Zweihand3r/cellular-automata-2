@@ -28,9 +28,11 @@ Switching simulation family mounts the other canvas and recreates GPU state.
 ## Actions and engine commands
 
 - Put user operations in named actions so sections, toolbars, shortcuts, and
-  console commands share validation and side effects. Instrument-specific
-  shortcuts in [useInstrumentShortcuts.ts](../app/useInstrumentShortcuts.ts)
-  guard the active family, view, and designer state.
+  console commands share validation and side effects. Keyboard bindings live
+  in the [keymap](../app/shortcuts/instrumentKeymap.ts), which calls these
+  actions per view (2D/2.5D/3D) and guards designer state; panel requests from
+  shortcuts (Tab, ?, Ctrl/Cmd+S) are `useUiStore` panel commands consumed by
+  ControlPanel.
 - Command tokens such as seed apply, clear, step, burst, and camera commands
   are consumed by lifecycle-bound engine hooks. Editing configuration alone
   must not accidentally replay a command. Keep parameter-preview edits separate

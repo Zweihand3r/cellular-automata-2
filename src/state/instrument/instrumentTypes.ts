@@ -2,7 +2,6 @@ import type { StateCreator } from 'zustand';
 import type { CanvasTool } from '../../constants/canvasTools';
 import type { DisplayMode } from '../../constants/displayModes';
 import type {
-  CameraNavigationMode,
   CameraNavigationSettings,
   CameraProjection,
   SceneCameraCommand,
@@ -170,7 +169,6 @@ export type DisplayState = {
 };
 
 export type DisplayActions = {
-  setCameraMode: (mode: CameraNavigationMode) => void;
   setFlyCameraSpeed: (speed: number) => void;
   setFlyCameraAcceleration: (acceleration: number) => void;
   setFlyCameraBraking: (braking: number) => void;

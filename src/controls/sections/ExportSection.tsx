@@ -26,6 +26,7 @@ import {
   useCanvasRecordingProgress,
   type CanvasRecordingProgress,
 } from '../../state/useCanvasExportStore';
+import { getShortcutText } from '../../app/shortcuts/instrumentKeymap';
 import { useGridSelectionStore } from '../../state/useGridSelectionStore';
 import { useInstrumentModeStore } from '../../state/useInstrumentModeStore';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
@@ -255,7 +256,7 @@ export function ExportSection() {
               aria-label={recordLabel}
               aria-busy={recordingStatus === 'saving'}
               icon={<RecordIcon className="export-record-icon" size={14} strokeWidth={2.25} />}
-              title={`${recordLabel} (Shift+R)`}
+              title={`${recordLabel} (${getShortcutText('record')})`}
               onClick={toggleRecording}
             >
               {getRecordButtonText(recordingStatus)}

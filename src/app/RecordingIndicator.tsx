@@ -1,5 +1,6 @@
 import { Square } from 'lucide-react';
 import { formatRecordingDuration } from '../simulation/export/canvasRecording';
+import { getShortcutText } from './shortcuts/instrumentKeymap';
 import {
   useCanvasExportStore,
   useCanvasRecordingProgress,
@@ -31,7 +32,7 @@ export function RecordingIndicator() {
       className={classes}
       aria-label={isSaving ? 'Saving recording' : 'Stop recording'}
       disabled={isSaving}
-      title={isSaving ? undefined : 'Stop recording (Shift+R)'}
+      title={isSaving ? undefined : `Stop recording (${getShortcutText('record')})`}
       onClick={() => { void stopRecording(); }}
     >
       <span className="recording-indicator-dot" aria-hidden="true" />

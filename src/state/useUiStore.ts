@@ -83,8 +83,16 @@ export type ControlSectionId =
   | 'rule-config-extended-rules'
   | 'settings';
 
+/** Panel requests from shortcuts, consumed by ControlPanel. */
+export type PanelCommandType = 'toggle' | 'shortcuts' | 'snapshot-save';
+
 export type UiState = {
   activePanelScreen: ControlPanelScreen;
+  panelCommand: { id: number; type: PanelCommandType } | null;
+  snapshotNameFocusRequested: boolean;
+  requestPanelCommand: (type: PanelCommandType) => void;
+  requestSnapshotSave: () => void;
+  setSnapshotNameFocusRequested: (requested: boolean) => void;
   collapsedSections: Record<ControlSectionId, boolean>;
   controlPanelMode: ControlPanelMode;
   isB0SafetyPauseEnabled: boolean;
@@ -178,6 +186,24 @@ export const useUiStore = create<UiState>()(
   persist(
     (set, get) => ({
       activePanelScreen: 'home',
+      panelCommand: null,
+      snapshotNameFocusRequested: false,
+      requestPanelCommand: (type) =>
+        set((state) => ({
+          panelCommand: { id: (state.panelCommand?.id ?? 0) + 1, type },
+        })),
+      // Opens Snapshots with Saved expanded and its name field focused.
+      requestSnapshotSave: () =>
+        set((state) => ({
+          collapsedSections: {
+            ...state.collapsedSections,
+            'snapshots-saved': false,
+          },
+          panelCommand: { id: (state.panelCommand?.id ?? 0) + 1, type: 'snapshot-save' },
+          snapshotNameFocusRequested: true,
+        })),
+      setSnapshotNameFocusRequested: (snapshotNameFocusRequested) =>
+        set({ snapshotNameFocusRequested }),
       collapsedSections: initialCollapsedSections,
       controlPanelMode: 'undocked-full',
       isB0SafetyPauseEnabled: true,

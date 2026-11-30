@@ -17,9 +17,10 @@
   cursor: grabbing;
 }
 
-.volume-automata-canvas.is-fly-camera,
-.volume-automata-canvas.is-fly-camera:active {
-  cursor: crosshair;
+/* Set by the fly controller while the right button is held. */
+.volume-automata-canvas.is-camera-flying,
+.volume-automata-canvas.is-camera-flying:active {
+  cursor: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

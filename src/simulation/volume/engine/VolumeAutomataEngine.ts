@@ -1,4 +1,5 @@
 import {
+  MOUSE,
   PerspectiveCamera,
   Scene,
   Vector3,
@@ -38,6 +39,27 @@ export class VolumeAutomataEngine {
   private readonly handleCameraInteractionStart = () => {
     this.cameraTransition.cancel();
   };
+  // Hold-right-button flight starts from, and returns to, the Orbit pose.
+  private readonly handleFlightChange = (flying: boolean) => {
+    this.cameraTransition.finish();
+    clearOrbitCameraMotion(this.controls);
+    this.flying = flying;
+
+    if (flying) {
+      this.normalCameraDistance = this.controls.getDistance();
+      this.controls.enabled = false;
+    } else {
+      this.controls.target
+        .copy(this.camera.position)
+        .addScaledVector(
+          this.camera.getWorldDirection(this.cameraDirection),
+          this.normalCameraDistance,
+        );
+      this.controls.enabled = true;
+    }
+    this.framePending = true;
+  };
+  private flying = false;
   private normalCameraDistance = 3;
   private readonly cameraDirection = new Vector3();
   private readonly voxelPresenter: VolumeVoxelPresenter;
@@ -71,11 +93,13 @@ export class VolumeAutomataEngine {
     this.controls.rotateSpeed = 0.55;
     this.controls.zoomSpeed = 0.75;
     this.controls.autoRotateSpeed = 0.5;
+    this.controls.mouseButtons = { LEFT: MOUSE.ROTATE, MIDDLE: MOUSE.PAN, RIGHT: null };
     this.controls.addEventListener('start', this.handleCameraInteractionStart);
     this.flyCameraController = new FlyCameraController(
       this.camera,
       canvas,
       getFlyCameraSettings(settings),
+      this.handleFlightChange,
     );
     this.voxelPresenter = new VolumeVoxelPresenter(this.scene);
     this.simulation = new VolumeSimulation(this.renderer, settings);
@@ -86,8 +110,7 @@ export class VolumeAutomataEngine {
     );
 
     this.resetCamera(false);
-    this.controls.enabled = settings.cameraMode === 'orbit';
-    this.flyCameraController.setEnabled(settings.cameraMode === 'fly');
+    this.flyCameraController.setEnabled(true);
     this.setSettings(settings);
   }
 
@@ -111,7 +134,6 @@ export class VolumeAutomataEngine {
   }
 
   setSettings(settings: VolumeEngineSettings) {
-    const cameraModeChanged = this.settings.cameraMode !== settings.cameraMode;
     const dimensionsChanged = !dimensionsMatch(
       this.settings.gridDimensions,
       settings.gridDimensions,
@@ -121,12 +143,7 @@ export class VolumeAutomataEngine {
     this.settings = settings;
     this.syncBackgroundColor(this.presentationSettings);
     this.flyCameraController.setSettings(getFlyCameraSettings(settings));
-    this.controls.autoRotate =
-      settings.cameraMode === 'orbit' && settings.autoRotate;
-
-    if (cameraModeChanged) {
-      this.setCameraMode(settings.cameraMode);
-    }
+    this.controls.autoRotate = settings.autoRotate;
 
     if (dimensionsChanged) {
       this.simulation.dispose();
@@ -182,11 +199,11 @@ export class VolumeAutomataEngine {
     this.render();
   }
 
-  /** Restores the default view, easing there in Normal navigation. */
+  /** Restores the default view, easing there unless flying. */
   resetCamera(animate = true) {
     this.cameraTransition.cancel();
     const from = animate
-      && this.settings.cameraMode === 'orbit'
+      && !this.flying
       && !prefersReducedCameraMotion()
       ? captureCameraTransitionStart(this.camera, this.controls.target)
       : undefined;
@@ -230,7 +247,7 @@ export class VolumeAutomataEngine {
       // OrbitControls (and Auto orbit) stays idle while the eased Reset owns the camera.
       changed = this.cameraTransition.update(deltaSeconds);
       if (!this.cameraTransition.active) clearOrbitCameraMotion(this.controls);
-    } else if (this.settings.cameraMode === 'fly') {
+    } else if (this.flying) {
       changed = this.flyCameraController.update(deltaSeconds);
     } else {
       changed = this.controls.update(deltaSeconds);
@@ -313,29 +330,6 @@ export class VolumeAutomataEngine {
     }
 
     this.voxelPresenter.setStateTexture(this.seedPreview.texture);
-  }
-
-  private setCameraMode(cameraMode: VolumeEngineSettings['cameraMode']) {
-    const isFlyCamera = cameraMode === 'fly';
-    this.cameraTransition.finish();
-
-    if (isFlyCamera) {
-      clearOrbitCameraMotion(this.controls);
-      this.normalCameraDistance = this.controls.getDistance();
-      this.controls.enabled = false;
-      this.flyCameraController.setEnabled(true);
-      return;
-    }
-
-    this.flyCameraController.setEnabled(false);
-    clearOrbitCameraMotion(this.controls);
-    this.controls.target
-      .copy(this.camera.position)
-      .addScaledVector(
-        this.camera.getWorldDirection(this.cameraDirection),
-        this.normalCameraDistance,
-      );
-    this.controls.enabled = true;
   }
 
   private syncBackgroundColor(settings: VolumeEngineSettings) {

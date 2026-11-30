@@ -1,0 +1,15 @@
+.shortcuts-screen-content {
+  gap: var(--control-gap-lg);
+  padding-bottom: 8px;
+}
+
+.shortcuts-screen-filters {
+  display: grid;
+  gap: var(--control-gap-sm);
+}
+
+.shortcuts-screen-empty {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--control-label-size);
+}

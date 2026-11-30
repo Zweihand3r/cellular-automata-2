@@ -1,9 +1,10 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { MAX_LINEAGES } from '../constants/lineages';
 import {
   compileAgeGradient,
   compileGradient,
 } from '../constants/visualPresets';
+import { listenForFlySpeedScale } from '../simulation/camera/FlyCameraController';
 import { useVolumeAutomataEngine } from '../simulation/volume/engine/react/useVolumeAutomataEngine';
 import type {
   VolumeEngineCommandTokens,
@@ -40,7 +41,6 @@ export function VolumeAutomataCanvas() {
   const cameraResetToken = useVolumeInstrumentStore(
     (state) => state.cameraResetToken,
   );
-  const cameraMode = useVolumeInstrumentStore((state) => state.cameraMode);
   const cellSizing = useVolumeInstrumentStore((state) => state.cellSizing);
   const cellSizingEnabled = useVolumeInstrumentStore(
     (state) => state.cellSizingEnabled,
@@ -149,7 +149,6 @@ export function VolumeAutomataCanvas() {
       ageGradient: compileAgeGradient(ageGradientStops, ageLength),
       ageLoop,
       autoRotate,
-      cameraMode,
       cellSizing,
       cellSizingEnabled,
       backgroundColor,
@@ -204,7 +203,6 @@ export function VolumeAutomataCanvas() {
       ageLength,
       ageLoop,
       autoRotate,
-      cameraMode,
       cellSizing,
       cellSizingEnabled,
       backgroundColor,
@@ -280,6 +278,12 @@ export function VolumeAutomataCanvas() {
     commandTokens,
   );
 
+  // A wheel turn during flight scales the stored fly speed.
+  useEffect(() => listenForFlySpeedScale(canvasRef.current, (factor) => {
+    const state = useVolumeInstrumentStore.getState();
+    state.setFlyCameraSpeed(Math.round(state.flyCameraSpeed * factor * 100) / 100);
+  }), [canvasRef]);
+
   return (
     <section
       className="volume-canvas-stage"
@@ -287,9 +291,7 @@ export function VolumeAutomataCanvas() {
     >
       <canvas
         ref={canvasRef}
-        className={cameraMode === 'fly'
-          ? 'volume-automata-canvas is-fly-camera'
-          : 'volume-automata-canvas'}
+        className="volume-automata-canvas"
         aria-label="Three-dimensional voxel cellular automata"
       />
     </section>

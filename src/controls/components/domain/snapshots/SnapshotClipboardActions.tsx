@@ -1,22 +1,16 @@
 import { ClipboardCopy, ClipboardPaste } from 'lucide-react';
 import {
-  captureInstrumentSnapshot,
-} from '../../../../state/snapshots/snapshotApplication';
-import {
-  parseInstrumentSnapshotJson,
-} from '../../../../state/snapshots/snapshotCodec';
-import { useInstrumentModeStore } from '../../../../state/useInstrumentModeStore';
+  applySnapshotClipboardText,
+  createSnapshotClipboardText,
+} from '../../../../state/snapshots/snapshotClipboard';
 import {
   notify,
   notifyError,
 } from '../../../../state/useNotificationStore';
-import { useSnapshotStore } from '../../../../state/useSnapshotStore';
 import { Button } from '../../ui/Button';
 import './SnapshotClipboardActions.css';
 
 export function SnapshotClipboardActions() {
-  const addClipboardSnapshot = useSnapshotStore((state) => state.addClipboardSnapshot);
-
   const copySnapshotToClipboard = async () => {
     if (!navigator.clipboard?.writeText) {
       notifyError('Clipboard unavailable.');
@@ -24,10 +18,7 @@ export function SnapshotClipboardActions() {
     }
 
     try {
-      const instrumentMode = useInstrumentModeStore.getState().instrumentMode;
-      const snapshot = captureInstrumentSnapshot(instrumentMode);
-
-      await navigator.clipboard.writeText(JSON.stringify(snapshot, null, 2));
+      await navigator.clipboard.writeText(createSnapshotClipboardText());
       notify('Copied snapshot.');
     } catch {
       notifyError('Copy failed.');
@@ -40,26 +31,16 @@ export function SnapshotClipboardActions() {
       return;
     }
 
+    let clipboardText: string;
+
     try {
-      const clipboardText = (await navigator.clipboard.readText()).trim();
-
-      if (!clipboardText) {
-        notifyError('Clipboard is empty.');
-        return;
-      }
-
-      const snapshot = parseInstrumentSnapshotJson(clipboardText);
-
-      if (await addClipboardSnapshot(snapshot)) {
-        notify('Applied clipboard snapshot.');
-      }
+      clipboardText = await navigator.clipboard.readText();
     } catch (error) {
-      notifyError(
-        error instanceof Error
-          ? error.message
-          : 'Clipboard JSON is invalid.',
-      );
+      notifyError(error instanceof Error ? error.message : 'Paste failed.');
+      return;
     }
+
+    await applySnapshotClipboardText(clipboardText);
   };
 
   return (

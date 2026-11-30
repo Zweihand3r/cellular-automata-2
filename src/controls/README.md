@@ -93,7 +93,8 @@ allows. `usePanelScreenScroll` owns screen scroll memory and overlay scrollbars.
 
 - [Scene controls](sections/scene/README.md) own Home/editor row composition and
   surface visibility; [camera](../simulation/camera/README.md) owns navigation
-  semantics. CameraSectionView/Fly controls are shared with Volume.
+  semantics. CameraSectionView and the fly tuning controls are shared with
+  Volume; there is no Normal/Fly mode control, since flight is hold-right-click.
 - Volume's Scene section mirrors 2.5D Scene for presentation-only settings:
   Palette/Clay color, Ground with Lift, Shadows, and bounds. Clay reuses the
   store-free `SceneClayToolbarToggleView` and `SceneClayNoteView`. World shape
@@ -116,10 +117,22 @@ allows. `usePanelScreenScroll` owns screen scroll memory and overlay scrollbars.
 - Selection section/canvas actions share `SelectionActionsContent`;
   [selection](../simulation/selection/README.md) owns tool/readback behavior.
   The shared Export section uses [export actions](../simulation/export/README.md).
-- Visual composition shortcuts 1–4 select Base, Age, Age+Trails, and Trails
-  while preserving Refractory; 5 toggles Refractory. In 2.5D (outside Seed
-  Designer) and Volume, `F` toggles Normal/Fly and `V` resets the camera.
-  View/Designer guards stay in the shared shortcut path.
+- Keyboard shortcuts are one typed list,
+  [instrumentKeymap.ts](../app/shortcuts/instrumentKeymap.ts), which drives
+  both the handler and the Shortcuts screen. Add or change a binding there,
+  never in a component; key hints in titles use `getShortcutText`.
+- Keymap conventions: plain keys act; Shift gives a variant of the same key
+  (listed under it); Ctrl/Cmd is history and files; Alt is brush shapes and
+  recording. The number row has three sets that never touch cells: plain =
+  composition, Shift = neighbourhood, Alt = brush shape. Q/W/E reroll rule,
+  seed, and visuals (toolbar order) and R rolls all three. Frequent keys stay
+  on the left hand. Q/W/E, digits, brackets, punctuation, and Alt combinations
+  match physical keys; other letters match the typed character.
+- The Shortcuts screen has 2D/2.5D/3D tabs (defaulting to the current view),
+  search, and a fixed group order. Variants follow their main key unindented
+  with a muted label; groups are divided; Shift shows as ⇧; key sets
+  such as `[ ]` are separate chips. The number row is a grid with digits as rows and
+  modifier sets as columns.
 
 ## Styling
 

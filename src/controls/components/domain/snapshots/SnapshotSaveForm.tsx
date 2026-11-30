@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Save } from 'lucide-react';
 import type { SaveSnapshotResult } from '../../../../state/useSnapshotStore';
 import { Button } from '../../ui/Button';
@@ -6,14 +6,31 @@ import { TextInput } from '../../ui/TextInput';
 import './SnapshotSaveForm.css';
 
 export type SnapshotSaveFormProps = {
+  /** Focuses the name field once, for example after Ctrl/Cmd+S. */
+  autoFocus?: boolean;
+  onAutoFocus?: () => void;
   onSave: (name: string) => SaveSnapshotResult;
 };
 
-export function SnapshotSaveForm({ onSave }: SnapshotSaveFormProps) {
+export function SnapshotSaveForm({
+  autoFocus = false,
+  onAutoFocus,
+  onSave,
+}: SnapshotSaveFormProps) {
   const errorId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
   const [snapshotName, setSnapshotName] = useState('');
   const [error, setError] = useState<string | null>(null);
   const trimmedName = snapshotName.trim();
+
+  useEffect(() => {
+    if (!autoFocus) {
+      return;
+    }
+
+    inputRef.current?.focus();
+    onAutoFocus?.();
+  }, [autoFocus, onAutoFocus]);
 
   function handleSave() {
     if (!trimmedName) {
@@ -35,6 +52,7 @@ export function SnapshotSaveForm({ onSave }: SnapshotSaveFormProps) {
     <div className="snapshot-save">
       <div className="snapshot-save-form">
         <TextInput
+          ref={inputRef}
           type="text"
           value={snapshotName}
           placeholder="Snapshot name"

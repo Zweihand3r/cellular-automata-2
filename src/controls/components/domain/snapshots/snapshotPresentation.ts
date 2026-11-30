@@ -72,13 +72,9 @@ export function createSnapshotStateDetails(
 function createVolumeCameraLabel(
   snapshot: Extract<InstrumentSnapshot, { type: '3d' }>,
 ) {
-  if (snapshot.state.cameraMode === 'orbit') {
-    return snapshot.state.autoRotate ? 'Orbit · auto rotate' : 'Orbit';
-  }
-
   return [
-    'Fly',
-    `${snapshot.state.flyCameraSpeed} u/s`,
+    snapshot.state.autoRotate ? 'Auto orbit' : 'Orbit',
+    `Fly ${snapshot.state.flyCameraSpeed} u/s`,
     `${snapshot.state.flyCameraAcceleration}× accel`,
     `${snapshot.state.flyCameraBraking}× brake`,
   ].join(' · ');

@@ -6,7 +6,7 @@ import { NotificationCenter } from './app/notifications/NotificationCenter';
 import { useRuleSafetyNotifications } from './app/notifications/useRuleSafetyNotifications';
 import { RecordingIndicator } from './app/RecordingIndicator';
 import { ThemeVariables } from './app/ThemeVariables';
-import { useInstrumentShortcuts } from './app/useInstrumentShortcuts';
+import { useInstrumentShortcuts } from './app/shortcuts/useInstrumentShortcuts';
 import { VolumeAutomataCanvas } from './app/VolumeAutomataCanvas';
 import { ControlPanel } from './controls/ControlPanel';
 import { useInstrumentModeStore } from './state/useInstrumentModeStore';

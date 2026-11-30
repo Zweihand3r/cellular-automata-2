@@ -1,5 +1,6 @@
 import { Camera, Trash2 } from 'lucide-react';
 import { useSnapshotStore } from '../../state/useSnapshotStore';
+import { useUiStore } from '../../state/useUiStore';
 import { Switch } from '../components/ui/Switch';
 import {
   CollapsibleSection,
@@ -37,6 +38,8 @@ export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
   const clearRandomizerSnapshots = useSnapshotStore(
     (state) => state.clearRandomizerSnapshots,
   );
+  const nameFocusRequested = useUiStore((state) => state.snapshotNameFocusRequested);
+  const setNameFocusRequested = useUiStore((state) => state.setSnapshotNameFocusRequested);
   const savedSnapshots = snapshotItems.filter((item) => item.source === 'saved');
   const quickSnapshots = snapshotItems.filter((item) => item.source === 'quick');
   const clipboardSnapshots = snapshotItems.filter((item) => item.source === 'clipboard');
@@ -86,7 +89,11 @@ export function SnapshotsScreen({ onBack }: SnapshotsScreenProps) {
             sectionId="snapshots-saved"
             title="Saved snapshots"
           >
-            <SnapshotSaveForm onSave={saveSnapshot} />
+            <SnapshotSaveForm
+              autoFocus={nameFocusRequested}
+              onAutoFocus={() => setNameFocusRequested(false)}
+              onSave={saveSnapshot}
+            />
 
             <SnapshotList
               activeSnapshotId={activeSnapshotId}

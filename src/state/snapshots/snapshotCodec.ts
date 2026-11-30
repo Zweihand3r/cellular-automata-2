@@ -835,7 +835,6 @@ function validateVolumeEnums(value: unknown) {
   }
 
   assertEnum(value, 'worldShape', ['cube', 'sphere']);
-  assertEnum(value, 'cameraMode', ['orbit', 'fly']);
   assertEnum(value, 'shadowQuality', SCENE_SHADOW_OPTIONS.map((option) => option.value));
   assertEnum(value, 'ruleNeighborhood', ['von-neumann-6', 'moore-26']);
   assertEnum(value, 'seedPatternId', [
@@ -864,9 +863,6 @@ function validateFlatEnums(value: unknown) {
 
   assertEnum(value, 'displayMode', ['flat', 'spatial']);
   assertEnum(value, 'sceneForm', ['plane', 'planet']);
-  if (isRecord(value.cameraNavigation)) {
-    assertEnum(value.cameraNavigation, 'mode', ['orbit', 'fly']);
-  }
   assertEnum(value, 'sceneCameraProjection', ['perspective', 'orthographic']);
   assertEnum(value, 'sceneGroundMode', ['off', 'platform', 'endless']);
   assertEnum(value, 'surfaceType', SURFACE_OPTIONS.map((option) => option.value));

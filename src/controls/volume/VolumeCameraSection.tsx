@@ -5,12 +5,10 @@ import { Switch } from '../components/ui/Switch';
 import { ToolbarToggle } from '../components/ui/ToolbarToggle';
 
 export function VolumeCameraSection() {
-  const mode = useVolumeInstrumentStore((state) => state.cameraMode);
   const speed = useVolumeInstrumentStore((state) => state.flyCameraSpeed);
   const acceleration = useVolumeInstrumentStore((state) => state.flyCameraAcceleration);
   const braking = useVolumeInstrumentStore((state) => state.flyCameraBraking);
   const autoRotate = useVolumeInstrumentStore((state) => state.autoRotate);
-  const setMode = useVolumeInstrumentStore((state) => state.setCameraMode);
   const setSpeed = useVolumeInstrumentStore((state) => state.setFlyCameraSpeed);
   const setAcceleration = useVolumeInstrumentStore((state) => state.setFlyCameraAcceleration);
   const setBraking = useVolumeInstrumentStore((state) => state.setFlyCameraBraking);
@@ -20,14 +18,13 @@ export function VolumeCameraSection() {
   return (
     <CameraSectionView
       sectionId="volume-camera"
-      navigation={{ mode, speed, acceleration, braking }}
-      onModeChange={setMode}
+      navigation={{ speed, acceleration, braking }}
       onSpeedChange={setSpeed}
       onAccelerationChange={setAcceleration}
       onBrakingChange={setBraking}
       onReset={reset}
-      normalControls={<Switch label="Auto orbit" checked={autoRotate} onChange={setAutoRotate} />}
-      normalToolbarControl={(
+      settingsControls={<Switch label="Auto orbit" checked={autoRotate} onChange={setAutoRotate} />}
+      toolbarControl={(
         <ToolbarToggle
           label="Enable camera auto orbit"
           pressedLabel="Disable camera auto orbit"

@@ -48,6 +48,11 @@
   cursor: grab;
 }
 
+/* Set by the fly controller while the right button is held. */
+.automata-canvas.is-camera-flying {
+  cursor: none;
+}
+
 .automata-canvas.is-view-panning,
 .automata-canvas.is-view-pannable.is-view-panning,
 .automata-canvas.is-brush-enabled.is-view-panning,

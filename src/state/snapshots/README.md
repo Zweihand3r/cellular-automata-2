@@ -11,8 +11,10 @@ types. [defaultSnapshot.ts](defaultSnapshot.ts) and
 [volumeInstrumentSnapshot.ts](volumeInstrumentSnapshot.ts) supply complete
 per-instrument defaults.
 
-Current version is 20. Spokes requires signed `twist` and replaces the former
-Spiral layout. Its rotation is counterclockwise degrees for the whole pattern,
+Current version is 21, which removed the Normal/Fly camera mode: 2D
+`cameraNavigation` holds only fly speed/acceleration/braking, and Volume has no
+`cameraMode` (flight is hold-right-click, never saved). Spokes requires signed
+`twist` and replaces the former Spiral layout. Its rotation is counterclockwise degrees for the whole pattern,
 independent of spoke count. Procedural seed/custom-brush IDs include Spokes
 and Contours (Contours was added as a new allowed value, without a version
 bump). Seed parameters are clamped against the pattern on restore, so Shape

@@ -1,6 +1,7 @@
 import {
   Box3,
   MathUtils,
+  MOUSE,
   OrthographicCamera,
   PerspectiveCamera,
   Vector2,
@@ -49,7 +50,7 @@ export class SceneCameraController {
   private platformPadding = 0;
   private platformThickness = 0;
   private normalDistance = 1;
-  private navigationMode: CameraNavigationSettings['mode'] = 'orbit';
+  private flying = false;
   private displayMode: DisplayMode;
   private navigation: CameraNavigationSettings;
   private readonly form: SceneForm;
@@ -63,6 +64,29 @@ export class SceneCameraController {
   // Any drag, pan or zoom takes over from an eased preset move where it is.
   private readonly handleInteractionStart = () => {
     this.transition.cancel();
+  };
+  // Hold-right-button flight starts from, and returns to, the Orbit pose.
+  private readonly handleFlightChange = (flying: boolean) => {
+    this.transition.finish();
+    clearOrbitCameraMotion(this.controls);
+    if (flying) {
+      this.flying = true;
+      this.syncNavigation();
+      this.normalDistance = this.controls.getDistance();
+    } else {
+      const distance = MathUtils.clamp(
+        this.normalDistance,
+        this.controls.minDistance,
+        this.controls.maxDistance,
+      );
+      this.controls.target.copy(this.activeCamera.position).addScaledVector(
+        this.activeCamera.getWorldDirection(this.direction),
+        distance,
+      );
+      this.flying = false;
+      this.syncNavigation();
+    }
+    this.changed = true;
   };
 
   constructor(
@@ -86,9 +110,15 @@ export class SceneCameraController {
     this.controls.maxPolarAngle = Math.PI - 0.02;
     this.controls.rotateSpeed = 0.55;
     this.controls.zoomSpeed = 0.75;
+    this.controls.mouseButtons = { LEFT: MOUSE.ROTATE, MIDDLE: MOUSE.PAN, RIGHT: null };
     this.controls.addEventListener('change', this.handleChange);
     this.controls.addEventListener('start', this.handleInteractionStart);
-    this.fly = new FlyCameraController(this.perspective, canvas, navigation);
+    this.fly = new FlyCameraController(
+      this.perspective,
+      canvas,
+      navigation,
+      this.handleFlightChange,
+    );
   }
 
   get camera() {
@@ -158,7 +188,7 @@ export class SceneCameraController {
       if (!this.transition.active) clearOrbitCameraMotion(this.controls);
       this.updateClippingPlanes();
       this.changed = true;
-    } else if (this.navigationMode === 'fly') {
+    } else if (this.flying) {
       if (this.fly.update(deltaSeconds)) {
         this.changed = true;
         this.updateClippingPlanes();
@@ -177,12 +207,13 @@ export class SceneCameraController {
   capturePose(): SceneCameraPose | undefined {
     if (!this.presented) return undefined;
     this.transition.finish();
+    // Checkpoints are Orbit poses; flight hands back first.
+    this.fly.endFlight();
     return {
       position: this.activeCamera.position.clone(),
       quaternion: this.activeCamera.quaternion.clone(),
       target: this.controls.target.clone(),
       projection: this.projection,
-      navigationMode: this.navigationMode,
       zoom: this.activeCamera.zoom,
       visibleHeight: (this.orthographic.top - this.orthographic.bottom) / this.orthographic.zoom,
       normalDistance: this.normalDistance,
@@ -253,14 +284,13 @@ export class SceneCameraController {
 
   /**
    * Start pose for an eased preset or Reset, or undefined to jump: before the
-   * first presentation, outside the spatial view, in Fly, or for reduced motion.
+   * first presentation, outside the spatial view, in flight, or for reduced motion.
    */
   private captureTransitionStart() {
     this.transition.cancel();
     const animate = this.presented
       && this.displayMode === 'spatial'
-      && this.navigation.mode === 'orbit'
-      && this.navigationMode === 'orbit'
+      && !this.flying
       && !prefersReducedCameraMotion();
     return animate ? captureCameraTransitionStart(this.activeCamera, this.controls.target) : undefined;
   }
@@ -273,7 +303,7 @@ export class SceneCameraController {
   ) {
     const previousCamera = this.activeCamera;
     // Presets define a fresh frame; choose its projection before setting its span.
-    this.projection = this.navigation.mode === 'fly' ? 'perspective' : this.normalProjection;
+    this.projection = this.flying ? 'perspective' : this.normalProjection;
     this.activeCamera = this.projection === 'perspective' ? this.perspective : this.orthographic;
     this.controls.object = this.activeCamera;
     this.activeCamera.position.copy(this.controls.target).addScaledVector(direction, distance);
@@ -299,37 +329,19 @@ export class SceneCameraController {
   }
 
   private syncNavigation() {
-    const enteringFly = this.navigation.mode === 'fly' && this.navigationMode !== 'fly';
-    if (this.navigation.mode !== this.navigationMode) {
-      this.transition.finish();
-      clearOrbitCameraMotion(this.controls);
-      if (this.navigation.mode !== 'fly') {
-        this.fly.setEnabled(false);
-        const distance = MathUtils.clamp(
-          this.normalDistance,
-          this.controls.minDistance,
-          this.controls.maxDistance,
-        );
-        this.controls.target.copy(this.activeCamera.position).addScaledVector(
-          this.activeCamera.getWorldDirection(this.direction),
-          distance,
-        );
-      }
-      this.navigationMode = this.navigation.mode;
-      this.changed = true;
-    }
+    const spatial = this.displayMode === 'spatial';
+    // Disabling ends any flight first, which re-enters here through the handoff.
+    this.fly.setEnabled(spatial);
     if (this.grid.x > 0) {
-      this.setProjection(this.navigationMode === 'fly' ? 'perspective' : this.normalProjection);
+      this.setProjection(this.flying ? 'perspective' : this.normalProjection);
     }
-    if (enteringFly) this.normalDistance = this.controls.getDistance();
     // Volume occupies two world units; scale scene movement to the same relative span.
     const movementScale = Math.max(this.grid.x, this.grid.y, 1) / 2;
     this.fly.setSettings({
       ...this.navigation,
       speed: this.navigation.speed * movementScale,
     });
-    this.controls.enabled = this.displayMode === 'spatial' && this.navigationMode === 'orbit';
-    this.fly.setEnabled(this.displayMode === 'spatial' && this.navigationMode === 'fly');
+    this.controls.enabled = spatial && !this.flying;
   }
 
   private updateFrustum() {
@@ -369,7 +381,6 @@ export class SceneCameraController {
   private restorePose(pose: SceneCameraPose) {
     this.activeCamera = pose.projection === 'perspective' ? this.perspective : this.orthographic;
     this.projection = pose.projection;
-    this.navigationMode = pose.navigationMode;
     this.controls.object = this.activeCamera;
     this.controls.target.copy(pose.target);
     this.activeCamera.position.copy(pose.position);

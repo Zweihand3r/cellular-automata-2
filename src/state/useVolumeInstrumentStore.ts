@@ -121,7 +121,6 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   burstSteps: DEFAULT_BURST_STEPS,
   burstToken: 0,
   cameraResetToken: 0,
-  cameraMode: DEFAULT_CAMERA_NAVIGATION.mode,
   cellSizing: cloneCellSizingSettings(DEFAULT_CELL_SIZING),
   cellSizingEnabled: DEFAULT_CELL_SIZING_ENABLED,
   clearToken: 0,
@@ -540,9 +539,6 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
       };
     });
   },
-  setCameraMode: (cameraMode) => {
-    set({ cameraMode });
-  },
   setFlyCameraAcceleration: (flyCameraAcceleration) => {
     if (!Number.isFinite(flyCameraAcceleration)) return;
     set({
@@ -758,11 +754,6 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
     set((state) => state.isPlaying || state.seedDesignerPreviewActive
       ? state
       : { stepToken: state.stepToken + 1 });
-  },
-  toggleCameraMode: () => {
-    set((state) => ({
-      cameraMode: state.cameraMode === 'fly' ? 'orbit' : 'fly',
-    }));
   },
   togglePlaying: () => {
     set((state) => state.seedDesignerPreviewActive

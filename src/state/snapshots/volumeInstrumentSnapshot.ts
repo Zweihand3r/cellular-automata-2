@@ -91,7 +91,6 @@ VolumeInstrumentSnapshot = {
     speed: DEFAULT_VOLUME_SPEED,
     burstSteps: DEFAULT_BURST_STEPS,
     autoRotate: false,
-    cameraMode: DEFAULT_CAMERA_NAVIGATION.mode,
     cellSizing: cloneCellSizingSettings(DEFAULT_CELL_SIZING),
     cellSizingEnabled: DEFAULT_CELL_SIZING_ENABLED,
     flyCameraAcceleration: DEFAULT_CAMERA_NAVIGATION.acceleration,
@@ -191,7 +190,6 @@ export function createVolumeInstrumentSnapshot(
       speed: state.speed,
       burstSteps: state.burstSteps,
       autoRotate: state.autoRotate,
-      cameraMode: state.cameraMode,
       cellSizing: cloneCellSizingSettings(state.cellSizing),
       cellSizingEnabled: state.cellSizingEnabled,
       flyCameraAcceleration: state.flyCameraAcceleration,
@@ -284,7 +282,6 @@ export function createVolumeInstrumentSnapshotPatch(
       MAX_BURST_STEPS,
     ),
     autoRotate: snapshot.state.autoRotate,
-    cameraMode: snapshot.state.cameraMode,
     cellSizing: cloneCellSizingSettings(snapshot.state.cellSizing),
     cellSizingEnabled: snapshot.state.cellSizingEnabled,
     flyCameraAcceleration: clamp(

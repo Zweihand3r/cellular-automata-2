@@ -53,9 +53,6 @@ export const createDisplaySlice: InstrumentSliceCreator<DisplaySlice> = (
   get,
 ) => ({
   cameraNavigation: { ...DEFAULT_CAMERA_NAVIGATION },
-  setCameraMode: (mode) => {
-    set((state) => ({ cameraNavigation: { ...state.cameraNavigation, mode } }));
-  },
   setFlyCameraSpeed: (value) => {
     set((state) => ({
       cameraNavigation: setFlyCameraValue(state.cameraNavigation, 'speed', value),

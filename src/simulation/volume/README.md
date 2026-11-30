@@ -113,8 +113,8 @@ Restoration uses the shared application boundary and selects the family.
 
 ## Navigation and performance
 
-[Shared camera navigation](../camera/README.md) owns Normal/Fly handoffs,
-pointer lock, input cleanup, and transitions. Volume adds Auto orbit and its
+[Shared camera navigation](../camera/README.md) owns Orbit/flight handoffs,
+hold-right-button flight, pointer lock, input cleanup, and transitions. Volume adds Auto orbit and its
 own framing/pose. Navigation settings are serialized; motion and pose are not.
 
 Resolution is cubic and grows memory/sampling/instance work cubically. Current

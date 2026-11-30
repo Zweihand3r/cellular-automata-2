@@ -1,5 +1,4 @@
 import type { Lineage } from '../../constants/lineages';
-import type { CameraNavigationMode } from '../../constants/camera';
 import type { SceneShadowQuality } from '../../constants/scene';
 import type {
   SeedAgeStampMode,
@@ -41,7 +40,6 @@ export type VolumeGridDimensions = {
 };
 
 export type VolumeNeighborhoodId = 'von-neumann-6' | 'moore-26';
-export type VolumeCameraMode = CameraNavigationMode;
 export type VolumeWorldShape = 'cube' | 'sphere';
 export type VolumeSeedInspectionMode =
   | 'whole'
@@ -64,7 +62,6 @@ export type VolumeInstrumentState = {
   burstSteps: number;
   burstToken: number;
   cameraResetToken: number;
-  cameraMode: VolumeCameraMode;
   cellSizing: CellSizingSettings;
   cellSizingEnabled: boolean;
   clearToken: number;
@@ -154,7 +151,6 @@ export type VolumeInstrumentActions = {
   setClayEnabled: (clayEnabled: boolean) => void;
   setBurstSteps: (burstSteps: number) => void;
   setCubicResolution: (resolution: number) => void;
-  setCameraMode: (cameraMode: VolumeCameraMode) => void;
   setCellSizingEnabled: (cellSizingEnabled: boolean) => void;
   setCellSizingMode: (
     layer: CellSizingLayerId,
@@ -211,7 +207,6 @@ export type VolumeInstrumentActions = {
   setWorldShape: (worldShape: VolumeWorldShape) => void;
   setWrapVolume: (wrapVolume: boolean) => void;
   stepOnce: () => void;
-  toggleCameraMode: () => void;
   togglePlaying: () => void;
   updateAgeGradientStop: (
     index: number,

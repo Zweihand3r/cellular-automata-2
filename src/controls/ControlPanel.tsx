@@ -12,22 +12,25 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import type { InstrumentMode } from '../constants/instrumentModes';
 import { useInstrumentModeStore } from '../state/useInstrumentModeStore';
 import { useInstrumentStore } from '../state/useInstrumentStore';
-import { useUiStore, type ControlPanelScreen } from '../state/useUiStore';
+import {
+  useUiStore,
+  type ControlPanelScreen,
+  type PanelCommandType,
+} from '../state/useUiStore';
 import type { PatternCatalogueRole } from './components/domain/patterns/patternCatalogueRoles';
 import { usePanelScreenScroll } from './hooks/usePanelScreenScroll';
 import { useSeedDesignerPreviewSession } from './hooks/useSeedDesignerPreviewSession';
 import { PanelToolbar } from './PanelToolbar';
 import { BrushDesignerScreen } from './screens/BrushDesignerScreen';
-import { ControlsScreen } from './screens/ControlsScreen';
 import { HomeScreenScaffold } from './screens/HomeScreenScaffold';
 import { PatternCatalogueScreen } from './screens/PatternCatalogueScreen';
 import { RandomizerScreen } from './screens/RandomizerScreen';
 import { RuleConfigScreen } from './screens/RuleConfigScreen';
 import { SceneEditorScreen } from './screens/SceneEditorScreen';
 import { SeedDesignerScreen } from './screens/SeedDesignerScreen';
+import { ShortcutsScreen } from './screens/ShortcutsScreen';
 import { SnapshotsScreen } from './screens/SnapshotsScreen';
 import { VisualCustomizationScreen } from './screens/VisualCustomizationScreen';
-import { VolumeControlsScreen } from './screens/VolumeControlsScreen';
 import { VolumeRandomizerScreen } from './screens/VolumeRandomizerScreen';
 import { VolumeRuleConfigScreen } from './screens/VolumeRuleConfigScreen';
 import { VolumeSeedDesignerScreen } from './screens/VolumeSeedDesignerScreen';
@@ -331,41 +334,40 @@ export function ControlPanel() {
     openPanel();
   }, [closePanel, isClosing, isOpen, isRendered, openPanel]);
 
-  useEffect(() => {
-    let controlOnly = false;
+  // Shortcut requests (Tab, ?, Ctrl+S) arrive as UI store commands.
+  const runPanelCommand = useCallback((command: PanelCommandType) => {
+    if (command === 'toggle') {
+      togglePanel();
+      return;
+    }
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Control') {
-        controlOnly = !event.repeat && !isTextEntryTarget(event.target);
-        return;
-      }
+    const ui = useUiStore.getState();
+    const target: ControlPanelScreen = command === 'shortcuts' ? 'controls' : 'snapshots';
+    const bodyVisible = (ui.isControlPanelOpen || ui.controlPanelMode === 'docked')
+      && ui.controlPanelMode !== 'undocked-toolbar';
 
-      if (event.ctrlKey) {
-        controlOnly = false;
-      }
-    };
+    // ? again closes the Shortcuts screen it opened.
+    if (command === 'shortcuts' && bodyVisible && screen === 'controls') {
+      navigateToScreen('home', 'back');
+      return;
+    }
 
-    const handleKeyUp = (event: KeyboardEvent) => {
-      if (event.key !== 'Control') {
-        return;
-      }
+    if (ui.controlPanelMode === 'undocked-toolbar') {
+      ui.setControlPanelMode('undocked-full');
+    }
 
-      if (controlOnly) {
-        event.preventDefault();
-        togglePanel();
-      }
+    openPanel();
 
-      controlOnly = false;
-    };
+    if (screen !== target) {
+      navigateToScreen(target, 'forward');
+    }
+  }, [navigateToScreen, openPanel, screen, togglePanel]);
 
-    window.addEventListener('keydown', handleKeyDown, true);
-    window.addEventListener('keyup', handleKeyUp, true);
-
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown, true);
-      window.removeEventListener('keyup', handleKeyUp, true);
-    };
-  }, [togglePanel]);
+  useEffect(() => useUiStore.subscribe((state, previous) => {
+    if (state.panelCommand && state.panelCommand !== previous.panelCommand) {
+      runPanelCommand(state.panelCommand.type);
+    }
+  }), [runPanelCommand]);
 
   const openRuleConfig = () => {
     navigateToScreen('rule-config', 'forward');
@@ -588,11 +590,8 @@ export function ControlPanel() {
                     {instrumentMode === '2d' && renderedScreen === 'scene-editor' && (
                       <SceneEditorScreen onBack={goBack} />
                     )}
-                    {instrumentMode === '2d' && renderedScreen === 'controls' && (
-                      <ControlsScreen onBack={goBack} />
-                    )}
-                    {instrumentMode === '3d' && renderedScreen === 'controls' && (
-                      <VolumeControlsScreen onBack={goBack} />
+                    {renderedScreen === 'controls' && (
+                      <ShortcutsScreen onBack={goBack} />
                     )}
                     {instrumentMode === '3d' && renderedScreen === 'randomizer' && (
                       <VolumeRandomizerScreen onBack={goBack} />
@@ -632,40 +631,4 @@ export function ControlPanel() {
       )}
     </>
   );
-}
-
-function isTextEntryTarget(target: EventTarget | null) {
-  if (!(target instanceof HTMLElement)) {
-    return false;
-  }
-
-  const textEntryTarget = target.closest('input, textarea, [contenteditable="true"]');
-
-  if (textEntryTarget instanceof HTMLTextAreaElement) {
-    return true;
-  }
-
-  if (textEntryTarget instanceof HTMLInputElement) {
-    return isTextInputType(textEntryTarget.type);
-  }
-
-  return textEntryTarget !== null;
-}
-
-function isTextInputType(type: string) {
-  return [
-    '',
-    'date',
-    'datetime-local',
-    'email',
-    'month',
-    'number',
-    'password',
-    'search',
-    'tel',
-    'text',
-    'time',
-    'url',
-    'week',
-  ].includes(type);
 }

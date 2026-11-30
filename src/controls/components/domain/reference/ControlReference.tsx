@@ -1,52 +1,150 @@
-import type {
-  ControlDisplay,
-  ControlReferenceItem,
+import type { ReactNode } from 'react';
+import {
+  getControlDisplayLabel,
+  type ControlDisplay,
 } from './controlReferenceModel';
 import './ControlReference.css';
 
+export type ControlReferenceGridColumn = {
+  id: string;
+  caption: string;
+  /** Key held for this column; none for plain presses. */
+  modifier?: string;
+};
+
+export type ControlReferenceGridRow = {
+  id: string;
+  keyLabel: string;
+  cells: ({ text: string; title: string } | null)[];
+};
+
+/** Compact symbols for modifier keys; their names stay accessible. */
+const KEY_SYMBOLS: Partial<Record<string, string>> = {
+  Shift: '\u21e7',
+};
+
 export function ControlReferenceGroup({
-  items,
+  aside,
+  children,
+  note,
   title,
 }: {
-  items: ControlReferenceItem[];
+  aside?: ReactNode;
+  children: ReactNode;
+  note?: ReactNode;
   title: string;
 }) {
-  const groupId = `${title.toLowerCase().replace(/\s+/g, '-')}-controls`;
+  const groupId = `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-controls`;
 
   return (
     <section className="control-reference-group" aria-labelledby={groupId}>
       <h2 id={groupId}>
         <span>{title}</span>
+        {aside && <span className="control-reference-aside">{aside}</span>}
       </h2>
-
-      <dl className="control-reference-list">
-        {items.map((item) => (
-          <div
-            key={`${getControlLabel(item.control)}-${item.action}`}
-            className="control-reference-row"
-          >
-            <dt>
-              <ControlGlyph control={item.control} />
-            </dt>
-            <dd>{item.action}</dd>
-          </div>
-        ))}
-      </dl>
+      {children}
+      {note && <p className="control-reference-note">{note}</p>}
     </section>
   );
+}
+
+export function ControlReferenceList({
+  children,
+  title,
+}: {
+  children: ReactNode;
+  title?: string;
+}) {
+  return (
+    <div className="control-reference-section">
+      {title && <h3>{title}</h3>}
+      <dl className="control-reference-list">{children}</dl>
+    </div>
+  );
+}
+
+/** A variant row (such as the Shift form of the row above) reads muted. */
+export function ControlReferenceRow({
+  action,
+  control,
+  variant = false,
+}: {
+  action: ReactNode;
+  control: ControlDisplay;
+  variant?: boolean;
+}) {
+  return (
+    <div className={`control-reference-row ${variant ? 'is-variant' : ''}`}>
+      <dt>
+        <ControlGlyph control={control} />
+      </dt>
+      <dd>{action}</dd>
+    </div>
+  );
+}
+
+/** Keys down the side, modifiers across the top: read across from the key. */
+export function ControlReferenceGrid({
+  columns,
+  rows,
+}: {
+  columns: readonly ControlReferenceGridColumn[];
+  rows: readonly ControlReferenceGridRow[];
+}) {
+  return (
+    <table className="control-reference-grid">
+      <thead>
+        <tr>
+          <th scope="col" aria-label="Key" />
+          {columns.map((column) => (
+            <th key={column.id} scope="col">
+              <span className="control-reference-grid-modifier">
+                {column.modifier
+                  ? <KeyChip label={column.modifier} />
+                  : <span aria-label="No modifier">-</span>}
+              </span>
+              <span className="control-reference-grid-caption">{column.caption}</span>
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.id}>
+            <th scope="row">
+              <KeyChip label={row.keyLabel} />
+            </th>
+            {row.cells.map((cell, index) => (
+              <td key={columns[index]?.id ?? index} title={cell?.title}>
+                {cell ? cell.text : <span aria-hidden="true">·</span>}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function KeyChip({ label }: { label: string }) {
+  const symbol = KEY_SYMBOLS[label];
+
+  return symbol
+    ? <kbd aria-label={label} title={label}>{symbol}</kbd>
+    : <kbd>{label}</kbd>;
 }
 
 function ControlGlyph({ control }: { control: ControlDisplay }) {
   if (control.type === 'combo') {
     return (
       <span
-        aria-label={getControlLabel(control)}
+        aria-label={getControlDisplayLabel(control)}
         className="control-combo"
         role="img"
       >
         {control.parts.map((part, index) => (
           <span
-            key={`${getControlLabel(part)}-${index}`}
+            key={`${getControlDisplayLabel(part)}-${index}`}
             className="control-combo-part"
           >
             {index > 0 && (
@@ -62,7 +160,19 @@ function ControlGlyph({ control }: { control: ControlDisplay }) {
   }
 
   if (control.type === 'key') {
-    return <kbd>{control.label}</kbd>;
+    return <KeyChip label={control.label} />;
+  }
+
+  if (control.type === 'keys') {
+    return (
+      <span
+        aria-label={getControlDisplayLabel(control)}
+        className="control-key-set"
+        role="img"
+      >
+        {control.labels.map((label) => <KeyChip key={label} label={label} />)}
+      </span>
+    );
   }
 
   if (control.type === 'mouse-wheel') {
@@ -91,12 +201,4 @@ function ControlGlyph({ control }: { control: ControlDisplay }) {
       />
     </span>
   );
-}
-
-function getControlLabel(control: ControlDisplay): string {
-  if (control.type === 'combo') {
-    return control.parts.map(getControlLabel).join(' + ');
-  }
-
-  return control.label;
 }

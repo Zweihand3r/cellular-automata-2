@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_PLANET_TILT } from '../constants/defaults';
 import { MAX_LINEAGES } from '../constants/lineages';
 import {
@@ -15,6 +15,7 @@ import {
   createFixedPatternBrushMask,
 } from '../simulation/brush/brushMasks';
 import { createBrushStampPayload } from '../simulation/brush/brushStamp';
+import { listenForFlySpeedScale } from '../simulation/camera/FlyCameraController';
 import { useAutomataEngine } from '../simulation/engine/useAutomataEngine';
 import { createNeighborhoodRuleMasks } from '../simulation/rules/ruleNeighborhood';
 import { getMaximumActiveRuleStateCount } from '../simulation/rules/ruleSplit';
@@ -490,6 +491,12 @@ export function AutomataCanvas() {
     wrapGrid,
     onViewportZoomChange: setViewportZoom,
   });
+
+  // A wheel turn during 2.5D flight scales the stored fly speed.
+  useEffect(() => listenForFlySpeedScale(canvasRef.current, (factor) => {
+    const state = useInstrumentStore.getState();
+    state.setFlyCameraSpeed(Math.round(state.cameraNavigation.speed * factor * 100) / 100);
+  }), [canvasRef]);
   const canvasClassName = [
     'automata-canvas',
     effectiveBrushEnabled ? 'is-brush-enabled' : '',

@@ -1,8 +1,9 @@
 # Camera navigation
 
 [FlyCameraController.ts](FlyCameraController.ts) is shared by native 3D and
-2.5D: pointer-lock look, keyboard thrust, world-space velocity, acceleration,
-braking, and input cleanup. Renderers own framing, clipping, orbit targets,
+2.5D: hold-right-button flight with pointer-lock look (drag look when the lock
+is denied), keyboard thrust, Shift boost, wheel speed changes, world-space
+velocity, acceleration, braking, and input cleanup. Renderers own framing, clipping, orbit targets,
 and reset. [SceneCameraController](../engine/controls/SceneCameraController.ts)
 coordinates Plane/Planet, each with an independent session pose.
 
@@ -13,10 +14,15 @@ changes so paused scenes can redraw without recomposing. Simulation steps,
 drawing, and exports never advance navigation or Planet spin. Spin is object
 rotation, updated alongside navigation.
 
-Disable on leaving spatial view. Disable/dispose releases pointer lock and
-clears movement; unlock, blur, and hidden documents clear keys/velocity.
-Release pending lock grants when their view has since been disabled/disposed.
-Capture-phase movement keys prevent modified Q/E also triggering shortcuts.
+Flight lasts while the right button is held. Release, Esc (lock loss), blur,
+hidden documents, disabling, and disposal end it, release pointer lock, and
+clear keys/velocity. Release lock grants that arrive after flight ended.
+W/A/S/D/Q/E are movement keys only during flight and stay free for shortcuts
+otherwise; during flight, shortcuts skip them via `isFlyMovementKey`, which
+does not depend on listener registration order (Plane's controller is created
+lazily, after the shortcut listener). A wheel turn during flight fires `FLY_SPEED_SCALE_EVENT`
+on the canvas; the canvas component scales the stored speed, so engines need
+no store access. Disable on leaving spatial view.
 Only the active form owns input; Seed Designer disables both scene controllers.
 
 [clearOrbitCameraMotion](orbitCameraMotion.ts) drains Orbit damping without
@@ -27,24 +33,27 @@ relative scale.
 
 ## Navigation, projection, and commands
 
-Normal/Fly uses internal orbit/fly values; Normal is manual target-based
-navigation. Volume Auto orbit is separate. 2.5D Fly uses Perspective while
-retaining Normal's chosen projection. Handoffs preserve pose and clear residual
-motion; leaving Fly establishes an Orbit target in the current look direction.
-Navigation/tuning are serialized; pose, velocity, keys, and pointer lock are not.
+Orbit is the resting navigation: left-drag rotates, middle-drag pans, and the
+wheel zooms; the right button is reserved for flight. There is no saved mode:
+flight starts from Orbit and hands back to it (Unity/Unreal viewport style).
+Volume Auto orbit is separate. 2.5D flight uses Perspective and returns to the
+chosen projection on release. Handoffs preserve pose and clear residual
+motion; ending flight sets the Orbit target along the current look direction at
+the pre-flight distance. Pose checkpoints end flight first. Fly tuning is
+serialized; pose, velocity, keys, and pointer lock are not.
 
 Plane offers one-shot Overhead/Aerial/Corner/Oblique commands, with no saved
 selected mode. Reset returns each form to its default; Planet/Volume have no
 additional presets. Commands clear Fly velocity/damping without stepping.
 [Camera UI](../../controls/README.md) shares actions across compact/full controls.
 
-In Normal, presets/Reset ease through [CameraTransition](cameraTransition.ts)
+While orbiting, presets/Reset ease through [CameraTransition](cameraTransition.ts)
 over CAMERA_TRANSITION_SECONDS. Target moves linearly; azimuth/polar angles
 ease around world up, with geometric distance/zoom interpolation. This preserves
 Overhead's screen orientation at the pole. Orbit/Auto orbit remains idle during
 transition; drag/pan/zoom cancels in place. Bounds/grid/size/projection/navigation/
 display changes and pose capture finish at the destination first. Initial
-framing, Fly, reduced motion, and commands switching projection jump directly.
+framing, flight, reduced motion, and commands switching projection jump directly.
 
 ## Framing and bounds
 

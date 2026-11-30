@@ -1,30 +1,22 @@
 import { RotateCcw } from 'lucide-react';
 import type { ReactNode } from 'react';
-import {
-  CAMERA_NAVIGATION_OPTIONS,
-  type CameraNavigationMode,
-  type CameraNavigationSettings,
-} from '../../../../constants/camera';
+import type { CameraNavigationSettings } from '../../../../constants/camera';
 import type { ControlSectionId } from '../../../../state/useUiStore';
 import { CollapsibleSection } from '../../layout/CollapsibleSection';
 import { ControlFieldRow } from '../../layout/ControlFieldRow';
 import { ControlOverrideNote } from '../../layout/ControlOverrideNote';
 import { Button } from '../../ui/Button';
-import { Select } from '../../ui/select/Select';
-import { ToolbarSelect } from '../../ui/select/ToolbarSelect';
 import { FlyCameraControls } from './FlyCameraControls';
 import { FlyCameraSpeedToolbarControl } from './FlyCameraSpeedToolbarControl';
 
 export function CameraSectionView({
   sectionId,
   navigation,
-  normalControls,
-  normalToolbarControl,
+  settingsControls,
+  toolbarControl,
   hint,
-  navigationToolbarMaxWidth,
   showToolbarReset = true,
   viewControls,
-  onModeChange,
   onSpeedChange,
   onAccelerationChange,
   onBrakingChange,
@@ -32,46 +24,31 @@ export function CameraSectionView({
 }: {
   sectionId: ControlSectionId;
   navigation: CameraNavigationSettings;
-  normalControls?: ReactNode;
-  normalToolbarControl?: ReactNode;
+  settingsControls?: ReactNode;
+  toolbarControl?: ReactNode;
   hint?: ReactNode;
-  /** Narrows the collapsed-header navigation select to save header space. */
-  navigationToolbarMaxWidth?: number;
   showToolbarReset?: boolean;
   viewControls?: ReactNode;
-  onModeChange: (mode: CameraNavigationMode) => void;
   onSpeedChange: (value: number) => void;
   onAccelerationChange: (value: number) => void;
   onBrakingChange: (value: number) => void;
   onReset: () => void;
 }) {
-  const flying = navigation.mode === 'fly';
-
   return (
     <CollapsibleSection
       sectionId={sectionId}
       title="Camera"
       controls={[
         {
-          id: 'camera-navigation',
-          visibility: 'collapsed',
-          content: (
-            <ToolbarSelect
-              ariaLabel="Camera navigation"
-              maxWidth={navigationToolbarMaxWidth}
-              options={CAMERA_NAVIGATION_OPTIONS}
-              value={navigation.mode}
-              onChange={onModeChange}
-            />
-          ),
-        },
-        {
           id: 'camera-settings',
           visibility: 'collapsed',
-          content: flying
-            ? <FlyCameraSpeedToolbarControl speed={navigation.speed} onChange={onSpeedChange} />
-            : normalToolbarControl,
-          hidden: !flying && !normalToolbarControl,
+          content: toolbarControl,
+          hidden: !toolbarControl,
+        },
+        {
+          id: 'camera-fly-speed',
+          visibility: 'collapsed',
+          content: <FlyCameraSpeedToolbarControl speed={navigation.speed} onChange={onSpeedChange} />,
         },
         {
           id: 'camera-reset',
@@ -83,31 +60,22 @@ export function CameraSectionView({
         },
       ]}
     >
-      <ControlFieldRow label="Navigation">
-        <Select
-          ariaLabel="Camera navigation"
-          options={CAMERA_NAVIGATION_OPTIONS}
-          value={navigation.mode}
-          onChange={onModeChange}
-        />
-      </ControlFieldRow>
-      {!flying && viewControls && (
+      {viewControls && (
         <ControlFieldRow label="View">
           {viewControls}
         </ControlFieldRow>
       )}
-      {flying ? (
-        <FlyCameraControls
-          settings={navigation}
-          onSpeedChange={onSpeedChange}
-          onAccelerationChange={onAccelerationChange}
-          onBrakingChange={onBrakingChange}
-        />
-      ) : normalControls}
+      {settingsControls}
+      <FlyCameraControls
+        settings={navigation}
+        onSpeedChange={onSpeedChange}
+        onAccelerationChange={onAccelerationChange}
+        onBrakingChange={onBrakingChange}
+      />
       <ControlOverrideNote>
-        {flying
-          ? 'Click the canvas to look. WASD moves, Q/E moves down/up, and Esc releases the pointer.'
-          : 'Drag to rotate, scroll to zoom, and right-drag to pan.'}
+        Drag to rotate, middle-drag to pan, and scroll to zoom. Hold right-click
+        to fly: WASD moves, Q/E moves down/up, Shift speeds up, and scrolling
+        changes fly speed.
       </ControlOverrideNote>
       {hint && <ControlOverrideNote>{hint}</ControlOverrideNote>}
       <Button fullWidth icon={<RotateCcw size={15} strokeWidth={2.25} />} onClick={onReset}>

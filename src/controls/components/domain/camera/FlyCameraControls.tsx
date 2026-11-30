@@ -24,7 +24,7 @@ export function FlyCameraControls({
   return (
     <>
       <ControlRow>
-        <span>Speed</span>
+        <span>Fly speed</span>
         <Slider
           aria-label="Fly camera speed"
           min={MIN_FLY_CAMERA_SPEED}
@@ -35,7 +35,7 @@ export function FlyCameraControls({
         />
       </ControlRow>
       <ControlRow>
-        <span>Acceleration</span>
+        <span>Fly acceleration</span>
         <Slider
           aria-label="Fly camera acceleration"
           min={MIN_FLY_CAMERA_ACCELERATION}
@@ -46,7 +46,7 @@ export function FlyCameraControls({
         />
       </ControlRow>
       <ControlRow>
-        <span>Braking</span>
+        <span>Fly braking</span>
         <Slider
           aria-label="Fly camera braking"
           min={MIN_FLY_CAMERA_BRAKING}

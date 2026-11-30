@@ -4,11 +4,47 @@
 }
 
 .control-reference-group h2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--control-gap-md);
   margin: 0;
   color: var(--text-control);
   font-size: var(--control-heading-size);
   font-weight: var(--control-heading-weight);
   text-transform: uppercase;
+}
+
+.control-reference-aside {
+  color: var(--control-primary);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+  text-transform: none;
+}
+
+.control-reference-section {
+  display: grid;
+  gap: var(--control-gap-sm);
+}
+
+/* Consecutive groups (Playback, Generate, ...) are divided. */
+.control-reference-group + .control-reference-group {
+  padding-top: var(--control-gap-lg);
+  border-top: 1px solid var(--panel-border);
+}
+
+.control-reference-section h3 {
+  margin: var(--control-gap-xs) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+}
+
+.control-reference-note {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  line-height: 1.45;
 }
 
 .control-reference-list {
@@ -37,7 +73,72 @@
   color: var(--text-primary);
 }
 
-.control-reference-row kbd {
+.control-reference-row.is-variant dd {
+  color: var(--text-control);
+}
+
+.control-key-set {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--control-gap-xs);
+}
+
+.control-reference-grid {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 var(--control-gap-xs);
+  color: var(--text-primary);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+  table-layout: fixed;
+}
+
+.control-reference-grid th,
+.control-reference-grid td {
+  padding: 0 4px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.control-reference-grid thead th:first-child,
+.control-reference-grid tbody th {
+  width: 42px;
+  padding-left: 0;
+}
+
+.control-reference-grid thead th {
+  padding-bottom: var(--control-gap-xs);
+  font-weight: var(--control-label-weight);
+}
+
+.control-reference-grid-modifier {
+  display: flex;
+  min-height: 24px;
+  align-items: center;
+  color: var(--text-secondary);
+}
+
+.control-reference-grid-caption {
+  display: block;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.control-reference-grid td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.control-reference-grid td > span[aria-hidden='true'] {
+  color: var(--text-secondary);
+}
+
+.control-reference-row kbd,
+.control-reference-grid kbd {
   display: inline-flex;
   min-width: 30px;
   min-height: 24px;

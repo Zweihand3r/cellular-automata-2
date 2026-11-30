@@ -17,10 +17,6 @@
   justify-content: center;
 }
 
-.camera-toolbar-controls .camera-toolbar-navigation-trigger {
-  flex: 0 1 auto;
-}
-
 .camera-toolbar-controls .camera-toolbar-icon-action {
   flex: 0 0 var(--control-toolbar-size);
 }
