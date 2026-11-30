@@ -807,7 +807,8 @@ noise at scale 8. Seed ranges per preset are in `seed.microbes`.
   gun and LWSS gun 1 (gun family), the Pseudo-p34 gun (the gun look,
   centred), the Pi-fuse puffer (puffer family), the Wing spaceship
   and the Dragon (spaceship family), Spacefiller, Snake square
-  oscillators, Steeplechase, the 2D replicator, and Lava. The sqrt Replicator shares
+  oscillators, Steeplechase, the 2D replicator, Ebb & Flow, and Lava. The
+  sqrt Replicator shares
   the 2D replicator's look but has weight 0, kept out of rolls for
   standalone use later.
   A Specimens roll chooses its specimen first
@@ -1009,6 +1010,22 @@ noise at scale 8. Seed ranges per preset are in `seed.microbes`.
   Current, Starburst Echo), bringing its own Age + Trails layers (600 2D
   replicator store rolls: Trails always looped, 30% presets, Age + Trails
   68% with presets).
+  Ebb & Flow (B36/S012478/C18, 12×15, centred) grows into an octagon of
+  constant churn (offline, 384×216): about 0.03 cells per step each way,
+  194×201 at step 3,000, so it reaches the short side around step 3,200.
+  About two thirds of its busy cells are refractory, live cells are about
+  10 steps old at the median (p90 about 35), and a cell dies again within
+  32 steps (60% of deaths) or 33–128 (40%). Every layer shows something,
+  so every composition rolls, Trails and Age + Trails most (Age + Trails
+  30, Trails 25, all layers 12, Refractory + Trails 10, Age 7, Age +
+  Refractory 6, Base only and Refractory 5). Trails are always a short
+  Fade, 8–12 steps on every grid (`trailLengthRange`, `trailStyle`), from
+  the roll's own Trails swatches: bolts flickering along the live cells,
+  where longer or other-style recipe trails fill the churn. Its recipes
+  are the Specimens focus's own, and 15% of rolls are any library preset
+  following the look (1,200 store rolls: Age + Trails 34%, Trails 23%, all
+  layers 16%, the rest 3–8% each; presets 14%; Trails 8–12 steps,
+  unlooped, fading to the background, presets included).
   A specimen without a look takes the focus's weights (none so far).
   Lava rolls one of its three presets half the time (Lava, and
   its variants Magma and Cooling Flow, marked `listedOnly` so only the

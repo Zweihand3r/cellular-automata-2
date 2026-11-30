@@ -1,5 +1,6 @@
 import type { Weights } from '../utilities/randomUtils';
 import type { BuiltInPatternId } from './patterns/patternDefinitions';
+import { RANDOMIZER_CONFIG } from './randomizerConfig';
 import type { SeedAgeStampMode } from './seedOptions';
 import type { VisualCompositionId } from './visualCompositions';
 import type { VisualPresetId } from './visualFamilyPresets';
@@ -458,6 +459,37 @@ const REPLICATOR_LOOK = {
   trailLoop: true,
 } as const satisfies SpecimenLook;
 
+// Ebb & Flow grows from the centre into an octagon of constant churn.
+// Offline (B36/S012478/C18, 12×15, centred on 384×216, 3,000 steps): about
+// 0.03 cells per step each way (194×201 at step 3,000, so it reaches the
+// short side around step 3,200); about two thirds of its busy cells are
+// refractory, live cells are about 10 steps old at the median (p90 about
+// 35), and a cell dies again within 32 steps (60% of deaths) or 33-128
+// (40%). Every layer shows something, so every composition rolls, Trails
+// and Age + Trails most. Trails are always a short Fade, 8-12 steps on
+// every grid, from the roll's own Trails swatches: bolts flickering along
+// the live cells (longer or other-style recipe trails fill the churn).
+// Recipes are the Specimens focus's own, and a few rolls are any library
+// preset, keeping only its colours and taking the pinned Trails.
+const EBB_AND_FLOW_LOOK = {
+  compositionWeights: {
+    'base-only': 5,
+    age: 7,
+    refractory: 5,
+    trails: 25,
+    'age-refractory': 6,
+    'age-trails': 30,
+    'refractory-trails': 10,
+    'all-layers': 12,
+  },
+  familyStrategyWeights:
+    RANDOMIZER_CONFIG['2d'].visual.familyStrategyWeights.specimens,
+  presetChance: 0.15,
+  presetsFollowLook: true,
+  trailLengthRange: [8, 12],
+  trailStyle: 'fade',
+} as const satisfies SpecimenLook;
+
 // Lava's frames fill from their corners with churning lava. Offline (Lava
 // rule, centred on 384×216, 3,000 steps): half the live cells stay under 25
 // steps old, 45% of busy cells are refractory, the seed walls never die, and
@@ -637,6 +669,13 @@ export const SPECIMENS = {
     weight: 0,
     staging: { kind: 'centre', axis: 'x' },
     look: REPLICATOR_LOOK,
+  },
+  'ebb-and-flow': {
+    name: 'Ebb & Flow',
+    patternId: 'generations-b36s012478c18-ebb-and-flow',
+    weight: 1,
+    staging: { kind: 'centre' },
+    look: EBB_AND_FLOW_LOOK,
   },
   lava: {
     name: 'Lava',
