@@ -46,7 +46,7 @@ import type {
   VisualRandomizerOverride,
 } from './randomizerTypes';
 import type { SpecimenId } from '../../constants/specimens';
-import type { PinnedTrails } from '../../visual/visualFamilyRandomizer';
+import type { PinnedLook } from '../../visual/visualFamilyRandomizer';
 import { getCurrentSpecimenId, getSpecimenLook } from './specimenRandomizer';
 import {
   createComplementaryRegionBLayers,
@@ -110,17 +110,20 @@ export function createLineageTonalGradientPatch(
 ): Partial<InstrumentState> {
   const stateCount = selectMaximumActiveRuleStateCount(state);
   // Scale before the refractory gradient reads the trail length. A
-  // specimen's pinned trail length holds here too (its style stays tonal).
-  const pinnedTrailLength = getSpecimenPinnedTrails(
-    getRollSpecimenId(state, focus),
-  )?.length;
+  // specimen's pinned Age loop and trail length hold here too (its Trails
+  // style stays tonal).
+  const pinned = getSpecimenPinnedLook(getRollSpecimenId(state, focus));
   const scaledVisual = scalePhaseLengths(
     createTonalGradientVisual(plan),
     rollPhaseLengthScale(state.gridMetrics),
   );
-  const visual = pinnedTrailLength === undefined
-    ? scaledVisual
-    : { ...scaledVisual, trailLength: pinnedTrailLength, trailLoop: false };
+  const visual = {
+    ...scaledVisual,
+    ...(pinned?.ageLoop ? { ageLoop: true } : {}),
+    ...(pinned?.trailLength !== undefined
+      ? { trailLength: pinned.trailLength, trailLoop: false }
+      : {}),
+  };
   const composition = locks.composition
     ? {
         trailOnset: state.trailOnset,
@@ -292,21 +295,23 @@ function getRollSpecimenId(
   return focus === 'specimens' ? getCurrentSpecimenId(state) : undefined;
 }
 
-// A specimen may pin its Trails (guns: a short Fade tail behind each glider,
+// A specimen may pin parts of its look: Age always looping (Spacefiller's
+// moving rings), and its Trails (guns: a short Fade tail behind each glider,
 // unlooped and unscaled, from the roll's own Trails swatches). Presets keep
 // their own (createRandomVisualFamilyPatch applies a preset instead).
-function getSpecimenPinnedTrails(
+function getSpecimenPinnedLook(
   specimenId: SpecimenId | undefined,
-): PinnedTrails | undefined {
+): PinnedLook | undefined {
   const look = specimenId === undefined ? undefined : getSpecimenLook(specimenId);
 
-  if (!look || (!look.trailStyle && !look.trailLengthRange)) {
+  if (!look || (!look.ageLoop && !look.trailStyle && !look.trailLengthRange)) {
     return undefined;
   }
 
   return {
-    style: look.trailStyle,
-    length: look.trailLengthRange
+    ageLoop: look.ageLoop,
+    trailStyle: look.trailStyle,
+    trailLength: look.trailLengthRange
       ? randomInteger(...look.trailLengthRange)
       : undefined,
   };
@@ -442,7 +447,7 @@ function createRandomVisualPatch(
       strategy,
       trailOnset,
       lengthScale: rollPhaseLengthScale(state.gridMetrics),
-      pinnedTrails: getSpecimenPinnedTrails(specimenId),
+      pinned: getSpecimenPinnedLook(specimenId),
     },
   );
 

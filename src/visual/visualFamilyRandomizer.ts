@@ -45,16 +45,19 @@ export type RandomVisualFamilyOptions = {
   trailOnset: TrailOnset;
   // Multiplies the rolled age and trail lengths; 1 keeps them as generated.
   lengthScale: number;
-  // Trails a caller pins (a Specimens specimen): a layer style drawn from
-  // the recipe's Trails swatches in place of its Trails gradient, and a
-  // length kept as given (unscaled) and unlooped. Applied before the
-  // refractory gradient reads the trails.
-  pinnedTrails?: PinnedTrails;
+  // Parts of the look a caller pins (a Specimens specimen), applied before
+  // the refractory gradient reads the trails.
+  pinned?: PinnedLook;
 };
 
-export type PinnedTrails = {
-  style?: LayerGradientStyleId;
-  length?: number;
+export type PinnedLook = {
+  // Age always loops.
+  ageLoop?: boolean;
+  // A Trails layer style drawn from the recipe's Trails swatches in place of
+  // its Trails gradient.
+  trailStyle?: LayerGradientStyleId;
+  // A Trails length kept as given (unscaled) and unlooped.
+  trailLength?: number;
 };
 
 export function createRandomVisualFamily({
@@ -67,17 +70,17 @@ export function createRandomVisualFamily({
   stateCount,
   trailOnset,
   lengthScale,
-  pinnedTrails,
+  pinned,
 }: RandomVisualFamilyOptions): RandomVisualFamily {
   // Scale before the refractory gradient reads the trail length.
-  const familyGradient = pinTrails(
+  const familyGradient = pinLook(
     scalePhaseLengths(
       createRecipeFamilyGradient({ strategy, backgroundColor, palette }),
       lengthScale,
     ),
     backgroundColor,
     instrumentId,
-    pinnedTrails,
+    pinned,
   );
   const monoColor = createRandomMonoColor(backgroundColor, [
     ...familyGradient.ageGradientStops,
@@ -113,8 +116,9 @@ export function createRandomVisualFamily({
   };
 }
 
-function pinTrails<
+function pinLook<
   T extends {
+    ageLoop: boolean;
     palette: VisualPalette;
     trailGradientStops: AgeGradientStop[];
     trailLength: number;
@@ -124,7 +128,7 @@ function pinTrails<
   gradient: T,
   backgroundColor: string,
   instrumentId: RandomizerInstrumentId,
-  pinned: PinnedTrails | undefined,
+  pinned: PinnedLook | undefined,
 ): T {
   if (!pinned) {
     return gradient;
@@ -132,19 +136,20 @@ function pinTrails<
 
   return {
     ...gradient,
-    ...(pinned.style
+    ...(pinned.ageLoop ? { ageLoop: true } : {}),
+    ...(pinned.trailStyle
       ? {
           trailGradientStops: createRandomLayerGradient({
             instrumentId,
             layer: 'trails',
             backgroundColor,
             sourceColors: getPaletteColors(gradient.palette.trails),
-            style: pinned.style,
+            style: pinned.trailStyle,
           }).gradientStops,
         }
       : {}),
-    ...(pinned.length !== undefined
-      ? { trailLength: pinned.length, trailLoop: false }
+    ...(pinned.trailLength !== undefined
+      ? { trailLength: pinned.trailLength, trailLoop: false }
       : {}),
   };
 }

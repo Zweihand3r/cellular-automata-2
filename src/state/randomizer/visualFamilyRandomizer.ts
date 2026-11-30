@@ -19,7 +19,7 @@ import {
 import { scalePhaseLength } from '../../visual/phaseLengthScale';
 import {
   createRandomVisualFamily,
-  type PinnedTrails,
+  type PinnedLook,
 } from '../../visual/visualFamilyRandomizer';
 import { createRecipePaletteFor } from '../../visual/visualRecipeGenerator';
 import {
@@ -64,7 +64,7 @@ type RandomVisualFamilyPatchOptions = {
   // Grid scale for the rolled age and trail lengths; Volume passes 1.
   lengthScale: number;
   // Trails a Specimens specimen pins (generated looks only).
-  pinnedTrails?: PinnedTrails;
+  pinned?: PinnedLook;
 };
 
 // A visual family roll planned before it runs, so the store can remember the
@@ -167,7 +167,7 @@ export function createRandomVisualFamilyPatch(
     strategy,
     trailOnset = state.trailOnset,
     lengthScale,
-    pinnedTrails,
+    pinned,
   }: RandomVisualFamilyPatchOptions,
 ): Partial<VisualFamilyRandomizerState> {
   const preserveBackground = backgroundBehavior === 'preserve'
@@ -192,7 +192,7 @@ export function createRandomVisualFamilyPatch(
     stateCount,
     trailOnset,
     lengthScale,
-    pinnedTrails,
+    pinned,
   });
 
   return {

@@ -804,7 +804,7 @@ noise at scale 8. Seed ranges per preset are in `seed.microbes`.
   families share a builder (`gunSpecimen`, `pufferSpecimen`: the pattern
   at the trailing edge with the family's look), and unique specimens are
   written out. So far: the Gosper glider gun (gun family), the Pi-fuse
-  puffer (puffer family), and Lava. A Specimens roll chooses its specimen first
+  puffer (puffer family), Spacefiller, and Lava. A Specimens roll chooses its specimen first
   ([specimenRandomizer.ts](specimenRandomizer.ts)): the kept seed's when
   Seed or Seed mode is locked, otherwise one by weight among those that
   fit the grid, the kept rule (Rule locked), and the kept neighbourhood.
@@ -824,9 +824,12 @@ noise at scale 8. Seed ranges per preset are in `seed.microbes`.
   own layers. It may also pin the trail length (`trailLengthRange`): rolled
   in that range, unlooped, and never scaled with the grid; and the Trails
   style (`trailStyle`), drawn from the roll's own Trails swatches in place
-  of the recipe's (generated looks only). Pinned trails apply inside the
-  look's generation, before Refractory reads the trails, and a lineage
-  tonal look keeps the pinned length (its style stays tonal). With Alive
+  of the recipe's (generated looks only); and Age always looping
+  (`ageLoop`, generated looks, the Age loop lock still holding). Pinned
+  parts apply inside the look's generation, before Refractory reads the
+  trails, and a lineage tonal look keeps the pinned Age loop and trail
+  length (its Trails style stays tonal). Recipe and gradient shuffles
+  ignore the focus, so they ignore pins too. With Alive
   off, Specimens rolls leave out Base only, which would draw nothing. A
   specimen with weight 0 never rolls, and a Specimens roll never rolls a
   rule of its own. The guns share
@@ -858,6 +861,18 @@ noise at scale 8. Seed ranges per preset are in `seed.microbes`.
   centred across, it crosses 384 cells in about 750 steps, crashes into
   the far edge, and settles into a still pile of about 190 cells by step
   1,300; on a grid shorter than its 87 cells it runs along the short side.
+  Spacefiller grows a still, striped diamond from the centre (offline,
+  Life, 384×216): about half a cell per step each way, about 23% of its
+  cells live and only 4–11% of those changing per step, so each cell keeps
+  the age the diamond reached it at. Its look loops Age (`ageLoop`), so
+  diamond rings move outward through the stripes (a loop of L steps puts
+  rings about L/2 cells apart), with recipe lengths scaled with the grid:
+  Age 75%, Base only 15%, Age + Trails 10%, no presets, recipes Cycle,
+  Loop/Fade, Tide, Plasma, Scan, and Contour. Cycle, Scan, and Contour
+  start Age near the background, so the growing edge is dim for a few
+  steps; Plasma's held form loops with a seam when pinned. Its tips reach
+  the short sides around step 200 and the long ones around 340, and it then
+  breaks down into sparse, still-active ash (3–4% of the grid by step 600).
   A specimen without a look takes the focus's weights (none so far).
   Lava rolls one of its three presets half the time (Lava, and
   its variants Magma and Cooling Flow, marked `listedOnly` so only the

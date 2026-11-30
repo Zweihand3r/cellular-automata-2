@@ -32,6 +32,8 @@ export type SpecimenLook = {
   // Trails roll this many steps, never looping and never scaled with the
   // grid; omitted, the recipe sets them.
   trailLengthRange?: readonly [min: number, max: number];
+  // Age always loops (generated looks only); the Age loop lock still holds.
+  ageLoop?: boolean;
   // Trails always take this layer style, drawn from the roll's Trails
   // swatches, in place of the recipe's (generated looks only).
   trailStyle?: LayerGradientStyleId;
@@ -159,6 +161,54 @@ function trailingEdgeSpecimen(
   };
 }
 
+// Spacefiller grows a still, striped diamond from the centre. Offline (Life,
+// 384×216): four engines at its tips push it out about half a cell per step
+// each way; inside, about 23% of cells are live and only 4-11% of those
+// change per step, so each cell keeps the age the diamond reached it at.
+// Looping Age therefore draws diamond rings that move outward through the
+// stripes (a loop of L steps puts rings about L/2 cells apart), with
+// recipe lengths scaled with the grid as for Geometric. The tips reach the
+// short sides around step 200 and the long ones around 340; it then breaks
+// down (half its cells gone by step 400) into sparse, still-active ash
+// covering 3-4% of the grid by step 600. Trails show little until then.
+// Recipes whose Age loops cleanly: Cycle, Loop/Fade, Tide, and Plasma
+// colour the rings; Scan and Contour run birth-order streaks and lines
+// through cells that hold, as in Geometric. Cycle, Scan, and Contour start
+// Age near the background, so the newest cells at the growing edge stay dim
+// for a few steps.
+const SPACEFILLER_LOOK = {
+  compositionWeights: {
+    'base-only': 15,
+    age: 75,
+    refractory: 0,
+    trails: 0,
+    'age-refractory': 0,
+    'age-trails': 10,
+    'refractory-trails': 0,
+    'all-layers': 0,
+  },
+  familyStrategyWeights: {
+    cycle: 0.18,
+    'rise-fall': 0,
+    'flare-echo': 0,
+    'loop-fade': 0.2,
+    'burn-in': 0,
+    divergence: 0,
+    polarity: 0,
+    heatmap: 0,
+    plasma: 0.16,
+    scan: 0.15,
+    contour: 0.15,
+    wake: 0,
+    afterimage: 0,
+    terrace: 0,
+    tide: 0.16,
+    ember: 0,
+  },
+  presetChance: 0,
+  ageLoop: true,
+} as const satisfies SpecimenLook;
+
 // Lava's frames fill from their corners with churning lava. Offline (Lava
 // rule, centred on 384×216, 3,000 steps): half the live cells stay under 25
 // steps old, 45% of busy cells are refractory, the seed walls never die, and
@@ -226,6 +276,13 @@ export const SPECIMENS = {
     name: 'Pi-fuse puffer',
     patternId: 'life-b3s23-pi-fuse-puffer',
   }),
+  spacefiller: {
+    name: 'Spacefiller',
+    patternId: 'life-b3s23-spacefiller',
+    weight: 1,
+    staging: { kind: 'centre' },
+    look: SPACEFILLER_LOOK,
+  },
   lava: {
     name: 'Lava',
     patternId: 'generations-b45678s12345c8-lava',
