@@ -207,7 +207,8 @@ export const useUiStore = create<UiState>()(
       collapsedSections: initialCollapsedSections,
       controlPanelMode: 'undocked-full',
       isB0SafetyPauseEnabled: true,
-      isControlPanelOpen: false,
+      // First visits open the full panel so the controls are discoverable.
+      isControlPanelOpen: true,
       isFpsCounterVisible: false,
       isRegionVisualizationEnabled: false,
       pendingPanelScrollRestores: {},

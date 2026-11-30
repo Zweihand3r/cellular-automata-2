@@ -51,7 +51,7 @@ export const usePatternCatalogueStore = create<PatternCatalogueState>()(
       },
       collectionFilter: 'all',
       favoritePatternIds: [],
-      patternRulePolicy: 'current',
+      patternRulePolicy: 'documented',
       recentPatternIds: [],
       recordRecentPattern: (patternId) => {
         set((state) => ({
