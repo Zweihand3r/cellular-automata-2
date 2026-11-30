@@ -813,9 +813,10 @@ const MICROBES_FAMILY_STRATEGY_WEIGHTS = {
   ember: 0.06,
 } as const satisfies Weights<VisualFamilyStrategyId>;
 
-// Specimens' fallback look, for a specimen without a look of its own (none
-// so far; constants/specimens.ts): Age with Trails, Refractory joining for
-// Generations specimens (binary ones leave those compositions out).
+// Specimens' look when the board has no specimen (as for a shuffle; every
+// specimen has its own, constants/specimens.ts): Age with Trails,
+// Refractory joining for Generations rules (binary ones leave those
+// compositions out).
 const SPECIMENS_COMPOSITION_WEIGHTS = {
   'base-only': 0,
   age: 15,

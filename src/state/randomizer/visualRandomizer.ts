@@ -46,7 +46,10 @@ import type {
   VisualRandomizerOverride,
 } from './randomizerTypes';
 import type { SpecimenId } from '../../constants/specimens';
-import type { PinnedLook } from '../../visual/visualFamilyRandomizer';
+import {
+  applyPinnedPhases,
+  type PinnedLook,
+} from '../../visual/visualFamilyRandomizer';
 import { getCurrentSpecimenId, getSpecimenLook } from './specimenRandomizer';
 import {
   createComplementaryRegionBLayers,
@@ -117,14 +120,7 @@ export function createLineageTonalGradientPatch(
     createTonalGradientVisual(plan),
     rollPhaseLengthScale(state.gridMetrics),
   );
-  const visual = {
-    ...scaledVisual,
-    ...(pinned?.ageLoop ? { ageLoop: true } : {}),
-    ...(pinned?.trailLength !== undefined
-      ? { trailLength: pinned.trailLength, trailLoop: false }
-      : {}),
-    ...(pinned?.trailLoop ? { trailLoop: true } : {}),
-  };
+  const visual = applyPinnedPhases(scaledVisual, pinned);
   const composition = locks.composition
     ? {
         trailOnset: state.trailOnset,
@@ -297,20 +293,22 @@ function getRollSpecimenId(
 }
 
 // A specimen may pin parts of its look: Age always looping (Spacefiller's
-// moving rings), Trails always looping (the sqrt replicator's quiet blocks),
-// and its Trails (guns: a short Fade tail behind each glider, unlooped and
-// unscaled, from the roll's own Trails swatches). Presets keep
-// their own unless the specimen's presets follow its look
-// (`presetsFollowLook`).
+// moving rings), Trails always looping (the replicators' quiet blocks), and
+// its Trails (guns: a short Fade tail behind each glider, unlooped and
+// unscaled, from the roll's own Trails swatches). Presets keep their own
+// unless the specimen's presets follow its look (`presetsFollowLook`).
 function getSpecimenPinnedLook(
   specimenId: SpecimenId | undefined,
 ): PinnedLook | undefined {
-  const look = specimenId === undefined ? undefined : getSpecimenLook(specimenId);
+  if (specimenId === undefined) {
+    return undefined;
+  }
+
+  const look = getSpecimenLook(specimenId);
 
   if (
-    !look
-    || (!look.ageLoop && !look.trailLoop && !look.trailStyle
-      && !look.trailLengthRange)
+    !look.ageLoop && !look.trailLoop && !look.trailStyle
+    && !look.trailLengthRange
   ) {
     return undefined;
   }

@@ -35,8 +35,9 @@ export type SpecimenFleet = {
   gapRange: readonly [min: number, max: number];
 };
 
-// A specimen's own look. A rolled preset brings its own layers; otherwise
-// the composition and recipe roll from these weights.
+// A specimen's own look: its composition, recipe, and preset odds, and any
+// pinned parts. Its own listed presets bring their own layers unless
+// `presetsFollowLook`; every other roll takes the rolled composition.
 export type SpecimenLook = {
   compositionWeights: Weights<VisualCompositionId>;
   familyStrategyWeights: Weights<VisualFamilyStrategyId>;
@@ -67,8 +68,7 @@ export type SpecimenDefinition = {
   patternId: BuiltInPatternId;
   weight: number;
   staging: SpecimenStaging;
-  // Omitted: the Specimens focus's own weights (randomizerConfig.ts).
-  look?: SpecimenLook;
+  look: SpecimenLook;
   // Its seed's age stamp odds; omitted, `specimens.ageStampWeights`.
   ageStampWeights?: Weights<SeedAgeStampMode>;
 };
@@ -206,7 +206,8 @@ type TrailedSpecimenOptions = TrailingEdgeSpecimenOptions & {
 // Guns share a staging and a look: a fleet of guns at the trailing edge so
 // their streams cross the grid, each with its own Trails length, short
 // enough that each tail fades before the next glider or spaceship arrives.
-// Unique guns (a p8009 gun's eight-way bursts) are written out.
+// Unique guns (the Pseudo-p34 gun, whose stream stays inside it) are
+// written out.
 function gunSpecimen({
   trailLengthRange,
   ...options

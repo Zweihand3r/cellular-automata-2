@@ -1,4 +1,7 @@
-import type { SpecimenSelection } from '../../constants/specimens';
+import {
+  getSpecimen,
+  type SpecimenSelection,
+} from '../../constants/specimens';
 import { getSpecimensUnavailableReason } from '../../state/randomizer/specimenRandomizer';
 import { useInstrumentStore } from '../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../state/useRandomizerStore';
@@ -40,10 +43,7 @@ export function SpecimenRandomizerControls() {
         options={SPECIMEN_OPTIONS}
         summary={lastUsedSpecimen === null
           ? undefined
-          : `Last used: ${
-            SPECIMEN_OPTIONS.find((option) => option.id === lastUsedSpecimen)
-              ?.label ?? lastUsedSpecimen
-          }`}
+          : `Last used: ${getSpecimen(lastUsedSpecimen).name}`}
         value={specimen}
         onChange={(value) => setRandomizerStrategy('specimen', value)}
         onRandomize={randomizeSpecimen}

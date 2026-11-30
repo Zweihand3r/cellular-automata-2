@@ -130,7 +130,7 @@ export function getSpecimensUnavailableReason(
   }
 
   const fitting = getSelectedIds(selection)
-    .filter((id) => getSpecimen(id).weight > 0 && canStage(id, board));
+    .filter((id) => canStage(id, board));
 
   if (fitting.length === 0) {
     return 'grid';
@@ -168,9 +168,7 @@ export function chooseSpecimen(
   }
 
   const candidates = getSelectedIds(selection).filter((id) =>
-    canStage(id, board)
-    && fitsKeptRule(board, locks, kind, id)
-    && getSpecimen(id).weight > 0);
+    canStage(id, board) && fitsKeptRule(board, locks, kind, id));
 
   return candidates.length > 0
     ? pickWeighted(candidates.map((id) => ({
@@ -200,12 +198,11 @@ export function getCurrentSpecimenId(
     : undefined;
 }
 
-// A specimen's look, or the Specimens focus's own weights when it has none.
+// A specimen's look, or the Specimens focus's own weights when the board
+// has no specimen (as for a shuffle).
 export function getSpecimenLook(id: SpecimenId | undefined): SpecimenLook {
-  const look = id === undefined ? undefined : getSpecimen(id).look;
-
-  if (look) {
-    return look;
+  if (id !== undefined) {
+    return getSpecimen(id).look;
   }
 
   const { visual } = RANDOMIZER_CONFIG['2d'];
@@ -295,12 +292,12 @@ function rollFleetLine(
   }
 
   const widestGap = Math.floor((room - count * size) / (count - 1));
+  const maximumFittingGap = Math.max(
+    minimumGap,
+    Math.min(maximumGap, widestGap),
+  );
 
-  return {
-    axis,
-    count,
-    gap: randomInteger(minimumGap, Math.max(minimumGap, Math.min(maximumGap, widestGap))),
-  };
+  return { axis, count, gap: randomInteger(minimumGap, maximumFittingGap) };
 }
 
 function getLineLength(line: SpecimenLine, axis: 'x' | 'y', size: number) {
@@ -309,8 +306,14 @@ function getLineLength(line: SpecimenLine, axis: 'x' | 'y', size: number) {
     : size;
 }
 
+// The specimens a roll may stage: every rolling one, or the selected one
+// unless it has weight 0.
 function getSelectedIds(selection: SpecimenSelection): readonly SpecimenId[] {
-  return selection === 'any' ? ROLLING_SPECIMEN_IDS : [selection];
+  if (selection === 'any') {
+    return ROLLING_SPECIMEN_IDS;
+  }
+
+  return getSpecimen(selection).weight > 0 ? [selection] : [];
 }
 
 function keepsSeed(locks: RandomizerLocks, kind: SpecimenRollKind) {

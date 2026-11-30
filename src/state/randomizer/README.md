@@ -1026,7 +1026,8 @@ noise at scale 8. Seed ranges per preset are in `seed.microbes`.
   following the look (1,200 store rolls: Age + Trails 34%, Trails 23%, all
   layers 16%, the rest 3–8% each; presets 14%; Trails 8–12 steps,
   unlooped, fading to the background, presets included).
-  A specimen without a look takes the focus's weights (none so far).
+  Every specimen has its own look; the focus's own weights serve only a
+  Specimens shuffle on a board without a specimen.
   Lava rolls one of its three presets half the time (Lava, and
   its variants Magma and Cooling Flow, marked `listedOnly` so only the
   Lava specimen and Rivers' lava roll them; Lava itself is also an Ember

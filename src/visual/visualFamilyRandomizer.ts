@@ -118,6 +118,26 @@ export function createRandomVisualFamily({
   };
 }
 
+// A pinned look's loops and Trails length, without its Trails style (a
+// lineage tonal look keeps its own). A pinned Trails loop comes last, over a
+// pinned length's unlooped Trails.
+export function applyPinnedPhases<
+  T extends { ageLoop: boolean; trailLength: number; trailLoop: boolean },
+>(visual: T, pinned: PinnedLook | undefined): T {
+  if (!pinned) {
+    return visual;
+  }
+
+  return {
+    ...visual,
+    ...(pinned.ageLoop ? { ageLoop: true } : {}),
+    ...(pinned.trailLength !== undefined
+      ? { trailLength: pinned.trailLength, trailLoop: false }
+      : {}),
+    ...(pinned.trailLoop ? { trailLoop: true } : {}),
+  };
+}
+
 // Also applied to a preset that follows a specimen's look
 // (state/randomizer/visualFamilyRandomizer.ts).
 export function applyPinnedLook<
@@ -138,9 +158,8 @@ export function applyPinnedLook<
     return gradient;
   }
 
-  return {
+  return applyPinnedPhases({
     ...gradient,
-    ...(pinned.ageLoop ? { ageLoop: true } : {}),
     ...(pinned.trailStyle
       ? {
           trailGradientStops: createRandomLayerGradient({
@@ -152,9 +171,5 @@ export function applyPinnedLook<
           }).gradientStops,
         }
       : {}),
-    ...(pinned.trailLength !== undefined
-      ? { trailLength: pinned.trailLength, trailLoop: false }
-      : {}),
-    ...(pinned.trailLoop ? { trailLoop: true } : {}),
-  };
+  }, pinned);
 }
