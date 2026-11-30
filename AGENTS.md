@@ -19,7 +19,8 @@ before introducing parallel pathways.
 
 ## Current documentation and optional plans
 
-- [README.md](README.md) is the project map. Before changing a subsystem, read
+- [ARCHITECTURE.md](ARCHITECTURE.md) is the project map; [README.md](README.md)
+  is the user-facing overview. Before changing a subsystem, read
   its nearest relevant README, then inspect code. Read parent/linked READMEs
   only as needed for shared contracts or dependencies.
 - READMEs describe current behavior, ownership, extension points, and critical

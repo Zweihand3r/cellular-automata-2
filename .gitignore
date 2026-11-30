@@ -14,8 +14,9 @@ dist-ssr
 *.local
 .cache/
 
-# Local agent execution plans
+# Local agent execution plans and settings
 .agent-plans/
+.claude/
 
 # Editor directories and files
 .vscode/*
