@@ -8,7 +8,6 @@ import {
 import { useInstrumentStore } from '../../../state/useInstrumentStore';
 import { useRandomizerStore } from '../../../state/useRandomizerStore';
 import { SeedLockBehaviorControl } from '../../components/domain/randomizer/SeedLockBehaviorControl';
-import { SpecimenRandomizerControls } from '../../sections/SpecimenRandomizerControls';
 import { RandomizerFieldLock } from './RandomizerFieldLock';
 import { RandomizerSectionShell } from '../../components/domain/randomizer/RandomizerSectionShell';
 import { useSectionRollLabel } from '../../components/domain/randomizer/useSectionRollLabel';
@@ -101,7 +100,6 @@ export function RandomizerSeedSection() {
         value={isImageMode ? 'N/A' : ageStampLabel}
       />
       <SeedLockBehaviorControl />
-      <SpecimenRandomizerControls />
     </RandomizerSectionShell>
   );
 }

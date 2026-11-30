@@ -87,10 +87,7 @@ import {
   preloadSpecimenPatterns,
   type SpecimenRollKind,
 } from './randomizer/specimenRandomizer';
-import type {
-  SpecimenId,
-  SpecimenSelection,
-} from '../constants/specimens';
+import type { SpecimenId } from '../constants/specimens';
 import {
   applyModesToCellSizing,
   applyModesToSurfaceHeights,
@@ -160,7 +157,6 @@ export const useRandomizerStore = create<RandomizerStore>()(
       layerGradientRolls: { age: null, trails: null },
       lastUsedFocus: null,
       lastUsedRegionPairing: null,
-      lastUsedSpecimen: null,
       randomizeInstrument: () => {
         const { locks, seedLockBehavior } = get();
 
@@ -220,21 +216,6 @@ export const useRandomizerStore = create<RandomizerStore>()(
         const { locks, seedLockBehavior, strategies } = get();
 
         rollInstrument(get, set, locks, seedLockBehavior, strategies.regionPairing);
-      },
-      // Rolls the whole board as one specimen (or any), respecting locks; a
-      // board that cannot stage it (regions on, a kept rule or seed it does
-      // not suit, a grid too small) uses Random, as the focus does.
-      randomizeSpecimen: () => {
-        const { locks, seedLockBehavior, strategies } = get();
-
-        rollInstrument(
-          get,
-          set,
-          locks,
-          seedLockBehavior,
-          undefined,
-          strategies.specimen,
-        );
       },
       randomizeRuleSectionInFocus: () => {
         const { locks, preferCuratedRules } = get();
@@ -647,31 +628,27 @@ function takeRandomizeFocus(
 // A full Randomize. Force Randomize passes every lock off and the default
 // seed lock behaviour, so it frees the neighbourhood and rolls every section.
 // The Regions section's pairing roll passes its Pairing selection and rolls
-// Regions (or Random, in a kept neighbourhood Regions does not support); the
-// Specimen roll passes its Specimen selection and rolls Specimens (or
-// Random). A Specimens roll chooses its specimen first, so its rule, seed,
-// and look all follow that one.
+// Regions (or Random, in a kept neighbourhood Regions does not support). A
+// Specimens roll chooses its specimen first, so its rule, seed, and look all
+// follow that one.
 function rollInstrument(
   get: () => RandomizerStore,
   set: (partial: Partial<RandomizerStore>) => void,
   locks: RandomizerLocks,
   seedLockBehavior: SeedLockBehavior,
   pairingSelection?: RegionPairingSelection,
-  specimenSelection?: SpecimenSelection,
 ) {
   const { preferCuratedRules, visualRandomizerOverride } = get();
-  const focus = specimenSelection !== undefined
-    ? takeSpecimensFocus(set, locks, specimenSelection)
-    : pairingSelection === undefined
-      ? takeRandomizeFocus(
-          get,
-          set,
-          locks,
-          'full',
-          globalRollKeepsNeighborhood(locks),
-          false,
-        )
-      : takeRegionsFocus(set, locks);
+  const focus = pairingSelection === undefined
+    ? takeRandomizeFocus(
+        get,
+        set,
+        locks,
+        'full',
+        globalRollKeepsNeighborhood(locks),
+        false,
+      )
+    : takeRegionsFocus(set, locks);
   // Only a Regions roll picks a pairing; other focuses read the board's.
   const pairing = focus === 'regions'
     ? pickRegionPairing(
@@ -686,17 +663,8 @@ function rollInstrument(
   }
 
   const specimenId = focus === 'specimens'
-    ? chooseSpecimen(
-        useInstrumentStore.getState(),
-        locks,
-        'full',
-        specimenSelection,
-      )
+    ? chooseSpecimen(useInstrumentStore.getState(), locks, 'full')
     : undefined;
-
-  if (specimenId !== undefined) {
-    set({ lastUsedSpecimen: specimenId });
-  }
 
   const usesFamily = usesVisualFamilyGenerator(
     useInstrumentStore.getState(),
@@ -757,27 +725,6 @@ function rollInstrument(
       ),
     });
   }
-}
-
-// Specimens, or Random on a board that cannot stage the selection (as the
-// focus falls back); recorded as the last used focus.
-function takeSpecimensFocus(
-  set: (partial: Partial<RandomizerStore>) => void,
-  locks: RandomizerLocks,
-  selection: SpecimenSelection,
-): InstrumentRandomizerFocus {
-  const focus = canRollSpecimens(
-    useInstrumentStore.getState(),
-    locks,
-    'full',
-    selection,
-  )
-    ? 'specimens'
-    : 'random';
-
-  set({ lastUsedFocus: focus });
-
-  return focus;
 }
 
 // Regions, or Random in a kept neighbourhood Regions does not support (as

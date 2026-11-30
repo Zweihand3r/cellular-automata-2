@@ -817,10 +817,10 @@ noise at scale 8. Seed ranges per preset are in `seed.microbes`.
   fit the grid, the kept rule (Rule locked), and the kept neighbourhood.
   A specimen fits the grid when one of its eight rotations and reflections
   does, with its trailing margin (a single copy, for a fleet); a roll never
-  resizes the grid, so a specimen larger than the grid sits out, and a
-  selected one that does not fit makes the roll use Random (reason
-  `grid`). Its rule, seed, and look then all follow that specimen. Staging rolls one
-  of the eight rotations and reflections that fit: `centre` places the
+  resizes the grid, so a specimen larger than the grid sits out, and with
+  none fitting the roll uses Random (reason `grid`). Its rule, seed, and
+  look then all follow that specimen. Staging rolls one of the eight
+  rotations and reflections that fit: `centre` places the
   pattern on the grid centre, turned so a growth `axis` (the file axis it
   grows along, measured offline) runs along the long side when it has one;
   `trailing-edge` sets it against the edges behind its heading (the way
@@ -853,9 +853,9 @@ noise at scale 8. Seed ranges per preset are in `seed.microbes`.
   tonal look keeps the pinned Age loop and trail length (its Trails style
   stays tonal). Recipe and gradient shuffles ignore the focus, so they
   ignore pins too. With Alive off, Specimens rolls leave out Base only,
-  which would draw nothing. A specimen with weight 0 never rolls, loads up
-  front, or shows in the Specimen selector (`ROLLING_SPECIMEN_IDS`), and a
-  Specimens roll never rolls a rule of its own. The guns share `GUN_LOOK`:
+  which would draw nothing. A specimen with weight 0 never rolls or loads
+  up front (`ROLLING_SPECIMEN_IDS`), and a Specimens roll never rolls a
+  rule of its own. The guns share `GUN_LOOK`:
   Age 40, Age + Trails 30, Base only 30, and no presets, so every roll
   brings fresh colours (Loop/Fade leads Age, so 1,200 store rolls per gun
   came out Age 44–45%, Age + Trails 34–35%, Base only 21%). A gun's
@@ -1043,14 +1043,9 @@ noise at scale 8. Seed ranges per preset are in `seed.microbes`.
   rolls always keep the rule), a kept seed that is not a specimen (Seed or
   Seed mode locked in a full roll, Seed mode in a Seed roll, always in a
   Visual roll), or none fitting the grid. Rule rolls would break any
-  specimen, so under Specimens they use Random. The Randomizer screen's
-  Seed section has a Randomize specimen selector (Any or one specimen,
-  persisted as `strategies.specimen`) whose shuffle rolls the whole board
-  as that specimen, respecting locks, or Random on a board that cannot
-  stage it, and a note under it says why; its label names the last one
-  staged (`lastUsedSpecimen`, session only). Availability counts only
-  loaded payloads, so the Focus note, section labels, and this note
-  re-check when a pattern load finishes. A full or Seed roll that sets the
+  specimen, so under Specimens they use Random. Availability counts only
+  loaded payloads, so the Focus note and section labels re-check when a
+  pattern load finishes. A full or Seed roll that sets the
   seed cancels a fixed pattern still loading from the Seed panel, which
   would otherwise replace the rolled seed when it lands.
 

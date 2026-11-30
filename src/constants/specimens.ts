@@ -688,12 +688,11 @@ export const SPECIMENS = {
 } as const satisfies Readonly<Record<string, SpecimenDefinition>>;
 
 export type SpecimenId = keyof typeof SPECIMENS;
-export type SpecimenSelection = 'any' | SpecimenId;
 
 export const SPECIMEN_IDS = Object.keys(SPECIMENS) as SpecimenId[];
 
 // The specimens that roll. Weight-0 entries stay defined for later use but
-// are never loaded up front, listed in the selector, or rolled.
+// are never loaded up front or rolled.
 export const ROLLING_SPECIMEN_IDS = SPECIMEN_IDS.filter((id) =>
   SPECIMENS[id].weight > 0);
 

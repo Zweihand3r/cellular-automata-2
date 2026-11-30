@@ -1,7 +1,3 @@
-import type {
-  SpecimenId,
-  SpecimenSelection,
-} from '../../constants/specimens';
 import type { TonalGradientStyleSelection } from '../../visual/tonalGradientGenerator';
 import type { LayerGradientRolls } from '../../visual/layerGradientRandomizer';
 import type { VisualFamilyLayer } from '../../visual/visualFamilyColorGenerator';
@@ -60,7 +56,6 @@ export type RandomizerStrategies = Omit<
   tonalGradient: TonalGradientStyleSelection;
   visualFamily: VisualFamilyStrategySelection;
   regionPairing: RegionPairingSelection;
-  specimen: SpecimenSelection;
 };
 
 export type RandomizerStrategyTarget = keyof RandomizerStrategies;
@@ -74,8 +69,6 @@ export type RandomizerState = {
   // The pairing the last Regions roll used (the Pairing shuffle, or a full
   // roll in the Regions focus), kept for the session only; null until one.
   lastUsedRegionPairing: RegionPairingId | null;
-  // The specimen the last Specimens roll staged (session only).
-  lastUsedSpecimen: SpecimenId | null;
 
   visualGenerationContext: VisualGenerationContext;
   locks: RandomizerLocks;
@@ -101,8 +94,6 @@ export type RandomizerActions = {
   // regions on for good, as a local Regions action, unlike a full roll's
   // temporary regions.
   randomizeRegionPairing: () => void;
-  // A Specimens roll staging one specimen (the Specimen selector's, or any).
-  randomizeSpecimen: () => void;
   randomizeRuleForCurrentNeighborhood: () => void;
   randomizeAgeGradient: () => void;
   randomizeAgeGradientStopColors: () => void;

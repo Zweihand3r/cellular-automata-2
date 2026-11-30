@@ -7,7 +7,6 @@ import {
   type SpecimenHeading,
   type SpecimenId,
   type SpecimenLook,
-  type SpecimenSelection,
   type SpecimenStaging,
 } from '../../constants/specimens';
 import type {
@@ -102,7 +101,6 @@ export function getSpecimensUnavailableReason(
   board: SpecimenBoard,
   locks: RandomizerLocks,
   kind: SpecimenRollKind,
-  selection: SpecimenSelection = 'any',
 ): SpecimensUnavailableReason | null {
   if (kind === 'rule') {
     return 'rule-roll';
@@ -120,7 +118,7 @@ export function getSpecimensUnavailableReason(
   if (keepsSeed(locks, kind)) {
     const current = getCurrentSpecimenId(board);
 
-    if (!current || (selection !== 'any' && selection !== current)) {
+    if (!current) {
       return 'seed';
     }
 
@@ -129,8 +127,7 @@ export function getSpecimensUnavailableReason(
       : null;
   }
 
-  const fitting = getSelectedIds(selection)
-    .filter((id) => canStage(id, board));
+  const fitting = ROLLING_SPECIMEN_IDS.filter((id) => canStage(id, board));
 
   if (fitting.length === 0) {
     return 'grid';
@@ -145,21 +142,19 @@ export function canRollSpecimens(
   board: SpecimenBoard,
   locks: RandomizerLocks,
   kind: SpecimenRollKind,
-  selection: SpecimenSelection = 'any',
 ) {
-  return getSpecimensUnavailableReason(board, locks, kind, selection) === null;
+  return getSpecimensUnavailableReason(board, locks, kind) === null;
 }
 
 // The specimen a roll stages: the kept seed's, or one picked by weight among
-// those that fit the grid and the roll's kept rule or neighbourhood (only
-// the selected one, when one is). Undefined when none can.
+// those that fit the grid and the roll's kept rule or neighbourhood.
+// Undefined when none can.
 export function chooseSpecimen(
   board: SpecimenBoard,
   locks: RandomizerLocks,
   kind: SpecimenRollKind,
-  selection: SpecimenSelection = 'any',
 ): SpecimenId | undefined {
-  if (!canRollSpecimens(board, locks, kind, selection)) {
+  if (!canRollSpecimens(board, locks, kind)) {
     return undefined;
   }
 
@@ -167,7 +162,7 @@ export function chooseSpecimen(
     return getCurrentSpecimenId(board);
   }
 
-  const candidates = getSelectedIds(selection).filter((id) =>
+  const candidates = ROLLING_SPECIMEN_IDS.filter((id) =>
     canStage(id, board) && fitsKeptRule(board, locks, kind, id));
 
   return candidates.length > 0
@@ -304,16 +299,6 @@ function getLineLength(line: SpecimenLine, axis: 'x' | 'y', size: number) {
   return line.axis === axis
     ? line.count * size + (line.count - 1) * line.gap
     : size;
-}
-
-// The specimens a roll may stage: every rolling one, or the selected one
-// unless it has weight 0.
-function getSelectedIds(selection: SpecimenSelection): readonly SpecimenId[] {
-  if (selection === 'any') {
-    return ROLLING_SPECIMEN_IDS;
-  }
-
-  return getSpecimen(selection).weight > 0 ? [selection] : [];
 }
 
 function keepsSeed(locks: RandomizerLocks, kind: SpecimenRollKind) {

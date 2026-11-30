@@ -1,9 +1,4 @@
 import {
-  getSpecimen,
-  ROLLING_SPECIMEN_IDS,
-  type SpecimenId,
-} from '../../../../constants/specimens';
-import {
   INSTRUMENT_RANDOMIZER_FOCUS_GROUPS,
   VOLUME_RANDOMIZER_FOCUS_GROUPS,
   type InstrumentRandomizerFocusSelection,
@@ -50,11 +45,6 @@ function createFocusOptions<TFocus extends string>(
     return group === undefined ? { label, value } : { group, label, value };
   });
 }
-
-// The Specimen selector's options: the rolling specimens, in table order
-// (constants/specimens.ts).
-export const SPECIMEN_OPTIONS: readonly { id: SpecimenId; label: string }[] =
-  ROLLING_SPECIMEN_IDS.map((id) => ({ id, label: getSpecimen(id).name }));
 
 export const REGION_PAIRING_OPTIONS = [
   { id: 'corona', label: 'Corona' },
