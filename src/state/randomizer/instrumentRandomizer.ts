@@ -16,6 +16,7 @@ import {
 } from './ruleRandomizer';
 import {
   createFocusSeedPatch,
+  createSeedAgeStampRampPatch,
   createLockedSeedPatch,
   hasRegionASeedBox,
 } from './seedRandomizer';
@@ -98,6 +99,11 @@ export function createRandomInstrumentPatch(
       visualFamilyPlan,
       tonalPlan,
     ));
+  }
+
+  // The ramp waits for the visual, which settles whether Age loops.
+  if (!locks.seed) {
+    applySectionPatch(createSeedAgeStampRampPatch(workingState, locks, focus));
   }
 
   return patch;

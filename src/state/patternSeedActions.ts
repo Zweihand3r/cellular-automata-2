@@ -67,7 +67,9 @@ export async function reseedCanvasWithPatternRulePolicy() {
     }
 
     applyPatternRulePolicy(patternId);
-    await currentState.applyCurrentSeed();
+    // Rerolls a seeded age stamp's seed value (Noise, Smooth noise), then
+    // applies.
+    currentState.rerollSeed();
     return;
   }
 

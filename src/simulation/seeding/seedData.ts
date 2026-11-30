@@ -71,6 +71,12 @@ export function createSeedData({
         localX: context.localX,
         localY: context.localY,
         mode: settings.ageStampMode,
+        patternStep: (stepCount) => evaluateSeedLineageSlot(
+          settings.patternId,
+          context,
+          stepCount,
+        ),
+        ramp: settings.ageStampRamp,
         seedValue: settings.seedValue,
       });
       const [highByte, lowByte] = packSeedPhase(phase);

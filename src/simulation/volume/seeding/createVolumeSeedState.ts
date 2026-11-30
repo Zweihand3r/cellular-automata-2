@@ -1,4 +1,7 @@
-import type { SeedAgeStampMode } from '../../../constants/seedOptions';
+import type {
+  SeedAgeStampMode,
+  SeedAgeStampRamp,
+} from '../../../constants/seedOptions';
 import type {
   VolumeGridDimensions,
   VolumeWorldShape,
@@ -32,6 +35,7 @@ export function createVolumeSeedState({
   ageGradient,
   gridDimensions,
   seedAgeStampMode,
+  seedAgeStampRamp,
   seedInverted,
   seedLineageIds,
   seedParameters,
@@ -45,6 +49,7 @@ export function createVolumeSeedState({
   };
   gridDimensions: VolumeGridDimensions;
   seedAgeStampMode: SeedAgeStampMode;
+  seedAgeStampRamp: SeedAgeStampRamp;
   seedInverted: boolean;
   seedLineageIds: readonly number[];
   seedParameters: SeedParameterValues;
@@ -119,6 +124,12 @@ export function createVolumeSeedState({
           depth: bounds.depth,
           height: bounds.height,
           mode: seedAgeStampMode,
+          patternStep: (stepCount) => evaluateVolumeSeedLineageSlot(
+            seedPatternId,
+            context,
+            stepCount,
+          ),
+          ramp: seedAgeStampRamp,
           seedValue,
           width: bounds.width,
           x: context.localX,

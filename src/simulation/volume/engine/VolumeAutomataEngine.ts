@@ -372,6 +372,7 @@ function createSeedPreviewKey(settings: VolumeEngineSettings) {
     ageStep: settings.ageGradient.ageStep,
     gridDimensions: settings.gridDimensions,
     seedAgeStampMode: settings.seedAgeStampMode,
+    seedAgeStampRamp: settings.seedAgeStampRamp,
     seedInverted: settings.seedInverted,
     seedLineageIds: settings.seedLineageIds,
     seedParameters: settings.seedParameters,

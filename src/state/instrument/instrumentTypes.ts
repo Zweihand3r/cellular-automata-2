@@ -29,6 +29,7 @@ import type { Lineage } from '../../constants/lineages';
 import type { PatternId } from '../../constants/patterns/patternDefinitions';
 import type {
   SeedAgeStampMode,
+  SeedAgeStampRamp,
   SeedLineageStampMode,
 } from '../../constants/seedOptions';
 import type {
@@ -261,6 +262,7 @@ export type SeedState = {
   seedRegion: SeedRegion;
   seedValue: string;
   seedAgeStampMode: SeedAgeStampMode;
+  seedAgeStampRamp: SeedAgeStampRamp;
   seedLineageStampMode: SeedLineageStampMode;
   seedInverted: boolean;
   imageSeedAsset: ImageSeedAsset | null;
@@ -298,6 +300,7 @@ export type SeedActions = {
     mode: SeedPreviewInspectionMode,
   ) => void;
   setSeedAgeStampMode: (seedAgeStampMode: SeedAgeStampMode) => void;
+  setSeedAgeStampRamp: (seedAgeStampRamp: SeedAgeStampRamp) => void;
   setSeedLineageStampMode: (seedLineageStampMode: SeedLineageStampMode) => void;
   setSeedInverted: (seedInverted: boolean) => void;
   setSeedValue: (seedValue: string) => void;

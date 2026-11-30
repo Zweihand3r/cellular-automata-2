@@ -74,7 +74,10 @@ import {
   createOppositeRegionBRulePatch,
   createRandomRulePatch,
 } from './randomizer/ruleRandomizer';
-import { createFocusSeedPatch } from './randomizer/seedRandomizer';
+import {
+  createFocusSeedPatch,
+  createSeedAgeStampRampPatch,
+} from './randomizer/seedRandomizer';
 import {
   applyModesToCellSizing,
   applyModesToSurfaceHeights,
@@ -683,9 +686,14 @@ function rollSeedSection(
   locks: RandomizerLocks,
   focus: InstrumentRandomizerFocus,
 ) {
-  applyInstrumentRandomizerPatch('seed-randomizer', (state) =>
-    createFocusSeedPatch(state, locks, focus),
-  );
+  applyInstrumentRandomizerPatch('seed-randomizer', (state) => {
+    const seedPatch = createFocusSeedPatch(state, locks, focus);
+
+    return {
+      ...seedPatch,
+      ...createSeedAgeStampRampPatch({ ...state, ...seedPatch }, locks, focus),
+    };
+  });
 }
 
 function rollVisualSection(

@@ -5,6 +5,7 @@ import {
   UnsignedByteType,
   type Texture,
 } from 'three';
+import type { SeedAgeStampRamp } from '../../../constants/seedOptions';
 import type { TrailOnset } from '../../../constants/visualLayers';
 import { createSeedSourceData } from '../../seeding/seedData';
 import { imageSeedUsesAge } from '../../seeding/imageSeedData';
@@ -245,6 +246,7 @@ function createSeedTextureKey({
       ageStep,
       source.lineageIds.join(','),
       source.settings.ageStampMode,
+      ...seedAgeStampRampKey(source.settings.ageStampRamp),
       source.settings.seedValue,
       source.settings.patternId,
       stateCount,
@@ -269,6 +271,7 @@ function createSeedTextureKey({
     ageStep,
     source.lineageIds.join(','),
     source.settings.ageStampMode,
+    ...seedAgeStampRampKey(source.settings.ageStampRamp),
     source.settings.inverted,
     source.settings.patternId,
     source.settings.region.width,
@@ -280,4 +283,8 @@ function createSeedTextureKey({
       .sort(([left], [right]) => left.localeCompare(right))
       .map(([id, value]) => `${id}:${value}`),
   ].join('|');
+}
+
+function seedAgeStampRampKey(ramp: SeedAgeStampRamp) {
+  return [ramp.range, ramp.repeats, ramp.reverse ? 1 : 0];
 }

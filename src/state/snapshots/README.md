@@ -17,7 +17,8 @@ Current version is 21, which removed the Normal/Fly camera mode: 2D
 `twist` and replaces the former Spiral layout. Its rotation is counterclockwise degrees for the whole pattern,
 independent of spoke count. Procedural seed/custom-brush IDs include Spokes
 and Contours (Contours was added as a new allowed value, without a version
-bump). Seed parameters are clamped against the pattern on restore, so Shape
+bump). Age stamp modes Smooth noise, Angular, and Follow mode were added the
+same way. Seed parameters are clamped against the pattern on restore, so Shape
 and Spokes saved before Warp load unwarped (Warp off).
 
 - Support only the current version. Reject old/mismatched versions and unknown
@@ -27,6 +28,8 @@ and Spokes saved before Warp load unwarped (Warp off).
 - Additive top-level state fields can retain the version when omission safely
   supplies the instrument default without reinterpreting existing data.
   Capture and save must still emit complete current configurations.
+- `seedAgeStampRamp` (both instruments) was added this way: saves without it
+  load with the plain ramp (no reverse, one repeat, full range).
 - Two nested exceptions: a wave region selector may omit `unevenness`, and
   a rings selector `shape`, each added after those layouts were first
   saved; they then load with the plain sine (unevenness 0) and circles.

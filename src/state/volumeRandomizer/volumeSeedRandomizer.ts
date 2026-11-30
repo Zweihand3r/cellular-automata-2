@@ -3,7 +3,11 @@ import {
   type VolumeBurstsSeedVariant,
 } from '../../constants/randomizerConfig';
 import { randomInteger } from '../../utilities/randomUtils';
-import type { SeedAgeStampMode } from '../../constants/seedOptions';
+import {
+  DEFAULT_SEED_AGE_STAMP_RAMP,
+  type SeedAgeStampMode,
+} from '../../constants/seedOptions';
+import { rollSeedAgeStampRamp } from '../../simulation/seeding/seedAgeStampRandomizer';
 import { createFullVolumeSeedRegion } from '../../simulation/seeding/seedRegion';
 import type { VolumeSeedRegion } from '../../simulation/seeding/seedTypes';
 import {
@@ -148,6 +152,7 @@ export function createFocusVolumeSeedPatch(
         state,
         locks,
         ORGANIC_VOLUME_SEED_PRESETS,
+        { ageStampWeights: RANDOMIZER_CONFIG['3d'].seed.organic.ageStamp.weights },
       );
     case 'crystal':
       return createPresetPoolVolumeSeedPatch(
@@ -324,6 +329,9 @@ function createVolumeSeedPatch(
       locks,
       options.ageStampWeights,
     ),
+    ageStampRamp: locks.seedAgeStamp
+      ? state.seedAgeStampRamp
+      : DEFAULT_SEED_AGE_STAMP_RAMP,
     dimensions: state.gridDimensions,
     inverted: options.inverted ?? state.seedInverted,
     mutationChance: options.mutationChance,
@@ -334,6 +342,7 @@ function createVolumeSeedPatch(
 
   return {
     seedAgeStampMode: settings.ageStampMode,
+    seedAgeStampRamp: settings.ageStampRamp,
     seedApplyToken: state.seedApplyToken + 1,
     seedInverted: settings.inverted,
     seedParameters: settings.parameters,
@@ -341,6 +350,28 @@ function createVolumeSeedPatch(
     seedRegion: settings.region,
     seedValue: settings.seedValue,
   };
+}
+
+// Rolled after the visual, since the ramp depends on whether Age loops; a
+// locked age stamp keeps its ramp.
+export function createVolumeSeedAgeStampRampPatch(
+  state: VolumeInstrumentState,
+  locks: VolumeRandomizerLocks,
+  focus: VolumeRandomizerFocus,
+): Partial<VolumeInstrumentState> {
+  const { seed } = RANDOMIZER_CONFIG['3d'];
+
+  return locks.seedAgeStamp
+    ? {}
+    : {
+        seedAgeStampRamp: rollSeedAgeStampRamp(
+          state.seedAgeStampMode,
+          state.ageLoop,
+          seed.ageStampRamp,
+          // Organic's straight ramps sweep once, as in 2D.
+          focus === 'organic' ? seed.organic.ageStamp.unrepeatedModes : undefined,
+        ),
+      };
 }
 
 export function createLockedVolumeSeedPatch(

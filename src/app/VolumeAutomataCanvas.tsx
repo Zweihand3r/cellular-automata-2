@@ -88,6 +88,9 @@ export function VolumeAutomataCanvas() {
   const seedAgeStampMode = useVolumeInstrumentStore(
     (state) => state.seedAgeStampMode,
   );
+  const seedAgeStampRamp = useVolumeInstrumentStore(
+    (state) => state.seedAgeStampRamp,
+  );
   const seedDesignerPreviewActive = useVolumeInstrumentStore(
     (state) => state.seedDesignerPreviewActive,
   );
@@ -179,6 +182,7 @@ export function VolumeAutomataCanvas() {
       refractoryGradient: compileGradient(refractoryGradientStops),
       seedLineageIds,
       seedAgeStampMode,
+      seedAgeStampRamp,
       seedDesignerPreviewActive,
       seedInverted,
       seedInspectionAxis,
@@ -225,6 +229,7 @@ export function VolumeAutomataCanvas() {
       refractoryGradientStops,
       seedLineageIds,
       seedAgeStampMode,
+      seedAgeStampRamp,
       seedDesignerPreviewActive,
       seedInverted,
       seedInspectionAxis,

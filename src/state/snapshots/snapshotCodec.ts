@@ -10,6 +10,11 @@ import { MAX_GRID_DIMENSION } from '../../constants/grid';
 import { MAX_CELL_SIZE, MIN_CELL_SIZE } from '../../constants/options';
 import { MAX_LINEAGES } from '../../constants/lineages';
 import {
+  SEED_AGE_STAMP_MODES,
+  SEED_AGE_STAMP_RANGE_RANGE,
+  SEED_AGE_STAMP_REPEATS_RANGE,
+} from '../../constants/seedOptions';
+import {
   MAX_AGE_GRADIENT_STOPS,
   MAX_PHASE_LENGTH_STEPS,
 } from '../../constants/visualPresets';
@@ -843,14 +848,7 @@ function validateVolumeEnums(value: unknown) {
     'lattice',
     'shape',
   ]);
-  assertEnum(value, 'seedAgeStampMode', [
-    'none',
-    'random',
-    'horizontal',
-    'vertical',
-    'diagonal',
-    'radial',
-  ]);
+  assertEnum(value, 'seedAgeStampMode', SEED_AGE_STAMP_MODES);
   assertEnum(value, 'seedLineageStampMode', ['all', 'selected']);
   assertEnum(value, 'trailOnset', ['at-death', 'after-refractory']);
   validateCellSizingEnums(value);
@@ -892,14 +890,7 @@ function validateFlatEnums(value: unknown) {
     'customBrushPatternId',
     ['noise', 'lines', 'lattice', 'shape', 'spokes', 'contours'],
   );
-  assertEnum(value, 'seedAgeStampMode', [
-    'none',
-    'random',
-    'horizontal',
-    'vertical',
-    'diagonal',
-    'radial',
-  ]);
+  assertEnum(value, 'seedAgeStampMode', SEED_AGE_STAMP_MODES);
   assertEnum(value, 'seedLineageStampMode', ['all', 'selected']);
   assertEnum(value, 'trailOnset', ['at-death', 'after-refractory']);
   assertEnum(value, 'brushApplicationMode', ['stroke', 'continuous']);
@@ -1047,6 +1038,7 @@ function validateSnapshotCollections(
 }
 
 function validateFlatStateRelations(value: Record<string, unknown>) {
+  validateSeedAgeStampRamp(value);
   assertNumberInRange(value, 'surfaceSmoothness', MIN_SURFACE_SMOOTHNESS, MAX_SURFACE_SMOOTHNESS);
   assertNumberInRange(value, 'surfaceColorSmoothness', MIN_SURFACE_SMOOTHNESS, MAX_SURFACE_SMOOTHNESS);
   assertNumberInRange(
@@ -1191,7 +1183,28 @@ function validateVolumeStateRelations(value: Record<string, unknown>) {
   );
   assertNumberInRange(value, 'lineageMixAmount', 0, 1);
   assertNumberInRange(value, 'groundLift', MIN_VOLUME_GROUND_LIFT, MAX_VOLUME_GROUND_LIFT);
+  validateSeedAgeStampRamp(value);
   validateCellSizingRelations(value);
+}
+
+function validateSeedAgeStampRamp(value: Record<string, unknown>) {
+  const ramp = value.seedAgeStampRamp;
+  const path = 'state.seedAgeStampRamp';
+
+  if (!isRecord(ramp)) {
+    return;
+  }
+
+  for (const [key, [minimum, maximum]] of [
+    ['repeats', SEED_AGE_STAMP_REPEATS_RANGE],
+    ['range', SEED_AGE_STAMP_RANGE_RANGE],
+  ] as const) {
+    if (!Number.isInteger(ramp[key])) {
+      throw new Error(`Snapshot ${path}.${key} must be a whole number.`);
+    }
+
+    assertNumberInRange(ramp, key, minimum, maximum, path);
+  }
 }
 
 function validateCellSizingRelations(value: Record<string, unknown>) {

@@ -4,7 +4,6 @@ import {
   Dices,
   Grid2x2Check,
 } from 'lucide-react';
-import { SEED_AGE_STAMP_OPTIONS, type SeedAgeStampMode } from '../../constants/seedOptions';
 import { SEED_PRESETS } from '../../simulation/seeding/seedPresets';
 import {
   getSeedPattern,
@@ -31,6 +30,7 @@ import {
 } from '../components/layout/PanelScreen';
 import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
 import { SeedLockBehaviorControl } from '../components/domain/randomizer/SeedLockBehaviorControl';
+import { SeedAgeStampControls } from '../components/domain/seeding/SeedAgeStampControls';
 import { SeedValueControl } from '../components/domain/seeding/SeedValueControl';
 import { Select } from '../components/ui/select/Select';
 import { usePanelScreenScroll } from '../hooks/usePanelScreenScroll';
@@ -60,6 +60,7 @@ export function SeedDesignerScreen({
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
   const seedRegion = useInstrumentStore((state) => state.seedRegion);
   const seedAgeStampMode = useInstrumentStore((state) => state.seedAgeStampMode);
+  const seedAgeStampRamp = useInstrumentStore((state) => state.seedAgeStampRamp);
   const seedInverted = useInstrumentStore((state) => state.seedInverted);
   const imageSeedInterpretation = useInstrumentStore(
     (state) => state.imageSeedInterpretation,
@@ -76,6 +77,7 @@ export function SeedDesignerScreen({
   );
   const setSeedValue = useInstrumentStore((state) => state.setSeedValue);
   const setSeedAgeStampMode = useInstrumentStore((state) => state.setSeedAgeStampMode);
+  const setSeedAgeStampRamp = useInstrumentStore((state) => state.setSeedAgeStampRamp);
   const setSeedInverted = useInstrumentStore((state) => state.setSeedInverted);
   const randomizeSeedValue = useInstrumentStore((state) => state.randomizeSeedValue);
   const pattern = getSeedPattern(seedPatternId);
@@ -187,23 +189,21 @@ export function SeedDesignerScreen({
                 </>
               )}
 
-              <ControlFieldRow
+              <SeedAgeStampControls
                 label={(
                   <ControlLockLabel
                     label="Age stamp"
                     target="seedAgeStamp"
                   />
                 )}
-              >
-                <Select
-                  ariaLabel="Seed designer age stamp"
-                  value={seedAgeStampMode}
-                  options={SEED_AGE_STAMP_OPTIONS}
-                  onChange={(nextAgeStampMode) =>
-                    setSeedAgeStampMode(nextAgeStampMode as SeedAgeStampMode)
-                  }
-                />
-              </ControlFieldRow>
+                mode={seedAgeStampMode}
+                ramp={seedAgeStampRamp}
+                seedValue={seedValue}
+                onModeChange={setSeedAgeStampMode}
+                onRampChange={setSeedAgeStampRamp}
+                onSeedValueChange={setSeedValue}
+                onSeedValueReroll={randomizeSeedValue}
+              />
             </>
           )}
 

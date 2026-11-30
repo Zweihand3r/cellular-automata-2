@@ -271,9 +271,12 @@ function SeedRegionSliders({
           region[axis.dimension],
         );
 
+        // A side as long as the grid has nowhere to move, so its offset is
+        // locked at zero until the side shrinks.
         return (
           <RegionSlider
             key={axis.offset}
+            disabled={offsetRange.min === offsetRange.max}
             label={axis.offsetLabel}
             max={offsetRange.max}
             min={offsetRange.min}
@@ -289,6 +292,7 @@ function SeedRegionSliders({
 }
 
 function RegionSlider({
+  disabled = false,
   label,
   max,
   min,
@@ -298,6 +302,7 @@ function RegionSlider({
   unit,
   value,
 }: {
+  disabled?: boolean;
   label: string;
   max: number;
   min: number;
@@ -308,10 +313,15 @@ function RegionSlider({
   value: number;
 }) {
   return (
-    <ControlRow className="seed-parameter-row">
+    <ControlRow
+      className={disabled
+        ? 'seed-parameter-row seed-region-row is-disabled'
+        : 'seed-parameter-row seed-region-row'}
+    >
       <span>{label}</span>
       <Slider
         aria-label={`Seed area ${label.toLowerCase()}`}
+        disabled={disabled}
         max={max}
         min={min}
         step={1}

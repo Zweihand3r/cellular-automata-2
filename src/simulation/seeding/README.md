@@ -85,8 +85,40 @@ not arbitrary viewport pixels.
 selection from application. Custom mode/parameter edits alone do not write the
 grid. Explicit Apply, presets, and compact controls may apply immediately through
 the existing actions. Sprout rerolls stochastic sources and reapplies
-deterministic, image, or fixed sources. Shuffle invokes broader instrument
-randomization.
+deterministic, image, or fixed sources. Noise and Smooth noise age stamps
+also take their ages from the seed value, so `isSeedStochastic` (pattern or
+seeded age stamp) decides rerolls and the reroll button, and fixed sources take
+a new seed value only for seeded stamps; Volume's `isVolumeSeedStochastic`
+matches. Shuffle invokes broader instrument randomization.
+
+## Age stamps
+
+An age stamp gives procedural and fixed seeds a starting Age across the region
+(or pattern footprint), each mode a 0-1 progress mapped from newborn (one Age
+step) to fully aged:
+
+- None, or Noise (saved as `random`): per cell from the seed value, as the
+  Noise seed mode at Scale 1.
+- Smooth noise (`smooth-noise`): value noise from the seed value, features a
+  quarter of the area's shorter side (3D noise in Volume).
+- Horizontal, Vertical, Diagonal, and Radial ramps across the area.
+- Angular: a turn around the area's centre (around the vertical axis in
+  Volume).
+- Follow mode (saved as `pattern`): the seed mode's lineage-slot evaluation
+  over eight steps, so each band, ring, spoke, contour level, or noise level
+  gets its own age, cycling every eight; fixed patterns step by placed copy.
+
+[seedAgeStamp.ts](seedAgeStamp.ts) owns it and Volume's
+[volumeSeedAgeStamp.ts](../volume/seeding/volumeSeedAgeStamp.ts) shares its
+ramp shaping. The ramp (`seedAgeStampRamp`, beside `seedAgeStampMode` in both
+stores) applies Reverse, then Repeats (each repeat restarts at newborn, so a
+looped Age wraps seamlessly), then Range (the percentage of the Age span
+covered). The default ramp leaves progress unchanged. Noise has no direction,
+so only Range changes it and its controls drop Reverse and Repeats; Noise and
+Smooth noise show the seed value (shared with stochastic patterns). The
+randomizer rolls the ramp to suit the Age loop and its lock covers the ramp
+(see [randomizer](../../state/randomizer/README.md#seed-weights-and-locks)).
+Image seeds use brightness-age instead.
 
 Source application replaces the grid. Use shared
 [state/phase packing](../README.md), configured Age stamps, and applied lineage

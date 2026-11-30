@@ -125,7 +125,33 @@ type RuleRollConfig<
 type SeedRollConfig<Pattern extends string> = {
   presetWeightByPattern: Weights<Pattern>;
   ageStampWeights: Weights<SeedAgeStampMode>;
+  ageStampRamp: AgeStampRampRollConfig;
   mutationChance: number;
+};
+
+// How a rolled age stamp's ramp is shaped, by whether Age loops. Repeat bands
+// pick a band by weight, then a whole number of repeats within it; a partial
+// Range picks a whole percentage within its span.
+export type AgeStampRampRoll = {
+  reverseChance: number;
+  repeatBands: readonly {
+    repeats: readonly [min: number, max: number];
+    weight: number;
+  }[];
+  partialRangeChance: number;
+  partialRange: readonly [min: number, max: number];
+};
+
+export type AgeStampRampRollConfig = {
+  looped: AgeStampRampRoll;
+  unlooped: AgeStampRampRoll;
+};
+
+// A focus's own age stamp mix, and the modes whose ramp never repeats there
+// (a single sweep instead of stripes).
+export type FocusAgeStampConfig = {
+  weights: Weights<SeedAgeStampMode>;
+  unrepeatedModes: readonly SeedAgeStampMode[];
 };
 
 // How a pairing ties Region B's look to Region A's: Corona's surface (Base in
@@ -357,6 +383,7 @@ type RandomizerConfig = {
         // Share of other rolls that take a warped shape or contours instead
         // of clustered noise.
         shapedSeedChance: number;
+        ageStamp: FocusAgeStampConfig;
       };
       kaleidoscope: {
         // Ages a kaleidoscope's seed may carry; others break its symmetry.
@@ -381,6 +408,7 @@ type RandomizerConfig = {
         checkerSizeRange: readonly [min: number, max: number];
       };
       islands: {
+        ageStamp: FocusAgeStampConfig;
         // Region A presets that grow small islands from sparse noise.
         smallIslandRuleIds: readonly string[];
         smallDensityRange: readonly [min: number, max: number];
@@ -487,6 +515,9 @@ type RandomizerConfig = {
         // Ages a kaleidoscope's seed may carry; others break its symmetry.
         ageStampWeights: Weights<SeedAgeStampMode>;
       };
+      organic: {
+        ageStamp: FocusAgeStampConfig;
+      };
       crystal: {
         ageStampWeights: Weights<SeedAgeStampMode>;
       };
@@ -508,6 +539,64 @@ export type VolumeBurstsSeedVariant = 'noise' | 'clusters' | 'symmetric';
 // Fractals seed families, all small and centred: a single cell (or 2³ on
 // even sizes), a small shape, or a small noise blob.
 export type VolumeFractalsSeedVariant = 'point' | 'shape' | 'blob';
+
+// Every age stamp mode, None included, is equally likely by default.
+const EVEN_AGE_STAMP_WEIGHTS = {
+  none: 1, random: 1, 'smooth-noise': 1, horizontal: 1, vertical: 1, diagonal: 1,
+  radial: 1, angular: 1, pattern: 1,
+} as const;
+
+// Organic and Islands keep to soft stamps. Under a looped Age a stamp stays
+// on cells that hold still (Islands' land, settled blobs) for good. Smooth
+// noise gives drifting patches, and bands with Repeats; per-cell Noise
+// shimmers, so it is rarer. Straight ramps sweep one gradient across the
+// screen and never repeat, since stripes read as man-made. Organic also
+// takes Radial, whose rings suit its centred specimens and shaped seeds as
+// growth rings or ripples; Islands leaves it out, since rings from the
+// screen centre cut across unrelated islands. Angular and Follow mode are
+// left out.
+const ORGANIC_AGE_STAMP: FocusAgeStampConfig = {
+  weights: {
+    none: 1, 'smooth-noise': 2, random: 0.75, radial: 0.75,
+    horizontal: 0.5, vertical: 0.5, diagonal: 0.5, angular: 0, pattern: 0,
+  },
+  unrepeatedModes: ['horizontal', 'vertical', 'diagonal'],
+};
+
+const ISLANDS_AGE_STAMP: FocusAgeStampConfig = {
+  weights: {
+    none: 1, 'smooth-noise': 2, random: 0.5, radial: 0,
+    horizontal: 0.5, vertical: 0.5, diagonal: 0.5, angular: 0, pattern: 0,
+  },
+  unrepeatedModes: ['horizontal', 'vertical', 'diagonal'],
+};
+
+// Under a looped Age, repeats become travelling ripples, stripes, and
+// wedges, and a full Range keeps the wrap between repeats seamless. Under an
+// unlooped Age, repeats give hard-edged bands, so they are rarer, and a
+// partial Range keeps stamped cells younger so the gradient shows for longer
+// before cells reach the end colour. Random takes only Range.
+const AGE_STAMP_RAMP_ROLL: AgeStampRampRollConfig = {
+  looped: {
+    reverseChance: 0.5,
+    repeatBands: [
+      { repeats: [1, 1], weight: 0.35 },
+      { repeats: [2, 3], weight: 0.4 },
+      { repeats: [4, 6], weight: 0.25 },
+    ],
+    partialRangeChance: 0,
+    partialRange: [30, 70],
+  },
+  unlooped: {
+    reverseChance: 0.5,
+    repeatBands: [
+      { repeats: [1, 1], weight: 0.75 },
+      { repeats: [2, 3], weight: 0.25 },
+    ],
+    partialRangeChance: 0.3,
+    partialRange: [30, 70],
+  },
+};
 
 // Bloom and Maze grow out and then mostly hold still, rarely killing cells,
 // so age carries the picture.
@@ -2135,9 +2224,8 @@ export const RANDOMIZER_CONFIG = {
       presetWeightByPattern: {
         noise: 1, lines: 1, lattice: 1, shape: 1, spokes: 1, contours: 1,
       },
-      ageStampWeights: {
-        none: 0.5, random: 0.1, horizontal: 0.1, vertical: 0.1, diagonal: 0.1, radial: 0.1,
-      },
+      ageStampWeights: EVEN_AGE_STAMP_WEIGHTS,
+      ageStampRamp: AGE_STAMP_RAMP_ROLL,
       mutationChance: 0.5,
       region: {
         fullSizeChance: 0.5,
@@ -2165,6 +2253,7 @@ export const RANDOMIZER_CONFIG = {
       // flooded the grid within 300 steps, and inverted seeds flooded
       // Bacteria and Diamoeba, so densities flip with inversion.
       organic: {
+        ageStamp: ORGANIC_AGE_STAMP,
         microbeSeeds: {
           amoeba: {
             clusterChance: 0.6,
@@ -2184,7 +2273,8 @@ export const RANDOMIZER_CONFIG = {
       },
       kaleidoscope: {
         ageStampWeights: {
-          none: 0.6, radial: 0.4, random: 0, horizontal: 0, vertical: 0, diagonal: 0,
+          none: 0.5, radial: 0.5, random: 0, horizontal: 0, vertical: 0, diagonal: 0,
+          'smooth-noise': 0, angular: 0, pattern: 0,
         },
         // Kaleidoscope box survey: seeds at 40% and 60% scale grew a crisp
         // picture or a mandala under 91-94% of Geometric's rules on every
@@ -2220,7 +2310,8 @@ export const RANDOMIZER_CONFIG = {
         // speckle it and radial ones ring it, which shows best under a
         // looped Age (left to the roll).
         circleAgeStampWeights: {
-          none: 0, random: 0.7, radial: 0.3, horizontal: 0, vertical: 0, diagonal: 0,
+          none: 0, random: 0.5, radial: 0.5, horizontal: 0, vertical: 0, diagonal: 0,
+          'smooth-noise': 0, angular: 0, pattern: 0,
         },
       },
       // Structured seed survey (9 Geometric presets, 30 generated Geometric
@@ -2272,6 +2363,7 @@ export const RANDOMIZER_CONFIG = {
       // often 3,000; under 42% land was gone by 2,000-3,000, scale 12 or 50%
       // merged into one or two bodies, and scale 72 left one or two islands.
       islands: {
+        ageStamp: ISLANDS_AGE_STAMP,
         smallIslandRuleIds: ['sedimental'],
         smallDensityRange: [28, 36],
         smallScaleRange: [14, 40],
@@ -2379,6 +2471,7 @@ export const RANDOMIZER_CONFIG = {
         evenGridShapeSides: [5, 7],
         ageStampWeights: {
           none: 1, radial: 0, random: 0, horizontal: 0, vertical: 0, diagonal: 0,
+          'smooth-noise': 0, angular: 0, pattern: 0,
         },
         seedKindWeights: {
           tiny: 0.5, outline: 0.3, nested: 0.1, boxMesh: 0.1, gridMesh: 0, lines: 0,
@@ -2788,9 +2881,8 @@ export const RANDOMIZER_CONFIG = {
     },
     seed: {
       presetWeightByPattern: { noise: 1, 'plane-bands': 1, lattice: 1, shape: 1 },
-      ageStampWeights: {
-        none: 0.5, random: 0.1, horizontal: 0.1, vertical: 0.1, diagonal: 0.1, radial: 0.1,
-      },
+      ageStampWeights: EVEN_AGE_STAMP_WEIGHTS,
+      ageStampRamp: AGE_STAMP_RAMP_ROLL,
       mutationChance: 0.5,
       region: {
         fullSizeChance: 0.5,
@@ -2799,14 +2891,19 @@ export const RANDOMIZER_CONFIG = {
       },
       kaleidoscope: {
         ageStampWeights: {
-          none: 0.6, radial: 0.4, random: 0, horizontal: 0, vertical: 0, diagonal: 0,
+          none: 0.5, radial: 0.5, random: 0, horizontal: 0, vertical: 0, diagonal: 0,
+          'smooth-noise': 0, angular: 0, pattern: 0,
         },
+      },
+      organic: {
+        ageStamp: ORGANIC_AGE_STAMP,
       },
       // Growth rings come from age alone; a stamp on a few seed cells adds
       // nothing.
       crystal: {
         ageStampWeights: {
           none: 1, radial: 0, random: 0, horizontal: 0, vertical: 0, diagonal: 0,
+          'smooth-noise': 0, angular: 0, pattern: 0,
         },
       },
       // After the first burst, noise seeds converge on one look; a symmetric
@@ -2825,6 +2922,7 @@ export const RANDOMIZER_CONFIG = {
         // A stamp on a few seed cells is gone after the first step.
         ageStampWeights: {
           none: 1, radial: 0, random: 0, horizontal: 0, vertical: 0, diagonal: 0,
+          'smooth-noise': 0, angular: 0, pattern: 0,
         },
       },
     },

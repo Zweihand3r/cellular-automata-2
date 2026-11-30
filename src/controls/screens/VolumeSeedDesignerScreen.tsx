@@ -5,12 +5,7 @@ import {
   Grid2x2Check,
 } from 'lucide-react';
 import {
-  SEED_AGE_STAMP_OPTIONS,
-  type SeedAgeStampMode,
-} from '../../constants/seedOptions';
-import {
   getVolumeSeedPattern,
-  isVolumeSeedStochastic,
   VOLUME_SEED_PATTERN_OPTIONS,
 } from '../../simulation/volume/seeding/volumeSeedPatterns';
 import {
@@ -39,6 +34,7 @@ import {
   PanelScreenInset,
 } from '../components/layout/PanelScreen';
 import { PanelScreenHeader } from '../components/layout/PanelScreenHeader';
+import { SeedAgeStampControls } from '../components/domain/seeding/SeedAgeStampControls';
 import { SeedValueControl } from '../components/domain/seeding/SeedValueControl';
 import { Select } from '../components/ui/select/Select';
 import { Slider } from '../components/ui/Slider';
@@ -123,6 +119,12 @@ export function VolumeSeedDesignerScreen({
   const setSeedAgeStampMode = useVolumeInstrumentStore(
     (state) => state.setSeedAgeStampMode,
   );
+  const seedAgeStampRamp = useVolumeInstrumentStore(
+    (state) => state.seedAgeStampRamp,
+  );
+  const setSeedAgeStampRamp = useVolumeInstrumentStore(
+    (state) => state.setSeedAgeStampRamp,
+  );
   const setSeedInspectionAxis = useVolumeInstrumentStore(
     (state) => state.setSeedInspectionAxis,
   );
@@ -138,10 +140,7 @@ export function VolumeSeedDesignerScreen({
   const setSeedValue = useVolumeInstrumentStore(
     (state) => state.setSeedValue,
   );
-  const isStochastic = isVolumeSeedStochastic(
-    seedPatternId,
-    seedAgeStampMode,
-  );
+  const isStochastic = getVolumeSeedPattern(seedPatternId).stochastic;
   const visiblePresets = showCurrentModeOnly
     ? VOLUME_SEED_PRESETS.filter(
         (preset) => preset.patternId === seedPatternId,
@@ -231,23 +230,21 @@ export function VolumeSeedDesignerScreen({
             onChange={setSeedInverted}
           />
 
-          <ControlFieldRow
+          <SeedAgeStampControls
             label={(
               <VolumeControlLockLabel
                 label="Age stamp"
                 target="seedAgeStamp"
               />
             )}
-          >
-            <Select
-              ariaLabel="3D seed designer age stamp"
-              options={SEED_AGE_STAMP_OPTIONS}
-              value={seedAgeStampMode}
-              onChange={(value) => (
-                setSeedAgeStampMode(value as SeedAgeStampMode)
-              )}
-            />
-          </ControlFieldRow>
+            mode={seedAgeStampMode}
+            ramp={seedAgeStampRamp}
+            seedValue={seedValue}
+            onModeChange={setSeedAgeStampMode}
+            onRampChange={setSeedAgeStampRamp}
+            onSeedValueChange={setSeedValue}
+            onSeedValueReroll={randomizeSeedValue}
+          />
 
           <VolumeSeedLineageStampControl hideWhenSingleLineage />
 

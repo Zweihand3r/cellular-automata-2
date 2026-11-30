@@ -1,5 +1,6 @@
 import type {
   SeedAgeStampMode,
+  SeedAgeStampRamp,
 } from '../../../constants/seedOptions';
 import type {
   SeedParameter,
@@ -73,6 +74,7 @@ export type VolumeSeedPreset = {
 
 export type VolumeSeedSettings = {
   ageStampMode: SeedAgeStampMode;
+  ageStampRamp: SeedAgeStampRamp;
   inverted: boolean;
   parameters: SeedParameterValues;
   patternId: VolumeSeedPatternId;

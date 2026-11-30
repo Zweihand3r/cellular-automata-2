@@ -1,7 +1,12 @@
 import {
   DEFAULT_SEED_LINEAGE_STAMP_MODE,
   type SeedAgeStampMode,
+  type SeedAgeStampRamp,
 } from '../../constants/seedOptions';
+import {
+  clampSeedAgeStampRamp,
+  seedAgeStampUsesSeedValue,
+} from '../../simulation/seeding/seedAgeStamp';
 import type { PatternId } from '../../constants/patterns/patternDefinitions';
 import type { GridMetrics } from '../../simulation/engine/engineTypes';
 import {
@@ -29,7 +34,7 @@ import {
   DEFAULT_SEED_SETTINGS,
   getDefaultSeedParameters,
   getSeedPattern,
-  isSeedPatternStochastic,
+  isSeedStochastic,
 } from '../../simulation/seeding/seedPatterns';
 import type {
   ImageSeedInterpretation,
@@ -65,6 +70,7 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
   seedRegion: DEFAULT_SEED_SETTINGS.region,
   seedValue: initialSeedValue,
   seedAgeStampMode: DEFAULT_SEED_SETTINGS.ageStampMode,
+  seedAgeStampRamp: DEFAULT_SEED_SETTINGS.ageStampRamp,
   seedLineageStampMode: DEFAULT_SEED_LINEAGE_STAMP_MODE,
   seedInverted: DEFAULT_SEED_SETTINGS.inverted,
   imageSeedAsset: null,
@@ -113,10 +119,17 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
   rerollSeed: () => {
     const currentState = get();
 
-    if (
-      currentState.seedModeId === 'image'
-      || currentState.seedModeId === 'fixed'
-    ) {
+    if (currentState.seedModeId === 'image') {
+      void currentState.applyCurrentSeed();
+      return;
+    }
+
+    // Fixed patterns take their seed value only for seeded age stamps.
+    if (currentState.seedModeId === 'fixed') {
+      if (seedAgeStampUsesSeedValue(currentState.seedAgeStampMode)) {
+        set({ seedValue: createSeedValue() });
+      }
+
       void currentState.applyCurrentSeed();
       return;
     }
@@ -124,7 +137,11 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
     set((state) => ({
       lineageEncoding: 'indexed',
       seedApplyToken: state.seedApplyToken + 1,
-      seedValue: isSeedPatternStochastic(state.seedPatternId, state.seedParameters)
+      seedValue: isSeedStochastic(
+        state.seedPatternId,
+        state.seedParameters,
+        state.seedAgeStampMode,
+      )
         ? createSeedValue()
         : state.seedValue,
     }));
@@ -134,11 +151,15 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
     const state = get();
 
     if (state.seedModeId === 'image' || state.seedModeId === 'fixed') {
-      void state.applyCurrentSeed();
+      state.rerollSeed();
       return;
     }
 
-    if (isSeedPatternStochastic(state.seedPatternId, state.seedParameters)) {
+    if (isSeedStochastic(
+      state.seedPatternId,
+      state.seedParameters,
+      state.seedAgeStampMode,
+    )) {
       state.rerollSeed();
       return;
     }
@@ -192,6 +213,7 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
       state.gridMetrics,
       state.seedRegion,
       state.seedAgeStampMode,
+      state.seedAgeStampRamp,
       state.seedInverted,
     );
 
@@ -209,6 +231,7 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
       state.gridMetrics,
       state.seedRegion,
       state.seedAgeStampMode,
+      state.seedAgeStampRamp,
       state.seedInverted,
     );
 
@@ -299,6 +322,9 @@ export const createSeedSlice: InstrumentSliceCreator<SeedSlice> = (
   },
   setSeedAgeStampMode: (seedAgeStampMode) => {
     set({ seedAgeStampMode });
+  },
+  setSeedAgeStampRamp: (seedAgeStampRamp) => {
+    set({ seedAgeStampRamp: clampSeedAgeStampRamp(seedAgeStampRamp) });
   },
   setSeedLineageStampMode: (seedLineageStampMode) => {
     set({ seedLineageStampMode });
@@ -434,6 +460,7 @@ function createSeedSettingsFromPreset(
   gridMetrics: GridMetrics,
   currentRegion: SeedRegion,
   ageStampMode: SeedAgeStampMode,
+  ageStampRamp: SeedAgeStampRamp,
   inverted: boolean,
 ): SeedSettings {
   const region = clampSeedRegion(
@@ -447,6 +474,7 @@ function createSeedSettingsFromPreset(
 
   return {
     ageStampMode,
+    ageStampRamp,
     inverted,
     patternId: preset.patternId,
     region,
@@ -463,6 +491,7 @@ function createSeedStatePatch(settings: SeedSettings) {
   return {
     seedModeId: settings.patternId,
     seedAgeStampMode: settings.ageStampMode,
+    seedAgeStampRamp: settings.ageStampRamp,
     seedInverted: settings.inverted,
     seedPatternId: settings.patternId,
     seedParameters: settings.parameters,

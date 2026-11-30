@@ -8,7 +8,10 @@ import type {
 import type { CellSizingSettings } from '../../../constants/cellSizing';
 import type { SceneShadowQuality } from '../../../constants/scene';
 import type { TrailOnset, VisualLayers } from '../../../constants/visualLayers';
-import type { SeedAgeStampMode } from '../../../constants/seedOptions';
+import type {
+  SeedAgeStampMode,
+  SeedAgeStampRamp,
+} from '../../../constants/seedOptions';
 import type {
   CompiledAgeGradient,
   CompiledGradient,
@@ -52,6 +55,7 @@ export type VolumeEngineSettings = {
   seedValue: string;
   selectedLineageId: number;
   seedAgeStampMode: SeedAgeStampMode;
+  seedAgeStampRamp: SeedAgeStampRamp;
   seedDesignerPreviewActive: boolean;
   seedInverted: boolean;
   seedInspectionAxis: VolumeSeedInspectionAxis;

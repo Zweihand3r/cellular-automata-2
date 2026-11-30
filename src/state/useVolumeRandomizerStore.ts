@@ -45,7 +45,10 @@ import {
   createFocusVolumeRulePatch,
   createRandomVolumeRuleForCurrentNeighborhoodPatch,
 } from './volumeRandomizer/volumeRuleRandomizer';
-import { createFocusVolumeSeedPatch } from './volumeRandomizer/volumeSeedRandomizer';
+import {
+  createFocusVolumeSeedPatch,
+  createVolumeSeedAgeStampRampPatch,
+} from './volumeRandomizer/volumeSeedRandomizer';
 import {
   applyModesToCellSizing,
   followGradientSizingModes,
@@ -451,8 +454,14 @@ function rollVolumeSeedSection(
   locks: VolumeRandomizerLocks,
   focus: VolumeRandomizerFocus,
 ) {
-  applyVolumeInstrumentRandomizerPatch('seed-randomizer', (state) =>
-    createFocusVolumeSeedPatch(state, locks, focus));
+  applyVolumeInstrumentRandomizerPatch('seed-randomizer', (state) => {
+    const seedPatch = createFocusVolumeSeedPatch(state, locks, focus);
+
+    return {
+      ...seedPatch,
+      ...createVolumeSeedAgeStampRampPatch({ ...state, ...seedPatch }, locks, focus),
+    };
+  });
 }
 
 function rollVolumeVisualSection(

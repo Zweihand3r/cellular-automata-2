@@ -2,6 +2,7 @@ import type { Lineage } from '../../constants/lineages';
 import type { SceneShadowQuality } from '../../constants/scene';
 import type {
   SeedAgeStampMode,
+  SeedAgeStampRamp,
   SeedLineageStampMode,
 } from '../../constants/seedOptions';
 import type { VolumeRulePreset } from '../../constants/volumeRulePresets';
@@ -82,6 +83,7 @@ export type VolumeInstrumentState = {
   selectedLineageId: number;
   seedApplyToken: number;
   seedAgeStampMode: SeedAgeStampMode;
+  seedAgeStampRamp: SeedAgeStampRamp;
   seedDesignerPreviewActive: boolean;
   seedDesignerPreviewWasPlaying: boolean | null;
   seedInverted: boolean;
@@ -170,6 +172,7 @@ export type VolumeInstrumentActions = {
   setMonoColorEnabled: (monoColorEnabled: boolean) => void;
   setNeighborhoodId: (neighborhoodId: VolumeNeighborhoodId) => void;
   setSeedAgeStampMode: (seedAgeStampMode: SeedAgeStampMode) => void;
+  setSeedAgeStampRamp: (seedAgeStampRamp: SeedAgeStampRamp) => void;
   setSeedInverted: (seedInverted: boolean) => void;
   setSeedInspectionAxis: (
     seedInspectionAxis: VolumeSeedInspectionAxis,

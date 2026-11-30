@@ -28,6 +28,7 @@ import type {
 } from '../../simulation/patterns/fixedPattern';
 import type {
   SeedAgeStampMode,
+  SeedAgeStampRamp,
   SeedLineageStampMode,
 } from '../../constants/seedOptions';
 import type {
@@ -130,6 +131,7 @@ export type FlatInstrumentSnapshotState = {
   seedRegion: SeedRegion;
   seedValue: string;
   seedAgeStampMode: SeedAgeStampMode;
+  seedAgeStampRamp: SeedAgeStampRamp;
   seedLineageStampMode: SeedLineageStampMode;
   seedInverted: boolean;
   backgroundColor: string;
@@ -201,6 +203,7 @@ export type VolumeInstrumentSnapshotState = {
   seedRegion: VolumeSeedRegion;
   seedValue: string;
   seedAgeStampMode: SeedAgeStampMode;
+  seedAgeStampRamp: SeedAgeStampRamp;
   seedLineageStampMode: SeedLineageStampMode;
   seedInverted: boolean;
   lineages: Lineage[];

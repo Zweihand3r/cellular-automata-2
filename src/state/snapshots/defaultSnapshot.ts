@@ -137,6 +137,7 @@ export const DEFAULT_INSTRUMENT_SNAPSHOT: FlatInstrumentSnapshot = {
     seedRegion: { ...INITIAL_SEED_REGION },
     seedValue: DEFAULT_SEED_SETTINGS.seedValue,
     seedAgeStampMode: DEFAULT_SEED_SETTINGS.ageStampMode,
+    seedAgeStampRamp: { ...DEFAULT_SEED_SETTINGS.ageStampRamp },
     seedLineageStampMode: DEFAULT_SEED_LINEAGE_STAMP_MODE,
     seedInverted: DEFAULT_SEED_SETTINGS.inverted,
     backgroundColor: CANONICAL_STARTUP_VISUAL_PRESET.backgroundColor,

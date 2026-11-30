@@ -18,6 +18,7 @@ import {
 } from '../../constants/lineages';
 import {
   DEFAULT_SEED_AGE_STAMP_MODE,
+  DEFAULT_SEED_AGE_STAMP_RAMP,
   DEFAULT_SEED_LINEAGE_STAMP_MODE,
 } from '../../constants/seedOptions';
 import {
@@ -119,6 +120,7 @@ VolumeInstrumentSnapshot = {
     seedRegion: createFullVolumeSeedRegion(DEFAULT_VOLUME_GRID),
     seedValue: 'origin',
     seedAgeStampMode: DEFAULT_SEED_AGE_STAMP_MODE,
+    seedAgeStampRamp: { ...DEFAULT_SEED_AGE_STAMP_RAMP },
     seedLineageStampMode: DEFAULT_SEED_LINEAGE_STAMP_MODE,
     seedInverted: false,
     lineages: DEFAULT_LINEAGES.map((lineage) => ({ ...lineage })),
@@ -213,6 +215,7 @@ export function createVolumeInstrumentSnapshot(
       seedRegion: { ...state.seedRegion },
       seedValue: state.seedValue,
       seedAgeStampMode: state.seedAgeStampMode,
+      seedAgeStampRamp: { ...state.seedAgeStampRamp },
       seedLineageStampMode: state.seedLineageStampMode,
       seedInverted: state.seedInverted,
       lineages: state.lineages.map((lineage) => ({ ...lineage })),
@@ -330,6 +333,7 @@ export function createVolumeInstrumentSnapshotPatch(
     seedRegion,
     seedValue: snapshot.state.seedValue,
     seedAgeStampMode: snapshot.state.seedAgeStampMode,
+    seedAgeStampRamp: { ...snapshot.state.seedAgeStampRamp },
     seedLineageStampMode: snapshot.state.seedLineageStampMode,
     seedInverted: snapshot.state.seedInverted,
     lineages,

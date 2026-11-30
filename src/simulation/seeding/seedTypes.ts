@@ -1,5 +1,8 @@
 import type { GridMetrics } from '../engine/engineTypes';
-import type { SeedAgeStampMode } from '../../constants/seedOptions';
+import type {
+  SeedAgeStampMode,
+  SeedAgeStampRamp,
+} from '../../constants/seedOptions';
 import type { FixedPatternSettings } from '../patterns/fixedPattern';
 
 export type SeedPatternId =
@@ -17,6 +20,7 @@ export type SeedParameterValues = Record<string, SeedParameterValue>;
 
 export type SeedSettings = {
   ageStampMode: SeedAgeStampMode;
+  ageStampRamp: SeedAgeStampRamp;
   inverted: boolean;
   patternId: SeedPatternId;
   region: SeedRegion;
@@ -58,6 +62,7 @@ export type ImageSeedSettings = {
 
 export type FixedPatternSeedSettings = FixedPatternSettings & {
   ageStampMode: SeedAgeStampMode;
+  ageStampRamp: SeedAgeStampRamp;
   seedValue: string;
 };
 

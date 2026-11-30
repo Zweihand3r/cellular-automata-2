@@ -13,6 +13,7 @@ import {
   createRandomizedSeedSettings,
   type SeedRandomizerTarget,
 } from '../../simulation/seeding/seedPresetRandomizer';
+import { rollSeedAgeStampRamp } from '../../simulation/seeding/seedAgeStampRandomizer';
 import { getSeedPattern } from '../../simulation/seeding/seedPatterns';
 import { SEED_PRESETS } from '../../simulation/seeding/seedPresets';
 import {
@@ -25,7 +26,10 @@ import {
   getRuleNeighborhoodId,
 } from '../../simulation/rules/ruleNeighborhood';
 import { resolveConfiguredSeedLineageEncoding } from '../../simulation/seeding/seedLineages';
-import type { SeedAgeStampMode } from '../../constants/seedOptions';
+import {
+  DEFAULT_SEED_AGE_STAMP_RAMP,
+  type SeedAgeStampMode,
+} from '../../constants/seedOptions';
 import type {
   SeedParameterValues,
   SeedPreset,
@@ -760,10 +764,13 @@ function createIslandsSeedPatch(
             );
 
   return createPresetPoolSeedPatch(state, locks, [preset], {
+    ageStampWeights: config.ageStamp.weights,
     mutationChance: 0,
     region: createFullSeedRegion(state.gridMetrics),
   });
 }
+
+const ORGANIC_AGE_STAMP_WEIGHTS = RANDOMIZER_CONFIG['2d'].seed.organic.ageStamp.weights;
 
 // Organic seeds clustered noise. Domain rules leave out Cloud Gaps, and the
 // microbe presets Organic shares take their own seeds (`seed.organic`).
@@ -791,6 +798,7 @@ function createOrganicSeedPatch(
     shaped
       ? (domainRules ? ORGANIC_DOMAIN_SHAPED_SEED_PRESETS : ORGANIC_SHAPED_SEED_PRESETS)
       : (domainRules ? ORGANIC_DOMAIN_SEED_PRESETS : ORGANIC_SEED_PRESETS),
+    { ageStampWeights: ORGANIC_AGE_STAMP_WEIGHTS },
   );
 }
 
@@ -813,6 +821,7 @@ function createOrganicMicrobeSeedPatch(
       })));
 
     return createPresetPoolSeedPatch(state, locks, presets, {
+      ageStampWeights: ORGANIC_AGE_STAMP_WEIGHTS,
       mutationChance: 0,
       region: createFullSeedRegion(state.gridMetrics),
     });
@@ -829,6 +838,7 @@ function createOrganicMicrobeSeedPatch(
   }));
 
   return createPresetPoolSeedPatch(state, locks, [preset], {
+    ageStampWeights: ORGANIC_AGE_STAMP_WEIGHTS,
     mutationChance: 0,
     region: createCentredSeedRegion(
       state.gridMetrics,
@@ -1379,6 +1389,7 @@ function createPresetPoolSeedPatch(
       locks,
       options.ageStampWeights,
     ),
+    ageStampRamp: resolveRandomSeedAgeStampRamp(state, locks),
     gridMetrics: state.gridMetrics,
     inverted: state.seedInverted,
     mutationChance: options.mutationChance,
@@ -1507,6 +1518,48 @@ function resolveRandomSeedAgeStampMode(
     : pickRandomSeedAgeStampMode(weights);
 }
 
+// Rolled after the visual, since the ramp depends on whether Age loops; a
+// locked age stamp keeps its ramp.
+export function createSeedAgeStampRampPatch(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+  focus: InstrumentRandomizerFocus,
+): Partial<InstrumentState> {
+  return locks.seedAgeStamp
+    ? {}
+    : {
+        seedAgeStampRamp: rollSeedAgeStampRamp(
+          state.seedAgeStampMode,
+          state.ageLoop,
+          RANDOMIZER_CONFIG['2d'].seed.ageStampRamp,
+          getFocusAgeStampConfig(focus)?.unrepeatedModes,
+        ),
+      };
+}
+
+// Focuses with their own age stamp mix (Organic, Islands); others use
+// `seed.ageStampWeights`.
+function getFocusAgeStampConfig(focus: InstrumentRandomizerFocus) {
+  const { seed } = RANDOMIZER_CONFIG['2d'];
+
+  return focus === 'organic'
+    ? seed.organic.ageStamp
+    : focus === 'islands'
+      ? seed.islands.ageStamp
+      : undefined;
+}
+
+// The age stamp lock covers its ramp; a rolled stamp starts from the plain
+// ramp until `createSeedAgeStampRampPatch` rolls one.
+function resolveRandomSeedAgeStampRamp(
+  state: InstrumentState,
+  locks: RandomizerLocks,
+) {
+  return locks.seedAgeStamp
+    ? state.seedAgeStampRamp
+    : DEFAULT_SEED_AGE_STAMP_RAMP;
+}
+
 function resolveSeedRandomizerTarget(
   state: InstrumentState,
   locks: RandomizerLocks,
@@ -1533,6 +1586,7 @@ function createSeedStatePatch(settings: SeedSettings) {
   return {
     seedModeId: settings.patternId,
     seedAgeStampMode: settings.ageStampMode,
+    seedAgeStampRamp: settings.ageStampRamp,
     seedInverted: settings.inverted,
     seedPatternId: settings.patternId,
     seedRegion: settings.region,
@@ -1563,6 +1617,7 @@ function createFixedSeedRandomizerPatch(
   return {
     ...createCurrentSeedReapplyPatch(state),
     seedAgeStampMode: resolveRandomSeedAgeStampMode(state, locks),
+    seedAgeStampRamp: resolveRandomSeedAgeStampRamp(state, locks),
   };
 }
 

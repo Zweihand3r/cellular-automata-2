@@ -1,0 +1,42 @@
+.compact-seed-age-stamp-control {
+  min-width: 0;
+}
+
+.compact-seed-age-stamp-actions {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.compact-seed-age-stamp-actions > .seed-age-stamp-select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.seed-age-stamp-icon-button.control-button {
+  width: var(--control-height-small);
+  min-width: var(--control-height-small);
+  padding: 0;
+}
+
+.seed-age-stamp-popover {
+  width: min(292px, calc(100vw - 16px));
+}
+
+.seed-age-stamp-popover-heading {
+  color: var(--text-control);
+  font-size: var(--control-label-size);
+  font-weight: var(--control-label-weight);
+}
+
+.seed-age-stamp-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--control-gap-md);
+}
+
+.seed-age-stamp-row.is-disabled > span {
+  opacity: 0.52;
+}

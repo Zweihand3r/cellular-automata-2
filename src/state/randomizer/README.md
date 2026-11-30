@@ -44,6 +44,28 @@ recover. Fixed/image retention, region clamping, parameter
 mutation/stabilization, and application remain in their owners. Per-call
 `mutationChance` overrides remain supported; Islands passes 0.
 
+Age stamps: `seed.ageStampWeights` gives every mode, None included, equal
+weight in both instruments' default tables; focus tables keep their own
+(Kaleidoscope None or Radial evenly, since other modes break its symmetry;
+Geometric, Crystal, and Fractals always None, as a stamp on a few cells is
+gone at once). Organic (both instruments) and Islands keep to soft stamps
+(`seed.organic.ageStamp`, `seed.islands.ageStamp`): Smooth noise leads,
+per-cell Noise is rarer since it shimmers on cells that hold still, and
+Horizontal, Vertical, and Diagonal sweep one screen-wide gradient that never
+repeats (`unrepeatedModes`), since stripes read as man-made. Organic also
+takes Radial, as growth rings or ripples on its centred specimens and shaped
+seeds, evenly with Noise; Islands leaves it out, since rings from the screen
+centre cut across unrelated islands. Neither takes Angular or Follow mode.
+The seed roll picks the mode; the ramp waits until the visual
+has settled the Age loop (`createSeedAgeStampRampPatch` after the visual in a
+full roll, after the seed in a Seed section roll, and the Volume twins).
+`seed.ageStampRamp` then rolls Reverse, Repeats, and Range from its looped or
+unlooped table: looped Age favours repeats (moving ripples) at full Range;
+unlooped Age keeps repeats rare and sometimes takes a partial Range so the
+gradient lasts. Noise takes only Range; None keeps the plain ramp. A visual
+section roll leaves the seed's ramp alone. The age stamp lock keeps both
+mode and ramp.
+
 Variant is tied to Mode in both instruments ([lockPolicy.ts](lockPolicy.ts) and
 its Volume twin): locking Variant also locks Mode at once, and unlocking Mode
 also unlocks Variant. With Image or Fixed seeds, or a pattern without variants,
@@ -377,7 +399,7 @@ and some profiles only write presets in a neighbourhood (domain in Moore 8).
   rectangle or diamond under a locked area layout) in a box
   the size of the sun, each side keeping the grid's odd/even parity, which
   starts the sun whole. Its cells would otherwise share one age, so it
-  carries a random (70%) or radial (30%) age stamp
+  carries a random or radial age stamp (evenly)
   (`seed.regions.circleAgeStampWeights`), which speckles or rings the sun
   and shows best under a looped Age; the look's loop is left to the roll.
   Outline and concentric circles left gaps inside the

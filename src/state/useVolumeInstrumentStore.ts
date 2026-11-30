@@ -20,8 +20,10 @@ import {
 } from '../constants/lineages';
 import {
   DEFAULT_SEED_AGE_STAMP_MODE,
+  DEFAULT_SEED_AGE_STAMP_RAMP,
   DEFAULT_SEED_LINEAGE_STAMP_MODE,
 } from '../constants/seedOptions';
+import { clampSeedAgeStampRamp } from '../simulation/seeding/seedAgeStamp';
 import {
   applyGradientDistributionPreset,
   clampPosition,
@@ -144,6 +146,7 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   selectedLineageId: 0,
   seedApplyToken: 0,
   seedAgeStampMode: DEFAULT_SEED_AGE_STAMP_MODE,
+  seedAgeStampRamp: DEFAULT_SEED_AGE_STAMP_RAMP,
   seedDesignerPreviewActive: false,
   seedDesignerPreviewWasPlaying: null,
   seedInverted: false,
@@ -609,6 +612,9 @@ export const useVolumeInstrumentStore = create<VolumeInstrumentStore>((set) => (
   },
   setSeedAgeStampMode: (seedAgeStampMode) => {
     set({ seedAgeStampMode });
+  },
+  setSeedAgeStampRamp: (seedAgeStampRamp) => {
+    set({ seedAgeStampRamp: clampSeedAgeStampRamp(seedAgeStampRamp) });
   },
   setSeedInverted: (seedInverted) => {
     set({ seedInverted });

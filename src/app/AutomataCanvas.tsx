@@ -127,6 +127,7 @@ export function AutomataCanvas() {
   const seedRegion = useInstrumentStore((state) => state.seedRegion);
   const seedValue = useInstrumentStore((state) => state.seedValue);
   const seedAgeStampMode = useInstrumentStore((state) => state.seedAgeStampMode);
+  const seedAgeStampRamp = useInstrumentStore((state) => state.seedAgeStampRamp);
   const seedLineageStampMode = useInstrumentStore((state) => state.seedLineageStampMode);
   const seedInverted = useInstrumentStore((state) => state.seedInverted);
   const imageSeedAsset = useInstrumentStore((state) => state.imageSeedAsset);
@@ -222,6 +223,7 @@ export function AutomataCanvas() {
   const patternSeedSettings = useMemo(
     () => ({
       ageStampMode: seedAgeStampMode,
+      ageStampRamp: seedAgeStampRamp,
       inverted: seedInverted,
       patternId: seedPatternId,
       parameters: seedParameters,
@@ -230,6 +232,7 @@ export function AutomataCanvas() {
     }),
     [
       seedAgeStampMode,
+      seedAgeStampRamp,
       seedInverted,
       seedParameters,
       seedPatternId,
@@ -260,6 +263,7 @@ export function AutomataCanvas() {
         settings: {
           ...fixedSeedPattern,
           ageStampMode: seedAgeStampMode,
+          ageStampRamp: seedAgeStampRamp,
           seedValue,
         },
       };
@@ -282,6 +286,7 @@ export function AutomataCanvas() {
     seedLineageIds,
     seedModeId,
     seedAgeStampMode,
+    seedAgeStampRamp,
     seedValue,
   ]);
   const seedSourceAvailable =

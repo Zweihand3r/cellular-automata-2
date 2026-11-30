@@ -153,6 +153,9 @@ function stampPatternInstance({
         localX,
         localY,
         mode: settings.ageStampMode,
+        // Follow mode steps from one placed copy to the next.
+        patternStep: () => instance.index,
+        ramp: settings.ageStampRamp,
         seedValue: settings.seedValue,
       });
       const [highByte, lowByte] = packSeedPhase(phase);

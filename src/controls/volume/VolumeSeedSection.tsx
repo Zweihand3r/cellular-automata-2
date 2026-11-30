@@ -1,9 +1,5 @@
 import { Grid2x2Check, Sprout } from 'lucide-react';
 import {
-  SEED_AGE_STAMP_OPTIONS,
-  type SeedAgeStampMode,
-} from '../../constants/seedOptions';
-import {
   getVolumeSeedPattern,
   isVolumeSeedStochastic,
   VOLUME_SEED_PATTERN_OPTIONS,
@@ -22,6 +18,7 @@ import {
 } from '../components/ui/ButtonGroup';
 import { CollapsibleSection } from '../components/layout/CollapsibleSection';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
+import { SeedAgeStampControls } from '../components/domain/seeding/SeedAgeStampControls';
 import { SeedRegionShortcutControls } from '../components/domain/seeding/SeedRegionShortcutControls';
 import { VOLUME_SEED_PATTERN_SHORT_OPTIONS } from '../components/domain/seeding/seedControlOptions';
 import { SeedPresetMenu } from '../components/domain/seeding/SeedPresetMenu';
@@ -51,6 +48,18 @@ export function VolumeSeedSection({
   const seedAgeStampMode = useVolumeInstrumentStore(
     (state) => state.seedAgeStampMode,
   );
+  const seedAgeStampRamp = useVolumeInstrumentStore(
+    (state) => state.seedAgeStampRamp,
+  );
+  const setSeedAgeStampRamp = useVolumeInstrumentStore(
+    (state) => state.setSeedAgeStampRamp,
+  );
+  const beginSeedParameterPreview = useVolumeInstrumentStore(
+    (state) => state.beginSeedParameterPreview,
+  );
+  const endSeedParameterPreview = useVolumeInstrumentStore(
+    (state) => state.endSeedParameterPreview,
+  );
   const seedInverted = useVolumeInstrumentStore(
     (state) => state.seedInverted,
   );
@@ -60,6 +69,10 @@ export function VolumeSeedSection({
   const applySeed = useVolumeInstrumentStore((state) => state.applySeed);
   const reseedVolume = useVolumeInstrumentStore(
     (state) => state.reseedVolume,
+  );
+  const seedValue = useVolumeInstrumentStore((state) => state.seedValue);
+  const setSeedValue = useVolumeInstrumentStore(
+    (state) => state.setSeedValue,
   );
   const selectSeedPattern = useVolumeInstrumentStore(
     (state) => state.selectSeedPattern,
@@ -211,24 +224,33 @@ export function VolumeSeedSection({
         }}
       />
 
-      <ControlFieldRow
+      <SeedAgeStampControls
         label={(
           <VolumeControlLockLabel
             label="Age stamp"
             target="seedAgeStamp"
           />
         )}
-      >
-        <Select
-          ariaLabel="Volume seed age stamp"
-          options={SEED_AGE_STAMP_OPTIONS}
-          value={seedAgeStampMode}
-          onChange={(value) => {
-            setSeedAgeStampMode(value as SeedAgeStampMode);
-            applySeed();
-          }}
-        />
-      </ControlFieldRow>
+        mode={seedAgeStampMode}
+        ramp={seedAgeStampRamp}
+        seedValue={seedValue}
+        variant="compact"
+        onInteractionEnd={endSeedParameterPreview}
+        onInteractionStart={beginSeedParameterPreview}
+        onModeChange={(mode) => {
+          setSeedAgeStampMode(mode);
+          applySeed();
+        }}
+        onRampChange={(ramp) => {
+          setSeedAgeStampRamp(ramp);
+          applySeed();
+        }}
+        onSeedValueChange={(nextSeedValue) => {
+          setSeedValue(nextSeedValue);
+          applySeed();
+        }}
+        onSeedValueReroll={reseedVolume}
+      />
 
       <div className={`seed-actions ${showsReroll ? 'has-reroll' : ''}`}>
         <ButtonGroup

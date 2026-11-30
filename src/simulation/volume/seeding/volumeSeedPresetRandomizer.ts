@@ -1,6 +1,7 @@
 import { RANDOMIZER_CONFIG } from '../../../constants/randomizerConfig';
 import type {
   SeedAgeStampMode,
+  SeedAgeStampRamp,
 } from '../../../constants/seedOptions';
 import type {
   VolumeGridDimensions,
@@ -58,6 +59,7 @@ export type VolumeSeedRandomizerTarget = {
 
 type RandomizedVolumeSeedSettingsOptions = {
   ageStampMode: SeedAgeStampMode;
+  ageStampRamp: SeedAgeStampRamp;
   dimensions: VolumeGridDimensions;
   inverted: boolean;
   mutationChance?: number;
@@ -73,6 +75,7 @@ type ResolvedVolumeSeedPreset = {
 
 export function createRandomizedVolumeSeedSettings({
   ageStampMode,
+  ageStampRamp,
   dimensions,
   inverted,
   mutationChance = RANDOMIZER_CONFIG['3d'].seed.mutationChance,
@@ -117,6 +120,7 @@ export function createRandomizedVolumeSeedSettings({
 
   return {
     ageStampMode,
+    ageStampRamp,
     inverted,
     parameters: clampVolumeSeedParameters(
       preset.patternId,

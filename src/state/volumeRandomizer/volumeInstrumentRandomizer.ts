@@ -5,6 +5,7 @@ import { createFocusVolumeRulePatch } from './volumeRuleRandomizer';
 import {
   createFocusVolumeSeedPatch,
   createLockedVolumeSeedPatch,
+  createVolumeSeedAgeStampRampPatch,
 } from './volumeSeedRandomizer';
 import type {
   VolumeRandomizerFocus,
@@ -53,6 +54,11 @@ export function createRandomVolumeInstrumentPatch(
       focus,
       visualFamilyPlan,
     ));
+  }
+
+  // The ramp waits for the visual, which settles whether Age loops.
+  if (!locks.seed) {
+    applyPatch(createVolumeSeedAgeStampRampPatch(workingState, locks, focus));
   }
 
   return patch;

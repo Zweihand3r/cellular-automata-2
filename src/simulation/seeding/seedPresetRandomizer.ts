@@ -1,5 +1,8 @@
 import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
-import type { SeedAgeStampMode } from '../../constants/seedOptions';
+import type {
+  SeedAgeStampMode,
+  SeedAgeStampRamp,
+} from '../../constants/seedOptions';
 import { pickWeighted, rollChance } from '../../utilities/randomUtils';
 import type { GridMetrics } from '../engine/engineTypes';
 import {
@@ -41,6 +44,7 @@ export type SeedRandomizerTarget = {
 
 type RandomizedSeedSettingsOptions = {
   ageStampMode: SeedAgeStampMode;
+  ageStampRamp: SeedAgeStampRamp;
   gridMetrics: GridMetrics;
   inverted: boolean;
   mutationChance?: number;
@@ -56,6 +60,7 @@ type ResolvedSeedPreset = {
 
 export function createRandomizedSeedSettings({
   ageStampMode,
+  ageStampRamp,
   gridMetrics,
   inverted,
   mutationChance = RANDOMIZER_CONFIG['2d'].seed.mutationChance,
@@ -93,6 +98,7 @@ export function createRandomizedSeedSettings({
 
   return {
     ageStampMode,
+    ageStampRamp,
     inverted,
     patternId: preset.patternId,
     region,

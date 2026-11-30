@@ -1,4 +1,8 @@
-import { DEFAULT_SEED_AGE_STAMP_MODE } from '../../constants/seedOptions';
+import {
+  DEFAULT_SEED_AGE_STAMP_MODE,
+  DEFAULT_SEED_AGE_STAMP_RAMP,
+  type SeedAgeStampMode,
+} from '../../constants/seedOptions';
 import type { GridMetrics } from '../engine/engineTypes';
 import { contoursPattern } from './patterns/contoursPattern';
 import { latticePattern } from './patterns/latticePattern';
@@ -11,6 +15,7 @@ import {
   clampSeedParameterValues,
   getDefaultSeedParameterValues,
 } from './seedParameters';
+import { seedAgeStampUsesSeedValue } from './seedAgeStamp';
 import { INITIAL_SEED_REGION } from './seedRegion';
 import type {
   SeedCellContext,
@@ -36,6 +41,7 @@ const SEED_PATTERN_MODULES_BY_ID = Object.fromEntries(
 
 export const DEFAULT_SEED_SETTINGS = {
   ageStampMode: DEFAULT_SEED_AGE_STAMP_MODE,
+  ageStampRamp: DEFAULT_SEED_AGE_STAMP_RAMP,
   inverted: false,
   patternId: 'noise' as SeedPatternId,
   region: INITIAL_SEED_REGION,
@@ -65,6 +71,18 @@ export function isSeedPatternStochastic(
 
   return patternModule.definition.stochastic
     || (patternModule.isStochastic?.(parameters) ?? false);
+}
+
+// Whether a new seed value changes the applied cells: a stochastic pattern
+// or a Noise or Smooth noise age stamp, whose ages come from the seed value
+// too. Sprout and the reroll button follow it.
+export function isSeedStochastic(
+  patternId: SeedPatternId,
+  parameters: SeedParameterValues,
+  ageStampMode: SeedAgeStampMode,
+) {
+  return seedAgeStampUsesSeedValue(ageStampMode)
+    || isSeedPatternStochastic(patternId, parameters);
 }
 
 export function getDefaultSeedParameters(patternId: SeedPatternId, gridMetrics: GridMetrics) {

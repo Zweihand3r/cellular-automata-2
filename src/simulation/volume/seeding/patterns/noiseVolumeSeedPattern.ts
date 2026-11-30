@@ -102,7 +102,9 @@ function scaleFor(parameters: SeedParameterValues) {
   );
 }
 
-function smoothVolumeNoise(
+// Smooth value noise with features one unit across, 0 to 1; shared with the
+// Volume age stamp.
+export function smoothVolumeNoise(
   seedValue: string,
   x: number,
   y: number,

@@ -1,9 +1,9 @@
 import { Grid2x2Check, Sprout } from 'lucide-react';
-import { SEED_AGE_STAMP_OPTIONS, type SeedAgeStampMode } from '../../constants/seedOptions';
 import {
   getSeedPattern,
-  isSeedPatternStochastic,
+  isSeedStochastic,
 } from '../../simulation/seeding/seedPatterns';
+import { seedAgeStampUsesSeedValue } from '../../simulation/seeding/seedAgeStamp';
 import { SEED_PRESETS } from '../../simulation/seeding/seedPresets';
 import type {
   SeedModeId,
@@ -19,6 +19,7 @@ import { NavigationButton } from '../components/ui/NavigationButton';
 import { ButtonGroup, ButtonGroupButton } from '../components/ui/ButtonGroup';
 import { ControlFieldRow } from '../components/layout/ControlFieldRow';
 import { ControlLockLabel } from '../components/domain/randomizer/ControlLockLabel';
+import { SeedAgeStampControls } from '../components/domain/seeding/SeedAgeStampControls';
 import { SeedRegionShortcutControls } from '../components/domain/seeding/SeedRegionShortcutControls';
 import { SEED_MODE_OPTIONS } from '../components/domain/seeding/seedControlOptions';
 import { SeedPresetMenu } from '../components/domain/seeding/SeedPresetMenu';
@@ -48,14 +49,25 @@ export function SeedSection({
   const seedParameters = useInstrumentStore((state) => state.seedParameters);
   const seedRegion = useInstrumentStore((state) => state.seedRegion);
   const seedAgeStampMode = useInstrumentStore((state) => state.seedAgeStampMode);
+  const seedAgeStampRamp = useInstrumentStore((state) => state.seedAgeStampRamp);
   const seedInverted = useInstrumentStore((state) => state.seedInverted);
   const gridMetrics = useInstrumentStore((state) => state.gridMetrics);
   const rerollSeed = useInstrumentStore((state) => state.rerollSeed);
+  const seedValue = useInstrumentStore((state) => state.seedValue);
+  const setSeedValue = useInstrumentStore((state) => state.setSeedValue);
   const selectSeedMode = useInstrumentStore((state) => state.selectSeedMode);
   const selectSeedPreset = useInstrumentStore(
     (state) => state.selectSeedPreset,
   );
   const setSeedAgeStampMode = useInstrumentStore((state) => state.setSeedAgeStampMode);
+  const setSeedAgeStampRamp = useInstrumentStore((state) => state.setSeedAgeStampRamp);
+  const applyCurrentSeed = useInstrumentStore((state) => state.applyCurrentSeed);
+  const beginSeedParameterPreview = useInstrumentStore(
+    (state) => state.beginSeedParameterPreview,
+  );
+  const endSeedParameterPreview = useInstrumentStore(
+    (state) => state.endSeedParameterPreview,
+  );
   const setSeedInverted = useInstrumentStore((state) => state.setSeedInverted);
   const setSeedRegion = useInstrumentStore((state) => state.setSeedRegion);
   const isRandomizerLocked = useRandomizerStore((state) => state.locks.seed);
@@ -64,9 +76,11 @@ export function SeedSection({
   const pattern = getSeedPattern(seedPatternId);
   const isImageMode = seedModeId === 'image';
   const isFixedMode = seedModeId === 'fixed';
-  const showsReroll = !isImageMode
-    && !isFixedMode
-    && isSeedPatternStochastic(seedPatternId, seedParameters);
+  // Fixed patterns reroll only a seeded age stamp's seed value.
+  const showsReroll = isFixedMode
+    ? seedAgeStampUsesSeedValue(seedAgeStampMode)
+    : !isImageMode
+      && isSeedStochastic(seedPatternId, seedParameters, seedAgeStampMode);
   const modePresets = SEED_PRESETS.filter(
     (preset) => preset.patternId === seedPatternId,
   );
@@ -209,24 +223,33 @@ export function SeedSection({
             </>
           )}
 
-          <ControlFieldRow
+          <SeedAgeStampControls
             label={(
               <ControlLockLabel
                 label="Age stamp"
                 target="seedAgeStamp"
               />
             )}
-          >
-            <Select
-              ariaLabel="Seed age stamp"
-              value={seedAgeStampMode}
-              options={SEED_AGE_STAMP_OPTIONS}
-              onChange={(nextAgeStampMode) => {
-                setSeedAgeStampMode(nextAgeStampMode as SeedAgeStampMode);
-                applyCurrentSeedWithPatternRulePolicy();
-              }}
-            />
-          </ControlFieldRow>
+            mode={seedAgeStampMode}
+            ramp={seedAgeStampRamp}
+            seedValue={seedValue}
+            variant="compact"
+            onInteractionEnd={endSeedParameterPreview}
+            onInteractionStart={beginSeedParameterPreview}
+            onModeChange={(nextAgeStampMode) => {
+              setSeedAgeStampMode(nextAgeStampMode);
+              applyCurrentSeedWithPatternRulePolicy();
+            }}
+            onRampChange={(nextRamp) => {
+              setSeedAgeStampRamp(nextRamp);
+              void applyCurrentSeed();
+            }}
+            onSeedValueChange={(nextSeedValue) => {
+              setSeedValue(nextSeedValue);
+              void applyCurrentSeed();
+            }}
+            onSeedValueReroll={rerollSeed}
+          />
         </>
       )}
 
