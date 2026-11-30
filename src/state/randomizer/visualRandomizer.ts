@@ -110,8 +110,8 @@ export function createLineageTonalGradientPatch(
 ): Partial<InstrumentState> {
   const stateCount = selectMaximumActiveRuleStateCount(state);
   // Scale before the refractory gradient reads the trail length. A
-  // specimen's pinned Age loop and trail length hold here too (its Trails
-  // style stays tonal).
+  // specimen's pinned loops and trail length hold here too (its Trails style
+  // stays tonal).
   const pinned = getSpecimenPinnedLook(getRollSpecimenId(state, focus));
   const scaledVisual = scalePhaseLengths(
     createTonalGradientVisual(plan),
@@ -123,6 +123,7 @@ export function createLineageTonalGradientPatch(
     ...(pinned?.trailLength !== undefined
       ? { trailLength: pinned.trailLength, trailLoop: false }
       : {}),
+    ...(pinned?.trailLoop ? { trailLoop: true } : {}),
   };
   const composition = locks.composition
     ? {
@@ -296,8 +297,9 @@ function getRollSpecimenId(
 }
 
 // A specimen may pin parts of its look: Age always looping (Spacefiller's
-// moving rings), and its Trails (guns: a short Fade tail behind each glider,
-// unlooped and unscaled, from the roll's own Trails swatches). Presets keep
+// moving rings), Trails always looping (the sqrt replicator's quiet blocks),
+// and its Trails (guns: a short Fade tail behind each glider, unlooped and
+// unscaled, from the roll's own Trails swatches). Presets keep
 // their own unless the specimen's presets follow its look
 // (`presetsFollowLook`).
 function getSpecimenPinnedLook(
@@ -305,12 +307,17 @@ function getSpecimenPinnedLook(
 ): PinnedLook | undefined {
   const look = specimenId === undefined ? undefined : getSpecimenLook(specimenId);
 
-  if (!look || (!look.ageLoop && !look.trailStyle && !look.trailLengthRange)) {
+  if (
+    !look
+    || (!look.ageLoop && !look.trailLoop && !look.trailStyle
+      && !look.trailLengthRange)
+  ) {
     return undefined;
   }
 
   return {
     ageLoop: look.ageLoop,
+    trailLoop: look.trailLoop,
     trailStyle: look.trailStyle,
     trailLength: look.trailLengthRange
       ? randomInteger(...look.trailLengthRange)

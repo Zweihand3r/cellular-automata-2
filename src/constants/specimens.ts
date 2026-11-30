@@ -14,10 +14,12 @@ import type {
 export type SpecimenHeading = readonly [dx: -1 | 0 | 1, dy: -1 | 0 | 1];
 
 // How a specimen is placed on the grid, in any rotation or reflection that
-// fits. 'centre': on the grid centre. 'trailing-edge': against the grid
-// edges behind its heading, so its stream or body crosses the whole grid.
+// fits. 'centre': on the grid centre; with an `axis` (the file axis it
+// grows along, measured offline), turned so that axis runs along the grid's
+// long side. 'trailing-edge': against the grid edges behind its heading, so
+// its stream or body crosses the whole grid.
 export type SpecimenStaging =
-  | { kind: 'centre' }
+  | { kind: 'centre'; axis?: 'x' | 'y' }
   | { kind: 'trailing-edge'; heading: SpecimenHeading };
 
 // A specimen's own look. A rolled preset brings its own layers; otherwise
@@ -35,6 +37,9 @@ export type SpecimenLook = {
   trailLengthRange?: readonly [min: number, max: number];
   // Age always loops (generated looks only); the Age loop lock still holds.
   ageLoop?: boolean;
+  // Trails always loop, at the recipe's length unless `trailLengthRange`
+  // pins one (generated looks only); the Trails loop lock still holds.
+  trailLoop?: boolean;
   // Trails always take this layer style, drawn from the roll's Trails
   // swatches, in place of the recipe's (generated looks only).
   trailStyle?: LayerGradientStyleId;
@@ -322,6 +327,57 @@ const STEEPLECHASE_LOOK = {
   trailStyle: 'fade',
 } as const satisfies SpecimenLook;
 
+// Replicators leave a mosaic of copied blocks that went quiet at different
+// times behind a few young live cells (none past a few steps old while
+// they replicate). Trails always loop, so each quiet block keeps cycling at
+// its own phase instead of holding the last colour. Over 300 looks each,
+// Tide's Trails always loop seamlessly and never near the background,
+// Plasma's half the time (its other form loops with a seam), Flare/Echo's
+// always, from and to the background (an echo), and Afterimage's rings
+// start and end on it; every other recipe ends on the background or seams,
+// and Cycle starts Age on it, hiding the young live cells. Trails lead; no
+// Refractory (two states). Presets: the library's with seamless looping
+// Trails and a bright Age start, bringing their own layers (all Age +
+// Trails).
+const REPLICATOR_LOOK = {
+  compositionWeights: {
+    'base-only': 10,
+    age: 10,
+    refractory: 0,
+    trails: 30,
+    'age-refractory': 0,
+    'age-trails': 50,
+    'refractory-trails': 0,
+    'all-layers': 0,
+  },
+  familyStrategyWeights: {
+    cycle: 0,
+    'rise-fall': 0,
+    'flare-echo': 0.2,
+    'loop-fade': 0,
+    'burn-in': 0,
+    divergence: 0,
+    polarity: 0,
+    heatmap: 0,
+    plasma: 0.3,
+    scan: 0,
+    contour: 0,
+    wake: 0,
+    afterimage: 0.15,
+    terrace: 0,
+    tide: 0.35,
+    ember: 0,
+  },
+  presetChance: 0.3,
+  presetIds: [
+    'spectrum-plasma',
+    'vaporwave',
+    'ocean-current-family',
+    'starburst-echo',
+  ],
+  trailLoop: true,
+} as const satisfies SpecimenLook;
+
 // Lava's frames fill from their corners with churning lava. Offline (Lava
 // rule, centred on 384×216, 3,000 steps): half the live cells stay under 25
 // steps old, 45% of busy cells are refractory, the seed walls never die, and
@@ -414,6 +470,35 @@ export const SPECIMENS = {
       vertical: 0, diagonal: 0, angular: 0, pattern: 0,
     },
   },
+  // Grows outward as a fractal square of copies, about a third of a cell
+  // per step each way. Offline (B3578/S23, 7×7, centred on 384×216): about
+  // 1% of the grid live, none past 3 steps old, behind them blocks quiet for
+  // 64-127 steps. It reaches the short sides around step 330 and the long
+  // ones around 580; by step 1,000 the inside is a diagonal lattice of bands
+  // quiet for 128-512+ steps, while churning debris spreads in from the
+  // edges (about 10% of the grid live by step 4,000, some of it still for
+  // hundreds of steps).
+  '2d-replicator': {
+    name: '2D replicator',
+    patternId: 'life-b3578s23-2d-replicator',
+    weight: 1,
+    staging: { kind: 'centre' },
+    look: REPLICATOR_LOOK,
+  },
+  // Grows sideways as a band 20-27 cells tall. Offline (B36/S245, 3×19 file
+  // growing along its x axis): 74 cells wide at step 1,000, 130 at 2,000,
+  // 188 at 6,000, in bursts, so it stays clear of the edges on most grids
+  // for tens of thousands of steps. 50-450 cells live, none past about 9
+  // steps old; its blocks went quiet 32-64, 256-511, and 512+ steps ago
+  // while the fronts die every 2-8 steps. Kept out of rolls (weight 0) for
+  // standalone use later.
+  'sqrt-replicator': {
+    name: 'sqrt Replicator',
+    patternId: 'life-b36s245-sqrt-replicator',
+    weight: 0,
+    staging: { kind: 'centre', axis: 'x' },
+    look: REPLICATOR_LOOK,
+  },
   lava: {
     name: 'Lava',
     patternId: 'generations-b45678s12345c8-lava',
@@ -427,6 +512,11 @@ export type SpecimenId = keyof typeof SPECIMENS;
 export type SpecimenSelection = 'any' | SpecimenId;
 
 export const SPECIMEN_IDS = Object.keys(SPECIMENS) as SpecimenId[];
+
+// The specimens that roll. Weight-0 entries stay defined for later use but
+// are never loaded up front, listed in the selector, or rolled.
+export const ROLLING_SPECIMEN_IDS = SPECIMEN_IDS.filter((id) =>
+  SPECIMENS[id].weight > 0);
 
 export function getSpecimen(id: SpecimenId): SpecimenDefinition {
   return SPECIMENS[id];

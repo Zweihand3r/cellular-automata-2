@@ -805,15 +805,18 @@ noise at scale 8. Seed ranges per preset are in `seed.microbes`.
   at the trailing edge with the family's look), and unique specimens are
   written out. So far: the Gosper glider gun (gun family), the Pi-fuse
   puffer (puffer family), Spacefiller, Snake square oscillators,
-  Steeplechase, and Lava.
+  Steeplechase, the 2D replicator, and Lava. The sqrt Replicator shares
+  the 2D replicator's look but has weight 0, kept out of rolls for
+  standalone use later.
   A Specimens roll chooses its specimen first
   ([specimenRandomizer.ts](specimenRandomizer.ts)): the kept seed's when
   Seed or Seed mode is locked, otherwise one by weight among those that
   fit the grid, the kept rule (Rule locked), and the kept neighbourhood.
   Its rule, seed, and look then all follow that specimen. Staging rolls one
   of the eight rotations and reflections that fit: `centre` places the
-  pattern on the grid centre; `trailing-edge` sets it against the edges
-  behind its heading (the way its stream or body travels in the file's
+  pattern on the grid centre, turned so a growth `axis` (the file axis it
+  grows along, measured offline) runs along the long side when it has one;
+  `trailing-edge` sets it against the edges behind its heading (the way its stream or body travels in the file's
   orientation, measured offline), 2–6% of the shorter side in and at least
   4 cells (`specimens.edgeMarginRange`, `minimumEdgeMargin`), an orthogonal
   heading along the long side when it can, and a diagonal one slid along
@@ -830,13 +833,15 @@ noise at scale 8. Seed ranges per preset are in `seed.microbes`.
   the trail length (`trailLengthRange`): rolled in that range, unlooped,
   and never scaled with the grid; and the Trails style (`trailStyle`),
   drawn from the roll's own Trails swatches in place of the recipe's
-  (generated looks only); and Age always looping (`ageLoop`, generated
-  looks, the Age loop lock still holding). Pinned parts apply inside the
+  (generated looks only); and Age or Trails always looping (`ageLoop`,
+  `trailLoop`, generated looks, the loop locks still holding; a Trails loop
+  overrides a pinned length's unlooped Trails). Pinned parts apply inside the
   look's generation, before Refractory reads the trails, and a lineage
   tonal look keeps the pinned Age loop and trail length (its Trails style
   stays tonal). Recipe and gradient shuffles ignore the focus, so they
   ignore pins too. With Alive off, Specimens rolls leave out Base only,
-  which would draw nothing. A specimen with weight 0 never rolls, and a
+  which would draw nothing. A specimen with weight 0 never rolls, loads up
+  front, or shows in the Specimen selector (`ROLLING_SPECIMEN_IDS`), and a
   Specimens roll never rolls a rule of its own. The guns share `GUN_LOOK`:
   Age half the time, Base only 30%, Age + Trails 20%, and no presets, so
   every roll brings fresh colours. A gun's gliders rebuild
@@ -911,6 +916,34 @@ noise at scale 8. Seed ranges per preset are in `seed.microbes`.
   Solar Current, Spectrum Plasma, Vaporwave, Ocean Current), following the
   look (600 store rolls: Age always looped, Trails 12–32 steps unlooped
   and fading to the background, presets included).
+  The replicators share `REPLICATOR_LOOK`. The 2D replicator (B3578/S23,
+  7×7, centred) grows outward as a fractal square of copies, about a third
+  of a cell per step each way (offline, 384×216): about 1% of the grid
+  live, none past 3 steps old, behind them blocks quiet for 64–127 steps.
+  It reaches the short sides around step 330 and the long ones around 580;
+  by step 1,000 the inside is a diagonal lattice of bands quiet for
+  128–512+ steps, while churning debris spreads in from the edges (about
+  10% of the grid live by step 4,000, some of it still for hundreds of
+  steps). The sqrt Replicator (B36/S245, 3×19, `axis: 'x'`, centred, weight
+  0) grows sideways as a band 20–27 cells tall: 74 cells wide at step
+  1,000, 130 at 2,000, 188 at 6,000, so it stays clear of the edges for
+  tens of thousands of steps, 50–450 cells live, none past about 9 steps
+  old. Both leave a mosaic of copied blocks that went quiet at different
+  times. Their Trails always loop (`trailLoop`), so each quiet block cycles
+  at its own phase instead of holding the last colour. Trails lead: Age +
+  Trails 50, Trails 30, Base only and Age 10 each, no Refractory (two
+  states). Over
+  300 looks per recipe, Tide's Trails always loop seamlessly and never
+  near the background, Plasma's half the time (its other form loops with
+  a seam once pinned), Flare/Echo's always, from and to the background (an
+  echo), and Afterimage's rings start and end on it: Tide 0.35, Plasma
+  0.3, Flare/Echo 0.2, Afterimage 0.15. Every other recipe ends its Trails
+  on the background or seams, and Cycle starts Age on it, hiding the young
+  live cells. 30% of rolls are a library preset with seamless looping
+  Trails and a bright Age start (Spectrum Plasma, Vaporwave, Ocean
+  Current, Starburst Echo), bringing its own Age + Trails layers (600 2D
+  replicator store rolls: Trails always looped, 30% presets, Age + Trails
+  68% with presets).
   A specimen without a look takes the focus's weights (none so far).
   Lava rolls one of its three presets half the time (Lava, and
   its variants Magma and Cooling Flow, marked `listedOnly` so only the

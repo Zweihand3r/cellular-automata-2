@@ -1,6 +1,7 @@
 import { RANDOMIZER_CONFIG } from '../../constants/randomizerConfig';
 import {
   getSpecimen,
+  ROLLING_SPECIMEN_IDS,
   SPECIMEN_IDS,
   type SpecimenHeading,
   type SpecimenId,
@@ -78,9 +79,10 @@ const D4_TRANSFORMS: readonly PatternTransform[] = [false, true].flatMap(
 const STILL: SpecimenHeading = [0, 0];
 
 // Rolls pick only from loaded payloads, so they stay synchronous. The
-// specimens are few and small, so they load once when the randomizer starts.
+// rolling specimens are few and small, so they load once when the
+// randomizer starts.
 export function preloadSpecimenPatterns() {
-  for (const id of SPECIMEN_IDS) {
+  for (const id of ROLLING_SPECIMEN_IDS) {
     // A failed load stays recorded in the catalogue; that specimen sits out.
     loadDecodedPattern(getSpecimen(id).patternId).catch(() => undefined);
   }
@@ -241,7 +243,7 @@ export function stageSpecimen(
 }
 
 function getSelectedIds(selection: SpecimenSelection): readonly SpecimenId[] {
-  return selection === 'any' ? SPECIMEN_IDS : [selection];
+  return selection === 'any' ? ROLLING_SPECIMEN_IDS : [selection];
 }
 
 function keepsSeed(locks: RandomizerLocks, kind: SpecimenRollKind) {
@@ -373,8 +375,14 @@ function getFittingStages(
   return alongLongSide.length > 0 ? alongLongSide : stages;
 }
 
+// A centred specimen's growth axis counts as an orthogonal heading, so it
+// runs along the long side as a traveller's does.
 function getStagingHeading(staging: SpecimenStaging): SpecimenHeading {
-  return staging.kind === 'trailing-edge' ? staging.heading : STILL;
+  if (staging.kind === 'trailing-edge') {
+    return staging.heading;
+  }
+
+  return staging.axis === 'x' ? [1, 0] : staging.axis === 'y' ? [0, 1] : STILL;
 }
 
 // Orthogonal headings on a grid with a long side should travel along it;

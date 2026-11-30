@@ -1,4 +1,4 @@
-import { SPECIMEN_IDS } from '../../constants/specimens';
+import { ROLLING_SPECIMEN_IDS } from '../../constants/specimens';
 import { VISUAL_FAMILY_STRATEGIES } from '../../constants/visualPresets';
 import { TONAL_GRADIENT_STYLES } from '../../visual/tonalGradientGenerator';
 import {
@@ -103,7 +103,7 @@ export function mergePersistedRandomizerState(
       ),
       specimen: normalizeRandomizerStyle(
         readStrategy('specimen'),
-        SPECIMEN_IDS.map((id) => ({ id })),
+        ROLLING_SPECIMEN_IDS.map((id) => ({ id })),
         initialRandomizerStrategies.specimen,
       ),
     },

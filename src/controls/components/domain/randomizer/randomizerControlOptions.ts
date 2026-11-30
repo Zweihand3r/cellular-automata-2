@@ -1,6 +1,6 @@
 import {
   getSpecimen,
-  SPECIMEN_IDS,
+  ROLLING_SPECIMEN_IDS,
   type SpecimenId,
 } from '../../../../constants/specimens';
 import {
@@ -51,9 +51,10 @@ function createFocusOptions<TFocus extends string>(
   });
 }
 
-// The Specimen selector's options, in table order (constants/specimens.ts).
+// The Specimen selector's options: the rolling specimens, in table order
+// (constants/specimens.ts).
 export const SPECIMEN_OPTIONS: readonly { id: SpecimenId; label: string }[] =
-  SPECIMEN_IDS.map((id) => ({ id, label: getSpecimen(id).name }));
+  ROLLING_SPECIMEN_IDS.map((id) => ({ id, label: getSpecimen(id).name }));
 
 export const REGION_PAIRING_OPTIONS = [
   { id: 'corona', label: 'Corona' },

@@ -58,6 +58,8 @@ export type PinnedLook = {
   trailStyle?: LayerGradientStyleId;
   // A Trails length kept as given (unscaled) and unlooped.
   trailLength?: number;
+  // Trails always loop (after any pinned length).
+  trailLoop?: boolean;
 };
 
 export function createRandomVisualFamily({
@@ -153,5 +155,6 @@ export function applyPinnedLook<
     ...(pinned.trailLength !== undefined
       ? { trailLength: pinned.trailLength, trailLoop: false }
       : {}),
+    ...(pinned.trailLoop ? { trailLoop: true } : {}),
   };
 }
